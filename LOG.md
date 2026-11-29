@@ -867,3 +867,23 @@ Done in Safari on the simulated iPhone 18 Pro Max (iOS 27.2), with the owner's s
 Phase 2's "Done when" is now met: a stands clip replays with the skeleton in mid-air (simulated iPhone, and the owner's own iPhone earlier for speed); a 30-frame clip gets the pop-up; nothing is sent anywhere; a changed tracking file is refused (test); a milestone card saves to Photos; tracking speed on the owner's iPhone is logged (56 ms a frame).
 
 The card's look was shown to the owner as a picture, from the simulator, for their approval.
+
+### A first is celebrated: the owner's decision (same day)
+
+Seeing the card, the owner said a first landing has to be celebrated and remembered: the date, the time, the rink, the achievement stamps earned, and celebration animations, for any skill, so a skater wants to keep using the app, shows friends, and can look back years later at when it happened and what built up to it. "We do not want to take that away." Recorded under Decided; it replaces the earlier rule (no rink, time or username on a card unless turned on).
+
+### Plan
+
+- **When:** the date and time the clip was filmed, read from the clip's own header (its creation time), editable in the save form; the practice log uses the session's date and the time it was saved.
+- **Where:** a rink picked in the save form, from the twelve on the rink page, "another rink" (typed, kept on the phone) or "not at a rink"; the last choice is remembered.
+- **Stamps:** keepsakes from the phone's own history: "First landed" (or "Solid" for a non-jump skill), the number of sessions and tries logged for that skill, "since" the first one and the days in the making, and Jump Lab's count when it agrees. The passport's stamps join in phase 3.
+- **The celebration:** confetti, the card arriving, the stamps landing one by one, and the skeleton replaying the jump on the card. With "reduce motion" on: no confetti or movement, the card shows straight away with the skeleton at the top of the jump.
+- **Keeping it:** the picture, with everything on by default and a switch for each line; and, where the phone can record a canvas, the animated card as a short video.
+- **Both pages:** Jump Lab, and the practice log (a jump's first landed try logged, or a skill first rated "Solid").
+
+### What could a stranger do with this?
+
+- **Learn where and when someone skates from a card they shared?** Yes, if the skater shares it: that is the point of the card, and the owner's choice. It is a past moment, not where they are now, and only the skater shares it. Each line can be switched off for one picture. The card never says the skater's name.
+- **See the card without the skater?** No: it is made on the phone and saved only by the skater. The rink choice and the history stay on the phone.
+- **Put something on the page through a typed rink name or a note?** Written as text, never HTML, and limited in length.
+- **Use the clip's header to do something?** It is read with the same checked reader as the frame rate; a bad date is ignored, and the skater can change it.

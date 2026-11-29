@@ -88,7 +88,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 - Clip checks: real frame rate (under 60 refused or marked rough, with the pop-up), the skater at least a quarter of the picture, still or followed, steady points.
 - Tap yourself in the first frame. Slow replay, step frame by frame, skeleton on or off over the real skater.
 - Air time as a range on propped clips only (none tested yet: see phase 0). The turn count as a range, labelled "likely, being tested". Height, landing checks, axis and corrections show "not measured yet". Jump Lab never calls "under-rotated" on its own.
-- The jump label, the six outcomes, the skill's history, your best as a ghost, and a milestone card saved as a picture (no rink, time or username unless turned on; a reminder about people in the background).
+- The jump label, the six outcomes, the skill's history, your best as a ghost, and a milestone card saved as a picture (changed 2026-11-29 by the owner: a celebration with the date and time, the rink, stamps and an animation, each line on by default; a reminder about people in the background).
 - The practice log as in MySkate, no account: tonight's plan with targets, skill lists as data with a federation field, the safe spreadsheet export.
 - The phase 0 answers run as a test of the app's counting code, locally only (it skips itself when the clips are missing). Only numbers, never clips or points, are ever committed, and only with your yes.
 
