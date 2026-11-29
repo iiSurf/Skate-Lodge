@@ -147,7 +147,18 @@ progress { width: 100%; height: 14px; accent-color: var(--navy); }
 .check input { width: 22px; height: 22px; accent-color: var(--navy); }
 dialog { border: 0; border-radius: var(--r); padding: 18px; max-width: min(520px, calc(100vw - 32px)); color: var(--navy); }
 dialog::backdrop { background: rgba(14, 35, 71, 0.55); }
-video.measuring { width: 160px; border-radius: 10px; }
+video.offstage { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+video.measuring { position: static; width: 160px; height: auto; opacity: 1; border-radius: 10px; }
+.status { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+.status-in { max-width: 640px; margin: 0 auto; background: var(--navy); color: #fff; border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 6px 24px rgba(14, 35, 71, 0.35); }
+.status-row { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+.status-meta { color: var(--band-dim); font-size: 0.9rem; }
+.status progress { accent-color: var(--gold-fill); }
+.status-slow { display: grid; gap: 8px; }
+.status-slow .btn--plain { background: transparent; color: #fff; border-color: #3d5680; }
+.spinner { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.3); border-top-color: var(--gold-fill); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+body:has(.status:not([hidden])) { padding-bottom: 160px; }
 .jumprow { background: #fff; border: 1.5px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; justify-items: start; }
 
 @media (prefers-reduced-motion: reduce) {

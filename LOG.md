@@ -724,3 +724,21 @@ Both programs were tracked (about 2 hours of computer time in all, two at once) 
 The agent used the takeoff cues the seven training clips demonstrate (toe pick or not, forward or backward). It looked at one training clip's overview, not at all seven frame by frame.
 
 Not verified: the Sectionals jump names (only the agent's reading); whether any jumps in that program were not flagged at all (only bursts of four or more half turns were looked at); the rotation of any Sectionals jump.
+
+## 2026-11-29 (Sunday): Jump Lab froze on the owner's iPhone; a status bar for every slow step
+
+The owner tried Jump Lab on the preview site on their iPhone with a 13-second clip. The page showed something like "uploading clip" and made no progress for five minutes. The owner asked that any slow step show what is happening and how far along it is.
+
+Likely cause (not reproduced: this Mac has no iPhone simulator, because Xcode isn't installed): the page waited for the video's "first picture ready" event with no time limit, and iPhone Safari often loads no picture from a video that is hidden and hasn't played. Nothing was being uploaded: the page can't send anything anywhere. iOS can also show its own "Preparing" while it copies a video out of Photos or down from iCloud, before the page sees the file.
+
+What changed:
+
+- Opening a clip: the frame rate is read from the file first; the video waits only for its basic information (30-second limit), then plays silently for a moment so Safari makes a picture, then pauses. The video stays drawn on the page (2 by 2 pixels, almost see-through) instead of hidden, because Safari may not make pictures for a hidden video.
+- `public/js/jump/status.js` (new): a status bar fixed to the bottom of the screen, showing what is happening in plain words ("Opening your clip on this phone. Nothing is uploaded."), a progress bar with how far along it is when that is known, and the seconds so far. If a step runs longer than usual, it says so and offers "Try again" and "Choose another clip". A failure says what went wrong with the same two buttons. The spinner stops when the phone asks for less motion; the seconds still count.
+- Body tracking's first download shows megabytes ("12.3 of 24.1 MB"): the tracking code and the model are read with progress, then MediaPipe loads its code from the phone's own copy.
+- Tracking moved into the status bar ("58 of 223 frames", "About 9 s left") with a Stop button; after Stop, the skater can tap again.
+- 90 tests: 83 pass, 7 skip.
+
+Checked in the in-app browser: an iPhone clip opens (status, then the frame rate); the download shows its megabytes; tracking shows frames, time left and Stop, and Stop works; a file that isn't a video says "This phone couldn't open that clip. Try again, or choose another clip." with both buttons; at iPhone width the bar sits above the page's end.
+
+Not verified: that this fixes the owner's iPhone. That needs the owner to try the preview again.

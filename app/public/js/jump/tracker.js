@@ -10,11 +10,40 @@ export const CONNECTIONS = PoseLandmarker.POSE_CONNECTIONS;
 let landmarker = null;
 let clock = 0; // the tracker wants times that only go up, so each call gets the next one
 
-export async function loadTracker() {
+/* The two big files, with their sizes, so the download can show how far along it is even if the server gives no size. */
+const FILES = [
+  { path: `${BASE}/wasm/vision_wasm_internal.wasm`, size: 14665716 },
+  { path: `${BASE}/pose_landmarker_full.task`, size: 9398198 },
+];
+
+/* Reads a file while reporting the bytes received so far. */
+async function download(path, onBytes) {
+  const res = await fetch(path);
+  if (!res.ok || !res.body) throw new Error("The body-tracking files couldn't be downloaded.");
+  const reader = res.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.byteLength;
+    onBytes(got);
+  }
+  const out = new Uint8Array(got);
+  let at = 0;
+  for (const c of chunks) (out.set(c, at), (at += c.byteLength));
+  return out.buffer;
+}
+
+/* onProgress(doneMB, totalMB) while the files download. The first time is about 24 MB; after that the phone keeps them, so
+   it is quick. The tracking code (WebAssembly) is downloaded here first so the phone keeps it; MediaPipe then loads it from
+   the phone's own copy. */
+export async function loadTracker({ onProgress } = {}) {
   if (landmarker) return landmarker;
-  const res = await fetch(`${BASE}/pose_landmarker_full.task`);
-  if (!res.ok) throw new Error("The body-tracking model couldn't be loaded.");
-  const model = await checkedModel(await res.arrayBuffer());
+  const total = FILES.reduce((n, f) => n + f.size, 0), got = FILES.map(() => 0);
+  const report = () => onProgress?.(got.reduce((a, b) => a + b, 0) / 1e6, total / 1e6);
+  const [, modelBytes] = await Promise.all(FILES.map((f, k) => download(f.path, (n) => ((got[k] = Math.min(n, f.size)), report()))));
+  const model = await checkedModel(modelBytes);
   const files = await FilesetResolver.forVisionTasks(`${BASE}/wasm`);
   landmarker = await PoseLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetBuffer: model, delegate: "CPU" },

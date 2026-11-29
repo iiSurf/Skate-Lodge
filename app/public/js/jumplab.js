@@ -5,10 +5,12 @@ import { measureFrameRate, frameRateVerdict, trackWindow } from "./jump/clip.js"
 import { readTiming } from "./jump/container.js";
 import { countJump, skaterShare, turnsText } from "./jump/turns.js";
 import { saveJump, listJumps, deleteJump, deleteAll, keepStorage } from "./jump/history.js";
+import { createStatus } from "./jump/status.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");
-const state = { file: null, url: null, fps: 60, rough: false, from: 0, to: 0, data: null, result: null, at: 0, bones: true, speed: 0.25, playing: false, stop: null };
+const status = createStatus();
+const state = { openId: 0, file: null, url: null, fps: 60, rough: false, from: 0, to: 0, data: null, result: null, at: 0, bones: true, speed: 0.25, playing: false, stop: null };
 
 const show = (id, on = true) => ($(id).hidden = !on);
 const el = (tag, cls, text) => {
@@ -85,36 +87,74 @@ const seekTo = (t) => new Promise((resolve) => {
 
 /* ---------- 1. choose a clip ---------- */
 
-$("file").addEventListener("change", async () => {
-  const file = $("file").files[0];
-  if (!file) return;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/* Resolves when the video fires `event`; rejects with `message` on an error or after `ms`. */
+function waitFor(event, ms, message) {
+  return new Promise((resolve, reject) => {
+    const finish = (fn, value) => {
+      clearTimeout(timer);
+      video.removeEventListener(event, ok);
+      video.removeEventListener("error", bad);
+      fn(value);
+    };
+    const ok = () => finish(resolve);
+    const bad = () => finish(reject, new Error(message));
+    const timer = setTimeout(bad, ms);
+    video.addEventListener(event, ok);
+    video.addEventListener("error", bad);
+  });
+}
+
+function chooseAnother() {
+  status.finish();
   reset();
+  $("file").value = "";
+  $("clip-facts").textContent = "";
+  $("file").click();
+}
+
+$("file").addEventListener("change", () => {
+  const file = $("file").files[0];
+  if (file) openClip(file);
+});
+
+async function openClip(file) {
+  reset();
+  const id = ++state.openId, stale = () => id !== state.openId;
   state.file = file;
+  $("clip-facts").textContent = "";
+  $("clip-facts").className = "result";
+  status.start("Reading your clip's frame rate…", { retry: () => openClip(file), cancel: chooseAnother });
+  /* The exact rate from the file's own timing table: only its headers are read, so this is quick. */
+  const timing = await readTiming(file);
+  if (stale()) return;
+  status.say("Opening your clip on this phone. Nothing is uploaded.");
   state.url = URL.createObjectURL(file);
-  $("clip-facts").textContent = "Opening the clip…";
   video.src = state.url;
+  video.load();
   try {
-    await new Promise((resolve, reject) => {
-      video.onloadeddata = resolve;
-      video.onerror = () => reject(new Error("This phone can't play that clip."));
-    });
+    if (video.readyState < 1) await waitFor("loadedmetadata", 30000, "This phone couldn't open that clip.");
+    if (stale()) return;
+    /* iPhone Safari shows no picture from a video until it has played, so it plays for a moment, silently. */
+    await Promise.race([video.play().catch(() => {}), wait(3000)]);
+    video.pause();
+    await seekTo(0);
   } catch (err) {
-    $("clip-facts").textContent = err.message;
+    if (!stale()) status.fail(`${err.message} Try again, or choose another clip.`);
     return;
   }
-  $("clip-facts").textContent = "Reading the frame rate…";
-  /* The exact rate from the file's own timing table; if it has none, time the frames as it plays. */
-  const timing = await readTiming(file);
+  if (stale()) return;
   let fps = timing ? timing.fps : null;
   if (!fps) {
-    /* Timing frames needs the video on screen, so it shows small while it plays. */
-    $("clip-facts").textContent = "Timing the frames…";
+    /* No timing table (not an iPhone clip): time the frames as it plays. That needs the video on screen, so it shows small. */
+    status.say("Timing the frames as your clip plays…");
     video.classList.add("measuring");
-    video.hidden = false;
     fps = await measureFrameRate(video);
-    video.hidden = true;
     video.classList.remove("measuring");
+    if (stale()) return;
   }
+  status.finish();
   const verdict = frameRateVerdict(fps);
   state.fps = fps && fps > 20 ? fps : 60;
   state.rough = verdict.rough;
@@ -134,13 +174,13 @@ $("file").addEventListener("change", async () => {
     }
   }
   startFind();
-});
+}
 
 function reset() {
   state.stop?.abort();
   if (state.url) URL.revokeObjectURL(state.url);
   Object.assign(state, { file: null, url: null, data: null, result: null, playing: false });
-  for (const id of ["step-find", "step-who", "step-track", "step-replay", "step-result", "step-save"]) show(id, false);
+  for (const id of ["step-find", "step-who", "step-replay", "step-result", "step-save"]) show(id, false);
   $("save-msg").textContent = "";
 }
 
@@ -187,15 +227,25 @@ async function startWho() {
   $("step-who").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const canvas = $("who-canvas");
   fit(canvas);
-  $("who-note").textContent = "Getting body tracking ready. The first time, this downloads about 24 MB, which your phone then keeps.";
+  $("who-note").textContent = "Getting body tracking ready…";
+  status.start("Getting body tracking ready…", { slowAfterMs: 45000, retry: startWho, cancel: chooseAnother });
   try {
     const tracker = await import("./jump/tracker.js");
     CONNECTIONS = tracker.CONNECTIONS;
+    await tracker.loadTracker({
+      onProgress: (done, total) => {
+        status.say(done < total ? "Downloading body tracking. Only the first time: your phone keeps it." : "Starting body tracking…");
+        status.progress(done, total, "MB");
+      },
+    });
+    status.say("Looking for people in the picture…");
     found = await tracker.findPeople(video, (state.from + 0.5) / state.fps);
   } catch (err) {
-    $("who-note").textContent = "Body tracking couldn't start: " + err.message;
+    status.fail("Body tracking couldn't start: " + err.message);
+    $("who-note").textContent = "Body tracking couldn't start.";
     return;
   }
+  status.finish();
   drawFrame(canvas, { others: found });
   if (!found.length) {
     $("who-note").textContent = "Nobody was found in this frame. Go back to step 2 and start a little earlier or later.";
@@ -222,36 +272,36 @@ $("who-canvas").addEventListener("click", async (e) => {
 /* ---------- 4. track ---------- */
 
 async function runTracking(target) {
-  show("step-track");
   show("step-replay", false);
   show("step-result", false);
   show("step-save", false);
-  const total = state.to - state.from, bar = $("track-bar");
-  bar.max = total;
-  bar.value = 0;
   state.stop = new AbortController();
-  const t0 = performance.now();
+  const total = state.to - state.from, t0 = performance.now();
+  status.start("Tracking your body, frame by frame…", { slowAfterMs: Infinity, cancel: () => state.stop?.abort(), cancelLabel: "Stop", actionsNow: true });
+  status.progress(0, total, "frames");
   try {
     const { track } = await import("./jump/tracker.js");
     state.data = await track(video, {
       fps: state.fps, from: state.from, to: state.to, target, signal: state.stop.signal,
       onProgress: (done, all) => {
-        bar.value = done;
-        const each = (performance.now() - t0) / done, left = Math.round(((all - done) * each) / 1000);
-        $("track-note").textContent = `Frame ${done} of ${all}. About ${left} seconds left.`;
+        const left = Math.round((((performance.now() - t0) / done) * (all - done)) / 1000);
+        status.say(`Tracking your body, frame by frame. About ${left} s left.`);
+        status.progress(done, all, "frames");
       },
     });
   } catch (err) {
-    $("track-note").textContent = err.name === "AbortError" ? "Stopped." : "Tracking stopped: " + err.message;
+    if (err.name === "AbortError") {
+      status.finish();
+      startWho(); // so the skater can tap again, or go back to step 2
+    } else status.fail("Tracking stopped: " + err.message);
     return;
   }
-  show("step-track", false);
+  status.finish();
   state.result = countJump(state.data.frames, state.data);
   showResult();
   startReplay();
   show("step-save");
 }
-$("track-stop").addEventListener("click", () => state.stop?.abort());
 
 /* ---------- 5. replay ---------- */
 
