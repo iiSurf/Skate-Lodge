@@ -323,6 +323,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - A short filming guide (side-on, close enough).
 - Spins as well as jumps: revolutions, speed, and how far the spin travels.
 
+- (the agent, 2026-11-28) Clips taken from social media, such as a screen recording of someone else's Reel, are not measured and never go on the card. They aren't the owner's clips, the person in them hasn't agreed, and a 60-frame screen recording of a video made at 30 frames a second is not a 60-frame clip. They can still help the owner, as a picture of what each jump looks like, when naming the jumps in clips they filmed.
+
 ### The game
 
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
@@ -379,6 +381,8 @@ Alerts and the thank-you:
 - An alert only goes out for a change that is confirmed or comes from the rink's own calendar. An unconfirmed proposal never cancels anyone's plans; at most the session shows "may have changed".
 - The alert says where the change came from ("from the rink's calendar", "confirmed by a coach", "confirmed by 2 skaters").
 - No token for changing something back and forth, and none for an update that is undone as wrong.
+
+- (the agent, 2026-11-28) While the rinks haven't answered: build the scheduled job and test it from start to finish on a public Google Calendar the owner makes, holding made-up sessions. That needs no one's permission. When a rink says yes in writing, switching it on is one setting (the date in `terms_checked`). Also: a short, friendly follow-up email to each rink, perhaps after a coach who teaches at both introduces the owner to the person who runs the calendar.
 
 ### Friends and the rink map
 
