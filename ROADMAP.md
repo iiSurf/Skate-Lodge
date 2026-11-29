@@ -81,6 +81,7 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] Save each result to that skill's history.
 - [ ] Require 60 frames a second. If the clip is not 60, a pop-up explains that the feature needs it for accurate numbers.
 - [ ] Works best with the phone still, on a tripod or the boards.
+- [ ] The body-tracking files (Google's MediaPipe, Apache 2.0 licence) ship inside the app, served from our own site, and the security policy allows WebAssembly for them (`'wasm-unsafe-eval'`). The owner, 2026-11-28, answering the question that asked for this yes: "Lets get started."
 - [ ] Clips for testing Jump Lab may include public training videos and programs that friends share (the owner, 2026-11-28: they are for checking and testing the measurements only). They stay on this Mac: never in Git, never on the card or anywhere public, and any result from them carries no name.
 
 ### The game

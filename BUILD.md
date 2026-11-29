@@ -58,6 +58,8 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 ## Phase 1: the front door, rink schedules for anyone (Mon 11-23 to Wed 11-25)
 
+**Done, 2026-11-28:** the owner saw the twelve rinks, each on its own card with a link, on their iPhone. Everything that needs the rinks' calendars waits in Phase final.
+
 **Progress, 2026-11-22:** the parts that need no accounts are built and tested on the branch `phase-1` (see `LOG.md`). Deployed the same night to https://skate-lodge.vercel.app from `main`. Later that night the database was connected: both Supabase projects have the tables, Doppler sends each place its keys, the 7 database tests pass against the testing project, and the live site reads the 12 rinks from the real project. **Paused 2026-11-28 by the owner:** reading the rinks' calendars (the Google key, the scheduled job, and Kent's and Bremerton's sessions) moves to Phase final, below. Until then each rink is a link to its own page.
 
 **Goal:** anyone with the link, on an iPhone, with no account, sees this week's sessions at the surveyed rinks on one page. Kent and Bremerton are read from their own calendars. Every session says where it came from and when it was last checked, with add-to-calendar and directions buttons. Underneath, the security groundwork is already in place.
@@ -79,7 +81,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 **Goal:** without signing up, a skater picks a clip and gets a slow replay of themselves with the skeleton drawn over them. The clip check says whether the clip is good enough. They label the jump, pick the outcome, and save it to their history on the phone. They can log a practice session and tonight's plan. Nothing leaves the phone.
 
-- **From you first:** a yes to shipping the body-tracking files in the app (until now only in the test), which also widens the security policy for WebAssembly, written down.
+- **From you first:** a yes to shipping the body-tracking files in the app (until now only in the test), which also widens the security policy for WebAssembly, written down. **Given 2026-11-28.**
 - Body tracking served from our site with a hash check. Clips and skeletons stored on the phone, with a request that the browser keep them.
 - Clip checks: real frame rate (under 60 refused or marked rough, with the pop-up), the skater at least a quarter of the picture, still or followed, steady points.
 - Tap yourself in the first frame. Slow replay, step frame by frame, skeleton on or off over the real skater.

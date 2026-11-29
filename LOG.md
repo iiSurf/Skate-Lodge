@@ -672,3 +672,25 @@ Rinks: neither has answered yet. A coach who teaches at both told the owner it s
 - **The rinks' calendars are paused.** The owner asked for a "Phase final" in `BUILD.md`, for features that can't be built yet and are built once everything else is. Reading Kent's and Bremerton's calendars moved there, with what is already built (and switched off) and what is left. Phase 1's "Done when" no longer waits on real sessions; phase 5's alerts and the 12-07 show note the change. Recorded under Decided.
 - **Weekly markers.** The instructor asked for a marker in the log for each week, so he can see what was said in which week. Each week now starts with `# Week of Monday ... to Sunday ...`, and `CLAUDE.md` says to keep adding them.
 - `spikes/jump-lab/sheet.swift` (new): makes a contact sheet of exact frames from a clip, cropped around the skater if asked, with the time on each. The sheets show real people, so they go to `out/` (ignored by Git) and are never shared.
+
+## 2026-11-28 (Saturday, late night): phase 1 done; phase 2 starts
+
+The owner opened the live site on their iPhone and saw all twelve rinks, each on its own card with a colour on the left. Phase 1 is done (its calendar parts are in Phase final). The owner also said the video tracking seems to be a big challenge. The answer given: tracking the body works (it finds the skater in 81 to 100% of frames on the two new programs); what is still being worked out is counting turns and naming jumps, and that needs clips with a known answer, which the Grand Prix Final program now gives.
+
+The owner answered "Lets get started" to the question asking for a yes to ship the body-tracking files in the app, so they ship (Decided, Jump Lab). Branch `phase-2`, from `phase-1`.
+
+### Plan (phase 2, first part)
+
+A Jump Lab page that works with no account: pick a clip on the phone, check its real frame rate (under 60 gets the pop-up, and the numbers are marked rough), choose up to ten seconds around the jump, tap yourself, track the body frame by frame on the phone, replay slowly or frame by frame with the skeleton on or off, see the turn count as a range marked "being tested", label the jump and the outcome (landed, two-footed, stepped out, under-rotated, popped, fell), and save it to a history kept on the phone. Later parts: the milestone card, the ghost of your best, the practice log and tonight's plan.
+
+The tracking files are copied from the test (`@mediapipe/tasks-vision` 1.2.3 and `pose_landmarker_full.task`) into `public/vendor/`. A test pins each file's SHA-256, so a changed file fails CI, and the page checks the model's SHA-256 before using it, so a changed model is refused on the phone too.
+
+### What could a stranger do with this?
+
+- **See someone's clips or history?** No. Nothing is sent anywhere: there is no upload, and clips, points and history stay in that phone's browser storage. Someone holding the unlocked phone can see them, as with Photos; a clip is kept only if the skater chooses, and there is a way to delete everything.
+- **Send a booby-trapped video?** The page never reads the video's bytes itself; the phone's own video player does. A file's name is never put into the page as HTML.
+- **Change the tracking files?** Only by changing our repository or hosting. CI fails if a file's hash changes, and the phone refuses a model whose hash doesn't match.
+- **Use the wider security policy?** `'wasm-unsafe-eval'` lets the page compile WebAssembly. Scripts still come only from our site, nothing inline, no `eval` of text, and the page still can't connect anywhere else, so a clip can't leave the phone even by mistake.
+- **Get a wrong verdict about their jump?** The turn count is a range marked "being tested", Jump Lab never says "under-rotated" itself, and anything not measured says "not measured yet".
+
+The security policy change gets its own review before this part is called done.
