@@ -18,7 +18,7 @@
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
       <h1>Jump Lab</h1>
       <p>Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. Your clip never leaves your phone.</p>
-      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab" aria-current="page">Jump Lab</a></nav>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab" aria-current="page">Jump Lab</a><a href="/practice">Practice log</a></nav>
     </div>
   </header>
 
@@ -65,6 +65,10 @@
         </div>
         <button type="button" class="chip" id="replay-bones" aria-pressed="true">Skeleton</button>
       </div>
+      <label class="field"><span>Ghost</span>
+        <select id="ghost-pick"><option value="">None</option></select>
+      </label>
+      <p class="note" id="ghost-note">Lay one of your saved jumps over this one, in gold, lined up at takeoff. Save a jump first and it appears here.</p>
       <p class="note" id="replay-frame"></p>
     </section>
 
@@ -123,6 +127,21 @@
       <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>
       <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this phone</button></div>
     </section>
+
+    <dialog id="card-dialog" aria-labelledby="card-title">
+      <form method="dialog" class="stack">
+        <h2 id="card-title">Your milestone card</h2>
+        <canvas id="card-canvas" class="cardpic" width="1080" height="1350"></canvas>
+        <label class="check"><input type="checkbox" id="card-photo"> Show the video picture</label>
+        <p class="note" id="card-photo-note">Without it, the card shows only your skeleton, so nobody else can be in it. With it, check that no one else is in the picture before you share it.</p>
+        <label class="check"><input type="checkbox" id="card-date"> Add the date</label>
+        <p class="note" id="card-msg" aria-live="polite"></p>
+        <div class="cluster">
+          <button type="button" class="btn" id="card-save">Save picture</button>
+          <button value="close" class="btn btn--plain">Close</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="rate-dialog" aria-labelledby="rate-title">
       <form method="dialog" class="stack">

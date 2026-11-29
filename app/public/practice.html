@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: practice log</title>
+  <meta name="description" content="Plan tonight's skills before you skate, and log how they went after. Everything stays on this phone.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/practice.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1>Practice log</h1>
+      <p>Plan tonight's skills before you skate, and log how they went after. Everything stays on this phone.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice" aria-current="page">Practice log</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="card stack" aria-labelledby="h-plan">
+      <h2 id="h-plan">Tonight's plan</h2>
+      <label class="field"><span>Ice time</span>
+        <select id="booked">
+          <option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option>
+          <option value="75">1 hour 15</option><option value="90">1 hour 30</option><option value="120">2 hours</option>
+        </select>
+      </label>
+      <div id="plan-list" class="stack"></div>
+      <details class="adder" id="adder">
+        <summary class="btn btn--plain btn--small">Add skills</summary>
+        <div class="stack">
+          <label class="field"><span>Level</span><select id="add-level"></select></label>
+          <div id="add-list" class="stack"></div>
+        </div>
+      </details>
+      <div class="cluster">
+        <button type="button" class="btn btn--plain btn--small" id="plan-print">Print or save the plan</button>
+        <button type="button" class="btn btn--plain btn--small" id="plan-clear">Clear the plan</button>
+      </div>
+      <p class="note">A target is optional: "land 6 of 10" for a jump, a star rating for anything else.</p>
+    </section>
+
+    <section class="card stack" aria-labelledby="h-log">
+      <h2 id="h-log">After skating: log tonight</h2>
+      <p class="note">No phone on the ice. Fill this in after you skate.</p>
+      <div class="field-row">
+        <label class="field"><span>Date</span><input type="date" id="log-date"></label>
+        <label class="field"><span>Minutes on the ice</span><input type="number" id="log-minutes" min="0" max="600" inputmode="numeric"></label>
+      </div>
+      <div id="log-list" class="stack"></div>
+      <label class="field"><span>Note on the session (optional)</span><input type="text" id="log-note" maxlength="1000" autocomplete="off"></label>
+      <p class="note" id="log-msg" aria-live="polite"></p>
+      <div class="cluster"><button type="button" class="btn" id="log-save">Save tonight's session</button></div>
+    </section>
+
+    <section class="stack" aria-labelledby="h-sessions">
+      <h2 id="h-sessions">Your sessions</h2>
+      <div id="sessions" class="stack"></div>
+    </section>
+
+    <section class="stack" aria-labelledby="h-skills">
+      <h2 id="h-skills">Your skills</h2>
+      <div id="skills" class="stack"></div>
+    </section>
+
+    <section class="card stack" aria-labelledby="h-data">
+      <h2 id="h-data">Your practice log</h2>
+      <p class="note">It is kept in this browser on this phone only. Download it as a spreadsheet to keep a copy or show your coach.</p>
+      <div class="cluster">
+        <button type="button" class="btn btn--small" id="csv">Download as a spreadsheet</button>
+        <button type="button" class="btn btn--plain btn--small" id="wipe">Delete everything in the practice log</button>
+      </div>
+      <p class="note" id="data-msg" aria-live="polite"></p>
+    </section>
+
+    <section id="print-sheet" class="print-only" aria-hidden="true"></section>
+  </main>
+
+  <footer>
+    <p>Skill lists: Learn to Skate USA levels, as listed by MySkate from a published summary. Follow your own coach on how and when to work on each skill.</p>
+  </footer>
+</body>
+</html>

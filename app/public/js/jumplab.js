@@ -6,6 +6,9 @@ import { readTiming } from "./jump/container.js";
 import { countJump, skaterShare, turnsText } from "./jump/turns.js";
 import { saveJump, listJumps, deleteJump, deleteAll, keepStorage } from "./jump/history.js";
 import { createStatus } from "./jump/status.js";
+import { drawSkeleton, bodyFrame, steadyTorso, placeGhost, drawCard, saveCard } from "./jump/draw.js";
+import { getClip } from "./jump/history.js";
+import { bestOfEach } from "./jump/best.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");
@@ -34,9 +37,7 @@ function fit(canvas) {
   return canvas.getContext("2d");
 }
 
-let CONNECTIONS = null; // filled in once the tracker loads
-
-function drawFrame(canvas, { person = null, others = [], label = "" } = {}) {
+function drawFrame(canvas, { person = null, ghost = null, others = [], label = "" } = {}) {
   const g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
   g.drawImage(video, 0, 0, W, H);
   const lw = Math.max(2, W / 220);
@@ -47,26 +48,9 @@ function drawFrame(canvas, { person = null, others = [], label = "" } = {}) {
     g.strokeRect(o.box[0] * W - 6, o.box[1] * H - 6, (o.box[2] - o.box[0]) * W + 12, (o.box[3] - o.box[1]) * H + 12);
     g.setLineDash([]);
   }
-  if (person && CONNECTIONS) {
-    g.lineWidth = lw * 1.4;
-    g.strokeStyle = "#7fd0ff";
-    for (const { start, end } of CONNECTIONS) {
-      if (start < 11 || end < 11) continue;
-      const a = person[start], b = person[end];
-      if (a[2] < 0.3 || b[2] < 0.3) continue;
-      g.beginPath();
-      g.moveTo(a[0] * W, a[1] * H);
-      g.lineTo(b[0] * W, b[1] * H);
-      g.stroke();
-    }
-    person.forEach((k, n) => {
-      if (n < 11 || k[2] < 0.3) return;
-      g.fillStyle = n % 2 ? "#ffd36b" : "#ffffff";
-      g.beginPath();
-      g.arc(k[0] * W, k[1] * H, lw * 1.8, 0, Math.PI * 2);
-      g.fill();
-    });
-  }
+  const map = ([x, y]) => [x * W, y * H];
+  if (ghost) drawSkeleton(g, ghost, map, { color: "rgba(244, 192, 78, 0.85)", joint: false, width: lw * 1.6 });
+  if (person) drawSkeleton(g, person, map, { width: lw * 1.4 });
   if (label) {
     g.font = `600 ${Math.round(W / 26)}px system-ui, sans-serif`;
     const pad = W / 60, th = W / 18;
@@ -231,7 +215,6 @@ async function startWho() {
   status.start("Getting body tracking ready…", { slowAfterMs: 45000, retry: startWho, cancel: chooseAnother });
   try {
     const tracker = await import("./jump/tracker.js");
-    CONNECTIONS = tracker.CONNECTIONS;
     await tracker.loadTracker({
       onProgress: (done, total) => {
         status.say(done < total ? "Downloading body tracking. Only the first time: your phone keeps it." : "Starting body tracking…");
@@ -317,15 +300,30 @@ async function showReplay(i) {
   paintReplay(state.at);
 }
 
+/* The ghost's points for frame i: its frame at the same time after takeoff, placed on the skater's hips at the skater's size. */
+let lastBody = null;
+function ghostAt(i, f) {
+  const gh = state.ghost;
+  if (!gh) return null;
+  const d = state.data, start = state.result ? state.result.from : state.from;
+  const k = Math.round(((i - start) * gh.fps) / state.fps), gp = gh.frames[gh.airFrom + k];
+  if (f && f.p) lastBody = bodyFrame(f.p, d.w, d.h);
+  if (!gp || !lastBody || !state.torso) return null;
+  return placeGhost(gp, { w: gh.w, h: gh.h, torso: gh.torso }, { hx: lastBody.hx, hy: lastBody.hy, torso: state.torso, w: d.w, h: d.h });
+}
+
 function paintReplay(i) {
   const f = frameAt(i), r = state.result;
   const inAir = r && i >= r.from && i <= r.to;
-  drawFrame($("replay-canvas"), { person: state.bones && f ? f.p : null, label: `${((i + 0.5) / state.fps).toFixed(2)} s${inAir ? "  in the air" : ""}` });
+  drawFrame($("replay-canvas"), { person: state.bones && f ? f.p : null, ghost: ghostAt(i, f), label: `${((i + 0.5) / state.fps).toFixed(2)} s${inAir ? "  in the air" : ""}` });
   $("replay-frame").textContent = `Frame ${i - state.from + 1} of ${state.to - state.from}${f && f.p ? "" : ". No body found in this frame"}.`;
 }
 
 function startReplay() {
   show("step-replay");
+  state.torso = steadyTorso(state.data.frames.map((f) => f.p), state.data.w, state.data.h);
+  lastBody = null;
+  fillGhosts();
   fit($("replay-canvas"));
   const slider = $("replay-at");
   slider.min = state.from;
@@ -437,13 +435,114 @@ $("save-form").addEventListener("submit", async (e) => {
     },
     points: { w: d.w, h: d.h, fps: d.fps, from: d.from, frames: d.frames.map((f) => f.p) },
   };
+  const firstLanded = outcome === "landed" && !historyCache.some((j) => j.jump === jump && j.level === level && j.outcome === "landed");
   try {
-    await saveJump(record, $("save-clip").checked ? state.file : null);
+    const id = await saveJump(record, $("save-clip").checked ? state.file : null);
     keepStorage();
-    $("save-msg").textContent = "Saved on this phone.";
-    renderHistory();
+    $("save-msg").textContent = firstLanded ? "Saved on this phone. Your first landed one: here's its card." : "Saved on this phone.";
+    await renderHistory();
+    if (firstLanded) openCard({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
   } catch (err) {
     $("save-msg").textContent = "It couldn't be saved: " + err.message;
+  }
+});
+
+/* ---------- the ghost: your best of each jump ---------- */
+
+const nameOf = (j) => (j.jump === "waltz" ? JUMPS.waltz : `${LEVELS[j.level]} ${JUMPS[j.jump].toLowerCase()}`);
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+let historyCache = [];
+function fillGhosts() {
+  const pick = $("ghost-pick"), keep = pick.value;
+  pick.replaceChildren(el("option", null, "None"));
+  pick.firstChild.value = "";
+  for (const j of bestOfEach(historyCache)) {
+    const o = el("option", null, `Your best ${nameOf(j).toLowerCase()} (${OUTCOMES[j.outcome].toLowerCase()})`);
+    o.value = String(j.id);
+    pick.append(o);
+  }
+  pick.value = [...pick.options].some((o) => o.value === keep) ? keep : "";
+  pick.disabled = pick.options.length < 2;
+}
+
+$("ghost-pick").addEventListener("change", () => {
+  const j = historyCache.find((x) => String(x.id) === $("ghost-pick").value);
+  state.ghost = null;
+  if (j) {
+    const pts = j.points, frames = pts.frames.map((p, k) => ({ i: pts.from + k, p }));
+    const r = countJump(frames, pts);
+    state.ghost = { w: pts.w, h: pts.h, fps: pts.fps, frames: pts.frames, airFrom: r ? r.from - pts.from : 0, torso: steadyTorso(pts.frames, pts.w, pts.h) };
+    $("ghost-note").textContent = `Gold: your best ${nameOf(j).toLowerCase()}, lined up at takeoff and sized to you.${r ? "" : " Its takeoff wasn't found, so it starts at its first frame."}`;
+  } else $("ghost-note").textContent = "Lay one of your saved jumps over this one, in gold, lined up at takeoff.";
+  if (state.data) paintReplay(state.at);
+});
+
+/* ---------- the milestone card ---------- */
+
+let cardFor = null;
+async function openCard(j, { liveClip = false } = {}) {
+  cardFor = { j, liveClip };
+  $("card-photo").checked = false;
+  $("card-date").checked = false;
+  $("card-msg").textContent = "";
+  /* The video picture is offered only when the clip is here: the one just tracked, or one kept on the phone. */
+  const canPhoto = liveClip || j.hasClip;
+  $("card-photo").disabled = !canPhoto;
+  $("card-photo-note").textContent = canPhoto
+    ? "Without it, the card shows only your skeleton, so nobody else can be in it. With it, check that no one else is in the picture before you share it."
+    : "The clip wasn't kept on this phone, so the card shows your skeleton.";
+  await renderCard();
+  $("card-dialog").showModal();
+}
+
+/* A picture of the clip at frame `abs`, from the clip just tracked or a kept one. */
+async function framePicture(j, abs, liveClip) {
+  const fps = j.points.fps;
+  if (liveClip) {
+    await seekTo((abs + 0.5) / fps);
+    return video;
+  }
+  const blob = await getClip(j.id);
+  if (!blob) return null;
+  const v = document.createElement("video");
+  v.muted = true;
+  v.playsInline = true;
+  v.className = "offstage";
+  document.body.append(v);
+  v.src = URL.createObjectURL(blob);
+  await new Promise((resolve) => ((v.onloadedmetadata = resolve), setTimeout(resolve, 8000)));
+  await Promise.race([v.play().catch(() => {}), wait(2000)]);
+  v.pause();
+  await new Promise((resolve) => ((v.onseeked = resolve), (v.currentTime = (abs + 0.5) / fps), setTimeout(resolve, 2000)));
+  setTimeout(() => (URL.revokeObjectURL(v.src), v.remove()), 15000);
+  return v;
+}
+
+async function renderCard() {
+  const { j, liveClip } = cardFor, pts = j.points;
+  const frames = pts.frames, all = frames.map((p, k) => ({ i: pts.from + k, p }));
+  const r = countJump(all, pts);
+  let peak = r ? Math.round((r.from + r.to) / 2) - pts.from : Math.floor(frames.length / 2);
+  while (peak > 0 && !frames[peak]) peak--;
+  const photo = $("card-photo").checked ? await framePicture(j, pts.from + peak, liveClip) : null;
+  const m = j.measured;
+  drawCard($("card-canvas"), {
+    title: cap(nameOf(j)),
+    /* Jump Lab's count only goes on the card when it agrees with the jump the skater named: a card shouldn't argue. */
+    line: m.turnsLow != null && m.turnsLow <= j.tried && j.tried <= m.turnsHigh && m.clear !== false && !m.rough ? `Jump Lab counted ${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns` : "",
+    frames, w: pts.w, h: pts.h, peak, photo,
+    date: $("card-date").checked ? new Date(j.savedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : null,
+  });
+}
+$("card-photo").addEventListener("change", renderCard);
+$("card-date").addEventListener("change", renderCard);
+$("card-save").addEventListener("click", async () => {
+  try {
+    const how = await saveCard($("card-canvas"), `skate-lodge-${cardFor.j.jump}-first-landed`);
+    $("card-msg").textContent = how === "shared" ? "Saved." : how === "downloaded" ? "Saved to your downloads." : "";
+  } catch (err) {
+    $("card-msg").textContent = err.message;
   }
 });
 
@@ -456,21 +555,30 @@ async function renderHistory() {
     box.replaceChildren(el("p", "note", "This browser isn't letting Jump Lab keep a history (a private window does this)."));
     return;
   }
+  historyCache = jumps;
+  if (state.data) fillGhosts();
   show("history-clear", jumps.length > 0);
   if (!jumps.length) return box.replaceChildren(el("p", "note", "Nothing saved yet."));
   box.replaceChildren(...jumps.map((j) => {
     const item = el("article", "jumprow");
-    const name = j.jump === "waltz" ? JUMPS.waltz : `${LEVELS[j.level]} ${JUMPS[j.jump].toLowerCase()}`;
-    item.append(el("h3", null, name));
+    item.append(el("h3", null, cap(nameOf(j))));
     const when = new Date(j.savedAt).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     item.append(el("p", "dim", `${OUTCOMES[j.outcome]} · ${when}`));
     const m = j.measured;
     item.append(el("p", "note", m.turnsLow != null ? `Jump Lab counted between ${turnsText(m.turnsLow)} and ${turnsText(m.turnsHigh)} turns${m.rough || m.clear === false ? " (rough)" : ""}. Tried: ${turnsText(j.tried)}.` : "Jump Lab found no jump in this clip."));
     if (j.note) item.append(el("p", null, j.note));
+    const acts = el("div", "acts");
+    if (j.outcome === "landed" && j.points?.frames?.some(Boolean)) {
+      const card = el("button", "btn btn--plain btn--small", "Milestone card");
+      card.type = "button";
+      card.addEventListener("click", () => openCard(j));
+      acts.append(card);
+    }
     const del = el("button", "btn btn--plain btn--small", "Delete");
     del.type = "button";
     del.addEventListener("click", async () => { await deleteJump(j.id); renderHistory(); });
-    item.append(del);
+    acts.append(del);
+    item.append(acts);
     return item;
   }));
 }

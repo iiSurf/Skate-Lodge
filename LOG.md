@@ -837,3 +837,19 @@ The owner chose "Finish Phase 2". Left in it: the ghost of your best, the milest
 - **Learn where or when someone skated from a shared card?** The card shows no rink, time or username unless the skater adds the date, and the video picture is off by default. A picture made on the canvas carries no location data, unlike the clip it came from.
 - **Put something in the page through a note or a skill name?** Notes and skill names are written as text, never as HTML, and stored data is cleaned with length and number limits every time it is loaded, as MySkate does.
 - **Change the skill lists?** Only by changing our site; the page reads them from our own address.
+
+### The ghost, the milestone card and the practice log, built (same day)
+
+What changed (branch `phase-2`):
+
+- `public/js/jump/draw.js` (new): drawing the skeleton (its own list of body lines, so drawing works without loading body tracking), placing a ghost on the skater's hips at the skater's torso size, drawing the milestone card (1080 by 1350), and saving it through the share sheet or as a download.
+- `public/js/jump/best.js` (new): your best saved jump of each kind for the ghost: landed first, then a clear count closest to what you tried, then the newest.
+- Jump Lab: a "Ghost" menu in the replay; the milestone card opens by itself after your first landed jump of a kind, and any landed jump in "Your jumps" has a "Milestone card" button. The card shows Jump Lab's count only when it agrees with the jump you named (a celebration card shouldn't argue with you). The video picture and the date are off until turned on; without the video picture the card shows only the skeleton, so nobody else can be in it. A kept clip is read back from the phone for the picture.
+- `public/data/skills/` (new): the Learn to Skate USA lists (Basic Skills, Pre-Free Skate and Free Skate, Adult; 124 skills in 19 levels), copied from MySkate's catalog with a `federation` field added, and their source and checked date kept.
+- `public/practice.html`, `public/js/practice.js`, `public/js/practice/log.js`, `public/js/practice/skills.js` (new): tonight's plan (ice time, skills by level, an optional target on each, up and down, print or save as a sheet holding skills and targets only); after skating, the six outcomes counted for each jump and 1 to 5 stars for anything else, with notes, whether each target was met, minutes and the date; "Your sessions", "Your skills" (landed rate, last rating, targets met); the spreadsheet download; and "delete everything". Kept in localStorage and cleaned on every read with MySkate's limits; a damaged store is set aside rather than lost. The draft log for tonight survives a reload.
+- "Practice log" is linked from all three pages.
+- Tests: `tests/practice.test.js` (cleaning, targets including "7 of 12 is not 6 of 10", a session from the plan, stats, spreadsheet cells that can't run a formula even after spaces or as a full-width ＝, the CSV rows, the skill lists' federation field and unique ids, and the ghost's pick). 101 tests: 94 pass, 7 skip.
+
+Checked in the in-app browser at iPhone width: a waltz jump with "land 3 of 5" and a spin with "3 stars" planned, logged (3 landed, 1 fell, 1 popped; 4 stars), saved: "Targets met: 2 of 2", the session and skill stats shown, the plan kept for next time, and a note with HTML in it shown as text. In Jump Lab: a first landed jump opened its card; the card with the skeleton only, then with the video picture from the kept clip and the date; the ghost drawn in gold on the next clip, lined up at takeoff. No sideways scrolling. The test entries were deleted afterwards.
+
+Not verified: saving the card on an iPhone (the share sheet's Save Image, which phase 2's "done when" asks for); printing the plan; the spreadsheet opening in Numbers or Excel. The card's look has not been approved by the owner yet (`CLAUDE.md`: looks are approved from a picture).

@@ -163,7 +163,35 @@ video.measuring { position: static; width: 160px; height: auto; opacity: 1; bord
 .spinner { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.3); border-top-color: var(--gold-fill); animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 body:has(.status:not([hidden])) { padding-bottom: 160px; }
+.cardpic { width: min(100%, 360px); height: auto; aspect-ratio: 1080 / 1350; border-radius: 12px; justify-self: center; }
+.jumprow .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .jumprow { background: #fff; border: 1.5px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; justify-items: start; }
+
+/* ---------- practice log ---------- */
+.planrow, .logrow { background: #fff; border: 1.5px solid var(--line); border-radius: var(--r); padding: 12px; display: grid; gap: 10px; }
+.planrow-head { display: flex; justify-content: space-between; gap: 10px; align-items: start; flex-wrap: wrap; }
+.stack0 { display: grid; gap: 2px; }
+.target { gap: 6px; }
+.target select, .lognote, .field input[type="date"], .field input[type="number"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+.num { width: 4.2em; font: inherit; min-height: 44px; padding: 8px; border: 1.5px solid var(--line); border-radius: 12px; text-align: center; }
+.lognote { width: 100%; }
+.adder > summary { list-style: none; cursor: pointer; justify-self: start; display: inline-flex; }
+.adder > summary::-webkit-details-marker { display: none; }
+.adder[open] > summary { margin-bottom: 10px; }
+.addrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+.tries { display: grid; gap: 6px; }
+.tryline { display: grid; grid-template-columns: 1fr 44px 3ch 44px; align-items: center; gap: 8px; }
+.tryline .btn { padding: 0; min-width: 44px; }
+.count { text-align: center; font-weight: 800; font-size: 1.15rem; }
+.skillrow { display: grid; gap: 2px; padding: 10px 12px; background: #fff; border: 1.5px solid var(--line-soft); border-radius: 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.print-only { display: none; }
+@media print {
+  body > *:not(main), main > *:not(#print-sheet), .status { display: none !important; }
+  #print-sheet { display: block !important; color: #000; }
+  #print-sheet h2 { font-size: 22pt; margin-bottom: 12pt; }
+  #print-sheet li { font-size: 14pt; margin: 6pt 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

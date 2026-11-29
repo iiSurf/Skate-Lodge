@@ -1,0 +1,158 @@
+/* The practice log's rules, with no page or storage in them, so they can be tested: cleaning what is stored, tonight's plan
+   and its targets, a logged session, the stats, and the spreadsheet download. Ported from MySkate (Artifact 2), with the six
+   outcomes and plan targets decided for Skate Lodge (ROADMAP.md, "Refinements learned from other apps"). */
+
+export const OUTCOMES = ["landed", "two-footed", "stepped-out", "under-rotated", "popped", "fell"];
+export const OUTCOME_NAMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };
+export const STAR_NAMES = ["", "Just trying", "Rough", "Getting there", "Solid", "Consistent"];
+
+const LIMIT = { id: 80, skillId: 120, note: 500, sessionNote: 1000, planItems: 30, entries: 60, sessions: 2000, tries: 999 };
+
+const str = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, max) : "");
+const int = (v, lo, hi, dflt) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
+const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T12:00:00Z"));
+const isStamp = (v) => typeof v === "string" && v.length <= 40 && !Number.isNaN(Date.parse(v));
+
+export const emptyLog = () => ({ schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [] });
+
+/* A target is either "land L of N" (jumps) or "at least S stars" (anything else), or nothing. */
+function cleanTarget(t) {
+  if (!t || typeof t !== "object") return null;
+  if ("of" in t) {
+    const of = int(t.of, 1, 99, 0), landed = int(t.landed, 0, of, 0);
+    return of && landed ? { landed, of } : null;
+  }
+  if ("stars" in t) {
+    const stars = int(t.stars, 1, 5, 0);
+    return stars ? { stars } : null;
+  }
+  return null;
+}
+
+function cleanTries(t) {
+  if (!t || typeof t !== "object") return null;
+  const out = {};
+  for (const k of OUTCOMES) out[k] = int(t[k], 0, LIMIT.tries, 0);
+  return out;
+}
+
+function cleanEntry(e) {
+  if (!e || typeof e !== "object") return null;
+  const skillId = str(e.skillId, LIMIT.skillId);
+  if (!skillId) return null;
+  return { skillId, tries: cleanTries(e.tries), stars: int(e.stars, 0, 5, 0), target: cleanTarget(e.target), note: str(e.note, LIMIT.note) };
+}
+
+function cleanSession(s) {
+  if (!s || typeof s !== "object") return null;
+  const id = str(s.id, LIMIT.id);
+  if (!id || !isDay(s.date)) return null;
+  return {
+    id, date: s.date, savedAt: isStamp(s.savedAt) ? new Date(s.savedAt).toISOString() : `${s.date}T12:00:00.000Z`,
+    minutes: int(s.minutes, 0, 600, 0),
+    entries: (Array.isArray(s.entries) ? s.entries : []).map(cleanEntry).filter(Boolean).slice(0, LIMIT.entries),
+    note: str(s.note, LIMIT.sessionNote),
+  };
+}
+
+/* Everything read back from the phone goes through here first, every time, so a damaged or edited store can't put
+   anything unexpected on the page. Unknown fields are dropped. */
+export function cleanLog(raw) {
+  const log = emptyLog();
+  if (!raw || typeof raw !== "object" || raw.schema !== 1) return log;
+  const plan = raw.plan && typeof raw.plan === "object" ? raw.plan : {};
+  log.plan.bookedMin = int(plan.bookedMin, 5, 300, 60);
+  const seen = new Set();
+  for (const it of Array.isArray(plan.items) ? plan.items : []) {
+    const skillId = str(it && it.skillId, LIMIT.skillId);
+    if (!skillId || seen.has(skillId) || log.plan.items.length >= LIMIT.planItems) continue;
+    seen.add(skillId);
+    log.plan.items.push({ skillId, target: cleanTarget(it.target) });
+  }
+  const ids = new Set();
+  for (const s of (Array.isArray(raw.sessions) ? raw.sessions : []).map(cleanSession)) {
+    if (!s || ids.has(s.id) || log.sessions.length >= LIMIT.sessions) continue;
+    ids.add(s.id);
+    log.sessions.push(s);
+  }
+  log.sessions.sort((a, b) => (a.savedAt < b.savedAt ? -1 : 1));
+  return log;
+}
+
+export const totalTries = (tries) => (tries ? OUTCOMES.reduce((n, k) => n + tries[k], 0) : 0);
+
+/* Whether an entry met its target. "Land 6 of 10" is met when at least 6 landed and at least 6 in every 10 tries landed
+   (so 7 of 12 is not quite, 7 of 10 is). Stars are met at or above the target. Null when there is no target or no tries. */
+export function targetMet(entry) {
+  const t = entry.target;
+  if (!t) return null;
+  if ("of" in t) {
+    const total = totalTries(entry.tries);
+    if (!total) return null;
+    const landed = entry.tries.landed;
+    return landed >= t.landed && landed * t.of >= t.landed * total;
+  }
+  return entry.stars ? entry.stars >= t.stars : null;
+}
+
+export const targetText = (t) => (!t ? "" : "of" in t ? `land ${t.landed} of ${t.of}` : `${t.stars} stars or more (${STAR_NAMES[t.stars]})`);
+
+/* A new session from tonight's plan: one empty line per planned skill, carrying its target. */
+export function sessionFromPlan(plan, isJump, { id, date, now = new Date() }) {
+  return {
+    id, date, savedAt: now.toISOString(), minutes: plan.bookedMin, note: "",
+    entries: plan.items.map((it) => ({ skillId: it.skillId, tries: isJump(it.skillId) ? Object.fromEntries(OUTCOMES.map((k) => [k, 0])) : null, stars: 0, target: it.target, note: "" })),
+  };
+}
+
+/* Only lines with something in them are kept when a session is saved. */
+export const keepFilled = (session) => ({ ...session, entries: session.entries.filter((e) => totalTries(e.tries) > 0 || e.stars > 0 || e.note.trim()) });
+
+/* Per skill, across every session: tries by outcome, how many sessions, the last stars given, and targets met. */
+export function skillStats(sessions) {
+  const by = new Map();
+  for (const s of sessions) {
+    for (const e of s.entries) {
+      const st = by.get(e.skillId) || { skillId: e.skillId, sessions: 0, tries: Object.fromEntries(OUTCOMES.map((k) => [k, 0])), lastStars: 0, met: 0, targets: 0, lastDate: "" };
+      st.sessions++;
+      if (e.tries) for (const k of OUTCOMES) st.tries[k] += e.tries[k];
+      if (e.stars) st.lastStars = e.stars;
+      const m = targetMet(e);
+      if (m !== null) (st.targets++, m && st.met++);
+      st.lastDate = s.date;
+      by.set(e.skillId, st);
+    }
+  }
+  return [...by.values()];
+}
+
+export const landedPercent = (tries) => {
+  const total = totalTries(tries);
+  return total ? Math.round((100 * tries.landed) / total) : null;
+};
+
+/* A spreadsheet cell that can't run anything when the file is opened: anything that starts like a formula (=, +, -, @, a
+   tab or a return, also after spaces, and the full-width ＝) gets a leading apostrophe; then it is quoted if it needs to be. */
+export function safeCell(v) {
+  let text = String(v ?? "");
+  if (/^[\s　]*[=＝+\-@\t\r]/.test(text)) text = "'" + text;
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/* The whole log as a spreadsheet (CSV), one row per skill per session. `skill(id)` gives { name, level, list, cat }. */
+export function toCSV(log, skill) {
+  const head = ["date", "minutes_on_ice", "list", "level", "skill", "type", ...OUTCOMES.map((k) => k.replace(/-/g, "_")), "tries", "stars", "target", "target_met", "note", "session_note"];
+  const rows = [head.join(",")];
+  for (const s of log.sessions) {
+    for (const e of s.entries) {
+      const k = skill(e.skillId) || {};
+      const met = targetMet(e);
+      rows.push([
+        s.date, s.minutes, k.list || "", k.level || "", k.name || e.skillId, k.cat || "",
+        ...OUTCOMES.map((o) => (e.tries ? e.tries[o] : "")), e.tries ? totalTries(e.tries) : "", e.stars || "",
+        targetText(e.target), met === null ? "" : met ? "yes" : "no", e.note, s.note,
+      ].map(safeCell).join(","));
+    }
+  }
+  return "﻿" + rows.join("\r\n") + "\r\n";
+}

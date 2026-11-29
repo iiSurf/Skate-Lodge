@@ -1,0 +1,24 @@
+{
+ "schema": 1,
+ "note": "Skill and level lists, one file per program, each with its federation. Only Learn to Skate USA is filled in (ROADMAP.md, Decided). Copied from MySkate's catalog (Artifact 2), which records where each list came from and when it was checked.",
+ "lists": [
+  {
+   "id": "lts-basic",
+   "file": "lts-basic.json",
+   "federation": "Learn to Skate USA",
+   "program": "Basic Skills"
+  },
+  {
+   "id": "lts-freeskate",
+   "file": "lts-freeskate.json",
+   "federation": "Learn to Skate USA",
+   "program": "Pre-Free Skate and Free Skate"
+  },
+  {
+   "id": "lts-adult",
+   "file": "lts-adult.json",
+   "federation": "Learn to Skate USA",
+   "program": "Adult"
+  }
+ ]
+}

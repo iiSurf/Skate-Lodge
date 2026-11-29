@@ -1,0 +1,121 @@
+/* The practice log's rules (public/js/practice/log.js), the skill lists (public/data/skills/), and Jump Lab's ghost pick. */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { cleanLog, emptyLog, targetMet, targetText, sessionFromPlan, keepFilled, skillStats, landedPercent, safeCell, toCSV, totalTries, OUTCOMES } from "../public/js/practice/log.js";
+import { buildSkills } from "../public/js/practice/skills.js";
+import { bestOfEach } from "../public/js/jump/best.js";
+
+const tries = (o = {}) => Object.fromEntries(OUTCOMES.map((k) => [k, o[k] || 0]));
+
+test("a stored log is cleaned every time: limits, unknown fields and bad values", () => {
+  const raw = {
+    schema: 1,
+    evil: "<script>",
+    plan: { bookedMin: 9999, items: [{ skillId: "a", target: { landed: 15, of: 10 } }, { skillId: "a" }, { skillId: "" }, { skillId: "b", target: { stars: 9 } }] },
+    sessions: [
+      { id: "s1", date: "2026-11-29", minutes: 75, entries: [{ skillId: "a", tries: { landed: "3", fell: -2, extra: 5 }, stars: 7, note: "x".repeat(900) }] },
+      { id: "s1", date: "2026-11-30", entries: [] },
+      { id: "s2", date: "not a day" },
+      { id: "s3", date: "2026-11-28", savedAt: "2026-11-28T20:00:00Z", entries: "nope" },
+    ],
+  };
+  const log = cleanLog(raw);
+  assert.equal(log.evil, undefined);
+  assert.equal(log.plan.bookedMin, 300);
+  assert.deepEqual(log.plan.items, [{ skillId: "a", target: { landed: 10, of: 10 } }, { skillId: "b", target: { stars: 5 } }], "duplicates and empty ids dropped, targets clamped");
+  assert.deepEqual(log.sessions.map((s) => s.id), ["s3", "s1"], "a repeated id and a bad date are dropped, oldest first");
+  const e = log.sessions[1].entries[0];
+  assert.deepEqual(e.tries, tries({ landed: 3 }));
+  assert.equal(e.stars, 5);
+  assert.equal(e.note.length, 500);
+  assert.deepEqual(cleanLog(null), emptyLog());
+  assert.deepEqual(cleanLog({ schema: 2, sessions: [{ id: "x" }] }), emptyLog(), "a newer format is not guessed at");
+});
+
+test("'land 6 of 10' is met by 6 of 10 or 7 of 10, not by 7 of 12 or 5 of 6", () => {
+  const t = { landed: 6, of: 10 };
+  assert.equal(targetMet({ target: t, tries: tries({ landed: 6, fell: 4 }) }), true);
+  assert.equal(targetMet({ target: t, tries: tries({ landed: 7, popped: 3 }) }), true);
+  assert.equal(targetMet({ target: t, tries: tries({ landed: 7, fell: 5 }) }), false);
+  assert.equal(targetMet({ target: t, tries: tries({ landed: 5, fell: 1 }) }), false);
+  assert.equal(targetMet({ target: t, tries: tries() }), null, "no tries, no verdict");
+  assert.equal(targetMet({ target: { stars: 4 }, stars: 4 }), true);
+  assert.equal(targetMet({ target: { stars: 4 }, stars: 3 }), false);
+  assert.equal(targetMet({ target: null, stars: 5 }), null);
+  assert.equal(targetText(t), "land 6 of 10");
+});
+
+test("a session starts from tonight's plan and keeps only the lines with something in them", () => {
+  const plan = { bookedMin: 60, items: [{ skillId: "jump", target: { landed: 3, of: 5 } }, { skillId: "spin", target: null }, { skillId: "edge", target: null }] };
+  const s = sessionFromPlan(plan, (id) => id === "jump", { id: "x", date: "2026-11-29" });
+  assert.deepEqual(s.entries[0].tries, tries());
+  assert.equal(s.entries[1].tries, null);
+  s.entries[0].tries.landed = 2;
+  s.entries[1].stars = 3;
+  const kept = keepFilled(s);
+  assert.deepEqual(kept.entries.map((e) => e.skillId), ["jump", "spin"]);
+});
+
+test("stats add up tries, landed rates and targets met across sessions", () => {
+  const sessions = [
+    { date: "2026-11-27", entries: [{ skillId: "j", tries: tries({ landed: 3, fell: 1 }), stars: 0, target: { landed: 3, of: 4 }, note: "" }] },
+    { date: "2026-11-29", entries: [{ skillId: "j", tries: tries({ landed: 1, popped: 3 }), stars: 0, target: { landed: 3, of: 4 }, note: "" }, { skillId: "s", tries: null, stars: 4, target: null, note: "" }] },
+  ];
+  const st = Object.fromEntries(skillStats(sessions).map((x) => [x.skillId, x]));
+  assert.equal(totalTries(st.j.tries), 8);
+  assert.equal(landedPercent(st.j.tries), 50);
+  assert.equal(st.j.met, 1);
+  assert.equal(st.j.targets, 2);
+  assert.equal(st.s.lastStars, 4);
+  assert.equal(landedPercent(tries()), null);
+});
+
+test("spreadsheet cells can't run a formula, even with spaces in front", () => {
+  for (const evil of ["=HYPERLINK(\"http://x\",\"y\")", "+1", "-1+2", "@SUM(A1)", "\t=1", "  =1+1", "　=1", "＝1"]) {
+    assert.ok(safeCell(evil).replace(/^"/, "").startsWith("'"), JSON.stringify(evil));
+  }
+  assert.equal(safeCell("plain note"), "plain note");
+  assert.equal(safeCell('say "hi", ok'), '"say ""hi"", ok"');
+  assert.equal(safeCell(12), "12");
+});
+
+test("the spreadsheet has one row per skill per session, with outcomes, target and notes", () => {
+  const log = { sessions: [{ date: "2026-11-29", minutes: 60, note: "=cmd", entries: [{ skillId: "j", tries: tries({ landed: 6, fell: 4 }), stars: 0, target: { landed: 6, of: 10 }, note: "felt good" }] }] };
+  const csv = toCSV(log, () => ({ name: "Waltz jump", level: "Pre-Free Skate", list: "Pre-Free Skate and Free Skate", cat: "jumps" }));
+  const lines = csv.replace(/^﻿/, "").trim().split("\r\n");
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^date,minutes_on_ice,list,level,skill,type,landed,two_footed,stepped_out,under_rotated,popped,fell,tries,stars,target,target_met,note,session_note$/);
+  assert.equal(lines[1], "2026-11-29,60,Pre-Free Skate and Free Skate,Pre-Free Skate,Waltz jump,jumps,6,0,0,0,0,4,10,,land 6 of 10,yes,felt good,'=cmd");
+});
+
+test("the skill lists are data with a federation field, Learn to Skate USA only, with unique ids", () => {
+  const dir = new URL("../public/data/skills/", import.meta.url);
+  const index = JSON.parse(readFileSync(new URL("index.json", dir), "utf8"));
+  const lists = index.lists.map((l) => JSON.parse(readFileSync(new URL(l.file, dir), "utf8")));
+  for (const l of lists) {
+    assert.equal(l.federation, "Learn to Skate USA", l.id);
+    assert.ok(l.source && l.checked, `${l.id} says where it came from`);
+  }
+  const { skills, levels } = buildSkills(lists);
+  const all = lists.flatMap((l) => l.levels.flatMap((v) => v.skills.map((s) => s.id)));
+  assert.equal(new Set(all).size, all.length, "every skill id is unique");
+  assert.equal(skills.size, all.length);
+  assert.ok(levels.some((l) => l.name === "Pre-Free Skate"), "the owner's level is there");
+  for (const s of skills.values()) assert.ok(["skills", "jumps", "spins"].includes(s.cat), s.id);
+});
+
+test("the ghost is your best of each jump: landed first, then the clearest count closest to what you tried", () => {
+  const pts = { frames: [[[0, 0, 1]]] };
+  const j = (id, jump, outcome, turns, clear, savedAt) => ({ id, jump, level: 1, tried: 1, outcome, savedAt, points: pts, measured: { turns, clear } });
+  const best = bestOfEach([
+    j(1, "salchow", "fell", 1.0, true, "2026-11-20"),
+    j(2, "salchow", "landed", 1.6, true, "2026-11-21"),
+    j(3, "salchow", "landed", 1.1, true, "2026-11-22"),
+    j(4, "salchow", "landed", 1.0, false, "2026-11-23"),
+    j(5, "loop", "popped", 0.5, true, "2026-11-24"),
+    { ...j(6, "flip", "landed", 1, true, "2026-11-25"), points: { frames: [null] } },
+  ]);
+  assert.deepEqual(best.map((x) => x.id).sort(), [3, 5], "salchow: the landed, clear one nearest 1 turn; loop: the only one; flip: no points, left out");
+});

@@ -1,0 +1,391 @@
+/* The practice log page: tonight's plan before skating, the log after, the history, and the spreadsheet download. Everything
+   is kept in this browser (localStorage) and cleaned every time it is read (practice/log.js). Nothing is sent anywhere. */
+
+import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, skillStats, landedPercent, totalTries, toCSV } from "./practice/log.js";
+import { loadSkills } from "./practice/skills.js";
+
+const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const button = (text, cls, onClick, label) => {
+  const b = el("button", cls, text);
+  b.type = "button";
+  if (label) b.setAttribute("aria-label", label);
+  b.addEventListener("click", onClick);
+  return b;
+};
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+/* ---------- storage ---------- */
+
+function read(key) {
+  try {
+    const text = localStorage.getItem(key);
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+function load() {
+  let raw = null;
+  try {
+    const text = localStorage.getItem(KEY);
+    if (text) raw = JSON.parse(text);
+  } catch {
+    /* A damaged store is kept aside, not lost, and the log starts fresh. */
+    try {
+      localStorage.setItem(KEY + ".damaged", localStorage.getItem(KEY));
+    } catch {}
+  }
+  return cleanLog(raw);
+}
+let storageOk = true;
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(log));
+    localStorage.setItem(DRAFT, JSON.stringify(draft));
+    storageOk = true;
+  } catch {
+    storageOk = false;
+  }
+}
+
+let log = load(), skills = null, draft = null;
+const skill = (id) => skills?.skills.get(id);
+const isJump = (id) => skill(id)?.cat === "jumps";
+
+/* Tonight's draft log follows the plan: lines for skills still in it are kept, new ones are added, removed ones go. */
+function syncDraft() {
+  const stored = draft || cleanLog({ schema: 1, sessions: [read(DRAFT)] }).sessions[0];
+  const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: stored?.date || today() });
+  if (stored) {
+    fresh.minutes = stored.minutes;
+    fresh.note = stored.note;
+    fresh.entries = fresh.entries.map((e) => {
+      const old = stored.entries.find((o) => o.skillId === e.skillId);
+      return old ? { ...old, target: e.target, tries: e.tries ? old.tries || e.tries : null } : e;
+    });
+  }
+  draft = fresh;
+}
+
+/* ---------- tonight's plan ---------- */
+
+function renderPlan() {
+  $("booked").value = String(log.plan.bookedMin);
+  const list = $("plan-list");
+  if (!log.plan.items.length) {
+    list.replaceChildren(el("p", "note", "Nothing planned yet. Add the skills you want to work on tonight."));
+    return;
+  }
+  list.replaceChildren(...log.plan.items.map((it, k) => {
+    const s = skill(it.skillId), row = el("article", "planrow");
+    const head = el("div", "planrow-head");
+    const name = el("div", "stack0");
+    name.append(el("strong", null, s ? s.name : it.skillId), el("span", "note", s ? `${s.level} · ${s.federation}` : "Not in the skill lists"));
+    const moves = el("div", "cluster");
+    moves.append(
+      button("↑", "btn btn--plain btn--small", () => move(k, -1), "Move up"),
+      button("↓", "btn btn--plain btn--small", () => move(k, 1), "Move down"),
+      button("Remove", "btn btn--plain btn--small", () => { log.plan.items.splice(k, 1); changed(); }),
+    );
+    head.append(name, moves);
+    row.append(head, targetEditor(it));
+    return row;
+  }));
+}
+
+function targetEditor(it) {
+  const box = el("div", "cluster target");
+  if (isJump(it.skillId)) {
+    box.append(el("span", "note", "Target: land"));
+    const landed = el("input"), of = el("input");
+    for (const [inp, val, label] of [[landed, it.target?.landed, "how many to land"], [of, it.target?.of, "out of how many tries"]]) {
+      inp.type = "number";
+      inp.min = "0";
+      inp.max = "99";
+      inp.inputMode = "numeric";
+      inp.className = "num";
+      inp.value = val ?? "";
+      inp.setAttribute("aria-label", label);
+    }
+    const set = () => {
+      const l = Math.round(+landed.value), o = Math.round(+of.value);
+      it.target = l > 0 && o >= l && o <= 99 ? { landed: l, of: o } : null;
+      changed(false);
+    };
+    landed.addEventListener("change", set);
+    of.addEventListener("change", set);
+    box.append(landed, el("span", "note", "of"), of);
+  } else {
+    const sel = el("select");
+    sel.setAttribute("aria-label", "Target rating");
+    sel.append(new Option("No target", ""));
+    for (let n = 1; n <= 5; n++) sel.append(new Option(`${"★".repeat(n)} ${STAR_NAMES[n]}`, String(n)));
+    sel.value = it.target?.stars ? String(it.target.stars) : "";
+    sel.addEventListener("change", () => {
+      it.target = sel.value ? { stars: +sel.value } : null;
+      changed(false);
+    });
+    box.append(el("span", "note", "Target:"), sel);
+  }
+  return box;
+}
+
+function move(k, by) {
+  const items = log.plan.items, j = k + by;
+  if (j < 0 || j >= items.length) return;
+  [items[k], items[j]] = [items[j], items[k]];
+  changed();
+}
+
+$("booked").addEventListener("change", () => {
+  log.plan.bookedMin = +$("booked").value;
+  if (draft) draft.minutes = log.plan.bookedMin;
+  changed();
+});
+
+function fillLevels() {
+  const sel = $("add-level");
+  sel.replaceChildren();
+  const groups = new Map();
+  for (const l of skills.levels) {
+    if (!groups.has(l.list)) groups.set(l.list, Object.assign(el("optgroup"), { label: `${l.federation}: ${l.list}` }));
+    groups.get(l.list).append(new Option(l.name, l.key));
+  }
+  sel.append(...groups.values());
+  const free = skills.levels.find((l) => l.name === "Pre-Free Skate");
+  if (free) sel.value = free.key;
+  renderAdder();
+}
+
+function renderAdder() {
+  const level = skills.levels.find((l) => l.key === $("add-level").value);
+  const box = $("add-list");
+  if (!level) return box.replaceChildren();
+  box.replaceChildren(...level.skillIds.map((id) => {
+    const s = skill(id), row = el("div", "addrow");
+    const planned = log.plan.items.some((it) => it.skillId === id);
+    row.append(el("span", null, s.name + (s.bonus ? " (optional)" : "")));
+    const b = button(planned ? "Added" : "Add", "btn btn--small" + (planned ? " btn--plain" : ""), () => {
+      if (planned || log.plan.items.length >= 30) return;
+      log.plan.items.push({ skillId: id, target: null });
+      changed();
+    });
+    b.disabled = planned;
+    row.append(b);
+    return row;
+  }));
+}
+$("add-level").addEventListener("change", renderAdder);
+
+$("plan-clear").addEventListener("click", () => {
+  if (!log.plan.items.length || !confirm("Clear tonight's plan?")) return;
+  log.plan.items = [];
+  changed();
+});
+
+/* The printed plan holds skills and targets only: never a rink, a session or a time (ROADMAP.md, Decided). */
+$("plan-print").addEventListener("click", () => {
+  const sheet = $("print-sheet");
+  sheet.replaceChildren(el("h2", null, "Practice plan"));
+  const ol = el("ol");
+  for (const it of log.plan.items) {
+    const s = skill(it.skillId);
+    ol.append(el("li", null, `${s ? s.name : it.skillId}${s ? ` (${s.level})` : ""}${it.target ? `: ${targetText(it.target)}` : ""}`));
+  }
+  sheet.append(ol);
+  window.print();
+});
+
+/* ---------- after skating ---------- */
+
+function renderLog() {
+  $("log-date").value = draft.date;
+  $("log-minutes").value = String(draft.minutes);
+  $("log-note").value = draft.note;
+  const list = $("log-list");
+  if (!draft.entries.length) {
+    list.replaceChildren(el("p", "note", "Add skills to tonight's plan first, then log them here after you skate."));
+    $("log-save").disabled = true;
+    return;
+  }
+  $("log-save").disabled = false;
+  list.replaceChildren(...draft.entries.map((e) => {
+    const s = skill(e.skillId), row = el("article", "logrow");
+    row.append(el("h3", null, s ? s.name : e.skillId));
+    if (e.tries) {
+      const grid = el("div", "tries");
+      for (const k of OUTCOMES) {
+        const line = el("div", "tryline");
+        const count = el("output", "count", String(e.tries[k]));
+        line.append(el("span", null, OUTCOME_NAMES[k]),
+          button("−", "btn btn--plain btn--small", () => { e.tries[k] = Math.max(0, e.tries[k] - 1); stepped(); }, `One fewer ${OUTCOME_NAMES[k].toLowerCase()}`),
+          count,
+          button("+", "btn btn--small", () => { e.tries[k] = Math.min(999, e.tries[k] + 1); stepped(); }, `One more ${OUTCOME_NAMES[k].toLowerCase()}`));
+        grid.append(line);
+      }
+      row.append(grid);
+    } else {
+      const stars = el("div", "cluster");
+      stars.setAttribute("role", "radiogroup");
+      stars.setAttribute("aria-label", "How it went");
+      for (let n = 1; n <= 5; n++) {
+        const b = button("★".repeat(n), "chip", () => { e.stars = e.stars === n ? 0 : n; stepped(); }, `${n} stars: ${STAR_NAMES[n]}`);
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(e.stars === n));
+        stars.append(b);
+      }
+      row.append(stars);
+    }
+    row.append(el("p", "note", summary(e)));
+    const note = el("input");
+    note.type = "text";
+    note.maxLength = 500;
+    note.placeholder = "Note (optional)";
+    note.setAttribute("aria-label", `Note on ${s ? s.name : "this skill"}`);
+    note.value = e.note;
+    note.className = "lognote";
+    note.addEventListener("input", () => { e.note = note.value; save(); });
+    row.append(note);
+    return row;
+  }));
+}
+
+function summary(e) {
+  const parts = [];
+  if (e.tries) {
+    const total = totalTries(e.tries);
+    parts.push(total ? `Landed ${e.tries.landed} of ${total} tries.` : "No tries logged yet.");
+  } else parts.push(e.stars ? `${STAR_NAMES[e.stars]}.` : "Not rated yet.");
+  if (e.target) {
+    const met = targetMet(e);
+    parts.push(`Target: ${targetText(e.target)}${met === null ? "." : met ? ". Met." : ". Not yet."}`);
+  }
+  return parts.join(" ");
+}
+
+function stepped() {
+  save();
+  renderLog();
+}
+
+$("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("log-date").value)) draft.date = $("log-date").value; save(); });
+$("log-minutes").addEventListener("change", () => { draft.minutes = Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0)); save(); });
+$("log-note").addEventListener("input", () => { draft.note = $("log-note").value.slice(0, 1000); save(); });
+
+$("log-save").addEventListener("click", () => {
+  if (draft.date > today()) return ($("log-msg").textContent = "The date is in the future.");
+  const session = keepFilled({ ...draft, savedAt: new Date().toISOString() });
+  if (!session.entries.length) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
+  log = cleanLog({ ...log, sessions: [...log.sessions, session] });
+  draft = null;
+  try {
+    localStorage.removeItem(DRAFT);
+  } catch {}
+  syncDraft();
+  changed();
+  const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
+  $("log-msg").textContent = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
+});
+
+/* ---------- history ---------- */
+
+function renderSessions() {
+  const box = $("sessions");
+  if (!log.sessions.length) return box.replaceChildren(el("p", "note", "No sessions logged yet."));
+  box.replaceChildren(...[...log.sessions].reverse().slice(0, 60).map((s) => {
+    const row = el("article", "jumprow");
+    const day = new Date(s.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    row.append(el("h3", null, day), el("p", "dim", `${s.minutes} minutes on the ice`));
+    const ul = el("ul", "plain");
+    for (const e of s.entries) {
+      const k = skill(e.skillId);
+      ul.append(el("li", null, `${k ? k.name : e.skillId}: ${summary(e)}${e.note ? ` "${e.note}"` : ""}`));
+    }
+    row.append(ul);
+    if (s.note) row.append(el("p", null, s.note));
+    row.append(button("Delete", "btn btn--plain btn--small", () => {
+      if (!confirm("Delete this session from the log?")) return;
+      log.sessions = log.sessions.filter((x) => x.id !== s.id);
+      changed();
+    }));
+    return row;
+  }));
+}
+
+function renderSkills() {
+  const box = $("skills"), stats = skillStats(log.sessions);
+  if (!stats.length) return box.replaceChildren(el("p", "note", "Your skills appear here once you log a session."));
+  stats.sort((a, b) => (skill(a.skillId)?.order ?? 1e9) - (skill(b.skillId)?.order ?? 1e9));
+  box.replaceChildren(...stats.map((st) => {
+    const k = skill(st.skillId), row = el("div", "skillrow");
+    const bits = [`${st.sessions} session${st.sessions === 1 ? "" : "s"}`];
+    const pct = landedPercent(st.tries);
+    if (pct !== null) bits.push(`${pct}% landed (${st.tries.landed} of ${totalTries(st.tries)})`);
+    if (st.lastStars) bits.push(`last: ${STAR_NAMES[st.lastStars].toLowerCase()}`);
+    if (st.targets) bits.push(`targets met ${st.met} of ${st.targets}`);
+    row.append(el("strong", null, k ? k.name : st.skillId), el("span", "note", bits.join(" · ")));
+    return row;
+  }));
+}
+
+/* ---------- your data ---------- */
+
+$("csv").addEventListener("click", () => {
+  if (!log.sessions.length) return ($("data-msg").textContent = "Nothing to download yet.");
+  const blob = new Blob([toCSV(log, (id) => skill(id))], { type: "text/csv" });
+  const url = URL.createObjectURL(blob), a = el("a");
+  a.href = url;
+  a.download = `skate-lodge-practice-${today()}.csv`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $("data-msg").textContent = "Downloaded.";
+});
+
+$("wipe").addEventListener("click", () => {
+  if (!confirm("Delete tonight's plan and every session in the practice log on this phone? This can't be undone.")) return;
+  log = emptyLog();
+  draft = null;
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(DRAFT);
+  } catch {}
+  syncDraft();
+  changed();
+  $("data-msg").textContent = "Deleted.";
+});
+
+/* ---------- start ---------- */
+
+function changed(full = true) {
+  syncDraft();
+  save();
+  if (full) renderPlan();
+  renderLog();
+  renderAdder();
+  renderSessions();
+  renderSkills();
+}
+
+try {
+  skills = await loadSkills();
+  fillLevels();
+} catch {
+  $("adder").replaceChildren(el("p", "note", "The skill lists couldn't be loaded. Check your connection and reload."));
+}
+changed();
+try {
+  navigator.storage?.persist?.();
+} catch {}
