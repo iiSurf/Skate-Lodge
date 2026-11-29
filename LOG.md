@@ -748,3 +748,17 @@ Not verified: that this fixes the owner's iPhone. That needs the owner to try th
 The owner, after skating friends found some instruction videos with a 3-D model very valuable: make the skill viewer 3-D, with a camera the skater can move to see where the body should be, a slider to go forward and back, and play and pause, for a jump, a spin or a basic skill. The low-poly model in those videos is the style the owner wants: detailed enough to follow, unlike the simple figure Jump Lab draws now, which is hard to relate to your own body. Recorded under Decided (Jump cards), with our own character (approved from a rendered picture first) replacing the skeleton figure for the cards. Three ideas from the agent are under Suggested (your own jump in 3-D; Three.js with faceted parts placed between body points; the order for each skill's motion), and the questions under Open questions.
 
 What is hard about it, said plainly: the 3-D drawing is the easy part. The hard part is the motion: a skill shown wrong could teach it wrong, and clean 3-D motion for each skill has to come from somewhere (set by hand and checked by a coach, a skater who agrees to be recorded, or licensed motion capture). A single phone camera also judges depth only roughly, so a skater's own jump in 3-D will need smoothing.
+
+### Jump Lab on a simulated iPhone (same day)
+
+The owner installed Xcode (running its setup commands in their own Terminal), so Jump Lab could be tried in Safari on a simulated iPhone 18 Pro Max (iOS 27.2), with the owner's stands clip `IMG_8434` added to its Photos. The page was opened from this Mac's local server at `127.0.0.1` (`localhost` didn't load in the simulator's Safari, because the local server only listens on 127.0.0.1).
+
+What it showed:
+
+- Choosing the clip: iOS's own photo picker, which noted "Location Included". After choosing, **iOS prepared the clip itself first**, with a small circle filling on the clip inside the picker, before the page got the file. This was a few seconds for a 4-second clip; for a 13-second clip it is likely longer. The page can't see or show this step, so a note under "Choose a clip" now says it happens. The prepared clip was still 60 frames a second (224 frames).
+- Opening, the frame rate, the first picture, body tracking under the security policy (WebAssembly in Safari), finding the skater, the status bar while tracking ("15 of 224 frames · 2 s", "About 26 s left", Stop), the results, and the skeleton on the skater in the replay: all worked.
+- Tracking speed: 119 ms a frame on the simulator, which runs on this Mac's processor, so it says nothing about a real iPhone's speed.
+
+Fixed after watching it: the results list stacks each label over its value on narrow screens (the long labels had squeezed the values into a thin column), and the page scrolls to the replay when tracking ends (it had stayed at step 3).
+
+Not verified: the owner's real iPhone (speed, a 13-second clip, iCloud downloads). The clip's location data comes with the file iOS hands over; Jump Lab doesn't read it or send it anywhere, but a kept clip keeps it, which the milestone card must remember not to share.

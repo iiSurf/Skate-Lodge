@@ -301,6 +301,7 @@ async function runTracking(target) {
   showResult();
   startReplay();
   show("step-save");
+  $("step-replay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
 /* ---------- 5. replay ---------- */
