@@ -853,3 +853,17 @@ What changed (branch `phase-2`):
 Checked in the in-app browser at iPhone width: a waltz jump with "land 3 of 5" and a spin with "3 stars" planned, logged (3 landed, 1 fell, 1 popped; 4 stars), saved: "Targets met: 2 of 2", the session and skill stats shown, the plan kept for next time, and a note with HTML in it shown as text. In Jump Lab: a first landed jump opened its card; the card with the skeleton only, then with the video picture from the kept clip and the date; the ghost drawn in gold on the next clip, lined up at takeoff. No sideways scrolling. The test entries were deleted afterwards.
 
 Not verified: saving the card on an iPhone (the share sheet's Save Image, which phase 2's "done when" asks for); printing the plan; the spreadsheet opening in Numbers or Excel. The card's look has not been approved by the owner yet (`CLAUDE.md`: looks are approved from a picture).
+
+### Phase 2's last checks, on a simulated iPhone (same day)
+
+The owner said they have never filmed themselves, so there are no clips of their own, and asked for the last three checks to be done with the clips already in `clips/` and the simulated iPhone, with demo values where needed: "it's okay to demo things and try our best to get it right now and always can be improved later." The agent agreed: the clips have worked all along (the skeleton followed the skater in every clip shared), and a clip of the owner's own would work the same way.
+
+Done in Safari on the simulated iPhone 18 Pro Max (iOS 27.2), with the owner's stands clip `IMG_8434`, a demo label ("triple Axel, landed", a stand-in, not the skater's real jump):
+
+- **A stands clip with the skeleton on the skater in mid-air:** picked from Photos, 60 frames a second, tracked; the replay at 1.59 s, marked "in the air", shows the skeleton on the skater with the arms pulled in.
+- **The milestone card opened by itself** after saving the first landed jump: "FIRST LANDED", "Triple axel", the skeleton in the air with its trail, "Jump Lab counted 3½ to 4½ turns" (shown, because the range holds the 3½ turns named), "SKATE LODGE". No date, rink, time or username.
+- **Saving it to Photos:** "Save picture" opened the iPhone share sheet ("skate-lodge-axel-first-landed, PNG Image, 119 KB"); "Save Image" saved it; the page said "Saved."; and the card is in the Photos library next to the clip. (Photos asked to send notifications; the agent chose "Don't Allow".)
+
+Phase 2's "Done when" is now met: a stands clip replays with the skeleton in mid-air (simulated iPhone, and the owner's own iPhone earlier for speed); a 30-frame clip gets the pop-up; nothing is sent anywhere; a changed tracking file is refused (test); a milestone card saves to Photos; tracking speed on the owner's iPhone is logged (56 ms a frame).
+
+The card's look was shown to the owner as a picture, from the simulator, for their approval.
