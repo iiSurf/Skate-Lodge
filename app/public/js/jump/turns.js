@@ -65,12 +65,14 @@ export function airRuns(rows) {
 }
 
 const half = (x) => Math.round(x * 2) / 2;
+/* The tests counted too few more often than too many, so the range reaches further up than down. */
+const range = (turns) => {
+  const low = Math.max(0.5, half(turns - 0.25));
+  return { low, high: Math.max(low + 0.5, half(turns + 0.75)) };
+};
 
-/* The jump in a tracked clip: the air stretch with the most half turns in it. Returns null when no jump is found. */
-export function countJump(frames, { w, h, fps }) {
-  const rows = rowsFrom(frames, h / w);
-  if (rows.length < 10) return null;
-  const cross = halfTurns(rows);
+/* Way 1, the Jump Lab test's: the air stretch (feet together, legs long) with the most half turns in it. */
+function byAir(rows, cross, fps) {
   let best = null;
   for (const [a, b] of airRuns(rows)) {
     const inAir = cross.filter((c) => c >= a && c <= b);
@@ -82,9 +84,63 @@ export function countJump(frames, { w, h, fps }) {
   const whole = (inAir.length - 1) / 2;
   const turns = whole + (inAir[0] - a) / gaps[0] / 2 + (b - inAir[inAir.length - 1]) / gaps[gaps.length - 1] / 2;
   const span = (inAir[inAir.length - 1] - inAir[0]) / fps;
-  /* The tests counted too few more often than too many, so the range reaches further up than down. */
-  const low = Math.max(0.5, half(turns - 0.25)), high = Math.max(low + 0.5, half(turns + 0.75));
-  return { turns, low, high, halfTurns: inAir.length, from: a, to: b, turnsPerSecond: span > 0 ? whole / span : null };
+  return { turns, halfTurns: inAir.length, from: a, to: b, turnsPerSecond: span > 0 ? whole / span : null };
+}
+
+/* Way 2, for when the air can't be seen clearly (a small skater, a camera above): the burst of fastest turning. Half turns
+   that follow each other within a quarter of a second, lasting under a second (longer is a spin or footwork). The air is
+   taken as the burst, stretched through nearby air-like frames, adding at most a quarter turn at each end. */
+function byBurst(rows, cross, fps) {
+  const maxGap = Math.round(fps * 0.25), bursts = [];
+  for (const c of cross) {
+    const b = bursts[bursts.length - 1];
+    if (b && c - b[b.length - 1] <= maxGap) b.push(c);
+    else bursts.push([c]);
+  }
+  const byI = new Map(rows.map((r) => [r.i, r]));
+  const airLike = (i) => {
+    const r = byI.get(i);
+    return r && r.feetApart < 0.8 && r.legLen > 1.1;
+  };
+  let best = null;
+  for (const b of bursts) {
+    if (b.length < 2 || (b[b.length - 1] - b[0]) / fps > 1.0) continue;
+    let together = 0, n = 0;
+    for (let i = Math.round(b[0]); i <= Math.round(b[b.length - 1]); i++) {
+      const r = byI.get(i);
+      if (r) (n++, r.feetApart < 0.8 && together++);
+    }
+    const score = b.length + (n ? (2 * together) / n : 0);
+    if (!best || score > best.score) best = { b, score };
+  }
+  if (!best) return null;
+  const { b } = best, gaps = b.slice(1).map((c, k) => c - b[k]), gap = gaps.reduce((x, y) => x + y, 0) / gaps.length;
+  const reach = Math.round(fps / 3);
+  let a = Math.floor(b[0]), z = Math.ceil(b[b.length - 1]);
+  for (let k = 0; k < reach && airLike(a - 1); k++) a--;
+  for (let k = 0; k < reach && airLike(z + 1); k++) z++;
+  const whole = (b.length - 1) / 2;
+  const turns = whole + Math.min(0.25, (b[0] - a) / gap / 2) + Math.min(0.25, (z - b[b.length - 1]) / gap / 2);
+  const span = (b[b.length - 1] - b[0]) / fps;
+  return { turns, halfTurns: b.length, from: a, to: z, turnsPerSecond: span > 0 ? whole / span : null };
+}
+
+/* The jump in a tracked clip, or null. `clear` is true when the air was seen around the fast turning (way 1, which the
+   known answers back up at 60 frames a second); false when only the turning was (way 2), so the takeoff and landing are a
+   guess and the numbers are rough. Chosen 2026-11-29 against 13 jumps with a known answer: way 1 alone found 6 within half
+   a turn, way 2 alone 8, but way 2 alone did worse at 60 frames a second (1 of 4 against 3 of 4), so way 2 only fills in when way 1 finds no
+   believable air. */
+export function countJump(frames, { w, h, fps }) {
+  const rows = rowsFrom(frames, h / w);
+  if (rows.length < 10) return null;
+  const cross = halfTurns(rows);
+  const air = byAir(rows, cross, fps);
+  let pick = null, clear = false;
+  /* An air stretch no longer than a second is believable, wherever it is. Longer is a glide misread as air. */
+  if (air && (air.to - air.from) / fps <= 1.0) (pick = air), (clear = true);
+  else pick = byBurst(rows, cross, fps) || air; // a long "air" with no fast turning anywhere: kept, but marked rough
+  if (!pick) return null;
+  return { ...pick, ...range(pick.turns), clear };
 }
 
 /* How tall the skater is in the picture, as a share of its height, at the middle of the clip's frames. */

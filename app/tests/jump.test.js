@@ -171,3 +171,44 @@ test("one of the owner's stands clips reads as 60 frames a second", { skip: !exi
   assert.equal(t.fps, 60);
   assert.equal(t.frames, 245);
 });
+
+test("when the air can't be seen, the fast turning still finds the jump, marked as not clear", () => {
+  /* The made-up double again, but with the feet looking apart in the air, as from a camera above. */
+  const frames = madeUpJump({ turns: 2 }).map((f) => {
+    if (f.i < 20 || f.i > 50) return f;
+    const p = f.p.map((k) => [...k]);
+    p[27] = [0.4, 0.8, 1];
+    p[28] = [0.6, 0.8, 1];
+    return { i: f.i, p };
+  });
+  const r = countJump(frames, { w: 1000, h: 1000, fps: 60 });
+  assert.ok(r, "a jump is found");
+  assert.equal(r.clear, false);
+  assert.ok(Math.abs(r.turns - 2) <= 0.5, `counted ${r.turns}`);
+  assert.equal(countJump(madeUpJump({ turns: 2 }), { w: 1000, h: 1000, fps: 60 }).clear, true, "with the air in view it is clear");
+});
+
+/* A 60-frame program whose official scores give the answer (ROADMAP.md, fourth round), with windows as a skater would pick
+   them: from about a second before takeoff, up to 8 seconds. Skipped when its saved points are not on this computer. */
+const GPF = "2017 GPF Brown, Jason SP USA OC [eLdx54zD-6s]-133356428-VIDEO-";
+test("on the 60-frame program with a known answer, 3 of 4 jumps are within half a turn, and every range holds the answer", { skip: !(existsSync(OUT) && readdirSync(OUT).some((f) => f.startsWith(GPF))) && "the program's saved points are not on this computer" }, () => {
+  const parts = readdirSync(OUT).filter((f) => f.startsWith(GPF)).map((f) => JSON.parse(readFileSync(new URL(f, OUT), "utf8")));
+  const d = { ...parts[0], frames: parts.flatMap((x) => x.frames).sort((a, b) => a.i - b.i) };
+  const at = (from, to) => d.frames.filter((f) => f.i >= from * d.fps && f.i < to * d.fps);
+  const jumps = [[3.5, 57.1, 65.1], [3, 77.6, 79.5], [3, 79.5, 87.5], [3, 129.9, 137.9]];
+  let within = 0;
+  for (const [should, from, to] of jumps) {
+    const r = countJump(at(from, to), d);
+    assert.ok(r && r.low <= should && should <= r.high, `${should} at ${from} s: ${r && r.low} to ${r && r.high}`);
+    if (Math.abs(r.turns - should) <= 0.5) within++;
+  }
+  assert.ok(within >= 3, `${within} of 4 within half a turn`);
+});
+
+const STANDS_POINTS = new URL("IMG_8437-VIDEO-0.json", OUT);
+test("a stands clip where the air wasn't seen now gives a rough count instead of nothing", { skip: !existsSync(STANDS_POINTS) && "the clip's saved points are not on this computer" }, () => {
+  const d = JSON.parse(readFileSync(STANDS_POINTS, "utf8"));
+  const r = countJump(d.frames.filter((f) => f.i < 8 * d.fps), d);
+  assert.ok(r, "something is found");
+  assert.equal(r.clear, false, "marked as not clear");
+});

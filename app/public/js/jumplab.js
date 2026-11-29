@@ -390,11 +390,17 @@ function showResult() {
     if (note) dd.append(el("span", "note", " " + note));
     facts.append(dd);
   };
-  const found = d.frames.filter((f) => f.p).length, share = skaterShare(d.frames, d);
-  add("Turns", r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found", r ? "Likely, still being tested." : "Try starting a little earlier, with your whole body in the picture.");
+  const found = d.frames.filter((f) => f.p).length, share = skaterShare(d.frames, d), foundPct = Math.round((100 * found) / d.frames.length);
+  /* Say exactly what was and wasn't found: following the body, and finding the jump, are two different things. */
+  let turnsNote;
+  if (r && r.clear) turnsNote = "Likely, still being tested.";
+  else if (r) turnsNote = "Rough: Jump Lab saw the fast turning, but not clearly when you left the ice and landed. That happens when you're small in the picture or filmed from above.";
+  else if (foundPct < 50) turnsNote = `Jump Lab could follow your body in only ${foundPct}% of these frames, so it couldn't look for the jump. Closer, with your whole body in the picture, helps.`;
+  else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off.`;
+  add("Turns", r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found", turnsNote);
   add("Frame rate", `${Math.round(state.fps)} frames a second`, state.rough ? "Under 60, so these numbers are rough." : "");
-  add("Body found", `in ${Math.round((100 * found) / d.frames.length)}% of frames`);
-  if (share != null) add("Your size in the picture", `${Math.round(share * 100)}% of its height`, share < 0.25 ? "Closer is better: aim for at least a quarter." : "");
+  add("Body found", `in ${foundPct}% of frames`);
+  if (share != null) add("Your size in the picture", `${Math.round(share * 100)}% of its height`, share < 0.25 ? "Small, so the numbers are rougher. Filming closer helps: aim for at least a quarter of the picture's height." : "");
   add("Tracking speed", `${d.msPerFrame} ms a frame on this phone`);
   add("Time in the air, height, landing", "not measured yet");
 }
@@ -426,7 +432,7 @@ $("save-form").addEventListener("submit", async (e) => {
     note: $("save-note").value.trim().slice(0, 200),
     measured: {
       fps: Math.round(state.fps * 100) / 100, rough: state.rough,
-      turnsLow: r ? r.low : null, turnsHigh: r ? r.high : null, turns: r ? Math.round(r.turns * 100) / 100 : null,
+      turnsLow: r ? r.low : null, turnsHigh: r ? r.high : null, turns: r ? Math.round(r.turns * 100) / 100 : null, clear: r ? r.clear : null,
       share: skaterShare(d.frames, d), msPerFrame: d.msPerFrame,
     },
     points: { w: d.w, h: d.h, fps: d.fps, from: d.from, frames: d.frames.map((f) => f.p) },
@@ -459,7 +465,7 @@ async function renderHistory() {
     const when = new Date(j.savedAt).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     item.append(el("p", "dim", `${OUTCOMES[j.outcome]} · ${when}`));
     const m = j.measured;
-    item.append(el("p", "note", m.turnsLow != null ? `Jump Lab counted between ${turnsText(m.turnsLow)} and ${turnsText(m.turnsHigh)} turns${m.rough ? " (rough)" : ""}. Tried: ${turnsText(j.tried)}.` : "Jump Lab found no jump in this clip."));
+    item.append(el("p", "note", m.turnsLow != null ? `Jump Lab counted between ${turnsText(m.turnsLow)} and ${turnsText(m.turnsHigh)} turns${m.rough || m.clear === false ? " (rough)" : ""}. Tried: ${turnsText(j.tried)}.` : "Jump Lab found no jump in this clip."));
     if (j.note) item.append(el("p", null, j.note));
     const del = el("button", "btn btn--plain btn--small", "Delete");
     del.type = "button";

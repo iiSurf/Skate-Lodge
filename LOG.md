@@ -762,3 +762,30 @@ What it showed:
 Fixed after watching it: the results list stacks each label over its value on narrow screens (the long labels had squeezed the values into a thin column), and the page scrolls to the replay when tracking ends (it had stayed at step 3).
 
 Not verified: the owner's real iPhone (speed, a 13-second clip, iCloud downloads). The clip's location data comes with the file iOS hands over; Jump Lab doesn't read it or send it anywhere, but a kept clip keeps it, which the milestone card must remember not to share.
+
+### "No jump found" on the owner's iPhone, though the skeleton was on the skater (same day)
+
+The owner ran Jump Lab on their iPhone: everything worked, but the result said no jump was found and to film closer, while the skeleton plainly followed the skater. Two problems, both the agent's:
+
+- **The wording.** "No jump found" with "Try starting a little earlier, with your whole body in the picture" read as "your body wasn't found". Following the body and finding the jump are different steps, and the page didn't say which one failed.
+- **The jump finder.** It looks for "the air" as frames with the feet together and the legs long. Checked window by window on the stands clips: that rule also fires through ordinary glides (stretches of 50 to 270 frames, when a jump is about 40), and on a small skater seen from above it may not fire in the air at all, so on `IMG_8437` it found nothing in any 8-second window.
+
+What was tried, against the 13 jumps with a known answer (nine 30-frame clips, and four from the 60-frame program with windows as a skater would pick them):
+
+| Finder | Within half a turn | Range holds the answer | On the 60-frame program |
+|---|---|---|---|
+| The air (the test's way, until now) | 6 | 10 | 3 of 4 |
+| The fastest burst of turning alone | 8 | 10 | 1 of 4 |
+| The air if believable (a second or less), else the burst (chosen) | 6 | 10 | 3 of 4 |
+
+The burst alone looked better overall, but only on the 30-frame clips; at 60 frames a second, which Jump Lab requires, it was worse. So the burst is used only when there's no believable air, and its result is marked rough. Every known-answer result is unchanged, and windows that gave nothing now give a count.
+
+What changed:
+
+- `public/js/jump/turns.js`: the two ways and the rule above; each result says whether it is clear.
+- `public/js/jumplab.js`: the turn line now says which of these happened: a clear count; a rough one ("Jump Lab saw the fast turning, but not clearly when you left the ice and landed"); the body followed in under half the frames; or the body followed but no fast turning seen ("Try starting about a second before you take off"). The size note says small means rougher numbers. A saved jump keeps whether its count was clear, and the history shows "(rough)".
+- Tests: the made-up jump with the air hidden is found and marked not clear; the 60-frame program keeps 3 of 4 within half a turn with every range holding the answer; the stands window that gave nothing gives a rough count. 93 tests: 86 pass, 7 skip.
+
+Checked in the in-app browser with `IMG_8437` (the skater 14% of the picture's height): "between 3 and 4", rough, with the reason, where it had said "no jump found".
+
+Not verified: the owner's clip (not on this Mac) and whether its count is right. The rule was chosen on the same 13 jumps it is measured on, so the numbers flatter it; new clips with a known answer are what would show if it holds.
