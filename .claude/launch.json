@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "skate-lodge-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["app/tools/dev.mjs", "8790", "--clips"],
+      "port": 8790
+    }
+  ]
+}

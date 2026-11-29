@@ -5,6 +5,8 @@
 //   node tools/dev.mjs                                   no settings: made-up data from the local store
 //   doppler run --config dev -- node tools/dev.mjs       the testing project, http://127.0.0.1:8787
 //   node tools/dev.mjs 9000                              another port
+//   node tools/dev.mjs --clips                           also serves ../clips at /__clips/, so a browser test can hand Jump Lab a
+//                                                        clip. This computer only (127.0.0.1); clips are never in public/ or Git.
 import { createServer } from "node:http";
 import { readFileSync, readdirSync, existsSync, statSync, createReadStream } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -12,7 +14,7 @@ import { join, normalize, extname, dirname } from "node:path";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const pub = join(root, "public");
-const port = Number(process.argv[2] || 8787);
+const port = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) || 8787);
 
 /* No settings files (the owner's rule, 2026-11-22): secrets come from Doppler. A stray .env file is refused rather than read,
    so a key never sits in a file next to the code. The production config is refused too: this server is for testing.
@@ -33,12 +35,20 @@ const headers = vercel.headers[0].headers
   .filter((h) => h.key !== "Strict-Transport-Security")
   .map((h) => (h.key === "Content-Security-Policy" ? { ...h, value: h.value.replace(/;\s*upgrade-insecure-requests/, "") } : h));
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".ics": "text/calendar" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".ics": "text/calendar", ".wasm": "application/wasm" };
+
+const CLIPS = process.argv.includes("--clips") ? normalize(join(root, "..", "clips")) + "/" : null;
 
 createServer(async (req, res) => {
   for (const h of headers) res.setHeader(h.key, h.value);
   res.setHeader("Cache-Control", "no-store");
   const path = decodeURIComponent(new URL(req.url, "http://local").pathname);
+  if (CLIPS && path.startsWith("/__clips/")) {
+    const clip = normalize(join(CLIPS, path.slice("/__clips/".length)));
+    if (!clip.startsWith(CLIPS) || !existsSync(clip) || !statSync(clip).isFile()) return notFound(res);
+    res.setHeader("Content-Type", "application/octet-stream");
+    return createReadStream(clip).pipe(res);
+  }
   const api = /^\/api\/([a-z-]+)$/.exec(path);
   if (api) {
     const file = join(root, "api", api[1] + ".js");

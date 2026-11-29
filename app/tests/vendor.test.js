@@ -1,0 +1,42 @@
+/* The body-tracking files shipped in public/vendor/ must be exactly the ones that were checked in (SECURITY.md: no third-party
+   code changes without a review), and the security policy may allow WebAssembly but nothing looser. */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { MODEL_SHA256, checkedModel } from "../public/js/jump/integrity.js";
+
+const V = new URL("../public/vendor/mediapipe-1.2.3/", import.meta.url);
+const PINNED = {
+  "vision_bundle.mjs": "fb0c02c296f44ce0cc324ba16bd646d8773eb4a7847db4019cc4d0430db7a9b5",
+  "wasm/vision_wasm_internal.js": "2aa5fd3fdd3d8208cd7587df0bb19fb6925c4ea16a76dd025aedc1f64d6a6309",
+  "wasm/vision_wasm_internal.wasm": "225bc06c0f51a9cf31fea0e9e0b0243e9e01fb5ef332cc1a7fa6656dbdfdaabf",
+  "pose_landmarker_full.task": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+};
+
+test("every body-tracking file is exactly the one that was checked in", () => {
+  for (const [file, hash] of Object.entries(PINNED)) {
+    assert.equal(createHash("sha256").update(readFileSync(new URL(file, V))).digest("hex"), hash, file);
+  }
+});
+
+test("the phone checks the model against the same hash", async () => {
+  assert.equal(MODEL_SHA256, PINNED["pose_landmarker_full.task"]);
+  const model = readFileSync(new URL("pose_landmarker_full.task", V));
+  const ok = await checkedModel(model.buffer.slice(model.byteOffset, model.byteOffset + model.byteLength));
+  assert.equal(ok.byteLength, model.byteLength);
+  const changed = Buffer.from(model);
+  changed[1000] ^= 1;
+  await assert.rejects(checkedModel(changed.buffer.slice(changed.byteOffset, changed.byteOffset + changed.byteLength)), /isn't the one/);
+});
+
+test("the security policy allows WebAssembly from our site and nothing looser", () => {
+  const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const csp = vercel.headers[0].headers.find((h) => h.key === "Content-Security-Policy").value;
+  const dir = (name) => (csp.split(";").map((d) => d.trim()).find((d) => d.startsWith(name + " ")) || "").split(/\s+/).slice(1);
+  assert.deepEqual(dir("script-src"), ["'self'", "'wasm-unsafe-eval'"]);
+  assert.ok(!/'unsafe-eval'|'unsafe-inline'/.test(csp), "no eval of text and nothing inline");
+  assert.deepEqual(dir("connect-src"), ["'self'"], "the page can't send anything to another site");
+  assert.deepEqual(dir("style-src"), ["'self'"]);
+});

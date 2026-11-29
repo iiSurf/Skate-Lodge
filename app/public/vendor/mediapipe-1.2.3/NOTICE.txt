@@ -1,0 +1,9 @@
+Body tracking in Skate Lodge's Jump Lab uses these files, copied unchanged:
+
+  vision_bundle.mjs, wasm/vision_wasm_internal.js, wasm/vision_wasm_internal.wasm
+    MediaPipe Tasks Vision 1.2.3 (npm package @mediapipe/tasks-vision), by Google LLC.
+  pose_landmarker_full.task
+    MediaPipe Pose Landmarker (full), by Google LLC.
+
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Each file's SHA-256 is pinned in app/tests/vendor.test.js, and the phone checks the model's before using it.

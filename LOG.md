@@ -694,3 +694,25 @@ The tracking files are copied from the test (`@mediapipe/tasks-vision` 1.2.3 and
 - **Get a wrong verdict about their jump?** The turn count is a range marked "being tested", Jump Lab never says "under-rotated" itself, and anything not measured says "not measured yet".
 
 The security policy change gets its own review before this part is called done.
+
+### Jump Lab on the phone, first part (same night)
+
+What changed (branch `phase-2`):
+
+- `public/jumplab.html` and `public/js/jumplab.js`: the Jump Lab page, linked from the rink page and back. Choose a clip; the frame rate is read; under 60 gets the pop-up (use it anyway, marked rough, or choose another); slide to just before takeoff (up to 8 seconds are measured); tap yourself (everyone found is boxed); tracking with a progress bar and a Stop button; replay at 1×, ½×, ¼× or ⅛×, frame by frame, skeleton on or off; what was measured; save with the jump, single to quad, one of the six outcomes, a note, and optionally the clip; the history, with delete and "delete everything".
+- `public/js/jump/turns.js`: the turn counter, ported from the test. It shows a range that leans high, because the test counted too few more often than too many. A test checks it gives exactly the test's answers on the nine known clips.
+- `public/js/jump/container.js`: the exact frame rate from the clip file's own timing table (MP4 and MOV, which is what iPhones record). Only the headers are read, with every size checked against the file. Timing frames as the clip plays is the fallback, for other formats. Changed from the plan: timing frames alone failed in testing, because a hidden video reports no frames, so the "What could a stranger do" answer above ("the page never reads the video's bytes") now has one exception, the headers.
+- `public/js/jump/tracker.js`, `integrity.js`: body tracking from `public/vendor/mediapipe-1.2.3/` (23 MB, with a licence notice), three people at most per frame, following the one tapped and leaving a frame empty rather than jumping to someone else. The model's SHA-256 is checked before use.
+- `public/js/jump/history.js`: the history in the browser's own storage (IndexedDB), and a request that the browser keep it.
+- `vercel.json`: `script-src 'self' 'wasm-unsafe-eval'`; the tracking files cached for a year (their folder name carries the version).
+- `tools/dev.mjs`: `--clips` serves `../clips` at `/__clips/` on this computer only, so a browser test can hand the page a clip; `.wasm` files get their type.
+- Tests: `tests/jump.test.js` (the counter on made-up jumps of one, two and three turns, frames with no body, wobbles, frame rates, the window, the timing table including broken and oversized ones, and one of the owner's stands clips reading 60 frames a second, which skips when the clip isn't here) and `tests/vendor.test.js` (the four files' hashes, the model check refusing a changed byte, and the security policy allowing WebAssembly and nothing looser). 90 tests: 83 pass, 7 skip.
+
+Checked in the in-app browser, on this Mac, with the real security policy:
+
+- One of the owner's stands clips (`IMG_8434`): read as 60 frames a second; body tracking loaded with no policy errors; one person found; 223 frames tracked in 26 seconds (115 ms a frame); body found in 99% of frames; the skater 28% of the picture's height; the skeleton on the skater in mid-air; saved and listed in the history; a note with HTML in it shown as plain text. The test entry was deleted afterwards.
+- A Commons clip at 30 frames a second: "About 30 frames a second. Jump Lab needs 60." in the pop-up; "Choose another" starts over.
+- Every request went to the page's own site; nothing was sent anywhere.
+- At iPhone width (390): no sideways scrolling.
+
+Not verified: anything on a real iPhone (tracking speed, Safari's video seeking and canvas drawing, the 24 MB download, whether Safari agrees to keep the storage). The turn count for `IMG_8434` (between 3½ and 4½) has no known answer to check against, because the jump hasn't been named. From memory, not checked: that the pose model is under Apache 2.0 like the library (the library's package says Apache-2.0). Still to come in phase 2: the milestone card, the ghost of your best, the practice log and tonight's plan, and the security policy's own review.

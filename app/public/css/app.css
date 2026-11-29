@@ -120,6 +120,36 @@ footer { max-width: 1120px; margin: 0 auto; padding: 0 16px 40px; color: var(--m
 .probe .result.ok { color: #1d6a3a; }
 .probe .result.no { color: var(--coral); }
 
+/* ---------- site navigation ---------- */
+.sitenav { display: flex; gap: 6px; flex-wrap: wrap; }
+.sitenav a { color: #fff; font-weight: 700; text-decoration: none; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #3d5680; background: #17305c; min-height: 40px; display: inline-flex; align-items: center; }
+.sitenav a[aria-current="page"] { background: #fff; color: var(--navy); border-color: #fff; }
+
+/* ---------- Jump Lab ---------- */
+.result { font-weight: 700; }
+.result.ok { color: #1d6a3a; }
+.result.no { color: var(--coral); }
+.filebtn { justify-self: start; }
+.stage { display: grid; justify-items: center; background: #0b1628; border-radius: 12px; overflow: hidden; }
+.stage canvas { display: block; max-width: 100%; }
+.tappable { cursor: crosshair; touch-action: manipulation; }
+.slider input { width: 100%; min-height: 44px; accent-color: var(--navy); }
+progress { width: 100%; height: 14px; accent-color: var(--navy); }
+.facts { display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: 6px 14px; margin: 0; }
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field > span, .field > legend { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); padding: 0; }
+.field select, .field input[type="text"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
+.chip[aria-checked="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: var(--navy); }
+dialog { border: 0; border-radius: var(--r); padding: 18px; max-width: min(520px, calc(100vw - 32px)); color: var(--navy); }
+dialog::backdrop { background: rgba(14, 35, 71, 0.55); }
+video.measuring { width: 160px; border-radius: 10px; }
+.jumprow { background: #fff; border: 1.5px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; justify-items: start; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

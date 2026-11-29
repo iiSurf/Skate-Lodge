@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: Jump Lab</title>
+  <meta name="description" content="Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. The clip never leaves your phone.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/jumplab.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1>Jump Lab</h1>
+      <p>Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. Your clip never leaves your phone.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab" aria-current="page">Jump Lab</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="card stack" id="step-pick" aria-labelledby="h-pick">
+      <h2 id="h-pick">1. Choose a clip</h2>
+      <p class="note">Film at 60 frames a second, from the side, with your whole body in the picture and as large as you can. A clip of a few seconds around one jump works best.</p>
+      <label class="btn filebtn"><input type="file" id="file" accept="video/*" class="sr">Choose a clip</label>
+      <p class="result" id="clip-facts" aria-live="polite"></p>
+      <video id="video" muted playsinline preload="auto" hidden></video>
+    </section>
+
+    <section class="card stack" id="step-find" aria-labelledby="h-find" hidden>
+      <h2 id="h-find">2. Find the jump</h2>
+      <p class="note">Slide to just before you take off. Jump Lab measures up to 8 seconds from there.</p>
+      <div class="stage"><canvas id="find-canvas"></canvas></div>
+      <label class="slider"><span class="sr">Where to start</span><input type="range" id="find-at" min="0" max="1000" value="0" step="1"></label>
+      <p class="note" id="find-window"></p>
+      <div class="cluster"><button type="button" class="btn" id="find-go">Start here</button></div>
+    </section>
+
+    <section class="card stack" id="step-who" aria-labelledby="h-who" hidden>
+      <h2 id="h-who">3. Tap yourself</h2>
+      <p class="note" id="who-note">Looking for people in the picture…</p>
+      <div class="stage"><canvas id="who-canvas" class="tappable"></canvas></div>
+    </section>
+
+    <section class="card stack" id="step-track" aria-labelledby="h-track" hidden>
+      <h2 id="h-track">4. Tracking your body</h2>
+      <progress id="track-bar" max="1" value="0"></progress>
+      <p class="note" id="track-note" aria-live="polite">Getting ready…</p>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="track-stop">Stop</button></div>
+    </section>
+
+    <section class="card stack" id="step-replay" aria-labelledby="h-replay" hidden>
+      <h2 id="h-replay">5. Replay</h2>
+      <div class="stage"><canvas id="replay-canvas"></canvas></div>
+      <label class="slider"><span class="sr">Frame</span><input type="range" id="replay-at" min="0" max="1" value="0" step="1"></label>
+      <div class="cluster">
+        <button type="button" class="btn btn--small" id="replay-play">Play</button>
+        <button type="button" class="btn btn--plain btn--small" id="replay-back" aria-label="One frame back">◀ Frame</button>
+        <button type="button" class="btn btn--plain btn--small" id="replay-fwd" aria-label="One frame forward">Frame ▶</button>
+      </div>
+      <div class="cluster">
+        <div class="seg" role="group" aria-label="Speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.5" aria-pressed="false">½×</button>
+          <button type="button" data-speed="0.25" aria-pressed="true">¼×</button>
+          <button type="button" data-speed="0.125" aria-pressed="false">⅛×</button>
+        </div>
+        <button type="button" class="chip" id="replay-bones" aria-pressed="true">Skeleton</button>
+      </div>
+      <p class="note" id="replay-frame"></p>
+    </section>
+
+    <section class="card stack" id="step-result" aria-labelledby="h-result" hidden>
+      <h2 id="h-result">What Jump Lab measured</h2>
+      <dl class="facts" id="facts"></dl>
+      <p class="note">Jump Lab is still being tested. It never decides that a jump was under-rotated: that call is yours and your coach's.</p>
+    </section>
+
+    <section class="card stack" id="step-save" aria-labelledby="h-save" hidden>
+      <h2 id="h-save">Save it to your history</h2>
+      <form id="save-form" class="stack">
+        <div class="field-row">
+          <label class="field"><span>Jump</span>
+            <select id="save-jump" required>
+              <option value="">Choose…</option>
+              <option value="waltz">Waltz jump</option>
+              <option value="toe-loop">Toe loop</option>
+              <option value="salchow">Salchow</option>
+              <option value="loop">Loop</option>
+              <option value="flip">Flip</option>
+              <option value="lutz">Lutz</option>
+              <option value="axel">Axel</option>
+              <option value="other">Another jump</option>
+            </select>
+          </label>
+          <label class="field"><span>Tried</span>
+            <select id="save-level">
+              <option value="1">Single</option>
+              <option value="2">Double</option>
+              <option value="3">Triple</option>
+              <option value="4">Quad</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="field">
+          <legend>How did it go?</legend>
+          <div class="cluster" id="save-outcome" role="radiogroup">
+            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="landed">Landed</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="two-footed">Two-footed</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="stepped-out">Stepped out</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="under-rotated">Under-rotated</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="popped">Popped</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="fell">Fell</button>
+          </div>
+        </fieldset>
+        <label class="field"><span>Note (optional)</span><input type="text" id="save-note" maxlength="200" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" id="save-clip"> Keep the clip on this phone too</label>
+        <p class="note" id="save-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Save</button></div>
+      </form>
+    </section>
+
+    <section class="stack" aria-labelledby="h-history">
+      <h2 id="h-history">Your jumps</h2>
+      <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this phone</button></div>
+    </section>
+
+    <dialog id="rate-dialog" aria-labelledby="rate-title">
+      <form method="dialog" class="stack">
+        <h2 id="rate-title">This clip isn't 60 frames a second</h2>
+        <p id="rate-text"></p>
+        <p>Jump Lab needs 60 frames a second to count turns well: a jump is over in about half a second, and at 30 frames a second a turn can hide between two frames. On an iPhone, choose 60 fps in Settings, Camera, Record Video, and turn HDR off.</p>
+        <p>You can still use this clip, but its numbers will be marked rough.</p>
+        <div class="cluster">
+          <button value="use" class="btn">Use it anyway</button>
+          <button value="other" class="btn btn--plain">Choose another</button>
+        </div>
+      </form>
+    </dialog>
+
+  </main>
+
+  <footer>
+    <p>Jump Lab runs on your phone. Your clips, your skeleton and your history stay in this browser and are never sent anywhere. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
+  </footer>
+</body>
+</html>
