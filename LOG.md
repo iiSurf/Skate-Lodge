@@ -742,3 +742,9 @@ What changed:
 Checked in the in-app browser: an iPhone clip opens (status, then the frame rate); the download shows its megabytes; tracking shows frames, time left and Stop, and Stop works; a file that isn't a video says "This phone couldn't open that clip. Try again, or choose another clip." with both buttons; at iPhone width the bar sits above the page's end.
 
 Not verified: that this fixes the owner's iPhone. That needs the owner to try the preview again.
+
+### The 3-D skill viewer (same day)
+
+The owner, after skating friends found some instruction videos with a 3-D model very valuable: make the skill viewer 3-D, with a camera the skater can move to see where the body should be, a slider to go forward and back, and play and pause, for a jump, a spin or a basic skill. The low-poly model in those videos is the style the owner wants: detailed enough to follow, unlike the simple figure Jump Lab draws now, which is hard to relate to your own body. Recorded under Decided (Jump cards), with our own character (approved from a rendered picture first) replacing the skeleton figure for the cards. Three ideas from the agent are under Suggested (your own jump in 3-D; Three.js with faceted parts placed between body points; the order for each skill's motion), and the questions under Open questions.
+
+What is hard about it, said plainly: the 3-D drawing is the easy part. The hard part is the motion: a skill shown wrong could teach it wrong, and clean 3-D motion for each skill has to come from somewhere (set by hand and checked by a coach, a skater who agrees to be recorded, or licensed motion capture). A single phone camera also judges depth only roughly, so a skater's own jump in 3-D will need smoothing.

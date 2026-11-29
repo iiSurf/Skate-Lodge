@@ -171,6 +171,8 @@ The owner's idea, with the agent's list of how the cards work, which the owner a
 - [ ] In Jump Lab, put your own attempt beside the card's animation, so the difference can be seen.
 - [ ] When you land the jump for the first time, its card turns gold and becomes your milestone card for it.
 - [ ] The same kind of card for spins, turns, and the Learn to Skate skills, after the jumps.
+- [ ] **The skill viewer is 3-D** (the owner, 2026-11-29, after skating friends found instruction videos with a 3-D model very valuable). A low-poly character with enough detail to see where each part of the body should be, instead of the simple skeleton figure, which is hard to relate to your own body. The skater moves the camera anywhere around it, slides forward and back through the skill, and plays and pauses. For jumps, spins and basic skills, whatever the skill. This replaces "our skater drawn with the skeleton" above for the cards' animation.
+- [ ] The 3-D character is our own, in a low-poly style (`CLAUDE.md`: other apps are inspiration for a feeling only). A rendered picture of it is approved before it is built.
 
 ### Friends and the rink map
 
@@ -327,6 +329,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - A short filming guide (side-on, close enough).
 - Spins as well as jumps: revolutions, speed, and how far the spin travels.
 
+- (the agent, 2026-11-29) Your own jump in the same 3-D view. Jump Lab already measures 33 body points in 3-D (in metres, around the hips) on every frame it tracks, so the character can replay the skater's own attempt from any angle, and stand beside the card's model of the skill. One camera judges depth roughly, so this view is smoothed and marked "from your clip".
+- (the agent, 2026-11-29) How to build the 3-D viewer: Three.js (MIT licence), shipped from our own site with a pinned hash like the tracking files. The character is made of faceted parts placed between the body points, which suits the low-poly look and needs no animation rig, and the same parts can be driven by a skill's key poses or by a tracked clip.
+- (the agent, 2026-11-29) Motion for each skill, in this order: key poses set by hand for the first skills (waltz jump, toe loop, Salchow, a two-foot spin, forward crossovers), checked by a coach before skaters see them; then poses from a clean recorded jump by a skater who agrees, keeping only the points, never the video.
+
 ### The game
 
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
@@ -480,6 +486,8 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Jump Lab: what do the owner's real clips show? This decides how much of the three tiers is realistic.
 - What does a coach want to see about a student between lessons? (Ask one.)
 - Partnering with rinks so a stamp is earned after buying a session, or redeemed at the front counter. How would that work?
+
+- The 3-D skill viewer: which instruction videos did the skating friends like? A screenshot of the model helps match the feeling (it is not copied). Which skills come first? Where does each skill's motion come from: poses set by hand and checked by a coach, a recorded jump by a skater who agrees, or motion-capture data with a licence that allows it?
 
 ## Jump Lab test: body tracking on three real clips (2026-11-16)
 
