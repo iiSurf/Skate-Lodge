@@ -789,3 +789,20 @@ What changed:
 Checked in the in-app browser with `IMG_8437` (the skater 14% of the picture's height): "between 3 and 4", rough, with the reason, where it had said "no jump found".
 
 Not verified: the owner's clip (not on this Mac) and whether its count is right. The rule was chosen on the same 13 jumps it is measured on, so the numbers flatter it; new clips with a known answer are what would show if it holds.
+
+### Jump Lab on the owner's real iPhone (same day)
+
+The owner tried the preview on their iPhone and screen-recorded it (`clips/testDemo01.MP4`, 52 seconds, kept out of Git). From the recording:
+
+- The clip: the loop training clip (a screen recording of a Reel), read as 60 frames a second, 21.3 seconds long. Window: 5.1 seconds (308 frames) from 16.13 s.
+- The status bar while tracking: "132 of 308 frames · 7 s", "About 10 s left", Stop.
+- **Tracking speed on the owner's iPhone: 56 ms a frame**, faster than this Mac in Chrome (70 to 115 ms). Five seconds of clip take about 17 seconds. Phase 2's "tracking speed on the iPhone is measured and logged" is done.
+- Results: turns "between 1 and 2", clear; body found in 86% of frames; the skater 20% of the picture's height, with the "small, so rougher" note.
+
+Checked afterwards on this Mac:
+
+- The same 5 seconds tracked here: body found in 100% of frames; the app's counter gives 0.9 turns (½ to 1½), with the air at 18.30 to 18.58 s. The phone and the Mac don't track identically (the app looks for up to three people and follows the one tapped; the test follows one).
+- Counted by eye, frame by frame (18.1 to 18.8 s): back to the camera at takeoff, facing it, back again, facing it at the landing. About 1¼ turns in about half a second, 2½ turns a second, which is single-jump speed: most likely **a single loop**. Both the phone's range and the Mac's count hold it. This is the agent's reading, not a known answer from the skater.
+- **Correction:** the agent said from memory that Reels are usually 30 frames a second, so a screen recording would show each picture twice. Measured on this clip: 1 of 89 frames repeated the one before (every other frame would be about 45), so this one really is 60 different pictures a second. (The owner's stands clip `IMG_8434` repeats 6 of 89, near its start, where the iPhone stretched frames.)
+
+Not verified: what the owner's original, earlier clip was and what it counts now; a stands clip on the real iPhone (phase 2's "done when" asks for one).
