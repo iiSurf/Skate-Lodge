@@ -79,6 +79,8 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 ## Phase 2: Jump Lab and the practice log on the phone, no account (Wed 11-25 to Sun 11-29)
 
+**Live, 2026-11-29:** all of phase 2 is on https://skate-lodge.vercel.app (Jump Lab, the practice log, and the celebration of a first), after two separate security reviews with no findings.
+
 **Progress, 2026-11-29:** Jump Lab's first part is live at https://skate-lodge.vercel.app/jumplab after a separate security review with no findings: the clip check, tap yourself, tracking with a status bar, slow replay with the skeleton, the turn range (clear or rough), and a history on the phone. Measured on the owner's iPhone: 56 ms a frame. Finished the same day on `phase-2`: the ghost of your best, the milestone card, and the practice log with tonight's plan. **Phase 2 done, 2026-11-29:** every "Done when" item checked (see `LOG.md`), the last three on a simulated iPhone with the owner's stands clip, as the owner asked.
 
 **Goal:** without signing up, a skater picks a clip and gets a slow replay of themselves with the skeleton drawn over them. The clip check says whether the clip is good enough. They label the jump, pick the outcome, and save it to their history on the phone. They can log a practice session and tonight's plan. Nothing leaves the phone.
