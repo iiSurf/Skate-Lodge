@@ -541,6 +541,40 @@ Nine single jumps from Wikimedia Commons, each named in its title, so the right 
 - What it means for the plan: counting turns is right on some jumps but not reliable yet, so it moves back from "sure" to "likely". The 60-frame rule for Jump Lab is now backed by a test, not only a guess. The next fix is finding the takeoff and the landing from the blade and the free leg, not from "feet together, legs long".
 - Still untested: the owner's own single jumps, filmed at 60 frames a second from the boards with the phone still.
 
+### Fourth round: two 60-frame programs (2026-11-28)
+
+Two programs a friend shared, tracked with the same test (`spikes/jump-lab`), and scored with the app's own counter (`app/public/js/jump/turns.js`). Numbers only: the clips stay on the owner's Mac, and no skater is named.
+
+**A televised senior short program from 2017, 60 frames a second.** Its official scores list every element, so the answer is known: four jumps in three passes, a triple Axel, a triple flip followed by a triple toe loop, and a triple Lutz.
+
+| Jump | Should be | Counted | Range shown | |
+|---|---|---|---|---|
+| Triple Axel | 3½ | 2.9 | 2½ to 3½ | under by 0.6; the range holds it |
+| Triple flip | 3 | 3.2 | 3 to 4 | within half a turn |
+| Triple toe loop | 3 | 2.5 | 2½ to 3½ | within half a turn |
+| Triple Lutz | 3 | 2.8 | 2½ to 3½ | within half a turn |
+
+- 3 of 4 within half a turn, and the range held the right answer all 4 times. On the nine 30-frame clips (third round) it was 3 of 9, which supports the guess that 30 frames a second loses part of a turn at each end.
+- The search for jumps: of the 4 real jumps it called 3 "a jump". It called the triple Axel "a turn or steps", because the feet looked together in 59% of its frames and the line is 60%. It also flagged 13 moments that were not jumps (spin entries, footwork, two small leaps and one replay after the program), and flagged the flip's entry as well as the flip.
+- The body was found in 93% of the video's frames (the broadcast includes the time before and after the program).
+
+**A Sectionals free skate, 60 frames a second.** No official answer could be reached, so the jumps were named by the agent from the frames: a toe pick behind means a toe loop, flip or Lutz; no toe pick and a seated takeoff means a loop; a forward takeoff means an Axel. Flip and Lutz differ only in the lean of the edge, which could not be seen at this distance. To be confirmed by someone who knows the program.
+
+| When | The agent's reading | Jump Lab called it | Counted (range) |
+|---|---|---|---|
+| 0:51.9 | a toe-pick jump (flip or Lutz), hand down or fall on the landing | a jump | 3.2 (3 to 4) |
+| 1:10.6 | an edge jump (Salchow or loop), hand down or fall on the landing | a turn or steps | 2.0 (2 to 3) |
+| 1:24.9 then 1:26.5 | a toe-pick jump (likely the Lutz: a long reach back), then a toe loop | a jump, a jump | 2.8 (2½ to 3½), 2.9 (2½ to 3½) |
+| 2:29.1 then 2:30.7 | an Axel (forward takeoff), then a toe loop | a jump, a jump | 1.5 (1 to 2), none found |
+| 2:33.1 | unclear: a small jump or a turn | a jump | 2.3 (2 to 3) |
+| 2:42.8 | a toe-pick jump (flip or Lutz) | a jump | 2.5 (2 to 3) |
+| 3:00.6 | likely a loop (seated takeoff, no toe pick) | a turn or steps | 2.1 (2 to 3) |
+
+- The body was found in 99.7% of frames, and the skater filled 48% of the picture's height at the middle of the range.
+- Two likely jumps were called "a turn or steps" (feet together in 50% and 51% of frames). Two spins were found as spins. Four other flags were footwork or the end of the program.
+
+**What this says to fix next:** the search's "feet together" line misses real jumps that sit just under it, and spin entries and footwork pass it. The two counting fixes planned for phase 0 (throw out impossible speeds; find the takeoff and landing from the blade and free leg) should be tried on these two programs first, because one of them now has a known answer at 60 frames a second.
+
 ## Rink survey: how nine rink sites near the owner publish their schedules (looked at 2026-11-15)
 
 The owner listed nine rink sites around Puget Sound (eleven rinks, because Sno-King has three). The agent read each site's home page and schedule pages once, on one day. Systems change, so check again before building on any of this.

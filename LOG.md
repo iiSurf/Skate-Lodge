@@ -716,3 +716,11 @@ Checked in the in-app browser, on this Mac, with the real security policy:
 - At iPhone width (390): no sideways scrolling.
 
 Not verified: anything on a real iPhone (tracking speed, Safari's video seeking and canvas drawing, the 24 MB download, whether Safari agrees to keep the storage). The turn count for `IMG_8434` (between 3½ and 4½) has no known answer to check against, because the jump hasn't been named. From memory, not checked: that the pose model is under Apache 2.0 like the library (the library's package says Apache-2.0). Still to come in phase 2: the milestone card, the ghost of your best, the practice log and tonight's plan, and the security policy's own review.
+
+### The two programs, measured (same night)
+
+Both programs were tracked (about 2 hours of computer time in all, two at once) and every flagged moment was looked at frame by frame, close up around the skater, on sheets made with `sheet.swift`. The results are in `ROADMAP.md`, "Fourth round", with no names. In short: on the program with an official answer, the app's counter put 3 of 4 jumps within half a turn and its range held the right answer all 4 times (it was 3 of 9 on 30-frame clips); the search found 3 of the 4 jumps, missed the triple Axel by one percentage point of "feet together", and raised 13 false alarms. On the Sectionals program, the agent named the jumps from their takeoffs, and could not tell flip from Lutz at that distance.
+
+The agent used the takeoff cues the seven training clips demonstrate (toe pick or not, forward or backward). It looked at one training clip's overview, not at all seven frame by frame.
+
+Not verified: the Sectionals jump names (only the agent's reading); whether any jumps in that program were not flagged at all (only bursts of four or more half turns were looked at); the rotation of any Sectionals jump.
