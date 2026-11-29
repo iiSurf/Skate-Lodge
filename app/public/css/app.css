@@ -151,7 +151,7 @@ progress { width: 100%; height: 14px; accent-color: var(--navy); }
 .check input { width: 22px; height: 22px; accent-color: var(--navy); }
 dialog { border: 0; border-radius: var(--r); padding: 18px; max-width: min(520px, calc(100vw - 32px)); color: var(--navy); }
 dialog::backdrop { background: rgba(14, 35, 71, 0.55); }
-video.offstage { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+.offstage, video.offstage { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 video.measuring { position: static; width: 160px; height: auto; opacity: 1; border-radius: 10px; }
 .status { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
 .status-in { max-width: 640px; margin: 0 auto; background: var(--navy); color: #fff; border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 6px 24px rgba(14, 35, 71, 0.35); }
@@ -164,6 +164,16 @@ video.measuring { position: static; width: 160px; height: auto; opacity: 1; bord
 @keyframes spin { to { transform: rotate(360deg); } }
 body:has(.status:not([hidden])) { padding-bottom: 160px; }
 .cardpic { width: min(100%, 360px); height: auto; aspect-ratio: 1080 / 1350; border-radius: 12px; justify-self: center; }
+.note.warn { color: #7a4a00; background: var(--gold-soft); border-radius: 10px; padding: 8px 10px; }
+.cele { border: 0; border-radius: 22px; padding: 16px; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; color: var(--navy); display: grid; gap: 12px; }
+.cele:not([open]) { display: none; }
+.cele::backdrop { background: radial-gradient(circle at 50% 40%, rgba(244, 192, 78, 0.35), rgba(14, 35, 71, 0.85) 70%); }
+.cele-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; }
+.cele-head { font-weight: 800; font-size: 1.5rem; text-align: center; color: var(--navy); }
+.cele .cardpic { width: 100%; max-width: 380px; }
+.cele-opts { border: 1.5px solid var(--line-soft); border-radius: 14px; padding: 8px 12px; margin: 0; display: grid; gap: 0; }
+.cele-opts legend { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); padding: 0 4px; }
+.cele-opts .check { min-height: 40px; }
 .jumprow .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .jumprow { background: #fff; border: 1.5px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; justify-items: start; }
 

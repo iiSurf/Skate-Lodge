@@ -27,8 +27,23 @@ function boxes(view, start, end) {
 const child = (view, box, type) => boxes(view, box.start, box.end).filter((b) => b.type === type);
 const path = (view, box, types) => types.reduce((found, t) => found.flatMap((b) => child(view, b, t)), [box]);
 
-/* From a "moov" box's bytes: { fps, frames, seconds } for the first video track, or null. fps uses the most common gap
-   between frames, because phones often stretch the first and last frame. */
+/* When the clip was made, from the movie header (seconds since 1904, in UTC), or null if it is missing or makes no sense
+   (before 2005 or more than a day in the future). */
+export function createdFromMoov(buffer, now = Date.now()) {
+  try {
+    const view = new DataView(buffer), mvhd = boxes(view, 0, buffer.byteLength).find((b) => b.type === "mvhd");
+    if (!mvhd || mvhd.end - mvhd.start < 12) return null;
+    const v1 = view.getUint8(mvhd.start) === 1;
+    const secs = v1 ? view.getUint32(mvhd.start + 4) * 2 ** 32 + view.getUint32(mvhd.start + 8) : view.getUint32(mvhd.start + 4);
+    const ms = (secs - 2082844800) * 1000;
+    return ms > Date.UTC(2005, 0, 1) && ms < now + 86400000 ? new Date(ms) : null;
+  } catch {
+    return null;
+  }
+}
+
+/* From a "moov" box's bytes: { fps, frames, seconds, created } for the first video track, or null. fps uses the most common
+   gap between frames, because phones often stretch the first and last frame. */
 export function timingFromMoov(buffer) {
   try {
     const view = new DataView(buffer), moov = { start: 0, end: buffer.byteLength };
@@ -52,7 +67,7 @@ export function timingFromMoov(buffer) {
         if (count > commonCount && delta > 0) (common = delta), (commonCount = count);
       }
       if (!frames || !common) continue;
-      return { fps: Math.round((scale / common) * 100) / 100, frames, seconds: ticks / scale };
+      return { fps: Math.round((scale / common) * 100) / 100, frames, seconds: ticks / scale, created: createdFromMoov(buffer) };
     }
   } catch {
     /* a broken table: fall through */

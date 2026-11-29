@@ -3,6 +3,10 @@
 
 import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, skillStats, landedPercent, totalTries, toCSV } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
+import { fillPlaces, chosenPlace } from "./place.js";
+import { celebrate } from "./celebrate/celebrate.js";
+import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
+import { listJumps } from "./jump/history.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
 const $ = (id) => document.getElementById(id);
@@ -283,10 +287,15 @@ $("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test(
 $("log-minutes").addEventListener("change", () => { draft.minutes = Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0)); save(); });
 $("log-note").addEventListener("input", () => { draft.note = $("log-note").value.slice(0, 1000); save(); });
 
-$("log-save").addEventListener("click", () => {
+$("log-save").addEventListener("click", async () => {
   if (draft.date > today()) return ($("log-msg").textContent = "The date is in the future.");
-  const session = keepFilled({ ...draft, savedAt: new Date().toISOString() });
+  const session = keepFilled({ ...draft, savedAt: new Date().toISOString(), rink: chosenPlace($("log-rink"), $("log-rink-other")) });
   if (!session.entries.length) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
+  let jumps = [];
+  try {
+    jumps = await listJumps();
+  } catch {}
+  const firsts = firstsIn(session, log.sessions, jumps);
   log = cleanLog({ ...log, sessions: [...log.sessions, session] });
   draft = null;
   try {
@@ -296,7 +305,33 @@ $("log-save").addEventListener("click", () => {
   changed();
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
   $("log-msg").textContent = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
+  for (const f of firsts) await celebrateFirst(f, session, jumps);
 });
+
+/* A first in the practice log: a jump's first landed try, or a skill's first "Solid". */
+async function celebrateFirst({ kind, entry }, session, jumps) {
+  const k = skill(entry.skillId), name = (k ? k.name : entry.skillId).split(" (")[0];
+  const sameDay = session.date === today();
+  const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const when = sameDay ? `${day} · ${new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : day;
+  const built = buildUp({ skillId: entry.skillId, jump: jumpForSkill(entry.skillId), level: 1, sessions: log.sessions, jumps, when: session.date });
+  const cat = k?.cat === "jumps" ? "jump" : k?.cat === "spins" ? "spin" : "skill";
+  await celebrate({
+    heading: kind === "landed" ? `First landed ${name.toLowerCase()}!` : `${name} is solid!`,
+    name: `skate-lodge-${entry.skillId.replace(/[^a-z0-9-]/gi, "-")}-${kind}`,
+    card: {
+      label: kind === "landed" ? "FIRST LANDED" : "NOW SOLID",
+      title: name,
+      when,
+      rink: session.rink?.name || null,
+      since: sinceLine(built),
+      stamps: stampsFor(kind, built),
+      measure: null,
+      moment: null,
+      emblem: cat,
+    },
+  });
+}
 
 /* ---------- history ---------- */
 
@@ -379,6 +414,7 @@ function changed(full = true) {
   renderSkills();
 }
 
+fillPlaces($("log-rink"), $("log-rink-other"));
 try {
   skills = await loadSkills();
   fillLevels();

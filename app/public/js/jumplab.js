@@ -6,8 +6,12 @@ import { readTiming } from "./jump/container.js";
 import { countJump, skaterShare, turnsText } from "./jump/turns.js";
 import { saveJump, listJumps, deleteJump, deleteAll, keepStorage } from "./jump/history.js";
 import { createStatus } from "./jump/status.js";
-import { drawSkeleton, bodyFrame, steadyTorso, placeGhost, drawCard, saveCard } from "./jump/draw.js";
+import { drawSkeleton, bodyFrame, steadyTorso, placeGhost } from "./jump/draw.js";
 import { getClip } from "./jump/history.js";
+import { celebrate } from "./celebrate/celebrate.js";
+import { buildUp, stampsFor, sinceLine, skillForJump } from "./celebrate/stamps.js";
+import { fillPlaces, chosenPlace } from "./place.js";
+import { cleanLog } from "./practice/log.js";
 import { bestOfEach } from "./jump/best.js";
 
 const $ = (id) => document.getElementById(id);
@@ -113,6 +117,11 @@ async function openClip(file) {
   /* The exact rate from the file's own timing table: only its headers are read, so this is quick. */
   const timing = await readTiming(file);
   if (stale()) return;
+  /* When it was filmed: the clip's own header, else the file's date. A time within a few minutes of now is the moment the
+     phone copied the clip for the page (iPhones do this), not when it was filmed, so it counts as unknown. */
+  const filmed = timing?.created || (file.lastModified ? new Date(file.lastModified) : null);
+  state.filmedKnown = !!filmed && Date.now() - filmed.getTime() > 10 * 60 * 1000;
+  state.filmed = state.filmedKnown ? filmed : new Date();
   status.say("Opening your clip on this phone. Nothing is uploaded.");
   state.url = URL.createObjectURL(file);
   video.src = state.url;
@@ -284,6 +293,8 @@ async function runTracking(target) {
   showResult();
   startReplay();
   show("step-save");
+  $("save-when").value = localStamp(state.filmed || new Date());
+  $("save-when-note").hidden = !!state.filmedKnown;
   $("step-replay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
@@ -428,6 +439,8 @@ $("save-form").addEventListener("submit", async (e) => {
     savedAt: new Date().toISOString(),
     jump, level, tried: triedTurns(jump, level), outcome,
     note: $("save-note").value.trim().slice(0, 200),
+    when: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test($("save-when").value) ? $("save-when").value : localStamp(new Date()),
+    rink: chosenPlace($("save-rink"), $("save-rink-other")),
     measured: {
       fps: Math.round(state.fps * 100) / 100, rough: state.rough,
       turnsLow: r ? r.low : null, turnsHigh: r ? r.high : null, turns: r ? Math.round(r.turns * 100) / 100 : null, clear: r ? r.clear : null,
@@ -441,7 +454,7 @@ $("save-form").addEventListener("submit", async (e) => {
     keepStorage();
     $("save-msg").textContent = firstLanded ? "Saved on this phone. Your first landed one: here's its card." : "Saved on this phone.";
     await renderHistory();
-    if (firstLanded) openCard({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
+    if (firstLanded) await celebrateJump({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
   } catch (err) {
     $("save-msg").textContent = "It couldn't be saved: " + err.message;
   }
@@ -478,30 +491,38 @@ $("ghost-pick").addEventListener("change", () => {
   if (state.data) paintReplay(state.at);
 });
 
-/* ---------- the milestone card ---------- */
+/* ---------- the celebration ---------- */
 
-let cardFor = null;
-async function openCard(j, { liveClip = false } = {}) {
-  cardFor = { j, liveClip };
-  $("card-photo").checked = false;
-  $("card-date").checked = false;
-  $("card-msg").textContent = "";
-  /* The video picture is offered only when the clip is here: the one just tracked, or one kept on the phone. */
-  const canPhoto = liveClip || j.hasClip;
-  $("card-photo").disabled = !canPhoto;
-  $("card-photo-note").textContent = canPhoto
-    ? "Without it, the card shows only your skeleton, so nobody else can be in it. With it, check that no one else is in the picture before you share it."
-    : "The clip wasn't kept on this phone, so the card shows your skeleton.";
-  await renderCard();
-  $("card-dialog").showModal();
+const localStamp = (d) => {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+const whenText = (v) => {
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+};
+function practiceSessions() {
+  try {
+    return cleanLog(JSON.parse(localStorage.getItem("skatelodge.practice.v1") || "null")).sessions;
+  } catch {
+    return [];
+  }
 }
 
-/* A picture of the clip at frame `abs`, from the clip just tracked or a kept one. */
+/* A picture of the clip at frame `abs`: the clip just tracked, or one kept on the phone. */
 async function framePicture(j, abs, liveClip) {
   const fps = j.points.fps;
+  const grab = (v) => {
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    return c;
+  };
   if (liveClip) {
     await seekTo((abs + 0.5) / fps);
-    return video;
+    return grab(video);
   }
   const blob = await getClip(j.id);
   if (!blob) return null;
@@ -515,36 +536,39 @@ async function framePicture(j, abs, liveClip) {
   await Promise.race([v.play().catch(() => {}), wait(2000)]);
   v.pause();
   await new Promise((resolve) => ((v.onseeked = resolve), (v.currentTime = (abs + 0.5) / fps), setTimeout(resolve, 2000)));
-  setTimeout(() => (URL.revokeObjectURL(v.src), v.remove()), 15000);
-  return v;
+  const c = grab(v);
+  URL.revokeObjectURL(v.src);
+  v.remove();
+  return c;
 }
 
-async function renderCard() {
-  const { j, liveClip } = cardFor, pts = j.points;
-  const frames = pts.frames, all = frames.map((p, k) => ({ i: pts.from + k, p }));
+/* The celebration for a landed jump: its card, with when, where, the stamps and what built up to it. */
+async function celebrateJump(j, { liveClip = false, heading } = {}) {
+  const pts = j.points, frames = pts.frames, all = frames.map((p, k) => ({ i: pts.from + k, p }));
   const r = countJump(all, pts);
   let peak = r ? Math.round((r.from + r.to) / 2) - pts.from : Math.floor(frames.length / 2);
   while (peak > 0 && !frames[peak]) peak--;
-  const photo = $("card-photo").checked ? await framePicture(j, pts.from + peak, liveClip) : null;
+  const when = j.when || j.savedAt;
+  const built = buildUp({ skillId: skillForJump(j.jump, j.level), jump: j.jump, level: j.level, sessions: practiceSessions(), jumps: historyCache, when });
   const m = j.measured;
-  drawCard($("card-canvas"), {
-    title: cap(nameOf(j)),
-    /* Jump Lab's count only goes on the card when it agrees with the jump the skater named: a card shouldn't argue. */
-    line: m.turnsLow != null && m.turnsLow <= j.tried && j.tried <= m.turnsHigh && m.clear !== false && !m.rough ? `Jump Lab counted ${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns` : "",
-    frames, w: pts.w, h: pts.h, peak, photo,
-    date: $("card-date").checked ? new Date(j.savedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : null,
+  const agrees = m.turnsLow != null && m.turnsLow <= j.tried && j.tried <= m.turnsHigh && m.clear !== false && !m.rough;
+  await celebrate({
+    heading: heading || `First landed ${nameOf(j).toLowerCase()}!`,
+    name: `skate-lodge-${j.jump}-first-landed`,
+    card: {
+      label: "FIRST LANDED",
+      title: cap(nameOf(j)),
+      when: whenText(when),
+      rink: j.rink?.name || null,
+      since: sinceLine(built),
+      stamps: stampsFor("landed", built),
+      measure: agrees ? `Jump Lab: ${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns · measured by a phone, not judged` : null,
+      moment: { frames, w: pts.w, h: pts.h, peak, from: r ? r.from - pts.from : null, to: r ? r.to - pts.from : null },
+      emblem: "jump",
+    },
+    photo: liveClip || j.hasClip ? () => framePicture(j, pts.from + peak, liveClip) : null,
   });
 }
-$("card-photo").addEventListener("change", renderCard);
-$("card-date").addEventListener("change", renderCard);
-$("card-save").addEventListener("click", async () => {
-  try {
-    const how = await saveCard($("card-canvas"), `skate-lodge-${cardFor.j.jump}-first-landed`);
-    $("card-msg").textContent = how === "shared" ? "Saved." : how === "downloaded" ? "Saved to your downloads." : "";
-  } catch (err) {
-    $("card-msg").textContent = err.message;
-  }
-});
 
 async function renderHistory() {
   const box = $("history");
@@ -562,8 +586,8 @@ async function renderHistory() {
   box.replaceChildren(...jumps.map((j) => {
     const item = el("article", "jumprow");
     item.append(el("h3", null, cap(nameOf(j))));
-    const when = new Date(j.savedAt).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    item.append(el("p", "dim", `${OUTCOMES[j.outcome]} · ${when}`));
+    const when = new Date(j.when || j.savedAt).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    item.append(el("p", "dim", `${OUTCOMES[j.outcome]} · ${when}${j.rink?.name ? ` · ${j.rink.name}` : ""}`));
     const m = j.measured;
     item.append(el("p", "note", m.turnsLow != null ? `Jump Lab counted between ${turnsText(m.turnsLow)} and ${turnsText(m.turnsHigh)} turns${m.rough || m.clear === false ? " (rough)" : ""}. Tried: ${turnsText(j.tried)}.` : "Jump Lab found no jump in this clip."));
     if (j.note) item.append(el("p", null, j.note));
@@ -571,7 +595,7 @@ async function renderHistory() {
     if (j.outcome === "landed" && j.points?.frames?.some(Boolean)) {
       const card = el("button", "btn btn--plain btn--small", "Milestone card");
       card.type = "button";
-      card.addEventListener("click", () => openCard(j));
+      card.addEventListener("click", () => celebrateJump(j, { heading: "Your milestone" }));
       acts.append(card);
     }
     const del = el("button", "btn btn--plain btn--small", "Delete");
@@ -594,3 +618,4 @@ window.addEventListener("resize", () => {
 });
 
 renderHistory();
+fillPlaces($("save-rink"), $("save-rink-other"));

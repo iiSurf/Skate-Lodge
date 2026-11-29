@@ -137,7 +137,7 @@ function madeUpMoov({ scale = 600, entries = [[1, 20], [5, 10]], kind = "vide" }
 const ab = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 
 test("the frame rate comes from the file's timing table, using the most common gap", () => {
-  assert.deepEqual(timingFromMoov(ab(madeUpMoov())), { fps: 60, frames: 6, seconds: 70 / 600 });
+  assert.deepEqual(timingFromMoov(ab(madeUpMoov())), { fps: 60, frames: 6, seconds: 70 / 600, created: null });
   assert.equal(timingFromMoov(ab(madeUpMoov({ entries: [[30, 20]] }))).fps, 30);
 });
 
@@ -211,4 +211,28 @@ test("a stands clip where the air wasn't seen now gives a rough count instead of
   const r = countJump(d.frames.filter((f) => f.i < 8 * d.fps), d);
   assert.ok(r, "something is found");
   assert.equal(r.clear, false, "marked as not clear");
+});
+
+test("when a clip was filmed comes from its movie header, and a nonsense time is ignored", async () => {
+  const { createdFromMoov } = await import("../public/js/jump/container.js");
+  const mvhd = (secs) => {
+    const body = Buffer.alloc(100);
+    body.writeUInt32BE(secs, 4);
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(108, 0);
+    head.write("mvhd", 4, "latin1");
+    return ab(Buffer.concat([head, body]));
+  };
+  const when = Date.UTC(2026, 10, 14, 19, 13, 0);
+  assert.equal(createdFromMoov(mvhd(when / 1000 + 2082844800)).getTime(), when);
+  assert.equal(createdFromMoov(mvhd(0)), null, "1904 is not a real filming date");
+  assert.equal(createdFromMoov(mvhd(Math.floor(Date.now() / 1000) + 2082844800 + 86400 * 30)), null, "nor is next month");
+  assert.equal(createdFromMoov(new ArrayBuffer(4)), null);
+});
+
+test("one of the owner's stands clips says when it was filmed", { skip: !existsSync(STANDS) && "the clip is not on this computer" }, async () => {
+  const { openAsBlob } = await import("node:fs");
+  const t = await readTiming(await openAsBlob(STANDS));
+  assert.ok(t.created instanceof Date, "a filming time is found");
+  assert.equal(t.created.getUTCFullYear(), 2026);
 });

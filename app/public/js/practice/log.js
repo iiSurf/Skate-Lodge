@@ -2,6 +2,8 @@
    and its targets, a logged session, the stats, and the spreadsheet download. Ported from MySkate (Artifact 2), with the six
    outcomes and plan targets decided for Skate Lodge (ROADMAP.md, "Refinements learned from other apps"). */
 
+import { cleanPlace } from "../place.js";
+
 export const OUTCOMES = ["landed", "two-footed", "stepped-out", "under-rotated", "popped", "fell"];
 export const OUTCOME_NAMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };
 export const STAR_NAMES = ["", "Just trying", "Rough", "Getting there", "Solid", "Consistent"];
@@ -52,6 +54,7 @@ function cleanSession(s) {
     minutes: int(s.minutes, 0, 600, 0),
     entries: (Array.isArray(s.entries) ? s.entries : []).map(cleanEntry).filter(Boolean).slice(0, LIMIT.entries),
     note: str(s.note, LIMIT.sessionNote),
+    rink: cleanPlace(s.rink),
   };
 }
 
@@ -141,14 +144,14 @@ export function safeCell(v) {
 
 /* The whole log as a spreadsheet (CSV), one row per skill per session. `skill(id)` gives { name, level, list, cat }. */
 export function toCSV(log, skill) {
-  const head = ["date", "minutes_on_ice", "list", "level", "skill", "type", ...OUTCOMES.map((k) => k.replace(/-/g, "_")), "tries", "stars", "target", "target_met", "note", "session_note"];
+  const head = ["date", "rink", "minutes_on_ice", "list", "level", "skill", "type", ...OUTCOMES.map((k) => k.replace(/-/g, "_")), "tries", "stars", "target", "target_met", "note", "session_note"];
   const rows = [head.join(",")];
   for (const s of log.sessions) {
     for (const e of s.entries) {
       const k = skill(e.skillId) || {};
       const met = targetMet(e);
       rows.push([
-        s.date, s.minutes, k.list || "", k.level || "", k.name || e.skillId, k.cat || "",
+        s.date, s.rink ? s.rink.name : "", s.minutes, k.list || "", k.level || "", k.name || e.skillId, k.cat || "",
         ...OUTCOMES.map((o) => (e.tries ? e.tries[o] : "")), e.tries ? totalTries(e.tries) : "", e.stars || "",
         targetText(e.target), met === null ? "" : met ? "yes" : "no", e.note, s.note,
       ].map(safeCell).join(","));

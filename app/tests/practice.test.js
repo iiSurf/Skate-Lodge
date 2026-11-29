@@ -82,12 +82,12 @@ test("spreadsheet cells can't run a formula, even with spaces in front", () => {
 });
 
 test("the spreadsheet has one row per skill per session, with outcomes, target and notes", () => {
-  const log = { sessions: [{ date: "2026-11-29", minutes: 60, note: "=cmd", entries: [{ skillId: "j", tries: tries({ landed: 6, fell: 4 }), stars: 0, target: { landed: 6, of: 10 }, note: "felt good" }] }] };
+  const log = { sessions: [{ date: "2026-11-29", minutes: 60, note: "=cmd", rink: { id: "kent", name: "Kent Valley Ice Centre" }, entries: [{ skillId: "j", tries: tries({ landed: 6, fell: 4 }), stars: 0, target: { landed: 6, of: 10 }, note: "felt good" }] }] };
   const csv = toCSV(log, () => ({ name: "Waltz jump", level: "Pre-Free Skate", list: "Pre-Free Skate and Free Skate", cat: "jumps" }));
   const lines = csv.replace(/^﻿/, "").trim().split("\r\n");
   assert.equal(lines.length, 2);
-  assert.match(lines[0], /^date,minutes_on_ice,list,level,skill,type,landed,two_footed,stepped_out,under_rotated,popped,fell,tries,stars,target,target_met,note,session_note$/);
-  assert.equal(lines[1], "2026-11-29,60,Pre-Free Skate and Free Skate,Pre-Free Skate,Waltz jump,jumps,6,0,0,0,0,4,10,,land 6 of 10,yes,felt good,'=cmd");
+  assert.match(lines[0], /^date,rink,minutes_on_ice,list,level,skill,type,landed,two_footed,stepped_out,under_rotated,popped,fell,tries,stars,target,target_met,note,session_note$/);
+  assert.equal(lines[1], "2026-11-29,Kent Valley Ice Centre,60,Pre-Free Skate and Free Skate,Pre-Free Skate,Waltz jump,jumps,6,0,0,0,0,4,10,,land 6 of 10,yes,felt good,'=cmd");
 });
 
 test("the skill lists are data with a federation field, Learn to Skate USA only, with unique ids", () => {
@@ -118,4 +118,60 @@ test("the ghost is your best of each jump: landed first, then the clearest count
     { ...j(6, "flip", "landed", 1, true, "2026-11-25"), points: { frames: [null] } },
   ]);
   assert.deepEqual(best.map((x) => x.id).sort(), [3, 5], "salchow: the landed, clear one nearest 1 turn; loop: the only one; flip: no points, left out");
+});
+
+import { buildUp, stampsFor, sinceLine, firstsIn, localDay, skillForJump, jumpForSkill } from "../public/js/celebrate/stamps.js";
+import { cleanPlace } from "../public/js/place.js";
+
+test("what built up to a first: days practised, tries, and since when, from the log and Jump Lab together", () => {
+  const sessions = [
+    { date: "2026-10-06", entries: [{ skillId: "free-skate-2.salchow", tries: tries({ fell: 4, popped: 2 }) }] },
+    { date: "2026-10-20", entries: [{ skillId: "free-skate-2.salchow", tries: tries({ fell: 3, "two-footed": 2 }) }, { skillId: "other", tries: tries({ landed: 9 }) }] },
+    { date: "2026-12-01", entries: [{ skillId: "free-skate-2.salchow", tries: tries({ landed: 1 }) }] },
+  ];
+  const jumps = [
+    { jump: "salchow", level: 1, when: "2026-10-20T19:05", outcome: "fell" },
+    { jump: "salchow", level: 1, when: "2026-11-02T18:40", outcome: "landed" },
+    { jump: "salchow", level: 2, when: "2026-11-02T18:50", outcome: "fell" },
+  ];
+  const b = buildUp({ skillId: "free-skate-2.salchow", jump: "salchow", level: 1, sessions, jumps, when: "2026-11-02T18:40" });
+  assert.deepEqual(b, { sessions: 3, tries: 13, first: "2026-10-06", days: 27 }, "the later session and the double are left out");
+  assert.deepEqual(stampsFor("landed", b), [{ big: "1st", small: "landed" }, { big: "27", small: "days in the making" }, { big: "3", small: "sessions" }, { big: "13", small: "tries" }]);
+  assert.match(sinceLine(b), /^Working on it since .*October 6, 2026$/);
+  const quick = buildUp({ skillId: "x", sessions: [{ date: "2026-11-29", entries: [{ skillId: "x", tries: null, stars: 4 }] }], when: "2026-11-29" });
+  assert.deepEqual(stampsFor("solid", quick), [{ big: "★", small: "solid" }], "a first on day one has just its own stamp");
+  assert.equal(sinceLine(quick), "");
+});
+
+test("firsts in a logged session: a jump's first landed try, and a skill's first Solid, once each", () => {
+  const before = [{ date: "2026-11-20", entries: [{ skillId: "free-skate-1.toe-loop", tries: tries({ landed: 2 }) }, { skillId: "spin", tries: null, stars: 3 }] }];
+  const now = { date: "2026-11-29", entries: [
+    { skillId: "free-skate-1.toe-loop", tries: tries({ landed: 5 }) },
+    { skillId: "free-skate-2.salchow", tries: tries({ landed: 1, fell: 3 }) },
+    { skillId: "free-skate-4.flip", tries: tries({ fell: 6 }) },
+    { skillId: "spin", tries: null, stars: 4 },
+  ] };
+  assert.deepEqual(firstsIn(now, before).map((f) => `${f.kind} ${f.entry.skillId}`), ["landed free-skate-2.salchow", "solid spin"]);
+  const lab = [{ jump: "salchow", level: 1, outcome: "landed" }];
+  assert.deepEqual(firstsIn(now, before, lab).map((f) => f.entry.skillId), ["spin"], "Jump Lab already celebrated the salchow");
+});
+
+test("Jump Lab's single jumps match the Learn to Skate USA list, both ways", () => {
+  assert.equal(skillForJump("salchow", 1), "free-skate-2.salchow");
+  assert.equal(skillForJump("salchow", 2), null, "no double in the lists yet");
+  assert.equal(skillForJump("waltz", 1), "pre-free-skate.waltz-jump");
+  assert.equal(jumpForSkill("free-skate-6.beginning-axel"), "axel");
+  assert.equal(jumpForSkill("basic-1.march"), null);
+  const lists = ["lts-freeskate"].map((f) => JSON.parse(readFileSync(new URL(`../public/data/skills/${f}.json`, import.meta.url), "utf8")));
+  const ids = new Set(lists.flatMap((l) => l.levels.flatMap((v) => v.skills.map((x) => x.id))));
+  for (const j of ["waltz", "toe-loop", "salchow", "loop", "flip", "lutz", "axel"]) assert.ok(ids.has(skillForJump(j, 1)), j);
+});
+
+test("days and places are read safely", () => {
+  assert.equal(localDay("2026-11-02T18:40"), "2026-11-02", "a local time keeps its own day");
+  assert.equal(localDay("nonsense"), "");
+  assert.deepEqual(cleanPlace({ id: "kent", name: "  Kent Valley Ice Centre\u0007 " }), { id: "kent", name: "Kent Valley Ice Centre" });
+  assert.equal(cleanPlace({ name: "" }), null);
+  assert.equal(cleanPlace({ name: "x".repeat(200) }).name.length, 80);
+  assert.equal(cleanPlace("<b>"), null, "a place must be an object with a name");
 });

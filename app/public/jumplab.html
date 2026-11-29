@@ -115,6 +115,12 @@
             <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="fell">Fell</button>
           </div>
         </fieldset>
+        <div class="field-row">
+          <label class="field"><span>When</span><input type="datetime-local" id="save-when"></label>
+          <label class="field"><span>Where</span><select id="save-rink"></select></label>
+        </div>
+        <p class="note warn" id="save-when-note" hidden>Your phone didn't pass along when this clip was filmed, so set the day and time you skated: it goes on your milestone card.</p>
+        <label class="field" id="save-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="save-rink-other" maxlength="80" placeholder="The rink's name" autocomplete="off"></label>
         <label class="field"><span>Note (optional)</span><input type="text" id="save-note" maxlength="200" autocomplete="off"></label>
         <label class="check"><input type="checkbox" id="save-clip"> Keep the clip on this phone too</label>
         <p class="note" id="save-msg" aria-live="polite"></p>
@@ -127,21 +133,6 @@
       <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>
       <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this phone</button></div>
     </section>
-
-    <dialog id="card-dialog" aria-labelledby="card-title">
-      <form method="dialog" class="stack">
-        <h2 id="card-title">Your milestone card</h2>
-        <canvas id="card-canvas" class="cardpic" width="1080" height="1350"></canvas>
-        <label class="check"><input type="checkbox" id="card-photo"> Show the video picture</label>
-        <p class="note" id="card-photo-note">Without it, the card shows only your skeleton, so nobody else can be in it. With it, check that no one else is in the picture before you share it.</p>
-        <label class="check"><input type="checkbox" id="card-date"> Add the date</label>
-        <p class="note" id="card-msg" aria-live="polite"></p>
-        <div class="cluster">
-          <button type="button" class="btn" id="card-save">Save picture</button>
-          <button value="close" class="btn btn--plain">Close</button>
-        </div>
-      </form>
-    </dialog>
 
     <dialog id="rate-dialog" aria-labelledby="rate-title">
       <form method="dialog" class="stack">

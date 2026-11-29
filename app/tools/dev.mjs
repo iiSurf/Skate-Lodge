@@ -5,8 +5,9 @@
 //   node tools/dev.mjs                                   no settings: made-up data from the local store
 //   doppler run --config dev -- node tools/dev.mjs       the testing project, http://127.0.0.1:8787
 //   node tools/dev.mjs 9000                              another port
-//   node tools/dev.mjs --clips                           also serves ../clips at /__clips/, so a browser test can hand Jump Lab a
-//                                                        clip. This computer only (127.0.0.1); clips are never in public/ or Git.
+//   node tools/dev.mjs --clips                           also serves ../clips at /__clips/ and a demo-data page at /__demo/, so a
+//                                                        browser test can hand Jump Lab a clip and made-up history.
+//                                                        This computer only (127.0.0.1); clips are never in public/ or Git.
 import { createServer } from "node:http";
 import { readFileSync, readdirSync, existsSync, statSync, createReadStream } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -43,6 +44,13 @@ createServer(async (req, res) => {
   for (const h of headers) res.setHeader(h.key, h.value);
   res.setHeader("Cache-Control", "no-store");
   const path = decodeURIComponent(new URL(req.url, "http://local").pathname);
+  if (CLIPS && path.startsWith("/__demo/")) {
+    /* Made-up demo data for trying the app on this computer (tools/demo/). Never in public/, so never on the live site. */
+    const demo = { "/__demo/": "seed.html", "/__demo/seed.js": "seed.js" }[path];
+    if (!demo) return notFound(res);
+    res.setHeader("Content-Type", TYPES[extname(demo)]);
+    return createReadStream(join(root, "tools", "demo", demo)).pipe(res);
+  }
   if (CLIPS && path.startsWith("/__clips/")) {
     const clip = normalize(join(CLIPS, path.slice("/__clips/".length)));
     if (!clip.startsWith(CLIPS) || !existsSync(clip) || !statSync(clip).isFile()) return notFound(res);
