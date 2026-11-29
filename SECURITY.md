@@ -119,9 +119,9 @@ Reading a rink's calendar address, and the page reader, both mean our server vis
 
 Set once, as headers on every page:
 
-- [ ] A content security policy: scripts run only from our own site, with nothing written inline and nothing built from text. The app may send data only to our own server and Supabase. No other site may show ours inside a frame.
-- [ ] HTTPS only, and the browser is told to insist on it.
-- [ ] Camera and location can be asked for by our site only.
+- [x] A content security policy: scripts run only from our own site, with nothing written inline and nothing built from text. The app may send data only to our own server and Supabase. No other site may show ours inside a frame. (In place since 2026-11-22; from 2026-11-29 it also allows WebAssembly, `'wasm-unsafe-eval'`, for Jump Lab's body tracking, which compiles code but never builds script from text. Checked by `tests/vendor.test.js`, on the live site, and in a separate review.)
+- [x] HTTPS only, and the browser is told to insist on it. (Checked on the live site: `http` redirects, and HSTS is sent.)
+- [x] Camera and location can be asked for by our site only. (Checked on the live site: `Permissions-Policy` allows them for our site only, and no microphone.)
 - [ ] No outside scripts, trackers, analytics, or fonts (a MySkate rule that carries over).
 
 ## 10. Other people's code
@@ -169,5 +169,5 @@ These came from the agent's memory and must be checked against each service's ow
 
 - That Supabase refuses breached passwords, offers two-step sign-in, and backs up on the plan we use.
 - That GitHub's secret scanning, push protection, and private reporting are free for a public repository.
-- The exact header settings Vercel needs, and what the content security policy must allow for the body-tracking files to run.
+- ~~The exact header settings Vercel needs, and what the content security policy must allow for the body-tracking files to run.~~ Answered 2026-11-29: `vercel.json` headers work on Vercel, and the body-tracking files need `'wasm-unsafe-eval'` and nothing more (checked in Chrome, in Safari on a simulated iPhone, on the owner's iPhone, and on the live site).
 - What a privacy policy and terms must say for an app that shows where people are and that some skaters of 14 to 17 will use. This needs someone qualified, not the agent.

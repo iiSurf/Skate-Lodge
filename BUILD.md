@@ -79,6 +79,8 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 ## Phase 2: Jump Lab and the practice log on the phone, no account (Wed 11-25 to Sun 11-29)
 
+**Progress, 2026-11-29:** Jump Lab's first part is live at https://skate-lodge.vercel.app/jumplab after a separate security review with no findings: the clip check, tap yourself, tracking with a status bar, slow replay with the skeleton, the turn range (clear or rough), and a history on the phone. Measured on the owner's iPhone: 56 ms a frame. Still to come: the milestone card, the ghost of your best, the practice log and tonight's plan; and a stands clip on the owner's iPhone for "Done when".
+
 **Goal:** without signing up, a skater picks a clip and gets a slow replay of themselves with the skeleton drawn over them. The clip check says whether the clip is good enough. They label the jump, pick the outcome, and save it to their history on the phone. They can log a practice session and tonight's plan. Nothing leaves the phone.
 
 - **From you first:** a yes to shipping the body-tracking files in the app (until now only in the test), which also widens the security policy for WebAssembly, written down. **Given 2026-11-28.**

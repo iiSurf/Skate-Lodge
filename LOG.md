@@ -806,3 +806,16 @@ Checked afterwards on this Mac:
 - **Correction:** the agent said from memory that Reels are usually 30 frames a second, so a screen recording would show each picture twice. Measured on this clip: 1 of 89 frames repeated the one before (every other frame would be about 45), so this one really is 60 different pictures a second. (The owner's stands clip `IMG_8434` repeats 6 of 89, near its start, where the iPhone stretched frames.)
 
 Not verified: what the owner's original, earlier clip was and what it counts now; a stands clip on the real iPhone (phase 2's "done when" asks for one).
+
+### Jump Lab's security review, and Jump Lab live (same day)
+
+The owner said "Yes, review and ship". A separate review (a fresh agent given the code, not the agent's own conclusions, then a filter for false alarms) read every changed code file on `phase-2` against `main` and found **nothing at high or medium severity**. What it checked: text from a clip, a note or the history can't run as code (only `textContent` and `createElement`, no `innerHTML` or `eval`); the clip-header reader only reads bytes, with every size checked; the `--clips` option is off by default, local only, and blocks `../` in plain and encoded form; `'wasm-unsafe-eval'` allows compiling WebAssembly only, with scripts still only from our site; the tracking files come only from our site and the model's hash is checked. Noted below the bar: the phone doesn't check the `.wasm` file's hash (CI does, and changing it would need control of our site), and the local server has never checked the `Host` header (older than this branch; it would need the owner running it with `--clips` and visiting a hostile site).
+
+Then, with the owner's yes, `main` caught up with `phase-2` (a plain fast-forward from 2df8b9b to 35cc41a). Checked on the live site:
+
+- `/jumplab` is served with the security policy allowing `'wasm-unsafe-eval'` and nothing looser, HSTS, the permissions policy and frame denial.
+- The four tracking files are served with their pinned SHA-256 (matched), the right types (`application/wasm` for the WebAssembly), `nosniff`, and a one-year cache; the licence notice is served too.
+- Body tracking loads on the live page under the real policy (24.1 MB) with no console errors.
+- Private files (tools, tests, server code, rink data) and `/__clips/` answer 404; `/api/week` gives 12 rinks; `/api/refresh` without its secret answers 401.
+
+`SECURITY.md`: the content security policy, HTTPS only, and camera and location for our site only are ticked (each checked on the live site), and the "Not verified" note on what the policy must allow for body tracking is answered.
