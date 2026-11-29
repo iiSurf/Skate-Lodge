@@ -394,8 +394,7 @@ $("wipe").addEventListener("click", () => {
   log = emptyLog();
   draft = null;
   try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(DRAFT);
+    for (const k of [KEY, DRAFT, KEY + ".damaged", "skatelodge.lastRink.v1"]) localStorage.removeItem(k);
   } catch {}
   syncDraft();
   changed();

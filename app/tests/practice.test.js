@@ -79,6 +79,7 @@ test("spreadsheet cells can't run a formula, even with spaces in front", () => {
   assert.equal(safeCell("plain note"), "plain note");
   assert.equal(safeCell('say "hi", ok'), '"say ""hi"", ok"');
   assert.equal(safeCell(12), "12");
+  assert.equal(safeCell("x;=1+1"), '"x;=1+1"', "a semicolon can't start a new cell");
 });
 
 test("the spreadsheet has one row per skill per session, with outcomes, target and notes", () => {

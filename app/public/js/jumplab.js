@@ -610,6 +610,9 @@ async function renderHistory() {
 $("history-clear").addEventListener("click", async () => {
   if (!confirm("Delete every jump and clip Jump Lab keeps on this phone? This can't be undone.")) return;
   await deleteAll();
+  try {
+    localStorage.removeItem("skatelodge.lastRink.v1");
+  } catch {}
   renderHistory();
 });
 

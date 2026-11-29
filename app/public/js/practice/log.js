@@ -139,7 +139,8 @@ export const landedPercent = (tries) => {
 export function safeCell(v) {
   let text = String(v ?? "");
   if (/^[\s　]*[=＝+\-@\t\r]/.test(text)) text = "'" + text;
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  /* Quoted also when it holds a ";", which spreadsheets set to some countries' formats treat as the line between cells. */
+  return /[",;\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 /* The whole log as a spreadsheet (CSV), one row per skill per session. `skill(id)` gives { name, level, list, cat }. */
