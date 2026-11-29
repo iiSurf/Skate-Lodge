@@ -819,3 +819,21 @@ Then, with the owner's yes, `main` caught up with `phase-2` (a plain fast-forwar
 - Private files (tools, tests, server code, rink data) and `/__clips/` answer 404; `/api/week` gives 12 rinks; `/api/refresh` without its secret answers 401.
 
 `SECURITY.md`: the content security policy, HTTPS only, and camera and location for our site only are ticked (each checked on the live site), and the "Not verified" note on what the policy must allow for body tracking is answered.
+
+## 2026-11-29 (Sunday, later): finishing phase 2
+
+The owner chose "Finish Phase 2". Left in it: the ghost of your best, the milestone card, and the practice log with tonight's plan.
+
+### Plan
+
+- **The ghost:** in the replay, choose one of your saved jumps (your best of each kind: a landed one first, then the clearest count closest to what you tried, then the newest) and it is drawn in gold over the skater, lined up at takeoff and sized to the skater's torso.
+- **The milestone card:** when you save your first landed jump of a kind, a card picture is made on the phone (1080 by 1350): "First landed", the jump's name, the moment in the air drawn as your skeleton with a faint trail, and the count Jump Lab gave. Off by default and turned on by the skater: the video picture (with a reminder to check nobody else is in it) and the date. Never a rink, a time or a username. Saved through the phone's share sheet (Save Image on an iPhone) or as a download. Any landed jump in the history can make its card again.
+- **The practice log, no account, kept on the phone** (as decided under "Refinements learned from other apps"): the Learn to Skate USA skill lists as data files with a federation field (from MySkate's catalog, which cites its source); tonight's plan as a list of skills, each with an optional target ("land 6 of 10" for a jump, a star rating for anything else); after skating, not during (no phone use while skating), log each planned skill: for a jump, how many tries ended each of the six ways; for anything else, 1 to 5 stars; whether each target was met; minutes on the ice and notes. Then the history, landed rates, and the spreadsheet download. MySkate's live on-ice counter is not carried over.
+
+### What could a stranger do with this?
+
+- **See someone's log, ghost or cards?** No. Nothing is sent anywhere and there is no account; it all stays in that phone's browser. Someone holding the unlocked phone can see it, as with any notes app, and there is a "delete everything" for the log as for Jump Lab.
+- **Make a spreadsheet run something when opened?** A note typed as `=HYPERLINK(...)` or similar is made safe in the download: any cell starting with `=`, `+`, `-`, `@`, a tab or a return, even after spaces, gets a leading apostrophe, and cells are quoted properly. (MySkate missed the "after spaces" case; this closes it.)
+- **Learn where or when someone skated from a shared card?** The card shows no rink, time or username unless the skater adds the date, and the video picture is off by default. A picture made on the canvas carries no location data, unlike the clip it came from.
+- **Put something in the page through a note or a skill name?** Notes and skill names are written as text, never as HTML, and stored data is cleaned with length and number limits every time it is loaded, as MySkate does.
+- **Change the skill lists?** Only by changing our site; the page reads them from our own address.
