@@ -49,6 +49,7 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] A database with a schema: Supabase (hosted Postgres).
 - [ ] Secrets live in Doppler, not in `.env` files (the owner, 2026-11-22: a `.env` file can be forgotten in the ignore list and expose a key by accident). The owner uses Doppler's student offer, which gives its Team plan through GitHub Education. When that ends, the project moves to Doppler's free Developer plan (free for up to 3 people; 10 projects, 4 environments, 5 syncs, read on Doppler's pricing page on 2026-11-22), which is enough for this project. The code only reads settings by name, so nothing in it depends on Doppler.
 - [ ] Coaches and clubs the owner knows will be asked to try it.
+- [ ] `BUILD.md` has a Phase final: features that are wanted but can't be built yet, built once everything else is. Each says what it waits for (the owner, 2026-11-28).
 
 ### The name and the world
 
@@ -80,6 +81,7 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] Save each result to that skill's history.
 - [ ] Require 60 frames a second. If the clip is not 60, a pop-up explains that the feature needs it for accurate numbers.
 - [ ] Works best with the phone still, on a tripod or the boards.
+- [ ] Clips for testing Jump Lab may include public training videos and programs that friends share (the owner, 2026-11-28: they are for checking and testing the measurements only). They stay on this Mac: never in Git, never on the card or anywhere public, and any result from them carries no name.
 
 ### The game
 
@@ -110,6 +112,7 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] A shared update is a proposal first, and it goes live only when someone else approves it. The owner: this is "exactly how a pull request works" on a software team. (In the app itself use plain words, such as "suggest a change" and "confirm".)
 - [ ] Rinks that publish their schedule as a public Google Calendar (Kent Valley, Bremerton) are read through Google's official Calendar API, with an API key of our own kept on the server (the owner, 2026-11-22). Not through the calendar's public address: Google's robots file disallows automated reading there.
 - [ ] Before a rink's Google Calendar is switched on, that rink has said yes in writing. Google's API terms (section 5e, read 2026-11-22) forbid keeping a database of a calendar's content, or showing it publicly, "unless expressly permitted by the content owner", and the owner is the rink. Until a rink says yes, it stays a link to its own page.
+- [ ] Reading the rinks' calendars is paused, and moves to Phase final in `BUILD.md` (the owner, 2026-11-28). Neither rink had answered; a coach who teaches at both thought it would be no problem, but the rule above still applies. Until then each rink is a link to its own page.
 - [ ] Keep as little as the terms allow: only the next five weeks, everything older deleted on each run, no organizer or attendee details ever asked for, and a way to forget a rink's sessions completely if it withdraws. Each session credits and links the rink's own schedule page, and the site never suggests a rink or Google endorses it.
 - [ ] A page reader, for rinks whose schedule is an open page with no calendar address (the owner said yes on 2026-11-15, choosing this over asking the rinks first). A job that runs a few times a day opens the page the way a visitor's browser does and reads the words on it. The AI turns those words into a draft of the sessions, and plain code checks the draft. Then the draft goes in as a proposal like anyone else's and is approved the same way: the reader is one more helper, not a way round the rules.
 - [ ] The page reader's rules: it only opens the page a visitor sees. It never asks a booking system's data service directly and never uses a key. It goes slowly (a few visits a day), and every schedule links back to the rink's page. If a rink asks to be left out, the reader stops for that rink.
@@ -323,8 +326,6 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - A short filming guide (side-on, close enough).
 - Spins as well as jumps: revolutions, speed, and how far the spin travels.
 
-- (the agent, 2026-11-28) Clips taken from social media, such as a screen recording of someone else's Reel, are not measured and never go on the card. They aren't the owner's clips, the person in them hasn't agreed, and a 60-frame screen recording of a video made at 30 frames a second is not a 60-frame clip. They can still help the owner, as a picture of what each jump looks like, when naming the jumps in clips they filmed.
-
 ### The game
 
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
@@ -382,7 +383,7 @@ Alerts and the thank-you:
 - The alert says where the change came from ("from the rink's calendar", "confirmed by a coach", "confirmed by 2 skaters").
 - No token for changing something back and forth, and none for an update that is undone as wrong.
 
-- (the agent, 2026-11-28) While the rinks haven't answered: build the scheduled job and test it from start to finish on a public Google Calendar the owner makes, holding made-up sessions. That needs no one's permission. When a rink says yes in writing, switching it on is one setting (the date in `terms_checked`). Also: a short, friendly follow-up email to each rink, perhaps after a coach who teaches at both introduces the owner to the person who runs the calendar.
+- (the agent, 2026-11-28; for Phase final) While the rinks haven't answered: build the scheduled job and test it from start to finish on a public Google Calendar the owner makes, holding made-up sessions. That needs no one's permission. When a rink says yes in writing, switching it on is one setting (the date in `terms_checked`). Also: a short, friendly follow-up email to each rink, perhaps after a coach who teaches at both introduces the owner to the person who runs the calendar.
 
 ### Friends and the rink map
 

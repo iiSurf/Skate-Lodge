@@ -53,6 +53,7 @@ The full list is in `ROADMAP.md`. These few are the ones most likely to be broke
 - Before any code for a feature, its plan answers one question in `LOG.md`: "What could a stranger do with this?" Anything that touches signing in, permissions, uploads, sharing where someone is, or fetching from the internet gets a separate review before it is called done.
 - Plan before building anything large. Keep changes small and commit after each working step with a clear message.
 - Add a dated entry to `LOG.md` after each meaningful change: what was planned, what changed, what was verified, and what was not.
+- `LOG.md` starts each week (Monday to Sunday) with a `# Week of Monday YYYY-MM-DD to Sunday YYYY-MM-DD` marker, which the instructor asked for. Add the marker before the first entry of a new week.
 - When the owner decides something, record it in `ROADMAP.md` under Decided the same day. When the agent suggests something, record it under Suggested.
 - Say plainly when a fact came from memory and was not checked. `LOG.md` keeps a list of these.
 - Plain language in everything the owner or a skater reads.

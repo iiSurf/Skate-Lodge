@@ -2,6 +2,10 @@
 
 What was planned and what changed, oldest first. One entry per working session or meaningful change.
 
+Each week, Monday to Sunday, starts with a `# Week of ...` marker, so the instructor can see what was said and decided in which week. Search for "# Week of" to jump between weeks.
+
+# Week of Monday 2026-11-09 to Sunday 2026-11-15
+
 ## 2026-11-14 (Saturday): choosing the moonshot
 
 ### Plan
@@ -179,6 +183,8 @@ The owner took out the "Name that jump" puzzle and asked for something else in i
 ### How the jump cards work (same day)
 
 The owner approved the agent's list of how the cards work, and added one thing: the animation should be the skater with the skeleton and its joints, the same drawing used elsewhere. The whole list moved to Decided in `ROADMAP.md` under Jump cards: the defining moment on the front, the tie to the practice tracker, a coach approving the tips, the "not coaching" note, the skeleton animation with poses that can come from Jump Lab, slowing it down and turning it round, your attempt beside the card, the card turning gold when you land the jump, and cards for spins, turns, and Learn to Skate skills after the jumps.
+
+# Week of Monday 2026-11-16 to Sunday 2026-11-22
 
 ## 2026-11-16 (Monday): security rules, before any building
 
@@ -648,10 +654,21 @@ Then, with the owner's yes ("Yes, update main"), `main` caught up with `phase-1`
 
 Not verified: that Vercel sets `VERCEL` or `VERCEL_ENV` inside functions (the guard that refuses the local file on Vercel); it only shows if a setting goes missing. That the real project and the testing project are not mixed up in Vercel can't be seen from outside, because both hold the same 12 rinks; Doppler's `prd` sync to Production is the only route for the real keys. Polling GitHub's API without signing in used up its 60 requests an hour, so later checks read GitHub's public pages instead.
 
-## 2026-11-28 (Saturday, night): seven jump clips that can't be used, and the rinks
+# Week of Monday 2026-11-23 to Sunday 2026-11-29
+
+## 2026-11-28 (Saturday, night): seven training clips, two programs, and the rink calendars paused
 
 The owner added seven clips to `clips/` (`jump_axel.mp4`, `jump_flip.mp4`, `jump_loop.mp4`, `jump_lutz.mp4`, `jump_salchow.mp4`, `jump_toeloop.mp4`, `jump_toeloopcombination.mp4`; 13 to 45 seconds each). Their file headers say 60 frames a second at 1290 by 2796, an iPhone's screen size, and a preview picture of two of them shows why: they are screen recordings of another skater's Instagram Reel, a talk-through of each jump, with the app's buttons, the account name and captions over the picture. They were not measured. The agent recommended not using them: they aren't the owner's clips (the professor asked for the owner's own), the skater hasn't agreed, and a Reel is most likely made at 30 frames a second (from memory, not checked), so each picture would show twice. The two preview pictures stay in the agent's scratch folder; nothing went into Git (`clips/` is ignored).
 
 For the card, the plan stays as in `BUILD.md` phase 0: the four clips the owner filmed from the stands. The owner is asked again to name their jumps, with the program's 17 flagged moments listed by time (from `find.mjs`), so the owner can find each one in their own video.
 
 Rinks: neither has answered yet. A coach who teaches at both told the owner it should be no problem, since the calendars are public and people save them to their own calendars. The rule stays as it is (`ROADMAP.md`, Rink schedules): Google's API terms (section 5e) make the calendar's owner, the rink, the one who can permit keeping and showing its content, and a person adding a public calendar to their own Google Calendar is Google's own app, not someone else's site showing it to everyone. Suggested instead: build and test the job on a calendar the owner makes, and a follow-up email.
+
+### The owner's answers (same night)
+
+- **The card never shows video.** The agent's "can't go on the card" meant the clips' results, not the clips; the card has only ever been numbers. The owner has no plan to put video on it.
+- **The seven training clips are for testing.** The owner: the jump is named in each file and shown in each clip, the creator posted them publicly to help people practise, and they are only for checking and testing the measurements. Recorded under Decided (Jump Lab): clips like these, and programs friends share, may be used for testing on this Mac only, never in Git, never on the card or anywhere public, and results carry no name. The agent's Suggested entry saying the opposite was removed.
+- **Two programs from a friend**, shared for full use, both said to be 60 frames a second: a 2017 Grand Prix Final short program (1280 by 720, 59.94 frames a second, 5 min 30 s; the file name shows it was saved from a video site) and a Sectionals free skate (1920 by 1080, 60 frames a second, 5 min 20 s). The owner asked for each program's jumps to be named, using the seven training clips to tell the jumps apart. Tracking started.
+- **The rinks' calendars are paused.** The owner asked for a "Phase final" in `BUILD.md`, for features that can't be built yet and are built once everything else is. Reading Kent's and Bremerton's calendars moved there, with what is already built (and switched off) and what is left. Phase 1's "Done when" no longer waits on real sessions; phase 5's alerts and the 12-07 show note the change. Recorded under Decided.
+- **Weekly markers.** The instructor asked for a marker in the log for each week, so he can see what was said in which week. Each week now starts with `# Week of Monday ... to Sunday ...`, and `CLAUDE.md` says to keep adding them.
+- `spikes/jump-lab/sheet.swift` (new): makes a contact sheet of exact frames from a clip, cropped around the skater if asked, with the time on each. The sheets show real people, so they go to `out/` (ignored by Git) and are never shared.

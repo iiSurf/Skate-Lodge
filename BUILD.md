@@ -22,7 +22,7 @@ How it was made: three planners drafted phased plans from different angles (the 
    - The rink mode look for the working screens, and local first (the phone works without signal and syncs later). Both are only Suggested so far, and phase 1 is built on them.
 3. Create accounts as each phase needs them, not all at once (the agent's advice, 2026-11-22). Turn on two-step sign-in on each as it is made. You put every key into Doppler yourself, so the agent never sees a service key, and Doppler copies it to the services.
    - **Now, for phase 1:** Doppler (the student offer through GitHub Education), Vercel (Hobby, signed in with GitHub), and Supabase with two projects (testing and real; the free plan allows two). Plus GitHub's security settings and a `testing` environment for the repository.
-   - **After Kent Valley and Bremerton say yes:** a Google Cloud project with an API key restricted to the Calendar API.
+   - **After Kent Valley and Bremerton say yes:** a Google Cloud project with an API key restricted to the Calendar API. (Paused 2026-11-28: see Phase final.)
    - **Before anyone but you signs up:** an email sender for sign-in emails, and probably a domain (see Open questions in `ROADMAP.md`).
    - **Later, only if a phase needs one:** an AI provider (phase 6, if you want AI at all).
    - **From the GitHub Student Pack:** only tools for building and testing, never something the running app depends on (Suggested in `ROADMAP.md`). Doppler is the exception, because its free plan covers the project.
@@ -58,7 +58,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 ## Phase 1: the front door, rink schedules for anyone (Mon 11-23 to Wed 11-25)
 
-**Progress, 2026-11-22:** the parts that need no accounts are built and tested on the branch `phase-1` (see `LOG.md`). Deployed the same night to https://skate-lodge.vercel.app from `main`. Later that night the database was connected: both Supabase projects have the tables, Doppler sends each place its keys, the 7 database tests pass against the testing project, and the live site reads the 12 rinks from the real project. Waiting on the owner: a Google Cloud API key restricted to the Calendar API (the route the owner chose); and a written yes from Kent Valley and from Bremerton, which Google's API terms require before their sessions are stored and shown. Scheduling note: Vercel's free plan runs a scheduled job at most once a day, so something else must call the job a few times a day, at varied minutes, never at midnight. Changed 2026-11-22, with secrets in Doppler: a scheduled GitHub Actions workflow calls it, because Doppler can sync the job's secret to GitHub, while Supabase's scheduler would need the secret copied by hand into Supabase's vault. GitHub's scheduled runs can start late at busy times, which does not matter a few times a day.
+**Progress, 2026-11-22:** the parts that need no accounts are built and tested on the branch `phase-1` (see `LOG.md`). Deployed the same night to https://skate-lodge.vercel.app from `main`. Later that night the database was connected: both Supabase projects have the tables, Doppler sends each place its keys, the 7 database tests pass against the testing project, and the live site reads the 12 rinks from the real project. **Paused 2026-11-28 by the owner:** reading the rinks' calendars (the Google key, the scheduled job, and Kent's and Bremerton's sessions) moves to Phase final, below. Until then each rink is a link to its own page.
 
 **Goal:** anyone with the link, on an iPhone, with no account, sees this week's sessions at the surveyed rinks on one page. Kent and Bremerton are read from their own calendars. Every session says where it came from and when it was last checked, with add-to-calendar and directions buttons. Underneath, the security groundwork is already in place.
 
@@ -73,7 +73,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 - The week page, from MySkate's Ice times: filters, freestyle slots joined into blocks, My picks on the phone, the overlap warning, add to calendar, directions (no position read). A rink of your own kept on the phone, as in MySkate.
 - A probe page that sends nothing anywhere and tests what an iPhone can do: a clip's real frame rate, keeping stored files, motion and location only after a tap, installing to the Home Screen (a minimal manifest), and whether speech recognition exists (only checks; it never starts listening).
 
-**Done when:** the live address shows real Kent and Bremerton sessions on your iPhone; the job has run on its own twice; tests pass for a huge and a hostile calendar and for every refused address; writing to any table with the public key is refused; a table without rules makes CI fail; calling the job without its secret is refused.
+**Done when** (changed 2026-11-28: real Kent and Bremerton sessions, and the job running on its own twice, moved to Phase final): the live address shows the twelve rinks, each with a link to its own schedule, on your iPhone; tests pass for a huge and a hostile calendar and for every refused address; writing to any table with the public key is refused; a table without rules makes CI fail; calling the job without its secret is refused.
 
 ## Phase 2: Jump Lab and the practice log on the phone, no account (Wed 11-25 to Sun 11-29)
 
@@ -122,7 +122,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 **Goal:** when a picked session moves, is cancelled, or a new one appears, the skater gets an alert saying where it came from: the rink's calendar, or a change one stamp holder suggested and another (or a coach) confirmed. The helper earns a Fresh Ice token. The whole show runs on the live staging site.
 
-- Comparing every calendar read with skaters' picks. The calendar wins where there is one.
+- Comparing every calendar read with skaters' picks. The calendar wins where there is one. (Changed 2026-11-28: while the rinks' calendars wait in Phase final, changes come only from a skater's suggestion that another skater or a coach confirms.)
 - Shared updates made only of choices, checked in the database, suggested by stamp holders, coaches and admins, confirmed by someone else, with history, undo, "This is wrong", limits, and an off switch. Until confirmed, a session shows "may have changed" and nothing is cancelled.
 - Alerts in the bell, and as a push on an iPhone with the site on the Home Screen if the probe showed that works.
 - The Fresh Ice token, all on the server.
@@ -145,6 +145,21 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 If earlier phases run late, phase 6 gives way in this order: the page reader, the skate bench extras, the music room. The map, behind its switch, stays.
 
+## Phase final: what can't be built yet
+
+Added 2026-11-28 by the owner: a place for features that are wanted but can't be built yet. They are built once everything else is. Each one says what it waits for, what is already done, and what is left.
+
+### Rink calendars read automatically (Kent Valley and Bremerton)
+
+- **Waits for:** each rink's written yes. Google's API terms (section 5e) let only the calendar's owner, the rink, permit keeping and showing its content. The owner emailed both rinks; neither had answered by 11-28. Until a rink says yes, it stays a link to its own page.
+- **Already built, and switched off:** the safe fetcher; the reader for Google's Calendar API (`server/google.js`) and for calendar files; Bremerton's mixed calendar sorted; the job's address `/api/refresh`, which refuses any caller without `JOB_SECRET` and has its own off switch; the tables, `replace_source_sessions` (nothing kept once it has ended) and `forget_source`. `JOB_SECRET` is already in Doppler (`stg` and `prd`).
+- **Left to do when it's unpaused:**
+  - A Google Cloud project and an API key restricted to the Calendar API, kept in Doppler (`stg` and `prd`).
+  - The scheduled GitHub Actions workflow that calls the job a few times a day, at varied minutes, never at midnight. Vercel's free plan runs a scheduled job at most once a day, and Supabase's scheduler would need the secret copied by hand into its vault, while Doppler can sync the secret to GitHub. GitHub's scheduled runs can start late at busy times, which does not matter a few times a day.
+  - A first full run on a public calendar the owner makes, with made-up sessions (Suggested in `ROADMAP.md`).
+  - For each rink that says yes: the date recorded in `terms_checked`, and then the phase 1 checks that need real sessions: real Kent and Bremerton sessions on the live page on your iPhone, and the job having run on its own twice.
+  - Phase 5's alerts then also use changes read from a rink's own calendar.
+
 ## After 12-13
 
 - The pond, the village, the character, the dress studio and the fun colours. All are Decided, and each needs an approved drawing first.
@@ -159,4 +174,4 @@ If earlier phases run late, phase 6 gives way in this order: the page reader, th
 
 ## What is shown on 12-07
 
-On your iPhone from the Home Screen, plus a second phone, on the staging site with made-up accounts: several rinks on one page read from their own calendars; one of your jumps replayed with the skeleton on you and honest numbers; signing in, logging a session, the kiss and cry, and a stamp landing in the passport; a coach seeing only what a skater shared; and a moved session reaching a phone with where the change came from.
+On your iPhone from the Home Screen, plus a second phone, on the staging site with made-up accounts: several rinks on one page (their own calendars wait in Phase final, so the page shows each rink and its link); one of your jumps replayed with the skeleton on you and honest numbers; signing in, logging a session, the kiss and cry, and a stamp landing in the passport; a coach seeing only what a skater shared; and a moved session reaching a phone with where the change came from.
