@@ -76,7 +76,7 @@ export async function safeFetch(rawUrl, opts = {}) {
       const type = String(res.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
       if (!o.accept.includes(type)) {
         drain(res.body);
-        throw new Error(`Not a calendar (the server sent ${type || "no type"}).`);
+        throw new Error(`Not the kind of file expected (the server sent ${type || "no type"}).`);
       }
       const declared = Number(res.headers["content-length"]);
       if (declared > o.maxBytes) {

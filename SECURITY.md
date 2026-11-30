@@ -44,7 +44,7 @@ The threats, worst first:
 
 - [ ] Passwords are handled by Supabase's sign-in service. Our code never sees, stores, or logs one.
 - [ ] An email address must be confirmed before the account works.
-- [ ] Long beats clever: at least 10 characters, no forced symbols, and passwords known from past breaches are refused (check that Supabase offers this on our plan).
+- [ ] Long beats clever: at least 10 characters, no forced symbols, and passwords known from past breaches are refused. The 10 characters are enforced by Supabase too (set by the owner in the testing project, 2026-11-29). Supabase's own breach check is on the paid plan only, so ours runs on the page (`/api/pwned`, the range method): someone who goes around the page with the public key can give their own account a breached password. Two-step sign-in limits what that password alone can do (the review of 2026-11-29).
 - [ ] Signing in with Google is offered, so fewer people need a password at all.
 - [ ] Two-step sign-in (an authenticator app's 6-digit code) is required for every account (the owner, 2026-11-29; it was required for coaches and club admins and offered to everyone else). Nothing in an account can be read or changed without it, and it is asked again for a new password or deleting the account.
 - [ ] Limits on tries for signing in, signing up, and resetting a password. The message is the same whether or not an email has an account, so nobody can test which emails are members.

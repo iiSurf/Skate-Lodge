@@ -192,7 +192,10 @@ $("form-up").addEventListener("submit", async (e) => {
 
 $("form-reset").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const pw = $("reset-password").value, weak = passwordProblem(pw);
+  const pw = $("reset-password").value;
+  const { data: me } = await sb.auth.getUser();
+  const { data: profile } = me.user ? await sb.from("profiles").select("username").eq("id", me.user.id).maybeSingle() : { data: null };
+  const weak = passwordProblem(pw, { email: me.user?.email || "", username: profile?.username || "" });
   if (weak) return say("reset-msg", weak);
   say("reset-msg", "Checking your password hasn't turned up in a data breach…");
   const seen = await breachCount(pw);

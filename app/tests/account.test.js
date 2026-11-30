@@ -3,7 +3,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanPrefix, rangeFor, RANGE_URL } from "../api/pwned.js";
+import { cleanPrefix, prefixFromUrl, rangeFor, RANGE_URL, MIN_LINES } from "../api/pwned.js";
 import { accountsConfig } from "../api/config.js";
 import { breachCount, sha1Hex, passwordProblem } from "../public/js/account/breach.js";
 
@@ -15,7 +15,7 @@ test("only 5 characters of the fingerprint leave the phone, never the password",
   const seen = [];
   const count = await breachCount("correct horse battery staple", async (prefix) => {
     seen.push(prefix);
-    return { ok: true, text: async () => "" };
+    return { ok: true, text: async () => `${"0".repeat(35)}:0` };
   });
   assert.equal(count, 0);
   assert.equal(seen.length, 1);
@@ -32,18 +32,37 @@ test("a breached password is found from the list, a new one isn't, and a failed 
   assert.equal(await breachCount("x".repeat(12), async () => { throw new Error("offline"); }), null);
 });
 
+test("an answer with nothing of the right shape is a failed check, never \"not found\" (the review of 2026-11-29)", async () => {
+  for (const body of ["", "\n\n", "<html>oops</html>", "5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8:9"]) {
+    assert.equal(await breachCount("password", async () => ({ ok: true, text: async () => body })), null, JSON.stringify(body));
+  }
+});
+
 test("the server takes only five hex characters, and asks one fixed address with padding", async () => {
   assert.equal(cleanPrefix("5baa6"), "5BAA6");
-  for (const bad of ["5BAA", "5BAA61", "ZZZZZ", "../..", "5BAA6?x=1", "", null]) assert.equal(cleanPrefix(bad), null, String(bad));
+  for (const bad of ["5BAA", "5BAA61", "ZZZZZ", "../..", "5BAA6?x=1", "", null, "\ufb00\ufb00a", "5BAA6\n"]) assert.equal(cleanPrefix(bad), null, JSON.stringify(bad));
+  /* The whole question is exactly prefix=XXXXX: nothing added, so nobody can dress up the same question as a new one. */
+  assert.equal(prefixFromUrl("/api/pwned?prefix=5BAA6"), "5BAA6");
+  for (const bad of ["/api/pwned?prefix=5BAA6&x=1", "/api/pwned?x=1&prefix=5BAA6", "/api/pwned?prefix=%EF%AC%80%EF%AC%80a", "/api/pwned", "/api/pwned?prefix=5BAA6&prefix=00000"]) {
+    assert.equal(prefixFromUrl(bad), null, bad);
+  }
   let asked;
+  const good = Array.from({ length: 820 }, (_, i) => `${i.toString(16).toUpperCase().padStart(35, "0")}:${i % 3}`);
   const text = await rangeFor("5BAA6", async (url, opts) => {
     asked = { url, opts };
-    return { text: `${"A".repeat(35)}:3\r\n<script>\r\n${"B".repeat(35)}:0\r\nnot a line` };
+    return { text: [good[0], "<script>", ...good.slice(1), "not a line"].join("\r\n") };
   });
   assert.equal(asked.url, RANGE_URL + "5BAA6");
   assert.equal(asked.opts.headers["add-padding"], "true");
   assert.equal(asked.opts.maxRedirects, 0);
-  assert.equal(text, `${"A".repeat(35)}:3\n${"B".repeat(35)}:0`, "only well-formed lines are passed on");
+  assert.ok(asked.opts.maxBytes <= 256 * 1024);
+  assert.equal(text, good.join("\n"), "only well-formed lines are passed on");
+});
+
+test("an upstream answer with too few lines is refused, so it can't let every password through", async () => {
+  const few = Array.from({ length: MIN_LINES - 1 }, () => `${"A".repeat(35)}:1`).join("\n");
+  await assert.rejects(rangeFor("5BAA6", async () => ({ text: few })), /didn't look like/);
+  await assert.rejects(rangeFor("5BAA6", async () => ({ text: "" })), /didn't look like/);
 });
 
 test("password rules: long beats clever, and not your name or email", () => {

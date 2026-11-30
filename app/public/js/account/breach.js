@@ -7,7 +7,7 @@ export async function sha1Hex(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
-export async function breachCount(password, fetchRange = (prefix) => fetch(`/api/pwned?prefix=${prefix}`)) {
+export async function breachCount(password, fetchRange = (prefix) => fetch(`/api/pwned?prefix=${prefix}`, { cache: "no-store" })) {
   const hash = await sha1Hex(password), prefix = hash.slice(0, 5), suffix = hash.slice(5);
   let text;
   try {
@@ -17,11 +17,15 @@ export async function breachCount(password, fetchRange = (prefix) => fetch(`/api
   } catch {
     return null;
   }
+  /* An answer with no line of the right shape means the check didn't really happen: say so, never "not found". */
+  let shaped = 0;
   for (const line of text.split("\n")) {
     const [s, n] = line.trim().split(":");
+    if (!/^[0-9A-F]{35}$/.test(s || "") || !/^\d+$/.test(n || "")) continue;
+    shaped++;
     if (s === suffix) return Number(n) || 0;
   }
-  return 0;
+  return shaped ? 0 : null;
 }
 
 /* The password rules from SECURITY.md section 2: long beats clever. Returns a reason it can't be used, or null. */

@@ -74,7 +74,7 @@ test("redirects are followed at most three times, and every hop is checked again
 
 test("only calendar or plain text is accepted", async () => {
   const { transport } = fakeNet({ "https://a.example.com/x": { headers: { "content-type": "text/html; charset=utf-8" }, body: "<html>" } });
-  await assert.rejects(safeFetch("https://a.example.com/x", { transport }), /Not a calendar/);
+  await assert.rejects(safeFetch("https://a.example.com/x", { transport }), /Not the kind of file expected/);
 });
 
 test("a file that is too big is stopped, whether or not it says its size", async () => {
