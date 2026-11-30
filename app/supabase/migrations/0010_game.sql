@@ -249,7 +249,7 @@ begin
            -- week's goal, and at most two, so the ring never closes on rest alone (the review of 2026-11-30).
            select x.day, 'office:' || to_char(x.day, 'YYYY-MM-DD') as ref from (
              select o.*, row_number() over (partition by date_trunc('week', o.day), o.rest_only order by o.day) as rn
-             from office o where not (o.rest_only and o.day in (select d.day from ice_days d))) x
+             from office o where not (o.rest_only and o.day in (select k.day from ice_days k))) x
            join wk on wk.wk = date_trunc('week', x.day)::date
            where not x.rest_only or x.rn <= least(2, wk.goal - 1)
          ),

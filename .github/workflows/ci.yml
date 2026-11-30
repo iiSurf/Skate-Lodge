@@ -57,7 +57,7 @@ jobs:
             echo "== $f"
             if ! psql -v ON_ERROR_STOP=1 -q -f "$f" 2> err.txt; then
               cat err.txt
-              echo "::error title=SQL ($f)::$(tail -n 3 err.txt | tr '\n' ' ' | sed 's/%/%25/g')"
+              echo "::error title=SQL ($f)::$( (grep -m1 'ERROR' err.txt; tail -n 3 err.txt) | tr '\n' ' ' | sed 's/%/%25/g')"
               exit 1
             fi
           done
