@@ -29,13 +29,20 @@ function tab(which) {
   for (const [t, p] of [["t-road", "road"], ["t-room", "room"]]) {
     const on = p === which;
     $(t).setAttribute("aria-selected", String(on));
-    $(t).setAttribute("aria-pressed", String(on));
+    $(t).tabIndex = on ? 0 : -1;
     $(p).hidden = !on;
   }
   if (which === "room" && !$("room").childElementCount) drawRoom();
 }
 $("t-road").addEventListener("click", () => tab("road"));
 $("t-room").addEventListener("click", () => tab("room"));
+/* Left and right arrows move between the two tabs. */
+$("tabs").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = $("t-road").getAttribute("aria-selected") === "true" ? "room" : "road";
+  tab(next);
+  $(next === "road" ? "t-road" : "t-room").focus();
+});
 
 /* ---------- the level road ---------- */
 
@@ -134,9 +141,11 @@ async function drawRoom() {
   for (const btn of document.querySelectorAll(".tr-badge")) btn.addEventListener("click", () => openBadge(btn.dataset.id));
 }
 
+let opener = null;
 function openBadge(id) {
   const x = badges.find((b) => b.id === id);
   if (!x) return;
+  opener = document.activeElement;
   $("bs-art").innerHTML = String(badgeArt(x.id, x.name));
   $("bs-art").classList.toggle("locked", !x.earned);
   $("bs-name").textContent = x.name;
@@ -148,4 +157,5 @@ function openBadge(id) {
   $("bs-done").focus();
 }
 $("bs-done").addEventListener("click", () => $("badge-sheet").close());
+$("badge-sheet").addEventListener("close", () => opener?.focus?.());
 $("badge-sheet").addEventListener("click", (e) => { if (e.target === $("badge-sheet")) $("badge-sheet").close(); });

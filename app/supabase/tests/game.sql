@@ -16,11 +16,12 @@ $$;
 
 reset role;
 update public.kill_switches set enabled = true where name = 'signups';
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000002a1', 'game.one@example.com'), ('00000000-0000-0000-0000-0000000002a2', 'game.two@example.com');
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000002a1', 'game.one@example.com'), ('00000000-0000-0000-0000-0000000002a2', 'game.two@example.com'), ('00000000-0000-0000-0000-0000000002a3', 'game.three@example.com');
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000002a1', 'game_one', '18+', now() - interval '20 days'),
-  ('00000000-0000-0000-0000-0000000002a2', 'game_two', '14-17', now());
+  ('00000000-0000-0000-0000-0000000002a2', 'game_two', '14-17', now()),
+  ('00000000-0000-0000-0000-0000000002a3', 'game_three', '18+', now() - interval '20 days');
 
 -- ---------- logging off-ice work: only through log_off_ice, inside its limits ----------
 select pg_temp.act_as('00000000-0000-0000-0000-0000000002a1');
@@ -85,16 +86,16 @@ declare lw date := date_trunc('week', (now() at time zone 'America/Los_Angeles')
 declare c record;
 begin
   select * into c from public.week_challenges('00000000-0000-0000-0000-0000000002a1', lw) limit 1;
-  -- Friday, Saturday, Sunday of that kind (or any kind): enough for a target of 2 or 3.
+  -- Every kind on Friday, Saturday and Sunday: both challenges are done whichever two the week has, on Saturday (with
+  -- Monday's stretching, a 3-day challenge's third day is Saturday too).
   insert into public.office_logs (user_id, day, kind, minutes)
-    select '00000000-0000-0000-0000-0000000002a1', lw + n, case when c.kind = 'any' then 'cardio' else c.kind end, 15 from generate_series(4, 6) n;
-  -- Monday's stretching also counts for a stretching or any-kind challenge, so its day comes one earlier.
-  if not exists (select 1 from public.challenge_items('00000000-0000-0000-0000-0000000002a1') i where i.ref = lw::text || ':' || c.code and i.xp = 25
-                 and i.day = lw + (case when c.kind in ('stretching', 'any') then 2 else 3 end) + c.target) then
+    select '00000000-0000-0000-0000-0000000002a1', lw + n, k, 15 from generate_series(4, 6) n, unnest(array['stretching', 'strength', 'jumps', 'balance', 'cardio']) k;
+  if not exists (select 1 from public.challenge_items('00000000-0000-0000-0000-0000000002a1') i where i.ref = to_char(lw, 'YYYY-MM-DD') || ':' || c.code and i.xp = 25 and i.day = lw + 5) then
     raise exception 'TEST FAILED: the challenge % wasn''t done on day %', c.code, c.target;
   end if;
   if (select count(*) from public.week_challenges('00000000-0000-0000-0000-0000000002a1', lw)) <> 2 then raise exception 'TEST FAILED: a week doesn''t have 2 challenges'; end if;
-  -- The other challenge may be done by the same logs too; remember how many were, for the totals below.
+  if (select count(*) from public.challenge_items('00000000-0000-0000-0000-0000000002a1')) <> 2 then raise exception 'TEST FAILED: both challenges should be done'; end if;
+  -- Remember how many were done, for the totals below.
   perform set_config('test.challenges', (select count(*) from public.challenge_items('00000000-0000-0000-0000-0000000002a1'))::text, false);
 end;
 $$;
@@ -121,13 +122,24 @@ begin
   if (i ->> 'unread')::int < 3 or not exists (select 1 from jsonb_array_elements(i -> 'items') x where x ->> 'key' = 'badge:first-session' and (x ->> 'new')::boolean) then
     raise exception 'TEST FAILED: the inbox was %', i;
   end if;
+  -- Marking only what was shown leaves the rest new.
+  perform public.mark_inbox_read(array['badge:first-session', 'not:a-real-key']);
+  if (public.my_inbox() ->> 'unread')::int <> (i ->> 'unread')::int - 1 then raise exception 'TEST FAILED: marking one item marked %', (i ->> 'unread')::int - (public.my_inbox() ->> 'unread')::int; end if;
+  if exists (select 1 from public.inbox_read where key = 'not:a-real-key') then raise exception 'TEST FAILED: a key the server didn''t list was kept'; end if;
   perform public.mark_inbox_read();
   if (public.my_inbox() ->> 'unread')::int <> 0 then raise exception 'TEST FAILED: mark read left something unread'; end if;
+  -- A skater can read their own marks (for Download everything), never write them.
+  if (select count(*) from public.inbox_read) = 0 then raise exception 'TEST FAILED: a skater can''t read their own read marks'; end if;
   begin
-    perform 1 from public.inbox_read;
-    raise exception 'TEST FAILED: a skater could read inbox_read directly';
+    insert into public.inbox_read (key) values ('badge:x');
+    raise exception 'TEST FAILED: a skater wrote a read mark by hand';
   exception when insufficient_privilege then null;
   end;
+  -- The replay's inner functions are not for skaters to call.
+  begin perform public.progress_state('00000000-0000-0000-0000-0000000002a2', '{}'); raise exception 'TEST FAILED: progress_state was callable'; exception when insufficient_privilege then null; end;
+  begin perform public.all_items('00000000-0000-0000-0000-0000000002a2'); raise exception 'TEST FAILED: all_items was callable'; exception when insufficient_privilege then null; end;
+  begin perform public.inbox_items('00000000-0000-0000-0000-0000000002a2'); raise exception 'TEST FAILED: inbox_items was callable'; exception when insufficient_privilege then null; end;
+  begin perform public.challenge_items('00000000-0000-0000-0000-0000000002a2'); raise exception 'TEST FAILED: challenge_items was callable'; exception when insufficient_privilege then null; end;
 end;
 $$;
 -- Four more sessions today: 5 sessions (Getting regular) and a level. Today: 5 x 20 + this week's ring 30 = 130; last week:
@@ -160,6 +172,44 @@ begin
     raise exception 'TEST FAILED: a skater set a title by hand';
   exception when insufficient_privilege then null;
   end;
+end;
+$$;
+
+-- ---------- the ring never closes on rest alone; a new goal starts next week once the week has off-ice work ----------
+reset role;
+do $$
+declare lw date := date_trunc('week', (now() at time zone 'America/Los_Angeles')::date)::date - 7;
+begin
+  insert into public.weekly_goals (user_id, from_week, goal) values ('00000000-0000-0000-0000-0000000002a3', lw, 2);
+  insert into public.office_logs (user_id, day, kind, minutes) values
+    ('00000000-0000-0000-0000-0000000002a3', lw, 'rest', 0), ('00000000-0000-0000-0000-0000000002a3', lw + 1, 'rest', 0);
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000002a3');
+do $$
+declare t date := (now() at time zone 'America/Los_Angeles')::date;
+declare r jsonb;
+begin
+  if (public.my_progress() #>> '{last_week,met}')::boolean then raise exception 'TEST FAILED: a goal of 2 closed on two rest days'; end if;
+  -- Off-ice work this week, then a new goal: it starts next week.
+  if not (public.log_off_ice(t, 'rest', 0) ->> 'ok')::boolean then raise exception 'TEST FAILED: a rest day today was refused'; end if;
+  r := public.set_weekly_goal(1);
+  if (r ->> 'from_week')::date <> date_trunc('week', t)::date + 7 then raise exception 'TEST FAILED: a goal set after off-ice work this week started %', r ->> 'from_week'; end if;
+end;
+$$;
+reset role;
+insert into public.office_logs (user_id, day, kind, minutes) values ('00000000-0000-0000-0000-0000000002a3', date_trunc('week', (now() at time zone 'America/Los_Angeles')::date)::date - 5, 'strength', 20);
+select pg_temp.act_as('00000000-0000-0000-0000-0000000002a3');
+do $$
+begin
+  if not (public.my_progress() #>> '{last_week,met}')::boolean then raise exception 'TEST FAILED: one strength day and one rest day didn''t close a goal of 2'; end if;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000002a2');
+do $$
+begin
+  if (public.log_off_ice((now() at time zone 'America/Los_Angeles')::date - 1, 'stretching', 20) ->> 'ok')::boolean then raise exception 'TEST FAILED: off-ice from before the account was logged'; end if;
 end;
 $$;
 

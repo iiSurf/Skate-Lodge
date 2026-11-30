@@ -430,9 +430,11 @@ async function showProgress() {
   $("lv-fill").style.setProperty("--w", `${Math.min(100, (lv.into / lv.need) * 100)}%`);
   const w = p.week || { sessions: 0, minutes: 0, xp: 0, goal: p.goal, met: false };
   p_week = w.start || "";
-  const done = Math.min(w.sessions, p.goal);
+  /* The ring counts ice sessions and off-ice work (as the server does). */
+  const count = (w.sessions || 0) + (w.off_ice || 0);
+  const done = Math.min(count, p.goal);
   $("lv-ring").setAttribute("stroke-dasharray", `${Math.round((done / p.goal) * 201)} 201`);
-  $("lv-ring-text").textContent = `${w.sessions}/${p.goal}`;
+  $("lv-ring-text").textContent = `${count}/${p.goal}`;
   $("lv-week-title").textContent = w.met ? "Goal ring closed this week" : `This week: ${p.goal - done} more to close your ring`;
   $("lv-streak").textContent = `${p.streak} ${p.streak === 1 ? "week" : "weeks"} in a row · ${p.freezes} ${p.freezes === 1 ? "freeze" : "freezes"} left${w.off_ice ? ` · ${w.off_ice} off the ice` : ""}`;
   $("lv-sessions").textContent = String(w.sessions);

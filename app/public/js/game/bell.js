@@ -6,6 +6,22 @@
 import { myInbox, markInboxRead } from "../account/auto.js";
 
 const SEEN = "skatelodge.bell.v1";
+/* The count is kept for 2 minutes in this tab, so moving between pages doesn't replay everything on the server each time
+   (the review of 2026-11-30). Opening the inbox always asks afresh. */
+const CACHE = "skatelodge.bell.cache.v1", FRESH_MS = 2 * 60 * 1000;
+function cached() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CACHE) || "null");
+    return c && Date.now() - c.at < FRESH_MS && c.data && Array.isArray(c.data.items) ? c.data : null;
+  } catch {
+    return null;
+  }
+}
+function remember(data) {
+  try {
+    sessionStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), data }));
+  } catch {}
+}
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -51,8 +67,9 @@ let box = null;
 async function start() {
   const band = document.querySelector(".band-in");
   if (!band) return;
-  const inbox = await myInbox();
+  const inbox = cached() || (await myInbox());
   if (!inbox) return;
+  remember(inbox);
   const btn = el("button", "bell-btn");
   btn.type = "button";
   btn.append(svg(["M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z", "M10 20.5h4"], { stroke: "#fff" }));
@@ -76,10 +93,17 @@ async function start() {
   try {
     localStorage.setItem(SEEN, String(inbox.unread || 0));
   } catch {}
-  btn.addEventListener("click", () => open(show));
+  btn.addEventListener("click", async () => {
+    const fresh = await myInbox();
+    if (fresh) {
+      remember(fresh);
+      show(fresh);
+    }
+    open(show, btn);
+  });
 }
 
-function open(show) {
+function open(show, opener) {
   const dialog = el("dialog", "bell-sheet");
   dialog.setAttribute("aria-labelledby", "bell-title");
   const sheet = el("div", "bell-in");
@@ -119,9 +143,10 @@ function open(show) {
   document.body.append(dialog);
   mark.addEventListener("click", async () => {
     mark.disabled = true;
-    if (await markInboxRead()) {
+    if (await markInboxRead(box.items.filter((x) => x.new).map((x) => x.key))) {
       box = { ...box, unread: 0, items: box.items.map((x) => ({ ...x, new: false })) };
       show(box);
+      remember(box);
       draw();
       mark.hidden = true;
       try {
@@ -132,7 +157,10 @@ function open(show) {
   });
   done.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener("close", () => dialog.remove());
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    opener?.focus();
+  });
   dialog.showModal();
   done.focus();
 }

@@ -133,10 +133,11 @@ export async function myInbox() {
   const { data, error } = await sb.rpc("my_inbox");
   return error || !data ? null : data;
 }
-export async function markInboxRead() {
+/* Marks as read the items the skater was shown (the server keeps only keys it lists itself). */
+export async function markInboxRead(keys) {
   const sb = await readyClient();
   if (!sb) return false;
-  const { error } = await sb.rpc("mark_inbox_read");
+  const { error } = await sb.rpc("mark_inbox_read", { p_keys: (keys || []).slice(0, 100).map((k) => String(k).slice(0, 80)) });
   return !error;
 }
 

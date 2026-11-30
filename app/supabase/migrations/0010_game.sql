@@ -18,7 +18,8 @@ stable
 security definer
 set search_path = ''
 as $$
-  with today as (select (now() at time zone 'America/Los_Angeles')::date as d)
+  -- "Today" as of 4 hours ago: a report from a late-evening check-in never shows while that check-in may still be live.
+  with today as (select ((now() - interval '4 hours') at time zone 'America/Los_Angeles')::date as d)
   select r.rink_id, r.dow, r.part, count(*)::integer,
     count(*) filter (where r.busy = 'quiet')::integer, count(*) filter (where r.busy = 'busy')::integer, count(*) filter (where r.busy = 'packed')::integer,
     count(*) filter (where r.ice = 'fresh')::integer, count(*) filter (where r.ice = 'fine')::integer, count(*) filter (where r.ice = 'rough')::integer
@@ -89,7 +90,7 @@ $$;
 create function public.week_challenges(p_uid uuid, p_week date)
 returns table (code text, kind text, target integer, title text)
 language sql
-immutable
+stable
 set search_path = ''
 as $$
   with defs(n, code, kind, target, title) as (values
@@ -99,8 +100,8 @@ as $$
     (3, 'jumps2', 'jumps', 2, 'Off-ice jumps on 2 days'),
     (4, 'cardio2', 'cardio', 2, 'Cardio on 2 days'),
     (5, 'any3', 'any', 3, 'Any off-ice work on 3 days')),
-  pick as (select ((hashtextextended(p_uid::text || p_week::text, 1) % 6) + 6) % 6 as a,
-                  ((hashtextextended(p_uid::text || p_week::text, 2) % 5) + 5) % 5 as b)
+  pick as (select ((hashtextextended(p_uid::text || to_char(p_week, 'YYYY-MM-DD'), 1) % 6) + 6) % 6 as a,
+                  ((hashtextextended(p_uid::text || to_char(p_week, 'YYYY-MM-DD'), 2) % 5) + 5) % 5 as b)
   select d.code, d.kind, d.target, d.title from defs d, pick
   where d.n = pick.a or d.n = (pick.a + 1 + pick.b) % 6
   order by d.n;
@@ -111,7 +112,6 @@ create function public.challenge_items(p_uid uuid)
 returns setof public.xp_item
 language sql
 stable
-security definer
 set search_path = ''
 as $$
   with prof as (select (p.created_at at time zone 'America/Los_Angeles')::date as start_day from public.profiles p where p.id = p_uid),
@@ -130,7 +130,7 @@ as $$
     select d.wk, d.code, d.target, d.title, d.day, row_number() over (partition by d.wk, d.code order by d.day) as n
     from (select distinct wk, code, target, title, day from days) d
   )
-  select (d.day, 'challenge', d.wk::text || ':' || d.code, 25, jsonb_build_object('title', d.title), true)::public.xp_item
+  select (d.day, 'challenge', to_char(d.wk, 'YYYY-MM-DD') || ':' || d.code, 25, jsonb_build_object('title', d.title), true)::public.xp_item
   from dedup d where d.n = d.target;
 $$;
 
@@ -157,6 +157,35 @@ begin
 end;
 $$;
 
+-- A new weekly goal starts this week only if the week has no session and no off-ice work yet; otherwise next week. So a
+-- goal can't be lowered on Sunday to close this week's ring (the review of 2026-11-30: 0007 looked at ice sessions only).
+create or replace function public.set_weekly_goal(p_goal integer)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+  this_week date := date_trunc('week', (now() at time zone 'America/Los_Angeles'))::date;
+  starts date;
+begin
+  if uid is null or not public.account_ready() then
+    raise exception 'Sign in with your code first.' using errcode = '42501';
+  end if;
+  if p_goal is null or p_goal < 1 or p_goal > 7 then
+    return jsonb_build_object('ok', false, 'why', 'Choose 1 to 7 sessions a week.');
+  end if;
+  starts := case when exists (select 1 from public.practice_sessions s where s.user_id = uid and s.date >= this_week and s.date < this_week + 7)
+                   or exists (select 1 from public.office_logs o where o.user_id = uid and o.day >= this_week and o.day < this_week + 7)
+                 then this_week + 7 else this_week end;
+  insert into public.weekly_goals (user_id, from_week, goal) values (uid, starts, p_goal)
+    on conflict (user_id, from_week) do update set goal = excluded.goal;
+  return jsonb_build_object('ok', true, 'from_week', starts, 'goal', p_goal);
+end;
+$$;
+
 -- ---------- 4. the shared replay ----------
 
 -- Everything that earns for one skater, worked out once: sessions, Jump Lab results, stamps and challenges.
@@ -164,7 +193,6 @@ create function public.all_items(p_uid uuid)
 returns public.xp_item[]
 language sql
 stable
-security definer
 set search_path = ''
 as $$
   select array(select x from public.xp_items(p_uid) x) || array(select x from public.challenge_items(p_uid) x);
@@ -176,7 +204,6 @@ create function public.progress_state(p_uid uuid, p_items public.xp_item[])
 returns jsonb
 language plpgsql
 stable
-security definer
 set search_path = ''
 as $$
 declare
@@ -209,15 +236,22 @@ begin
   end if;
 
   for w in
-    with wk as (select generate_series(date_trunc('week', start_day)::date, this_week, interval '7 days')::date as wk),
+    with wk as (select w0::date as wk,
+                       coalesce((select g.goal from public.weekly_goals g where g.user_id = p_uid and g.from_week <= w0::date order by g.from_week desc limit 1), 3) as goal
+                from generate_series(date_trunc('week', start_day)::date, this_week, interval '7 days') w0),
+         ice_days as (select distinct i.day from unnest(p_items) i where i.kind = 'session' and i.eligible),
          office as (
            select o.day, bool_and(o.kind = 'rest') as rest_only
            from public.office_logs o where o.user_id = p_uid and o.day >= start_day group by o.day
          ),
          office_units as (
-           select x.day, 'office:' || x.day::text as ref from (
-             select o.*, row_number() over (partition by date_trunc('week', o.day), o.rest_only order by o.day) as rn from office o) x
-           where not x.rest_only or x.rn <= 2
+           -- One a day. A rest day on a day with an ice session adds nothing. Rest days count only up to one less than the
+           -- week's goal, and at most two, so the ring never closes on rest alone (the review of 2026-11-30).
+           select x.day, 'office:' || to_char(x.day, 'YYYY-MM-DD') as ref from (
+             select o.*, row_number() over (partition by date_trunc('week', o.day), o.rest_only order by o.day) as rn
+             from office o where not (o.rest_only and o.day in (select d.day from ice_days d))) x
+           join wk on wk.wk = date_trunc('week', x.day)::date
+           where not x.rest_only or x.rn <= least(2, wk.goal - 1)
          ),
          units as (
            select i.day, 'session:' || i.ref as ref, (i.parts ->> 'minutes')::integer as minutes, 1 as ice from unnest(p_items) i where i.kind = 'session' and i.eligible
@@ -226,8 +260,7 @@ begin
          c as (select date_trunc('week', u.day)::date as wk, array_agg(u.day order by u.day, u.ref) as days, array_agg(u.ref order by u.day, u.ref) as refs,
                       sum(u.minutes) as minutes, sum(u.ice) as ice
                from units u group by 1)
-    select wk.wk, coalesce(cardinality(c.days), 0) as n, coalesce(c.ice, 0) as ice, coalesce(c.minutes, 0) as minutes, c.days, c.refs,
-           coalesce((select g.goal from public.weekly_goals g where g.user_id = p_uid and g.from_week <= wk.wk order by g.from_week desc limit 1), 3) as goal
+    select wk.wk, coalesce(cardinality(c.days), 0) as n, coalesce(c.ice, 0) as ice, coalesce(c.minutes, 0) as minutes, c.days, c.refs, wk.goal
     from wk left join c on c.wk = wk.wk order by wk.wk
   loop
     if w.n >= w.goal then
@@ -322,7 +355,7 @@ begin
       select coalesce(sum(x.xp), 0)::integer into with_it
       from (select i.xp from unnest(items) i where i.eligible and i.day = s.day
             union all select 30 from unnest(ring_days) r where r = s.day) x;
-      without_it := with_it - (case when s.eligible then s.xp else 0 end) - (case when ring_by_it then 30 else 0 end);
+      without_it := with_it - (case when s.eligible then s.xp else 0 end) - (case when ring_by_it and s.day = any(ring_days) then 30 else 0 end);
       sess := jsonb_build_object('xp', s.xp, 'eligible', s.eligible, 'parts', s.parts, 'day', s.day,
         'added', least(cap, with_it) - least(cap, greatest(0, without_it)),
         'capped', s.eligible and with_it > cap,
@@ -340,7 +373,6 @@ create function public.badges_for(p_uid uuid, p_items public.xp_item[], p_state 
 returns jsonb
 language sql
 stable
-security definer
 set search_path = ''
 as $$
   with start as (select (p.created_at at time zone 'America/Los_Angeles')::date as d from public.profiles p where p.id = p_uid),
@@ -417,17 +449,25 @@ $$;
 create table public.inbox_read (
   user_id uuid not null references auth.users on delete cascade,
   key text not null check (char_length(key) <= 80),
+  read_at timestamptz not null default now(),
   primary key (user_id, key)
 );
 alter table public.inbox_read enable row level security;
 revoke all on public.inbox_read from anon, authenticated;
+-- A skater can read their own read marks (for "Download everything"); only mark_inbox_read writes them.
+grant select on public.inbox_read to authenticated;
+create policy "own read marks" on public.inbox_read for select to authenticated using (user_id = (select auth.uid()));
+create policy "ready: read marks" on public.inbox_read as restrictive for all to authenticated using ((select public.account_ready()));
+-- The same for which of their sessions they reported on (0009).
+grant select on public.reported_sessions to authenticated;
+create policy "own reported sessions" on public.reported_sessions for select to authenticated using (user_id = (select auth.uid()));
+create policy "ready: reported sessions" on public.reported_sessions as restrictive for all to authenticated using ((select public.account_ready()));
 
--- What the skater earned, newest first, at most 30: stamps, levels, badges, goal rings and challenges.
+-- What the skater earned, newest first, at most 50: stamps, levels, badges, goal rings and challenges.
 create function public.inbox_items(p_uid uuid)
 returns table (key text, kind text, title text, detail text, day date)
 language plpgsql
 stable
-security definer
 set search_path = ''
 as $$
 declare
@@ -444,11 +484,10 @@ begin
     from jsonb_array_elements(st -> 'days') d
   ),
   levels as (
-    select n.level, min(lv.day) as day
-    from lv cross join lateral (
-      select g.level from generate_series(2, 60) g(level)
-      where lv.total >= (select coalesce(sum(100 + 50 * (k - 1)), 0) from generate_series(1, g.level - 1) k)
-    ) n group by n.level
+    -- XP to reach level n: 100 (n - 1) + 25 (n - 1)(n - 2), the sum of the approved level costs.
+    select g.n as level, min(lv.day) as day
+    from generate_series(2, 200) g(n) join lv on lv.total >= 100 * (g.n - 1) + 25 * (g.n - 1) * (g.n - 2)
+    group by g.n
   ),
   stamps as (
     select t.rink_id, k.name, t.first_visit, row_number() over (order by t.first_visit, t.rink_id) as nth
@@ -462,12 +501,12 @@ begin
     union all select 'level:' || l.level, 'level', 'Level ' || l.level, 'See what it unlocks on the level road', l.day from levels l
     union all select 'badge:' || (b ->> 'id'), 'badge', 'Badge: ' || (b ->> 'name'), b ->> 'text', (b ->> 'earned')::date
       from jsonb_array_elements(public.badges_for(p_uid, items, st)) b where b ->> 'earned' is not null
-    union all select 'ring:' || date_trunc('week', r.v::date)::date, 'ring', 'Goal ring closed', 'Week of ' || to_char(date_trunc('week', r.v::date), 'FMMonth FMDD'), r.v::date
+    union all select 'ring:' || to_char(date_trunc('week', r.v::date), 'YYYY-MM-DD'), 'ring', 'Goal ring closed', 'Week of ' || to_char(date_trunc('week', r.v::date), 'FMMonth FMDD'), r.v::date
       from jsonb_array_elements_text(st -> 'ring_days') as r(v)
     union all select 'challenge:' || i.ref, 'challenge', 'Challenge done: ' || (i.parts ->> 'title'), '25 XP', i.day
       from unnest(items) i where i.kind = 'challenge'
   )
-  select e.key, e.kind, e.title, e.detail, e.day from everything e order by e.day desc, e.key limit 30;
+  select e.key, e.kind, e.title, e.detail, e.day from everything e order by e.day desc, e.key limit 50;
 end;
 $$;
 
@@ -491,8 +530,9 @@ begin
 end;
 $$;
 
--- Marks everything in the inbox as read: only keys the server itself lists, and nothing older is kept.
-create function public.mark_inbox_read()
+-- Marks as read the items the skater was shown (p_keys; all of them when null): only keys the server itself lists, so
+-- something earned after the inbox was opened stays new. The newest 500 marks are kept.
+create function public.mark_inbox_read(p_keys text[] default null)
 returns void
 language plpgsql
 volatile
@@ -506,9 +546,10 @@ begin
   if uid is null or not public.account_ready() then
     raise exception 'Sign in with your code first.' using errcode = '42501';
   end if;
-  keys := array(select i.key from public.inbox_items(uid) i);
-  delete from public.inbox_read r where r.user_id = uid and not (r.key = any(keys));
+  keys := array(select i.key from public.inbox_items(uid) i where p_keys is null or i.key = any(p_keys[1:100]));
   insert into public.inbox_read (user_id, key) select uid, k from unnest(keys) k on conflict do nothing;
+  delete from public.inbox_read r where r.user_id = uid
+    and r.key not in (select r2.key from public.inbox_read r2 where r2.user_id = uid order by r2.read_at desc, r2.key limit 500);
 end;
 $$;
 
@@ -598,7 +639,7 @@ grant execute on function public.my_badges() to authenticated;
 revoke execute on function public.inbox_items(uuid) from public, anon, authenticated;
 revoke execute on function public.my_inbox() from public, anon;
 grant execute on function public.my_inbox() to authenticated;
-revoke execute on function public.mark_inbox_read() from public, anon;
-grant execute on function public.mark_inbox_read() to authenticated;
+revoke execute on function public.mark_inbox_read(text[]) from public, anon;
+grant execute on function public.mark_inbox_read(text[]) to authenticated;
 revoke execute on function public.set_look(text, text) from public, anon;
 grant execute on function public.set_look(text, text) to authenticated;

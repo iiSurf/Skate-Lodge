@@ -136,6 +136,7 @@ Set once, as headers on every page:
 
 - [ ] A limit on everything that can be repeated: sign-ups, proposals, reports, check-ins, and questions to the AI.
 - [ ] Check-ins must make sense: no visits counted twice for one session, and no two rinks far apart within minutes. (Changed 2026-11-29 by the owner from "one stamp for each rink each day": back-to-back sessions each count.) Built: one stamp per rink; a visit at the same rink counts again only after 45 minutes; at most 3 different rinks in 4 hours; no check-in that would mean travelling faster than 100 km/h from another rink checked in at in the last 4 hours; one check-in at a time per skater; all in the database.
+- [ ] Session reports carry no skater. Known and accepted by the owner (2026-11-30, "Keep it daily"): the public counts update daily, so someone saving them every day can work out the day of each new report, and with few skaters, narrow down who was likely there. The privacy page says so.
 - [ ] A daily ceiling on experience points, and a coach's confirmation is worth more than a skater's own word (already decided).
 - [ ] Reports cannot be used as a weapon. A change is only hidden when several separate, trusted skaters report it, and reports that turn out false cost the right to report.
 - [ ] Club invites are used once and run out. A new club, and its first admin, are approved by the owner. Everything an admin or coach does is written to a history.

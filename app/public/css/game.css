@@ -81,6 +81,7 @@
 
 /* ---------- the Trophies page (approved 2026-11-30, design/trophies.html) ---------- */
 .tr-tabs { margin-bottom: 4px; }
+.tr-tab[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .tr-me { display: flex; align-items: center; gap: 14px; }
 .tr-me b { display: block; font-size: 20px; }
 .tr-av { width: 64px; height: 64px; border-radius: 50%; background: var(--c, var(--navy)); color: var(--ink, #fff); display: grid; place-items: center; font-weight: 800; font-size: 30px; flex: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12); }
