@@ -62,3 +62,10 @@ export function chosenPlace(select, other) {
   write(LAST, place);
   return place;
 }
+
+/* After a check-in: the practice log's rink is that rink (the log fills itself in, Decided 2026-11-29). */
+export function rememberPlace(place) {
+  const p = cleanPlace(place);
+  if (p) write(LAST, p);
+  return p;
+}

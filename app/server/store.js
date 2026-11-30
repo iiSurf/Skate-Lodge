@@ -112,7 +112,13 @@ export function supabaseStore(env) {
   return {
     kind: "supabase",
     async rinks() {
-      return read("/rinks?select=id,org_id,name,city,address,website,schedule_page,time_zone,color,note&order=name");
+      /* Where each rink is comes from data/rinks.json (the page uses it to work out "you're at this rink"; the database
+         doesn't need it). */
+      const rows = await read("/rinks?select=id,org_id,name,city,address,website,schedule_page,time_zone,color,note&order=name");
+      return rows.map((r) => {
+        const seed = SEED.rinks.find((x) => x.id === r.id);
+        return seed && Number.isFinite(seed.lat) ? { ...r, lat: seed.lat, lng: seed.lng } : r;
+      });
     },
     async sources() {
       /* The job's own view: approved sources, read with the secret key so terms_checked is included. */

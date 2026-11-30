@@ -11,7 +11,9 @@
       "schedule_page": "https://kentvalleyicecentre.net/public-ice-skating/",
       "time_zone": "America/Los_Angeles",
       "color": "#5fd8e6",
-      "note": ""
+      "note": "",
+      "lat": 47.38604,
+      "lng": -122.25817
     },
     {
       "id": "bremerton",
@@ -23,7 +25,9 @@
       "schedule_page": "https://bremertonicecenter.com/calendar/",
       "time_zone": "America/Los_Angeles",
       "color": "#ffd98a",
-      "note": ""
+      "note": "",
+      "lat": 47.57862,
+      "lng": -122.61996
     },
     {
       "id": "kraken",
@@ -35,7 +39,9 @@
       "schedule_page": "https://www.krakencommunityiceplex.com/public-drop-in-calendar/",
       "time_zone": "America/Los_Angeles",
       "color": "#ffb98a",
-      "note": ""
+      "note": "",
+      "lat": 47.70626,
+      "lng": -122.32523
     },
     {
       "id": "snoking-renton",
@@ -47,7 +53,9 @@
       "schedule_page": "https://www.snokingicearenas.com/drop-in-sessions-calendar/",
       "time_zone": "America/Los_Angeles",
       "color": "#b9a6ff",
-      "note": ""
+      "note": "",
+      "lat": 47.48983,
+      "lng": -122.12122
     },
     {
       "id": "snoking-snoqualmie",
@@ -59,7 +67,9 @@
       "schedule_page": "https://www.snokingicearenas.com/drop-in-sessions-calendar/",
       "time_zone": "America/Los_Angeles",
       "color": "#b9a6ff",
-      "note": ""
+      "note": "",
+      "lat": 47.52484,
+      "lng": -121.86886
     },
     {
       "id": "snoking-kirkland",
@@ -71,7 +81,9 @@
       "schedule_page": "https://www.snokingicearenas.com/drop-in-sessions-calendar/",
       "time_zone": "America/Los_Angeles",
       "color": "#b9a6ff",
-      "note": ""
+      "note": "",
+      "lat": 47.7304,
+      "lng": -122.17373
     },
     {
       "id": "tacoma-twin",
@@ -83,7 +95,9 @@
       "schedule_page": "https://tacomatwinrinks.leagueapps.com/bookings",
       "time_zone": "America/Los_Angeles",
       "color": "#ff9f9f",
-      "note": ""
+      "note": "",
+      "lat": 47.18587,
+      "lng": -122.47345
     },
     {
       "id": "sprinker",
@@ -95,7 +109,9 @@
       "schedule_page": "https://www.piercecountywa.gov/m/calendar?cat=173",
       "time_zone": "America/Los_Angeles",
       "color": "#9ee6b0",
-      "note": ""
+      "note": "",
+      "lat": 47.12413,
+      "lng": -122.4401
     },
     {
       "id": "bellevue",
@@ -107,7 +123,9 @@
       "schedule_page": "https://www.bellevueicerink.com/hours",
       "time_zone": "America/Los_Angeles",
       "color": "#5fd8e6",
-      "note": "Seasonal, in Bellevue Downtown Park"
+      "note": "Seasonal, in Bellevue Downtown Park",
+      "lat": 47.61194,
+      "lng": -122.20439
     },
     {
       "id": "lynnwood",
@@ -119,7 +137,9 @@
       "schedule_page": "https://app.rectimes.com/ova",
       "time_zone": "America/Los_Angeles",
       "color": "#ffd98a",
-      "note": ""
+      "note": "",
+      "lat": 47.81939,
+      "lng": -122.32486
     },
     {
       "id": "olympicview",
@@ -131,7 +151,9 @@
       "schedule_page": "https://app.rectimes.com/ova",
       "time_zone": "America/Los_Angeles",
       "color": "#ffd98a",
-      "note": ""
+      "note": "",
+      "lat": 47.79713,
+      "lng": -122.32838
     },
     {
       "id": "everett",
@@ -143,7 +165,9 @@
       "schedule_page": "https://schedule.bondsports.co/schedule/everett-community-ice-rink?layout=list",
       "time_zone": "America/Los_Angeles",
       "color": "#ffb98a",
-      "note": ""
+      "note": "",
+      "lat": 47.9786,
+      "lng": -122.20302
     }
   ],
   "sources": [
@@ -183,5 +207,6 @@
       "via": "google",
       "calendarId": "5436t72far42osn97g24b3fr2k@group.calendar.google.com"
     }
-  ]
+  ],
+  "places": "Each rink's lat and lng: the arena building in OpenStreetMap (© OpenStreetMap contributors, ODbL), looked up 2026-11-29 by name (by address for lynnwood and everett) and checked against the US Census geocoder. Used only on the phone, to work out \"you're at this rink\"."
 }

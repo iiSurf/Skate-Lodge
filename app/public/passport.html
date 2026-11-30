@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: rink passport</title>
+  <meta name="description" content="A stamp for every rink you skate at.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/passport.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/passport.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Real stamps miss a little ink here and there. -->
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="7" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -22 18.4" result="holes"/>
+        <feComposite in="SourceGraphic" in2="holes" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1>Rink passport</h1>
+      <p id="summary">A stamp for every rink you skate at.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport" aria-current="page">Passport</a><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+
+    <section class="card stack" id="need" hidden>
+      <h2>Your passport needs an account</h2>
+      <p id="need-why"></p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <!-- Used at the rink: plain and easy to read. -->
+    <section class="card stack" id="checkin" hidden>
+      <h2>At the rink?</h2>
+      <p class="note">Check in for a stamp. Your location is asked once, when you tap, and stays on this phone: only the rink goes to your account. Nobody else sees it.</p>
+      <div class="cluster" id="ci-start"><button type="button" class="btn" id="ci-go">Check in</button></div>
+      <div class="stack" id="ci-confirm" hidden>
+        <p id="ci-here" style="font-size:19px;font-weight:700"></p>
+        <div class="cluster"><button type="button" class="btn" id="ci-yes">Check in here</button><button type="button" class="btn btn--plain btn--small" id="ci-no">Not now</button></div>
+      </div>
+      <p class="note" id="ci-msg" aria-live="polite"></p>
+    </section>
+
+    <section class="desk" id="desk" hidden>
+      <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open your passport">
+        <div class="foil">SKATE LODGE</div>
+        <div>
+          <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#c9962b"/><stop offset="0.45" stop-color="#fff3c4"/><stop offset="1" stop-color="#c9962b"/></linearGradient></defs>
+            <circle cx="50" cy="50" r="44" fill="none" stroke="url(#gf)" stroke-width="3"/><circle cx="50" cy="50" r="37" fill="none" stroke="url(#gf)" stroke-width="1.5" stroke-dasharray="2 4"/>
+            <g stroke="url(#gf)" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M50 22v40M33 32l34 20M67 32l-34 20"/><path d="M44 25l6 5 6-5M44 59l6-5 6 5"/></g>
+            <path d="M28 72c8 4 36 4 46-2" stroke="url(#gf)" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M30 66h30l6 6" stroke="url(#gf)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="foil big">RINK<br>PASSPORT</div>
+        </div>
+        <div class="owner"><span class="av" id="cover-av" style="--s:28px"></span><span id="cover-name"></span></div>
+      </div>
+      <p class="cover-hint">Tap your passport to open it</p>
+    </section>
+
+    <section class="stack" id="book" hidden>
+      <div id="toast-slot"></div>
+      <div class="stage" id="stage">
+        <div class="page" id="tilt-page">
+          <div class="paper" id="paper">
+            <div class="page-head">
+              <div><div class="t">RINK PASSPORT</div><div class="n"><span class="av" id="page-av" style="--s:22px"></span><span id="page-name"></span></div></div>
+              <div class="seal" id="seal" hidden>HOME<br>RINK</div>
+            </div>
+            <div class="slots" id="slots"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="tilt">Tilt with my phone</button></div>
+      <p class="note">Or drag across the page. Tap a stamp to see it up close.</p>
+    </section>
+  </main>
+
+  <dialog class="sheet-dlg" id="sheet" aria-labelledby="sheet-rink">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="big-stamp"><div id="sheet-art"></div></div>
+      <dl class="facts">
+        <dt>Rink</dt><dd id="sheet-rink"></dd>
+        <dt>First visit</dt><dd id="sheet-first"></dd>
+        <dt>Visits</dt><dd id="sheet-visits"></dd>
+      </dl>
+      <p class="note">Only your first visit and a count are kept. Your visits are never listed, for you or anyone else.</p>
+      <button type="button" class="btn done" id="sheet-done">Done</button>
+    </div>
+  </dialog>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Your location stays on this phone. Rink locations © OpenStreetMap contributors.</p>
+  </footer>
+</body>
+</html>
