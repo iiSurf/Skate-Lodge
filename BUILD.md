@@ -110,7 +110,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 - The passport: a drawing for your approval first, then the stamp animation and tilt (motion asked only after a tap), with reduced-motion off states.
 - The bell with an inbox, installable to the Home Screen, download everything, delete my account, and a plain privacy page.
 - Sign-in emails: Supabase's own sender reaches only the project's team members, 2 an hour. That covers your own account; the made-up accounts are made by script and need no email. A real sender comes before anyone else is invited (phase 6's gate).
-- **Your call:** whether the log fills itself in from the session you picked ("the log that is already written" is only Suggested). Default: the plain MySkate log.
+- **Decided 2026-11-29:** the log fills itself in from the session you picked and your check-in; you tap outcomes. Also decided that day: Supabase's browser library and the widened security policy for signing in, and the check-in rule as written above.
 
 ## Phase 4: clubs, the coach, friends, jump cards (Wed 12-02 to Fri 12-04)
 

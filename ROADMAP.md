@@ -72,6 +72,9 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] Apple sign-in is wanted (see Open questions: Apple charges for it).
 - [ ] Google sign-in beside email and password (in the adopted `SECURITY.md` section 2, 2026-11-16).
 - [ ] Data is stored on the server wherever it is needed.
+- [ ] The page sends a password straight to Supabase's sign-in service, never through our server, using Supabase's official browser library (`@supabase/supabase-js`, MIT) served from our own site with a pinned hash; the security policy may connect to our own Supabase projects as well as our site (the owner, 2026-11-29: "Yes").
+- [ ] The check-in rule: location asked only at the tap, the server answers only "at this rink: yes or no", no coordinates kept, check-ins gone after a few hours (the owner, 2026-11-29: "Yes, that's the rule").
+- [ ] The log fills itself in: after skating, the session is filled in from the session picked and the check-in, and the skater taps outcomes from the fixed list (the owner, 2026-11-29, choosing "Fill itself in"; it was the agent's Suggested idea "The log that is already written").
 
 ### Jump Lab
 
@@ -412,7 +415,7 @@ The owner noticed many new figure skating apps and asked what would add more val
 
 One rule every idea below depends on: a check-in record (which session, what time) stays on the phone, or on the server for a few hours at most, then becomes counts or yes-or-no flags that are deleted once used. Only the stamp stays: the rink, the first visit, and a count.
 
-1. The log that is already written. After skating, most of the session is filled in from the session picked and the check-in; the skater taps or says outcomes from a fixed list.
+1. ~~The log that is already written.~~ Decided by the owner on 2026-11-29 (see Accounts). After skating, most of the session is filled in from the session picked and the check-in; the skater taps or says outcomes from a fixed list.
 2. Filming marks at each rink. One to three agreed spots on the boards per rink, so everyone films the same skill the same way, and history compares like with like. Each mark keeps only plain numbers, never a picture.
 3. The weekly test skate. The same three skills each week; the result is the middle reading of the attempts, shown with their spread.
 4. Four steps to gold. Tried, landed (silver), steady, and passed by a coach (gold). This changes the Decided rule that a card turns gold on the first landing.
