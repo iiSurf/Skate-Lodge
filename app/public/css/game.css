@@ -38,6 +38,7 @@
 .kc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
 .kc-foot .hint { color: #c8d6e6; font-size: 14px; margin: 0; }
 .kc-done { background: var(--gold-fill); color: var(--navy); box-shadow: 4px 4px 0 #081733; }
+.kc-foot .kc-done { margin-left: auto; }
 .kc-rows li.now, .kc-xp.now, .kc-lvl.now { transition: none; }
 
 /* ---------- a new level ---------- */

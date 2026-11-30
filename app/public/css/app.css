@@ -236,3 +236,6 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Quick taps on a button count as taps, never as Safari's double-tap to zoom (found 2026-11-29 tapping + quickly on the practice log). */
+button, .btn, input[type="checkbox"], input[type="radio"], select, a { touch-action: manipulation; }
