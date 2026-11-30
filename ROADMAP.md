@@ -479,6 +479,8 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ## Open questions
 
+- (2026-11-29, from the XP review) The × 1.5 for checking in is decided when a session reaches the account, and check-ins are deleted after about 4 hours. A skater who saves at home later that evening loses the × 1.5. Keep it that way, or keep a "last visit day" on each stamp (one date per rink, never a list) so a session saved later that day still counts as checked in?
+- (2026-11-29, from the XP review) A first landed jump pays 50 in Jump Lab and again in the practice log for the same jump, and firsts count for any skill name the phone sends. Pay a jump's first landing once, whichever comes first?
 - Skate Lodge has not been checked against Google Play or trademarks. skatelodge.app and skatelodge.com looked free on 2026-11-14, which is not proof.
 - Does a club have one shared pond that everyone's practice builds up?
 - Rink schedules: six of the rink sites looked at keep their schedule in a booking system with no calendar address, though each shows it on an open page (see the rink survey below). The page reader is in, and rinks are not told when it only reads their open page. Still open: the sites' terms of use have not been read, and that should happen before the reader runs against a real rink. Which rink do we ask first for a calendar address? The owner knows coaches and clubs who could ask.
