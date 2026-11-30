@@ -201,6 +201,7 @@ declare
   cost integer;
   weeks jsonb := '{}'::jsonb;
   days jsonb := '[]'::jsonb;
+  counts jsonb := '{}'::jsonb;
 begin
   select (p.created_at at time zone 'America/Los_Angeles')::date into start_day from public.profiles p where p.id = p_uid;
   if start_day is null then
@@ -248,6 +249,7 @@ begin
       met_run := 0;
     end if;
     if w.wk = this_week then goal_now := w.goal; end if;
+    counts := counts || jsonb_build_object(w.wk::text, jsonb_build_array(w.n, w.goal));
     if w.wk >= this_week - 7 then
       weeks := weeks || jsonb_build_object(case when w.wk = this_week then 'week' else 'last_week' end,
         jsonb_build_object('start', w.wk, 'sessions', w.ice, 'off_ice', w.n - w.ice, 'minutes', w.minutes, 'goal', w.goal, 'met', w.n >= w.goal, 'xp', 0));
@@ -281,7 +283,7 @@ begin
   return jsonb_build_object('total', total, 'level', lvl, 'into', rest, 'need', 100 + 50 * (lvl - 1), 'today', today_xp, 'cap', cap,
     'goal', coalesce(goal_now, 3), 'streak', streak, 'best', best, 'marks', marks, 'freezes', freezes,
     'week', weeks -> 'week', 'last_week', weeks -> 'last_week',
-    'ring_days', to_jsonb(ring_days), 'closers', to_jsonb(closers), 'days', days);
+    'ring_days', to_jsonb(ring_days), 'closers', to_jsonb(closers), 'days', days, 'counts', counts);
 end;
 $$;
 
@@ -314,7 +316,9 @@ begin
   if p_session is not null then
     select i.* into s from unnest(items) i where i.kind = 'session' and i.ref = left(p_session, 80);
     if found then
-      ring_by_it := s.eligible and (st -> 'closers') ? ('session:' || s.ref);
+      -- This session closed the ring if it's the one that brought its week to the goal (asked right after saving it).
+      ring_by_it := s.eligible and (st -> 'counts' -> (date_trunc('week', s.day)::date::text) ->> 0)::integer
+                                 = (st -> 'counts' -> (date_trunc('week', s.day)::date::text) ->> 1)::integer;
       select coalesce(sum(x.xp), 0)::integer into with_it
       from (select i.xp from unnest(items) i where i.eligible and i.day = s.day
             union all select 30 from unnest(ring_days) r where r = s.day) x;
@@ -325,7 +329,7 @@ begin
         'ring_closed', ring_by_it);
     end if;
   end if;
-  return (st - 'ring_days' - 'closers' - 'days' - 'marks' - 'best') || jsonb_build_object('session', sess);
+  return (st - 'ring_days' - 'closers' - 'days' - 'marks' - 'best' - 'counts') || jsonb_build_object('session', sess);
 end;
 $$;
 
