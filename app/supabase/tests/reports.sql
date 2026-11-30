@@ -86,7 +86,8 @@ reset role;
 select pg_temp.act_as(null);
 do $$
 begin
-  if exists (select 1 from public.rink_reports()) then raise exception 'TEST FAILED: a summary showed from 4 reports'; end if;
+  -- Reports show from the next day only (the owner, 2026-11-30), so nothing yet, though 4 skaters reported today.
+  if exists (select 1 from public.rink_reports()) then raise exception 'TEST FAILED: today''s reports showed today'; end if;
 end;
 $$;
 reset role;
@@ -104,14 +105,17 @@ begin
   end loop;
 end;
 $$;
--- 7 reports: 6 quiet of 7 (86%) is "quiet"; ice is 1 fresh, 3 fine, 3 rough: none reaches 60%, so no ice label.
+-- The next day: all 7 show, as counts (6 quiet, 1 packed; 1 fresh, 3 fine, 3 rough), from 1 report up.
 reset role;
+update public.session_reports set week = date_trunc('week', (now() at time zone 'America/Los_Angeles')::date - 1)::date,
+  dow = extract(isodow from (now() at time zone 'America/Los_Angeles')::date - 1)::smallint;
 select pg_temp.act_as(null);
 do $$
 declare r record;
 begin
   select * into r from public.rink_reports();
-  if not found or r.rink_id <> 'kent' or r.reports <> 7 or r.busy is distinct from 'quiet' or r.ice is not null then
+  if not found or r.rink_id <> 'kent' or r.reports <> 7 or r.quiet <> 6 or r.packed <> 1 or r.busy <> 0
+     or r.fresh <> 1 or r.fine <> 3 or r.rough <> 3 then
     raise exception 'TEST FAILED: the summary was %', r;
   end if;
   begin
@@ -129,6 +133,9 @@ do $$
 begin
   if exists (select 1 from public.reported_sessions where user_id = '00000000-0000-0000-0000-000000000101') then raise exception 'TEST FAILED: reported sessions stayed'; end if;
   if (select count(*) from public.session_reports) <> 7 then raise exception 'TEST FAILED: anonymous reports changed'; end if;
+  -- One report is enough to show, and one older than 8 weeks never shows.
+  update public.session_reports set week = week - 63;
+  if exists (select 1 from public.rink_reports()) then raise exception 'TEST FAILED: reports older than 8 weeks showed'; end if;
   if exists (select 1 from public.tables_without_rules()) then raise exception 'TEST FAILED: a table has no rules: %', (select string_agg(table_name, ', ') from public.tables_without_rules()); end if;
 end;
 $$;

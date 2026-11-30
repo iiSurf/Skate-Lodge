@@ -1279,3 +1279,24 @@ Drawn for the owner's approval, `design/trophies.html`: the bell and its inbox, 
 The Mac had slept: both local servers and the simulator were restarted, and the scratchpad (with the test account's details) was cleared. The made-up test account still exists in the testing project; signing it in again needs a new password set in Supabase, or a new test account.
 
 Not done yet for phase 3: the bell, badges, the level road and off-ice, which wait for the owner's approval of the drawing; `0009` in the testing project (the owner's step); session reports and the Home Screen tried on a screen.
+
+## 2026-11-30 (Monday): the owner approves the four drawings and changes session reports; plan
+
+The owner: "Approve all four" (the bell and inbox, the trophy room, the level road, off-ice training). And on reports: 5 reports may never be reached with few skaters, and a busyness history would help skaters decide whether to go. The agent asked how, because a history can show when one particular skater was at a rink; the owner chose counts from the first report, over the last 8 weeks, with no dates, each report showing from the next day. Both under Decided; the agent's numbers under Suggested.
+
+### Plan (`0010_game.sql` and the pages)
+
+- **Reports:** `rink_reports` returns counts per slot from 1 report, only reports from before today, over 8 weeks. The rinks page shows the headline beside a session and, tapped, the counts as rows of dots.
+- **Off-ice:** `office_logs` (day, kind, minutes) written only through `log_off_ice`, which checks the day (from 2 days ago to tomorrow, never before the account), the kind, the minutes and 6 a day. One log a day and two rest days a week count toward the goal ring. Two challenges a week, picked from a fixed list by the skater and the week, done when the week's logs of that kind reach the count; 25 XP on the day it's done.
+- **XP replayed once:** `my_progress`'s body moves into `progress_state(user)`, which the badges and the inbox share; the CI checks in `xp.sql` stay unchanged and must still pass.
+- **Badges:** `my_badges()`: 24 badges in three groups, each a count of one thing over the skater's own eligible items, earned on the day it's reached. Nothing from before the account.
+- **The inbox:** `my_inbox()` lists what was earned (stamps, levels, badges, goal rings, challenges) worked out from the same data; `inbox_read(user, key)` remembers what's been seen; `mark_inbox_read()` marks only items the server itself lists.
+- **The level road and the look:** rewards per level in `level_rewards`; `set_look(colour, title)` checks the level on the server; the avatar colour and title show on the passport and the kiss and cry.
+- **Pages:** the bell in every page's band (signed in), a Trophies page (level road, trophy room, your look), and the off-ice card and challenges on the practice page.
+
+### What could a stranger do with this?
+
+- **Learn where a skater was from reports?** Reports carry no skater. With few skaters a count can still mean "someone with the app skated Kent on a Saturday evening in the last 8 weeks", but never which skater, which week, or that they're there now (reports show from the next day).
+- **Read someone else's badges, inbox or off-ice log?** Every function works only on the signed-in skater (two-step sign-in and a profile); the tables have no direct access, or own-rows only.
+- **Give themselves badges, XP or a level's reward?** Badges and challenges are worked out by the server from rows the skater writes about themselves, inside the existing limits (300 a day, the 2-day window, nothing before the account). Off-ice logs are self-reported by nature, so they earn no XP of their own and only one a day counts. `set_look` checks the level on the server.
+- **Stuff the inbox?** `mark_inbox_read` stores only keys the server itself lists, at most one per item.
