@@ -74,3 +74,33 @@ export async function deleteRemoteAll(kind) {
   }
   return true;
 }
+
+/* XP, level and the week, worked out by the database (my_progress). With a session id, that session's breakdown too,
+   once it has synced. Resolves to { signedIn: false }, { error: true }, or the database's answer. */
+export async function myProgress(sessionId = null) {
+  const sb = await readyClient();
+  if (!sb) return { signedIn: false };
+  if (sessionId) await autoSync();
+  const { data, error } = await sb.rpc("my_progress", sessionId ? { p_session: String(sessionId).slice(0, 80) } : {});
+  return error || !data ? { error: true } : data;
+}
+
+/* The skater's own weekly goal ring, 1 to 7 sessions. */
+export async function setWeeklyGoal(n) {
+  const sb = await readyClient();
+  if (!sb) return false;
+  const goal = Math.max(1, Math.min(7, Math.round(+n) || 3));
+  const { data: auth } = await sb.auth.getUser();
+  const { error } = await sb.from("skater_settings").upsert({ user_id: auth.user.id, weekly_goal: goal, updated_at: new Date().toISOString() });
+  return !error;
+}
+
+/* The signed-in skater's username, for the kiss and cry, or null. */
+export async function myName() {
+  const sb = await readyClient();
+  if (!sb) return null;
+  const { data: auth } = await sb.auth.getUser();
+  if (!auth.user) return null;
+  const { data } = await sb.from("profiles").select("username").eq("id", auth.user.id).maybeSingle();
+  return data ? { username: data.username } : null;
+}

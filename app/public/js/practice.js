@@ -7,7 +7,9 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumps } from "./jump/history.js";
-import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount } from "./account/auto.js";
+import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName } from "./account/auto.js";
+import { showKissAndCry } from "./game/kisscry.js";
+import { sessionNumbers, levelFrom } from "./game/xp.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
 const $ = (id) => document.getElementById(id);
@@ -306,9 +308,44 @@ $("log-save").addEventListener("click", async () => {
   changed();
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
   $("log-msg").textContent = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
+  /* The kiss and cry: the session's own numbers at once, then its XP from the database (after it syncs). */
+  const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  const numbers = sessionNumbers(session, log.sessions.filter((x) => x.id !== session.id));
+  const pbName = numbers.pb ? (skill(numbers.pb.skillId)?.name || numbers.pb.skillId).split(" (")[0] : null;
+  await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who: await myName(), pbName, progress: myProgress(session.id) });
   syncSoon({ onChanged: reloadFromStore });
+  showProgress();
   for (const f of firsts) await celebrateFirst(f, session, jumps);
 });
+
+/* ---------- your level and this week (signed in only) ---------- */
+
+async function showProgress() {
+  const p = await myProgress();
+  if (!p || p.signedIn === false || p.error) return ($("progress").hidden = true);
+  const lv = levelFrom(p.total);
+  $("lv-level").textContent = String(lv.level);
+  $("lv-xp").textContent = `${lv.into} / ${lv.need} XP to level ${lv.level + 1}`;
+  $("lv-today").textContent = `Today ${p.today} of ${p.cap}`;
+  $("lv-fill").style.setProperty("--w", `${Math.min(100, (lv.into / lv.need) * 100)}%`);
+  const w = p.week || { sessions: 0, minutes: 0, xp: 0, goal: p.goal, met: false };
+  const done = Math.min(w.sessions, p.goal);
+  $("lv-ring").setAttribute("stroke-dasharray", `${Math.round((done / p.goal) * 201)} 201`);
+  $("lv-ring-text").textContent = `${w.sessions}/${p.goal}`;
+  $("lv-week-title").textContent = w.met ? "Goal ring closed this week" : `This week: ${p.goal - done} more to close your ring`;
+  $("lv-streak").textContent = `${p.streak} ${p.streak === 1 ? "week" : "weeks"} in a row · ${p.freezes} ${p.freezes === 1 ? "freeze" : "freezes"} left`;
+  $("lv-sessions").textContent = String(w.sessions);
+  $("lv-minutes").textContent = w.minutes >= 60 ? `${Math.floor(w.minutes / 60)}h ${w.minutes % 60}m` : `${w.minutes}m`;
+  $("lv-week-xp").textContent = String(w.xp || 0);
+  const l = p.last_week;
+  $("lv-last").textContent = l ? `Last week: ${l.sessions} ${l.sessions === 1 ? "session" : "sessions"}, ${l.xp || 0} XP${l.met ? ", goal ring closed" : ""}.` : "";
+  $("lv-goal").value = String(p.goal);
+  $("progress").hidden = false;
+}
+$("lv-goal").addEventListener("change", async () => {
+  if (await setWeeklyGoal($("lv-goal").value)) showProgress();
+});
+showProgress();
 
 /* A first in the practice log: a jump's first landed try, or a skill's first "Solid". */
 async function celebrateFirst({ kind, entry }, session, jumps) {

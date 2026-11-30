@@ -1,0 +1,47 @@
+/* What the kiss and cry shows from the phone's own log (the numbers a skater can see straight away), and the level
+   arithmetic. XP itself is never worked out here: it comes from the database (my_progress), which replays the skater's
+   own synced rows by the rules the owner approved (ROADMAP.md, Decided, 2026-11-29). */
+
+import { totalTries, targetMet } from "../practice/log.js";
+
+/* Level n to n + 1 costs 100 + 50 x (n - 1), the same as the database. */
+export const levelCost = (n) => 100 + 50 * (n - 1);
+export function levelFrom(total) {
+  let level = 1, rest = Math.max(0, Math.floor(total || 0));
+  while (rest >= levelCost(level)) {
+    rest -= levelCost(level);
+    level += 1;
+  }
+  return { level, into: rest, need: levelCost(level) };
+}
+
+/* The lines of the scoreboard for one saved session, from the phone's log. history is the sessions saved before it. */
+export function sessionNumbers(session, history = []) {
+  const entries = session.entries || [];
+  const practiced = entries.filter((e) => totalTries(e.tries) > 0 || e.stars > 0).length;
+  const jumps = entries.filter((e) => totalTries(e.tries) > 0);
+  const landed = jumps.reduce((n, e) => n + (e.tries.landed || 0), 0), tries = jumps.reduce((n, e) => n + totalTries(e.tries), 0);
+  const withTarget = entries.map(targetMet).filter((m) => m !== null);
+  /* A personal best: more stars than ever before on that skill (the first rating isn't a best). */
+  let pb = null;
+  for (const e of entries) {
+    if (!(e.stars > 0)) continue;
+    const before = Math.max(0, ...history.flatMap((s) => (s.entries || []).filter((x) => x.skillId === e.skillId).map((x) => x.stars || 0)));
+    if (before > 0 && e.stars > before && (!pb || e.stars > pb.stars)) pb = { skillId: e.skillId, stars: e.stars };
+  }
+  return { minutes: Math.max(0, session.minutes || 0), practiced, landed, tries, met: withTarget.filter(Boolean).length, targets: withTarget.length, pb };
+}
+
+/* The XP breakdown for the scoreboard, from the database's parts for that session. */
+export function breakdown(parts) {
+  if (!parts) return [];
+  const p = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const rows = [["Session", 20]];
+  if (parts.minutes > 0) rows.push([`${parts.minutes} min on the ice`, parts.minutes]);
+  if (parts.practiced > 0) rows.push([p(parts.practiced, "skill", "skills"), 5 * parts.practiced]);
+  if (parts.targets > 0) rows.push([p(parts.targets, "target met", "targets met"), 10 * parts.targets]);
+  if (parts.pbs > 0) rows.push([p(parts.pbs, "personal best", "personal bests"), 10 * parts.pbs]);
+  if (parts.solids > 0) rows.push([`${p(parts.solids, "skill", "skills")} newly Solid`, 25 * parts.solids]);
+  if (parts.firsts > 0) rows.push([p(parts.firsts, "first landed jump", "first landed jumps"), 50 * parts.firsts]);
+  return rows;
+}

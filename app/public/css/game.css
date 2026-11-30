@@ -1,0 +1,79 @@
+/* The game: the kiss and cry, a new level, and the level and week card on the practice page (approved by the owner,
+   2026-11-29, from design/kiss-and-cry.html). Every animation has an off state. */
+
+/* ---------- the kiss and cry, full screen ---------- */
+.kc { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0;
+      color: #fff; overflow-y: auto; background: radial-gradient(120% 60% at 50% 0%, #1b3a6e 0%, var(--navy) 45%, #081733 100%); }
+.kc::backdrop { background: rgba(7, 21, 48, 0.35); }
+.kc-board, .kc-levelup { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom)); }
+.kc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kc-title { font-weight: 800; letter-spacing: 0.22em; font-size: 14px; color: var(--gold-fill); }
+.kc-who { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
+.kc-who b { display: block; font-size: 19px; }
+.kc-who .sub { color: #c8d6e6; font-size: 15px; }
+.kc-av { width: 44px; height: 44px; border-radius: 50%; background: #127a73; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; flex: none; box-shadow: 0 0 0 3px rgba(244,192,78,0.6); }
+.kc-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.kc-rows li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 10px 12px;
+              opacity: 0; transform: translateY(10px); transition: opacity 0.35s ease, transform 0.45s var(--spring); }
+.kc-rows li.in { opacity: 1; transform: none; }
+.kc-rows .k { color: #dbe7f0; font-size: 16px; }
+.kc-rows .v { font-weight: 800; font-size: 20px; color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
+.kc-rows .v small { font-size: 14px; font-weight: 700; color: #c8d6e6; }
+.kc-rows li.pb { border-color: rgba(244,192,78,0.55); background: rgba(244,192,78,0.12); }
+.kc-rows li.pb .v, .kc-rows li.here .v { color: var(--gold-fill); letter-spacing: 1px; }
+.kc-xp { margin: 18px 0 0; text-align: center; opacity: 0; transition: opacity 0.4s ease; }
+.kc-xp.in { opacity: 1; }
+.kc-xp .big { font-size: 54px; font-weight: 800; color: var(--gold-fill); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(244,192,78,0.35); }
+.kc-xp .why { color: #dbe7f0; font-size: 15px; margin-top: 8px; }
+.kc-xp .why a { color: var(--gold-fill); }
+.kc-breakdown { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 15px; color: #dbe7f0; margin: 10px auto 0; max-width: 280px; text-align: left; }
+.kc-breakdown b { color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+.kc-breakdown .times { color: var(--gold-fill); }
+.kc-lvl { margin-top: 16px; opacity: 0; transition: opacity 0.4s ease 0.2s; }
+.kc-lvl.in { opacity: 1; }
+.kc-lvl .top { display: flex; justify-content: space-between; font-size: 15px; color: #dbe7f0; margin-bottom: 6px; }
+.kc-lvl .top b { color: #fff; }
+.kc-lvl .bar, .lv-bar { height: 14px; border-radius: 7px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.kc-lvl .bar i, .lv-bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: 7px; background: linear-gradient(90deg, #c9962b, var(--gold-fill)); transition: width 1.1s ease-out; }
+.kc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
+.kc-foot .hint { color: #c8d6e6; font-size: 14px; margin: 0; }
+.kc-done { background: var(--gold-fill); color: var(--navy); box-shadow: 4px 4px 0 #081733; }
+.kc-rows li.now, .kc-xp.now, .kc-lvl.now { transition: none; }
+
+/* ---------- a new level ---------- */
+.kc-levelup { min-height: 100dvh; display: grid; align-content: center; justify-items: center; text-align: center; position: relative; overflow: hidden; }
+.kc-levelup .rays { position: absolute; left: 50%; top: 40%; width: 560px; height: 560px; margin: -280px 0 0 -280px; pointer-events: none;
+                    background: repeating-conic-gradient(rgba(244,192,78,0.13) 0 8deg, transparent 8deg 22deg); border-radius: 50%; animation: kc-spin 24s linear infinite; }
+.kc-levelup .medal { position: relative; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; color: #081733;
+                     background: radial-gradient(circle at 35% 30%, #fff6d0, var(--gold-fill) 45%, #c9962b 100%); box-shadow: 0 0 0 6px rgba(255,255,255,0.15), 0 0 40px rgba(244,192,78,0.45); animation: kc-pop 0.8s var(--spring) both; }
+.kc-levelup .medal small { display: block; font-size: 13px; letter-spacing: 0.2em; font-weight: 800; }
+.kc-levelup .medal b { display: block; font-size: 64px; line-height: 0.9; }
+.kc-levelup h2 { position: relative; margin: 16px 0 4px; font-size: 28px; color: #fff; }
+.kc-levelup p { position: relative; margin: 0 0 16px; color: #dbe7f0; }
+
+/* ---------- the level and week card on the practice page ---------- */
+.lv-top { display: flex; align-items: center; gap: 14px; }
+.lv-medal { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; text-align: center; color: #081733; font-weight: 800;
+            background: radial-gradient(circle at 35% 30%, #fff6d0, var(--gold-fill) 45%, #c9962b 100%); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #d9a93a; line-height: 1; }
+.lv-medal small { display: block; font-size: 9px; letter-spacing: 0.14em; }
+.lv-medal b { font-size: 24px; }
+.lv-top .grow { flex: 1; display: grid; gap: 6px; }
+.lv-top .nums { display: flex; justify-content: space-between; font-size: 15px; color: var(--mute); }
+.lv-bar { background: var(--line-soft); }
+.lv-week { display: flex; align-items: center; gap: 14px; }
+.lv-ring { width: 64px; height: 64px; flex: none; }
+.lv-week b { display: block; font-size: 17px; }
+.lv-week span { color: var(--mute); font-size: 15px; }
+.lv-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lv-tiles div { border: 2px solid var(--line-soft); border-radius: 12px; padding: 8px; text-align: center; }
+.lv-tiles b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.lv-tiles span { font-size: 13px; color: var(--mute); font-weight: 700; }
+
+@keyframes kc-spin { to { transform: rotate(360deg); } }
+@keyframes kc-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Reduce Motion: no rise, fade, count-up, fill, spin or pop. Everything is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .kc-rows li, .kc-xp, .kc-lvl, .kc-lvl .bar i, .lv-bar i { transition: none !important; }
+  .kc-levelup .rays, .kc-levelup .medal { animation: none !important; }
+}

@@ -1,0 +1,215 @@
+/* The kiss and cry: after saving a session, a full-screen scoreboard reveals one line at a time, then the XP counts up
+   and the level bar fills, the way scores come up after a program (the owner approved the look, 2026-11-29, from
+   design/kiss-and-cry.html). The lines come from the phone's own log at once; the XP comes from the database. A tap shows
+   everything at once; with Reduce Motion, everything is simply there. Then a new level, if there is one. */
+
+import { levelFrom, breakdown } from "./xp.js";
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STEP = 550;
+
+function row(label, value, small, cls) {
+  const li = el("li", cls);
+  li.append(el("span", "k", label));
+  const v = el("span", "v", value);
+  if (small) v.append(" ", el("small", null, small));
+  li.append(v);
+  return li;
+}
+
+/* numbers: from sessionNumbers(); when: "Saturday 14 November · North Star Ice"; who: { username } or null;
+   pbName: the personal best's skill name; progress: a promise of myProgress(sessionId). Resolves when closed. */
+export function showKissAndCry({ numbers, when, who, pbName, progress }) {
+  return new Promise((resolve) => {
+    const dialog = el("dialog", "kc");
+    dialog.setAttribute("aria-labelledby", "kc-title");
+    const board = el("div", "kc-board");
+    const head = el("div", "kc-head");
+    const title = el("div", "kc-title", "KISS AND CRY");
+    title.id = "kc-title";
+    const heart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    heart.setAttribute("viewBox", "0 0 40 28");
+    heart.setAttribute("width", "40");
+    heart.setAttribute("height", "28");
+    heart.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M20 26 C6 17 2 11 6 6 C9 2 15 2 20 8 C25 2 31 2 34 6 C38 11 34 17 20 26 Z");
+    path.setAttribute("fill", "#c8402f");
+    heart.append(path);
+    head.append(title, heart);
+
+    const whoRow = el("div", "kc-who");
+    const av = el("span", "kc-av", who?.username ? who.username[0].toUpperCase() : "★");
+    const whoText = el("div");
+    whoText.append(el("b", null, who?.username || "Your session"), el("span", "sub", when));
+    whoRow.append(av, whoText);
+
+    const rows = el("ol", "kc-rows");
+    rows.append(row("Time on the ice", String(numbers.minutes), "min"));
+    rows.append(row("Skills practiced", String(numbers.practiced)));
+    if (numbers.tries > 0) rows.append(row("Jumps landed", String(numbers.landed), `of ${numbers.tries}`));
+    if (numbers.targets > 0) rows.append(row("Targets met", String(numbers.met), `of ${numbers.targets}`));
+    if (numbers.pb) rows.append(row(`Personal best · ${pbName || "a skill"}`, "★".repeat(numbers.pb.stars), null, "pb"));
+
+    const xp = el("div", "kc-xp");
+    xp.setAttribute("aria-live", "polite");
+    const big = el("div", "big");
+    const num = el("span", null, "…");
+    big.append(num, " XP");
+    const why = el("div", "why", "Working out your XP…");
+    const parts = el("div", "kc-breakdown");
+    xp.append(big, why, parts);
+
+    const lvl = el("div", "kc-lvl");
+    const top = el("div", "top");
+    const lvlName = el("span");
+    const lvlNum = el("span");
+    top.append(lvlName, lvlNum);
+    const bar = el("div", "bar");
+    const fill = el("i");
+    bar.append(fill);
+    lvl.append(top, bar);
+    lvl.hidden = true;
+
+    const foot = el("div", "kc-foot");
+    const hint = el("p", "hint", "Tap to see it all at once");
+    const done = el("button", "btn kc-done", "Done");
+    done.type = "button";
+    foot.append(hint, done);
+
+    board.append(head, whoRow, rows, xp, lvl, foot);
+    dialog.append(board);
+    document.body.append(dialog);
+    document.documentElement.classList.add("celebrating");
+
+    /* The reveal. */
+    const timers = [];
+    const items = [...rows.children];
+    let shownAll = false, xpTarget = null, after = null, before = null, raf = 0;
+    const setBar = (lv) => {
+      lvlName.replaceChildren("Level ", el("b", null, String(lv.level)));
+      lvlNum.textContent = `${lv.into} / ${lv.need} XP`;
+      fill.style.setProperty("--w", `${Math.min(100, (lv.into / lv.need) * 100)}%`);
+    };
+    const showXp = (instant) => {
+      if (xpTarget == null) return;
+      cancelAnimationFrame(raf);
+      if (instant || still()) {
+        num.textContent = `+${xpTarget}`;
+        if (after) setBar(after.level > before.level ? { level: before.level, into: before.need, need: before.need } : after);
+        return;
+      }
+      const t0 = performance.now();
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / 1100);
+        num.textContent = `+${Math.round(xpTarget * (1 - (1 - p) ** 3))}`;
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+      if (after) timers.push(setTimeout(() => setBar(after.level > before.level ? { level: before.level, into: before.need, need: before.need } : after), 300));
+    };
+    const revealAll = () => {
+      shownAll = true;
+      timers.forEach(clearTimeout);
+      for (const li of items) li.classList.add("in", "now");
+      xp.classList.add("in", "now");
+      lvl.classList.add("in", "now");
+      hint.hidden = true;
+      showXp(true);
+    };
+    if (still()) revealAll();
+    else {
+      items.forEach((li, i) => timers.push(setTimeout(() => li.classList.add("in"), 300 + i * STEP)));
+      timers.push(setTimeout(() => xp.classList.add("in"), 300 + items.length * STEP + 200));
+    }
+    board.addEventListener("click", (e) => {
+      if (e.target.closest("button, a")) return;
+      revealAll();
+    });
+
+    /* The XP, from the database. */
+    Promise.resolve(progress).then((p) => {
+      if (!p || p.signedIn === false) {
+        num.textContent = "—";
+        why.replaceChildren("Sign in to earn XP for your sessions. ", Object.assign(el("a", null, "Your account"), { href: "/account" }));
+        return;
+      }
+      if (p.error) {
+        num.textContent = "—";
+        why.textContent = "Your XP will show when you're back online.";
+        return;
+      }
+      const s = p.session;
+      if (!s) {
+        num.textContent = "—";
+        why.replaceChildren("This phone's log isn't in your account yet. ", Object.assign(el("a", null, "Move it in"), { href: "/account" }), " to earn XP.");
+        return;
+      }
+      if (s.parts?.checked_in) {
+        const stamp = row("Checked in at the rink", "× 1.5", null, "here");
+        rows.append(stamp);
+        items.push(stamp);
+        if (shownAll || still()) stamp.classList.add("in", "now");
+        else timers.push(setTimeout(() => stamp.classList.add("in"), 100));
+      }
+      xpTarget = Math.max(0, Number(s.counted) || 0);
+      const lines = breakdown(s.parts);
+      for (const [label, n] of lines) parts.append(el("span", null, label), el("b", null, String(n)));
+      if (s.parts?.checked_in) parts.append(el("span", "times", "Checked in at the rink"), el("b", "times", "× 1.5"));
+      why.textContent = !s.eligible
+        ? "This session is from before your account, or reached it more than 2 days later, so it earns no XP."
+        : s.capped ? `Today's limit is ${p.cap} XP, so ${xpTarget} of this session's ${s.xp} counted.`
+        : s.ring_closed ? "And your weekly goal ring closed: 30 more today." : "";
+      after = levelFrom(p.total);
+      before = levelFrom(Math.max(0, p.total - xpTarget));
+      setBar(before);
+      lvl.hidden = false;
+      if (shownAll || still()) {
+        lvl.classList.add("in", "now");
+        showXp(true);
+      } else {
+        lvl.classList.add("in");
+        showXp(false);
+      }
+    });
+
+    /* Done: a new level first, if there is one. */
+    const levelUp = () => {
+      const up = el("div", "kc-levelup");
+      const rays = el("div", "rays");
+      const medal = el("div", "medal");
+      const inner = el("div");
+      inner.append(el("small", null, "LEVEL"), el("b", null, String(after.level)));
+      medal.append(inner);
+      const h = el("h2", null, `Level ${after.level}!`);
+      h.id = "kc-title";
+      title.removeAttribute("id");
+      const next = el("p", null, `Level ${after.level + 1} is ${after.need - after.into} XP away.`);
+      const keep = el("button", "btn kc-done", "Keep going");
+      keep.type = "button";
+      keep.addEventListener("click", () => dialog.close());
+      up.append(rays, medal, h, next, keep);
+      board.replaceWith(up);
+      keep.focus();
+    };
+    done.addEventListener("click", () => {
+      if (after && before && after.level > before.level) levelUp();
+      else dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(raf);
+      document.documentElement.classList.remove("celebrating");
+      dialog.remove();
+      resolve();
+    });
+    dialog.showModal();
+    done.focus();
+  });
+}

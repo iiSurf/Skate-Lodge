@@ -10,6 +10,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/game.css">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/practice.js"></script>
 </head>
@@ -24,6 +25,24 @@
   </header>
 
   <main id="main">
+    <!-- Your level and this week (signed in only; worked out by the database). -->
+    <section class="card stack" id="progress" hidden aria-labelledby="h-progress">
+      <h2 id="h-progress">Your level</h2>
+      <div class="lv-top">
+        <div class="lv-medal"><div><small>LEVEL</small><b id="lv-level">1</b></div></div>
+        <div class="grow"><div class="nums"><span id="lv-xp"></span><span id="lv-today"></span></div><div class="lv-bar"><i id="lv-fill"></i></div></div>
+      </div>
+      <div class="lv-week">
+        <svg class="lv-ring" viewBox="0 0 80 80" role="img" aria-labelledby="lv-ring-text"><circle cx="40" cy="40" r="32" fill="none" stroke="#dbe7f0" stroke-width="10"/><circle id="lv-ring" cx="40" cy="40" r="32" fill="none" stroke="#f4c04e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 201" transform="rotate(-90 40 40)"/><text id="lv-ring-text" x="40" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="#0e2347" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">0/3</text></svg>
+        <div><b id="lv-week-title">This week</b><span id="lv-streak"></span></div>
+      </div>
+      <div class="lv-tiles"><div><b id="lv-sessions">0</b><span>sessions</span></div><div><b id="lv-minutes">0m</b><span>on the ice</span></div><div><b id="lv-week-xp">0</b><span>XP</span></div></div>
+      <p class="note" id="lv-last"></p>
+      <label class="field"><span>Your weekly goal (sessions a week)</span>
+        <select id="lv-goal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select>
+      </label>
+    </section>
+
     <section class="card stack" aria-labelledby="h-plan">
       <h2 id="h-plan">Tonight's plan</h2>
       <label class="field"><span>Ice time</span>
