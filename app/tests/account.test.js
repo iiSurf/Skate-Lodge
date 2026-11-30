@@ -134,3 +134,36 @@ test("the sync code never touches the clip store", () => {
   const src = readFileSync(new URL("../public/js/account/sync.js", import.meta.url), "utf8");
   assert.ok(!/getClip|"clips"|objectStore\(/.test(src), "sync.js must not read clips");
 });
+
+import { pushAllowed, allRows, syncNow } from "../public/js/account/sync.js";
+
+test("a phone sends its own log to an account only after the skater says yes (the review of 2026-11-29)", async () => {
+  assert.equal(pushAllowed(null, "u1"), false, "never synced on this phone: ask first");
+  assert.equal(pushAllowed({ user: "u2" }, "u1"), false, "last synced with another account: ask first");
+  assert.equal(pushAllowed({ user: "u1" }, "u1"), true);
+  /* Without a yes, the sync stops before touching the account at all. */
+  const sb = {
+    auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
+    from: () => { throw new Error("the account was touched"); },
+  };
+  assert.deepEqual(await syncNow(sb), { ask: true, up: 0, down: 0 });
+});
+
+test("rows are read a page at a time, past Supabase's 1,000-row answer", async () => {
+  const asked = [];
+  const rows = await allRows(async (a, b) => {
+    asked.push([a, b]);
+    return { data: Array.from({ length: a < 2000 ? 1000 : 5 }, (_, i) => a + i), error: null };
+  });
+  assert.equal(rows.length, 2005);
+  assert.deepEqual(asked, [[0, 999], [1000, 1999], [2000, 2999]]);
+  await assert.rejects(allRows(async () => ({ data: null, error: { message: "no" } })), /no/);
+});
+
+test("sign-in links use PKCE and are read only on the account page; recovery is never taken from the address", () => {
+  const client = readFileSync(new URL("../public/js/account/client.js", import.meta.url), "utf8");
+  assert.match(client, /flowType: "pkce"/);
+  assert.match(client, /detectSessionInUrl: location\.pathname === "\/account"/);
+  const page = readFileSync(new URL("../public/js/account.js", import.meta.url), "utf8");
+  assert.ok(!/type=recovery/.test(page), "the address can't open the new-password screen");
+});

@@ -53,16 +53,9 @@
           <label class="field"><span>Invite code</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
         </div>
         <label class="field"><span>Email</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
-        <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="up-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
-        <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name.</p>
-        <fieldset class="field">
-          <legend>How old are you?</legend>
-          <label class="check"><input type="radio" name="up-age" value="14-17"> 14 to 17</label>
-          <label class="check"><input type="radio" name="up-age" value="18+"> 18 and over</label>
-          <p class="note">Skate Lodge is for skaters of 14 and over. Some things, like sharing where you are with everyone, are for 18 and over only.</p>
-        </fieldset>
+        <p class="note">Skate Lodge is for skaters of 14 and over. After you confirm your email and set up two-step sign-in, you'll choose a username.</p>
         <label class="field"><span>Password</span><input type="password" id="up-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
-        <p class="note">At least 10 characters. A few words together is easy to remember and hard to guess. We check it hasn't turned up in a known data breach, without sending it anywhere.</p>
+        <p class="note">At least 10 characters, and not your email. A few words together is easy to remember and hard to guess. We check it hasn't turned up in a known data breach, without sending it anywhere.</p>
         <label class="check"><input type="checkbox" id="up-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
         <p class="note" id="up-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn">Make my account</button></div>
@@ -99,6 +92,23 @@
       <p class="note">Lost your authenticator? Ask Skate Lodge for help: the owner can reset it for you after checking it's you.</p>
     </section>
 
+    <!-- After two-step sign-in, once: a username and the age question -->
+    <section class="card stack" id="profile" hidden>
+      <h2>Choose your username</h2>
+      <form id="form-profile" class="stack">
+        <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="pf-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
+        <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name. It can't be changed later.</p>
+        <fieldset class="field">
+          <legend>How old are you?</legend>
+          <label class="check"><input type="radio" name="pf-age" value="14-17"> 14 to 17</label>
+          <label class="check"><input type="radio" name="pf-age" value="18+"> 18 and over</label>
+          <p class="note">Skate Lodge is for skaters of 14 and over. Some things, like sharing where you are with everyone, are for 18 and over only.</p>
+        </fieldset>
+        <p class="note" id="pf-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Save</button><button type="button" class="btn btn--plain btn--small" id="pf-out">Sign out</button></div>
+      </form>
+    </section>
+
     <!-- A new password, after a reset link -->
     <section class="card stack" id="reset" hidden>
       <h2>Set a new password</h2>
@@ -120,6 +130,17 @@
       <p class="note">Your practice log and Jump Lab results (what, when, where, the numbers and the skeleton points) are kept in your account and sync by themselves, so a new phone or a cleared browser loses nothing. Clips and pictures stay on this phone.</p>
     </section>
 
+    <!-- The first time on a phone (or after another account used it): ask before sending anything -->
+    <section class="card stack" id="movein" hidden>
+      <h2>Move this phone's log into your account?</h2>
+      <p id="movein-text"></p>
+      <div class="cluster">
+        <button type="button" class="btn" id="movein-yes">Yes, move it in</button>
+        <button type="button" class="btn btn--plain btn--small" id="movein-no">Not now</button>
+      </div>
+      <p class="note" id="movein-msg" aria-live="polite"></p>
+    </section>
+
     <section class="card stack" id="owner" hidden>
       <h2>Invite someone</h2>
       <form id="form-invite" class="stack">
@@ -136,6 +157,7 @@
         <button type="button" class="btn btn--plain btn--small" id="change-password">Change my password</button>
         <button type="button" class="btn btn--plain btn--small" id="signout">Sign out</button>
         <button type="button" class="btn btn--plain btn--small" id="signout-all">Sign out on every device</button>
+        <button type="button" class="btn btn--plain btn--small" id="signout-clear">Sign out and clear this phone</button>
       </div>
       <p class="note" id="leave-msg" aria-live="polite"></p>
       <details>
@@ -143,6 +165,7 @@
         <div class="stack">
           <p>This deletes your account and everything kept in it: your profile, practice log and Jump Lab results. It can't be undone. What's kept on this phone stays until you clear it.</p>
           <label class="field"><span>Type delete to confirm</span><input type="text" id="delete-confirm" autocomplete="off"></label>
+          <label class="field"><span>Your 6-digit code</span><input type="text" id="delete-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
           <div class="cluster"><button type="button" class="btn btn--small" id="delete">Delete my account</button></div>
           <p class="note" id="delete-msg" aria-live="polite"></p>
         </div>

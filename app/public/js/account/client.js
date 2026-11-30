@@ -15,8 +15,11 @@ export function getClient() {
         return null;
       }
       if (!config.accounts) return null;
+      /* PKCE: a link from our emails carries a one-time code that works only in the browser that asked for it, so nobody
+         can sign a skater's phone into their own account by sending a link (the review of 2026-11-29). Links are read
+         only on the account page; every other page ignores the address. */
       return window.supabase.createClient(config.supabaseUrl, config.publishableKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: location.pathname === "/account" },
       });
     })();
   }

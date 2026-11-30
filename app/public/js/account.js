@@ -1,20 +1,21 @@
 /* The account page: sign in, make an account (open to anyone 14 and over while the "signups" switch is on, by invite
-   while it's off), two-step sign-in for every account, a forgotten password (which asks for the code too), sync, sign out
-   (here or everywhere), download everything, delete the account, and (the owner only) make invites.
+   while it's off), two-step sign-in for every account, then the username and age question, a forgotten password (which
+   asks for the code too), sync (asking first before a phone's own log goes into an account), sign out (here, everywhere,
+   or clearing this phone), download everything, delete the account (with the code again), and (the owner only) invites.
    Passwords go from here straight to Supabase; our own server never sees one. */
 
 import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
-import { syncNow, lastSync } from "./account/sync.js";
+import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["out", "setup", "code", "reset", "in", "owner", "leave"];
+const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "leave"];
 
-/* A reset link opens this page with type=recovery in the address. Read it before the library tidies the address away. */
-let recovering = /(^|[#&?])type=recovery(&|$)/.test(location.hash) || /(^|[?&])type=recovery(&|$)/.test(location.search);
+/* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
+let recovering = false;
 let signupsOpen = false;
 let setupFactor = null;
 let drawing = Promise.resolve();
@@ -45,6 +46,13 @@ async function draw() {
   for (const id of SCREENS) show(id, false);
   if (!user) {
     recovering = false;
+    /* A link from our email opened in a different browser from the one that asked for it: its code only works there. */
+    const url = new URL(location.href);
+    if (url.searchParams.has("code")) {
+      url.searchParams.delete("code");
+      history.replaceState(history.state, "", url.pathname + url.search);
+      say("in-msg", "That link only works in the browser where you asked for it. If you were confirming your email, it's confirmed: sign in. To set a new password, ask for a new link here.");
+    }
     await prepareSignUp();
     return show("out");
   }
@@ -55,7 +63,12 @@ async function draw() {
     show("reset");
     return $("reset-password").focus();
   }
-  await signedIn(user);
+  const { data: profile } = await sb.from("profiles").select("username, age_band").eq("id", user.id).maybeSingle();
+  if (!profile) {
+    show("profile");
+    return $("pf-name").focus();
+  }
+  await signedIn(user, profile);
 }
 
 /* ---------- tabs ---------- */
@@ -143,7 +156,7 @@ $("form-code").addEventListener("submit", async (e) => {
   render();
 });
 
-for (const id of ["setup-out", "code-out"]) {
+for (const id of ["setup-out", "code-out", "pf-out"]) {
   $(id).addEventListener("click", async () => {
     setupFactor = null;
     await sb.auth.signOut({ scope: "local" });
@@ -164,28 +177,41 @@ async function prepareSignUp() {
 $("form-up").addEventListener("submit", async (e) => {
   e.preventDefault();
   const code = signupsOpen ? "" : $("up-code").value.trim().toUpperCase();
-  const email = $("up-email").value.trim().toLowerCase();
-  const username = $("up-name").value.trim().toLowerCase(), password = $("up-password").value;
-  const age = document.querySelector('input[name="up-age"]:checked')?.value;
-  if (!age) return say("up-msg", "Choose 14 to 17, or 18 and over.");
-  const weak = passwordProblem(password, { email, username });
+  const email = $("up-email").value.trim().toLowerCase(), password = $("up-password").value;
+  const weak = passwordProblem(password, { email });
   if (weak) return say("up-msg", weak);
-  say("up-msg", signupsOpen ? "Checking your username…" : "Checking your invite and username…");
-  const { data: problem, error: checkError } = await sb.rpc("check_signup", { p_code: code, p_email: email, p_username: username });
-  if (checkError) return say("up-msg", "That couldn't be checked right now. Try again in a minute.");
-  if (problem) return say("up-msg", problem);
+  if (!signupsOpen) {
+    say("up-msg", "Checking your invite…");
+    const { data: problem, error: checkError } = await sb.rpc("check_invite", { p_code: code, p_email: email });
+    if (checkError) return say("up-msg", "That couldn't be checked right now. Try again in a minute.");
+    if (problem) return say("up-msg", problem);
+  }
   say("up-msg", "Checking your password hasn't turned up in a data breach…");
   const seen = await breachCount(password);
   if (seen === null) return say("up-msg", "The password check isn't available right now. Try again in a minute.");
   if (seen > 0) return say("up-msg", `That password has turned up in ${seen.toLocaleString()} known data breaches, so it's easy to guess. Choose another.`);
   say("up-msg", "Making your account…");
-  const data = { username, age_band: age };
-  if (code) data.invite = code;
+  const data = code ? { invite: code } : {};
   const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
   say("up-msg", error
-    ? "That didn't work. Check the email and username, then try again."
-    : "Nearly done: open the link in the email we sent to prove it's yours. Then sign in here and set up two-step sign-in.");
+    ? "That didn't work. Check the email, then try again."
+    : "Nearly done: open the link in the email we sent, in this browser, to prove it's yours. Then set up two-step sign-in and choose your username.");
+});
+
+/* ---------- the username and age question, once, after two-step sign-in ---------- */
+
+$("form-profile").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("pf-name").value.trim().toLowerCase();
+  const age = document.querySelector('input[name="pf-age"]:checked')?.value;
+  if (!age) return say("pf-msg", "Choose 14 to 17, or 18 and over.");
+  say("pf-msg", "Saving…");
+  const { data: problem, error } = await sb.rpc("create_my_profile", { p_username: name, p_age_band: age });
+  if (error) return say("pf-msg", "That couldn't be saved right now. Try again in a minute.");
+  if (problem) return say("pf-msg", problem);
+  say("pf-msg", "");
+  render();
 });
 
 /* ---------- a new password: the email link, then the code, then the password ---------- */
@@ -213,19 +239,63 @@ $("form-reset").addEventListener("submit", async (e) => {
 
 /* ---------- signed in ---------- */
 
-async function signedIn(user) {
-  const { data: profile } = await sb.from("profiles").select("username, age_band").eq("id", user.id).maybeSingle();
-  say("hello", profile ? `Hello, ${profile.username}` : "Signed in");
-  say("who", `${user.email}${profile ? ` · ${profile.age_band === "18+" ? "18 and over" : "14 to 17"}` : ""} · two-step sign-in on`);
+let me = null;
+async function signedIn(user, profile) {
+  me = { user, profile };
+  say("hello", `Hello, ${profile.username}`);
+  say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "14 to 17"} · two-step sign-in on`);
   showLastSync(user.id);
   show("in");
   show("leave");
   /* The invite form shows only for the owner; the database refuses anyone else anyway. */
   const { data: owner } = await sb.rpc("am_i_owner");
   show("owner", owner === true);
-  /* Everything on this phone goes up, and anything from another device comes down, without a button. */
-  autoSync().then(() => showLastSync(user.id));
+  if (pushAllowed(lastSync(), user.id)) {
+    /* Everything new on this phone goes up, and anything from another device comes down, without a button. */
+    autoSync().then(() => showLastSync(user.id));
+  } else {
+    await askMoveIn();
+  }
 }
+
+/* Before this phone's own log goes into an account for the first time, the skater says yes. A phone with nothing on it
+   just brings the account's log down. */
+async function askMoveIn() {
+  const { user, profile } = me;
+  const n = await localCounts();
+  if (!n.sessions && !n.jumps) {
+    await firstSync();
+    return;
+  }
+  const last = lastSync();
+  const what = `${n.sessions} practice session${n.sessions === 1 ? "" : "s"} and ${n.jumps} Jump Lab result${n.jumps === 1 ? "" : "s"}`;
+  say("movein-text", last && last.user && last.user !== user.id
+    ? `This phone was last used with a different Skate Lodge account. It has ${what}. Move them into your account, ${profile.username}? Only say yes if they're yours.`
+    : `This phone has ${what} from before you signed in. Move them into your account, ${profile.username}?`);
+  say("movein-msg", "");
+  show("movein");
+  say("sync-msg", "Sync is waiting for your answer below.");
+}
+
+async function firstSync() {
+  try {
+    const r = await syncNow(sb, { firstTime: true, onStep: (t) => say("sync-msg", t) });
+    say("sync-msg", `Synced: ${r.up} saved to your account, ${r.down} brought down.`);
+    show("movein", false);
+  } catch (err) {
+    say("sync-msg", "Sync stopped: " + err.message);
+  }
+}
+
+$("movein-yes").addEventListener("click", async () => {
+  $("movein-yes").disabled = true;
+  await firstSync();
+  $("movein-yes").disabled = false;
+});
+$("movein-no").addEventListener("click", () => {
+  show("movein", false);
+  say("sync-msg", "Sync is off on this phone. Tap Sync now when you want to move its log in.");
+});
 
 function showLastSync(userId) {
   const last = lastSync();
@@ -238,7 +308,8 @@ $("sync").addEventListener("click", async () => {
   $("sync").disabled = true;
   try {
     const r = await syncNow(sb, { onStep: (t) => say("sync-msg", t) });
-    say("sync-msg", `Synced: ${r.up} saved to your account, ${r.down} brought down.`);
+    if (r.ask) await askMoveIn();
+    else say("sync-msg", `Synced: ${r.up} saved to your account, ${r.down} brought down.`);
   } catch (err) {
     say("sync-msg", "Sync stopped: " + err.message);
   }
@@ -267,10 +338,28 @@ $("signout-all").addEventListener("click", async () => {
   render();
 });
 
+$("signout-clear").addEventListener("click", async () => {
+  if (!confirm("Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone are deleted too.")) return;
+  await sb.auth.signOut({ scope: "local" });
+  try {
+    for (const k of ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1"]) localStorage.removeItem(k);
+  } catch {}
+  try {
+    const { deleteAll } = await import("./jump/history.js");
+    await deleteAll();
+  } catch {}
+  await render();
+  say("in-msg", "Signed out, and this phone is cleared.");
+});
+
 $("download").addEventListener("click", async () => {
   const tables = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results"];
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
-  for (const t of tables) all[t] = (await sb.from(t).select("*")).data || [];
+  try {
+    for (const t of tables) all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+  } catch {
+    return say("leave-msg", "The download couldn't be made right now. Try again in a minute.");
+  }
   const blob = new Blob([JSON.stringify(all, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url;
@@ -283,6 +372,13 @@ $("download").addEventListener("click", async () => {
 
 $("delete").addEventListener("click", async () => {
   if ($("delete-confirm").value.trim().toLowerCase() !== "delete") return say("delete-msg", "Type delete in the box to confirm.");
+  const code = $("delete-code").value.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(code)) return say("delete-msg", "Type the 6-digit code from your authenticator app too.");
+  const { data: list } = await sb.auth.mfa.listFactors();
+  const factor = list?.totp?.[0];
+  const verified = factor ? await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code }) : { error: true };
+  $("delete-code").value = "";
+  if (verified.error) return say("delete-msg", "That code didn't work. Type the newest one.");
   const { error } = await sb.rpc("delete_my_account");
   if (error) return say("delete-msg", "The account couldn't be deleted. Try again, or ask for help.");
   await sb.auth.signOut({ scope: "local" });

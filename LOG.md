@@ -1036,3 +1036,33 @@ Read in Supabase's docs (2026-11-29, guides/auth/password-security): besides "se
 The owner finished Part 1 (the Email sign-in settings in the testing project). Not checked by the agent: those settings can't be read with the publishable key.
 
 The owner suggested rewarding a skater when a friend they invited by email makes an account. The agent asked what the reward would be, how the email is sent, when it counts, and whether the inviter learns who joined. Before answering, the owner set the idea aside: an email sent from the skater's own Mail (they press send) isn't what they want, and Skate Lodge sending it needs a domain and an email service they can't pay for. Recorded under Set aside in `ROADMAP.md`. Nothing was built.
+
+## 2026-11-29 (Sunday, late night): the separate security reviews of accounts, and their fixes
+
+The owner finished all six parts of the Supabase steps (their account exists, with two-step sign-in, and they are the owner). The agent checked the testing project from outside with only the public key: every read and write by a stranger was refused (profiles, jumps, sessions, invites, staff, switches; making an invite; asking to be the owner; deleting an account), "admin" and the look-alike "4dm1n" were refused as usernames, and the sign-up switch read as on.
+
+Then the two separate reviews `CLAUDE.md` asks for, each by a fresh reviewer given the code and not the agent's conclusions, read-only.
+
+### The breach check (`/api/pwned`)
+
+No way to reach another site, and nothing but the 5-character prefix leaves the phone. Fixed:
+- **An empty or garbled answer let every password through, and was kept for a day.** Now fewer than 100 well-formed lines is a failed check on the server, and an answer with no well-formed line is a failed check on the phone. Never "not found".
+- **The shared cache showed which prefix was checked today**, which with few sign-ups is 20 bits of one skater's password fingerprint. Nothing is cached now (`no-store`), and the browser asks with `cache: "no-store"`.
+- **The question could be dressed up as a new one** (extra parameters, lower case, characters such as "ﬀ" that become hex when upper-cased). Now it must be exactly `prefix=` and five hex characters, checked before upper-casing.
+- A new password now follows the same "not your username or email" rule as the first. The size cap is 256 KB, not 2 MB. The fetcher's error no longer says "Not a calendar" for every kind of file.
+- Left for the owner: a Vercel Firewall rate limit on `/api/*` (from memory, it's on the free plan), because running out of the monthly allowance would pause every function; failing closed means nobody can set a new password while the breach service is down (the agent kept it closed).
+
+### Signing in and the database rules
+
+The reviewer read Supabase's sign-in server (GoTrue) source on GitHub, and confirmed that a new password, a new email, or a new authenticator needs the code once one is set up: enforced by Supabase, not only the page. Found and fixed:
+- **High: a link could put a skater's phone into a stranger's account.** The library's default flow takes a session from any link's address, and opening Jump Lab or the practice log then uploaded the phone's whole log into that account. Fixed three ways: PKCE (checked in the vendored library's own code: an address carrying a session is refused with "Not a valid PKCE flow url", and a link's code works only in the browser that asked for it); links are read only on the account page; and a phone sends its own log into an account only after the skater says yes ("Move this phone's log into your account?", naming the account), the first time on that phone or after another account used it.
+- **Medium: a stranger could sign up first with someone else's email** and give that account their own username and a false age answer (a 15-year-old marked 18 and over). The username and age are now chosen after two-step sign-in (`create_my_profile`), and nothing in an account opens without them.
+- **Medium: one account could fill the database.** Limits per account: 5,000 sessions, 20,000 practice entries, 2,000 Jump Lab results, 25 MB of skeleton points (past that, results keep their numbers without points; the phone keeps its copy), a 16 KB plan, dates before 2100. Sync now sends only what changed since the last sync began, reads in pages (Supabase answers 1,000 rows at most), and an empty plan on a new phone no longer wipes the saved one. "Download everything" reads in pages too.
+- **Medium: deleting the account didn't ask for the code again.** Now the page asks, and the database checks the code was given in the last 5 minutes (Supabase's token lists each way a sign-in was proved with its time: docs, guides/auth/jwt-fields, read today).
+- **Medium, not fully fixed: while sign-ups are switched off, a direct call can tell an existing email from a new one.** Recorded in `SECURITY.md` as a known gap, with the robot check (Suggested) as the way to close it before the live site opens.
+- **Low:** only email accounts get in (no anonymous or phone-only ones); the new-password screen opens only from the library's own event, never from the address; strangers can no longer test usernames (the invite check is all that's left before signing up); a long username stops at its shape; more look-alikes (8 b, 9 g, 2 z, "rn" m, "vv" w; "rn" isn't used for blocked words, or "porn" would block "pompom"); `synced_at` is the server's clock; a "Sign out and clear this phone" button.
+- **What CI can't prove:** CI's stand-in for Supabase has no GoTrue, so the email checks, "is anonymous", and sign-up behaviour are tested only by reasoning and by the owner's own sign-up. It runs as a superuser, so that a trigger on `auth.users` and deleting from it work on Supabase is still unchecked.
+
+The database changes are a new migration, `0004_accounts_review.sql`, because 0003 is already in the testing project. CI ran every migration and the reworked checks on a real Postgres: they pass (including 2,000 results then a refused 2,001st, a refused delete without a fresh code, and an account with no username refused everything). `npm test`: 115 pass, 7 skip. The account page loads against the testing project with no errors, and a leftover email link opened in the wrong browser gets a plain message instead of nothing.
+
+Not verified: everything after sign-in on the reworked page (it needs 0004 in the testing project, which is the owner's step), the "move it in" question, deleting with the code (to be tried on a throwaway account, never the owner's), and the unconfirmed-account clean-up (not built).

@@ -100,7 +100,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 **Goal:** a skater signs up by invite, answers the one age question, and finds their picks and log on every device. After skating they tap outcomes and the busy and ice report, and the kiss and cry reveals XP worked out by the server. Checking in at a rink earns a stamp that animates into a passport.
 
-- Sign-in with every rule in `SECURITY.md` section 2, the age question (14 to 17, or 18 and over), and username rules enforced in the database.
+- Sign-in with every rule in `SECURITY.md` section 2, the age question (14 to 17, or 18 and over), and username rules enforced in the database. The username and age are chosen after two-step sign-in (the review of 2026-11-29). Anything that ever awards points uses the server's own times (`synced_at`, check-ins), never `saved_at` or `before_account`, which the phone writes.
 - What syncs is an allowlist: labels, outcomes, picks, plan lines, measurements as numbers, and (changed 2026-11-29 by the owner) the skeleton points. Clips and music live in separate stores the sync code cannot read, with a test that proves it. Syncing happens by itself when signed in.
 - Things logged before signing up move in and earn nothing.
 - Session reports, and "usually quiet" only once enough reports exist.

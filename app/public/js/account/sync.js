@@ -95,24 +95,68 @@ function readLog() {
   }
 }
 
-/* Pushes everything on this phone up, then brings down anything only the account has. Resolves to a short summary. */
-export async function syncNow(sb, { onStep } = {}) {
+/* Whether this phone may send its own data to this account without asking. Only when it last synced with this same
+   account: the first time on a phone, or after another account used it, the skater is asked first (the review of
+   2026-11-29: a phone must never pour one person's log into someone else's account). */
+export function pushAllowed(last, userId) {
+  return !!(last && userId && last.user === userId);
+}
+
+/* How much is kept on this phone, for the "move it into your account?" question. */
+export async function localCounts() {
+  const { listJumps } = await import("../jump/history.js");
+  const log = readLog();
+  let jumps = 0;
+  try {
+    jumps = (await listJumps()).length;
+  } catch {}
+  return { sessions: log.sessions.length, jumps, plan: log.plan.items.length };
+}
+
+/* Every row of a query, a page at a time (Supabase answers at most 1,000 rows a request). */
+export async function allRows(page, size = 1000) {
+  const out = [];
+  for (let from = 0; ; from += size) {
+    const r = await page(from, from + size - 1);
+    if (r.error) throw new Error(r.error.message);
+    out.push(...r.data);
+    if (r.data.length < size) return out;
+  }
+}
+
+const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+
+/* Sends what changed on this phone since its last sync, then brings down what only the account has.
+   firstTime (the skater said yes to moving this phone's data in) sends everything. Resolves to a short summary, or
+   { ask: true } when the skater hasn't been asked yet. */
+export async function syncNow(sb, { onStep, firstTime = false } = {}) {
   const { data: auth } = await sb.auth.getUser();
   const user = auth.user;
   if (!user) throw new Error("Not signed in.");
+  const last = lastSync();
+  if (!firstTime && !pushAllowed(last, user.id)) return { ask: true, up: 0, down: 0 };
+  const startedAt = new Date().toISOString();
+  const since = firstTime ? "" : last.from || "";
   const { data: profile } = await sb.from("profiles").select("created_at").eq("id", user.id).single();
   const madeAt = profile?.created_at || user.created_at;
   const out = { up: 0, down: 0 };
-
-  /* The practice log. */
-  onStep?.("Saving your practice log to your account…");
-  const log = readLog();
   const check = (r) => {
     if (r.error) throw new Error(r.error.message);
     return r.data;
   };
-  check(await sb.from("practice_plans").upsert({ user_id: user.id, booked_min: log.plan.bookedMin, items: log.plan.items, updated_at: new Date().toISOString() }));
+
+  /* The practice log: the plan, and the sessions saved since the last sync began. */
+  onStep?.("Saving your practice log to your account…");
+  const log = readLog();
+  /* Tonight's plan: sent when this phone has one; brought down when it hasn't, so a new phone never wipes it. */
+  if (log.plan.items.length) {
+    check(await sb.from("practice_plans").upsert({ user_id: user.id, booked_min: log.plan.bookedMin, items: log.plan.items, updated_at: new Date().toISOString() }));
+  } else {
+    const plan = check(await sb.from("practice_plans").select("booked_min, items").maybeSingle());
+    if (plan && Array.isArray(plan.items) && plan.items.length) log.plan = { bookedMin: plan.booked_min, items: plan.items };
+  }
   for (const s of log.sessions) {
+    if (since && s.savedAt < since) continue;
     check(await sb.from("practice_sessions").upsert({ user_id: user.id, ...sessionRow(s, madeAt) }, { onConflict: "user_id,id" }));
     check(await sb.from("practice_entries").delete().eq("session_id", s.id));
     const rows = entryRows(s).map((r) => ({ user_id: user.id, ...r }));
@@ -120,39 +164,47 @@ export async function syncNow(sb, { onStep } = {}) {
     out.up++;
   }
   onStep?.("Bringing down sessions from your other devices…");
-  const sessions = check(await sb.from("practice_sessions").select("*"));
-  const entries = check(await sb.from("practice_entries").select("*"));
   const have = new Set(log.sessions.map((s) => s.id));
-  const incoming = sessions.filter((r) => !have.has(r.id)).map((r) => sessionFromRows(r, entries.filter((e) => e.session_id === r.id)));
-  if (incoming.length) {
+  const ids = await allRows((a, b) => sb.from("practice_sessions").select("id").order("id").range(a, b));
+  const missing = ids.map((r) => r.id).filter((id) => !have.has(id));
+  const incoming = [];
+  for (const part of chunks(missing, 100)) {
+    const rows = check(await sb.from("practice_sessions").select("*").in("id", part));
+    const entries = await allRows((a, b) => sb.from("practice_entries").select("*").in("session_id", part).order("session_id").order("position").range(a, b));
+    for (const r of rows) incoming.push(sessionFromRows(r, entries.filter((e) => e.session_id === r.id)));
+  }
+  const planCameDown = !readLog().plan.items.length && log.plan.items.length;
+  if (incoming.length || planCameDown) {
     const merged = cleanLog({ ...log, sessions: [...log.sessions, ...incoming] });
     localStorage.setItem(PRACTICE, JSON.stringify(merged));
-    out.down += incoming.length;
+    out.down += incoming.length + (planCameDown ? 1 : 0);
   }
 
-  /* Jump Lab's results (numbers only). */
+  /* Jump Lab's results: each sent once (marked "sent" on the phone), never the clip. */
   onStep?.("Saving your Jump Lab results…");
   const { listJumps, saveJump, putJump } = await import("../jump/history.js");
   const jumps = await listJumps();
   for (const j of jumps) {
     /* A lasting id, the same on every device (the phone's own numbering starts at 1 on each phone). */
-    if (!j.syncId) {
-      j.syncId = crypto.randomUUID();
-      await putJump(j);
-    }
+    if (!j.syncId) j.syncId = crypto.randomUUID();
+    if (j.sentTo === user.id && !firstTime) continue;
     check(await sb.from("jump_results").upsert({ user_id: user.id, ...jumpRow(j, madeAt) }, { onConflict: "user_id,id" }));
+    j.sentTo = user.id;
+    await putJump(j);
     out.up++;
   }
-  const remote = check(await sb.from("jump_results").select("*"));
   const known = new Set(jumps.map((j) => String(j.syncId)));
-  for (const r of remote) {
-    if (known.has(r.id)) continue;
-    await saveJump(jumpFromRow(r), null);
-    out.down++;
+  const remoteIds = await allRows((a, b) => sb.from("jump_results").select("id").order("id").range(a, b));
+  const missingJumps = remoteIds.map((r) => r.id).filter((id) => !known.has(id));
+  for (const part of chunks(missingJumps, 25)) {
+    for (const r of check(await sb.from("jump_results").select("*").in("id", part))) {
+      await saveJump({ ...jumpFromRow(r), sentTo: user.id }, null);
+      out.down++;
+    }
   }
 
   try {
-    localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString() }));
+    localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString(), from: startedAt }));
   } catch {}
   return out;
 }
