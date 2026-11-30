@@ -352,6 +352,12 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### The game
 
+- (the agent, 2026-11-30, built in `0009_session_reports.sql`) Session report numbers: +5 XP for a report; a summary shows only from 5 reports in the last 8 weeks for that rink, day of the week and part of the day (morning before 12, afternoon before 5 pm, evening), and only when one answer is at least 60% of them.
+- (the agent, 2026-11-30, drawn in `design/trophies.html` for the owner's approval) The bell: top right of every page, a count of what's new, rings twice when something arrives (not with Reduce Motion), and an inbox sheet listing stamps, levels, badges and the goal ring. Only things earned or sent.
+- (the agent, 2026-11-30, drawn) The trophy room: badges on wooden shelves by group (On the ice, Jumps, Rinks and habits), earned ones in colour, the rest faded with how far along, worked out by the server like XP. Starting from MySkate's 27 badges plus rink and report ones.
+- (the agent, 2026-11-30, drawn) The level road: every level ahead with its reward and how far away it is. What each level unlocks (sticker packs, avatar colours, foil shine, passport titles) is the owner's to choose; the drawing's rewards are examples.
+- (the agent, 2026-11-30, drawn) Off-ice: log stretching, strength, off-ice jumps, balance, cardio or a planned rest day with minutes, counting toward the goal ring (Decided); two challenges a week chosen for the skater, 25 XP each.
+
 
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
 - A buddy arrives frozen in an ice cube that thaws with minutes on the ice, so it is not a copy of an egg.

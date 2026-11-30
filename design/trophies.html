@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skate Lodge: trophy room drawing</title>
+<style>
+  /* A drawing for the owner's approval: the bell and its inbox, the trophy room (badges), the level road, and off-ice
+     challenges. Nothing here is built. Every name and number is made up. */
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --navy: #0e2347; --navy-2: #2c4466; --deep: #081733; --mute: #51677f; --floor: #f5f8fb; --line: #c9d8e4; --line-soft: #dbe7f0;
+    --gold: #f4c04e; --gold-deep: #c9962b; --gold-soft: #fbf0d6; --blue: #2a7fc1; --blue-soft: #e1effa; --coral: #c8402f; --red: #d9382c;
+    --wood: #6b4a2e; --wood-2: #553820; --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #e6edf4; color: var(--navy); font: 17px/1.4 var(--font); }
+  .intro { max-width: 440px; margin: 0 auto; padding: 20px 16px 4px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.15; }
+  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; }
+  main { display: grid; gap: 28px; padding: 16px 0 48px; }
+  section.panel { width: 100%; max-width: 440px; margin: 0 auto; padding: 0 16px; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; }
+  .phone { background: var(--floor); border-radius: 28px; overflow: hidden; box-shadow: 0 14px 30px rgba(14, 35, 71, 0.16); position: relative; }
+  .band { background: var(--navy); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .band h2 { margin: 0; font-size: 22px; }
+  .band .sub { margin: 2px 0 0; color: #c8d6e6; font-size: 14px; }
+  .bell { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.12); display: grid; place-items: center; position: relative; border: 0; cursor: pointer; }
+  .bell .dot { position: absolute; top: -4px; right: -4px; background: var(--gold); color: var(--navy); font-size: 12px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px var(--navy); }
+  .bell.ring svg { animation: ring 0.9s ease-in-out 0.4s 2; transform-origin: 50% 20%; }
+  .body { padding: 16px; display: grid; gap: 12px; }
+  .card { background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; }
+  .suggested { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold-deep); background: var(--gold-soft); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
+  .btn { font: 700 16px var(--font); color: #fff; background: var(--navy); border: 0; border-radius: 14px; padding: 11px 15px; box-shadow: 4px 4px 0 var(--red); cursor: pointer; }
+  .btn.quiet { background: #fff; color: var(--navy); border: 2px solid var(--line); box-shadow: none; }
+  .hint { color: var(--mute); font-size: 14px; margin: 0; }
+
+  /* ---------- the inbox ---------- */
+  .dim { position: absolute; inset: 0; background: rgba(14,35,71,0.45); }
+  .inbox { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 22px 22px 0 0; padding: 10px 16px 18px; box-shadow: 0 -6px 20px rgba(14,35,71,0.14); }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+  .inbox h3 { margin: 0 0 8px; font-size: 20px; display: flex; justify-content: space-between; align-items: baseline; }
+  .inbox h3 button { font: 700 14px var(--font); background: none; border: 0; color: var(--blue); }
+  .msg { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-top: 2px solid var(--line-soft); }
+  .msg .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+  .msg b { display: block; font-size: 16px; }
+  .msg span { color: var(--mute); font-size: 14px; }
+  .msg.new b::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-left: 6px; vertical-align: 2px; }
+  .inbox .note { font-size: 13px; color: var(--mute); margin: 8px 0 0; }
+
+  /* ---------- the trophy room ---------- */
+  .room { background: linear-gradient(#f7efe2, #efe3cf); padding: 14px 14px 16px; display: grid; gap: 14px; }
+  .shelf-h { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 4px; }
+  .shelf-h b { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wood-2); }
+  .shelf-h span { font-size: 13px; color: #7a6346; font-weight: 700; }
+  .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 8px 0; position: relative; }
+  .shelf::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: -10px; height: 12px; border-radius: 4px; background: linear-gradient(var(--wood), var(--wood-2)); box-shadow: 0 6px 10px rgba(60,35,10,0.25); }
+  .badge { text-align: center; display: grid; justify-items: center; gap: 4px; padding-bottom: 14px; position: relative; z-index: 1; }
+  .badge svg { width: 76px; height: 84px; display: block; }
+  .badge .nm { font-size: 13px; font-weight: 800; line-height: 1.15; }
+  .badge .pr { width: 64px; height: 6px; border-radius: 3px; background: rgba(107,74,46,0.18); overflow: hidden; }
+  .badge .pr i { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+  .badge .of { font-size: 12px; color: #7a6346; font-weight: 700; }
+  .badge.locked svg { filter: grayscale(1) opacity(0.45); }
+  .badge.fresh::before { content: "NEW"; position: absolute; top: -6px; right: 6px; z-index: 2; background: var(--coral); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; border-radius: 6px; padding: 1px 5px; }
+
+  /* ---------- the level road ---------- */
+  .road { list-style: none; margin: 0; padding: 6px 0 0 0; position: relative; }
+  .road::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 6px; border-radius: 3px; background: repeating-linear-gradient(var(--line) 0 10px, transparent 10px 18px); }
+  .road li { position: relative; display: grid; grid-template-columns: 66px 1fr 56px; gap: 10px; align-items: center; padding: 8px 0; }
+  .road .lv { width: 52px; height: 52px; margin-left: 7px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px; background: #fff; border: 3px solid var(--line); color: var(--mute); position: relative; z-index: 1; }
+  .road li.done .lv { background: radial-gradient(circle at 35% 30%, #fff6d0, var(--gold) 45%, var(--gold-deep)); border-color: #fff; color: var(--deep); box-shadow: 0 0 0 2px var(--gold-deep); }
+  .road li.here .lv { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(244,192,78,0.35); }
+  .road .what b { display: block; font-size: 16px; }
+  .road .what span { color: var(--mute); font-size: 14px; }
+  .road .art { width: 52px; height: 52px; display: grid; place-items: center; }
+  .road li.done .what b { color: var(--navy-2); }
+  .road .bar { height: 8px; border-radius: 4px; background: var(--line-soft); overflow: hidden; margin-top: 6px; }
+  .road .bar i { display: block; height: 100%; width: 25%; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; display: inline-block; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12); }
+
+  /* ---------- off-ice ---------- */
+  .kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kind { font: inherit; color: var(--navy); border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 6px; text-align: center; font-weight: 700; font-size: 14px; display: grid; justify-items: center; gap: 4px; }
+  .kind[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .kind svg { width: 30px; height: 30px; }
+  .chal { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; }
+  .chal .ring { width: 54px; height: 54px; }
+  .chal b { display: block; }
+  .chal span { color: var(--mute); font-size: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  @keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>The bell, the trophy room, the level road, off-ice</h1>
+  <p>A drawing for your approval. Nothing here is built, and every name and number is made up.</p>
+</header>
+
+<main>
+  <!-- 1. The bell and its inbox -->
+  <section class="panel" id="bell">
+    <p class="label">1 · The bell, on every page</p>
+    <div class="phone" style="height:640px">
+      <div class="band"><div><h2>Practice log</h2><p class="sub">Skate Lodge</p></div>
+        <button class="bell ring" aria-label="Inbox, 3 new"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10 20.5h4"/></svg><span class="dot">3</span></button></div>
+      <div class="body"><div class="card" style="height:120px"></div><div class="card" style="height:120px"></div></div>
+      <div class="dim"></div>
+      <div class="inbox" role="dialog" aria-label="Inbox">
+        <div class="grab"></div>
+        <h3>Inbox <button>Mark all read</button></h3>
+        <div class="msg new"><span class="ic" style="background:#cfe6f7"><svg viewBox="0 0 40 40" width="30" height="30"><path d="M20 2 L36 7 V19 C36 29 28 35 20 38 C12 35 4 29 4 19 V7 Z" fill="#1d659f"/><polygon points="20,10 22,17 29,19 22,21 20,28 18,21 11,19 18,17" fill="#cfe6f7"/></svg></span><div><b>New stamp: North Star Ice</b><span>Your 4th rink · today, 6:12 pm</span></div></div>
+        <div class="msg new"><span class="ic" style="background:var(--gold-soft)"><svg viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="16" fill="#f4c04e"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="#081733" font-family="system-ui">7</text></svg></span><div><b>Level 7</b><span>A new colour for your avatar · today</span></div></div>
+        <div class="msg new"><span class="ic" style="background:#e9f6ef"><svg viewBox="0 0 40 40" width="30" height="30"><path d="M20 4 l4 9 10 1 -7.5 7 2 10 -8.5-5 -8.5 5 2-10 -7.5-7 10-1z" fill="#1f7a4f"/></svg></span><div><b>Badge: Getting regular</b><span>5 sessions saved · yesterday</span></div></div>
+        <div class="msg"><span class="ic" style="background:#fde8e4"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2 C13 7 18 9 18 15 A6 6 0 0 1 6 15 C6 11 9 10 9 6 C11 8 11 10 12 11 C13 8 12 5 12 2 Z" fill="#c8402f"/></svg></span><div><b>Goal ring closed</b><span>5 weeks in a row · Sunday</span></div></div>
+        <p class="note">Only things you earned or were sent. Never "come back" reminders.</p>
+      </div>
+    </div>
+    <p class="caption">The bell sits at the top right of every page, with a count of what's new. It rings twice when something arrives (not with Reduce Motion). Tap it for the inbox.</p>
+  </section>
+
+  <!-- 2. The trophy room -->
+  <section class="panel" id="trophies">
+    <p class="label">2 · The trophy room (badges)</p>
+    <div class="phone">
+      <div class="band"><div><h2>Trophy room</h2><p class="sub">9 of 27 badges</p></div></div>
+      <div class="room" id="room"></div>
+    </div>
+    <p class="caption">Badges sit on wooden shelves by group. Earned ones are in colour; the rest are faded with how far you are. Tap one to see what it's for. Worked out by the server, like XP.</p>
+  </section>
+
+  <!-- 3. The level road -->
+  <section class="panel" id="road">
+    <p class="label">3 · The level road</p>
+    <div class="phone">
+      <div class="band"><div><h2>Level road</h2><p class="sub">Level 6 · 150 of 350 XP to level 7</p></div></div>
+      <div class="body">
+        <ol class="road">
+          <li class="done"><span class="lv">4</span><div class="what"><b>Sticker pack: Snowflakes</b><span>Reached</span></div><span class="art"><svg viewBox="0 0 40 40" width="40"><g stroke="#2a7fc1" stroke-width="3" stroke-linecap="round"><path d="M20 6v28M8 13l24 14M32 13 8 27"/></g></svg></span></li>
+          <li class="done"><span class="lv">5</span><div class="what"><b>Avatar colour: Mint</b><span>Reached</span></div><span class="art"><i class="swatch" style="background:#2fa37a;width:34px;height:34px"></i></span></li>
+          <li class="here"><span class="lv">6</span><div class="what"><b>You are here</b><span>150 of 350 XP</span><div class="bar"><i></i></div></div><span class="art"></span></li>
+          <li><span class="lv">7</span><div class="what"><b>Avatar colour: Lilac</b><span>200 XP to go</span></div><span class="art"><i class="swatch" style="background:#c9b8ff;width:34px;height:34px"></i></span></li>
+          <li><span class="lv">8</span><div class="what"><b>Foil shine on your stamps</b><span>600 XP to go</span></div><span class="art"><svg viewBox="0 0 40 40" width="40"><circle cx="20" cy="20" r="16" fill="#1d659f"/><path d="M6 26 L28 4 L34 10 L12 32Z" fill="#fff" opacity="0.6"/></svg></span></li>
+          <li><span class="lv">9</span><div class="what"><b>Sticker pack: Tracings</b><span>1,050 XP to go</span></div><span class="art"><svg viewBox="0 0 40 40" width="40"><path d="M8 20c0-8 12-8 12 0s12 8 12 0-12-8-12 0-12 8-12 0" fill="none" stroke="#a33b72" stroke-width="3"/></svg></span></li>
+          <li><span class="lv">10</span><div class="what"><b>A title for your passport</b><span>1,550 XP to go</span></div><span class="art"><span style="font-size:12px;font-weight:800;background:var(--gold-soft);border:2px solid var(--gold);border-radius:8px;padding:3px 5px;text-align:center;line-height:1.1">Clean<br>edges</span></span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="caption">Every level ahead and what it unlocks (Decided). The rewards here are made-up examples; what each level gives is for you to choose.</p>
+  </section>
+
+  <!-- 4. Off-ice -->
+  <section class="panel" id="office">
+    <p class="label">4 · Off-ice training and challenges</p>
+    <div class="phone">
+      <div class="band"><div><h2>Practice log</h2><p class="sub">Off the ice</p></div></div>
+      <div class="body">
+        <div class="card" style="display:grid;gap:10px">
+          <b style="font-size:18px">Log off-ice work</b>
+          <div class="kinds">
+            <button class="kind" aria-pressed="true"><svg viewBox="0 0 30 30"><circle cx="15" cy="6" r="3" fill="currentColor"/><path d="M15 10v8M15 18l-6 8M15 18l7 4M15 13l-8-3M15 13l9-4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>Stretching</button>
+            <button class="kind" aria-pressed="false"><svg viewBox="0 0 30 30"><path d="M4 15h22M7 10v10M23 10v10M3 12v6M27 12v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Strength</button>
+            <button class="kind" aria-pressed="false"><svg viewBox="0 0 30 30"><path d="M15 4a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 6v7h-7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Off-ice jumps</button>
+            <button class="kind" aria-pressed="false"><svg viewBox="0 0 30 30"><path d="M5 20c3-6 7-9 10-9s7 3 10 9" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="15" cy="7" r="3" fill="currentColor"/></svg>Balance</button>
+            <button class="kind" aria-pressed="false"><svg viewBox="0 0 30 30"><path d="M5 22 Q10 8 15 15 T25 8" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Cardio</button>
+            <button class="kind" aria-pressed="false"><svg viewBox="0 0 30 30"><path d="M20 5a10 10 0 1 0 5 15A8 8 0 0 1 20 5z" fill="currentColor"/></svg>Rest day</button>
+          </div>
+          <div class="row"><span class="hint">Minutes</span><span style="border:2px solid var(--line);border-radius:12px;padding:6px 14px;font-weight:700">20</span><button class="btn" style="margin-left:auto">Save</button></div>
+          <p class="hint">Counts toward your weekly goal ring. A planned rest day does too, so a sore skater isn't pushed onto the ice.</p>
+        </div>
+        <div class="card chal">
+          <svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="#dbe7f0" stroke-width="10"/><circle cx="40" cy="40" r="32" fill="none" stroke="#2a7fc1" stroke-width="10" stroke-linecap="round" stroke-dasharray="134 201" transform="rotate(-90 40 40)"/><text x="40" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="#0e2347" font-family="Atkinson Hyperlegible Next, system-ui">2/3</text></svg>
+          <div><b>This week's challenge: stretch 3 times</b><span>One more by Sunday · 25 XP</span></div>
+        </div>
+        <div class="card chal">
+          <svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="#dbe7f0" stroke-width="10"/><text x="40" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="#0e2347" font-family="Atkinson Hyperlegible Next, system-ui">0/2</text></svg>
+          <div><b>Balance: hold a spiral on the floor, twice</b><span>Any day this week · 25 XP</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Off-ice work and rest days are logged in the practice log and count toward the goal ring (Decided). Two challenges a week, chosen for you, each with a little XP <span class="suggested">SUGGESTED</span>.</p>
+  </section>
+</main>
+
+<script>
+  /* The trophy room's shelves. */
+  const shapes = {
+    medal: (c, d) => `<circle cx="38" cy="50" r="26" fill="${c}"/><circle cx="38" cy="50" r="19" fill="none" stroke="${d}" stroke-width="2.5"/><path d="M24 4h10l4 22-9 0zM52 4H42l-4 22 9 0z" fill="${d}"/>`,
+    shield: (c, d) => `<path d="M38 6 L66 14 V40 C66 60 52 72 38 78 C24 72 10 60 10 40 V14 Z" fill="${c}"/><path d="M38 14 L58 20 V40 C58 55 48 64 38 69 C28 64 18 55 18 40 V20 Z" fill="none" stroke="${d}" stroke-width="2.5"/>`,
+    cup: (c, d) => `<path d="M18 10h40v14c0 14-9 24-20 24S18 38 18 24z" fill="${c}"/><path d="M18 16H8c0 10 5 16 12 16M58 16h10c0 10-5 16-12 16" fill="none" stroke="${c}" stroke-width="4"/><rect x="33" y="48" width="10" height="14" fill="${d}"/><rect x="22" y="62" width="32" height="10" rx="3" fill="${d}"/>`,
+  };
+  const icons = {
+    skate: '<path d="M26 44h22v6H22z M30 34h14v10H30z" fill="#fff"/><path d="M20 56h36" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+    star: '<polygon points="38,32 42,44 54,44 44,51 48,63 38,56 28,63 32,51 22,44 34,44" fill="#fff"/>',
+    flame: '<path d="M38 30 C40 38 48 41 48 50 A10 10 0 0 1 28 50 C28 44 33 42 33 36 C36 39 36 42 38 44 C40 40 39 34 38 30 Z" fill="#fff"/>',
+    pin: '<path d="M38 30a10 10 0 0 1 10 10c0 8-10 18-10 18S28 48 28 40a10 10 0 0 1 10-10z" fill="#fff"/><circle cx="38" cy="40" r="4" fill="#8a5a00"/>',
+    jump: '<path d="M24 56 Q38 22 52 56" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="34" r="4" fill="#fff"/>',
+  };
+  const svg = (b) => `<svg viewBox="0 0 76 84" aria-hidden="true">${shapes[b.shape](b.c, b.d)}<g transform="translate(0 ${b.shape === "cup" ? -16 : 0})">${icons[b.icon]}</g></svg>`;
+  const GROUPS = [
+    { name: "On the ice", got: "3 of 7", badges: [
+      { nm: "First session", shape: "medal", c: "#1d659f", d: "#0f3f69", icon: "skate" },
+      { nm: "Getting regular", shape: "medal", c: "#1f7a4f", d: "#114a2f", icon: "skate", fresh: true },
+      { nm: "Ten hours", shape: "cup", c: "#c9962b", d: "#8a5a00", icon: "star", locked: true, p: 0.62, of: "6h 12m of 10h" } ] },
+    { name: "Jumps", got: "2 of 6", badges: [
+      { nm: "Ten landed", shape: "shield", c: "#a33b72", d: "#6e2049", icon: "jump" },
+      { nm: "First salchow", shape: "shield", c: "#127a73", d: "#0b524d", icon: "jump" },
+      { nm: "Dialed in", shape: "shield", c: "#c8402f", d: "#7d2216", icon: "star", locked: true, p: 0.4, of: "8 of 20 tries" } ] },
+    { name: "Rinks and habits", got: "4 of 14", badges: [
+      { nm: "Two weeks running", shape: "medal", c: "#c8402f", d: "#7d2216", icon: "flame" },
+      { nm: "Rink hopper", shape: "medal", c: "#c9962b", d: "#8a5a00", icon: "pin", locked: true, p: 0.6, of: "3 of 5 rinks" },
+      { nm: "Helping hand", shape: "cup", c: "#1d659f", d: "#0f3f69", icon: "star", locked: true, p: 0.2, of: "1 of 5 reports" } ] },
+  ];
+  document.getElementById("room").innerHTML = GROUPS.map((g) => `<div><div class="shelf-h"><b>${g.name}</b><span>${g.got}</span></div><div class="shelf">${
+    g.badges.map((b) => `<div class="badge${b.locked ? " locked" : ""}${b.fresh ? " fresh" : ""}">${svg(b)}<span class="nm">${b.nm}</span>${b.locked ? `<span class="pr"><i style="width:${Math.round(b.p * 100)}%"></i></span><span class="of">${b.of}</span>` : ""}</div>`).join("")
+  }</div></div>`).join("");
+</script>
+</body>
+</html>

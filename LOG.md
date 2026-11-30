@@ -1263,3 +1263,19 @@ The owner: "Finish Phase 3". What's left in BUILD.md phase 3: session reports an
 - **Make a rink look packed or quiet?** Only skaters checked in at that rink can report, once per check-in; a check-in needs two-step sign-in and passes the existing limits (one session per 45 minutes, 3 rinks in 4 hours, 100 km/h). A handful of accounts can still tilt a quiet slot, which is why a label needs 5 reports and 60%.
 - **Earn XP by reporting?** 5 per checked-in session, inside the 300 a day.
 - **Anything from installing?** Nothing new reaches the server; it's the same pages.
+
+# Week of Monday 2026-11-30 to Sunday 2026-12-06
+
+## 2026-11-30 (Monday, just after midnight): session reports and the Home Screen built; the trophy room drawn
+
+Built on `phase-3` (committed the night before, 282ae39), as planned in the entry above:
+- **Session reports** (`0009_session_reports.sql`, `js/reports.js`, the practice log and the rinks page): two optional rows of choices on the practice log ("How busy was it?", "How was the ice?"), shown only when the server says the skater is checked in at that rink and hasn't reported this visit; +5 XP on the scoreboard; "Skaters say: usually quiet" beside a session on the rinks page and on the "More rinks" cards while calendars are paused. Reports are kept with no skater in them. CI checks: no report without a check-in, one per check-in, nothing shown from 4 reports, "quiet" from 6 of 7, no ice label when none reaches 60%, deleting an account leaves only the anonymous reports. A first CI run failed on the passport check that a check-in keeps only the rink and its time; it now allows the one new time (when it was reported).
+- **Install to the Home Screen:** PNG icons (180, 192, 512 and a maskable 512) drawn from the site's own icon, Apple's Home Screen settings on every page, the manifest's icons, and a note on the account page (hidden once it's opened from the Home Screen). No offline page storage (a separate decision).
+
+`npm test`: 134 pass, 7 skip.
+
+Drawn for the owner's approval, `design/trophies.html`: the bell and its inbox, the trophy room (badges on shelves), the level road, and off-ice training with weekly challenges. Pictures from the simulated iPhone were sent. Fixed while drawing: the level road's "XP to go" now follows the approved level cost (it said 594 where the rule gives 600), and the off-ice buttons were Safari's default blue. New ideas are under Suggested in `ROADMAP.md`.
+
+The Mac had slept: both local servers and the simulator were restarted, and the scratchpad (with the test account's details) was cleared. The made-up test account still exists in the testing project; signing it in again needs a new password set in Supabase, or a new test account.
+
+Not done yet for phase 3: the bell, badges, the level road and off-ice, which wait for the owner's approval of the drawing; `0009` in the testing project (the owner's step); session reports and the Home Screen tried on a screen.
