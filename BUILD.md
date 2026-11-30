@@ -32,7 +32,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 ## How the two Supabase projects are used
 
-- **The real address** points at the real project. Sign-up is closed: accounts are made only from single-use invites, and a check in the database refuses any new account without one, Google sign-ins included. Only the owner has an account until the "Before real people use it" list in `SECURITY.md` holds.
+- **The real address** points at the real project. Changed 2026-11-29 by the owner: anyone 14 and over can make an account, with no invite; a switch keeps the live site's sign-ups closed (an invite from the owner still lets someone in) until the "Before real people use it" list in `SECURITY.md` holds and a real email sender exists.
 - **A fixed staging address** points at the testing project, where the access tests and the show run. Sign-up is closed there too: test accounts are made by the test script, demo accounts by hand, all made up.
 - Real details (the owner's check-ins at a real rink, the owner's clips sent to a coach) happen only on the real project. The testing project uses a made-up demo rink at the classroom and made-up or Commons clips.
 
@@ -101,7 +101,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 **Goal:** a skater signs up by invite, answers the one age question, and finds their picks and log on every device. After skating they tap outcomes and the busy and ice report, and the kiss and cry reveals XP worked out by the server. Checking in at a rink earns a stamp that animates into a passport.
 
 - Sign-in with every rule in `SECURITY.md` section 2, the age question (14 to 17, or 18 and over), and username rules enforced in the database.
-- What syncs is an allowlist: labels, outcomes, picks, plan lines, and measurements as numbers. Clips, skeleton frames, milestone pictures and music live in separate stores the sync code cannot read, with a test that proves it.
+- What syncs is an allowlist: labels, outcomes, picks, plan lines, measurements as numbers, and (changed 2026-11-29 by the owner) the skeleton points. Clips and music live in separate stores the sync code cannot read, with a test that proves it. Syncing happens by itself when signed in.
 - Things logged before signing up move in and earn nothing.
 - Session reports, and "usually quiet" only once enough reports exist.
 - XP, levels, badges, the level road, off-ice challenges and the weekly streak with freezes, all worked out in the database with a daily ceiling.

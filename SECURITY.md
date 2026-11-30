@@ -46,7 +46,7 @@ The threats, worst first:
 - [ ] An email address must be confirmed before the account works.
 - [ ] Long beats clever: at least 10 characters, no forced symbols, and passwords known from past breaches are refused (check that Supabase offers this on our plan).
 - [ ] Signing in with Google is offered, so fewer people need a password at all.
-- [ ] Coaches and club admins must use two-step sign-in, because they can see other people's data. It is offered to everyone else.
+- [ ] Two-step sign-in (an authenticator app's 6-digit code) is required for every account (the owner, 2026-11-29; it was required for coaches and club admins and offered to everyone else). Nothing in an account can be read or changed without it, and it is asked again for a new password or deleting the account.
 - [ ] Limits on tries for signing in, signing up, and resetting a password. The message is the same whether or not an email has an account, so nobody can test which emails are members.
 - [ ] A way to sign out everywhere. Coach and admin sessions run out sooner than skaters'.
 - [ ] Usernames cannot pretend: no "admin", "coach", "staff", or "skatelodge", no look-alikes of an existing name, and a word filter.
