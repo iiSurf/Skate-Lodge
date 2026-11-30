@@ -1007,7 +1007,7 @@ All four are under Decided in `ROADMAP.md`. Two new Suggested items: a robot che
 
 - **Make an account?** Yes, once the switch is on: that is the point. They still need an email they can open, a username that passes the rules, and the age answer. Supabase limits sign-ups per address (30 every 5 minutes, read 2026-11-29). Making accounts in bulk is the new risk; the Suggested robot check answers it before the live switch.
 - **Get in with a stolen password?** No. A password alone gives a sign-in the database treats as nothing: every table's restrictive rule refuses it. The CI checks prove this with a password-only token.
-- **Take over an account with a stolen email inbox?** The reset link alone isn't enough: the page asks for the code, and the database refuses the new password's session everything until it's given. (Supabase itself would accept a new password from the link's session; the code is asked first by the page. Not verified: whether Supabase's "secure password change" setting adds a second guard there.)
+- **Take over an account with a stolen email inbox?** The reset link alone isn't enough: the page asks for the code, and the database refuses the new password's session everything until it's given. (Not verified: whether Supabase itself refuses a new password from a session that hasn't given the code, and whether its "secure password change" setting adds a guard there. The page asks for the code first either way.)
 - **Learn how someone moves?** Skeleton points are positions of 33 body points, no face or picture. They are the skater's own rows, readable only by them with two-step sign-in, and they go with the account when it's deleted.
 
 ### Verified
