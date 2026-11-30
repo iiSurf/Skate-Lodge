@@ -1387,3 +1387,5 @@ The owner made an invite in the real project's SQL Editor and signed up on the l
 The owner is fully signed in, which also checks what couldn't be seen from outside: the real project's confirmation link lands on the live `/account`, and two-step sign-in (an authenticator app) is on and works there.
 
 Still to do by the owner: sign in on the iPhone (Part 3) and the one row in `staff` that makes the owner (Part 4).
+
+On the owner's iPhone, Safari showed "This Connection Is Not Private" for **www.**skate-lodge.vercel.app. Checked: the real address answers 200, plain `http` redirects to it, and nothing in our pages, headers or settings points at `www`. The `www` name does reach Vercel, but Vercel's certificate is `*.vercel.app`, which covers one level only, so Safari is right to refuse it. Nothing to fix on our side (a `www` name would need a domain of our own, which is set aside for cost). How the phone got there isn't known: most likely Safari's suggestions or typing. For anyone typing the address, including at the show: no `www`, and a QR code or link rather than typing where possible. The owner was told not to go past the warning.
