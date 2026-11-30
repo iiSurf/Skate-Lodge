@@ -1,0 +1,7 @@
+Signing in and saving to your account use this file, copied unchanged:
+
+  supabase.js
+    supabase-js 2.119.0 (npm package @supabase/supabase-js, the single-file browser build in dist/umd), by Supabase.
+
+Licensed under the MIT License (LICENSE.txt, from the package).
+Its SHA-256 is pinned in app/tests/vendor.test.js. It contains no eval and calls only the Supabase project the page is given.

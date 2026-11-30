@@ -25,6 +25,42 @@ jobs:
           node-version: "22"
       # The same tests as npm test. The second reporter turns each failure into a note GitHub shows without signing in.
       - run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/github-reporter.mjs --test-reporter-destination=stdout "tests/*.test.js"
+  # The database SQL, run for real: every migration on an empty Postgres (with a stand-in for Supabase's auth parts),
+  # then supabase/tests/*.sql tries to break the rules. Nothing here needs a secret; the password is the throwaway
+  # container's own.
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    defaults:
+      run:
+        working-directory: app
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run the migrations and the SQL checks
+        run: |
+          for f in supabase/tests/stub_supabase.sql supabase/migrations/*.sql supabase/tests/accounts.sql; do
+            echo "== $f"
+            if ! psql -v ON_ERROR_STOP=1 -q -f "$f" 2> err.txt; then
+              cat err.txt
+              echo "::error title=SQL ($f)::$(tail -n 3 err.txt | tr '\n' ' ' | sed 's/%/%25/g')"
+              exit 1
+            fi
+          done
   access:
     if: github.event_name == 'push'
     needs: test

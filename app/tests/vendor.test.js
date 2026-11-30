@@ -15,6 +15,12 @@ const PINNED = {
   "pose_landmarker_full.task": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
 };
 
+test("Supabase's browser library is exactly the one that was checked in, and has no eval", () => {
+  const file = readFileSync(new URL("../public/vendor/supabase-js-2.119.0/supabase.js", import.meta.url));
+  assert.equal(createHash("sha256").update(file).digest("hex"), "a867edbcfb029370aeec7223dd6180b560b621fbe3bc64c6584fb0369d1b7bce");
+  assert.ok(!/new Function\(|[^a-zA-Z_.]eval\(/.test(file.toString("utf8")), "no eval of text");
+});
+
 test("every body-tracking file is exactly the one that was checked in", () => {
   for (const [file, hash] of Object.entries(PINNED)) {
     assert.equal(createHash("sha256").update(readFileSync(new URL(file, V))).digest("hex"), hash, file);
