@@ -1353,3 +1353,13 @@ The owner said "Yes, start". The live site (`main`) is at phase 2 and has no acc
 - **Tell which emails have accounts?** Still the known gap in `SECURITY.md` (section 2): with sign-ups off, a direct call can tell an existing email from a new one. It stays open while the only account is the owner's, and is closed before anyone else is invited.
 
 Not done yet: the owner's settings and paste in the real project, the address in the security policy, the merge (needs the owner's OK), and checking the live site.
+
+## 2026-11-30 (Monday): the real project is ready; its address in the security policy
+
+The owner did Parts 1 to 6 in the real project (**skate-lodge**): the email rules, two-step sign-in, the Site URL and the one redirect address, the paste of `0003` to `0010`, and the readiness check ("all done"). The owner sent the project's address, `https://uxcgjmhikbxxaavltifj.supabase.co` (public: the live page sends every request there).
+
+- `vercel.json`: `connect-src` now allows our site, the real project and the testing project, each by its exact address. `tests/vendor.test.js` checks for both projects and that nothing else is allowed.
+
+`npm test`: 140 pass, 7 skip.
+
+Not checked by the agent: the real project's settings and the readiness check's nine rows (the owner's report; the agent has no key for that project before the merge). After the merge, the live site's own public config gives the publishable key, and the agent checks from outside: sign-ups refused without an invite, email confirmation on, report counts readable, progress refused to a visitor.
