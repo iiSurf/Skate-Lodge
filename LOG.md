@@ -1389,3 +1389,11 @@ The owner is fully signed in, which also checks what couldn't be seen from outsi
 Still to do by the owner: sign in on the iPhone (Part 3) and the one row in `staff` that makes the owner (Part 4).
 
 On the owner's iPhone, Safari showed "This Connection Is Not Private" for **www.**skate-lodge.vercel.app. Checked: the real address answers 200, plain `http` redirects to it, and nothing in our pages, headers or settings points at `www`. The `www` name does reach Vercel, but Vercel's certificate is `*.vercel.app`, which covers one level only, so Safari is right to refuse it. Nothing to fix on our side (a `www` name would need a domain of our own, which is set aside for cost). How the phone got there isn't known: most likely Safari's suggestions or typing. For anyone typing the address, including at the show: no `www`, and a QR code or link rather than typing where possible. The owner was told not to go past the warning.
+
+## 2026-11-30 (Monday): phase 3 done
+
+The owner signed in on their own iPhone at the live address (without `www`) and finished the last steps, including the one row in `staff` that makes the owner. Phase 3 is deployed and checked: accounts with two-step sign-in, sync, moving an earlier log in, check-in and the passport, XP and the kiss and cry, session reports, off-ice work and challenges, badges, the inbox, the level road and the look. On the live site, sign-ups stay closed: invites only, made by the owner.
+
+Not checked by the agent: the owner's account and the `staff` row in the real project (the agent has no key for it, by design; the owner's report). Still unverified from phase 3: the report history with real reports in it, the bell's ring, a challenge finishing (25 XP), and page load times on the live site.
+
+The LOG entries since 7157a4c are on `phase-3` only; they reach `main` with the next merge.
