@@ -1397,3 +1397,11 @@ The owner signed in on their own iPhone at the live address (without `www`) and 
 Not checked by the agent: the owner's account and the `staff` row in the real project (the agent has no key for it, by design; the owner's report). Still unverified from phase 3: the report history with real reports in it, the bell's ring, a challenge finishing (25 XP), and page load times on the live site.
 
 The LOG entries since 7157a4c are on `phase-3` only; they reach `main` with the next merge.
+
+## 2026-11-30 (Monday): the Portfolio card links to the live site
+
+The owner asked for the Artifact 5 card in the Portfolio to show the progress and link to the live site, so the instructor can see it. In `../Portfolio` (its own LOG has the details): the card's link is now https://skate-lodge.vercel.app/ ("Open Skate Lodge"), its status "done" (the shop says "Try it · Open", the board "Reflection"), and a new reflection in the owner's voice, which the owner read and approved before the push. It says what the first three phases put live, that sign-ups are by invite, and the Jump Lab results from the clips the owner filmed from the stands, numbers only: the body found in 99% of frames, the skeleton on the skater in mid-air, 56 ms a frame on the owner's iPhone, and in the four-minute program 17 flagged moments, of which 7 were jumps, 3 couldn't be judged and 7 weren't. It says plainly that the turn counts aren't checked against known answers yet, and that the rinks page doesn't read calendars yet (the live site lists 12 rinks and 0 sessions). The programs a friend shared stay off the card (ROADMAP: never on the card). The village's intro no longer calls the shops "project ideas", at the owner's request.
+
+Pushed (Portfolio d118ef3); GitHub Pages had it live in about 40 seconds. Checked on the live Portfolio: the button opens the live site, the board says "Open", the new reflection and intro show, no page errors. Checked at phone width before the push; not on a real phone.
+
+This covers the professor's request in part (ROADMAP, "The professor's feedback"): results from the owner's own clips are on the card, but the stands clips' jumps still aren't named, so their turn counts have no known answer.
