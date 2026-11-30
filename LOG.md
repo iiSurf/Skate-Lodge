@@ -1241,3 +1241,25 @@ Found and fixed:
 - The old message box stayed after a new check-in began; it now clears.
 
 Not tried: XP counting up on a day under the limit (CI checks the numbers), a real level-up screen, tilting on a real phone, and a check-in at a real rink.
+
+## 2026-11-29 (Sunday, late night): plan for the rest of phase 3
+
+The owner: "Finish Phase 3". What's left in BUILD.md phase 3: session reports and "usually quiet"; installing to the Home Screen; badges, the level road and off-ice challenges; the bell with an inbox. Badges, the level road, the bell and off-ice challenges are new looks, so they are drawn first for approval; the other two fit the plain look already approved and are built now.
+
+### Session reports (Decided: "one tap for how busy it was (quiet, busy, packed) and one for the ice (fresh, fine, rough) ... 'usually quiet' ... Choices only ... worth a little experience")
+
+- On the practice log's save form, two rows of choices, shown only when the skater is checked in at the session's rink right now (the server says so; a report is only believed from someone who was there).
+- `report_session(session, busy, ice)`: needs two-step sign-in, the session to be the skater's own, checked in at that rink, and a live check-in there not yet used for a report. The report is stored **with no skater in it**: only the rink, the day of the week and the part of the day (morning, afternoon, evening) of the check-in, in the rink's time zone, the week it was in, and the two answers. The check-in is marked as used (and is deleted with it within about 4 hours). The skater's own session is marked "reported" (server-kept, out of the phone's reach) for its XP.
+- XP: 5 for a report (the agent's number, Suggested).
+- "Usually quiet": a public summary per rink, day of the week and part of the day, from the last 8 weeks, shown only once there are at least 5 reports, and only when one answer is at least 60% of them ("Usually quiet", "Usually packed", "Ice usually fresh"). Shown on the rinks page beside each session, and on the "More rinks" cards while the calendars are paused.
+
+### Install to the Home Screen
+
+- The manifest exists; add the icons an iPhone needs (PNG, 180 px apple-touch-icon and 192/512 for the manifest, drawn from the existing `icon.svg`), `apple-mobile-web-app` settings, and a short "Add to Home Screen" note on the account page. No offline storage of pages yet (a service worker that caches sign-in pages carries its own risks; it would be a separate decision).
+
+### What could a stranger do with this?
+
+- **Learn where a skater was from a report?** Reports carry no skater, no exact time and no date (only the week), and a summary is shown only from 5 reports up, so no single skater can be picked out. The link between skater and check-in is the check-in row itself, deleted within about 4 hours, as before.
+- **Make a rink look packed or quiet?** Only skaters checked in at that rink can report, once per check-in; a check-in needs two-step sign-in and passes the existing limits (one session per 45 minutes, 3 rinks in 4 hours, 100 km/h). A handful of accounts can still tilt a quiet slot, which is why a label needs 5 reports and 60%.
+- **Earn XP by reporting?** 5 per checked-in session, inside the 300 a day.
+- **Anything from installing?** Nothing new reaches the server; it's the same pages.
