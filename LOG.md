@@ -1180,3 +1180,13 @@ The owner: "Lets move on to next step". The rest of phase 3 is the game: XP and 
 - **Give themselves XP?** Only by logging sessions in their own account, which is self-reported by nature: the daily ceiling caps it, old sessions can't be backfilled, and a check-in (which the server times) is what's worth more. Later, a coach's confirmation will be too (Decided).
 - **See someone else's XP or level?** Not in this part: no leaderboards, no friends yet. XP is worked out only for the signed-in skater, behind two-step sign-in.
 - **Learn where or when someone skated from the kiss and cry?** It shows the skater their own session only. The week sheet shows counts, not places.
+
+## 2026-11-29 (Sunday, late night): the kiss and cry drawn for approval
+
+`design/kiss-and-cry.html` (new), a drawing, not the app; every name and number made up. Four phone-sized parts, shown to the owner as pictures and a short recording from the simulated iPhone:
+1. **The kiss and cry** after saving a session: a navy scoreboard ("KISS AND CRY", a heart), the skater, the day, rink and time, then one line at a time (time on the ice, skills practiced, jumps landed, targets met, a personal best in gold, the check-in stamp), then the XP counting up with its breakdown (× 1.5 for the check-in) and the level bar filling. A tap shows it all at once; with Reduce Motion it's all simply there.
+2. **A new level:** a gold medal with slow rays, "Level 7!", how far the next level is.
+3. **The week sheet:** the goal ring (3 of 3, 5 weeks in a row, 2 freezes left), sessions, time on the ice and XP, and the week's best moment.
+4. **How XP is earned:** the suggested numbers from the plan above, marked Suggested.
+
+Nothing is built until the owner approves the look and the numbers.

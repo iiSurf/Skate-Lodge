@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skate Lodge: kiss and cry drawing</title>
+<style>
+  /* A drawing for the owner's approval: the kiss and cry after saving a session, a level up, the week sheet, and how XP
+     is earned (the numbers are the agent's suggestion). Nothing here is built. Every name and number is made up. */
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --navy: #0e2347; --navy-2: #2c4466; --deep: #081733; --mute: #51677f; --floor: #f5f8fb; --line: #c9d8e4; --line-soft: #dbe7f0;
+    --gold: #f4c04e; --gold-deep: #c9962b; --gold-soft: #fbf0d6; --ice: #9fd3f5; --coral: #c8402f; --red: #d9382c;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #e6edf4; color: var(--navy); font: 17px/1.4 var(--font); }
+  .intro { max-width: 440px; margin: 0 auto; padding: 20px 16px 4px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.15; }
+  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; }
+  main { display: grid; gap: 28px; padding: 16px 0 48px; }
+  section.panel { width: 100%; max-width: 440px; margin: 0 auto; padding: 0 16px; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; }
+  .phone { background: var(--floor); border-radius: 28px; overflow: hidden; box-shadow: 0 14px 30px rgba(14, 35, 71, 0.16); }
+  .btn { font: 700 16px var(--font); color: #fff; background: var(--navy); border: 0; border-radius: 14px; padding: 12px 16px; box-shadow: 4px 4px 0 var(--red); cursor: pointer; }
+  .btn.quiet { background: #fff; color: var(--navy); border: 2px solid var(--line); box-shadow: none; }
+  .btn.gold { background: var(--gold); color: var(--navy); box-shadow: 4px 4px 0 var(--deep); }
+  .suggested { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold-deep); background: var(--gold-soft); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
+
+  /* ---------- the scoreboard ---------- */
+  .board { background: radial-gradient(120% 60% at 50% 0%, #1b3a6e 0%, var(--navy) 45%, var(--deep) 100%); color: #fff; padding: 18px 18px 20px; position: relative; overflow: hidden; }
+  .board::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+                   background: radial-gradient(circle at 15% 8%, rgba(255,255,255,0.10) 0 2px, transparent 3px), radial-gradient(circle at 78% 14%, rgba(255,255,255,0.08) 0 2px, transparent 3px), radial-gradient(circle at 60% 4%, rgba(255,255,255,0.10) 0 1.5px, transparent 2.5px); }
+  .kc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .kc-title { font-weight: 800; letter-spacing: 0.22em; font-size: 14px; color: var(--gold); }
+  .kc-who { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
+  .kc-who b { display: block; font-size: 19px; }
+  .kc-who span.sub { color: #c8d6e6; font-size: 14px; }
+  .av { width: 44px; height: 44px; border-radius: 50%; background: #127a73; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; flex: none; box-shadow: 0 0 0 3px rgba(244,192,78,0.6); }
+  .rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .rows li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 10px 12px; }
+  .rows li .k { color: #dbe7f0; font-size: 15px; }
+  .rows li .v { font-weight: 800; font-size: 20px; color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
+  .rows li .v small { font-size: 14px; font-weight: 700; color: #c8d6e6; }
+  .rows li.pb { border-color: rgba(244,192,78,0.55); background: rgba(244,192,78,0.12); }
+  .rows li.pb .v { color: var(--gold); }
+  .stars { letter-spacing: 1px; color: var(--gold); }
+  .mini-stamp { width: 34px; height: 34px; flex: none; }
+  .rows li { opacity: 0; transform: translateY(10px); }
+  .board.show .rows li { animation: rowin 0.45s var(--spring) both; }
+  .xp { margin: 16px 0 0; text-align: center; }
+  .xp .big { font-size: 54px; font-weight: 800; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(244,192,78,0.35); }
+  .xp .why { color: #c8d6e6; font-size: 14px; margin-top: 6px; }
+  .xp, .lvl { opacity: 0; }
+  .board.show .xp, .board.show .lvl { animation: fadein 0.4s ease both; }
+  .breakdown { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 14px; color: #dbe7f0; margin: 10px auto 0; max-width: 260px; text-align: left; }
+  .breakdown b { color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+  .breakdown .times { color: var(--gold); }
+  .lvl { margin-top: 16px; }
+  .lvl .top { display: flex; justify-content: space-between; font-size: 14px; color: #dbe7f0; margin-bottom: 6px; }
+  .lvl .top b { color: #fff; }
+  .bar { height: 14px; border-radius: 7px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: 7px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width 1.1s ease-out; }
+  .kc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
+  .hint { color: #c8d6e6; font-size: 13px; margin: 0; }
+
+  /* ---------- level up ---------- */
+  .levelup { background: radial-gradient(circle at 50% 38%, #284f8f 0%, var(--navy) 50%, var(--deep) 100%); color: #fff; text-align: center; padding: 30px 18px 26px; position: relative; overflow: hidden; }
+  .rays { position: absolute; left: 50%; top: 38%; width: 520px; height: 520px; margin: -260px 0 0 -260px; pointer-events: none;
+          background: repeating-conic-gradient(rgba(244,192,78,0.13) 0 8deg, transparent 8deg 22deg); border-radius: 50%; animation: spin 24s linear infinite; }
+  .medal { position: relative; width: 150px; height: 150px; margin: 6px auto 10px; border-radius: 50%; display: grid; place-items: center;
+           background: radial-gradient(circle at 35% 30%, #fff6d0, var(--gold) 45%, var(--gold-deep) 100%); box-shadow: 0 0 0 6px rgba(255,255,255,0.15), 0 0 40px rgba(244,192,78,0.45); color: var(--deep); animation: pop 0.8s var(--spring) both; }
+  .medal small { display: block; font-size: 13px; letter-spacing: 0.2em; font-weight: 800; }
+  .medal b { display: block; font-size: 64px; line-height: 0.9; }
+  .levelup h3 { position: relative; margin: 4px 0 4px; font-size: 26px; }
+  .levelup p { position: relative; margin: 0; color: #dbe7f0; }
+
+  /* ---------- the week sheet ---------- */
+  .sheet { padding: 16px; display: grid; gap: 12px; }
+  .wk-head h3 { margin: 0; font-size: 22px; }
+  .wk-head p { margin: 2px 0 0; color: var(--mute); font-size: 15px; }
+  .ring-row { display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; }
+  .ring { width: 78px; height: 78px; flex: none; }
+  .ring-row b { font-size: 18px; display: block; }
+  .ring-row span { color: var(--mute); font-size: 15px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: #fff; border: 2px solid var(--line-soft); border-radius: 14px; padding: 10px; text-align: center; }
+  .tile b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 13px; color: var(--mute); font-weight: 700; }
+  .best { background: var(--gold-soft); border: 2px solid var(--gold); border-radius: 16px; padding: 12px 14px; }
+  .best b { display: block; }
+  .flame { width: 22px; height: 22px; vertical-align: -4px; margin-right: 4px; }
+
+  /* ---------- how XP is earned ---------- */
+  .rules { background: #fff; padding: 14px 16px 16px; }
+  .rules table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rules td { padding: 7px 0; border-bottom: 1.5px solid var(--line-soft); }
+  .rules td:last-child { text-align: right; font-weight: 800; white-space: nowrap; padding-left: 10px; }
+  .rules tr.head td { font-weight: 800; color: var(--mute); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; border-bottom-width: 2px; }
+  .rules .note { font-size: 14px; color: var(--navy-2); margin: 10px 0 0; }
+
+  @keyframes rowin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Reduce Motion: everything is simply there. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .rows li, .xp, .lvl { opacity: 1 !important; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>The kiss and cry</h1>
+  <p>A drawing for your approval. Nothing here is built, and every name and number is made up.</p>
+</header>
+
+<main>
+  <!-- 1. The kiss and cry -->
+  <section class="panel" id="kc">
+    <p class="label">1 · After saving a session</p>
+    <div class="phone">
+      <div class="board" id="board">
+        <div class="kc-head">
+          <div class="kc-title">KISS AND CRY</div>
+          <svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><path d="M20 26 C6 17 2 11 6 6 C9 2 15 2 20 8 C25 2 31 2 34 6 C38 11 34 17 20 26 Z" fill="#c8402f"/><path d="M13 9 q3 -3 6 0" stroke="#ffb3a7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="kc-who"><span class="av">F</span><div><b>frosty_sam</b><span class="sub">Saturday 14 November · North Star Ice · 7:00 pm</span></div></div>
+        <ol class="rows" id="rows">
+          <li><span class="k">Time on the ice</span><span class="v">62 <small>min</small></span></li>
+          <li><span class="k">Skills practiced</span><span class="v">5</span></li>
+          <li><span class="k">Jumps landed</span><span class="v">14 <small>of 22</small></span></li>
+          <li><span class="k">Targets met</span><span class="v">2 <small>of 3</small></span></li>
+          <li class="pb"><span class="k">Personal best · Waltz jump</span><span class="v stars">★★★★</span></li>
+          <li><span class="k">Checked in · North Star Ice</span><svg class="mini-stamp" viewBox="0 0 40 40" aria-label="Stamp"><path d="M20 2 L36 7 V19 C36 29 28 35 20 38 C12 35 4 29 4 19 V7 Z" fill="#1d659f"/><polygon points="20,10 22,17 29,19 22,21 20,28 18,21 11,19 18,17" fill="#cfe6f7"/></svg></li>
+        </ol>
+        <div class="xp" id="xp">
+          <div class="big"><span id="xpn">+0</span> XP</div>
+          <div class="breakdown">
+            <span>Session</span><b>20</b><span>62 min on the ice</span><b>62</b><span>5 skills</span><b>25</b><span>2 targets met</span><b>20</b><span>Personal best</span><b>10</b>
+            <span class="times">Checked in at the rink</span><b class="times">× 1.5</b>
+          </div>
+        </div>
+        <div class="lvl" id="lvl">
+          <div class="top"><span>Level <b>6</b></span><span id="lvlnum">150 / 350 XP</span></div>
+          <div class="bar"><i id="bar"></i></div>
+        </div>
+        <div class="kc-foot"><p class="hint">Tap to see it all at once</p><button class="btn gold" id="again">Show it again</button></div>
+      </div>
+    </div>
+    <p class="caption">Each line comes up on its own, like scores after a program, then the XP counts up and the level bar fills. With Reduce Motion, it's all simply there.</p>
+  </section>
+
+  <!-- 2. Level up -->
+  <section class="panel" id="up">
+    <p class="label">2 · A new level</p>
+    <div class="phone">
+      <div class="levelup">
+        <div class="rays"></div>
+        <div class="medal"><div><small>LEVEL</small><b>7</b></div></div>
+        <h3>Level 7!</h3>
+        <p>Level 8 is 394 XP away.</p>
+        <p style="margin-top:14px"><button class="btn gold">Keep going</button></p>
+      </div>
+    </div>
+    <p class="caption">Right after the kiss and cry, when the bar fills past the end.</p>
+  </section>
+
+  <!-- 3. The week sheet -->
+  <section class="panel" id="week">
+    <p class="label">3 · The end of the week</p>
+    <div class="phone">
+      <div class="sheet">
+        <div class="wk-head"><h3>Your week</h3><p>Monday 9 to Sunday 15 November</p></div>
+        <div class="ring-row">
+          <svg class="ring" viewBox="0 0 80 80" aria-label="3 of 3 sessions"><circle cx="40" cy="40" r="32" fill="none" stroke="#dbe7f0" stroke-width="10"/><circle cx="40" cy="40" r="32" fill="none" stroke="#f4c04e" stroke-width="10" stroke-linecap="round" stroke-dasharray="201 201" transform="rotate(-90 40 40)"/><text x="40" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="#0e2347" font-family="Atkinson Hyperlegible Next, system-ui">3/3</text></svg>
+          <div><b>Goal ring closed</b><span><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 C13 7 18 9 18 15 A6 6 0 0 1 6 15 C6 11 9 10 9 6 C11 8 11 10 12 11 C13 8 12 5 12 2 Z" fill="#c8402f"/></svg>5 weeks in a row · 2 freezes left</span></div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><b>3</b><span>sessions</span></div>
+          <div class="tile"><b>2h 55m</b><span>on the ice</span></div>
+          <div class="tile"><b>512</b><span>XP</span></div>
+        </div>
+        <div class="best"><b>Best moment: first landed salchow</b>Tuesday at Highland Ice Arena, after 9 sessions.</div>
+        <button class="btn quiet">See the whole week</button>
+      </div>
+    </div>
+    <p class="caption">A longer sheet at the end of each week. Counts and moments, never a list of places and times.</p>
+  </section>
+
+  <!-- 4. How XP is earned -->
+  <section class="panel" id="rules">
+    <p class="label">4 · How XP is earned <span class="suggested">SUGGESTED</span></p>
+    <div class="phone">
+      <div class="rules">
+        <table>
+          <tr class="head"><td>For</td><td>XP</td></tr>
+          <tr><td>A session logged</td><td>20</td></tr>
+          <tr><td>Each minute on the ice (up to 120)</td><td>1</td></tr>
+          <tr><td>Each skill practiced</td><td>5</td></tr>
+          <tr><td>A target from tonight's plan met</td><td>10</td></tr>
+          <tr><td>A personal best</td><td>10</td></tr>
+          <tr><td>A skill newly Solid</td><td>25</td></tr>
+          <tr><td>Checked in at the rink that day</td><td>× 1.5</td></tr>
+          <tr><td>A new rink stamp</td><td>40</td></tr>
+          <tr><td>A Jump Lab result saved</td><td>5</td></tr>
+          <tr><td>A first landed jump</td><td>50</td></tr>
+          <tr><td>The weekly goal ring closed</td><td>30</td></tr>
+        </table>
+        <p class="note">At most 300 XP a day. Worked out by the server, never the phone. Nothing logged before your account earns XP. Level n to n + 1 costs 100 + 50 × (n − 1): level 2 is 100 XP away, level 10 is 500 more.</p>
+      </div>
+    </div>
+    <p class="caption">My suggested numbers, built on MySkate's. Change any of them.</p>
+  </section>
+</main>
+
+<script>
+  /* The reveal: one line at a time, then the XP counts up and the bar fills. A tap shows it all at once. */
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const board = document.getElementById("board"), rows = [...document.querySelectorAll("#rows li")];
+  const XP = 206, BEFORE = 150, NEED = 350;
+  let timers = [];
+  function setBar(into) {
+    document.getElementById("bar").style.setProperty("--w", Math.min(100, (into / NEED) * 100) + "%");
+    document.getElementById("lvlnum").textContent = `${Math.min(into, NEED)} / ${NEED} XP`;
+  }
+  function finish() {
+    timers.forEach(clearTimeout); timers = [];
+    document.getElementById("xpn").textContent = `+${XP}`;
+    setBar(BEFORE + XP);
+  }
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    board.classList.remove("show"); void board.offsetWidth;
+    document.getElementById("xpn").textContent = "+0"; setBar(BEFORE);
+    if (still) { board.classList.add("show"); return finish(); }
+    rows.forEach((li, i) => li.style.setProperty("animation-delay", `${0.3 + i * 0.55}s`));
+    const xpAt = 0.3 + rows.length * 0.55 + 0.2;
+    document.getElementById("xp").style.setProperty("animation-delay", `${xpAt}s`);
+    document.getElementById("lvl").style.setProperty("animation-delay", `${xpAt + 0.9}s`);
+    board.classList.add("show");
+    timers.push(setTimeout(() => {
+      const t0 = performance.now();
+      const step = (t) => { const p = Math.min(1, (t - t0) / 1100); document.getElementById("xpn").textContent = `+${Math.round(XP * (1 - (1 - p) ** 3))}`; if (p < 1 && timers.length) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, xpAt * 1000));
+    timers.push(setTimeout(() => setBar(BEFORE + XP), (xpAt + 1.0) * 1000));
+  }
+  board.addEventListener("click", (e) => {
+    if (e.target.id === "again") return;
+    rows.forEach((li) => li.style.setProperty("animation-delay", "0s"));
+    ["xp", "lvl"].forEach((id) => document.getElementById(id).style.setProperty("animation-delay", "0s"));
+    finish();
+  });
+  document.getElementById("again").addEventListener("click", play);
+  if (new URLSearchParams(location.search).has("done")) { board.classList.add("show"); rows.forEach((li) => li.style.setProperty("animation-delay", "0s")); ["xp", "lvl"].forEach((id) => document.getElementById(id).style.setProperty("animation-delay", "0s")); finish(); }
+  else play();
+</script>
+</body>
+</html>
