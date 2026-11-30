@@ -1101,3 +1101,26 @@ Tried on the simulated iPhone, each with a picture or a short recording:
 Fixed on the way: a dark focus box stayed around a stamp after its sheet closed by touch (now only keyboard users see it), and the page stayed tilted when a drag turned into a scroll (it now goes flat when the touch ends, leaves or is taken over by scrolling).
 
 Not verified: real tilting on a real phone, and how the drawing behaves on a smaller iPhone.
+
+## 2026-11-29 (Sunday, night): plan for check-in and the passport
+
+The owner: "Yes, start building". Built on `phase-3` from the approved drawing and the check-in rule already decided (location asked only at the tap; a yes or no for "at this rink"; no coordinates kept; check-in records gone after a few hours; only the stamp stays, as the rink, the first-visit date and a count).
+
+### Plan
+
+- **Where each rink is.** `data/rinks.json` gains each rink's latitude and longitude, looked up today in OpenStreetMap (the arena building, found by name for 10 rinks and by address for 2), cross-checked against the US Census geocoder: they agree within 13 to 321 m, the Census being a street-address guess. OpenStreetMap's data is under the ODbL, so it is credited ("© OpenStreetMap contributors") on the privacy page and in the data file. The coordinates are public places, and only the page needs them, through `/api/week`; the database doesn't.
+- **Check-in, worked out on the phone.** A "Check in" button on the passport page asks for location only when tapped, once. The phone works out which rink on the list is within reach (250 m from the building, allowing for the phone's own uncertainty up to 100 m; a reading rougher than 500 m is refused with "try again"). It then sends only "I'm at this rink" (the rink's id) to the database. Coordinates never leave the phone. A changed page could claim a rink it isn't at, but it could just as easily send made-up coordinates, so sending them would add risk (a place on a server) and no proof. What a false claim can earn is limited instead (below).
+- **The database decides the stamp.** `check_in(rink)` needs two-step sign-in and a profile, and a rink on the list. A check-in is remembered for 4 hours only (the rink and the time, nothing else), then deleted. A second check-in at the same rink within 4 hours counts nothing. At most 3 check-ins in 4 hours. The stamp keeps the rink, the first-visit date (in the rink's own time zone) and a count, and nothing else: no list of visits. Deleting the account deletes both. Old check-ins are cleared at every check-in, and hourly by Supabase's scheduler where it's available.
+- **The passport page** (`/passport`), from the approved drawing: the cover (tap to open), the stamp page with each rink's own stamp and its visit count, the gold home-rink seal (the most-visited rink, so nothing new is stored), a stamp's close-up, the tilt and drag, and a new stamp landing (a tap skips it; with Reduce Motion it is simply there). Signed out, it says why it needs an account.
+- **The log fills itself in** (Decided): after a check-in, the practice log's rink is set to that rink.
+- **Leaving:** stamps join "Download everything"; deleting the account deletes them.
+
+### What could a stranger do with this?
+
+- **Find out where a skater is, or was?** Nothing about a check-in is shown to anyone: no map, no friends, no list (those come in phase 4, behind their own rules). Coordinates never leave the phone. The database keeps the rink and the time for 4 hours, then only the stamp (rink, first visit, count), readable only by its owner with two-step sign-in. Supabase's own request logs may hold the rink id and the time of the request (from memory, not checked); they hold no coordinates, because none are sent.
+- **Collect stamps without going?** Yes, by changing the page, as with any check made on a phone. It earns only their own stamps, at most 3 check-ins in 4 hours and one visit per rink per 4 hours. Anything a stamp unlocks later (proposing a rink's schedule update) needs someone else to agree, as already decided.
+- **Fill the database?** Stamps are one row per rink per skater (12 rinks); check-ins are deleted after 4 hours and capped at 3 per 4 hours.
+- **Read or change someone else's stamps?** Each row is its owner's own, behind two-step sign-in; there are no direct writes at all, only `check_in`.
+- **Make the phone ask for location when the skater didn't tap?** The page asks only inside the tap's handler, and the site's rules allow location for our own pages only (`geolocation=(self)`).
+
+This touches sharing where someone is, so it gets a separate review before it is called done.
