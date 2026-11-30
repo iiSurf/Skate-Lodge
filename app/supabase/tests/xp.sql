@@ -19,11 +19,13 @@ reset role;
 update public.kill_switches set enabled = true where name = 'signups';
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'xp.one@example.com'),
-  ('00000000-0000-0000-0000-0000000000a2', 'xp.two@example.com');
+  ('00000000-0000-0000-0000-0000000000a2', 'xp.two@example.com'),
+  ('00000000-0000-0000-0000-0000000000a3', 'xp.three@example.com');
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000000a1', 'xp_one', '18+', now() - interval '10 days'),
-  ('00000000-0000-0000-0000-0000000000a2', 'xp_two', '18+', now());
+  ('00000000-0000-0000-0000-0000000000a2', 'xp_two', '18+', now()),
+  ('00000000-0000-0000-0000-0000000000a3', 'xp_three', '18+', now() - interval '10 days');
 -- A check-in at Kent, as check_in would leave it.
 insert into public.checkins (user_id, rink_id) values ('00000000-0000-0000-0000-0000000000a1', 'kent');
 
@@ -84,7 +86,7 @@ begin
   p := public.my_progress('cheat');
   if (p #>> '{session,xp}')::int <> 30 then raise exception 'TEST FAILED: a claimed check-in counted: %', p -> 'session'; end if;
   p := public.my_progress('old');
-  if (p #>> '{session,eligible}')::boolean or (p #>> '{session,counted}')::int <> 0 then raise exception 'TEST FAILED: a session from before the account earned: %', p -> 'session'; end if;
+  if (p #>> '{session,eligible}')::boolean or (p #>> '{session,added}')::int <> 0 then raise exception 'TEST FAILED: a session from before the account earned: %', p -> 'session'; end if;
   p := public.my_progress('late');
   if (p #>> '{session,eligible}')::boolean then raise exception 'TEST FAILED: a session typed in 5 days later earned'; end if;
   p := public.my_progress('ahead');
@@ -92,7 +94,7 @@ begin
   -- The day: 145 + 75 + 30 + 80 + the ring's 30 = 360, so 300 count, and "more" counts 80 - 60 = 20.
   p := public.my_progress('more');
   if (p ->> 'today')::int <> 300 then raise exception 'TEST FAILED: today counted % (the limit is 300)', p ->> 'today'; end if;
-  if not (p #>> '{session,capped}')::boolean or (p #>> '{session,counted}')::int <> 20 or not (p #>> '{session,ring_closed}')::boolean then raise exception 'TEST FAILED: "more" gave %', p -> 'session'; end if;
+  if not (p #>> '{session,capped}')::boolean or (p #>> '{session,added}')::int <> 20 then raise exception 'TEST FAILED: "more" gave %', p -> 'session'; end if;
   -- Total: today 300 + yesterday's Jump Lab 60 = 360: level 1 (100), level 2 (150), so level 3 with 110 of 200.
   if (p ->> 'total')::int <> 360 or (p ->> 'level')::int <> 3 or (p ->> 'into')::int <> 110 or (p ->> 'need')::int <> 200 then
     raise exception 'TEST FAILED: total %, level %, % of %', p ->> 'total', p ->> 'level', p ->> 'into', p ->> 'need';
@@ -100,15 +102,18 @@ begin
   if (p #>> '{week,sessions}')::int <> 4 or not (p #>> '{week,met}')::boolean or (p ->> 'streak')::int < 1 or (p ->> 'freezes')::int <> 2 then
     raise exception 'TEST FAILED: the week was %, streak %, freezes %', p -> 'week', p ->> 'streak', p ->> 'freezes';
   end if;
-  -- The goal ring is the skater's own, from 1 to 7.
-  begin
-    insert into public.skater_settings (weekly_goal) values (9);
-    raise exception 'TEST FAILED: a goal of 9 sessions a week was kept';
-  exception when check_violation then null;
-  end;
-  insert into public.skater_settings (weekly_goal) values (5);
+  -- The goal ring is the skater's own, from 1 to 7, and a change in a week that has sessions starts next week, so it
+  -- can't close this week's ring or rewrite a past week.
+  if (public.set_weekly_goal(9) ->> 'ok')::boolean then raise exception 'TEST FAILED: a goal of 9 sessions a week was kept'; end if;
+  p := public.set_weekly_goal(5);
+  if (p ->> 'from_week')::date <> date_trunc('week', (now() at time zone 'America/Los_Angeles'))::date + 7 then raise exception 'TEST FAILED: a goal change mid-week started %', p ->> 'from_week'; end if;
   p := public.my_progress();
-  if (p ->> 'goal')::int <> 5 or (p #>> '{week,met}')::boolean then raise exception 'TEST FAILED: a goal of 5 gave %', p -> 'week'; end if;
+  if (p ->> 'goal')::int <> 3 or not (p #>> '{week,met}')::boolean or (p ->> 'total')::int <> 360 then raise exception 'TEST FAILED: a goal change rewrote this week: %', p; end if;
+  begin
+    insert into public.weekly_goals (from_week, goal) values (date_trunc('week', now())::date, 1);
+    raise exception 'TEST FAILED: a skater wrote a goal by hand';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform public.xp_items('00000000-0000-0000-0000-0000000000a2');
     raise exception 'TEST FAILED: a skater could work out someone else''s XP';
@@ -125,7 +130,73 @@ declare p jsonb;
 begin
   p := public.my_progress('today1');
   if (p ->> 'total')::int <> 0 or p -> 'session' <> 'null'::jsonb then raise exception 'TEST FAILED: one skater saw another''s XP: %', p; end if;
-  if (select count(*) from public.skater_settings) <> 0 then raise exception 'TEST FAILED: one skater saw another''s goal'; end if;
+  if (select count(*) from public.weekly_goals) <> 0 then raise exception 'TEST FAILED: one skater saw another''s goal'; end if;
+end;
+$$;
+
+-- ---------- the review's cases (2026-11-29) ----------
+
+-- A session sent again unchanged keeps its check-in flag after the check-in itself is gone; moving it to another rink
+-- works the flag out again.
+reset role;
+delete from public.checkins where user_id = '00000000-0000-0000-0000-0000000000a1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1');
+update public.practice_sessions set minutes = 30 where id = 'here';
+do $$
+begin
+  if not (select checked_in from public.practice_sessions where id = 'here') then raise exception 'TEST FAILED: sending a session again lost its check-in'; end if;
+end;
+$$;
+update public.practice_sessions set rink_id = 'bremerton' where id = 'here';
+do $$
+begin
+  if (select checked_in from public.practice_sessions where id = 'here') then raise exception 'TEST FAILED: moving a session to another rink kept the check-in'; end if;
+end;
+$$;
+
+-- Changing a session after its window earns nothing from then on: its minutes, or an entry added later.
+reset role;
+set session_replication_role = replica;
+insert into public.practice_sessions (user_id, id, date, minutes, saved_at, first_synced_at) values
+  ('00000000-0000-0000-0000-0000000000a1', 'aged', (now() at time zone 'America/Los_Angeles')::date - 9, 0, now() - interval '9 days', now() - interval '9 days'),
+  ('00000000-0000-0000-0000-0000000000a1', 'aged2', (now() at time zone 'America/Los_Angeles')::date - 8, 0, now() - interval '8 days', now() - interval '8 days');
+set session_replication_role = default;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1');
+do $$
+begin
+  if not (public.my_progress('aged') #>> '{session,eligible}')::boolean then raise exception 'TEST FAILED: a session sent on time didn''t earn'; end if;
+  update public.practice_sessions set minutes = 120 where id = 'aged';
+  if (public.my_progress('aged') #>> '{session,eligible}')::boolean then raise exception 'TEST FAILED: changing an old session''s minutes earned XP'; end if;
+  insert into public.practice_entries (session_id, position, skill_id, landed) values ('aged2', 0, 'made-up-skill', 1);
+  if (public.my_progress('aged2') #>> '{session,eligible}')::boolean then raise exception 'TEST FAILED: adding an entry to an old session earned XP'; end if;
+end;
+$$;
+
+-- The same skill twice in one session counts once for a personal best.
+do $$
+declare t date := (now() at time zone 'America/Los_Angeles')::date;
+begin
+  insert into public.practice_sessions (id, date, minutes, saved_at) values ('dupA', t, 0, now());
+  insert into public.practice_entries (session_id, position, skill_id, stars) values ('dupA', 0, 'pre-free-skate.edge', 1);
+  insert into public.practice_sessions (id, date, minutes, saved_at) values ('dupB', t, 0, now());
+  insert into public.practice_entries (session_id, position, skill_id, stars) values ('dupB', 0, 'pre-free-skate.edge', 2), ('dupB', 1, 'pre-free-skate.edge', 3);
+  if (public.my_progress('dupB') #>> '{session,parts,pbs}')::int <> 1 then raise exception 'TEST FAILED: the same skill twice gave % personal bests', public.my_progress('dupB') #>> '{session,parts,pbs}'; end if;
+end;
+$$;
+
+-- The session that closes the goal ring is told it added its own XP and the ring's 30.
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a3');
+do $$
+declare t date := (now() at time zone 'America/Los_Angeles')::date;
+declare p jsonb;
+begin
+  insert into public.practice_sessions (id, date, minutes, saved_at) values ('r1', t, 0, now()), ('r2', t, 0, now());
+  insert into public.practice_sessions (id, date, minutes, saved_at) values ('r3', t, 0, now());
+  p := public.my_progress('r3');
+  if not (p #>> '{session,ring_closed}')::boolean or (p #>> '{session,added}')::int <> 50 or (p ->> 'total')::int <> 90 then
+    raise exception 'TEST FAILED: the ring-closing session gave %, total %', p -> 'session', p ->> 'total';
+  end if;
 end;
 $$;
 

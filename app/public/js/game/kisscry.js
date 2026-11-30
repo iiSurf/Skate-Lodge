@@ -45,9 +45,17 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     head.append(title, heart);
 
     const whoRow = el("div", "kc-who");
-    const av = el("span", "kc-av", who?.username ? who.username[0].toUpperCase() : "★");
+    const av = el("span", "kc-av", "★");
     const whoText = el("div");
-    whoText.append(el("b", null, who?.username || "Your session"), el("span", "sub", when));
+    const whoName = el("b", null, "Your session");
+    whoText.append(whoName, el("span", "sub", when));
+    /* The name arrives when it arrives; the scoreboard never waits for it. */
+    Promise.resolve(who).then((w) => {
+      if (w?.username) {
+        whoName.textContent = w.username;
+        av.textContent = w.username[0].toUpperCase();
+      }
+    }).catch(() => {});
     whoRow.append(av, whoText);
 
     const rows = el("ol", "kc-rows");
@@ -58,7 +66,9 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     if (numbers.pb) rows.append(row(`Personal best · ${pbName || "a skill"}`, "★".repeat(numbers.pb.stars), null, "pb"));
 
     const xp = el("div", "kc-xp");
-    xp.setAttribute("aria-live", "polite");
+    /* Screen readers hear the final number once, not every step of the count. */
+    const said = el("p", "sr-only");
+    said.setAttribute("aria-live", "polite");
     const big = el("div", "big");
     const num = el("span", null, "…");
     big.append(num, " XP");
@@ -83,7 +93,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     done.type = "button";
     foot.append(hint, done);
 
-    board.append(head, whoRow, rows, xp, lvl, foot);
+    board.append(head, whoRow, rows, xp, lvl, foot, said);
     dialog.append(board);
     document.body.append(dialog);
     document.documentElement.classList.add("celebrating");
@@ -158,14 +168,16 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
         if (shownAll || still()) stamp.classList.add("in", "now");
         else timers.push(setTimeout(() => stamp.classList.add("in"), 100));
       }
-      xpTarget = Math.max(0, Number(s.counted) || 0);
+      /* What this session added to the total: its own XP and any goal ring it closed, within the day's limit. */
+      xpTarget = Math.max(0, Number(s.added) || 0);
+      said.textContent = `${xpTarget} XP.`;
       const lines = breakdown(s.parts);
       for (const [label, n] of lines) parts.append(el("span", null, label), el("b", null, String(n)));
       if (s.parts?.checked_in) parts.append(el("span", "times", "Checked in at the rink"), el("b", "times", "× 1.5"));
       why.textContent = !s.eligible
         ? "This session is from before your account, or reached it more than 2 days later, so it earns no XP."
-        : s.capped ? `Today's limit is ${p.cap} XP, so ${xpTarget} of this session's ${s.xp} counted.`
-        : s.ring_closed ? "And your weekly goal ring closed: 30 more today." : "";
+        : s.capped ? `Today's limit is ${p.cap} XP, so this session added ${xpTarget}.`
+        : s.ring_closed ? "That closed your weekly goal ring: 30 of these are for it." : "";
       after = levelFrom(p.total);
       before = levelFrom(Math.max(0, p.total - xpTarget));
       setBar(before);

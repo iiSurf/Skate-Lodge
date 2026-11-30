@@ -158,9 +158,11 @@ export async function syncNow(sb, { onStep, firstTime = false } = {}) {
   for (const s of log.sessions) {
     if (since && s.savedAt < since) continue;
     check(await sb.from("practice_sessions").upsert({ user_id: user.id, ...sessionRow(s, madeAt) }, { onConflict: "user_id,id" }));
-    check(await sb.from("practice_entries").delete().eq("session_id", s.id));
+    /* Entries are updated in place, and only extra ones removed, so sending a session again unchanged changes nothing
+       (a change after a session's window would cost it its XP). */
     const rows = entryRows(s).map((r) => ({ user_id: user.id, ...r }));
-    if (rows.length) check(await sb.from("practice_entries").insert(rows));
+    if (rows.length) check(await sb.from("practice_entries").upsert(rows, { onConflict: "user_id,session_id,position" }));
+    check(await sb.from("practice_entries").delete().eq("session_id", s.id).gte("position", rows.length));
     out.up++;
   }
   onStep?.("Bringing down sessions from your other devices…");

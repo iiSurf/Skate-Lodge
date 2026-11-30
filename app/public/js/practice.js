@@ -312,7 +312,8 @@ $("log-save").addEventListener("click", async () => {
   const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const numbers = sessionNumbers(session, log.sessions.filter((x) => x.id !== session.id));
   const pbName = numbers.pb ? (skill(numbers.pb.skillId)?.name || numbers.pb.skillId).split(" (")[0] : null;
-  await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who: await myName(), pbName, progress: myProgress(session.id) });
+  const progress = myProgress(session.id), who = myName();
+  await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who, pbName, progress });
   syncSoon({ onChanged: reloadFromStore });
   showProgress();
   for (const f of firsts) await celebrateFirst(f, session, jumps);
@@ -320,6 +321,7 @@ $("log-save").addEventListener("click", async () => {
 
 /* ---------- your level and this week (signed in only) ---------- */
 
+let p_week = "";
 async function showProgress() {
   const p = await myProgress();
   if (!p || p.signedIn === false || p.error) return ($("progress").hidden = true);
@@ -329,6 +331,7 @@ async function showProgress() {
   $("lv-today").textContent = `Today ${p.today} of ${p.cap}`;
   $("lv-fill").style.setProperty("--w", `${Math.min(100, (lv.into / lv.need) * 100)}%`);
   const w = p.week || { sessions: 0, minutes: 0, xp: 0, goal: p.goal, met: false };
+  p_week = w.start || "";
   const done = Math.min(w.sessions, p.goal);
   $("lv-ring").setAttribute("stroke-dasharray", `${Math.round((done / p.goal) * 201)} 201`);
   $("lv-ring-text").textContent = `${w.sessions}/${p.goal}`;
@@ -343,7 +346,11 @@ async function showProgress() {
   $("progress").hidden = false;
 }
 $("lv-goal").addEventListener("change", async () => {
-  if (await setWeeklyGoal($("lv-goal").value)) showProgress();
+  const r = await setWeeklyGoal($("lv-goal").value);
+  if (!r?.ok) return;
+  await showProgress();
+  /* A change in a week with sessions starts next week, so it never rewrites this week or a past one. */
+  if (r.from_week > (p_week || "")) $("lv-last").textContent = `Your goal of ${r.goal} starts next week. ${$("lv-last").textContent}`;
 });
 showProgress();
 

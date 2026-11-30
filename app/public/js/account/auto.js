@@ -80,19 +80,23 @@ export async function deleteRemoteAll(kind) {
 export async function myProgress(sessionId = null) {
   const sb = await readyClient();
   if (!sb) return { signedIn: false };
+  const ask = () => sb.rpc("my_progress", sessionId ? { p_session: String(sessionId).slice(0, 80) } : {});
   if (sessionId) await autoSync();
-  const { data, error } = await sb.rpc("my_progress", sessionId ? { p_session: String(sessionId).slice(0, 80) } : {});
+  let { data, error } = await ask();
+  /* A sync that was already running when the session was saved can miss it: one more sync, and ask again. */
+  if (sessionId && !error && data && !data.session) {
+    await autoSync();
+    ({ data, error } = await ask());
+  }
   return error || !data ? { error: true } : data;
 }
 
-/* The skater's own weekly goal ring, 1 to 7 sessions. */
+/* The skater's own weekly goal ring, 1 to 7 sessions. The database decides which week it starts. */
 export async function setWeeklyGoal(n) {
   const sb = await readyClient();
-  if (!sb) return false;
-  const goal = Math.max(1, Math.min(7, Math.round(+n) || 3));
-  const { data: auth } = await sb.auth.getUser();
-  const { error } = await sb.from("skater_settings").upsert({ user_id: auth.user.id, weekly_goal: goal, updated_at: new Date().toISOString() });
-  return !error;
+  if (!sb) return null;
+  const { data, error } = await sb.rpc("set_weekly_goal", { p_goal: Math.max(1, Math.min(7, Math.round(+n) || 3)) });
+  return error ? null : data;
 }
 
 /* The signed-in skater's username, for the kiss and cry, or null. */
