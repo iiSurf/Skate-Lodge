@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: your account</title>
+  <meta name="description" content="Sign in to keep your practice log and Jump Lab results on every device.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/account.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1>Your account</h1>
+      <p>Keep your practice log and Jump Lab results on every device. Skate Lodge is by invite for now.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/account" aria-current="page">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="off" hidden>
+      <h2>Accounts aren't switched on here yet</h2>
+      <p class="note">Your practice log and Jump Lab still work, kept on this phone.</p>
+    </section>
+
+    <!-- Signed out -->
+    <section class="card stack" id="out" hidden>
+      <div class="seg" role="tablist" aria-label="Sign in or sign up">
+        <button type="button" role="tab" aria-selected="true" aria-controls="form-in" id="tab-in">Sign in</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="form-up" id="tab-up">I have an invite</button>
+      </div>
+
+      <form id="form-in" class="stack" role="tabpanel" aria-labelledby="tab-in">
+        <label class="field"><span>Email</span><input type="email" id="in-email" autocomplete="email" required maxlength="254"></label>
+        <label class="field"><span>Password</span><input type="password" id="in-password" autocomplete="current-password" required maxlength="72"></label>
+        <p class="note" id="in-msg" aria-live="polite"></p>
+        <div class="cluster">
+          <button type="submit" class="btn">Sign in</button>
+          <button type="button" class="btn btn--plain btn--small" id="forgot">Forgot your password?</button>
+        </div>
+      </form>
+
+      <form id="form-up" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
+        <label class="field"><span>Invite code</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="20"></label>
+        <label class="field"><span>Email (the one the invite is for)</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
+        <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="up-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
+        <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name.</p>
+        <fieldset class="field">
+          <legend>How old are you?</legend>
+          <label class="check"><input type="radio" name="up-age" value="14-17"> 14 to 17</label>
+          <label class="check"><input type="radio" name="up-age" value="18+"> 18 and over</label>
+          <p class="note">Skate Lodge is for skaters of 14 and over. Some things, like sharing where you are with everyone, are for 18 and over only.</p>
+        </fieldset>
+        <label class="field"><span>Password</span><input type="password" id="up-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
+        <p class="note">At least 10 characters. A few words together is easy to remember and hard to guess. We check it hasn't turned up in a known data breach, without sending it anywhere.</p>
+        <label class="check"><input type="checkbox" id="up-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
+        <p class="note" id="up-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Make my account</button></div>
+      </form>
+    </section>
+
+    <!-- A new password, after a reset link -->
+    <section class="card stack" id="reset" hidden>
+      <h2>Set a new password</h2>
+      <form id="form-reset" class="stack">
+        <label class="field"><span>New password</span><input type="password" id="reset-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
+        <p class="note" id="reset-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Save the new password</button></div>
+      </form>
+    </section>
+
+    <!-- Signed in -->
+    <section class="card stack" id="in" hidden>
+      <h2 id="hello"></h2>
+      <p class="dim" id="who"></p>
+      <div class="cluster">
+        <button type="button" class="btn" id="sync">Sync now</button>
+        <span class="note" id="sync-msg" aria-live="polite"></span>
+      </div>
+      <p class="note">Your practice log and Jump Lab results (what, when, where and the numbers) are kept in your account. Clips and pictures stay on this phone.</p>
+    </section>
+
+    <section class="card stack" id="owner" hidden>
+      <h2>Invite someone</h2>
+      <form id="form-invite" class="stack">
+        <label class="field"><span>Their email</span><input type="email" id="invite-email" required maxlength="254"></label>
+        <div class="cluster"><button type="submit" class="btn btn--small">Make an invite</button></div>
+        <p class="note" id="invite-msg" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card stack" id="leave" hidden>
+      <h2>Your data</h2>
+      <div class="cluster">
+        <button type="button" class="btn btn--plain btn--small" id="download">Download everything</button>
+        <button type="button" class="btn btn--plain btn--small" id="signout">Sign out</button>
+        <button type="button" class="btn btn--plain btn--small" id="signout-all">Sign out on every device</button>
+      </div>
+      <details>
+        <summary class="btn btn--plain btn--small">Delete my account</summary>
+        <div class="stack">
+          <p>This deletes your account and everything kept in it: your profile, practice log and Jump Lab results. It can't be undone. What's kept on this phone stays until you clear it.</p>
+          <label class="field"><span>Type delete to confirm</span><input type="text" id="delete-confirm" autocomplete="off"></label>
+          <div class="cluster"><button type="button" class="btn btn--small" id="delete">Delete my account</button></div>
+          <p class="note" id="delete-msg" aria-live="polite"></p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Passwords go straight to our sign-in service (Supabase) and are never seen or kept by Skate Lodge's own server.</p>
+  </footer>
+</body>
+</html>

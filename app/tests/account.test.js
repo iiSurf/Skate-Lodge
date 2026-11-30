@@ -64,3 +64,52 @@ test("the page is given the project's address and publishable key only, and noth
   assert.deepEqual(accountsConfig({ ...env, SUPABASE_URL: "https://evil.example.com" }), { accounts: false });
   assert.throws(() => accountsConfig({ ...env, SUPABASE_PUBLISHABLE_KEY: "sb_secret_made-up" }), /not a publishable key/);
 });
+
+import { readFileSync } from "node:fs";
+import { sessionRow, entryRows, jumpRow, sessionFromRows, jumpFromRow } from "../public/js/account/sync.js";
+
+const SESSION_COLS = ["id", "date", "minutes", "note", "saved_at", "rink_id", "rink_name", "before_account"].sort();
+const ENTRY_COLS = ["session_id", "position", "skill_id", "stars", "note", "landed", "two_footed", "stepped_out", "under_rotated", "popped", "fell", "target_landed", "target_of", "target_stars"].sort();
+const JUMP_COLS = ["id", "jump", "level", "tried", "outcome", "note", "filmed_at", "rink_id", "rink_name", "fps", "rough", "turns", "turns_low", "turns_high", "clear", "share", "ms_per_frame", "saved_at", "before_account"].sort();
+
+const session = {
+  id: "s-1", date: "2026-11-29", minutes: 60, note: "good night", savedAt: "2026-11-29T20:30:00.000Z", rink: { id: "kent", name: "Kent Valley Ice Centre" },
+  entries: [
+    { skillId: "pre-free-skate.waltz-jump", tries: { landed: 3, "two-footed": 1, "stepped-out": 0, "under-rotated": 0, popped: 0, fell: 1 }, stars: 0, target: { landed: 3, of: 5 }, note: "" },
+    { skillId: "pre-free-skate.one-foot-upright-spin", tries: null, stars: 4, target: { stars: 4 }, note: "centred" },
+  ],
+};
+
+test("sync sends only the allowed fields for the practice log, and a session comes back the same", () => {
+  const row = sessionRow(session, "2026-12-01T00:00:00Z");
+  assert.deepEqual(Object.keys(row).sort(), SESSION_COLS);
+  assert.equal(row.before_account, true, "logged before the account was made: marked, so it earns nothing");
+  assert.equal(sessionRow(session, "2026-11-01T00:00:00Z").before_account, false);
+  const rows = entryRows(session);
+  for (const r of rows) assert.deepEqual(Object.keys(r).sort(), ENTRY_COLS);
+  const back = sessionFromRows(row, rows.map((r) => ({ ...r })));
+  assert.deepEqual(back, { id: session.id, date: session.date, minutes: 60, note: "good night", savedAt: session.savedAt, rink: session.rink, entries: session.entries });
+});
+
+test("sync sends a Jump Lab result as words and numbers only: never the clip, never the body points", () => {
+  const jump = {
+    id: 7, jump: "salchow", level: 1, tried: 1, outcome: "landed", note: "first!", savedAt: "2026-11-29T20:31:00.000Z", when: "2026-11-29T12:31",
+    rink: { id: "kent", name: "Kent Valley Ice Centre" }, hasClip: true,
+    measured: { fps: 60, rough: false, turns: 1.1, turnsLow: 1, turnsHigh: 2, clear: true, share: 0.28, msPerFrame: 56 },
+    points: { w: 1080, h: 1920, fps: 60, from: 0, frames: [[[0.5, 0.5, 1]]] },
+  };
+  const row = jumpRow(jump, "2026-11-01T00:00:00Z");
+  assert.deepEqual(Object.keys(row).sort(), JUMP_COLS);
+  const sent = JSON.stringify(row);
+  assert.ok(!sent.includes("frames") && !sent.includes("points") && !sent.includes("hasClip"), "no points and no clip");
+  const back = jumpFromRow({ ...row, user_id: "u" });
+  assert.equal(back.points, null);
+  assert.equal(back.hasClip, false);
+  assert.equal(back.measured.turnsHigh, 2);
+  assert.equal(back.rink.name, "Kent Valley Ice Centre");
+});
+
+test("the sync code never touches the clip store", () => {
+  const src = readFileSync(new URL("../public/js/account/sync.js", import.meta.url), "utf8");
+  assert.ok(!/getClip|"clips"|objectStore\(/.test(src), "sync.js must not read clips");
+});

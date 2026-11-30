@@ -125,6 +125,7 @@ begin
     raise exception 'TEST FAILED: a skater wrote a session for another skater';
   exception when insufficient_privilege then null;
   end;
+  if not public.am_i_owner() then raise exception 'TEST FAILED: the owner isn''t seen as the owner'; end if;
   -- The owner can make an invite.
   msg := public.make_invite('Friend@Example.com', 7);
   if msg !~ '^[A-F0-9]{12}$' then raise exception 'TEST FAILED: make_invite gave %', msg; end if;
@@ -145,6 +146,7 @@ begin
   if n <> 0 then raise exception 'TEST FAILED: one skater sees another''s jumps'; end if;
   update public.practice_sessions set note = 'changed' where id = 's1';
   delete from public.jump_results where id = 'j1';
+  if public.am_i_owner() then raise exception 'TEST FAILED: a skater is seen as the owner'; end if;
   begin
     perform public.make_invite('x@example.com');
     raise exception 'TEST FAILED: a skater who is not the owner made an invite';

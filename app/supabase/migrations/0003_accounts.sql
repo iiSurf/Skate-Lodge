@@ -166,6 +166,17 @@ begin
 end;
 $$;
 
+-- Whether the signed-in account may make invites (the account page shows the form only then).
+create function public.am_i_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.staff s where s.user_id = auth.uid() and s.role = 'owner');
+$$;
+
 -- Deleting your own account: the account goes, and every row below goes with it (each references the account with
 -- "on delete cascade").
 create function public.delete_my_account()
@@ -289,5 +300,7 @@ revoke execute on function public.check_signup(text, text, text) from public;
 grant execute on function public.check_signup(text, text, text) to anon, authenticated;
 revoke execute on function public.make_invite(text, integer) from public, anon;
 grant execute on function public.make_invite(text, integer) to authenticated;
+revoke execute on function public.am_i_owner() from public, anon;
+grant execute on function public.am_i_owner() to authenticated;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
