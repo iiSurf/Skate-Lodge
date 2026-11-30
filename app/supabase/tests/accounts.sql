@@ -223,7 +223,7 @@ do $$
 begin
   begin
     insert into public.jump_results (id, jump, level, tried, outcome, saved_at, points)
-      values ('j3', 'toe-loop', 1, 1, 'landed', now(), jsonb_build_object('frames', (select jsonb_agg(null) from generate_series(1, 600))));
+      values ('j3', 'toe-loop', 1, 1, 'landed', now(), jsonb_build_object('frames', (select jsonb_agg(null::integer) from generate_series(1, 600))));
     raise exception 'TEST FAILED: 600 frames of points were kept';
   exception when check_violation then null;
   end;
