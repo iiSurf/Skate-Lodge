@@ -61,6 +61,36 @@ jobs:
               exit 1
             fi
           done
+      # The real project has 0001 and 0002 from phase 1 and gets 0003 to 0010 pasted as one piece. Run it that way on a
+      # fresh database, then the readiness check the owner runs (supabase/checks/ready.sql): every row true but the
+      # scheduler's, which plain Postgres doesn't have. Then the same paste with an error at its end must keep nothing.
+      - name: The real project's paste works as one piece, and keeps nothing if it fails
+        run: |
+          the_paste() { cat supabase/migrations/00{03,04,05,06,07,08,09,10}_*.sql; }
+          for db in golive golive_fail; do
+            psql -v ON_ERROR_STOP=1 -q -c "create database $db"
+            # The roles are shared by every database here, and were made by the step above.
+            grep -v '^create role' supabase/tests/stub_supabase.sql | psql -d "$db" -v ON_ERROR_STOP=1 -q -f -
+            psql -d "$db" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_rink_schedules.sql -f supabase/migrations/0002_seed_rinks.sql
+          done
+          if ! the_paste | psql -d golive --single-transaction -v ON_ERROR_STOP=1 -q -f - 2> err.txt; then
+            cat err.txt
+            echo "::error title=SQL (the real project's paste)::$( (grep -m1 'ERROR' err.txt; tail -n 3 err.txt) | tr '\n' ' ' | sed 's/%/%25/g')"
+            exit 1
+          fi
+          psql -d golive -v ON_ERROR_STOP=1 -q -A -t -F ' | ' -f supabase/checks/ready.sql | tee ready.txt
+          if [ "$(grep -c ' | t$' ready.txt)" != 8 ] || ! grep -q '^Old check-ins cleared every 10 minutes | f$' ready.txt; then
+            echo "::error title=SQL (readiness check)::expected 8 rows true and only the scheduler's false: $(tr '\n' ';' < ready.txt)"
+            exit 1
+          fi
+          if { the_paste; echo 'select 1/0;'; } | psql -d golive_fail --single-transaction -v ON_ERROR_STOP=1 -q -f - 2> /dev/null; then
+            echo "::error title=SQL (the real project's paste)::the paste with an error at its end didn't fail"
+            exit 1
+          fi
+          if [ "$(psql -d golive_fail -A -t -c "select to_regclass('public.profiles') is null and to_regclass('public.office_logs') is null")" != t ]; then
+            echo "::error title=SQL (the real project's paste)::a failed paste kept part of itself"
+            exit 1
+          fi
       - name: Several check-ins at the same moment count once
         run: |
           claims='{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated","aal":"aal2"}'

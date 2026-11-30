@@ -1,0 +1,53 @@
+-- Is a Supabase project ready for the live site's accounts (phase 3)? Paste this into the project's SQL Editor after
+-- the migrations. Every row should say true. It only reads: the one thing it makes is a helper that lasts as long as
+-- the editor's connection. CI runs it after the migrations too, where only the last row is false (CI's plain Postgres
+-- has no scheduler).
+
+-- Runs a count and gives null instead of an error when something it counts isn't there yet, so one missing piece shows
+-- as false on its own row instead of stopping the whole check.
+create or replace function pg_temp.n(q text) returns bigint language plpgsql as $$
+declare r bigint;
+begin
+  execute q into r;
+  return r;
+exception when others then
+  return null;
+end;
+$$;
+
+select what, coalesce(ok, false) as ok from (values
+  (1, 'The 12 rinks, each with its location',
+    pg_temp.n('select count(*) from public.rinks where lat is not null and lng is not null') = 12),
+  (2, 'Accounts: profiles, invites and the owner list',
+    to_regclass('public.profiles') is not null and to_regclass('public.invites') is not null and to_regclass('public.staff') is not null),
+  (3, 'Sign-ups closed: an invite is needed',
+    pg_temp.n('select count(*) from public.kill_switches where name = ''signups'' and not enabled') = 1),
+  (4, 'Every account table needs two-step sign-in',
+    pg_temp.n($q$
+      select count(*) from pg_catalog.pg_policies p
+      where p.schemaname = 'public' and p.permissive = 'PERMISSIVE'
+        and (p.tablename = 'profiles' or exists (select 1 from information_schema.columns c
+              where c.table_schema = 'public' and c.table_name = p.tablename and c.column_name = 'user_id'))
+        and not exists (select 1 from pg_catalog.pg_policies r
+              where r.schemaname = 'public' and r.tablename = p.tablename and r.permissive = 'RESTRICTIVE')
+    $q$) = 0
+    and pg_temp.n('select count(*) from pg_catalog.pg_policies where schemaname = ''public'' and permissive = ''RESTRICTIVE''') >= 10),
+  (5, 'Every table has its rules switched on',
+    pg_temp.n('select count(*) from public.tables_without_rules()') = 0),
+  (6, 'Check-in, passport, XP, reports, off-ice, badges, inbox and looks',
+    to_regprocedure('public.check_in(text)') is not null
+    and to_regprocedure('public.my_progress(text)') is not null
+    and to_regprocedure('public.report_session(text,text,text)') is not null
+    and to_regprocedure('public.log_off_ice(date,text,integer)') is not null
+    and to_regprocedure('public.my_badges()') is not null
+    and to_regprocedure('public.my_inbox()') is not null
+    and to_regprocedure('public.set_look(text,text)') is not null),
+  (7, 'The level road: 19 rewards',
+    pg_temp.n('select count(*) from public.level_rewards') = 19),
+  (8, 'Visitors may read report counts, never anyone''s progress',
+    pg_temp.n($q$select count(*) where has_function_privilege('anon', 'public.rink_reports()', 'execute')
+      and not has_function_privilege('anon', 'public.my_progress(text)', 'execute')$q$) = 1),
+  (9, 'Old check-ins cleared every 10 minutes',
+    pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-checkins'' and active') = 1)
+) as t(n, what, ok)
+order by n;
