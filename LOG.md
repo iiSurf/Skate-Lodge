@@ -926,3 +926,41 @@ Checked on the simulated iPhone: the celebration fills the screen edge to edge, 
 Not verified: the owner's approval of this look (asked); saving the new-shape animation as a video on the simulator (the earlier shape recorded fine).
 
 The owner approved the full-screen celebration ("Approve and ship"), recorded under Decided. `main` caught up with `phase-2` (a plain fast-forward from 630c495 to e6cb2ac). This change only redraws the card and lays out the screen; it adds no new data, address or permission, so the earlier security review still covers it. Checked on the live site: the three pages and the new card and style files answer 200; `/api/refresh` without its secret still answers 401; in the in-app browser at iPhone size, a celebration filled the screen (440 by 956), drew a phone-shaped card (1080 by 2347) that fits above the controls, turned the page navy, and on closing put the page and its theme colour back; no console errors.
+
+## 2026-11-29 (Sunday, evening): phase 3 starts, accounts first
+
+The owner said "Start Phase 3". Branch `phase-3`, from `phase-2`.
+
+### What Supabase's own pages say (read 2026-11-29)
+
+- The signed-in user's token goes in `Authorization: Bearer`, the publishable key in `apikey` (guides/auth/jwts).
+- "Leaked password protection is available on the Pro Plan and above": not on our free plan, so `SECURITY.md`'s "passwords known from past breaches are refused" needs our own check (below).
+- The built-in email reaches only the project's team members, 2 an hour. That covers the owner's own account. Invitations by email from the admin API need a real mail server.
+- "Allow new users to sign up" can be switched off, after which only existing users sign in. The "Before User Created" hook can refuse a sign-up, Google included, but is marked Beta, and its plan isn't stated.
+- Default limits: 30 sign-ups or sign-ins per 5 minutes per address, one confirmation or reset email per user per minute, 150 token requests per 5 minutes.
+- MFA (an authenticator app) exists; whether it's on the free plan isn't stated. It is needed for coaches in phase 4.
+- `signOut({ scope: 'global' })` ends every session on the server; an access token can't be revoked before it runs out (an hour by default, from memory).
+- Not covered by the pages read: whether deleting a user removes their rows in other tables (it does with `ON DELETE CASCADE` to `auth.users`, from memory), and whether new projects sign tokens with asymmetric keys.
+
+### Plan (phase 3, first part: accounts and sync)
+
+- **How the page talks to Supabase.** `SECURITY.md` says "Passwords are handled by Supabase's sign-in service. Our code never sees, stores, or logs one." So the page sends a password straight to Supabase's sign-in service, never through our server. That needs two things the owner decides: Supabase's official browser library (`@supabase/supabase-js`, MIT licence), served from our own site with a pinned hash like the tracking files; and the security policy's `connect-src` widened from our site only to our site and our Supabase project's address. Everything a skater reads or writes then goes to Supabase with their own token, and the database's rules decide.
+- **Invite only, enforced in the database.** Sign-ups stay switched on at Supabase, because the confirmation email needs them, but a check on new accounts (a trigger on `auth.users`, which works on the free plan; the hook as a second guard if it's offered) refuses any email without a single-use invite, Google included. Invites are made by the owner (a page only the owner's account can use) and are used once, run out after a set time, and name the email they're for.
+- **Signing up:** invite code, email, password (10 or more characters, no forced symbols), username, and the one age question (14 to 17, or 18 and over). The username rules (length, letters and numbers, no "admin", "coach", "staff" or "skatelodge", no look-alike of an existing name, a word list) are checked in the database, not only on the page. The email must be confirmed before the account works.
+- **Breached passwords without Supabase's paid check:** the page works out the password's SHA-1 itself and sends only the first 5 characters of it to our server, which asks the public Pwned Passwords service for every breached password starting with those 5 (the "range" method, built so the password and its full fingerprint never leave the phone). The page compares the rest and refuses a match. Our server never sees the password. The fetch goes through the safe fetcher, and gets the separate review fetching needs.
+- **Sync, an allowlist:** the practice log (plan, sessions, outcomes, targets, notes, rinks) and Jump Lab's results as numbers (jump, level, outcome, when, rink, the turn range, the frame rate, and the body points for the ghost and the card). Clips, milestone pictures and anything else stay on the phone, in stores the sync code can't read, with a test that proves it.
+- **Moving in:** what was logged before signing up moves into the account through the same cleaning as a restored backup, marked as logged before the account, and earns nothing (Decided).
+- **Leaving:** sign out, sign out everywhere, download everything (one file), delete my account (rows removed with the account), and a plain privacy page saying what is kept, where, and for how long.
+- Access tests for each new table: a stranger, another skater, and the owner each try to read and change everything, and each wrong one is refused.
+- **Later in phase 3:** check-in (needs the owner's yes to the check-in rule; default yes), the passport and stamps (a drawing first), XP and levels worked out in the database, the kiss and cry, the bell, installing to the Home Screen. Google sign-in waits for a Google Cloud project (paused with the calendars).
+
+### What could a stranger do with this?
+
+- **Sign up without an invite?** Not even by calling Supabase directly with the public key: the database refuses the new account. An invite is used once, runs out, and is tied to one email.
+- **Read or change someone else's log or jumps?** Every table starts closed, and each row can be read and written only by the account it belongs to. The access tests try it as a stranger and as another skater.
+- **Guess passwords or find out who has an account?** Supabase limits sign-in tries per address, and the page gives the same message for a wrong email and a wrong password, and for "check your email" whether or not the address has an account.
+- **Learn a password from our server or its logs?** Our server never receives a password. The breach check sends 5 characters of a fingerprint, which matches hundreds of passwords.
+- **Steal a signed-in session through the page?** Only by running script on our page, which the security policy blocks (scripts only from our site, nothing inline, no `eval`). The widened policy adds only our own Supabase project's address.
+- **Pretend to be staff with a username?** The database refuses reserved names and look-alikes.
+- **Find a skater who is 14 to 17?** Nothing in this part shows anyone to anyone else: no profiles, lists or search yet. The age answer is kept for the rules that come in phase 4 (friends, the map).
+- **Get XP or stamps by sending numbers?** Nothing in this part awards anything; when it does, the database works it out, and moved-in history earns nothing.
