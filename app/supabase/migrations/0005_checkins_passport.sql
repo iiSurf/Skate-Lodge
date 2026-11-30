@@ -20,7 +20,8 @@ create table public.checkins (
   user_id uuid not null references auth.users on delete cascade,
   rink_id text not null references public.rinks on delete cascade,
   at timestamptz not null default now(),
-  primary key (user_id, at)
+  -- One per rink: an older one is deleted before a new one can go in, so two at once can't both count.
+  primary key (user_id, rink_id)
 );
 create index checkins_at on public.checkins (at);
 
@@ -71,6 +72,8 @@ begin
   if uid is null or not public.account_ready() then
     raise exception 'Sign in with your code first.' using errcode = '42501';
   end if;
+  -- One check-in at a time per skater, so sending several at once can't get past the limits below.
+  perform pg_advisory_xact_lock(hashtextextended('check_in:' || uid::text, 0));
   select k.id, k.name, k.time_zone into r from public.rinks k where k.id = left(coalesce(p_rink, ''), 40);
   if not found then
     return jsonb_build_object('ok', false, 'why', 'That rink isn''t on the list.');
