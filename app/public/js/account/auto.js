@@ -108,3 +108,20 @@ export async function myName() {
   const { data } = await sb.from("profiles").select("username").eq("id", auth.user.id).maybeSingle();
   return data ? { username: data.username } : null;
 }
+
+/* Whether the server will take a session report at this rink now (checked in there, not yet reported). */
+export async function canReport(rinkId) {
+  const sb = await readyClient();
+  if (!sb || !rinkId) return false;
+  const { data, error } = await sb.rpc("can_report", { p_rink: String(rinkId).slice(0, 40) });
+  return !error && data === true;
+}
+
+/* Sends a session report once the session has reached the account. Resolves to the server's answer, or null. */
+export async function reportSession(sessionId, busy, ice) {
+  const sb = await readyClient();
+  if (!sb) return null;
+  await autoSync();
+  const { data, error } = await sb.rpc("report_session", { p_session: String(sessionId).slice(0, 80), p_busy: busy, p_ice: ice });
+  return error ? null : data;
+}

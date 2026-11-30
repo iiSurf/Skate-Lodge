@@ -47,6 +47,9 @@ export function fileStore(fileUrl) {
     async rinks() {
       return SEED.rinks;
     },
+    async reports() {
+      return [];
+    },
     async sources() {
       return SEED.sources.filter((s) => s.approved);
     },
@@ -119,6 +122,12 @@ export function supabaseStore(env) {
         const seed = SEED.rinks.find((x) => x.id === r.id);
         return seed && Number.isFinite(seed.lat) ? { ...r, lat: seed.lat, lng: seed.lng } : r;
       });
+    },
+    /* Skaters' session reports, as the public summary only (rink_reports: from 5 reports up, no skater in them). */
+    async reports() {
+      const rows = await call("/rpc/rink_reports", { key: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable"), method: "POST", body: {} });
+      return (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.rink_id === "string" && r.dow >= 1 && r.dow <= 7 && ["morning", "afternoon", "evening"].includes(r.part))
+        .map((r) => ({ rinkId: r.rink_id, dow: r.dow, part: r.part, reports: r.reports, busy: ["quiet", "busy", "packed"].includes(r.busy) ? r.busy : null, ice: ["fresh", "fine", "rough"].includes(r.ice) ? r.ice : null }));
     },
     async sources() {
       /* The job's own view: approved sources, read with the secret key so terms_checked is included. */

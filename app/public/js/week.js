@@ -4,6 +4,7 @@
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
 import { KINDS, kindName, fmtRange, toMin, buildIcs } from "./ice.js";
 import { joinBlocks } from "./schedule.js";
+import { sayFor, reportFor, linesForRink } from "./reports.js";
 
 const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "" };
 const PICKS = "skatelodge.picks.v1";
@@ -84,6 +85,7 @@ function sessionCard(s, ctx) {
       ${s.parts && s.parts.length > 1 ? html`<span class="slots">${s.parts.length} slots of ${Math.round(toMin(s.parts[0].end) - toMin(s.parts[0].start))} minutes, back to back</span>` : ""}
       <span class="from ${stale ? "is-stale" : ""}">From ${rink.schedule_page ? html`<a href="${rink.schedule_page}" target="_blank" rel="noopener noreferrer">${src ? src.label : "the rink's calendar"}</a>` : src ? src.label : "the rink's calendar"}${check.lastOk ? html`, checked ${ago(check.lastOk)}` : ""}${stale ? ". It may be out of date." : ""}</span>
       ${over ? html`<span class="from">Finished for today</span>` : ""}
+      ${sayFor(reportFor(ctx.reports, s.rinkId, s.date, s.start)) ? html`<span class="said">${sayFor(reportFor(ctx.reports, s.rinkId, s.date, s.start))}</span>` : ""}
     </div>
     <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
     ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
@@ -119,7 +121,7 @@ function render() {
   const withSessions = new Set(d.sessions.map((s) => s.rinkId));
   const kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id));
   const rinksHere = d.rinks.filter((r) => withSessions.has(r.id));
-  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes };
+  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, reports: d.reports || [] };
 
   const days = [];
   for (let i = 0; i < 7; i++) {
@@ -159,6 +161,7 @@ function render() {
       <div class="others">${others.map((r) => html`<article class="other" data-rk="${r.color || ""}">
         <span class="name"><i class="dot" data-rk="${r.color || ""}"></i>${r.name}</span>
         <span class="note">${r.city}${r.note ? html` · ${r.note}` : ""}</span>
+        ${linesForRink(d.reports, r.id).map((line) => html`<span class="said">Skaters say: ${line}</span>`)}
         <div class="cluster">
           ${r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer">Schedule on ${new URL(r.schedule_page).hostname.replace(/^www\./, "")}</a>` : ""}
           ${r.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(r.address)}" target="_blank" rel="noopener noreferrer">Directions</a>` : ""}

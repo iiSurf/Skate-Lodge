@@ -45,3 +45,8 @@ export function breakdown(parts) {
   if (parts.firsts > 0) rows.push([p(parts.firsts, "first landed jump", "first landed jumps"), 50 * parts.firsts]);
   return rows;
 }
+
+/* Added after the check-in bonus, so it's shown on its own line below it. */
+export function afterBonus(parts) {
+  return parts?.reported ? [["Session report", 5]] : [];
+}

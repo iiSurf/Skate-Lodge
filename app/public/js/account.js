@@ -12,7 +12,7 @@ import { autoSync } from "./account/auto.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "leave"];
+const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave"];
 
 /* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
 let recovering = false;
@@ -247,6 +247,8 @@ async function signedIn(user, profile) {
   showLastSync(user.id);
   show("in");
   show("leave");
+  /* The Home Screen note, unless it's already open from the Home Screen. */
+  show("install", !(navigator.standalone || matchMedia("(display-mode: standalone)").matches));
   /* The invite form shows only for the owner; the database refuses anyone else anyway. */
   const { data: owner } = await sb.rpc("am_i_owner");
   show("owner", owner === true);

@@ -3,7 +3,7 @@
    design/kiss-and-cry.html). The lines come from the phone's own log at once; the XP comes from the database. A tap shows
    everything at once; with Reduce Motion, everything is simply there. Then a new level, if there is one. */
 
-import { levelFrom, breakdown } from "./xp.js";
+import { levelFrom, breakdown, afterBonus } from "./xp.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -174,6 +174,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       const lines = breakdown(s.parts);
       for (const [label, n] of lines) parts.append(el("span", null, label), el("b", null, String(n)));
       if (s.parts?.checked_in) parts.append(el("span", "times", "Checked in at the rink"), el("b", "times", "× 1.5"));
+      for (const [label, n] of afterBonus(s.parts)) parts.append(el("span", null, label), el("b", null, String(n)));
       why.textContent = !s.eligible
         ? "This session is from before your account, or reached it more than 2 days later, so it earns no XP."
         : s.capped ? `Today's limit is ${p.cap} XP, so this session added ${xpTarget}.`

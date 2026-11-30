@@ -7,7 +7,7 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumps } from "./jump/history.js";
-import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName } from "./account/auto.js";
+import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 
@@ -312,12 +312,45 @@ $("log-save").addEventListener("click", async () => {
   const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const numbers = sessionNumbers(session, log.sessions.filter((x) => x.id !== session.id));
   const pbName = numbers.pb ? (skill(numbers.pb.skillId)?.name || numbers.pb.skillId).split(" (")[0] : null;
-  const progress = myProgress(session.id), who = myName();
+  /* A session report first (if the skater chose both answers), so its 5 XP are on the scoreboard. */
+  const answer = reportAnswer();
+  const progress = (async () => {
+    if (answer) await reportSession(session.id, answer.busy, answer.ice);
+    return myProgress(session.id);
+  })();
+  const who = myName();
+  resetReport();
   await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who, pbName, progress });
   syncSoon({ onChanged: reloadFromStore });
   showProgress();
   for (const f of firsts) await celebrateFirst(f, session, jumps);
 });
+
+/* ---------- the session report: two taps, only when checked in at this rink ---------- */
+
+for (const id of ["rp-busy", "rp-ice"]) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    for (const x of $(id).querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b && on));
+  });
+}
+const picked = (id) => $(id).querySelector('button[aria-pressed="true"]')?.dataset.v || null;
+function reportAnswer() {
+  if ($("report").hidden) return null;
+  const busy = picked("rp-busy"), ice = picked("rp-ice");
+  return busy && ice ? { busy, ice } : null;
+}
+function resetReport() {
+  for (const b of $("report").querySelectorAll("button")) b.setAttribute("aria-pressed", "false");
+  showReport();
+}
+async function showReport() {
+  const v = $("log-rink").value;
+  $("report").hidden = !(v && v !== "other" && (await canReport(v)));
+}
+$("log-rink").addEventListener("change", showReport);
 
 /* ---------- your level and this week (signed in only) ---------- */
 
@@ -353,6 +386,7 @@ $("lv-goal").addEventListener("change", async () => {
   if (r.from_week > (p_week || "")) $("lv-last").textContent = `Your goal of ${r.goal} starts next week. ${$("lv-last").textContent}`;
 });
 showProgress();
+setTimeout(showReport, 300);
 
 /* A first in the practice log: a jump's first landed try, or a skill's first "Solid". */
 async function celebrateFirst({ kind, entry }, session, jumps) {
