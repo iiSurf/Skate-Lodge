@@ -349,6 +349,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### The game
 
+- (the agent, 2026-11-29, LOG.md "plan for XP, levels, the streak and the kiss and cry") XP worked out by the server from the skater's own synced sessions, check-ins and Jump Lab results: a session 20; 1 a minute on the ice (up to 120); 5 a skill practiced; 10 a target met; 10 a personal best; 25 a skill newly Solid; a session on a day checked in at that rink earns × 1.5; a new rink stamp 40; a Jump Lab result 5; a first landed jump 50; the weekly goal ring met 30. A daily ceiling of 300. Levels cost 100 + 50 × (n − 1), as in MySkate.
+- (the agent, 2026-11-29) Nothing logged before the account earns, by the server's clock: a session earns only if its day is on or after the account's first day and it reached the server within 2 days of that day.
+- (the agent, 2026-11-29) The weekly streak: the skater sets the goal ring (sessions a week; rest and off-ice count); 2 freezes, used by themselves on a missed week, one earned back every 4 weeks.
+
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
 - A buddy arrives frozen in an ice cube that thaws with minutes on the ice, so it is not a copy of an egg.
 - An album with empty outlines for the buddies not yet found.

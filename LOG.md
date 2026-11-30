@@ -1147,3 +1147,36 @@ The owner answered the open question: don't limit visits to one a day, because s
 The 4-hour rule from earlier tonight would have counted back-to-back sessions once too, so `0006_visits_per_session.sql` replaces `check_in`: the same rink counts again once 45 minutes have passed since the last check-in there, and the limit is 3 different rinks in 4 hours, so more sessions at one rink are never refused. Only the latest check-in per rink is kept (the rink and the time, about 4 hours). The 45 minutes and the 3 rinks are the agent's numbers, under Suggested, for the owner to change if real sessions don't fit. The page's "already checked in" message and the privacy page say the same.
 
 The owner said both steps were done (0005 in the testing project, and signing in), but the simulated iPhone showed no one signed in, so the sign-in was probably in another browser. Asked again.
+
+## 2026-11-29 (Sunday, late night): 0006 in the testing project; what's tried and what isn't
+
+The owner ran `0006_visits_per_session.sql` in the testing project. They won't put their real account into the simulator (a fair line: the simulator is the agent's to drive), and signing in worked for them on the Mac.
+
+So, for check-in and the passport:
+- **Tried:** the database rules, in CI on a real Postgres (who may check in, the 45-minute session rule, the 3-rink limit, the 100 km/h rule, eight check-ins at once, deleting the account); the signed-out page on the simulated iPhone; the look and every interaction of the approved drawing on the simulated iPhone, Reduce Motion included; the code by its separate review.
+- **Not tried:** the signed-in passport page, a real check-in, a stamp landing from a real check-in, and the practice log's rink being set by it, on any screen. A real check-in needs a phone at a real rink. The branch has a Vercel preview (`skate-lodge-git-phase-3-iisurf.vercel.app`), protected by Vercel's own sign-in, so only the owner can open it; whether it's connected to the testing project depends on Doppler's `stg` config, which the agent hasn't read.
+- **Not confirmed:** that pg_cron scheduled the clean-up in the testing project (the owner was asked to run `select jobname, schedule from cron.job;`).
+- A way to test signed in without a real account, if wanted later: a made-up test account on the testing project, made by the owner in Supabase (Authentication, Users, Add user, with Auto Confirm), used only in the simulator.
+
+## 2026-11-29 (Sunday, late night): plan for XP, levels, the streak and the kiss and cry
+
+The owner: "Lets move on to next step". The rest of phase 3 is the game: XP and levels worked out by the server, the weekly streak, and the kiss and cry (Decided: "Saving a session ends with a scoreboard that reveals the numbers one at a time ... the way scores come up after a program. A longer sheet at the end of each week").
+
+### Plan (numbers are the agent's, under Suggested, for the owner's yes)
+
+- **The server decides XP.** A database function replays the skater's own synced sessions, check-ins and Jump Lab results and returns the total, the level, and each session's breakdown. Nothing is stored that the phone could change; the phone only shows it. Starting from MySkate's rules (`../MySkate/js/xp.js`, read only), with more ways to earn:
+  - a session logged 20; minutes on the ice 1 each (up to 120); each skill practiced 5; a target from tonight's plan met 10; a personal best 10; a skill newly Solid 25;
+  - checked in at the rink that day: the session's XP × 1.5 (the server saw it); a new rink stamp 40;
+  - a Jump Lab result saved 5; a first landed jump 50;
+  - the weekly goal ring met (the skater's own number of sessions; rest and off-ice count) 30, with a freeze used by itself on a missed week (2 freezes, one earned back every 4 weeks).
+  - **A daily ceiling of 300 XP.** Nothing logged before the account was made earns, by the server's clock: a session earns only if its day is on or after the account's first day and it reached the server within 2 days of that day (so old sessions can't be typed in later for XP).
+  - Levels: level n to n+1 costs 100 + 50 × (n − 1), as in MySkate.
+- **The kiss and cry:** after saving a session, a full-screen scoreboard reveals one line at a time: time on the ice, skills practiced, jumps landed, targets met, a personal best, the check-in stamp, then the XP counting up with its breakdown, and the level bar filling. Reduce Motion: everything is simply there. A tap shows it all at once. Offline: the numbers show, and the XP comes when the phone is back online.
+- **The week sheet:** a longer scoreboard at the end of each week (sessions, minutes, the goal ring, XP, the best moment).
+- **A drawing first** (`design/kiss-and-cry.html`), as for every look.
+
+### What could a stranger do with this?
+
+- **Give themselves XP?** Only by logging sessions in their own account, which is self-reported by nature: the daily ceiling caps it, old sessions can't be backfilled, and a check-in (which the server times) is what's worth more. Later, a coach's confirmation will be too (Decided).
+- **See someone else's XP or level?** Not in this part: no leaderboards, no friends yet. XP is worked out only for the signed-in skater, behind two-step sign-in.
+- **Learn where or when someone skated from the kiss and cry?** It shows the skater their own session only. The week sheet shows counts, not places.
