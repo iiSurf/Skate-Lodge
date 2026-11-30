@@ -1379,3 +1379,11 @@ Checked on the live site and the real project from outside, as a visitor, with o
 Not checked from outside (the owner's report, Parts 1 to 5): the password rules, two-step sign-in being on, the redirect address, and the clean-up schedule. They show when the owner signs up: the confirmation link must land on `/account`, and the two-step setup must appear.
 
 Next: the owner makes an invite in the SQL Editor, signs up, sets up two-step sign-in, chooses a username, and becomes the owner (one row in `staff`).
+
+## 2026-11-30 (Monday): the owner's account on the live site
+
+The owner made an invite in the real project's SQL Editor and signed up on the live site. The first try was refused ("This invite doesn't match that email, has been used, or has run out."): the SQL Editor's results grid had cut the code to fit its column, showing 10 of its 12 characters. The page stopped at the invite check, so no account was made and the invite stayed unused. A read-only check that answers in a sentence (the code inside a sentence, which the grid didn't cut) showed the full code, and the sign-up worked. Lesson for any later steps: print a code inside a sentence, never as a bare column. Invites made later from the account page show the code as plain text.
+
+The owner is fully signed in, which also checks what couldn't be seen from outside: the real project's confirmation link lands on the live `/account`, and two-step sign-in (an authenticator app) is on and works there.
+
+Still to do by the owner: sign in on the iPhone (Part 3) and the one row in `staff` that makes the owner (Part 4).
