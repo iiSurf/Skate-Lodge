@@ -1,17 +1,23 @@
--- Tries to break the accounts rules in a real Postgres (CI runs it after the migrations and stub_supabase.sql).
+-- Tries to break the accounts rules in a real Postgres (CI runs it after every migration and stub_supabase.sql).
 -- Every check either passes quietly or stops the run with "TEST FAILED: ...". Made-up emails and names only.
 \set ON_ERROR_STOP 1
 
 -- Act as a signed-in user (or, with null, as a visitor with the public key).
--- aal: 'aal2' after two-step sign-in, 'aal1' with the password only.
-create function pg_temp.act_as(uid uuid, aal text default 'aal2') returns void language plpgsql as $$
+-- aal: 'aal2' after two-step sign-in, 'aal1' with the password only. code_ago: seconds since the authenticator code was
+-- given (null: not listed in the token's "amr").
+create function pg_temp.act_as(uid uuid, aal text default 'aal2', code_ago integer default null) returns void language plpgsql as $$
 begin
   if uid is null then
     perform set_config('role', 'anon', false);
     perform set_config('request.jwt.claims', '{"role":"anon"}', false);
   else
     perform set_config('role', 'authenticated', false);
-    perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text, false);
+    perform set_config('request.jwt.claims', json_build_object(
+      'sub', uid, 'role', 'authenticated', 'aal', aal,
+      'amr', case when code_ago is null then json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now())::bigint - 60))
+                  else json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now())::bigint - 900),
+                                        json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint - code_ago)) end
+    )::text, false);
   end if;
 end;
 $$;
@@ -26,79 +32,120 @@ exception when others then
 end;
 $$;
 
+-- ---------- sign-ups switched off (as they start): an invite is needed ----------
 do $$
 declare msg text;
 begin
-  -- No invite at all: refused.
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000001', 'stranger@example.com', '{"username":"stranger","age_band":"18+"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000001', 'stranger@example.com', '{}');
   if msg is null or msg !~ 'aren''t open yet' then raise exception 'TEST FAILED: with sign-ups off, a sign-up without an invite went in (%)', msg; end if;
 
-  -- An invite for a different email: refused.
   insert into public.invites (code, email) values ('AAAAAAAAAAA1', 'skater.one@example.com');
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000002', 'someone.else@example.com', '{"invite":"AAAAAAAAAAA1","username":"someone","age_band":"18+"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000002', 'someone.else@example.com', '{"invite":"AAAAAAAAAAA1"}');
   if msg is null then raise exception 'TEST FAILED: an invite worked for the wrong email'; end if;
-
-  -- A Google-style sign-up (no invite in it) for an invited email: refused.
   msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000003', 'skater.one@example.com', '{"full_name":"Made Up"}');
   if msg is null then raise exception 'TEST FAILED: a sign-up with no invite code went in'; end if;
-
-  -- Reserved, look-alike and blocked names, and a bad age answer: refused, and the invite stays unused.
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000004', 'skater.one@example.com', '{"invite":"AAAAAAAAAAA1","username":"c0ach_amy","age_band":"18+"}');
-  if msg is null or msg !~ 'kept for Skate Lodge' then raise exception 'TEST FAILED: a staff look-alike name went in (%)', msg; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000004', 'skater.one@example.com', '{"invite":"AAAAAAAAAAA1","username":"skatelodge_help","age_band":"18+"}');
-  if msg is null then raise exception 'TEST FAILED: a "skatelodge" name went in'; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000004', 'skater.one@example.com', '{"invite":"AAAAAAAAAAA1","username":"Bad Name!","age_band":"18+"}');
-  if msg is null then raise exception 'TEST FAILED: a name with spaces went in'; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000004', 'skater.one@example.com', '{"invite":"AAAAAAAAAAA1","username":"ice_fan","age_band":"12"}');
-  if msg is null then raise exception 'TEST FAILED: an age answer outside the two choices went in'; end if;
   if (select used_at from public.invites where code = 'AAAAAAAAAAA1') is not null then raise exception 'TEST FAILED: a refused sign-up used up the invite'; end if;
 
-  -- The right invite, email, name and age: in, with a profile, and the invite used up.
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000a', 'skater.one@example.com', '{"invite":"aaaaaaaaaaa1","username":"ice_fan","age_band":"18+"}');
+  -- The right invite and email: in, the invite used up, and no profile yet (that comes after two-step sign-in), whatever
+  -- username or age the sign-up carried.
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000a', 'skater.one@example.com', '{"invite":"aaaaaaaaaaa1","username":"admin","age_band":"18+"}');
   if msg is not null then raise exception 'TEST FAILED: a good sign-up was refused: %', msg; end if;
-  if not exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-00000000000a' and username = 'ice_fan' and age_band = '18+') then
-    raise exception 'TEST FAILED: no profile was made';
-  end if;
   if (select used_by from public.invites where code = 'AAAAAAAAAAA1') <> '00000000-0000-0000-0000-00000000000a' then raise exception 'TEST FAILED: the invite was not used up'; end if;
+  if exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-00000000000a') then raise exception 'TEST FAILED: a profile was made from the sign-up''s own words'; end if;
 
-  -- The same invite again: refused.
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000005', 'skater.one@example.com', '{"invite":"AAAAAAAAAAA1","username":"ice_fan2","age_band":"18+"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000005', 'skater.one@example.com', '{"invite":"AAAAAAAAAAA1"}');
   if msg is null then raise exception 'TEST FAILED: an invite was used twice'; end if;
 
-  -- A second skater, 14 to 17, with a name that looks like the first one's: refused; then a different name works.
-  insert into public.invites (code, email) values ('BBBBBBBBBBB2', 'skater.two@example.com');
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000b', 'skater.two@example.com', '{"invite":"BBBBBBBBBBB2","username":"1ce_fan","age_band":"14-17"}');
-  if msg is null or msg !~ 'looks just like' then raise exception 'TEST FAILED: a look-alike of a taken name went in (%)', msg; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000b', 'skater.two@example.com', '{"invite":"BBBBBBBBBBB2","username":"spin_queen","age_band":"14-17"}');
-  if msg is not null then raise exception 'TEST FAILED: the second skater was refused: %', msg; end if;
-
-  -- An invite that has run out: refused.
   insert into public.invites (code, email, expires_at) values ('CCCCCCCCCCC3', 'late@example.com', now() - interval '1 day');
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000006', 'late@example.com', '{"invite":"CCCCCCCCCCC3","username":"late_one","age_band":"18+"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000006', 'late@example.com', '{"invite":"CCCCCCCCCCC3"}');
   if msg is null then raise exception 'TEST FAILED: an expired invite worked'; end if;
 end;
 $$;
 
--- Sign-ups switched on: anyone with an allowed name and age answer gets in, with no invite; a Google-style sign-up (no
--- username) is still refused; and an invite code given with the wrong email isn't used up.
+-- ---------- sign-ups switched on: an email is all it takes ----------
 update public.kill_switches set enabled = true where name = 'signups';
 do $$
 declare msg text;
 begin
   insert into public.invites (code, email) values ('DDDDDDDDDDD4', 'invited@example.com');
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000c', 'open@example.com', '{"invite":"DDDDDDDDDDD4","username":"open_door","age_band":"18+"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000b', 'skater.two@example.com', '{"invite":"DDDDDDDDDDD4"}');
   if msg is not null then raise exception 'TEST FAILED: with sign-ups on, a good sign-up was refused: %', msg; end if;
   if (select used_at from public.invites where code = 'DDDDDDDDDDD4') is not null then raise exception 'TEST FAILED: someone else''s invite was used up'; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000007', 'google@example.com', '{"full_name":"Made Up"}');
-  if msg is null then raise exception 'TEST FAILED: with sign-ups on, a sign-up with no username went in'; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000008', 'young@example.com', '{"username":"too_young","age_band":"13"}');
-  if msg is null then raise exception 'TEST FAILED: with sign-ups on, an age answer outside the two choices went in'; end if;
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000c', 'skater.three@example.com', '{}');
+  if msg is not null then raise exception 'TEST FAILED: with sign-ups on, a plain sign-up was refused: %', msg; end if;
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000007', null, '{}');
+  if msg is null or msg !~ 'need an email' then raise exception 'TEST FAILED: an account with no email went in (%)', msg; end if;
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000008', '', '{}');
+  if msg is null then raise exception 'TEST FAILED: an account with an empty email went in'; end if;
 end;
 $$;
 update public.kill_switches set enabled = false where name = 'signups';
 
 -- The owner is added by hand, as BUILD.md says.
 insert into public.staff (user_id, role) values ('00000000-0000-0000-0000-00000000000a', 'owner');
+
+-- ---------- choosing a username and age, after two-step sign-in ----------
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'aal1');
+do $$
+begin
+  perform public.create_my_profile('ice_fan', '18+');
+  raise exception 'TEST FAILED: a profile was made without two-step sign-in';
+exception when insufficient_privilege then null;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+do $$
+declare msg text;
+begin
+  msg := public.create_my_profile('c0ach_amy', '18+');
+  if msg is null or msg !~ 'kept for Skate Lodge' then raise exception 'TEST FAILED: a staff look-alike name was allowed (%)', msg; end if;
+  msg := public.create_my_profile('skatelodge_help', '18+');
+  if msg is null then raise exception 'TEST FAILED: a "skatelodge" name was allowed'; end if;
+  msg := public.create_my_profile('Bad Name!', '18+');
+  if msg is null then raise exception 'TEST FAILED: a name with spaces was allowed'; end if;
+  msg := public.create_my_profile(repeat('x', 100000), '18+');
+  if msg is null or msg !~ '3 to 20' then raise exception 'TEST FAILED: a very long name wasn''t stopped at its shape (%)', msg; end if;
+  msg := public.create_my_profile('ice_fan', '12');
+  if msg is null then raise exception 'TEST FAILED: an age answer outside the two choices was allowed'; end if;
+  msg := public.create_my_profile('ice_fan', '18+');
+  if msg is not null then raise exception 'TEST FAILED: a good profile was refused: %', msg; end if;
+  msg := public.create_my_profile('ice_fan_2', '14-17');
+  if msg is null or msg !~ 'already chosen' then raise exception 'TEST FAILED: a profile was made twice (%)', msg; end if;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+do $$
+declare msg text;
+begin
+  msg := public.create_my_profile('1ce_fan', '14-17');
+  if msg is null or msg !~ 'looks just like' then raise exception 'TEST FAILED: a look-alike of a taken name was allowed (%)', msg; end if;
+  msg := public.create_my_profile('storm_spin', '14-17');
+  if msg is not null then raise exception 'TEST FAILED: the second skater was refused: %', msg; end if;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+do $$
+declare msg text;
+begin
+  -- "rn" reads as "m", and 8 as b.
+  msg := public.create_my_profile('storrn_spin', '18+');
+  if msg is null or msg !~ 'looks just like' then raise exception 'TEST FAILED: "rn" for "m" got past the look-alike check (%)', msg; end if;
+  msg := public.create_my_profile('4dm1n_8ob', '18+');
+  if msg is null or msg !~ 'kept for Skate Lodge' then raise exception 'TEST FAILED: "4dm1n" was allowed (%)', msg; end if;
+end;
+$$;
+-- A blocked word doesn't refuse innocent names through the letter pairs ("porn" is not "pom"), and still catches digits.
+reset role;
+do $$
+begin
+  if public.username_problem('pompom_fan') is not null then raise exception 'TEST FAILED: an innocent name was refused (%)', public.username_problem('pompom_fan'); end if;
+  if public.username_problem('sh1t_skates') is null then raise exception 'TEST FAILED: a blocked word with a look-alike digit got through'; end if;
+end;
+$$;
 
 -- ---------- as a visitor with the public key ----------
 reset role;
@@ -121,16 +168,27 @@ begin
     raise exception 'TEST FAILED: a visitor could make an invite';
   exception when insufficient_privilege then null;
   end;
-  -- The sign-up page's check works for a visitor, and says only what an invite holder knows.
-  msg := public.check_signup('NOPE00000000', 'who@example.com', 'anyone');
-  if msg !~ 'doesn''t match' then raise exception 'TEST FAILED: check_signup said %', msg; end if;
+  begin
+    perform public.create_my_profile('visitor', '18+');
+    raise exception 'TEST FAILED: a visitor could make a profile';
+  exception when insufficient_privilege then null;
+  end;
+  -- Strangers can no longer test usernames.
+  begin
+    perform public.username_problem('anyone');
+    raise exception 'TEST FAILED: a visitor could test usernames';
+  exception when insufficient_privilege then null;
+  end;
+  -- The invite check says only what an invite holder knows.
+  msg := public.check_invite('NOPE00000000', 'who@example.com');
+  if msg !~ 'doesn''t match' then raise exception 'TEST FAILED: check_invite said %', msg; end if;
 end;
 $$;
 
 -- ---------- as the first skater ----------
 reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-insert into public.practice_sessions (id, date, minutes, rink_id, rink_name, note, saved_at) values ('s1', '2026-11-29', 60, 'kent', 'Kent Valley Ice Centre', 'made up', now());
+insert into public.practice_sessions (id, date, minutes, rink_id, rink_name, note, saved_at, synced_at) values ('s1', '2026-11-29', 60, 'kent', 'Kent Valley Ice Centre', 'made up', now(), '2001-01-01');
 insert into public.practice_entries (session_id, position, skill_id, landed, fell, target_landed, target_of) values ('s1', 0, 'pre-free-skate.waltz-jump', 3, 1, 3, 5);
 insert into public.jump_results (id, jump, level, tried, outcome, saved_at, turns_low, turns_high) values ('j1', 'salchow', 1, 1, 'landed', now(), 1, 1.5);
 insert into public.practice_plans (booked_min, items) values (60, '[]');
@@ -138,14 +196,23 @@ do $$
 declare msg text;
 begin
   if (select count(*) from public.profiles) <> 1 then raise exception 'TEST FAILED: a skater sees other profiles'; end if;
-  -- Writing a row for someone else: refused.
+  if (select synced_at from public.practice_sessions where id = 's1') < now() - interval '1 minute' then raise exception 'TEST FAILED: the phone set synced_at'; end if;
   begin
     insert into public.practice_sessions (user_id, id, date, minutes, saved_at) values ('00000000-0000-0000-0000-00000000000b', 'x', '2026-11-29', 10, now());
     raise exception 'TEST FAILED: a skater wrote a session for another skater';
   exception when insufficient_privilege then null;
   end;
+  begin
+    insert into public.practice_sessions (id, date, minutes, saved_at) values ('far', '2200-01-01', 10, now());
+    raise exception 'TEST FAILED: a session dated 2200 was kept';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.practice_plans set items = (select jsonb_agg(repeat('x', 1000)) from generate_series(1, 20));
+    raise exception 'TEST FAILED: a 20 KB plan was kept';
+  exception when check_violation then null;
+  end;
   if not public.am_i_owner() then raise exception 'TEST FAILED: the owner isn''t seen as the owner'; end if;
-  -- The owner can make an invite.
   msg := public.make_invite('Friend@Example.com', 7);
   if msg !~ '^[A-F0-9]{12}$' then raise exception 'TEST FAILED: make_invite gave %', msg; end if;
 end;
@@ -202,11 +269,6 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.delete_my_account();
-    raise exception 'TEST FAILED: an account was deleted without two-step sign-in';
-  exception when insufficient_privilege then null;
-  end;
-  begin
     perform public.make_invite('x@example.com');
     raise exception 'TEST FAILED: an invite was made without two-step sign-in';
   exception when insufficient_privilege then null;
@@ -214,13 +276,25 @@ begin
 end;
 $$;
 
--- Skeleton points: kept with a result, and refused when too long.
+-- ---------- two-step sign-in but no username chosen yet: nothing in the account ----------
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+do $$
+begin
+  insert into public.jump_results (id, jump, level, tried, outcome, saved_at) values ('j9', 'loop', 1, 1, 'fell', now());
+  raise exception 'TEST FAILED: a jump was saved by an account with no profile';
+exception when insufficient_privilege then null;
+end;
+$$;
+
+-- ---------- skeleton points, and how much one account can keep ----------
 reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 insert into public.jump_results (id, jump, level, tried, outcome, saved_at, points)
   values ('j2', 'toe-loop', 1, 1, 'landed', now(), '{"w":1080,"h":1920,"fps":60,"from":0,"frames":[[[0.5,0.5,1]],null]}');
 do $$
 begin
+  if (select points from public.jump_results where id = 'j2') is null then raise exception 'TEST FAILED: skeleton points weren''t kept'; end if;
   begin
     insert into public.jump_results (id, jump, level, tried, outcome, saved_at, points)
       values ('j3', 'toe-loop', 1, 1, 'landed', now(), jsonb_build_object('frames', (select jsonb_agg(null::integer) from generate_series(1, 600))));
@@ -230,9 +304,54 @@ begin
 end;
 $$;
 
--- ---------- deleting an account takes everything with it ----------
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+insert into public.jump_results (id, jump, level, tried, outcome, saved_at)
+  select 'many-' || n, 'waltz', 1, 1, 'landed', now() from generate_series(1, 2000) n;
+do $$
+begin
+  begin
+    insert into public.jump_results (id, jump, level, tried, outcome, saved_at) values ('one-too-many', 'waltz', 1, 1, 'landed', now());
+    raise exception 'TEST FAILED: a 2,001st Jump Lab result was kept';
+  exception when program_limit_exceeded then null;
+  end;
+  -- Changing one that's already there still works at the limit.
+  insert into public.jump_results (id, jump, level, tried, outcome, saved_at) values ('many-1', 'waltz', 1, 1, 'fell', now())
+    on conflict (user_id, id) do update set outcome = excluded.outcome;
+  if (select outcome from public.jump_results where id = 'many-1') <> 'fell' then raise exception 'TEST FAILED: a result couldn''t be changed at the limit'; end if;
+end;
+$$;
+
+-- ---------- deleting an account: the code again, just before ----------
 reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+do $$
+begin
+  perform public.delete_my_account();
+  raise exception 'TEST FAILED: an account was deleted with no recent code';
+exception when insufficient_privilege then null;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'aal2', 600);
+do $$
+begin
+  perform public.delete_my_account();
+  raise exception 'TEST FAILED: an account was deleted with a code from 10 minutes ago';
+exception when insufficient_privilege then null;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'aal1', 10);
+do $$
+begin
+  perform public.delete_my_account();
+  raise exception 'TEST FAILED: an account was deleted without two-step sign-in';
+exception when insufficient_privilege then null;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'aal2', 10);
 select public.delete_my_account();
 reset role;
 do $$
@@ -243,6 +362,7 @@ begin
   if exists (select 1 from public.practice_entries where user_id = '00000000-0000-0000-0000-00000000000a') then raise exception 'TEST FAILED: entries stayed'; end if;
   if exists (select 1 from public.jump_results where user_id = '00000000-0000-0000-0000-00000000000a') then raise exception 'TEST FAILED: jumps stayed'; end if;
   if exists (select 1 from public.staff where user_id = '00000000-0000-0000-0000-00000000000a') then raise exception 'TEST FAILED: the staff row stayed'; end if;
+  if not exists (select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000b') then raise exception 'TEST FAILED: another account went too'; end if;
 end;
 $$;
 
