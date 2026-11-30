@@ -17,6 +17,7 @@ const SCREENS = ["out", "setup", "code", "reset", "in", "owner", "leave"];
 let recovering = /(^|[#&?])type=recovery(&|$)/.test(location.hash) || /(^|[?&])type=recovery(&|$)/.test(location.search);
 let signupsOpen = false;
 let setupFactor = null;
+let drawing = Promise.resolve();
 
 const sb = await getClient();
 show("loading", false);
@@ -33,7 +34,6 @@ if (!sb) {
 }
 
 /* One screen at a time, drawn one after another (sign-in events can arrive close together). */
-let drawing = Promise.resolve();
 function render() {
   drawing = drawing.then(draw, draw);
   return drawing;

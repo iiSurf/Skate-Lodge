@@ -43,6 +43,11 @@ test("the security policy allows WebAssembly from our site and nothing looser", 
   const dir = (name) => (csp.split(";").map((d) => d.trim()).find((d) => d.startsWith(name + " ")) || "").split(/\s+/).slice(1);
   assert.deepEqual(dir("script-src"), ["'self'", "'wasm-unsafe-eval'"]);
   assert.ok(!/'unsafe-eval'|'unsafe-inline'/.test(csp), "no eval of text and nothing inline");
-  assert.deepEqual(dir("connect-src"), ["'self'"], "the page can't send anything to another site");
+  /* Our own site, and our own Supabase projects by their exact address (the testing project now, the real one when it's
+     made). No wildcard, so the page can't send anything to any other site. */
+  const connect = dir("connect-src");
+  assert.equal(connect[0], "'self'");
+  assert.ok(connect.includes("https://bxwnpefnmlmvmwglrely.supabase.co"), "the testing project");
+  for (const src of connect.slice(1)) assert.match(src, /^https:\/\/[a-z]{20}\.supabase\.co$/, src);
   assert.deepEqual(dir("style-src"), ["'self'"]);
 });

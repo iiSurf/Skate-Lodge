@@ -981,3 +981,46 @@ What changed (branch `phase-3`):
 - Tests: the breach check never sends the password (only 5 fingerprint characters), finds a breached one and not a new one, and says when it couldn't check; the server's prefix rules and fixed address; the password rules; the config never sends the secret key; sync sends only the allowed columns, marks what was logged before the account, never sends points or the clip, round-trips a session, and the sync code never touches the clip store. 110 tests pass, 7 skip.
 
 Not done yet: the security policy's `connect-src` needs the two Supabase project addresses (the owner is asked for them); the Supabase settings and the first invite are the owner's (steps given); nothing has run against a real Supabase project yet; the separate reviews for signing in and for the breach check's fetch come before this is called done. Not verified (from memory): that a `security definer` function owned by `postgres` may delete from `auth.users` on Supabase; that a trigger on `auth.users` can refuse a sign-up there (it does in plain Postgres); access tokens lasting an hour.
+
+## 2026-11-29 (Sunday, night): the owner's four answers; accounts reworked
+
+The owner read the plan and pushed back on three things:
+
+- **Data loss.** If the phone keeps a skater's stats and the account doesn't, a new phone or a cleared browser loses them, which is what a database is for. Answer: everything goes in the account, the skeleton points included ("Yes, save them"). Clips and pictures still stay on the phone.
+- **Invite only.** The owner never decided that every skater needs an invite; invites were meant for coaches and clubs. That rule was the agent's, and is gone. Answer: anyone 14 and over can make an account, behind a switch ("Open on testing now, live later").
+- **Two-step sign-in.** The owner asked for it, and for safer changes like a password reset. Answer: "Required for everyone".
+- And yes to running the local server with Doppler's `dev` config, the testing project only.
+
+All four are under Decided in `ROADMAP.md`. Two new Suggested items: a robot check (Cloudflare Turnstile) before sign-ups open on the live site, and a way back in for a skater who loses their authenticator.
+
+### What changed (branch `phase-3`)
+
+- `0003_accounts.sql`: a `signups` switch in `kill_switches` (off until the owner turns it on), read by `signups_open()`. With it on, the new-account check asks for no invite; with it off, an invite is needed as before. Two-step sign-in is enforced in the database, not only on the page: every table of a skater's own data has a second, "restrictive" rule that lets nothing through unless the sign-in token says the code was given (`aal2`). The owner's tools and deleting an account need it too. `jump_results` keeps the skeleton points as plain numbers, at most 480 frames and 1 MB.
+- `supabase/tests/accounts.sql`: the sign-up checks run with the switch off and on (with it on: no invite needed, Google-style sign-ups still refused, someone else's invite not used up); a password-only sign-in reads, writes and deletes nothing; skeleton points are kept and 600 frames are refused.
+- `public/js/account/sync.js`: the skeleton points are sent, cleaned to 33 points a frame and 4 decimals. Each Jump Lab result gets a lasting id, the same on every phone (the phone's own numbering starts again at 1 on each phone).
+- `public/js/account/auto.js` (new): sync by itself. Saving in Jump Lab or the practice log sends it to the account a moment later; opening either page brings down what another device saved. Deleting one thing deletes it from the account too, or the next sync would bring it back. "Delete everything" says when it will delete from the account as well, and deletes nothing if the account can't be reached.
+- `public/account.html`, `public/js/account.js`: "Make an account", with the invite box only while sign-ups are closed. Two-step setup (a QR code and the key typed out, then a code to turn it on); the code at every sign-in; a forgotten password needs the emailed link and then the code before a new password, and saving it signs out every other device. "Change my password" sends the same link. The page asks the database for nothing until the code is given.
+- `public/privacy.html`: skeleton points are kept (what they are, and why), two-step sign-in, and what "delete everything" does while signed in.
+- `vercel.json`: `connect-src` adds the testing project's exact address (`bxwnpefnmlmvmwglrely.supabase.co`, which is public: it's in every request the page makes). The real project's address joins it when that project exists. `tests/vendor.test.js` allows only our site and exact `*.supabase.co` addresses, never a wildcard.
+
+### What could a stranger do with this? (what changed)
+
+- **Make an account?** Yes, once the switch is on: that is the point. They still need an email they can open, a username that passes the rules, and the age answer. Supabase limits sign-ups per address (30 every 5 minutes, read 2026-11-29). Making accounts in bulk is the new risk; the Suggested robot check answers it before the live switch.
+- **Get in with a stolen password?** No. A password alone gives a sign-in the database treats as nothing: every table's restrictive rule refuses it. The CI checks prove this with a password-only token.
+- **Take over an account with a stolen email inbox?** The reset link alone isn't enough: the page asks for the code, and the database refuses the new password's session everything until it's given. (Supabase itself would accept a new password from the link's session; the code is asked first by the page. Not verified: whether Supabase's "secure password change" setting adds a second guard there.)
+- **Learn how someone moves?** Skeleton points are positions of 33 body points, no face or picture. They are the skater's own rows, readable only by them with two-step sign-in, and they go with the account when it's deleted.
+
+### Verified
+
+- CI on `phase-3`: all three jobs pass, the real-Postgres checks of the reworked SQL included. The first run failed on the test itself (`jsonb_agg(null)` has no type); fixed.
+- `npm test`: 110 pass, 7 skip (clip tests need the clips).
+- The account page, served locally with the testing project's settings: it loads with no errors, asks the testing project for nothing it isn't allowed to, and, because the accounts SQL isn't in the testing project yet, safely shows the invite box. That run caught a real bug (the page drew itself before its queue was ready); fixed.
+- `doppler run` does set `DOPPLER_CONFIG` (it was `dev`), so `tools/dev.mjs`'s refusal to run with `prd` works. This was unchecked since 2026-11-22.
+
+### Not verified
+
+- From memory: that the authenticator-app kind of two-step sign-in is on Supabase's free plan and on by default; the form of the QR code the library hands back (the page re-encodes it either way); `signOut({ scope: 'others' })`; Turnstile support; how a lost authenticator is removed.
+- Nothing has signed up yet: the owner runs the SQL and makes the first account (their own, with their own email and authenticator), then the agent tests the rest on the simulated iPhone.
+- The preview pane couldn't start the server through Doppler (it waited and never started; maybe a Mac keychain prompt). The agent ran the same command from its own shell instead.
+- The separate reviews for signing in and for the breach check's fetch still come before accounts are called done.
+
