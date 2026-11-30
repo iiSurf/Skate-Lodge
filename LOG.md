@@ -1363,3 +1363,19 @@ The owner did Parts 1 to 6 in the real project (**skate-lodge**): the email rule
 `npm test`: 140 pass, 7 skip.
 
 Not checked by the agent: the real project's settings and the readiness check's nine rows (the owner's report; the agent has no key for that project before the merge). After the merge, the live site's own public config gives the publishable key, and the agent checks from outside: sign-ups refused without an invite, email confirmation on, report counts readable, progress refused to a visitor.
+
+## 2026-11-30 (Monday): phase 3 live
+
+With the owner's yes ("okay ready for the push to live site and all that"), `main` moved up to `phase-3` (a plain fast-forward from e6cb2ac to 7157a4c, 47 commits), and Vercel put it live within about 30 seconds. Local `main` now follows `origin/main`.
+
+Checked on the live site and the real project from outside, as a visitor, with only the publishable key the live site hands out:
+- `/api/config`: accounts on, the real project's address, a publishable key (not a secret one).
+- Every page answers 200, and its security policy names the real project.
+- The real project's sign-in settings (Supabase's public settings): email sign-in on, email confirmation required, phone off, Supabase's own sign-up switch on (so an invite can work).
+- Sign-ups closed: `signups_open()` is false, and a made-up invite is refused with the page's message. Nothing was signed up to find out.
+- Report counts answer (none yet). `my_progress`, `my_inbox`, `my_badges` and `tables_without_rules` are refused to a visitor; so are `profiles`, `invites`, `staff`, `practice_sessions` and `session_reports`. The 12 rinks are there, each with its location.
+- In a browser: the account page loads with no console errors, and "Make an account" asks for an invite code and its email.
+
+Not checked from outside (the owner's report, Parts 1 to 5): the password rules, two-step sign-in being on, the redirect address, and the clean-up schedule. They show when the owner signs up: the confirmation link must land on `/account`, and the two-step setup must appear.
+
+Next: the owner makes an invite in the SQL Editor, signs up, sets up two-step sign-in, chooses a username, and becomes the owner (one row in `staff`).
