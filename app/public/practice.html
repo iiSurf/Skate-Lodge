@@ -100,7 +100,7 @@
         <label class="field"><span>Minutes on the ice</span><input type="number" id="log-minutes" min="0" max="600" inputmode="numeric"></label>
       </div>
       <label class="field"><span>Where</span><select id="log-rink"></select></label>
-      <label class="field" id="log-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="log-rink-other" maxlength="80" placeholder="The rink's name" autocomplete="off"></label>
+      <label class="field" id="log-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="log-rink-other" maxlength="80" hidden placeholder="The rink's name" autocomplete="off"></label>
       <div id="log-list" class="stack"></div>
       <label class="field"><span>Note on the session (optional)</span><input type="text" id="log-note" maxlength="1000" autocomplete="off"></label>
       <!-- Only when checked in at this rink: two taps that help other skaters (no skater is kept with a report). -->
@@ -110,7 +110,7 @@
         <div class="cluster" role="group" aria-labelledby="rp-busy-l" id="rp-busy"><button type="button" class="chip" data-v="quiet" aria-pressed="false">Quiet</button><button type="button" class="chip" data-v="busy" aria-pressed="false">Busy</button><button type="button" class="chip" data-v="packed" aria-pressed="false">Packed</button></div>
         <span class="label" id="rp-ice-l">How was the ice?</span>
         <div class="cluster" role="group" aria-labelledby="rp-ice-l" id="rp-ice"><button type="button" class="chip" data-v="fresh" aria-pressed="false">Fresh</button><button type="button" class="chip" data-v="fine" aria-pressed="false">Fine</button><button type="button" class="chip" data-v="rough" aria-pressed="false">Rough</button></div>
-        <p class="note">Shown to other skaters only as "usually quiet" and the like, once 5 skaters have said so. Your name is never kept with it. +5 XP.</p>
+        <p class="note">Other skaters see it from tomorrow, added to a count for this rink, day and time of day ("quiet 3 times"). Your name is never kept with it. +5 XP.</p>
       </fieldset>
       <p class="note" id="log-msg" aria-live="polite"></p>
       <div class="cluster"><button type="button" class="btn" id="log-save">Save tonight's session</button></div>

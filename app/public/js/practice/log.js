@@ -111,6 +111,14 @@ export function sessionFromPlan(plan, isJump, { id, date, now = new Date() }) {
 /* Only lines with something in them are kept when a session is saved. */
 export const keepFilled = (session) => ({ ...session, entries: session.entries.filter((e) => totalTries(e.tries) > 0 || e.stars > 0 || e.note.trim()) });
 
+/* The date for tonight's log. A draft with nothing logged in it yet (the empty one left after the last save) takes today's
+   date, so it never offers yesterday's; one with something logged keeps its own date (a skater finishing last night's log). */
+export function draftDate(stored, today) {
+  if (!stored?.date || stored.date > today) return today;
+  const untouched = !keepFilled(stored).entries.length && !String(stored.note || "").trim();
+  return untouched ? today : stored.date;
+}
+
 /* Per skill, across every session: tries by outcome, how many sessions, the last stars given, and targets met. */
 export function skillStats(sessions) {
   const by = new Map();

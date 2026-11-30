@@ -51,6 +51,7 @@
 .kc-levelup .medal b { display: block; font-size: 64px; line-height: 0.9; }
 .kc-levelup h2 { position: relative; margin: 16px 0 4px; font-size: 28px; color: #fff; }
 .kc-levelup p { position: relative; margin: 0 0 16px; color: #dbe7f0; }
+.kc-levelup .kc-gift { margin: 0 0 6px; color: #f4c04e; font-weight: 700; max-width: 30ch; }
 
 /* ---------- the level and week card on the practice page ---------- */
 .lv-top { display: flex; align-items: center; gap: 14px; }
@@ -87,6 +88,8 @@
 .tr-av { width: 64px; height: 64px; border-radius: 50%; background: var(--c, var(--navy)); color: var(--ink, #fff); display: grid; place-items: center; font-weight: 800; font-size: 30px; flex: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12); }
 .lr-pick { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--c, var(--navy)); cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12); }
 .lr-pick[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--navy); }
+/* The chosen colour's ring reaches 6px past its button, so the row keeps clear of it. */
+#look-colours { gap: 14px; }
 
 .lr { list-style: none; margin: 0; padding: 6px 0 0; position: relative; }
 .lr::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 6px; border-radius: 3px; background: repeating-linear-gradient(var(--line) 0 10px, transparent 10px 18px); }

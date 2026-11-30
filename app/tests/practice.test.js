@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cleanLog, emptyLog, targetMet, targetText, sessionFromPlan, keepFilled, skillStats, landedPercent, safeCell, toCSV, totalTries, OUTCOMES } from "../public/js/practice/log.js";
+import { cleanLog, emptyLog, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, skillStats, landedPercent, safeCell, toCSV, totalTries, OUTCOMES } from "../public/js/practice/log.js";
 import { buildSkills } from "../public/js/practice/skills.js";
 import { bestOfEach } from "../public/js/jump/best.js";
 
@@ -175,4 +175,16 @@ test("days and places are read safely", () => {
   assert.equal(cleanPlace({ name: "" }), null);
   assert.equal(cleanPlace({ name: "x".repeat(200) }).name.length, 80);
   assert.equal(cleanPlace("<b>"), null, "a place must be an object with a name");
+});
+
+test("an empty draft left from an earlier day takes today's date; one with something logged keeps its own", () => {
+  const plan = { bookedMin: 60, items: [{ skillId: "jump", target: null }] };
+  const empty = sessionFromPlan(plan, () => true, { id: "x", date: "2026-11-29" });
+  assert.equal(draftDate(empty, "2026-11-30"), "2026-11-30");
+  const started = sessionFromPlan(plan, () => true, { id: "x", date: "2026-11-29" });
+  started.entries[0].tries.landed = 1;
+  assert.equal(draftDate(started, "2026-11-30"), "2026-11-29");
+  assert.equal(draftDate({ ...empty, note: "tired legs" }, "2026-11-30"), "2026-11-29");
+  assert.equal(draftDate({ ...empty, date: "2026-12-05" }, "2026-11-30"), "2026-11-30", "never a future day");
+  assert.equal(draftDate(undefined, "2026-11-30"), "2026-11-30");
 });

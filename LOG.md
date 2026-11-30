@@ -1315,3 +1315,21 @@ The separate review (fresh, read-only) found no way to read or change another sk
 - **New checks in CI:** rest-only rings at a goal of 2, a goal set after off-ice work, off-ice before the account, marking only some inbox items, keys the server didn't list, read marks readable but not writable, the inner functions refused to skaters; the challenge check now finishes both challenges whatever the week picks.
 
 `npm test`: 139 pass, 7 skip. CI passes. Pages load signed out with no errors. Not tried: everything signed in on a screen (it needs `0009` and `0010` in the testing project and the test account again, whose password was in the cleared scratchpad), and the bell's ring and the challenges on a real phone.
+
+## 2026-11-30 (Monday): phase 3 tried signed in on the simulated iPhone, and what that turned up
+
+The owner ran `0009` and `0010` in the testing project and added a new made-up test account (`sim_skater`, 18 and over, two-step on). Signed in on the iPhone 18 Pro Max simulator against the testing project, with the simulator placed at Kent Valley Ice Centre.
+
+**Worked as planned:** moving this phone's earlier log into the account (nothing from before the account earned XP); check-in found the rink from location and gave the first stamp (+40 XP); a session at Kent with the report (Busy, ice Fine) gave +170 XP, which is (20 + 60 + 10 + 20) × 1.5 + 5, then Level 2; a second session the same day hit the daily limit ("Today's limit is 300 XP, so this session added 90") and Level 3; once that check-in was reported, the report question no longer showed; the bell counted 5 (three badges, Level 2, the new stamp) and listed them; 20 minutes of balance work moved the goal ring to 2 of 3 and the balance challenge to 1 of 2; the Trophies page showed the level road (Ice blue reached, Berry 40 XP away), the look (Ice blue chosen, saved on the server, shown on the passport and the kiss and cry), and the trophy room (4 of 24, a badge's sheet); today's report was not public (0 rows from `rink_reports`).
+
+**Found and fixed:**
+- **The log's date stuck on the day of the last save.** After a save, the empty draft kept that day's date, so the next day the form offered yesterday. An empty draft now takes today's date; one with something already logged keeps its own (a skater finishing last night's log). Test added.
+- **The report question could stay hidden after a check-in.** It was checked on a 300 ms timer, before the rink list had loaded on a phone. It's now checked once the list is in.
+- **The report's note still said "once 5 skaters have said so".** Now: "Other skaters see it from tomorrow, added to a count for this rink, day and time of day ("quiet 3 times")."
+- **The bell kept its count after the inbox was read**: only "Mark all read" cleared it. Closing the inbox now marks what was shown as read (the dots still show while it's open).
+- **The level-up didn't say what it unlocked.** It now names it in gold ("Unlocked: Avatar colour: Berry. Choose it on the Trophies page."), from the same list as the level road.
+- Smaller: "1 sessions" now "1 session"; the "rink's name" box flashed while the rink list loaded (now starts hidden, on the practice log and Jump Lab); the chosen colour's ring touched the words beside it.
+
+`npm test`: 140 pass, 7 skip.
+
+**Not verified:** the report history beside a session and under "More rinks" (the testing project has no schedules read, and today's report shows only from tomorrow); the bell's ring animation; the challenges finishing (25 XP); anything on a real phone. Page loads took 3 to 6 seconds locally, where the dev server turns off caching for every file; to be timed on the live site, where the library files are cached for a year.

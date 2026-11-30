@@ -243,7 +243,7 @@ button, .btn, input[type="checkbox"], input[type="radio"], select, a { touch-act
 /* Read by screen readers, not shown. */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Skaters' session reports beside a session or a rink (from 5 reports up). */
+/* Skaters' session reports beside a session or a rink (counts, from the first report). */
 .sess .said, .other .said { color: var(--blue-deep); font-weight: 700; font-size: 0.94rem; }
 .said-more summary { cursor: pointer; list-style: none; }
 .said-more summary::-webkit-details-marker { display: none; }

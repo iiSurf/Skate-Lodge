@@ -1,7 +1,7 @@
 /* The practice log page: tonight's plan before skating, the log after, the history, and the spreadsheet download. Everything
    is kept in this browser (localStorage) and cleaned every time it is read (practice/log.js). Nothing is sent anywhere. */
 
-import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, skillStats, landedPercent, totalTries, toCSV } from "./practice/log.js";
+import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, skillStats, landedPercent, totalTries, toCSV } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
@@ -73,7 +73,7 @@ const isJump = (id) => skill(id)?.cat === "jumps";
 /* Tonight's draft log follows the plan: lines for skills still in it are kept, new ones are added, removed ones go. */
 function syncDraft() {
   const stored = draft || cleanLog({ schema: 1, sessions: [read(DRAFT)] }).sessions[0];
-  const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: stored?.date || today() });
+  const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: draftDate(stored, today()) });
   if (stored) {
     fresh.minutes = stored.minutes;
     fresh.note = stored.note;
@@ -438,6 +438,7 @@ async function showProgress() {
   $("lv-week-title").textContent = w.met ? "Goal ring closed this week" : `This week: ${p.goal - done} more to close your ring`;
   $("lv-streak").textContent = `${p.streak} ${p.streak === 1 ? "week" : "weeks"} in a row · ${p.freezes} ${p.freezes === 1 ? "freeze" : "freezes"} left${w.off_ice ? ` · ${w.off_ice} off the ice` : ""}`;
   $("lv-sessions").textContent = String(w.sessions);
+  $("lv-sessions").nextElementSibling.textContent = w.sessions === 1 ? "session" : "sessions";
   $("lv-minutes").textContent = w.minutes >= 60 ? `${Math.floor(w.minutes / 60)}h ${w.minutes % 60}m` : `${w.minutes}m`;
   $("lv-week-xp").textContent = String(w.xp || 0);
   const l = p.last_week;
@@ -457,7 +458,6 @@ $("lv-goal").addEventListener("change", async () => {
   if (r.from_week > (p_week || "")) $("lv-last").textContent = `Your goal of ${r.goal} starts next week. ${$("lv-last").textContent}`;
 });
 showProgress();
-setTimeout(showReport, 300);
 
 /* A first in the practice log: a jump's first landed try, or a skill's first "Solid". */
 async function celebrateFirst({ kind, entry }, session, jumps) {
@@ -569,7 +569,8 @@ function changed(full = true) {
   renderSkills();
 }
 
-fillPlaces($("log-rink"), $("log-rink-other"));
+/* The report question waits for the rink list: the checked-in rink is only chosen once the list has loaded. */
+fillPlaces($("log-rink"), $("log-rink-other")).then(showReport, () => {});
 try {
   skills = await loadSkills();
   fillLevels();

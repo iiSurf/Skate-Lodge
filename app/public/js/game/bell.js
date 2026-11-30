@@ -141,17 +141,23 @@ function open(show, opener) {
   sheet.append(el("div", "bell-grab"), head, list, note, foot);
   dialog.append(sheet);
   document.body.append(dialog);
+  /* Marks what was shown as read: with "Mark all read", or on closing, since the skater has now seen it. */
+  const markShown = async () => {
+    const keys = box.items.filter((x) => x.new).map((x) => x.key);
+    if (!keys.length || !(await markInboxRead(keys))) return false;
+    box = { ...box, unread: Math.max(0, (box.unread || 0) - keys.length), items: box.items.map((x) => ({ ...x, new: false })) };
+    show(box);
+    remember(box);
+    try {
+      localStorage.setItem(SEEN, String(box.unread));
+    } catch {}
+    return true;
+  };
   mark.addEventListener("click", async () => {
     mark.disabled = true;
-    if (await markInboxRead(box.items.filter((x) => x.new).map((x) => x.key))) {
-      box = { ...box, unread: 0, items: box.items.map((x) => ({ ...x, new: false })) };
-      show(box);
-      remember(box);
+    if (await markShown()) {
       draw();
       mark.hidden = true;
-      try {
-        localStorage.setItem(SEEN, "0");
-      } catch {}
     }
     mark.disabled = false;
   });
@@ -160,6 +166,7 @@ function open(show, opener) {
   dialog.addEventListener("close", () => {
     dialog.remove();
     opener?.focus();
+    markShown();
   });
   dialog.showModal();
   done.focus();
