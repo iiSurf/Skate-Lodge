@@ -74,9 +74,9 @@ test("each rink has its own stamp, and a new rink still gets a steady one", () =
 test("stamp dates, and words on a stamp can't become markup", () => {
   assert.equal(stampDate("2026-10-03"), "3 OCT 2026");
   assert.equal(stampDate("2026-13-03'"), "");
-  const svg = stampSvg({ ...styleFor("x"), label: '<img src=x onerror="alert(1)">' }, "3 OCT 2026", "t");
-  assert.ok(!svg.includes("<img"), "escaped");
-  for (const shape of ["seal", "ticket", "hex", "shield"]) assert.match(stampSvg({ ...styleFor("kent"), shape }, "3 OCT 2026", shape), /^<svg viewBox="0 0 200 200"/);
+  const svg = String(stampSvg({ ...styleFor("x"), label: '<img src=x onerror="alert(1)">' }, '"><script>', 't"><b>'));
+  assert.ok(!svg.includes("<img") && !svg.includes("<script") && !svg.includes("<b>"), "the words, the date and the id are all made harmless");
+  for (const shape of ["seal", "ticket", "hex", "shield"]) assert.match(String(stampSvg({ ...styleFor("kent"), shape }, "3 OCT 2026", shape)), /^<svg viewBox="0 0 200 200"/);
 });
 
 test("the avatar's colour comes from the username, and its letter is easy to read", () => {
@@ -84,4 +84,18 @@ test("the avatar's colour comes from the username, and its letter is easy to rea
   const { c, ink } = avatarColours("frosty_sam");
   assert.match(c, /^#[0-9a-f]{6}$/);
   assert.ok(ink === "#fff" || ink === "#0e2347");
+});
+
+test("the database's rink places are the same numbers as the rink list", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/0005_checkins_passport.sql", import.meta.url), "utf8");
+  for (const r of SEED.rinks) {
+    assert.ok(sql.includes(`update public.rinks set lat = ${r.lat}, lng = ${r.lng} where id = '${r.id}';`), r.id);
+  }
+});
+
+test("no style=\"\" attributes on the passport (the security policy refuses them, so they'd silently do nothing)", () => {
+  for (const f of ["../public/passport.html", "../public/js/passport.js", "../public/js/passport/stamps.js"]) {
+    const src = readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.ok(!/style="/.test(src), f);
+  }
 });

@@ -61,6 +61,14 @@ jobs:
               exit 1
             fi
           done
+      - name: Several check-ins at the same moment count once
+        run: |
+          claims='{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated","aal":"aal2"}'
+          for i in 1 2 3 4 5 6 7 8; do
+            psql -v ON_ERROR_STOP=1 -q -c "select set_config('request.jwt.claims', '$claims', false), set_config('role', 'authenticated', false);" -c "select public.check_in('kent');" > /dev/null &
+          done
+          wait
+          psql -v ON_ERROR_STOP=1 -q -c "do \$\$ begin if coalesce((select visits from public.rink_stamps where user_id = '00000000-0000-0000-0000-0000000000f4' and rink_id = 'kent'), 0) <> 1 or (select count(*) from public.checkins where user_id = '00000000-0000-0000-0000-0000000000f4') <> 1 then raise exception 'TEST FAILED: eight check-ins at once counted more than once'; end if; end \$\$;" || { echo "::error title=SQL (check-ins at once)::eight check-ins at once counted more than once"; exit 1; }
   access:
     if: github.event_name == 'push'
     needs: test

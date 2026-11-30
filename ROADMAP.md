@@ -475,6 +475,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ## Open questions
 
+- (2026-11-29, from the check-in review) A visit counts once every 4 hours now, because the check-in rule keeps only the rink, the first visit and a count. `SECURITY.md` section 11 says "one stamp for each rink each day". Keep the 4 hours (morning and evening sessions are two visits), or keep a last-visit date on each stamp so a visit counts once a day (one date per rink, the most recent, never a list)?
 - Skate Lodge has not been checked against Google Play or trademarks. skatelodge.app and skatelodge.com looked free on 2026-11-14, which is not proof.
 - Does a club have one shared pond that everyone's practice builds up?
 - Rink schedules: six of the rink sites looked at keep their schedule in a booking system with no calendar address, though each shows it on an open page (see the rink survey below). The page reader is in, and rinks are not told when it only reads their open page. Still open: the sites' terms of use have not been read, and that should happen before the reader runs against a real rink. Which rink do we ask first for a calendar address? The owner knows coaches and clubs who could ask.

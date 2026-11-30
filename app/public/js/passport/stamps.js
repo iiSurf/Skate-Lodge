@@ -2,6 +2,8 @@
    shape (round with a postage-stamp edge, a ticket, a hexagon, a shield), colour and small picture, with the rink's name
    and the first-visit date on it. Drawn as SVG on the phone; nothing here is sent anywhere. */
 
+import { html, raw } from "../util.js";
+
 const PAPER = "#fffaf0";
 const FONT = `font-family="Atkinson Hyperlegible Next, -apple-system, system-ui, sans-serif" font-weight="800"`;
 
@@ -32,7 +34,6 @@ const RINKS = {
 const SHAPES = ["seal", "ticket", "hex", "shield"], ARTS = ["peaks", "pines", "harbor", "star", "aurora"];
 
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /* The stamp for a rink. A rink not in the table still gets a steady one of its own, from its id. */
 export function styleFor(rinkId, name = "") {
@@ -81,48 +82,52 @@ const ART = {
                   ${[-30, -10, 12, 32].map((x) => `<path d="M${x} 6 L${x + 9} 28 H${x - 9} Z" fill="${k.d}"/>`).join("")}`,
 };
 
-/* The stamp as an SVG string. id makes its inner ids unique on the page. */
+/* The stamp as SVG markup, built through the html tag (SECURITY.md section 4): the words and the date are escaped, the
+   pictures are our own drawing, and the id is cut to letters, digits and dashes. */
 export function stampSvg(style, date, id) {
-  const k = style.ink, art = ART[style.art](k), label = esc(style.label), when = esc(date);
-  const fit = (max, width) => (style.label.length > max ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : "");
+  const sid = String(id).toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60) || "x";
+  const k = style.ink, art = raw(ART[style.art](k)), label = style.label, when = String(date || "");
+  const fit = (text, max, width) => raw(String(text).length > max ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : "");
   let body;
   if (style.shape === "seal") {
-    const bites = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; return `<circle cx="${(100 + Math.cos(a) * 97).toFixed(1)}" cy="${(100 + Math.sin(a) * 97).toFixed(1)}" r="6" fill="${PAPER}"/>`; }).join("");
-    const size = style.label.length <= 14 ? 15.5 : style.label.length <= 17 ? 13.5 : 12;
-    body = `<circle cx="100" cy="100" r="94" fill="${k.c}"/>${bites}
+    const bites = raw(Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; return `<circle cx="${(100 + Math.cos(a) * 97).toFixed(1)}" cy="${(100 + Math.sin(a) * 97).toFixed(1)}" r="6" fill="${PAPER}"/>`; }).join(""));
+    const size = label.length <= 14 ? 15.5 : label.length <= 17 ? 13.5 : 12;
+    body = html`<circle cx="100" cy="100" r="94" fill="${k.c}"/>${bites}
       <circle cx="100" cy="100" r="78" fill="none" stroke="${k.l}" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>
       <circle cx="100" cy="100" r="54" fill="${k.l}"/>
-      <clipPath id="c${id}"><circle cx="100" cy="100" r="52"/></clipPath>
-      <g clip-path="url(#c${id})"><g transform="translate(100 104) scale(0.95)">${art}</g></g>
-      <path id="tp${id}" d="M34 100 A66 66 0 0 1 166 100" fill="none"/><path id="bp${id}" d="M28 100 A72 72 0 0 0 172 100" fill="none"/>
-      <text font-size="${size}" letter-spacing="${size > 14 ? 2 : 1.2}" fill="${PAPER}" ${FONT}><textPath href="#tp${id}" startOffset="50%" text-anchor="middle">${label}</textPath></text>
-      <text font-size="12.5" letter-spacing="2" fill="${PAPER}" ${FONT}><textPath href="#bp${id}" startOffset="50%" text-anchor="middle">${when}</textPath></text>`;
+      <clipPath id="c${sid}"><circle cx="100" cy="100" r="52"/></clipPath>
+      <g clip-path="url(#c${sid})"><g transform="translate(100 104) scale(0.95)">${art}</g></g>
+      <path id="tp${sid}" d="M34 100 A66 66 0 0 1 166 100" fill="none"/><path id="bp${sid}" d="M28 100 A72 72 0 0 0 172 100" fill="none"/>
+      <text font-size="${size}" letter-spacing="${size > 14 ? 2 : 1.2}" fill="${PAPER}" ${raw(FONT)}><textPath href="#tp${sid}" startOffset="50%" text-anchor="middle">${label}</textPath></text>
+      <text font-size="12.5" letter-spacing="2" fill="${PAPER}" ${raw(FONT)}><textPath href="#bp${sid}" startOffset="50%" text-anchor="middle">${when}</textPath></text>`;
   } else if (style.shape === "shield") {
-    body = `<path d="M100 8 L180 32 V92 C180 146 142 176 100 192 C58 176 20 146 20 92 V32 Z" fill="${k.c}"/>
+    body = html`<path d="M100 8 L180 32 V92 C180 146 142 176 100 192 C58 176 20 146 20 92 V32 Z" fill="${k.c}"/>
       <path d="M100 22 L166 42 V92 C166 136 135 162 100 176 C65 162 34 136 34 92 V42 Z" fill="none" stroke="${k.l}" stroke-width="2.5"/>
-      <text x="100" y="52" text-anchor="middle" font-size="11.5" letter-spacing="2" fill="${k.l}" ${FONT}>${when}</text>
-      <circle cx="100" cy="94" r="36" fill="${k.l}"/><clipPath id="c${id}"><circle cx="100" cy="94" r="34"/></clipPath>
-      <g clip-path="url(#c${id})"><g transform="translate(100 98) scale(0.66)">${art}</g></g>
+      <text x="100" y="52" text-anchor="middle" font-size="11.5" letter-spacing="2" fill="${k.l}" ${raw(FONT)}>${when}</text>
+      <circle cx="100" cy="94" r="36" fill="${k.l}"/><clipPath id="c${sid}"><circle cx="100" cy="94" r="34"/></clipPath>
+      <g clip-path="url(#c${sid})"><g transform="translate(100 98) scale(0.66)">${art}</g></g>
       <path d="M18 128 H182 L170 142 L182 156 H18 L30 142 Z" fill="${k.d}"/><path d="M30 128 L42 120 H158 L170 128 Z" fill="${k.d}" opacity="0.7"/>
-      <text x="100" y="147" text-anchor="middle" font-size="14" letter-spacing="1.5" fill="${PAPER}" ${FONT}${fit(14, 136)}>${label}</text>`;
+      <text x="100" y="147" text-anchor="middle" font-size="14" letter-spacing="1.5" fill="${PAPER}" ${raw(FONT)}${fit(label, 14, 136)}>${label}</text>`;
   } else if (style.shape === "ticket") {
-    const words = style.label.split(" "), first = esc(words[0]), rest = esc(words.slice(1).join(" "));
-    body = `<path d="M14 40 H186 a10 10 0 0 1 10 10 V86 a14 14 0 0 0 0 28 V150 a10 10 0 0 1 -10 10 H14 a10 10 0 0 1 -10 -10 V114 a14 14 0 0 0 0 -28 V50 a10 10 0 0 1 10 -10 Z" fill="${k.c}"/>
+    const words = label.split(" "), first = words[0], rest = words.slice(1).join(" ");
+    const name = rest
+      ? html`<text x="132" y="101" text-anchor="middle" font-size="18" letter-spacing="1" fill="${PAPER}" ${raw(FONT)}${fit(first, 8, 104)}>${first}</text><text x="132" y="123" text-anchor="middle" font-size="18" letter-spacing="1" fill="${PAPER}" ${raw(FONT)}${fit(rest, 8, 104)}>${rest}</text>`
+      : html`<text x="132" y="112" text-anchor="middle" font-size="18" fill="${PAPER}" ${raw(FONT)}${fit(first, 8, 104)}>${first}</text>`;
+    body = html`<path d="M14 40 H186 a10 10 0 0 1 10 10 V86 a14 14 0 0 0 0 28 V150 a10 10 0 0 1 -10 10 H14 a10 10 0 0 1 -10 -10 V114 a14 14 0 0 0 0 -28 V50 a10 10 0 0 1 10 -10 Z" fill="${k.c}"/>
       <line x1="70" y1="48" x2="70" y2="152" stroke="${k.l}" stroke-width="2.5" stroke-dasharray="5 5"/>
-      <circle cx="38" cy="100" r="25" fill="${k.l}"/><clipPath id="c${id}"><circle cx="38" cy="100" r="23"/></clipPath>
-      <g clip-path="url(#c${id})"><g transform="translate(38 102) scale(0.48)">${art}</g></g>
-      <text x="132" y="74" text-anchor="middle" font-size="10.5" letter-spacing="2.5" fill="${k.l}" ${FONT}>ADMIT ONE</text>
-      ${rest ? `<text x="132" y="101" text-anchor="middle" font-size="18" letter-spacing="1" fill="${PAPER}" ${FONT}${words[0].length > 8 ? ` textLength="104" lengthAdjust="spacingAndGlyphs"` : ""}>${first}</text><text x="132" y="123" text-anchor="middle" font-size="18" letter-spacing="1" fill="${PAPER}" ${FONT}${rest.length > 8 ? ` textLength="104" lengthAdjust="spacingAndGlyphs"` : ""}>${rest}</text>`
-             : `<text x="132" y="112" text-anchor="middle" font-size="18" fill="${PAPER}" ${FONT}${first.length > 8 ? ` textLength="104" lengthAdjust="spacingAndGlyphs"` : ""}>${first}</text>`}
-      <text x="132" y="146" text-anchor="middle" font-size="11" letter-spacing="2" fill="${k.l}" ${FONT}>${when}</text>`;
+      <circle cx="38" cy="100" r="25" fill="${k.l}"/><clipPath id="c${sid}"><circle cx="38" cy="100" r="23"/></clipPath>
+      <g clip-path="url(#c${sid})"><g transform="translate(38 102) scale(0.48)">${art}</g></g>
+      <text x="132" y="74" text-anchor="middle" font-size="10.5" letter-spacing="2.5" fill="${k.l}" ${raw(FONT)}>ADMIT ONE</text>
+      ${name}
+      <text x="132" y="146" text-anchor="middle" font-size="11" letter-spacing="2" fill="${k.l}" ${raw(FONT)}>${when}</text>`;
   } else {
-    body = `<polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="${k.c}" stroke="${k.c}" stroke-width="6" stroke-linejoin="round"/>
+    body = html`<polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="${k.c}" stroke="${k.c}" stroke-width="6" stroke-linejoin="round"/>
       <polygon points="100,22 168,61 168,139 100,178 32,139 32,61" fill="none" stroke="${k.l}" stroke-width="2.5" stroke-linejoin="round"/>
-      <text x="100" y="60" text-anchor="middle" font-size="10.5" letter-spacing="1.5" fill="${k.l}" ${FONT}>${when}</text>
-      <rect x="58" y="68" width="84" height="60" rx="10" fill="${k.l}"/><clipPath id="c${id}"><rect x="60" y="70" width="80" height="56" rx="8"/></clipPath>
-      <g clip-path="url(#c${id})"><g transform="translate(100 101) scale(0.68)">${art}</g></g>
+      <text x="100" y="60" text-anchor="middle" font-size="10.5" letter-spacing="1.5" fill="${k.l}" ${raw(FONT)}>${when}</text>
+      <rect x="58" y="68" width="84" height="60" rx="10" fill="${k.l}"/><clipPath id="c${sid}"><rect x="60" y="70" width="80" height="56" rx="8"/></clipPath>
+      <g clip-path="url(#c${sid})"><g transform="translate(100 101) scale(0.68)">${art}</g></g>
       <path d="M22 134 H178 L170 145 L178 156 H22 L30 145 Z" fill="${k.d}"/>
-      <text x="100" y="150" text-anchor="middle" font-size="13" letter-spacing="1" fill="${PAPER}" ${FONT}${fit(13, 128)}>${label}</text>`;
+      <text x="100" y="150" text-anchor="middle" font-size="13" letter-spacing="1" fill="${PAPER}" ${raw(FONT)}${fit(label, 13, 128)}>${label}</text>`;
   }
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="${label}, first visit ${when}"><g filter="url(#ink)">${body}</g></svg>`;
+  return html`<svg viewBox="0 0 200 200" role="img" aria-label="${label}, first visit ${when}"><g filter="url(#ink)">${body}</g></svg>`;
 }

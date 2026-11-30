@@ -6,6 +6,7 @@ import { getClient } from "./account/client.js";
 import { rinkPlaces, rinkHere, whereAmI, checkIn, howFar } from "./passport/checkin.js";
 import { styleFor, stampSvg, stampDate, longDate, avatarColours } from "./passport/stamps.js";
 import { rememberPlace } from "./place.js";
+import { html } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,11 +75,12 @@ function render() {
     el.tabIndex = 0;
     el.dataset.rink = s.rink_id;
     el.setAttribute("aria-label", `${rinkName(s.rink_id)}: see it up close`);
-    const r = ((hash(s.rink_id) % 15) - 7).toFixed(0);
-    el.innerHTML = `<div class="art"><div class="stamp" style="--r:${r}deg">${stampSvg(styleFor(s.rink_id, rinkName(s.rink_id)), stampDate(s.first_visit), "s-" + s.rink_id)}</div></div>`;
+    el.innerHTML = String(html`<div class="art"><div class="stamp">${stampSvg(styleFor(s.rink_id, rinkName(s.rink_id)), stampDate(s.first_visit), "s-" + s.rink_id)}</div></div>`);
+    /* Each stamp sits at its own slight angle (set here: style="" attributes are refused by the security policy). */
+    el.querySelector(".stamp").style.setProperty("--tilt", `${(hash(s.rink_id) % 15) - 7}deg`);
     const count = document.createElement("div");
     count.className = "count";
-    count.innerHTML = `<b>${Number(s.visits)}</b> ${s.visits === 1 ? "visit" : "visits"}`;
+    count.innerHTML = String(html`<b>${Number(s.visits)}</b> ${s.visits === 1 ? "visit" : "visits"}`);
     el.append(count);
     el.addEventListener("click", () => showStamp(s.rink_id));
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showStamp(s.rink_id); } });
@@ -89,7 +91,7 @@ function render() {
   for (let i = 0; i < empties; i++) {
     const el = document.createElement("div");
     el.className = "slot empty";
-    el.innerHTML = `<div class="art">${stamps.length ? "Your next rink" : i ? "Check in at any rink on the list" : "Your first rink"}</div>`;
+    el.innerHTML = String(html`<div class="art">${stamps.length ? "Your next rink" : i ? "Check in at any rink on the list" : "Your first rink"}</div>`);
     slots.push(el);
   }
   $("slots").replaceChildren(...slots);
@@ -122,7 +124,7 @@ const sheet = $("sheet");
 function showStamp(id) {
   const s = stamps.find((x) => x.rink_id === id);
   if (!s) return;
-  $("sheet-art").innerHTML = stampSvg(styleFor(id, rinkName(id)), stampDate(s.first_visit), "big-" + id);
+  $("sheet-art").innerHTML = String(stampSvg(styleFor(id, rinkName(id)), stampDate(s.first_visit), "big-" + id));
   $("sheet-rink").textContent = rinkName(id);
   $("sheet-first").textContent = longDate(s.first_visit);
   $("sheet-visits").textContent = String(s.visits);
@@ -223,7 +225,7 @@ $("ci-yes").addEventListener("click", async () => {
   if (!result?.ok) return say(result?.why || "That check-in didn't work.");
   /* The practice log fills itself in: its rink is this rink. */
   rememberPlace(rink);
-  say(`Checked in at ${rink.name}. Your practice log's rink is set to it.`);
+  say(`Checked in at ${rink.name}. Your practice log and Jump Lab will use this rink.`);
   await loadStamps();
   try {
     sessionStorage.setItem(OPEN, "1");

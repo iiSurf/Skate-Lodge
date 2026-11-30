@@ -15,7 +15,7 @@
   <script type="module" src="/js/passport.js"></script>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <svg class="defs" width="0" height="0" aria-hidden="true">
     <defs>
       <!-- Real stamps miss a little ink here and there. -->
       <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
@@ -50,7 +50,7 @@
       <p class="note">Check in for a stamp. Your location is asked once, when you tap, and stays on this phone: only the rink goes to your account. Nobody else sees it.</p>
       <div class="cluster" id="ci-start"><button type="button" class="btn" id="ci-go">Check in</button></div>
       <div class="stack" id="ci-confirm" hidden>
-        <p id="ci-here" style="font-size:19px;font-weight:700"></p>
+        <p id="ci-here" class="here"></p>
         <div class="cluster"><button type="button" class="btn" id="ci-yes">Check in here</button><button type="button" class="btn btn--plain btn--small" id="ci-no">Not now</button></div>
       </div>
       <p class="note" id="ci-msg" aria-live="polite"></p>
@@ -66,7 +66,7 @@
             <path d="M28 72c8 4 36 4 46-2" stroke="url(#gf)" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M30 66h30l6 6" stroke="url(#gf)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <div class="foil big">RINK<br>PASSPORT</div>
         </div>
-        <div class="owner"><span class="av" id="cover-av" style="--s:28px"></span><span id="cover-name"></span></div>
+        <div class="owner"><span class="av av--28" id="cover-av"></span><span id="cover-name"></span></div>
       </div>
       <p class="cover-hint">Tap your passport to open it</p>
     </section>
@@ -77,7 +77,7 @@
         <div class="page" id="tilt-page">
           <div class="paper" id="paper">
             <div class="page-head">
-              <div><div class="t">RINK PASSPORT</div><div class="n"><span class="av" id="page-av" style="--s:22px"></span><span id="page-name"></span></div></div>
+              <div><div class="t">RINK PASSPORT</div><div class="n"><span class="av av--22" id="page-av"></span><span id="page-name"></span></div></div>
               <div class="seal" id="seal" hidden>HOME<br>RINK</div>
             </div>
             <div class="slots" id="slots"></div>

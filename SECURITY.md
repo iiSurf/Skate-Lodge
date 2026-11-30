@@ -135,7 +135,7 @@ Set once, as headers on every page:
 ## 11. Stopping abuse and cheating
 
 - [ ] A limit on everything that can be repeated: sign-ups, proposals, reports, check-ins, and questions to the AI.
-- [ ] Check-ins must make sense: one stamp for each rink each day, and no two rinks far apart within minutes.
+- [ ] Check-ins must make sense: one stamp for each rink each day, and no two rinks far apart within minutes. Built (2026-11-29): one stamp per rink, its visits counted at most once every 4 hours, at most 3 check-ins in 4 hours, and no check-in that would mean travelling faster than 100 km/h from another rink checked in at in the last 4 hours, all in the database. Open: "each day" would need a last-visit date kept on each stamp, which the check-in rule doesn't keep (ROADMAP.md, Open questions).
 - [ ] A daily ceiling on experience points, and a coach's confirmation is worth more than a skater's own word (already decided).
 - [ ] Reports cannot be used as a weapon. A change is only hidden when several separate, trusted skaters report it, and reports that turn out false cost the right to report.
 - [ ] Club invites are used once and run out. A new club, and its first admin, are approved by the owner. Everything an admin or coach does is written to a history.
