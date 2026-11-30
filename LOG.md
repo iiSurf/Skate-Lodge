@@ -1070,3 +1070,17 @@ Not verified: everything after sign-in on the reworked page (it needs 0004 in th
 ## 2026-11-29 (Sunday, late night): 0004 in the testing project
 
 The owner ran `0004_accounts_review.sql` in the testing project with no error, signed in on their Mac with their code, and everything works. The "move this phone's log into your account?" question didn't appear. That is expected in two cases, and the agent can't tell which from here: this browser already synced with the owner's account during Part 5 (the earlier code synced by itself and remembered the account, so the browser counts as theirs), or the browser had nothing in it to move (then it brings the account's log down without asking). Not verified: the question itself on a real screen. It needs a browser with a log in it that has never synced with this account. BUILD.md's phase 3 goal no longer says "signs up by invite".
+
+## 2026-11-29 (Sunday, night): the passport, stamps and avatar drawn for approval
+
+The owner said "Yes, draw them". `design/passport.html` (new) is a drawing, not the app: five phone-sized parts, every name, rink, date and number made up.
+
+1. **The cover:** navy leather, gold foil ("SKATE LODGE", "RINK PASSPORT", an emblem of a snowflake and a blade), the skater's avatar and username, at the lodge's front desk; the foil moves with the light as the phone tilts.
+2. **The stamp page:** four stamps, each its own shape, colour and picture (a round one with a postage-stamp edge, a ticket, a hexagon, a shield), the rink's name and first-visit date on each, the number of visits under each, a gold "home rink" seal, and two empty slots. The page leans as the phone tilts ("Tilt with my phone", which asks for motion only after the tap) or as a finger drags across it.
+3. **A new stamp lands:** "New stamp: North Star Ice", then the stamp lifts, presses (with an ink ring, a puff of snow and a small shake of the page) and stays, shown live and in three still frames. With Reduce Motion on, it is simply there.
+4. **One stamp up close:** the stamp large, the rink, the first visit and the count, and "Only your first visit and a count are kept. Your visits are never listed, for you or anyone else" (the check-in rule). The foil shine is a box to tick, marked Suggested.
+5. **The plain avatar:** the first letter on a colour, never a photo; 10 colours (marked Suggested); sizes for a page, lists and the rink map; a list of two made-up skaters; and the card that opens from anyone's avatar, with Block and Report.
+
+Checked on the simulated iPhone (pictures and a short recording of the stamp landing were sent to the owner). Every avatar letter and stamp label reads at 5:1 or better. Fixed while drawing: the ink-wear effect first looked like static, two stamps' words ran into their edges, the ring and snow showed before the stamp landed, and the foil shine spilled outside the shield.
+
+New Suggested items in `ROADMAP.md` (Rink passport): each rink's own stamp; the cover and the home-rink seal; the landing right after check-in, with a tap to skip; the empty slot naming the nearest rink from the home rink's place; and the avatar colour chosen from 10. Nothing is built until the owner approves the look.

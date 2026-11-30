@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skate Lodge: passport drawing</title>
+<style>
+  /* A drawing for the owner's approval: the rink passport, its stamps, a stamp landing, one stamp up close, and the plain
+     avatar. Nothing here is built. Every name, place, date and number is made up. */
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --navy: #0e2347; --navy-2: #2c4466; --mute: #51677f; --floor: #f5f8fb; --line: #c9d8e4; --line-soft: #dbe7f0;
+    --gold: #f4c04e; --gold-deep: #c9962b; --gold-soft: #fbf0d6; --coral: #c8402f; --red: #d9382c;
+    --paper: #fffaf0; --paper-line: #eadfc8; --leather: #17305a;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #e6edf4; color: var(--navy); font: 17px/1.4 var(--font); }
+  .intro { max-width: 440px; margin: 0 auto; padding: 20px 16px 4px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.15; }
+  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; }
+  main { display: grid; gap: 28px; padding: 16px 0 48px; }
+  section.panel { width: 100%; max-width: 440px; margin: 0 auto; padding: 0 16px; scroll-margin-top: 0; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; }
+  .phone { background: var(--floor); border-radius: 28px; overflow: hidden; box-shadow: 0 14px 30px rgba(14, 35, 71, 0.16); }
+  .band { background: var(--navy); color: #fff; padding: 16px 18px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .band h2 { margin: 0; font-size: 22px; }
+  .band .sub { margin: 2px 0 0; color: #c8d6e6; font-size: 14px; }
+  .bell { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.1); display: grid; place-items: center; position: relative; }
+  .bell .dot { position: absolute; top: -4px; right: -4px; background: var(--gold); color: var(--navy); font-size: 12px; font-weight: 800;
+               min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; padding: 0 5px; }
+  .body { padding: 16px; display: grid; gap: 14px; }
+  .btn { font: 700 16px var(--font); color: #fff; background: var(--navy); border: 0; border-radius: 14px; padding: 12px 16px;
+         box-shadow: 4px 4px 0 var(--red); cursor: pointer; }
+  .btn.quiet { background: #fff; color: var(--navy); border: 2px solid var(--line); box-shadow: none; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hint { color: var(--mute); font-size: 14px; margin: 0; }
+
+  /* ---------- the cover ---------- */
+  .desk { background: linear-gradient(#6b4a2e, #553820); padding: 26px 0 30px; display: grid; place-items: center; }
+  .cover { width: 250px; aspect-ratio: 0.71; border-radius: 10px 16px 16px 10px; position: relative; overflow: hidden; color: #f8e3a8;
+           background:
+             radial-gradient(120% 80% at 30% 20%, rgba(255,255,255,0.10), transparent 60%),
+             repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 5px),
+             var(--leather);
+           box-shadow: inset 10px 0 0 rgba(0,0,0,0.18), inset 12px 0 0 rgba(255,255,255,0.05), 0 18px 28px rgba(0,0,0,0.35);
+           display: grid; justify-items: center; align-content: space-between; padding: 30px 18px 22px 26px; text-align: center; }
+  .cover .foil { font-weight: 800; letter-spacing: 0.2em; font-size: 13px;
+                 background: linear-gradient(100deg, #c9962b, #f4c04e 30%, #fff3c4 45%, #f4c04e 60%, #c9962b);
+                 background-size: 250% 100%; background-position: calc(50% + var(--sh, 0) * 40%) 0;
+                 -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cover .big { font-size: 30px; letter-spacing: 0.12em; line-height: 1.05; }
+  .cover svg.emblem { width: 96px; height: 96px; }
+  .cover .owner { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 5px 12px 5px 5px; color: #fff; font-size: 14px; }
+  .cover-hint { color: #f3e2c4; font-size: 14px; margin: 14px 0 0; }
+
+  /* ---------- the open page ---------- */
+  .stage { perspective: 900px; touch-action: pan-y; }
+  .page { --rx: 0deg; --ry: 0deg; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.14s ease-out; }
+  .paper { position: relative; background:
+             repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,0.045) 11px 12px),
+             var(--paper);
+           border: 2px solid var(--paper-line); border-radius: 16px; padding: 14px 14px 16px; box-shadow: 0 10px 22px rgba(14,35,71,0.16); }
+  .paper.thunk { animation: thunk 0.6s ease-out; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2px solid var(--paper-line); padding-bottom: 10px; margin-bottom: 10px; }
+  .page-head .t { font-weight: 800; letter-spacing: 0.16em; font-size: 13px; }
+  .page-head .n { color: var(--mute); font-size: 14px; display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+  .slot { position: relative; display: grid; justify-items: center; gap: 2px; }
+  .slot .art { width: 100%; aspect-ratio: 1; display: grid; place-items: center; }
+  .slot .stamp { width: 92%; transform: rotate(var(--r, 0deg)); mix-blend-mode: multiply; }
+  .slot .stamp svg, .big-stamp svg, .frame svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .slot .count { font-size: 13px; color: var(--mute); font-weight: 700; }
+  .slot .count b { color: var(--navy); }
+  .slot.empty .art { border: 2.5px dashed #d6c9ad; border-radius: 50%; width: 82%; margin: 4% auto; color: #8a7a5a; font-size: 13px; text-align: center; padding: 14px; line-height: 1.25; }
+  .slot.new .stamp { animation: press 0.75s cubic-bezier(0.2, 0.9, 0.3, 1) 0.4s backwards; }
+  .slot.new .art::after { content: ""; position: absolute; left: 10%; right: 10%; top: 2%; aspect-ratio: 1; border-radius: 50%;
+                          border: 3px solid var(--coral); opacity: 0; animation: ring 0.7s ease-out 0.78s both; pointer-events: none; }
+  .puff { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #9fd3f5; left: 50%; top: 45%; opacity: 0; pointer-events: none; }
+  .slot.new .puff { animation: puff 0.7s ease-out 0.8s both; }
+  .seal { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; text-align: center; flex: none;
+          font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.15; color: #4a3200;
+          background: linear-gradient(110deg, #c9962b, #f4c04e, #fff6d0, #f4c04e, #c9962b); background-size: 300% 100%;
+          background-position: calc(50% + var(--sh, 0) * 45%) 0; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px #d9a93a; }
+  .toast { display: flex; gap: 10px; align-items: center; background: var(--gold-soft); border: 2px solid var(--gold); border-radius: 16px; padding: 10px 12px; font-size: 15px; }
+  .toast b { display: block; }
+  .toast .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--gold); display: grid; place-items: center; flex: none; }
+  .panel-lands .toast { animation: drop 0.5s var(--spring) 0.1s both; }
+
+  /* ---------- how a stamp lands, in three frames ---------- */
+  .frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .frame { background: var(--paper); border: 2px solid var(--paper-line); border-radius: 12px; padding: 8px 6px 6px; text-align: center; font-size: 13px; color: var(--mute); font-weight: 700; position: relative; overflow: hidden; }
+  .frame .art { aspect-ratio: 1; display: grid; place-items: center; position: relative; }
+  .frame .s1 { width: 70%; transform: translateY(-8%) scale(1.25) rotate(-16deg); opacity: 0.35; filter: drop-shadow(0 10px 6px rgba(0,0,0,0.25)); }
+  .frame .s2 { width: 70%; transform: scale(0.92, 0.86) rotate(6deg); mix-blend-mode: multiply; }
+  .frame .s3 { width: 70%; transform: rotate(6deg); mix-blend-mode: multiply; }
+  .frame .ring { position: absolute; inset: 12%; border-radius: 50%; border: 3px solid var(--coral); opacity: 0.55; }
+
+  /* ---------- one stamp up close ---------- */
+  .sheet { background: #fff; border-radius: 22px 22px 0 0; padding: 10px 18px 20px; box-shadow: 0 -6px 20px rgba(14,35,71,0.12); }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+  .big-stamp { width: 74%; margin: 4px auto 6px; position: relative; }
+  .big-stamp #bigArt { transform: rotate(-4deg); }
+  .big-stamp .shine { position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+                      background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.75) 45%, rgba(255,240,190,0.6) 50%, transparent 65%);
+                      background-size: 260% 100%; background-position: calc(50% + var(--sh, 0) * 60%) 0; transition: opacity 0.2s; }
+  .big-stamp.foil .shine { opacity: 1; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 6px 0 10px; font-size: 16px; }
+  .facts dt { color: var(--mute); }
+  .facts dd { margin: 0; font-weight: 700; }
+  .check { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  .check input { width: 22px; height: 22px; accent-color: var(--navy); }
+  .note { font-size: 14px; color: var(--navy-2); margin: 0; }
+  .suggested { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold-deep); background: var(--gold-soft); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
+
+  /* ---------- avatars ---------- */
+  .av { --c: var(--navy); --ink: #fff; width: var(--s, 40px); height: var(--s, 40px); border-radius: 50%; background: var(--c); color: var(--ink);
+        display: inline-grid; place-items: center; font-weight: 800; font-size: calc(var(--s, 40px) * 0.46); line-height: 1; flex: none;
+        box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12); }
+  .av.ring { box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(14,35,71,0.3); }
+  .me { display: flex; align-items: center; gap: 14px; }
+  .me b { font-size: 20px; display: block; }
+  .swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; justify-items: center; }
+  .swatches .av.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--navy); }
+  .sizes { display: flex; align-items: flex-end; gap: 22px; }
+  .sizes figure { margin: 0; display: grid; justify-items: center; gap: 6px; font-size: 13px; color: var(--mute); font-weight: 700; }
+  .card { background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; }
+  .who { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .who + .who { border-top: 2px solid var(--line-soft); }
+  .who .name { font-weight: 700; flex: 1; }
+  .who .more { width: 36px; height: 36px; border-radius: 10px; border: 2px solid var(--line); display: grid; place-items: center; color: var(--navy-2); font-weight: 800; }
+  .skater { display: grid; gap: 12px; justify-items: start; }
+  .skater .top { display: flex; align-items: center; gap: 12px; }
+  .btn.small { padding: 9px 14px; font-size: 15px; }
+  .btn.block { background: #fff; color: var(--navy); border: 2px solid var(--navy); box-shadow: none; }
+  .btn.report { background: #fff; color: var(--coral); border: 2px solid var(--coral); box-shadow: none; }
+
+  @keyframes press { 0% { transform: translateY(-14%) scale(2.2) rotate(calc(var(--r) - 16deg)); opacity: 0; }
+                     55% { transform: scale(0.9, 0.84) rotate(var(--r)); opacity: 1; }
+                     75% { transform: scale(1.04) rotate(var(--r)); } 100% { transform: scale(1) rotate(var(--r)); opacity: 1; } }
+  @keyframes ring { 0% { opacity: 0; transform: scale(0.8); } 8% { opacity: 0.8; } 100% { opacity: 0; transform: scale(1.15); } }
+  @keyframes thunk { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(3px); } 55% { transform: translateY(-1px); } }
+  @keyframes drop { 0% { transform: translateY(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes puff { 0% { opacity: 0; transform: translate(-50%, -50%); } 8% { opacity: 0.9; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); } }
+  /* Reduce motion: no press, no ring, no shake, no tilt. The stamp is simply there. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .page { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Real stamps miss a little ink here and there. -->
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -22 18.4" result="holes"/>
+      <feComposite in="SourceGraphic" in2="holes" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="intro">
+  <h1>Passport, stamps and avatar</h1>
+  <p>A drawing for your approval. Nothing here is built, and every name, rink, date and number is made up.</p>
+</header>
+
+<main>
+  <!-- 1. The cover -->
+  <section class="panel" id="cover">
+    <p class="label">1 · The passport, at the front desk</p>
+    <div class="phone">
+      <div class="band"><div><h2>Rink passport</h2><p class="sub">4 rinks · 11 visits</p></div>
+        <div class="bell" aria-label="Notifications, 1 new"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10 20.5h4"/></svg><span class="dot">1</span></div></div>
+      <div class="desk">
+        <div class="cover" id="coverBook">
+          <div class="foil">SKATE LODGE</div>
+          <div>
+            <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#c9962b"/><stop offset="0.45" stop-color="#fff3c4"/><stop offset="1" stop-color="#c9962b"/></linearGradient></defs>
+              <circle cx="50" cy="50" r="44" fill="none" stroke="url(#gf)" stroke-width="3"/><circle cx="50" cy="50" r="37" fill="none" stroke="url(#gf)" stroke-width="1.5" stroke-dasharray="2 4"/>
+              <g stroke="url(#gf)" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M50 22v40M33 32l34 20M67 32l-34 20"/><path d="M44 25l6 5 6-5M44 59l6-5 6 5"/></g>
+              <path d="M28 72c8 4 36 4 46-2" stroke="url(#gf)" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M30 66h30l6 6" stroke="url(#gf)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="foil big">RINK<br>PASSPORT</div>
+          </div>
+          <div class="owner"><span class="av" style="--s:28px;--c:#127a73">F</span>frosty_sam</div>
+        </div>
+        <p class="cover-hint">Tap the passport to open it</p>
+      </div>
+    </div>
+    <p class="caption">Navy leather with gold foil that catches the light as the phone moves. Kept at the lodge's front desk.</p>
+  </section>
+
+  <!-- 2. The open page -->
+  <section class="panel" id="page">
+    <p class="label">2 · Your stamps</p>
+    <div class="phone">
+      <div class="band"><div><h2>Rink passport</h2><p class="sub">4 rinks · 11 visits</p></div>
+        <div class="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10 20.5h4"/></svg></div></div>
+      <div class="body">
+        <div class="stage" id="stage">
+          <div class="page" id="pageTilt">
+            <div class="paper" id="paper">
+              <div class="page-head">
+                <div><div class="t">RINK PASSPORT · PAGE 1</div><div class="n"><span class="av" style="--s:22px;--c:#127a73">F</span>frosty_sam</div></div>
+                <div class="seal">HOME<br>RINK</div>
+              </div>
+              <div class="slots" id="slots"></div>
+            </div>
+          </div>
+        </div>
+        <div class="row"><button class="btn quiet" id="tilt">Tilt with my phone</button></div>
+        <p class="hint">Or drag across the page. Tap a stamp to see it up close.</p>
+      </div>
+    </div>
+    <p class="caption">Each rink has its own stamp: its own shape, colour and picture. Under each, how many times you've been.</p>
+  </section>
+
+  <!-- 3. A stamp lands -->
+  <section class="panel panel-lands" id="lands">
+    <p class="label">3 · A new stamp lands</p>
+    <div class="phone">
+      <div class="body">
+        <div class="toast"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3a2600" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
+          <span><b>New stamp: North Star Ice</b>Your 4th rink. Have a good skate!</span></div>
+        <div class="paper" id="paper2" style="padding:12px">
+          <div class="slots" id="slots2" style="grid-template-columns:1fr 1fr"></div>
+        </div>
+        <div class="frames" aria-label="How the stamp lands, in three steps">
+          <div class="frame"><div class="art"><div class="s1" id="f1"></div></div>1 · Lifts</div>
+          <div class="frame"><div class="art"><div class="ring"></div><div class="s2" id="f2"></div></div>2 · Presses</div>
+          <div class="frame"><div class="art"><div class="s3" id="f3"></div></div>3 · Stays</div>
+        </div>
+        <div class="row"><button class="btn" id="again">Stamp it again</button></div>
+      </div>
+    </div>
+    <p class="caption">Right after checking in, before you skate: two seconds, and a tap skips it. With Reduce Motion on, the stamp is simply there: no press, no ring, no shake.</p>
+  </section>
+
+  <!-- 4. Up close -->
+  <section class="panel" id="close">
+    <p class="label">4 · One stamp up close</p>
+    <div class="phone" style="background:#cfd9e4">
+      <div style="height:26px"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="big-stamp" id="bigStamp"><div id="bigArt"></div><div class="shine"></div></div>
+        <dl class="facts">
+          <dt>Rink</dt><dd>North Star Ice</dd>
+          <dt>First visit</dt><dd>Saturday 14 November 2026</dd>
+          <dt>Visits</dt><dd>3</dd>
+        </dl>
+        <p class="note">Only your first visit and a count are kept. Your visits are never listed, for you or anyone else.</p>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="foil"> Foil shine as the phone tilts <span class="suggested">SUGGESTED</span></label>
+      </div>
+    </div>
+    <p class="caption">The foil shine is still a suggestion in the roadmap: tick the box to see it, then drag across the stamp.</p>
+  </section>
+
+  <!-- 5. Avatars -->
+  <section class="panel" id="avatar">
+    <p class="label">5 · The plain avatar</p>
+    <div class="phone">
+      <div class="body">
+        <div class="me"><span class="av" style="--s:72px;--c:#127a73">F</span><div><b>frosty_sam</b><span class="hint">Your first letter on a colour. Never a photo.</span></div></div>
+        <div>
+          <p class="hint" style="margin-bottom:8px">Your colour <span class="suggested">SUGGESTED</span></p>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="sizes">
+          <figure><span class="av" style="--s:64px;--c:#127a73">F</span>Your page</figure>
+          <figure><span class="av" style="--s:40px;--c:#127a73">F</span>Lists</figure>
+          <figure><span class="av ring" style="--s:28px;--c:#127a73">F</span>Rink map</figure>
+        </div>
+        <div class="card">
+          <div class="who"><span class="av" style="--c:#a33b72">S</span><span class="name">spiral_jo</span><span class="more" aria-label="More">···</span></div>
+          <div class="who"><span class="av" style="--c:#f4c04e;--ink:#0e2347">E</span><span class="name">edge_work_ali</span><span class="more" aria-label="More">···</span></div>
+        </div>
+        <div class="card skater">
+          <div class="top"><span class="av" style="--s:56px;--c:#a33b72">S</span><div><b>spiral_jo</b><div class="hint">Tapping anyone's avatar opens this</div></div></div>
+          <div class="row"><button class="btn small block">Block</button><button class="btn small report">Report</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Every avatar has Block and Report. The character you design later takes its place, with no change to your account.</p>
+  </section>
+</main>
+
+<script>
+  /* ---------- stamps ---------- */
+  const FONT = `font-family="Atkinson Hyperlegible Next, -apple-system, system-ui, sans-serif" font-weight="800"`;
+  const PAPER = "#fffaf0";
+
+  /* Small pictures, drawn around (0, 0) in a box about 90 wide. */
+  const ART = {
+    peaks: (k) => `<path d="M-46 22 L-14 -26 L4 -2 L18 -20 L46 22 Z" fill="${k.d}"/><path d="M-14 -26 L-4 -11 L-10 -6 L-16 -12 L-22 -6 Z M18 -20 L26 -9 L20 -6 L15 -10 Z" fill="${PAPER}"/>
+                   <ellipse cx="0" cy="28" rx="40" ry="8" fill="${k.l}"/><ellipse cx="0" cy="28" rx="27" ry="4.5" fill="none" stroke="${k.d}" stroke-width="2"/>`,
+    pines: (k) => `<path d="M-46 26 Q0 14 46 26 L46 34 L-46 34 Z" fill="${k.l}"/>
+                   ${[-24, 0, 24].map((x, i) => `<path d="M${x} ${-30 + (i === 1 ? -6 : 0)} L${x + 15} ${2} L${x + 7} ${2} L${x + 18} ${22} L${x - 18} ${22} L${x - 7} ${2} L${x - 15} ${2} Z" fill="${k.d}"/>`).join("")}
+                   <circle cx="30" cy="-28" r="3" fill="${k.l}"/><circle cx="-34" cy="-18" r="2.4" fill="${k.l}"/>`,
+    harbor: (k) => `<path d="M-6 -30 H6 L10 18 H-10 Z" fill="${k.d}"/><path d="M-8 -14 H8 M-9 0 H9" stroke="${PAPER}" stroke-width="4"/><path d="M-9 -38 H9 L6 -30 H-6 Z" fill="${k.d}"/>
+                    <path d="M8 -36 L44 -46 L44 -26 Z" fill="${k.l}" opacity="0.9"/>
+                    <path d="M-46 24 q8 -8 16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="${k.d}" stroke-width="4" stroke-linecap="round"/>`,
+    star: (k) => `<polygon points="0,-40 7,-7 40,0 7,7 0,40 -7,7 -40,0 -7,-7" fill="${k.d}"/><polygon points="0,-20 4,-4 20,0 4,4 0,20 -4,4 -20,0 -4,-4" fill="${k.l}"/>
+                  <circle cx="-30" cy="-28" r="3.5" fill="${k.d}"/><circle cx="32" cy="24" r="3" fill="${k.d}"/><circle cx="30" cy="-30" r="2.2" fill="${k.d}"/>`,
+    aurora: (k) => `<path d="M-46 -8 C-26 -40 -6 -2 12 -26 S40 -30 46 -40" fill="none" stroke="${k.l}" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M-46 6 C-24 -22 -4 12 16 -10 S40 -14 46 -22" fill="none" stroke="${k.d}" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+                    ${[-30, -10, 12, 32].map((x) => `<path d="M${x} 6 L${x + 9} 28 H${x - 9} Z" fill="${k.d}"/>`).join("")}`,
+  };
+
+  function stampSvg(s, id) {
+    const k = s.ink, art = ART[s.art](k);
+    let body;
+    if (s.shape === "seal") {
+      /* A round stamp with a postage-stamp edge. */
+      const bites = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; return `<circle cx="${100 + Math.cos(a) * 97}" cy="${100 + Math.sin(a) * 97}" r="6" fill="${PAPER}"/>`; }).join("");
+      body = `<circle cx="100" cy="100" r="94" fill="${k.c}"/>${bites}
+        <circle cx="100" cy="100" r="78" fill="none" stroke="${k.l}" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>
+        <circle cx="100" cy="100" r="54" fill="${k.l}"/>
+        <clipPath id="c${id}"><circle cx="100" cy="100" r="52"/></clipPath>
+        <g clip-path="url(#c${id})"><g transform="translate(100 104) scale(0.95)">${art}</g></g>
+        <path id="tp${id}" d="M34 100 A66 66 0 0 1 166 100" fill="none"/><path id="bp${id}" d="M28 100 A72 72 0 0 0 172 100" fill="none"/>
+        <text font-size="15.5" letter-spacing="2" fill="${PAPER}" ${FONT}><textPath href="#tp${id}" startOffset="50%" text-anchor="middle">${s.name}</textPath></text>
+        <text font-size="12.5" letter-spacing="2" fill="${PAPER}" ${FONT}><textPath href="#bp${id}" startOffset="50%" text-anchor="middle">${s.date}</textPath></text>`;
+    } else if (s.shape === "shield") {
+      const shield = "M100 8 L180 32 V92 C180 146 142 176 100 192 C58 176 20 146 20 92 V32 Z";
+      body = `<path d="${shield}" fill="${k.c}"/><path d="M100 22 L166 42 V92 C166 136 135 162 100 176 C65 162 34 136 34 92 V42 Z" fill="none" stroke="${k.l}" stroke-width="2.5"/>
+        <text x="100" y="52" text-anchor="middle" font-size="11.5" letter-spacing="2" fill="${k.l}" ${FONT}>${s.date}</text>
+        <circle cx="100" cy="94" r="36" fill="${k.l}"/><clipPath id="c${id}"><circle cx="100" cy="94" r="34"/></clipPath>
+        <g clip-path="url(#c${id})"><g transform="translate(100 98) scale(0.66)">${art}</g></g>
+        <path d="M18 128 H182 L170 142 L182 156 H18 L30 142 Z" fill="${k.d}"/><path d="M30 128 L42 120 H158 L170 128 Z" fill="${k.d}" opacity="0.7"/>
+        <text x="100" y="147" text-anchor="middle" font-size="14" letter-spacing="1.5" fill="${PAPER}" ${FONT}>${s.name}</text>`;
+    } else if (s.shape === "ticket") {
+      body = `<path d="M14 40 H186 a10 10 0 0 1 10 10 V86 a14 14 0 0 0 0 28 V150 a10 10 0 0 1 -10 10 H14 a10 10 0 0 1 -10 -10 V114 a14 14 0 0 0 0 -28 V50 a10 10 0 0 1 10 -10 Z" fill="${k.c}"/>
+        <line x1="70" y1="48" x2="70" y2="152" stroke="${k.l}" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <circle cx="38" cy="100" r="25" fill="${k.l}"/><clipPath id="c${id}"><circle cx="38" cy="100" r="23"/></clipPath>
+        <g clip-path="url(#c${id})"><g transform="translate(38 102) scale(0.48)">${art}</g></g>
+        <text x="132" y="74" text-anchor="middle" font-size="10.5" letter-spacing="2.5" fill="${k.l}" ${FONT}>ADMIT ONE</text>
+        ${s.name.split(" ").length > 1 ? `<text x="132" y="101" text-anchor="middle" font-size="19" letter-spacing="1" fill="${PAPER}" ${FONT}>${s.name.split(" ")[0]}</text><text x="132" y="123" text-anchor="middle" font-size="19" letter-spacing="1" fill="${PAPER}" ${FONT}>${s.name.split(" ").slice(1).join(" ")}</text>` : `<text x="132" y="112" text-anchor="middle" font-size="19" fill="${PAPER}" ${FONT}>${s.name}</text>`}
+        <text x="132" y="146" text-anchor="middle" font-size="11" letter-spacing="2" fill="${k.l}" ${FONT}>${s.date}</text>`;
+    } else {
+      /* hex */
+      body = `<polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="${k.c}" stroke="${k.c}" stroke-width="6" stroke-linejoin="round"/>
+        <polygon points="100,22 168,61 168,139 100,178 32,139 32,61" fill="none" stroke="${k.l}" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="100" y="60" text-anchor="middle" font-size="10.5" letter-spacing="1.5" fill="${k.l}" ${FONT}>${s.date}</text>
+        <rect x="58" y="68" width="84" height="60" rx="10" fill="${k.l}"/><clipPath id="c${id}"><rect x="60" y="70" width="80" height="56" rx="8"/></clipPath>
+        <g clip-path="url(#c${id})"><g transform="translate(100 101) scale(0.68)">${art}</g></g>
+        <path d="M22 134 H178 L170 145 L178 156 H22 L30 145 Z" fill="${k.d}"/>
+        <text x="100" y="150" text-anchor="middle" font-size="13" letter-spacing="1" fill="${PAPER}" ${FONT}${s.name.length > 13 ? ` textLength="128" lengthAdjust="spacingAndGlyphs"` : ""}>${s.name}</text>`;
+    }
+    return `<svg viewBox="0 0 200 200" role="img" aria-label="Stamp: ${s.name}, first visit ${s.date}"><g filter="url(#ink)">${body}</g></svg>`;
+  }
+
+  const INK = {
+    teal: { c: "#127a73", d: "#0b524d", l: "#c4ebe4" },
+    berry: { c: "#a33b72", d: "#6e2049", l: "#f6d3e5" },
+    blue: { c: "#1d659f", d: "#0f3f69", l: "#cfe6f7" },
+    coral: { c: "#c8402f", d: "#7d2216", l: "#fbd9cf" },
+    forest: { c: "#1f7a4f", d: "#114a2f", l: "#cdebd9" },
+    gold: { c: "#b8860b", d: "#6e4f00", l: "#fbefc9" },
+  };
+  const STAMPS = [
+    { name: "HIGHLAND ICE ARENA", short: "Highland Ice Arena", date: "3 OCT 2026", shape: "seal", ink: INK.teal, art: "peaks", r: -6, visits: 5 },
+    { name: "HARBOR RINK", short: "Harbor Rink", date: "24 OCT 2026", shape: "ticket", ink: INK.berry, art: "harbor", r: 4, visits: 2 },
+    { name: "PINECREST ICE", short: "Pinecrest Ice", date: "7 NOV 2026", shape: "hex", ink: INK.forest, art: "pines", r: -3, visits: 1 },
+    { name: "NORTH STAR ICE", short: "North Star Ice", date: "14 NOV 2026", shape: "shield", ink: INK.blue, art: "star", r: 6, visits: 3, isNew: true },
+  ];
+  const puffs = () => [[-46, -30], [44, -34], [-40, 30], [46, 26], [0, -48], [6, 46]].map(([x, y]) => `<span class="puff" style="--dx:${x}px;--dy:${y}px"></span>`).join("");
+  const slot = (s, i, fresh) => `<div class="slot${fresh && s.isNew ? " new" : ""}"><div class="art"><div class="stamp" style="--r:${s.r}deg">${stampSvg(s, i)}</div>${fresh && s.isNew ? puffs() : ""}</div><div class="count"><b>${s.visits}</b> visit${s.visits === 1 ? "" : "s"}</div></div>`;
+
+  document.getElementById("slots").innerHTML = STAMPS.map((s, i) => slot(s, `a${i}`, false)).join("")
+    + `<div class="slot empty"><div class="art">Your next rink</div></div><div class="slot empty"><div class="art">Cedar Lake Arena is 12 miles away</div></div>`;
+  const north = STAMPS[3];
+  document.getElementById("slots2").innerHTML = slot(STAMPS[2], "b2", true) + slot(north, "b3", true);
+  document.getElementById("f1").innerHTML = stampSvg(north, "f1");
+  document.getElementById("f2").innerHTML = stampSvg(north, "f2");
+  document.getElementById("f3").innerHTML = stampSvg(north, "f3");
+  document.getElementById("bigArt").innerHTML = stampSvg(north, "big");
+
+  /* ---------- avatars ---------- */
+  const AV = [["#0e2347", "#fff"], ["#1d659f", "#fff"], ["#127a73", "#fff"], ["#1f7a4f", "#fff"], ["#a33b72", "#fff"],
+              ["#c8402f", "#fff"], ["#f4c04e", "#0e2347"], ["#9fd3f5", "#0e2347"], ["#c9b8ff", "#0e2347"], ["#ffb3a7", "#0e2347"]];
+  document.getElementById("swatches").innerHTML = AV.map(([c, ink], i) => `<span class="av${i === 2 ? " on" : ""}" style="--s:44px;--c:${c};--ink:${ink}">F</span>`).join("");
+
+  /* ---------- tilt, shine, stamping again ---------- */
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tiltEl = document.getElementById("pageTilt"), stage = document.getElementById("stage");
+  function lean(x, y) {
+    if (still) return;
+    tiltEl.style.setProperty("--ry", (x * 9).toFixed(2) + "deg");
+    tiltEl.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+    document.documentElement.style.setProperty("--sh", x.toFixed(3));
+  }
+  for (const el of [stage, document.getElementById("bigStamp"), document.getElementById("coverBook")]) {
+    el.addEventListener("pointermove", (e) => { const b = el.getBoundingClientRect(); lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); });
+    el.addEventListener("pointerleave", () => lean(0, 0));
+  }
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  const onTilt = (e) => { if (e.gamma != null) lean(clamp(e.gamma / 25), clamp((e.beta - 45) / 25)); };
+  document.getElementById("tilt").addEventListener("click", async (ev) => {
+    try {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        if ((await DeviceOrientationEvent.requestPermission()) !== "granted") { ev.target.textContent = "Drag the page instead"; return; }
+      }
+      window.addEventListener("deviceorientation", onTilt);
+      ev.target.textContent = "Tilting is on";
+    } catch { ev.target.textContent = "Drag the page instead"; }
+  });
+  document.getElementById("foil").addEventListener("change", (e) => document.getElementById("bigStamp").classList.toggle("foil", e.target.checked));
+  const paper2 = document.getElementById("paper2");
+  function stampAgain() {
+    const s = paper2.querySelector(".slot.new");
+    s.classList.remove("new"); paper2.classList.remove("thunk");
+    void s.offsetWidth;
+    s.classList.add("new");
+    setTimeout(() => paper2.classList.add("thunk"), 820);
+  }
+  document.getElementById("again").addEventListener("click", stampAgain);
+  setTimeout(() => paper2.classList.add("thunk"), 820);
+  /* For pictures: ?shine=0.6 holds the foil and gold at one angle. */
+  const q = new URLSearchParams(location.search);
+  if (q.has("shine")) { document.documentElement.style.setProperty("--sh", q.get("shine")); }
+  if (q.has("foil")) { document.getElementById("foil").checked = true; document.getElementById("bigStamp").classList.add("foil"); }
+</script>
+</body>
+</html>
