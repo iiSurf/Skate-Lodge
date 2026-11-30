@@ -25,23 +25,23 @@ create table public.invites (
 
 -- ---------- usernames ----------
 
--- A name's "key": lower case, the usual look-alike digits read as letters, and _ dropped, so "c0ach" and "coach" match,
--- and "ann1e" can't be taken when "annie" exists.
+-- A name's "key": lower case, the usual look-alike digits read as letters ("1", "i" and "l" all count as one), and _
+-- dropped, so "c0ach" matches "coach", and "1ce_fan" can't be taken when "ice_fan" exists.
 create function public.name_key(name text)
 returns text
 language sql
 immutable
 set search_path = ''
 as $$
-  select translate(lower(name), '013457_', 'oleast');
+  select translate(lower(name), '013457i_', 'oleastl');
 $$;
 
 -- Names nobody may use or imitate, and words that may not appear in a name. Both are matched on the name's key.
-create table public.reserved_names (word text primary key check (word = public.name_key(word)));
+create table public.reserved_names (word text primary key check (word ~ '^[a-z]+$'));
 insert into public.reserved_names (word) values
   ('admin'), ('administrator'), ('coach'), ('staff'), ('skatelodge'), ('support'), ('helpdesk'), ('moderator'),
   ('official'), ('owner'), ('system'), ('usfs'), ('learntoskate'), ('usfigureskating'), ('undefined');
-create table public.blocked_words (word text primary key check (word = public.name_key(word)));
+create table public.blocked_words (word text primary key check (word ~ '^[a-z]+$'));
 -- Kept short on purpose: a word that hides inside ordinary words (as "kill" does in "skill") would refuse innocent names.
 insert into public.blocked_words (word) values
   ('fuck'), ('shit'), ('bitch'), ('cunt'), ('whore'), ('slut'), ('nazi'), ('hitler'), ('nigg'), ('retard'), ('porn');
@@ -60,10 +60,10 @@ begin
   if name is null or name !~ '^[a-z0-9_]{3,20}$' then
     return 'A username is 3 to 20 lower-case letters, numbers or _.';
   end if;
-  if exists (select 1 from public.reserved_names r where position(r.word in k) > 0) then
+  if exists (select 1 from public.reserved_names r where position(public.name_key(r.word) in k) > 0) then
     return 'That name is kept for Skate Lodge itself. Choose another.';
   end if;
-  if exists (select 1 from public.blocked_words b where position(b.word in k) > 0) then
+  if exists (select 1 from public.blocked_words b where position(public.name_key(b.word) in k) > 0) then
     return 'That name isn''t allowed. Choose another.';
   end if;
   if exists (select 1 from public.profiles p where public.name_key(p.username) = k) then

@@ -1,0 +1,22 @@
+/* GET /api/config: what the page needs to reach this site's Supabase project for signing in: its address and its
+   publishable key. Both are meant to be seen (SECURITY.md section 3); the secret key is never sent. The live site gets
+   the real project, previews and this computer the testing one (Doppler decides which, per place). */
+
+import { send } from "../server/http.js";
+import { checkKey } from "../server/store.js";
+
+export function accountsConfig(env = process.env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return { accounts: false };
+  const url = new URL(env.SUPABASE_URL);
+  if (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return { accounts: false };
+  return { accounts: true, supabaseUrl: url.origin, publishableKey: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable") };
+}
+
+export default function handler(req, res) {
+  if (req.method !== "GET") return send(res, 405, { error: "Use GET." }, { allow: "GET" });
+  try {
+    return send(res, 200, accountsConfig(), { "cache-control": "no-store" });
+  } catch {
+    return send(res, 200, { accounts: false }, { "cache-control": "no-store" });
+  }
+}
