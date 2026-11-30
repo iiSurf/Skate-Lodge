@@ -46,3 +46,11 @@ test("the kiss and cry puts no markup and no style attributes on the page", () =
   const page = readFileSync(new URL("../public/practice.html", import.meta.url), "utf8");
   assert.ok(!/style="/.test(page), "the security policy refuses style attributes");
 });
+
+import { JUMP_SKILL } from "../public/js/celebrate/stamps.js";
+
+test("the database's jump list matches the page's, so a first landed jump pays once across Jump Lab and the log", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/0008_first_landed_once.sql", import.meta.url), "utf8");
+  const pairs = [...sql.matchAll(/when '([a-z0-9.-]+)' then '([a-z-]+)'/g)].map((m) => [m[2], m[1]]);
+  assert.deepEqual(Object.fromEntries(pairs), JUMP_SKILL);
+});

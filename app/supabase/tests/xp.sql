@@ -200,6 +200,23 @@ begin
 end;
 $$;
 
+-- A first landed jump pays once (the owner, 2026-11-29): landed in Jump Lab first, then in the practice log, the log
+-- doesn't pay 50 again. The skater's day: 90 before, + 55 (Jump Lab: 5 + 50) + 25 (the session: 20 + 5) = 170.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a3');
+insert into public.jump_results (id, jump, level, tried, outcome, saved_at) values ('jw', 'waltz', 1, 1, 'landed', now());
+do $$
+declare t date := (now() at time zone 'America/Los_Angeles')::date;
+declare p jsonb;
+begin
+  insert into public.practice_sessions (id, date, minutes, saved_at) values ('pw', t, 0, now());
+  insert into public.practice_entries (session_id, position, skill_id, landed) values ('pw', 0, 'pre-free-skate.waltz-jump', 2);
+  p := public.my_progress('pw');
+  if (p #>> '{session,parts,firsts}')::int <> 0 or (p ->> 'total')::int <> 170 then
+    raise exception 'TEST FAILED: a first landed jump paid twice: firsts %, total %', p #>> '{session,parts,firsts}', p ->> 'total';
+  end if;
+end;
+$$;
+
 -- ---------- without two-step sign-in, or as a visitor: nothing ----------
 reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'aal1');

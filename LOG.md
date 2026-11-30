@@ -1213,3 +1213,11 @@ A fresh reviewer (read-only, given the code and the approved rules) found no way
 - **Tests added in CI:** a re-sent session keeps its check-in, a changed rink loses it; changing an old session's minutes or adding an entry to it earns nothing; the same skill twice counts one personal best; the session that closes the ring is told it added 50 (20 + 30); a goal change mid-week starts next week and leaves the total alone; a skater can't write a goal by hand. All pass.
 - **Two questions for the owner** (ROADMAP.md, Open questions): the × 1.5 is lost if a session reaches the account more than about 4 hours after the check-in; and a first landed jump pays twice (Jump Lab and the practice log).
 - Known and accepted for now: rows already in the testing project before 0007 get their latest sync time as their first; firsts count for any skill name the phone sends (bounded by the daily limit).
+
+## 2026-11-29 (Sunday, late night): two answers from the owner; a first landing pays once
+
+The owner ran 0007 in the testing project (checked from outside with the public key: `my_progress` and `weekly_goals` exist and refuse a stranger) and answered the review's two questions, both now under Decided:
+- **The × 1.5 stays tied to the check-in, kept about 4 hours**, with no last-visit date on stamps: "sometimes a user might visit two rinks in the same day."
+- **A first landed jump pays once**, whichever comes first. `0008_first_landed_once.sql` replaces `xp_items`: every landing from the practice log and Jump Lab is keyed by the jump it is (`jump_of`, the same list as `JUMP_SKILL` on the page, which a test checks; any other skill's first landing is its own; Jump Lab's "other" never counts), and only the first to reach the server pays 50. A CI check lands a waltz jump in Jump Lab, then in the practice log, and finds 50 paid once.
+
+`npm test`: 130 pass, 7 skip.
