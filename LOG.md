@@ -1084,3 +1084,20 @@ The owner said "Yes, draw them". `design/passport.html` (new) is a drawing, not 
 Checked on the simulated iPhone (pictures and a short recording of the stamp landing were sent to the owner). Every avatar letter and stamp label reads at 5:1 or better. Fixed while drawing: the ink-wear effect first looked like static, two stamps' words ran into their edges, the ring and snow showed before the stamp landed, and the foil shine spilled outside the shield.
 
 New Suggested items in `ROADMAP.md` (Rink passport): each rink's own stamp; the cover and the home-rink seal; the landing right after check-in, with a tap to skip; the empty slot naming the nearest rink from the home rink's place; and the avatar colour chosen from 10. Nothing is built until the owner approves the look.
+
+## 2026-11-29 (Sunday, night): the passport drawing approved for now, and tried on the simulated iPhone
+
+The owner: "looks fine for now". Recorded under Decided in `ROADMAP.md` (the cover, each rink's own stamp, the home-rink seal, the stamp landing, and the plain avatar with Block and Report). The foil shine, choosing the avatar's colour and the nearest-rink slot stay Suggested.
+
+The owner asked to test it on the iPhone 18 Pro Max simulator. "Tap to open" and "tap a stamp" were only words in the drawing, so they were wired first: the cover opens like a book and the stamp page comes into view; a stamp opens a sheet from the bottom with its rink, first visit and count, closed by Done or a tap outside.
+
+Tried on the simulated iPhone, each with a picture or a short recording:
+- The cover opens to the stamp page. A stamp opens its sheet (Harbor Rink, Saturday 24 October 2026, 2 visits), and Done closes it.
+- Dragging a finger across the page leans it in 3-D, and it settles flat after.
+- "Tilt with my phone" makes the iPhone ask for motion only after the tap; answering Cancel turns the button into "Drag the page instead". (The simulator can't be tilted, so tilting itself is untested.)
+- "Stamp it again" lifts, presses and stays, with the ring and the small shake. The foil box shows the shine on the stamp.
+- With Reduce Motion on (set in the simulator, then set back off): the page says so, the cover goes straight to the stamps, and a stamp is simply there, with no press, ring or movement.
+
+Fixed on the way: a dark focus box stayed around a stamp after its sheet closed by touch (now only keyboard users see it), and the page stayed tilted when a drag turned into a scroll (it now goes flat when the touch ends, leaves or is taken over by scrolling).
+
+Not verified: real tilting on a real phone, and how the drawing behaves on a smaller iPhone.

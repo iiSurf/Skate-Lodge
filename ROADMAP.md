@@ -107,6 +107,7 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] Skaters earn a stamp for each rink they visit, to encourage trying new rinks, local or while travelling.
 - [ ] Stamps must look desirable at first glance.
 - [ ] To start, being at the rink (by location) is what counts as a visit.
+- [ ] The look of the passport, its stamps and the plain avatar, as drawn in `design/passport.html`, is approved for now (the owner, 2026-11-29: "looks fine for now", from pictures and a video on a simulated iPhone): the navy leather cover with gold foil at the front desk; each rink's own stamp (its own shape, colour and picture, with the rink's name and first-visit date, and the visit count under it); the gold home-rink seal; a new stamp landing right after check-in (it lifts, presses with an ink ring and a small shake, and stays; a tap skips it; with Reduce Motion it is simply there); and the first letter on a colour for the avatar, with Block and Report on anyone's. Still Suggested: the foil shine on stamps, choosing the avatar's colour, and the empty slot naming the nearest rink.
 
 ### Rink schedules
 
@@ -364,9 +365,6 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - A QR poster at the owner's home rink as a pilot partnership, beside the location check.
 - A foil shine on stamps and rare buddies that slides as the phone tilts.
 - iPhones ask permission for motion, and only after a tap. So the passport has a "tilt me" tap, and falls back to dragging with a finger.
-- (the agent, 2026-11-29, drawn in `design/passport.html` for the owner's approval) Each rink has its own stamp: its own shape (round with a postage-stamp edge, a ticket, a hexagon, a shield), its own colour and a small picture, from a set we draw, with the rink's name and the first-visit date on it. Under each stamp on the page, how many visits. Crisp colour with only a hint of real-stamp wear.
-- (the agent, 2026-11-29) The passport's cover: navy leather with gold foil, kept at the lodge's front desk; a tap opens it. A gold "home rink" seal at the top of the page.
-- (the agent, 2026-11-29) A new stamp lands right after checking in, before skating: about two seconds (it lifts, presses with an ink ring and a small shake of the page, and stays), and a tap skips it. With Reduce Motion on, it is simply there.
 - (the agent, 2026-11-29) An empty slot names the nearest rink not yet visited, worked out from the home rink's place, never from where the skater is.
 - (the agent, 2026-11-29) The plain avatar's colour: the skater picks one of 10 (each checked for an easy-to-read letter, 5:1 or better), starting from one picked from the username.
 
