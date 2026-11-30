@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: trophies</title>
+  <meta name="description" content="Your level road, your badges and the look your levels unlock.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/trophies.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1>Trophies</h1>
+      <p id="tr-sub">Your level road and your badges.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies" aria-current="page">Trophies</a><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="need" hidden>
+      <h2>Trophies need an account</h2>
+      <p>Levels, badges and the level road are worked out from your account, so they're the same on every phone.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <div class="tr-tabs cluster" role="tablist" aria-label="Trophies" id="tabs" hidden>
+      <button type="button" class="chip" role="tab" id="t-road" aria-controls="road" aria-selected="true" aria-pressed="true">Level road</button>
+      <button type="button" class="chip" role="tab" id="t-room" aria-controls="room" aria-selected="false" aria-pressed="false">Trophy room</button>
+    </div>
+
+    <section class="stack" id="road" role="tabpanel" aria-labelledby="t-road" hidden>
+      <section class="card stack" id="look">
+        <h2>Your look</h2>
+        <div class="tr-me"><span class="tr-av" id="look-av"></span><div><b id="look-name"></b><span class="note" id="look-title"></span></div></div>
+        <span class="label" id="look-c-l">Avatar colour</span>
+        <div class="cluster" role="group" aria-labelledby="look-c-l" id="look-colours"></div>
+        <label class="field"><span>Passport title</span><select id="look-titles"></select></label>
+        <p class="note" id="look-msg" aria-live="polite"></p>
+      </section>
+      <section class="card">
+        <ol class="lr" id="lr"></ol>
+      </section>
+    </section>
+
+    <section class="stack" id="room" role="tabpanel" aria-labelledby="t-room" hidden></section>
+  </main>
+
+  <dialog class="tr-sheet" id="badge-sheet" aria-labelledby="bs-name">
+    <div class="tr-sheet-in">
+      <div class="tr-sheet-art" id="bs-art"></div>
+      <h2 id="bs-name"></h2>
+      <p id="bs-text"></p>
+      <p class="note" id="bs-when"></p>
+      <button type="button" class="btn" id="bs-done">Done</button>
+    </div>
+  </dialog>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Levels and badges are worked out by Skate Lodge's server from your own log, never by your phone.</p>
+  </footer>
+</body>
+</html>

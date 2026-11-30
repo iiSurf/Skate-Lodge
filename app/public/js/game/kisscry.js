@@ -4,6 +4,7 @@
    everything at once; with Reduce Motion, everything is simply there. Then a new level, if there is one. */
 
 import { levelFrom, breakdown, afterBonus } from "./xp.js";
+import { inkFor } from "./rewards.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -54,6 +55,10 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       if (w?.username) {
         whoName.textContent = w.username;
         av.textContent = w.username[0].toUpperCase();
+        if (/^#[0-9a-f]{6}$/.test(w.colour || "")) {
+          av.style.setProperty("--c", w.colour);
+          av.style.setProperty("--ink", inkFor(w.colour));
+        }
       }
     }).catch(() => {});
     whoRow.append(av, whoText);

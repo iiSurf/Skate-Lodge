@@ -1,0 +1,140 @@
+/* The bell, on every page (approved by the owner, 2026-11-30, from design/trophies.html): top right of the band, a count of
+   what's new, and an inbox of only what the skater earned (stamps, levels, badges, goal rings, challenges), worked out by
+   the server. It rings twice when the count has grown since this phone last saw it; not with Reduce Motion. Signed out,
+   there's no bell. */
+
+import { myInbox, markInboxRead } from "../account/auto.js";
+
+const SEEN = "skatelodge.bell.v1";
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+function svg(paths, { size = 24, stroke = null, fill = "none", width = 2.2 } = {}) {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("width", size);
+  s.setAttribute("height", size);
+  s.setAttribute("aria-hidden", "true");
+  for (const d of paths) {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d);
+    p.setAttribute("fill", fill);
+    if (stroke) {
+      p.setAttribute("stroke", stroke);
+      p.setAttribute("stroke-width", width);
+      p.setAttribute("stroke-linecap", "round");
+      p.setAttribute("stroke-linejoin", "round");
+    }
+    s.append(p);
+  }
+  return s;
+}
+const ICONS = {
+  stamp: { bg: "#cfe6f7", paths: ["M12 2 L21 5 V11 C21 17 17 20 12 22 C7 20 3 17 3 11 V5 Z"], fill: "#1d659f" },
+  level: { bg: "#fbf0d6", paths: ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"], fill: "#f4c04e" },
+  badge: { bg: "#e9f6ef", paths: ["M12 3 l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"], fill: "#1f7a4f" },
+  ring: { bg: "#fde8e4", paths: ["M12 2 C13 7 18 9 18 15 A6 6 0 0 1 6 15 C6 11 9 10 9 6 C11 8 11 10 12 11 C13 8 12 5 12 2 Z"], fill: "#c8402f" },
+  challenge: { bg: "#e1effa", paths: ["M4 12 l5 5 L20 6"], stroke: "#1d659f", width: 3 },
+};
+const when = (day) => {
+  const d = new Date(`${day}T12:00:00`), today = new Date();
+  const days = Math.round((new Date(today.toDateString()) - new Date(d.toDateString())) / 86400000);
+  return days === 0 ? "today" : days === 1 ? "yesterday" : d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+};
+
+let box = null;
+
+async function start() {
+  const band = document.querySelector(".band-in");
+  if (!band) return;
+  const inbox = await myInbox();
+  if (!inbox) return;
+  const btn = el("button", "bell-btn");
+  btn.type = "button";
+  btn.append(svg(["M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z", "M10 20.5h4"], { stroke: "#fff" }));
+  const dot = el("span", "bell-dot");
+  btn.append(dot);
+  band.append(btn);
+  const show = (data) => {
+    box = data;
+    const n = data.unread || 0;
+    dot.textContent = n > 9 ? "9+" : String(n);
+    dot.hidden = !n;
+    btn.setAttribute("aria-label", n ? `Inbox, ${n} new` : "Inbox");
+  };
+  show(inbox);
+  /* Ring when there's more new than this phone last saw. */
+  let seen = 0;
+  try {
+    seen = Number(localStorage.getItem(SEEN)) || 0;
+  } catch {}
+  if ((inbox.unread || 0) > seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) btn.classList.add("ring");
+  try {
+    localStorage.setItem(SEEN, String(inbox.unread || 0));
+  } catch {}
+  btn.addEventListener("click", () => open(show));
+}
+
+function open(show) {
+  const dialog = el("dialog", "bell-sheet");
+  dialog.setAttribute("aria-labelledby", "bell-title");
+  const sheet = el("div", "bell-in");
+  const head = el("div", "bell-head");
+  const h = el("h2", null, "Inbox");
+  h.id = "bell-title";
+  const mark = el("button", "bell-mark", "Mark all read");
+  mark.type = "button";
+  mark.hidden = !box.unread;
+  head.append(h, mark);
+  const list = el("ul", "bell-list");
+  const draw = () => {
+    list.replaceChildren(...(box.items.length ? box.items.map((it) => {
+      const li = el("li", it.new ? "is-new" : "");
+      const ic = ICONS[it.kind] || ICONS.badge;
+      const art = el("span", "bell-ic");
+      art.style.setProperty("--bg", ic.bg);
+      art.append(svg(ic.paths, { fill: ic.stroke ? "none" : ic.fill, stroke: ic.stroke || null, width: ic.width }));
+      const words = el("span", "bell-words");
+      const t = el("b", null, it.title);
+      if (it.new) t.append(el("span", "sr-only", " (new)"));
+      words.append(t, el("span", null, `${it.detail} · ${when(it.day)}`));
+      li.append(art, words);
+      return li;
+    }) : [el("li", "bell-empty", "Nothing yet. Stamps, levels and badges you earn show up here.")]));
+  };
+  draw();
+  const foot = el("div", "bell-foot");
+  const link = el("a", "btn btn--plain btn--small", "Your trophies");
+  link.href = "/trophies";
+  const done = el("button", "btn btn--small", "Done");
+  done.type = "button";
+  foot.append(link, done);
+  const note = el("p", "note", "Only things you earned. Never \"come back\" reminders.");
+  sheet.append(el("div", "bell-grab"), head, list, note, foot);
+  dialog.append(sheet);
+  document.body.append(dialog);
+  mark.addEventListener("click", async () => {
+    mark.disabled = true;
+    if (await markInboxRead()) {
+      box = { ...box, unread: 0, items: box.items.map((x) => ({ ...x, new: false })) };
+      show(box);
+      draw();
+      mark.hidden = true;
+      try {
+        localStorage.setItem(SEEN, "0");
+      } catch {}
+    }
+    mark.disabled = false;
+  });
+  done.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.showModal();
+  done.focus();
+}
+
+start();

@@ -245,3 +245,33 @@ button, .btn, input[type="checkbox"], input[type="radio"], select, a { touch-act
 
 /* Skaters' session reports beside a session or a rink (from 5 reports up). */
 .sess .said, .other .said { color: var(--blue-deep); font-weight: 700; font-size: 0.94rem; }
+.said-more summary { cursor: pointer; list-style: none; }
+.said-more summary::-webkit-details-marker { display: none; }
+.said-more summary::after { content: " · history"; font-weight: 600; text-decoration: underline; }
+.said-more[open] summary::after { content: " · hide"; }
+.said-rows { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 6px 0 4px; font-size: 0.94rem; }
+.said-k { color: var(--mute); }
+.said-dots { color: var(--blue-deep); letter-spacing: 2px; }
+
+/* The bell (signed in only) and its inbox, approved 2026-11-30. */
+.band-in { position: relative; }
+.bell-btn { position: absolute; top: -4px; right: 0; width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.12); display: grid; place-items: center; cursor: pointer; }
+.bell-dot { position: absolute; top: -5px; right: -5px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold-fill); color: var(--navy); font-size: 12px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--band); }
+.bell-btn.ring svg { animation: bell-ring 0.9s ease-in-out 0.4s 2; transform-origin: 50% 20%; }
+@keyframes bell-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+dialog.bell-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 85dvh; background: transparent; color: var(--navy); }
+dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
+.bell-in { background: #fff; border-radius: 22px 22px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+.bell-grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 4px; }
+.bell-head { display: flex; justify-content: space-between; align-items: baseline; }
+.bell-head h2 { margin: 0; font-size: 1.3rem; }
+.bell-mark { border: 0; background: none; color: var(--blue-deep); font-weight: 700; cursor: pointer; padding: 8px 0; }
+.bell-list { list-style: none; margin: 0; padding: 0; max-height: 55dvh; overflow-y: auto; }
+.bell-list li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-top: 2px solid var(--line-soft); }
+.bell-list li.bell-empty { display: block; color: var(--mute); }
+.bell-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--bg, var(--blue-soft)); display: grid; place-items: center; }
+.bell-words b { display: block; }
+.bell-words > span { color: var(--mute); font-size: 0.94rem; }
+.bell-list li.is-new .bell-words b::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-left: 6px; vertical-align: 2px; }
+.bell-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .bell-btn.ring svg { animation: none !important; } }

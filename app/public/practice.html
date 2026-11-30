@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/game.css">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/practice.js"></script>
 </head>
 <body>
@@ -25,7 +26,7 @@
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
       <h1>Practice log</h1>
       <p>Plan tonight's skills before you skate, and log how they went after. Everything stays on this phone.</p>
-      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice" aria-current="page">Practice log</a><a href="/passport">Passport</a><a href="/account">Account</a></nav>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice" aria-current="page">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/account">Account</a></nav>
     </div>
   </header>
 
@@ -46,6 +47,26 @@
       <label class="field"><span>Your weekly goal (sessions a week)</span>
         <select id="lv-goal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select>
       </label>
+    </section>
+
+    <!-- Off the ice (signed in only; kept on the server like XP). -->
+    <section class="card stack" id="office" hidden aria-labelledby="h-office">
+      <h2 id="h-office">Off the ice</h2>
+      <div class="of-kinds" role="group" aria-label="What kind of work" id="of-kinds">
+        <button type="button" class="of-kind" data-k="stretching" aria-pressed="true">Stretching</button>
+        <button type="button" class="of-kind" data-k="strength" aria-pressed="false">Strength</button>
+        <button type="button" class="of-kind" data-k="jumps" aria-pressed="false">Off-ice jumps</button>
+        <button type="button" class="of-kind" data-k="balance" aria-pressed="false">Balance</button>
+        <button type="button" class="of-kind" data-k="cardio" aria-pressed="false">Cardio</button>
+        <button type="button" class="of-kind" data-k="rest" aria-pressed="false">Rest day</button>
+      </div>
+      <div class="cluster">
+        <label class="field of-mins"><span>Minutes</span><input type="number" id="of-min" min="1" max="300" value="20" inputmode="numeric"></label>
+        <label class="field of-day"><span>Day</span><select id="of-day"></select></label>
+      </div>
+      <div class="cluster"><button type="button" class="btn" id="of-save">Save off-ice work</button></div>
+      <p class="note" id="of-msg" aria-live="polite">Counts toward your weekly goal ring, one a day. A planned rest day counts too (two a week), so a sore skater isn't pushed onto the ice.</p>
+      <div class="stack" id="of-challenges"></div>
     </section>
 
     <section class="card stack" aria-labelledby="h-plan">

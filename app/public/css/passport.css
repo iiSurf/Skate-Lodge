@@ -92,3 +92,11 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
   .cover.opening, .slot.new .stamp, .slot.new .art::after, .slot.new .puff, .paper.thunk, .stamp-toast, dialog.sheet-dlg[open] .sheet { animation: none !important; }
   .page { transform: none !important; transition: none !important; }
 }
+
+/* Level 8's reward: a foil shine that slides as the stamp is dragged or the phone tilts. Off with Reduce Motion, and the
+   stamp looks the same. */
+.big-stamp.is-foil { position: relative; }
+.big-stamp.is-foil::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.7) 45%, rgba(255,240,190,0.55) 50%, transparent 65%);
+  background-size: 260% 100%; background-position: calc(50% + var(--sh, 0) * 60%) 0; }
+@media (prefers-reduced-motion: reduce) { .big-stamp.is-foil::after { display: none; } }

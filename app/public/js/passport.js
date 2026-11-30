@@ -6,12 +6,14 @@ import { getClient } from "./account/client.js";
 import { rinkPlaces, rinkHere, whereAmI, checkIn, howFar } from "./passport/checkin.js";
 import { styleFor, stampSvg, stampDate, longDate, avatarColours } from "./passport/stamps.js";
 import { rememberPlace } from "./place.js";
+import { myProgress } from "./account/auto.js";
+import { inkFor } from "./game/rewards.js";
 import { html } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const OPEN = "skatelodge.passportOpen";
-let sb = null, rinks = [], stamps = [], pending = null;
+let sb = null, rinks = [], stamps = [], pending = null, foil = false;
 
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
@@ -34,15 +36,19 @@ async function start() {
   if (!s.session) return need("Sign in to keep a passport: every rink you check in at gives you a stamp.");
   const { data: level } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (level?.currentLevel !== "aal2") return need("Finish signing in with your 6-digit code first.");
-  const { data: profile } = await sb.from("profiles").select("username").eq("id", s.session.user.id).maybeSingle();
+  const { data: profile } = await sb.from("profiles").select("username, avatar_colour, title").eq("id", s.session.user.id).maybeSingle();
   if (!profile) return need("Choose your username first.");
-  const { c, ink } = avatarColours(profile.username);
+  /* The colour and title the skater chose from what their levels unlocked (set_look checks the level). */
+  const auto = avatarColours(profile.username);
+  const c = profile.avatar_colour || auto.c, ink = profile.avatar_colour ? inkFor(profile.avatar_colour) : auto.ink;
   for (const [av, name] of [["cover-av", "cover-name"], ["page-av", "page-name"]]) {
     $(av).style.setProperty("--c", c);
     $(av).style.setProperty("--ink", ink);
     $(av).textContent = profile.username[0].toUpperCase();
-    $(name).textContent = profile.username;
+    $(name).textContent = profile.title ? `${profile.username} · ${profile.title}` : profile.username;
   }
+  /* The foil shine on stamps is level 8's reward (Decided: the level road). */
+  myProgress().then((p) => { foil = !!p && !p.error && p.level >= 8; });
   rinks = await rinkPlaces();
   await loadStamps();
   $("checkin").hidden = false;
@@ -134,9 +140,16 @@ function showStamp(id) {
   $("sheet-rink").textContent = rinkName(id);
   $("sheet-first").textContent = longDate(s.first_visit);
   $("sheet-visits").textContent = String(s.visits);
+  document.querySelector(".big-stamp").classList.toggle("is-foil", foil);
   sheet.showModal();
 }
 $("sheet-done").addEventListener("click", () => sheet.close());
+/* Dragging across a foil stamp moves its shine. */
+document.querySelector(".big-stamp").addEventListener("pointermove", (e) => {
+  if (!foil) return;
+  const b = e.currentTarget.getBoundingClientRect();
+  lean(((e.clientX - b.left) / b.width) * 2 - 1, 0);
+});
 sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
 /* After a tap, closing leaves no focus ring behind; after the keyboard, focus goes back where it was. */
 let byTouch = false;

@@ -15,6 +15,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
 </head>
 <body>
   <header class="band">
@@ -22,7 +24,7 @@
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
       <h1>Privacy</h1>
       <p>What Skate Lodge keeps, where it's kept, who can see it, and how to take it with you or delete it.</p>
-      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/account">Account</a></nav>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/account">Account</a></nav>
     </div>
   </header>
 
@@ -54,6 +56,13 @@
       <p><strong>On your phone:</strong> after a check-in, your practice log and Jump Lab use that rink, so you don't have to pick it.</p>
       <p><strong>Who can see it:</strong> only you, with two-step sign-in. "Download everything" on your account page includes your stamps; a check-in from the last 4 hours isn't in it.</p>
       <p><strong>Rink locations</strong> come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database License.</p>
+      <p><strong>Session reports:</strong> after a session at a rink you checked in at, you can tap how busy it was and how the ice was. A report is kept with no name, only the rink, the day of the week, the part of the day and the week. Other skaters see how many said what for that time slot over the last 8 weeks, from the next day, with no dates and no names.</p>
+    </section>
+
+    <section class="card stack">
+      <h2>Levels, badges and off-ice work</h2>
+      <p><strong>What's kept:</strong> off-ice work you log (the day, the kind and the minutes), your weekly goal, which inbox items you've read, and the avatar colour and passport title you chose. Levels, badges and challenges are worked out from your own log each time; they aren't stored.</p>
+      <p><strong>Who can see it:</strong> only you, with two-step sign-in.</p>
     </section>
 
     <section class="card stack">

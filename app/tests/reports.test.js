@@ -3,12 +3,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { partOf, dowOf, sayFor, reportFor, linesForRink } from "../public/js/reports.js";
+import { partOf, dowOf, sayFor, reportFor, linesForRink, historyFor } from "../public/js/reports.js";
 
 const reports = [
-  { rinkId: "kent", dow: 6, part: "evening", reports: 7, busy: "quiet", ice: null },
-  { rinkId: "kent", dow: 2, part: "morning", reports: 5, busy: null, ice: "fresh" },
-  { rinkId: "kent", dow: 3, part: "afternoon", reports: 6, busy: null, ice: null },
+  { rinkId: "kent", dow: 6, part: "evening", reports: 4, quiet: 3, busy: 0, packed: 1, fresh: 2, fine: 2, rough: 0 },
+  { rinkId: "kent", dow: 2, part: "morning", reports: 1, quiet: 1, busy: 0, packed: 0, fresh: 1, fine: 0, rough: 0 },
+  { rinkId: "kent", dow: 3, part: "afternoon", reports: 3, quiet: 1, busy: 1, packed: 1, fresh: 0, fine: 0, rough: 0 },
 ];
 
 test("a session's slot matches the database's: day of the week and part of the day", () => {
@@ -18,15 +18,23 @@ test("a session's slot matches the database's: day of the week and part of the d
   assert.equal(partOf("17:00"), "evening");
   assert.equal(dowOf("2026-11-28"), 6, "a Saturday");
   assert.equal(dowOf("2026-11-29"), 7, "a Sunday");
-  assert.equal(sayFor(reportFor(reports, "kent", "2026-11-28", "19:00")), "Skaters say: usually quiet");
   assert.equal(reportFor(reports, "kent", "2026-11-28", "09:00"), null);
   assert.equal(reportFor(reports, "bremerton", "2026-11-28", "19:00"), null);
 });
 
-test("only slots with something to say are shown, in plain words", () => {
-  assert.deepEqual(linesForRink(reports, "kent"), ["Tuesday mornings: ice usually fresh", "Saturday evenings: usually quiet"]);
-  assert.equal(sayFor(reports[2]), "", "no answer reached 60%");
-  assert.deepEqual(linesForRink([], "kent"), []);
+test("from the first report (the owner, 2026-11-30): one report says so, more say usually, a split says mixed", () => {
+  assert.equal(sayFor(reportFor(reports, "kent", "2026-11-28", "19:00")), "Skaters say: usually quiet · ice mixed");
+  assert.equal(sayFor(reports[1]), "1 skater said: quiet · ice fresh");
+  assert.equal(sayFor(reports[2]), "Skaters say: mixed");
+  assert.equal(sayFor({ reports: 0 }), "");
+});
+
+test("the history is counts with no dates, for dots and for screen readers", () => {
+  const h = historyFor(reports[0]);
+  assert.deepEqual(h.rows.map((r) => [r.label, r.n]), [["Quiet", 3], ["Busy", 0], ["Packed", 1], ["Ice Fresh", 2], ["Ice Fine", 2], ["Ice Rough", 0]]);
+  assert.equal(h.sentence, "Last 8 weeks, 4 reports: quiet 3 times, packed once; ice fresh twice, fine twice.");
+  assert.ok(!/\d{4}-\d{2}|week of/i.test(JSON.stringify(h)), "no dates");
+  assert.deepEqual(linesForRink(reports, "kent"), ["Tuesday mornings: quiet · ice fresh (1 report)", "Wednesday afternoons: mixed (3 reports)", "Saturday evenings: usually quiet · ice mixed (4 reports)"]);
 });
 
 test("the report questions and the summary carry no skater: the page sends only the session and two choices", () => {

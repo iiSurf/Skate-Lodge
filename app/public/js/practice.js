@@ -7,7 +7,7 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumps } from "./jump/history.js";
-import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession } from "./account/auto.js";
+import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 
@@ -352,6 +352,71 @@ async function showReport() {
 }
 $("log-rink").addEventListener("change", showReport);
 
+/* ---------- off the ice, and this week's two challenges (signed in only) ---------- */
+
+const OF_DAYS = (() => {
+  const out = [];
+  for (let k = 0; k < 3; k++) {
+    const d = new Date();
+    d.setDate(d.getDate() - k);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    out.push([iso, k === 0 ? "Today" : k === 1 ? "Yesterday" : d.toLocaleDateString(undefined, { weekday: "long" })]);
+  }
+  return out;
+})();
+$("of-day").replaceChildren(...OF_DAYS.map(([v, t]) => new Option(t, v)));
+$("of-kinds").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-k]");
+  if (!b) return;
+  for (const x of $("of-kinds").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+  $("of-min").closest("label").hidden = b.dataset.k === "rest";
+});
+$("of-save").addEventListener("click", async () => {
+  const kind = $("of-kinds").querySelector('[aria-pressed="true"]')?.dataset.k || "stretching";
+  const minutes = kind === "rest" ? 0 : Math.round(+$("of-min").value) || 0;
+  $("of-save").disabled = true;
+  $("of-msg").textContent = "Saving…";
+  const r = await gameCall("log_off_ice", { p_day: $("of-day").value, p_kind: kind, p_minutes: minutes });
+  $("of-save").disabled = false;
+  if (!r || r.error || !r.ok) return ($("of-msg").textContent = r?.why || "That couldn't be saved right now. Try again in a minute.");
+  $("of-msg").textContent = kind === "rest" ? "Rest day saved. It counts toward your goal ring." : "Saved. It counts toward your goal ring.";
+  showChallenges();
+  showProgress();
+});
+
+async function showChallenges() {
+  const list = await gameCall("my_challenges");
+  if (!Array.isArray(list)) return;
+  $("of-challenges").replaceChildren(...list.map((c) => {
+    const row = document.createElement("div");
+    row.className = "of-ch";
+    const done = c.days >= c.target;
+    const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    ring.setAttribute("viewBox", "0 0 80 80");
+    ring.setAttribute("class", "of-ring");
+    ring.setAttribute("aria-hidden", "true");
+    const arc = (stroke, dash) => {
+      const k = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      for (const [a, v] of [["cx", 40], ["cy", 40], ["r", 32], ["fill", "none"], ["stroke", stroke], ["stroke-width", 10], ["stroke-linecap", "round"], ["transform", "rotate(-90 40 40)"]]) k.setAttribute(a, v);
+      if (dash) k.setAttribute("stroke-dasharray", dash);
+      return k;
+    };
+    ring.append(arc("#dbe7f0"), arc(done ? "#1f7a4f" : "#2a7fc1", `${Math.round((Math.min(c.days, c.target) / c.target) * 201)} 201`));
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    for (const [a, v] of [["x", 40], ["y", 47], ["text-anchor", "middle"], ["font-size", 20], ["font-weight", 800], ["fill", "#0e2347"]]) t.setAttribute(a, v);
+    t.textContent = `${Math.min(c.days, c.target)}/${c.target}`;
+    ring.append(t);
+    const words = document.createElement("div");
+    const b = document.createElement("b");
+    b.textContent = `This week: ${c.title.charAt(0).toLowerCase()}${c.title.slice(1)}`;
+    const sub = document.createElement("span");
+    sub.textContent = done ? `Done · ${c.xp} XP` : `${c.target - c.days} more by Sunday · ${c.xp} XP`;
+    words.append(b, sub);
+    row.append(ring, words);
+    return row;
+  }));
+}
+
 /* ---------- your level and this week (signed in only) ---------- */
 
 let p_week = "";
@@ -369,7 +434,7 @@ async function showProgress() {
   $("lv-ring").setAttribute("stroke-dasharray", `${Math.round((done / p.goal) * 201)} 201`);
   $("lv-ring-text").textContent = `${w.sessions}/${p.goal}`;
   $("lv-week-title").textContent = w.met ? "Goal ring closed this week" : `This week: ${p.goal - done} more to close your ring`;
-  $("lv-streak").textContent = `${p.streak} ${p.streak === 1 ? "week" : "weeks"} in a row · ${p.freezes} ${p.freezes === 1 ? "freeze" : "freezes"} left`;
+  $("lv-streak").textContent = `${p.streak} ${p.streak === 1 ? "week" : "weeks"} in a row · ${p.freezes} ${p.freezes === 1 ? "freeze" : "freezes"} left${w.off_ice ? ` · ${w.off_ice} off the ice` : ""}`;
   $("lv-sessions").textContent = String(w.sessions);
   $("lv-minutes").textContent = w.minutes >= 60 ? `${Math.floor(w.minutes / 60)}h ${w.minutes % 60}m` : `${w.minutes}m`;
   $("lv-week-xp").textContent = String(w.xp || 0);
@@ -377,6 +442,10 @@ async function showProgress() {
   $("lv-last").textContent = l ? `Last week: ${l.sessions} ${l.sessions === 1 ? "session" : "sessions"}, ${l.xp || 0} XP${l.met ? ", goal ring closed" : ""}.` : "";
   $("lv-goal").value = String(p.goal);
   $("progress").hidden = false;
+  if ($("office").hidden) {
+    $("office").hidden = false;
+    showChallenges();
+  }
 }
 $("lv-goal").addEventListener("change", async () => {
   const r = await setWeeklyGoal($("lv-goal").value);

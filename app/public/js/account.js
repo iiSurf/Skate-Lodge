@@ -355,7 +355,7 @@ $("signout-clear").addEventListener("click", async () => {
 });
 
 $("download").addEventListener("click", async () => {
-  const tables = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps"];
+  const tables = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals"];
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
   try {
     for (const t of tables) all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));

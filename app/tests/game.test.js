@@ -54,3 +54,46 @@ test("the database's jump list matches the page's, so a first landed jump pays o
   const pairs = [...sql.matchAll(/when '([a-z0-9.-]+)' then '([a-z-]+)'/g)].map((m) => [m[2], m[1]]);
   assert.deepEqual(Object.fromEntries(pairs), JUMP_SKILL);
 });
+
+import { REWARDS, xpTo, inkFor } from "../public/js/game/rewards.js";
+import { LOOKS, progressText, badgeArt } from "../public/js/game/badges.js";
+
+const SQL10 = readFileSync(new URL("../supabase/migrations/0010_game.sql", import.meta.url), "utf8");
+
+test("the level road's rewards are the database's, level 2 to 20, one each (every level unlocks something)", () => {
+  const rows = [...SQL10.matchAll(/\((\d+), '(colour|foil|title|stickers)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ level: +m[1], kind: m[2], name: m[3], value: m[4] }));
+  assert.deepEqual(REWARDS, rows);
+  assert.deepEqual(REWARDS.map((r) => r.level), Array.from({ length: 19 }, (_, i) => i + 2));
+  for (const r of REWARDS.filter((x) => x.kind === "colour")) assert.match(r.value, /^#[0-9a-f]{6}$/);
+});
+
+test("XP to go on the level road follows the approved level costs", () => {
+  const here = { level: 6, into: 150 };
+  assert.equal(xpTo(7, here), 200);
+  assert.equal(xpTo(8, here), 600);
+  assert.equal(xpTo(10, here), 1550);
+  assert.equal(xpTo(6, here), 0);
+  assert.equal(inkFor("#f4c04e"), "#0e2347");
+  assert.equal(inkFor("#a33b72"), "#fff");
+});
+
+test("every badge the database has has a look on the shelf, and nothing else does", () => {
+  const ids = [...SQL10.matchAll(/\(\d+, '([a-z0-9-]+)', '(On the ice|Jumps and skills|Rinks and habits)'/g)].map((m) => m[1]);
+  assert.equal(ids.length, 24);
+  assert.deepEqual([...ids].sort(), Object.keys(LOOKS).sort());
+  assert.equal(progressText("hours-10", 372, 600), "6h 12m of 10h");
+  assert.equal(progressText("rinks-5", 3, 5), "3 of 5");
+  assert.ok(!String(badgeArt("first-session", '<img src=x onerror="x">')).includes("<img"), "the name is escaped");
+});
+
+test("the bell builds its inbox from elements and text, never markup", () => {
+  const src = readFileSync(new URL("../public/js/game/bell.js", import.meta.url), "utf8");
+  assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(src));
+  for (const f of ["../public/trophies.html", "../public/practice.html"]) {
+    assert.ok(!/style="/.test(readFileSync(new URL(f, import.meta.url), "utf8")), f);
+  }
+  for (const f of ["index", "jumplab", "practice", "passport", "trophies", "account", "privacy"]) {
+    const page = readFileSync(new URL(`../public/${f}.html`, import.meta.url), "utf8");
+    assert.ok(page.includes("/js/game/bell.js") && page.includes('href="/trophies"'), `${f} has the bell and the Trophies link`);
+  }
+});

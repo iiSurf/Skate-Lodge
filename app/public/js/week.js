@@ -4,7 +4,19 @@
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
 import { KINDS, kindName, fmtRange, toMin, buildIcs } from "./ice.js";
 import { joinBlocks } from "./schedule.js";
-import { sayFor, reportFor, linesForRink } from "./reports.js";
+import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
+
+/* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
+function reportBlock(r) {
+  const head = sayFor(r);
+  if (!head) return "";
+  const h = historyFor(r);
+  return html`<details class="said-more"><summary class="said">${head}</summary>
+    <p class="sr-only">${h.sentence}</p>
+    <div class="said-rows" aria-hidden="true">${h.rows.map((x) => html`<span class="said-k">${x.label}</span><span class="said-dots">${x.n ? "●".repeat(Math.min(x.n, 12)) + (x.n > 12 ? ` ${x.n}` : "") : "–"}</span>`)}</div>
+    <p class="note">Last 8 weeks, ${h.reports} ${h.reports === 1 ? "report" : "reports"} from skaters after their session. No names are kept.</p>
+  </details>`;
+}
 
 const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "" };
 const PICKS = "skatelodge.picks.v1";
@@ -85,7 +97,7 @@ function sessionCard(s, ctx) {
       ${s.parts && s.parts.length > 1 ? html`<span class="slots">${s.parts.length} slots of ${Math.round(toMin(s.parts[0].end) - toMin(s.parts[0].start))} minutes, back to back</span>` : ""}
       <span class="from ${stale ? "is-stale" : ""}">From ${rink.schedule_page ? html`<a href="${rink.schedule_page}" target="_blank" rel="noopener noreferrer">${src ? src.label : "the rink's calendar"}</a>` : src ? src.label : "the rink's calendar"}${check.lastOk ? html`, checked ${ago(check.lastOk)}` : ""}${stale ? ". It may be out of date." : ""}</span>
       ${over ? html`<span class="from">Finished for today</span>` : ""}
-      ${sayFor(reportFor(ctx.reports, s.rinkId, s.date, s.start)) ? html`<span class="said">${sayFor(reportFor(ctx.reports, s.rinkId, s.date, s.start))}</span>` : ""}
+      ${reportBlock(reportFor(ctx.reports, s.rinkId, s.date, s.start))}
     </div>
     <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
     ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
