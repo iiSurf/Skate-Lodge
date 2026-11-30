@@ -355,7 +355,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 ### The game
 
 - (the agent, 2026-11-30) Numbers for what the owner approved: +5 XP for a session report; reports kept 12 weeks; morning is before 12, afternoon before 5 pm. "Usually quiet" from 2 reports when one answer is at least 60%; with 1 report it says "1 skater said quiet". Off-ice: at most one off-ice log a day and two rest days a week count toward the goal ring (so the ring can't be closed by rest alone), off-ice logs themselves earn no XP, only the challenges do, and logging off-ice needs an account (it's kept on the server, like XP).
-- (the agent, 2026-11-30) The level road's rewards until the owner chooses: avatar colours (levels 2, 3, 5, 7, 11, 13, 16, 19), foil shine on stamps (8), passport titles (10, 15, 20), sticker packs for the pond, later (4, 9, 14, 18), shown on the road now and used when the pond exists.
+- (the agent, 2026-11-30) The level road's rewards until the owner chooses: avatar colours (levels 2, 3, 5, 7, 11, 13, 16, 19), foil shine on stamps (8), passport titles (6, 10, 15, 20), sticker packs for the pond, later (4, 9, 12, 14, 17, 18); every level from 2 to 20 has one, shown on the road now and used when the pond exists.
 
 
 
