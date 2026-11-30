@@ -32,8 +32,8 @@ insert into public.profiles (id, username, age_band) values
 -- ---------- what is kept: no coordinates, anywhere ----------
 do $$
 begin
-  if (select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'checkins') <> 'at,rink_id,user_id' then
-    raise exception 'TEST FAILED: a check-in keeps more than the rink and the time';
+  if (select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'checkins') <> 'at,reported_at,rink_id,user_id' then
+    raise exception 'TEST FAILED: a check-in keeps more than the rink and its times';
   end if;
   if (select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'rink_stamps') <> 'first_visit,rink_id,user_id,visits' then
     raise exception 'TEST FAILED: a stamp keeps more than the rink, the first visit and a count';
