@@ -136,6 +136,7 @@ The owner said yes to all fifteen of the agent's ideas on 2026-11-15, then took 
 After you skate:
 
 - [ ] Session reports. When a session is saved, one tap for how busy it was (quiet, busy, packed) and one for the ice (fresh, fine, rough). The schedule page then shows "usually quiet" beside a session, which no rink's own site can tell you. Choices only, so nothing to moderate, and worth a little experience.
+- [ ] The kiss and cry's look and the XP numbers are approved (the owner, 2026-11-29: "Approve both", from pictures and a video of `design/kiss-and-cry.html` on a simulated iPhone): the navy scoreboard that reveals one line at a time, then the XP counting up and the level bar filling; the level-up medal; the week sheet. XP, worked out by the server: a session 20; 1 a minute on the ice (up to 120); 5 a skill practiced; 10 a target met; 10 a personal best; 25 a skill newly Solid; a session on a day checked in at that rink earns × 1.5; a new rink stamp 40; a Jump Lab result 5; a first landed jump 50; the weekly goal ring closed 30. At most 300 a day. Levels cost 100 + 50 × (n − 1). Nothing logged before the account earns, by the server's clock: a session earns only if its day is on or after the account's first day and it reached the server within 2 days. The weekly streak: the skater sets the goal ring; 2 freezes, used by themselves on a missed week, one earned back every 4 weeks met.
 - [ ] The kiss and cry. Saving a session ends with a scoreboard that reveals the numbers one at a time (minutes, jumps landed, a personal best), the way scores come up after a program. A longer sheet at the end of each week and each season.
 - [ ] Your patterns. The app finds things in your own log and tells you: "You land more waltz jumps in morning sessions", "Your best practices come after a rest day". A new one every week or two.
 
@@ -349,9 +350,6 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### The game
 
-- (the agent, 2026-11-29, LOG.md "plan for XP, levels, the streak and the kiss and cry") XP worked out by the server from the skater's own synced sessions, check-ins and Jump Lab results: a session 20; 1 a minute on the ice (up to 120); 5 a skill practiced; 10 a target met; 10 a personal best; 25 a skill newly Solid; a session on a day checked in at that rink earns × 1.5; a new rink stamp 40; a Jump Lab result 5; a first landed jump 50; the weekly goal ring met 30. A daily ceiling of 300. Levels cost 100 + 50 × (n − 1), as in MySkate.
-- (the agent, 2026-11-29) Nothing logged before the account earns, by the server's clock: a session earns only if its day is on or after the account's first day and it reached the server within 2 days of that day.
-- (the agent, 2026-11-29) The weekly streak: the skater sets the goal ring (sessions a week; rest and off-ice count); 2 freezes, used by themselves on a missed week, one earned back every 4 weeks.
 
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
 - A buddy arrives frozen in an ice cube that thaws with minutes on the ice, so it is not a copy of an egg.
