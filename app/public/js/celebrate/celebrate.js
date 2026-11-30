@@ -1,7 +1,7 @@
 /* The celebration for a first: confetti, the card arriving with its stamps, the jump replaying on it, and ways to keep it.
    Built here so Jump Lab and the practice log share it. Everything happens on the phone. */
 
-import { drawCard, INTRO_MS, W, H } from "./card.js";
+import { drawCard, INTRO_MS, W, cardHeight } from "./card.js";
 import { confetti, reducedMotion } from "./confetti.js";
 
 const el = (tag, cls, text) => {
@@ -61,7 +61,7 @@ export async function keep(blob, name) {
 async function recordAnimation(card, m, range) {
   const canvas = el("canvas", "offstage");
   canvas.width = W;
-  canvas.height = H;
+  canvas.height = card.H;
   document.body.append(canvas);
   const type = videoType(), stream = canvas.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6_000_000 });
   const chunks = [];
@@ -94,54 +94,67 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
   dialog.setAttribute("aria-label", `${card.label}: ${card.title}`);
   const sky = el("canvas", "cele-confetti");
   sky.setAttribute("aria-hidden", "true");
+
+  /* Full screen: the heading and a close button on top, the card filling the middle, and a frosted strip at the bottom
+     with what goes on the card and the ways to keep it. */
+  const top = el("div", "cele-top");
   const head = el("p", "cele-head", heading);
-  const pic = el("canvas", "cardpic");
+  const close = el("button", "cele-close", "✕");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close");
+  top.append(head, close);
+
+  const stage = el("div", "cele-stage");
+  const pic = el("canvas", "cele-card");
   pic.setAttribute("role", "img");
   pic.setAttribute("aria-label", [card.label, card.title, card.when, card.rink && `at ${card.rink}`, ...card.stamps.map((s) => `${s.big} ${s.small}`)].filter(Boolean).join(". "));
+  stage.append(pic);
 
-  /* What goes on the picture: everything by default, each line can be left off one picture. */
+  /* What goes on the picture: everything by default; each can be left off one picture with a tap. */
   const shown = { when: true, rink: true, stamps: true, photo: false };
-  const opts = el("fieldset", "cele-opts");
-  opts.append(el("legend", null, "On your card"));
+  const sheet = el("div", "cele-sheet");
+  const chips = el("div", "cele-chips");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "On your card");
+  const photoNote = el("p", "cele-note", "Check that nobody else is in the picture before you share it.");
+  photoNote.hidden = true;
   const toggle = (key, label, on) => {
-    const lab = el("label", "check"), box = el("input");
-    box.type = "checkbox";
-    box.checked = on;
-    box.addEventListener("change", async () => {
-      shown[key] = box.checked;
-      if (key === "photo") current.photo = box.checked && photo ? await photo() : null;
+    const b = el("button", "cele-chip", label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(on));
+    b.addEventListener("click", async () => {
+      shown[key] = !shown[key];
+      b.setAttribute("aria-pressed", String(shown[key]));
+      if (key === "photo") {
+        current.photo = shown.photo && photo ? await photo() : null;
+        photoNote.hidden = !shown.photo;
+      }
       refresh();
     });
-    lab.append(box, " " + label);
-    opts.append(lab);
+    chips.append(b);
   };
   if (card.when) toggle("when", "Date and time", true);
   if (card.rink) toggle("rink", "Rink", true);
   if (card.stamps.length) toggle("stamps", "Stamps", true);
-  if (photo) {
-    toggle("photo", "The video picture", false);
-    opts.append(el("p", "note", "Without it, the card shows your skeleton. With it, check that nobody else is in the picture before you share it."));
-  }
+  if (photo) toggle("photo", "Video picture", false);
 
-  const msg = el("p", "note");
+  const msg = el("p", "cele-note");
   msg.setAttribute("aria-live", "polite");
-  const acts = el("div", "cluster");
+  const acts = el("div", "cele-acts");
   const savePic = el("button", "btn", "Save picture");
   savePic.type = "button";
   acts.append(savePic);
   let saveVid = null;
   if (canRecord()) {
-    saveVid = el("button", "btn btn--plain", "Save the animation");
+    saveVid = el("button", "btn btn--glass", "Save the animation");
     saveVid.type = "button";
     acts.append(saveVid);
   }
-  const close = el("button", "btn btn--plain", "Close");
-  close.type = "button";
-  acts.append(close);
-  dialog.append(sky, head, pic, opts, msg, acts);
+  sheet.append(chips, photoNote, msg, acts);
+  dialog.append(sky, top, stage, sheet);
   document.body.append(dialog);
 
-  const current = { ...card, photo: null };
+  const current = { ...card, photo: null, H: cardHeight(window.innerWidth, window.innerHeight) };
   const view = () => ({ ...current, when: shown.when ? current.when : null, rink: shown.rink ? current.rink : null, stamps: shown.stamps ? current.stamps : [], photo: shown.photo ? current.photo : null });
   const m = card.moment, range = loopRange(m);
   let start = performance.now(), raf = 0, stopConfetti = () => {};
@@ -156,7 +169,7 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
     if (video && saveVid) {
       video = null;
       saveVid.textContent = "Save the animation";
-      saveVid.className = "btn btn--plain";
+      saveVid.className = "btn btn--glass";
     }
   }
 
@@ -198,7 +211,23 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
       resolve();
     };
     close.addEventListener("click", () => dialog.close());
+    /* The card is drawn at the screen's shape, so it fills the stage; it is sized again if the phone turns. */
+    const onResize = () => {
+      current.H = cardHeight(window.innerWidth, window.innerHeight);
+      video = null;
+      refresh();
+    };
+    window.addEventListener("resize", onResize);
+    dialog.addEventListener("close", () => window.removeEventListener("resize", onResize));
     dialog.addEventListener("close", finish);
+    /* Safari colours its own bars from the page, so the page turns navy while the celebration is open. */
+    document.documentElement.classList.add("celebrating");
+    const theme = document.querySelector('meta[name="theme-color"]'), before = theme?.content;
+    if (theme) theme.content = "#0b1d3d";
+    dialog.addEventListener("close", () => {
+      document.documentElement.classList.remove("celebrating");
+      if (theme && before) theme.content = before;
+    });
     dialog.showModal();
     start = performance.now();
     stopConfetti = confetti(sky);

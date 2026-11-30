@@ -1,10 +1,18 @@
-/* The milestone card: a 1080 by 1350 picture drawn on the phone. drawCard(canvas, card, t) draws it as it looks `t`
-   milliseconds into the celebration (Infinity: finished). Nothing is sent anywhere. */
+/* The milestone card: a picture shaped like the phone's screen (1080 wide, as tall as the screen's shape), drawn on the
+   phone. A glowing "liquid glass" background fills it edge to edge, so in Photos it fills the screen with no black bars.
+   drawCard(canvas, card, t, frame) draws it as it looks `t` milliseconds into the celebration (Infinity: finished).
+   Nothing is sent anywhere. */
 
 import { drawSkeleton, bodyFrame } from "../jump/draw.js";
 
-export const W = 1080, H = 1350;
-const GOLD = "#f4c04e", NAVY = "#0e2347", PANEL = "#132e5a", DIM = "#c8d6e6", FONT = "system-ui, -apple-system, sans-serif";
+export const W = 1080;
+const GOLD = "#f4c04e", DIM = "#c8d6e6", FONT = "system-ui, -apple-system, sans-serif";
+
+/* The card's height for a screen of this shape: as tall as the phone's screen in portrait, 9 by 16 otherwise. */
+export function cardHeight(width = 390, height = 844) {
+  const h = height > width ? Math.round((W * height) / width) : 1920;
+  return Math.max(1920, Math.min(2400, h));
+}
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
@@ -13,20 +21,87 @@ const thunk = (x) => {
   x = clamp01(x);
   return x < 0.6 ? easeOut(x / 0.6) * 1.08 : 1.08 - 0.08 * easeOut((x - 0.6) / 0.4);
 };
-/* 0 to 1 between start and start + dur ms. */
 const at = (t, start, dur) => (t === Infinity ? 1 : clamp01((t - start) / dur));
 
 export const STAMP_TIMES = (n) => Array.from({ length: n }, (_, k) => 1500 + k * 380);
 export const INTRO_MS = (n) => 1500 + n * 380 + 900;
 
-function stamp(g, x, y, r, { big, small }, rot, alpha, scale) {
-  if (alpha <= 0) return;
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/* The background: deep navy with soft lights drifting slowly behind the glass. */
+function backdrop(g, H, t) {
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#163a78");
+  sky.addColorStop(0.45, "#0e2347");
+  sky.addColorStop(1, "#071530");
+  g.fillStyle = sky;
+  g.fillRect(0, 0, W, H);
+  const drift = t === Infinity ? 0 : t / 1000;
+  const lights = [
+    [170, 0.16, 560, "244, 192, 78", 0.5, 0.0],
+    [960, 0.42, 640, "127, 208, 255", 0.38, 1.7],
+    [140, 0.78, 560, "217, 56, 44", 0.26, 3.1],
+    [930, 0.95, 520, "244, 192, 78", 0.34, 4.4],
+  ];
+  for (const [x, yf, r, rgb, a, phase] of lights) {
+    const cx = x + Math.sin(drift * 0.35 + phase) * 40, cy = yf * H + Math.cos(drift * 0.3 + phase) * 50;
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    glow.addColorStop(0, `rgba(${rgb}, ${a})`);
+    glow.addColorStop(1, `rgba(${rgb}, 0)`);
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, H);
+  }
+}
+
+/* The frosted glass panel the card sits in, with a gold edge drawn around as it arrives. */
+function glass(g, x, y, w, h, t) {
   g.save();
-  g.globalAlpha = alpha;
+  roundRect(g, x, y, w, h, 72);
+  g.fillStyle = "rgba(255, 255, 255, 0.08)";
+  g.fill();
+  g.clip();
+  const shine = g.createLinearGradient(0, y, 0, y + h * 0.35);
+  shine.addColorStop(0, "rgba(255, 255, 255, 0.20)");
+  shine.addColorStop(1, "rgba(255, 255, 255, 0)");
+  g.fillStyle = shine;
+  g.fillRect(x, y, w, h * 0.35);
+  /* A sheen passing across the glass while the card arrives. */
+  if (t !== Infinity && t > 500 && t < 2300) {
+    const sx = ((t - 500) / 1800) * (w + 600) + x - 300, band = g.createLinearGradient(sx - 160, 0, sx + 160, 0);
+    band.addColorStop(0, "rgba(255,255,255,0)");
+    band.addColorStop(0.5, "rgba(255,255,255,0.16)");
+    band.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = band;
+    g.fillRect(x, y, w, h);
+  }
+  g.restore();
+  roundRect(g, x, y, w, h, 72);
+  g.lineWidth = 2;
+  g.strokeStyle = "rgba(255, 255, 255, 0.35)";
+  g.stroke();
+  const per = 2 * (w + h);
+  g.setLineDash([per * easeOut(at(t, 0, 900)), per]);
+  roundRect(g, x + 14, y + 14, w - 28, h - 28, 60);
+  g.lineWidth = 6;
+  g.strokeStyle = GOLD;
+  g.stroke();
+  g.setLineDash([]);
+}
+
+function stamp(g, x, y, r, { big, small }, rot, scale) {
+  g.save();
   g.translate(x, y);
   g.rotate(rot);
   g.scale(scale, scale);
-  g.fillStyle = NAVY;
+  g.fillStyle = "rgba(14, 35, 71, 0.85)";
   g.beginPath();
   g.arc(0, 0, r, 0, Math.PI * 2);
   g.fill();
@@ -41,83 +116,68 @@ function stamp(g, x, y, r, { big, small }, rot, alpha, scale) {
   g.setLineDash([]);
   g.textAlign = "center";
   g.fillStyle = GOLD;
-  g.font = `800 ${big.length > 3 ? 46 : 60}px ${FONT}`;
+  g.font = `800 ${Math.round((big.length > 3 ? 44 : 58) * (r / 96))}px ${FONT}`;
   g.fillText(big, 0, -2, r * 1.5);
   g.fillStyle = "#ffffff";
-  g.font = `700 21px ${FONT}`;
-  /* The label on one or two lines. */
-  const words = small.toUpperCase().split(" "), lines = [];
-  for (const w of words) {
+  g.font = `700 ${Math.round(20 * (r / 96))}px ${FONT}`;
+  const lines = [];
+  for (const w of small.toUpperCase().split(" ")) {
     const line = lines.length ? `${lines[lines.length - 1]} ${w}` : w;
     if (lines.length && g.measureText(line).width > r * 1.45) lines.push(w);
     else lines[Math.max(0, lines.length - 1)] = line;
   }
-  lines.slice(0, 2).forEach((l, k) => g.fillText(l, 0, 34 + k * 24, r * 1.6));
+  lines.slice(0, 2).forEach((l, k) => g.fillText(l, 0, 32 * (r / 96) + k * 23 * (r / 96), r * 1.6));
   g.restore();
 }
 
 /* The emblem drawn when there is no skeleton (a skill from the practice log): a star burst and the kind of skill. */
 function emblem(g, box, word, t) {
-  const cx = box.x + box.w / 2, cy = box.y + box.h / 2, spin = t === Infinity ? 0 : t / 4000;
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2, spin = t === Infinity ? 0 : t / 4000, size = Math.min(box.w, box.h);
   g.save();
   g.translate(cx, cy);
   g.rotate(spin);
-  g.fillStyle = "rgba(244, 192, 78, 0.12)";
+  g.fillStyle = "rgba(244, 192, 78, 0.13)";
   for (let k = 0; k < 12; k++) {
     g.rotate(Math.PI / 6);
     g.beginPath();
     g.moveTo(0, 0);
-    g.lineTo(-28, -box.h * 0.48);
-    g.lineTo(28, -box.h * 0.48);
+    g.lineTo(-30, -size * 0.5);
+    g.lineTo(30, -size * 0.5);
     g.fill();
   }
   g.restore();
   g.save();
-  g.translate(cx, cy - 20);
+  g.translate(cx, cy - size * 0.04);
   g.fillStyle = GOLD;
   g.beginPath();
   for (let k = 0; k < 10; k++) {
-    const r = k % 2 ? 62 : 150, a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const r = (k % 2 ? 0.11 : 0.27) * size, a = -Math.PI / 2 + (k * Math.PI) / 5;
     g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
   g.closePath();
   g.fill();
   g.restore();
   g.fillStyle = "#ffffff";
-  g.font = `800 40px ${FONT}`;
+  g.font = `800 42px ${FONT}`;
   g.textAlign = "center";
-  g.fillText(word.toUpperCase(), cx, box.y + box.h - 40);
+  g.fillText(word.toUpperCase(), cx, box.y + box.h - 44);
   g.textAlign = "left";
 }
 
-/* card: { label, title, when, rink, since, stamps: [{big, small}], measure, moment: { frames, w, h, peak } | null,
-   emblem: "jump" | "spin" | "skill", photo: an image or video frame | null }. frame: which skeleton frame to draw (the
-   caller loops it through the jump); defaults to the peak. */
+/* card: { H, label, title, when, rink, since, stamps: [{big, small}], measure, moment: { frames, w, h, peak } | null,
+   emblem, photo }. frame: which skeleton frame to draw (the caller loops it through the jump); defaults to the peak. */
 export function drawCard(canvas, card, t = Infinity, frame = null) {
+  const H = card.H || 1920;
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext("2d");
   g.textAlign = "left";
-  g.fillStyle = NAVY;
-  g.fillRect(0, 0, W, H);
+  backdrop(g, H, t);
 
-  /* The gold border, drawn around as it arrives, with a shine passing along it. */
-  const border = at(t, 0, 700);
-  g.strokeStyle = GOLD;
-  g.lineWidth = 18;
-  const per = 2 * (W - 72) + 2 * (H - 72);
-  g.setLineDash([per * easeOut(border), per]);
-  g.strokeRect(36, 36, W - 72, H - 72);
-  g.setLineDash([]);
-  if (t !== Infinity && t > 600 && t < 2200) {
-    const x = ((t - 600) / 1600) * (W + 400) - 200, shine = g.createLinearGradient(x - 120, 0, x + 120, 0);
-    shine.addColorStop(0, "rgba(255,255,255,0)");
-    shine.addColorStop(0.5, "rgba(255,255,255,0.55)");
-    shine.addColorStop(1, "rgba(255,255,255,0)");
-    g.strokeStyle = shine;
-    g.lineWidth = 18;
-    g.strokeRect(36, 36, W - 72, H - 72);
-  }
+  /* The glass panel, with room above and below for the phone's own edges. */
+  const px = 52, py = Math.round(H * 0.05), pw = W - 2 * px, ph = H - 2 * py;
+  glass(g, px, py, pw, ph, t);
+  const x0 = px + 84, inner = pw - 168;
 
   /* The words at the top slide up into place. */
   const rise = (start) => {
@@ -125,40 +185,45 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
     g.globalAlpha = p;
     return (1 - p) * 30;
   };
-  let dy = rise(250);
+  let y = py + 150, dy = rise(250);
   g.fillStyle = GOLD;
-  g.font = `800 42px ${FONT}`;
-  g.fillText(card.label, 110, 130 + dy, W - 220);
+  g.font = `800 46px ${FONT}`;
+  g.fillText(card.label, x0, y + dy, inner);
+  y += 108;
   dy = rise(400);
   g.fillStyle = "#ffffff";
-  g.font = `800 ${card.title.length > 18 ? 70 : 86}px ${FONT}`;
-  g.fillText(card.title, 110, 220 + dy, W - 220);
+  g.font = `800 ${card.title.length > 16 ? 78 : 98}px ${FONT}`;
+  g.fillText(card.title, x0, y + dy, inner);
   dy = rise(650);
   g.fillStyle = DIM;
-  g.font = `600 34px ${FONT}`;
-  if (card.when) g.fillText(card.when, 110, 278 + dy, W - 220);
-  if (card.rink) g.fillText(`at ${card.rink}`, 110, 322 + dy, W - 220);
+  g.font = `600 38px ${FONT}`;
+  y += 72;
+  if (card.when) g.fillText(card.when, x0, y + dy, inner);
+  y += 50;
+  if (card.rink) g.fillText(`at ${card.rink}`, x0, y + dy, inner);
   g.globalAlpha = 1;
 
-  /* The moment: the skeleton (over the video picture if chosen), or an emblem. */
-  const box = { x: 110, y: 352, w: W - 220, h: 560 };
-  const reveal = easeOut(at(t, 450, 700));
+  /* The moment fills the room left between the words and the stamps. */
+  const bottom = py + ph, stampsY = bottom - 430, top = y + 50;
+  const box = { x: x0, y: top, w: inner, h: Math.max(360, stampsY - 140 - top) };
   g.save();
-  g.globalAlpha = reveal;
-  g.fillStyle = PANEL;
-  g.fillRect(box.x, box.y, box.w, box.h);
-  g.beginPath();
-  g.rect(box.x, box.y, box.w, box.h);
+  g.globalAlpha = easeOut(at(t, 450, 700));
+  roundRect(g, box.x, box.y, box.w, box.h, 40);
+  g.fillStyle = "rgba(255, 255, 255, 0.07)";
+  g.fill();
+  g.strokeStyle = "rgba(255, 255, 255, 0.14)";
+  g.lineWidth = 2;
+  g.stroke();
   g.clip();
   const m = card.moment;
   if (m && m.frames[m.peak]) {
     const anchor = bodyFrame(m.frames[m.peak], m.w, m.h);
-    const scale = (box.h * 0.88) / Math.max(anchor.torso * 3.6, 1);
+    const scale = (Math.min(box.h, box.w * 1.25) * 0.86) / Math.max(anchor.torso * 3.6, 1);
     /* Every frame is centred on its own hips, at the size of the top of the jump: the skater travels across the ice during
-       a jump, so pinning one spot would send the skeleton off the card. The card shows the turning, like a camera following. */
+       a jump, so pinning one spot would send the skeleton off the card. */
     const mapFor = (q) => {
       const b = bodyFrame(q, m.w, m.h);
-      return ([x, y]) => [box.x + box.w / 2 + (x * m.w - b.hx) * scale, box.y + box.h * 0.53 + (y * m.h - b.hy) * scale];
+      return ([x, yy]) => [box.x + box.w / 2 + (x * m.w - b.hx) * scale, box.y + box.h * 0.53 + (yy * m.h - b.hy) * scale];
     };
     if (card.photo) {
       const sx = anchor.hx - box.w / 2 / scale, sy = anchor.hy - (box.h * 0.53) / scale;
@@ -170,33 +235,33 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
     const i = frame == null || card.photo ? m.peak : frame;
     for (const [back, alpha] of [[12, 0.16], [8, 0.28], [4, 0.42]]) {
       const q = m.frames[i - back];
-      if (q) drawSkeleton(g, q, mapFor(q), { color: `rgba(127, 208, 255, ${alpha})`, joint: false, width: 8 });
+      if (q) drawSkeleton(g, q, mapFor(q), { color: `rgba(127, 208, 255, ${alpha})`, joint: false, width: 9 });
     }
     const p = m.frames[i] || m.frames[m.peak];
-    drawSkeleton(g, p, mapFor(p), { width: 10 });
+    drawSkeleton(g, p, mapFor(p), { width: 11 });
   } else emblem(g, box, card.emblem || "skill", t);
   g.restore();
 
   /* The stamps land one by one. */
-  const n = card.stamps.length, r = 96, times = STAMP_TIMES(n), rots = [-0.1, 0.07, -0.05, 0.11];
-  const gap = n > 1 ? (box.w - 2 * r) / (n - 1) : 0;
+  const n = card.stamps.length, r = 92, times = STAMP_TIMES(n), rots = [-0.1, 0.07, -0.05, 0.11];
+  const gap = n > 1 ? (inner - 2 * r) / (n - 1) : 0;
   card.stamps.forEach((s, k) => {
     const p = at(t, times[k], 420);
-    const x = n > 1 ? box.x + r + k * gap : W / 2;
-    stamp(g, x, 1040, r, s, rots[k % rots.length], p > 0 ? 1 : 0, t === Infinity ? 1 : 1.7 - 0.7 * thunk(p));
+    if (p <= 0) return;
+    stamp(g, n > 1 ? x0 + r + k * gap : W / 2, stampsY, r, s, rots[k % rots.length], t === Infinity ? 1 : 1.7 - 0.7 * thunk(p));
   });
 
   /* The last lines. */
-  const end = easeOut(at(t, 1500 + n * 380, 600));
-  g.globalAlpha = end;
+  g.globalAlpha = easeOut(at(t, 1500 + n * 380, 600));
   g.fillStyle = DIM;
-  g.font = `500 28px ${FONT}`;
-  if (card.since) g.fillText(card.since, 110, 1186, W - 220);
-  if (card.measure) g.fillText(card.measure, 110, card.since ? 1226 : 1196, W - 220);
+  g.font = `500 32px ${FONT}`;
+  let ly = stampsY + 170;
+  if (card.since) (g.fillText(card.since, x0, ly, inner), (ly += 48));
+  if (card.measure) g.fillText(card.measure, x0, ly, inner);
   g.fillStyle = GOLD;
-  g.font = `800 30px ${FONT}`;
+  g.font = `800 34px ${FONT}`;
   g.textAlign = "right";
-  g.fillText("SKATE LODGE", W - 110, 1282);
+  g.fillText("SKATE LODGE", x0 + inner, bottom - 70);
   g.textAlign = "left";
   g.globalAlpha = 1;
 }

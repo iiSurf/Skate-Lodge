@@ -165,15 +165,37 @@ video.measuring { position: static; width: 160px; height: auto; opacity: 1; bord
 body:has(.status:not([hidden])) { padding-bottom: 160px; }
 .cardpic { width: min(100%, 360px); height: auto; aspect-ratio: 1080 / 1350; border-radius: 12px; justify-self: center; }
 .note.warn { color: #7a4a00; background: var(--gold-soft); border-radius: 10px; padding: 8px 10px; }
-.cele { border: 0; border-radius: 22px; padding: 16px; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; color: var(--navy); display: grid; gap: 12px; }
-.cele:not([open]) { display: none; }
-.cele::backdrop { background: radial-gradient(circle at 50% 40%, rgba(244, 192, 78, 0.35), rgba(14, 35, 71, 0.85) 70%); }
-.cele-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; }
-.cele-head { font-weight: 800; font-size: 1.5rem; text-align: center; color: var(--navy); }
-.cele .cardpic { width: 100%; max-width: 380px; }
-.cele-opts { border: 1.5px solid var(--line-soft); border-radius: 14px; padding: 8px 12px; margin: 0; display: grid; gap: 0; }
-.cele-opts legend { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); padding: 0 4px; }
-.cele-opts .check { min-height: 40px; }
+/* The celebration fills the screen: liquid glass over the page, the card in the middle, controls in a frosted strip. */
+.cele { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; color: #fff; overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(244, 192, 78, 0.38), transparent 42%),
+    radial-gradient(circle at 92% 44%, rgba(127, 208, 255, 0.30), transparent 46%),
+    radial-gradient(circle at 12% 86%, rgba(217, 56, 44, 0.24), transparent 42%),
+    radial-gradient(circle at 88% 96%, rgba(244, 192, 78, 0.30), transparent 40%),
+    linear-gradient(180deg, rgba(22, 58, 120, 0.82), rgba(14, 35, 71, 0.86) 45%, rgba(7, 21, 48, 0.92));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+.cele[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+html.celebrating, html.celebrating body { background: #0b1d3d; }
+.cele::backdrop { background: rgba(7, 21, 48, 0.35); }
+.cele-confetti { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 3; }
+.cele-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 6px; }
+.cele-head { font-weight: 800; font-size: 1.35rem; line-height: 1.2; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+.cele-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.1rem; font-weight: 800; cursor: pointer; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cele-stage { position: relative; min-height: 0; }
+/* Fitted inside the stage, keeping its shape: as tall as there is room for between the top and the strip. */
+.cele-card { position: absolute; inset: 4px 12px; margin: auto; width: auto; height: auto; max-width: calc(100% - 24px); max-height: calc(100% - 8px); border-radius: 26px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+.cele-sheet { margin: 0 10px calc(10px + env(safe-area-inset-bottom)); padding: 12px; display: grid; gap: 10px; border-radius: 24px; border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+.cele-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cele-chip { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.45); background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+.cele-chip::before { content: "○ "; }
+.cele-chip[aria-pressed="true"] { background: #fff; color: var(--navy); border-color: #fff; }
+.cele-chip[aria-pressed="true"]::before { content: "✓ "; }
+.cele-note { font-size: 0.92rem; color: #e3ecf6; }
+.cele-note:empty { display: none; }
+.cele-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn--glass { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.5); box-shadow: none; }
+.btn--glass:active { transform: translate(1px, 1px); box-shadow: none; }
 .jumprow .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .jumprow { background: #fff; border: 1.5px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; justify-items: start; }
 
