@@ -1024,3 +1024,9 @@ All four are under Decided in `ROADMAP.md`. Two new Suggested items: a robot che
 - The preview pane couldn't start the server through Doppler (it waited and never started; maybe a Mac keychain prompt). The agent ran the same command from its own shell instead.
 - The separate reviews for signing in and for the breach check's fetch still come before accounts are called done.
 
+
+## 2026-11-29 (Sunday, night): the Supabase steps, written again click by click
+
+The owner got stuck in step 1 (the Email sign-in settings): the steps named settings without saying where they are or what each one does. Rewritten with a direct link to each dashboard page of the testing project, every switch named with what to set it to and why, and what the owner should see after each save.
+
+Read in Supabase's docs (2026-11-29, guides/auth/password-security): besides "secure password change" (a recent sign-in, within 24 hours, or a code by email), there is now "Require current password when changing password". That one must stay **off**: a forgotten-password reset can't know the old password, so it would break the reset. Leaked password protection is confirmed Pro-only. The MFA docs don't say whether the authenticator kind is free or on by default; still unchecked. The exact names of the switches in the dashboard, and the iPhone camera offering to add a verification code, are from memory.
