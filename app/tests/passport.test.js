@@ -99,3 +99,15 @@ test("no style=\"\" attributes on the passport (the security policy refuses them
     assert.ok(!/style="/.test(src), f);
   }
 });
+
+test("the passport's and the game's styles don't reuse a class the site's shared styles already define", () => {
+  const classes = (f) => {
+    const css = readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    return new Set([...css.matchAll(/(?:^|[},\s])\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  };
+  const shared = classes("../public/css/app.css");
+  for (const f of ["../public/css/passport.css", "../public/css/game.css"]) {
+    const clash = [...classes(f)].filter((c) => shared.has(c));
+    assert.deepEqual(clash, [], `${f} reuses ${clash.join(", ")} (found on the simulated iPhone: .stage gave the passport page dark corners)`);
+  }
+});

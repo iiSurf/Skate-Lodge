@@ -24,7 +24,13 @@ async function start() {
   sb = await getClient();
   $("loading").hidden = true;
   if (!sb) return need("Accounts aren't switched on here yet.");
-  const { data: s } = await sb.auth.getSession();
+  /* Right after another page, the sign-in can take a moment to be read back (found on the simulated iPhone, 2026-11-29):
+     ask once more before saying there's no account. */
+  let { data: s } = await sb.auth.getSession();
+  if (!s.session) {
+    await new Promise((r) => setTimeout(r, 900));
+    ({ data: s } = await sb.auth.getSession());
+  }
   if (!s.session) return need("Sign in to keep a passport: every rink you check in at gives you a stamp.");
   const { data: level } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (level?.currentLevel !== "aal2") return need("Finish signing in with your 6-digit code first.");
@@ -79,7 +85,7 @@ function render() {
     /* Each stamp sits at its own slight angle (set here: style="" attributes are refused by the security policy). */
     el.querySelector(".stamp").style.setProperty("--tilt", `${(hash(s.rink_id) % 15) - 7}deg`);
     const count = document.createElement("div");
-    count.className = "count";
+    count.className = "pp-count";
     count.innerHTML = String(html`<b>${Number(s.visits)}</b> ${s.visits === 1 ? "visit" : "visits"}`);
     el.append(count);
     el.addEventListener("click", () => showStamp(s.rink_id));
@@ -179,6 +185,7 @@ function resetCheckIn() {
 
 $("ci-go").addEventListener("click", async () => {
   $("ci-go").disabled = true;
+  $("toast-slot").replaceChildren();
   say("Finding where you are. Your location stays on this phone.");
   let reading;
   try {

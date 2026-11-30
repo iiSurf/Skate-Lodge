@@ -1221,3 +1221,23 @@ The owner ran 0007 in the testing project (checked from outside with the public 
 - **A first landed jump pays once**, whichever comes first. `0008_first_landed_once.sql` replaces `xp_items`: every landing from the practice log and Jump Lab is keyed by the jump it is (`jump_of`, the same list as `JUMP_SKILL` on the page, which a test checks; any other skill's first landing is its own; Jump Lab's "other" never counts), and only the first to reach the server pays 50. A CI check lands a waltz jump in Jump Lab, then in the practice log, and finds 50 paid once.
 
 `npm test`: 130 pass, 7 skip.
+
+## 2026-11-29 (Sunday, late night): signed in on the simulated iPhone, with a made-up test account
+
+The owner asked whether the agent could read their email to sign in on the simulator. The agent has it, but an email alone signs nobody in, and the agent won't type the owner's real password. Instead: a made-up account for the simulator only (`sim.skater@example.com`, a random password of skating words). The owner created it in Supabase (Add user, Auto Confirm), and the agent signed it in, read the two-step key off the setup screen and worked out the 6-digit codes from it (as an authenticator app does), chose the username `sim_skater` and answered 18 and over. The password and key are kept only in a file in the agent's scratchpad, outside the project, never in Git or chat. The owner's real account was never used.
+
+Tried, all on the simulated iPhone against the testing project, with pictures:
+- **Signing in:** password, then "Set up two-step sign-in" with the QR code and key, the code accepted, then "Choose your username", then "Hello, sim_skater · 18 and over · two-step sign-in on".
+- **"Move this phone's log into your account?"** (6 practice sessions and 4 Jump Lab results, naming the account). Yes: "Synced: 10 saved to your account".
+- **Check-in at Kent Valley Ice Centre** (the simulator placed there): location asked only after the tap (iOS, then Safari for the site), "You're at Kent Valley Ice Centre", Check in here, "New stamp: Kent Valley Ice Centre. Your 1st rink", the teal stamp with "29 NOV 2026" and 1 visit, the home-rink seal, and the close-up (Sunday, November 29, 2026; 1 visit).
+- **Again at once:** "You're already checked in … This session already counts", still 1 visit.
+- **Downtown Seattle:** "You're not at a rink on the list. The nearest is Bellevue Ice Rink, 6.4 miles away."
+- **Everett two minutes later:** the phone says "You're at Everett Community Ice Rink", and the database refuses: "You checked in at another rink too recently to be here already."
+- **The practice log:** its rink already set to Kent by the check-in; the "Your level" card (level 3, 50 of 200, today 300 of 300, the ring 2 of 3, 2 freezes); saving a session showed the kiss and cry signed in, with the database's "Checked in at the rink × 1.5", the breakdown, and "Today's limit is 300 XP, so this session added 0" (the moved-in test sessions had filled the day).
+
+Found and fixed:
+- **The passport page showed dark corners.** It reused the class name `.stage`, which the site already uses for Jump Lab's dark video area. Renamed (and `.facts`, `.slots`, `.count` too), with a test that the passport's and the game's styles never reuse a class the shared styles define.
+- **Right after leaving the account page, the passport once said "needs an account".** The sign-in wasn't read back yet; it now asks once more before saying so.
+- The old message box stayed after a new check-in began; it now clears.
+
+Not tried: XP counting up on a day under the limit (CI checks the numbers), a real level-up screen, tilting on a real phone, and a check-in at a real rink.
