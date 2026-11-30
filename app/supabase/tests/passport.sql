@@ -94,9 +94,9 @@ begin
   if not (r ->> 'ok')::boolean or not (r ->> 'new_stamp')::boolean or (r ->> 'visits')::int <> 1 then raise exception 'TEST FAILED: the first check-in gave %', r; end if;
   if (r ->> 'first_visit')::date <> (now() at time zone 'America/Los_Angeles')::date then raise exception 'TEST FAILED: the first visit isn''t today at the rink: %', r; end if;
 
-  -- Again within 4 hours: nothing more.
+  -- Again within 45 minutes (the same session): nothing more.
   r := public.check_in('kent');
-  if not (r ->> 'again')::boolean or (r ->> 'visits')::int <> 1 then raise exception 'TEST FAILED: checking in twice counted twice: %', r; end if;
+  if not (r ->> 'again')::boolean or (r ->> 'visits')::int <> 1 then raise exception 'TEST FAILED: checking in twice for one session counted twice: %', r; end if;
 
   if (select count(*) from public.rink_stamps) <> 1 then raise exception 'TEST FAILED: a skater doesn''t see their own stamp'; end if;
   begin
@@ -141,6 +141,24 @@ begin
 end;
 $$;
 
+-- ---------- a back-to-back session 50 minutes later counts (the owner, 2026-11-29) ----------
+reset role;
+update public.checkins set at = now() - interval '50 minutes' where user_id = '00000000-0000-0000-0000-0000000000f1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000f1');
+do $$
+declare r jsonb;
+begin
+  r := public.check_in('kent');
+  if (r ->> 'again')::boolean or (r ->> 'visits')::int <> 2 then raise exception 'TEST FAILED: a back-to-back session didn''t count: %', r; end if;
+end;
+$$;
+reset role;
+do $$
+begin
+  if (select count(*) from public.checkins where user_id = '00000000-0000-0000-0000-0000000000f1') <> 1 then raise exception 'TEST FAILED: more than the latest check-in per rink was kept'; end if;
+end;
+$$;
+
 -- ---------- 5 hours later: the old check-in is forgotten, and a new visit counts ----------
 reset role;
 update public.checkins set at = now() - interval '5 hours' where user_id = '00000000-0000-0000-0000-0000000000f1';
@@ -149,10 +167,10 @@ do $$
 declare r jsonb;
 begin
   r := public.check_in('kent');
-  if (r ->> 'again')::boolean or (r ->> 'new_stamp')::boolean or (r ->> 'visits')::int <> 2 then raise exception 'TEST FAILED: a visit 5 hours later gave %', r; end if;
+  if (r ->> 'again')::boolean or (r ->> 'new_stamp')::boolean or (r ->> 'visits')::int <> 3 then raise exception 'TEST FAILED: a visit 5 hours later gave %', r; end if;
 end;
 $$;
--- At most 3 check-ins in 4 hours (spread out in time, so that travelling between them is possible).
+-- At most 3 different rinks in 4 hours (spread out in time, so that travelling between them is possible).
 reset role;
 update public.checkins set at = now() - interval '3 hours' where user_id = '00000000-0000-0000-0000-0000000000f1' and rink_id = 'kent';
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000f1');
@@ -180,7 +198,10 @@ do $$
 declare r jsonb;
 begin
   r := public.check_in('bellevue');
-  if (r ->> 'ok')::boolean or r ->> 'why' !~ '3 check-ins' then raise exception 'TEST FAILED: a fourth check-in in 4 hours was allowed: %', r; end if;
+  if (r ->> 'ok')::boolean or r ->> 'why' !~ '3 rinks' then raise exception 'TEST FAILED: a fourth rink in 4 hours was allowed: %', r; end if;
+  -- Another session at a rink already checked in at is always fine.
+  r := public.check_in('kraken');
+  if not (r ->> 'ok')::boolean or (r ->> 'again')::boolean or (r ->> 'visits')::int <> 2 then raise exception 'TEST FAILED: another session at a rink already on the list was refused: %', r; end if;
 end;
 $$;
 reset role;

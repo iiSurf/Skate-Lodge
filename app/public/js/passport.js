@@ -245,7 +245,7 @@ function land(result, rink) {
   const title = toast.querySelector(".t"), line = toast.querySelector(".l");
   if (result.again) {
     title.textContent = `You're already checked in at ${rink.name}`;
-    line.textContent = "A visit counts once every 4 hours. Have a good skate!";
+    line.textContent = "This session already counts. Check in again for your next session. Have a good skate!";
   } else if (result.new_stamp) {
     title.textContent = `New stamp: ${rink.name}`;
     line.textContent = `Your ${ordinal(stamps.length)} rink. Have a good skate!`;

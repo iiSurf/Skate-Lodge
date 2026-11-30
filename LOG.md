@@ -1139,3 +1139,11 @@ The separate review (a fresh reviewer, read-only, given the code and the rules) 
 - **Open question for the owner** (ROADMAP.md): a visit counts once every 4 hours, but SECURITY.md section 11 says once a day, which would need a last-visit date kept on each stamp.
 
 `npm test`: 125 pass, 7 skip. Not verified yet: the page signed in, a real check-in, the stamp landing and Reduce Motion on the simulated iPhone (they need 0005 in the testing project and a signed-in account), whether pg_cron schedules on the testing project (check `cron.job` after running 0005), and real tilting.
+
+## 2026-11-29 (Sunday, late night): back-to-back sessions each count
+
+The owner answered the open question: don't limit visits to one a day, because skaters sign up for back-to-back public sessions, and freestyle sessions are often staggered one after another. Recorded under Decided in `ROADMAP.md`, and `SECURITY.md` section 11 reworded to match ("no visits counted twice for one session", changed by the owner).
+
+The 4-hour rule from earlier tonight would have counted back-to-back sessions once too, so `0006_visits_per_session.sql` replaces `check_in`: the same rink counts again once 45 minutes have passed since the last check-in there, and the limit is 3 different rinks in 4 hours, so more sessions at one rink are never refused. Only the latest check-in per rink is kept (the rink and the time, about 4 hours). The 45 minutes and the 3 rinks are the agent's numbers, under Suggested, for the owner to change if real sessions don't fit. The page's "already checked in" message and the privacy page say the same.
+
+The owner said both steps were done (0005 in the testing project, and signing in), but the simulated iPhone showed no one signed in, so the sign-in was probably in another browser. Asked again.

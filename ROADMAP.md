@@ -107,6 +107,7 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] Skaters earn a stamp for each rink they visit, to encourage trying new rinks, local or while travelling.
 - [ ] Stamps must look desirable at first glance.
 - [ ] To start, being at the rink (by location) is what counts as a visit.
+- [ ] Visits are not limited to one a day: back-to-back sessions each count (the owner, 2026-11-29: "I would say to not limit it that way because it is possible a user signs up to back to back public skate sessions, this is definitely apparent when it comes to freestyle skate sessions where those skate times are staggered together commonly"). This answers the open question from the check-in review.
 - [ ] The look of the passport, its stamps and the plain avatar, as drawn in `design/passport.html`, is approved for now (the owner, 2026-11-29: "looks fine for now", from pictures and a video on a simulated iPhone): the navy leather cover with gold foil at the front desk; each rink's own stamp (its own shape, colour and picture, with the rink's name and first-visit date, and the visit count under it); the gold home-rink seal; a new stamp landing right after check-in (it lifts, presses with an ink ring and a small shake, and stays; a tap skips it; with Reduce Motion it is simply there); and the first letter on a colour for the avatar, with Block and Report on anyone's. Still Suggested: the foil shine on stamps, choosing the avatar's colour, and the empty slot naming the nearest rink.
 
 ### Rink schedules
@@ -365,6 +366,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - A QR poster at the owner's home rink as a pilot partnership, beside the location check.
 - A foil shine on stamps and rare buddies that slides as the phone tilts.
 - iPhones ask permission for motion, and only after a tap. So the passport has a "tilt me" tap, and falls back to dragging with a finger.
+- (the agent, 2026-11-29, built in `0006_visits_per_session.sql` to carry out the owner's decision above) The numbers: a check-in at the same rink counts as a new visit once 45 minutes have passed since the last one there (two check-ins for one session still count once), and at most 3 different rinks in 4 hours (more sessions at a rink already checked in at are always fine). Change either number if they don't fit real sessions.
 - (the agent, 2026-11-29) An empty slot names the nearest rink not yet visited, worked out from the home rink's place, never from where the skater is.
 - (the agent, 2026-11-29) The plain avatar's colour: the skater picks one of 10 (each checked for an easy-to-read letter, 5:1 or better), starting from one picked from the username.
 
@@ -475,7 +477,6 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ## Open questions
 
-- (2026-11-29, from the check-in review) A visit counts once every 4 hours now, because the check-in rule keeps only the rink, the first visit and a count. `SECURITY.md` section 11 says "one stamp for each rink each day". Keep the 4 hours (morning and evening sessions are two visits), or keep a last-visit date on each stamp so a visit counts once a day (one date per rink, the most recent, never a list)?
 - Skate Lodge has not been checked against Google Play or trademarks. skatelodge.app and skatelodge.com looked free on 2026-11-14, which is not proof.
 - Does a club have one shared pond that everyone's practice builds up?
 - Rink schedules: six of the rink sites looked at keep their schedule in a booking system with no calendar address, though each shows it on an open page (see the rink survey below). The page reader is in, and rinks are not told when it only reads their open page. Still open: the sites' terms of use have not been read, and that should happen before the reader runs against a real rink. Which rink do we ask first for a calendar address? The owner knows coaches and clubs who could ask.
