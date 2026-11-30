@@ -3,14 +3,15 @@
 \set ON_ERROR_STOP 1
 
 -- Act as a signed-in user (or, with null, as a visitor with the public key).
-create function pg_temp.act_as(uid uuid) returns void language plpgsql as $$
+-- aal: 'aal2' after two-step sign-in, 'aal1' with the password only.
+create function pg_temp.act_as(uid uuid, aal text default 'aal2') returns void language plpgsql as $$
 begin
   if uid is null then
     perform set_config('role', 'anon', false);
     perform set_config('request.jwt.claims', '{"role":"anon"}', false);
   else
     perform set_config('role', 'authenticated', false);
-    perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, false);
+    perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text, false);
   end if;
 end;
 $$;
@@ -30,7 +31,7 @@ declare msg text;
 begin
   -- No invite at all: refused.
   msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000001', 'stranger@example.com', '{"username":"stranger","age_band":"18+"}');
-  if msg is null or msg !~ 'invite only' then raise exception 'TEST FAILED: a sign-up without an invite went in (%)', msg; end if;
+  if msg is null or msg !~ 'aren''t open yet' then raise exception 'TEST FAILED: with sign-ups off, a sign-up without an invite went in (%)', msg; end if;
 
   -- An invite for a different email: refused.
   insert into public.invites (code, email) values ('AAAAAAAAAAA1', 'skater.one@example.com');
@@ -77,6 +78,24 @@ begin
   if msg is null then raise exception 'TEST FAILED: an expired invite worked'; end if;
 end;
 $$;
+
+-- Sign-ups switched on: anyone with an allowed name and age answer gets in, with no invite; a Google-style sign-up (no
+-- username) is still refused; and an invite code given with the wrong email isn't used up.
+update public.kill_switches set enabled = true where name = 'signups';
+do $$
+declare msg text;
+begin
+  insert into public.invites (code, email) values ('DDDDDDDDDDD4', 'invited@example.com');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000c', 'open@example.com', '{"invite":"DDDDDDDDDDD4","username":"open_door","age_band":"18+"}');
+  if msg is not null then raise exception 'TEST FAILED: with sign-ups on, a good sign-up was refused: %', msg; end if;
+  if (select used_at from public.invites where code = 'DDDDDDDDDDD4') is not null then raise exception 'TEST FAILED: someone else''s invite was used up'; end if;
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000007', 'google@example.com', '{"full_name":"Made Up"}');
+  if msg is null then raise exception 'TEST FAILED: with sign-ups on, a sign-up with no username went in'; end if;
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000008', 'young@example.com', '{"username":"too_young","age_band":"13"}');
+  if msg is null then raise exception 'TEST FAILED: with sign-ups on, an age answer outside the two choices went in'; end if;
+end;
+$$;
+update public.kill_switches set enabled = false where name = 'signups';
 
 -- The owner is added by hand, as BUILD.md says.
 insert into public.staff (user_id, role) values ('00000000-0000-0000-0000-00000000000a', 'owner');
@@ -163,6 +182,51 @@ begin
   if not exists (select 1 from public.jump_results where id = 'j1') then raise exception 'TEST FAILED: another skater deleted a jump'; end if;
   if not exists (select 1 from public.invites where email = 'friend@example.com' and made_by = '00000000-0000-0000-0000-00000000000a') then raise exception 'TEST FAILED: the owner''s invite wasn''t saved'; end if;
   if exists (select 1 from public.tables_without_rules()) then raise exception 'TEST FAILED: a table has no rules: %', (select string_agg(table_name, ', ') from public.tables_without_rules()); end if;
+end;
+$$;
+
+-- ---------- with the password only (no two-step code yet): nothing in the account ----------
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'aal1');
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.practice_sessions;
+  if n <> 0 then raise exception 'TEST FAILED: sessions were readable without two-step sign-in'; end if;
+  select count(*) into n from public.profiles;
+  if n <> 0 then raise exception 'TEST FAILED: the profile was readable without two-step sign-in'; end if;
+  if public.am_i_owner() then raise exception 'TEST FAILED: owner without two-step sign-in'; end if;
+  begin
+    insert into public.jump_results (id, jump, level, tried, outcome, saved_at) values ('j9', 'loop', 1, 1, 'fell', now());
+    raise exception 'TEST FAILED: a jump was saved without two-step sign-in';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.delete_my_account();
+    raise exception 'TEST FAILED: an account was deleted without two-step sign-in';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.make_invite('x@example.com');
+    raise exception 'TEST FAILED: an invite was made without two-step sign-in';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- Skeleton points: kept with a result, and refused when too long.
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+insert into public.jump_results (id, jump, level, tried, outcome, saved_at, points)
+  values ('j2', 'toe-loop', 1, 1, 'landed', now(), '{"w":1080,"h":1920,"fps":60,"from":0,"frames":[[[0.5,0.5,1]],null]}');
+do $$
+begin
+  begin
+    insert into public.jump_results (id, jump, level, tried, outcome, saved_at, points)
+      values ('j3', 'toe-loop', 1, 1, 'landed', now(), jsonb_build_object('frames', (select jsonb_agg(null) from generate_series(1, 600))));
+    raise exception 'TEST FAILED: 600 frames of points were kept';
+  exception when check_violation then null;
+  end;
 end;
 $$;
 

@@ -18,7 +18,7 @@
     <div class="band-in">
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
       <h1>Your account</h1>
-      <p>Keep your practice log and Jump Lab results on every device. Skate Lodge is by invite for now.</p>
+      <p>Keep your practice log and Jump Lab results on every device, so a new phone or a cleared browser loses nothing.</p>
       <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/account" aria-current="page">Account</a></nav>
     </div>
   </header>
@@ -34,7 +34,7 @@
     <section class="card stack" id="out" hidden>
       <div class="seg" role="tablist" aria-label="Sign in or sign up">
         <button type="button" role="tab" aria-selected="true" aria-controls="form-in" id="tab-in">Sign in</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="form-up" id="tab-up">I have an invite</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="form-up" id="tab-up">Make an account</button>
       </div>
 
       <form id="form-in" class="stack" role="tabpanel" aria-labelledby="tab-in">
@@ -48,8 +48,11 @@
       </form>
 
       <form id="form-up" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
-        <label class="field"><span>Invite code</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="20"></label>
-        <label class="field"><span>Email (the one the invite is for)</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
+        <div id="up-invite" class="stack" hidden>
+          <p class="note">Sign-ups aren't open to everyone yet. If you have an invite, type its code and the email it's for.</p>
+          <label class="field"><span>Invite code</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
+        </div>
+        <label class="field"><span>Email</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
         <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="up-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
         <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name.</p>
         <fieldset class="field">
@@ -64,6 +67,36 @@
         <p class="note" id="up-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn">Make my account</button></div>
       </form>
+    </section>
+
+    <!-- Two-step sign-in: setting it up -->
+    <section class="card stack" id="setup" hidden>
+      <h2>Set up two-step sign-in</h2>
+      <p>Every Skate Lodge account uses it: a 6-digit code from an authenticator app on your phone, on top of your password. It keeps your account yours even if someone learns your password.</p>
+      <ol class="plain-steps">
+        <li>Open an authenticator app (on an iPhone, the Passwords app works, or any authenticator app).</li>
+        <li>Scan this code with it, or type the key below it.</li>
+        <li>Type the 6-digit code the app shows.</li>
+      </ol>
+      <img id="setup-qr" class="qr" alt="A QR code to add Skate Lodge to your authenticator app" width="200" height="200">
+      <p class="note">Key: <code id="setup-secret"></code></p>
+      <form id="form-setup" class="stack">
+        <label class="field"><span>6-digit code</span><input type="text" id="setup-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <p class="note" id="setup-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Turn it on</button><button type="button" class="btn btn--plain btn--small" id="setup-out">Sign out</button></div>
+      </form>
+    </section>
+
+    <!-- Two-step sign-in: the code -->
+    <section class="card stack" id="code" hidden>
+      <h2>Your code</h2>
+      <p id="code-why">Type the 6-digit code from your authenticator app.</p>
+      <form id="form-code" class="stack">
+        <label class="field"><span>6-digit code</span><input type="text" id="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <p class="note" id="code-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="btn btn--plain btn--small" id="code-out">Sign out</button></div>
+      </form>
+      <p class="note">Lost your authenticator? Ask Skate Lodge for help: the owner can reset it for you after checking it's you.</p>
     </section>
 
     <!-- A new password, after a reset link -->
@@ -84,7 +117,7 @@
         <button type="button" class="btn" id="sync">Sync now</button>
         <span class="note" id="sync-msg" aria-live="polite"></span>
       </div>
-      <p class="note">Your practice log and Jump Lab results (what, when, where and the numbers) are kept in your account. Clips and pictures stay on this phone.</p>
+      <p class="note">Your practice log and Jump Lab results (what, when, where, the numbers and the skeleton points) are kept in your account and sync by themselves, so a new phone or a cleared browser loses nothing. Clips and pictures stay on this phone.</p>
     </section>
 
     <section class="card stack" id="owner" hidden>
@@ -100,9 +133,11 @@
       <h2>Your data</h2>
       <div class="cluster">
         <button type="button" class="btn btn--plain btn--small" id="download">Download everything</button>
+        <button type="button" class="btn btn--plain btn--small" id="change-password">Change my password</button>
         <button type="button" class="btn btn--plain btn--small" id="signout">Sign out</button>
         <button type="button" class="btn btn--plain btn--small" id="signout-all">Sign out on every device</button>
       </div>
+      <p class="note" id="leave-msg" aria-live="polite"></p>
       <details>
         <summary class="btn btn--plain btn--small">Delete my account</summary>
         <div class="stack">

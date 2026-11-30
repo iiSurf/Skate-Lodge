@@ -70,7 +70,7 @@ import { sessionRow, entryRows, jumpRow, sessionFromRows, jumpFromRow } from "..
 
 const SESSION_COLS = ["id", "date", "minutes", "note", "saved_at", "rink_id", "rink_name", "before_account"].sort();
 const ENTRY_COLS = ["session_id", "position", "skill_id", "stars", "note", "landed", "two_footed", "stepped_out", "under_rotated", "popped", "fell", "target_landed", "target_of", "target_stars"].sort();
-const JUMP_COLS = ["id", "jump", "level", "tried", "outcome", "note", "filmed_at", "rink_id", "rink_name", "fps", "rough", "turns", "turns_low", "turns_high", "clear", "share", "ms_per_frame", "saved_at", "before_account"].sort();
+const JUMP_COLS = ["id", "jump", "level", "tried", "outcome", "note", "filmed_at", "rink_id", "rink_name", "fps", "rough", "turns", "turns_low", "turns_high", "clear", "share", "ms_per_frame", "points", "saved_at", "before_account"].sort();
 
 const session = {
   id: "s-1", date: "2026-11-29", minutes: 60, note: "good night", savedAt: "2026-11-29T20:30:00.000Z", rink: { id: "kent", name: "Kent Valley Ice Centre" },
@@ -91,19 +91,21 @@ test("sync sends only the allowed fields for the practice log, and a session com
   assert.deepEqual(back, { id: session.id, date: session.date, minutes: 60, note: "good night", savedAt: session.savedAt, rink: session.rink, entries: session.entries });
 });
 
-test("sync sends a Jump Lab result as words and numbers only: never the clip, never the body points", () => {
+test("sync sends a Jump Lab result as words and numbers, with the skeleton points, and never the clip", () => {
   const jump = {
     id: 7, jump: "salchow", level: 1, tried: 1, outcome: "landed", note: "first!", savedAt: "2026-11-29T20:31:00.000Z", when: "2026-11-29T12:31",
     rink: { id: "kent", name: "Kent Valley Ice Centre" }, hasClip: true,
     measured: { fps: 60, rough: false, turns: 1.1, turnsLow: 1, turnsHigh: 2, clear: true, share: 0.28, msPerFrame: 56 },
-    points: { w: 1080, h: 1920, fps: 60, from: 0, frames: [[[0.5, 0.5, 1]]] },
+    points: { w: 1080, h: 1920, fps: 60, from: 0, frames: [Array.from({ length: 33 }, () => [0.123456, "0.5", 1]), null, "junk"] },
   };
   const row = jumpRow(jump, "2026-11-01T00:00:00Z");
   assert.deepEqual(Object.keys(row).sort(), JUMP_COLS);
-  const sent = JSON.stringify(row);
-  assert.ok(!sent.includes("frames") && !sent.includes("points") && !sent.includes("hasClip"), "no points and no clip");
+  assert.ok(!JSON.stringify(row).includes("hasClip"), "nothing about the clip");
+  assert.deepEqual(row.points.frames[0][0], [0.1235, 0.5, 1], "points are plain numbers");
+  assert.equal(row.points.frames[1], null);
+  assert.equal(row.points.frames[2], null, "anything that isn't a frame of 33 points is dropped");
   const back = jumpFromRow({ ...row, user_id: "u" });
-  assert.equal(back.points, null);
+  assert.equal(back.points.frames.length, 3, "the points come back, so cards and ghosts work on a new phone");
   assert.equal(back.hasClip, false);
   assert.equal(back.measured.turnsHigh, 2);
   assert.equal(back.rink.name, "Kent Valley Ice Centre");

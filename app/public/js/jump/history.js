@@ -45,6 +45,11 @@ export async function listJumps() {
   return all.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
 }
 
+/* Updates a saved jump in place (it keeps its id). */
+export function putJump(record) {
+  return run(["jumps"], "readwrite", (tx) => ask(tx.objectStore("jumps").put(record)));
+}
+
 export const getClip = (id) => run(["clips"], "readonly", (tx) => ask(tx.objectStore("clips").get(id)));
 
 export function deleteJump(id) {

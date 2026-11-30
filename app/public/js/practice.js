@@ -7,6 +7,7 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumps } from "./jump/history.js";
+import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount } from "./account/auto.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
 const $ = (id) => document.getElementById(id);
@@ -305,6 +306,7 @@ $("log-save").addEventListener("click", async () => {
   changed();
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
   $("log-msg").textContent = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
+  syncSoon({ onChanged: reloadFromStore });
   for (const f of firsts) await celebrateFirst(f, session, jumps);
 });
 
@@ -352,6 +354,7 @@ function renderSessions() {
     row.append(button("Delete", "btn btn--plain btn--small", () => {
       if (!confirm("Delete this session from the log?")) return;
       log.sessions = log.sessions.filter((x) => x.id !== s.id);
+      deleteRemoteSession(s.id);
       changed();
     }));
     return row;
@@ -389,8 +392,12 @@ $("csv").addEventListener("click", () => {
   $("data-msg").textContent = "Downloaded.";
 });
 
-$("wipe").addEventListener("click", () => {
-  if (!confirm("Delete tonight's plan and every session in the practice log on this phone? This can't be undone.")) return;
+$("wipe").addEventListener("click", async () => {
+  const account = await inAccount();
+  if (!confirm(account
+    ? "Delete tonight's plan and every session in the practice log, on this phone and in your account? This can't be undone."
+    : "Delete tonight's plan and every session in the practice log on this phone? This can't be undone.")) return;
+  if (!(await deleteRemoteAll("practice"))) return ($("data-msg").textContent = "Your account couldn't be reached, so nothing was deleted. Try again in a minute.");
   log = emptyLog();
   draft = null;
   try {
@@ -424,3 +431,10 @@ changed();
 try {
   navigator.storage?.persist?.();
 } catch {}
+
+/* Signed in: bring down sessions logged on other devices. */
+function reloadFromStore() {
+  log = load();
+  changed();
+}
+autoSync({ onChanged: reloadFromStore });

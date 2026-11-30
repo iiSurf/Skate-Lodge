@@ -12,6 +12,7 @@ import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, skillForJump } from "./celebrate/stamps.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
+import { autoSync, syncSoon, deleteRemoteJump, deleteRemoteAll, inAccount } from "./account/auto.js";
 import { bestOfEach } from "./jump/best.js";
 
 const $ = (id) => document.getElementById(id);
@@ -436,7 +437,7 @@ $("save-form").addEventListener("submit", async (e) => {
   if (!outcome) return ($("save-msg").textContent = "Choose how it went.");
   const r = state.result, d = state.data;
   const record = {
-    savedAt: new Date().toISOString(),
+    savedAt: new Date().toISOString(), syncId: crypto.randomUUID(),
     jump, level, tried: triedTurns(jump, level), outcome,
     note: $("save-note").value.trim().slice(0, 200),
     when: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test($("save-when").value) ? $("save-when").value : localStamp(new Date()),
@@ -452,6 +453,7 @@ $("save-form").addEventListener("submit", async (e) => {
   try {
     const id = await saveJump(record, $("save-clip").checked ? state.file : null);
     keepStorage();
+    syncSoon({ onChanged: renderHistory });
     $("save-msg").textContent = firstLanded ? "Saved on this phone. Your first landed one: here's its card." : "Saved on this phone.";
     await renderHistory();
     if (firstLanded) await celebrateJump({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
@@ -600,7 +602,11 @@ async function renderHistory() {
     }
     const del = el("button", "btn btn--plain btn--small", "Delete");
     del.type = "button";
-    del.addEventListener("click", async () => { await deleteJump(j.id); renderHistory(); });
+    del.addEventListener("click", async () => {
+      await deleteJump(j.id);
+      deleteRemoteJump(j.syncId);
+      renderHistory();
+    });
     acts.append(del);
     item.append(acts);
     return item;
@@ -608,7 +614,11 @@ async function renderHistory() {
 }
 
 $("history-clear").addEventListener("click", async () => {
-  if (!confirm("Delete every jump and clip Jump Lab keeps on this phone? This can't be undone.")) return;
+  const account = await inAccount();
+  if (!confirm(account
+    ? "Delete every Jump Lab result from this phone and from your account, and every clip on this phone? This can't be undone."
+    : "Delete every jump and clip Jump Lab keeps on this phone? This can't be undone.")) return;
+  if (!(await deleteRemoteAll("jumps"))) return alert("Your account couldn't be reached, so nothing was deleted. Try again in a minute.");
   await deleteAll();
   try {
     localStorage.removeItem("skatelodge.lastRink.v1");
@@ -622,3 +632,5 @@ window.addEventListener("resize", () => {
 
 renderHistory();
 fillPlaces($("save-rink"), $("save-rink-other"));
+/* Signed in: bring down jumps saved on other devices. */
+autoSync({ onChanged: renderHistory });

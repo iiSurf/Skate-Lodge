@@ -1,7 +1,32 @@
--- Phase 3, first part: accounts by invite, profiles, and what syncs from the practice log and Jump Lab.
+-- Phase 3, first part: accounts, profiles, and what syncs from the practice log and Jump Lab.
 -- SECURITY.md sections 1, 2, 3 and 12. Every table starts closed (rules on, nothing granted) and each row can be read and
--- changed only by the account it belongs to. Sign-ups need a single-use invite, checked here in the database, so calling
--- Supabase directly with the public key (or signing in with Google) can't get round it.
+-- changed only by the account it belongs to, and only after two-step sign-in (the owner, 2026-11-29: required for
+-- everyone). Anyone 14 and over can sign up while the "signups" switch is on; while it is off (the live site until the
+-- safety list holds), an invite from the owner is needed. Both are checked here in the database, so calling Supabase
+-- directly with the public key (or signing in with Google) can't get round them.
+
+-- Sign-ups: off until switched on. On the testing project it is switched on by hand (BUILD.md).
+insert into public.kill_switches (name, enabled, note) values ('signups', false, 'On: anyone 14+ may make an account. Off: an invite from the owner is needed.');
+
+create function public.signups_open()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select k.enabled from public.kill_switches k where k.name = 'signups'), false);
+$$;
+
+-- True when this request comes from a session that passed two-step sign-in.
+create function public.passed_two_step()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce((select auth.jwt() ->> 'aal'), '') = 'aal2';
+$$;
 
 -- ---------- who may make invites ----------
 
@@ -85,9 +110,9 @@ create unique index profiles_name_key on public.profiles (public.name_key(userna
 
 -- ---------- the sign-up check ----------
 
--- Runs inside the sign-up itself: a new account is refused (the whole sign-up undone) unless its email has an unused,
--- unexpired invite with the code given, and its username and age answer are allowed. Then the profile is made and the
--- invite used up. A Google sign-in carries no invite, so it is refused too.
+-- Runs inside the sign-up itself: a new account is refused (the whole sign-up undone) unless its username and age answer
+-- are allowed and, while sign-ups are switched off, its email has an unused, unexpired invite with the code given. Then the
+-- profile is made and any invite used up. A Google sign-in carries no username, so it is refused too.
 create function public.on_new_account()
 returns trigger
 language plpgsql
@@ -101,11 +126,13 @@ declare
   v_band text := coalesce(meta ->> 'age_band', '');
   problem text;
 begin
-  perform 1 from public.invites i
-    where i.code = v_code and i.email = lower(new.email) and i.used_at is null and i.expires_at > now()
-    for update;
-  if not found then
-    raise exception 'Sign-ups are by invite only, and this invite doesn''t match.' using errcode = 'P0001';
+  if not public.signups_open() then
+    perform 1 from public.invites i
+      where i.code = v_code and i.email = lower(new.email) and i.used_at is null and i.expires_at > now()
+      for update;
+    if not found then
+      raise exception 'Sign-ups aren''t open yet, and this invite doesn''t match.' using errcode = 'P0001';
+    end if;
   end if;
   problem := public.username_problem(v_name);
   if problem is not null then
@@ -115,15 +142,16 @@ begin
     raise exception 'Choose 14 to 17, or 18 and over.' using errcode = 'P0001';
   end if;
   insert into public.profiles (id, username, age_band) values (new.id, v_name, v_band);
-  update public.invites set used_at = now(), used_by = new.id where invites.code = v_code;
+  update public.invites set used_at = now(), used_by = new.id
+    where invites.code = v_code and invites.email = lower(new.email) and invites.used_at is null;
   return new;
 end;
 $$;
 
 create trigger on_new_account after insert on auth.users for each row execute function public.on_new_account();
 
--- For the sign-up page, before it asks Supabase: whether an invite fits an email, and why a username can't be used.
--- It says no more than the person holding the invite already knows.
+-- For the sign-up page, before it asks Supabase: why a username can't be used, and (while sign-ups are switched off)
+-- whether an invite fits an email. It says no more than the person holding the invite already knows.
 create function public.check_signup(p_code text, p_email text, p_username text)
 returns text
 language plpgsql
@@ -135,7 +163,7 @@ begin
   if char_length(coalesce(p_code, '')) > 20 or char_length(coalesce(p_email, '')) > 254 then
     return 'This invite doesn''t match that email.';
   end if;
-  if not exists (
+  if not public.signups_open() and not exists (
     select 1 from public.invites i
     where i.code = upper(p_code) and i.email = lower(p_email) and i.used_at is null and i.expires_at > now()
   ) then
@@ -156,7 +184,7 @@ as $$
 declare
   c text;
 begin
-  if not exists (select 1 from public.staff s where s.user_id = auth.uid() and s.role = 'owner') then
+  if not public.passed_two_step() or not exists (select 1 from public.staff s where s.user_id = auth.uid() and s.role = 'owner') then
     raise exception 'Only the owner can make invites.' using errcode = '42501';
   end if;
   c := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
@@ -174,7 +202,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (select 1 from public.staff s where s.user_id = auth.uid() and s.role = 'owner');
+  select public.passed_two_step() and exists (select 1 from public.staff s where s.user_id = auth.uid() and s.role = 'owner');
 $$;
 
 -- Deleting your own account: the account goes, and every row below goes with it (each references the account with
@@ -187,8 +215,8 @@ security definer
 set search_path = ''
 as $$
 begin
-  if auth.uid() is null then
-    raise exception 'Not signed in.' using errcode = '42501';
+  if auth.uid() is null or not public.passed_two_step() then
+    raise exception 'Sign in with your code first.' using errcode = '42501';
   end if;
   delete from auth.users where id = auth.uid();
 end;
@@ -239,7 +267,7 @@ create table public.practice_entries (
   check ((target_landed is null) = (target_of is null) and (target_landed is null or target_landed <= target_of))
 );
 
--- ---------- what syncs: Jump Lab's results, as numbers ----------
+-- ---------- what syncs: Jump Lab's results (never the clip) ----------
 
 create table public.jump_results (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
@@ -260,6 +288,10 @@ create table public.jump_results (
   clear boolean,
   share numeric(4, 3) check (share between 0 and 1),
   ms_per_frame integer check (ms_per_frame between 0 and 100000),
+  -- The skeleton points, so the milestone card and the ghost work on any device (the owner, 2026-11-29). Numbers only:
+  -- { w, h, fps, from, frames: [ [[x, y, seen] x 33] or null, ... ] }, at most 8 seconds (480 frames) and 1 MB.
+  points jsonb check (points is null or (jsonb_typeof(points) = 'object' and jsonb_typeof(points -> 'frames') = 'array'
+    and jsonb_array_length(points -> 'frames') <= 480 and octet_length(points::text) <= 1048576)),
   saved_at timestamptz not null,
   before_account boolean not null default false,
   synced_at timestamptz not null default now(),
@@ -291,6 +323,13 @@ create policy "own plan" on public.practice_plans for all to authenticated using
 create policy "own sessions" on public.practice_sessions for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own entries" on public.practice_entries for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own jumps" on public.jump_results for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+-- And nothing in an account without two-step sign-in. "as restrictive" makes this a must on top of the rules above
+-- (Supabase's guide warns that leaving it out would make it an either-or).
+create policy "two-step: profiles" on public.profiles as restrictive for all to authenticated using (public.passed_two_step());
+create policy "two-step: plans" on public.practice_plans as restrictive for all to authenticated using (public.passed_two_step()) with check (public.passed_two_step());
+create policy "two-step: sessions" on public.practice_sessions as restrictive for all to authenticated using (public.passed_two_step()) with check (public.passed_two_step());
+create policy "two-step: entries" on public.practice_entries as restrictive for all to authenticated using (public.passed_two_step()) with check (public.passed_two_step());
+create policy "two-step: jumps" on public.jump_results as restrictive for all to authenticated using (public.passed_two_step()) with check (public.passed_two_step());
 -- staff, invites, reserved_names, blocked_words: no rules for anon or authenticated, so nobody reaches them through the
 -- API. The functions above read them on the skater's behalf.
 
@@ -298,6 +337,10 @@ revoke execute on function public.on_new_account() from public, anon, authentica
 revoke execute on function public.username_problem(text) from public, anon, authenticated;
 revoke execute on function public.check_signup(text, text, text) from public;
 grant execute on function public.check_signup(text, text, text) to anon, authenticated;
+revoke execute on function public.signups_open() from public;
+grant execute on function public.signups_open() to anon, authenticated;
+revoke execute on function public.passed_two_step() from public;
+grant execute on function public.passed_two_step() to anon, authenticated;
 revoke execute on function public.make_invite(text, integer) from public, anon;
 grant execute on function public.make_invite(text, integer) to authenticated;
 revoke execute on function public.am_i_owner() from public, anon;

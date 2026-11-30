@@ -1,9 +1,10 @@
-/* Sync: the practice log and Jump Lab's results, both ways, between this phone and the account.
+/* Sync: the practice log and Jump Lab's results, both ways, between this phone and the account, so a new phone or a
+   cleared browser loses nothing (the owner, 2026-11-29).
 
-   An allowlist (SECURITY.md, BUILD.md phase 3): only the fields named in toRows below are ever sent. Clips, skeleton points,
-   milestone pictures and anything else stay on the phone: the code here never reads the clip store, and a test checks
-   that nothing outside the allowlist is sent. What was logged before the account was made moves in marked
-   "before_account", and earns nothing (Decided). */
+   An allowlist (SECURITY.md, BUILD.md phase 3): only the fields named in the row builders below are ever sent, the
+   skeleton points included (the owner's yes, 2026-11-29). Clips never leave the phone: the code here never reads the clip
+   store, and a test checks it. What was logged before the account was made moves in marked "before_account", and earns
+   nothing (Decided). */
 
 import { cleanLog, OUTCOMES } from "../practice/log.js";
 
@@ -35,16 +36,27 @@ export function entryRows(s) {
   });
 }
 
-/* A Jump Lab record as a row: what it was, how it went, when, where, and the measurements as numbers. Never the clip,
-   and never the body points. */
+/* Skeleton points as plain numbers only: each frame is 33 [x, y, seen] triples or null, at most 480 frames. */
+export function cleanPoints(p) {
+  if (!p || !Array.isArray(p.frames)) return null;
+  const n4 = (v) => (Number.isFinite(+v) ? Math.round(+v * 10000) / 10000 : 0);
+  return {
+    w: Math.round(+p.w) || 0, h: Math.round(+p.h) || 0, fps: Number.isFinite(+p.fps) ? +p.fps : 60, from: Math.round(+p.from) || 0,
+    frames: p.frames.slice(0, 480).map((f) => (Array.isArray(f) && f.length === 33 ? f.map((k) => [n4(k[0]), n4(k[1]), n4(k[2])]) : null)),
+  };
+}
+
+/* A Jump Lab record as a row: what it was, how it went, when, where, the measurements and the skeleton points as
+   numbers. Never the clip. */
 export function jumpRow(j, accountMadeAt) {
   const m = j.measured || {};
   return {
-    id: String(j.syncId || j.id).slice(0, 80), jump: j.jump, level: j.level, tried: j.tried, outcome: j.outcome,
+    id: String(j.syncId || `local-${j.id}`).slice(0, 80), jump: j.jump, level: j.level, tried: j.tried, outcome: j.outcome,
     note: text(j.note, 200), filmed_at: j.when ? new Date(j.when).toISOString() : null,
     rink_id: j.rink ? text(j.rink.id, 40) : null, rink_name: j.rink ? text(j.rink.name, 80) : null,
     fps: num(m.fps, 1, 240), rough: m.rough ?? null, turns: num(m.turns, 0, 8), turns_low: num(m.turnsLow, 0, 9), turns_high: num(m.turnsHigh, 0, 9),
     clear: m.clear ?? null, share: num(m.share, 0, 1), ms_per_frame: num(m.msPerFrame, 0, 100000) == null ? null : Math.round(m.msPerFrame),
+    points: cleanPoints(j.points),
     saved_at: j.savedAt, before_account: !!accountMadeAt && j.savedAt < accountMadeAt,
   };
 }
@@ -69,7 +81,7 @@ export function jumpFromRow(r) {
     syncId: r.id, jump: r.jump, level: r.level, tried: Number(r.tried), outcome: r.outcome, note: r.note, savedAt: r.saved_at,
     when: r.filmed_at, rink: r.rink_id || r.rink_name ? { id: r.rink_id || "other", name: r.rink_name || "" } : null,
     measured: { fps: r.fps == null ? null : Number(r.fps), rough: r.rough, turns: r.turns == null ? null : Number(r.turns), turnsLow: r.turns_low == null ? null : Number(r.turns_low), turnsHigh: r.turns_high == null ? null : Number(r.turns_high), clear: r.clear, share: r.share == null ? null : Number(r.share), msPerFrame: r.ms_per_frame },
-    points: null, hasClip: false, fromAccount: true,
+    points: cleanPoints(r.points), hasClip: false, fromAccount: true,
   };
 }
 
@@ -120,14 +132,19 @@ export async function syncNow(sb, { onStep } = {}) {
 
   /* Jump Lab's results (numbers only). */
   onStep?.("Saving your Jump Lab results…");
-  const { listJumps, saveJump } = await import("../jump/history.js");
+  const { listJumps, saveJump, putJump } = await import("../jump/history.js");
   const jumps = await listJumps();
   for (const j of jumps) {
+    /* A lasting id, the same on every device (the phone's own numbering starts at 1 on each phone). */
+    if (!j.syncId) {
+      j.syncId = crypto.randomUUID();
+      await putJump(j);
+    }
     check(await sb.from("jump_results").upsert({ user_id: user.id, ...jumpRow(j, madeAt) }, { onConflict: "user_id,id" }));
     out.up++;
   }
   const remote = check(await sb.from("jump_results").select("*"));
-  const known = new Set(jumps.map((j) => String(j.syncId || j.id)));
+  const known = new Set(jumps.map((j) => String(j.syncId)));
   for (const r of remote) {
     if (known.has(r.id)) continue;
     await saveJump(jumpFromRow(r), null);

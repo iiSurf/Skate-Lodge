@@ -203,6 +203,9 @@ html.celebrating, html.celebrating body { background: #0b1d3d; }
 .seg [role="tab"][aria-selected="true"] { background: var(--navy); color: #fff; }
 .field input[type="email"], .field input[type="password"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
 .prose { max-width: 760px; }
+.qr { width: 200px; height: 200px; background: #fff; border-radius: 12px; padding: 8px; border: 1.5px solid var(--line); }
+.plain-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+code { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 
 /* ---------- practice log ---------- */
 .planrow, .logrow { background: #fff; border: 1.5px solid var(--line); border-radius: var(--r); padding: 12px; display: grid; gap: 10px; }
