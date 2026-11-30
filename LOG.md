@@ -1030,3 +1030,9 @@ All four are under Decided in `ROADMAP.md`. Two new Suggested items: a robot che
 The owner got stuck in step 1 (the Email sign-in settings): the steps named settings without saying where they are or what each one does. Rewritten with a direct link to each dashboard page of the testing project, every switch named with what to set it to and why, and what the owner should see after each save.
 
 Read in Supabase's docs (2026-11-29, guides/auth/password-security): besides "secure password change" (a recent sign-in, within 24 hours, or a code by email), there is now "Require current password when changing password". That one must stay **off**: a forgotten-password reset can't know the old password, so it would break the reset. Leaked password protection is confirmed Pro-only. The MFA docs don't say whether the authenticator kind is free or on by default; still unchecked. The exact names of the switches in the dashboard, and the iPhone camera offering to add a verification code, are from memory.
+
+## 2026-11-29 (Sunday, night): Part 1 of the Supabase steps done; the invite reward set aside
+
+The owner finished Part 1 (the Email sign-in settings in the testing project). Not checked by the agent: those settings can't be read with the publishable key.
+
+The owner suggested rewarding a skater when a friend they invited by email makes an account. The agent asked what the reward would be, how the email is sent, when it counts, and whether the inviter learns who joined. Before answering, the owner set the idea aside: an email sent from the skater's own Mail (they press send) isn't what they want, and Skate Lodge sending it needs a domain and an email service they can't pay for. Recorded under Set aside in `ROADMAP.md`. Nothing was built.

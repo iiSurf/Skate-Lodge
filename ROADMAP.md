@@ -657,6 +657,7 @@ The owner asked for names with "skate" in them and a theme attached. In the U.S.
 - Finding the beats in program music automatically (Skate Plan): unreliable on free-tempo music, and marking elements by hand is already decided (2026-11-20).
 - A competition replay with official scores drawn on the video (IceReel does it well): only the official call as a known answer for Jump Lab was kept (2026-11-20).
 - Also from the study, not worth adding: Apple Watch and Lock Screen logging, a full score calculator, competition results, class payments, a public video feed, paid workout courses, blade condition from a photo, and comparing yourself with an Olympian as the main view (2026-11-20).
+- A reward for inviting a friend who then makes an account (the owner's idea, set aside by the owner, 2026-11-29). The invite email would either have to come from the skater's own Mail with them pressing send, which the owner doesn't want, or be sent by Skate Lodge, which needs a paid domain and an email service the owner can't pay for.
 - Accounts for young children, parents' accounts, and the rules written for them (a parent's yes for sharing): the owner expects mostly adults, with a few skaters of 14 to 17 (2026-11-16).
 - Messages between friends: not needed for now, because friends already text each other (the owner, 2026-11-16).
 - Drawing freehand into the ice of a pond: it would need checking for bad words and drawings, perhaps with computer vision. The owner chose to keep it simple with stickers (2026-11-16).
