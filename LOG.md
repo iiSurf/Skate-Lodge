@@ -1333,3 +1333,23 @@ The owner ran `0009` and `0010` in the testing project and added a new made-up t
 `npm test`: 140 pass, 7 skip.
 
 **Not verified:** the report history beside a session and under "More rinks" (the testing project has no schedules read, and today's report shows only from tomorrow); the bell's ring animation; the challenges finishing (25 XP); anything on a real phone. Page loads took 3 to 6 seconds locally, where the dev server turns off caching for every file; to be timed on the live site, where the library files are cached for a year.
+
+## 2026-11-30 (Monday): getting the real project ready for phase 3 to go live
+
+The owner said "Yes, start". The live site (`main`) is at phase 2 and has no accounts. Before `phase-3` can be merged:
+
+- **The real project needs `0003` to `0010`.** It has `0001` and `0002` from phase 1 (with the URL-check fix of 2026-11-22). `phase-3` contains the live branch, so the merge is a fast-forward (44 commits). Local `main` was stale; checked against `origin/main`.
+- **One paste, all or nothing.** The eight files go in as one paste in the SQL Editor. New CI step: on a fresh database with only `0001` and `0002` (as the real project has), the eight run as one transaction, then the readiness check; then the same paste with an error at its end must leave nothing behind. Passed (79b07e9). From memory, not checked: that Supabase's SQL Editor sends a paste as one query, which Postgres runs as one transaction. If it doesn't, a failure could keep part of it; the readiness check would show which part.
+- **A readiness check, `supabase/checks/ready.sql`.** Read-only, nine rows that should all say true: the 12 rinks with locations; the account tables; sign-ups closed; two-step sign-in needed on every account table; every table's rules on; the phase 3 functions; the 19 level rewards; visitors may read report counts but nobody's progress; the clean-up of old check-ins scheduled. One missing piece shows false on its own row instead of stopping the check. CI runs it after the paste (8 true; the scheduler is false there, as plain Postgres has none).
+- **The same sign-in settings as the testing project** (email rules, two-step with an authenticator app). Where email links lead: the Site URL is `https://skate-lodge.vercel.app` and the only redirect allowed is `https://skate-lodge.vercel.app/account`, exactly. Supabase's docs (read 2026-11-30, guides/auth/redirect-urls) recommend the exact address in production instead of `**`, and every email link the page asks for goes to `/account`. Dashboard links use `/dashboard/project/_/…`, which the same docs use; Supabase then asks which project.
+- **Sign-ups stay closed** on the real project. The owner gets in with an invite the owner makes in the SQL Editor (one row in `invites`, made-up code, 14 days), so there is never a moment when anyone can sign up. Supabase's own email sender reaches only the project's team, which covers the owner's address.
+- **The security policy** must let the live page reach the real project's address (`connect-src`); it allows only the testing project now. The owner is asked for that address. It's public: it's in every request the page makes. The test already accepts a second exact `*.supabase.co` address.
+
+### What could a stranger do with this?
+
+- **Make an account on the live site?** No: sign-ups are closed, and the database refuses any sign-up without an unused, unexpired invite for that exact email. Only the owner can make invites, and the first one is made in the SQL Editor.
+- **Use an email link to send someone elsewhere?** The real project allows one redirect address, our own `/account`.
+- **Reach the database in a way the testing project doesn't allow?** Same SQL, and the readiness check confirms every table's rules and the two-step rule on the real project.
+- **Tell which emails have accounts?** Still the known gap in `SECURITY.md` (section 2): with sign-ups off, a direct call can tell an existing email from a new one. It stays open while the only account is the owner's, and is closed before anyone else is invited.
+
+Not done yet: the owner's settings and paste in the real project, the address in the security policy, the merge (needs the owner's OK), and checking the live site.
