@@ -205,3 +205,10 @@ test("block and report, and the owner's review, put names and notes on the page 
   const menu = readFileSync(new URL("../public/js/safety/menu.js", import.meta.url), "utf8");
   for (const r of reasons) assert.ok(menu.includes(`["${r}",`), `the sheet offers ${r}`);
 });
+
+test("no text box sits inside a label's small caption, so Safari on an iPhone doesn't zoom in when it's tapped", () => {
+  for (const f of ["friends", "account", "practice", "jumplab", "trophies", "passport"]) {
+    const page = readFileSync(new URL(`../public/${f}.html`, import.meta.url), "utf8");
+    assert.ok(!/<label class="field"><span>[^<]*<\/span>\s*<span[^>]*>\s*<input/.test(page), `${f}: an input inside a caption span`);
+  }
+});

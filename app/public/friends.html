@@ -55,9 +55,8 @@
       <button type="button" class="fr-show" id="show-code"><span class="fr-qr-ic" aria-hidden="true">▦</span><span><b>Show my code</b><span>A friend scans it with their phone's Camera</span></span></button>
 
       <form class="card stack" id="ask">
-        <label class="field"><span>Add by username</span>
-          <span class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn btn--small">Ask</button></span>
-        </label>
+        <label class="field" for="ask-name"><span>Add by username</span></label>
+        <div class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn btn--small">Ask</button></div>
         <p class="note" id="ask-msg" aria-live="polite"></p>
       </form>
 

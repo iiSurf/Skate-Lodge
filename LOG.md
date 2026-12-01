@@ -1496,3 +1496,13 @@ The owner set three conditions for the QR library ("ensure you sanitize or valid
 - **Checked:** `npm test` 145 pass. A code drawn by the page for a made-up value, read back by macOS's own QR reader: `http://127.0.0.1:8790/friends#add=ABCDEFGH23`, exactly.
 
 Not verified yet: anything signed in (needs `0013` in the testing project), scanning with a real phone's Camera, and the drawing's explicit yes (the owner answered the library question with conditions; the page follows the drawing as shown).
+
+## 2026-11-30 (Monday, late night): friends tried on the simulated iPhone
+
+The owner pasted `0013` into the testing project (the readiness check: all true but "Sign-ups closed", as expected there) and approved the friends drawing ("yes to the drawing itself too"), recorded under Decided.
+
+On the simulated iPhone, signed in as the made-up test account: the Friends page matched the drawing; asking `test_skate_test` (the owner's testing account) by username answered with the same words as for any name and listed it under "You asked" as Waiting; Show my code made a code in the testing project and showed it with a countdown from 9:58; macOS's own QR reader read the phone's screen as `http://127.0.0.1:8790/friends#add=` plus a 10-character code.
+
+Found and fixed: tapping the username box made Safari zoom in. The box was inside the label's small uppercase caption, so its text was under 16 px. It's now outside the caption at full size; a test checks no page puts a box inside a caption.
+
+Left for the owner: the request from the test account is waiting in the owner's testing account (Accept or Decline on the Friends page on the Mac). Not verified: scanning with a real phone's Camera (the simulator has no camera), and accepting from the other side on a screen (CI covers it).
