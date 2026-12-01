@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: club</title>
+  <meta name="description" content="Your club: members, invites, and your coach.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/club.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1 id="club-h">Club</h1>
+      <p>Your club, its members, and your coach.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends">Friends</a><a href="/club" aria-current="page">Club</a><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="need" hidden>
+      <h2>Clubs need an account</h2>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <section class="card stack fr-result" id="joined" hidden>
+      <h2 id="joined-title"></h2>
+      <p class="note" id="joined-note"></p>
+      <div class="cluster"><button type="button" class="btn" id="joined-ok">See your club</button></div>
+    </section>
+
+    <div class="stack" id="page" hidden>
+      <div class="cluster" id="club-tabs" role="group" aria-label="Your clubs"></div>
+
+      <section class="card stack" id="roster" hidden>
+        <h2>Members <span class="note" id="roster-n"></span></h2>
+        <div id="roster-list"></div>
+        <p class="note" id="roster-msg" aria-live="polite"></p>
+        <div class="cluster" id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></div>
+      </section>
+
+      <section class="card stack" id="invite" hidden>
+        <h2 id="invite-h">Invite</h2>
+        <p class="note">A code for one person, used once, for 7 days.</p>
+        <div class="cluster" id="invite-btns"></div>
+      </section>
+
+      <form class="card stack" id="join">
+        <h2>Have an invite?</h2>
+        <label class="field" for="join-code"><span>Invite code</span></label>
+        <div class="fr-inrow"><input type="text" id="join-code" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" required><button type="submit" class="btn btn--small">Join</button></div>
+        <p class="note" id="join-msg" aria-live="polite"></p>
+      </form>
+
+      <section class="card stack" id="history" hidden>
+        <h2>What happened in the club</h2>
+        <ul class="note" id="history-list"></ul>
+      </section>
+
+      <form class="card stack" id="ask">
+        <h2>Start a new club</h2>
+        <p class="note">Skate Lodge looks at each new club before anyone can join it.</p>
+        <label class="field" for="ask-name"><span>The club's name</span></label>
+        <div class="fr-inrow"><input type="text" id="ask-name" maxlength="60" autocomplete="off" required><button type="submit" class="btn btn--small">Ask</button></div>
+        <p class="note" id="ask-msg" aria-live="polite"></p>
+      </form>
+
+      <div class="cluster" id="leave-row" hidden><button type="button" class="btn btn--plain btn--small" id="leave">Leave this club</button></div>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Members see usernames and roles, never emails, ages or where you skate.</p>
+  </footer>
+</body>
+</html>

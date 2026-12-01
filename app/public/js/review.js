@@ -84,4 +84,29 @@ function card(a) {
   return c;
 }
 
+/* New clubs wait here for a yes (SECURITY.md: a new club and its first admin are approved by the owner). */
+async function loadClubs() {
+  const list = await gameCall("club_requests");
+  if (!Array.isArray(list)) return;
+  $("club-reqs").hidden = !list.length;
+  $("club-req-list").replaceChildren(...list.map((c) => {
+    const row = el("div", "sf-person");
+    const who = el("span", "sf-who", c.name);
+    who.append(el("span", null, `asked by ${c.by} · ${day(c.at)}`));
+    const act = (label, cls, yes) => {
+      const b = el("button", `btn btn--small ${cls}`, label);
+      b.type = "button";
+      b.addEventListener("click", async () => {
+        if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its admin?` : `Decline ${c.name}?`)) return;
+        await gameCall("decide_club", { p_id: c.id, p_yes: yes });
+        loadClubs();
+      });
+      return b;
+    };
+    row.append(who, act("Approve", "", true), act("Decline", "btn--plain", false));
+    return row;
+  }));
+}
+
 load();
+loadClubs();

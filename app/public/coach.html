@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: coaching</title>
+  <meta name="description" content="Your students: what they share, homework and cue cards.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/coach.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1>Coaching</h1>
+      <p>Only what each student turned on for you, from the day before. Never a rink or a time.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends">Friends</a><a href="/club">Club</a><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="need" hidden>
+      <h2>Coaching needs an account</h2>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+    <section class="card stack" id="none" hidden>
+      <h2>No students yet</h2>
+      <p class="note">On your <a href="/club">Club</a> page, invite a skater. When they use your invite, they're your student.</p>
+    </section>
+
+    <section class="card stack" id="students" hidden>
+      <h2>Your students</h2>
+      <div id="student-list"></div>
+    </section>
+
+    <section class="card stack" id="card" hidden>
+      <div id="card-head"></div>
+      <p class="note" id="card-shares"></p>
+      <div class="cl-lines" id="card-lines"></div>
+    </section>
+
+    <form class="card stack" id="hw" hidden>
+      <h2 id="hw-h">Homework</h2>
+      <label class="field" for="hw-skill"><span>Skill</span></label>
+      <select class="cl-select" id="hw-skill" required></select>
+      <div class="cl-chips" id="hw-target" role="group" aria-label="Target"></div>
+      <div class="fr-inrow" id="hw-numbers" hidden>
+        <span class="note">Land</span><input class="cl-input" type="number" id="hw-landed" min="1" max="99" inputmode="numeric" value="6" aria-label="Land how many">
+        <span class="note">of</span><input class="cl-input" type="number" id="hw-of" min="1" max="99" inputmode="numeric" value="10" aria-label="Out of how many tries">
+      </div>
+      <div class="cl-chips" id="hw-week" role="group" aria-label="Week"></div>
+      <div class="cluster"><button type="submit" class="btn btn--small">Add to their plan</button></div>
+      <p class="note" id="hw-msg" aria-live="polite"></p>
+    </form>
+
+    <form class="card stack" id="cue" hidden>
+      <h2>Cue card</h2>
+      <div class="cl-chips" id="cue-picks" role="group" aria-label="Cues"></div>
+      <label class="field" for="cue-own"><span>Or your own words</span></label>
+      <input class="cl-input" type="text" id="cue-own" maxlength="80" autocomplete="off">
+      <p class="note" id="cue-count">Up to 3 cues of 80 characters. Kept in the club's history.</p>
+      <div class="cluster"><button type="submit" class="btn btn--small">Send</button></div>
+      <p class="note" id="cue-msg" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Students choose what you see, and can stop at any time.</p>
+  </footer>
+</body>
+</html>

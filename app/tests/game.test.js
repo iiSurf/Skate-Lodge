@@ -116,3 +116,20 @@ test("profiles: the charms and pictures are the database's, and the drawings hol
   }
   assert.ok(!/style="/.test(readFileSync(new URL("../public/profile.html", import.meta.url), "utf8")));
 });
+
+import { clubLink, joinFromHash } from "../public/js/friends/code.js";
+
+test("clubs: invite links are our own site with an exact code, and the club pages put names and cues on the page as text only", () => {
+  assert.equal(clubLink("ABCDEFGH23", "https://skate-lodge.vercel.app"), "https://skate-lodge.vercel.app/club#join=ABCDEFGH23");
+  for (const bad of ["", "abcdefgh23", "ABCD<EF>23"]) assert.throws(() => clubLink(bad, "https://skate-lodge.vercel.app"), bad);
+  assert.throws(() => clubLink("ABCDEFGH23", "https://evil.example/x"));
+  assert.equal(joinFromHash("#join=ABCDEFGH23"), "ABCDEFGH23");
+  for (const bad of ["#join=ABCDEFGH23&x", "#add=ABCDEFGH23", "#join=<b>"]) assert.equal(joinFromHash(bad), null, bad);
+  for (const f of ["club.js", "coach.js", "from-coach.js", "account/coaches.js", "review.js"]) {
+    const src = readFileSync(new URL(`../public/js/${f}`, import.meta.url), "utf8");
+    assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML|setAttribute\("style"/.test(src), f);
+  }
+  for (const f of ["club", "coach", "practice", "account", "review"]) assert.ok(!/style="/.test(readFileSync(new URL(`../public/${f}.html`, import.meta.url), "utf8")), f);
+  const sql = readFileSync(new URL("../supabase/migrations/0015_clubs.sql", import.meta.url), "utf8");
+  assert.ok(/s\.date < today/.test(sql) && !/'rink_id'|rink_name/.test(sql.slice(sql.indexOf("function public.coach_view"), sql.indexOf("function public.give_homework"))), "the coach view never carries a rink and starts before today");
+});

@@ -1,0 +1,51 @@
+/* "From your coach" on the practice page (the owner's choices and approved drawing, 2026-11-30): the newest cue
+   cards, with a way to report one, and the coach's homework, ticked when a session that week met it (+15 XP, worked out
+   by the database). Signed out, or with no coach, it stays hidden. Cues go on the page as text only. */
+
+import { gameCall } from "./account/auto.js";
+import { loadSkills } from "./practice/skills.js";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const wday = (d) => new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { weekday: "long" });
+
+async function start() {
+  const [v, sk] = await Promise.all([gameCall("my_coaching"), loadSkills().catch(() => null)]);
+  if (!v || v.error || (!v.homework?.length && !v.cues?.length)) return;
+  const name = (id) => sk?.skills.get(id)?.name || id;
+  $("from-coach").hidden = false;
+  $("fc-cues").replaceChildren(...(v.cues || []).slice(0, 2).flatMap((c) => [
+    ...c.cues.map((t) => {
+      const p = el("p", "cl-cue", t);
+      p.append(el("small", null, `Cue card from ${c.coach} · ${new Date(c.at).toLocaleDateString(undefined, { weekday: "long" })}`));
+      return p;
+    }),
+    (() => {
+      const b = el("button", "btn btn--plain btn--small", "Report this cue card");
+      b.type = "button";
+      b.addEventListener("click", async () => {
+        if (!confirm("Send this cue card to Skate Lodge to look at? Your coach isn't told.")) return;
+        const r = await gameCall("report_cue", { p_id: c.id });
+        $("fc-msg").textContent = r?.ok ? "Thanks for telling us. Your coach isn't told." : "That didn't go through. Try again in a minute.";
+      });
+      return b;
+    })(),
+  ]));
+  $("fc-homework").replaceChildren(...(v.homework || []).map((h) => {
+    const row = el("div", "cl-hw");
+    const tick = el("span", `cl-tick${h.done ? " is-done" : ""}`, h.done ? "✓" : "");
+    tick.setAttribute("aria-hidden", "true");
+    const t = h.target_landed ? ` · land ${h.target_landed} of ${h.target_of}` : h.target_stars ? ` · ${h.target_stars} stars` : "";
+    const words = el("span", null, `${name(h.skill)}${t}`);
+    words.append(el("small", null, `Homework from ${h.coach} · ${h.done ? `done ${wday(h.done)}` : `week of ${new Date(`${h.week}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}`));
+    row.append(tick, words, el("span", "cl-xp", h.done ? "+15 XP" : "+15"));
+    return row;
+  }));
+}
+
+start();

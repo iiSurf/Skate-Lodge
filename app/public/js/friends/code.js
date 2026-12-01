@@ -19,3 +19,15 @@ export function codeFromHash(hash) {
   const m = /^#add=([A-HJ-NP-Z2-9]{10})$/.exec(String(hash || ""));
   return m ? m[1] : null;
 }
+
+/* Club invites: the same shape of code, at the Club page (the owner, 2026-11-30). */
+export function clubLink(code, origin = location.origin) {
+  const c = String(code || "");
+  if (!CODE.test(c)) throw new Error("not an invite code");
+  if (!ORIGIN.test(String(origin))) throw new Error("not our site");
+  return `${origin}/club#join=${c}`;
+}
+export function joinFromHash(hash) {
+  const m = /^#join=([A-HJ-NP-Z2-9]{10})$/.exec(String(hash || ""));
+  return m ? m[1] : null;
+}

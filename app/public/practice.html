@@ -19,6 +19,7 @@
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/practice.js"></script>
+  <script type="module" src="/js/from-coach.js"></script>
 </head>
 <body>
   <header class="band">
@@ -26,7 +27,7 @@
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
       <h1>Practice log</h1>
       <p>Plan tonight's skills before you skate, and log how they went after. Everything stays on this phone.</p>
-      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice" aria-current="page">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends">Friends</a><a href="/account">Account</a></nav>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice" aria-current="page">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends">Friends</a><a href="/club">Club</a><a href="/account">Account</a></nav>
     </div>
   </header>
 
@@ -50,6 +51,13 @@
     </section>
 
     <!-- Off the ice (signed in only; kept on the server like XP). -->
+    <section class="card stack" id="from-coach" hidden aria-labelledby="h-from-coach">
+      <h2 id="h-from-coach">From your coach</h2>
+      <div class="stack" id="fc-cues"></div>
+      <div id="fc-homework"></div>
+      <p class="note" id="fc-msg" aria-live="polite"></p>
+    </section>
+
     <section class="card stack" id="office" hidden aria-labelledby="h-office">
       <h2 id="h-office">Off the ice</h2>
       <div class="of-kinds" role="group" aria-label="What kind of work" id="of-kinds">

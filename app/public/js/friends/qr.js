@@ -4,14 +4,14 @@
    build HTML are never used (a test checks). */
 
 import qrcode from "/vendor/qrcode-generator-2.0.4/qrcode.mjs";
-import { friendLink } from "./code.js";
+import { friendLink, clubLink } from "./code.js";
 
-export { CODE, friendLink, codeFromHash } from "./code.js";
+export { CODE, friendLink, codeFromHash, clubLink, joinFromHash } from "./code.js";
 
 /* Draws the code onto a canvas, with the white margin QR readers need, sized for a sharp picture on a phone. */
-export function drawCode(canvas, code) {
+export function drawCode(canvas, code, kind = "friend") {
   const q = qrcode(0, "M");
-  q.addData(friendLink(code), "Byte");
+  q.addData(kind === "club" ? clubLink(code) : friendLink(code), "Byte");
   q.make();
   const cells = q.getModuleCount(), cell = 8, margin = 4 * cell;
   canvas.width = canvas.height = cells * cell + margin * 2;
