@@ -1522,3 +1522,14 @@ The owner approved the profile drawing ("Approve it"); recorded under Decided wi
 - `npm test`: 147 pass.
 
 Not verified yet: anything signed in (needs `0014` in the testing project), and the charms on a real phone.
+
+## 2026-11-30 (Monday, late night): profiles tried on the simulated iPhone
+
+The owner pasted `0014` into the testing project (readiness check: all true but "Sign-ups closed", as expected there).
+
+- **Found and fixed:** the pictures and charms drew nothing. Parsed on their own as SVG, the drawings needed the SVG namespace, without which they come out as plain XML. Added when parsing.
+- **Your profile** (the made-up test account, level 3 with a first session): the unlocks were right (Skate and Bunny guard open; Ice blue and Berry as ring colours; the rest locked, saying what earns them). Choosing Mountain lake, a Berry ring and the Bunny guard each saved at once and showed on the card.
+- **A friend's profile:** `test_skate_test` (the owner's testing account) opened with "← Friends" and ⋯, level 1, 0 badges, 0 rink stamps and "Friends since Nov 30", and nothing about rinks.
+- **Found and fixed:** Safari once showed a stale copy of `/profile` (its first, broken load) for `/profile#u=…`. The page now loads afresh when Safari brings it back from its cache or only the part after # changes.
+
+Not verified: tapping a friend's name in the list on a screen (the link was opened directly after a mis-tap; CI and the code cover its address), the charms moving on a real phone, and Reduce Motion on a phone.

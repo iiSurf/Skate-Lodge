@@ -24,7 +24,9 @@ export const CHARMS = {
 
 /* A drawing as an SVG element: parsed as SVG (image/svg+xml), never as HTML, from the fixed strings above only. */
 export function artNode(svg, label) {
-  const doc = new DOMParser().parseFromString(String(svg), "image/svg+xml");
+  /* Parsed on their own, the drawings need the SVG namespace, or they come out as plain XML and draw nothing. */
+  const text = String(svg).replace(/^<svg(?![^>]*\sxmlns=)/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
   const node = document.importNode(doc.documentElement, true);
   if (node.nodeName.toLowerCase() !== "svg") return document.createElement("span");
   node.setAttribute("aria-hidden", label ? "false" : "true");

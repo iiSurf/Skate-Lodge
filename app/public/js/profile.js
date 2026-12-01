@@ -134,3 +134,8 @@ async function save(args) {
 
 if (friendName) showFriend();
 else showMine();
+
+/* Safari can bring this page back from its cache, or change only the part after #, without running it again: then
+   whose profile shows could be out of date, so it loads afresh. */
+addEventListener("hashchange", () => location.reload());
+addEventListener("pageshow", (e) => e.persisted && location.reload());
