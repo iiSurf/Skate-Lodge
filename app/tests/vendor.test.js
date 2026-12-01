@@ -53,3 +53,23 @@ test("the security policy allows WebAssembly from our site and nothing looser", 
   for (const src of connect.slice(1)) assert.match(src, /^https:\/\/[a-z]{20}\.supabase\.co$/, src);
   assert.deepEqual(dir("style-src"), ["'self'"]);
 });
+
+test("the QR library is the exact file checked against npm and jsDelivr, and is only ever drawn onto a canvas", () => {
+  const file = readFileSync(new URL("../public/vendor/qrcode-generator-2.0.4/qrcode.mjs", import.meta.url));
+  assert.equal(createHash("sha256").update(file).digest("hex"), "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0");
+  for (const f of ["../public/js/friends/qr.js", "../public/js/friends.js"]) {
+    const src = readFileSync(new URL(f, import.meta.url), "utf8");
+    assert.ok(!/createImgTag|createSvgTag|createTableTag|createASCII|innerHTML|insertAdjacentHTML|outerHTML/.test(src), f);
+  }
+});
+
+import { friendLink, codeFromHash } from "../public/js/friends/code.js";
+
+test("a friend code's link is only ever our own site with an exact code, and only an exact code is taken from an address", () => {
+  assert.equal(friendLink("ABCDEFGH23", "https://skate-lodge.vercel.app"), "https://skate-lodge.vercel.app/friends#add=ABCDEFGH23");
+  assert.equal(friendLink("ABCDEFGH23", "http://127.0.0.1:8790"), "http://127.0.0.1:8790/friends#add=ABCDEFGH23");
+  for (const bad of ["", "abcdefgh23", "ABCDEFGHI2", "ABCDEFGH0O", "ABCDEFGH234", "ABCD<EF>23", "javascript:x"]) assert.throws(() => friendLink(bad, "https://skate-lodge.vercel.app"), bad);
+  for (const bad of ["javascript:", "https://evil.example/x", "http://example.com", "https://a.b/c", "data:text/html,x"]) assert.throws(() => friendLink("ABCDEFGH23", bad), bad);
+  assert.equal(codeFromHash("#add=ABCDEFGH23"), "ABCDEFGH23");
+  for (const bad of ["#add=ABCDEFGH23&x=1", "#add=abcdefgh23", "#add=ABCDEFGH2", "#ADD=ABCDEFGH23", "#add=<script>", "", null]) assert.equal(codeFromHash(bad), null, String(bad));
+});

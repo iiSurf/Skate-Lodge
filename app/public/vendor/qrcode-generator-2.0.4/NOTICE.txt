@@ -1,0 +1,7 @@
+qrcode-generator 2.0.4 by Kazuhiko Arase, MIT licence (the licence is in the header of qrcode.mjs).
+From the npm package registry: https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-2.0.4.tgz
+Checked 2026-11-30 before adding: the tarball matched npm's published integrity
+(sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==),
+and dist/qrcode.mjs matched jsDelivr's copy byte for byte
+(sha256 ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0). tests/vendor.test.js pins that hash.
+Only renderTo2dContext() is used (public/js/friends/qr.js); the functions that build HTML are never called.

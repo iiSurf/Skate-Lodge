@@ -61,6 +61,11 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', 'public.is_blocked_between(uuid,uuid)', 'execute')
       and not has_function_privilege('anon', 'public.review_reports()', 'execute')$q$) = 1),
   (13, 'Scheduled: paused accounts deleted after 30 days',
-    pg_temp.n('select count(*) from cron.job where jobname = ''forget-closed'' and active') = 1)
+    pg_temp.n('select count(*) from cron.job where jobname = ''forget-closed'' and active') = 1),
+  (14, 'Friends: requests and codes only through the server, blocks end friendships',
+    to_regprocedure('public.use_friend_code(text)') is not null
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.friend_codes', 'select')
+      and not has_table_privilege('authenticated', 'public.friends', 'select')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_block'$q$) = 1)
 ) as t(n, what, ok)
 order by n;
