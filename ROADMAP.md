@@ -192,6 +192,7 @@ The owner's idea, with the agent's list of how the cards work, which the owner a
 All of this is the owner's (2026-11-16).
 
 - [ ] Friends are found by searching for a username, and added with a friend request that the other skater accepts. This keeps some privacy: nobody is a friend without saying yes.
+- [ ] Friends by QR code too, in person, like Snapchat or LinkedIn (the owner, 2026-11-30, chosen from options): your code is a link the other person's phone Camera scans, so Skate Lodge never asks for the camera; it lasts 10 minutes and works once; scanning it makes you friends at once, because showing it is your yes; and it works at every age, so a skater of 13 to 17 may add anyone in person by showing their code (an exception to requests only from clubmates and friends of friends, which still holds for typed requests).
 - [ ] A page of its own with a map. On it you can see your friends: who is online, who checked in to a rink recently, and who is there skating now.
 - [ ] A second filter shows skaters who have chosen to share where they are with everyone, with the rink they are at, so that people can make new friends and skate with new people.
 - [ ] The map is seen from above. Each rink is an arena you look down on, with round avatars beside it when skaters are there.

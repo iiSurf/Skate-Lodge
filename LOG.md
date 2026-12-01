@@ -1464,3 +1464,23 @@ Found and fixed: the review page showed "Dec 1" on the evening of Nov 30, becaus
 Small, left as is: after the last Unblock, the "unblocked" message disappears with the empty list.
 
 Not verified: Pause and Reopen, and Delete now (under 13) on a screen (the SQL checks in CI cover them); a real phone; the owner also being told nothing changed for the blocked account (nothing shows another skater yet).
+
+## 2026-11-30 (Monday, late night): friends, planned
+
+The owner asked for friends by username or by QR code ("like how on snapchat or linkedin where both users have an option where one person has their camera on and the other shows the qr code"), and chose from options: the code is a link the other phone's own Camera scans; scanning makes friends at once; and QR works at every age (recorded under Decided and in `SECURITY.md` as an exception to "under 18, requests only from clubmates and friends of friends", which still holds for typed requests).
+
+### Plan
+
+- **SQL (`0013_friends.sql`):** `friends` (one row per pair, since when), `friend_requests` (from, to, when), `friend_codes` (a random code, its skater, made and runs out 10 minutes later; one live code per skater), `profiles.who_may_ask` (anyone, friends of friends, nobody; under 18, never wider than friends of friends). Functions: `ask_friend(username)` (the same answer whether or not the name exists or may be asked; 20 a day; a request both ways makes friends), `answer_request`, `cancel_request`, `remove_friend` (the other isn't told), `my_friends` (username, avatar colour, passport title; nothing about rinks), `my_requests`, `set_who_may_ask`, `make_friend_code`, `use_friend_code(code)` (once, before it runs out, never your own, 20 tries a day so codes can't be guessed). Every one checks `is_blocked_between`, and blocking someone ends the friendship and any requests both ways. A paused account doesn't show in anyone's list.
+- **Pages:** a Friends page (in the menu on every page): "My code" opens a sheet with the QR code and a 10-minute countdown; "Add by username"; requests to accept or decline; your friends, each with ⋯ for Remove, Block and Report; "Who may ask me". A scanned code opens `/friends#add=CODE`: the code is after `#`, so it is never sent to a server or kept in its logs. Signed in, it makes the friendship and says so; signed out, it asks to sign in first and keeps the code only in that tab.
+- **The QR picture** is drawn on the phone by a small library added to the app the same way as Supabase's (pinned version, its hash checked by a test), so the code never goes to another site. It needs the owner's yes to download it.
+- **Drawings first** of the Friends page, the code sheet and the scan result.
+
+### What could a stranger do with this?
+
+- **Find out who uses Skate Lodge by trying names?** Asking answers the same whether or not the name exists, whether they allow requests, or whether one of you blocked the other, and it counts toward 20 a day.
+- **Become someone's friend without their yes?** Only by an accepted request or by scanning a code that skater chose to show; a code works once and only for 10 minutes. Guessing one: about 10^15 possible codes against 20 tries a day.
+- **Use a photo of someone's code later?** It runs out after 10 minutes and works once. A new one replaces the old.
+- **Reach a skater who blocked them?** No: every function checks blocks both ways, and blocking ends the friendship and requests.
+- **Learn where a friend is?** Being friends shows a username, a colour and a title, nothing about rinks. Sharing rink visits is a separate yes, for the map later.
+- **An adult adding a skater of 13 to 17?** By typing: only if they're a friend of a friend (clubs later). In person: only if the teen chooses to show their code, the owner's decision; the teen can remove or block at any time, and the other isn't told.
