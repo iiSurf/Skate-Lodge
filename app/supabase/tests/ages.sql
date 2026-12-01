@@ -91,7 +91,9 @@ begin
   end if;
   -- Turning 18: once the month comes, the daily job moves the skater to 18 and over.
   update public.profiles set adult_from = (now() at time zone 'America/Los_Angeles')::date where id = '00000000-0000-0000-0000-0000000003b1';
-  if public.grow_up() <> 1 or (select age_band from public.profiles where id = '00000000-0000-0000-0000-0000000003b1') <> '18+' then
+  -- Two statements: one statement would read the band from before its own update.
+  if public.grow_up() <> 1 then raise exception 'TEST FAILED: the daily job didn''t move exactly one skater'; end if;
+  if (select age_band from public.profiles where id = '00000000-0000-0000-0000-0000000003b1') <> '18+' then
     raise exception 'TEST FAILED: turning 18 didn''t move the skater to 18 and over';
   end if;
   if exists (select 1 from public.profiles where age_band = '14-17') then raise exception 'TEST FAILED: a 14 to 17 band is left'; end if;
