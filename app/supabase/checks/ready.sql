@@ -53,6 +53,13 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_new_account_age' and tgenabled <> 'D'$q$) = 1
     and pg_temp.n('select count(*) from public.profiles where age_band not in (''13-17'', ''18+'')') = 0),
   (11, 'Scheduled: turning 18, once a day',
-    pg_temp.n('select count(*) from cron.job where jobname = ''grow-up'' and active') = 1)
+    pg_temp.n('select count(*) from cron.job where jobname = ''grow-up'' and active') = 1),
+  (12, 'Block and report: blocks, reports and the owner''s review, out of skaters'' direct reach',
+    to_regprocedure('public.report_account(text,text,text,boolean)') is not null
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.account_reports', 'select')
+      and not has_function_privilege('authenticated', 'public.is_blocked_between(uuid,uuid)', 'execute')
+      and not has_function_privilege('anon', 'public.review_reports()', 'execute')$q$) = 1),
+  (13, 'Scheduled: paused accounts deleted after 30 days',
+    pg_temp.n('select count(*) from cron.job where jobname = ''forget-closed'' and active') = 1)
 ) as t(n, what, ok)
 order by n;
