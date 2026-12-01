@@ -46,7 +46,7 @@ createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://local").pathname);
   if (CLIPS && path.startsWith("/__demo/")) {
     /* Made-up demo data for trying the app on this computer (tools/demo/). Never in public/, so never on the live site. */
-    const demo = { "/__demo/": "seed.html", "/__demo/seed.js": "seed.js" }[path];
+    const demo = { "/__demo/": "seed.html", "/__demo/seed.js": "seed.js", "/__demo/menu": "menu.html", "/__demo/menu.js": "menu.js" }[path];
     if (!demo) return notFound(res);
     res.setHeader("Content-Type", TYPES[extname(demo)]);
     return createReadStream(join(root, "tools", "demo", demo)).pipe(res);

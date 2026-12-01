@@ -12,7 +12,12 @@ const el = (tag, cls, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
-const day = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
+/* A full time is shown on the phone's own calendar; a bare date (YYYY-MM-DD) as that day. */
+const day = (d) => {
+  if (!d) return "";
+  const s = String(d);
+  return (s.length > 10 ? new Date(s) : new Date(`${s}T12:00:00`)).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+};
 
 async function load() {
   const v = await gameCall("review_reports");

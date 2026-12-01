@@ -1452,3 +1452,15 @@ Built on `phase-4`:
 Not verified yet: anything signed in on a screen (needs `0011` and `0012` in the testing project), the review page with real reports, and a real phone. No later feature shows one skater to another yet, so the ⋯ button has nowhere to go until friends and clubs; the rule that they must use it stays for them.
 
 The owner pasted `0011` and `0012` into the testing project and ran the readiness check: 12 rows true; "Sign-ups closed" false, as expected there (sign-ups were switched on in the testing project for test accounts, 2026-11-29). A comment in the check now says so. Noticed while planning the signed-in test: since `0011`, adding a user from Supabase's dashboard ("Add user") will be refused, because it sends no month and year of birth (from memory: the dashboard's form has no field for it). Test accounts are now made through the app's own sign-up.
+
+## 2026-11-30 (Monday, night): block and report tried signed in on the simulated iPhone
+
+The owner made the made-up test account an owner in the testing project only (one row in `staff`) and gave their testing username as the account to block and report. Signing the test account in on this Mac's browser by script was refused by the agent's safety check (it would have put the test password into a script), so the test ran in Safari on the simulated iPhone, where the test account was still signed in. No page shows another skater yet, so a test-only page (`tools/demo/menu.html`, served only by `tools/dev.mjs --clips` on this Mac, never deployed) puts a ⋯ button beside a typed username and opens the real sheet.
+
+Worked: the account page showed "Reports to review" for an owner; the sheet opened with focus on Block; Report with "Something else", a 21-character note and "Block too" sent and showed "Thanks for telling us"; the review page showed 1 skater, "Something else × 1" and the note, and nothing about who reported; Dismiss asked first, cleared the report and recorded "dismissed" under "What you did"; the account page listed the block, and Unblock removed it. The owner's testing account was never paused, and is left unblocked with no reports.
+
+Found and fixed: the review page showed "Dec 1" on the evening of Nov 30, because the database turned times into UTC dates. It now sends times, and the page shows them on the phone's own calendar. In the testing project, until `0012` is pasted again, the "account since" and "first report" dates stay UTC's ("What you did" is already right).
+
+Small, left as is: after the last Unblock, the "unblocked" message disappears with the empty list.
+
+Not verified: Pause and Reopen, and Delete now (under 13) on a screen (the SQL checks in CI cover them); a real phone; the owner also being told nothing changed for the blocked account (nothing shows another skater yet).

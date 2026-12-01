@@ -240,12 +240,13 @@ begin
       select jsonb_agg(a order by (a ->> 'skaters')::int >= 3 desc, a ->> 'newest' desc nulls last)
       from (
         select jsonb_build_object(
-          'username', p.username, 'age_band', p.age_band, 'since', p.created_at::date, 'colour', p.avatar_colour,
-          'paused', p.closed_at, 'deleted_on', (p.closed_at + interval '30 days')::date,
+          -- Times, not dates: the page shows them on the phone's own calendar (a date here would be UTC's).
+          'username', p.username, 'age_band', p.age_band, 'since', p.created_at, 'colour', p.avatar_colour,
+          'paused', p.closed_at, 'deleted_on', p.closed_at + interval '30 days',
           'skaters', (select count(*) from public.account_reports r where r.reported = p.id),
           'reasons', coalesce((select jsonb_object_agg(x.reason, x.n) from (select r.reason, count(*) n from public.account_reports r where r.reported = p.id group by r.reason) x), '{}'::jsonb),
           'notes', coalesce((select jsonb_agg(r.note order by r.at desc) from public.account_reports r where r.reported = p.id and r.note is not null), '[]'::jsonb),
-          'first', (select min(r.at)::date from public.account_reports r where r.reported = p.id),
+          'first', (select min(r.at) from public.account_reports r where r.reported = p.id),
           'newest', (select max(r.at) from public.account_reports r where r.reported = p.id)) a
         from public.profiles p
         where p.closed_at is not null or exists (select 1 from public.account_reports r where r.reported = p.id)
