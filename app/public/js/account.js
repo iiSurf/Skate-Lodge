@@ -86,6 +86,18 @@ for (const [tab, form, other, otherForm] of [["tab-in", "form-in", "tab-up", "fo
 
 /* ---------- the age, asked first (accounts from 13, the owner, 2026-11-30) ---------- */
 
+/* Answered as soon as the month and year are in, before an email is typed. */
+function checkAge() {
+  const born = bornFrom($("up-month").value, $("up-year").value);
+  if (!born || thirteen(born)) return;
+  try {
+    localStorage.setItem(YOUNG, "1");
+  } catch {}
+  showYoung();
+}
+$("up-month").addEventListener("change", checkAge);
+$("up-year").addEventListener("input", () => $("up-year").value.trim().length === 4 && checkAge());
+
 const YOUNG = "skatelodge.young.v1";
 function young() {
   try {
