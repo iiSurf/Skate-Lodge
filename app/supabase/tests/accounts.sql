@@ -107,10 +107,10 @@ begin
   if msg is null then raise exception 'TEST FAILED: a name with spaces was allowed'; end if;
   msg := public.create_my_profile(repeat('x', 100000), '18+');
   if msg is null or msg !~ '3 to 20' then raise exception 'TEST FAILED: a very long name wasn''t stopped at its shape (%)', msg; end if;
+  -- The age comes from the sign-up (0011): whatever the page sends is ignored.
   msg := public.create_my_profile('ice_fan', '12');
-  if msg is null then raise exception 'TEST FAILED: an age answer outside the two choices was allowed'; end if;
-  msg := public.create_my_profile('ice_fan', '18+');
   if msg is not null then raise exception 'TEST FAILED: a good profile was refused: %', msg; end if;
+  if (select age_band from public.profiles where username = 'ice_fan') <> '18+' then raise exception 'TEST FAILED: the page''s age answer was used'; end if;
   msg := public.create_my_profile('ice_fan_2', '14-17');
   if msg is null or msg !~ 'already chosen' then raise exception 'TEST FAILED: a profile was made twice (%)', msg; end if;
 end;
