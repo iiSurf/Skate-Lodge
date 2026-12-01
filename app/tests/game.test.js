@@ -97,3 +97,22 @@ test("the bell builds its inbox from elements and text, never markup", () => {
     assert.ok(page.includes("/js/game/bell.js") && page.includes('href="/trophies"'), `${f} has the bell and the Trophies link`);
   }
 });
+
+import { PICTURES, CHARMS } from "../public/js/profile/art.js";
+
+test("profiles: the charms and pictures are the database's, and the drawings hold nothing but drawing", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/0014_profiles.sql", import.meta.url), "utf8");
+  const rows = [...sql.matchAll(/\('([a-z]+)', '([^']+)', (\d+|null), (null|'[a-z0-9-]+')\)/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows.map(([id]) => id).sort(), Object.keys(CHARMS).sort());
+  for (const [id, name] of rows) assert.equal(CHARMS[id].name, name, id);
+  const pics = /picture in \(([^)]+)\)/.exec(sql)[1].match(/'([a-z]+)'/g).map((x) => x.slice(1, -1));
+  assert.deepEqual(pics.sort(), Object.keys(PICTURES).sort());
+  for (const art of [...Object.values(PICTURES), ...Object.values(CHARMS)]) {
+    assert.match(art.svg, /^<svg [^>]*>[\s\S]*<\/svg>$/);
+    assert.ok(!/<script|<foreignObject|\son[a-z]+=|href|javascript:|url\((?!#)/i.test(art.svg), "only shapes and colours");
+  }
+  for (const f of ["../public/js/profile.js", "../public/js/profile/art.js"]) {
+    assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(readFileSync(new URL(f, import.meta.url), "utf8")), f);
+  }
+  assert.ok(!/style="/.test(readFileSync(new URL("../public/profile.html", import.meta.url), "utf8")));
+});

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: profile</title>
+  <meta name="description" content="Your profile, and your friends'.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <link rel="stylesheet" href="/css/profile.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/profile.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1 id="pr-h">Profile</h1>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends">Friends</a><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="need" hidden>
+      <h2>Profiles need an account</h2>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+    <section class="card stack fr-result" id="nope" hidden>
+      <span class="sf-av fr-big">?</span>
+      <h2>This profile is for friends</h2>
+      <p class="note">Become friends to see it: ask by username, or scan each other's code.</p>
+      <div class="cluster"><a class="btn" href="/friends">Friends</a></div>
+    </section>
+
+    <section class="card pr-card" id="card" hidden>
+      <div class="pr-banner" id="banner"><div class="pr-top" id="top"></div></div>
+      <div class="pr-body">
+        <div class="pr-ring" id="ring"><div class="pr-face" id="face"></div><div class="pr-charm" id="charm"></div></div>
+        <h2 class="pr-name" id="name"></h2>
+        <div class="pr-title" id="title"></div>
+        <div class="pr-stats" id="stats"></div>
+        <div class="pr-badges" id="badges"></div>
+        <p class="note" id="since"></p>
+      </div>
+    </section>
+
+    <section class="card stack" id="edit" hidden>
+      <div class="pr-sec"><h3 id="pic-h">Picture</h3><div class="pr-pics" id="pics" role="group" aria-labelledby="pic-h"></div></div>
+      <div class="pr-sec"><h3 id="ring-h">Ring colour</h3><div class="pr-sws" id="rings" role="group" aria-labelledby="ring-h"></div></div>
+      <div class="pr-sec"><h3 id="ch-h">Charm</h3><div class="pr-chs" id="charms" role="group" aria-labelledby="ch-h"></div></div>
+      <p class="note">Tap to choose; it saves at once. Your avatar colour and title are on <a href="/trophies">Trophies</a>.</p>
+      <p class="note" id="edit-msg" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Only your friends see your profile, and never where you skate.</p>
+  </footer>
+</body>
+</html>

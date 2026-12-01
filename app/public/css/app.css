@@ -332,4 +332,7 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .fr-canvas.is-old { opacity: 0.2; }
 .fr-left { font-weight: 800; color: var(--navy-2); margin: 0; }
 .fr-result { text-align: center; justify-items: center; }
+.fr-link { color: inherit; text-decoration: none; }
+.fr-link:hover, .fr-link:focus-visible { text-decoration: underline; }
+.fr-mine { justify-self: start; }
 .sf-av.fr-big { width: 64px; height: 64px; font-size: 1.6rem; }

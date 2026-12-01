@@ -1,0 +1,56 @@
+/* Profiles (the owner approved the drawing, 2026-11-30, design/profile.html). The charms move gently; with Reduce
+   Motion they stand still. */
+.pr-card { padding: 0; overflow: hidden; }
+.pr-banner { height: 132px; position: relative; overflow: hidden; background: var(--line-soft); }
+.pr-banner svg { width: 100%; height: 100%; display: block; }
+.pr-body { padding: 0 16px 16px; text-align: center; display: grid; justify-items: center; gap: 4px; }
+.pr-ring { width: 96px; height: 96px; border-radius: 50%; margin-top: -48px; padding: 5px; background: var(--ring, var(--line)); position: relative; }
+.pr-face { width: 100%; height: 100%; border-radius: 50%; background: var(--c, var(--navy-2)); color: var(--ink, #fff); display: grid; place-items: center; font-weight: 800; font-size: 2rem; border: 4px solid #fff; }
+.pr-charm { position: absolute; right: -14px; bottom: -6px; width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2)); }
+.pr-charm svg { width: 100%; height: 100%; }
+.pr-name { margin: 6px 0 0; font-size: 1.4rem; overflow-wrap: anywhere; }
+.pr-title { color: var(--gold-text); font-weight: 800; font-size: 0.9rem; min-height: 1em; }
+.pr-stats { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.pr-stat { background: var(--floor); border: 2px solid var(--line-soft); border-radius: 12px; padding: 6px 10px; min-width: 80px; }
+.pr-stat b { display: block; font-size: 1.1rem; }
+.pr-stat span { font-size: 0.75rem; color: var(--mute); }
+.pr-badges { display: flex; justify-content: center; gap: 6px; }
+.pr-badges svg { width: 44px; height: 48px; }
+.pr-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; z-index: 1; }
+.pr-chip { background: rgba(255, 255, 255, 0.92); border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 800; font-size: 0.9rem; color: var(--navy); text-decoration: none; min-height: 36px; cursor: pointer; }
+.pr-sec { display: grid; gap: 8px; text-align: left; }
+.pr-sec h3 { margin: 0; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.pr-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pr-pick { padding: 0; border: 3px solid transparent; border-radius: 12px; overflow: hidden; background: none; cursor: pointer; height: 56px; touch-action: manipulation; }
+.pr-pick svg { width: 100%; height: 100%; display: block; }
+.pr-pick[aria-pressed="true"] { border-color: var(--navy); }
+.pr-pick:focus-visible, .pr-sw:focus-visible, .pr-ch:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.pr-sws { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.pr-sw { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; touch-action: manipulation; }
+.pr-sw[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--navy); }
+.pr-chs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pr-ch { border: 2px solid var(--line-soft); border-radius: 12px; padding: 6px 2px; text-align: center; font: inherit; font-size: 0.7rem; color: var(--mute); background: #fff; cursor: pointer; touch-action: manipulation; }
+.pr-ch svg { width: 40px; height: 40px; display: block; margin: 0 auto 2px; }
+.pr-ch[aria-pressed="true"] { border-color: var(--navy); background: #f2f6fa; color: var(--navy); font-weight: 800; }
+.pr-ch:disabled { cursor: default; }
+.pr-ch:disabled svg { opacity: 0.25; filter: grayscale(1); }
+
+.a-glide { animation: ch-glide 3.2s ease-in-out infinite; }
+.a-spin { animation: ch-spin 9s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+.a-twinkle { animation: ch-twinkle 2.4s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+.a-hop { animation: ch-hop 2.2s ease-in-out infinite; }
+.a-beat { animation: ch-beat 1.8s ease-in-out infinite; transform-origin: 50% 55%; transform-box: fill-box; }
+.a-steam { animation: ch-steam 2.6s ease-in-out infinite; }
+.a-sway { animation: ch-sway 3s ease-in-out infinite; transform-origin: 50% 10%; transform-box: fill-box; }
+.a-glow { animation: ch-glow 3s ease-in-out infinite; }
+@keyframes ch-glide { 0%, 100% { transform: translateX(-3px) rotate(-4deg); } 50% { transform: translateX(3px) rotate(4deg); } }
+@keyframes ch-spin { to { transform: rotate(360deg); } }
+@keyframes ch-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.82); opacity: 0.75; } }
+@keyframes ch-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+@keyframes ch-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.12); } 40% { transform: scale(0.98); } }
+@keyframes ch-steam { 0% { opacity: 0; transform: translateY(3px); } 40% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes ch-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes ch-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .a-glide, .a-spin, .a-twinkle, .a-hop, .a-beat, .a-steam, .a-sway, .a-glow { animation: none !important; }
+}

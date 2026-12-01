@@ -119,7 +119,12 @@ function list(id, people, actions, sub, always = false) {
   $(`${id}-n`).textContent = people.length ? `· ${people.length}` : "";
   $(`${id}-list`).replaceChildren(...(people.length ? people.map((p) => {
     const row = el("div", "sf-person");
-    const who = el("span", "sf-who", p.username);
+    /* A friend's name opens their profile (the username after #, never sent to a server). */
+    const who = el(id === "friends" ? "a" : "span", "sf-who", p.username);
+    if (id === "friends") {
+      who.href = `/profile#u=${encodeURIComponent(p.username)}`;
+      who.classList.add("fr-link");
+    }
     who.append(el("span", null, sub(p)));
     row.append(avatar(p), who, ...actions(p));
     return row;

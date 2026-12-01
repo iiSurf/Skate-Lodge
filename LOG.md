@@ -1512,3 +1512,13 @@ The owner's first Accept on the Mac didn't reach the testing database (the reque
 ## 2026-11-30 (Monday, late night): profiles added to phase 4
 
 The owner asked for profiles: "we should also be able to click into user profiles to see their profile. User profiles should be customizable as well with user provided images and choose colors and a small charm that animates." Uploaded images run into the rule that skaters share pictures of things, not of people, with skaters from 13; the agent asked, and the owner chose from options: no uploads (a picture from a set we draw), friends only, choices only with no bio, charms earned from levels and badges. Recorded under Decided. Next: a drawing of the profile, the picture set and the charms, for the owner's yes, before any building.
+
+## 2026-11-30 (Monday, late night): profiles built
+
+The owner approved the profile drawing ("Approve it"); recorded under Decided with the charms and what earns each.
+
+- `0014_profiles.sql`: `charms` (8, each earned by a level or a badge), and on `profiles` a picture (one of our six), a ring colour and a charm. `my_look()` (your choices, and the ring colours and charms you've unlocked), `set_profile` (one choice at a time; a picture must be ours, a ring colour and charm must be unlocked, worked out by the same level and badge rules as everywhere else), `friend_profile(username)` (friends only: username, colour, title, picture, ring, charm, level, badge count and four badges, stamps as a count, friends since; anyone else, a block either way, a paused account or no such name all get the same `{"ok": false}`). `supabase/tests/profiles.sql` tries to break it (an outside picture or an address, locked charms and colours, setting a charm by hand, a first session unlocking the Bunny guard, the same answer for strangers, no rink in a profile, a block hiding it); CI passes.
+- Pages: `/profile` is your own, to edit (tap a picture, ring colour or charm; it saves at once; locked charms say what earns them); `/profile#u=name` is a friend's, with ⋯ for Remove, Block and Report. On the Friends page, a friend's name opens their profile, and "Your profile" opens yours. The six pictures and eight charms were taken unchanged from the approved drawing into `js/profile/art.js` and are parsed as SVG, never HTML; a test checks they match the database and hold only shapes and colours. The charms move with CSS, and stand still with Reduce Motion.
+- `npm test`: 147 pass.
+
+Not verified yet: anything signed in (needs `0014` in the testing project), and the charms on a real phone.
