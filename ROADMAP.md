@@ -301,6 +301,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 - [ ] Clubs have accounts and devices sync.
 - [ ] A coach view: assign homework and see students' progress.
+- [ ] Clubs and coaches, the details (the owner, 2026-11-30, chosen from options): a coach sees the lines a student turned on, day by day, at every age (the next day; never a rink, start time or session). Cue cards are the coach's own words, at most 3 cues of 80 characters, through the blocked-word check, kept in the club's history and reportable by the skater, with picks from a list offered too. Anyone a club admin invites may be a coach or an admin, at any age. Homework is skills and targets from the skill list with a due week, arriving as lines in the skater's plan and worth extra XP when done.
 - [ ] Chat in channels. Club admins create the channels.
 - [ ] Chat text is encrypted.
 

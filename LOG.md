@@ -1533,3 +1533,23 @@ The owner pasted `0014` into the testing project (readiness check: all true but 
 - **Found and fixed:** Safari once showed a stale copy of `/profile` (its first, broken load) for `/profile#u=…`. The page now loads afresh when Safari brings it back from its cache or only the part after # changes.
 
 Not verified: tapping a friend's name in the list on a screen (the link was opened directly after a mis-tap; CI and the code cover its address), the charms moving on a real phone, and Reduce Motion on a phone.
+
+## 2026-11-30 (Monday, late night): clubs and coaches, planned
+
+The owner said "Plan clubs and coaches" and chose from options (recorded under Decided): coaches see turned-on lines day by day at every age; cue cards in the coach's own words, limited; any member an admin invites may be a coach or admin, at any age; homework as skills and targets from the list. Chat in channels stays last (already decided), and sending a clip to a coach is its own piece after this, behind its own switch and review.
+
+### Plan
+
+- **SQL (`0015_clubs.sql`):** `clubs` (name, pending until the owner approves, who asked); `club_members` (club, skater, role: admin, coach or skater); `club_invites` (a code for one person, a role, made by an admin or coach, used once, 7 days); `coach_links` (coach, student, club): a coach's invite links the student to that coach; `coach_shares` (what the student turned on for that coach: sessions, skills and ratings, landed counts, homework progress; all off at first); `homework` (coach, student, skill, optional target, due week, done); `cue_cards` (coach, student, up to 3 cues of 80 characters, when; reportable); `club_history` (who did what, when; admins and the owner read it). Functions only, as before: `ask_for_club(name)`, the owner's `approve_club`/`decline_club` on the review page, `make_club_invite(club, role)`, `use_club_invite(code)`, `leave_club`, `remove_member` (admin), `set_coach_shares`, `unlink_coach` (access ends at once; the student keeps homework and cues), `my_clubs`, `club_roster(club)` (usernames and roles, members only), `my_students` and `coach_view(student)` (only turned-on lines, by day, never a rink, time or session), `give_homework`, `send_cue_card`, `my_coaching` (the student's homework and cues). Blocks apply everywhere; paused accounts disappear. Clubmates may send friend requests to under-18 skaters (the rule already decided), and may open each other's profiles.
+- **XP:** a homework line met in a session in its due week adds 15 XP, through the same replay and daily limit (`xp_items`).
+- **Pages:** `/club` (your clubs; the roster with ⋯ Block and Report; invite someone as skater or coach, as a code or QR; ask for a new club); `/coach` for coaches (students, each one's lesson card from turned-on lines, homework and cue cards); on the practice page, homework as plan lines, the latest cue card, and "What my coach sees" switches; the owner's review page gains club requests.
+- **Drawings first.**
+
+### What could a stranger do with this?
+
+- **Start a club and gather skaters?** A club needs the owner's approval before anyone can be invited to it.
+- **Join a club or link themselves as someone's coach?** Only with an invite code made by that club's admin or coach, for one use, within 7 days, and only in the role the invite names. A coach is linked to a student only by the coach's own invite, which the student uses.
+- **Read a student's practice?** Only a linked coach, only the lines the student turned on, and nothing about rinks, times or sessions. Unlinking or leaving ends it at once, checked in the database on every read.
+- **Use cue cards to message a skater?** Three short cues from their own coach only, through the word check, kept in the club's history, and reportable. No replies.
+- **See a club's roster?** Members only; usernames and roles, never emails, ages or rinks.
+- **A teen as a coach or admin** (the owner's choice): they see only what their own students turned on, the same limits as any coach.
