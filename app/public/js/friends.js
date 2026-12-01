@@ -90,15 +90,18 @@ $("result-ok").addEventListener("click", async () => {
 function draw() {
   $("page").hidden = false;
   list("asked-me", data.asked_me, (p) => [
-    button("Accept", "btn btn--small", async () => {
-      await gameCall("answer_request", { p_username: p.username, p_yes: true });
+    button("Accept", "btn btn--small", async (e) => {
+      e.currentTarget.disabled = true;
+      const r = await gameCall("answer_request", { p_username: p.username, p_yes: true });
+      say(r?.ok ? `You're friends with ${p.username}.` : "That didn't go through. Try again in a minute.");
       refresh();
     }, `Accept ${p.username}`),
     dots(p, [{ label: "Decline", sub: "They aren't told.", icon: "×", run: async () => ((await gameCall("answer_request", { p_username: p.username, p_yes: false }))?.ok ? (refresh(), `You declined ${p.username}.`) : null) }]),
   ], (p) => p.title || "");
   list("friends", data.friends, (p) => [dots(p, [{ label: "Remove friend", sub: "They aren't told.", icon: "−", run: async () => ((await gameCall("remove_friend", { p_username: p.username }))?.ok ? (refresh(), `${p.username} is no longer your friend.`) : null) }])], (p) => p.title || `Friends since ${day(p.since)}`, true);
   list("i-asked", data.i_asked, (p) => [button("Cancel", "btn btn--plain btn--small", async () => {
-    await gameCall("cancel_request", { p_username: p.username });
+    const r = await gameCall("cancel_request", { p_username: p.username });
+    say(r?.ok ? `Your request to ${p.username} is cancelled.` : "That didn't go through. Try again in a minute.");
     refresh();
   }, `Cancel your request to ${p.username}`)], () => "Waiting");
 
@@ -126,6 +129,11 @@ function list(id, people, actions, sub, always = false) {
 function dots(p, extras) {
   const b = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(p.username, b, extras), `More for ${p.username}`);
   return b;
+}
+
+/* One line under the page's top, read out by screen readers too. */
+function say(text) {
+  $("list-msg").textContent = text;
 }
 
 async function refresh() {
