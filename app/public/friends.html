@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: friends</title>
+  <meta name="description" content="Add skaters you know by username, or by showing your code in person.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/friends.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1>Friends</h1>
+      <p>Skaters you know, by username or by your code in person.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends" aria-current="page">Friends</a><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+
+    <section class="card stack" id="need" hidden>
+      <h2>Friends need an account</h2>
+      <p>Friends are kept with your account, so they're the same on every phone.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <section class="card stack" id="signin" hidden>
+      <h2>Sign in to add a friend</h2>
+      <p class="note">This friend code works for a few more minutes. Sign in, and you'll come back here to finish.</p>
+      <div class="cluster"><a class="btn" href="/account">Sign in</a></div>
+    </section>
+
+    <section class="card stack fr-result" id="result" hidden>
+      <span class="sf-av fr-big" id="result-av"></span>
+      <h2 id="result-title"></h2>
+      <p class="note" id="result-note"></p>
+      <div class="cluster"><button type="button" class="btn" id="result-ok">See your friends</button></div>
+    </section>
+
+    <div class="stack" id="page" hidden>
+      <button type="button" class="fr-show" id="show-code"><span class="fr-qr-ic" aria-hidden="true">▦</span><span><b>Show my code</b><span>A friend scans it with their phone's Camera</span></span></button>
+
+      <form class="card stack" id="ask">
+        <label class="field"><span>Add by username</span>
+          <span class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn btn--small">Ask</button></span>
+        </label>
+        <p class="note" id="ask-msg" aria-live="polite"></p>
+      </form>
+
+      <section class="card stack" id="asked-me" hidden><h2>Asked you <span class="note" id="asked-me-n"></span></h2><div id="asked-me-list"></div></section>
+      <section class="card stack" id="friends"><h2>Your friends <span class="note" id="friends-n"></span></h2><div id="friends-list"></div></section>
+      <section class="card stack" id="i-asked" hidden><h2>You asked <span class="note" id="i-asked-n"></span></h2><div id="i-asked-list"></div></section>
+
+      <section class="card stack">
+        <h2>Who may ask to be your friend</h2>
+        <div class="fr-seg" role="radiogroup" aria-label="Who may ask to be your friend">
+          <label><input type="radio" name="who" value="anyone"><span>Anyone</span></label>
+          <label><input type="radio" name="who" value="fof"><span>Friends of friends</span></label>
+          <label><input type="radio" name="who" value="nobody"><span>Nobody</span></label>
+        </div>
+        <p class="note" id="who-note">Your QR code works whatever you choose here: showing it is your yes.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Being friends shows your username, colour and title, nothing about where you skate.</p>
+  </footer>
+</body>
+</html>

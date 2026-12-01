@@ -1,0 +1,211 @@
+/* The Friends page (the owner's choices and drawing, 2026-11-30, design/friends.html): add by username (a request the
+   other skater accepts) or by showing your code in person (the other phone's own Camera scans it; 10 minutes, once,
+   friends at once). Everything is decided by the database (0013_friends.sql); names go on the page as text only. */
+
+import { gameCall } from "./account/auto.js";
+import { openPersonMenu } from "./safety/menu.js";
+import { codeFromHash } from "./friends/code.js";
+
+const $ = (id) => document.getElementById(id);
+const PENDING = "skatelodge.friendcode.v1";
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const button = (text, cls, onClick, label) => {
+  const b = el("button", cls, text);
+  b.type = "button";
+  if (label) b.setAttribute("aria-label", label);
+  b.addEventListener("click", onClick);
+  return b;
+};
+const avatar = (p) => {
+  const a = el("span", "sf-av", String(p.username || "?").slice(0, 1).toUpperCase());
+  if (/^#[0-9a-f]{6}$/.test(p.colour || "")) {
+    a.style.setProperty("--c", p.colour);
+    if (["#9fd3f5", "#c9b8ff", "#f4c04e", "#ffb3a7"].includes(p.colour)) a.style.setProperty("color", "#0e2347");
+  }
+  return a;
+};
+const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+/* A scanned code arrives after # (never sent to a server). Only an exact code is taken, kept in this tab only, and the
+   address is cleaned at once. */
+const fromLink = codeFromHash(location.hash);
+if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+try {
+  if (fromLink) sessionStorage.setItem(PENDING, fromLink);
+} catch {}
+const pending = () => {
+  try {
+    return codeFromHash(`#add=${sessionStorage.getItem(PENDING) || ""}`);
+  } catch {
+    return null;
+  }
+};
+
+let data = null;
+
+async function start() {
+  data = await gameCall("my_friends");
+  $("loading").hidden = true;
+  if (!data || data.error) {
+    if (pending()) return ($("signin").hidden = false);
+    return ($("need").hidden = false);
+  }
+  const code = pending();
+  if (code) {
+    try {
+      sessionStorage.removeItem(PENDING);
+    } catch {}
+    return useCode(code);
+  }
+  draw();
+}
+
+async function useCode(code) {
+  const r = await gameCall("use_friend_code", { p_code: code });
+  $("result").hidden = false;
+  $("result-av").replaceWith(Object.assign(avatar(r?.ok ? { username: r.username, colour: r.colour } : { username: "?" }), { id: "result-av" }));
+  $("result-av").classList.add("fr-big");
+  if (r?.ok) {
+    $("result-title").textContent = `You're friends with ${r.username}`;
+    $("result-note").textContent = "You can remove each other any time, and the other isn't told. Being friends doesn't share where you skate.";
+  } else {
+    $("result-title").textContent = r?.why === "own" ? "That's your own code" : "That code didn't work";
+    $("result-note").textContent = r?.why === "limit" ? "That's the most tries for today. Try again tomorrow."
+      : r?.why === "own" ? "Show it to a friend so they can scan it with their phone's Camera."
+      : "Codes work once, for 10 minutes. Ask your friend to show a new one.";
+  }
+  $("result-ok").focus();
+}
+$("result-ok").addEventListener("click", async () => {
+  $("result").hidden = true;
+  data = await gameCall("my_friends");
+  draw();
+});
+
+function draw() {
+  $("page").hidden = false;
+  list("asked-me", data.asked_me, (p) => [
+    button("Accept", "btn btn--small", async () => {
+      await gameCall("answer_request", { p_username: p.username, p_yes: true });
+      refresh();
+    }, `Accept ${p.username}`),
+    dots(p, [{ label: "Decline", sub: "They aren't told.", icon: "×", run: async () => ((await gameCall("answer_request", { p_username: p.username, p_yes: false }))?.ok ? (refresh(), `You declined ${p.username}.`) : null) }]),
+  ], (p) => p.title || "");
+  list("friends", data.friends, (p) => [dots(p, [{ label: "Remove friend", sub: "They aren't told.", icon: "−", run: async () => ((await gameCall("remove_friend", { p_username: p.username }))?.ok ? (refresh(), `${p.username} is no longer your friend.`) : null) }])], (p) => p.title || `Friends since ${day(p.since)}`, true);
+  list("i-asked", data.i_asked, (p) => [button("Cancel", "btn btn--plain btn--small", async () => {
+    await gameCall("cancel_request", { p_username: p.username });
+    refresh();
+  }, `Cancel your request to ${p.username}`)], () => "Waiting");
+
+  for (const r of document.querySelectorAll('input[name="who"]')) {
+    r.checked = r.value === data.who_may_ask;
+    r.disabled = !data.adult && r.value === "anyone";
+  }
+  $("who-note").textContent = data.adult
+    ? "Your QR code works whatever you choose here: showing it is your yes."
+    : "Under 18, requests come only from friends of friends (and clubmates, once clubs are here). Your QR code still works: showing it is your yes.";
+}
+
+function list(id, people, actions, sub, always = false) {
+  $(id).hidden = !always && !people.length;
+  $(`${id}-n`).textContent = people.length ? `· ${people.length}` : "";
+  $(`${id}-list`).replaceChildren(...(people.length ? people.map((p) => {
+    const row = el("div", "sf-person");
+    const who = el("span", "sf-who", p.username);
+    who.append(el("span", null, sub(p)));
+    row.append(avatar(p), who, ...actions(p));
+    return row;
+  }) : [el("p", "note", "No friends yet. Show your code to a skater you know, or ask by username.")]));
+}
+
+function dots(p, extras) {
+  const b = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(p.username, b, extras), `More for ${p.username}`);
+  return b;
+}
+
+async function refresh() {
+  data = await gameCall("my_friends");
+  if (data && !data.error) draw();
+}
+
+/* ---------- asking by username: the same words whatever happened ---------- */
+
+$("ask").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("ask-name").value.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(name)) return ($("ask-msg").textContent = "Usernames are 3 to 20 letters, numbers or _.");
+  const r = await gameCall("ask_friend", { p_username: name });
+  if (r?.why === "limit") return ($("ask-msg").textContent = "That's the most requests for today. Try again tomorrow.");
+  if (!r?.ok) return ($("ask-msg").textContent = "That didn't go through. Try again in a minute.");
+  $("ask-name").value = "";
+  $("ask-msg").textContent = `If ${name} is on Skate Lodge and takes requests, they'll see yours. You'll see them in your friends when they say yes.`;
+  refresh();
+});
+
+/* ---------- who may ask ---------- */
+
+for (const r of document.querySelectorAll('input[name="who"]')) {
+  r.addEventListener("change", async () => {
+    await gameCall("set_who_may_ask", { p_choice: r.value });
+    refresh();
+  });
+}
+
+/* ---------- my code ---------- */
+
+$("show-code").addEventListener("click", () => showCode($("show-code")));
+
+async function showCode(opener) {
+  const { drawCode } = await import("./friends/qr.js");
+  const dialog = el("dialog", "bell-sheet");
+  dialog.setAttribute("aria-labelledby", "fr-code-title");
+  const sheet = el("div", "bell-in fr-code");
+  const h = el("h2", "sf-title sf-center", "Your friend code");
+  h.id = "fr-code-title";
+  const canvas = el("canvas", "fr-canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Your friend code as a QR code");
+  const left = el("p", "fr-left", "");
+  left.setAttribute("aria-live", "polite");
+  let timer = 0, until = 0;
+  const tick = () => {
+    const s = Math.max(0, Math.round((until - Date.now()) / 1000));
+    left.textContent = s ? `Works for ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} more · once` : "This code has run out. Make a new one.";
+    if (!s) {
+      canvas.classList.add("is-old");
+      clearInterval(timer);
+    }
+  };
+  const fresh = async () => {
+    const r = await gameCall("make_friend_code");
+    if (!r?.code) return (left.textContent = "A code couldn't be made right now. Try again in a minute.");
+    drawCode(canvas, r.code);
+    canvas.classList.remove("is-old");
+    until = new Date(r.expires_at).getTime();
+    clearInterval(timer);
+    timer = setInterval(tick, 1000);
+    tick();
+  };
+  const row = el("div", "sf-btns");
+  row.append(button("New code", "btn btn--plain", fresh), button("Done", "btn", () => dialog.close()));
+  sheet.append(el("div", "bell-grab"), h, el("p", "note sf-center", "Let a friend point their phone's Camera at it."), canvas, left,
+    el("p", "note sf-center", "Whoever scans it becomes your friend. Only show it to people you know."), row);
+  dialog.append(sheet);
+  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+  dialog.addEventListener("close", () => {
+    clearInterval(timer);
+    dialog.remove();
+    opener?.focus();
+    refresh();
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+  await fresh();
+}
+
+start();

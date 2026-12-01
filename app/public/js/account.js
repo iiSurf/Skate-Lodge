@@ -290,6 +290,10 @@ $("form-reset").addEventListener("submit", async (e) => {
 let me = null;
 async function signedIn(user, profile) {
   me = { user, profile };
+  /* A friend code scanned before signing in waits in this tab: finish it on the Friends page. */
+  try {
+    if (sessionStorage.getItem("skatelodge.friendcode.v1")) return location.replace("/friends");
+  } catch {}
   say("hello", `Hello, ${profile.username}`);
   say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two-step sign-in on`);
   showLastSync(user.id);

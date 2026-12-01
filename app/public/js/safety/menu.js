@@ -25,7 +25,9 @@ const button = (text, cls, onClick) => {
   return b;
 };
 
-export function openPersonMenu(username, opener) {
+/* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run }], where run()
+   resolves to the words to show when it's done (or null if it didn't go through). */
+export function openPersonMenu(username, opener, extras = []) {
   const name = String(username || "").slice(0, 20);
   const dialog = el("dialog", "bell-sheet sf-sheet");
   dialog.setAttribute("aria-labelledby", "sf-title");
@@ -65,7 +67,11 @@ export function openPersonMenu(username, opener) {
   const start = () =>
     page(
       title(name),
-      el("p", "note", "They aren't told about either of these."),
+      el("p", "note", extras.length ? "They aren't told about any of these." : "They aren't told about either of these."),
+      ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", async () => {
+        const said = await x.run();
+        page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), button("Done", "btn sf-wide", close));
+      })),
       option("⊘", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
       option("!", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
       button("Cancel", "btn btn--plain sf-wide", close)

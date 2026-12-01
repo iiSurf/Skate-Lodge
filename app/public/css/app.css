@@ -311,3 +311,24 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sf-reasons-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .sf-quote { font-size: 0.9rem; background: var(--floor); border-left: 4px solid var(--line); border-radius: 6px; padding: 6px 10px; margin: 0; color: var(--navy-2); overflow-wrap: anywhere; }
 .btn--warn { background: var(--coral); box-shadow: 4px 4px 0 #8f2a1e; }
+
+/* Friends (the owner approved the drawing's choices, 2026-11-30): the code button, the code sheet, who may ask. */
+.fr-show { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 14px; border: 0; border-radius: var(--r); background: var(--navy); color: #fff; font: inherit; box-shadow: 4px 4px 0 var(--red); cursor: pointer; touch-action: manipulation; }
+.fr-show b { display: block; font-size: 1.05rem; }
+.fr-show span span { display: block; font-size: 0.85rem; color: var(--band-dim); }
+.fr-qr-ic { width: 36px; height: 36px; border-radius: 10px; background: #fff; color: var(--navy); display: grid; place-items: center; flex: none; font-size: 1.2rem; }
+.fr-inrow { display: flex; gap: 8px; }
+.fr-inrow input { flex: 1; min-width: 0; }
+.fr-seg { display: flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+.fr-seg label { flex: 1; position: relative; }
+.fr-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.fr-seg span { display: block; text-align: center; padding: 10px 4px; font-weight: 700; font-size: 0.9rem; }
+.fr-seg input:checked + span { background: var(--navy); color: #fff; }
+.fr-seg input:disabled + span { color: var(--line); }
+.fr-seg input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: -3px; }
+.fr-code { text-align: center; }
+.fr-canvas { width: min(260px, 70vw); height: auto; aspect-ratio: 1; margin: 6px auto; border: 2px solid var(--line-soft); border-radius: 16px; display: block; image-rendering: pixelated; }
+.fr-canvas.is-old { opacity: 0.2; }
+.fr-left { font-weight: 800; color: var(--navy-2); margin: 0; }
+.fr-result { text-align: center; justify-items: center; }
+.sf-av.fr-big { width: 64px; height: 64px; font-size: 1.6rem; }
