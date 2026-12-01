@@ -1405,3 +1405,23 @@ The owner asked for the Artifact 5 card in the Portfolio to show the progress an
 Pushed (Portfolio d118ef3); GitHub Pages had it live in about 40 seconds. Checked on the live Portfolio: the button opens the live site, the board says "Open", the new reflection and intro show, no page errors. Checked at phone width before the push; not on a real phone.
 
 This covers the professor's request in part (ROADMAP, "The professor's feedback"): results from the owner's own clips are on the card, but the stands clips' jumps still aren't named, so their turn counts have no known answer.
+
+## 2026-11-30 (Monday, evening): phase 4 starts with block and report
+
+The owner said "ready for next phase". Branch `phase-4`, from `phase-3`. `BUILD.md` puts block and report first, with their access tests and an owner-only review page, before friends, clubs or coaches. The owner chose the details from options (recorded under Decided): four reasons plus an optional short note only the owner reads; every report shown from the first, 3 or more different skaters at the top; counts and reasons, never who; closing pauses at once and deletes after 30 days unless reopened, and "seems under 14" deletes at once.
+
+### Plan
+
+- **SQL (`0011_block_report.sql`):** `blocks` (who, whom) and `account_reports` (reporter, reported, reason, note up to 200 characters, when), both reached only through functions. `block(username)`, `unblock(username)`, `my_blocks()`, `report_account(username, reason, note)`: at most 10 reports a day per skater, one open report per reporter and account (a second one updates it, so the same person counts once). A report also blocks, if the reporter ticks it. `profiles.closed_at`: `account_ready()` refuses a closed account, so every table and function stops for it at once. Owner only: `review_reports()` (per account: its username, its age band, reasons with counts, different reporters, notes, oldest and newest day; never the reporter), `close_account(username)`, `reopen_account(username)`, `dismiss_reports(username)`, `delete_under_14(username)`. Notes are deleted when a report is settled. A scheduled job deletes accounts closed more than 30 days. Every owner action is kept in a history (who did what, when).
+- **For later features:** `is_blocked_between(a, b)`, for friends, clubs and the map to check before showing anyone. A test fails if a later table that shows one skater to another doesn't use it.
+- **Pages:** a "Block or report" menu (a shared piece any later page puts on an avatar); a "Blocked accounts" list with Unblock on the account page; a closed account's sign-in says it's paused while a report is looked at, and still lets the skater delete it; an owner-only `/review` page.
+- **Drawings first** of the menu and the review page, for the owner's yes.
+
+### What could a stranger do with this?
+
+- **Use reports to get someone closed?** Reports never close anything by themselves; only the owner does, and the owner can reopen. One skater counts once per account, 10 reports a day at most, and accounts need two-step sign-in.
+- **Find out who reported them?** No: the reported account is never told, the review page shows counts and reasons, not reporters, and the reports table can't be read by anyone through the API.
+- **Learn they've been blocked?** No: a blocked person sees nothing change on their side, and later features hide the blocker the same way as an unknown name.
+- **Use the note to send a message?** Only the owner reads it, as plain text, never shown to the reported skater.
+- **Get to the review page?** It needs the owner's row in `staff` and two-step sign-in, checked in the database on every call, not by the page.
+- **Find usernames by trying them?** Blocking or reporting a name that doesn't exist answers the same as one that does, and both count toward the daily limit.

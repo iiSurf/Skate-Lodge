@@ -289,6 +289,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 - [ ] The rules in `SECURITY.md` are the project's security rules, set before any building (adopted 2026-11-16; the owner left the decision to the agent, who adopted them). Every feature is planned and built to them.
 - [ ] Before any code for a feature, its plan answers one question: "What could a stranger do with this?"
+- [ ] Block and report, the details (the owner, 2026-11-30, chosen from options). A report is one of four reasons (seems under 14, unkind or bullying, pretending to be someone, something else) plus an optional short note only the owner reads. On the owner's review page, every report shows from the first one, with accounts reported by 3 or more different skaters at the top; the owner sees how many different skaters reported and why, never who. Closing an account pauses it at once (nothing in it works, and the owner can reopen it); unless reopened, it is deleted after 30 days. "Seems under 14" deletes at once.
 
 ### Clubs
 
