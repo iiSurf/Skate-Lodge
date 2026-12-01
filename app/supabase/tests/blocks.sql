@@ -182,7 +182,9 @@ begin
   if exists (select 1 from auth.users where id = '00000000-0000-0000-0000-0000000004e1') then raise exception 'TEST FAILED: the under-13 account is still there'; end if;
   if exists (select 1 from public.account_reports) then raise exception 'TEST FAILED: notes of settled reports were kept'; end if;
   update public.profiles set closed_at = now() - interval '31 days' where username = 'drag_di';
-  if public.forget_closed() <> 1 or exists (select 1 from auth.users where id = '00000000-0000-0000-0000-0000000004d1') then
+  -- Two statements: one statement would still see the account it deletes.
+  if public.forget_closed() <> 1 then raise exception 'TEST FAILED: the 30-day job didn''t delete exactly one account'; end if;
+  if exists (select 1 from auth.users where id = '00000000-0000-0000-0000-0000000004d1') then
     raise exception 'TEST FAILED: an account paused over 30 days wasn''t deleted';
   end if;
   if exists (select 1 from public.tables_without_rules()) then raise exception 'TEST FAILED: a table has no rules'; end if;
