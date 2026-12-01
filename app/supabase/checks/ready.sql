@@ -66,6 +66,8 @@ select what, coalesce(ok, false) as ok from (values
     to_regprocedure('public.use_friend_code(text)') is not null
     and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.friend_codes', 'select')
       and not has_table_privilege('authenticated', 'public.friends', 'select')$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_block'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_block'$q$) = 1),
+  (15, 'Profiles: friends only, our own pictures, 8 charms earned by level or badge',
+    pg_temp.n('select count(*) from public.charms') = 8 and to_regprocedure('public.friend_profile(text)') is not null)
 ) as t(n, what, ok)
 order by n;

@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - name: Run the migrations and the SQL checks
         run: |
-          for f in supabase/tests/stub_supabase.sql supabase/migrations/*.sql supabase/tests/accounts.sql supabase/tests/passport.sql supabase/tests/xp.sql supabase/tests/reports.sql supabase/tests/game.sql supabase/tests/ages.sql supabase/tests/blocks.sql supabase/tests/friends.sql; do
+          for f in supabase/tests/stub_supabase.sql supabase/migrations/*.sql supabase/tests/accounts.sql supabase/tests/passport.sql supabase/tests/xp.sql supabase/tests/reports.sql supabase/tests/game.sql supabase/tests/ages.sql supabase/tests/blocks.sql supabase/tests/friends.sql supabase/tests/profiles.sql; do
             echo "== $f"
             if ! psql -v ON_ERROR_STOP=1 -q -f "$f" 2> err.txt; then
               cat err.txt
@@ -80,7 +80,7 @@ jobs:
             exit 1
           fi
           psql -d golive -v ON_ERROR_STOP=1 -q -A -t -F ' | ' -f supabase/checks/ready.sql | tee ready.txt
-          if grep -v '^Scheduled: ' ready.txt | grep -q -v ' | t$' || [ "$(grep -c ' | t$' ready.txt)" -lt 11 ]; then
+          if grep -v '^Scheduled: ' ready.txt | grep -q -v ' | t$' || [ "$(grep -c ' | t$' ready.txt)" -lt 12 ]; then
             echo "::error title=SQL (readiness check)::expected every row true but the Scheduled ones: $(tr '\n' ';' < ready.txt)"
             exit 1
           fi
