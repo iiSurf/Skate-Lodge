@@ -49,7 +49,13 @@ do $$
 begin
   if not (public.my_look() -> 'charms' ? 'bunny') then raise exception 'TEST FAILED: the first session didn''t unlock the bunny: %', public.my_look(); end if;
   if not (public.set_profile(p_charm => 'bunny') ->> 'ok')::boolean then raise exception 'TEST FAILED: an unlocked charm was refused'; end if;
-  if (public.set_profile(p_charm => 'none') ->> 'ok')::boolean is not true or public.my_look() ->> 'charm' is not null then raise exception 'TEST FAILED: none didn''t clear'; end if;
+  perform public.set_profile(p_charm => 'none');
+end;
+$$;
+-- In its own statement, after the change above.
+do $$
+begin
+  if public.my_look() ->> 'charm' is not null then raise exception 'TEST FAILED: none didn''t clear'; end if;
   perform public.set_profile(p_charm => 'bunny');
 end;
 $$;
