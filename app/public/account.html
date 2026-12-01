@@ -54,18 +54,29 @@
       </form>
 
       <form id="form-up" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
+        <fieldset class="field" id="up-born">
+          <legend>When were you born?</legend>
+          <div class="cluster">
+            <label class="field"><span>Month</span><select id="up-month" required><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
+            <label class="field"><span>Year</span><input type="text" id="up-year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="bday-year" placeholder="Year"></label>
+          </div>
+        </fieldset>
         <div id="up-invite" class="stack" hidden>
           <p class="note">Sign-ups aren't open to everyone yet. If you have an invite, type its code and the email it's for.</p>
           <label class="field"><span>Invite code</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
         </div>
         <label class="field"><span>Email</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
-        <p class="note">Skate Lodge is for skaters of 14 and over. After you confirm your email and set up two-step sign-in, you'll choose a username.</p>
+        <p class="note">After you confirm your email and set up two-step sign-in, you'll choose a username. Only your age group is kept, never your birth date.</p>
         <label class="field"><span>Password</span><input type="password" id="up-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
         <p class="note">At least 10 characters, and not your email. A few words together is easy to remember and hard to guess. We check it hasn't turned up in a known data breach, without sending it anywhere.</p>
         <label class="check"><input type="checkbox" id="up-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
         <p class="note" id="up-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn">Make my account</button></div>
       </form>
+      <div id="up-young" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
+        <p>Skate Lodge accounts aren't available to you yet.</p>
+        <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this phone. They need no account and keep everything on the phone.</p>
+      </div>
     </section>
 
     <!-- Two-step sign-in: setting it up -->
@@ -98,18 +109,12 @@
       <p class="note">Lost your authenticator? Ask Skate Lodge for help: the owner can reset it for you after checking it's you.</p>
     </section>
 
-    <!-- After two-step sign-in, once: a username and the age question -->
+    <!-- After two-step sign-in, once: a username (the age was asked at sign-up) -->
     <section class="card stack" id="profile" hidden>
       <h2>Choose your username</h2>
       <form id="form-profile" class="stack">
         <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="pf-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
         <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name. It can't be changed later.</p>
-        <fieldset class="field">
-          <legend>How old are you?</legend>
-          <label class="check"><input type="radio" name="pf-age" value="14-17"> 14 to 17</label>
-          <label class="check"><input type="radio" name="pf-age" value="18+"> 18 and over</label>
-          <p class="note">Skate Lodge is for skaters of 14 and over. Some things, like sharing where you are with everyone, are for 18 and over only.</p>
-        </fieldset>
         <p class="note" id="pf-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn">Save</button><button type="button" class="btn btn--plain btn--small" id="pf-out">Sign out</button></div>
       </form>

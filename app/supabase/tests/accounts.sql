@@ -36,28 +36,28 @@ $$;
 do $$
 declare msg text;
 begin
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000001', 'stranger@example.com', '{}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000001', 'stranger@example.com', '{"birth_year":"1990","birth_month":"1"}');
   if msg is null or msg !~ 'aren''t open yet' then raise exception 'TEST FAILED: with sign-ups off, a sign-up without an invite went in (%)', msg; end if;
 
   insert into public.invites (code, email) values ('AAAAAAAAAAA1', 'skater.one@example.com');
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000002', 'someone.else@example.com', '{"invite":"AAAAAAAAAAA1"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000002', 'someone.else@example.com', '{"birth_year":"1990","birth_month":"1","invite":"AAAAAAAAAAA1"}');
   if msg is null then raise exception 'TEST FAILED: an invite worked for the wrong email'; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000003', 'skater.one@example.com', '{"full_name":"Made Up"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000003', 'skater.one@example.com', '{"birth_year":"1990","birth_month":"1","full_name":"Made Up"}');
   if msg is null then raise exception 'TEST FAILED: a sign-up with no invite code went in'; end if;
   if (select used_at from public.invites where code = 'AAAAAAAAAAA1') is not null then raise exception 'TEST FAILED: a refused sign-up used up the invite'; end if;
 
   -- The right invite and email: in, the invite used up, and no profile yet (that comes after two-step sign-in), whatever
   -- username or age the sign-up carried.
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000a', 'skater.one@example.com', '{"invite":"aaaaaaaaaaa1","username":"admin","age_band":"18+"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000a', 'skater.one@example.com', '{"birth_year":"1990","birth_month":"1","invite":"aaaaaaaaaaa1","username":"admin","age_band":"18+"}');
   if msg is not null then raise exception 'TEST FAILED: a good sign-up was refused: %', msg; end if;
   if (select used_by from public.invites where code = 'AAAAAAAAAAA1') <> '00000000-0000-0000-0000-00000000000a' then raise exception 'TEST FAILED: the invite was not used up'; end if;
   if exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-00000000000a') then raise exception 'TEST FAILED: a profile was made from the sign-up''s own words'; end if;
 
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000005', 'skater.one@example.com', '{"invite":"AAAAAAAAAAA1"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000005', 'skater.one@example.com', '{"birth_year":"1990","birth_month":"1","invite":"AAAAAAAAAAA1"}');
   if msg is null then raise exception 'TEST FAILED: an invite was used twice'; end if;
 
   insert into public.invites (code, email, expires_at) values ('CCCCCCCCCCC3', 'late@example.com', now() - interval '1 day');
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000006', 'late@example.com', '{"invite":"CCCCCCCCCCC3"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000006', 'late@example.com', '{"birth_year":"1990","birth_month":"1","invite":"CCCCCCCCCCC3"}');
   if msg is null then raise exception 'TEST FAILED: an expired invite worked'; end if;
 end;
 $$;
@@ -68,14 +68,14 @@ do $$
 declare msg text;
 begin
   insert into public.invites (code, email) values ('DDDDDDDDDDD4', 'invited@example.com');
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000b', 'skater.two@example.com', '{"invite":"DDDDDDDDDDD4"}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000b', 'skater.two@example.com', '{"birth_year":"1990","birth_month":"1","invite":"DDDDDDDDDDD4"}');
   if msg is not null then raise exception 'TEST FAILED: with sign-ups on, a good sign-up was refused: %', msg; end if;
   if (select used_at from public.invites where code = 'DDDDDDDDDDD4') is not null then raise exception 'TEST FAILED: someone else''s invite was used up'; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000c', 'skater.three@example.com', '{}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-00000000000c', 'skater.three@example.com', '{"birth_year":"1990","birth_month":"1"}');
   if msg is not null then raise exception 'TEST FAILED: with sign-ups on, a plain sign-up was refused: %', msg; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000007', null, '{}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000007', null, '{"birth_year":"1990","birth_month":"1"}');
   if msg is null or msg !~ 'need an email' then raise exception 'TEST FAILED: an account with no email went in (%)', msg; end if;
-  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000008', '', '{}');
+  msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000008', '', '{"birth_year":"1990","birth_month":"1"}');
   if msg is null then raise exception 'TEST FAILED: an account with an empty email went in'; end if;
 end;
 $$;

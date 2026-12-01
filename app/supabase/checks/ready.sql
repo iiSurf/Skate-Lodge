@@ -1,7 +1,7 @@
 -- Is a Supabase project ready for the live site's accounts (phase 3)? Paste this into the project's SQL Editor after
 -- the migrations. Every row should say true. It only reads: the one thing it makes is a helper that lasts as long as
--- the editor's connection. CI runs it after the migrations too, where only the last row is false (CI's plain Postgres
--- has no scheduler).
+-- the editor's connection. CI runs it after the migrations too, where only the "Scheduled:" rows are false (CI's plain
+-- Postgres has no scheduler).
 
 -- Runs a count and gives null instead of an error when something it counts isn't there yet, so one missing piece shows
 -- as false on its own row instead of stopping the whole check.
@@ -47,7 +47,12 @@ select what, coalesce(ok, false) as ok from (values
   (8, 'Visitors may read report counts, never anyone''s progress',
     pg_temp.n($q$select count(*) where has_function_privilege('anon', 'public.rink_reports()', 'execute')
       and not has_function_privilege('anon', 'public.my_progress(text)', 'execute')$q$) = 1),
-  (9, 'Old check-ins cleared every 10 minutes',
-    pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-checkins'' and active') = 1)
+  (9, 'Scheduled: old check-ins cleared every 10 minutes',
+    pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-checkins'' and active') = 1),
+  (10, 'Accounts from 13: the age asked at sign-up, under 13 refused',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_new_account_age' and tgenabled <> 'D'$q$) = 1
+    and pg_temp.n('select count(*) from public.profiles where age_band not in (''13-17'', ''18+'')') = 0),
+  (11, 'Scheduled: turning 18, once a day',
+    pg_temp.n('select count(*) from cron.job where jobname = ''grow-up'' and active') = 1)
 ) as t(n, what, ok)
 order by n;

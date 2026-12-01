@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - name: Run the migrations and the SQL checks
         run: |
-          for f in supabase/tests/stub_supabase.sql supabase/migrations/*.sql supabase/tests/accounts.sql supabase/tests/passport.sql supabase/tests/xp.sql supabase/tests/reports.sql supabase/tests/game.sql; do
+          for f in supabase/tests/stub_supabase.sql supabase/migrations/*.sql supabase/tests/accounts.sql supabase/tests/passport.sql supabase/tests/xp.sql supabase/tests/reports.sql supabase/tests/game.sql supabase/tests/ages.sql; do
             echo "== $f"
             if ! psql -v ON_ERROR_STOP=1 -q -f "$f" 2> err.txt; then
               cat err.txt
@@ -61,12 +61,13 @@ jobs:
               exit 1
             fi
           done
-      # The real project has 0001 and 0002 from phase 1 and gets 0003 to 0010 pasted as one piece. Run it that way on a
-      # fresh database, then the readiness check the owner runs (supabase/checks/ready.sql): every row true but the
-      # scheduler's, which plain Postgres doesn't have. Then the same paste with an error at its end must keep nothing.
+      # The real project got 0001 and 0002 in phase 1, then the rest pasted as pieces. Here everything after 0002 runs as
+      # one piece on a fresh database, then the readiness check the owner runs (supabase/checks/ready.sql): every row true
+      # but the "Scheduled:" ones, which plain Postgres can't pass. Then the same paste with an error at its end must keep
+      # nothing.
       - name: The real project's paste works as one piece, and keeps nothing if it fails
         run: |
-          the_paste() { cat supabase/migrations/00{03,04,05,06,07,08,09,10}_*.sql; }
+          the_paste() { ls supabase/migrations/*.sql | tail -n +3 | xargs cat; }
           for db in golive golive_fail; do
             psql -v ON_ERROR_STOP=1 -q -c "create database $db"
             # The roles are shared by every database here, and were made by the step above.
@@ -79,8 +80,8 @@ jobs:
             exit 1
           fi
           psql -d golive -v ON_ERROR_STOP=1 -q -A -t -F ' | ' -f supabase/checks/ready.sql | tee ready.txt
-          if [ "$(grep -c ' | t$' ready.txt)" != 8 ] || ! grep -q '^Old check-ins cleared every 10 minutes | f$' ready.txt; then
-            echo "::error title=SQL (readiness check)::expected 8 rows true and only the scheduler's false: $(tr '\n' ';' < ready.txt)"
+          if grep -v '^Scheduled: ' ready.txt | grep -q -v ' | t$' || [ "$(grep -c ' | t$' ready.txt)" -lt 9 ]; then
+            echo "::error title=SQL (readiness check)::expected every row true but the Scheduled ones: $(tr '\n' ';' < ready.txt)"
             exit 1
           fi
           if { the_paste; echo 'select 1/0;'; } | psql -d golive_fail --single-transaction -v ON_ERROR_STOP=1 -q -f - 2> /dev/null; then

@@ -167,3 +167,26 @@ test("sign-in links use PKCE and are read only on the account page; recovery is 
   const page = readFileSync(new URL("../public/js/account.js", import.meta.url), "utf8");
   assert.ok(!/type=recovery/.test(page), "the address can't open the new-password screen");
 });
+
+import { bornFrom, thirteen } from "../public/js/account/age.js";
+
+test("the age at sign-up: a month and a four-digit year, 13 from the month after the 13th birthday month, as in the database", () => {
+  const now = new Date(2026, 10, 30); // 30 November 2026
+  assert.deepEqual(bornFrom("11", "2013", now), { y: 2013, m: 11 });
+  assert.equal(bornFrom("", "2000", now), null, "no month");
+  assert.equal(bornFrom("13", "2000", now), null, "not a month");
+  assert.equal(bornFrom("1", "20x0", now), null, "not a year");
+  assert.equal(bornFrom("1", "1850", now), null, "too long ago");
+  assert.equal(bornFrom("12", "2026", now), null, "in the future");
+  assert.equal(thirteen({ y: 2013, m: 11 }, now), false, "the 13th birthday month itself is not yet");
+  assert.equal(thirteen({ y: 2013, m: 10 }, now), true, "the month after");
+  assert.equal(thirteen({ y: 2014, m: 1 }, now), false, "twelve");
+});
+
+test("the sign-up asks the age neutrally: nothing before it says who Skate Lodge is for", () => {
+  const page = readFileSync(new URL("../public/account.html", import.meta.url), "utf8");
+  const form = page.slice(page.indexOf('<form id="form-up"'), page.indexOf("</form>", page.indexOf('<form id="form-up"')));
+  assert.ok(form.indexOf('id="up-month"') < form.indexOf('id="up-email"'), "the age comes before the email");
+  assert.ok(!/1[34] and over|under 1[34]|14 to 17/.test(form), "no age line written into the form");
+  assert.ok(!/selected/.test(form.slice(form.indexOf('id="up-month"'), form.indexOf("</select>"))), "no month chosen beforehand");
+});

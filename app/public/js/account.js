@@ -1,4 +1,4 @@
-/* The account page: sign in, make an account (open to anyone 14 and over while the "signups" switch is on, by invite
+/* The account page: sign in, make an account (open to anyone 13 and over while the "signups" switch is on, by invite
    while it's off), two-step sign-in for every account, then the username and age question, a forgotten password (which
    asks for the code too), sync (asking first before a phone's own log goes into an account), sign out (here, everywhere,
    or clearing this phone), download everything, delete the account (with the code again), and (the owner only) invites.
@@ -8,6 +8,7 @@ import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
+import { bornFrom, thirteen } from "./account/age.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -77,10 +78,29 @@ for (const [tab, form, other, otherForm] of [["tab-in", "form-in", "tab-up", "fo
   $(tab).addEventListener("click", () => {
     $(tab).setAttribute("aria-selected", "true");
     $(other).setAttribute("aria-selected", "false");
-    show(form);
+    show(form === "form-up" && young() ? "up-young" : form);
     show(otherForm, false);
+    if (form === "form-in") show("up-young", false);
   });
 }
+
+/* ---------- the age, asked first (accounts from 13, the owner, 2026-11-30) ---------- */
+
+const YOUNG = "skatelodge.young.v1";
+function young() {
+  try {
+    return localStorage.getItem(YOUNG) === "1";
+  } catch {
+    return false;
+  }
+}
+function showYoung() {
+  say("up-msg", "");
+  $("up-password").value = "";
+  show("form-up", false);
+  show("up-young");
+}
+
 
 /* ---------- signing in ---------- */
 
@@ -177,6 +197,16 @@ async function prepareSignUp() {
 $("form-up").addEventListener("submit", async (e) => {
   e.preventDefault();
   const code = signupsOpen ? "" : $("up-code").value.trim().toUpperCase();
+  /* The age first, asked neutrally (the FTC's COPPA FAQ): month and year typed freely. Under 13, nothing is sent, and
+     this phone remembers the answer so it can't simply be changed. The database checks it again. */
+  const born = bornFrom($("up-month").value, $("up-year").value);
+  if (!born) return say("up-msg", "Type the month and year you were born.");
+  if (!thirteen(born)) {
+    try {
+      localStorage.setItem(YOUNG, "1");
+    } catch {}
+    return showYoung();
+  }
   const email = $("up-email").value.trim().toLowerCase(), password = $("up-password").value;
   const weak = passwordProblem(password, { email });
   if (weak) return say("up-msg", weak);
@@ -191,7 +221,7 @@ $("form-up").addEventListener("submit", async (e) => {
   if (seen === null) return say("up-msg", "The password check isn't available right now. Try again in a minute.");
   if (seen > 0) return say("up-msg", `That password has turned up in ${seen.toLocaleString()} known data breaches, so it's easy to guess. Choose another.`);
   say("up-msg", "Making your account…");
-  const data = code ? { invite: code } : {};
+  const data = { birth_year: String(born.y), birth_month: String(born.m), ...(code ? { invite: code } : {}) };
   const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
   say("up-msg", error
@@ -204,10 +234,9 @@ $("form-up").addEventListener("submit", async (e) => {
 $("form-profile").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("pf-name").value.trim().toLowerCase();
-  const age = document.querySelector('input[name="pf-age"]:checked')?.value;
-  if (!age) return say("pf-msg", "Choose 14 to 17, or 18 and over.");
   say("pf-msg", "Saving…");
-  const { data: problem, error } = await sb.rpc("create_my_profile", { p_username: name, p_age_band: age });
+  /* The age group comes from the sign-up, in the database; the page doesn't send one. */
+  const { data: problem, error } = await sb.rpc("create_my_profile", { p_username: name, p_age_band: null });
   if (error) return say("pf-msg", "That couldn't be saved right now. Try again in a minute.");
   if (problem) return say("pf-msg", problem);
   say("pf-msg", "");
@@ -243,7 +272,7 @@ let me = null;
 async function signedIn(user, profile) {
   me = { user, profile };
   say("hello", `Hello, ${profile.username}`);
-  say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "14 to 17"} · two-step sign-in on`);
+  say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two-step sign-in on`);
   showLastSync(user.id);
   show("in");
   show("leave");

@@ -1,6 +1,6 @@
 # Skate Lodge
 
-A platform for figure skaters, their coaches, and their clubs. Its skaters are mostly adults, with some of 14 to 17. It grows out of MySkate (a practice tracker) and adds accounts, clubs, Jump Lab (measurements from a video of a jump), a game played off the ice, and rink schedules (several rinks on one page, with an alert when your ice time moves). The owner (GitHub: iiSurf) is a figure skater at Learn to Skate USA Pre-Free Skate and its first user.
+A platform for figure skaters, their coaches, and their clubs. Its skaters are mostly adults, with some of 13 to 17. It grows out of MySkate (a practice tracker) and adds accounts, clubs, Jump Lab (measurements from a video of a jump), a game played off the ice, and rink schedules (several rinks on one page, with an alert when your ice time moves). The owner (GitHub: iiSurf) is a figure skater at Learn to Skate USA Pre-Free Skate and its first user.
 
 This is Artifact 5 ("The Moonshot") for TCSS 490. Solo. Final show and tell is Monday 2026-12-07. Due Sunday 2026-12-13, 11:59pm. The Canvas submission is the Portfolio link, not this repo. The Portfolio card is the Artifact 5 entry in `cards.js` in github.com/iiSurf/Portfolio.
 
@@ -36,7 +36,7 @@ The full list is in `ROADMAP.md`. These few are the ones most likely to be broke
 
 - A website, not an App Store app. It must work well on an iPhone.
 - Supabase (hosted Postgres) is the database. Accounts have a username other people see, an email, and a password.
-- Mostly adults, and skaters of 14 to 17 may use it too. Nobody under 14. There are no messages between skaters (friends text each other), chat is in channels that club admins create, a visitor to a pond can only leave stickers, and nothing is ever sold as a mystery pack.
+- Mostly adults, and skaters of 13 to 17 may use it too. No accounts under 13 (a US law, COPPA, would need a parent's provable consent); anyone may use the parts that need no account, which keep everything on the phone. The age is asked neutrally (month and year of birth), before anything else (the owner, 2026-11-30). There are no messages between skaters (friends text each other), chat is in channels that club admins create, a visitor to a pond can only leave stickers, and nothing is ever sold as a mystery pack.
 - The rink map shows where people are, so it is the part most open to misuse. Sharing is off until a skater turns it on, it is chosen at each check-in, it only ever says "I am here" at a rink, and it ends by itself. Only skaters who are sharing can see the others who share with everyone, and only accounts of 18 and over can share with everyone. Otherwise sharing is person by person, approved both ways, and only ever about rinks. Nobody's past visits are ever listed. Every avatar has a block and a report button.
 - Jump Lab needs clips at 60 frames a second.
 - The screens used at the rink stay clean and easy to read. The cozy village belongs everywhere else.

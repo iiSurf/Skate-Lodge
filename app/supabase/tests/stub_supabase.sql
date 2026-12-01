@@ -13,7 +13,8 @@ grant usage on schema auth to anon, authenticated, service_role;
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text,
-  raw_user_meta_data jsonb,
+  -- Test accounts made without details get an adult's month and year of birth; Supabase always sends the sign-up's own.
+  raw_user_meta_data jsonb default '{"birth_year":"1990","birth_month":"1"}',
   created_at timestamptz default now()
 );
 create function auth.jwt() returns jsonb language sql stable as $$

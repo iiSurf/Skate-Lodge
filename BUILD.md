@@ -32,7 +32,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 ## How the two Supabase projects are used
 
-- **The real address** points at the real project. Changed 2026-11-29 by the owner: anyone 14 and over can make an account, with no invite; a switch keeps the live site's sign-ups closed (an invite from the owner still lets someone in) until the "Before real people use it" list in `SECURITY.md` holds and a real email sender exists.
+- **The real address** points at the real project. Changed 2026-11-29 by the owner: anyone 13 and over (changed from 14, 2026-11-30) can make an account, with no invite; a switch keeps the live site's sign-ups closed (an invite from the owner still lets someone in) until the "Before real people use it" list in `SECURITY.md` holds and a real email sender exists.
 - **A fixed staging address** points at the testing project, where the access tests and the show run. Sign-up is closed there too: test accounts are made by the test script, demo accounts by hand, all made up.
 - Real details (the owner's check-ins at a real rink, the owner's clips sent to a coach) happen only on the real project. The testing project uses a made-up demo rink at the classroom and made-up or Commons clips.
 
@@ -116,7 +116,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 
 **Goal:** a club admin (approved by you) invites a coach and skaters. The coach, with two-step sign-in, sees only the lines each skater turned on, gives homework and cue cards, and can receive a clip a skater chose to send. Friends are added by exact username. Jump cards show each jump's defining moment and turn gold on the first landing.
 
-- **Built first, before anything else in this phase:** block and report, their access tests, and an owner-only review page for reports and "seems under 14" (close the account or dismiss). Friends, online status and club lists stay behind a switch until those tests pass.
+- **Built first, before anything else in this phase:** block and report, their access tests, and an owner-only review page for reports and "seems under 13" (close the account or dismiss). Friends, online status and club lists stay behind a switch until those tests pass.
 - Clubs with your approval, single-use invites, roles, and a history of every admin and coach action.
 - The coach view exactly as decided, homework as lines in tonight's plan, cue cards with the coach's own words under limits.
 - Sending a clip to your coach, with every rule in `SECURITY.md` section 7, behind its own switch. If its separate review is not clean by Friday 12-04, it stays off for the show.
