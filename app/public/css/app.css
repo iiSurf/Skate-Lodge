@@ -338,6 +338,7 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sf-av.fr-big { width: 64px; height: 64px; font-size: 1.6rem; }
 
 /* Clubs and coaches (the owner approved the drawing, 2026-11-30). */
+.sf-who span.cl-role { display: inline-block; }
 .cl-role { display: inline-block; font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: var(--floor); color: var(--mute); }
 .cl-role--admin { background: var(--gold-soft); color: var(--gold-text); }
 .cl-role--coach { background: var(--blue-soft); color: var(--blue-deep); }

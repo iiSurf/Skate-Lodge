@@ -1564,3 +1564,9 @@ The owner approved the drawing ("Approve it"); recorded under Decided.
 - `npm test`: 148 pass.
 
 Not verified yet: anything signed in (needs `0015` in the testing project), and a second account to be the coach or student (the dashboard's Add user no longer works since `0011`, so a second test account signs up through the app).
+
+## 2026-11-30 (Monday, late night): clubs tried on the simulated iPhone, part way; stopped for the night
+
+The owner pasted `0015` into the testing project (readiness: all true but "Sign-ups closed", as expected there). On the simulated iPhone, as the made-up test account: asked for "Lodge Test FSC" ("Sent. Skate Lodge will look at it soon"); the owner's review page (the test account is an owner in the testing project only) listed it under New clubs waiting, Approve asked first, and the club opened with the test account as Admin; "As a coach" made an invite whose QR code reads as `http://127.0.0.1:8790/club#join=` plus the code. Fixed: the Admin and Coach labels stretched across the row (now small tags). A few of the agent's taps missed buttons after the page shifted while loading; no fault in the page.
+
+Stopped by the owner ("lets stop here and continue tomorrow"). To pick up: the owner, on the Mac as `test_skate_test`, joins Lodge Test FSC with the coach invite (testing project only; runs out 2026-12-07) and makes a skater invite for the test account; then, from both sides: shares off at first, turning lines on, the lesson card, homework and +15 XP, a cue card and reporting it, unlinking. Nothing in phase 4 is live: `0011` to `0015` are in the testing project only.
