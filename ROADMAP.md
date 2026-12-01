@@ -454,6 +454,7 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 ### Clubs and safety
 
+- Coming back on new accounts after being reported (the owner asked, 2026-11-30; the agent suggested three answers, and the owner chose "None of these yet"): keep a scrambled form of a closed account's email for a year, with Gmail's dots and +tags counted as the same address, so it can't sign up again; a 3-day settling-in period before a new account can send friend requests or visit ponds; and, after a report, offering "only clubmates and friends of friends may ask me". What already limits it: a new email, its confirmation, two-step sign-in and a username each time; invite-only sign-ups for now; no messages, and friends only by an accepted request.
 - Channels only, no private messages. (This was suggested when children were expected. The owner's own worry was bullying, which adults do too. Whether friends can message each other is now an open question.)
 - A report button and a block button, everywhere one skater can see another.
 - Standard encryption (in transit and stored) with moderation, not the kind that hides messages from club admins.
