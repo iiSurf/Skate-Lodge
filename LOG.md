@@ -1450,3 +1450,5 @@ Built on `phase-4`:
 - Checked in the browser at phone width: the sheet and the report sheet match the drawing.
 
 Not verified yet: anything signed in on a screen (needs `0011` and `0012` in the testing project), the review page with real reports, and a real phone. No later feature shows one skater to another yet, so the ⋯ button has nowhere to go until friends and clubs; the rule that they must use it stays for them.
+
+The owner pasted `0011` and `0012` into the testing project and ran the readiness check: 12 rows true; "Sign-ups closed" false, as expected there (sign-ups were switched on in the testing project for test accounts, 2026-11-29). A comment in the check now says so. Noticed while planning the signed-in test: since `0011`, adding a user from Supabase's dashboard ("Add user") will be refused, because it sends no month and year of birth (from memory: the dashboard's form has no field for it). Test accounts are now made through the app's own sign-up.

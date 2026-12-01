@@ -20,6 +20,7 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n('select count(*) from public.rinks where lat is not null and lng is not null') = 12),
   (2, 'Accounts: profiles, invites and the owner list',
     to_regclass('public.profiles') is not null and to_regclass('public.invites') is not null and to_regclass('public.staff') is not null),
+  -- False in the testing project, where sign-ups are switched on for test accounts. Must be true in the real one.
   (3, 'Sign-ups closed: an invite is needed',
     pg_temp.n('select count(*) from public.kill_switches where name = ''signups'' and not enabled') = 1),
   (4, 'Every account table needs two-step sign-in',
