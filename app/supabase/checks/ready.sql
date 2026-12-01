@@ -68,6 +68,11 @@ select what, coalesce(ok, false) as ok from (values
       and not has_table_privilege('authenticated', 'public.friends', 'select')$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_block'$q$) = 1),
   (15, 'Profiles: friends only, our own pictures, 8 charms earned by level or badge',
-    pg_temp.n('select count(*) from public.charms') = 8 and to_regprocedure('public.friend_profile(text)') is not null)
+    pg_temp.n('select count(*) from public.charms') = 8 and to_regprocedure('public.friend_profile(text)') is not null),
+  (16, 'Clubs and coaches: only through the server, coaching ends on a block',
+    to_regprocedure('public.coach_view(text)') is not null
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.coach_shares', 'select')
+      and not has_table_privilege('authenticated', 'public.club_members', 'select')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_block_coaching'$q$) = 1)
 ) as t(n, what, ok)
 order by n;
