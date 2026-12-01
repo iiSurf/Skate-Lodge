@@ -20,7 +20,7 @@ insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000002a1
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000002a1', 'game_one', '18+', now() - interval '20 days'),
-  ('00000000-0000-0000-0000-0000000002a2', 'game_two', '14-17', now()),
+  ('00000000-0000-0000-0000-0000000002a2', 'game_two', '13-17', now()),
   ('00000000-0000-0000-0000-0000000002a3', 'game_three', '18+', now() - interval '20 days');
 
 -- ---------- logging off-ice work: only through log_off_ice, inside its limits ----------

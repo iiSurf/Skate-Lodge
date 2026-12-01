@@ -26,7 +26,7 @@ insert into auth.users (id, email) values
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band) values
   ('00000000-0000-0000-0000-0000000000f1', 'stamp_one', '18+'),
-  ('00000000-0000-0000-0000-0000000000f2', 'stamp_two', '14-17'),
+  ('00000000-0000-0000-0000-0000000000f2', 'stamp_two', '13-17'),
   ('00000000-0000-0000-0000-0000000000f4', 'stamp_four', '18+');
 
 -- ---------- what is kept: no coordinates, anywhere ----------
