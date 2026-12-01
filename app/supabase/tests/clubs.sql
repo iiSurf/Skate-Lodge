@@ -41,7 +41,18 @@ begin
   if not (public.ask_for_club('Riverside FSC') ->> 'ok')::boolean then raise exception 'TEST FAILED: a good club name was refused'; end if;
   if (public.ask_for_club('Second Club') ->> 'ok')::boolean then raise exception 'TEST FAILED: two pending clubs'; end if;
   if jsonb_array_length(public.my_clubs() -> 'clubs') <> 0 then raise exception 'TEST FAILED: a pending club counted'; end if;
-  insert into kept values ('club', (select id::text from public.clubs where name = 'Riverside FSC'));
+  begin
+    perform 1 from public.clubs;
+    raise exception 'TEST FAILED: a skater read the clubs table';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+reset role;
+insert into kept values ('club', (select id::text from public.clubs where name = 'Riverside FSC'));
+select pg_temp.act_as('00000000-0000-0000-0000-0000000007a1');
+do $$
+begin
   if (public.make_club_invite((select v::bigint from kept where k = 'club'), 'skater') ->> 'ok')::boolean then raise exception 'TEST FAILED: an invite to a pending club'; end if;
   begin
     perform public.decide_club((select v::bigint from kept where k = 'club'), true);
