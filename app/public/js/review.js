@@ -1,0 +1,82 @@
+/* The owner's review page (the owner approved the drawing, 2026-11-30): every account with open reports, and every
+   paused one, from the database's review_reports(), which answers only the owner. Counts and reasons, never who
+   reported. Text only: names and notes never go on the page as markup. */
+
+import { gameCall } from "./account/auto.js";
+
+const $ = (id) => document.getElementById(id);
+const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", other: "Something else" };
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const day = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
+
+async function load() {
+  const v = await gameCall("review_reports");
+  $("loading").hidden = true;
+  if (!v || v.error || !Array.isArray(v.accounts)) return ($("need").hidden = false);
+  const open = v.accounts.filter((a) => !a.paused).length;
+  $("summary").hidden = false;
+  $("summary").textContent = v.accounts.length
+    ? `${open} ${open === 1 ? "account" : "accounts"} with open reports. You see how many skaters reported and why, never who.`
+    : "No open reports.";
+  $("accounts").replaceChildren(...v.accounts.map(card));
+  $("done").hidden = !v.done?.length;
+  $("done-list").replaceChildren(...(v.done || []).map((d) => el("li", null, `${day(d.at)} · ${d.action} ${d.username}`)));
+}
+
+function card(a) {
+  const c = el("section", `card stack sf-acct${a.skaters >= 3 && !a.paused ? " is-hot" : ""}`);
+  const top = el("div", "sf-person");
+  const av = el("span", "sf-av", String(a.username || "?").slice(0, 1).toUpperCase());
+  if (/^#[0-9a-f]{6}$/.test(a.colour || "")) av.style.setProperty("--c", a.colour);
+  const who = el("span", "sf-who", a.username);
+  const band = a.age_band === "18+" ? "18 and over" : "13 to 17";
+  who.append(el("span", null, a.paused ? `${band} · paused ${day(a.paused)}, deleted ${day(a.deleted_on)}` : `${band} · account since ${day(a.since)}`));
+  const pill = a.paused
+    ? el("span", "sf-pill sf-pill--b", "Paused")
+    : el("span", `sf-pill ${a.skaters >= 3 ? "sf-pill--c" : "sf-pill--g"}`, `${a.skaters} ${a.skaters === 1 ? "skater" : "skaters"}`);
+  top.append(av, who, pill);
+  c.append(top);
+
+  const reasons = Object.entries(a.reasons || {});
+  if (reasons.length) {
+    const row = el("div", "sf-reasons-row");
+    for (const [k, n] of reasons) row.append(el("span", `sf-pill ${k === "under-13" ? "sf-pill--g" : k === "other" ? "sf-pill--b" : "sf-pill--c"}`, `${REASON[k] || k} × ${n}`));
+    c.append(row);
+  }
+  for (const note of a.notes || []) c.append(el("p", "sf-quote", `"${note}"`));
+  if (a.first) c.append(el("p", "note", `First report ${day(a.first)} · newest ${day(a.newest)}`));
+
+  const acts = el("div", "cluster");
+  const msg = el("p", "note");
+  msg.setAttribute("aria-live", "polite");
+  const act = (label, cls, fn, ask) => {
+    const b = el("button", `btn btn--small ${cls}`, label);
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      if (ask && !confirm(ask)) return;
+      b.disabled = true;
+      const r = await gameCall(fn, { p_username: a.username });
+      if (!r?.ok) {
+        b.disabled = false;
+        return (msg.textContent = "That didn't go through. Try again in a minute.");
+      }
+      load();
+    });
+    return b;
+  };
+  if (a.paused) acts.append(act("Reopen", "btn--plain", "reopen_account", `Reopen ${a.username}? Their reports are cleared.`));
+  else {
+    if (a.reasons?.["under-13"]) acts.append(act("Delete now (under 13)", "btn--warn", "delete_under_13", `Delete ${a.username} and everything in it now? This can't be undone.`));
+    acts.append(act("Pause account", "", "close_account", `Pause ${a.username}? Nothing in it works until you reopen it, and it's deleted in 30 days.`));
+    acts.append(act("Dismiss", "btn--plain", "dismiss_reports", `Dismiss the reports about ${a.username}? Their notes are deleted.`));
+  }
+  c.append(acts, msg);
+  return c;
+}
+
+load();

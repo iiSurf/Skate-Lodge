@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: reports</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/review.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge · Owner</div>
+      <h1>Reports</h1>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="need" hidden>
+      <h2>Only the owner sees this page</h2>
+      <p>Sign in on the account page with the owner's account and code.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+    <p class="note" id="summary" aria-live="polite" hidden></p>
+    <div class="stack" id="accounts"></div>
+    <section class="card stack" id="done" hidden>
+      <h2>What you did</h2>
+      <ul class="note" id="done-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -190,3 +190,18 @@ test("the sign-up asks the age neutrally: nothing before it says who Skate Lodge
   assert.ok(!/1[34] and over|under 1[34]|14 to 17/.test(form), "no age line written into the form");
   assert.ok(!/selected/.test(form.slice(form.indexOf('id="up-month"'), form.indexOf("</select>"))), "no month chosen beforehand");
 });
+
+test("block and report, and the owner's review, put names and notes on the page as text only", () => {
+  for (const f of ["../public/js/safety/menu.js", "../public/js/review.js"]) {
+    const src = readFileSync(new URL(f, import.meta.url), "utf8");
+    assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(src), f);
+    assert.ok(!/setAttribute\("style"/.test(src), f);
+  }
+  for (const f of ["../public/review.html", "../public/account.html"]) {
+    assert.ok(!/style="/.test(readFileSync(new URL(f, import.meta.url), "utf8")), f);
+  }
+  const sql = readFileSync(new URL("../supabase/migrations/0012_block_report.sql", import.meta.url), "utf8");
+  const reasons = [...sql.matchAll(/reason in \(([^)]+)\)/g)][0][1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
+  const menu = readFileSync(new URL("../public/js/safety/menu.js", import.meta.url), "utf8");
+  for (const r of reasons) assert.ok(menu.includes(`["${r}",`), `the sheet offers ${r}`);
+});

@@ -1,0 +1,131 @@
+/* "Block or report", for every avatar a skater can see (the owner approved the drawing, 2026-11-30,
+   design/block-report.html). openPersonMenu(username, opener) opens a sheet from the bottom with Block and Report.
+   Everything goes to the database (0012_block_report.sql), which answers the same whether or not the name exists.
+   Text only: names and notes are never put on the page as markup. */
+
+import { gameCall } from "../account/auto.js";
+
+const REASONS = [
+  ["under-13", "Seems under 13"],
+  ["unkind", "Unkind or bullying"],
+  ["pretending", "Pretending to be someone"],
+  ["other", "Something else"],
+];
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const button = (text, cls, onClick) => {
+  const b = el("button", cls, text);
+  b.type = "button";
+  b.addEventListener("click", onClick);
+  return b;
+};
+
+export function openPersonMenu(username, opener) {
+  const name = String(username || "").slice(0, 20);
+  const dialog = el("dialog", "bell-sheet sf-sheet");
+  dialog.setAttribute("aria-labelledby", "sf-title");
+  const sheet = el("div", "bell-in");
+  dialog.append(sheet);
+  const close = () => dialog.close();
+  dialog.addEventListener("click", (e) => e.target === dialog && close());
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    opener?.focus();
+  });
+
+  const page = (...children) => {
+    sheet.replaceChildren(el("div", "bell-grab"), ...children);
+    sheet.querySelector("button, input, textarea")?.focus();
+  };
+  const title = (text) => {
+    const h = el("h2", "sf-title", text);
+    h.id = "sf-title";
+    return h;
+  };
+  const option = (icon, kind, head, sub, onClick) => {
+    const b = button("", "sf-opt", onClick);
+    const i = el("span", `sf-ic sf-ic--${kind}`, icon);
+    i.setAttribute("aria-hidden", "true");
+    const words = el("span", "sf-words");
+    words.append(el("b", null, head), el("span", null, sub));
+    b.append(i, words);
+    return b;
+  };
+  const done = (text) =>
+    page(el("div", "sf-done-tick", "✓"), title("Thanks for telling us"), el("p", "note sf-center", text), button("Done", "btn sf-wide", close));
+  const failed = (r) =>
+    r?.why === "limit" ? "That's the most for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
+
+  /* 1. Block or report. */
+  const start = () =>
+    page(
+      title(name),
+      el("p", "note", "They aren't told about either of these."),
+      option("⊘", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
+      option("!", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
+      button("Cancel", "btn btn--plain sf-wide", close)
+    );
+
+  async function blockIt() {
+    const r = await gameCall("block_user", { p_username: name });
+    if (!r?.ok) return page(title(name), el("p", "note", failed(r)), button("Done", "btn sf-wide", close));
+    done(`${name} is blocked. They aren't told. You can unblock them on your account page.`);
+  }
+
+  /* 2. Report: a reason, an optional note, and "block them too". */
+  function report() {
+    const form = el("form", "stack");
+    const set = el("fieldset", "sf-reasons");
+    set.append(el("legend", "note", "What's wrong?"));
+    for (const [value, label] of REASONS) {
+      const l = el("label", "sf-reason");
+      const r = el("input");
+      r.type = "radio";
+      r.name = "sf-reason";
+      r.value = value;
+      r.required = true;
+      l.append(r, el("span", null, label));
+      set.append(l);
+    }
+    const note = el("textarea", "sf-note");
+    note.maxLength = 200;
+    note.rows = 2;
+    note.placeholder = "Anything to add? (optional)";
+    note.setAttribute("aria-label", "A note, only Skate Lodge reads it");
+    const count = el("p", "note sf-count", "0 / 200 · only Skate Lodge reads this");
+    note.addEventListener("input", () => (count.textContent = `${note.value.length} / 200 · only Skate Lodge reads this`));
+    const also = el("label", "check");
+    const box = el("input");
+    box.type = "checkbox";
+    box.checked = true;
+    also.append(box, document.createTextNode(` Block ${name} too`));
+    const msg = el("p", "note");
+    msg.setAttribute("aria-live", "polite");
+    const send = el("button", "btn", "Send report");
+    send.type = "submit";
+    const row = el("div", "sf-btns");
+    row.append(button("Cancel", "btn btn--plain", close), send);
+    form.append(set, note, count, also, msg, row);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const reason = form.querySelector('input[name="sf-reason"]:checked')?.value;
+      if (!reason) return (msg.textContent = "Choose what's wrong.");
+      send.disabled = true;
+      const r = await gameCall("report_account", { p_username: name, p_reason: reason, p_note: note.value.slice(0, 200), p_block: box.checked });
+      send.disabled = false;
+      if (!r?.ok) return (msg.textContent = failed(r));
+      done(`Your report went to Skate Lodge${box.checked ? `, and ${name} is blocked` : ""}. They aren't told${box.checked ? " either. You can unblock them on your account page" : ""}.`);
+    });
+    page(title(`Report ${name}`), form);
+  }
+
+  document.body.append(dialog);
+  start();
+  dialog.showModal();
+  return dialog;
+}

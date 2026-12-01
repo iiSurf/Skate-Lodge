@@ -152,7 +152,21 @@
       <p class="note" id="movein-msg" aria-live="polite"></p>
     </section>
 
+    <section class="card stack" id="paused" hidden>
+      <h2>Your account is paused</h2>
+      <p>Skate Lodge is looking at a report about this account. While it's paused, nothing in it can be seen or changed. If it isn't reopened within 30 days, it's deleted.</p>
+      <p class="note">You can still sign out, or delete it yourself now, below.</p>
+    </section>
+
+    <section class="card stack" id="blocked" hidden>
+      <h2>Blocked accounts</h2>
+      <p class="note">They can't see you, find you or ask to be friends. They aren't told.</p>
+      <div id="blocked-list"></div>
+      <p class="note" id="blocked-msg" aria-live="polite"></p>
+    </section>
+
     <section class="card stack" id="owner" hidden>
+      <p><a class="btn btn--plain btn--small" href="/review">Reports to review</a></p>
       <h2>Invite someone</h2>
       <form id="form-invite" class="stack">
         <label class="field"><span>Their email</span><input type="email" id="invite-email" required maxlength="254"></label>

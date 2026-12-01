@@ -13,7 +13,7 @@ import { bornFrom, thirteen } from "./account/age.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave"];
+const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked"];
 
 /* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
 let recovering = false;
@@ -64,11 +64,18 @@ async function draw() {
     show("reset");
     return $("reset-password").focus();
   }
-  const { data: profile } = await sb.from("profiles").select("username, age_band").eq("id", user.id).maybeSingle();
+  const { data: profile } = await sb.from("profiles").select("username, age_band, closed_at").eq("id", user.id).maybeSingle();
   if (!profile) {
     show("profile");
     return $("pf-name").focus();
   }
+  /* Paused by the owner after a report: nothing in the account opens, but signing out and deleting still work. */
+  if (profile.closed_at) {
+    show("paused");
+    $("download").hidden = true;
+    return show("leave");
+  }
+  $("download").hidden = false;
   await signedIn(user, profile);
 }
 
@@ -293,6 +300,7 @@ async function signedIn(user, profile) {
   /* The invite form shows only for the owner; the database refuses anyone else anyway. */
   const { data: owner } = await sb.rpc("am_i_owner");
   show("owner", owner === true);
+  drawBlocked();
   if (pushAllowed(lastSync(), user.id)) {
     /* Everything new on this phone goes up, and anything from another device comes down, without a button. */
     autoSync().then(() => showLastSync(user.id));
@@ -431,3 +439,39 @@ $("delete").addEventListener("click", async () => {
   await render();
   say("in-msg", "Your account is deleted. What's kept on this phone stays until you delete it in Jump Lab and the practice log.");
 });
+
+/* ---------- blocked accounts: the only list of blocks, and only your own ---------- */
+
+async function drawBlocked() {
+  const { data, error } = await sb.rpc("my_blocks");
+  if (error || !Array.isArray(data) || !data.length) return show("blocked", false);
+  $("blocked-list").replaceChildren(...data.map((b) => {
+    const row = document.createElement("div");
+    row.className = "sf-person";
+    const av = document.createElement("span");
+    av.className = "sf-av";
+    av.textContent = String(b.username || "?").slice(0, 1).toUpperCase();
+    if (/^#[0-9a-f]{6}$/.test(b.avatar_colour || "")) av.style.setProperty("--c", b.avatar_colour);
+    const who = document.createElement("span");
+    who.className = "sf-who";
+    who.textContent = b.username;
+    const un = document.createElement("button");
+    un.type = "button";
+    un.className = "btn btn--plain btn--small";
+    un.textContent = "Unblock";
+    un.setAttribute("aria-label", `Unblock ${b.username}`);
+    un.addEventListener("click", async () => {
+      un.disabled = true;
+      const { error: e } = await sb.rpc("unblock_user", { p_username: b.username });
+      if (e) {
+        un.disabled = false;
+        return say("blocked-msg", "That didn't go through. Try again in a minute.");
+      }
+      say("blocked-msg", `${b.username} is unblocked.`);
+      drawBlocked();
+    });
+    row.append(av, who, un);
+    return row;
+  }));
+  show("blocked");
+}
