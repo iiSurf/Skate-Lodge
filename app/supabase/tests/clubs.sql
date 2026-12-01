@@ -131,7 +131,9 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000007c1');
 insert into public.practice_sessions (id, date, minutes, rink_id, note, saved_at) values
   ('y1', (now() at time zone 'America/Los_Angeles')::date - 1, 50, 'kent', 'felt good', now()),
   ('t1', (now() at time zone 'America/Los_Angeles')::date, 30, 'kent', '', now());
-insert into public.practice_entries (session_id, position, skill_id, landed, fell, stars) values ('y1', 0, 'waltz', 4, 1, 0);
+-- Today's session meets this week's homework whatever day it is (yesterday is last week on a Monday); the coach sees
+-- only yesterday's.
+insert into public.practice_entries (session_id, position, skill_id, landed, fell, stars) values ('y1', 0, 'waltz', 4, 1, 0), ('t1', 0, 'waltz', 3, 2, 0);
 select pg_temp.act_as('00000000-0000-0000-0000-0000000007b1');
 do $$
 declare v jsonb := public.coach_view('stu_student');
@@ -174,7 +176,7 @@ do $$
 declare v jsonb := public.my_coaching();
 begin
   if jsonb_array_length(v -> 'homework') <> 1 or v -> 'homework' -> 0 ->> 'done' is null then
-    raise exception 'TEST FAILED: yesterday''s 4 landed didn''t meet "land 3 of 5" this week: %', v -> 'homework';
+    raise exception 'TEST FAILED: today''s 3 landed didn''t meet "land 3 of 5" this week: %', v -> 'homework';
   end if;
   if v -> 'cues' -> 0 -> 'cues' ->> 0 <> 'Knees bent on landing' then raise exception 'TEST FAILED: the cue card was %', v -> 'cues'; end if;
   if not (public.report_cue((v -> 'cues' -> 0 ->> 'id')::bigint) ->> 'ok')::boolean then raise exception 'TEST FAILED: a cue couldn''t be reported'; end if;
