@@ -59,6 +59,24 @@ const BASE = {
   hop: { root: { y: 0 }, torso: [0.02], head: [0], lua: [-1.6, 0, 0.3], lfa: [-0.2], rua: [-1.6, 0, -0.3], rfa: [-0.2], lth: [0, 0, 0.03], lshn: [0.1], lft: [0.5], rth: [0, 0, -0.03], rshn: [0.1], rft: [0.5] },
   // A back glide on the right, the left leg extended in front (after a turn).
   backR: { root: { y: -0.04 }, torso: [0.12], head: [0, 0.3], ...armsOut, rth: [-0.1], rshn: [0.4], rft: [-0.15], lth: [-0.4, 0, 0.05], lshn: [0.1], lft: [0.4] },
+  // A forward crossover, circle to the left: bent on the left, the right foot passing over in front of the left toe.
+  xoverL: { root: { y: -0.08 }, torso: [0.22, 0.25], head: [0, 0.35], lua: [0.35, 0, 1.0], lfa: [-0.2], rua: [-0.75, 0, -0.55], rfa: [-0.3], lth: [-0.4, 0, 0.0], lshn: [0.8], lft: [-0.3], rth: [-0.45, 0, 0.32], rshn: [0.75], rft: [0.1] },
+  // The push under: weight on the crossed right foot, the left leg stretched out under it to the right.
+  xoverPush: { root: { y: -0.1 }, torso: [0.25, 0.25], head: [0, 0.35], lua: [0.35, 0, 1.0], lfa: [-0.2], rua: [-0.75, 0, -0.55], rfa: [-0.3], rth: [-0.4, 0, 0.12], rshn: [0.9], rft: [-0.35], lth: [0.25, 0, -0.5], lshn: [0.05], lft: [0.35] },
+  // A two-foot spin: both feet a little apart, tall, arms in.
+  twoFootSpin: { root: { y: -0.01 }, torso: [0.03], head: [0], ...armsIn, lth: [-0.03, 0, 0.07], lshn: [0.12], lft: [-0.05], rth: [-0.03, 0, -0.07], rshn: [0.12], rft: [-0.05] },
+  // Before a loop jump: sitting on the right back outside edge, the left leg crossed in front, arms out.
+  loopReady: { root: { y: -0.12 }, torso: [0.3, 0.15], head: [-0.1, 0.2], lua: [-0.3, 0, 1.0], lfa: [-0.3], rua: [-0.5, 0, -0.8], rfa: [-0.35], rth: [-0.5], rshn: [1.05], rft: [-0.4], lth: [-0.55, 0, -0.12], lshn: [0.35], lft: [0.4] },
+  // Shoot the duck: down low on the left, the right leg straight out in front, arms forward.
+  shootDuck: { root: { y: -0.47 }, torso: [0.6], head: [-0.55], lua: [-1.35, 0, 0.25], lfa: [-0.05], rua: [-1.35, 0, -0.25], rfa: [-0.05], lth: [-1.45, 0, 0.1], lshn: [2.25], lft: [-0.75], rth: [-1.45, 0, -0.05], rshn: [0.05], rft: [0.15] },
+  // A bunny hop in the air: legs apart front and back, arms forward.
+  bunnyAir: { root: { y: 0 }, torso: [0.05], head: [0], ...armsFront, lth: [-0.7, 0, 0.03], lshn: [0.2], lft: [0.3], rth: [0.55, 0, -0.03], rshn: [0.3], rft: [0.5] },
+  // Landing a bunny hop on the left toe pick, the right foot behind, about to step forward.
+  toeL: { root: { y: -0.03 }, torso: [0.1], head: [0], ...armsFront, lth: [-0.3, 0, 0.03], lshn: [0.25], lft: [0.75], rth: [0.3, 0, -0.03], rshn: [0.35], rft: [0.3] },
+  // A hockey stop: knees bent, both blades turned across the line of travel, hips low, leaning back from the skid.
+  hockey: { root: { y: -0.13 }, torso: [0.15, -0.35], head: [0, -0.6], ...armsOut, lth: [-0.55, 0, 0.1], lshn: [1.0], lft: [-0.4], rth: [-0.55, 0, -0.1], rshn: [1.0], rft: [-0.4] },
+  // A backward inside pivot: the left toe pick in the ice at the centre, the right knee bent, skating round it.
+  pivot: { root: { y: -0.16 }, torso: [0.35, 0.2], head: [0, 0.4], ...armsOut, lth: [-0.05, 0, 0.55], lshn: [0.1], lft: [0.85], rth: [-0.45], rshn: [1.05], rft: [-0.35] },
 };
 
 /* A pose by name, with `from` resolved and mirrors made: "glideL" or mirrored "glideL~". */

@@ -6,11 +6,11 @@ import { CARDS } from "/js/skill/cards.js";
 const lerp = (a, b, t) => a + (b - a) * t, sm = (f) => f * f * (3 - 2 * f);
 function at(card, t) {
   const K = card.keys; let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
-  const [t0, p0, x0, z0, r0, h0] = K[i], [t1, p1, x1, z1, r1, h1] = K[i + 1];
+  const [t0, p0, x0, z0, r0, h0, l0] = K[i], [t1, p1, x1, z1, r1, h1, l1] = K[i + 1];
   const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))), e = sm(f);
   const A = poseOf(p0), B = poseOf(p1), q = {};
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) { if (k === "root") continue; const a = A[k] || [], b = B[k] || []; q[k] = [0, 1, 2].map((j) => lerp(a[j] || 0, b[j] || 0, e)); }
-  q.root = { y: lerp((A.root || {}).y || 0, (B.root || {}).y || 0, e) + lerp(h0 || 0, h1 || 0, e), ry: lerp(r0, r1, f) };
+  q.root = { y: lerp((A.root || {}).y || 0, (B.root || {}).y || 0, e) + lerp(h0 || 0, h1 || 0, e), ry: lerp(r0, r1, f), lean: lerp(l0 || 0, l1 || 0, e) };
   return { q, x: lerp(x0, x1, e), z: lerp(z0, z1, e) };
 }
 // One renderer for all (browsers allow only a few WebGL views at once); each frame is copied into a plain canvas.

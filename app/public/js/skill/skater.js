@@ -187,7 +187,7 @@ export function skater(o, opts = {}) {
 // Angles [x, y, z]: forward is +z. Leg forward = negative x; knee bend = positive x. Arm out to the side: + for left, - for right.
 export function pose(p, q) {
   for (const k of Object.keys(q)) if (p[k] && k !== "root") p[k].rotation.set(q[k][0] || 0, q[k][1] || 0, q[k][2] || 0);
-  if (q.root) { p.root.position.y = q.root.y || 0; p.root.rotation.set(0, q.root.ry || 0, 0); }
+  if (q.root) { p.root.position.y = q.root.y || 0; p.root.rotation.set(0, q.root.ry || 0, -(q.root.lean || 0)); } // lean: + toward the skater's left
 }
 export const POSES = {
   stand: { torso: [0.02], head: [0.03, 0.2], lua: [0.08, 0, 0.22], lfa: [-0.35], rua: [0.08, 0, -0.22], rfa: [-0.35], lth: [-0.04, 0, 0.03], lshn: [0.08], rth: [0.04, 0, -0.03], rshn: [0.08], lft: [0, 0.25], rft: [0, -0.25] },

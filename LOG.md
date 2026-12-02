@@ -1670,3 +1670,42 @@ Turn the waltz jump's card into a general format, then write cards for the skill
 
 - The other new cards were not played on the phone, only rendered as stills.
 - The poses and words are set by hand from how each skill is taught, and no coach has checked them. They show only to the owner and coaches until one does.
+
+## 2026-12-01 (Tuesday, late): twelve more skill cards (25 in all)
+
+The owner asked for more cards ("More cards"). The plan, and the answer to "What could a stranger do with this?", are the same as for the last batch: these are fixed files we write, and nothing new reaches the server.
+
+### What changed
+
+- **Lean:** the skater can now lean into a circle. This is a seventh number on a card's key, and a card without it does not lean. It is used for crossovers, edges and the three-turn.
+- **Circle helpers:** `cards.js` has helpers that place the skater and the tracing on a circle, so circle skills follow one real curve.
+- **Twelve new cards:**
+  - Basic 4: forward crossovers, forward outside edge, two-foot spin.
+  - Basic 5: forward outside three-turn, hockey stop.
+  - Basic 6: shoot the duck, bunny hop.
+  - Pre-Free Skate: backward crossovers to a back outside edge, backward inside pivot.
+  - Free Skate 2: half Lutz, beginning backspin.
+  - Free Skate 3: loop jump.
+  - All are marked not checked by a coach.
+- **Not written yet:** the mazurka. It is held back until a coach describes it, because the agent could not be sure of its takeoff and landing from memory.
+
+### Verified
+
+- Every new card's steps rendered on the local page and looked at.
+- On the simulated iPhone, as the testing project's owner, forward crossovers work:
+  - the skater leans into the circle (seen from the front after turning the camera);
+  - "Cross over" shows "Right forward inside edge" in red, with the right foot's track beside the left's.
+- Also on the phone:
+  - The bunny hop: glide on the right, legs apart in the air, left toe pick, then the right foot.
+  - The hockey stop. Its skid step began before the skater had turned, and its skid marks were drawn as a U shape. Both are fixed: the skater is now sideways with knees bent at "Turn and skid", and the marks run in two lines.
+- The page that draws every card stopped working in headless Chrome once it grew taller than about 8,000 pixels (most likely the largest picture it can draw at once). The last two cards were checked on the phone instead.
+- `npm test`: 150 pass.
+
+### Not verified
+
+- The other new cards were not played on the phone.
+- **From memory, not checked:**
+  - which way each skill goes round (forward crossovers counterclockwise, backward crossovers clockwise, for a skater who turns to the left);
+  - the backspin's entry from a two-foot spin;
+  - the half Lutz's landing (on the right toe pick, then the left foot, as for the half flip).
+- All of it is for a coach to check.

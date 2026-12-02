@@ -19,6 +19,15 @@ const arc = (x0, z0, x1, z1, bend = 0, n = 10) =>
 const circles = (cx, cz, r, turns, n = 48) =>
   Array.from({ length: n * turns + 1 }, (_, i) => { const a = (i / n) * 2 * π; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; });
 
+/* On a circle of radius r round (cx, cz), at angle a: "l" puts the centre on the skater's left when travelling forward
+   (on the right when travelling backward), "r" the other way. `on` gives the place; `face` the facing for forward
+   travel (add π for backward); `ring` the tracing. */
+const on = (cx, cz, r, a, side = "l") => [side === "l" ? cx - r * Math.cos(a) : cx + r * Math.cos(a), cz + r * Math.sin(a)];
+const face = (a, side = "l") => (side === "l" ? a : -a);
+const ring = (cx, cz, r, a0, a1, side = "l", n = 16) => Array.from({ length: n + 1 }, (_, i) => on(cx, cz, r, a0 + ((a1 - a0) * i) / n, side));
+/* A key on a circle: [t, pose, x, z, facing, height, lean]. */
+const kOn = (t, pose, c, a, { back = false, h = 0, lean = 0 } = {}) => [t, pose, ...on(c[0], c[1], c[2], a, c[3]), face(a, c[3]) + (back ? π : 0), h, lean];
+
 const note = "Follow your own coach: this is a picture to learn from, not coaching.";
 
 export const CARDS = {
@@ -253,6 +262,224 @@ export const CARDS = {
     path: [["flat", [[0.075, -2.6], [0.075, 2.6]]], ["flat", [[-0.075, -2.6], [-0.075, 2.6]]]],
     labels: [["Glide", 0.3, -1.6], ["Dip and hold", 0.3, 0.3], ["Up", 0.3, 1.6]],
     drills: [["Squats", "10, arms forward", "off"], ["Dip at the boards", "Holding the rail", "on"], ["Dip", "Gliding, hold for a count of 3", "on"]],
+  },
+  // ---------- more, 2026-12-01 ----------
+  "basic-4.fwd-crossovers": (() => {
+    const c = [4, 0, 4, "l"];
+    return {
+      name: "Forward crossovers",
+      checked: null,
+      turns: null,
+      keys: [kOn(0, "glideL", c, -0.75, { lean: 0.18 }), kOn(0.2, "xoverL", c, -0.4, { lean: 0.22 }), kOn(0.42, "xoverPush", c, -0.05, { lean: 0.22 }),
+        kOn(0.62, "glideL", c, 0.28, { lean: 0.18 }), kOn(0.8, "xoverL", c, 0.55, { lean: 0.22 }), kOn(1, "xoverPush", c, 0.85, { lean: 0.22 })],
+      steps: [
+        [0, "Glide on the inside foot", "out", "l", "Left forward outside edge", "Counterclockwise: glide on the left forward outside edge, leaning into the circle, right arm forward, left arm back.", "Lean in"],
+        [0.14, "Cross over", "in", "r", "Right forward inside edge", "Lift the right foot, pass it over in front of the left toe and set it down on its inside edge.", "Over the toe"],
+        [0.36, "Push under", "out", "l", "Left outside edge, pushing under", "Push the left foot out from under you to the right, from its outside edge.", "Push under"],
+        [0.58, "Step back in", "out", "l", "Left forward outside edge", "Bring the left foot back in front and step onto its outside edge. Repeat round the circle.", "Lean in"],
+      ],
+      path: [["out", ring(4, 0, 4, -0.8, 0.95, "l", 24)], ["in", ring(4, 0, 3.86, -0.4, 0.02, "l", 6)], ["in", ring(4, 0, 3.86, 0.55, 0.95, "l", 6)]],
+      labels: [["L forward outside", 0.6, -2.6], ["R crosses over", 1.3, -1.4], ["L pushes under", -0.4, 0.4], ["Centre of the circle →", 2.2, 0.6]],
+      mistakes: [
+        ["Over the toe, not the heel", "The right foot passes over in front of the left toe and lands close beside it. Stepping wide or round the heel breaks the circle.",
+          ["Close, over the toe", { from: "xoverL" }, "front"], ["Stepped wide", { from: "xoverL", rth: [-0.45, 0, -0.15] }, "front"]],
+      ],
+      drills: [["Off-ice crossovers", "Sideways along a line, both ways", "off"], ["Half swizzle pumps on a circle", "Counterclockwise and clockwise", "on"], ["Crossovers at the boards", "Step over, slowly", "on"], ["Forward crossovers", "Both ways round a circle", "on"]],
+    };
+  })(),
+
+  "pre-free-skate.bkwd-xovers-bo-glide": (() => {
+    const c = [4, 0, 4, "l"];
+    return {
+      name: "Backward crossovers to a back outside edge",
+      checked: null,
+      turns: null,
+      keys: [kOn(0, "backR", c, -0.75, { back: true, lean: -0.15 }), kOn(0.18, "xoverL~", c, -0.45, { back: true, lean: -0.2 }), kOn(0.36, "xoverPush~", c, -0.15, { back: true, lean: -0.2 }),
+        kOn(0.52, "backR", c, 0.12, { back: true, lean: -0.15 }), kOn(0.66, "xoverL~", c, 0.35, { back: true, lean: -0.2 }), kOn(0.8, "land", c, 0.6, { back: true, lean: -0.15 }), kOn(1, "land", c, 0.95, { back: true, lean: -0.12 })],
+      steps: [
+        [0, "Glide back", "out", "r", "Right back outside edge", "Clockwise, travelling backward: glide on the right back outside edge, looking into the circle.", "Look in"],
+        [0.13, "Cross in front", "in", "l", "Left back inside edge", "Pass the left foot in front of the right and set it down on its inside edge.", "Cross in front"],
+        [0.3, "Push under", "out", "r", "Right outside edge, pushing under", "Push the right foot out from under you, from its outside edge.", "Push under"],
+        [0.76, "Back outside glide", "out", "r", "Right back outside edge", "After the last crossover, step onto the right back outside edge and hold it: knee bent, left leg back, arms out.", "Hold it"],
+      ],
+      path: [["out", ring(4, 0, 4, -0.8, 0.98, "l", 24)], ["in", ring(4, 0, 4.14, -0.45, -0.1, "l", 6)], ["in", ring(4, 0, 4.14, 0.35, 0.55, "l", 4)]],
+      labels: [["R back outside", 0.6, -2.6], ["L crosses in front", -0.9, -1.4], ["Glide: R back outside", 1.6, 2.2], ["Centre of the circle →", 2.2, 0.6]],
+      drills: [["Backward half swizzle pumps", "On a circle, both ways", "on"], ["Back crossovers at the boards", "Step in front, slowly", "on"], ["Back crossovers, then hold the edge", "Count of 3", "on"]],
+    };
+  })(),
+
+  "basic-4.fo-edge": (() => {
+    const c = [3, 0, 3, "l"];
+    return {
+      name: "Forward outside edge",
+      checked: null,
+      turns: null,
+      keys: [[0, "pushL", ...on(3, 0, 3, -1.05), face(-1.05), 0, 0.05], kOn(0.2, "glideL", c, -0.7, { lean: 0.2 }), kOn(1, "glideL", c, 1.1, { lean: 0.2 })],
+      steps: [
+        [0, "Push", "in", "r", "Pushing from the right inside edge", "Push from the right foot onto the left, stepping onto the edge, not the flat.", "Step on the edge"],
+        [0.18, "Hold the edge", "out", "l", "Left forward outside edge", "Lean into the circle from the ankle up, knee bent, right leg behind, arms out. Hold it for half a circle.", "Lean in"],
+      ],
+      path: [["out", ring(3, 0, 3, -0.75, 1.15, "l", 20)]],
+      labels: [["L forward outside", 0.4, -1.6], ["Half a circle", 0.9, 1.6], ["Centre →", 2.0, 0.2]],
+      mistakes: [
+        ["Lean from the ankle", "The whole body leans in as one line. Bending at the waist leaves the blade on its flat.",
+          ["One line", { from: "glideL" }, "front"], ["Bent at the waist", { from: "glideL", torso: [0.15, 0, 0.35], head: [0, 0, -0.2] }, "front"]],
+      ],
+      drills: [["Off-ice: stand on one foot, lean", "Hold a lean for 5 seconds", "off"], ["Outside edges on a circle", "Half a circle, both feet", "on"], ["Forward outside edges", "Right and left", "on"]],
+    };
+  })(),
+
+  "basic-4.two-foot-spin": {
+    name: "Two-foot spin",
+    checked: null,
+    turns: "spin", turnFrom: 0.22,
+    keys: [[0, "twoFoot", 0, 0, 0, 0], [0.2, "glideL", 0, 0, -0.6, 0], [0.3, "twoFootSpin", 0, 0, 0.3, 0], [0.9, "twoFootSpin", 0, 0, 0.3 + 2 * π * 2, 0], [1, "twoFoot", 0, 0, 0.3 + 2 * π * 2 + 0.3, 0]],
+    steps: [
+      [0, "Stand", null, "lr", "Both blades flat", "Feet a little apart, knees soft. Wind up: right arm forward, left arm back.", "Wind up"],
+      [0.28, "Spin", null, "lr", "Both feet, on the front of the blades", "Unwind to the left, pulling the arms in. Turn on the front of both blades, tall and centred.", "Arms in"],
+      [0.9, "Stop", null, "lr", "Both blades flat", "Open the arms and press on the blades to stop.", "Open"],
+    ],
+    path: [["flat", circles(0.075, 0, 0.075, 2)], ["flat", circles(-0.075, 0, 0.075, 2)]],
+    labels: [["Spin in one place", 0.3, 0.6]],
+    drills: [["Turn in place on the floor", "Arms in, both ways", "off"], ["Two-foot turns at the boards", "Half a turn", "on"], ["Two-foot spin", "Two turns, then more", "on"]],
+  },
+
+  "free-skate-2.half-lutz": {
+    name: "Half Lutz",
+    checked: null,
+    turns: "jump", turnFrom: 0.42,
+    keys: [[0, "toePickL~", 0, -1.6, π, 0, 0.12], [0.26, "toePickL~", 0, -0.7, π, 0, 0.1], [0.42, "vault", 0, -0.25, π + 0.4, 0.08], [0.56, "hop", 0, 0.12, π + π / 2 + 0.3, 0.32], [0.7, "toePickL~", 0, 0.5, 2 * π, 0.02], [0.82, "glideL", 0, 0.85, 2 * π, 0], [1, "glideL", 0, 1.5, 2 * π, 0]],
+    steps: [
+      [0, "Back outside edge", "out", "l", "Left back outside edge", "Glide back on the left back outside edge, knee bent, right leg reaching back.", "Stay outside"],
+      [0.22, "Pick", "out", "l", "Left back outside edge, right toe pick in", "Put the right toe pick in straight behind, still on the outside edge.", "Pick"],
+      [0.42, "Half a turn", null, null, "In the air", "Spring up over the pick and turn half a turn, to face forward.", "Half a turn"],
+      [0.68, "Land and step", null, "r", "Right toe pick, then the left foot", "Land on the right toe pick and step forward onto the left foot.", "Step forward"],
+    ],
+    path: [["out", arc(-0.4, -2.6, 0.075, -0.25, 0.2)], ["pick", [[-0.2, -0.65]]], ["air", [[0.075, -0.25], [-0.075, 0.5]]], ["pick", [[-0.075, 0.5]]], ["flat", arc(0.075, 0.85, 0.075, 2.6, 0)]],
+    labels: [["L back outside", -1.7, -1.7], ["R toe pick in", -1.5, -0.8], ["½ turn", 0.3, 0.1], ["Land on the pick, step forward", 0.3, 1.3]],
+    drills: [["Left back outside edges", "Knee bent, count of 4", "on"], ["Half Lutz from a standstill", "At the boards", "on"], ["Half Lutz", "The full skill", "on"]],
+  },
+
+  "free-skate-3.loop-jump": {
+    name: "Loop jump",
+    checked: null,
+    turns: "jump", turnFrom: 0.36,
+    keys: [[0, "backR", 0, -1.6, π, 0], [0.3, "loopReady", 0, -0.5, π + 0.25, 0], [0.48, "airIn", 0, -0.05, 2 * π, 0.42], [0.64, "airIn", 0, 0.4, 3 * π - 0.5, 0.28], [0.78, "land", 0, 0.72, 3 * π, 0], [1, "land", 0, 1.4, 3 * π, 0]],
+    steps: [
+      [0, "Back outside edge", "out", "r", "Right back outside edge", "Glide on the right back outside edge.", "Edge"],
+      [0.2, "Sit", "out", "r", "Right back outside edge", "Sit on the edge: knee bent, left leg crossed in front, shoulders still.", "Sit"],
+      [0.4, "One turn in the air", null, null, "In the air", "Spring up off the same edge, arms in, legs crossed, one full turn. No toe pick.", "Up and tight"],
+      [0.78, "Land", "out", "r", "Right back outside edge", "Land on the right back outside edge, knee bent, left leg back, arms out.", "Knee bent"],
+    ],
+    path: [["out", arc(0.075, -2.6, 0.075, -0.15, -0.15)], ["air", [[0.075, -0.15], [0.075, 0.72]]], ["out", arc(0.075, 0.72, 0.075, 2.6, 0.12)]],
+    labels: [["R back outside", 0.3, -1.6], ["Take off: same edge", 0.3, -0.35], ["1 turn in the air", 0.3, 0.3], ["Land: R back outside", 0.3, 1.7]],
+    mistakes: [
+      ["Spring from a bent knee", "The loop takes off from a deep, bent knee with the free leg crossed in front. Standing up first leaves no spring.",
+        ["Sitting, leg crossed", { from: "loopReady" }, "back"], ["Stood up early", { from: "loopReady", root: { y: -0.02 }, rth: [-0.1], rshn: [0.2], rft: [0], lth: [-0.2, 0, 0.1] }, "back"]],
+    ],
+    drills: [["Off-ice loop", "Sit, jump, one turn, land on the right", "off"], ["Right back outside edges", "Free leg crossed in front", "on"], ["Loop from a standstill", "At the boards", "on"], ["Loop jump", "The full skill", "on"]],
+  },
+
+  // ---------- spins and turns ----------
+  "free-skate-2.beginning-backspin": {
+    name: "Beginning backspin",
+    checked: null,
+    turns: "spin", turnFrom: 0.2,
+    keys: [[0, "twoFoot", 0, 0, 0, 0], [0.18, "twoFootSpin", 0, 0, 0.4, 0], [0.32, "spin~", 0, 0, 0.4 + 2 * π * 0.6, 0], [0.86, "spin~", 0, 0, 0.4 + 2 * π * 2, 0], [1, "land", 0, 0.4, 0.4 + 2 * π * 2 + 0.2, 0]],
+    steps: [
+      [0, "Two-foot spin", null, "lr", "Both feet", "Start a two-foot spin, arms in.", "Arms in"],
+      [0.24, "Onto the right foot", "out", "r", "Right back outside edge", "Shift your weight to the right foot and lift the left, crossing it in front at the shin. Spin on the right back outside edge.", "Weight right"],
+      [0.86, "Exit", "out", "r", "Right back outside edge", "Open the arms and stretch the left leg back. Glide out on the right back outside edge.", "Check"],
+    ],
+    path: [["flat", circles(0.075, 0, 0.075, 1)], ["out", circles(0.06, 0, 0.06, 2)], ["out", arc(0.06, 0.06, 0.2, 1.4, 0.15)]],
+    labels: [["Spin on the right foot", 0.3, -0.4], ["Exit: R back outside", 0.4, 1.2]],
+    drills: [["Two-foot spin", "4 to 6 turns", "on"], ["Off-ice: balance on the right", "Left foot crossed at the shin", "off"], ["Backspin from a two-foot spin", "1 to 2 turns", "on"]],
+  },
+
+  "basic-5.fo-three-turn": (() => {
+    const c = [2.5, 0, 2.5, "l"];
+    return {
+      name: "Forward outside three-turn",
+      checked: null,
+      turns: null,
+      keys: [kOn(0, "glideL", c, -0.9, { lean: 0.15 }), kOn(0.38, "glideL", c, -0.15, { lean: 0.15, h: 0.02 }), kOn(0.5, "backR~", c, 0.05, { back: true, lean: -0.12 }), kOn(1, "backR~", c, 0.85, { back: true, lean: -0.12 })],
+      steps: [
+        [0, "Forward outside edge", "out", "l", "Left forward outside edge", "Glide on the left forward outside edge, knee bent, right leg behind, arms checked.", "Check"],
+        [0.32, "Turn", "out", "l", "Turning on the left foot", "Turn the shoulders into the circle, rise, and turn on the front part of the blade.", "Rise and turn"],
+        [0.48, "Back inside edge", "in", "l", "Left back inside edge", "Come out on the left back inside edge, knee bent, free leg in front, checked.", "Check"],
+      ],
+      path: [["out", ring(2.5, 0, 2.5, -1.0, -0.05, "l", 12)], ["in", ring(2.5, 0, 2.5, -0.05, 0.9, "l", 12)]],
+      labels: [["L forward outside", -0.2, -1.9], ["Turn: the 3", -0.8, 0.0], ["L back inside", 0.4, 1.9]],
+      drills: [["Off-ice three-turns", "On one foot, shoulders first", "off"], ["Forward outside edges", "Count of 4, checked", "on"], ["Three-turn at the boards", "Holding the rail", "on"], ["Forward outside three-turns", "Right and left", "on"]],
+    };
+  })(),
+
+  "pre-free-skate.bkwd-inside-pivots": {
+    name: "Backward inside pivot",
+    checked: null,
+    turns: null,
+    keys: Array.from({ length: 7 }, (_, i) => {
+      const a = (i / 6) * 2 * π * 1.25;
+      return [i / 6, "pivot", Math.cos(a) * 0.5, Math.sin(a) * 0.5, π - a, 0];
+    }),
+    steps: [
+      [0, "Set the pick", "in", "r", "Right back inside edge", "Put the left toe pick into the ice, leg stretched out to the side. Bend the right knee deep.", "Pick in"],
+      [0.25, "Skate round", "in", "r", "Right back inside edge, left toe pick in", "Skate backward round the pick on the right back inside edge. The pick stays in one spot.", "Pick still"],
+    ],
+    path: [["in", circles(0, 0, 0.5, 1)], ["pick", [[0, 0]]]],
+    labels: [["L toe pick stays here", 0.3, 0.15], ["R back inside, round it", 0.8, -0.8]],
+    mistakes: [
+      ["Bend the skating knee", "A deep bend on the right knee keeps the circle round and the pick still. A straight knee drags the pick.",
+        ["Deep bend", { from: "pivot" }, "front"], ["Straight knee", { from: "pivot", root: { y: -0.04 }, rth: [-0.1], rshn: [0.2], rft: [0], torso: [0.1] }, "front"]],
+    ],
+    drills: [["Off-ice: lunge to the side", "Hold 5 seconds", "off"], ["Pivot at the boards", "Half a circle", "on"], ["Backward inside pivots", "Both ways", "on"]],
+  },
+
+  // ---------- glides, hops and stops ----------
+  "basic-6.shoot-the-duck": {
+    name: "Shoot the duck",
+    checked: null,
+    turns: null,
+    keys: [[0, "twoFoot", 0, -1.6, 0, 0], [0.25, "dip", 0, -0.6, 0, 0], [0.42, "shootDuck", 0, 0.1, 0, 0], [0.78, "shootDuck", 0, 1.2, 0, 0], [1, "dip", 0, 1.6, 0, 0]],
+    steps: [
+      [0, "Glide", null, "lr", "Both blades flat", "Glide forward on both feet.", "Glide"],
+      [0.22, "Go down", null, "lr", "Both blades flat", "Bend both knees into a dip.", "Down"],
+      [0.38, "Shoot the leg", null, "l", "Left blade flat", "Stretch the right leg out in front, low over the ice, arms forward, and glide on the left.", "Leg straight"],
+    ],
+    path: [["flat", [[0.075, -2.6], [0.075, 2.4]]], ["flat", [[-0.075, -2.6], [-0.075, 0.1]]]],
+    labels: [["Dip", -1.2, -0.6], ["On the left, right leg out", 0.3, 1.0]],
+    drills: [["Squats on one leg at a counter", "Hold on, 5 each", "off"], ["Dips", "Hold for a count of 3", "on"], ["Shoot the duck at the boards", "Holding the rail", "on"], ["Shoot the duck", "Gliding", "on"]],
+  },
+
+  "basic-6.bunny-hop": {
+    name: "Bunny hop",
+    checked: null,
+    turns: null,
+    keys: [[0, "glideL~", 0, -1.6, 0, 0], [0.28, "takeoff~", 0, -0.6, 0, 0], [0.42, "bunnyAir", 0, -0.15, 0, 0.22], [0.56, "toeL", 0, 0.3, 0, 0], [0.7, "glideL~", 0, 0.75, 0, 0], [1, "glideL~", 0, 1.6, 0, 0]],
+    steps: [
+      [0, "Glide", null, "r", "Right blade flat", "Glide forward on the right foot.", "Glide"],
+      [0.24, "Swing and hop", null, "r", "Right blade flat", "Swing the left leg forward and spring up off the right.", "Swing"],
+      [0.4, "In the air", null, null, "In the air", "Legs apart, arms forward.", "Up"],
+      [0.54, "Toe and step", null, "l", "Left toe pick, then the right foot", "Touch down on the left toe pick, then step forward onto the right foot and glide.", "Toe, step"],
+    ],
+    path: [["flat", [[-0.075, -2.6], [-0.075, -0.5]]], ["air", [[-0.075, -0.5], [0.075, 0.3]]], ["pick", [[0.075, 0.3]]], ["flat", [[-0.075, 0.75], [-0.075, 2.6]]]],
+    labels: [["R glide", 0.3, -1.6], ["Hop", 0.3, -0.15], ["L toe", 0.4, 0.3], ["Step onto R", 0.3, 1.4]],
+    drills: [["Off-ice bunny hops", "Along a line", "off"], ["One-foot glides", "Right and left", "on"], ["Bunny hop", "Two in a row", "on"]],
+  },
+
+  "basic-5.hockey-stop": {
+    name: "Hockey stop",
+    checked: null,
+    turns: null,
+    keys: [[0, "twoFoot", 0, -1.6, 0, 0], [0.36, "twoFoot", 0, -0.15, 0, 0, 0], [0.46, "hockey", 0, 0.2, π / 2, 0, 0.2], [0.8, "hockey", 0, 0.6, π / 2, 0, 0.2], [1, "twoFoot", 0, 0.62, π / 2, 0, 0]],
+    steps: [
+      [0, "Glide", null, "lr", "Both blades flat", "Glide forward on both feet, knees soft.", "Glide"],
+      [0.45, "Turn and skid", null, "lr", "Both blades, turned across", "Turn the hips and both feet sideways together. Bend the knees and skid on the blades, leaning back from the skid.", "Knees bent"],
+      [0.85, "Stop", null, "lr", "Both blades flat", "Stand up once you have stopped.", "Stop"],
+    ],
+    path: [["flat", [[0.075, -2.6], [0.075, 0.0]]], ["flat", [[-0.075, -2.6], [-0.075, 0.0]]], ["flat", [[0.12, 0.05], [0.12, 0.6]]], ["flat", [[-0.12, 0.05], [-0.12, 0.6]]]],
+    labels: [["Glide", 0.3, -1.6], ["Skid: both feet turned across", 0.4, 0.35]],
+    drills: [["Snowplow stops", "Both feet", "on"], ["Two-foot turns", "Hips first", "on"], ["Hockey stop, slow", "Both directions", "on"], ["Hockey stop", "From a faster glide", "on"]],
   },
 };
 
