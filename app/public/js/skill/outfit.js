@@ -1,0 +1,63 @@
+/* The outfit editor's colours (the owner approved the drawing and its three suggestions, 2026-12-01, design/outfit.html):
+   one set of 16 for every piece, 8 skin tones and 8 hair colours, every one free. The same lists are in
+   supabase/migrations/0016_outfit.sql, which keeps only these (a test checks the two match). Signed in, the outfit is
+   saved with the profile; with no account it stays on this phone. No three.js here, so tests can read it. */
+
+export const SET = ["#c8402f", "#e8833a", "#f4c04e", "#f2e3b3", "#1f7a4f", "#127a73", "#9fd3f5", "#2a7fc1",
+  "#22355a", "#7b4fc8", "#c9b8ff", "#e98fb5", "#f4f4f0", "#8a939c", "#3a3f47", "#1b1d22"];
+export const SKIN = ["#f6d8c4", "#f0c7a8", "#e4b08c", "#d9a37e", "#c08a63", "#a46b47", "#7c4e33", "#55342a"];
+export const HAIR = ["#f1dc9a", "#d7a35a", "#a0662c", "#7a3e22", "#3b2a20", "#1e1611", "#9aa3ad", "#c8402f"];
+export const PIECES = [["toque", "Toque"], ["jacket", "Jacket"], ["pants", "Pants"], ["gloves", "Gloves"], ["skates", "Skates"], ["skin", "Skin"], ["hair", "Hair"]];
+
+// Plain names for screen readers, in the order of each set.
+export const NAMES = {
+  set: ["red", "orange", "gold", "cream", "green", "teal", "sky blue", "blue", "navy", "purple", "lilac", "pink", "white", "grey", "charcoal", "black"],
+  skin: ["skin tone 1, lightest", "skin tone 2", "skin tone 3", "skin tone 4", "skin tone 5", "skin tone 6", "skin tone 7", "skin tone 8, deepest"],
+  hair: ["blond", "golden", "light brown", "auburn", "brown", "black", "grey", "red"],
+};
+
+// The lodge's own colours, until a skater chooses.
+export const DEFAULT = { toque: "#c8402f", jacket: "#127a73", pants: "#22355a", gloves: "#f4c04e", skates: "#f4f4f0", skin: "#d9a37e", hair: "#3b2a20" };
+
+export const setFor = (piece) => (piece === "skin" ? SKIN : piece === "hair" ? HAIR : SET);
+export const nameOf = (piece, colour) => {
+  const i = setFor(piece).indexOf(colour);
+  return (piece === "skin" ? NAMES.skin : piece === "hair" ? NAMES.hair : NAMES.set)[i] || colour;
+};
+
+/* A copy with only the seven pieces, each from its set; anything else gives null. */
+export function clean(o) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const out = {};
+  for (const [k] of PIECES) {
+    if (typeof o[k] !== "string" || !setFor(k).includes(o[k])) return null;
+    out[k] = o[k];
+  }
+  return Object.keys(o).length === PIECES.length ? out : null;
+}
+
+const KEY = "skatelodge.outfit.v1";
+export function localOutfit() {
+  try {
+    return clean(JSON.parse(localStorage.getItem(KEY) || "null"));
+  } catch {
+    return null;
+  }
+}
+export function saveLocal(o) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(clean(o)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* This skater's outfit: the account's when signed in and saved there, else this phone's, else the lodge's colours.
+   gameCall is passed in (from account/auto.js) so this file has no imports. */
+export async function myOutfit(gameCall) {
+  const r = gameCall ? await gameCall("my_outfit").catch(() => null) : null;
+  const mine = clean(r?.outfit);
+  if (mine) saveLocal(mine);
+  return { outfit: mine || localOutfit() || { ...DEFAULT }, serverOutfit: mine };
+}

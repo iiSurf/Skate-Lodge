@@ -73,6 +73,10 @@ select what, coalesce(ok, false) as ok from (values
     to_regprocedure('public.coach_view(text)') is not null
     and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.coach_shares', 'select')
       and not has_table_privilege('authenticated', 'public.club_members', 'select')$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_block_coaching'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_block_coaching'$q$) = 1),
+  (17, 'Outfits: only colours from our sets, saved only through the server',
+    to_regprocedure('public.set_outfit(jsonb)') is not null
+    and pg_temp.n($q$select count(*) where not public.outfit_ok('{"toque":"#000000"}')
+      and not has_column_privilege('authenticated', 'public.profiles', 'outfit', 'update')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

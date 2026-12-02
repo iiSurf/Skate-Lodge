@@ -7,6 +7,8 @@ import { openPersonMenu } from "./safety/menu.js";
 import { PICTURES, CHARMS, artNode } from "./profile/art.js";
 import { inkFor } from "./game/rewards.js";
 import { badgeArt } from "./game/badges.js";
+import { PIECES, setFor, nameOf, clean, saveLocal, myOutfit } from "./skill/outfit.js";
+import { skaterView, headView } from "./skill/view.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -21,6 +23,7 @@ const friendName = (() => {
   return m ? m[1] : null;
 })();
 
+let head = null;
 function drawCard(p, { mine }) {
   $("card").hidden = false;
   const banner = $("banner");
@@ -44,7 +47,20 @@ function drawCard(p, { mine }) {
   if (hex(p.ring)) ring.style.setProperty("--ring", p.ring);
   else ring.style.removeProperty("--ring");
   const face = $("face");
-  face.textContent = String(p.username || "?").slice(0, 1).toUpperCase();
+  const outfit = clean(p.outfit);
+  face.classList.toggle("is-3d", !!outfit);
+  if (outfit) {
+    // Their skater in their colours (one drawing surface, kept for the page's life).
+    if (!head) {
+      const c = el("canvas");
+      c.setAttribute("role", "img");
+      head = { c, v: null };
+    }
+    head.c.setAttribute("aria-label", `${p.username}'s skater`);
+    face.replaceChildren(head.c);
+    if (head.v) head.v.dress(outfit);
+    else head.v = headView(head.c, outfit);
+  } else face.textContent = String(p.username || "?").slice(0, 1).toUpperCase();
   if (hex(p.colour)) {
     face.style.setProperty("--c", p.colour);
     face.style.setProperty("--ink", inkFor(p.colour));
@@ -75,14 +91,18 @@ async function showFriend() {
   drawCard(p, { mine: false });
 }
 
-let look = null;
+let look = null, mine = null;
 async function showMine() {
   $("pr-h").textContent = "Your profile";
-  look = await gameCall("my_look");
+  [look, mine] = await Promise.all([gameCall("my_look"), myOutfit(gameCall)]);
   $("loading").hidden = true;
-  if (!look || look.error) return ($("need").hidden = false);
-  drawCard(look, { mine: true });
-  drawEdit();
+  const signedIn = !!look && !look.error;
+  if (!signedIn) $("need").hidden = false;
+  else {
+    drawCard({ ...look, outfit: mine.serverOutfit }, { mine: true });
+    drawEdit();
+  }
+  dressUp(signedIn);
 }
 
 function drawEdit() {
@@ -127,9 +147,85 @@ async function save(args) {
   $("edit-msg").textContent = "Saved.";
   look = await gameCall("my_look");
   if (look && !look.error) {
-    drawCard(look, { mine: true });
+    drawCard({ ...look, outfit: mine?.serverOutfit }, { mine: true });
     drawEdit();
   }
+}
+
+/* ---------- My skater: the outfit editor ---------- */
+
+function dressUp(signedIn) {
+  $("dress").hidden = false;
+  if (!signedIn) {
+    $("os-note").textContent = "With no account, your skater stays on this phone and plays in every skill card here.";
+  }
+  let saved = { ...mine.outfit }, now = { ...mine.outfit }, piece = "jacket";
+  const view = skaterView($("os-c"), now, { spin: true, drag: true });
+  const same = () => PIECES.every(([k]) => saved[k] === now[k]);
+  const buttons = () => {
+    $("os-undo").disabled = same();
+    $("os-save").disabled = same() && (!signedIn || !!mine.serverOutfit);
+  };
+  const show = () => {
+    $("os-tabs").replaceChildren(...PIECES.map(([k, name]) => {
+      const b = el("button", "os-tab");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(k === piece));
+      const dot = el("i");
+      dot.style.setProperty("--c", now[k]);
+      b.append(dot, document.createTextNode(name));
+      b.addEventListener("click", () => {
+        piece = k;
+        show();
+      });
+      return b;
+    }));
+    const set = setFor(piece);
+    const label = PIECES.find(([k]) => k === piece)[1];
+    const h = el("p", null, `${label}: ${set.length} ${piece === "skin" ? "tones" : "colours"}`);
+    h.id = "os-swh";
+    $("os-sw").replaceChildren(h, ...set.map((col) => {
+      const b = el("button");
+      b.type = "button";
+      b.style.setProperty("--c", col);
+      b.setAttribute("aria-label", nameOf(piece, col));
+      b.setAttribute("aria-pressed", String(col === now[piece]));
+      b.addEventListener("click", () => {
+        now[piece] = col;
+        view.dress(now);
+        $("os-msg").textContent = "";
+        show();
+        $("os-sw").querySelector(`[aria-pressed="true"]`)?.focus();
+      });
+      return b;
+    }));
+    buttons();
+  };
+  $("os-undo").addEventListener("click", () => {
+    now = { ...saved };
+    view.dress(now);
+    $("os-msg").textContent = "Back to what you had.";
+    show();
+  });
+  $("os-save").addEventListener("click", async () => {
+    const o = clean(now);
+    if (!o) return;
+    if (!signedIn) {
+      $("os-msg").textContent = saveLocal(o) ? "Saved on this phone." : "This phone wouldn't keep it. Try again.";
+      saved = { ...o };
+      return show();
+    }
+    $("os-msg").textContent = "Saving…";
+    const r = await gameCall("set_outfit", { p_outfit: o });
+    if (!r?.ok) return ($("os-msg").textContent = r?.why || "That didn't save. Try again in a minute.");
+    saveLocal(o);
+    saved = { ...o };
+    mine.serverOutfit = { ...o };
+    $("os-msg").textContent = "Saved. Your friends see it on your profile.";
+    drawCard({ ...look, outfit: o }, { mine: true });
+    show();
+  });
+  show();
 }
 
 if (friendName) showFriend();

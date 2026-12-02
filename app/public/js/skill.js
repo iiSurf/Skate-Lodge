@@ -4,7 +4,8 @@
    a coach has checked it; until then only to the owner and coaches. Text goes on the page as text only. */
 
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
-import { skater, pose, OUTFITS } from "./skill/skater.js";
+import { skater, pose } from "./skill/skater.js";
+import { myOutfit, localOutfit, DEFAULT } from "./skill/outfit.js";
 import { poseOf } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall } from "./account/auto.js";
@@ -20,6 +21,8 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lerp = (a, b, t) => a + (b - a) * t;
 
 let card = null, id = null;
+// The skater's own colours (My skater on the profile): this phone's copy at once, the account's once it answers.
+let outfit = localOutfit() || { ...DEFAULT };
 
 async function start() {
   id = cardFromHash(location.hash);
@@ -41,6 +44,7 @@ async function start() {
   } else {
     $("sk-sub").textContent = `Checked by ${card.checked.by}`;
   }
+  outfit = (await myOutfit(gameCall)).outfit;
   $("loading").hidden = true;
   $("page").hidden = false;
   tabs();
@@ -132,7 +136,7 @@ function stage() {
       for (let i = 0; i < 10; i += 2) s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(curve.getPoint(i / 10), curve.getPoint((i + 1) / 10)), 2, 0.01, 6), m));
     } else s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(20, pts.length * 3), 0.012, 6), m));
   }
-  const p = skater(OUTFITS[0], { edges: true });
+  const p = skater(outfit, { edges: true });
   s.add(p.root);
   const edges = { l: [], r: [] };
   for (const side of ["l", "r"]) p[side + "ft"].traverse((o) => o.userData.edge && edges[side].push(o));
@@ -272,7 +276,7 @@ function still(c, change, view) {
   const ice = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshStandardMaterial({ color: 0xeaf4fb }));
   ice.rotation.x = -Math.PI / 2;
   s.add(ice);
-  const p = skater(OUTFITS[0]);
+  const p = skater(outfit);
   const q = poseOf(change);
   pose(p, { ...q, root: { y: (q.root || {}).y || 0, ry: 0 } });
   s.add(p.root);

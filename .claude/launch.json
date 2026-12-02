@@ -4,7 +4,28 @@
     {
       "name": "skate-lodge-local",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["app/tools/dev.mjs", "8790", "--clips"],
+      "runtimeArgs": [
+        "app/tools/dev.mjs",
+        "8790",
+        "--clips"
+      ],
+      "port": 8790
+    },
+    {
+      "name": "skate-lodge-testing",
+      "runtimeExecutable": "doppler",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "skate-lodge",
+        "--config",
+        "dev",
+        "--",
+        "node",
+        "tools/dev.mjs",
+        "8790"
+      ],
+      "cwd": "app",
       "port": 8790
     }
   ]

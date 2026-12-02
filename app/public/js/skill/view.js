@@ -1,0 +1,77 @@
+/* One skater on a small stage of ice, in an outfit (as drawn in design/outfit.html): the editor's turning skater, and the
+   head and shoulders in a profile's ring. It turns slowly only when asked, and stands still with Reduce Motion. */
+import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { skater, pose, POSES } from "./skater.js";
+
+const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0, 4.3], look = [0, 0.9, 0], spin = false, drag = false, ry = 0.5, ice = true } = {}) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const s = new THREE.Scene();
+  s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
+  const key = new THREE.DirectionalLight(0xffffff, 1.7);
+  key.position.set(2, 4, 3);
+  s.add(key);
+  if (ice) {
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.3 }));
+    floor.rotation.x = -Math.PI / 2;
+    s.add(floor);
+  }
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+  camera.position.set(...cam);
+  camera.lookAt(...look);
+  let sk = null, turn = ry, held = null, running = false;
+
+  const fit = () => {
+    const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
+    r.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  const draw = () => {
+    if (sk) sk.root.rotation.y = turn;
+    r.render(s, camera);
+  };
+  const dress = (o) => {
+    if (sk) {
+      s.remove(sk.root);
+      sk.root.traverse((m) => { m.geometry?.dispose(); m.material?.dispose?.(); });
+    }
+    sk = skater(o);
+    pose(sk, stance);
+    s.add(sk.root);
+    draw();
+  };
+  const tick = () => {
+    if (!running) return;
+    if (!held && !document.hidden) {
+      turn += 0.006;
+      draw();
+    }
+    requestAnimationFrame(tick);
+  };
+
+  if (drag) {
+    canvas.addEventListener("pointerdown", (e) => { held = [e.clientX, turn]; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      turn = held[1] + (e.clientX - held[0]) * 0.012;
+      draw();
+    });
+    for (const ev of ["pointerup", "pointercancel"]) canvas.addEventListener(ev, () => (held = null));
+  }
+  fit();
+  addEventListener("resize", () => { fit(); draw(); });
+  dress(outfit);
+  if (spin && !reduce()) {
+    running = true;
+    tick();
+  }
+  return { dress, draw };
+}
+
+/* Head and shoulders, for the ring on a profile. */
+export function headView(canvas, outfit) {
+  return skaterView(canvas, outfit, { cam: [0, 1.62, 1.0], look: [0, 1.55, 0], ry: 0.2, ice: false });
+}

@@ -312,6 +312,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Chat in channels. Club admins create the channels.
 - [ ] Chat text is encrypted.
 
+### The outfit editor
+
+- [ ] The outfit editor (the owner approved the drawing, `design/outfit.html`, and all three suggestions, 2026-12-01): "My skater" on your own profile, a tab for each piece (toque, jacket, pants, gloves, skates) plus skin and hair, and one set of 16 colours for every piece; 8 skin tones and 8 hair colours; Undo and Save. Every colour is free from the start; new pieces (a dress, a scarf, sparkly skates, leggings) come later with the dress studio, unlocked by levels. Saved on the server with the profile, which keeps only colours from the set, so friends see your skater on your profile and every skill card plays in your own colours on any phone you sign in on. With no account, the colours stay on the phone.
+
 ### Look and feel
 
 - [ ] Animation wherever it helps, including the small things.
@@ -325,13 +329,6 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A privacy policy page.
 
 ## Suggested (waiting for a yes or no)
-
-### The outfit editor (the agent, 2026-12-01)
-
-- Colours from a fixed set of 16 we choose, the same set for every piece, rather than any colour from a colour wheel. The server keeps only a colour from the set, so the editor stays choices only.
-- Skin tone (8 tones) and hair colour (8 colours) are chosen there too, so a skater can make the character look like them. The owner's list named the clothes only.
-- Every colour free from the start. New pieces (a dress, leggings, a scarf, sparkly skates) come later with the dress studio, unlocked by levels as already decided.
-- Saved on the server with the profile, so friends see your skater on your profile, and every skill card plays in your own colours on any phone you sign in on. With no account, the colours stay on the phone.
 
 ### Foundations
 

@@ -1810,3 +1810,23 @@ The outfit editor drawn (`design/outfit.html`), with the approved skater drawn l
 - **Screen 3:** the same skater on a friend's profile (the avatar ring) and in a waltz jump card.
 
 It is dressed in the owner's own example from 2026-12-01 (green toque, white jacket, red pants, purple gloves, black skates). Waiting on the owner's yes, and on the three suggestions recorded in ROADMAP.
+
+## 2026-12-01: The outfit editor built
+
+The owner approved the drawing and all three suggestions ("Approve all"), recorded under Decided in ROADMAP. Built on `phase-4` as planned above.
+
+- **`0016_outfit.sql`:** an `outfit` value on profiles that the database itself refuses unless it has exactly the seven pieces, each a colour from its set (16 for clothes, 8 skin tones, 8 hair colours). `set_outfit` saves the whole outfit at once (anything else is refused and nothing changes); `my_outfit` reads your own; `friend_profile` now carries the outfit, under the same friends-and-clubmates rule as before. Skaters can't write the column by hand. Readiness check row 17.
+- **`supabase/tests/outfit.sql`** tries to break it: a colour not in the set, capitals, a clothes colour as skin or hair, a missing piece, an extra key (typed words), a list, markup, a bare string, a refused outfit kept, writing it by hand, the table taking a bad one directly, a stranger, a block, clearing, no two-step sign-in, a visitor. Added to CI's list. Not run on this computer (no Postgres here); CI runs it on push.
+- **The page:** "My skater" on your own profile (`js/profile.js`, `css/profile.css`): the skater turning slowly (still with Reduce Motion), drag to turn, a tab per piece showing its colour, the swatches (each with a plain name for screen readers, such as "navy" or "skin tone 3"), Undo and Save (dimmed when there is nothing to undo or save), and "More to wear, later". With no account the editor still shows, and Save keeps it on the phone. Your profile's ring and a friend's show the skater's head in their colours once they have saved one; otherwise the letter, as before.
+- **Skill cards** play in your own colours: the phone's copy at once, the account's when it answers (`js/skill/outfit.js`, shared by both pages; `js/skill/view.js` draws the small stage).
+- **Tests:** `tests/outfit.test.js` checks the page's colour lists are exactly the database's, and that the page's own check passes only what the database would. `npm test`: 152 pass.
+- **A launch setting** for the testing project (`skate-lodge-testing` in `.claude/launch.json`, Doppler's dev config only).
+
+### What was checked
+
+- In the browser pane with no account (phone-sized): the editor drew, tapping "black" recoloured the jacket, Save said "Saved on this phone.", and after a reload the skater was still in black with Undo and Save dimmed.
+- On the simulated iPhone, signed in as the made-up test account: the editor shows under the profile card; Save answers "That didn't save. Try again in a minute." because `0016` isn't in the testing project yet. The waltz jump card still loads and plays.
+
+### Not verified yet
+
+Saving to the account, a friend seeing your skater in your ring, and a skill card in your saved colours on another phone: these need `0016` pasted into the testing project. On a phone with no account, the skill card in your colours wasn't seen either, because unchecked cards show only to the owner and coaches.

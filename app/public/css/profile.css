@@ -54,3 +54,27 @@
 @media (prefers-reduced-motion: reduce) {
   .a-glide, .a-spin, .a-twinkle, .a-hop, .a-beat, .a-steam, .a-sway, .a-glow { animation: none !important; }
 }
+
+/* My skater, the outfit editor (the owner approved the drawing, 2026-12-01, design/outfit.html). */
+.os-h { margin: 0; }
+.os-stage { position: relative; height: 270px; border-radius: 18px; overflow: hidden; background: linear-gradient(#eef5fb, #dfeaf3); border: 2px solid var(--line-soft); }
+.os-stage canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.os-hint { position: absolute; left: 10px; bottom: 8px; font-size: 0.75rem; font-weight: 700; color: var(--mute); background: rgba(255, 255, 255, 0.8); padding: 3px 8px; border-radius: 99px; pointer-events: none; }
+.os-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.os-tab { padding: 7px 11px; min-height: 40px; border-radius: 99px; border: 2px solid var(--line); background: #fff; font: inherit; font-weight: 800; font-size: 0.9rem; color: var(--navy-2); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.os-tab i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.15); background: var(--c); }
+.os-tab[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.os-sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px; }
+.os-sw p { grid-column: 1 / -1; margin: 0 0 2px; font-size: 0.8rem; font-weight: 800; color: var(--mute); }
+.os-sw button { aspect-ratio: 1; min-width: 0; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.12); background: var(--c); cursor: pointer; padding: 0; }
+.os-sw button[aria-pressed="true"] { outline: 3px solid var(--blue); outline-offset: 2px; }
+.os-tab:focus-visible, .os-sw button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.os-btns { display: flex; gap: 8px; }
+.os-btns .btn { flex: 1; }
+.os-later h3 { margin: 0 0 6px; font-size: 1rem; }
+.os-later ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.os-later li { border: 2px dashed var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--mute); }
+.os-later b { display: block; font-size: 1.25rem; }
+.pr-face canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.pr-face.is-3d { background: #eef5fb; }
+.os-btns .btn:disabled { opacity: 0.45; box-shadow: none; cursor: default; transform: none; }
