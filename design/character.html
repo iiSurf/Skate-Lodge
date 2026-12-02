@@ -33,6 +33,12 @@
 </div>
 <p class="label">Dressed three ways on the profile screen</p>
 <div class="row r3" id="outfits"></div>
+<p class="label">The skate, and which edge you're on</p>
+<div class="row r3">
+  <figure><canvas id="e1" width="600" height="420"></canvas><figcaption><b>A figure skating blade</b>A thin steel runner on two posts, an open gap between them, a curved bottom, a tail past the heel and toe pick teeth at the front. Blue marks the outside edge, coral the inside edge.</figcaption></figure>
+  <figure><canvas id="e2" width="600" height="420"></canvas><figcaption><b>Right foot, outside edge</b>From behind, at ice level: the blade tips toward the little-toe side, onto its outside edge (blue), the same colour as an outside edge traced on the ice.</figcaption></figure>
+  <figure><canvas id="e3" width="600" height="420"></canvas><figcaption><b>Right foot, inside edge</b>Tipped toward the big-toe side, onto the inside edge (coral). In a skill card, the edge in use shows the same way on the skater.</figcaption></figure>
+</div>
 <p class="label">The same skater in a skill card: a waltz jump, with the edge traced on the ice</p>
 <div class="row r4">
   <figure><canvas id="w1" width="560" height="600"></canvas><figcaption><b><span class="num">1</span>Glide in</b>Left forward outside edge, knee bent, arms back.</figcaption></figure>
@@ -56,7 +62,7 @@ function mats(o) {
   const m = (c, r = 0.65, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0, ...extra });
   return { skin: m(o.skin, 0.55), hair: m(o.hair, 0.7), toque: m(o.toque, 0.9), toqueBand: m(new THREE.Color(o.toque).multiplyScalar(0.8), 0.95),
     jacket: m(o.jacket, 0.7), pants: m(o.pants, 0.6), gloves: m(o.gloves, 0.85), skates: m(o.skates, 0.4), sole: m("#3a3f47", 0.6),
-    blade: m("#c9d3dc", 0.25, { metalness: 0.8 }), eye: m("#16161c", 0.3), mouth: m("#9c4a43", 0.6), cheek: m("#e98f84", 0.8, { transparent: true, opacity: 0.35 }) };
+    blade: m("#8f9cab", 0.28, { metalness: 0.35 }), eye: m("#16161c", 0.3), mouth: m("#9c4a43", 0.6), cheek: m("#e98f84", 0.8, { transparent: true, opacity: 0.35 }) };
 }
 // A smooth shape turned around an axis from a profile [radius, height]; flatten squashes it front to back.
 function lathe(pts, m, flatten = 1, seg = 20) {
@@ -67,10 +73,68 @@ function lathe(pts, m, flatten = 1, seg = 20) {
 function joint(parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; }
 function sphere(r, m, sx = 1, sy = 1, sz = 1) { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); s.scale.set(sx, sy, sz); return s; }
 
-function skater(o) {
+// A figure skating blade, drawn from the side (u forward, v up from the bottom of the sole): a thin steel runner with a
+// curved bottom (the rocker), a tail past the heel, two posts up to the boot with an open gap between, and toe pick
+// teeth at the front. Hollow-ground underneath, so it has two edges: outside (blue) and inside (coral), drawn as thin
+// strips along the bottom, one on each side, so the edge the skater is on can be shown.
+const rocker = (u) => -0.072 + 1.1 * (u - 0.05) ** 2;
+function figureBlade(M, edges = false, side = 1, only = null) {
+  const g = new THREE.Group();
+  const sh = new THREE.Shape();
+  const us = [];
+  for (let u = -0.1; u <= 0.185; u += 0.0095) us.push(u);
+  sh.moveTo(-0.1, rocker(-0.1) + 0.016);
+  for (const u of us) sh.lineTo(u, rocker(u));
+  // the toe pick: teeth climbing the front of the blade
+  const t0 = rocker(0.185);
+  sh.lineTo(0.2, t0 + 0.006); sh.lineTo(0.193, t0 + 0.013); sh.lineTo(0.207, t0 + 0.019); sh.lineTo(0.199, t0 + 0.026);
+  sh.lineTo(0.212, t0 + 0.033); sh.lineTo(0.2, t0 + 0.042); sh.lineTo(0.19, t0 + 0.05);
+  sh.lineTo(0.16, -0.004); sh.lineTo(0.08, -0.004);
+  // the front post goes up to the sole, then the top edge runs back to the rear post over the heel
+  sh.lineTo(0.08, -0.01); sh.lineTo(-0.005, -0.01); sh.lineTo(-0.005, -0.004);
+  sh.lineTo(-0.065, -0.004); sh.lineTo(-0.075, rocker(-0.075) + 0.02); sh.lineTo(-0.1, rocker(-0.1) + 0.016);
+  // the open gap between the posts
+  const hole = new THREE.Path();
+  hole.moveTo(0.0, rocker(0.0) + 0.019);
+  for (let u = 0.0; u <= 0.075; u += 0.0075) hole.lineTo(u, rocker(u) + 0.019);
+  hole.lineTo(0.068, -0.016); hole.quadraticCurveTo(0.035, -0.026, 0.002, -0.016); hole.lineTo(0.0, rocker(0.0) + 0.019);
+  sh.holes.push(hole);
+  const w = 0.006;
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false, curveSegments: 6 }), M.blade);
+  mesh.rotation.y = -Math.PI / 2; mesh.position.x = w / 2;
+  g.add(mesh);
+  if (edges) {
+    // the outside edge is on the side away from the other foot: +x for the left skate, -x for the right
+    for (const [x, c, k] of [[side * (w / 2 + 0.0008), 0x2a7fc1, "out"], [-side * (w / 2 + 0.0008), 0xc8402f, "in"]]) {
+      if (only && only !== k) continue;
+      const pts = us.filter((u) => u > -0.085 && u < 0.18).map((u) => new THREE.Vector3(x, rocker(u) + 0.002, u));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0022, 5), new THREE.MeshBasicMaterial({ color: c })));
+    }
+  }
+  g.position.y = -0.127;
+  return g;
+}
+
+// One skate: the boot and its blade, for a foot (s: 1 left, -1 right).
+function makeSkate(M, o, s, edges, only = null) {
+  const g = new THREE.Group();
+    // The boot: a figure skating boot rises above the ankle, with a padded collar, a tongue and laces.
+    g.add(lathe([[0.001, -0.08], [0.049, -0.08], [0.05, 0.02], [0.054, 0.1], [0.058, 0.12], [0.001, 0.12]], M.skates));
+    const collarB = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.008, 6, 18), M.skates); collarB.rotation.x = Math.PI / 2; collarB.position.y = 0.12; g.add(collarB);
+    const foot = sphere(0.056, M.skates, 0.82, 0.66, 1.95); foot.position.set(0, -0.085, 0.055); g.add(foot);
+    const tongue = sphere(0.03, M.skates, 0.9, 1.6, 0.5); tongue.position.set(0, 0.07, 0.045); g.add(tongue);
+    const lace = new THREE.MeshStandardMaterial({ color: new THREE.Color(o.skates).getHSL({}).l > 0.5 ? 0x9aa6b2 : 0xd8dde2, roughness: 0.8 });
+    for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.005, 0.005), lace); l.position.set(0, 0.1 - i * 0.03, 0.052 + Math.max(0, 2 - i) * -0.004 + (i > 2 ? 0.01 + (i - 3) * 0.012 : 0)); l.rotation.x = i > 2 ? -0.6 : 0; g.add(l); }
+    const heel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.032, 0.035, 12), M.sole); heel.position.set(0, -0.125, -0.03); g.add(heel);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.012, 0.15), M.sole); sole.position.set(0, -0.12, 0.085); g.add(sole);
+    g.add(figureBlade(M, edges, s, only));
+  return g;
+}
+
+function skater(o, opts = {}) {
   const M = mats(o);
   const root = new THREE.Group();
-  const hips = joint(root, 0, 0.98, 0);
+  const hips = joint(root, 0, 1.0, 0);
   hips.add(sphere(0.135, M.pants, 1, 0.75, 0.78));
   const torso = joint(hips, 0, 0.04, 0);
   // Waist to shoulders: narrow at the waist, fuller at the chest, round at the shoulders.
@@ -116,15 +180,7 @@ function skater(o) {
     const shn = joint(kn, 0, 0, 0);
     shn.add(lathe([[0.001, -0.345], [0.036, -0.34], [0.046, -0.24], [0.054, -0.1], [0.048, 0]], M.pants));
     const ft = joint(shn, 0, -0.33, 0);
-    // The skate: a shaft, a shaped foot, a heel, the sole, a curved blade with a toe pick.
-    ft.add(lathe([[0.001, -0.08], [0.047, -0.08], [0.048, 0], [0.05, 0.06]], M.skates));
-    const foot = sphere(0.055, M.skates, 0.82, 0.62, 1.95); foot.position.set(0, -0.085, 0.055); ft.add(foot);
-    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 0.07), M.sole); heel.position.set(0, -0.125, -0.025); ft.add(heel);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.17), M.sole); sole.position.set(0, -0.12, 0.08); ft.add(sole);
-    const bs = new THREE.Shape();
-    bs.moveTo(-0.075, 0); bs.quadraticCurveTo(0.03, -0.075, 0.17, -0.055); bs.lineTo(0.2, -0.03); bs.lineTo(0.17, -0.025); bs.lineTo(0.17, 0); bs.lineTo(-0.075, 0);
-    const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(bs, { depth: 0.008, bevelEnabled: false }), M.blade);
-    blade.rotation.y = -Math.PI / 2; blade.position.set(0.004, -0.135, -0.04); ft.add(blade);
+    ft.add(makeSkate(M, o, s, !!opts.edges));
     for (const [k, v] of Object.entries({ sh, ua, fa, th, shn, ft })) parts[side + k] = v;
   }
   return parts;
@@ -140,10 +196,12 @@ const POSES = {
   glide: { root: { y: -0.07 }, torso: [0.2, 0.25], head: [-0.12, -0.2], lua: [0.75, 0, 0.5], lfa: [-0.3], rua: [0.8, 0, -0.55], rfa: [-0.3], lth: [-0.5, 0, 0.05], lshn: [0.85], lft: [-0.3], rth: [0.55, 0, -0.1], rshn: [0.2], rft: [0.55] },
   takeoff: { root: { y: 0.07 }, torso: [0.02], head: [-0.1], lua: [-1.95, 0, 0.3], lfa: [-0.35], rua: [-1.95, 0, -0.3], rfa: [-0.35], lth: [0.15], lshn: [0.15], lft: [0.55], rth: [-1.25, 0, -0.05], rshn: [0.4], rft: [0.25] },
   air: { root: { y: 0.46, ry: Math.PI / 2 }, torso: [0.0], head: [0.0, 0.35], lua: [-0.3, 0, 1.2], lfa: [-0.35], rua: [-0.3, 0, -1.2], rfa: [-0.35], lth: [0.0, 0, 0.55], lshn: [0.3], lft: [0.3], rth: [0.0, 0, -0.7], rshn: [0.1], rft: [-0.1] },
+  // On the right foot alone, the free leg behind, for looking at the edges from behind.
+  right: { torso: [0.05], head: [0, 0, 0], lua: [0, 0, 1.25], lfa: [-0.2], rua: [0, 0, -1.25], rfa: [-0.2], lth: [0.55, 0, 0.1], lshn: [0.7], lft: [0.5], rth: [-0.1], rshn: [0.25], rft: [-0.15] },
   land: { root: { y: -0.08, ry: Math.PI }, torso: [0.22, -0.15], head: [-0.12, 0.2], lua: [-0.15, 0, 1.4], lfa: [-0.12], rua: [-0.15, 0, -1.45], rfa: [-0.12], lth: [0.95, 0, 0.12], lshn: [0.05], lft: [0.6], rth: [-0.38], rshn: [0.8], rft: [-0.35] },
 };
 
-function render(canvas, { outfit = OUTFITS[0], pose: name, cam, look, spin = 0, trace }) {
+function render(canvas, { outfit = OUTFITS[0], pose: name, cam, look, spin = 0, trace, edges = false, lean = 0, fov = 30 }) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   const s = new THREE.Scene();
@@ -156,9 +214,9 @@ function render(canvas, { outfit = OUTFITS[0], pose: name, cam, look, spin = 0, 
     const curve = new THREE.CatmullRomCurve3(trace.map(([x, z]) => new THREE.Vector3(x, 0.003, z)));
     s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.016, 6), new THREE.MeshBasicMaterial({ color: 0x2a7fc1 })));
   }
-  const p = skater(outfit); pose(p, POSES[name]); p.root.rotation.y += spin; s.add(p.root);
+  const p = skater(outfit, { edges }); pose(p, POSES[name]); p.root.rotation.y += spin; p.root.rotation.z += lean; s.add(p.root);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: 0x8aa3bb, transparent: true, opacity: 0.3 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; s.add(shadow);
-  const camera = new THREE.PerspectiveCamera(30, canvas.width / canvas.height, 0.1, 50);
+  const camera = new THREE.PerspectiveCamera(fov, canvas.width / canvas.height, 0.01, 50);
   camera.position.set(...cam); camera.lookAt(new THREE.Vector3(...look));
   r.render(s, camera);
 }
@@ -177,6 +235,38 @@ for (const o of OUTFITS) {
   cap.append(b, sw); f.append(c, cap); row.append(f);
   render(c, { outfit: o, pose: "stand", cam: [1.6, 1.15, 3.6], look: [0, 0.92, 0], spin: -0.35 });
 }
+(function sideView(canvas) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xf4f8fc);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
+  const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(2, 2, 1); sc.add(key);
+  const ice = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.25 })); ice.rotation.x = -Math.PI / 2; sc.add(ice);
+  const sk = makeSkate(mats(OUTFITS[0]), OUTFITS[0], 1, true); sk.position.y = 0.199; sc.add(sk);
+  const cam = new THREE.PerspectiveCamera(24, canvas.width / canvas.height, 0.01, 10);
+  cam.position.set(0.72, 0.16, 0.08); cam.lookAt(0, 0.12, 0.05);
+  r.render(sc, cam);
+})(document.getElementById("e1"));
+function skateView(canvas, tilt, only) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xf4f8fc);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
+  const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(1, 2, -2); sc.add(key);
+  const ice = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.25 })); ice.rotation.x = -Math.PI / 2; sc.add(ice);
+  // The right skate. Tilting about its blade's bottom: + leans to the skater's right (outside), - to the left (inside).
+  const pivot = new THREE.Group(); pivot.rotation.z = tilt; sc.add(pivot);
+  const sk = makeSkate(mats(OUTFITS[0]), OUTFITS[0], -1, true, only); sk.position.y = 0.199; pivot.add(sk);
+  // The mark the edge leaves on the ice, in the edge's colour, running along under the contact point.
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.008, 0.5), new THREE.MeshBasicMaterial({ color: only === "out" ? 0x2a7fc1 : 0xc8402f }));
+  mark.rotation.x = -Math.PI / 2; mark.position.set((only === "out" ? -1 : 1) * 0.004 * Math.cos(tilt) * 0 + (tilt > 0 ? -0.003 : 0.003), 0.0005, 0.25); sc.add(mark);
+  // The skater's weight: a dashed line from the knee down through the blade.
+  const cam = new THREE.PerspectiveCamera(24, canvas.width / canvas.height, 0.01, 10);
+  cam.position.set(0.08, 0.13, -0.6); cam.lookAt(0, 0.09, 0.05);
+  r.render(sc, cam);
+}
+skateView(document.getElementById("e2"), 0.3, "out");
+skateView(document.getElementById("e3"), -0.3, "in");
 const cam = [3.9, 1.5, 2.1], look = [0, 0.9, 0];
 render(document.getElementById("w1"), { pose: "glide", cam, look, trace: [[0.075, -2.2], [0.075, -1], [0.08, 0.4]] });
 render(document.getElementById("w2"), { pose: "takeoff", cam, look, trace: [[0.075, -2.2], [0.075, -1], [0.08, 0.25]] });
