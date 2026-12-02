@@ -6,150 +6,182 @@
 <title>Our skater: a drawing</title>
 <style>
   @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
-  :root { --navy: #0e2347; --navy-2: #2c4466; --mute: #51677f; --line: #c9d8e4; --gold: #f4c04e; }
+  :root { --navy: #0e2347; --navy-2: #2c4466; --mute: #51677f; --line: #c9d8e4; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #e6edf4; color: var(--navy); font: 17px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
   .intro { max-width: 1180px; margin: 0 auto; padding: 26px 20px 6px; }
   .intro h1 { margin: 0 0 6px; font-size: 24px; }
-  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; max-width: 86ch; }
-  .label { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
-  .row { max-width: 1180px; margin: 0 auto; padding: 16px 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .hero { max-width: 1180px; margin: 0 auto; padding: 16px 20px 0; display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; max-width: 90ch; }
+  .label { max-width: 1180px; margin: 14px auto 0; padding: 0 20px; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); text-transform: uppercase; }
+  .row { max-width: 1180px; margin: 0 auto; padding: 8px 20px; display: grid; gap: 14px; }
+  .r3 { grid-template-columns: repeat(3, 1fr); }
+  .r4 { grid-template-columns: repeat(4, 1fr); }
   figure { margin: 0; background: #fff; border: 2px solid var(--line); border-radius: 18px; overflow: hidden; }
   canvas { display: block; width: 100%; height: auto; }
   figcaption { padding: 8px 12px 12px; font-size: 14px; color: var(--navy-2); }
   figcaption b { display: block; color: var(--navy); font-size: 15px; }
+  .sw { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .sw span { font-size: 12px; border-radius: 999px; padding: 2px 8px 2px 4px; background: #f2f6fa; display: inline-flex; align-items: center; gap: 4px; }
+  .sw i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #0002; display: inline-block; }
   .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; font-weight: 800; margin-right: 6px; }
 </style>
 </head>
 <body>
 <div class="intro">
   <h1>Our skater: a drawing</h1>
-  <p>A rendered picture, not the app. Our own low-poly skater for the skill cards, made to fit the lodge: a knit toque with a pompom, a teal jacket and gold scarf, navy leggings, white skates with silver blades. Not copied from any app or reel. In the app you turn the camera anywhere, scrub with a slider, and play or pause. Below, the four moments of a waltz jump, with the edge traced on the ice in blue.</p>
+  <p>A rendered picture, not the app. Our own skater, shaped like a person: shoulders, chest and waist, a neck, tapered thighs and calves, gloved hands, and real skates with a heel, a toe pick and a blade. Every piece is its own colour, chosen on the profile screen, and the same dressed skater shows on the profile, at the pond, and in every skill card. Not copied from any app or reel.</p>
 </div>
-<div class="hero">
-  <figure><canvas id="c0" width="900" height="620"></canvas><figcaption><b>The skater, turned a little to show the shape</b>Faceted on purpose: easy to read on a phone, light to draw, and the same character for every skill.</figcaption></figure>
-  <figure><canvas id="c5" width="700" height="620"></canvas><figcaption><b>Close up: skates, knee, arms, head</b>The parts a skater copies are drawn clearly: blade and toe pick, a bent knee, where the hands are, where the eyes look.</figcaption></figure>
-</div>
-<div class="row">
-  <figure><canvas id="c1" width="560" height="560"></canvas><figcaption><b><span class="num">1</span>Glide in</b>Left forward outside edge, knee bent, arms back.</figcaption></figure>
-  <figure><canvas id="c2" width="560" height="560"></canvas><figcaption><b><span class="num">2</span>Take off</b>Right leg and both arms swing forward and up.</figcaption></figure>
-  <figure><canvas id="c3" width="560" height="560"></canvas><figcaption><b><span class="num">3</span>Half a turn in the air</b>Legs open, arms out, eyes level.</figcaption></figure>
-  <figure><canvas id="c4" width="560" height="560"></canvas><figcaption><b><span class="num">4</span>Land</b>Right back outside edge, knee bent, left leg back, arms out.</figcaption></figure>
+<p class="label">Dressed three ways on the profile screen</p>
+<div class="row r3" id="outfits"></div>
+<p class="label">The same skater in a skill card: a waltz jump, with the edge traced on the ice</p>
+<div class="row r4">
+  <figure><canvas id="w1" width="560" height="600"></canvas><figcaption><b><span class="num">1</span>Glide in</b>Left forward outside edge, knee bent, arms back.</figcaption></figure>
+  <figure><canvas id="w2" width="560" height="600"></canvas><figcaption><b><span class="num">2</span>Take off</b>Right leg and both arms swing forward and up.</figcaption></figure>
+  <figure><canvas id="w3" width="560" height="600"></canvas><figcaption><b><span class="num">3</span>Half a turn in the air</b>Legs open, arms out, eyes level.</figcaption></figure>
+  <figure><canvas id="w4" width="560" height="600"></canvas><figcaption><b><span class="num">4</span>Land</b>Right back outside edge, knee bent, left leg back, arms out.</figcaption></figure>
 </div>
 
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 <script type="module">
 import * as THREE from "three";
 
-const C = { skin: 0xd9a37e, jacket: 0x127a73, scarf: 0xf4c04e, legs: 0x22355a, boot: 0xf7f7f2, blade: 0xb8c4cf, hat: 0xc8402f, hatBand: 0xf7f7f2, hair: 0x3b2a20, eye: 0x1a1a24, ice: 0xeaf4fb, edge: 0x2a7fc1 };
-const mat = (c) => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.75, metalness: 0 });
-const M = Object.fromEntries(Object.entries(C).map(([k, v]) => [k, mat(v)]));
-M.blade.metalness = 0.6; M.blade.roughness = 0.35;
-M.ice.roughness = 0.35;
+const OUTFITS = [
+  { name: "Lodge colours", toque: "#c8402f", jacket: "#127a73", pants: "#22355a", gloves: "#f4c04e", skates: "#f7f7f2", skin: "#d9a37e", hair: "#3b2a20" },
+  { name: "Your example: green toque, white jacket, red pants, purple gloves, black skates", toque: "#1f7a4f", jacket: "#f4f4f0", pants: "#c8402f", gloves: "#7b4fc8", skates: "#1b1d22", skin: "#b9805b", hair: "#1e1611" },
+  { name: "Night skate", toque: "#c9b8ff", jacket: "#2c4466", pants: "#111827", gloves: "#9fd3f5", skates: "#f7f7f2", skin: "#f0c7a8", hair: "#a0662c" },
+];
+const NAMES = { toque: "Toque", jacket: "Jacket", pants: "Pants", gloves: "Gloves", skates: "Skates" };
 
-// A limb: a group at the joint, with a tapered faceted tube hanging down its length.
-function limb(len, r1, r2, m, seg = 6) {
-  const g = new THREE.Group();
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, seg), m);
-  mesh.position.y = -len / 2;
-  g.add(mesh);
-  const end = new THREE.Group();
-  end.position.y = -len;
-  g.add(end);
-  g.userData.end = end;
-  return g;
+function mats(o) {
+  const m = (c, r = 0.65, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0, ...extra });
+  return { skin: m(o.skin, 0.55), hair: m(o.hair, 0.7), toque: m(o.toque, 0.9), toqueBand: m(new THREE.Color(o.toque).multiplyScalar(0.8), 0.95),
+    jacket: m(o.jacket, 0.7), pants: m(o.pants, 0.6), gloves: m(o.gloves, 0.85), skates: m(o.skates, 0.4), sole: m("#3a3f47", 0.6),
+    blade: m("#c9d3dc", 0.25, { metalness: 0.8 }), eye: m("#16161c", 0.3), mouth: m("#9c4a43", 0.6), cheek: m("#e98f84", 0.8, { transparent: true, opacity: 0.35 }) };
 }
-function ball(r, m, d = 0) { return new THREE.Mesh(new THREE.IcosahedronGeometry(r, d), m); }
+// A smooth shape turned around an axis from a profile [radius, height]; flatten squashes it front to back.
+function lathe(pts, m, flatten = 1, seg = 20) {
+  const mesh = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), m);
+  mesh.scale.z = flatten;
+  return mesh;
+}
+function joint(parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; }
+function sphere(r, m, sx = 1, sy = 1, sz = 1) { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); s.scale.set(sx, sy, sz); return s; }
 
-function skater() {
+function skater(o) {
+  const M = mats(o);
   const root = new THREE.Group();
-  const hips = new THREE.Group(); hips.position.y = 0.98; root.add(hips);
-  const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.16, 7), M.legs); hips.add(pelvis);
-  const torso = new THREE.Group(); torso.position.y = 0.06; hips.add(torso);
-  const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.5, 7), M.jacket); chest.position.y = 0.25; torso.add(chest);
-  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.16, 0.06, 7), M.jacket); hem.position.y = 0.0; torso.add(hem);
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.045, 5, 8), M.scarf); scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.51; torso.add(scarf);
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.03), M.scarf); tail.position.set(0.06, 0.4, 0.15); tail.rotation.z = 0.15; torso.add(tail);
-  const neck = new THREE.Group(); neck.position.y = 0.53; torso.add(neck);
-  const head = new THREE.Group(); head.position.y = 0.15; neck.add(head);
-  head.add(ball(0.15, M.skin, 1));
-  const hair = ball(0.152, M.hair, 1); hair.scale.set(1, 0.7, 1); hair.position.set(0, 0.02, -0.035); head.add(hair);
-  const hat = new THREE.Mesh(new THREE.SphereGeometry(0.158, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), M.hat); hat.position.y = 0.02; head.add(hat);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.162, 0.162, 0.05, 8), M.hatBand); band.position.y = 0.03; head.add(band);
-  const pom = ball(0.055, M.hatBand, 0); pom.position.y = 0.2; head.add(pom);
-  for (const s of [-1, 1]) { const e = ball(0.022, M.eye, 0); e.position.set(0.055 * s, -0.01, 0.135); head.add(e); }
-  const nose = ball(0.022, M.skin, 0); nose.position.set(0, -0.045, 0.148); head.add(nose);
+  const hips = joint(root, 0, 0.98, 0);
+  hips.add(sphere(0.135, M.pants, 1, 0.75, 0.78));
+  const torso = joint(hips, 0, 0.04, 0);
+  // Waist to shoulders: narrow at the waist, fuller at the chest, round at the shoulders.
+  torso.add(lathe([[0.001, 0], [0.12, 0], [0.112, 0.1], [0.118, 0.2], [0.142, 0.32], [0.15, 0.4], [0.13, 0.47], [0.075, 0.52], [0.001, 0.53]], M.jacket, 0.7));
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.02, 8, 16), M.jacket); collar.rotation.x = Math.PI / 2; collar.position.y = 0.52; torso.add(collar);
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.42, 0.004), new THREE.MeshStandardMaterial({ color: new THREE.Color(o.jacket).multiplyScalar(0.7) })); zip.position.set(0, 0.29, 0.1); torso.add(zip);
+  const neck = joint(torso, 0, 0.52, 0);
+  neck.add(lathe([[0.04, 0], [0.038, 0.07], [0.001, 0.075]], M.skin));
+  const head = joint(neck, 0, 0.17, 0.005);
+  head.add(sphere(0.1, M.skin, 0.92, 1.12, 1));
+  const jaw = sphere(0.075, M.skin, 1, 0.8, 0.95); jaw.position.set(0, -0.055, 0.02); head.add(jaw);
+  for (const s of [-1, 1]) {
+    const e = sphere(0.012, M.eye, 1, 1.25, 0.6); e.position.set(0.036 * s, 0.005, 0.088); head.add(e);
+    const ear = sphere(0.022, M.skin, 0.5, 1, 0.8); ear.position.set(0.092 * s, -0.005, 0); head.add(ear);
+    const ck = sphere(0.018, M.cheek, 1, 0.6, 0.4); ck.position.set(0.052 * s, -0.035, 0.08); head.add(ck);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.006, 0.006), M.hair); brow.position.set(0.037 * s, 0.035, 0.09); brow.rotation.z = -0.12 * s; head.add(brow);
+  }
+  const nose = sphere(0.014, M.skin, 0.8, 1, 1); nose.position.set(0, -0.02, 0.1); head.add(nose);
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.004, 6, 12, Math.PI), M.mouth); mouth.position.set(0, -0.052, 0.09); mouth.rotation.z = Math.PI; head.add(mouth);
+  const hair = sphere(0.104, M.hair, 0.95, 1.1, 1.02); hair.position.set(0, 0.012, -0.012); head.add(hair);
+  const tail = sphere(0.04, M.hair, 0.8, 1.4, 0.8); tail.position.set(0, -0.06, -0.1); head.add(tail);
+  // The toque: a knit dome, a folded band, a pompom.
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.108, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.toque); dome.scale.set(0.98, 1.15, 1.02); dome.position.y = 0.04; head.add(dome);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.106, 0.045, 20), M.toqueBand); band.position.y = 0.045; band.scale.z = 1.02; head.add(band);
+  const pom = sphere(0.038, M.toque); pom.position.y = 0.175; head.add(pom);
   const parts = { root, hips, torso, neck, head };
   for (const [side, s] of [["l", 1], ["r", -1]]) {
-    const sh = new THREE.Group(); sh.position.set(0.2 * s, 0.45, 0); torso.add(sh);
-    const ua = limb(0.28, 0.058, 0.05, M.jacket); sh.add(ua);
-    const fa = limb(0.26, 0.048, 0.04, M.jacket); ua.userData.end.add(fa);
-    const hand = ball(0.045, M.skin, 0); hand.position.y = -0.02; fa.userData.end.add(hand);
-    const th = limb(0.44, 0.08, 0.062, M.legs); th.position.set(0.085 * s, -0.04, 0); hips.add(th);
-    const shn = limb(0.42, 0.06, 0.05, M.legs); th.userData.end.add(shn);
-    const ft = new THREE.Group(); shn.userData.end.add(ft);
-    const bootTop = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.06, 0.16, 7), M.boot); bootTop.position.y = -0.03; ft.add(bootTop);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.24), M.boot); foot.position.set(0, -0.09, 0.05); ft.add(foot);
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.045, 0.3), M.blade); blade.position.set(0, -0.15, 0.04); ft.add(blade);
-    const pick = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.03, 0.03), M.blade); pick.position.set(0, -0.155, 0.2); pick.rotation.x = 0.5; ft.add(pick);
+    const sh = joint(torso, 0.155 * s, 0.44, 0);
+    sh.add(sphere(0.05, M.jacket));
+    const ua = joint(sh, 0, 0, 0);
+    ua.add(lathe([[0.001, -0.28], [0.038, -0.27], [0.044, -0.13], [0.046, 0]], M.jacket));
+    const el = joint(ua, 0, -0.27, 0); el.add(sphere(0.037, M.jacket));
+    const fa = joint(el, 0, 0, 0);
+    fa.add(lathe([[0.001, -0.245], [0.03, -0.24], [0.034, -0.12], [0.037, 0]], M.jacket));
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.02, 14), M.gloves); cuff.position.y = -0.24; fa.add(cuff);
+    const hand = joint(fa, 0, -0.26, 0);
+    const palm = sphere(0.038, M.gloves, 0.75, 1.15, 0.5); palm.position.y = -0.03; hand.add(palm);
+    const thumb = sphere(0.015, M.gloves, 1, 1.8, 1); thumb.position.set(-0.025 * s, -0.012, 0.012); thumb.rotation.z = 0.5 * s; hand.add(thumb);
+    // Legs: a fuller thigh, a knee, a calf that swells then narrows to the boot.
+    const th = joint(hips, 0.075 * s, -0.04, 0);
+    th.add(lathe([[0.001, -0.44], [0.05, -0.43], [0.064, -0.28], [0.074, -0.1], [0.075, 0]], M.pants));
+    const kn = joint(th, 0, -0.43, 0); kn.add(sphere(0.05, M.pants));
+    const shn = joint(kn, 0, 0, 0);
+    shn.add(lathe([[0.001, -0.345], [0.036, -0.34], [0.046, -0.24], [0.054, -0.1], [0.048, 0]], M.pants));
+    const ft = joint(shn, 0, -0.33, 0);
+    // The skate: a shaft, a shaped foot, a heel, the sole, a curved blade with a toe pick.
+    ft.add(lathe([[0.001, -0.08], [0.047, -0.08], [0.048, 0], [0.05, 0.06]], M.skates));
+    const foot = sphere(0.055, M.skates, 0.82, 0.62, 1.95); foot.position.set(0, -0.085, 0.055); ft.add(foot);
+    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 0.07), M.sole); heel.position.set(0, -0.125, -0.025); ft.add(heel);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.17), M.sole); sole.position.set(0, -0.12, 0.08); ft.add(sole);
+    const bs = new THREE.Shape();
+    bs.moveTo(-0.075, 0); bs.quadraticCurveTo(0.03, -0.075, 0.17, -0.055); bs.lineTo(0.2, -0.03); bs.lineTo(0.17, -0.025); bs.lineTo(0.17, 0); bs.lineTo(-0.075, 0);
+    const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(bs, { depth: 0.008, bevelEnabled: false }), M.blade);
+    blade.rotation.y = -Math.PI / 2; blade.position.set(0.004, -0.135, -0.04); ft.add(blade);
     for (const [k, v] of Object.entries({ sh, ua, fa, th, shn, ft })) parts[side + k] = v;
   }
   return parts;
 }
 
-// Pose: angles in radians as [x, y, z]. Forward is +z. Leg forward = negative x; knee bend = positive x.
+// Angles [x, y, z]: forward is +z. Leg forward = negative x; knee bend = positive x. Arm out to the side: + for left, - for right.
 function pose(p, q) {
-  const set = (o, a) => a && o.rotation.set(a[0] || 0, a[1] || 0, a[2] || 0);
-  for (const k of Object.keys(q)) if (p[k] && k !== "root") set(p[k], q[k]);
-  if (q.root) { p.root.position.y = q.root.y || 0; p.root.rotation.set(q.root.rx || 0, q.root.ry || 0, q.root.rz || 0); }
+  for (const k of Object.keys(q)) if (p[k] && k !== "root") p[k].rotation.set(q[k][0] || 0, q[k][1] || 0, q[k][2] || 0);
+  if (q.root) { p.root.position.y = q.root.y || 0; p.root.rotation.set(0, q.root.ry || 0, 0); }
 }
 const POSES = {
-  stand: { torso: [0.05], head: [0.05, 0.25], lua: [0.1, 0, 0.35], lfa: [-0.3], rua: [0.1, 0, -0.35], rfa: [-0.3], lth: [-0.05], lshn: [0.1], rth: [0.05], rshn: [0.1] },
-  glide: { root: { y: -0.06 }, torso: [0.18, 0.2], head: [-0.08, -0.15], lua: [0.7, 0, 0.45], lfa: [-0.25], rua: [0.75, 0, -0.5], rfa: [-0.25], lth: [-0.45, 0, 0.05], lshn: [0.8], lft: [-0.25], rth: [0.55, 0, -0.1], rshn: [0.25], rft: [0.4] },
-  takeoff: { root: { y: 0.06 }, torso: [0.02], head: [-0.1], lua: [-1.9, 0, 0.35], lfa: [-0.35], rua: [-1.9, 0, -0.35], rfa: [-0.35], lth: [0.15], lshn: [0.15], lft: [0.5], rth: [-1.25, 0, -0.05], rshn: [0.35], rft: [0.2] },
-  air: { root: { y: 0.45, ry: Math.PI / 2 }, torso: [0.0], head: [0.0, 0.35], lua: [-0.35, 0, 1.2], lfa: [-0.3], rua: [-0.35, 0, -1.2], rfa: [-0.3], lth: [0.0, 0, 0.55], lshn: [0.35], lft: [0.3], rth: [0.0, 0, -0.7], rshn: [0.1], rft: [-0.1] },
-  land: { root: { y: -0.07, ry: Math.PI }, torso: [0.2, -0.15], head: [-0.1, 0.2], lua: [-0.15, 0, 1.4], lfa: [-0.1], rua: [-0.15, 0, -1.45], rfa: [-0.1], lth: [0.95, 0, 0.12], lshn: [0.1], lft: [0.55], rth: [-0.35, 0, 0.0], rshn: [0.75], rft: [-0.3] },
+  stand: { torso: [0.02], head: [0.03, 0.2], lua: [0.08, 0, 0.22], lfa: [-0.35], rua: [0.08, 0, -0.22], rfa: [-0.35], lth: [-0.04, 0, 0.03], lshn: [0.08], rth: [0.04, 0, -0.03], rshn: [0.08], lft: [0, 0.25], rft: [0, -0.25] },
+  glide: { root: { y: -0.07 }, torso: [0.2, 0.25], head: [-0.12, -0.2], lua: [0.75, 0, 0.5], lfa: [-0.3], rua: [0.8, 0, -0.55], rfa: [-0.3], lth: [-0.5, 0, 0.05], lshn: [0.85], lft: [-0.3], rth: [0.55, 0, -0.1], rshn: [0.2], rft: [0.55] },
+  takeoff: { root: { y: 0.07 }, torso: [0.02], head: [-0.1], lua: [-1.95, 0, 0.3], lfa: [-0.35], rua: [-1.95, 0, -0.3], rfa: [-0.35], lth: [0.15], lshn: [0.15], lft: [0.55], rth: [-1.25, 0, -0.05], rshn: [0.4], rft: [0.25] },
+  air: { root: { y: 0.46, ry: Math.PI / 2 }, torso: [0.0], head: [0.0, 0.35], lua: [-0.3, 0, 1.2], lfa: [-0.35], rua: [-0.3, 0, -1.2], rfa: [-0.35], lth: [0.0, 0, 0.55], lshn: [0.3], lft: [0.3], rth: [0.0, 0, -0.7], rshn: [0.1], rft: [-0.1] },
+  land: { root: { y: -0.08, ry: Math.PI }, torso: [0.22, -0.15], head: [-0.12, 0.2], lua: [-0.15, 0, 1.4], lfa: [-0.12], rua: [-0.15, 0, -1.45], rfa: [-0.12], lth: [0.95, 0, 0.12], lshn: [0.05], lft: [0.6], rth: [-0.38], rshn: [0.8], rft: [-0.35] },
 };
 
-function scene(canvas, { pose: name, at = [0, 0, 0], cam, look, trace, spin = 0, ghost }) {
+function render(canvas, { outfit = OUTFITS[0], pose: name, cam, look, spin = 0, trace }) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-  r.setPixelRatio(1);
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   const s = new THREE.Scene();
-  s.background = new THREE.Color(0xf6fafd);
-  s.add(new THREE.HemisphereLight(0xffffff, 0xb9cbe0, 1.3));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2.5, 5, 3.5); s.add(sun);
-  const ice = new THREE.Mesh(new THREE.CircleGeometry(6, 40), M.ice); ice.rotation.x = -Math.PI / 2; s.add(ice);
+  s.background = new THREE.Color(0xf4f8fc);
+  s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.4));
+  const key = new THREE.DirectionalLight(0xfff3e6, 2.0); key.position.set(2.5, 4.5, 3.5); s.add(key);
+  const rim = new THREE.DirectionalLight(0xbfdcff, 1.0); rim.position.set(-3, 2.5, -2.5); s.add(rim);
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.25 })); ice.rotation.x = -Math.PI / 2; s.add(ice);
   if (trace) {
-    const pts = trace.map(([x, z]) => new THREE.Vector3(x, 0.004, z));
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.018, 4), new THREE.MeshBasicMaterial({ color: C.edge }));
-    s.add(tube);
+    const curve = new THREE.CatmullRomCurve3(trace.map(([x, z]) => new THREE.Vector3(x, 0.003, z)));
+    s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.016, 6), new THREE.MeshBasicMaterial({ color: 0x2a7fc1 })));
   }
-  if (ghost) for (const g of ghost) {
-    const pg = skater(); pose(pg, POSES[g.pose]); pg.root.position.x += g.at[0]; pg.root.position.z += g.at[2];
-    pg.root.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.18; } });
-    s.add(pg.root);
-  }
-  const p = skater(); pose(p, POSES[name]);
-  p.root.position.x += at[0]; p.root.position.z += at[2]; p.root.rotation.y += spin;
-  s.add(p.root);
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), new THREE.MeshBasicMaterial({ color: 0x9fb3c8, transparent: true, opacity: 0.35 }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.set(at[0], 0.003, at[2]); s.add(shadow);
-  const camera = new THREE.PerspectiveCamera(32, canvas.width / canvas.height, 0.1, 50);
+  const p = skater(outfit); pose(p, POSES[name]); p.root.rotation.y += spin; s.add(p.root);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: 0x8aa3bb, transparent: true, opacity: 0.3 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; s.add(shadow);
+  const camera = new THREE.PerspectiveCamera(30, canvas.width / canvas.height, 0.1, 50);
   camera.position.set(...cam); camera.lookAt(new THREE.Vector3(...look));
   r.render(s, camera);
 }
 
-// The path: a curve along +z (the skater's travel), outside edge before and after, dashed air between.
-const arc = (z0, z1, x0, bend) => Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [x0 + bend * Math.sin(Math.PI * t), z0 + (z1 - z0) * t]; });
-scene(document.getElementById("c0"), { pose: "stand", cam: [2.0, 1.25, 3.4], look: [0, 0.95, 0], spin: -0.5 });
-scene(document.getElementById("c5"), { pose: "glide", cam: [2.6, 1.3, 2.9], look: [0, 0.88, 0], spin: -0.6, trace: arc(-1.6, 0.8, 0.09, 0.0) });
-const side = [3.9, 1.5, 2.1], look = [0, 0.9, 0];
-scene(document.getElementById("c1"), { pose: "glide", cam: side, look, trace: arc(-2.2, 0.4, 0.09, 0.0) });
-scene(document.getElementById("c2"), { pose: "takeoff", cam: side, look, trace: arc(-2.2, 0.25, 0.09, 0.0) });
-scene(document.getElementById("c3"), { pose: "air", cam: [3.9, 1.7, 2.1], look: [0, 1.2, 0], trace: [[0.09, -2.2], [0.09, -0.6]] });
-scene(document.getElementById("c4"), { pose: "land", cam: side, look, trace: arc(-0.2, 2.2, -0.09, 0.0) });
+const row = document.getElementById("outfits");
+for (const o of OUTFITS) {
+  const f = document.createElement("figure");
+  const c = document.createElement("canvas"); c.width = 600; c.height = 720;
+  const cap = document.createElement("figcaption");
+  const b = document.createElement("b"); b.textContent = o.name;
+  const sw = document.createElement("div"); sw.className = "sw";
+  for (const [k, label] of Object.entries(NAMES)) {
+    const t = document.createElement("span"); const i = document.createElement("i"); i.style.background = o[k];
+    t.append(i, document.createTextNode(label)); sw.append(t);
+  }
+  cap.append(b, sw); f.append(c, cap); row.append(f);
+  render(c, { outfit: o, pose: "stand", cam: [1.6, 1.15, 3.6], look: [0, 0.92, 0], spin: -0.35 });
+}
+const cam = [3.9, 1.5, 2.1], look = [0, 0.9, 0];
+render(document.getElementById("w1"), { pose: "glide", cam, look, trace: [[0.075, -2.2], [0.075, -1], [0.08, 0.4]] });
+render(document.getElementById("w2"), { pose: "takeoff", cam, look, trace: [[0.075, -2.2], [0.075, -1], [0.08, 0.25]] });
+render(document.getElementById("w3"), { pose: "air", cam: [3.9, 1.7, 2.1], look: [0, 1.2, 0], trace: [[0.075, -2.2], [0.075, -0.6]] });
+render(document.getElementById("w4"), { pose: "land", cam, look, trace: [[-0.075, -0.2], [-0.075, 1], [-0.08, 2.2]] });
 document.body.dataset.done = "1";
 </script>
 </body>
