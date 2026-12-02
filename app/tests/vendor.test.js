@@ -73,3 +73,8 @@ test("a friend code's link is only ever our own site with an exact code, and onl
   assert.equal(codeFromHash("#add=ABCDEFGH23"), "ABCDEFGH23");
   for (const bad of ["#add=ABCDEFGH23&x=1", "#add=abcdefgh23", "#add=ABCDEFGH2", "#ADD=ABCDEFGH23", "#add=<script>", "", null]) assert.equal(codeFromHash(bad), null, String(bad));
 });
+
+test("three.js is the exact file checked against npm and jsDelivr", () => {
+  const file = readFileSync(new URL("../public/vendor/three-0.160.0/three.module.min.js", import.meta.url));
+  assert.equal(createHash("sha256").update(file).digest("hex"), "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6");
+});

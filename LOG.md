@@ -1603,3 +1603,20 @@ The owner approved the skater's look ("Approve the look"); recorded under Decide
 The skill card drawn (`design/skill-card.html`, with the approved skater moved into `design/skater.js` so both drawings share it), for the waltz jump: (1) the skill step by step, live in a browser: the skater plays the jump, a slider scrubs it, the camera follows, the edge in use glows on the blade and is named ("Left forward outside edge"), a turn count, a callout, steps and a cue for each; (2) right and wrong side by side (up first vs turned early; bent knee vs stiff knee); (3) the path from above, edges in blue and coral, the air dashed, a dot that moves with the slider; (4) the coach's video (a stand-in silhouette here) beside the skater made from it, one slider for both, frame by frame; (5) the coach's marker drawing on the overhead rink, with pens for outside edge, inside edge and notes; (6) five drills that build to it, ticked off. Waiting on the owner's yes.
 
 The owner approved the skill card drawing ("Approve it"); recorded under Decided.
+
+## 2026-12-01 (Tuesday, evening): three.js added; the skill card, planned
+
+The owner approved downloading three.js ("Yes, download it"). Version 0.160.0 (MIT, the version the drawings use): the tarball matched npm's published sha512, and `build/three.module.min.js` matched jsDelivr's copy byte for byte; no `eval` or `new Function`; its loaders can fetch files, which we never use and the security policy blocks anyway. In `public/vendor/three-0.160.0/` with its licence and a NOTICE; `tests/vendor.test.js` pins the hash.
+
+### Plan: the waltz jump's card in the app
+
+- `/skill#id=pre-free-skate.waltz-jump` (the id after #, checked against the skill list's exact ids). The skater from `design/skater.js` moves into `public/js/skill/`. Card data (poses, steps, cues, edges, the path, mistakes, drills) is a fixed file per skill in the app, written by us, with nothing from a skater in it.
+- Tabs as approved: the skill (the skater with play/pause, slider, ½× and ¼×, drag to turn the camera, the edge in use glowing and named, turns, callouts, steps and cues; right and wrong); on the ice (the path from above, a dot moving with the slider); the coach's video ("not filmed yet" until that piece is built); drills (ticked on the phone).
+- **Checked by a coach first** (Decided, 2026-11-15: tips and mistakes are approved by a coach before skaters see them): a card carries who checked it. Until a coach has, it shows only to the owner and to coaches, marked "Not checked by a coach yet"; skaters see "This card is waiting for a coach to check it." Who checked it, and when, is set in the card file after the owner asks a coach.
+- With Reduce Motion: nothing plays by itself, and Play steps from one step to the next instead of moving.
+- Homework links to the card when the skill has one.
+- The skater wears the default outfit until the profile's outfit editor is built (the next piece, its own step).
+
+### What could a stranger do with this?
+
+Nothing new reaches the server: the card is fixed files from our own site, the skill id is only taken if it matches a known skill exactly, drill ticks stay on the phone, and the page draws with WebGL from our own copy of three.js. The one new question is who may see an unchecked card, answered above.
