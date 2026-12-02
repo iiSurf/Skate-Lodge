@@ -326,6 +326,13 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ## Suggested (waiting for a yes or no)
 
+### The outfit editor (the agent, 2026-12-01)
+
+- Colours from a fixed set of 16 we choose, the same set for every piece, rather than any colour from a colour wheel. The server keeps only a colour from the set, so the editor stays choices only.
+- Skin tone (8 tones) and hair colour (8 colours) are chosen there too, so a skater can make the character look like them. The owner's list named the clothes only.
+- Every colour free from the start. New pieces (a dress, leggings, a scarf, sparkly skates) come later with the dress studio, unlocked by levels as already decided.
+- Saved on the server with the profile, so friends see your skater on your profile, and every skill card plays in your own colours on any phone you sign in on. With no account, the colours stay on the phone.
+
 ### Foundations
 
 - Host on Vercel: the site, plus one small server function that keeps the AI key secret.

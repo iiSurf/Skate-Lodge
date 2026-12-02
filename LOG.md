@@ -1774,3 +1774,39 @@ The same as the last two batches: fixed files we write, so nothing new reaches t
   - the crossover-mohawk sequence;
   - which Basic card stands for the Adult levels' "forward skating" (march) and "backward skating" (wiggles).
 - Every card is for a coach to check before skaters see it.
+
+## 2026-12-01 (Tuesday, night): the outfit editor, planned
+
+The next piece after the cards, as the owner asked: dress the skater on the profile screen (Decided, 2026-12-01: "One skater everywhere").
+
+### Plan
+
+- **The screen:** your own profile gets "My skater". It shows the 3-D skater turning slowly (still with Reduce Motion), and tabs for each piece: toque, jacket, pants, gloves, skates, and (suggested) skin and hair. Each tab has a row of colour swatches; tapping one recolours the skater at once. There are Save and Undo buttons.
+- **Storage:**
+  - one `outfit` value on the profile: piece to colour;
+  - set through a server function that accepts only known pieces and colours from the fixed set;
+  - read by the profile page (yours, and a friend's under the same friends-only rule as now) and by the skill card page;
+  - with no account, kept on the phone.
+- **Where the skater shows:** your profile and your friends' view of it. Every skill card plays in your own colours. The pond, when it is built.
+- **Open choices,** recorded under Suggested in ROADMAP:
+  - a fixed set of 16 colours rather than any colour;
+  - skin tone and hair colour too;
+  - everything free now, new pieces later with the dress studio.
+
+### What could a stranger do with this?
+
+- **Seeing it:** an outfit is a handful of choices from our own list. It shows only where a profile already shows: to friends, and to the skater. A stranger who knows a username sees nothing new.
+- **Sending bad values:** the server accepts a colour only from the set and a piece only from the list, so nothing typed or uploaded gets through. The page puts colours on the skater only through three.js materials, never as page markup.
+- **The one new thing:** a friend sees which colours you picked.
+
+### Next
+
+A drawing of the screen for the owner's yes, before any of it is built.
+
+The outfit editor drawn (`design/outfit.html`), with the approved skater drawn live using our own pinned copy of three.js.
+
+- **Screen 1:** dress your skater. Tabs for the toque, jacket, pants, gloves, skates, skin and hair, each with its colour shown; 16 swatches; Undo and Save. Tapping a swatch in the drawing recolours the skater.
+- **Screen 2:** skin tones and hair colours, and "More to wear, later" (a dress, a scarf, sparkle skates, leggings, each with the level that unlocks it).
+- **Screen 3:** the same skater on a friend's profile (the avatar ring) and in a waltz jump card.
+
+It is dressed in the owner's own example from 2026-12-01 (green toque, white jacket, red pants, purple gloves, black skates). Waiting on the owner's yes, and on the three suggestions recorded in ROADMAP.

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outfit editor: a drawing</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --navy: #0e2347; --navy-2: #2c4466; --mute: #51677f; --floor: #f5f8fb; --card: #fff; --line: #c9d8e4; --line-soft: #dbe7f0;
+    --blue: #2a7fc1; --blue-soft: #e1effa; --gold-fill: #f4c04e; --gold-soft: #fbf0d6; --gold-text: #8a5a00; --coral: #c8402f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6edf4; color: var(--navy); font: 17px/1.4 var(--font); }
+  .intro { max-width: 1180px; margin: 0 auto; padding: 26px 20px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; }
+  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; max-width: 86ch; }
+  .row { max-width: 1180px; margin: 0 auto; padding: 18px 20px 30px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .shot { width: 360px; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; }
+  .phone { width: 360px; height: 760px; border-radius: 40px; background: var(--floor); border: 10px solid #1b2433; overflow: hidden; position: relative; }
+  .band { background: var(--navy); color: #fff; padding: 22px 18px 14px; }
+  .band small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #c8d6e6; }
+  .band h2 { margin: 6px 0 0; font-size: 24px; }
+  .pad { padding: 12px 14px; display: grid; gap: 10px; }
+  .stage { position: relative; height: 270px; border-radius: 18px; overflow: hidden; background: linear-gradient(#eef5fb, #dfeaf3); border: 2px solid var(--line-soft); }
+  .stage canvas { width: 100%; height: 100%; display: block; }
+  .stage .hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; font-weight: 700; color: var(--mute); background: rgba(255,255,255,.8); padding: 3px 8px; border-radius: 99px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab { flex: none; padding: 7px 11px; border-radius: 99px; border: 2px solid var(--line); background: #fff; font-weight: 800; font-size: 14px; color: var(--navy-2); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .tab i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+  .tab.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px; }
+  .sw button { aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(0,0,0,.12); cursor: pointer; padding: 0; }
+  .sw button.on { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .swh { font-size: 13px; font-weight: 800; color: var(--mute); grid-column: 1 / -1; margin: 0 0 2px; }
+  .btns { display: flex; gap: 8px; }
+  .btn { flex: 1; text-align: center; padding: 12px; border-radius: 14px; font-weight: 800; border: 2px solid var(--line); background: #fff; color: var(--navy); }
+  .btn.go { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .note { font-size: 13px; color: var(--mute); margin: 0; }
+  .card { background: var(--card); border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .later { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .later div { border: 2px dashed var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 700; color: var(--mute); }
+  .later b { display: block; font-size: 20px; }
+  .prof { display: flex; gap: 12px; align-items: center; }
+  .ring { width: 86px; height: 86px; border-radius: 50%; border: 5px solid var(--blue); overflow: hidden; background: #eef5fb; flex: none; }
+  .ring canvas { width: 100%; height: 100%; display: block; }
+  .prof b { font-size: 18px; } .prof span { display: block; font-size: 13px; color: var(--mute); }
+  .mini { position: relative; height: 270px; border-radius: 14px; overflow: hidden; background: #eef5fb; }
+  .mini canvas { width: 100%; height: 100%; display: block; }
+  .chip { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 800; color: var(--blue); background: var(--blue-soft); border: 2px solid var(--blue); padding: 2px 8px; border-radius: 99px; }
+  .sugg { display: inline-block; font-size: 11px; font-weight: 800; color: var(--gold-text); background: var(--gold-soft); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>The outfit editor: a drawing</h1>
+  <p>A drawing to look at, not the app; the names are made up. The skater on these screens is the approved one, drawn live. On the first screen, tap a piece and a colour to try it. Gold tags mark the agent's suggestions, waiting for a yes or no: one set of 16 colours for every piece, skin and hair chosen here too, and everything free for now (new pieces come later with the dress studio).</p>
+</div>
+<div class="row">
+  <div class="shot">
+    <p class="label">1 · Dress your skater</p>
+    <div class="phone">
+      <div class="band"><small>MY PROFILE</small><h2>My skater</h2></div>
+      <div class="pad">
+        <div class="stage"><canvas id="c1" width="680" height="600"></canvas><span class="hint">Drag to turn</span></div>
+        <div class="tabs" id="tabs"></div>
+        <div class="sw" id="sw"></div>
+        <div class="btns"><div class="btn">Undo</div><div class="btn go">Save</div></div>
+        <p class="note">Your skater shows on your profile, at your pond, and in every skill card.</p>
+      </div>
+    </div>
+    <p class="caption">Pick a piece, then a colour: the skater changes at once and turns slowly so you see every side (still, with Reduce Motion). Save keeps it; Undo goes back to what you had.</p>
+  </div>
+
+  <div class="shot">
+    <p class="label">2 · Skin and hair <span class="sugg">SUGGESTED</span></p>
+    <div class="phone">
+      <div class="band"><small>MY PROFILE</small><h2>My skater</h2></div>
+      <div class="pad">
+        <div class="stage"><canvas id="c2" width="680" height="600"></canvas></div>
+        <div class="tabs" id="tabs2"></div>
+        <div class="sw" id="sw2"></div>
+        <div class="card"><h3>More to wear, later <span class="sugg">SUGGESTED</span></h3>
+          <div class="later"><div><b>👗</b>Dress<br>Level 4</div><div><b>🧣</b>Scarf<br>Level 6</div><div><b>✨</b>Sparkle skates<br>Level 8</div><div><b>🩰</b>Leggings<br>Level 10</div></div>
+          <p class="note" style="margin-top:8px">With the dress studio, levels unlock new pieces (decided). For now, every colour is free.</p>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Eight skin tones and eight hair colours, so the skater can look like you. Below, the pieces the dress studio adds later, each saying what unlocks it.</p>
+  </div>
+
+  <div class="shot">
+    <p class="label">3 · The same skater everywhere</p>
+    <div class="phone">
+      <div class="band"><small>FRIENDS</small><h2>sparkle_lutz</h2></div>
+      <div class="pad">
+        <div class="card prof"><div class="ring"><canvas id="c3" width="200" height="200"></canvas></div><div><b>sparkle_lutz</b><span>Pre-Free Skate · 14 badges</span><span>Friends since October</span></div></div>
+        <p class="note">A friend sees your skater in your colours on your profile. A stranger sees nothing.</p>
+        <div class="card"><h3>Waltz jump</h3>
+          <div class="mini"><canvas id="c4" width="640" height="540"></canvas><span class="chip">Left forward outside edge</span></div>
+          <p class="note" style="margin-top:8px">Every skill card plays in your own colours.</p>
+        </div>
+      </div>
+    </div>
+    <p class="caption">One skater: the same clothes on your profile, at your pond, and in every skill card, on any phone you sign in on.</p>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "../app/public/vendor/three-0.160.0/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from "three";
+import { skater, pose, POSES } from "./skater.js";
+
+const SET = ["#c8402f", "#e8833a", "#f4c04e", "#f2e3b3", "#1f7a4f", "#127a73", "#9fd3f5", "#2a7fc1",
+             "#22355a", "#7b4fc8", "#c9b8ff", "#e98fb5", "#f4f4f0", "#8a939c", "#3a3f47", "#1b1d22"];
+const SKIN = ["#f6d8c4", "#f0c7a8", "#e4b08c", "#d9a37e", "#c08a63", "#a46b47", "#7c4e33", "#55342a"];
+const HAIR = ["#f1dc9a", "#d7a35a", "#a0662c", "#7a3e22", "#3b2a20", "#1e1611", "#9aa3ad", "#c8402f"];
+const PIECES = [["toque", "Toque"], ["jacket", "Jacket"], ["pants", "Pants"], ["gloves", "Gloves"], ["skates", "Skates"], ["skin", "Skin"], ["hair", "Hair"]];
+// The owner's own example (2026-12-01): green toque, white jacket, red pants, purple gloves, black skates.
+const me = { toque: "#1f7a4f", jacket: "#f4f4f0", pants: "#c8402f", gloves: "#7b4fc8", skates: "#1b1d22", skin: "#c08a63", hair: "#3b2a20" };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function view(id, outfit, { p = POSES.stand, cam = [0, 1.0, 4.3], look = [0, 0.9, 0], spin = false, ry = 0.5 } = {}) {
+  const c = document.getElementById(id);
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true });
+  const s = new THREE.Scene();
+  s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
+  const k = new THREE.DirectionalLight(0xffffff, 1.7); k.position.set(2, 4, 3); s.add(k);
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.3 }));
+  ice.rotation.x = -Math.PI / 2; s.add(ice);
+  const camera = new THREE.PerspectiveCamera(30, c.width / c.height, 0.05, 50);
+  camera.position.set(...cam); camera.lookAt(...look);
+  let sk = null, turn = ry;
+  const dress = (o) => { if (sk) s.remove(sk.root); sk = skater(o); pose(sk, p); sk.root.rotation.y = turn; s.add(sk.root); };
+  dress(outfit);
+  const draw = () => { if (sk) sk.root.rotation.y = turn; r.render(s, camera); };
+  if (spin && !reduce) { const tick = () => { turn += 0.006; draw(); requestAnimationFrame(tick); }; tick(); } else draw();
+  return { dress: (o) => { dress(o); draw(); } };
+}
+
+function editor(tabsId, swId, v, start, outfit) {
+  let piece = start;
+  const tabs = document.getElementById(tabsId), sw = document.getElementById(swId);
+  const show = () => {
+    tabs.replaceChildren(...PIECES.map(([k, n]) => {
+      const b = document.createElement("div"); b.className = "tab" + (k === piece ? " on" : "");
+      const i = document.createElement("i"); i.style.background = outfit[k]; b.append(i, n);
+      b.onclick = () => { piece = k; show(); }; return b;
+    }));
+    const set = piece === "skin" ? SKIN : piece === "hair" ? HAIR : SET;
+    const h = document.createElement("p"); h.className = "swh"; h.textContent = PIECES.find(([k]) => k === piece)[1] + (piece === "skin" ? ": 8 tones" : piece === "hair" ? ": 8 colours" : ": 16 colours");
+    sw.replaceChildren(h, ...set.map((col) => {
+      const b = document.createElement("button"); b.style.background = col; b.setAttribute("aria-label", col);
+      if (col === outfit[piece]) b.className = "on";
+      b.onclick = () => { outfit[piece] = col; v.dress(outfit); show(); }; return b;
+    }));
+  };
+  show();
+}
+
+const v1 = view("c1", { ...me }, { spin: true });
+editor("tabs", "sw", v1, "jacket", { ...me });
+const o2 = { ...me, skin: "#7c4e33", hair: "#1e1611" };
+const v2 = view("c2", o2, { ry: -0.4 });
+editor("tabs2", "sw2", v2, "skin", o2);
+view("c3", me, { cam: [0, 1.62, 1.0], look: [0, 1.55, 0], ry: 0.2 });
+view("c4", me, { p: POSES.takeoff, cam: [4.4, 1.35, 2.9], look: [0, 1.12, 0], ry: 0 });
+</script>
+</body>
+</html>
