@@ -122,7 +122,7 @@ How it was made: three planners drafted phased plans from different angles (the 
 - Sending a clip to your coach, with every rule in `SECURITY.md` section 7, behind its own switch. If its separate review is not clean by Friday 12-04, it stays off for the show.
 - Friends by exact username, requests, "who may ask", a daily limit, under-18 requests only from clubmates and friends of friends.
 - Jump cards for waltz jump, toe loop and Salchow, animated from your own clean jumps. A card without one says "animation not drawn yet"; no one else's jump is borrowed.
-- **Changed 2026-11-29:** the cards' animation is a 3-D low-poly character of our own, with a camera you move anywhere, a slider to go forward and back, and play and pause, for jumps, spins and basic skills. Before it is built: a rendered picture of the character for your yes, and the open questions on motion answered (`ROADMAP.md`).
+- **Changed 2026-11-29:** the cards' animation is a 3-D low-poly character of our own, with a camera you move anywhere, a slider to go forward and back, and play and pause, for jumps, spins and basic skills. Before it is built: a rendered picture of the character for your yes, and the open questions on motion answered (`ROADMAP.md`). **Changed 2026-12-01:** every skill gets a card, homework opens the skill's card, its tracing on the ice, the coach's marker drawing and drills; motion comes from hand-set poses checked by a coach and from a coach's own demonstration in Jump Lab, shown beside the coach's video.
 - Access tests for a clubmate, a friend, and a coach from another club, on every table and on clip storage.
 
 ## Phase 5: when the ice moves, and the show build (Fri 12-04 to Sun 12-06)

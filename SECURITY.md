@@ -105,6 +105,8 @@ Reading a rink's calendar address, and the page reader, both mean our server vis
 - [ ] The camera and location are asked for only at the moment they are used, never when the app opens.
 - [ ] Swap shelf pictures: images only, with a size limit. The server saves its own fresh copy of each picture, which drops hidden details such as where it was taken and stops a disguised file. Pictures are kept privately and shown through links that expire. A club admin approves each one, and no picture may show a person.
 
+- [ ] A coach's own demonstration video (the owner, 2026-12-01), filmed in Jump Lab to make a skill's animation, follows the same rules as a skater's clip to a coach, the other way round: only the coach's own linked students see it, never clubmates, friends, the club or anyone else; it is kept in private storage the database rules guard, shown through links that expire within minutes, never downloadable through our app, and deleted when the coach deletes it or a student is unlinked from that coach (for that student). It is behind its own switch and gets a separate review before it is turned on. The 3-D character made from it carries only skeleton points, never the video.
+
 ## 8. Keys and secrets
 
 - [ ] Every secret lives in Doppler (the owner's choice, 2026-11-22), and nowhere else by hand. Never in the repository, the page, a screenshot, or a chat, and never in a settings file: there are no `.env` files, not even ignored ones. On this computer the app gets its settings with `doppler run --config dev`, and the local server refuses to start beside a stray `.env` file or with the production config.
