@@ -4,7 +4,8 @@
    a coach has checked it; until then only to the owner and coaches. Text goes on the page as text only. */
 
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
-import { skater, pose, POSES, OUTFITS } from "./skill/skater.js";
+import { skater, pose, OUTFITS } from "./skill/skater.js";
+import { poseOf } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall } from "./account/auto.js";
 
@@ -74,24 +75,24 @@ function tabs() {
 
 /* ---------- the skater ---------- */
 
+/* The skater at time t: joints blended between the keys around it; place, facing and height blended too. */
+const smooth = (f) => f * f * (3 - 2 * f);
 function poseAt(t) {
   const K = card.keys;
   let i = 0;
   while (i < K.length - 2 && t > K[i + 1][0]) i++;
-  const [t0, p0, z0] = K[i], [t1, p1, z1] = K[i + 1];
-  const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
-  const e = f * f * (3 - 2 * f);
-  const A = POSES[p0], B = POSES[p1], q = {};
+  const [t0, p0, x0, z0, r0, h0] = K[i], [t1, p1, x1, z1, r1, h1] = K[i + 1];
+  const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1)));
+  const e = smooth(f);
+  const A = poseOf(p0), B = poseOf(p1), q = {};
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
     if (k === "root") continue;
     const a = A[k] || [], b = B[k] || [];
     q[k] = [0, 1, 2].map((j) => lerp(a[j] || 0, b[j] || 0, e));
   }
-  const ra = A.root || {}, rb = B.root || {};
-  const [a0, a1, h] = card.air;
-  const inAir = t > a0 && t < a1;
-  q.root = { y: inAir ? Math.sin((Math.PI * (t - a0)) / (a1 - a0)) * h : lerp(ra.y || 0, rb.y || 0, e), ry: lerp(ra.ry || 0, rb.ry || 0, e) };
-  return { q, z: lerp(z0, z1, e) };
+  // Facing turns at an even pace between keys (a spin keeps spinning); height and crouch ease in and out.
+  q.root = { y: lerp((A.root || {}).y || 0, (B.root || {}).y || 0, e) + lerp(h0 || 0, h1 || 0, e), ry: lerp(r0, r1, f) };
+  return { q, x: lerp(x0, x1, e), z: lerp(z0, z1, e) };
 }
 const stepAt = (t) => [...card.steps].reverse().find((s) => t >= s[0]);
 let now = 0;
@@ -118,15 +119,18 @@ function stage() {
   ice.rotation.x = -Math.PI / 2;
   s.add(ice);
   // The path on the ice beside the skater, in the edges' colours. The 3-D path runs along z; the overhead x becomes x.
-  // On the ice beside the skater, the path runs right under the blades: the glide in to the take-off, the air, the
-  // landing out, on the side of the foot that skates each part.
-  const K = card.keys, zt = poseAt(card.air[0]).z, zl = poseAt(card.air[1]).z;
-  const near = [["out", [[0.075, K[0][2] - 1.3], [0.075, zt]]], ["air", [[0.075, zt], [-0.075, zl]]], ["out", [[-0.075, zl], [-0.075, K[K.length - 1][2] + 1.3]]]];
-  for (const [kind, pts] of near) {
+  // The tracing on the ice, in its own colours: outside blue, inside coral, flat navy, the air dashed, toe picks as dots.
+  const COL = { out: 0x2a7fc1, in: 0xc8402f, flat: 0x0e2347, air: 0x51677f, pick: 0x0e2347 };
+  for (const [kind, pts] of card.path) {
+    const m = new THREE.MeshBasicMaterial({ color: COL[kind] });
+    if (kind === "pick") {
+      for (const [x, z] of pts) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), m); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.004, z); s.add(d); }
+      continue;
+    }
     const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0.003, z)));
     if (kind === "air") {
-      for (let i = 0; i < 10; i += 2) s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(curve.getPoint(i / 10), curve.getPoint((i + 1) / 10)), 2, 0.01, 6), new THREE.MeshBasicMaterial({ color: 0x51677f })));
-    } else s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.014, 6), new THREE.MeshBasicMaterial({ color: kind === "in" ? 0xc8402f : 0x2a7fc1 })));
+      for (let i = 0; i < 10; i += 2) s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(curve.getPoint(i / 10), curve.getPoint((i + 1) / 10)), 2, 0.01, 6), m));
+    } else s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(20, pts.length * 3), 0.012, 6), m));
   }
   const p = skater(OUTFITS[0], { edges: true });
   s.add(p.root);
@@ -145,14 +149,14 @@ function stage() {
   canvas.addEventListener("pointerup", () => (drag = null));
   canvas.addEventListener("pointercancel", () => (drag = null));
   drawFrame = () => {
-    const { q, z } = poseAt(now);
+    const { q, x, z } = poseAt(now);
     pose(p, q);
-    p.root.position.z = z;
+    p.root.position.set(x, q.root.y || 0, z);
     const st = stepAt(now);
-    for (const side of ["l", "r"]) for (const m of edges[side]) m.visible = st[3] === side && m.userData.edge === st[2];
+    for (const side of ["l", "r"]) for (const m of edges[side]) m.visible = !!st[3] && st[3].includes(side) && m.userData.edge === st[2];
     const d = 4.4, cy = 0.92 + (q.root.y || 0);
-    camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, cy + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.lookAt(0, cy, z);
+    camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * d, cy + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d);
+    camera.lookAt(x, cy, z);
     r.render(s, camera);
     words(st);
   };
@@ -164,11 +168,16 @@ function stage() {
 
 let lastStep = null;
 function words(st) {
-  $("edge").textContent = st[2] ? st[4] : "";
+  $("edge").textContent = st[4] || "";
   $("edge").classList.toggle("is-in", st[2] === "in");
-  const [a0, a1] = card.air;
-  const turned = now <= a0 ? 0 : now >= a1 ? card.turns : (card.turns * (now - a0)) / (a1 - a0);
-  $("turns").textContent = turned === 0 ? "0 turns" : `${Math.round(turned * 10) / 10} turn${turned > 1 ? "s" : ""}`;
+  $("edge").classList.toggle("is-flat", !st[2]);
+  // Turns since the take-off (a jump) or since the spin began, in halves.
+  $("turns").hidden = !card.turns;
+  if (card.turns) {
+    const from = poseAt(card.turnFrom || 0).q.root.ry;
+    const turned = Math.max(0, Math.round(((poseAt(now).q.root.ry - from) / (2 * Math.PI)) * 2) / 2);
+    $("turns").textContent = `${turned === 0.5 ? "½" : turned} turn${turned === 1 || turned === 0.5 ? "" : "s"}`;
+  }
   $("callout").textContent = st[6];
   if (st !== lastStep) {
     lastStep = st;
@@ -233,7 +242,7 @@ function mistakes() {
   $("mistakes").replaceChildren(...card.mistakes.map(([title, text, good, bad]) => {
     const box = el("section", "card stack");
     const why = el("div", "sk-why");
-    for (const [label, change, cls, mark] of [[...good, "sk-ok", "✓"], [...bad, "sk-bad", "✕"]]) {
+    for (const [[label, change, view], cls, mark] of [[good, "sk-ok", "✓"], [bad, "sk-bad", "✕"]]) {
       const f = el("figure", cls);
       const c = el("canvas");
       c.width = 300;
@@ -242,13 +251,13 @@ function mistakes() {
       c.setAttribute("aria-label", label);
       f.append(c, el("figcaption", null, `${mark} ${label}`));
       why.append(f);
-      still(c, change);
+      still(c, change, view);
     }
     box.append(el("h2", null, title), why, el("p", "note", text));
     return box;
   }));
 }
-function still(c, change) {
+function still(c, change, view) {
   const r = new THREE.WebGLRenderer({ canvas: c, antialias: true });
   const s = new THREE.Scene();
   s.background = new THREE.Color(0xffffff);
@@ -259,13 +268,15 @@ function still(c, change) {
   const ice = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshStandardMaterial({ color: 0xeaf4fb }));
   ice.rotation.x = -Math.PI / 2;
   s.add(ice);
-  const { from, ...q } = change;
   const p = skater(OUTFITS[0]);
-  pose(p, { ...POSES[from], ...q });
+  const q = poseOf(change);
+  pose(p, { ...q, root: { y: (q.root || {}).y || 0, ry: 0 } });
   s.add(p.root);
   const cam = new THREE.PerspectiveCamera(30, c.width / c.height, 0.05, 50);
-  const back = from === "land";
-  cam.position.set(4.6, back ? 1.05 : 1.15, back ? -0.6 : 0.4);
+  // From the side by default; "back" from a little behind; "front" face on, for pictures about the arms.
+  const back = view === "back";
+  if (view === "front") cam.position.set(0.5, 1.15, 4.6);
+  else cam.position.set(4.6, back ? 1.05 : 1.15, back ? -0.6 : 0.4);
   cam.lookAt(0, back ? 0.85 : 1.0, 0);
   r.render(s, cam);
 }
@@ -275,53 +286,49 @@ function still(c, change) {
 let rinkReady = null;
 function rink() {
   const c = $("rink"), x = c.getContext("2d"), w = c.width, h = c.height;
-  const P = (u, v) => [w / 2 + u * 120, h - 90 - v * 120];
+  // Fit the whole tracing (at least 5 m each way) on the page, the skater travelling up the page.
+  const pts = card.path.flatMap(([, p]) => p).concat(card.labels.map(([, a, b]) => [a, b]));
+  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+  const span = Math.max(5, Math.max(...xs) - Math.min(...xs) + 2.4, Math.max(...zs) - Math.min(...zs) + 1.2);
+  const k = Math.min(w, h) / span;
+  const P = (a, b) => [w / 2 + (a - cx) * k, h / 2 - (b - cz) * k];
+  const COL = { out: "#2a7fc1", in: "#c8402f", flat: "#0e2347", air: "#51677f", pick: "#0e2347" };
   rinkReady = () => {
-    x.clearRect(0, 0, w, h);
     x.fillStyle = "#eef5fb";
     x.fillRect(0, 0, w, h);
     x.strokeStyle = "#c9d8e4";
     x.lineWidth = 3;
     x.beginPath();
-    x.roundRect(20, 20, w - 40, h - 40, 120);
-    x.stroke();
-    x.strokeStyle = "#e3a19a";
-    x.lineWidth = 4;
-    x.beginPath();
-    x.moveTo(20, h / 2);
-    x.lineTo(w - 20, h / 2);
-    x.stroke();
-    x.strokeStyle = "#9fc3e3";
-    x.beginPath();
-    x.arc(w / 2, h / 2, 70, 0, Math.PI * 2);
+    x.roundRect(14, 14, w - 28, h - 28, 90);
     x.stroke();
     x.lineCap = "round";
-    for (const [kind, pts] of card.path) {
+    x.lineJoin = "round";
+    for (const [kind, p] of card.path) {
+      x.fillStyle = x.strokeStyle = COL[kind];
+      if (kind === "pick") {
+        for (const [a, b] of p) { const [u, v] = P(a, b); x.beginPath(); x.arc(u, v, 10, 0, Math.PI * 2); x.fill(); }
+        continue;
+      }
       x.setLineDash(kind === "air" ? [14, 12] : []);
-      x.strokeStyle = kind === "air" ? "#51677f" : kind === "in" ? "#c8402f" : "#2a7fc1";
-      x.lineWidth = 9;
+      x.lineWidth = 8;
       x.beginPath();
-      const curve = new THREE.CatmullRomCurve3(pts.map(([u, v]) => new THREE.Vector3(u, v, 0)));
-      curve.getPoints(30).forEach((p, i) => { const [a, b] = P(p.x, p.y); i ? x.lineTo(a, b) : x.moveTo(a, b); });
+      const curve = new THREE.CatmullRomCurve3(p.map(([a, b]) => new THREE.Vector3(a, b, 0)));
+      curve.getPoints(Math.max(30, p.length * 2)).forEach((q, i) => { const [u, v] = P(q.x, q.y); i ? x.lineTo(u, v) : x.moveTo(u, v); });
       x.stroke();
     }
     x.setLineDash([]);
-    x.font = "800 24px system-ui, sans-serif";
-    for (const [t, u, v] of card.labels) {
-      const [a, b] = P(u, v);
-      x.fillStyle = "#0e2347";
-      x.fillText(t, a, b);
-    }
-    // The dot: where the skater is now, by distance along the whole path.
-    const all = new THREE.CatmullRomCurve3(card.path.flatMap(([, pts], i) => (i ? pts.slice(1) : pts)).map(([u, v]) => new THREE.Vector3(u, v, 0)));
-    const z0 = card.keys[0][2], z1 = card.keys[card.keys.length - 1][2];
-    const pt = all.getPointAt(Math.max(0, Math.min(1, (poseAt(now).z - z0) / (z1 - z0))));
-    const [a, b] = P(pt.x, pt.y);
+    x.font = "800 22px system-ui, sans-serif";
+    x.fillStyle = "#0e2347";
+    for (const [t, a, b] of card.labels) { const [u, v] = P(a, b); x.fillText(t, Math.max(20, Math.min(u, w - 20 - x.measureText(t).width)), v); }
+    // The dot: where the skater is now.
+    const at = poseAt(now);
+    const [u, v] = P(at.x, at.z);
     x.fillStyle = "#f4c04e";
     x.strokeStyle = "#0e2347";
     x.lineWidth = 4;
     x.beginPath();
-    x.arc(a, b, 16, 0, Math.PI * 2);
+    x.arc(u, v, 14, 0, Math.PI * 2);
     x.fill();
     x.stroke();
   };

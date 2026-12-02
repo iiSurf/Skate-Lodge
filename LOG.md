@@ -1628,3 +1628,45 @@ Found and fixed on the phone: "Loading…" hid before the who-may-see check fini
 Not verified: turning the camera with a finger, Reduce Motion on a phone, ticking drills, opening it from the homework link on a screen, a real phone. The card is not checked by a coach: the owner is to ask a coach.
 
 The owner suggested, for later, growing a library of every skill from skaters' own filmed examples, with an "Is this inaccurate? Send a better example" button on each card. Recorded under Open questions with the agent's notes: examples wait for a coach's yes (not fixed on the spot), only skeleton points are sent, and who may send is still open. Nothing built.
+
+## 2026-12-01 (Tuesday, night): twelve more skill cards
+
+The owner asked for "as many skill cards as we can before moving on to the outfit editor".
+
+### Plan
+
+Turn the waltz jump's card into a general format, then write cards for the skills a Pre-Free Skate skater meets now and next. Each card is a fixed file of our own words with nothing from a skater in it, so "What could a stranger do with this?" has the same answer as the waltz jump's card: nothing new reaches the server. The skill id is taken only if it matches a known skill exactly. The new page that draws every card at once (`tools/demo/cards.html`) is served only by the local dev server, never by the site.
+
+### What changed
+
+- **Format:** `js/skill/cards.js` describes a card by moments (pose, place on the ice, facing, height), steps (edge, foot, cue, callout), the path on the ice by kind (outside, inside, flat, air, toe pick), right and wrong, and drills. `js/skill/poses.js` holds the hand-set poses, any of which can be turned onto the other foot.
+- **The page:** `js/skill.js` follows the skater across the ice, draws the path in 3-D and from above, glows both blades when both are on the ice, counts turns for jumps and spins, and can show the right-and-wrong pictures from the front.
+- **Thirteen cards:**
+  - Basic 1: two-foot glide, dip, two-foot hop.
+  - Basic 2: forward one-foot glides.
+  - Basic 3: forward stroking.
+  - Pre-Free Skate: waltz jump, one-foot upright spin, forward inside open mohawk.
+  - Free Skate 1: toe loop, half flip, backward outside three-turn.
+  - Free Skate 2: Salchow, spiral.
+  - All are marked not checked by a coach.
+
+### Found and fixed
+
+- In the first render, "arms in" lifted the hands beside the head. Now the forearms fold across in front of the chest.
+- In the right-and-wrong pictures, a card that named a view printed the CSS class name in the caption ("sk-ok Arms in, tall") and lost the view. This also affected the waltz jump's back-view pair. The view is now read by name.
+- The spin's "arms wide" picture was drawn from the side, which hid the arms. Both spin pictures are now drawn from the front.
+
+### Verified
+
+- Every card's steps rendered on the local page and looked at.
+- On the simulated iPhone, as the testing project's owner, the spin card works:
+  - the note;
+  - Enter with the left forward outside edge;
+  - Play into Spin with "Left back inside edge, near the front of the blade", "1 turn" and the small circle traced under the blade;
+  - right and wrong from the front with the right captions.
+- `npm test`: 150 pass.
+
+### Not verified
+
+- The other new cards were not played on the phone, only rendered as stills.
+- The poses and words are set by hand from how each skill is taught, and no coach has checked them. They show only to the owner and coaches until one does.
