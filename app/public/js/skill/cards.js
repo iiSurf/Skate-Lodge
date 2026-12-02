@@ -483,6 +483,11 @@ export const CARDS = {
   },
 };
 
+import { MORE } from "./cards-more.js";
+import { FREE, SAME } from "./cards-free.js";
+Object.assign(CARDS, MORE, FREE);
+for (const [id, same] of Object.entries(SAME)) CARDS[id] = CARDS[same];
+
 /* Only an exact known card id, from after # in the address. */
 export function cardFromHash(hash) {
   const m = /^#id=([a-z0-9.-]{3,80})$/.exec(String(hash || ""));

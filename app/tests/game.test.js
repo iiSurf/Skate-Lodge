@@ -141,10 +141,23 @@ test("skill cards: each is a real skill, only an exact id is taken from the addr
   for (const f of ["lts-basic", "lts-freeskate", "lts-adult"]) {
     for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${f}.json`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.add(s.id);
   }
+  // Pose names, read from the files (they load three.js, which needs a browser): `name: {` at the start of a line.
+  const names = new Set(["skater", "poses"].flatMap((f) => [...readFileSync(new URL(`../public/js/skill/${f}.js`, import.meta.url), "utf8").matchAll(/^\s+([a-zA-Z]+): \{/gm)].map((m) => m[1])));
+  const hasPose = (p) => typeof p !== "string" || names.has(p.replace(/~$/, ""));
   for (const [id, c] of Object.entries(CARDS)) {
     assert.ok(ids.has(id), id);
     assert.ok(c.steps.every((s) => [null, "out", "in"].includes(s[2])), id);
     assert.ok(c.checked === null || (c.checked.by && c.checked.on), `${id}: who checked it, and when`);
+    for (const k of c.keys) assert.ok(hasPose(k[1]) && hasPose((k[1] || {}).from || "stand"), `${id}: pose ${JSON.stringify(k[1])}`);
+    for (const s of c.steps) {
+      // What the step names at the top matches the edge and foot it lights.
+      const named = s[4].toLowerCase().split(",")[0];
+      const edge = /outside edge/.test(named) ? "out" : /inside edge/.test(named) ? "in" : null;
+      if (edge) assert.equal(s[2], edge, `${id}: ${s[1]} names ${s[4]}`);
+      const foot = /^left/.test(named) ? "l" : /^right/.test(named) ? "r" : null;
+      if (foot && s[3] && s[3] !== "lr") assert.equal(s[3], foot, `${id}: ${s[1]} foot`);
+    }
+    for (const m of c.mistakes || []) for (const pic of [m[2], m[3]]) assert.ok(hasPose(pic[1].from || "stand"), `${id}: picture pose`);
   }
   assert.equal(cardFromHash("#id=pre-free-skate.waltz-jump"), "pre-free-skate.waltz-jump");
   for (const bad of ["#id=nope", "#id=<b>", "#id=pre-free-skate.waltz-jump&x", "", "#id=__proto__", "#id=constructor"]) assert.equal(cardFromHash(bad), null, bad);

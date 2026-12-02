@@ -184,8 +184,12 @@ function words(st) {
     $("cue-h").textContent = st[1];
     $("cue").textContent = st[5];
     for (const b of $("steps").children) {
-      if (b.dataset.t === String(st[0])) b.setAttribute("aria-current", "step");
-      else b.removeAttribute("aria-current");
+      if (b.dataset.t === String(st[0])) {
+        b.setAttribute("aria-current", "step");
+        // A long sequence scrolls its step bar sideways: keep the current step in view without moving the page.
+        const bar = $("steps");
+        if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
+      } else b.removeAttribute("aria-current");
     }
   }
   dot();

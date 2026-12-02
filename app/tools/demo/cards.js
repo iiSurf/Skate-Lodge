@@ -17,7 +17,9 @@ function at(card, t) {
 const gl = document.createElement("canvas"); gl.width = 440; gl.height = 520;
 const r = new THREE.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: true });
 Object.assign(document.body.style, { margin: "0", font: "14px system-ui", background: "#e6edf4", color: "#0e2347" });
-for (const [id, card] of Object.entries(CARDS)) {
+// ?only=basic-4 draws only the cards whose id contains it (one tall page of every card is too big to capture).
+const only = new URLSearchParams(location.search).get("only") || "";
+for (const [id, card] of Object.entries(CARDS).filter(([k]) => k.includes(only))) {
   const h = document.createElement("h2"); h.textContent = `${card.name} (${id})`; Object.assign(h.style, { margin: "10px 12px 4px", fontSize: "16px" }); document.body.append(h);
   const row = document.createElement("div"); Object.assign(row.style, { display: "flex", gap: "6px", padding: "0 12px" }); document.body.append(row);
   for (const st of card.steps) {

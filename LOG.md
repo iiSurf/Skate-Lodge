@@ -1709,3 +1709,68 @@ The owner asked for more cards ("More cards"). The plan, and the answer to "What
   - the backspin's entry from a two-foot spin;
   - the half Lutz's landing (on the right toe pick, then the left foot, as for the half flip).
 - All of it is for a coach to check.
+
+## 2026-12-01 (Tuesday, night): a card for every skill (124)
+
+The owner asked to finish every card before the outfit editor ("Lets finish all of the cards..."), stopping early only at 90% of the five-hour usage limit. All 124 skills in the Basic, Pre-Free Skate, Free Skate 1–6 and Adult lists now have a card. Usage was at 36% when the cards were done.
+
+### Plan
+
+The same as the last two batches: fixed files we write, so nothing new reaches the server. To make 99 more cards possible, they are built from five recipes in `js/skill/cards-more.js`:
+
+- `chain`: a list of moves;
+- `jump`;
+- `spin`;
+- `edges`: half circles along a line;
+- `xovers`: crossover sets on a circle.
+
+`js/skill/cards-free.js` adds a recipe for three-turns on a circle and holds the Pre-Free Skate, Free Skate and Adult cards. Adult skills that are the same as a Basic skill share its card (26 of them, plus Basic 4's backward one-foot glides, which is Basic 3's).
+
+### What changed
+
+- **New poses:**
+  - sitting on the ice and kneeling;
+  - march;
+  - forward and backward swizzles and wiggles;
+  - snowplows;
+  - half swizzle pumps;
+  - lunge;
+  - backward push;
+  - T-stop;
+  - sit, camel, layback and backspin;
+  - split and stag;
+  - chassé.
+- **Long step bars:** a sequence with up to 10 steps scrolls its step bar sideways and keeps the current step in view, instead of squashing the labels.
+- **Check page:** `/__demo/cards?only=basic-4` draws only the matching cards. The page with every card was too tall to capture.
+- **New tests:**
+  - every pose a card names exists;
+  - every step lights the same edge and foot its label names.
+- **The mazurka:** written after all. Its takeoff and landing are from memory (see below).
+
+### Found and fixed
+
+- The forward consecutive edges and alternating spirals curved the wrong way for the edges their cues named.
+- Jumps without a toe pick named an edge at take-off but lit none.
+- Several feet and edges were marked wrongly: the side toe hop's toe pick, scooter pushes, the snowplow stops, and the mazurka and split-jump landings.
+- A crossover card with two sets in one direction labelled its steps "Glide (counterclockwise)". The direction is now named only when it changes.
+
+### Verified
+
+- Every level's cards rendered on the check page and looked at: Basic 1–6, Pre-Free Skate, Free Skate 1–6, and the Adult levels' own cards.
+- On the simulated iPhone, the 10-step crossover-into-mohawk sequence scrolls its step bar.
+- `npm test`: 150 pass.
+
+### Not verified
+
+- Most new cards were not played on a phone.
+- **From memory, not checked:**
+  - the mazurka;
+  - the side toe hop;
+  - the five-step mohawk;
+  - backward and forward power three-turns;
+  - the backward outside pivot;
+  - the backspin entries;
+  - the back outside to forward outside transition;
+  - the crossover-mohawk sequence;
+  - which Basic card stands for the Adult levels' "forward skating" (march) and "backward skating" (wiggles).
+- Every card is for a coach to check before skaters see it.

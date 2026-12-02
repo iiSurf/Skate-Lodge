@@ -76,6 +76,45 @@ const BASE = {
   // A hockey stop: knees bent, both blades turned across the line of travel, hips low, leaning back from the skid.
   hockey: { root: { y: -0.13 }, torso: [0.15, -0.35], head: [0, -0.6], ...armsOut, lth: [-0.55, 0, 0.1], lshn: [1.0], lft: [-0.4], rth: [-0.55, 0, -0.1], rshn: [1.0], rft: [-0.4] },
   // A backward inside pivot: the left toe pick in the ice at the centre, the right knee bent, skating round it.
+  // Sitting on the ice, legs out in front, hands beside the hips.
+  sitIce: { root: { y: -0.78 }, torso: [-0.15], head: [0.1], lua: [0.5, 0, 0.35], lfa: [-0.2], rua: [0.5, 0, -0.35], rfa: [-0.2], lth: [-1.45, 0, 0.12], lshn: [0.35], lft: [0.2], rth: [-1.45, 0, -0.12], rshn: [0.35], rft: [0.2] },
+  // Getting up: on the right knee, left foot flat in front, hands on the left knee.
+  kneel: { root: { y: -0.48 }, torso: [0.35], head: [-0.2], lua: [-0.9, 0, 0.15], lfa: [-0.4], rua: [-0.9, 0, -0.15], rfa: [-0.4], lth: [-1.4, 0, 0.1], lshn: [1.5], lft: [-0.1], rth: [0.05, 0, -0.08], rshn: [1.55], rft: [0.6] },
+  // Marching: the right knee lifted, standing on the left.
+  march: { root: { y: -0.02 }, torso: [0.1], head: [-0.05], ...armsFront, lth: [-0.05, 0, 0.03], lshn: [0.15], lft: [-0.05], rth: [-0.75, 0, -0.03], rshn: [1.0], rft: [0.25] },
+  // Swizzles: heels together, toes out, knees bent, then feet apart.
+  swizzleOut: { root: { y: -0.1 }, torso: [0.18], head: [-0.1], ...armsFront, lth: [-0.35, 0.45, 0.36], lshn: [0.8], lft: [-0.3], rth: [-0.35, -0.45, -0.36], rshn: [0.75], rft: [-0.3] },
+  swizzleIn: { root: { y: -0.02 }, torso: [0.1], head: [-0.05], ...armsFront, lth: [-0.15, -0.3, 0.02], lshn: [0.3], lft: [-0.15], rth: [-0.15, 0.3, -0.02], rshn: [0.3], rft: [-0.15] },
+  // Backward swizzles: toes together, heels apart.
+  bSwizzleOut: { root: { y: -0.1 }, torso: [0.2], head: [-0.1], ...armsFront, lth: [-0.35, -0.45, 0.36], lshn: [0.8], lft: [-0.3], rth: [-0.35, 0.45, -0.36], rshn: [0.75], rft: [-0.3] },
+  // Backward wiggles: both heels swung to one side, hips twisting.
+  wiggle: { root: { y: -0.05 }, torso: [0.2, -0.2], head: [-0.1, 0.15], ...armsFront, lth: [-0.25, 0.35, 0.04], lshn: [0.55], lft: [-0.25], rth: [-0.25, 0.35, -0.04], rshn: [0.55], rft: [-0.25] },
+  // Snowplow stop on both feet: feet apart, toes in, knees bent, pushing the heels out.
+  snowplow: { root: { y: -0.12 }, torso: [0.25], head: [-0.1], ...armsFront, lth: [-0.45, -0.4, 0.22], lshn: [0.9], lft: [-0.35], rth: [-0.45, 0.4, -0.22], rshn: [0.9], rft: [-0.35] },
+  // Half swizzle pump: gliding on the left, the right pressing out and back in.
+  pumpR: { root: { y: -0.08 }, torso: [0.2], head: [-0.1], ...armsOut, lth: [-0.35, 0, 0.03], lshn: [0.75], lft: [-0.3], rth: [-0.3, -0.45, -0.28], rshn: [0.7], rft: [-0.3] },
+  // Backward snowplow: knees bent, the right toe turned out, heel pressing into the ice.
+  bSnowplow: { root: { y: -0.12 }, torso: [0.3], head: [-0.1], ...armsFront, lth: [-0.4, 0, 0.06], lshn: [0.85], lft: [-0.35], rth: [-0.2, -0.7, -0.25], rshn: [0.8], rft: [-0.45] },
+  // A forward lunge: deep on the left, the right leg stretched back along the ice.
+  lunge: { root: { y: -0.45 }, torso: [0.15], head: [-0.1], ...armsOut, lth: [-1.1, 0, 0.06], lshn: [1.75], lft: [-0.55], rth: [1.05, 0, -0.06], rshn: [0.1], rft: [0.75] },
+  // Backward stroking: bent on the right, the left pushing out in front and to the side.
+  bkPush: { root: { y: -0.1 }, torso: [0.25], head: [-0.05, 0.2], ...armsOut, rth: [-0.45], rshn: [0.95], rft: [-0.35], lth: [-0.55, 0, 0.45], lshn: [0.05], lft: [0.2] },
+  // A T-stop: on the right, knee bent, the left foot behind, turned across and dragging.
+  tStop: { root: { y: -0.08 }, torso: [0.12], head: [0], ...armsFront, rth: [-0.3], rshn: [0.75], rft: [-0.3], lth: [0.35, 1.25, 0.08], lshn: [0.25], lft: [0] },
+  // A sit spin: down low on the left, the right leg straight out in front, arms forward.
+  sit: { root: { y: -0.42 }, torso: [0.7], head: [-0.6], lua: [-1.3, 0, 0.35], lfa: [-0.1], rua: [-1.3, 0, -0.35], rfa: [-0.1], lth: [-1.35, 0, 0.08], lshn: [2.1], lft: [-0.7], rth: [-1.45, 0, -0.08], rshn: [0.05], rft: [0.2] },
+  // A camel: like the spiral, chest and free leg level, arms wide.
+  camel: { root: { y: -0.04 }, torso: [1.45], head: [-1.2], lua: [-0.2, 0, 1.45], lfa: [-0.1], rua: [-0.2, 0, -1.45], rfa: [-0.1], lth: [-0.05, 0, 0.02], lshn: [0.2], lft: [-0.1], rth: [1.55, 0, -0.06], rshn: [0.0], rft: [0.6] },
+  // A layback: head and shoulders back, the free leg bent behind, arms up.
+  layback: { root: { y: -0.02 }, torso: [-0.75, 0, 0], head: [-0.4], lua: [-2.6, 0, 0.35], lfa: [-0.3], rua: [-2.6, 0, -0.35], rfa: [-0.3], lth: [0.05, 0, 0.02], lshn: [0.25], lft: [0], rth: [0.7, 0, -0.45], rshn: [1.3], rft: [0.5] },
+  // A split jump in the air: legs split front and back, arms out.
+  splitAir: { root: { y: 0 }, torso: [0.15], head: [0], lua: [-0.4, 0, 1.3], lfa: [-0.1], rua: [-0.4, 0, -1.3], rfa: [-0.1], lth: [-1.4, 0, 0.04], lshn: [0.0], lft: [0.5], rth: [1.35, 0, -0.04], rshn: [0.0], rft: [0.5] },
+  // A stag jump in the air: the front knee bent, back leg straight.
+  stagAir: { root: { y: 0 }, torso: [0.15], head: [0], lua: [-0.4, 0, 1.3], lfa: [-0.1], rua: [-0.4, 0, -1.3], rfa: [-0.1], lth: [-1.3, 0, 0.04], lshn: [1.5], lft: [0.4], rth: [1.25, 0, -0.04], rshn: [0.0], rft: [0.5] },
+  // A chassé: on the left, the right foot lifted just beside it.
+  chasse: { root: { y: -0.05 }, torso: [0.12], head: [0, 0.2], ...armsOut, lth: [-0.25, 0, 0.02], lshn: [0.5], lft: [-0.2], rth: [-0.1, 0, -0.05], rshn: [0.35], rft: [0.3] },
+  // A backward spin: on the right, tall, the left leg crossed in front of the right shin.
+  backspinX: { root: { y: 0 }, torso: [0.02], head: [0], ...armsIn, rth: [0, 0, 0], rshn: [0.05], rft: [0.05], lth: [-0.3, 0, -0.18], lshn: [0.65], lft: [0.45] },
   pivot: { root: { y: -0.16 }, torso: [0.35, 0.2], head: [0, 0.4], ...armsOut, lth: [-0.05, 0, 0.55], lshn: [0.1], lft: [0.85], rth: [-0.45], rshn: [1.05], rft: [-0.35] },
 };
 
