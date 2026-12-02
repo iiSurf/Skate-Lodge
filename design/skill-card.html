@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill card: a drawing</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root { --navy: #0e2347; --navy-2: #2c4466; --mute: #51677f; --line: #c9d8e4; --line-soft: #dbe7f0; --floor: #f5f8fb; --blue: #2a7fc1; --blue-soft: #e1effa; --coral: #c8402f; --coral-soft: #fbe5e1; --gold: #f4c04e; --gold-soft: #fbf0d6; --gold-text: #8a5a00; --green: #1f7a4f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6edf4; color: var(--navy); font: 17px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .intro { max-width: 1180px; margin: 0 auto; padding: 26px 20px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; }
+  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; max-width: 92ch; }
+  .row { max-width: 1180px; margin: 0 auto; padding: 18px 20px 26px; display: flex; flex-wrap: wrap; gap: 26px; }
+  .shot { width: 360px; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; }
+  .phone { width: 360px; height: 760px; border-radius: 40px; background: var(--floor); border: 10px solid #1b2433; overflow: hidden; position: relative; }
+  .band { background: var(--navy); color: #fff; padding: 18px 16px 12px; }
+  .band small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #c8d6e6; }
+  .band h2 { margin: 4px 0 0; font-size: 22px; }
+  .band .sub { font-size: 13px; color: #c8d6e6; }
+  .pad { padding: 10px 12px; display: grid; gap: 10px; }
+  .card { background: #fff; border: 2px solid var(--line-soft); border-radius: 14px; padding: 10px 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .note { font-size: 13px; color: var(--mute); margin: 0; }
+  .tabs { display: flex; gap: 6px; overflow: hidden; }
+  .tab { font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 999px; border: 2px solid var(--line); white-space: nowrap; }
+  .tab.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .stage { position: relative; background: #f4f8fc; border-radius: 14px; overflow: hidden; border: 2px solid var(--line-soft); }
+  .stage canvas { display: block; width: 100%; }
+  .callout { position: absolute; font-size: 12px; font-weight: 800; background: var(--gold); color: var(--navy); border-radius: 8px; padding: 2px 7px; }
+  .edgechip { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 9px; background: var(--blue-soft); color: #1d659f; border: 2px solid var(--blue); }
+  .turnchip { position: absolute; right: 8px; top: 8px; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 9px; background: #fff; border: 2px solid var(--line); }
+  .steps { display: flex; gap: 4px; }
+  .steps span { flex: 1; text-align: center; font-size: 11px; font-weight: 800; color: var(--mute); border-top: 4px solid var(--line); padding-top: 4px; }
+  .steps span.on { color: var(--navy); border-color: var(--navy); }
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  .play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--navy); color: #fff; font-size: 16px; flex: none; cursor: pointer; }
+  .ctrl input { flex: 1; accent-color: var(--navy); }
+  .speed { font-size: 12px; font-weight: 800; border: 2px solid var(--line); border-radius: 8px; padding: 3px 6px; background: #fff; }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .why div { border-radius: 12px; padding: 6px; text-align: center; font-size: 12px; font-weight: 800; }
+  .ok { background: #e3f2ea; color: var(--green); }
+  .bad { background: var(--coral-soft); color: var(--coral); }
+  .why canvas { width: 100%; display: block; border-radius: 8px; background: #fff; }
+  .rink { width: 100%; display: block; border-radius: 14px; background: #eef5fb; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--navy-2); }
+  .legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .vid { position: relative; border-radius: 12px; overflow: hidden; background: #26364f; aspect-ratio: 3/4; }
+  .vid canvas { width: 100%; height: 100%; display: block; }
+  .vid b { position: absolute; left: 6px; bottom: 6px; font-size: 11px; color: #fff; background: #0008; border-radius: 6px; padding: 1px 6px; }
+  .frames { display: flex; gap: 6px; }
+  .frames span { flex: 1; text-align: center; font-size: 12px; font-weight: 800; border: 2px solid var(--line); border-radius: 10px; padding: 6px 0; background: #fff; }
+  .drill { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+  .drill:first-of-type { border-top: 0; }
+  .tick { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); flex: none; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; }
+  .tick.done { background: var(--green); border-color: var(--green); }
+  .tick.now { border-color: var(--navy); color: var(--navy); }
+  .drill div { flex: 1; font-size: 14px; font-weight: 700; }
+  .drill div span { display: block; font-weight: 400; font-size: 12px; color: var(--mute); }
+  .pill { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
+  .p-coach { background: var(--blue-soft); color: #1d659f; }
+  .p-hw { background: var(--gold-soft); color: var(--gold-text); }
+  .btn { text-align: center; border-radius: 12px; padding: 10px; font-weight: 800; background: var(--navy); color: #fff; font-size: 14px; }
+  .btn.plain { background: #fff; color: var(--navy); border: 2px solid var(--line); }
+  .btns { display: flex; gap: 8px; }
+  .btns .btn { flex: 1; }
+  .tools { display: flex; gap: 6px; align-items: center; }
+  .tools span { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); }
+  .tools span.on { box-shadow: 0 0 0 3px var(--navy); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Skill card: a drawing</h1>
+  <p>A drawing, not the app. Names are made up. A coach's homework opens the skill's card: the skater (dressed as on the profile) doing the skill, with a slider and play/pause; the edge traced on the ice from above; the coach's own video beside the skater; the coach's marker drawing; and drills that build to it. Open this page in a browser: the first screen plays, and its slider scrubs the jump. The first skill is the waltz jump.</p>
+</div>
+
+<div class="row">
+  <div class="shot">
+    <p class="label">1 · The skill, step by step</p>
+    <div class="phone">
+      <div class="band"><small>SKATE LODGE · HOMEWORK FROM COACH_CORA</small><h2>Waltz jump</h2><div class="sub">Pre-Free Skate · land 3 of 5 this week</div></div>
+      <div class="pad">
+        <div class="tabs"><span class="tab on">The skill</span><span class="tab">On the ice</span><span class="tab">Coach's video</span><span class="tab">Drills</span></div>
+        <div class="stage">
+          <canvas id="live" width="640" height="600"></canvas>
+          <span class="edgechip" id="edgechip">Left forward outside edge</span>
+          <span class="turnchip" id="turnchip">0 turns</span>
+          <span class="callout" id="callout" style="left:56%;top:58%">Knee bent</span>
+        </div>
+        <div class="steps" id="steps"><span class="on">Glide in</span><span>Take off</span><span>In the air</span><span>Land</span></div>
+        <div class="ctrl"><button class="play" id="play" aria-label="Play">▶</button><input type="range" id="scrub" min="0" max="1000" value="120" aria-label="Scrub through the jump"><span class="speed" id="speed">½×</span></div>
+        <div class="card"><h3 id="cue-h">Glide in</h3><p class="note" id="cue">On a left forward outside edge, knee bent, arms back, eyes up. Turn the camera with a finger to see it from any side.</p></div>
+      </div>
+    </div>
+    <p class="caption">The edge in use glows on the blade (blue outside, coral inside) and is named at the top. Drag the slider to go back and forth; ½× and ¼× for slow motion.</p>
+  </div>
+
+  <div class="shot">
+    <p class="label">2 · Right and wrong, side by side</p>
+    <div class="phone">
+      <div class="band"><small>SKATE LODGE</small><h2>Waltz jump</h2><div class="sub">Common mistakes</div></div>
+      <div class="pad">
+        <div class="tabs"><span class="tab on">The skill</span><span class="tab">On the ice</span><span class="tab">Coach's video</span><span class="tab">Drills</span></div>
+        <div class="card"><h3>Up first, then turn</h3>
+          <div class="why"><div class="ok"><canvas id="ok" width="300" height="360"></canvas>✓ Square, up first</div><div class="bad"><canvas id="bad" width="300" height="360"></canvas>✕ Turned early</div></div>
+          <p class="note" style="margin-top:8px">Jump straight up off the edge before the body turns. Turning early pulls you off the edge and short of the half turn.</p></div>
+        <div class="card"><h3>Land on a bent knee</h3>
+          <div class="why"><div class="ok"><canvas id="ok2" width="300" height="360"></canvas>✓ Knee bent, free leg back</div><div class="bad"><canvas id="bad2" width="300" height="360"></canvas>✕ Stiff knee</div></div></div>
+      </div>
+    </div>
+    <p class="caption">Each mistake is shown, not just named. Tips and mistakes are checked by a coach before skaters see them.</p>
+  </div>
+
+  <div class="shot">
+    <p class="label">3 · On the ice, from above</p>
+    <div class="phone">
+      <div class="band"><small>SKATE LODGE</small><h2>Waltz jump</h2><div class="sub">The path on the ice</div></div>
+      <div class="pad">
+        <div class="tabs"><span class="tab">The skill</span><span class="tab on">On the ice</span><span class="tab">Coach's video</span><span class="tab">Drills</span></div>
+        <canvas class="rink" id="trace" width="640" height="760"></canvas>
+        <div class="legend"><span><i style="background:#2a7fc1"></i>Outside edge</span><span><i style="background:#c8402f"></i>Inside edge</span><span><i style="background:repeating-linear-gradient(90deg,#51677f 0 4px,transparent 4px 8px)"></i>In the air</span></div>
+        <div class="ctrl"><button class="play" aria-label="Play">▶</button><input type="range" value="430" min="0" max="1000" aria-label="Scrub"></div>
+        <p class="note">The dot moves with the slider, in step with the skater on the first tab.</p>
+      </div>
+    </div>
+    <p class="caption">Like a coach's tracing: which foot, which edge, where it takes off and lands, from overhead.</p>
+  </div>
+</div>
+
+<div class="row">
+  <div class="shot">
+    <p class="label">4 · The coach's video beside the skater</p>
+    <div class="phone">
+      <div class="band"><small>SKATE LODGE</small><h2>Waltz jump</h2><div class="sub">Shown by coach_cora</div></div>
+      <div class="pad">
+        <div class="tabs"><span class="tab">The skill</span><span class="tab">On the ice</span><span class="tab on">Coach's video</span><span class="tab">Drills</span></div>
+        <div class="split">
+          <div class="vid"><canvas id="coachvid" width="300" height="400"></canvas><b>coach_cora's video</b></div>
+          <div class="vid" style="background:#f4f8fc"><canvas id="mirror" width="300" height="400"></canvas><b>The skater, from it</b></div>
+        </div>
+        <div class="ctrl"><button class="play" aria-label="Play">▶</button><input type="range" value="300" min="0" max="1000" aria-label="Scrub"><span class="speed">¼×</span></div>
+        <div class="frames"><span>◀ Frame</span><span>Frame ▶</span><span>Loop</span></div>
+        <p class="note">One slider moves both. The skater on the right is made from the coach's own jump, filmed in Jump Lab; turn it to see what the camera couldn't. Only coach_cora's own students see this video.</p>
+      </div>
+    </div>
+    <p class="caption">The video is a stand-in here (a silhouette). Never shown to anyone but the coach's linked students.</p>
+  </div>
+
+  <div class="shot">
+    <p class="label">5 · The coach's marker drawing</p>
+    <div class="phone">
+      <div class="band"><small>SKATE LODGE</small><h2>Waltz jump</h2><div class="sub">Drawn by coach_cora · Thursday</div></div>
+      <div class="pad">
+        <div class="tabs"><span class="tab">The skill</span><span class="tab on">On the ice</span><span class="tab">Coach's video</span><span class="tab">Drills</span></div>
+        <canvas class="rink" id="marker" width="640" height="700"></canvas>
+        <div class="tools"><span style="background:#2a7fc1" class="on"></span><span style="background:#c8402f"></span><span style="background:#0e2347"></span><span style="background:#fff"></span></div>
+        <p class="note">Coach's pens: blue for an outside edge, coral for an inside edge, navy for notes; undo and clear.</p>
+        <p class="note">Like a marker on the ice. Only coach_cora's student sees it; kept in the club's history; ⋯ to report.</p>
+      </div>
+    </div>
+    <p class="caption">The coach draws over the same overhead rink; the student sees it under "On the ice".</p>
+  </div>
+
+  <div class="shot">
+    <p class="label">6 · Drills that build to it</p>
+    <div class="phone">
+      <div class="band"><small>SKATE LODGE</small><h2>Waltz jump</h2><div class="sub">Build it in 5 steps</div></div>
+      <div class="pad">
+        <div class="tabs"><span class="tab">The skill</span><span class="tab">On the ice</span><span class="tab">Coach's video</span><span class="tab on">Drills</span></div>
+        <div class="card">
+          <div class="drill"><span class="tick done">✓</span><div>Off-ice step-up, hold it<span>Two seconds on the left, arms forward</span></div><span class="pill p-coach">Off ice</span></div>
+          <div class="drill"><span class="tick done">✓</span><div>Two-foot hop, half turn<span>On the floor, land facing back</span></div><span class="pill p-coach">Off ice</span></div>
+          <div class="drill"><span class="tick now">3</span><div>Forward outside edge glides<span>Left foot, knee bent, 3 times each way</span></div><span class="pill p-hw">Tonight</span></div>
+          <div class="drill"><span class="tick"></span><div>Waltz jump from a standstill<span>At the boards, hand on the rail</span></div></div>
+          <div class="drill"><span class="tick"></span><div>Waltz jump from a glide<span>The full skill · land 3 of 5</span></div></div>
+        </div>
+        <div class="btns"><div class="btn plain">Add drill 3 to tonight</div><div class="btn">Done today</div></div>
+        <p class="note">Each drill opens its own small animation. Follow your own coach: this is a picture to learn from, not coaching.</p>
+      </div>
+    </div>
+    <p class="caption">Ticked off as the skater does them; a coach can reorder or add drills for their student.</p>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from "three";
+import { skater, pose, POSES, OUTFITS } from "./skater.js";
+
+// ---------- the waltz jump as keyframes: [time, pose, position along the path (z), height] ----------
+const KEYS = [[0, "glide", -0.9, 0], [0.32, "takeoff", -0.15, 0], [0.58, "air", 0.45, 1], [0.86, "land", 1.0, 0], [1, "land", 1.25, 0]];
+const STEP = [[0, "Glide in", "Left forward outside edge", "out", "l", "On a left forward outside edge, knee bent, arms back, eyes up. Turn the camera with a finger to see it from any side.", "Knee bent"],
+  [0.25, "Take off", "Left forward outside edge", "out", "l", "Swing the right leg and both arms forward and up. Jump straight up off the edge before turning.", "Arms up"],
+  [0.45, "In the air", "In the air", null, null, "Legs open, arms out, eyes level. Half a turn, from forward to backward.", "Half a turn"],
+  [0.75, "Land", "Right back outside edge", "out", "r", "Land on the right back outside edge, knee bent, left leg back, arms out.", "Knee bent"]];
+const lerp = (a, b, t) => a + (b - a) * t;
+function poseAt(t) {
+  let i = 0;
+  while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
+  const [t0, p0, z0, h0] = KEYS[i], [t1, p1, z1, h1] = KEYS[i + 1];
+  const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+  const e = f * f * (3 - 2 * f);
+  const A = POSES[p0], B = POSES[p1], out = {};
+  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+    if (k === "root") continue;
+    const a = A[k] || [0, 0, 0], b = B[k] || [0, 0, 0];
+    out[k] = [0, 1, 2].map((j) => lerp(a[j] || 0, b[j] || 0, e));
+  }
+  const ra = A.root || {}, rb = B.root || {};
+  // In the air the height follows a smooth arc, not straight lines between poses.
+  const air = t > 0.32 && t < 0.86 ? Math.sin(Math.PI * (t - 0.32) / 0.54) * 0.45 : 0;
+  out.root = { y: (t > 0.32 && t < 0.86 ? air : lerp(ra.y || 0, rb.y || 0, e)), ry: lerp(ra.ry || 0, rb.ry || 0, e) };
+  return { q: out, z: lerp(z0, z1, e) };
+}
+const stepAt = (t) => [...STEP].reverse().find((s) => t >= s[0]);
+
+// ---------- the live stage ----------
+function stage(canvas, { cam = [4.0, 1.15, 2.3], look = [0, 0.95, 0], outfit = OUTFITS[0], bg = 0xf4f8fc, trace = true } = {}) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  const s = new THREE.Scene(); s.background = new THREE.Color(bg);
+  s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.4));
+  const key = new THREE.DirectionalLight(0xfff3e6, 2.0); key.position.set(2.5, 4.5, 3.5); s.add(key);
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.25 })); ice.rotation.x = -Math.PI / 2; s.add(ice);
+  if (trace) {
+    const line = (pts, c, dashed) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0.003, z)));
+      if (!dashed) return s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 50, 0.014, 6), new THREE.MeshBasicMaterial({ color: c })));
+      for (let i = 0; i < 10; i += 2) {
+        const a = curve.getPoint(i / 10), b = curve.getPoint((i + 1) / 10);
+        s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 2, 0.01, 6), new THREE.MeshBasicMaterial({ color: 0x51677f })));
+      }
+    };
+    line([[0.12, -2.2], [0.09, -1.2], [0.07, -0.15]], 0x2a7fc1);
+    line([[0.07, -0.15], [0.0, 0.45], [-0.07, 1.0]], 0, true);
+    line([[-0.07, 1.0], [-0.1, 1.8], [-0.16, 2.6]], 0x2a7fc1);
+  }
+  const p = skater(outfit, { edges: true }); s.add(p.root);
+  const edgesOf = (side) => { const out = []; p[side + "ft"].traverse((o) => o.userData.edge && out.push(o)); return out; };
+  const E = { l: edgesOf("l"), r: edgesOf("r") };
+  const camera = new THREE.PerspectiveCamera(30, canvas.width / canvas.height, 0.05, 50);
+  camera.position.set(...cam); camera.lookAt(new THREE.Vector3(...look));
+  return (t) => {
+    const { q, z } = poseAt(t);
+    pose(p, q); p.root.position.z = z;
+    // The camera keeps the skater in the middle as they travel along the path.
+    camera.position.set(cam[0], cam[1], cam[2] + z); camera.lookAt(look[0], look[1] + (q.root.y || 0) * 0.5, look[2] + z);
+    const st = stepAt(t);
+    for (const side of ["l", "r"]) for (const m of E[side]) m.visible = st[4] === side && m.userData.edge === st[3];
+    r.render(s, camera);
+    return st;
+  };
+}
+
+const draw = stage(document.getElementById("live"));
+const scrub = document.getElementById("scrub"), play = document.getElementById("play");
+let playing = false, last = 0;
+function show(t) {
+  const st = draw(t);
+  document.getElementById("cue-h").textContent = st[1];
+  document.getElementById("cue").textContent = st[5];
+  const chip = document.getElementById("edgechip");
+  chip.textContent = st[2];
+  chip.style.display = st[3] ? "" : "none";
+  document.getElementById("turnchip").textContent = t < 0.32 ? "0 turns" : t > 0.86 ? "½ turn" : `${(Math.min(1, (t - 0.32) / 0.54) * 0.5).toFixed(1).replace(".0", "")} turn`;
+  document.getElementById("callout").textContent = st[6];
+  [...document.getElementById("steps").children].forEach((x, i) => x.classList.toggle("on", STEP[i] === st));
+}
+scrub.addEventListener("input", () => show(scrub.value / 1000));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+play.addEventListener("click", () => {
+  playing = !playing && !reduce;
+  play.textContent = playing ? "❚❚" : "▶";
+  if (playing) { last = performance.now(); requestAnimationFrame(tick); }
+});
+function tick(now) {
+  if (!playing) return;
+  scrub.value = (+scrub.value + (now - last) * 0.12) % 1000;
+  last = now;
+  show(scrub.value / 1000);
+  requestAnimationFrame(tick);
+}
+show(scrub.value / 1000);
+
+// ---------- right and wrong ----------
+function still(id, q, { spin = Math.PI / 2, cam = [2.8, 1.2, 0.0], look = [0, 0.9, 0], tint } = {}) {
+  const c = document.getElementById(id);
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true });
+  const s = new THREE.Scene(); s.background = new THREE.Color(0xffffff);
+  s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2, 4, 3); s.add(key);
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshStandardMaterial({ color: 0xeaf4fb })); ice.rotation.x = -Math.PI / 2; s.add(ice);
+  const p = skater(OUTFITS[0]); pose(p, q); p.root.rotation.y = spin + ((q.root && q.root.ry) || 0); s.add(p.root);
+  const cam_ = new THREE.PerspectiveCamera(30, c.width / c.height, 0.05, 50); cam_.position.set(...cam); cam_.lookAt(...look);
+  r.render(s, cam_);
+}
+const take = POSES.takeoff;
+still("ok", { ...take, root: { y: 0.12 } }, { spin: 0, cam: [3.9, 1.1, 0.4], look: [0, 0.85, 0] });
+still("bad", { ...take, torso: [0.1, 0.9, 0.15], head: [0, 0.7], root: { y: 0.05 } }, { spin: 0, cam: [3.9, 1.1, 0.4], look: [0, 0.85, 0] });
+still("ok2", POSES.land, { spin: 0, cam: [3.9, 1.05, -0.6], look: [0, 0.8, 0] });
+still("bad2", { ...POSES.land, root: { y: 0.0, ry: Math.PI }, rth: [-0.05], rshn: [0.05], torso: [-0.05, 0], lth: [0.3] }, { spin: 0, cam: [3.9, 1.05, -0.6], look: [0, 0.8, 0] });
+
+// ---------- from above: the rink, the path, a moving dot ----------
+function rinkBase(ctx, w, h) {
+  ctx.fillStyle = "#eef5fb"; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#c9d8e4"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(20, 20, w - 40, h - 40, 120); ctx.stroke();
+  ctx.strokeStyle = "#e3a19a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(20, h / 2); ctx.lineTo(w - 20, h / 2); ctx.stroke();
+  ctx.strokeStyle = "#9fc3e3"; ctx.beginPath(); ctx.arc(w / 2, h / 2, 70, 0, Math.PI * 2); ctx.stroke();
+}
+(function trace() {
+  const c = document.getElementById("trace"), x = c.getContext("2d"), w = c.width, h = c.height;
+  rinkBase(x, w, h);
+  const P = (u, v) => [w / 2 + u * 120, h - 90 - v * 120];
+  const path = (pts, col, dash) => { x.setLineDash(dash ? [14, 12] : []); x.strokeStyle = col; x.lineWidth = 9; x.lineCap = "round"; x.beginPath(); pts.forEach(([u, v], i) => { const [a, b] = P(u, v); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); };
+  const arc = (u0, v0, u1, v1, bend) => Array.from({ length: 16 }, (_, i) => { const t = i / 15; return [u0 + (u1 - u0) * t + Math.sin(Math.PI * t) * bend, v0 + (v1 - v0) * t]; });
+  path(arc(-0.6, 0, -0.2, 1.9, -0.35), "#2a7fc1");
+  path(arc(-0.2, 1.9, 0.15, 2.7, 0.05), "#51677f", true);
+  path(arc(0.15, 2.7, 0.9, 4.0, 0.35), "#2a7fc1");
+  x.setLineDash([]);
+  const lab = (t, u, v, col) => { const [a, b] = P(u, v); x.font = "800 24px sans-serif"; x.fillStyle = col; x.fillText(t, a, b); };
+  lab("L forward outside", -2.25, 0.6, "#1d659f"); lab("Take off", -1.35, 1.95, "#0e2347"); lab("½ turn in the air", 0.35, 2.45, "#51677f"); lab("Land: R back outside", -2.4, 3.55, "#1d659f");
+  const [a, b] = P(-0.05, 2.15); x.fillStyle = "#f4c04e"; x.strokeStyle = "#0e2347"; x.lineWidth = 4; x.beginPath(); x.arc(a, b, 16, 0, Math.PI * 2); x.fill(); x.stroke();
+})();
+
+// ---------- the coach's video (a stand-in silhouette) and the skater made from it ----------
+(function video() {
+  const c = document.getElementById("coachvid"), x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, "#5a6f8c"); g.addColorStop(0.55, "#33465f"); g.addColorStop(0.56, "#c9d8e4"); g.addColorStop(1, "#eef5fb");
+  x.fillStyle = g; x.fillRect(0, 0, 300, 400);
+  x.fillStyle = "#2b2b33"; x.strokeStyle = "#2b2b33"; x.lineCap = "round";
+  x.beginPath(); x.arc(150, 105, 17, 0, Math.PI * 2); x.fill();
+  x.lineWidth = 26; x.beginPath(); x.moveTo(150, 130); x.lineTo(150, 205); x.stroke();
+  x.lineWidth = 12; x.beginPath(); x.moveTo(150, 140); x.lineTo(110, 100); x.moveTo(150, 140); x.lineTo(192, 98); x.stroke();
+  x.lineWidth = 16; x.beginPath(); x.moveTo(150, 205); x.lineTo(132, 262); x.lineTo(140, 318); x.moveTo(150, 205); x.lineTo(196, 236); x.lineTo(214, 282); x.stroke();
+  x.fillStyle = "#ffffffcc"; x.font = "700 15px sans-serif"; x.fillText("stand-in", 12, 24);
+  stage(document.getElementById("mirror"), { cam: [3.2, 1.3, 1.8], look: [0, 0.95, 0], trace: false })(0.3);
+})();
+
+// ---------- the coach's marker drawing ----------
+(function marker() {
+  const c = document.getElementById("marker"), x = c.getContext("2d"), w = c.width, h = c.height;
+  rinkBase(x, w, h);
+  x.lineCap = "round"; x.lineJoin = "round";
+  const stroke = (pts, col, wd = 10) => { x.strokeStyle = col; x.lineWidth = wd; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); };
+  // hand-drawn: a curve for the edge, an X where to take off, an arrow, a circle where to land
+  const wob = (pts) => pts.map(([a, b], i) => [a + Math.sin(i * 1.7) * 3, b + Math.cos(i * 1.3) * 3]);
+  stroke(wob(Array.from({ length: 20 }, (_, i) => [190 + i * 9 + Math.sin(i / 6) * 30, 560 - i * 14])), "#2a7fc1");
+  stroke([[350, 280], [390, 320]], "#0e2347", 9); stroke([[390, 280], [350, 320]], "#0e2347", 9);
+  stroke(wob(Array.from({ length: 12 }, (_, i) => [395 + i * 8, 270 - i * 9])), "#0e2347", 7);
+  stroke([[478, 180], [470, 205]], "#0e2347", 7); stroke([[478, 180], [455, 190]], "#0e2347", 7);
+  stroke(wob(Array.from({ length: 22 }, (_, i) => [500 + Math.cos(i / 3.4) * 36, 140 + Math.sin(i / 3.4) * 26])), "#c8402f", 7);
+  x.font = "700 italic 26px sans-serif"; x.fillStyle = "#0e2347";
+  x.fillText("bend here!", 120, 600); x.fillText("UP first", 300, 360); x.fillStyle = "#c8402f"; x.fillText("land soft", 440, 110);
+})();
+document.body.dataset.done = "1";
+</script>
+</body>
+</html>
