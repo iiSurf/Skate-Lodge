@@ -133,3 +133,23 @@ test("clubs: invite links are our own site with an exact code, and the club page
   const sql = readFileSync(new URL("../supabase/migrations/0015_clubs.sql", import.meta.url), "utf8");
   assert.ok(/s\.date < today/.test(sql) && !/'rink_id'|rink_name/.test(sql.slice(sql.indexOf("function public.coach_view"), sql.indexOf("function public.give_homework"))), "the coach view never carries a rink and starts before today");
 });
+
+import { CARDS, cardFromHash } from "../public/js/skill/cards.js";
+
+test("skill cards: each is a real skill, only an exact id is taken from the address, and text goes on the page as text", () => {
+  const ids = new Set();
+  for (const f of ["lts-basic", "lts-freeskate", "lts-adult"]) {
+    for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${f}.json`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.add(s.id);
+  }
+  for (const [id, c] of Object.entries(CARDS)) {
+    assert.ok(ids.has(id), id);
+    assert.ok(c.steps.every((s) => [null, "out", "in"].includes(s[2])), id);
+    assert.ok(c.checked === null || (c.checked.by && c.checked.on), `${id}: who checked it, and when`);
+  }
+  assert.equal(cardFromHash("#id=pre-free-skate.waltz-jump"), "pre-free-skate.waltz-jump");
+  for (const bad of ["#id=nope", "#id=<b>", "#id=pre-free-skate.waltz-jump&x", "", "#id=__proto__", "#id=constructor"]) assert.equal(cardFromHash(bad), null, bad);
+  const src = readFileSync(new URL("../public/js/skill.js", import.meta.url), "utf8");
+  assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(src));
+  assert.ok(/prefers-reduced-motion/.test(src), "Reduce Motion is honoured");
+  assert.ok(!/style="/.test(readFileSync(new URL("../public/skill.html", import.meta.url), "utf8")));
+});

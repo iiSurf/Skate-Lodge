@@ -4,6 +4,7 @@
 
 import { gameCall } from "./account/auto.js";
 import { loadSkills } from "./practice/skills.js";
+import { CARDS } from "./skill/cards.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -41,7 +42,9 @@ async function start() {
     const tick = el("span", `cl-tick${h.done ? " is-done" : ""}`, h.done ? "✓" : "");
     tick.setAttribute("aria-hidden", "true");
     const t = h.target_landed ? ` · land ${h.target_landed} of ${h.target_of}` : h.target_stars ? ` · ${h.target_stars} stars` : "";
-    const words = el("span", null, `${name(h.skill)}${t}`);
+    /* A skill with a card opens it: the skater doing it, the path on the ice, and drills. */
+    const words = Object.hasOwn(CARDS, h.skill) ? el("a", "fr-link", `${name(h.skill)}${t} ›`) : el("span", null, `${name(h.skill)}${t}`);
+    if (words.tagName === "A") words.href = `/skill#id=${encodeURIComponent(h.skill)}`;
     words.append(el("small", null, `Homework from ${h.coach} · ${h.done ? `done ${wday(h.done)}` : `week of ${new Date(`${h.week}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}`));
     row.append(tick, words, el("span", "cl-xp", h.done ? "+15 XP" : "+15"));
     return row;

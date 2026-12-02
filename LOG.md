@@ -1620,3 +1620,9 @@ The owner approved downloading three.js ("Yes, download it"). Version 0.160.0 (M
 ### What could a stranger do with this?
 
 Nothing new reaches the server: the card is fixed files from our own site, the skill id is only taken if it matches a known skill exactly, drill ticks stay on the phone, and the page draws with WebGL from our own copy of three.js. The one new question is who may see an unchecked card, answered above.
+
+The waltz jump's card built (`/skill#id=pre-free-skate.waltz-jump`; `js/skill.js`, `js/skill/skater.js`, `js/skill/cards.js`, `css/skill.css`) and tried on the simulated iPhone as the testing project's owner: the "Not checked by a coach yet" note; the skater in 3-D; Glide in with "Left forward outside edge" and the blue edge under the left blade; Play through "In the air" with "Half a turn"; Land with "Right back outside edge"; right and wrong; On the ice with the path from above and the dot. Signed out (the browser pane), it shows "This card is waiting for a coach to check it". Homework for a skill with a card now links to it ("›").
+
+Found and fixed on the phone: "Loading…" hid before the who-may-see check finished (a blank page); the 3-D view took every touch so the page couldn't scroll (now vertical swipes scroll, sideways drags turn the camera); the Land step began mid-air; the line on the ice didn't run under the blades; the camera didn't rise with the jump; the right-and-wrong pictures cropped the head. Test added: each card is a real skill id, only an exact id is taken from the address, text only, Reduce Motion honoured. `npm test`: 150 pass.
+
+Not verified: turning the camera with a finger, Reduce Motion on a phone, ticking drills, opening it from the homework link on a screen, a real phone. The card is not checked by a coach: the owner is to ask a coach.

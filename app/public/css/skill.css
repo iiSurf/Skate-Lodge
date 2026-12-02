@@ -1,0 +1,36 @@
+/* Skill cards (the owner approved the drawing, 2026-12-01, design/skill-card.html). */
+.sk-unchecked { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--gold-soft); color: var(--gold-text); font-weight: 700; font-size: 0.9rem; }
+.sk-tabs { display: flex; gap: 6px; overflow-x: auto; }
+.sk-tabs button { font: inherit; font-size: 0.9rem; font-weight: 800; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--navy); white-space: nowrap; cursor: pointer; touch-action: manipulation; min-height: 40px; }
+.sk-tabs button[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.sk-stage { position: relative; border-radius: var(--r); overflow: hidden; border: 2px solid var(--line-soft); background: #f4f8fc; touch-action: pan-y; }
+.sk-stage canvas { display: block; width: 100%; height: auto; cursor: grab; }
+.sk-edge { position: absolute; left: 8px; top: 8px; font-size: 0.8rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: var(--blue-soft); color: var(--blue-deep); border: 2px solid var(--blue); }
+.sk-edge.is-in { background: var(--coral-soft); color: var(--coral); border-color: var(--coral); }
+.sk-edge:empty { display: none; }
+.sk-turns { position: absolute; right: 8px; top: 8px; font-size: 0.8rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: #fff; border: 2px solid var(--line); }
+.sk-callout { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 0.85rem; font-weight: 800; background: var(--gold-fill); color: var(--navy); border-radius: 8px; padding: 3px 9px; }
+.sk-steps { display: flex; gap: 4px; }
+.sk-steps button { flex: 1; font: inherit; font-size: 0.75rem; font-weight: 800; color: var(--mute); border: 0; border-top: 4px solid var(--line); background: none; padding: 4px 0 0; cursor: pointer; }
+.sk-steps button[aria-current="step"] { color: var(--navy); border-color: var(--navy); }
+.sk-ctrl { display: flex; align-items: center; gap: 10px; }
+.sk-play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--navy); color: #fff; font-size: 1rem; flex: none; cursor: pointer; }
+.sk-ctrl input { flex: 1; accent-color: var(--navy); }
+.sk-speed { font: inherit; font-size: 0.8rem; font-weight: 800; border: 2px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--navy); min-width: 44px; min-height: 40px; cursor: pointer; }
+.sk-why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sk-why figure { margin: 0; border-radius: 12px; padding: 6px; text-align: center; font-size: 0.8rem; font-weight: 800; }
+.sk-why canvas { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff; }
+.sk-ok { background: #e3f2ea; color: #1f7a4f; }
+.sk-bad { background: var(--coral-soft); color: var(--coral); }
+.sk-rink { width: 100%; height: auto; display: block; border-radius: var(--r); background: #eef5fb; }
+.sk-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: var(--navy-2); }
+.sk-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.sk-l-out { background: var(--blue); }
+.sk-l-in { background: var(--coral); }
+.sk-l-air { background: repeating-linear-gradient(90deg, var(--mute) 0 4px, transparent 4px 8px); }
+.sk-drill { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.sk-drill:first-child { border-top: 0; }
+.sk-drill input { width: 26px; height: 26px; accent-color: #1f7a4f; flex: none; }
+.sk-drill span { flex: 1; font-weight: 700; }
+.sk-drill small { display: block; font-weight: 400; color: var(--mute); }
+.sk-where { font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--blue-soft); color: var(--blue-deep); }

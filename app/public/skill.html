@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: skill</title>
+  <meta name="description" content="A skill, step by step: the skater, the path on the ice, and drills.">
+  <meta name="theme-color" content="#0e2347">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/skill.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/skill.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
+      <h1 id="sk-title">Skill</h1>
+      <p id="sk-sub">Step by step, from every side.</p>
+      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends">Friends</a><a href="/club">Club</a><a href="/account">Account</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="none" hidden>
+      <h2>No card for this skill yet</h2>
+      <p class="note">Cards are being made skill by skill. Follow your own coach.</p>
+    </section>
+    <section class="card stack" id="waiting" hidden>
+      <h2>This card is waiting for a coach to check it</h2>
+      <p class="note">Every card is checked by a coach before skaters see it.</p>
+    </section>
+
+    <div class="stack" id="page" hidden>
+      <p class="sk-unchecked" id="unchecked" hidden>Not checked by a coach yet. Shown to you as the owner or a coach, to check.</p>
+      <div class="sk-tabs" role="tablist" aria-label="Parts of the card">
+        <button type="button" role="tab" id="t-skill" aria-controls="p-skill" aria-selected="true">The skill</button>
+        <button type="button" role="tab" id="t-ice" aria-controls="p-ice" aria-selected="false" tabindex="-1">On the ice</button>
+        <button type="button" role="tab" id="t-video" aria-controls="p-video" aria-selected="false" tabindex="-1">Coach's video</button>
+        <button type="button" role="tab" id="t-drills" aria-controls="p-drills" aria-selected="false" tabindex="-1">Drills</button>
+      </div>
+
+      <section class="stack" id="p-skill" role="tabpanel" aria-labelledby="t-skill">
+        <div class="sk-stage">
+          <canvas id="stage" width="720" height="660" role="img" aria-label="The skater doing the skill. Drag to turn the camera."></canvas>
+          <span class="sk-edge" id="edge"></span>
+          <span class="sk-turns" id="turns"></span>
+          <span class="sk-callout" id="callout"></span>
+        </div>
+        <div class="sk-steps" id="steps"></div>
+        <div class="sk-ctrl">
+          <button type="button" class="sk-play" id="play" aria-label="Play">▶</button>
+          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Move through the skill">
+          <button type="button" class="sk-speed" id="speed" aria-label="Speed">½×</button>
+        </div>
+        <div class="card stack"><h2 id="cue-h"></h2><p class="note" id="cue" aria-live="polite"></p></div>
+        <div class="stack" id="mistakes"></div>
+      </section>
+
+      <section class="stack" id="p-ice" role="tabpanel" aria-labelledby="t-ice" hidden>
+        <canvas class="sk-rink" id="rink" width="640" height="760" role="img" aria-label="The path of the skill on the ice, from above"></canvas>
+        <div class="sk-legend"><span><i class="sk-l-out"></i>Outside edge</span><span><i class="sk-l-in"></i>Inside edge</span><span><i class="sk-l-air"></i>In the air</span></div>
+        <p class="note">The dot moves with the slider on The skill.</p>
+      </section>
+
+      <section class="card stack" id="p-video" role="tabpanel" aria-labelledby="t-video" hidden>
+        <h2>Your coach hasn't filmed this yet</h2>
+        <p class="note">When your own coach films this skill in Jump Lab, their video shows here beside the skater made from it. Only their own students see it.</p>
+      </section>
+
+      <section class="card stack" id="p-drills" role="tabpanel" aria-labelledby="t-drills" hidden>
+        <h2>Build it step by step</h2>
+        <div id="drills"></div>
+        <p class="note">Ticks stay on this phone. This is a picture to learn from, not coaching: follow your own coach.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · A picture to learn from, not coaching. Follow your own coach.</p>
+  </footer>
+</body>
+</html>
