@@ -53,6 +53,9 @@
 
     <form class="card stack" id="hw" hidden>
       <h2 id="hw-h">Homework</h2>
+      <label class="field" for="hw-level"><span>Level</span></label>
+      <select class="cl-select" id="hw-level" required></select>
+      <div class="cl-chips" id="hw-kind" role="group" aria-label="Kind of skill"></div>
       <label class="field" for="hw-skill"><span>Skill</span></label>
       <select class="cl-select" id="hw-skill" required></select>
       <div class="cl-chips" id="hw-target" role="group" aria-label="Target"></div>
@@ -70,7 +73,7 @@
       <div class="cl-chips" id="cue-picks" role="group" aria-label="Cues"></div>
       <label class="field" for="cue-own"><span>Or your own words</span></label>
       <input class="cl-input" type="text" id="cue-own" maxlength="80" autocomplete="off">
-      <p class="note" id="cue-count">Up to 3 cues of 80 characters. Kept in the club's history.</p>
+      <p class="note" id="cue-count">Pick up to 3 cues. Kept in the club's history.</p>
       <div class="cluster"><button type="submit" class="btn btn--small">Send</button></div>
       <p class="note" id="cue-msg" aria-live="polite"></p>
     </form>

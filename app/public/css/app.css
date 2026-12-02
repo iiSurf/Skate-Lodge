@@ -349,6 +349,7 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .cl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cl-chip { border: 2px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.85rem; font-weight: 700; background: #fff; color: var(--navy); cursor: pointer; touch-action: manipulation; min-height: 36px; }
 .cl-chip[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+.cl-chip:disabled { opacity: 0.4; cursor: default; }
 .cl-cue { background: var(--gold-soft); border-radius: 12px; padding: 8px 10px; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
 .cl-cue small { display: block; font-weight: 400; color: var(--gold-text); font-size: 0.75rem; }
 .cl-hw { display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--line-soft); padding-top: 8px; }

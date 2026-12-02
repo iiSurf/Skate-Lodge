@@ -155,7 +155,7 @@ async function join(code) {
   if (r?.ok) {
     $("joined-title").textContent = `You're in ${r.club}`;
     $("joined-note").textContent = r.coach
-      ? `As a skater, with ${r.coach} as your coach. They see nothing of your practice until you turn it on in your account.`
+      ? `With ${r.coach} as your coach. They see nothing of your practice until you turn it on in your account.`
       : `As ${r.role === "admin" ? "an admin" : `a ${r.role}`}.`;
   } else {
     $("joined-title").textContent = "That invite didn't work";

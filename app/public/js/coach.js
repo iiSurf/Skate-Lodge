@@ -23,12 +23,12 @@ const chip = (text, on, onClick) => {
 };
 const day = (d) => new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
-let skills = new Map(), student = null;
+let skills = new Map(), levels = [], student = null;
 const skillName = (id) => skills.get(id)?.name || id;
 
 async function start() {
   const [list, sk] = await Promise.all([gameCall("my_students"), loadSkills().catch(() => null)]);
-  if (sk) skills = sk.skills;
+  if (sk) ({ skills, levels } = sk);
   $("loading").hidden = true;
   if (!list || list.error) return ($("need").hidden = false);
   if (!list.length) return ($("none").hidden = false);
@@ -88,9 +88,34 @@ const line = (a, b) => {
 /* ---------- homework: a skill from the list, a target, a week ---------- */
 
 let target = "none", week = 0;
+/* Level first (grouped by program), then the kind (jumps, spins, other skills), then the skill: a short list each time. */
+const KINDS = [["jumps", "Jumps"], ["spins", "Spins"], ["skills", "Other skills"]];
+let kind = "jumps";
+function fillSkills() {
+  const lv = levels.find((l) => l.key === $("hw-level").value);
+  const here = (lv?.skillIds || []).map((id) => skills.get(id)).filter(Boolean);
+  const has = new Set(here.map((s) => s.cat));
+  if (!has.has(kind)) kind = KINDS.map(([k]) => k).find((k) => has.has(k)) || "jumps";
+  $("hw-kind").replaceChildren(...KINDS.filter(([k]) => has.has(k)).map(([k, t]) => chip(`${t} (${here.filter((s) => s.cat === k).length})`, kind === k, () => {
+    kind = k;
+    fillSkills();
+  })));
+  $("hw-skill").replaceChildren(new Option(lv ? "Choose a skill" : "Choose a level first", ""), ...here.filter((s) => s.cat === kind).map((s) => new Option(s.name, s.id)));
+}
 function fillHomework() {
-  const sel = $("hw-skill");
-  sel.replaceChildren(new Option("Choose a skill", ""), ...[...skills.values()].sort((a, b) => a.order - b.order).map((s) => new Option(`${s.name} (${s.level})`, s.id)));
+  const groups = new Map();
+  for (const l of levels) {
+    if (!groups.has(l.list)) groups.set(l.list, []);
+    groups.get(l.list).push(l);
+  }
+  $("hw-level").replaceChildren(new Option("Choose a level", ""), ...[...groups].map(([list, ls]) => {
+    const g = document.createElement("optgroup");
+    g.label = list;
+    g.append(...ls.map((l) => new Option(l.name, l.key)));
+    return g;
+  }));
+  $("hw-level").addEventListener("change", fillSkills);
+  fillSkills();
   const drawTarget = () => {
     $("hw-target").replaceChildren(...[["none", "No target"], ["landed", "Land some of some"], ["stars", "4 stars"]].map(([k, t]) => chip(t, target === k, () => {
       target = k;
@@ -120,13 +145,20 @@ $("hw").addEventListener("submit", async (e) => {
 /* ---------- cue cards: picks or the coach's own words, up to 3 ---------- */
 
 let picked = [];
+/* At most 3 cues: the count shows as they're picked, and once 3 are chosen the rest can't be (with your own words counting as one). */
 function fillCues() {
-  $("cue-picks").replaceChildren(...PICKS.map((p) => chip(p, picked.includes(p), () => {
-    picked = picked.includes(p) ? picked.filter((x) => x !== p) : picked.length < 3 ? [...picked, p] : picked;
-    fillCues();
-  })));
+  const own = $("cue-own").value.trim() ? 1 : 0;
+  $("cue-picks").replaceChildren(...PICKS.map((p) => {
+    const b = chip(p, picked.includes(p), () => {
+      picked = picked.includes(p) ? picked.filter((x) => x !== p) : picked.length + own < 3 ? [...picked, p] : picked;
+      fillCues();
+    });
+    b.disabled = !picked.includes(p) && picked.length + own >= 3;
+    return b;
+  }));
+  $("cue-count").textContent = `${picked.length + own} of 3 cues chosen${own ? ` · your words ${$("cue-own").value.length} / 80` : ""}. Kept in the club's history.`;
 }
-$("cue-own").addEventListener("input", () => ($("cue-count").textContent = `${$("cue-own").value.length} / 80 · up to 3 cues. Kept in the club's history.`));
+$("cue-own").addEventListener("input", fillCues);
 $("cue").addEventListener("submit", async (e) => {
   e.preventDefault();
   const own = $("cue-own").value.trim();
