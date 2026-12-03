@@ -76,6 +76,22 @@ const phone = () => {
 const pair = newVapidKeys();
 const keys = vapidKeys({ VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey });
 
+test("a private key with leading zero bytes still works (1 key in about 256)", () => {
+  for (let i = 0; i < 2000; i++) {
+    const k = newVapidKeys();
+    assert.equal(fromB64u(k.privateKey).length, 32);
+  }
+  // Found by search, not made up: a key whose first byte is zero, saved without it, still loads.
+  let short;
+  while (!short) {
+    const e = crypto.createECDH("prime256v1");
+    e.generateKeys();
+    if (e.getPrivateKey().length < 32) short = e;
+  }
+  const loaded = vapidKeys({ VAPID_PUBLIC_KEY: short.getPublicKey().toString("base64url"), VAPID_PRIVATE_KEY: short.getPrivateKey().toString("base64url") });
+  assert.ok(loaded);
+});
+
 test("a push says who we are, is encrypted, and reads the push service's answer", async () => {
   let seen;
   const sent = await sendPush(phone(), keys, { transport: async (url, o) => ((seen = { url, ...o }), { status: 201 }) });

@@ -17,6 +17,8 @@ import { guardedLookup } from "./fetcher.js";
 
 export const b64u = (buf) => Buffer.from(buf).toString("base64url");
 export const fromB64u = (s) => Buffer.from(String(s), "base64url");
+/* Node gives a private key without its leading zero bytes (about 1 key in 256 is shorter): always 32 bytes here. */
+const pad32 = (b) => (b.length >= 32 ? b : Buffer.concat([Buffer.alloc(32 - b.length), b]));
 
 /* The same rule as public.push_address_ok in 0020_push.sql. */
 const PUSH_HOST = /^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]{1,40}\.notify\.windows\.com)\/[A-Za-z0-9_./:%=+~?-]+$/;
@@ -34,7 +36,7 @@ export function pushAddressOk(endpoint) {
 export function vapidKeys(env = process.env) {
   const pub = env.VAPID_PUBLIC_KEY, priv = env.VAPID_PRIVATE_KEY;
   if (!pub || !priv) return null;
-  const p = fromB64u(pub), d = fromB64u(priv);
+  const p = fromB64u(pub), raw = fromB64u(priv), d = raw.length >= 1 && raw.length <= 32 ? pad32(raw) : raw;
   if (p.length !== 65 || p[0] !== 4 || d.length !== 32) throw new Error("The VAPID keys aren't the right shape.");
   const ecdh = crypto.createECDH("prime256v1");
   ecdh.setPrivateKey(d);
@@ -47,7 +49,7 @@ export function vapidKeys(env = process.env) {
 export function newVapidKeys() {
   const ecdh = crypto.createECDH("prime256v1");
   ecdh.generateKeys();
-  return { publicKey: b64u(ecdh.getPublicKey()), privateKey: b64u(ecdh.getPrivateKey()) };
+  return { publicKey: b64u(ecdh.getPublicKey()), privateKey: b64u(pad32(ecdh.getPrivateKey())) };
 }
 
 /* The signed token for one push service (RFC 8292): who it's for, for 12 hours, and how to reach us. */
