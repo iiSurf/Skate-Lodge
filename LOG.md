@@ -1848,3 +1848,19 @@ On the simulated iPhone, as the made-up test account:
 - The waltz jump card played in the saved colours.
 
 Not verified: a friend seeing the outfit on a real second account (CI's `outfit.sql` checks the rule: friends and clubmates see it, a stranger or a block doesn't). The simulator still opens a page blank at first and shows it after a few seconds or a reload; this happened on other pages before the outfit work too.
+
+## 2026-12-02: putting phase 4 live
+
+The owner chose "Go live, then 5". The live site (`main`) and the real project are at phase 3. `phase-4` contains `main`, so the merge is a fast-forward (62 commits).
+
+- **The real project needs `0011` to `0016`** (ages, block and report, friends, profiles, clubs, outfits), in one paste, all or nothing, as with phase 3. CI already runs every migration after `0002` as one transaction on a fresh database, then the readiness check, and checks that a failing paste leaves nothing behind; it passed on 89f025d. The paste is 1,922 lines, put on the owner's clipboard.
+- **What changes for the owner's live account:** nothing by hand. `0011` keeps the age band (18 and over) and adds an empty "turns 18" date; profiles get empty picture, ring, charm and outfit.
+- **Then the readiness check:** 17 rows, every one true on the real project, including "Sign-ups closed".
+- **Then the merge**, with the owner's yes already given ("Go live").
+
+### What could a stranger do with this?
+
+- **Make an account?** No: sign-ups stay closed, invites only, made by the owner. The new pages (friends, profiles, clubs) need an account with two-step sign-in, and the database refuses everyone else (the same rules as the testing project, confirmed by the readiness check's rows 10 to 17).
+- **See a profile or outfit?** Only friends and clubmates; a stranger, a block or a missing name all get the same answer.
+- **See an unchecked skill card?** The cards are in the page's code, as any visitor's browser gets it; the page shows them only to the owner and coaches until a coach checks them. They hold no personal data.
+- **Start a club?** Only with an account, and a club waits for the owner's approval.
