@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The journal theme</title><style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9edf2; color: #14243d; font: 16px/1.4 "Atkinson Hyperlegible Next", system-ui, sans-serif; padding: 26px 22px 30px; }
+h1.t { margin: 0 0 6px; font-size: 25px; } h2.t { margin: 26px 0 4px; font-size: 20px; } .lead { margin: 0 0 16px; color: #3b4d66; font-size: 15px; max-width: 760px; }
+.wrap { display: grid; grid-template-columns: repeat(2, 360px); gap: 26px; }
+figure { margin: 0; } figcaption { margin-top: 8px; font-size: 13.5px; color: #3b4d66; } figcaption b { display: block; font-size: 16px; color: #14243d; }
+.p { width: 360px; height: 760px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative; display: flex; flex-direction: column; gap: 12px; padding: 0 16px 12px; }
+.p > * { position: relative; z-index: 1; }
+.st { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; padding: 10px 8px 0; }
+header { display: flex; align-items: center; justify-content: space-between; }
+header small { display: block; font-size: 13px; font-weight: 700; opacity: .7; } header h1 { margin: 0; font-size: 26px; }
+.bell { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; }
+nav { margin-top: auto; display: flex; padding: 8px 4px; border-radius: 26px; }
+nav a { flex: 1; display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; }
+nav a i { width: 22px; height: 22px; border-radius: 7px; border: 2.5px solid currentColor; display: block; }
+.next { display: grid; grid-template-columns: 1fr auto; padding: 12px 16px; border-radius: 18px; align-items: center; }
+.next small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.next b { font-size: 24px; } .next span { grid-column: 1; font-size: 14px; opacity: .75; }
+.next a { grid-column: 2; grid-row: 2 / span 2; padding: 9px 14px; border-radius: 99px; font-weight: 800; font-size: 14px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiles div { border-radius: 16px; padding: 12px 14px; min-height: 78px; display: grid; align-content: end; }
+.tiles b { font-size: 16px; } .tiles span { font-size: 13px; opacity: .8; }
+
+/* the journal */
+.journal { background: #fbf6ea; color: #33291f; background-image: linear-gradient(90deg, transparent 38px, rgba(210,85,60,.35) 38px 40px, transparent 40px), repeating-linear-gradient(0deg, transparent 0 25px, #e3d8bf 25px 26px); }
+.journal header h1 { font-family: Noteworthy, 'Bradley Hand', 'Marker Felt', cursive; font-size: 30px; font-weight: 700; color: #22324f; }
+.journal .bell { background: #f6d9a8; }
+.journal .cn { position: absolute; z-index: 0; font-family: Noteworthy, 'Bradley Hand', 'Marker Felt', cursive; color: #2f4fa8; opacity: .34; font-size: 17px; white-space: nowrap; }
+.journal .dd { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .4; }
+.tape { position: absolute; width: 74px; height: 22px; z-index: 3; }
+.t-a { left: 50%; margin-left: -37px; top: -10px; background: rgba(240,170,170,.75); transform: rotate(-4deg); }
+.t-b { left: 18px; top: -10px; background: rgba(150,200,230,.75); transform: rotate(5deg); }
+.goal { background: #fff; padding: 16px 16px 12px; box-shadow: 0 6px 14px rgba(60,40,20,.15); transform: rotate(-1.2deg); margin-top: 6px; }
+.goal small { font-size: 11.5px; font-weight: 800; letter-spacing: .12em; color: #a0866a; } .goal b { display: block; font-size: 19px; margin: 2px 0 8px; }
+.checks { display: flex; gap: 6px; } .checks i { width: 26px; height: 26px; border: 2px solid #33291f; border-radius: 4px; position: relative; }
+.checks i.x::after { content: "✓"; position: absolute; left: 3px; top: -8px; font-size: 26px; color: #d2553c; font-family: Noteworthy, 'Bradley Hand', 'Marker Felt', cursive; }
+.hand { font-family: Noteworthy, 'Bradley Hand', 'Marker Felt', cursive; color: #2f4fa8; font-size: 18px; display: block; margin-top: 4px; }
+.sticky { background: #fff3a8; padding: 14px 14px 12px; font-family: Noteworthy, 'Bradley Hand', 'Marker Felt', cursive; color: #2f4fa8; font-size: 19px; line-height: 1.3; box-shadow: 0 6px 12px rgba(60,40,20,.15); transform: rotate(1.6deg); width: 88%; margin-left: auto; }
+.pin { position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: #d2553c; box-shadow: inset -2px -2px 0 rgba(0,0,0,.2); }
+.journal .next { background: #fff; border: 2px dashed #c9b994; } .journal .next a { background: #d2553c; color: #fff; }
+.journal .t1 { background: #cfe5d0; transform: rotate(-1deg); } .journal .t2 { background: #f6d9a8; transform: rotate(1.2deg); }
+.journal nav { background: #33291f; color: #e9dcc0; } .journal nav a.on { color: #f6d9a8; }
+.seg { display: flex; background: #efe5cf; border-radius: 99px; padding: 4px; } .seg span { flex: 1; text-align: center; padding: 6px; border-radius: 99px; font-weight: 800; font-size: 13.5px; color: #8a7558; } .seg .on { background: #fff; color: #33291f; }
+.paper { background: #fff; padding: 6px 14px; box-shadow: 0 6px 14px rgba(60,40,20,.12); transform: rotate(-.6deg); }
+.lrow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e3d8bf; } .lrow:last-child { border: 0; }
+.step { display: flex; align-items: center; gap: 8px; } .step i { font-style: normal; width: 30px; height: 30px; border-radius: 8px; background: #efe5cf; display: grid; place-items: center; font-weight: 800; } .step em { font-style: normal; font-weight: 800; }
+.stars { color: #d2553c; font-size: 20px; } .stars s { text-decoration: none; color: #e3d8bf; } .done { color: #3f8a5c; font-weight: 800; }
+.faces { display: flex; justify-content: space-between; } .faces span { width: 50px; height: 50px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 25px; border: 2px solid #e3d8bf; } .faces .on { border-color: #d2553c; background: #fde9e3; }
+.save { background: #d2553c; color: #fff; font-weight: 800; text-align: center; padding: 13px; border-radius: 14px; }
+.toast { background: #e8f3ff; padding: 14px; font-family: Noteworthy, 'Bradley Hand', 'Marker Felt', cursive; color: #2f4fa8; font-size: 18px; box-shadow: 0 6px 12px rgba(60,40,20,.15); transform: rotate(-1deg); }
+/* rink screen in the journal theme: no notes, no doodles, plain type */
+.plain-rink { background-image: none; background: #fbf6ea; }
+.days { display: flex; gap: 5px; } .days span { flex: 1; text-align: center; border-radius: 12px; padding: 6px 0; font-size: 11.5px; font-weight: 700; color: #8a7558; background: #efe5cf; } .days b { display: block; font-size: 16px; color: #33291f; } .days .on { background: #d2553c; color: #fff; } .days .on b { color: #fff; }
+.sess { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 2px solid #e3d8bf; border-radius: 14px; padding: 12px 14px; }
+.sess b { font-size: 17px; } .sess b small, .sess span small { display: block; font-size: 12px; color: #8a7558; font-weight: 700; } .sess em { font-style: normal; font-weight: 800; } .sess i { font-style: normal; color: #d2553c; font-size: 20px; } .sess i.off { color: #e3d8bf; }
+
+/* lock screen */
+.lock { background: linear-gradient(160deg, #24345e, #0d1530 60%, #2a1f4a); color: #fff; }
+.clock { text-align: center; margin-top: 30px; } .clock small { font-size: 16px; font-weight: 700; opacity: .85; } .clock b { display: block; font-size: 84px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.notif { display: flex; gap: 10px; background: rgba(255,255,255,.18); backdrop-filter: blur(14px); border-radius: 22px; padding: 12px; margin-top: 260px; font-size: 14.5px; line-height: 1.35; }
+.notif .ico { width: 38px; height: 38px; border-radius: 9px; flex: none; } .notif p { margin: 0; display: flex; justify-content: space-between; font-size: 13px; opacity: .8; } .notif strong { display: block; }
+.lk-note { font-size: 12.5px; opacity: .75; text-align: center; padding: 0 10px; }
+
+/* look page */
+.frost { background: #f3f7fb; color: #13284a; } .frost nav { background: #fff; color: #7a8ca6; box-shadow: 0 8px 24px rgba(30,70,120,.14); } .frost nav a.on { color: #13284a; }
+.sect { font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5c7090; margin-bottom: -4px; }
+.sws { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sw { background: #fff; border-radius: 14px; padding: 6px; text-align: center; font-size: 11.5px; font-weight: 800; display: grid; gap: 4px; position: relative; border: 1px solid #e3ebf4; }
+.sw small { color: #2f7fe0; font-size: 10.5px; } .sw.on { outline: 3px solid #2f7fe0; }
+.mini { height: 34px; border-radius: 9px; position: relative; overflow: hidden; } .mini b { position: absolute; left: 6px; top: 6px; width: 22px; height: 8px; border-radius: 99px; } .mini i { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 8px; border-radius: 99px; }
+.tick { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #2f7fe0; color: #fff; display: grid; place-items: center; font-size: 12px; z-index: 2; }
+.rk { background: #fff; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 700; border: 1px solid #e3ebf4; } .rk span { display: block; color: #2f7fe0; margin-top: 4px; }
+.msgs { columns: 2; column-gap: 26px; max-width: 746px; font-size: 14.5px; } .msgs p { break-inside: avoid; margin: 0 0 10px; padding: 10px 12px; background: #fff3a8; font-family: Noteworthy, 'Bradley Hand', 'Marker Felt', cursive; color: #2f4fa8; font-size: 17px; border-radius: 4px; }
+</style></head><body><h1 class="t">The journal theme, and words of encouragement</h1><p class="lead">Your favourite, refined: a school notebook with a taped goal card, a sticky note in ink, faint class notes and doodles behind everything. The rink screens stay plain and easy to read, as decided. A drawing, not the app; every name is made up.</p><div class="wrap"><figure><div class="p journal"><span class="cn" style="left:44px;top:560px;transform:rotate(-3deg)">arms in = spin faster</span><span class="cn" style="left:196px;top:574px;transform:rotate(4deg)">knees bent!!</span><span class="cn" style="left:74px;top:614px;transform:rotate(-2deg)">look up, not down</span><svg class="dd" viewBox="0 0 340 740"><g fill="none" stroke="#2f4fa8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(268 80) rotate(0)"><path d="M0 -10 V10 M-9 0 H9 M-6 -6 L6 6 M6 -6 L-6 6"/></g><g transform="translate(300 612) rotate(-8)"><path d="M0 8 l-11 -11 c-5 -6 3 -14 11 -6 c8 -8 16 0 11 6z"/></g><g transform="translate(44 648) rotate(10)"><path d="M0 -12 l4 9 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 l10 -1z"/></g><g transform="translate(262 652) rotate(0)"><path d="M-40 0 c8 -14 18 -14 14 0 c-4 14 10 14 14 0 c4 -14 18 -14 14 0 c-4 14 10 14 14 0" /></g></g></svg><div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="goal"><span class="tape t-a"></span><small>GOAL THIS WEEK</small><b>Land 6 of 10 waltz jumps</b>
+     <div class="checks"><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i></i><i></i></div><span class="hand">4 so far, 2 to go!</span></div>
+  <div class="sticky"><span class="pin"></span>Today's wobble is next month's clean landing. Keep going ♥</div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav></div><figcaption><b>Home</b>The week's goal taped in with tick boxes, and a sticky note of the day in ink pen. Class notes ("knees bent!!", "look up, not down") and doodles sit faintly behind.</figcaption></figure><figure><div class="p journal"><span class="cn" style="left:50px;top:548px;transform:rotate(-3deg)">3-turn: check the shoulders</span><span class="cn" style="left:150px;top:588px;transform:rotate(4deg)">breathe out on take-off</span><span class="cn" style="left:56px;top:626px;transform:rotate(-2deg)">knees bent!!</span><svg class="dd" viewBox="0 0 340 740"><g fill="none" stroke="#2f4fa8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(280 76) rotate(0)"><path d="M0 -10 V10 M-9 0 H9 M-6 -6 L6 6 M6 -6 L-6 6"/></g><g transform="translate(304 552) rotate(12)"><path d="M0 -12 l4 9 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 l10 -1z"/></g><g transform="translate(186 640) rotate(0)"><path d="M0 0 c3 -3 7 0 5 4 c-2 5 -10 4 -11 -2 c-1 -8 9 -12 15 -6 c6 6 3 17 -7 18"/></g><g transform="translate(270 646) rotate(-6)"><path d="M-16 -12 v14 h22 c6 0 8 4 8 6 h-30z M-18 12 h34 c2 0 4 -2 4 -4"/></g></g></svg><div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>After skating</small><h1>Practice</h1></div></header>
+  <div class="seg"><span>Tonight</span><span class="on">Log</span><span>History</span></div>
+  <div class="paper"><div class="lrow"><b>Waltz jump</b><span class="step"><i>−</i><em>7/10</em><i>+</i></span></div>
+    <div class="lrow"><b>Sit spin</b><span class="stars">★★<s>★</s></span></div>
+    <div class="lrow"><b>Back crossovers</b><span class="done">✓ done</span></div></div>
+  <div class="faces"><span>😣</span><span>😐</span><span class="on">🙂</span><span>😄</span><span>🤩</span></div>
+  <div class="save">✓ Save tonight · +60 XP</div>
+  <div class="toast"><span class="tape t-b"></span>Logged! 3 days in a row. That's how jumps get built.</div>
+  <nav><a class=""><i></i>Home</a><a class=""><i></i>Ice</a><a class="on"><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav></div><figcaption><b>After saving a session</b>A taped-in note cheers you on right when you've done the work.</figcaption></figure><figure><div class="p journal plain-rink"><div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Rink screens stay easy to read</small><h1>Ice</h1></div></header>
+  <div class="days"><span>Mon<b>30</b></span><span>Tue<b>1</b></span><span>Wed<b>2</b></span><span class="on">Thu<b>3</b></span><span>Fri<b>4</b></span><span>Sat<b>5</b></span><span>Sun<b>6</b></span></div>
+  <div class="sess"><b>6:00<small>to 7:30a</small></b><span><em>Freestyle</em><small>Northgate Ice · $18</small></span><i>★</i></div>
+  <div class="sess"><b>12:15<small>to 2:00p</small></b><span><em>Public skate</em><small>Lakeview Arena · $12</small></span><i class="off">★</i></div>
+  <div class="sess"><b>5:45<small>to 6:45p</small></b><span><em>Freestyle</em><small>Cedar Rink · moved from 5:30</small></span><i class="off">★</i></div>
+  <div class="sess"><b>7:30<small>to 9:00p</small></b><span><em>Adult skate</em><small>Northgate Ice · $14</small></span><i>★</i></div>
+  <nav><a class=""><i></i>Home</a><a class="on"><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav></div><figcaption><b>Rink schedules in the journal theme</b>Same paper colour, but no notes, no doodles and plain type, so the times are easy to read at the rink.</figcaption></figure><figure><div class="p lock"><div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="clock"><small>Thursday, December 3</small><b>6:30</b></div>
+  <div class="notif"><svg viewBox="0 0 120 120" class="ico"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a7f6a"/><stop offset="1" stop-color="#0f3836"/></linearGradient></defs><rect width="120" height="120" fill="url(#lg)"/><path d="M0 98 Q60 86 120 98 V120 H0Z" fill="#f4fbf8"/><rect x="56" y="48" width="9" height="16" fill="#1d5a45"/><rect x="22" y="68" width="48" height="30" rx="3" fill="#1d5a45"/><path d="M14 71 L46 46 L78 71Z" fill="#1d5a45"/><path d="M22 66 L46 47 L70 66 L62 64 L46 54 L30 64Z" fill="#f4fbf8"/><rect x="30" y="76" width="11" height="10" rx="2" fill="#ffd479"/><path d="M98 22 C82 10 64 20 74 31 C84 42 82 52 64 50" fill="none" stroke="#7fe0c8" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="58" r="5" fill="#ffd479"/></svg><div><p><b>Skate Lodge</b><span>now</span></p><strong>Your ice time is in an hour.</strong>Warm up off the ice first, and your first laps will feel easy.</div></div>
+  <div class="lk-note">Off until the skater turns it on, and only for sessions they starred. Like every alert, the lock screen never shows the rink or the time. Quiet hours (9 PM to 7 AM) still hold, so a 6 AM session gets no reminder unless the skater asks for early ones.</div>
+  </div><figcaption><b>An hour before your ice (an idea)</b>A reminder you turn on yourself, with fixed words that never say where or when.</figcaption></figure><figure><div class="p frost"><div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>You</small><h1>Look</h1></div></header>
+  <div class="sect">Themes</div><div class="sws"><div class="sw on"><span class=tick>✓</span><div class="mini" style="background:#f3f7fb"><b style="background:#2f7fe0"></b><i style="background:#ffffff"></i></div>Frost<small>default</small></div><div class="sw"><div class="mini" style="background:#f8f1e6"><b style="background:#c2473a"></b><i style="background:#3a2a20"></i></div>Cabin</div><div class="sw"><div class="mini" style="background:#0d1530"><b style="background:#5ee0c1"></b><i style="background:#18234a"></i></div>Night ice</div><div class="sw"><div class="mini" style="background:#eef6f3"><b style="background:#1f9a8a"></b><i style="background:#0f3836"></i></div>Seattle</div><div class="sw"><div class="mini" style="background:#f5f1fb"><b style="background:#e8d3a2"></b><i style="background:#4b2e83"></i></div>Purple &amp; Gold</div><div class="sw"><div class="mini" style="background:#fbf6ea"><b style="background:#d2553c"></b><i style="background:#33291f"></i></div>Journal</div><div class="sw"><div class="mini" style="background:#1c1f3f"><b style="background:#ffe66b"></b><i style="background:#000000"></i></div>Pixel game</div><div class="sw"><div class="mini" style="background:#fdfefe"><b style="background:#d4372c"></b><i style="background:#2f6fd0"></i></div>Rink lines</div><div class="sw"><div class="mini" style="background:#fff5fb"><b style="background:#ff6fae"></b><i style="background:#c9f1e4"></i></div>Candy</div><div class="sw"><div class="mini" style="background:#170a2e"><b style="background:#ff4fd8"></b><i style="background:#4ff0ff"></i></div>Neon night</div><div class="sw"><div class="mini" style="background:linear-gradient(90deg,#f3f7fb 50%,#0d1530 50%)"><b style="background:#2f7fe0"></b><i style="background:#8090c0"></i></div>Follow my phone</div></div>
+  <div class="sect">Your rink's colours</div>
+  <div class="rk">Kent Valley · Kraken · Sno-King Renton · Everett · Tacoma Twin <span>5 rinks ›</span></div>
+  <nav><a class=""><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class="on"><i></i>All</a></nav></div><figcaption><b>The Look page with every theme</b>Frost is the default (ticked). The five new ones join the list: Journal, Pixel game, Rink lines, Candy and Neon night.</figcaption></figure></div><h2 class="t">A first set of encouraging words, in our own words</h2><p class="lead">Short, kind and true for any level; no body talk, no medical claims. More can be added any time.</p><div class="msgs"><p>Every edge you skate today is practice your jumps get to use tomorrow.</p><p>Falling means you tried something new. Get up, shake it off, go again.</p><p>Small, steady sessions add up faster than one big one.</p><p>Today's wobble is next month's clean landing.</p><p>Rest days count. Your body gets stronger while it recovers.</p><p>You showed up. That's the hardest part, and you did it.</p><p>Warm up off the ice first, and your first laps will feel easy.</p><p>Stretch once you're warm: warm muscles stretch further.</p><p>Calm shoulders, quick feet. Breathe out on the take-off.</p><p>Not every session is a best one. Every session is a step.</p><p>Your coach sees the work, even before the jump is there.</p><p>Drink some water before you lace up.</p></div></body></html>

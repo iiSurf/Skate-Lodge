@@ -2345,3 +2345,31 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 They don't change the plan. Any of them could later give an idea for a theme or a detail.
 
 **Not verified:** nothing is built.
+
+## 2026-12-03: Five more themes; the journal theme drawn; words of encouragement
+
+**Decided (the owner):**
+- The chosen redesign's look is the default theme. The agent reads that as Frost.
+- Five more themes a skater can pick, from `design/ten-looks.html`: the skater's journal, pixel game, rink lines, candy pastel and neon night.
+- The journal is the owner's favourite.
+- Skaters get words of encouragement, in our own words. Where they appear is an open question in `ROADMAP.md`.
+
+**Drawn:** `design/journal.html` (picture `design/journal-drawing.png`):
+- The journal home page has a taped-in goal card with tick boxes and a sticky note of the day in ink. Faint class notes and doodles fill the gaps behind.
+- A taped-in note cheers the skater on after they save a session.
+- The rink schedule screen in the journal theme has the same paper colour but no notes or doodles, and keeps the plain font, so it stays easy to read at the rink.
+- An idea for a reminder an hour before ice the skater starred. It is off until they turn it on, uses fixed words, never names the rink or the time, and keeps quiet hours.
+- The Look page lists all eleven themes, with Frost ticked as the default.
+- A first set of twelve encouraging words, written for Skate Lodge. The owner's pasted example was used only for the feeling; none of its words were copied.
+
+**Suggested (in `ROADMAP.md`):**
+- the three places for encouragement;
+- the twelve words;
+- handwriting only for headings, notes and doodles.
+
+**The owner's five attached pictures couldn't be opened.** macOS blocks reading the clipboard folder they came from, so the drawing follows the owner's words instead.
+
+**Not verified:**
+- Noteworthy and Bradley Hand are Apple fonts. Other phones and computers would need a handwriting font with an open licence, served by the site. This is from memory and wasn't checked.
+- The neon and pixel themes still need a contrast check before they are built.
+- Nothing is built.
