@@ -1832,3 +1832,7 @@ The owner approved the drawing and all three suggestions ("Approve all"), record
 Saving to the account, a friend seeing your skater in your ring, and a skill card in your saved colours on another phone: these need `0016` pasted into the testing project. On a phone with no account, the skill card in your colours wasn't seen either, because unchecked cards show only to the owner and coaches.
 
 Stopped by the owner ("lets stop here and pick up this task tomorrow"). To pick up: the owner pastes `0016_outfit.sql` into the testing project and runs the readiness check (row 17 should be true); then, on the simulated iPhone as the made-up test account, save an outfit, see it in the profile ring and in a skill card, and from a second test account see it on a friend's profile. CI's result for 78d67a4 is unread (no GitHub command-line tool on this Mac).
+
+## 2026-12-02: CI's outfit check fixed
+
+CI failed on 78d67a4 at `supabase/tests/outfit.sql` ("null didn't clear"). The rule was right; the test saved and read back in one expression, so the read saw the row from before the save (the same trap `profiles.sql` already notes). The read is now its own statement. `0016` isn't in the testing project yet (the page's address answers that `my_outfit` doesn't exist), so saving to an account still waits on the paste.

@@ -87,7 +87,13 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000008a1');
 do $$
 begin
-  if not (public.set_outfit('null') ->> 'ok')::boolean or public.my_outfit() ->> 'outfit' is not null then raise exception 'TEST FAILED: null didn''t clear'; end if;
+  if not (public.set_outfit('null') ->> 'ok')::boolean then raise exception 'TEST FAILED: null was refused'; end if;
+end;
+$$;
+-- In its own statement, after the change above.
+do $$
+begin
+  if public.my_outfit() ->> 'outfit' is not null then raise exception 'TEST FAILED: null didn''t clear'; end if;
 end;
 $$;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000008a1', 'role', 'authenticated', 'aal', 'aal1')::text, false);
