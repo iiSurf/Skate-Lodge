@@ -2655,3 +2655,26 @@ Nothing is built yet. It waits for the owner's yes on this drawing.
 - No errors in the console.
 
 **Not checked:** on the owner's iPhone.
+
+## 2026-12-03: the redesign so far merged to main and pushed
+
+**The owner:** "Yes, push it". `redesign` was fast-forwarded onto `main`, with no merge commit, and pushed (`6d873a0..dfa59f0`). It includes:
+- slice 1, the frame;
+- slice 2, Home;
+- the glass "All" sheet;
+- the glass bottom bar.
+
+Before the push, `npm test` passed 203.
+
+**Checked live** (https://skate-lodge.vercel.app), at phone size in the local browser:
+- Vercel served the new files about 30 seconds after the push.
+- `/home` loads with today's note.
+- The bottom bar is 66 points tall, with Home in its own colour.
+- The "All" sheet opens as glass cards with candy icons.
+- No errors in the console, so the site's security rules allow everything new.
+
+**Not checked:**
+- On the owner's iPhone.
+- Whether a Home Screen app added before this keeps opening Ice instead of Home. That's from memory.
+
+This entry is committed on `redesign` and goes out with the next push.
