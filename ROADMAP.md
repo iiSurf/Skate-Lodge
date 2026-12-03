@@ -354,6 +354,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
   All the lines are written for Skate Lodge. Lines the owner found online were examples only, and none of their words are used. The lines say nothing about weight or looks, make no medical claims, and give no technique tips that could clash with a coach. Two parts are still suggestions, under Suggested, Look and feel: the two-week rule for December lines, and a way to mark a test day.
 - [ ] The "All" sheet's icons and background look more finished (the owner, 2026-12-03, after seeing slice 1 built: "I love the organization but that part still looks like it is in prototype phase"). The owner suggested a liquid glass effect and asked for other ideas too. It is drawn first (`design/all-sheet.html`), and nothing is built until the owner picks one.
+  The owner picked a mix the same day: "group cards is an excellent way to make that menu much less busy, lets keep that idea and also combine the idea of liquid glass from option 1 and jelly candy from option 2". So each group sits on its own card made of liquid glass, and the icons are jelly candy. The mix is drawn as one look (`design/all-sheet-mix.html`) before it is built.
 - [ ] Navigation (the owner, 2026-12-03): the owner likes drawings A (five rooms) and B (four favourites and "All"), and C (the village home) if it is refined a lot. Every page has a home in a category by default, and each skater can move icons between the bottom bar and the menu.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
 - [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
@@ -549,6 +550,7 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 - Keep MySkate's clean rink look as the base and add color through the collectibles.
 - (2026-12-03) December lines go only to skaters who have skated in the last two weeks. Someone coming back from a break or an injury gets the gentle group instead.
 - (2026-12-03) A skater can mark a test or competition day, so the app can cheer them on that day. Nothing records such a day yet.
+- (2026-12-03) In the "All" sheet, the two small groups (At the rink, and You) sit side by side, so the sheet is shorter and fits a small iPhone without scrolling. Drawn in `design/all-sheet-mix.html` next to the cards stacked one above the other.
 - (2026-12-03) In the journal theme, the handwriting font is for headings, notes and doodles only. Lists, times and buttons keep the plain font, and the rink screens drop the notes and doodles.
 
 ### The AI coach

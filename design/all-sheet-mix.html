@@ -1,0 +1,336 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The All sheet, glass cards and candy icons</title><style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9edf2; color: #14243d; font: 16px/1.4 "Atkinson Hyperlegible Next", system-ui, sans-serif; padding: 26px 24px 30px; }
+h1.t { margin: 0 0 6px; font-size: 26px; } h2.t { margin: 30px 0 4px; font-size: 21px; } .lead { margin: 0 0 16px; color: #3b4d66; font-size: 15px; max-width: 800px; }
+.wrap { display: grid; grid-template-columns: repeat(2, 360px); gap: 28px 30px; }
+figure { margin: 0; } figcaption { margin-top: 8px; font-size: 13.5px; color: #3b4d66; } figcaption b { display: block; font-size: 16px; color: #14243d; }
+.ph { width: 360px; height: 760px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative; }
+/* themes for the page behind */
+.frost { --bg: #f3f7fb; --ink: #13284a; --mute: #5c7090; --card: #fff; --d1: #dceafc; --d1i: #1b4f94; --d2: #fde3df; --d2i: #9a3326;
+  --v-sky1: #bfdcfa; --v-sky2: #eef6ff; --v-snow: #fff; --v-snow2: #e4eefa; --v-pine: #3f7a8c; --v-pine2: #8db4c7; --v-wall: #f2e7d8; --v-roof: #6c8fb8; --v-glow: #ffd479; --v-ice: #d6ecff; --v-ice2: #a6cdf2; --v-skater: #13284a;
+  --glass: rgba(255,255,255,.5); --glass2: rgba(255,255,255,.28); --edge: rgba(255,255,255,.85); --sh: rgba(30,70,120,.18); --label: #13284a; --head: #5c7090; --scrim: rgba(20,45,90,.16); }
+.cabin { --bg: #f8f1e6; --ink: #3a2a20; --mute: #806a58; --card: #fffaf3; --d1: #2e5d48; --d1i: #fff; --d2: #e9b04a; --d2i: #3a2a20;
+  --v-sky1: #f4c9a0; --v-sky2: #fbe8d4; --v-snow: #fffdf8; --v-snow2: #f3e6d6; --v-pine: #2e5d48; --v-pine2: #6f9a7f; --v-wall: #a8643a; --v-roof: #6b3a26; --v-glow: #ffcf6b; --v-ice: #d9eef5; --v-ice2: #a9d2df; --v-skater: #3a2a20;
+  --glass: rgba(255,250,243,.55); --glass2: rgba(255,246,235,.32); --edge: rgba(255,255,255,.8); --sh: rgba(90,60,30,.22); --label: #3a2a20; --head: #806a58; --scrim: rgba(58,42,32,.18); }
+.night { --bg: #0d1530; --ink: #eef2ff; --mute: #9aa8cf; --card: #18234a; --d1: #2bb7a0; --d1i: #0d1530; --d2: #8b6cff; --d2i: #fff;
+  --v-sky1: #1b2a63; --v-sky2: #3b3f8f; --v-snow: #dfe7ff; --v-snow2: #9fb0e6; --v-pine: #13204a; --v-pine2: #2c3b79; --v-wall: #3a4486; --v-roof: #1a2353; --v-glow: #ffd66e; --v-ice: #79e5d0; --v-ice2: #b49cff; --v-skater: #0d1530;
+  --glass: rgba(30,42,90,.5); --glass2: rgba(20,30,70,.3); --edge: rgba(180,200,255,.35); --sh: rgba(0,0,0,.4); --label: #eef2ff; --head: #9aa8cf; --scrim: rgba(5,10,30,.3); }
+.bg { position: absolute; inset: 0; background: var(--bg); color: var(--ink); padding: 0 16px; display: grid; align-content: start; gap: 12px; }
+.st { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; padding: 10px 8px 0; }
+.hdr small { display: block; font-size: 13px; font-weight: 700; color: var(--mute); } .hdr b { font-size: 26px; }
+.vill { position: relative; height: 170px; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2)); }
+.vill svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v-snow { fill: var(--v-snow); } .v-snow2 { fill: var(--v-snow2); } .v-pine { fill: var(--v-pine); } .v-pine2 { fill: var(--v-pine2); } .v-wall { fill: var(--v-wall); } .v-roof { fill: var(--v-roof); } .v-glow { fill: var(--v-glow); } .v-skater { fill: var(--v-skater); }
+.v-pond { fill: var(--v-ice); stroke: var(--v-ice2); stroke-width: 3; } .v-glint { fill: none; stroke: var(--v-snow); stroke-width: 2; opacity: .8; } .v-blade { fill: none; stroke: var(--v-skater); stroke-width: 2; }
+.crd { background: var(--card); border-radius: 18px; padding: 12px 14px; font-weight: 600; } .crd small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--mute); }
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .doors span { height: 110px; border-radius: 20px; padding: 12px; display: grid; align-content: end; font-weight: 800; }
+.d1 { background: var(--d1); color: var(--d1i); } .d2 { background: var(--d2); color: var(--d2i); }
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 150px; border-radius: 30px 30px 0 0; padding: 10px 18px 20px; color: var(--label); display: grid; align-content: start; gap: 12px; }
+.grab { width: 44px; height: 5px; border-radius: 3px; background: currentColor; opacity: .25; margin: 0 auto; }
+.shead { display: flex; justify-content: space-between; align-items: center; } .shead h3 { margin: 0; font-size: 22px; }
+.x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.x .g { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.grp h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--head); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tile { display: grid; justify-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; }
+.ico { width: 60px; height: 60px; display: grid; place-items: center; position: relative; }
+.ico .g { width: 28px; height: 28px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; position: relative; z-index: 2; }
+
+/* A. Liquid glass: a glass sheet over the page, and glass drops tinted with the group's colour */
+.glass { background: linear-gradient(180deg, var(--glass), var(--glass2)); -webkit-backdrop-filter: blur(26px) saturate(1.9); backdrop-filter: blur(26px) saturate(1.9);
+  box-shadow: inset 0 1.5px 0 var(--edge), inset 0 0 0 1px rgba(255,255,255,.18), 0 -12px 40px var(--sh); }
+.glass .x { background: rgba(255,255,255,.35); box-shadow: inset 0 1px 0 var(--edge); }
+.glass .ico { border-radius: 22px; background:
+    linear-gradient(160deg, color-mix(in srgb, var(--c1) 42%, transparent), color-mix(in srgb, var(--c2) 58%, transparent));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 1.5px 0 0 rgba(255,255,255,.45), inset 0 -10px 16px color-mix(in srgb, var(--c2) 40%, transparent), inset 0 0 0 1px rgba(255,255,255,.45), 0 10px 20px color-mix(in srgb, var(--c2) 28%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); }
+.glass .ico::before { content: ""; position: absolute; left: 7px; top: 5px; width: 30px; height: 14px; border-radius: 50%; transform: rotate(-18deg); background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+.glass .ico::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.6), transparent); }
+.glass .ico .g { stroke: #fff; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--c2) 80%, black)); }
+.glass .tile.on .ico { outline: 3px solid color-mix(in srgb, var(--c2) 70%, white); outline-offset: 3px; }
+
+/* B. Jelly app icons: each page its own bright squircle, white glyph, a glossy top */
+.jelly { background: var(--card); box-shadow: 0 -12px 40px var(--sh); }
+.jelly .x { background: color-mix(in srgb, var(--label) 8%, transparent); }
+.jelly .ico { border-radius: 18px; background: linear-gradient(165deg, var(--c1), var(--c2)); box-shadow: 0 6px 14px color-mix(in srgb, var(--c2) 40%, transparent), inset 0 -3px 0 rgba(0,0,0,.08); overflow: hidden; }
+.jelly .ico::before { content: ""; position: absolute; left: -10%; right: -10%; top: -40%; height: 85%; border-radius: 0 0 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.08)); }
+.jelly .ico .g { stroke: #fff; stroke-width: 2.3; }
+.jelly .tile.on .ico { outline: 3px solid var(--c2); outline-offset: 3px; overflow: visible; }
+
+/* C. Frosted tiles with two-tone icons: calm white glass, the icon filled softly in its group colour */
+.frosted { background: linear-gradient(180deg, var(--glass), var(--glass2)); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1.5px 0 var(--edge), 0 -12px 40px var(--sh); }
+.frosted .x { background: rgba(255,255,255,.5); }
+.frosted .ico { border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.7)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 6px 16px var(--sh); }
+.frosted .ico .g { stroke: var(--g2); fill: color-mix(in srgb, var(--g1) 28%, transparent); stroke-width: 2.1; }
+.frosted .grp h4::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: linear-gradient(135deg, var(--g1), var(--g2)); vertical-align: 1px; }
+.frosted .tile.on .ico { box-shadow: inset 0 0 0 2.5px var(--g2), 0 6px 16px var(--sh); }
+
+/* D. Group cards: each group is a glass card in its own colour, icons on white circles */
+.cards { background: var(--card); box-shadow: 0 -12px 40px var(--sh); gap: 10px; }
+.cards .x { background: color-mix(in srgb, var(--label) 8%, transparent); }
+.cards .grp { border-radius: 22px; padding: 10px 10px 8px; background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.6), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--g1) 30%, white), color-mix(in srgb, var(--g2) 18%, white));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px color-mix(in srgb, var(--g2) 14%, transparent); }
+.cards .grp h4 { color: color-mix(in srgb, var(--g2) 75%, black); margin-left: 4px; }
+.cards .ico { width: 52px; height: 52px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px color-mix(in srgb, var(--g2) 25%, transparent); }
+.cards .ico .g { stroke: var(--g2); width: 25px; height: 25px; }
+.cards .tile { gap: 4px; font-size: 12px; }
+.cards .tile.on .ico { box-shadow: inset 0 0 0 2.5px var(--g2); }
+
+/* the bottom bars */
+.bars { display: grid; grid-template-columns: repeat(2, 360px); gap: 18px 30px; }
+.strip { position: relative; width: 360px; height: 150px; border-radius: 22px; overflow: hidden; background: var(--bg); }
+.strip .sv { position: absolute; inset: -40px 0 0; height: auto; border-radius: 0; }
+.bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; padding: 7px 4px; border-radius: 28px; color: var(--label); }
+.bi { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: color-mix(in srgb, var(--label) 60%, transparent); }
+.bi .ico { width: 50px; height: 32px; border-radius: 999px; }
+.bi .ico .g { width: 22px; height: 22px; stroke: currentColor; }
+.bi.on { color: var(--label); }
+.b-glass { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.3)); -webkit-backdrop-filter: blur(20px) saturate(1.9); backdrop-filter: blur(20px) saturate(1.9); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.4), 0 10px 26px rgba(30,70,120,.2); }
+.b-glass .on .ico { background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 50%, transparent), color-mix(in srgb, var(--c2) 65%, transparent)); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -6px 10px color-mix(in srgb, var(--c2) 40%, transparent), 0 6px 14px color-mix(in srgb, var(--c2) 30%, transparent); }
+.b-glass .on .ico .g { stroke: #fff; }
+.b-jelly { background: #fff; box-shadow: 0 10px 26px rgba(30,70,120,.18); }
+.b-jelly .on .ico { width: 40px; border-radius: 13px; background: linear-gradient(165deg, var(--c1), var(--c2)); box-shadow: 0 4px 10px color-mix(in srgb, var(--c2) 40%, transparent); }
+.b-jelly .on .ico .g { stroke: #fff; }
+.b-frosted { background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.5)); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 1px 0 #fff, 0 10px 26px rgba(30,70,120,.16); }
+.b-frosted .on .ico { background: #fff; box-shadow: 0 3px 10px rgba(30,70,120,.15); }
+.b-frosted .on .ico .g { stroke: var(--c2); fill: color-mix(in srgb, var(--c1) 30%, transparent); }
+.b-cards { background: #fff; box-shadow: 0 10px 26px rgba(30,70,120,.18); }
+.b-cards .on .ico { background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 35%, white), color-mix(in srgb, var(--c2) 22%, white)); }
+.b-cards .on .ico .g { stroke: var(--c2); }
+
+/* The mix: a liquid-glass sheet, glass group cards, jelly candy icons. */
+.frost { --spec: .55; --t1: 30%; --t2: 17%; --rim: .5; }
+.cabin { --spec: .45; --t1: 38%; --t2: 24%; --rim: .45; }
+.night { --spec: .1; --t1: 34%; --t2: 22%; --rim: .14; }
+.sheet.mix { top: auto; padding-bottom: 26px; gap: 10px;
+  background: linear-gradient(180deg, var(--glass), var(--glass2)); -webkit-backdrop-filter: blur(26px) saturate(1.9); backdrop-filter: blur(26px) saturate(1.9);
+  box-shadow: inset 0 1.5px 0 var(--edge), inset 0 0 0 1px rgba(255,255,255,.18), 0 -12px 40px var(--sh); }
+.mix .x { background: rgba(255,255,255,.35); box-shadow: inset 0 1px 0 var(--edge); }
+.night .mix .x { background: rgba(255,255,255,.12); }
+.grps { display: grid; gap: 10px; }
+.mixc .grp { position: relative; border-radius: 24px; padding: 10px 10px 9px;
+  background: radial-gradient(130% 100% at 0% 0%, rgba(255,255,255,var(--spec)), transparent 55%),
+              linear-gradient(140deg, color-mix(in srgb, var(--g1) var(--t1), transparent), color-mix(in srgb, var(--g2) var(--t2), transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow: inset 0 1.5px 0 var(--edge), inset 0 0 0 1px rgba(255,255,255,var(--rim)), 0 8px 22px color-mix(in srgb, var(--g2) 16%, transparent); }
+.mixc .grp h4 { margin: 0 0 8px 4px; color: color-mix(in srgb, var(--g2) 72%, black); }
+.night .mixc .grp h4 { color: color-mix(in srgb, var(--g1) 55%, white); }
+.mixc .tiles { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.mixc .tile { gap: 5px; font-size: 12px; }
+/* Jelly candy: deep colour, a glossy top, light glowing up through the bottom, a soft shadow in its own colour. */
+.mixc .ico, .b-mix .on .ico { overflow: hidden;
+  background: radial-gradient(85% 55% at 50% 108%, color-mix(in srgb, var(--c1) 55%, white), transparent 72%), linear-gradient(165deg, var(--c1), var(--c2));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(255,255,255,.22), inset 0 -2px 4px color-mix(in srgb, var(--c2) 60%, black),
+              0 8px 16px color-mix(in srgb, var(--c2) 36%, transparent), 0 2px 3px color-mix(in srgb, var(--c2) 30%, transparent); }
+.mixc .ico { width: 54px; height: 54px; border-radius: 18px; }
+.mixc .ico::before, .b-mix .on .ico::before { content: ""; position: absolute; left: 5px; right: 5px; top: 3px; height: 46%; border-radius: 14px 14px 45% 45% / 14px 14px 65% 65%;
+  background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.06)); }
+.mixc .ico::after { content: ""; position: absolute; left: 9px; top: 7px; width: 7px; height: 4px; border-radius: 50%; background: #fff; opacity: .9; transform: rotate(-20deg); }
+.mixc .ico .g, .b-mix .on .ico .g { stroke: #fff; stroke-width: 2.3; filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--c2) 85%, black)); }
+.mixc .ico .g { width: 26px; height: 26px; }
+.mixc .tile.on .ico { overflow: visible; outline: 3px solid color-mix(in srgb, var(--c2) 80%, white); outline-offset: 3px; }
+/* Side by side: the two small groups share a row, so the sheet is shorter. */
+.side .grps { grid-template-columns: 1fr 1fr; }
+.side .grp-rink { order: 1; } .side .grp-you { order: 2; } .side .grp-training { order: 3; grid-column: 1 / -1; } .side .grp-lodge { order: 4; grid-column: 1 / -1; }
+.side .grp-rink .tiles, .side .grp-you .tiles { grid-template-columns: repeat(2, 1fr); }
+/* Up close */
+.zoomrow { display: grid; grid-template-columns: 520px 1fr; gap: 24px; align-items: center; max-width: 780px; }
+.zoom { position: relative; height: 300px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2)); }
+.zoom .zv { position: absolute; inset: 0; height: auto; border-radius: 0; }
+.zsheet { position: absolute; left: 20px; top: 40px; width: 290px; transform: scale(1.65); transform-origin: top left; color: var(--label); }
+.parts { margin: 0; padding-left: 20px; font-size: 14px; color: #3b4d66; display: grid; gap: 10px; } .parts b { color: #14243d; }
+/* The bar: a glass bar, the page you're on as a candy pill. */
+.bars3 { display: grid; grid-template-columns: repeat(2, 360px); gap: 18px 30px; }
+.b-mix { background: linear-gradient(180deg, var(--glass), var(--glass2)); -webkit-backdrop-filter: blur(20px) saturate(1.9); backdrop-filter: blur(20px) saturate(1.9);
+  box-shadow: inset 0 1.5px 0 var(--edge), inset 0 0 0 1px rgba(255,255,255,.3), 0 10px 26px var(--sh); }
+.b-mix .bi { color: color-mix(in srgb, var(--label) 78%, transparent); } .b-mix .bi.on { color: var(--label); }
+.b-mix .on .ico { width: 54px; height: 34px; border-radius: 999px; }
+.b-mix .on .ico::before { left: 6px; right: 6px; top: 2px; height: 50%; border-radius: 999px 999px 50% 50%; }
+</style></head><body><h1 class="t">The "All" sheet: glass cards, candy icons</h1><p class="lead">Your mix: each group on its own card, from D, so the menu is less busy. The sheet and the cards are liquid glass, from A, and the icons are jelly candy, from B. Same pages and groups as now. A drawing, not the app; every name is made up.</p><div class="wrap"><figure><div class="ph frost"><div class="bg"><div class="st"><span>9:41</span><span>●●● ▮</span></div><div class="hdr"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><div class="vill"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="crd"><small>TODAY'S NOTE</small>Today's wobble is next month's clean landing.</div><div class="doors"><span class="d1">Log today</span><span class="d2">Jump Lab</span></div></div><div class="scrim"></div><div class="sheet mix mixc stacked"><div class="grab"></div><div class="shead"><h3>All pages</h3><span class="x"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="grps"><section class="grp grp-rink" style="--g1:#4c9bff;--g2:#1d5fd6"><h4>At the rink</h4><div class="tiles"><div class="tile" style="--c1:#4c9bff;--c2:#1d5fd6"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="nm">Ice</span></div><div class="tile" style="--c1:#45c6ff;--c2:#1a86cf"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg></span><span class="nm">Passport</span></div></div></section><section class="grp grp-training" style="--g1:#ff8a6e;--g2:#e0443a"><h4>Training</h4><div class="tiles"><div class="tile on" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span><span class="nm">Practice</span></div><div class="tile" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span><span class="nm">Jump Lab</span></div><div class="tile" style="--c1:#ffa55e;--c2:#e0622a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5M5 6l2 3"/></svg></span><span class="nm">Coach</span></div></div></section><section class="grp grp-lodge" style="--g1:#ffc95c;--g2:#e8961a"><h4>The lodge</h4><div class="tiles"><div class="tile" style="--c1:#ffd166;--c2:#f0a21b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span><span class="nm">Home</span></div><div class="tile" style="--c1:#ffdd55;--c2:#e3a700"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span><span class="nm">Trophies</span></div><div class="tile" style="--c1:#ffb766;--c2:#eb7f1c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span><span class="nm">Friends</span></div><div class="tile" style="--c1:#f6c56d;--c2:#d68f2b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="nm">Club</span></div></div></section><section class="grp grp-you" style="--g1:#55d6a8;--g2:#1c9e72"><h4>You</h4><div class="tiles"><div class="tile" style="--c1:#55d6a8;--c2:#1c9e72"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nm">You</span></div><div class="tile" style="--c1:#5fcfc9;--c2:#1d8f99"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg></span><span class="nm">Privacy</span></div></div></section></div></div></div><figcaption><b>The mix</b>The four groups one above the other, as in D. On the smallest iPhones the sheet would scroll a little.</figcaption></figure><figure><div class="ph frost"><div class="bg"><div class="st"><span>9:41</span><span>●●● ▮</span></div><div class="hdr"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><div class="vill"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="crd"><small>TODAY'S NOTE</small>Today's wobble is next month's clean landing.</div><div class="doors"><span class="d1">Log today</span><span class="d2">Jump Lab</span></div></div><div class="scrim"></div><div class="sheet mix mixc side"><div class="grab"></div><div class="shead"><h3>All pages</h3><span class="x"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="grps"><section class="grp grp-rink" style="--g1:#4c9bff;--g2:#1d5fd6"><h4>At the rink</h4><div class="tiles"><div class="tile" style="--c1:#4c9bff;--c2:#1d5fd6"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="nm">Ice</span></div><div class="tile" style="--c1:#45c6ff;--c2:#1a86cf"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg></span><span class="nm">Passport</span></div></div></section><section class="grp grp-training" style="--g1:#ff8a6e;--g2:#e0443a"><h4>Training</h4><div class="tiles"><div class="tile on" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span><span class="nm">Practice</span></div><div class="tile" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span><span class="nm">Jump Lab</span></div><div class="tile" style="--c1:#ffa55e;--c2:#e0622a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5M5 6l2 3"/></svg></span><span class="nm">Coach</span></div></div></section><section class="grp grp-lodge" style="--g1:#ffc95c;--g2:#e8961a"><h4>The lodge</h4><div class="tiles"><div class="tile" style="--c1:#ffd166;--c2:#f0a21b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span><span class="nm">Home</span></div><div class="tile" style="--c1:#ffdd55;--c2:#e3a700"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span><span class="nm">Trophies</span></div><div class="tile" style="--c1:#ffb766;--c2:#eb7f1c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span><span class="nm">Friends</span></div><div class="tile" style="--c1:#f6c56d;--c2:#d68f2b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="nm">Club</span></div></div></section><section class="grp grp-you" style="--g1:#55d6a8;--g2:#1c9e72"><h4>You</h4><div class="tiles"><div class="tile" style="--c1:#55d6a8;--c2:#1c9e72"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nm">You</span></div><div class="tile" style="--c1:#5fcfc9;--c2:#1d8f99"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg></span><span class="nm">Privacy</span></div></div></section></div></div></div><figcaption><b>The mix, small groups side by side</b>My suggestion: At the rink and You share a row, so the sheet is shorter and more of Home shows above it.</figcaption></figure></div><h2 class="t">Up close</h2><p class="lead">The Training card at about twice its size, over the village, so you can see what the glass and the candy do.</p><div class="zoomrow"><div class="zoom frost"><div class="vill zv"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="zsheet mixc"><section class="grp grp-training" style="--g1:#ff8a6e;--g2:#e0443a"><h4>Training</h4><div class="tiles"><div class="tile on" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span><span class="nm">Practice</span></div><div class="tile" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span><span class="nm">Jump Lab</span></div><div class="tile" style="--c1:#ffa55e;--c2:#e0622a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5M5 6l2 3"/></svg></span><span class="nm">Coach</span></div></div></section></div></div><ol class="parts"><li><b>The card is glass.</b> It blurs whatever is behind it and takes a light tint of its group's colour, with a bright edge along the top where the light catches it.</li><li><b>The icon is candy.</b> Deep colour, a glossy top like a sweet, and light glowing up through the bottom, as if you could see into it.</li><li><b>A soft shadow in its own colour</b> lifts each icon off the card.</li><li><b>The page you're on</b> (here Practice) gets a ring in its colour.</li></ol></div><h2 class="t">The bottom bar, to match</h2><p class="lead">The bar is glass too. The page you're on lights up as a candy pill in its own colour. Shown in Frost, Cabin and Night ice.</p><div class="bars3"><figure><div class="strip frost"><div class="vill sv"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="bar b-mix"><span class="bi on" style="--c1:#ffd166;--c2:#f0a21b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span>Home</span><span class="bi" style="--c1:#4c9bff;--c2:#1d5fd6"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Ice</span><span class="bi" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>Practice</span><span class="bi" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span>Jump Lab</span><span class="bi" style="--c1:#9aa8c0;--c2:#5c7090"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>All</span></div></div><figcaption><b>Frost</b></figcaption></figure><figure><div class="strip cabin"><div class="vill sv"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="bar b-mix"><span class="bi on" style="--c1:#ffd166;--c2:#f0a21b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span>Home</span><span class="bi" style="--c1:#4c9bff;--c2:#1d5fd6"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Ice</span><span class="bi" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>Practice</span><span class="bi" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span>Jump Lab</span><span class="bi" style="--c1:#9aa8c0;--c2:#5c7090"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>All</span></div></div><figcaption><b>Cabin</b></figcaption></figure><figure><div class="strip night"><div class="vill sv"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="bar b-mix"><span class="bi on" style="--c1:#ffd166;--c2:#f0a21b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span>Home</span><span class="bi" style="--c1:#4c9bff;--c2:#1d5fd6"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Ice</span><span class="bi" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>Practice</span><span class="bi" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span>Jump Lab</span><span class="bi" style="--c1:#9aa8c0;--c2:#5c7090"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>All</span></div></div><figcaption><b>Night ice</b></figcaption></figure></div><h2 class="t">In every theme</h2><p class="lead">The cards take their tint from the group, so they stay the same colours in every theme. The labels stay solid so they're easy to read.</p><div class="wrap"><figure><div class="ph cabin"><div class="bg"><div class="st"><span>9:41</span><span>●●● ▮</span></div><div class="hdr"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><div class="vill"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="crd"><small>TODAY'S NOTE</small>Today's wobble is next month's clean landing.</div><div class="doors"><span class="d1">Log today</span><span class="d2">Jump Lab</span></div></div><div class="scrim"></div><div class="sheet mix mixc stacked"><div class="grab"></div><div class="shead"><h3>All pages</h3><span class="x"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="grps"><section class="grp grp-rink" style="--g1:#4c9bff;--g2:#1d5fd6"><h4>At the rink</h4><div class="tiles"><div class="tile" style="--c1:#4c9bff;--c2:#1d5fd6"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="nm">Ice</span></div><div class="tile" style="--c1:#45c6ff;--c2:#1a86cf"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg></span><span class="nm">Passport</span></div></div></section><section class="grp grp-training" style="--g1:#ff8a6e;--g2:#e0443a"><h4>Training</h4><div class="tiles"><div class="tile on" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span><span class="nm">Practice</span></div><div class="tile" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span><span class="nm">Jump Lab</span></div><div class="tile" style="--c1:#ffa55e;--c2:#e0622a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5M5 6l2 3"/></svg></span><span class="nm">Coach</span></div></div></section><section class="grp grp-lodge" style="--g1:#ffc95c;--g2:#e8961a"><h4>The lodge</h4><div class="tiles"><div class="tile" style="--c1:#ffd166;--c2:#f0a21b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span><span class="nm">Home</span></div><div class="tile" style="--c1:#ffdd55;--c2:#e3a700"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span><span class="nm">Trophies</span></div><div class="tile" style="--c1:#ffb766;--c2:#eb7f1c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span><span class="nm">Friends</span></div><div class="tile" style="--c1:#f6c56d;--c2:#d68f2b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="nm">Club</span></div></div></section><section class="grp grp-you" style="--g1:#55d6a8;--g2:#1c9e72"><h4>You</h4><div class="tiles"><div class="tile" style="--c1:#55d6a8;--c2:#1c9e72"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nm">You</span></div><div class="tile" style="--c1:#5fcfc9;--c2:#1d8f99"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg></span><span class="nm">Privacy</span></div></div></section></div></div></div><figcaption><b>Cabin</b>Warm cream glass; the candy stays bright.</figcaption></figure><figure><div class="ph night"><div class="bg"><div class="st"><span>9:41</span><span>●●● ▮</span></div><div class="hdr"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><div class="vill"><svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg></div><div class="crd"><small>TODAY'S NOTE</small>Today's wobble is next month's clean landing.</div><div class="doors"><span class="d1">Log today</span><span class="d2">Jump Lab</span></div></div><div class="scrim"></div><div class="sheet mix mixc stacked"><div class="grab"></div><div class="shead"><h3>All pages</h3><span class="x"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="grps"><section class="grp grp-rink" style="--g1:#4c9bff;--g2:#1d5fd6"><h4>At the rink</h4><div class="tiles"><div class="tile" style="--c1:#4c9bff;--c2:#1d5fd6"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="nm">Ice</span></div><div class="tile" style="--c1:#45c6ff;--c2:#1a86cf"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg></span><span class="nm">Passport</span></div></div></section><section class="grp grp-training" style="--g1:#ff8a6e;--g2:#e0443a"><h4>Training</h4><div class="tiles"><div class="tile on" style="--c1:#ff8a6e;--c2:#e0443a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span><span class="nm">Practice</span></div><div class="tile" style="--c1:#ff7aa0;--c2:#d63b6c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span><span class="nm">Jump Lab</span></div><div class="tile" style="--c1:#ffa55e;--c2:#e0622a"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5M5 6l2 3"/></svg></span><span class="nm">Coach</span></div></div></section><section class="grp grp-lodge" style="--g1:#ffc95c;--g2:#e8961a"><h4>The lodge</h4><div class="tiles"><div class="tile" style="--c1:#ffd166;--c2:#f0a21b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span><span class="nm">Home</span></div><div class="tile" style="--c1:#ffdd55;--c2:#e3a700"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span><span class="nm">Trophies</span></div><div class="tile" style="--c1:#ffb766;--c2:#eb7f1c"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span><span class="nm">Friends</span></div><div class="tile" style="--c1:#f6c56d;--c2:#d68f2b"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="nm">Club</span></div></div></section><section class="grp grp-you" style="--g1:#55d6a8;--g2:#1c9e72"><h4>You</h4><div class="tiles"><div class="tile" style="--c1:#55d6a8;--c2:#1c9e72"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nm">You</span></div><div class="tile" style="--c1:#5fcfc9;--c2:#1d8f99"><span class="ico"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg></span><span class="nm">Privacy</span></div></div></section></div></div></div><figcaption><b>Night ice</b>Dark smoked glass; the cards glow faintly in their colours and the candy shines.</figcaption></figure></div></body></html>

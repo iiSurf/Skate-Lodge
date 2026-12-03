@@ -2520,3 +2520,32 @@ So a stranger gets nothing new. It needs no separate review.
   - heavy blur over a moving page can cost battery on older phones.
 
 Nothing is built yet.
+
+## 2026-12-03: the owner's mix for the "All" sheet, drawn
+
+**Decided (the owner):** "group cards is an excellent way to make that menu much less busy, lets keep that idea and also combine the idea of liquid glass from option 1 and jelly candy from option 2". This is recorded in ROADMAP, Decided, Look and feel.
+
+**Changed:**
+- `design/all-sheet-mix.html` draws the mix as one look:
+  - a liquid-glass sheet;
+  - each group on its own glass card, tinted with the group's colour;
+  - jelly candy icons: deep colour, a glossy top, light glowing up through the bottom, and a soft shadow in their own colour;
+  - the page you're on ringed in its colour;
+  - the bottom bar in glass, with the page you're on as a candy pill.
+- Shown:
+  - in Frost;
+  - up close at about twice its size;
+  - with the bar in Frost, Cabin and Night ice;
+  - as the whole sheet in Cabin and Night ice.
+- A suggestion of mine, drawn beside the owner's mix: the two small groups (At the rink, and You) side by side, so the sheet is shorter. It's under ROADMAP, Suggested, Look and feel.
+- Pictures: `design/all-sheet-mix-1.png` and `design/all-sheet-mix-2.png`.
+
+**Checked:** both pictures were rendered and looked at. Two fixes after the first render:
+- the Cabin rink card read grey, so its tint is stronger;
+- the bar's other labels were faint in Night ice, so they are darker.
+
+**Not checked:**
+- Safari on the owner's iPhone, and how the blur performs there. The drawing was rendered in Chrome.
+- Whether the stacked sheet scrolls on the smallest iPhones. That's a guess from the drawing's size.
+
+Nothing is built yet. It waits for the owner's yes on this drawing.
