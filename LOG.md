@@ -2026,3 +2026,21 @@ The week still says "No schedules have been read yet", as it did when phase 4 we
 - 0019 isn't pasted into the testing or the real project;
 - the week's new line hasn't been seen on a phone;
 - teens in counts waits for the owner (Open questions).
+
+## 2026-12-02: only 18 and over are counted
+
+**Decided:** the owner said "Yes, 18 and over" (ROADMAP, Decided). Skaters of 13 to 17 are never in "N skaters picked this" or "It reached N skaters". They still see the counts, pick sessions, and get alerts.
+
+**Changed, in `0019_stamp_strength.sql` (not pasted anywhere yet, so one paste covers both rules):**
+- anyone under 18 with counting on is switched off;
+- a table check `profiles_count_me_adults` refuses it from then on, so every count follows, `apply_change`'s "reached" included;
+- `set_count_me` answers "Counting starts at 18.";
+- `my_ice` filters counts to 18 and over and returns `may_count`.
+
+Account's "Count me" switch is greyed out under 18, with "Counting starts at 18. You still see the counts, and your picks still get alerts." Readiness row 22 was added.
+
+**Tests:** `ice.sql`'s 13-to-17 skater now checks the refusal, `may_count`, and the table check. An adult takes their place in the count of 3. CI is green (53c82d6), and 160 page tests pass.
+
+**Order matters:** the Account page reads `may_count`. If the page went live before 0019, everyone's switch would be greyed out. So 0019 is pasted first, then `phase-5` is merged.
+
+**Not verified:** the greyed-out switch on a phone (the test accounts are adults).
