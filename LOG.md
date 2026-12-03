@@ -2192,3 +2192,21 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 **Not verified:**
 - A sign-out on a hanging phone (bounded by the same limit, but not tapped).
 - A real push to a phone. It still needs a real iPhone, on the live site, after the `stg`/`prd` keys and `0020` in the real project.
+
+## 2026-12-02: Lock-screen alerts live, and a real alert reached the owner's iPhone
+
+**Planned:** go live with lock-screen alerts, then send one real alert to the owner's own iPhone.
+
+**Done and checked:**
+- The owner made the `stg` and `prd` push keys. Each pair was checked to match, without printing a key.
+- The owner pasted `0020` into the real project. The readiness check showed all 23 rows true.
+- `phase-5` was merged to `main` with the owner's OK, and CI passed. On the live site, `/api/config` offers the `prd` public key, `/sw.js` answers 200, and `/api/push` without a sign-in answers 401.
+- The owner turned alerts on from the Home Screen app on their own iPhone. One phone was saved for their account.
+- The real project has no schedule changes yet, and an alert must point at one. So a hidden stand-in change was added for the test: declined, with no session and nobody's name on it, dated 2000-01-01, so no page lists it. Then one alert for the owner was pointed at it.
+- First try: the owner opened Rink schedules on the iPhone, which sent the alert. It arrived as a banner while the phone was in use.
+- Second try, the real case: the alert was set to send again, the app was closed, and the iPhone was locked. Opening Rink schedules on the owner's Mac made the server send it, and **the alert appeared on the locked iPhone's screen**.
+
+**Not verified:**
+- That tapping the alert opens the week (not reported).
+- The stand-in change and its alert are removed by `owner-test-cleanup.sql`, which the owner runs after this entry. The check is that the result reads 0, 0.
+- A sign-out on a phone whose push calls hang (from the entry before).
