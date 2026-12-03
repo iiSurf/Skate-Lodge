@@ -2261,3 +2261,11 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 - the lodge-and-S icon in two shapes and four colourways.
 
 **Not verified:** nothing is built.
+
+## 2026-12-03: Five rink themes picked; eight more app icons drawn
+
+**Decided:** the first five rink themes are Kent Valley Ice Centre, Kraken Community Iceplex, Sno-King Ice Arena Renton, Everett Community Ice Rink and Tacoma Twin Rinks (in `ROADMAP.md`). The owner asked for more tries at the app icon.
+
+**Drawn:** `design/icons.html` (picture: `design/icons-drawing.png`) has eight icons that keep the lodge, the S and the dot. All are in Night ice colours, at three sizes, and on a made-up Home Screen.
+
+**Not verified:** nothing is built.
