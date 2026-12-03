@@ -2373,3 +2373,18 @@ They don't change the plan. Any of them could later give an idea for a theme or 
 - Noteworthy and Bradley Hand are Apple fonts. Other phones and computers would need a handwriting font with an open licence, served by the site. This is from memory and wasn't checked.
 - The neon and pixel themes still need a contrast check before they are built.
 - Nothing is built.
+
+## 2026-12-03: Where the words of encouragement go
+
+**Decided (the owner, "All three places"):** the words appear in three places, as drawn in `design/journal.html`:
+- a note of the day on Home;
+- a short line after saving a session;
+- a reminder an hour before ice the skater starred.
+
+The reminder is off until the skater turns it on, and that keeps it clear of the "no come-back messages" rule. Its lock-screen words are fixed and never name the rink or the time, like every alert. It keeps quiet hours (9 PM to 7 AM) unless the skater asks for early reminders.
+
+**Changed:** `ROADMAP.md` now has this under Decided, the entry is gone from Suggested, and the open question is marked answered.
+
+**Still suggested:** the first twelve words, and handwriting only for headings, notes and doodles.
+
+**Not verified:** nothing is built. The reminder will need its own check on a real iPhone, as the schedule alerts had.

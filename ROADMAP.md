@@ -339,7 +339,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   The default icon is still to choose. The default theme is the chosen redesign's own look (the owner, 2026-12-03: "the one we chose just before is the default"); the agent reads that as Frost, which every screen was drawn in first.
 - [ ] Five more themes a skater can choose, from `design/ten-looks.html` (the owner, 2026-12-03: "we have to have them in there"): 2 the skater's journal, 4 the pixel game, 5 rink lines, 8 candy pastel and 10 neon night.
 - [ ] The journal theme is the owner's favourite: a school notebook or scrapbook with goals taped in. Faint class notes and a couple of doodles sit in the background, with words of encouragement in ink pen.
-- [ ] Words of encouragement for skaters, in our own words (the owner, 2026-12-03), so skating doesn't feel like work. Where they appear is an open question.
+- [ ] Words of encouragement for skaters, in our own words (the owner, 2026-12-03), so skating doesn't feel like work. They appear in three places (the owner, 2026-12-03: "All three places", as drawn in `design/journal.html`):
+  - a note of the day on the home page;
+  - a short line after saving a session;
+  - a reminder an hour before ice the skater starred. It is off until the skater turns it on. Its words are fixed and never name the rink or the time, and it keeps quiet hours (9 PM to 7 AM) unless the skater asks for early reminders.
 - [ ] Navigation (the owner, 2026-12-03): the owner likes drawings A (five rooms) and B (four favourites and "All"), and C (the village home) if it is refined a lot. Every page has a home in a category by default, and each skater can move icons between the bottom bar and the menu.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
 - [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
@@ -533,10 +536,6 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 - Every animation has an off state for people who ask their phone to reduce motion (a MySkate rule).
 - Keep MySkate's clean rink look as the base and add color through the collectibles.
-- (2026-12-03, drawn in `design/journal.html`) Words of encouragement in three places:
-  - a note of the day on the home page;
-  - a short line after saving a session;
-  - an alert an hour before ice the skater starred. It is off until they turn it on, its words are fixed, it never names the rink or the time, and it keeps quiet hours unless they ask for early ones.
 - (2026-12-03) A first set of twelve encouraging words, written for Skate Lodge and listed in `design/journal.html`. They are short, true for any level, and make no body or medical claims.
 - (2026-12-03) In the journal theme, the handwriting font is for headings, notes and doodles only. Lists, times and buttons keep the plain font, and the rink screens drop the notes and doodles.
 
@@ -557,17 +556,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ## Open questions
 
-- Words of encouragement (2026-12-03): where do they go? Ideas:
-  - a note of the day on the home page;
-  - a line after saving a session;
-  - an alert an hour before ice the skater picked (the owner's idea).
-
-  The alert bumps into three rules:
-  - the lock screen shows fixed words only, never the rink or the time;
-  - quiet hours (9 PM to 7 AM) would hold the alert before a 6 AM freestyle;
-  - "no come-back messages".
-
-  The agent suggests the alert is a reminder the skater turns on themself, for sessions they picked. Its words are fixed and encouraging, and it respects quiet hours unless the skater chooses early reminders.
+- Answered 2026-12-03 (see Decided, Look and feel): words of encouragement: where do they go? All three places: home, after saving, and a reminder the skater turns on.
 
 - The UW team theme (2026-12-03): the owner says they have full rights to the UWFS logo, which answers it for the logo. Still to settle: the theme's name, and whether it is called official.
 
