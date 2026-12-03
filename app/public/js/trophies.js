@@ -5,7 +5,7 @@ import { myProgress, myProfile, gameCall } from "./account/auto.js";
 import { REWARDS, inkFor, xpTo, unlocked } from "./game/rewards.js";
 import { badgeArt, progressText } from "./game/badges.js";
 import { avatarColours } from "./passport/stamps.js";
-import { html } from "./util.js";
+import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 let prog = null, profile = null;
@@ -20,6 +20,7 @@ async function start() {
   $("tabs").hidden = false;
   drawRoad();
   drawLook();
+  drawFresh();
   tab(location.hash === "#room" ? "room" : "road");
 }
 
@@ -115,6 +116,50 @@ async function save(colour, title) {
   profile = { ...profile, avatar_colour: colour, title };
   $("look-msg").textContent = "Saved.";
   drawLook();
+}
+
+/* ---------- Fresh Ice tokens (phase 5, design/ice-moves.html screen 4) ----------
+   Earned on the server when a change you suggested goes live through someone else's confirmation (up to 2 a week, hold 3).
+   Spent on a day you choose, today or up to a week ahead: that day's practice counts twice, up to 600 XP. */
+
+const FLAKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" fill="none" stroke="#1d659f" stroke-width="1.8" stroke-linecap="round"/></svg>';
+let fresh = null, freshDay = null, freshMsg = "";
+
+async function drawFresh() {
+  fresh = fresh || (await gameCall("my_fresh_ice"));
+  if (!fresh || fresh.error || typeof fresh.held !== "number") return;
+  const today = todayISO();
+  const used = new Set(fresh.days || []);
+  const days = Array.from({ length: 8 }, (_, i) => addDays(today, i)).map((d, i) => ({ d, label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : fmtDate(d, { weekday: "short", day: "numeric" }), used: used.has(d) }));
+  if (!freshDay || used.has(freshDay)) freshDay = (days.find((x) => !x.used) || {}).d || null;
+  const pick = days.find((x) => x.d === freshDay);
+  $("fresh").hidden = false;
+  $("fresh").innerHTML = String(html`<h2 id="fresh-h" tabindex="-1">Fresh Ice tokens</h2>
+    ${prog.fresh_today ? html`<p class="banner">Today is a Fresh Ice day: your practice counts twice, up to 600 XP.</p>` : ""}
+    <div class="tr-tokens" role="img" aria-label="${fresh.held} of 3 tokens">${[0, 1, 2].map((i) => html`<span class="tr-tok${i < fresh.held ? "" : " empty"}">${i < fresh.held ? raw(FLAKE) : ""}</span>`)}</div>
+    <p class="note">${fresh.held} of 3. Earned when a change you suggested on Rink schedules is confirmed by someone else, up to 2 a week.${fresh.kept ? ` ${fresh.kept === 1 ? "1 change" : `${fresh.kept} changes`} of yours went live.` : ""}</p>
+    ${used.size ? html`<p class="note">Fresh Ice on: ${[...used].sort().map((d) => fmtDate(d, { weekday: "short", month: "short", day: "numeric" })).join(", ")}</p>` : ""}
+    ${fresh.held > 0 && pick ? html`
+      <span class="label" id="fresh-l">Use one on</span>
+      <div class="cluster" role="group" aria-labelledby="fresh-l">${days.map((x) => html`<button type="button" class="chip" data-fd="${x.d}" aria-pressed="${x.d === freshDay}" ${x.used ? "disabled" : ""}>${x.label}${x.used ? " ✓" : ""}</button>`)}</div>
+      <div class="cluster"><button type="button" class="btn" id="fresh-use">Use a token on ${pick.label === "Today" || pick.label === "Tomorrow" ? pick.label.toLowerCase() : pick.label}</button></div>
+      <p class="note">That day's practice counts twice, up to 600 XP.</p>` : ""}
+    <p class="note" aria-live="polite">${freshMsg}</p>`);
+  for (const b of $("fresh").querySelectorAll("[data-fd]")) b.addEventListener("click", () => ((freshDay = b.dataset.fd), (freshMsg = ""), drawFresh().then(() => $("fresh").querySelector(`[data-fd="${freshDay}"]`)?.focus())));
+  $("fresh-use")?.addEventListener("click", useFresh);
+}
+
+async function useFresh() {
+  const day = freshDay;
+  $("fresh-use").disabled = true;
+  const r = await gameCall("use_fresh_ice", { p_day: day });
+  freshMsg = !r || r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : `Done. ${fmtDate(day, { weekday: "long", month: "long", day: "numeric" })} is a Fresh Ice day.`;
+  if (r && r.ok) {
+    fresh = null;
+    if (day === todayISO()) prog = (await myProgress()) || prog;
+  }
+  await drawFresh();
+  $("fresh-h")?.focus?.();
 }
 
 /* ---------- the trophy room ---------- */

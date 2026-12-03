@@ -55,6 +55,10 @@ const ICONS = {
   badge: { bg: "#e9f6ef", paths: ["M12 3 l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"], fill: "#1f7a4f" },
   ring: { bg: "#fde8e4", paths: ["M12 2 C13 7 18 9 18 15 A6 6 0 0 1 6 15 C6 11 9 10 9 6 C11 8 11 10 12 11 C13 8 12 5 12 2 Z"], fill: "#c8402f" },
   challenge: { bg: "#e1effa", paths: ["M4 12 l5 5 L20 6"], stroke: "#1d659f", width: 3 },
+  /* Phase 5: a picked session changed (a clock), was cancelled (a cross), and your own change went live (a snowflake). */
+  ice: { bg: "#e1effa", paths: ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3.5 2"], stroke: "#1d659f", width: 2.2 },
+  cancel: { bg: "#fde8e4", paths: ["M6 6 L18 18 M18 6 L6 18"], stroke: "#c8402f", width: 3 },
+  kept: { bg: "#fbf0d6", paths: ["M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"], stroke: "#8a5a00", width: 1.8 },
 };
 const when = (day) => {
   const d = new Date(`${day}T12:00:00`), today = new Date();
@@ -118,7 +122,7 @@ function open(show, opener) {
   const draw = () => {
     list.replaceChildren(...(box.items.length ? box.items.map((it) => {
       const li = el("li", it.new ? "is-new" : "");
-      const ic = ICONS[it.kind] || ICONS.badge;
+      const ic = it.kind === "ice" && /^Cancelled/.test(it.title) ? ICONS.cancel : ICONS[it.kind] || ICONS.badge;
       const art = el("span", "bell-ic");
       art.style.setProperty("--bg", ic.bg);
       art.append(svg(ic.paths, { fill: ic.stroke ? "none" : ic.fill, stroke: ic.stroke || null, width: ic.width }));

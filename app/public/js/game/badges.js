@@ -18,6 +18,7 @@ const ICONS = {
   lab: '<path d="M33 32h10M35 32v10l-9 16h24l-9-16V32" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>',
   heart: '<path d="M38 60 C26 52 24 46 26 41 C28 37 34 37 38 42 C42 37 48 37 50 41 C52 46 50 52 38 60 Z" fill="#fff"/>',
   dumbbell: '<path d="M24 48h28M28 41v14M48 41v14M22 44v8M54 44v8" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>',
+  flake: '<path d="M38 32v28M26 39l24 14M26 53l24-14M33 34l5 3 5-3M33 58l5-3 5 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   up: '<path d="M38 60V36M28 46l10-10 10 10" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
 };
 const INK = {
@@ -34,6 +35,7 @@ export const LOOKS = {
   "stamp-1": ["medal", "gold", "pin"], "rinks-5": ["cup", "blue", "pin"], "report-5": ["cup", "berry", "heart"],
   "office-1": ["shield", "coral", "dumbbell"], "office-10": ["medal", "coral", "dumbbell"],
   "streak-2": ["medal", "coral", "flame"], "streak-4": ["cup", "coral", "flame"], "challenge-5": ["shield", "gold", "star"],
+  "keeper-1": ["medal", "blue", "flake"], "keeper-10": ["shield", "teal", "flake"], "keeper-50": ["cup", "gold", "flake"],
 };
 
 /* The badge's picture (our own drawing, never text from outside), with its name as a label. */

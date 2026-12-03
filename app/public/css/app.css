@@ -361,3 +361,41 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .cl-tog { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
 .cl-tog input { width: 22px; height: 22px; accent-color: #1f7a4f; }
 .cl-select, .cl-input { font: inherit; font-size: 1rem; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
+
+/* Phase 5, when the ice moves (design/ice-moves.html): sessions from skaters, "may have changed", and the suggest sheet. */
+.sess .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 2px 0; }
+.tag { display: inline-flex; align-items: center; font-size: 0.8rem; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
+.tag--people { background: var(--blue-soft); color: var(--blue-deep); }
+.tag--maybe { background: var(--gold-soft); color: var(--gold-text); border: 1.5px dashed var(--gold-fill); }
+.sess .count { color: var(--navy); font-size: 0.9rem; font-weight: 700; }
+.sess.is-cancelled .time, .sess.is-cancelled .kind { color: var(--coral); }
+.sess.is-pending { border-style: dashed; grid-template-columns: 1fr; }
+.sess .ask { grid-column: 1 / -1; background: var(--gold-soft); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+.sess .ask p { margin: 0; font-size: 0.95rem; }
+.sess .ask .was { text-decoration: line-through; color: var(--mute); }
+dialog.sg-dlg { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92dvh; overflow: auto; background: transparent; color: var(--navy); }
+dialog.sg-dlg::backdrop { background: rgba(14, 35, 71, 0.45); }
+dialog.sg-dlg[open] .sg { animation: sg-rise 0.3s var(--spring) both; }
+.sg { background: #fff; border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.sg h2 { margin: 0; font-size: 1.2rem; }
+.sg-sub { margin: -6px 0 0; color: var(--mute); font-size: 0.94rem; }
+.sg .label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin-bottom: -4px; }
+.sg .label .note { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.sg-seg { display: grid; grid-template-columns: 1fr 1fr; }
+.sg-seg button:disabled { opacity: 0.45; cursor: not-allowed; }
+.sg .chip { min-height: 40px; }
+.sg-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sg-times label { display: grid; gap: 2px; font-size: 0.8rem; font-weight: 700; color: var(--mute); }
+.sg-times select { min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 10px; font: inherit; font-weight: 800; color: var(--navy); background: #fff; }
+.sg .rule { background: var(--blue-soft); color: var(--navy); border-radius: 12px; padding: 9px 10px; font-size: 0.9rem; margin: 0; }
+@keyframes sg-rise { 0% { transform: translateY(40%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { dialog.sg-dlg[open] .sg { animation: none !important; } }
+.acc-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+.acc-switch > span { display: grid; gap: 2px; }
+.acc-switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; margin: 0; transition: background 0.2s; }
+.acc-switch input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(14, 35, 71, 0.3); transition: transform 0.2s; }
+.acc-switch input:checked { background: var(--blue); }
+.acc-switch input:checked::after { transform: translateX(20px); }
+.acc-switch input:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .acc-switch input, .acc-switch input::after { transition: none; } }
+.chip:disabled { opacity: 0.5; cursor: not-allowed; }

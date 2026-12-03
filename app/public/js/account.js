@@ -13,7 +13,7 @@ import { bornFrom, thirteen } from "./account/age.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked"];
+const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing"];
 
 /* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
 let recovering = false;
@@ -305,6 +305,7 @@ async function signedIn(user, profile) {
   const { data: owner } = await sb.rpc("am_i_owner");
   show("owner", owner === true);
   drawBlocked();
+  drawSharing();
   if (pushAllowed(lastSync(), user.id)) {
     /* Everything new on this phone goes up, and anything from another device comes down, without a button. */
     autoSync().then(() => showLastSync(user.id));
@@ -442,6 +443,27 @@ $("delete").addEventListener("click", async () => {
   } catch {}
   await render();
   say("in-msg", "Your account is deleted. What's kept on this phone stays until you delete it in Jump Lab and the practice log.");
+});
+
+/* ---------- sharing: "count me" (phase 5), off until the skater turns it on ---------- */
+
+async function drawSharing() {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  const { data, error } = await sb.rpc("my_ice", { p_from: today, p_to: today });
+  if (error || !data || typeof data.count_me !== "boolean") return show("sharing", false);
+  $("count-me").checked = data.count_me;
+  show("sharing");
+}
+$("count-me").addEventListener("change", async (e) => {
+  const on = e.target.checked;
+  e.target.disabled = true;
+  const { data, error } = await sb.rpc("set_count_me", { p_on: on });
+  e.target.disabled = false;
+  if (error || !data?.ok) {
+    e.target.checked = !on;
+    return say("sharing-msg", "That didn't save. Try again in a minute.");
+  }
+  say("sharing-msg", on ? "You're counted on sessions you pick. Never by name." : "You're no longer counted.");
 });
 
 /* ---------- blocked accounts: the only list of blocks, and only your own ---------- */

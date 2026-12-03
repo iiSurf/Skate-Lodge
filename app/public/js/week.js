@@ -1,10 +1,18 @@
-/* The week page: every rink's public sessions for this week or next, with filters, My picks (kept on this device only),
-   add to calendar, and directions. Text from rinks' calendars only reaches the page through the html tag, which escapes it. */
+/* The week page: every rink's public sessions for this week or next, with filters, My picks, add to calendar, and
+   directions. Text from rinks' calendars only reaches the page through the html tag, which escapes it.
+
+   Phase 5 ("when the ice moves", design/ice-moves.html): sessions skaters keep sit beside the calendars', marked "From
+   skaters". Skaters with a rink's stamp, coaches and club admins may suggest a change; it goes live when someone else
+   confirms it. Signed in, picks of those sessions are kept with the account so their changes reach the bell; with no
+   account every pick stays on this phone. Every change is a choice from a list, and never shows a name. */
 
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
-import { KINDS, kindName, fmtRange, toMin, buildIcs } from "./ice.js";
+import { KINDS, kindName, fmtRange, fmtTime, toMin, buildIcs } from "./ice.js";
 import { joinBlocks } from "./schedule.js";
 import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
+import { getClient } from "./account/client.js";
+import { gameCall } from "./account/auto.js";
+import { NOTES, noteName, sharedKey, isSharedKey, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords } from "./shared.js";
 
 /* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
 function reportBlock(r) {
@@ -18,7 +26,8 @@ function reportBlock(r) {
   </details>`;
 }
 
-const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "" };
+const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "",
+  shared: [], ice: null, serverPicks: null, unsure: new Set(), msg: "", form: null };
 const PICKS = "skatelodge.picks.v1";
 
 /* My picks live in this browser only. Storage can be missing or full (private browsing), so every use is guarded. */
@@ -36,10 +45,60 @@ const picks = (() => {
       /* ignore */
     }
   };
-  return { has: (k) => set.has(k), toggle: (k) => (set.has(k) ? set.delete(k) : set.add(k), save()), size: () => set.size };
+  return { has: (k) => set.has(k), toggle: (k) => (set.has(k) ? set.delete(k) : set.add(k), save()), keys: () => [...set], remove: (k) => (set.delete(k), save()) };
 })();
 
-const keyOf = (s) => [s.rinkId, s.date, s.start, s.end, s.kind].join("|");
+const keyOf = (s) => (s.shared ? sharedKey(s.shared) : [s.rinkId, s.date, s.start, s.end, s.kind].join("|"));
+
+/* Signed in, picks of shared sessions are the account's; everything else is this phone's. */
+const isPick = (k) => (isSharedKey(k) && state.serverPicks ? state.serverPicks.has(k.slice(7)) : picks.has(k));
+const pickCount = () => picks.keys().filter((k) => !(state.serverPicks && isSharedKey(k))).length + (state.serverPicks ? state.serverPicks.size : 0);
+const mayAt = (rinkId) => Boolean(state.ice && state.ice.on && Array.isArray(state.ice.rinks) && state.ice.rinks.includes(rinkId));
+
+async function togglePick(k) {
+  if (!(isSharedKey(k) && state.serverPicks)) return picks.toggle(k);
+  const id = k.slice(7);
+  const on = !state.serverPicks.has(id);
+  on ? state.serverPicks.add(id) : state.serverPicks.delete(id);
+  const r = await gameCall("pick_shared", { p_session: id, p_on: on }).catch(() => null);
+  if (!r || r.error || r.ok === false) {
+    on ? state.serverPicks.delete(id) : state.serverPicks.add(id);
+    state.msg = r && r.why ? r.why : "That pick didn't save. Check your connection and try again.";
+    render();
+  }
+}
+
+/* Picks of shared sessions made on this phone before signing in move up to the account once, then leave the phone. */
+async function moveUp() {
+  if (!state.serverPicks) return;
+  for (const k of picks.keys().filter(isSharedKey).slice(0, 50)) {
+    const id = k.slice(7);
+    if (!state.serverPicks.has(id)) {
+      const r = await gameCall("pick_shared", { p_session: id, p_on: true }).catch(() => null);
+      if (!r || r.error || r.ok === false) continue;
+      state.serverPicks.add(id);
+    }
+    picks.remove(k);
+  }
+}
+
+/* Sessions skaters keep, for anyone (signed out too). An empty list when accounts are off here or the call fails. */
+async function loadShared(from, to) {
+  try {
+    const sb = await getClient();
+    if (!sb) return [];
+    const { data, error } = await sb.rpc("shared_week", { p_from: from, p_to: to });
+    return error || !Array.isArray(data) ? [] : data.map(fromShared).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/* What a signed-in skater may do this week (null signed out, or before two-step sign-in). */
+async function loadIce(from, to) {
+  const r = await gameCall("my_ice", { p_from: from, p_to: to }).catch(() => null);
+  return r && !r.error && typeof r === "object" ? r : null;
+}
 const STAR = raw('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>');
 
 function ago(iso) {
@@ -64,10 +123,15 @@ async function load() {
   state.error = "";
   const start = monday(state.week);
   document.getElementById("range").textContent = `${fmtDate(start, { month: "short", day: "numeric" })} to ${fmtDate(addDays(start, 6), { month: "short", day: "numeric" })}`;
+  const end = addDays(start, 6);
+  const extra = Promise.all([loadShared(start, end), loadIce(start, end)]);
   try {
     const res = await fetch(`/api/week?start=${encodeURIComponent(start)}`, { headers: { accept: "application/json" } });
     if (!res.ok) throw new Error(String(res.status));
     state.data = await res.json();
+    [state.shared, state.ice] = await extra;
+    state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
+    await moveUp();
   } catch {
     state.data = null;
     state.error = "Schedules could not be loaded. Check your connection and try again.";
@@ -108,6 +172,75 @@ function sessionCard(s, ctx) {
   </article>`;
 }
 
+const ICON_WAIT = "May have changed";
+
+/* "Is this right?": a waiting suggestion, shown to those who may confirm it and to the skaters who picked the session. */
+function askBlock(w) {
+  if (!w || state.unsure.has(w.id)) return "";
+  const t = waitingWords(w);
+  const said = html`${t.was ? html`<span class="was">${t.was}</span> → ` : ""}<b>${t.now}</b>`;
+  if (w.mine) return html`<div class="ask" role="note"><p>You suggested: ${said}. It changes once someone else confirms it.</p></div>`;
+  if (!w.may) return html`<div class="ask" role="note"><p><b>May have changed.</b> A skater suggested: ${said}. Skaters with this rink's stamp, or a coach, will check it.</p></div>`;
+  return html`<div class="ask"><p><b>Is this right?</b> A skater suggested: ${said}.</p>
+    <div class="cluster">
+      <button class="btn btn--small" type="button" data-act="confirm" data-id="${w.id}">Yes, confirm</button>
+      <button class="btn btn--plain btn--small" type="button" data-act="wrong" data-id="${w.id}">This is wrong</button>
+      <button class="btn btn--plain btn--small" type="button" data-act="unsure" data-id="${w.id}">Not sure</button>
+    </div></div>`;
+}
+
+function sharedCard(s, ctx) {
+  const rink = ctx.rinkOf.get(s.rinkId) || { name: "A rink" };
+  const key = keyOf(s);
+  const pick = isPick(key);
+  const over = s.date === ctx.today && toMin(s.end) <= ctx.nowMin;
+  const what = `${kindName(s.kind)} at ${rink.name}, ${fmtDate(s.date, { weekday: "long" })} ${fmtRange(s.start, s.end)}`;
+  const clash = ctx.clashes.get(key);
+  const w = ctx.waitingOf.get(s.shared);
+  const recent = state.ice && state.ice.recent ? state.ice.recent[s.shared] : null;
+  const line = changeLine(s);
+  const count = countWords(state.ice && state.ice.counts ? state.ice.counts[s.shared] : null);
+  const may = mayAt(s.rinkId) && !over;
+  return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""} ${s.cancelled ? "is-cancelled" : ""}" data-rk="${rink.color || ""}">
+    <div class="info">
+      <span class="time">${s.cancelled ? html`<s>${fmtRange(s.start, s.end)}</s>` : fmtRange(s.start, s.end)}</span>
+      <span class="kind">${s.cancelled ? `Cancelled: ${kindName(s.kind).toLowerCase()}` : kindName(s.kind)}</span>
+      <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
+      <span class="tags"><span class="tag tag--people">From skaters</span>${s.waiting ? html` <span class="tag tag--maybe">${ICON_WAIT}</span>` : ""}${count ? html` <span class="count">· ${count}</span>` : ""}</span>
+      ${line ? html`<span class="from">${line}</span>` : ""}
+      ${s.note && !(s.cancelled && s.note === "cancelled") ? html`<span class="from">${noteName(s.note)}</span>` : ""}
+      ${s.price !== null ? html`<span class="from">${s.price === 0 ? "Free" : `$${(s.price / 100).toFixed(2).replace(/\.00$/, "")}`}</span>` : ""}
+      ${over ? html`<span class="from">Finished for today</span>` : ""}
+    </div>
+    <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
+    ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
+    ${askBlock(w)}
+    <div class="acts">
+      ${s.cancelled ? "" : html`<button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}">Add to calendar</button>`}
+      ${rink.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address)}" target="_blank" rel="noopener noreferrer">Directions</a>` : ""}
+      ${may && !s.waiting ? html`<button class="btn btn--plain btn--small" type="button" data-act="suggest" data-key="${key}">Suggest a change</button>` : ""}
+      ${recent && !recent.mine && !s.waiting ? (state.ice.trusted
+        ? html`<button class="btn btn--plain btn--small" type="button" data-act="undo" data-id="${recent.id}">Put it back</button>`
+        : recent.reported ? html`<span class="from">You said the last change is wrong.</span>`
+        : html`<button class="btn btn--plain btn--small" type="button" data-act="wrong" data-id="${recent.id}">Last change is wrong</button>`) : ""}
+    </div>
+  </article>`;
+}
+
+/* A new session someone suggested, still waiting. Shown only to those who may confirm it, and to the one who sent it. */
+function pendingCard(w, ctx) {
+  const rink = ctx.rinkOf.get(w.rink) || { name: "A rink" };
+  return html`<article class="sess is-pending" data-rk="${rink.color || ""}">
+    <div class="info">
+      <span class="time">${fmtRange(w.start, w.end)}</span>
+      <span class="kind">${kindName(w.kind)}</span>
+      <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
+      <span class="tags"><span class="tag tag--maybe">Suggested, not confirmed</span></span>
+    </div>
+    ${askBlock(w)}
+  </article>`;
+}
+
 function render() {
   const main = document.getElementById("main");
   document.querySelectorAll("[data-week]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.week) === state.week)));
@@ -123,39 +256,49 @@ function render() {
   const sourceOf = new Map((d.sources || []).map((s) => [s.id, s]));
   const checks = d.checks || {};
 
-  const all = joinBlocks(d.sessions.filter((s) => s.date >= today));
-  /* Picks that overlap on the same day. */
-  const picked = all.filter((s) => picks.has(keyOf(s)));
+  const shared = state.shared.filter((s) => s.date >= today && s.date >= d.start && s.date <= addDays(d.start, 6));
+  const all = [...joinBlocks(d.sessions.filter((s) => s.date >= today)), ...shared];
+  const waitingOf = new Map();
+  const pendingAdds = [];
+  for (const w of (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : [])) {
+    if (w.session) waitingOf.set(w.session, w);
+    else if (w.action === "add" && w.date >= today && w.date >= d.start && w.date <= addDays(d.start, 6)) pendingAdds.push({ ...w, rinkId: w.rink, pending: true });
+  }
+  /* Picks that overlap on the same day (a cancelled one overlaps nothing). */
+  const picked = all.filter((s) => !s.cancelled && isPick(keyOf(s)));
   const clashes = new Map();
   for (const a of picked) for (const b of picked) if (a !== b && a.date === b.date && a.start < b.end && b.start < a.end && !clashes.has(keyOf(a))) clashes.set(keyOf(a), b);
-  const shown = all.filter((s) => (!state.kinds.size || state.kinds.has(s.kind)) && (!state.rinks.size || state.rinks.has(s.rinkId)) && (!state.picksOnly || picks.has(keyOf(s))));
+  const shown = all.filter((s) => (!state.kinds.size || state.kinds.has(s.kind)) && (!state.rinks.size || state.rinks.has(s.rinkId)) && (!state.picksOnly || isPick(keyOf(s))));
+  const pendingShown = state.picksOnly ? [] : pendingAdds.filter((s) => (!state.kinds.size || state.kinds.has(s.kind)) && (!state.rinks.size || state.rinks.has(s.rinkId)));
 
-  const withSessions = new Set(d.sessions.map((s) => s.rinkId));
+  const withSessions = new Set([...d.sessions, ...shared].map((s) => s.rinkId));
   const kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id));
   const rinksHere = d.rinks.filter((r) => withSessions.has(r.id));
-  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, reports: d.reports || [] };
+  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [] };
 
   const days = [];
   for (let i = 0; i < 7; i++) {
     const date = addDays(d.start, i);
     if (date < today) continue;
-    const list = shown.filter((s) => s.date === date);
+    const list = [...shown, ...pendingShown].filter((s) => s.date === date).sort((a, b) => a.start.localeCompare(b.start));
     if (!list.length) continue;
     days.push(html`<section class="day" aria-label="${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}">
       <h2>${fmtDate(date, { weekday: "long", month: "short", day: "numeric" })}${date === today ? html` <span class="today">Today</span>` : ""}</h2>
-      <div class="sessions">${list.map((s) => sessionCard(s, ctx))}</div>
+      <div class="sessions">${list.map((s) => (s.pending ? pendingCard(s, ctx) : s.shared ? sharedCard(s, ctx) : sessionCard(s, ctx)))}</div>
     </section>`);
   }
 
   const active = state.kinds.size + state.rinks.size;
   const others = d.rinks.filter((r) => !withSessions.has(r.id));
+  const addRinks = d.rinks.filter((r) => mayAt(r.id));
   main.innerHTML = String(html`
     ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
+    ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     <section class="card filters" aria-label="Show and filter">
       <div class="cluster">
         <div class="seg" role="group" aria-label="Show">
           <button type="button" data-act="all" aria-pressed="${!state.picksOnly}">All sessions</button>
-          <button type="button" data-act="mine" aria-pressed="${state.picksOnly}">My picks · ${picks.size()}</button>
+          <button type="button" data-act="mine" aria-pressed="${state.picksOnly}">My picks · ${pickCount()}</button>
         </div>
         ${kindsHere.length > 1 || rinksHere.length > 1 ? html`<button class="chip" type="button" data-act="filters" aria-expanded="${state.filtersOpen}" aria-controls="filter-panel">Filter${active ? ` · ${active}` : ""}</button>` : ""}
         ${active ? html`<button class="chip" type="button" data-act="clear">Clear</button>` : ""}
@@ -167,6 +310,7 @@ function render() {
       </div>` : ""}
     </section>
     <div class="days">${days.length ? days : html`<section class="card empty"><p class="dim">${state.picksOnly ? "No picks this week. Choose All sessions and tap the star on the ones you want." : withSessions.size ? "No sessions match these filters this week." : "No schedules have been read yet."}</p></section>`}</div>
+    ${addRinks.length && !state.picksOnly ? html`<div class="cluster"><button class="btn btn--plain" type="button" data-act="add">+ Add a session${addRinks.length === 1 ? ` at ${addRinks[0].name}` : ""}</button></div>` : ""}
     ${others.length ? html`<section class="stack" aria-labelledby="others-h">
       <h2 id="others-h">More rinks</h2>
       <p class="note">We don't read these schedules yet. Check each rink's own page.</p>
@@ -185,7 +329,7 @@ function render() {
   main.querySelectorAll("[data-rk]").forEach((el) => {
     if (/^#[0-9a-f]{6}$/i.test(el.dataset.rk)) el.style.setProperty("--rk", el.dataset.rk);
   });
-  state.lastShown = { all, rinkOf };
+  state.lastShown = { all, rinkOf, addRinks };
 }
 
 function downloadIcs(key) {
@@ -204,7 +348,122 @@ function downloadIcs(key) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/* ---------- Suggest a change, or add a session: a sheet of choices, no typing (design/ice-moves.html, screen 2) ---------- */
+
+function sheetEl() {
+  let d = document.getElementById("suggest");
+  if (!d) {
+    d = document.createElement("dialog");
+    d.id = "suggest";
+    d.className = "sg-dlg";
+    d.setAttribute("aria-labelledby", "sg-h");
+    d.addEventListener("close", () => (state.form = null));
+    d.addEventListener("change", (e) => {
+      if (!state.form || !e.target.matches("select[data-field]")) return;
+      state.form[e.target.dataset.field] = e.target.value;
+      state.form.error = "";
+    });
+    document.body.appendChild(d);
+  }
+  return d;
+}
+
+function openSheet(form) {
+  state.form = { error: "", busy: false, more: false, note: null, ...form };
+  const today = state.data.today || todayISO();
+  if (state.form.date && state.form.date > addDays(today, 6)) state.form.more = true;
+  renderSheet();
+  const d = sheetEl();
+  if (!d.open) d.showModal();
+  d.querySelector("button")?.focus();
+}
+
+function renderSheet() {
+  const f = state.form;
+  if (!f) return;
+  const { rinkOf, addRinks } = state.lastShown;
+  const s = f.session;
+  const rink = rinkOf.get(f.rink) || { name: "this rink" };
+  const today = state.data.today || todayISO();
+  const days = dayChoices(today).slice(0, f.more ? 36 : 7);
+  const opts = (v) => [...new Set([...(TIMES.includes(v) ? [] : v ? [v] : []), ...TIMES])].sort().map((t) => html`<option value="${t}" ${t === v ? "selected" : ""}>${fmtTime(t)}</option>`);
+  sheetEl().innerHTML = String(html`<form method="dialog" class="sg">
+    <h2 id="sg-h">${f.action === "add" ? "Add a session" : "Suggest a change"}</h2>
+    ${s ? html`<p class="sg-sub">${kindName(s.kind)} · ${fmtDate(s.date, { weekday: "short", month: "short", day: "numeric" })}, ${fmtRange(s.start, s.end)} · ${rink.name}</p>` : ""}
+    ${s ? html`<div class="seg sg-seg" role="group" aria-label="What changed">
+      <button type="button" data-act="sg-action" data-id="move" aria-pressed="${f.action === "move"}">Moved</button>
+      <button type="button" data-act="sg-action" data-id="cancel" aria-pressed="${f.action === "cancel"}" ${s.cancelled ? "disabled" : ""}>Cancelled</button>
+    </div>` : ""}
+    ${f.action === "add" && addRinks.length > 1 ? html`<span class="label" id="sg-rink">Rink</span><div class="cluster" role="group" aria-labelledby="sg-rink">${addRinks.map((r) => html`<button class="chip" type="button" data-act="sg-rink" data-id="${r.id}" aria-pressed="${f.rink === r.id}">${r.name}</button>`)}</div>` : ""}
+    ${f.action === "add" ? html`<span class="label" id="sg-kind">Kind</span><div class="cluster" role="group" aria-labelledby="sg-kind">${KINDS.map((k) => html`<button class="chip" type="button" data-act="sg-kind" data-id="${k.id}" aria-pressed="${f.kind === k.id}">${k.name}</button>`)}</div>` : ""}
+    ${f.action !== "cancel" ? html`
+      <span class="label" id="sg-day">Day</span>
+      <div class="cluster" role="group" aria-labelledby="sg-day">${days.map((x) => html`<button class="chip" type="button" data-act="sg-day" data-id="${x.date}" aria-pressed="${f.date === x.date}">${x.label}</button>`)}${f.more ? "" : html`<button class="chip" type="button" data-act="sg-more">More…</button>`}</div>
+      <span class="label">Time</span>
+      <div class="sg-times">
+        <label>Starts <select data-field="start">${opts(f.start)}</select></label>
+        <label>Ends <select data-field="end">${opts(f.end)}</select></label>
+      </div>` : ""}
+    <span class="label" id="sg-why">Why <span class="note">(optional)</span></span>
+    <div class="cluster" role="group" aria-labelledby="sg-why">${NOTES.map(([id, name]) => html`<button class="chip" type="button" data-act="sg-note" data-id="${id}" aria-pressed="${f.note === id}">${name}</button>`)}</div>
+    <p class="rule">${state.ice.trusted ? "You're a coach or club admin, so it changes at once." : `It changes once another skater with a ${rink.name} stamp, or a coach, confirms it.`} Your name is never shown.</p>
+    ${f.error ? html`<p class="banner banner--error" role="alert">${f.error}</p>` : ""}
+    <div class="cluster">
+      <button class="btn" type="button" data-act="sg-send" ${f.busy ? "disabled" : ""}>${f.busy ? "Sending…" : f.action === "add" ? "Send the new session" : "Send suggestion"}</button>
+      <button class="btn btn--plain" type="button" data-act="sg-close">Not now</button>
+    </div>
+  </form>`);
+}
+
+async function sendSheet() {
+  const f = state.form;
+  const today = state.data.today || todayISO();
+  const problem = problemWith(f, today);
+  if (problem) return ((f.error = problem), renderSheet());
+  f.busy = true;
+  renderSheet();
+  const args = f.action === "cancel" ? { p_action: "cancel", p_session: f.session.shared, p_note: f.note }
+    : { p_action: f.action, p_rink: f.action === "add" ? f.rink : null, p_session: f.session ? f.session.shared : null, p_kind: f.kind,
+        p_day: f.date, p_start: f.start, p_end: f.end, p_price: f.session ? f.session.price : null, p_note: f.note };
+  const r = await gameCall("suggest_change", args).catch(() => null);
+  if (!state.form) return;
+  f.busy = false;
+  if (!r) f.error = "Sign in again (with your second step) to send this.";
+  else if (r.error) f.error = "That didn't send. Check your connection and try again.";
+  else if (!r.ok) f.error = r.why || "That didn't send.";
+  if (f.error) return renderSheet();
+  sheetEl().close();
+  state.msg = r.live ? "Done. It's live now, and skaters who picked it will hear." : "Sent. It changes once someone else confirms it.";
+  load();
+}
+
+/* Confirm, "This is wrong", or put back: each goes to the server, which decides; the page only says what came back. */
+async function decide(name, id, said) {
+  const r = await gameCall(name, { p_id: Number(id) }).catch(() => null);
+  state.msg = !r ? "Sign in again (with your second step) to do this." : r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : said(r);
+  load();
+}
+
 document.addEventListener("click", (e) => {
+  const sg = e.target.closest("#suggest [data-act]");
+  if (sg) {
+    const f = state.form;
+    if (!f) return;
+    const act = sg.dataset.act;
+    if (act === "sg-close") return sheetEl().close();
+    if (act === "sg-send") return sendSheet();
+    if (act === "sg-action") f.action = sg.dataset.id;
+    else if (act === "sg-rink") f.rink = sg.dataset.id;
+    else if (act === "sg-kind") f.kind = sg.dataset.id;
+    else if (act === "sg-day") f.date = sg.dataset.id;
+    else if (act === "sg-more") f.more = true;
+    else if (act === "sg-note") f.note = f.note === sg.dataset.id ? null : sg.dataset.id;
+    f.error = "";
+    renderSheet();
+    const again = document.querySelector(`#suggest [data-act="${act}"]${sg.dataset.id ? `[data-id="${CSS.escape(sg.dataset.id)}"]` : ""}`) || document.querySelector('#suggest [data-act="sg-day"]:last-of-type');
+    if (again) again.focus();
+    return;
+  }
   const weekBtn = e.target.closest("[data-week]");
   if (weekBtn) {
     state.week = Number(weekBtn.dataset.week);
@@ -215,7 +474,19 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const act = b.dataset.act;
   if (act === "retry") return load();
-  if (act === "pick") picks.toggle(b.dataset.key);
+  state.msg = "";
+  if (act === "suggest" || act === "add") {
+    const s = act === "suggest" ? (state.lastShown.all || []).find((x) => keyOf(x) === b.dataset.key) : null;
+    if (act === "suggest" && !s) return;
+    const rink = s ? s.rinkId : state.lastShown.addRinks.length === 1 ? state.lastShown.addRinks[0].id : null;
+    return openSheet(s ? { action: "move", session: s, rink, kind: s.kind, date: s.date, start: s.start, end: s.end }
+      : { action: "add", session: null, rink, kind: null, date: null, start: "18:00", end: "19:00" });
+  }
+  if (act === "confirm") return decide("confirm_change", b.dataset.id, () => "Confirmed. It's live, and skaters who picked it will hear.");
+  if (act === "wrong") return decide("report_change", b.dataset.id, (r) => (r.done === "declined" ? "Thanks. That suggestion won't go live." : r.done === "undone" ? "Thanks. It's back as it was." : "Thanks. It goes back once 3 skaters, or a coach, say so."));
+  if (act === "undo") return decide("undo_change", b.dataset.id, () => "Put back as it was. Skaters who picked it will hear.");
+  if (act === "unsure") state.unsure.add(Number(b.dataset.id));
+  else if (act === "pick") togglePick(b.dataset.key);
   else if (act === "ics") return downloadIcs(b.dataset.key);
   else if (act === "all") state.picksOnly = false;
   else if (act === "mine") state.picksOnly = true;

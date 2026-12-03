@@ -1,0 +1,96 @@
+/* Sessions skaters keep (phase 5, "when the ice moves"; the owner approved design/ice-moves.html, 2026-12-02).
+   Pure logic for the week page, with no page code, so it can be tested. The database (0017_ice_moves.sql) checks every
+   change again: these lists only decide what the page offers. Never a name anywhere: a change says where it came from
+   ("confirmed by 2 skaters", "by a coach"), never who. */
+
+import { addDays, fmtDate } from "./util.js";
+import { kindName, fmtRange, toMin, fromMin } from "./ice.js";
+
+/* The reasons a skater may give, from the database's fixed list. */
+export const NOTES = [
+  ["moved", "Moved"],
+  ["holiday", "Holiday hours"],
+  ["cancelled", "Cancelled this week"],
+];
+export const noteName = (id) => (NOTES.find((n) => n[0] === id) || [null, ""])[1];
+
+/* The key of a shared session in My picks. Calendar sessions keep their old keys (rink|date|start|end|kind). */
+export const sharedKey = (id) => `shared:${id}`;
+export const isSharedKey = (k) => typeof k === "string" && /^shared:[0-9a-f-]{36}$/i.test(k);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/* One row of shared_week, made into the week page's shape. Anything malformed gives null and is left out. */
+export function fromShared(r) {
+  if (!r || !UUID.test(r.id) || typeof r.rink !== "string" || !DAY.test(r.date) || !TIME.test(r.start) || !TIME.test(r.end)) return null;
+  const was = r.was && DAY.test(r.was.day) && TIME.test(r.was.start) && TIME.test(r.was.end) ? { date: r.was.day, start: r.was.start, end: r.was.end } : null;
+  return {
+    shared: r.id,
+    rinkId: r.rink,
+    kind: String(r.kind || "other"),
+    date: r.date,
+    start: r.start,
+    end: r.end,
+    price: Number.isInteger(r.price) ? r.price : null,
+    note: NOTES.some((n) => n[0] === r.note) ? r.note : null,
+    cancelled: r.cancelled === true,
+    how: ["skaters", "coach", "coach-own"].includes(r.how) ? r.how : null,
+    action: ["add", "move", "cancel"].includes(r.action) ? r.action : null,
+    was,
+    waiting: r.waiting === true,
+  };
+}
+
+/* Where the latest change came from, in the words of the inbox (0017's inbox_items). */
+export function howWords(how) {
+  return how === "skaters" ? "confirmed by 2 skaters" : how === "coach" ? "confirmed by a coach" : how === "coach-own" ? "changed by a coach" : "";
+}
+
+/* The line under a shared session: what last happened to it, and from where. Empty for a session nobody changed. */
+export function changeLine(s) {
+  const how = howWords(s.how);
+  if (!how) return "";
+  if (s.action === "move" && s.was) {
+    const sameDay = s.was.date === s.date;
+    return `Moved from ${sameDay ? "" : `${fmtDate(s.was.date, { weekday: "short", month: "short", day: "numeric" })}, `}${fmtRange(s.was.start, s.was.end)} · ${how}`;
+  }
+  if (s.action === "cancel") return `Cancelled · ${how}`;
+  if (s.action === "add") return `Added · ${how}`;
+  return `Changed · ${how}`;
+}
+
+/* A waiting suggestion in a sentence: "6:00–7:00 pm → Sat Dec 5, 7:30–8:30 pm" or "→ Cancelled this week". */
+export function waitingWords(w) {
+  const when = (d, a, b) => `${fmtDate(d, { weekday: "short", month: "short", day: "numeric" })}, ${fmtRange(a, b)}`;
+  if (w.action === "add") return { was: "", now: `New: ${kindName(w.kind)}, ${when(w.date, w.start, w.end)}` };
+  const was = w.before && DAY.test(w.before.day) ? when(w.before.day, w.before.start, w.before.end) : "";
+  if (w.action === "cancel") return { was, now: noteName(w.note) || "Cancelled" };
+  return { was, now: when(w.date, w.start, w.end) };
+}
+
+/* Days a change may be for: today and up to 35 days ahead (the database's limit). The first 7 show at once. */
+export function dayChoices(today, n = 36) {
+  return Array.from({ length: n }, (_, i) => {
+    const d = addDays(today, i);
+    return { date: d, label: i === 0 ? "Today" : fmtDate(d, { weekday: "short", day: "numeric" }) };
+  });
+}
+
+/* Times from a list, every 15 minutes from 5:00 am to 11:45 pm. No typing. */
+export const TIMES = Array.from({ length: (24 - 5) * 4 }, (_, i) => fromMin(5 * 60 + i * 15));
+
+/* The page's own check of a suggestion before it is sent (the database checks the same and more). "" when fine. */
+export function problemWith(f, today) {
+  if (f.action === "cancel") return "";
+  if (!f.kind) return "Choose the kind of session.";
+  if (!f.date || f.date < today || f.date > addDays(today, 35)) return "Choose a day from today up to 5 weeks ahead.";
+  if (!TIME.test(f.start || "") || !TIME.test(f.end || "")) return "Choose a start and an end time.";
+  const mins = toMin(f.end) - toMin(f.start);
+  if (mins < 30 || mins > 240) return "A session is between 30 minutes and 4 hours, and ends after it starts.";
+  return "";
+}
+
+/* "5 skaters picked this": counts come from the server only at 3 or more, and the page never shows fewer. */
+export const countWords = (n) => (Number.isInteger(n) && n >= 3 ? `${n} skaters picked this` : "");
