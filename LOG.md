@@ -2494,3 +2494,29 @@ So a stranger gets nothing new. It needs no separate review.
 - Signed in.
 - On the owner's iPhone.
 - A Home Screen app added before this change may keep opening on Ice. That's from memory, not checked.
+
+## 2026-12-03: four finished looks for the "All" sheet, drawn
+
+**Planned:** after seeing slice 1, the owner said the "All" sheet's organisation is right but its icons and background "still look like it is in prototype phase". The owner suggested liquid glass and asked for other ideas. The rule is the same as for every look: draw first, build only what the owner picks.
+
+**Changed:**
+- `design/all-sheet.html` draws four looks, each open over Home on a phone:
+  - **A. Liquid glass.** The sheet is frosted glass that blurs the page behind it. Each icon is a glass drop tinted in its group's colour, with a bright edge on top and a soft glow below.
+  - **B. Jelly app icons.** Bright glossy squircles, one per page, like icons on a home screen. The boldest look.
+  - **C. Frosted tiles, two-tone icons.** White glass tiles, with each icon drawn and softly filled in its group colour. The quietest look, closest to Frost.
+  - **D. Group cards.** Each group sits on its own tinted card, with its icons on white circles.
+- The same page also has the bottom bar drawn to match each look, and look A again in Cabin and in Night ice, because glass has to read well in every theme.
+- Pictures: `design/all-sheet-1.png` (the four looks) and `design/all-sheet-2.png` (the bars and the themes).
+- ROADMAP, Decided: the owner's request, which waits for a pick.
+
+**Checked:** both pictures were rendered and looked at. Every icon, label and caption is there and nothing is cut off.
+
+**Not checked:**
+- How glass looks and runs in Safari on the owner's iPhone. The drawing was rendered in Chrome.
+- From memory, not checked:
+  - Safari needs the `-webkit-` form of the blur;
+  - the web can blur and tint what's behind glass but can't bend it the way Apple's own glass does;
+  - a phone without blur support needs a solid fallback;
+  - heavy blur over a moving page can cost battery on older phones.
+
+Nothing is built yet.

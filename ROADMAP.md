@@ -353,6 +353,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - coming back after a break.
 
   All the lines are written for Skate Lodge. Lines the owner found online were examples only, and none of their words are used. The lines say nothing about weight or looks, make no medical claims, and give no technique tips that could clash with a coach. Two parts are still suggestions, under Suggested, Look and feel: the two-week rule for December lines, and a way to mark a test day.
+- [ ] The "All" sheet's icons and background look more finished (the owner, 2026-12-03, after seeing slice 1 built: "I love the organization but that part still looks like it is in prototype phase"). The owner suggested a liquid glass effect and asked for other ideas too. It is drawn first (`design/all-sheet.html`), and nothing is built until the owner picks one.
 - [ ] Navigation (the owner, 2026-12-03): the owner likes drawings A (five rooms) and B (four favourites and "All"), and C (the village home) if it is refined a lot. Every page has a home in a category by default, and each skater can move icons between the bottom bar and the menu.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
 - [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
