@@ -18,13 +18,13 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000917', 'fix.s3@example.com');
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
-  ('00000000-0000-0000-0000-000000000911', 'pia_pivot', '18+', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-000000000912', 'quin_quad', '18+', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-000000000913', 'rae_rocker', '18+', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-000000000914', 'kit_coach', '18+', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-000000000915', 'sol_spiral', '18+', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-000000000916', 'sky_spread', '18+', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-000000000917', 'sam_sitspin', '18+', now() - interval '3 days');
+  ('00000000-0000-0000-0000-000000000911', 'fx_pia_pivot', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-000000000912', 'fx_quin_quad', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-000000000913', 'fx_rae_rocker', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-000000000914', 'fx_kit_coach', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-000000000915', 'fx_sol_spiral', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-000000000916', 'fx_sky_spread', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-000000000917', 'fx_sam_sitspin', '18+', now() - interval '3 days');
 insert into public.rink_stamps (user_id, rink_id, first_visit, visits) select u::uuid, 'kraken', current_date - 3, 1 from unnest(array[
   '00000000-0000-0000-0000-000000000911', '00000000-0000-0000-0000-000000000912', '00000000-0000-0000-0000-000000000913']) u;
 insert into public.clubs (name, status) values ('Fix Test FSC', 'approved');
