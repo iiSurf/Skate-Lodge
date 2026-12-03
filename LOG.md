@@ -1995,3 +1995,34 @@ Not fixed (low): change ids are numbers in order, and the errors differ by statu
 The week still says "No schedules have been read yet", as it did when phase 4 went live. That is not new.
 
 **Not verified on the live site:** signed in, suggesting and confirming. That needs two real accounts with stamps, and only made-up test accounts were used (on the testing project). Push alerts come later.
+
+## 2026-12-02: how strong a stamp must be, and coaches' reach
+
+**Decided (ROADMAP, Decided):**
+- **Stamp strength:** the owner left it to the agent ("Whatever you think is best"). A stamp counts for suggesting or confirming schedule changes once the skater has checked in at that rink on two different days and the first visit is at least 7 days old. One check-in proves little, since the phone alone says where it is; a second day a week on makes a throwaway account much slower to use.
+- **Coaches:** "no restrictions as they are trusted and background checked by rinks." As built: a coach or admin of an owner-approved club may change any rink. The app itself doesn't check a background; the trust comes from the club, which the owner approves, inviting the coach.
+
+**What could a stranger do with this?** Make an account, stand at (or tell the phone it's at) a rink once, and change its schedule. Now they have to come back on another day, and wait a week. Two strangers working together face the same wait each.
+
+**Changed.**
+- `0019_stamp_strength.sql`:
+  - a new table `stamp_second_days` (who and which rink only, no dates; RLS on, nothing granted), filled by a trigger when `check_in` adds a visit on a day other than the first;
+  - `stamp_counts()`;
+  - `may_change()` uses it;
+  - `my_ice` lists only stamps that count, plus `soon` for those that don't yet.
+- `rink_stamps` keeps its four columns, as `passport.sql` requires.
+- Stamps from before 0019 have no second day recorded, so each needs one more check-in on a new day.
+- **The week:** when a skater has a stamp that doesn't count yet, it says "You can suggest schedule changes at … once your stamp there is a week old and you've checked in on two different days."
+- **Tests:** `supabase/tests/stamps.sql`:
+  - one day isn't enough, even 10 days on;
+  - two check-ins on the first day are one day;
+  - a later day is marked;
+  - two days and a week may change, two days and 3 days old may not;
+  - nobody signed in can read the table or the helper;
+  - a removed stamp takes its second day with it.
+- `ice.sql` and `ice_fixes.sql` give their skaters stamps that count. Readiness row 21 was added. CI is green (6c07202), and 160 page tests pass.
+
+**Not done yet:**
+- 0019 isn't pasted into the testing or the real project;
+- the week's new line hasn't been seen on a phone;
+- teens in counts waits for the owner (Open questions).
