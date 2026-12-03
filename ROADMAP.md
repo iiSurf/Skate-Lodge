@@ -339,6 +339,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ## Suggested (waiting for a yes or no)
 
+- **Lock-screen alerts (push), suggested 2026-12-02** (the plan is in LOG.md): fixed words on the lock screen ("A session you picked changed. Open Skate Lodge to see it."), never the rink, time or a name; only for sessions you picked; one alert per change and a daily cap; push addresses only on the known push services; the agent makes the VAPID keys and saves them into Doppler without printing the private half; its own off switch and a separate review.
+
 ### Foundations
 
 - Host on Vercel: the site, plus one small server function that keeps the AI key secret.

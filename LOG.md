@@ -2060,3 +2060,35 @@ Account's "Count me" switch is greyed out under 18, with "Counting starts at 18.
   - `shared_week` answers.
 
 **Not verified:** signed in on the live site; the greyed-out switch for 13 to 17 on a phone.
+
+## 2026-12-02: the plan for lock-screen alerts (push)
+
+The owner chose lock-screen alerts before sending a clip to a coach ("Lock-screen alerts first"). Nothing is built yet; this waits for the owner's yes.
+
+**What it is.** A session you picked moves or is cancelled, and your iPhone shows it on the lock screen, the same as the bell does today. It's a website, so this works only after Skate Lodge is added to the Home Screen and opened from there, and only after you say yes to alerts from a tap. That needs iOS 16.4 or later (from memory, not checked; the probe page tests whether this phone can).
+
+**How it works:**
+- **Service worker:** a small file, `/sw.js`, that the phone keeps. It shows an alert when one arrives and opens the week page when tapped. It caches nothing and reads nothing else.
+- **Account switch:** "Alerts on this phone" asks the phone for permission and saves the phone's push address to the account through one database function. Turning it off deletes it. Each phone has its own.
+- **Sending:** when a change goes live, the page that confirmed it asks `/api/push`. The server, holding its own key, finds alerts not yet sent and sends each to that skater's phones. The caller gives no names, addresses or words, so asking can only send what is already due. Anything missed (a closed tab) goes the next time anyone confirms.
+- **What reaches the lock screen:** fixed words, "A session you picked changed. Open Skate Lodge to see it." No rink, time or name. The details stay behind the bell.
+- **Which alerts:** only changes to sessions you picked. No badges, no streaks, never "come back" reminders, as with the bell.
+- **Keys:** a VAPID key pair identifies our server to the push services. The private half lives in Doppler (`stg` and `prd`) and reaches Vercel by Doppler's sync. The public half is not a secret and goes to the page.
+
+**What could a stranger do with this?**
+- **Send an alert to someone?** No: only the server sends, only alerts the database already made for that skater, and with fixed words. The caller of `/api/push` chooses nothing, and it has a limit.
+- **Put their own push address on someone else's account?** No: the function saves only for the signed-in skater, with two-step sign-in.
+- **Make our server call an address of their choosing?** That's the real risk: a push address is a URL the phone gives us. The server accepts only https addresses on the known push services (Apple's `web.push.apple.com`, Google's `fcm.googleapis.com`, Mozilla's, Microsoft's), and `server/net.js` checks where the name really points, as with the page reader. Anything else is refused and never stored.
+- **Read who has alerts on, or their push addresses?** No: the table is closed, and only the server's key reads it.
+- **See a skater's plans on their lock screen?** Only "a session you picked changed": no rink, time or name. That matters for 13 to 17, and for a phone left on a bench.
+- **Flood a phone?** At most one alert per change and a daily cap per skater. A push address that the push service says is gone is deleted.
+
+**Hard or unknown:**
+- iPhone web push is newer and stricter than Android's: a tap must ask, each alert must be shown, and iOS can drop a subscription.
+- Whether an empty push (no words sent, the phone shows its own fixed text) works on iPhone isn't known. If not, the fixed words are sent encrypted, as the standard requires, written with Node's own crypto with no new library.
+- It touches sign-in and fetching from the internet, so it gets a separate review before it's called done, and it has its own off switch.
+
+**Needs the owner:**
+1. Yes to the plan.
+2. Yes for the agent to make the VAPID key pair and save it into Doppler (`dev`, `stg`, `prd`) without printing the private half.
+3. Fixed words on the lock screen, or details (see ROADMAP, Suggested).
