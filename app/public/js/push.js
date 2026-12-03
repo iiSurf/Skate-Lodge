@@ -24,9 +24,19 @@ async function pushKey() {
 
 const unpad = (s) => String(s || "").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 
+/* The phone's push calls can hang without ever answering (seen on the iOS Simulator, 2026-12-02: getSubscription()
+   never returned). Every one gets a time limit, so the Account card still shows and signing out never waits on it. */
+const SLOW = "slow";
+export function inTime(promise, ms = 8000) {
+  let timer;
+  const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(SLOW)), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+const STUCK = "This phone didn't finish setting up alerts. Try again in a minute. If it keeps happening, restart the phone.";
+
 async function subscription() {
-  const reg = await navigator.serviceWorker.getRegistration("/");
-  return reg ? reg.pushManager.getSubscription() : null;
+  const reg = await inTime(navigator.serviceWorker.getRegistration("/"));
+  return reg ? inTime(reg.pushManager.getSubscription()) : null;
 }
 
 /* The server key a subscription was made with. New keys (tools/vapid-keys.mjs --replace) mean the phone must subscribe again. */
@@ -59,20 +69,26 @@ export async function turnOn() {
   if (!sb || !key) return { ok: false, why: "Lock-screen alerts aren't set up on this site yet." };
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return { ok: false, why: "The phone said no to alerts. You can allow them in the phone's Settings, under Notifications." };
-  const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-  await navigator.serviceWorker.ready;
-  let sub = await reg.pushManager.getSubscription();
-  if (sub && madeWith(sub) !== null && madeWith(sub) !== key) {
-    await sb.rpc("forget_phone", { p_endpoint: sub.endpoint });
-    await sub.unsubscribe().catch(() => {});
-    sub = null;
+  let sub, reg;
+  try {
+    reg = await inTime(navigator.serviceWorker.register("/sw.js", { scope: "/" }));
+    await inTime(navigator.serviceWorker.ready);
+    sub = await inTime(reg.pushManager.getSubscription());
+    if (sub && madeWith(sub) !== null && madeWith(sub) !== key) {
+      await sb.rpc("forget_phone", { p_endpoint: sub.endpoint });
+      await inTime(sub.unsubscribe()).catch(() => {});
+      sub = null;
+    }
+    if (!sub) sub = await inTime(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), 15000);
+  } catch (err) {
+    if (err && err.message === SLOW) return { ok: false, why: STUCK };
+    throw err;
   }
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const j = sub.toJSON();
   const { data, error } = await sb.rpc("save_phone", { p_endpoint: sub.endpoint, p_p256dh: unpad(j.keys && j.keys.p256dh), p_auth: unpad(j.keys && j.keys.auth) });
   if (error || !data) return { ok: false, why: "That didn't save. Try again in a minute." };
   if (!data.ok) {
-    await sub.unsubscribe().catch(() => {});
+    await inTime(sub.unsubscribe()).catch(() => {});
     return { ok: false, why: data.why || "That didn't save." };
   }
   return { ok: true };
@@ -83,7 +99,7 @@ export async function turnOff() {
   const sub = "serviceWorker" in navigator ? await subscription().catch(() => null) : null;
   if (sub) {
     if (sb) await sb.rpc("forget_phone", { p_endpoint: sub.endpoint });
-    await sub.unsubscribe().catch(() => {});
+    await inTime(sub.unsubscribe()).catch(() => {});
   }
   return { ok: true };
 }
@@ -94,7 +110,7 @@ export async function forgetEverywhere() {
     const sb = await getClient();
     if (sb) await sb.rpc("forget_all_phones");
     const sub = "serviceWorker" in navigator ? await subscription() : null;
-    if (sub) await sub.unsubscribe();
+    if (sub) await inTime(sub.unsubscribe());
   } catch {
     /* Signing out goes ahead regardless. */
   }

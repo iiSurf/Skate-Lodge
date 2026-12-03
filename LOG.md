@@ -2166,3 +2166,29 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 **Not verified:**
 - No alert appeared on the simulator's lock screen, and the server logged no "push: N phones" line, which it does whenever any phone is due. So the database found no saved phone for sim_ana: most likely the simulator's subscribe step failed after the switch was drawn on. A diagnostic was not possible because the simulator's screen then froze. The alert was used up (each alert goes at most once, by design).
 - A real push to a phone is still unverified. The dependable test is a real iPhone on the live site, after `stg`/`prd` keys and `0020` in the real project.
+
+## 2026-12-02: The simulator retried; a hang fixed
+
+**Planned:** restart the frozen simulator and see exactly where turning alerts on stops.
+
+**Found:** with a temporary on-screen check (local only, removed), the Home Screen app on the simulator (iOS 27.2) has a push manager, a service worker and permission. But `pushManager.getSubscription()` never answers: still nothing after 20 seconds. So this simulator can't make a push subscription. No phone was ever saved for sim_ana, which is why the first try sent nothing. Taken from what we saw, not from Apple's documentation.
+
+**The bug it showed:**
+- Our page waited on that call without a limit.
+- On the Account page the alerts card then never appeared.
+- A tap on the switch would have frozen half-on.
+- Every sign-out turns alerts off first, so signing out could have hung forever on such a phone.
+
+**Changed (`public/js/push.js`):**
+- Every phone push call now has a time limit: 8 seconds, or 15 for subscribing.
+- The card shows the switch off.
+- Turning it on says "This phone didn't finish setting up alerts. Try again in a minute. If it keeps happening, restart the phone."
+- Sign-outs go ahead regardless.
+- `tests/push.page.test.js`: the time limit gives up on a call that never answers, and keeps an answer that comes in time.
+- 173 page tests pass.
+
+**Checked on the simulator:** the card appears after the limit, and tapping the switch shows that message and turns the switch back off.
+
+**Not verified:**
+- A sign-out on a hanging phone (bounded by the same limit, but not tapped).
+- A real push to a phone. It still needs a real iPhone, on the live site, after the `stg`/`prd` keys and `0020` in the real project.
