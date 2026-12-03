@@ -382,7 +382,7 @@ begin
     return jsonb_build_object('ok', false, 'why', 'Only skaters with this rink''s stamp, coaches and club admins can suggest a change here.');
   end if;
   trusted := public.is_trusted(me);
-  if (select count(*) from public.session_changes c where c.by_user = me and c.created_at > now() - interval '1 day') >= case when trusted then 40 else 10 end then
+  if (select count(*) from public.session_changes c where c.by_user = me and c.created_at > now() - interval '1 day') >= (case when trusted then 40 else 10 end) then
     return jsonb_build_object('ok', false, 'why', 'That''s the most suggestions for one day. Try again tomorrow.');
   end if;
 
