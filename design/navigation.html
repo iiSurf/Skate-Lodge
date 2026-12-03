@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation: three drawings</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --navy: #0e2347; --navy-2: #2c4466; --mute: #51677f; --floor: #f5f8fb; --card: #fff; --line: #c9d8e4; --line-soft: #dbe7f0;
+    --blue: #2a7fc1; --blue-soft: #e1effa; --gold-fill: #f4c04e; --gold-soft: #fbf0d6; --gold-text: #8a5a00; --coral: #c8402f; --coral-soft: #fbe5e1;
+    --pine: #2f6b55; --pine-soft: #dcefe6; --plum: #6b4a8a; --plum-soft: #ece4f5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6edf4; color: var(--navy); font: 17px/1.4 var(--font); }
+  .intro { max-width: 1200px; margin: 0 auto; padding: 26px 20px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; }
+  .intro p { margin: 0 0 6px; color: var(--navy-2); font-size: 15px; max-width: 86ch; }
+  .row { max-width: 1200px; margin: 0 auto; padding: 18px 20px 30px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .shot { width: 360px; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .label b { color: var(--navy); }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; }
+  .caption li { margin: 3px 0; }
+  .phone { width: 360px; height: 740px; border-radius: 40px; background: var(--floor); border: 10px solid #1b2433; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* The slim top bar shared by all three */
+  .top { background: var(--navy); color: #fff; padding: 16px 16px 12px; display: flex; align-items: center; gap: 10px; }
+  .top h2 { margin: 0; font-size: 20px; flex: 1; }
+  .top .btn { width: 40px; height: 40px; border-radius: 12px; background: #17305c; display: grid; place-items: center; position: relative; }
+  .top .dot { position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-fill); border: 2px solid #17305c; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--gold-soft); border: 2px solid var(--gold-fill); display: grid; place-items: center; color: var(--gold-text); font-weight: 800; font-size: 15px; }
+  .body { flex: 1; overflow: hidden; padding: 14px; display: grid; gap: 12px; align-content: start; }
+  .card { background: var(--card); border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; }
+  .card p { margin: 0; color: var(--mute); font-size: 14px; }
+  .seg { display: flex; background: #fff; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg span { flex: 1; text-align: center; padding: 8px 4px; font-weight: 700; font-size: 14px; }
+  .seg .on { background: var(--navy); color: #fff; }
+  .sess { display: flex; gap: 10px; align-items: center; }
+  .sess .t { font-weight: 800; width: 64px; font-size: 15px; }
+  .sess .k { flex: 1; }
+  .chip { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); }
+
+  /* Bottom bar */
+  .tabs { background: #fff; border-top: 2px solid var(--line-soft); display: flex; padding: 6px 4px 18px; }
+  .tabs a { flex: 1; display: grid; justify-items: center; gap: 2px; color: var(--mute); font-size: 11.5px; font-weight: 700; text-decoration: none; padding: 4px 0; border-radius: 12px; }
+  .tabs a.on { color: var(--navy); }
+  .tabs a.on svg { background: var(--blue-soft); border-radius: 10px; padding: 2px 10px; width: 46px; height: 28px; }
+  .tabs a svg { width: 46px; height: 28px; padding: 2px 10px; }
+
+  /* Option A: hubs */
+  .hubtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hubtiles .card { display: grid; gap: 6px; }
+  .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; }
+
+  /* Option B: sheet */
+  .dim { position: absolute; inset: 0; background: rgba(14,35,71,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 74px; background: var(--floor); border-radius: 24px 24px 0 0; padding: 8px 16px 12px; z-index: 1; }
+  .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 10px; }
+  .sheet h4 { margin: 6px 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid a { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 12px; font-weight: 700; color: var(--navy); text-decoration: none; }
+  .grid .ico { width: 48px; height: 48px; border-radius: 14px; }
+
+  /* Option C: village */
+  .village { position: relative; height: 330px; border-radius: 18px; overflow: hidden; background: linear-gradient(#cfe4f6, #eef5fb 45%, #fbfdff); border: 2px solid var(--line-soft); }
+  .house { position: absolute; display: grid; justify-items: center; gap: 3px; font-size: 12px; font-weight: 800; color: var(--navy); }
+  .pond { position: absolute; left: 90px; top: 210px; width: 140px; height: 58px; border-radius: 50%; background: #d4ecfa; border: 3px solid #a9d3f0; }
+  .tree { position: absolute; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-bottom: 28px solid var(--pine); }
+  .snow { position: absolute; inset: 0; background-image: radial-gradient(#fff 1.2px, transparent 1.6px); background-size: 26px 26px; opacity: .8; }
+  .quick { display: flex; gap: 8px; overflow: hidden; }
+  .quick .card { flex: none; width: 140px; padding: 10px 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="skate" viewBox="0 0 24 24"><path d="M5 4h6l1 6 6 2a2 2 0 0 1 2 2v1H5z"/><path d="M3 19h18M7 15v4M17 15v4"/></symbol>
+  <symbol id="wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></symbol>
+  <symbol id="clip" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></symbol>
+  <symbol id="pass" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></symbol>
+  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="whistle" viewBox="0 0 24 24"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5M5 6l2 3"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="shop" viewBox="0 0 24 24"><path d="M4 9 5.5 4h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 11v9h14v-9M10 20v-5h4v5"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+</svg>
+
+<div class="intro">
+  <h1>Getting around Skate Lodge: three ways</h1>
+  <p>Today the page buttons sit in three rows at the top. Each drawing below swaps them for a slim top bar, with a bell for alerts and your picture for your account, plus one way to reach every page. There are about 12 places to go now, counting coach bookings and shops and techs, which are coming.</p>
+  <p>A drawing to choose from, not the app. Every name and time is made up. The colours here are the app's colours today; the look itself comes next, once the way around is chosen.</p>
+</div>
+
+<div class="row">
+
+  <!-- ===== A: five rooms ===== -->
+  <div class="shot">
+    <p class="label"><b>A.</b> Five rooms at the bottom</p>
+    <div class="phone">
+      <div class="top"><h2>Ice</h2><span class="btn"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="avatar">MK</span></div>
+      <div class="body">
+        <div class="seg"><span class="on">Schedules</span><span>Shops &amp; techs</span></div>
+        <div class="card">
+          <h3>Today · Thu Dec 3</h3>
+          <div style="display:grid;gap:10px;margin-top:8px">
+            <div class="sess"><span class="t">6:00a</span><span class="k">Freestyle<br><small style="color:var(--mute)">Northgate Ice</small></span><span class="chip">Picked</span></div>
+            <div class="sess"><span class="t">12:15p</span><span class="k">Public skate<br><small style="color:var(--mute)">Lakeview Arena</small></span></div>
+            <div class="sess"><span class="t">7:30p</span><span class="k">Adult skate<br><small style="color:var(--mute)">Northgate Ice</small></span></div>
+          </div>
+        </div>
+        <div class="card"><h3>Fri Dec 4</h3><p>5 sessions at 3 rinks</p></div>
+      </div>
+      <nav class="tabs">
+        <a class="on"><svg class="i"><use href="#cal"/></svg>Ice</a>
+        <a><svg class="i"><use href="#book"/></svg>Practice</a>
+        <a><svg class="i"><use href="#home"/></svg>Lodge</a>
+        <a><svg class="i"><use href="#people"/></svg>People</a>
+        <a><svg class="i"><use href="#whistle"/></svg>Coach</a>
+      </nav>
+    </div>
+    <ul class="caption">
+      <li><b>Ice:</b> schedules, shops &amp; techs.</li>
+      <li><b>Practice:</b> practice log, Jump Lab, skill cards.</li>
+      <li><b>Lodge:</b> your pond, passport, trophies.</li>
+      <li><b>People:</b> friends, club.</li>
+      <li><b>Coach:</b> bookings, clips to and from your coach.</li>
+      <li>Account sits behind your picture, top right. Each room has tabs at its top, like Ice here.</li>
+      <li>The most like a typical app. A page is always two taps away at most.</li>
+    </ul>
+  </div>
+
+  <!-- ===== B: four + everything ===== -->
+  <div class="shot">
+    <p class="label"><b>B.</b> Four favourites and "All"</p>
+    <div class="phone">
+      <div class="top"><h2>Practice log</h2><span class="btn"><svg class="i"><use href="#bell"/></svg></span><span class="avatar">MK</span></div>
+      <div class="body">
+        <div class="card"><h3>Thu Dec 3</h3><p>Waltz jump 8/10 · Sit spin ★★★</p></div>
+        <div class="card"><h3>Tue Dec 1</h3><p>Three turns · Edges</p></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h4>At the rink</h4>
+        <div class="grid">
+          <a><span class="ico" style="background:var(--blue-soft);color:var(--blue)"><svg class="i"><use href="#cal"/></svg></span>Schedules</a>
+          <a><span class="ico" style="background:var(--blue-soft);color:var(--blue)"><svg class="i"><use href="#shop"/></svg></span>Shops</a>
+          <a><span class="ico" style="background:var(--blue-soft);color:var(--blue)"><svg class="i"><use href="#wrench"/></svg></span>Skate techs</a>
+          <a><span class="ico" style="background:var(--blue-soft);color:var(--blue)"><svg class="i"><use href="#pin"/></svg></span>Rink map</a>
+        </div>
+        <h4>Training</h4>
+        <div class="grid">
+          <a><span class="ico" style="background:var(--coral-soft);color:var(--coral)"><svg class="i"><use href="#book"/></svg></span>Practice log</a>
+          <a><span class="ico" style="background:var(--coral-soft);color:var(--coral)"><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a>
+          <a><span class="ico" style="background:var(--coral-soft);color:var(--coral)"><svg class="i"><use href="#skate"/></svg></span>Skill cards</a>
+          <a><span class="ico" style="background:var(--coral-soft);color:var(--coral)"><svg class="i"><use href="#whistle"/></svg></span>Coach</a>
+        </div>
+        <h4>The lodge</h4>
+        <div class="grid">
+          <a><span class="ico" style="background:var(--gold-soft);color:var(--gold-text)"><svg class="i"><use href="#pass"/></svg></span>Passport</a>
+          <a><span class="ico" style="background:var(--gold-soft);color:var(--gold-text)"><svg class="i"><use href="#trophy"/></svg></span>Trophies</a>
+          <a><span class="ico" style="background:var(--pine-soft);color:var(--pine)"><svg class="i"><use href="#people"/></svg></span>Friends</a>
+          <a><span class="ico" style="background:var(--pine-soft);color:var(--pine)"><svg class="i"><use href="#flag"/></svg></span>Club</a>
+        </div>
+      </div>
+      <nav class="tabs" style="position:relative;z-index:2">
+        <a><svg class="i"><use href="#cal"/></svg>Schedules</a>
+        <a class="on"><svg class="i"><use href="#book"/></svg>Practice</a>
+        <a><svg class="i"><use href="#clip"/></svg>Jump Lab</a>
+        <a><svg class="i"><use href="#home"/></svg>Lodge</a>
+        <a><svg class="i"><use href="#grid"/></svg>All</a>
+      </nav>
+    </div>
+    <ul class="caption">
+      <li>The four pages used most sit at the bottom. "All" opens this sheet with every page, in groups by colour.</li>
+      <li>Shown here with the sheet open, over the practice log.</li>
+      <li>Maybe later: you choose your own four (a coach might pick Coach and Club).</li>
+      <li>Room to grow: a new page joins the sheet, and the bar stays the same.</li>
+    </ul>
+  </div>
+
+  <!-- ===== C: the village ===== -->
+  <div class="shot">
+    <p class="label"><b>C.</b> The village is the home page</p>
+    <div class="phone">
+      <div class="top"><h2>Skate Lodge</h2><span class="btn"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="avatar">MK</span></div>
+      <div class="body">
+        <div class="village">
+          <div class="snow"></div>
+          <div class="tree" style="left:16px;top:120px"></div><div class="tree" style="left:300px;top:150px"></div><div class="tree" style="left:40px;top:260px"></div>
+          <div class="pond"></div>
+          <div class="house" style="left:20px;top:22px"><span class="ico" style="background:var(--blue-soft);color:var(--blue);width:58px;height:58px;border-radius:14px"><svg class="i"><use href="#cal"/></svg></span>The rinks</div>
+          <div class="house" style="left:122px;top:12px"><span class="ico" style="background:var(--gold-soft);color:var(--gold-text);width:66px;height:66px;border-radius:16px"><svg class="i" style="width:30px;height:30px"><use href="#home"/></svg></span>Your lodge</div>
+          <div class="house" style="left:232px;top:22px"><span class="ico" style="background:var(--coral-soft);color:var(--coral);width:58px;height:58px;border-radius:14px"><svg class="i"><use href="#clip"/></svg></span>Jump Lab</div>
+          <div class="house" style="left:44px;top:122px"><span class="ico" style="background:var(--blue-soft);color:var(--blue);width:52px;height:52px;border-radius:14px"><svg class="i"><use href="#wrench"/></svg></span>Skate shop</div>
+          <div class="house" style="left:140px;top:120px"><span class="ico" style="background:var(--plum-soft);color:var(--plum);width:52px;height:52px;border-radius:14px"><svg class="i"><use href="#whistle"/></svg></span>Coach</div>
+          <div class="house" style="left:236px;top:120px"><span class="ico" style="background:var(--pine-soft);color:var(--pine);width:52px;height:52px;border-radius:14px"><svg class="i"><use href="#flag"/></svg></span>Club hall</div>
+          <div class="house" style="left:132px;top:229px"><span style="font-size:13px;font-weight:800;color:var(--blue)">Your pond</span></div>
+          <div class="house" style="left:250px;top:226px"><span class="ico" style="background:var(--pine-soft);color:var(--pine);width:46px;height:46px;border-radius:12px"><svg class="i"><use href="#people"/></svg></span>Friends</div>
+        </div>
+        <div class="quick">
+          <div class="card"><p style="font-weight:800;color:var(--navy)">Next ice</p><p>Fri 6:00a · Freestyle</p></div>
+          <div class="card"><p style="font-weight:800;color:var(--navy)">Log today</p><p>2 taps</p></div>
+          <div class="card"><p style="font-weight:800;color:var(--navy)">Passport</p><p>4 stamps</p></div>
+        </div>
+      </div>
+    </div>
+    <ul class="caption">
+      <li>No bar at the bottom. Home is a small snowy village: each building is a page (rinks, Jump Lab, the skate shop, the coach's hut, the club hall), and your pond sits in the middle.</li>
+      <li>Below it: quick cards for what you'll want next.</li>
+      <li>Every other page has a back arrow to the village.</li>
+      <li>The cozy village the plan promised, but a page takes one more tap. The rink screens stay plain.</li>
+    </ul>
+  </div>
+
+</div>
+<div class="intro" style="padding-bottom:30px">
+  <p><b>Mix and match is fine:</b> for example A's five rooms with C's village as the Lodge room, or B's "All" sheet drawn as the village.</p>
+</div>
+</body>
+</html>

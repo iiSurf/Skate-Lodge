@@ -328,6 +328,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### Look and feel
 
+- [ ] A new look and a new way to move between pages (the owner, 2026-12-03): the three rows of page buttons at the top go. There are too many pages for a plain row of icons at the bottom, so it starts with brainstorming and drawings, and nothing is built until the owner picks one. This comes before the other work of 2026-12-03.
 - [ ] Animation wherever it helps, including the small things.
 - [ ] The passport moves slightly as the phone tilts.
 - [ ] A stamp is animated being added to the passport. It does not just appear.
@@ -338,9 +339,17 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 - [ ] A privacy policy page.
 
+### Asked for on 2026-12-03 (the owner)
+
+- [ ] Quiet hours for lock-screen alerts, which was a suggestion: alerts are held overnight and sent in the morning. The bell still has them at once.
+- [ ] The Safari card that asks to add Skate Lodge to the Home Screen says what it's for now: alerts when a session you picked changes.
+- [ ] Show each new skater how to add Skate Lodge to the Home Screen, so lock-screen alerts can work: on first use, or the first time they sign in.
+- [ ] Get sending a Jump Lab clip to your own linked coach, and a coach's own demonstration for their linked students (both decided 2026-12-01), working and tested with the owner's clips in `clips/`.
+- [ ] Find skate shops and skate techs nearby, for sharpening and fitting.
+- [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete.
+
 ## Suggested (waiting for a yes or no)
 
-- **Quiet hours for lock-screen alerts** (from the separate review, 2026-12-02): hold pushes overnight, say 9 PM to 7 AM Pacific, and send them in the morning, so a skater's phone (a teen's especially) never buzzes at 2 AM. The bell still has them at once.
 
 
 ### Foundations
@@ -520,6 +529,9 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start building" the same day, which made it the plan, with its stack defaults: Vercel, MySkate's plain JavaScript, two Supabase projects, email and Google sign-in, rink mode for the working screens, and local first. The old order put accounts and the rink list in the week of 11-16, and none of it was built.
 
 ## Open questions
+
+- Coach bookings (2026-12-03): may skaters of 13 to 17 book a coach directly, or only a coach they are already linked to, or only with a parent told? Does a booking show the rink and time to the coach only (the lesson exception above), and is payment left out of the app?
+- Skate shops and techs (2026-12-03): where does the list come from: entered by hand by us, suggested by skaters and confirmed by someone else (as rink guides are), or both? Read a site's terms of use before reading anything from it.
 
 
 - A library of skills from real skaters, for later (the owner's idea, 2026-12-01: "Maybe something to think about later on?"). Skaters film themselves doing a skill; once enough examples exist, each skill's motion comes from real coach-approved examples instead of poses we set by hand, so the library grows to every skill and stays accurate. Each card gets a button: "Is this inaccurate? Send a better example." For now, cards are made one by one as a base. To answer before it's built: (1) the owner suggested the app could fix a card "on the spot"; the agent recommends instead that a sent example waits for a coach to approve it, because one wrong or mischievous upload would otherwise change what every skater learns; (2) only the skeleton points would be sent, never the video, as the open question on giving single attempts already says; (3) who may send (adults only, as in that question?), and what they get for it: XP, a thank-you sticker and an "example by …" credit on the card (the owner liked all three, 2026-12-01).

@@ -2209,3 +2209,22 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 
 **Not verified:**
 - A sign-out on a phone whose push calls hang (from the entry before).
+
+## 2026-12-03: New requests recorded; three drawings for getting around
+
+**Planned:** the owner asked for a new look and a new way to move between pages first, then:
+- quiet hours for alerts;
+- new wording on the Safari Home Screen card;
+- clips to your coach, and a coach's demonstrations;
+- skate shops and techs;
+- coach bookings;
+- showing new skaters how to add Skate Lodge to the Home Screen.
+
+**Changed:**
+- `ROADMAP.md`: all of these are under Decided. Quiet hours moved there from Suggested. Two Open questions were added: who may book a coach (skaters of 13 to 17 especially) and whether payment stays out of the app; and where the shops and techs list comes from.
+- `design/navigation.html` (with a picture, `design/navigation-drawing.png`) draws three ways around the app for the owner to choose from:
+  - A: five rooms in a bottom bar;
+  - B: four favourites and an "All" sheet;
+  - C: a snowy village as the home page.
+
+**Not verified:** nothing is built. The way around and the look wait for the owner's pick.
