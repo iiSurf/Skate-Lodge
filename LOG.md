@@ -2388,3 +2388,22 @@ The reminder is off until the skater turns it on, and that keeps it clear of the
 **Still suggested:** the first twelve words, and handwriting only for headings, notes and doodles.
 
 **Not verified:** nothing is built. The reminder will need its own check on a real iPhone, as the schedule alerts had.
+
+## 2026-12-03: More words of encouragement, sorted by when they show
+
+**Asked for (the owner):** the earlier lines, plus more. The owner shared four lines as examples and then said they were found online, not the owner's own. So none of their words are used: two of their ideas are covered by lines we already had, and two are written fresh ("Holiday hours moved your ice? Move your plan with it." and "Skills stay sharp when you use them. A short session keeps them yours.").
+
+**Changed:** `design/journal.html` now lists 42 lines in seven groups, each with when it shows. A new picture, `design/journal-words.png`, holds just the words. `design/journal-drawing.png` now holds just the screens. Also:
+- Two earlier lines made claims about the body, so they're softer now ("Rest days count. Recovery is part of training.").
+- One earlier line gave a technique tip, so it now points to the coach ("Pick one cue from your coach and skate the whole session with it.").
+
+**Suggested (in `ROADMAP.md`):**
+- the 42 lines and their groups;
+- December lines only for skaters active in the last two weeks;
+- a way for a skater to mark a test or competition day.
+
+**Checked:** the drawing has none of the four online lines.
+
+**Not verified:**
+- No one but the agent has read the lines for tone yet.
+- Nothing is built.
