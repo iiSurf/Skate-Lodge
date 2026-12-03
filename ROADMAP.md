@@ -330,6 +330,13 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 - [ ] A new look and a new way to move between pages (the owner, 2026-12-03): the three rows of page buttons at the top go. There are too many pages for a plain row of icons at the bottom, so it starts with brainstorming and drawings, and nothing is built until the owner picks one. This comes before the other work of 2026-12-03.
 - [ ] A complete redesign of every screen, not just the menu (the owner, 2026-12-03): there is so much on each screen that getting around feels like work. It should feel fun, easy and beautiful. Drawn first, screen by screen.
+- [ ] **The redesign is approved** (the owner, 2026-12-03: "Lets choose this redesign"). The approved drawings are:
+  - `design/screens.html`: every screen;
+  - `design/looks.html`: the home page, the one-day schedule, the bottom bar of four favourites plus "All", and the village;
+  - `design/themes.html`: the themes and the Look page;
+  - `design/icons-2.html`: the icons.
+
+  Still to choose: the theme new skaters start in, and the default icon.
 - [ ] Navigation (the owner, 2026-12-03): the owner likes drawings A (five rooms) and B (four favourites and "All"), and C (the village home) if it is refined a lot. Every page has a home in a category by default, and each skater can move icons between the bottom bar and the menu.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
 - [ ] A new app logo for the Home Screen, and a choice of app icons in settings.

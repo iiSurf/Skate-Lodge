@@ -1,0 +1,218 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ten other looks</title><style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9edf2; color: #14243d; font: 16px/1.4 "Atkinson Hyperlegible Next", system-ui, sans-serif; padding: 26px 22px 30px; }
+h1.t { margin: 0 0 6px; font-size: 25px; } .lead { margin: 0 0 20px; color: #3b4d66; font-size: 15px; max-width: 760px; }
+.wrap { display: grid; grid-template-columns: repeat(2, 360px); gap: 30px 26px; }
+.item { margin: 0; } figcaption { margin-top: 10px; font-size: 14px; color: #3b4d66; } figcaption b { display: block; font-size: 17px; color: #14243d; }
+.p { width: 360px; height: 740px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative; display: flex; flex-direction: column; gap: 12px; padding: 0 16px 12px; }
+.st { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; padding: 10px 8px 0; }
+header { display: flex; align-items: center; justify-content: space-between; }
+header small { display: block; font-size: 13px; font-weight: 700; opacity: .7; } header h1 { margin: 0; font-size: 24px; }
+.bell { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; }
+.hero { height: 170px; border-radius: 22px; position: relative; overflow: hidden; flex: none; }
+.next { display: grid; grid-template-columns: 1fr auto; padding: 14px 16px; border-radius: 22px; align-items: center; }
+.next small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.next b { font-size: 26px; letter-spacing: -.02em; } .next span { grid-column: 1; font-size: 14px; opacity: .75; }
+.next a { grid-column: 2; grid-row: 2 / span 2; padding: 9px 14px; border-radius: 99px; font-weight: 800; font-size: 14px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiles div { border-radius: 22px; padding: 14px; min-height: 96px; display: grid; align-content: end; }
+.tiles b { font-size: 16px; } .tiles span { font-size: 13px; opacity: .8; }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nums div { text-align: center; padding: 8px 4px; border-radius: 16px; font-size: 12px; font-weight: 700; }
+.nums b { display: block; font-size: 19px; } .nums span { opacity: .75; }
+nav { margin-top: auto; display: flex; padding: 8px 4px; border-radius: 26px; }
+nav a { flex: 1; display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; }
+nav a i { width: 22px; height: 22px; border-radius: 7px; border: 2.5px solid currentColor; display: block; }
+.skater { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; } .skater circle { fill: currentColor; stroke: none; }
+
+/* 1 glass */
+.glass { background: linear-gradient(160deg, #1b2b6b, #3a2a7a 45%, #0f6b78); color: #fff; }
+.glass .orb { position: absolute; border-radius: 50%; filter: blur(18px); opacity: .85; }
+.glass .orb.a { width: 160px; height: 160px; background: #5ee0c1; left: -20px; top: -30px; } .glass .orb.b { width: 140px; height: 140px; background: #b49cff; right: -10px; top: 20px; } .glass .orb.c { width: 120px; height: 120px; background: #ff9ad5; left: 120px; top: 90px; }
+.glass .hero, .glass .next, .glass .tiles div, .glass .nums div, .glass nav { background: rgba(255,255,255,.14); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.3); }
+.glass .gl { position: absolute; left: 14px; bottom: 12px; font-weight: 800; background: rgba(255,255,255,.25); padding: 6px 12px; border-radius: 99px; }
+.glass .next a { background: #fff; color: #1b2b6b; } .glass .bell { background: rgba(255,255,255,.2); } .glass nav a.on { color: #5ee0c1; }
+
+/* 2 journal */
+.journal { background: #fbf6ea repeating-linear-gradient(0deg, transparent 0 25px, #e6dcc6 25px 26px); color: #33291f; font-family: "Bradley Hand", "Marker Felt", cursive; }
+.journal header h1 { font-family: "Marker Felt", "Bradley Hand", cursive; font-size: 28px; }
+.journal .hero { background: transparent; overflow: visible; }
+.journal .photo { position: absolute; left: 40px; top: 12px; width: 170px; height: 150px; background: #fff; padding: 10px 10px 30px; box-shadow: 0 6px 14px rgba(0,0,0,.18); transform: rotate(-5deg); color: #4a6fa5; display: grid; justify-items: center; }
+.journal .photo .skater { width: 100px; height: 100px; background: #e3eef8; border-radius: 4px; } .journal .photo span { font-size: 15px; position: absolute; bottom: 6px; }
+.journal .tape { position: absolute; left: 100px; top: 2px; width: 70px; height: 22px; background: rgba(240,170,170,.7); transform: rotate(-8deg); z-index: 2; }
+.journal .doodle { position: absolute; right: 18px; top: 50px; font-size: 22px; color: #d2553c; transform: rotate(6deg); }
+.journal .next { background: #fff; border: 2px dashed #c9b994; transform: rotate(.6deg); } .journal .next a { background: #d2553c; color: #fff; }
+.journal .t1 { background: #cfe5d0; transform: rotate(-1.2deg); } .journal .t2 { background: #f6d9a8; transform: rotate(1.4deg); }
+.journal .nums div { background: #fff; border: 2px solid #e6dcc6; } .journal nav { background: #33291f; color: #e9dcc0; } .journal nav a.on { color: #f6d9a8; } .journal .bell { background: #f6d9a8; }
+
+/* 3 bold */
+.bold { background: #fff; color: #0a0a0a; font-family: "Helvetica Neue", Arial, sans-serif; }
+.bold header h1 { font-size: 30px; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; }
+.bold .hero { background: #d4ff3a; display: grid; place-items: center; border-radius: 0; }
+.bold .giant { font-size: 150px; font-weight: 900; line-height: .8; letter-spacing: -.06em; display: flex; align-items: center; gap: 10px; }
+.bold .giant small { font-size: 22px; line-height: 1; letter-spacing: 0; }
+.bold .next, .bold .tiles div, .bold .nums div { border-radius: 0; border: 3px solid #0a0a0a; }
+.bold .next b { font-size: 34px; font-weight: 900; } .bold .next a { background: #0a0a0a; color: #d4ff3a; border-radius: 0; }
+.bold .t1 { background: #0a0a0a; color: #fff; } .bold .t2 { background: #d4ff3a; }
+.bold nav { background: #0a0a0a; color: #888; border-radius: 0; } .bold nav a.on { color: #d4ff3a; } .bold .bell { background: #0a0a0a; color: #d4ff3a; border-radius: 0; }
+
+/* 4 pixel */
+.pixel { background: #1c1f3f; color: #f4f4e8; font-family: Menlo, Monaco, monospace; image-rendering: pixelated; }
+.pixel header h1 { font-size: 20px; text-transform: uppercase; } .pixel .hero { border-radius: 0; border: 4px solid #f4f4e8; background: #2b2f6b; }
+.pixel .px-moon { position: absolute; right: 30px; top: 18px; width: 28px; height: 28px; background: #ffe66b; box-shadow: 4px 4px 0 #c9a227; }
+.pixel .px-house { position: absolute; left: 50px; top: 58px; width: 80px; height: 56px; background: #c9583a; box-shadow: inset 0 -8px 0 #8f3a24, 0 -24px 0 -4px #f4f4e8; }
+.pixel .px-pond { position: absolute; left: 150px; top: 112px; width: 150px; height: 30px; background: #6fd6f0; box-shadow: 0 6px 0 #3a9fc0; }
+.pixel .px-hud { position: absolute; left: 8px; top: 6px; font-size: 13px; color: #ffe66b; }
+.pixel .next, .pixel .tiles div, .pixel .nums div { border-radius: 0; border: 4px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
+.pixel .next { background: #2b2f6b; } .pixel .next a { background: #ffe66b; color: #1c1f3f; border-radius: 0; box-shadow: 3px 3px 0 #000; }
+.pixel .t1 { background: #3fa56b; } .pixel .t2 { background: #c9583a; } .pixel .nums div { background: #2b2f6b; }
+.pixel nav { background: #000; border-radius: 0; } .pixel nav a.on { color: #ffe66b; } .pixel nav a i { border-radius: 0; } .pixel .bell { background: #ffe66b; color: #1c1f3f; border-radius: 0; }
+
+/* 5 rink */
+.rink { background: #fdfefe; color: #1a2b4a; }
+.rink .hero { background: #f4f9fd; border: 2px solid #c9d8e4; border-radius: 60px; }
+.rink .rinkmap i { position: absolute; display: block; }
+.rink .rinkmap .c { left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border: 3px solid #2f6fd0; border-radius: 50%; }
+.rink .rinkmap .l { left: 50%; top: 0; bottom: 0; width: 3px; background: #d4372c; }
+.rink .rinkmap .d1, .rink .rinkmap .d2 { top: 0; bottom: 0; width: 3px; background: #2f6fd0; } .rink .rinkmap .d1 { left: 30%; } .rink .rinkmap .d2 { left: 70%; }
+.rink .rinkmap span { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-weight: 800; font-size: 13px; }
+.rink .next, .rink .tiles div, .rink .nums div { background: #fff; border: 2px solid #e1e9f1; }
+.rink .next { border-left: 6px solid #d4372c; } .rink .next a { background: #2f6fd0; color: #fff; }
+.rink .t1 { border-top: 6px solid #2f6fd0 !important; } .rink .t2 { border-top: 6px solid #d4372c !important; }
+.rink nav { border-top: 2px solid #e1e9f1; border-radius: 0; } .rink nav a { color: #8ea0b8; } .rink nav a.on { color: #d4372c; } .rink .bell { border: 2px solid #e1e9f1; }
+
+/* 6 story */
+.story { background: #f3eadb; color: #3d2b1f; font-family: Georgia, serif; }
+.story .sky { position: absolute; inset: 0; background: linear-gradient(#9cc7e0, #f6dcc0); }
+.story .hill { position: absolute; left: -40px; right: -40px; bottom: -60px; height: 140px; border-radius: 50%; background: #fbf8f2; box-shadow: 0 -10px 0 #e2ecef; }
+.story .cab { position: absolute; left: 120px; top: 50px; width: 90px; height: 60px; background: #8a5634; border-radius: 4px; }
+.story .cab::before { content: ""; position: absolute; left: -12px; top: -40px; border-left: 57px solid transparent; border-right: 57px solid transparent; border-bottom: 42px solid #5a3622; }
+.story .cab::after { content: ""; position: absolute; left: 14px; top: 16px; width: 18px; height: 16px; background: #ffd479; box-shadow: 44px 0 0 #ffd479; }
+.story .sign { position: absolute; right: 16px; bottom: 18px; background: #a8703f; color: #fff6e6; font-weight: 700; padding: 6px 12px; border-radius: 6px; border: 3px solid #6b4426; transform: rotate(-3deg); }
+.story .next { background: #fffaf1; border: 3px solid #d8c4a4; } .story .next a { background: #a8703f; color: #fff; border: 2px solid #6b4426; }
+.story .t1 { background: #6f9a6a; color: #fff; border: 3px solid #4d7049; } .story .t2 { background: #d98e4f; color: #fff; border: 3px solid #a8652e; }
+.story .nums div { background: #fffaf1; border: 2px solid #d8c4a4; } .story nav { background: #6b4426; color: #e8d2b0; } .story nav a.on { color: #fff; } .story .bell { background: #a8703f; color: #fff; }
+
+/* 7 dash */
+.dash { background: #0b0f14; color: #e8eef5; font-family: "Avenir Next", system-ui, sans-serif; }
+.dash .hero { background: #141b24; display: flex; align-items: center; gap: 14px; padding: 12px; }
+.dash .rings svg { width: 130px; height: 130px; } .dash .rings circle { fill: none; stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; }
+.dash .r1 { stroke: #ff4f6d; stroke-dasharray: 235 314; } .dash .r2 { stroke: #b6ff4f; stroke-dasharray: 164 239; } .dash .r3 { stroke: #4fd6ff; stroke-dasharray: 147 163; }
+.dash .rings { display: flex; align-items: center; gap: 12px; } .dash .leg { display: grid; gap: 8px; font-size: 13px; font-weight: 700; }
+.dash .k1 { color: #ff4f6d; } .dash .k2 { color: #b6ff4f; } .dash .k3 { color: #4fd6ff; }
+.dash .next, .dash .tiles div, .dash .nums div { background: #141b24; } .dash .next a { background: #b6ff4f; color: #0b0f14; }
+.dash .t1 b, .dash .t2 b { font-size: 17px; } .dash .t1 { border-top: 3px solid #ff4f6d; } .dash .t2 { border-top: 3px solid #4fd6ff; }
+.dash nav { background: #141b24; color: #6b7a8c; } .dash nav a.on { color: #b6ff4f; } .dash .bell { background: #141b24; }
+
+/* 8 candy */
+.candy { background: #fff5fb; color: #5a3a63; font-family: "Avenir Next Rounded", "Avenir Next", system-ui, sans-serif; }
+.candy .hero { background: #ffe1f0; } .candy .blob { position: absolute; border-radius: 50%; }
+.candy .b1 { width: 160px; height: 160px; background: #c9f1e4; left: -30px; top: 30px; } .candy .b2 { width: 120px; height: 120px; background: #fff0b8; right: -20px; top: -20px; }
+.candy .mascot { position: absolute; left: 120px; top: 30px; width: 110px; height: 110px; color: #ff6fae; }
+.candy .bubble { position: absolute; right: 12px; bottom: 16px; background: #fff; padding: 8px 12px; border-radius: 18px 18px 4px 18px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 10px rgba(255,111,174,.25); }
+.candy .next { background: #fff; border-radius: 30px; box-shadow: 0 6px 16px rgba(255,111,174,.15); } .candy .next a { background: #ff6fae; color: #fff; }
+.candy .tiles div { border-radius: 30px; } .candy .t1 { background: #c9f1e4; } .candy .t2 { background: #e3d6ff; }
+.candy .nums div { background: #fff; border-radius: 20px; } .candy nav { background: #fff; box-shadow: 0 6px 16px rgba(255,111,174,.2); color: #c8a6c8; } .candy nav a.on { color: #ff6fae; } .candy nav a i { border-radius: 50%; } .candy .bell { background: #ffe1f0; }
+
+/* 9 mag */
+.mag { background: #f7f4ee; color: #161412; font-family: Georgia, "Times New Roman", serif; }
+.mag header h1 { font-size: 30px; font-style: italic; font-weight: 400; } .mag .hero { border-radius: 0; background: #161412; color: #f7f4ee; }
+.mag .cover { position: absolute; inset: 0; padding: 16px; display: grid; align-content: space-between; }
+.mag .kick { font-family: "Avenir Next", sans-serif; font-size: 11px; letter-spacing: .2em; color: #c9a227; } .mag .cover b { font-size: 40px; line-height: 1; font-weight: 400; }
+.mag .by { font-style: italic; font-size: 14px; opacity: .8; }
+.mag .next { border-radius: 0; border-top: 2px solid #161412; border-bottom: 1px solid #161412; padding-left: 0; padding-right: 0; } .mag .next b { font-weight: 400; font-size: 30px; }
+.mag .next a { background: none; border: 1px solid #161412; border-radius: 0; font-family: "Avenir Next", sans-serif; }
+.mag .tiles div { border-radius: 0; background: #ebe4d6; } .mag .t2 { background: #c9a227; }
+.mag .nums div { border-radius: 0; border-right: 1px solid #c9bfa9; } .mag nav { border-radius: 0; border-top: 2px solid #161412; font-family: "Avenir Next", sans-serif; color: #8a8174; } .mag nav a.on { color: #161412; } .mag nav a i { border-radius: 0; }
+
+/* 10 neon */
+.neon { background: linear-gradient(#170a2e, #2a0f4a 60%, #3b0f52); color: #f6e9ff; font-family: "Avenir Next", system-ui, sans-serif; }
+.neon .hero { background: linear-gradient(#1a0b33, #3d0f5c); border: 2px solid #ff4fd8; box-shadow: 0 0 18px rgba(255,79,216,.5); }
+.neon .sun { position: absolute; left: 50%; top: 30px; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; background: repeating-linear-gradient(#ffd23f 0 10px, #ff4fd8 10px 14px); opacity: .9; }
+.neon .grid-floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 70px; background: repeating-linear-gradient(90deg, #4ff0ff 0 2px, transparent 2px 36px), repeating-linear-gradient(0deg, #4ff0ff 0 2px, transparent 2px 16px); transform: perspective(120px) rotateX(55deg); transform-origin: bottom; opacity: .8; z-index: 1; }
+.neon .neon-t { position: absolute; left: 14px; top: 14px; font-weight: 900; font-size: 22px; line-height: 1; color: #4ff0ff; text-shadow: 0 0 8px #4ff0ff; z-index: 2; }
+.neon .next, .neon .tiles div, .neon .nums div { background: rgba(255,255,255,.05); border: 2px solid #4ff0ff; box-shadow: 0 0 12px rgba(79,240,255,.35); }
+.neon .next a { background: #ff4fd8; color: #170a2e; box-shadow: 0 0 12px #ff4fd8; } .neon .t2 { border-color: #ff4fd8 !important; box-shadow: 0 0 12px rgba(255,79,216,.4) !important; }
+.neon nav { background: #170a2e; border: 2px solid #ff4fd8; } .neon nav a { color: #9b7cbf; } .neon nav a.on { color: #4ff0ff; text-shadow: 0 0 6px #4ff0ff; } .neon .bell { border: 2px solid #4ff0ff; color: #4ff0ff; }
+</style></head><body><h1 class="t">Ten other directions, just to look</h1><p class="lead">The chosen redesign stays the plan. These are ten very different styles on the same home page, for ideas: a colour, a shape or a feeling from any of them could become a theme or a detail later. Our own drawings, not copies of any app; every name is made up.</p><div class="wrap"><figure class="item"><div class="p glass">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="gl">Your lodge · 4 stamps</div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>1. Frosted glass</b>See-through frosted panels floating over a soft northern-lights blur. Light and modern; text sits on glass.</figcaption></figure><figure class="item"><div class="p journal">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="tape"></div><div class="photo"><svg viewBox="0 0 100 100" class="skater"><circle cx="50" cy="18" r="8"/><path d="M50 26 L50 56 M50 34 L30 44 M50 34 L74 26 M50 56 L38 82 M50 56 L66 78 M30 86 L46 86 M58 82 L74 82"/></svg><span>my first waltz jump!</span></div><div class="doodle">★ 4 stamps</div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>2. Skater's journal</b>Lined paper, washi tape and handwriting, like a practice notebook. Every card feels personal.</figcaption></figure><figure class="item"><div class="p bold">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="giant">3<small>DAYS<br>IN A<br>ROW</small></div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>3. Big and bold</b>Huge numbers, black and white with one electric colour. Confident and sporty; reads from across a rink lobby.</figcaption></figure><figure class="item"><div class="p pixel">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="px-scene"><div class="px-moon"></div><div class="px-house"></div><div class="px-pond"></div><div class="px-hud">LV 4 &nbsp; ★×4</div></div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>4. Pixel game</b>A little 8-bit world: blocky lodge, chunky buttons, a score bar. Turns the whole app into a game.</figcaption></figure><figure class="item"><div class="p rink">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="rinkmap"><i class="c"></i><i class="l"></i><i class="d1"></i><i class="d2"></i><span>Northgate Ice · Fri 6:00a</span></div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>5. Rink lines</b>Pure white ice with the rink's own red and blue lines as the layout. Very clean, very figure skating.</figcaption></figure><figure class="item"><div class="p story">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="sky"></div><div class="hill"></div><div class="cab"></div><div class="sign">Your lodge</div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>6. Storybook</b>Soft painted hills, a cabin and wooden signs for buttons. The cozy village everywhere.</figcaption></figure><figure class="item"><div class="p dash">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="rings"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="r1"/><circle cx="60" cy="60" r="38" class="r2"/><circle cx="60" cy="60" r="26" class="r3"/></svg><div class="leg"><span class="k1">Sessions 3/4</span><span class="k2">Jumps 41/60</span><span class="k3">Spins 18/20</span></div></div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>7. Training dashboard</b>Dark, with rings and charts for everything. For skaters who love their numbers.</figcaption></figure><figure class="item"><div class="p candy">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="mascot"><svg viewBox="0 0 100 100" class="skater"><circle cx="50" cy="18" r="8"/><path d="M50 26 L50 56 M50 34 L30 44 M50 34 L74 26 M50 56 L38 82 M50 56 L66 78 M30 86 L46 86 M58 82 L74 82"/></svg></div><div class="bubble">You're on a roll!</div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>8. Candy pastel</b>Bubbly shapes, pastel colours and a cheering little skater. Playful and soft.</figcaption></figure><figure class="item"><div class="p mag">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="cover"><span class="kick">ISSUE 12 · WINTER</span><b>The week<br>on ice</b><span class="by">3 sessions · 12 hours · 2 new skills</span></div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>9. Magazine</b>Serif headlines and a cover story for your week, like a skating magazine. Elegant and calm.</figcaption></figure><figure class="item"><div class="p neon">
+  <div class="st"><span>9:41</span><span>●●● ▮</span></div>
+  <header><div><small>Thursday, Dec 3</small><h1>Morning, Mika</h1></div><span class="bell">●</span></header>
+  <div class="hero"><div class="grid-floor"></div><div class="sun"></div><div class="neon-t">SKATE<br>LODGE</div></div>
+  <div class="next"><small>Your next ice</small><b>Fri 6:00a</b><span>Freestyle · Northgate Ice</span><a>Directions</a></div>
+  <div class="tiles"><div class="t1"><b>Log today</b><span>2 taps</span></div><div class="t2"><b>Jump Lab</b><span>Measure a jump</span></div></div>
+  <div class="nums"><div><b>3</b><span>days in a row</span></div><div><b>12h</b><span>this month</span></div><div><b>2</b><span>new stickers</span></div></div>
+  <nav><a class="on"><i></i>Home</a><a class=""><i></i>Ice</a><a class=""><i></i>Practice</a><a class=""><i></i>Jump Lab</a><a class=""><i></i>All</a></nav>
+</div><figcaption><b>10. Neon night</b>Glowing pink and cyan on deep purple, a retro sunset over a grid of ice. Loud and fun.</figcaption></figure></div></body></html>

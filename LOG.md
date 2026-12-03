@@ -2325,3 +2325,23 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 - The Home Screen steps follow Safari's Share button from memory. Newer iOS versions may have moved Share into a menu, so check on a real iPhone before building.
 - Where the shops list comes from, and who may book a coach, are still open questions in `ROADMAP.md`.
 - Nothing is built.
+
+## 2026-12-03: The redesign approved; ten other directions drawn to look at
+
+**Decided:** the owner chose the redesign ("Lets choose this redesign"). `ROADMAP.md` lists the approved drawings: `screens.html`, `looks.html`, `themes.html` and `icons-2.html`. Still to choose: the starting theme and the default icon.
+
+**Drawn, for a peek only:** `design/ten-looks.html` (pictures `design/ten-looks-1.png` and `-2.png`) puts the same home page in ten other styles:
+1. frosted glass
+2. skater's journal
+3. big and bold
+4. pixel game
+5. rink lines
+6. storybook
+7. training dashboard
+8. candy pastel
+9. magazine
+10. neon night
+
+They don't change the plan. Any of them could later give an idea for a theme or a detail.
+
+**Not verified:** nothing is built.
