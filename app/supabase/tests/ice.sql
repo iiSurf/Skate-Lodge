@@ -24,7 +24,7 @@ insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-000000000903', 'cal_counter', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000904', 'dee_coach', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000905', 'eli_edge', '13-17', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-000000000906', 'fay_flip', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-000000000906', 'fay_flutter', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000907', 'gus_glide', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000908', 'hal_hop', '18+', now() - interval '3 days');
 -- Stamps at Kent for A, B, F, G and H. C and E have none. D is a coach in an approved club.
