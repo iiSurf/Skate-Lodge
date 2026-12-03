@@ -2151,3 +2151,18 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 - 0020 pasted into the testing or the real project;
 - a real push to a phone;
 - the undo change is tested only by reading.
+
+## 2026-12-02: Lock-screen alerts tried in the testing project
+
+**Planned:** the testing keys, `0020` in testing, then one real alert to the simulated iPhone.
+
+**Done and checked:**
+- The testing config already held a key pair; checked that the two keys match, without printing either.
+- The owner pasted `0020` and the readiness check into testing: all true except "Sign-ups closed", which is false there on purpose.
+- The local server (testing settings) offers the push key; `/sw.js` is served; `/api/push` without a sign-in answers 401.
+- On the simulated iPhone: in Safari the alerts card says to add Skate Lodge to the Home Screen first. Added it, opened it from the Home Screen, signed in as the made-up test account sim_ana, turned "Lock-screen alerts" on, and the phone asked for permission only after the tap.
+- Neither test account may change a schedule yet (their stamps are under a week old, as the stamp rule says), so the owner added one alert for sim_ana directly in testing. Ringing `/api/push` as sim_bo answered `{ok:true}` and claimed the alert.
+
+**Not verified:**
+- No alert appeared on the simulator's lock screen, and the server logged no "push: N phones" line, which it does whenever any phone is due. So the database found no saved phone for sim_ana: most likely the simulator's subscribe step failed after the switch was drawn on. A diagnostic was not possible because the simulator's screen then froze. The alert was used up (each alert goes at most once, by design).
+- A real push to a phone is still unverified. The dependable test is a real iPhone on the live site, after `stg`/`prd` keys and `0020` in the real project.
