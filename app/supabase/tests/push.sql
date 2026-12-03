@@ -29,7 +29,7 @@ reset role;
 update public.kill_switches set enabled = true where name = 'signups';
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000931', 'push.a@example.com'), ('00000000-0000-0000-0000-000000000932', 'push.b@example.com'),
-  ('00000000-0000-0000-0000-000000000933', 'push.c@example.com');
+  ('00000000-0000-0000-0000-000000000933', 'push.c@example.com'), ('00000000-0000-0000-0000-000000000934', 'push.d@example.com');
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-000000000931', 'pu_pam_pivot', '18+', now() - interval '20 days'),
@@ -179,7 +179,6 @@ $$;
 update public.profiles set closed_at = null where id = '00000000-0000-0000-0000-000000000931';
 
 -- 8. Visitors and accounts that aren't ready can't save a phone or ring; ringing flushes at most every 5 seconds.
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000934', 'push.d@example.com');
 do $$
 begin
   perform set_config('role', 'anon', false);
