@@ -1958,3 +1958,26 @@ Not fixed (low): change ids are numbers in order, and the errors differ by statu
 - anything with real data: the testing project needs `0017` and `0018`;
 - the page on the simulator;
 - push alerts (later).
+
+## 2026-12-02: phase 5 checked on the testing project and the simulator
+
+**Planned.** The owner pasted `0017`, `0018` and the readiness check into the testing project (the readiness check passed; a second paste of `0018` stopped at "column ended_by already exists" and changed nothing, since it runs as one transaction). The owner said "Yes, make two" to two made-up test accounts in the testing project. These are `sim.ana@example.com` (username sim_ana) and `sim.bo@example.com` (sim_bo), both made-up names, born 1990, with two-step on. Their passwords and two-step keys live only in the session's scratch folder, never in the repo or in chat.
+
+**Checked, on the iPhone simulator as Ana (Kent stamp, "Count me" on):**
+- The suggest sheet is all choices. Sending with no kind is refused ("Choose the kind of session.").
+- Ana added an Adult skate, Sat Dec 5, 6–7 PM. The banner said "Sent. It changes once someone else confirms it." and a card said "Suggested, not confirmed · You suggested: New: Adult skate, Sat, Dec 5, 6–7 PM".
+- Bo (Kent stamp, signed in with the second step through the same server calls the page uses) saw it waiting with no name on it, and confirmed it.
+- On Ana's phone the session became "From skaters · Added · confirmed by 2 skaters". The bell had "Your change went live · Kent Valley Ice Centre · You earned a Fresh Ice token." (snowflake) and the Rink Keeper badge.
+- Ana starred it, and it stayed starred over two reloads. Signed in, the page drops a shared pick from the phone once the server has it and reads picks back from the server, so the pick is on the account.
+- Bo suggested cancelling it (Holiday hours). Ana saw "Is this right? A skater suggested: ~~Sat, Dec 5, 6–7 PM~~ → Holiday hours" with Yes, confirm / This is wrong / Not sure. After Ana confirmed, it read "Cancelled: adult skate · Cancelled · confirmed by 2 skaters · Holiday hours", with "Last change is wrong". As designed, the skater who confirms gets no alert about their own confirm.
+- Trophies: "1 of 3" Fresh Ice tokens. Using one on Sat 5 gave "0 of 3 · Fresh Ice on: Sat, Dec 5 · Done. Saturday, December 5 is a Fresh Ice day."
+- Even the project's secret key can't read the picks table directly ("permission denied"), so picks are reached only through the functions.
+
+**Changed.** The week page's footer said "Your picks are kept on this device only", which is no longer true when signed in. It now says calendar picks stay on the phone, and picks of sessions from skaters are kept with the account so we can say if one moves. 160 tests pass.
+
+**Not verified:**
+- the alert a picker gets when someone else's change goes live, on the page (the database test `ice.sql` covers it);
+- "This is wrong" and "Put it back" from the page;
+- counts on the page, which need 3 other counting skaters;
+- the real project (`0017` and `0018` are not pasted there yet);
+- push alerts (later).
