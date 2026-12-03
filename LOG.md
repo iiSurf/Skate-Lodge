@@ -1836,3 +1836,15 @@ Stopped by the owner ("lets stop here and pick up this task tomorrow"). To pick 
 ## 2026-12-02: CI's outfit check fixed
 
 CI failed on 78d67a4 at `supabase/tests/outfit.sql` ("null didn't clear"). The rule was right; the test saved and read back in one expression, so the read saw the row from before the save (the same trap `profiles.sql` already notes). The read is now its own statement. `0016` isn't in the testing project yet (the page's address answers that `my_outfit` doesn't exist), so saving to an account still waits on the paste.
+
+## 2026-12-02: The outfit editor checked against the testing project
+
+The owner pasted `0016` into the testing project and ran the readiness check (both worked; row 17 true). The step-by-step for the paste is now the way to ask for one: the address of the testing project's SQL Editor, how to tell it from the real project, what the text starts and ends with, and what success looks like.
+
+On the simulated iPhone, as the made-up test account:
+- Dressed the skater in the owner's example (green toque, white jacket, red pants, purple gloves, black skates) and pressed Save: "Saved. Your friends see it on your profile.", with Undo and Save dimmed afterwards.
+- After a reload, the outfit came back from the account, and the profile ring showed the skater's head in those colours.
+- Fixed: the ring cut off the top of the toque and the pompom. The camera now frames the whole head and toque (`js/skill/view.js`).
+- The waltz jump card played in the saved colours.
+
+Not verified: a friend seeing the outfit on a real second account (CI's `outfit.sql` checks the rule: friends and clubmates see it, a stranger or a block doesn't). The simulator still opens a page blank at first and shows it after a few seconds or a reload; this happened on other pages before the outfit work too.
