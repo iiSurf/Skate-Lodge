@@ -4,12 +4,21 @@
 
 import { send } from "../server/http.js";
 import { checkKey } from "../server/store.js";
+import { vapidKeys } from "../server/webpush.js";
 
 export function accountsConfig(env = process.env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return { accounts: false };
   const url = new URL(env.SUPABASE_URL);
   if (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return { accounts: false };
-  return { accounts: true, supabaseUrl: url.origin, publishableKey: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable") };
+  const out = { accounts: true, supabaseUrl: url.origin, publishableKey: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable") };
+  /* The public half of the push key pair, for a phone turning on lock-screen alerts. Only when the pair is set and matches. */
+  try {
+    const keys = vapidKeys(env);
+    if (keys) out.pushKey = keys.publicKey;
+  } catch {
+    /* A broken pair means no lock-screen alerts, not a broken page. */
+  }
+  return out;
 }
 
 export default function handler(req, res) {

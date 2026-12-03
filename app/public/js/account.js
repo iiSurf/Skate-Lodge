@@ -9,11 +9,12 @@ import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 import { bornFrom, thirteen } from "./account/age.js";
+import { pushSupport, pushState, turnOn, turnOff, ringPush } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing"];
+const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts"];
 
 /* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
 let recovering = false;
@@ -306,6 +307,7 @@ async function signedIn(user, profile) {
   show("owner", owner === true);
   drawBlocked();
   drawSharing();
+  drawAlerts();
   if (pushAllowed(lastSync(), user.id)) {
     /* Everything new on this phone goes up, and anything from another device comes down, without a button. */
     autoSync().then(() => showLastSync(user.id));
@@ -468,6 +470,36 @@ $("count-me").addEventListener("change", async (e) => {
     return say("sharing-msg", data?.why || "That didn't save. Try again in a minute.");
   }
   say("sharing-msg", on ? "You're counted on sessions you pick. Never by name." : "You're no longer counted.");
+});
+
+/* ---------- lock-screen alerts on this phone (0020; the owner chose fixed words, 2026-12-02) ---------- */
+
+async function drawAlerts() {
+  const support = pushSupport();
+  if (support === "no") return show("alerts", false);
+  if (support === "home-screen") {
+    $("push-on").disabled = true;
+    say("alerts-msg", "On an iPhone, add Skate Lodge to the Home Screen (Share, then Add to Home Screen) and open it from there to turn these on.");
+    return show("alerts");
+  }
+  const st = await pushState().catch(() => null);
+  if (!st || !st.key) return show("alerts", false);
+  $("push-on").checked = st.saved;
+  $("push-on").disabled = !st.on && !st.saved;
+  say("alerts-msg", st.on ? "" : "Lock-screen alerts are switched off for now.");
+  show("alerts");
+}
+$("push-on").addEventListener("change", async (e) => {
+  const on = e.target.checked;
+  e.target.disabled = true;
+  const r = await (on ? turnOn() : turnOff()).catch(() => ({ ok: false, why: "That didn't work. Try again in a minute." }));
+  e.target.disabled = false;
+  if (!r.ok) {
+    e.target.checked = !on;
+    return say("alerts-msg", r.why);
+  }
+  say("alerts-msg", on ? "On. This phone will show \"A session you picked changed\" when one does." : "Off for this phone.");
+  if (on) ringPush();
 });
 
 /* ---------- blocked accounts: the only list of blocks, and only your own ---------- */

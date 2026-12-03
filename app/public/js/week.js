@@ -13,6 +13,7 @@ import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
 import { getClient } from "./account/client.js";
 import { gameCall } from "./account/auto.js";
 import { NOTES, noteName, sharedKey, isSharedKey, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords } from "./shared.js";
+import { ringPush } from "./push.js";
 
 /* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
 function reportBlock(r) {
@@ -438,6 +439,7 @@ async function sendSheet() {
   if (f.error) return renderSheet();
   sheetEl().close();
   state.msg = r.live ? "Done. It's live now, and skaters who picked it will hear." : "Sent. It changes once someone else confirms it.";
+  if (r.live) ringPush();
   load();
 }
 
@@ -445,6 +447,8 @@ async function sendSheet() {
 async function decide(name, id, said) {
   const r = await gameCall(name, { p_id: Number(id) }).catch(() => null);
   state.msg = !r ? "Sign in again (with your second step) to do this." : r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : said(r);
+  /* A confirm, an undo or a "this is wrong" may have made a change live: the server sends what's due, if anything. */
+  if (r && !r.error && r.ok) ringPush();
   load();
 }
 

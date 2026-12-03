@@ -100,6 +100,12 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', 'public.stamp_counts(uuid,text)', 'execute')$q$) = 1),
   (22, 'When the ice moves: only 18 and over are counted',
     pg_temp.n($q$select count(*) from pg_catalog.pg_constraint where conname = 'profiles_count_me_adults'$q$) = 1
-    and pg_temp.n($q$select count(*) from public.profiles where count_me and age_band <> '18+'$q$) = 0)
+    and pg_temp.n($q$select count(*) from public.profiles where count_me and age_band <> '18+'$q$) = 0),
+  (23, 'Lock-screen alerts: phones closed, only the server sends, switched on',
+    to_regprocedure('public.push_due()') is not null
+    and pg_temp.n($q$select count(*) from public.kill_switches where name = 'push' and enabled$q$) = 1
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.push_phones', 'select')
+      and not has_function_privilege('authenticated', 'public.push_due()', 'execute')
+      and not has_function_privilege('anon', 'public.save_phone(text,text,text)', 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
