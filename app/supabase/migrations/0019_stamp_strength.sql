@@ -5,6 +5,10 @@
 --
 -- rink_stamps keeps its four columns (tests/passport.sql holds it to them). The second day is a row in a table of its
 -- own that holds no date at all: only that this skater has been at this rink on more than one day.
+-- Counts on the week ("N skaters picked this", "It reached N skaters") include only accounts of 18 and over (the owner,
+-- 2026-12-02), as the rink map's "share with everyone" does: a count tells adults that people will be at a rink at a
+-- time, so skaters of 13 to 17 are never in one. They still see counts, pick, and get alerts.
+--
 -- Paste once, after 0018. Stamps from before this file start with no second day, so they need one more check-in on a
 -- new day: the file can't know which days older visits fell on.
 
@@ -61,6 +65,28 @@ as $$
   select public.stamp_counts(p_uid, p_rink) or public.is_trusted(p_uid);
 $$;
 
+-- Only 18 and over may be counted. Anyone under 18 who turned it on is turned off, and the table itself refuses it
+-- from now on, so every count (the week's and apply_change's "reached") follows without changing those functions.
+update public.profiles set count_me = false where count_me and age_band <> '18+';
+alter table public.profiles add constraint profiles_count_me_adults check (not count_me or age_band = '18+');
+
+create or replace function public.set_count_me(p_on boolean)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.ready_or_stop();
+  if coalesce(p_on, false) and not exists (select 1 from public.profiles p where p.id = auth.uid() and p.age_band = '18+') then
+    return jsonb_build_object('ok', false, 'why', 'Counting starts at 18.');
+  end if;
+  update public.profiles set count_me = coalesce(p_on, false) where id = auth.uid();
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
 create or replace function public.my_ice(p_from date, p_to date)
 returns jsonb
 language plpgsql
@@ -82,6 +108,7 @@ begin
     'on', public.shared_on(),
     'trusted', trusted,
     'count_me', (select p.count_me from public.profiles p where p.id = me),
+    'may_count', (select p.age_band = '18+' from public.profiles p where p.id = me),
     'rinks', case when trusted then (select coalesce(jsonb_agg(r.id order by r.name), '[]'::jsonb) from public.rinks r)
                   else (select coalesce(jsonb_agg(t.rink_id order by t.rink_id), '[]'::jsonb) from public.rink_stamps t
                         where t.user_id = me and public.stamp_counts(me, t.rink_id)) end,
@@ -94,7 +121,7 @@ begin
     'counts', (select coalesce(jsonb_object_agg(x.session_id, x.n), '{}'::jsonb) from (
                  select k.session_id, count(*) as n from public.shared_picks k
                  join public.shared_sessions s on s.id = k.session_id join public.profiles p on p.id = k.user_id
-                 where s.day between p_from and p_to and not s.removed and p.count_me and p.closed_at is null and k.user_id <> me
+                 where s.day between p_from and p_to and not s.removed and p.count_me and p.age_band = '18+' and p.closed_at is null and k.user_id <> me
                  group by k.session_id having count(*) >= 3) x),
     -- Waiting suggestions: shown to those who may confirm at that rink, and to those who picked that session.
     'waiting', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'session', c.session_id, 'rink', c.rink_id, 'action', c.action,
@@ -117,5 +144,5 @@ end;
 $$;
 
 revoke execute on function public.note_second_day(), public.stamp_counts(uuid, text), public.may_change(uuid, text) from public, anon, authenticated;
-revoke execute on function public.my_ice(date, date) from public, anon;
-grant execute on function public.my_ice(date, date) to authenticated;
+revoke execute on function public.my_ice(date, date), public.set_count_me(boolean) from public, anon;
+grant execute on function public.my_ice(date, date), public.set_count_me(boolean) to authenticated;

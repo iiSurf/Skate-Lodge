@@ -114,9 +114,23 @@ begin
 end;
 $$;
 
--- ---------- picks and counts: only from 3, only of skaters who turned it on ----------
+-- ---------- picks and counts: only from 3, only of skaters who turned it on, only 18 and over (0019) ----------
 select pg_temp.act_as('00000000-0000-0000-0000-000000000905');
-select public.pick_shared(current_setting('t.sid')::uuid, true), public.set_count_me(true);
+select public.pick_shared(current_setting('t.sid')::uuid, true);
+do $$
+begin
+  if (public.set_count_me(true) ->> 'ok')::boolean then raise exception 'TEST FAILED: a skater of 13 to 17 turned on counting'; end if;
+  if (public.my_ice(pg_temp.d(0), pg_temp.d(6)) ->> 'may_count')::boolean then raise exception 'TEST FAILED: may_count for 13 to 17'; end if;
+end;
+$$;
+reset role;
+do $$
+begin
+  update public.profiles set count_me = true where id = '00000000-0000-0000-0000-000000000905';
+  raise exception 'TEST FAILED: the table let a skater of 13 to 17 be counted';
+exception when check_violation then null;
+end;
+$$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000906');
 select public.pick_shared(current_setting('t.sid')::uuid, true), public.set_count_me(true);
 select pg_temp.act_as('00000000-0000-0000-0000-000000000907');
@@ -124,12 +138,14 @@ select public.pick_shared(current_setting('t.sid')::uuid, true);
 select pg_temp.act_as('00000000-0000-0000-0000-000000000903');
 do $$
 begin
-  if public.my_ice(pg_temp.d(0), pg_temp.d(6)) -> 'counts' ? current_setting('t.sid') then raise exception 'TEST FAILED: a count of 2 showed (G didn''t turn it on)'; end if;
+  if public.my_ice(pg_temp.d(0), pg_temp.d(6)) -> 'counts' ? current_setting('t.sid') then raise exception 'TEST FAILED: a count showed (E is 13 to 17, G didn''t turn it on)'; end if;
   if (public.pick_shared('00000000-0000-0000-0000-00000000abcd', true) ->> 'ok')::boolean then raise exception 'TEST FAILED: picked a session that doesn''t exist'; end if;
 end;
 $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000907');
 select public.set_count_me(true);
+select pg_temp.act_as('00000000-0000-0000-0000-000000000908');
+select public.pick_shared(current_setting('t.sid')::uuid, true), public.set_count_me(true);
 select pg_temp.act_as('00000000-0000-0000-0000-000000000903');
 do $$
 begin

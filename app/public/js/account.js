@@ -452,6 +452,10 @@ async function drawSharing() {
   const { data, error } = await sb.rpc("my_ice", { p_from: today, p_to: today });
   if (error || !data || typeof data.count_me !== "boolean") return show("sharing", false);
   $("count-me").checked = data.count_me;
+  /* Counting starts at 18 (the owner, 2026-12-02); the database refuses it below that too. */
+  const adult = data.may_count === true;
+  $("count-me").disabled = !adult;
+  say("sharing-msg", adult ? "" : "Counting starts at 18. You still see the counts, and your picks still get alerts.");
   show("sharing");
 }
 $("count-me").addEventListener("change", async (e) => {
@@ -461,7 +465,7 @@ $("count-me").addEventListener("change", async (e) => {
   e.target.disabled = false;
   if (error || !data?.ok) {
     e.target.checked = !on;
-    return say("sharing-msg", "That didn't save. Try again in a minute.");
+    return say("sharing-msg", data?.why || "That didn't save. Try again in a minute.");
   }
   say("sharing-msg", on ? "You're counted on sessions you pick. Never by name." : "You're no longer counted.");
 });
