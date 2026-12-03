@@ -343,6 +343,16 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - a note of the day on the home page;
   - a short line after saving a session;
   - a reminder an hour before ice the skater starred. It is off until the skater turns it on. Its words are fixed and never name the rink or the time, and it keeps quiet hours (9 PM to 7 AM) unless the skater asks for early reminders.
+- [ ] The first 42 encouraging lines, in seven groups by when they show (the owner, 2026-12-03: "Yes, keep them"). They are listed in `design/journal.html`, with a picture in `design/journal-words.png`:
+  - any day, as the note of the day on Home;
+  - before your ice, in the reminder;
+  - after a tough session, when the skater picks one of the two low faces;
+  - after a win;
+  - test or competition day;
+  - December;
+  - coming back after a break.
+
+  All the lines are written for Skate Lodge. Lines the owner found online were examples only, and none of their words are used. The lines say nothing about weight or looks, make no medical claims, and give no technique tips that could clash with a coach. Two parts are still suggestions, under Suggested, Look and feel: the two-week rule for December lines, and a way to mark a test day.
 - [ ] Navigation (the owner, 2026-12-03): the owner likes drawings A (five rooms) and B (four favourites and "All"), and C (the village home) if it is refined a lot. Every page has a home in a category by default, and each skater can move icons between the bottom bar and the menu.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
 - [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
@@ -536,16 +546,6 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 - Every animation has an off state for people who ask their phone to reduce motion (a MySkate rule).
 - Keep MySkate's clean rink look as the base and add color through the collectibles.
-- (2026-12-03) A first set of 42 encouraging lines, written for Skate Lodge and listed in `design/journal.html` (picture `design/journal-words.png`). The owner asked for more ("plus the ones we already have and more that we can come up with"). The lines are in seven groups, each with a time it shows:
-  - any day, as the note of the day on Home;
-  - before your ice, in the reminder;
-  - after a tough session, when the skater picks one of the two low faces;
-  - after a win;
-  - test or competition day;
-  - December;
-  - coming back after a break.
-
-  Lines the owner found online were examples only, and none of their words are used. The lines say nothing about weight or looks, make no medical claims, and give no technique tips that could clash with a coach.
 - (2026-12-03) December lines go only to skaters who have skated in the last two weeks. Someone coming back from a break or an injury gets the gentle group instead.
 - (2026-12-03) A skater can mark a test or competition day, so the app can cheer them on that day. Nothing records such a day yet.
 - (2026-12-03) In the journal theme, the handwriting font is for headings, notes and doodles only. Lists, times and buttons keep the plain font, and the rink screens drop the notes and doodles.

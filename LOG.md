@@ -2407,3 +2407,11 @@ The reminder is off until the skater turns it on, and that keeps it clear of the
 **Not verified:**
 - No one but the agent has read the lines for tone yet.
 - Nothing is built.
+
+## 2026-12-03: The 42 encouraging lines kept
+
+**Decided (the owner, "Yes, keep them"):** the 42 lines and their seven groups are now under Decided in `ROADMAP.md`.
+
+**Still suggested:** the two-week rule for December lines, a way to mark a test or competition day, and handwriting only for headings, notes and doodles.
+
+**Not verified:** nothing is built.
