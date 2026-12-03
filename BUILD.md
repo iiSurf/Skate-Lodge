@@ -137,6 +137,19 @@ How it was made: three planners drafted phased plans from different angles (the 
 - **Your call:** the private calendar address for your picks is only Suggested. Default: wait.
 - Update the Portfolio card with the live address and progress by Friday 12-04 (a checkpoint week). Rehearse on Sunday 12-06. Screen recordings of the app only, never of dashboards or settings.
 
+## The redesign (from Thu 12-03, the owner: "lets start")
+
+**Goal:** the approved drawings (`design/screens.html`, `looks.html`, `themes.html`, `icons-2.html`, `journal.html`) become the app, one slice at a time, on the branch `redesign`. Each slice is checked locally on a phone-sized screen and a computer-sized one, then merged to `main` only with the owner's OK.
+
+1. **The frame:** colours as themes (Frost by default, Cabin and Night ice too); a slim top bar with the page name, the bell and You; a floating bottom bar of four favourites plus "All"; the "All" sheet with every page in groups. The three rows of page buttons go.
+2. **Home:** the village, your next ice, "Log today", Jump Lab and three small counts, plus the note of the day.
+3. **You, Look and Your menu:** the account as a short grouped list, the theme picker, and choosing your four, with the "set up your menu" step after the first sign-in.
+4. **Each screen redrawn:** Ice one day at a time, Practice in three tabs, Jump Lab in four steps, and the lodge, coach and club pages.
+5. **The rest of the themes:** Seattle, Purple & Gold, the five rinks, Journal, Pixel game, Rink lines, Candy and Neon night.
+6. **Words of encouragement:** in their three places, and the app icon choices.
+
+What stays the same: the rink screens stay plain and easy to read in every theme, every animation has a reduce-motion off state, and the theme, the four favourites and the menu are kept on the phone only.
+
 ## Phase 6: after the show (Tue 12-08 to Sun 12-13)
 
 **Goal:** the rest of the skater's week, the rink map on the testing project, and submission.

@@ -2415,3 +2415,29 @@ The reminder is off until the skater turns it on, and that keeps it clear of the
 **Still suggested:** the two-week rule for December lines, a way to mark a test or competition day, and handwriting only for headings, notes and doodles.
 
 **Not verified:** nothing is built.
+
+## 2026-12-03: The redesign: the build plan, and slice 1 (the frame)
+
+**Planned:** the redesign is built in six slices on the branch `redesign`. The slices are listed in `BUILD.md`:
+1. the frame;
+2. Home;
+3. You, Look and Your menu;
+4. each screen redrawn;
+5. the rest of the themes;
+6. the words of encouragement and the icon choices.
+
+Each slice is checked locally and merged to `main` only with the owner's OK.
+
+**Slice 1, the frame:**
+- Colours become themes: Frost is the default, and Cabin and Night ice come with it.
+- A slim top bar shows the page name, the bell and You.
+- A floating bottom bar holds four favourites plus "All". "All" opens a sheet with every page in groups.
+- The three rows of page buttons go.
+
+**What could a stranger do with this?**
+- **Stored choices:** the theme and the four favourites are kept on the phone only, in its own storage, and never sent anywhere. Someone who isn't holding the phone can't change them.
+- **Bad stored values:** whatever is read back is checked against fixed lists. An unknown theme becomes Frost, and an unknown page is dropped, so a tampered value can't add a link or run code.
+- **How the page is built:** names and links come from the app's own list and are put on the page as plain text, never as HTML.
+- **No new risks:** the frame adds no network calls and no new data, and it changes nothing about who sees what. The site's security rules already block scripts from other sites.
+
+So this slice doesn't touch signing in, permissions, uploads, sharing where someone is, or fetching. It needs no separate review.
