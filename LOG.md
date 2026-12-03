@@ -2228,3 +2228,18 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
   - C: a snowy village as the home page.
 
 **Not verified:** nothing is built. The way around and the look wait for the owner's pick.
+
+## 2026-12-03: The owner's picks so far; three looks drawn
+
+**Decided (in `ROADMAP.md`):**
+- The owner likes navigation drawings A and B, and C if it's refined a lot.
+- Skaters can move icons between the bottom bar and the menu, with a "set up your menu" step offered at first sign-in.
+- A new app logo, with a choice of app icons in settings.
+- Colour themes.
+- A complete redesign of every screen, so getting around is fun and easy instead of work.
+
+**Open question added:** an iPhone probably fixes a website's icon when it's added to the Home Screen. This is from memory, to check on a real iPhone.
+
+**Drawn:** `design/looks.html` (picture: `design/looks-drawing.png`) shows a new home page and a one-day rink schedule in three looks: Frost, Cabin and Night ice. All three use B's bottom bar and a refined village from C. It also shows four app icon ideas.
+
+**Not verified:** nothing is built. Waiting for the owner's pick of a look.

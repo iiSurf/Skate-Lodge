@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three looks: drawings</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9edf2; color: #14243d; font: 17px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .intro { max-width: 1240px; margin: 0 auto; padding: 28px 22px 4px; }
+  .intro h1 { margin: 0 0 6px; font-size: 26px; }
+  .intro p { margin: 0 0 6px; color: #3b4d66; font-size: 15px; max-width: 92ch; }
+  .look { max-width: 1240px; margin: 0 auto; padding: 22px 22px 10px; }
+  .look h2 { margin: 0 0 2px; font-size: 22px; }
+  .look > p { margin: 0 0 14px; color: #3b4d66; font-size: 15px; max-width: 92ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .phone { width: 360px; height: 740px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative; display: flex; flex-direction: column;
+           background: var(--bg); color: var(--ink); box-shadow: 0 18px 40px rgba(20,36,61,.18); }
+  .status { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 800; color: var(--statusInk, var(--ink)); }
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 16px; display: grid; gap: 12px; align-content: start; }
+  .hello { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }
+  .hello .t { flex: 1; }
+  .hello small { display: block; font-size: 13px; color: var(--mute); font-weight: 700; }
+  .hello b { font-size: 22px; letter-spacing: -.01em; }
+  .round { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); position: relative; }
+  .round .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--chip); }
+  .me { width: 42px; height: 42px; border-radius: 50%; background: var(--accentSoft); color: var(--accentInk); display: grid; place-items: center; font-weight: 800; font-size: 15px; border: 2px solid var(--accent); }
+
+  .village { position: relative; height: 176px; border-radius: 24px; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); }
+  .village svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .village .tag { position: absolute; left: 12px; bottom: 10px; background: var(--glass); color: var(--ink); font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 99px; backdrop-filter: blur(6px); }
+
+  .card { background: var(--card); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); border: var(--cardLine); }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .next { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+  .next .when { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .next .what { color: var(--mute); font-size: 15px; }
+  .go { background: var(--accent); color: var(--onAccent); font-weight: 800; font-size: 14px; border-radius: 99px; padding: 10px 14px; grid-row: span 2; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { border-radius: 22px; padding: 14px; display: grid; gap: 8px; min-height: 112px; align-content: space-between; }
+  .tile b { font-size: 16px; }
+  .tile small { font-size: 13px; opacity: .85; display: block; font-weight: 600; }
+  .tile .badge { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.55); }
+  .strip { display: flex; gap: 8px; }
+  .pill { flex: 1; text-align: center; padding: 9px 4px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); border: var(--cardLine); font-size: 12.5px; font-weight: 700; color: var(--mute); }
+  .pill b { display: block; font-size: 18px; color: var(--ink); }
+
+  .bar { margin: 8px 12px 14px; background: var(--barBg); border-radius: 28px; padding: 8px 6px; display: flex; box-shadow: var(--barShadow); border: var(--cardLine); }
+  .bar a { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: var(--barMute); }
+  .bar a span { width: 48px; height: 30px; border-radius: 99px; display: grid; place-items: center; }
+  .bar a.on { color: var(--barLabelOn, var(--barOn)); }
+  .bar a.on span { background: var(--barPill); color: var(--barOn); }
+
+  /* Schedules screen */
+  .head2 { padding: 2px 16px 8px; display: flex; align-items: center; gap: 10px; }
+  .head2 h3 { margin: 0; font-size: 26px; flex: 1; letter-spacing: -.02em; }
+  .days { display: flex; gap: 6px; padding: 0 16px 10px; }
+  .days span { flex: 1; text-align: center; border-radius: 16px; padding: 7px 0; font-size: 12px; font-weight: 700; color: var(--mute); background: var(--chip); }
+  .days span b { display: block; font-size: 17px; color: var(--ink); }
+  .days span.on { background: var(--accent); color: var(--onAccent); }
+  .days span.on b { color: var(--onAccent); }
+  .filters { display: flex; gap: 8px; padding: 0 16px 10px; }
+  .filters span { padding: 7px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; background: var(--chip); color: var(--ink); }
+  .filters span.on { background: var(--ink); color: var(--bg); }
+  .sess { display: grid; grid-template-columns: 62px 1fr auto; gap: 2px 12px; align-items: center; }
+  .sess .time { font-weight: 800; font-size: 17px; }
+  .sess .time small { display: block; font-size: 12px; color: var(--mute); font-weight: 700; }
+  .sess .k { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 7px; }
+  .sess .k i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sess .r { color: var(--mute); font-size: 13.5px; }
+  .star { color: var(--accent); }
+  .star.off { color: var(--line); }
+  .label { font-size: 13px; font-weight: 800; color: var(--mute); margin: 4px 2px 0; }
+
+  /* Icons for the logos */
+  .logos { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; padding: 8px 0 4px; }
+  .logo { display: grid; justify-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #3b4d66; }
+  .logo svg { width: 120px; height: 120px; border-radius: 27px; box-shadow: 0 10px 24px rgba(20,36,61,.22); }
+  .note { font-size: 14px; color: #3b4d66; max-width: 92ch; }
+
+  /* ---- the three looks ---- */
+  .frost { --bg: #f3f7fb; --ink: #13284a; --mute: #5c7090; --card: #ffffff; --chip: #e5eef8; --line: #c6d6e8;
+           --accent: #2f7fe0; --accentSoft: #dceafc; --accentInk: #1b4f94; --onAccent: #fff;
+           --shadow: 0 6px 18px rgba(30,70,120,.08); --cardLine: 1px solid #e3ebf4;
+           --barBg: rgba(255,255,255,.94); --barShadow: 0 8px 24px rgba(30,70,120,.14); --barMute: #7a8ca6; --barOn: #13284a; --barPill: #dceafc;
+           --sky1: #bfdcfa; --sky2: #eef6ff; --glass: rgba(255,255,255,.75);
+           --snow: #ffffff; --snow2: #e4eefa; --pine: #3f7a8c; --pine2: #8db4c7; --wall: #f2e7d8; --roof: #6c8fb8; --glow: #ffd479; --ice: #d6ecff; --ice2: #a6cdf2; --skater: #13284a; }
+  .cabin { --bg: #f8f1e6; --ink: #3a2a20; --mute: #806a58; --card: #fffaf3; --chip: #efe3d2; --line: #dccbb4;
+           --accent: #c2473a; --accentSoft: #f7ddd6; --accentInk: #8e2c22; --onAccent: #fff;
+           --shadow: 0 6px 16px rgba(90,60,30,.10); --cardLine: 1px solid #efe2cf;
+           --barBg: #3a2a20; --barShadow: 0 8px 22px rgba(58,42,32,.28); --barMute: #cbb59c; --barOn: #fff; --barPill: #c2473a;
+           --sky1: #f4c9a0; --sky2: #fbe8d4; --glass: rgba(255,250,243,.8);
+           --snow: #fffdf8; --snow2: #f3e6d6; --pine: #2e5d48; --pine2: #6f9a7f; --wall: #a8643a; --roof: #6b3a26; --glow: #ffcf6b; --ice: #d9eef5; --ice2: #a9d2df; --skater: #3a2a20; }
+  .night { --bg: #0d1530; --ink: #eef2ff; --mute: #9aa8cf; --card: #18234a; --chip: #1e2b58; --line: #33427a;
+           --accent: #5ee0c1; --accentSoft: #1d4b52; --accentInk: #8ff0d8; --onAccent: #0d1530;
+           --shadow: 0 8px 22px rgba(0,0,0,.25); --cardLine: 1px solid #25336a;
+           --barBg: #18234a; --barShadow: 0 10px 26px rgba(0,0,0,.35); --barMute: #8090c0; --barOn: #0d1530; --barPill: #5ee0c1; --barLabelOn: #eef2ff;
+           --sky1: #1b2a63; --sky2: #3b3f8f; --glass: rgba(13,21,48,.6);
+           --snow: #dfe7ff; --snow2: #9fb0e6; --pine: #13204a; --pine2: #2c3b79; --wall: #3a4486; --roof: #1a2353; --glow: #ffd66e; --ice: #79e5d0; --ice2: #b49cff; --skater: #0d1530; --statusInk: #eef2ff; }
+  .night .tile .badge { background: rgba(255,255,255,.18); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="clip" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="staricon" viewBox="0 0 24 24"><path style="fill:currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+
+  <!-- The village. Colours come from the look around it. -->
+  <symbol id="village" viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice">
+    <path style="fill:var(--snow2)" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+    <g style="fill:var(--pine2)">
+      <path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/>
+    </g>
+    <!-- left cabin -->
+    <rect x="58" y="84" width="40" height="28" rx="2" style="fill:var(--wall)"/>
+    <path d="M52 87 78 64 104 87z" style="fill:var(--roof)"/><path d="M60 80 78 64 96 80 88 78 78 70 68 78z" style="fill:var(--snow)"/>
+    <rect x="66" y="92" width="9" height="9" rx="1.5" style="fill:var(--glow)"/><rect x="82" y="96" width="9" height="16" rx="1.5" style="fill:var(--roof)"/>
+    <!-- the lodge -->
+    <rect x="130" y="70" width="84" height="44" rx="3" style="fill:var(--wall)"/>
+    <rect x="190" y="40" width="10" height="22" style="fill:var(--roof)"/>
+    <circle cx="198" cy="32" r="5" style="fill:var(--snow);opacity:.8"/><circle cx="206" cy="22" r="6" style="fill:var(--snow);opacity:.6"/><circle cx="216" cy="12" r="7" style="fill:var(--snow);opacity:.4"/>
+    <path d="M120 74 172 36 224 74z" style="fill:var(--roof)"/><path d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z" style="fill:var(--snow)"/>
+    <rect x="140" y="82" width="14" height="12" rx="2" style="fill:var(--glow)"/><rect x="190" y="82" width="14" height="12" rx="2" style="fill:var(--glow)"/>
+    <path d="M164 114 v-20 a8 8 0 0 1 16 0 v20z" style="fill:var(--roof)"/>
+    <circle cx="172" cy="58" r="5" style="fill:var(--glow)"/>
+    <!-- right cabin -->
+    <rect x="240" y="88" width="36" height="25" rx="2" style="fill:var(--wall)"/>
+    <path d="M234 91 258 70 282 91z" style="fill:var(--roof)"/><path d="M242 84 258 70 274 84 266 82 258 76 250 82z" style="fill:var(--snow)"/>
+    <rect x="248" y="95" width="8" height="8" rx="1.5" style="fill:var(--glow)"/>
+    <!-- ground and pond -->
+    <path style="fill:var(--snow)" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+    <ellipse cx="176" cy="142" rx="88" ry="20" style="fill:var(--ice);stroke:var(--ice2);stroke-width:3"/>
+    <path d="M120 144 q30 -10 60 -2 t50 0" style="fill:none;stroke:var(--snow);stroke-width:2;opacity:.8;stroke-linecap:round"/>
+    <!-- a skater on the pond -->
+    <g style="fill:var(--skater)">
+      <circle cx="186" cy="118" r="4"/>
+      <path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/>
+      <path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/>
+    </g>
+    <path d="M178 141 h10M190 139 h7" style="stroke:var(--skater);stroke-width:2;stroke-linecap:round"/>
+    <!-- front trees -->
+    <g style="fill:var(--pine)"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+    <g style="fill:var(--snow)"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+  </symbol>
+</svg>
+
+<div class="intro">
+  <h1>Skate Lodge, redrawn: three looks</h1>
+  <p>The same two screens in three looks: a new <b>home page</b> that shows what you need today at a glance, and <b>rink schedules</b> cut down to one day at a time. Each one uses a bottom bar of your four favourites plus "All" (drawing B), and the home page carries a refined village (drawing C) that leads to your lodge and pond.</p>
+  <p>The three looks could also become the colour themes you choose from in settings. A drawing, not the app; every name and time is made up.</p>
+</div>
+
+<!-- ================= FROST ================= -->
+<section class="look frost">
+  <h2>1. Frost: light, airy, calm</h2>
+  <p>White cards on a pale ice floor, one bright blue for what you can tap, and a lot of space. Closest to today's clean rink look, made softer and friendlier. The bottom bar floats.</p>
+  <div class="row">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hello"><div class="t"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><span class="round"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="me">MK</span></div>
+      <div class="scroll">
+        <div class="village"><svg><use href="#village"/></svg><span class="tag">Your lodge · 4 stamps</span></div>
+        <div class="card next"><span class="eyebrow">Your next ice</span><span class="go">Directions</span><span class="when">Fri 6:00a</span><span class="what">Freestyle · Northgate Ice</span></div>
+        <div class="two">
+          <div class="tile" style="background:#dceafc;color:#1b4f94"><span class="badge"><svg class="i"><use href="#plus"/></svg></span><span><b>Log today</b><small>2 taps</small></span></div>
+          <div class="tile" style="background:#fde3dc;color:#a33b26"><span class="badge"><svg class="i"><use href="#clip"/></svg></span><span><b>Jump Lab</b><small>Measure a jump</small></span></div>
+        </div>
+        <div class="strip"><span class="pill"><b>3</b>days in a row</span><span class="pill"><b>12h</b>this month</span><span class="pill"><b>2</b>new stickers</span></div>
+      </div>
+      <nav class="bar"><a class="on"><span><svg class="i"><use href="#home"/></svg></span>Home</a><a><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="head2"><h3>Ice</h3><span class="round"><svg class="i"><use href="#filter"/></svg></span></div>
+      <div class="days"><span>Mon<b>30</b></span><span>Tue<b>1</b></span><span>Wed<b>2</b></span><span class="on">Thu<b>3</b></span><span>Fri<b>4</b></span><span>Sat<b>5</b></span><span>Sun<b>6</b></span></div>
+      <div class="filters"><span class="on">All rinks</span><span>My picks · 2</span><span>Freestyle</span></div>
+      <div class="scroll">
+        <div class="card sess"><span class="time">6:00<small>to 7:30a</small></span><span><span class="k"><i style="background:#2f7fe0"></i>Freestyle</span><span class="r">Northgate Ice · $18</span></span><svg class="i star"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">12:15<small>to 2:00p</small></span><span><span class="k"><i style="background:#2fb58a"></i>Public skate</span><span class="r">Lakeview Arena · $12</span></span><svg class="i star off"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">5:45<small>to 6:45p</small></span><span><span class="k"><i style="background:#2f7fe0"></i>Freestyle</span><span class="r">Cedar Rink · moved from 5:30</span></span><svg class="i star off"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">7:30<small>to 9:00p</small></span><span><span class="k"><i style="background:#9a6be0"></i>Adult skate</span><span class="r">Northgate Ice · $14</span></span><svg class="i star"><use href="#staricon"/></svg></div>
+      </div>
+      <nav class="bar"><a><span><svg class="i"><use href="#home"/></svg></span>Home</a><a class="on"><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CABIN ================= -->
+<section class="look cabin">
+  <h2>2. Cabin: warm and cozy</h2>
+  <p>Cream paper, pine green, berry red and wood brown, like a ski lodge at dusk. The village glows at sunset. The bottom bar is dark wood with a berry highlight. The coziest of the three.</p>
+  <div class="row">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hello"><div class="t"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><span class="round"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="me">MK</span></div>
+      <div class="scroll">
+        <div class="village"><svg><use href="#village"/></svg><span class="tag">Your lodge · 4 stamps</span></div>
+        <div class="card next"><span class="eyebrow">Your next ice</span><span class="go">Directions</span><span class="when">Fri 6:00a</span><span class="what">Freestyle · Northgate Ice</span></div>
+        <div class="two">
+          <div class="tile" style="background:#2e5d48;color:#fffaf3"><span class="badge" style="background:rgba(255,255,255,.16)"><svg class="i"><use href="#plus"/></svg></span><span><b>Log today</b><small>2 taps</small></span></div>
+          <div class="tile" style="background:#e9b44c;color:#3a2a20"><span class="badge"><svg class="i"><use href="#clip"/></svg></span><span><b>Jump Lab</b><small>Measure a jump</small></span></div>
+        </div>
+        <div class="strip"><span class="pill"><b>3</b>days in a row</span><span class="pill"><b>12h</b>this month</span><span class="pill"><b>2</b>new stickers</span></div>
+      </div>
+      <nav class="bar"><a class="on"><span><svg class="i"><use href="#home"/></svg></span>Home</a><a><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="head2"><h3>Ice</h3><span class="round"><svg class="i"><use href="#filter"/></svg></span></div>
+      <div class="days"><span>Mon<b>30</b></span><span>Tue<b>1</b></span><span>Wed<b>2</b></span><span class="on">Thu<b>3</b></span><span>Fri<b>4</b></span><span>Sat<b>5</b></span><span>Sun<b>6</b></span></div>
+      <div class="filters"><span class="on">All rinks</span><span>My picks · 2</span><span>Freestyle</span></div>
+      <div class="scroll">
+        <div class="card sess"><span class="time">6:00<small>to 7:30a</small></span><span><span class="k"><i style="background:#c2473a"></i>Freestyle</span><span class="r">Northgate Ice · $18</span></span><svg class="i star"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">12:15<small>to 2:00p</small></span><span><span class="k"><i style="background:#2e5d48"></i>Public skate</span><span class="r">Lakeview Arena · $12</span></span><svg class="i star off"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">5:45<small>to 6:45p</small></span><span><span class="k"><i style="background:#c2473a"></i>Freestyle</span><span class="r">Cedar Rink · moved from 5:30</span></span><svg class="i star off"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">7:30<small>to 9:00p</small></span><span><span class="k"><i style="background:#e9b44c"></i>Adult skate</span><span class="r">Northgate Ice · $14</span></span><svg class="i star"><use href="#staricon"/></svg></div>
+      </div>
+      <nav class="bar"><a><span><svg class="i"><use href="#home"/></svg></span>Home</a><a class="on"><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NIGHT ================= -->
+<section class="look night">
+  <h2 style="color:#14243d">3. Night ice: dark, bright and sporty</h2>
+  <p>Deep navy with northern-lights mint and violet. Easy on the eyes at a 6 a.m. freestyle, and the brightest, most game-like of the three. The village sits under the night sky.</p>
+  <div class="row">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hello"><div class="t"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><span class="round"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="me">MK</span></div>
+      <div class="scroll">
+        <div class="village"><svg><use href="#village"/></svg><span class="tag">Your lodge · 4 stamps</span></div>
+        <div class="card next"><span class="eyebrow">Your next ice</span><span class="go">Directions</span><span class="when">Fri 6:00a</span><span class="what">Freestyle · Northgate Ice</span></div>
+        <div class="two">
+          <div class="tile" style="background:linear-gradient(135deg,#5ee0c1,#3aa9d8);color:#0d1530"><span class="badge"><svg class="i"><use href="#plus"/></svg></span><span><b>Log today</b><small>2 taps</small></span></div>
+          <div class="tile" style="background:linear-gradient(135deg,#b49cff,#7c6cf0);color:#0d1530"><span class="badge"><svg class="i"><use href="#clip"/></svg></span><span><b>Jump Lab</b><small>Measure a jump</small></span></div>
+        </div>
+        <div class="strip"><span class="pill"><b>3</b>days in a row</span><span class="pill"><b>12h</b>this month</span><span class="pill"><b>2</b>new stickers</span></div>
+      </div>
+      <nav class="bar"><a class="on"><span><svg class="i"><use href="#home"/></svg></span>Home</a><a><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="head2"><h3>Ice</h3><span class="round"><svg class="i"><use href="#filter"/></svg></span></div>
+      <div class="days"><span>Mon<b>30</b></span><span>Tue<b>1</b></span><span>Wed<b>2</b></span><span class="on">Thu<b>3</b></span><span>Fri<b>4</b></span><span>Sat<b>5</b></span><span>Sun<b>6</b></span></div>
+      <div class="filters"><span class="on">All rinks</span><span>My picks · 2</span><span>Freestyle</span></div>
+      <div class="scroll">
+        <div class="card sess"><span class="time">6:00<small>to 7:30a</small></span><span><span class="k"><i style="background:#5ee0c1"></i>Freestyle</span><span class="r">Northgate Ice · $18</span></span><svg class="i star"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">12:15<small>to 2:00p</small></span><span><span class="k"><i style="background:#ffd66e"></i>Public skate</span><span class="r">Lakeview Arena · $12</span></span><svg class="i star off"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">5:45<small>to 6:45p</small></span><span><span class="k"><i style="background:#5ee0c1"></i>Freestyle</span><span class="r">Cedar Rink · moved from 5:30</span></span><svg class="i star off"><use href="#staricon"/></svg></div>
+        <div class="card sess"><span class="time">7:30<small>to 9:00p</small></span><span><span class="k"><i style="background:#b49cff"></i>Adult skate</span><span class="r">Northgate Ice · $14</span></span><svg class="i star"><use href="#staricon"/></svg></div>
+      </div>
+      <nav class="bar"><a><span><svg class="i"><use href="#home"/></svg></span>Home</a><a class="on"><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LOGOS ================= -->
+<section class="look">
+  <h2>App icon ideas</h2>
+  <p>Our own marks, for the Home Screen. Any of them could be the main logo, and the others could be the choices in settings.</p>
+  <div class="logos">
+    <div class="logo">
+      <svg viewBox="0 0 120 120"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fe0"/><stop offset="1" stop-color="#13284a"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#g1)"/>
+        <path d="M26 64 60 34 94 64" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M30 84 q30 12 64 -4" fill="none" stroke="#bfdcfa" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="94" cy="80" r="4" fill="#fff"/></svg>
+      Lodge roof and a blade's trace
+    </div>
+    <div class="logo">
+      <svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#f8f1e6"/>
+        <path d="M20 70 60 32 100 70z" fill="#6b3a26"/><path d="M34 58 60 32 86 58 76 55 60 44 44 55z" fill="#fff"/>
+        <rect x="32" y="66" width="56" height="26" rx="3" fill="#a8643a"/><rect x="40" y="72" width="12" height="10" rx="2" fill="#ffcf6b"/><path d="M62 92 v-14 a6 6 0 0 1 12 0 v14z" fill="#6b3a26"/>
+        <path d="M14 100 q46 -8 92 0" fill="none" stroke="#a9d2df" stroke-width="6" stroke-linecap="round"/></svg>
+      The lodge in the snow
+    </div>
+    <div class="logo">
+      <svg viewBox="0 0 120 120"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a63"/><stop offset="1" stop-color="#0d1530"/></linearGradient>
+        <linearGradient id="g3b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee0c1"/><stop offset="1" stop-color="#b49cff"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#g3)"/>
+        <path d="M30 40 q30 -16 60 0" fill="none" stroke="url(#g3b)" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M78 34 C50 30 38 50 56 60 C74 70 66 90 40 86" fill="none" stroke="url(#g3b)" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="86" cy="86" r="4" fill="#ffd66e"/></svg>
+      An S traced on the ice
+    </div>
+    <div class="logo">
+      <svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#c2473a"/>
+        <path d="M30 40 h26 l4 22 26 8 a8 8 0 0 1 6 8 v4 H30z" fill="#fffaf3"/>
+        <path d="M24 92 h74" stroke="#fffaf3" stroke-width="6" stroke-linecap="round"/><path d="M40 82 v10M80 82 v10" stroke="#fffaf3" stroke-width="5"/>
+        <path d="M36 52 h18" stroke="#c2473a" stroke-width="4" stroke-linecap="round"/></svg>
+      A skate, plain and bold
+    </div>
+  </div>
+  <p class="note">The app icon choice is likely to have a limit: an iPhone takes a website's icon when it's added to the Home Screen and doesn't change it afterward. So your choice would apply when you add Skate Lodge (or remove and add it again). That's from memory and still to check on a real iPhone.</p>
+</section>
+<div style="height:30px"></div>
+</body>
+</html>

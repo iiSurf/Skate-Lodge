@@ -329,6 +329,11 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 ### Look and feel
 
 - [ ] A new look and a new way to move between pages (the owner, 2026-12-03): the three rows of page buttons at the top go. There are too many pages for a plain row of icons at the bottom, so it starts with brainstorming and drawings, and nothing is built until the owner picks one. This comes before the other work of 2026-12-03.
+- [ ] A complete redesign of every screen, not just the menu (the owner, 2026-12-03): there is so much on each screen that getting around feels like work. It should feel fun, easy and beautiful. Drawn first, screen by screen.
+- [ ] Navigation (the owner, 2026-12-03): the owner likes drawings A (five rooms) and B (four favourites and "All"), and C (the village home) if it is refined a lot. Every page has a home in a category by default, and each skater can move icons between the bottom bar and the menu.
+- [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
+- [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
+- [ ] Colour themes the skater chooses, which change the look of the whole app.
 - [ ] Animation wherever it helps, including the small things.
 - [ ] The passport moves slightly as the phone tilts.
 - [ ] A stamp is animated being added to the passport. It does not just appear.
@@ -529,6 +534,8 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start building" the same day, which made it the plan, with its stack defaults: Vercel, MySkate's plain JavaScript, two Supabase projects, email and Google sign-in, rink mode for the working screens, and local first. The old order put accounts and the rink list in the week of 11-16, and none of it was built.
 
 ## Open questions
+
+- Choosing the app icon (2026-12-03), from memory and not checked: an iPhone takes a website's icon when it is added to the Home Screen and doesn't change it afterward. So a choice in settings would likely apply only when Skate Lodge is added (or removed and added again). To check on a real iPhone before promising more.
 
 - Coach bookings (2026-12-03): may skaters of 13 to 17 book a coach directly, or only a coach they are already linked to, or only with a parent told? Does a booking show the rink and time to the coach only (the lesson exception above), and is payment left out of the app?
 - Skate shops and techs (2026-12-03): where does the list come from: entered by hand by us, suggested by skaters and confirmed by someone else (as rink guides are), or both? Read a site's terms of use before reading anything from it.
