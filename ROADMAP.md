@@ -128,6 +128,10 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] Rinks do not need to be told when the reader only reads their open page, the same page any visitor reads (the owner, 2026-11-15). Ask a rink only when we want a direct way to get its calendar, such as a calendar address.
 - [ ] Once a rink's page-reader drafts have been approved many times with no corrections, they go live on their own, without waiting for approval (the owner agreed, 2026-11-15).
 - [ ] The thank-you is a Fresh Ice token. The owner left the details to the agent (2026-11-15), and these are them: a skater earns one token when an update of theirs is approved, at most two a week, and can hold three. They spend a token on a day they choose, and that day's practice earns double experience points. The helper is also told how many skaters their update reached, and there is a Rink Keeper badge at 1, 10, and 50 approved updates.
+- [ ] Who may suggest a change to a rink's schedule (the owner, 2026-12-02, chosen from options): skaters with that rink's passport stamp, plus coaches and club admins. A suggestion goes live once someone else confirms it; a coach's or club admin's change goes live at once.
+- [ ] No names on a schedule change (the owner, 2026-12-02): the alert says where it came from ("confirmed by 2 skaters", "confirmed by a coach"), never who suggested or confirmed it. The helper alone sees how many skaters it reached.
+- [ ] Picks on the server, signed in only (the owner, 2026-12-02): a signed-in skater's picked sessions are kept with their account, so a moved session can reach them. Nobody else sees them; "who is on the ice" may count them, never name them. With no account, picks stay on the phone and there are no alerts.
+- [ ] Alerts in the bell first, push after (the owner, 2026-12-02): for the show, a moved or cancelled session reaches the skater in the bell on every page. A push to an iPhone with the site on the Home Screen is tried after phase 5's core works.
 
 ### Fun and coming back
 
@@ -330,6 +334,13 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ## Suggested (waiting for a yes or no)
 
+### Phase 5, the numbers (the agent, 2026-12-02)
+
+- On a Fresh Ice day, that day's practice counts twice and the day's limit is 600 XP in place of 300.
+- At most 10 schedule suggestions a day per skater; more than 3 cancellations at one rink in a day needs a coach or club admin; 3 "This is wrong" reports from different stamp holders (or one coach) undo a change.
+- Who is on the ice: a count of skaters who turned "count me" on (off at first), shown only when 3 or more.
+- A shared session lasts between 30 minutes and 4 hours, and is at most 5 weeks ahead.
+
 ### Foundations
 
 - Host on Vercel: the site, plus one small server function that keeps the AI key secret.
@@ -512,7 +523,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Skate Lodge has not been checked against Google Play or trademarks. skatelodge.app and skatelodge.com looked free on 2026-11-14, which is not proof.
 - Does a club have one shared pond that everyone's practice builds up?
 - Rink schedules: six of the rink sites looked at keep their schedule in a booking system with no calendar address, though each shows it on an open page (see the rink survey below). The page reader is in, and rinks are not told when it only reads their open page. Still open: the sites' terms of use have not been read, and that should happen before the reader runs against a real rink. Which rink do we ask first for a calendar address? The owner knows coaches and clubs who could ask.
-- Shared updates: who may propose one (the suggestion is skaters with that rink's stamp), and is the helper's username shown to everyone?
+- Answered 2026-12-02 (see Decided, Rink schedules): shared updates: who may propose one (the suggestion is skaters with that rink's stamp), and is the helper's username shown to everyone?
 - Is the rest of the safety list under Suggested approved, or only the proposal-and-approval part?
 - Do you want four steps to gold (tried, landed in frost silver, steady, coach-passed in gold) in place of gold on the first landing?
 - For cue cards, keep the coach's own words with a length limit, an admin-visible history, and report and block, or limit cues to the list only? And are you happy for homework and coach corrections to be picks from lists?

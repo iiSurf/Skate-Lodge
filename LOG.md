@@ -1876,3 +1876,40 @@ Checked on the live site and the real project from outside, as a visitor, with o
 - In a browser, the live profile page loads with no console errors and shows "My skater" with no account.
 
 Not checked: anything signed in on the live site (the owner's account; the agent has no key for the real project, by design). Phase 4 still has two pieces not built, sending a clip to your coach and the coach's demonstration beside a card; they come after phase 5 unless the owner says otherwise. Phase 5 starts on `phase-5`.
+
+## 2026-12-02: the plan for phase 5, when the ice moves
+
+The owner answered four questions (recorded under Decided): stamp holders, coaches and club admins may suggest a change; no names on a change; a signed-in skater's picks are kept with their account; alerts in the bell first, a push after. Built on `phase-5`.
+
+Where things stand: the rinks' calendars are paused (Phase final), so the live site has 12 rinks and no sessions. Calendar sessions are deleted and put back on every run, so they have no lasting id, and only a calendar can be a source. Picks live only on the phone, keyed by rink, date, times and kind. The bell's inbox is worked out from earned things each time; nothing is stored for it.
+
+### What gets built
+
+- **Sessions people keep (`0017`).** A new table of shared sessions, one rink each, with a lasting id: the kind (the same fixed list as calendars), the date, start and end, a price in cents (optional), and a note from a fixed list ("Holiday hours", "Moved", "Cancelled this week"). No free text anywhere. The schedule page shows them beside calendar sessions, marked "from skaters". Where a rink's calendar is read, the calendar wins and people can only report that it differs (for later; none are read now).
+- **Suggest a change.** On any shared session: Moved (a new day or times), Cancelled; and per rink, Add a session. Only from a skater with that rink's stamp, a coach or a club admin, with two-step sign-in. Plain checks in the database: real times, end after start, between 30 minutes and 4 hours, no copy of a session already there, nothing more than 5 weeks ahead or in the past. At most 10 suggestions a day each. Cancelling more than 3 sessions at one rink in a day needs a coach or club admin.
+- **Confirm.** A suggestion goes live when one other stamp holder, coach or club admin confirms it (never the one who suggested it). A coach's or club admin's suggestion goes live at once. Until then the session shows "may have changed" and nothing is cancelled. The skaters who picked that session are the ones asked "Is this right?".
+- **History, undo, "This is wrong".** Every change is kept (what, when; who only for the server). A coach or club admin can put the last version back in one tap. "This is wrong" on a live change: 3 different stamp holders, or one coach, undo it, and a change undone as wrong earns nothing.
+- **Picks on the server**, signed in only. Picking a shared session saves it with the account (only the skater reads their own); with no account, picks stay on the phone as now. Phone picks of shared sessions move up on first sign-in.
+- **Alerts.** When a picked session's change goes live, each skater who picked it gets an alert, stored, shown in the bell: "Freestyle at Kent moved to Sat 6:00 to 7:00 pm · confirmed by 2 skaters" (or "by a coach"). Never a name. A cancelled pick shows crossed out in My picks; a moved one follows its session.
+- **Fresh Ice tokens**, all on the server: one when a suggestion of yours goes live through someone else's confirmation, at most 2 a week, hold 3; not for undoing your own change or for one undone as wrong. Spend one on a day you choose (today or a day ahead), and that day's practice earns double. The helper sees how many skaters it reached. The Rink Keeper badge at 1, 10 and 50.
+- **Who is on the ice, as a count.** On a shared session: "4 skaters picked this", counting only skaters who turned "count me" on (off at first), shown only when 3 or more, so a count never points at one person. No names (phase 6, with approved sharing).
+- **An off switch** for shared updates (`kill_switches`), and the readiness check gains a row.
+
+### Suggested (recorded in ROADMAP)
+
+- Double XP and the 300-a-day limit: on a Fresh Ice day, the day's practice counts twice and the day's limit is 600.
+- The numbers above: 10 suggestions a day, 3 cancellations at one rink a day before a coach is needed, 3 "This is wrong" reports to undo, a count shown from 3, "count me" off at first, sessions 30 minutes to 4 hours.
+
+### What could a stranger do with this?
+
+- **Prank a rink's schedule?** They need an account (invites only on the live site), two-step sign-in, and that rink's stamp, which needs a check-in at the rink. Even then a suggestion changes nothing until someone else with a stamp confirms it, and it can be undone. Mass cancelling needs a coach.
+- **Say something rude?** There's no text to type: kinds, days, times, a price and notes are all choices.
+- **Learn who skates when?** Picks are read only by their owner. Counts only from 3, only of skaters who opted in, never names. Alerts and history never show who suggested or confirmed.
+- **Farm tokens?** Two accounts with stamps confirming each other: at most 2 tokens a week each, a token only through someone else's confirmation, none for undoing, and none for a change undone as wrong. The owner's review page lists changes undone as wrong.
+- **Flood alerts?** The daily limit, and an alert only when a change goes live.
+
+This touches sharing where people skate (counts, picks), so it gets a separate review before it's called done.
+
+### Next
+
+A drawing for the owner's yes, before any page is built: suggest a change, confirm, "may have changed", the alert in the bell, the token on Trophies, and the count. The database part (`0017`) and its checks can start alongside, since they show nothing.
