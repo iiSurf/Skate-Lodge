@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 225" width="1024" height="1024">
+  <title>UW Figure Skating</title>
+  <!-- Traced by hand from the team's 225-pixel logo (resources/uwfs.jpeg), 2026-12-03, so it stays sharp at any size. The owner says they have full rights to use it. -->
+  <rect width="225" height="225" fill="#663994"/>
+  <path fill="#f3e3a5" d="M46 102 V127 A21 21 0 0 0 88 127 V92 H77 V127 A10.5 10.5 0 0 1 56 127 V102 Z"/>
+  <path fill="#f3e3a5" d="M90.5 102 H101 L107.5 120 L119.5 92 H129.5 L142 120 L148.5 102 H158 L141.5 148 L124.5 106 L108 148 Z"/>
+  <defs><path id="ring" d="M120.10 81.75 A35.2 35.2 0 1 1 162.79 129.16"/></defs>
+  <text fill="#f4ecf6" font-family="'Avenir Next', Futura, sans-serif" font-size="15.4" font-weight="500" letter-spacing="0">
+    <textPath href="#ring" textLength="137.3" lengthAdjust="spacingAndGlyphs">FIGURE SKATING</textPath>
+  </text>
+</svg>

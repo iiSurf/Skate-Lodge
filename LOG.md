@@ -2283,3 +2283,20 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 **Not verified:**
 - The logo file is 225 pixels square. That's enough for the iPhone's 180-pixel Home Screen icon, but under the 512 pixels the app's install file wants, so it would look soft there. A larger file or an SVG would fix that.
 - Nothing is built.
+
+## 2026-12-03: The UWFS logo as a vector; purple and cream only for it
+
+**Asked:** make the team logo a vector so it isn't soft, and take the UWFS colourway off icons 1, 6, 7 and 8.
+
+**Changed:**
+- `design/uwfs-logo.svg` is a hand tracing of the 225-pixel logo:
+  - The U and the W are measured shapes, row by row from the original's pixels.
+  - "FIGURE SKATING" is set on a circle fitted to the original's letters, in Avenir Next.
+  - Laid over the original, the letters match. The curved words come within about a letter's width.
+- `design/icons-2.html` (round four, picture `design/icons-2-drawing.png`): the four icons are in Night ice and Seattle only. The team icon uses the vector logo.
+- `ROADMAP.md` updated to match.
+
+**Not verified:**
+- The curved words' font is our closest match, not the team's own font, which isn't known.
+- The words depend on Avenir Next being installed. It is on iPhones and Macs, from memory. The app's icon files would be made as pictures, so that won't matter there.
+- Nothing is built.
