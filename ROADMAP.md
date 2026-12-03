@@ -132,6 +132,8 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] No names on a schedule change (the owner, 2026-12-02): the alert says where it came from ("confirmed by 2 skaters", "confirmed by a coach"), never who suggested or confirmed it. The helper alone sees how many skaters it reached.
 - [ ] Picks on the server, signed in only (the owner, 2026-12-02): a signed-in skater's picked sessions are kept with their account, so a moved session can reach them. Nobody else sees them; "who is on the ice" may count them, never name them. With no account, picks stay on the phone and there are no alerts.
 - [ ] Alerts in the bell first, push after (the owner, 2026-12-02): for the show, a moved or cancelled session reaches the skater in the bell on every page. A push to an iPhone with the site on the Home Screen is tried after phase 5's core works.
+- [ ] The look of phase 5 (the owner approved the drawing, 2026-12-02, `design/ice-moves.html`, with "Approve all"): sessions from skaters marked as such, with where a change came from and a count; "May have changed" and "Is this right?" for the skaters who picked it; suggest a change (Moved or Cancelled, the day, times from a list, a reason from a short list) and Add a session; the alert in the bell; Fresh Ice tokens on Trophies; "Count me" on Account, off at first.
+- [ ] Phase 5's numbers (the agent's, approved by the owner 2026-12-02): on a Fresh Ice day, that day's practice counts twice and the day's limit is 600 XP in place of 300; at most 10 schedule suggestions a day per skater; more than 3 cancellations at one rink in a day needs a coach or club admin; 3 "This is wrong" reports from different stamp holders (or one coach) undo a change; a "picked this" count of skaters who turned "count me" on, shown only from 3; a shared session lasts 30 minutes to 4 hours and is at most 5 weeks ahead.
 
 ### Fun and coming back
 
@@ -333,13 +335,6 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A privacy policy page.
 
 ## Suggested (waiting for a yes or no)
-
-### Phase 5, the numbers (the agent, 2026-12-02)
-
-- On a Fresh Ice day, that day's practice counts twice and the day's limit is 600 XP in place of 300.
-- At most 10 schedule suggestions a day per skater; more than 3 cancellations at one rink in a day needs a coach or club admin; 3 "This is wrong" reports from different stamp holders (or one coach) undo a change.
-- Who is on the ice: a count of skaters who turned "count me" on (off at first), shown only when 3 or more.
-- A shared session lasts between 30 minutes and 4 hours, and is at most 5 weeks ahead.
 
 ### Foundations
 

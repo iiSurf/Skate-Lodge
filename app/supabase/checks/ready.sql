@@ -77,6 +77,13 @@ select what, coalesce(ok, false) as ok from (values
   (17, 'Outfits: only colours from our sets, saved only through the server',
     to_regprocedure('public.set_outfit(jsonb)') is not null
     and pg_temp.n($q$select count(*) where not public.outfit_ok('{"toque":"#000000"}')
-      and not has_column_privilege('authenticated', 'public.profiles', 'outfit', 'update')$q$) = 1)
+      and not has_column_privilege('authenticated', 'public.profiles', 'outfit', 'update')$q$) = 1),
+  (18, 'When the ice moves: schedule changes only through the server, switched on',
+    to_regprocedure('public.confirm_change(bigint)') is not null
+    and pg_temp.n($q$select count(*) from public.kill_switches where name = 'shared_updates' and enabled$q$) = 1
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.shared_sessions', 'select')
+      and not has_table_privilege('authenticated', 'public.shared_picks', 'select')
+      and not has_function_privilege('authenticated', 'public.apply_change(bigint,uuid,text)', 'execute')
+      and has_function_privilege('anon', 'public.shared_week(date,date)', 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

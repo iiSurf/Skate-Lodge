@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - name: Run the migrations and the SQL checks
         run: |
-          for f in supabase/tests/stub_supabase.sql supabase/migrations/*.sql supabase/tests/accounts.sql supabase/tests/passport.sql supabase/tests/xp.sql supabase/tests/reports.sql supabase/tests/game.sql supabase/tests/ages.sql supabase/tests/blocks.sql supabase/tests/friends.sql supabase/tests/profiles.sql supabase/tests/clubs.sql supabase/tests/outfit.sql; do
+          for f in supabase/tests/stub_supabase.sql supabase/migrations/*.sql supabase/tests/accounts.sql supabase/tests/passport.sql supabase/tests/xp.sql supabase/tests/reports.sql supabase/tests/game.sql supabase/tests/ages.sql supabase/tests/blocks.sql supabase/tests/friends.sql supabase/tests/profiles.sql supabase/tests/clubs.sql supabase/tests/outfit.sql supabase/tests/ice.sql; do
             echo "== $f"
             if ! psql -v ON_ERROR_STOP=1 -q -f "$f" 2> err.txt; then
               cat err.txt
