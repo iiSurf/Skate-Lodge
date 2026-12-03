@@ -28,9 +28,11 @@ insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-000000000907', 'gus_glide', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000908', 'hal_hop', '18+', now() - interval '3 days');
 -- Stamps at Kent for A, B, F, G and H. C and E have none. D is a coach in an approved club.
-insert into public.rink_stamps (user_id, rink_id, first_visit, visits) select u::uuid, 'kent', current_date - 3, 1 from unnest(array[
+insert into public.rink_stamps (user_id, rink_id, first_visit, visits) select u::uuid, 'kent', current_date - 10, 2 from unnest(array[
   '00000000-0000-0000-0000-000000000901', '00000000-0000-0000-0000-000000000902', '00000000-0000-0000-0000-000000000906',
   '00000000-0000-0000-0000-000000000907', '00000000-0000-0000-0000-000000000908']) u;
+-- A stamp counts for schedule changes only with a second day and a first visit a week ago (0019).
+insert into public.stamp_second_days (user_id, rink_id) select user_id, rink_id from public.rink_stamps on conflict do nothing;
 insert into public.clubs (name, status) values ('Ice Test FSC', 'approved');
 insert into public.club_members (club_id, user_id, role) select c.id, '00000000-0000-0000-0000-000000000904', 'coach' from public.clubs c where c.name = 'Ice Test FSC';
 
@@ -291,7 +293,9 @@ end;
 $$;
 -- H has a Bremerton stamp too, so the 10-a-day limit is reached before the 6-a-day limit at one rink (0018).
 reset role;
-insert into public.rink_stamps (user_id, rink_id, first_visit, visits) values ('00000000-0000-0000-0000-000000000908', 'bremerton', current_date - 3, 1);
+insert into public.rink_stamps (user_id, rink_id, first_visit, visits) values ('00000000-0000-0000-0000-000000000908', 'bremerton', current_date - 10, 2);
+-- A stamp counts for schedule changes only with a second day and a first visit a week ago (0019).
+insert into public.stamp_second_days (user_id, rink_id) select user_id, rink_id from public.rink_stamps on conflict do nothing;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000908');
 do $$
 declare

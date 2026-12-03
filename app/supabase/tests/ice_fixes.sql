@@ -28,8 +28,10 @@ insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-000000000915', 'fx_sol_spiral', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000916', 'fx_sky_spread', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000917', 'fx_sam_sitspin', '18+', now() - interval '3 days');
-insert into public.rink_stamps (user_id, rink_id, first_visit, visits) select u::uuid, 'kraken', current_date - 3, 1 from unnest(array[
+insert into public.rink_stamps (user_id, rink_id, first_visit, visits) select u::uuid, 'kraken', current_date - 10, 2 from unnest(array[
   '00000000-0000-0000-0000-000000000911', '00000000-0000-0000-0000-000000000912', '00000000-0000-0000-0000-000000000913']) u;
+-- A stamp counts for schedule changes only with a second day and a first visit a week ago (0019).
+insert into public.stamp_second_days (user_id, rink_id) select user_id, rink_id from public.rink_stamps on conflict do nothing;
 insert into public.clubs (name, status) values ('Fix Test FSC', 'approved');
 insert into public.club_members (club_id, user_id, role) select c.id, '00000000-0000-0000-0000-000000000914', 'coach' from public.clubs c where c.name = 'Fix Test FSC';
 

@@ -291,6 +291,9 @@ function render() {
   const active = state.kinds.size + state.rinks.size;
   const others = d.rinks.filter((r) => !withSessions.has(r.id));
   const addRinks = d.rinks.filter((r) => mayAt(r.id));
+  /* Stamps that don't count for schedule changes yet (0019): a second day and a week are needed. */
+  const soonIds = state.ice && state.ice.on && Array.isArray(state.ice.soon) ? state.ice.soon : [];
+  const soon = d.rinks.filter((r) => soonIds.includes(r.id) && !mayAt(r.id));
   main.innerHTML = String(html`
     ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
@@ -311,6 +314,7 @@ function render() {
     </section>
     <div class="days">${days.length ? days : html`<section class="card empty"><p class="dim">${state.picksOnly ? "No picks this week. Choose All sessions and tap the star on the ones you want." : withSessions.size ? "No sessions match these filters this week." : "No schedules have been read yet."}</p></section>`}</div>
     ${addRinks.length && !state.picksOnly ? html`<div class="cluster"><button class="btn btn--plain" type="button" data-act="add">+ Add a session${addRinks.length === 1 ? ` at ${addRinks[0].name}` : ""}</button></div>` : ""}
+    ${soon.length && !state.picksOnly ? html`<p class="note">You can suggest schedule changes at ${soon.map((r) => r.name).join(", ")} once your stamp there is a week old and you've checked in on two different days.</p>` : ""}
     ${others.length ? html`<section class="stack" aria-labelledby="others-h">
       <h2 id="others-h">More rinks</h2>
       <p class="note">We don't read these schedules yet. Check each rink's own page.</p>
