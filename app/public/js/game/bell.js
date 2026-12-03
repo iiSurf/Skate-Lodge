@@ -69,17 +69,18 @@ const when = (day) => {
 let box = null;
 
 async function start() {
-  const band = document.querySelector(".band-in");
+  /* The redesign's top bar (beside You), or the old navy band on a page that still has one. */
+  const band = document.querySelector(".top-acts") || document.querySelector(".band-in");
   if (!band) return;
   const inbox = cached() || (await myInbox());
   if (!inbox) return;
   remember(inbox);
   const btn = el("button", "bell-btn");
   btn.type = "button";
-  btn.append(svg(["M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z", "M10 20.5h4"], { stroke: "#fff" }));
+  btn.append(svg(["M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z", "M10 20.5h4"], { stroke: band.classList.contains("top-acts") ? "currentColor" : "#fff" }));
   const dot = el("span", "bell-dot");
   btn.append(dot);
-  band.append(btn);
+  band.prepend(btn);
   const show = (data) => {
     box = data;
     const n = data.unread || 0;

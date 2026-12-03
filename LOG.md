@@ -2441,3 +2441,26 @@ Each slice is checked locally and merged to `main` only with the owner's OK.
 - **No new risks:** the frame adds no network calls and no new data, and it changes nothing about who sees what. The site's security rules already block scripts from other sites.
 
 So this slice doesn't touch signing in, permissions, uploads, sharing where someone is, or fetching. It needs no separate review.
+
+**Slice 1 built (on `redesign`, not merged):**
+- New files: `js/look.js`, which sets the theme before the page draws; `js/frame.js` and `js/frame/pages.js`, which build the bottom bar and the "All" sheet; and `css/frame.css`.
+- `css/app.css` now uses Frost's colours by default, with rounded accent-coloured buttons, soft cards, and themed backgrounds where they were plain white.
+- All 13 pages swap the old navy band and its eight buttons for the slim top bar. Ice, Practice, You, Coach and Passport take the drawn short names.
+- The bell moves into the top bar, beside You.
+- iPhone status bar style: from "black-translucent" to "default", so its clock stays readable on a light page.
+
+**Checked:**
+- `npm test`: 183 pass. There are 10 new tests for the frame, and one old test now looks for the frame instead of a Trophies link in every header.
+- In the local browser at phone size (375 by 812) and computer size (1280 by 800):
+  - Practice, Ice, Jump Lab, Passport, You and Trophies;
+  - the "All" sheet opening, with the current page ringed;
+  - Cabin, by setting it by hand;
+  - the bell's place, with a stand-in button.
+- No errors in the console.
+
+**Not checked yet:**
+- The real bell, signed in.
+- On the owner's iPhone, including whether the status bar change looks right from the Home Screen.
+- Home has no page yet (slice 2).
+- No theme picker yet (slice 3).
+- Night ice waits for the colour sweep in slice 4.

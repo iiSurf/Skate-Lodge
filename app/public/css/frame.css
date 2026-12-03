@@ -1,0 +1,96 @@
+/* The frame (the redesign, approved by the owner 2026-12-03, design/looks.html and design/screens.html): the themes,
+   the slim top bar, the floating bottom bar of four favourites plus "All", and the "All" sheet. The theme names come from
+   js/look.js; Frost is the default and lives in app.css's :root. */
+
+/* ---------- Cabin: cream paper, pine, berry red and wood brown ---------- */
+:root[data-theme="cabin"] {
+  --navy: #3a2a20;
+  --navy-2: #5a4636;
+  --mute: #806a58;
+  --floor: #f8f1e6;
+  --card: #fffaf3;
+  --chip: #efe3d2;
+  --line: #dccbb4;
+  --line-soft: #efe2cf;
+  --blue: #c2473a;
+  --blue-deep: #8e2c22;
+  --blue-soft: #f7ddd6;
+  --solid: #c2473a;
+  --on-solid: #fff;
+  --shadow: 0 6px 16px rgba(90, 60, 30, 0.1);
+  --bar-bg: #3a2a20;
+  --bar-line: #3a2a20;
+  --bar-shadow: 0 8px 22px rgba(58, 42, 32, 0.28);
+  --bar-mute: #cbb59c;
+  --bar-on: #fff;
+  --bar-on-label: #fff;
+  --bar-pill: #c2473a;
+  --scrim: rgba(58, 42, 32, 0.45);
+}
+
+/* ---------- The top bar: the date, the page name, the bell and You ---------- */
+.top { padding: calc(16px + env(safe-area-inset-top)) 16px 4px; }
+.top-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.top-words { display: grid; gap: 2px; min-width: 0; }
+.top-eyebrow { font-size: 0.9rem; font-weight: 700; color: var(--mute); }
+.top-eyebrow:empty { display: none; }
+.top h1 { font-size: clamp(1.8rem, 7vw, 2.3rem); overflow-wrap: anywhere; }
+.top-sub { color: var(--mute); font-size: 0.94rem; margin-top: 4px; max-width: 62ch; }
+.top-extra { max-width: 1120px; margin: 14px auto 0; }
+.top-acts { display: flex; gap: 8px; align-items: center; flex: none; padding-top: 4px; }
+.top-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--chip); color: var(--navy); display: grid; place-items: center; cursor: pointer; text-decoration: none; flex: none; }
+.top-btn .ic, .you-btn .ic { width: 22px; height: 22px; }
+.you-btn { background: var(--blue-soft); color: var(--blue-deep); box-shadow: inset 0 0 0 2px var(--blue); }
+.you-btn[aria-current="page"] { background: var(--blue); color: var(--on-solid); }
+/* The bell moves out of the old navy band into the top bar. */
+.top-acts .bell-btn { position: relative; top: auto; right: auto; width: 44px; height: 44px; border-radius: 50%; background: var(--chip); color: var(--navy); }
+.top-acts .bell-dot { box-shadow: 0 0 0 2px var(--floor); }
+
+/* ---------- Line icons ---------- */
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+/* ---------- The bottom bar: four favourites plus "All", floating ---------- */
+.tabbar { position: fixed; z-index: 30; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(520px, calc(100% - 24px));
+  display: flex; padding: 7px 4px; border-radius: 28px; background: var(--bar-bg); border: 1px solid var(--bar-line); box-shadow: var(--bar-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.tab { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 2px 0; border: 0; background: none; color: var(--bar-mute); font: 800 0.72rem/1.2 var(--font); text-decoration: none; cursor: pointer; }
+.tab-pill { width: 52px; height: 32px; border-radius: 999px; display: grid; place-items: center; transition: background 0.2s; }
+.tab-pill .ic { width: 23px; height: 23px; }
+.tab-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tab[aria-current="page"], .tab.is-on { color: var(--bar-on-label); }
+.tab[aria-current="page"] .tab-pill, .tab.is-on .tab-pill { background: var(--bar-pill); color: var(--bar-on); }
+.tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 16px; }
+body.has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+/* Jump Lab's working strip sits just above the bar. */
+body.has-tabbar .status { bottom: calc(76px + env(safe-area-inset-bottom)); }
+body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+
+/* ---------- The "All" sheet ---------- */
+dialog.all-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; background: transparent; color: var(--navy); overflow: visible; }
+dialog.all-sheet::backdrop { background: var(--scrim); }
+dialog.all-sheet[open] .all-in { animation: all-rise 0.32s var(--spring) both; }
+.all-in { background: var(--card); border-radius: 24px 24px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-height: 88dvh; overflow-y: auto; }
+.all-grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto; }
+.all-head { display: flex; justify-content: space-between; align-items: center; }
+.all-head h2 { font-size: 1.35rem; }
+.all-group h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
+.all-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
+.all-tile { display: grid; justify-items: center; gap: 6px; padding: 4px 2px; border-radius: 16px; color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.86rem; text-align: center; }
+.all-ic { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: var(--g-bg, var(--blue-soft)); color: var(--g-ink, var(--blue-deep)); }
+.all-ic .ic { width: 26px; height: 26px; }
+.all-tile[aria-current="page"] .all-ic { box-shadow: inset 0 0 0 2.5px currentColor; }
+.all-name { overflow-wrap: anywhere; }
+/* Each group has its own colour, as drawn (design/navigation.html, drawing B). */
+.all-group[data-group="rink"] { --g-bg: #e1effa; --g-ink: #1d659f; }
+.all-group[data-group="training"] { --g-bg: #fde3df; --g-ink: #b0392a; }
+.all-group[data-group="lodge"] { --g-bg: #fbefd2; --g-ink: #8a5a00; }
+.all-group[data-group="you"] { --g-bg: #e2f2e8; --g-ink: #1f6e47; }
+@keyframes all-rise { 0% { transform: translateY(30%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.all-sheet[open] .all-in { animation: none !important; }
+  .tab-pill { transition: none; }
+}
+@media (min-width: 760px) {
+  dialog.all-sheet { margin: auto; }
+  .all-in { border-radius: 24px; }
+}

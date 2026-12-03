@@ -96,7 +96,8 @@ test("the bell builds its inbox from elements and text, never markup", () => {
   }
   for (const f of ["index", "jumplab", "practice", "passport", "trophies", "account", "privacy"]) {
     const page = readFileSync(new URL(`../public/${f}.html`, import.meta.url), "utf8");
-    assert.ok(page.includes("/js/game/bell.js") && page.includes('href="/trophies"'), `${f} has the bell and the Trophies link`);
+    /* The redesign (2026-12-03): Trophies is reached from the frame's "All" sheet, which lists it (tests/frame.test.js). */
+    assert.ok(page.includes("/js/game/bell.js") && page.includes('src="/js/frame.js"'), `${f} has the bell and the frame, whose sheet links Trophies`);
   }
 });
 

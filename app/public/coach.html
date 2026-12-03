@@ -5,27 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: coaching</title>
   <meta name="description" content="Your students: what they share, homework and cue cards.">
-  <meta name="theme-color" content="#0e2347">
+  <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Skate Lodge">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/frame.js"></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/coach.js"></script>
 </head>
 <body>
-  <header class="band">
-    <div class="band-in">
-      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Skate Lodge</div>
-      <h1>Coaching</h1>
-      <p>Only what each student turned on for you, from the day before. Never a rink or a time.</p>
-      <nav class="sitenav" aria-label="Skate Lodge"><a href="/">Rink schedules</a><a href="/jumplab">Jump Lab</a><a href="/practice">Practice log</a><a href="/passport">Passport</a><a href="/trophies">Trophies</a><a href="/friends">Friends</a><a href="/club">Club</a><a href="/account">Account</a></nav>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" data-today></p>
+        <h1>Coach</h1>
+        <p class="top-sub">Only what each student turned on for you, from the day before. Never a rink or a time.</p>
+      </div>
+      <div class="top-acts"></div>
     </div>
   </header>
 

@@ -1,0 +1,71 @@
+/* Every page a skater can reach, for the bottom bar and the "All" sheet (the redesign, approved by the owner 2026-12-03:
+   design/looks.html and design/screens.html). Pure, with no page code, so it can be tested.
+
+   Which four pages sit in the bar is kept on this phone only. Whatever is read back is checked against this list: an
+   unknown page is dropped and a bad list becomes the default, so a changed value can never add a link. */
+
+export const GROUPS = [
+  ["rink", "At the rink"],
+  ["training", "Training"],
+  ["lodge", "The lodge"],
+  ["you", "You"],
+];
+
+export const PAGES = [
+  { id: "home", name: "Home", path: "/home", icon: "home", group: "lodge" },
+  { id: "ice", name: "Ice", path: "/", icon: "cal", group: "rink" },
+  { id: "passport", name: "Passport", path: "/passport", icon: "pass", group: "rink" },
+  { id: "practice", name: "Practice", path: "/practice", icon: "book", group: "training" },
+  { id: "jumplab", name: "Jump Lab", path: "/jumplab", icon: "clip", group: "training" },
+  { id: "coach", name: "Coach", path: "/coach", icon: "whistle", group: "training" },
+  { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
+  { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
+  { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
+  { id: "account", name: "You", path: "/account", icon: "user", group: "you" },
+  { id: "privacy", name: "Privacy", path: "/privacy", icon: "shield", group: "you" },
+];
+
+export const DEFAULT_FAVS = ["home", "ice", "practice", "jumplab"];
+export const FAV_COUNT = 4;
+export const FAVS_KEY = "skatelodge.menu.v1";
+
+const byId = new Map(PAGES.map((p) => [p.id, p]));
+export const page = (id) => byId.get(id) || null;
+
+/* The four favourites from what this phone stored: a JSON list of known, different page ids, exactly four of them.
+   Anything else gives the default four. */
+export function readFavs(raw) {
+  let list;
+  try {
+    list = JSON.parse(raw);
+  } catch {
+    return [...DEFAULT_FAVS];
+  }
+  if (!Array.isArray(list)) return [...DEFAULT_FAVS];
+  const ids = [];
+  for (const id of list) if (typeof id === "string" && byId.has(id) && !ids.includes(id)) ids.push(id);
+  return ids.length === FAV_COUNT ? ids : [...DEFAULT_FAVS];
+}
+
+/* Pages without a place of their own in the menu count as the page they belong to. */
+const BELONGS = { "/skill": "practice", "/profile": "account", "/review": "account" };
+
+/* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. */
+export function pageForPath(path) {
+  let p = String(path || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+  if (p === "/index") p = "/";
+  if (BELONGS[p]) return BELONGS[p];
+  const hit = PAGES.find((x) => x.path === p);
+  return hit ? hit.id : null;
+}
+
+/* The bar lights the page you're on when it's one of your four, and "All" for any other page. */
+export function activeTab(path, favs) {
+  const id = pageForPath(path);
+  return id && favs.includes(id) ? id : "all";
+}
+
+/* The "All" sheet: every page in its group, in the order above. */
+export function grouped() {
+  return GROUPS.map(([id, name]) => ({ id, name, pages: PAGES.filter((p) => p.group === id) })).filter((g) => g.pages.length);
+}
