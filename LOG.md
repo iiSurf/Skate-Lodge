@@ -2092,3 +2092,62 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 1. Yes to the plan.
 2. Yes for the agent to make the VAPID key pair and save it into Doppler (`dev`, `stg`, `prd`) without printing the private half.
 3. Fixed words on the lock screen, or details (see ROADMAP, Suggested).
+
+## 2026-12-02: lock-screen alerts built, and their security review
+
+**Decided (ROADMAP, Decided):** the owner chose fixed words on the lock screen, said "Yes, build it", and will make the push keys themself ("I'll do it myself").
+
+**Built (on `phase-5`, nothing live yet):**
+- **`0020_push.sql`:**
+  - `push_phones`, holding a push address only if it's https on Apple's, Google's, Mozilla's or Microsoft's push service, plus the phone's two keys; at most 5 per skater;
+  - `save_phone`, `forget_phone`, `phone_saved` and `forget_all_phones`, for the signed-in skater's own phones only;
+  - `push_due` (the server's key only): claims up to 100 unsent alerts once, gives one push per skater, at most 10 a day, nothing older than a day, nothing for closed accounts, nothing while the `push` switch is off;
+  - `push_ring`: the caller must be ready, and a flush runs at most every 5 seconds;
+  - `forget_dead_phone`;
+  - alerts from before 0020 count as sent.
+- **`server/webpush.js`:** VAPID signing (ES256) and RFC 8291 encryption with Node's own crypto, no library. The encryption matches the RFC's worked example byte for byte. Sends go only to allowed addresses, through the same DNS guard as the page reader, with no redirects.
+- **`/api/push`:** asks `push_ring` with the caller's own sign-in, then sends what's due. It takes nothing from the request and answers `{ok:true}` whatever happened. Its log holds counts only.
+- **`sw.js`:** shows only "A session you picked changed. Open Skate Lodge to see it.". It never reads what a push carries and caches nothing.
+- **Account:** "Alerts on this phone". In the iPhone browser it says to add Skate Lodge to the Home Screen first.
+- **Week:** rings after a change goes live, and on each signed-in visit.
+- **`tools/vapid-keys.mjs`:** for the owner. It makes a key pair and saves it into one Doppler config without printing the private half, and won't replace existing keys without `--replace`.
+- **Readiness row 23.**
+
+**What could a stranger do with this?** (The full list is in the plan above.) The separate review agreed: no one can make the server call an address of their choosing, send to someone else's phone, choose the words, or read anyone's push address. The keys never reach the page, a log or a command line.
+
+**The separate security review (a fresh reviewer, read-only): nothing must-fix, five should-fix, all fixed:**
+1. **Lost alerts:** an alert is claimed before it's sent, and only the confirming page rang.
+   - *Fixed:* the week also rings on each signed-in visit, a call claims at most 100 alerts, and `maxDuration` is 30 seconds.
+   - *Kept on purpose:* claim-before-send means a failed push is lost (the bell still has it) rather than a phone ever buzzing twice.
+2. **Phones on old keys** after `--replace` would stop silently.
+   - *Fixed:* such a phone shows the switch off and subscribes again when it's turned on.
+   - *Not done:* a 401 or 403 from a push service doesn't forget the phone. If our own keys were broken, that would forget every phone.
+3. **Signing out** left alerts going to the phone.
+   - *Fixed:* sign-out forgets this phone, "sign out everywhere" forgets all of them, and a new password keeps only this one.
+4. **`/api/push` checked only that a token was real.**
+   - *Fixed:* `push_ring` checks the account is ready (two-step sign-in, a profile, not closed) and limits flushes.
+5. **Failures left no trace.**
+   - *Fixed:* counts and error names are logged, never addresses.
+
+**Low:**
+- The undoer now hears nothing about their own undo.
+- A tapped alert always opens the week.
+- Someone who learned another skater's push address could move it to their own account: addresses are long and random, so this was accepted.
+- How long `/api/push` takes shows whether anything was due: small, since the week shows changes anyway.
+- No quiet hours: under Suggested.
+
+**Tests:**
+- `tests/webpush.test.js`, 11 tests: the RFC example; the address rules, compared rule for rule with the database's; the token; sends, "gone" and failures; `/api/push`'s 401 and that it ignores the request; a short private key (CI caught that Node returns about 1 key in 256 without its leading zero byte, now padded).
+- `supabase/tests/push.sql`: addresses, the 5-phone limit, ownership, once-only claims, the day limit (10th yes, 11th no), the switch, closed accounts, visitors and unready accounts, the 5-second ring, sign out everywhere.
+- 171 page tests pass.
+
+**From memory, not checked:**
+- web push on iPhone needs iOS 16.4 or later and the Home Screen;
+- `doppler secrets set NAME` reads the value from standard input (the script reads it back and stops if not);
+- Vercel allows `maxDuration` 30 on this plan.
+
+**Not verified yet:**
+- the keys (the owner makes them);
+- 0020 pasted into the testing or the real project;
+- a real push to a phone;
+- the undo change is tested only by reading.

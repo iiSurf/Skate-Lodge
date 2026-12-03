@@ -340,6 +340,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ## Suggested (waiting for a yes or no)
 
+- **Quiet hours for lock-screen alerts** (from the separate review, 2026-12-02): hold pushes overnight, say 9 PM to 7 AM Pacific, and send them in the morning, so a skater's phone (a teen's especially) never buzzes at 2 AM. The bell still has them at once.
+
 
 ### Foundations
 
