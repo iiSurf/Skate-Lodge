@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
-import { PAGES, GROUPS, DEFAULT_FAVS, FAV_COUNT, readFavs, pageForPath, activeTab, grouped, page } from "../public/js/frame/pages.js";
+import { PAGES, GROUPS, DEFAULT_FAVS, FAV_COUNT, readFavs, pageForPath, activeTab, grouped, page, sheetRows } from "../public/js/frame/pages.js";
 
 const PUBLIC = new URL("../public/", import.meta.url);
 
@@ -94,4 +94,43 @@ test("the look only ever sets a theme from its own list", () => {
 test("the frame builds the page with text, never HTML", () => {
   const js = readFileSync(new URL("js/frame.js", PUBLIC), "utf8");
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+});
+
+const G = (id, n) => ({ id, pages: Array.from({ length: n }, (_, i) => ({ id: `${id}${i}` })) });
+const ids = (rows) => rows.map((r) => r.map((g) => g.id).join("+"));
+
+test("the sheet's two small groups share a row, as the owner picked, and the big ones get a row each", () => {
+  assert.deepEqual(ids(sheetRows(grouped())), ["rink+you", "training", "lodge"]);
+});
+
+test("the rows follow how many pages each group has", () => {
+  assert.deepEqual(ids(sheetRows([G("a", 2), G("b", 1), G("c", 4)])), ["a+b", "c"], "two small groups next to each other");
+  assert.deepEqual(ids(sheetRows([G("a", 3), G("b", 2), G("c", 5), G("d", 1)])), ["a", "b+d", "c"], "a small group waits for the next small one");
+  assert.deepEqual(ids(sheetRows([G("a", 2), G("b", 2), G("c", 2)])), ["a+b", "c"], "an odd one out gets the whole row");
+  assert.deepEqual(ids(sheetRows([G("a", 1)])), ["a"]);
+  assert.deepEqual(ids(sheetRows([G("a", 3), G("b", 4)])), ["a", "b"], "no small groups, no pairs");
+  assert.deepEqual(ids(sheetRows([G("a", 0), G("b", 2), G("c", 0), G("d", 2)])), ["b+d"], "an empty group is left out");
+  assert.deepEqual(sheetRows([]), []);
+});
+
+test("every group appears once in the sheet's rows, whatever the sizes", () => {
+  for (const sizes of [[1, 2, 3, 4], [5, 1, 1, 1, 6, 2], [2, 2, 2, 2], [3, 3]]) {
+    const groups = sizes.map((n, i) => G(`g${i}`, n));
+    const seen = sheetRows(groups).flat().map((g) => g.id);
+    assert.deepEqual([...seen].sort(), groups.map((g) => g.id).sort(), sizes.join(","));
+    for (const row of sheetRows(groups)) if (row.length === 2) assert.ok(row.every((g) => g.pages.length <= 2), "only small groups pair");
+  }
+});
+
+test("every page has its candy colours and every group its glass tint", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
+  for (const p of PAGES) assert.match(css, new RegExp(`\\.all-tile\\[data-page="${p.id}"\\] \\{ --c1: #[0-9a-f]{6}; --c2: #[0-9a-f]{6};`), p.id);
+  for (const [id] of GROUPS) assert.match(css, new RegExp(`\\.all-group\\[data-group="${id}"\\] \\{ --g-a:`), id);
+});
+
+test("the glass sheet turns solid when the phone can't blur, or the skater asks for less see-through", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
+  assert.match(css, /-webkit-backdrop-filter: blur\(26px\)/, "Safari's own name for the blur");
+  assert.match(css, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{ \.all-in \{ background: var\(--card\); \} \}/);
+  assert.match(css, /prefers-reduced-transparency: reduce\) \{ \.all-in \{ background: var\(--card\);/);
 });

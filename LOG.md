@@ -2549,3 +2549,47 @@ Nothing is built yet.
 - Whether the stacked sheet scrolls on the smallest iPhones. That's a guess from the drawing's size.
 
 Nothing is built yet. It waits for the owner's yes on this drawing.
+
+## 2026-12-03: the "All" sheet built as glass cards with candy icons; the bar drawn quieter
+
+**Decided (the owner), recorded in ROADMAP, Decided, Look and feel:**
+- Yes to the sheet: "I like the stacked side by side".
+- The layout is fluid and follows how many pages each group has. Small groups sit side by side, and big groups take the whole row.
+- The bottom bar keeps its glass but drops the candy pill, which "makes the button feel too crowded". It needs "a more subtle indicator", and the screen should "feel as big as possible without overcrowding".
+
+**What could a stranger do with this?** Nothing new. The sheet is still built as text from the app's own fixed list of pages. It reads nothing new, sends nothing, and keeps nothing on the phone. The new `data-page` marks only ever come from that fixed list. No separate review is needed.
+
+**Changed:**
+- `js/frame/pages.js`: a new `sheetRows`.
+  - A group of one or two pages pairs with the next small group after it.
+  - A bigger group, or a small one with no partner left, gets the whole row.
+  - Empty groups are left out.
+  - Today's groups come out as: At the rink beside You, then Training, then The lodge.
+- `js/frame.js` builds those rows and marks each tile with its page, for its colours.
+- `css/frame.css`, the sheet:
+  - The sheet is liquid glass that blurs the page behind it, with a lighter shade behind it.
+  - Each group is a glass card in its colour.
+  - Each icon is jelly candy in its page's colours.
+  - The page you're on is ringed in its colour, and icons press in a little when tapped.
+  - It goes solid when the phone can't blur, or when the skater asks for less see-through.
+  - Cabin's cool cards get a little more tint.
+- The sheet now slides up from the bottom without a fade. In Chrome, a fade that is held after it ends turns the blur off: the sheet came out see-through, with no blur. This was found in the local browser and fixed.
+- The bar is not changed yet. `design/bar-quiet.html` draws:
+  - a slimmer glass bar, about a quarter shorter;
+  - four quiet ways to mark the page you're on: its own colour, a candy dot, a soft glow, and a line on top;
+  - my suggestion that the bar shrinks to its icons while you scroll (ROADMAP, Suggested).
+
+**Checked:**
+- `npm test`: 198 pass, with 5 new tests: the rows, every page's colours and every group's tint, and the solid fallback.
+- In the local browser:
+  - at 375×812 in Frost and in Cabin;
+  - at 320×568, where it fits without scrolling;
+  - at 1280×800, where it's centred.
+- The blur works once the sheet has landed, and a tap on Coach opened Coach.
+- No errors in the console. The theme was set back to the default afterward.
+
+**Not checked:**
+- Safari on the owner's iPhone, where the blur needs Safari's own name for it. That's from memory.
+- How smooth the blur is on an older iPhone.
+- Whether Safari has the same fade problem. The fade is gone, so it shouldn't matter.
+- The "less see-through" setting, which I couldn't turn on in the local browser.

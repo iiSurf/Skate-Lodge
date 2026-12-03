@@ -69,3 +69,26 @@ export function activeTab(path, favs) {
 export function grouped() {
   return GROUPS.map(([id, name]) => ({ id, name, pages: PAGES.filter((p) => p.group === id) })).filter((g) => g.pages.length);
 }
+
+/* The sheet's rows follow how many pages each group has (the owner, 2026-12-03: "should be fluid"). A group of one or
+   two pages is a half-width card that pairs with the next small group after it, wherever that is; a bigger group, or a
+   small one with no partner left, gets the whole row. Groups with no pages are left out. */
+export const SMALL_GROUP = 2;
+export function sheetRows(groups) {
+  const list = groups.filter((g) => g.pages.length);
+  const small = (g) => g.pages.length <= SMALL_GROUP;
+  const used = new Set();
+  const rows = [];
+  list.forEach((g, i) => {
+    if (used.has(i)) return;
+    used.add(i);
+    const j = small(g) ? list.findIndex((h, k) => k > i && !used.has(k) && small(h)) : -1;
+    if (j === -1) {
+      rows.push([g]);
+    } else {
+      used.add(j);
+      rows.push([g, list[j]]);
+    }
+  });
+  return rows;
+}

@@ -65,32 +65,98 @@ body.has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 body.has-tabbar .status { bottom: calc(76px + env(safe-area-inset-bottom)); }
 body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
 
-/* ---------- The "All" sheet ---------- */
+/* ---------- The "All" sheet: liquid glass, a glass card for each group, jelly candy icons ----------
+   The owner's mix, 2026-12-03 (design/all-sheet-mix.html). A group of one or two pages is a half-width card that pairs
+   with the next small group; a bigger group gets the whole row (frame/pages.js, sheetRows). */
+:root {
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-2: rgba(255, 255, 255, 0.28);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --glass-shadow: rgba(30, 70, 120, 0.18);
+  --sheet-scrim: rgba(20, 45, 90, 0.16);
+  --card-spec: 0.55;
+  --card-rim: 0.5;
+}
+:root[data-theme="cabin"] {
+  --glass: rgba(255, 250, 243, 0.55);
+  --glass-2: rgba(255, 246, 235, 0.32);
+  --glass-edge: rgba(255, 255, 255, 0.8);
+  --glass-shadow: rgba(90, 60, 30, 0.22);
+  --sheet-scrim: rgba(58, 42, 32, 0.18);
+  --card-spec: 0.45;
+}
 dialog.all-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; background: transparent; color: var(--navy); overflow: visible; }
-dialog.all-sheet::backdrop { background: var(--scrim); }
-dialog.all-sheet[open] .all-in { animation: all-rise 0.32s var(--spring) both; }
-.all-in { background: var(--card); border-radius: 24px 24px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-height: 88dvh; overflow-y: auto; }
-.all-grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto; }
+dialog.all-sheet::backdrop { background: var(--sheet-scrim); }
+/* The sheet slides up. No fade, and nothing is held once it lands: a held fade turns the blur off in Chrome. */
+dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.all-in { border-radius: 30px 30px 0 0; padding: 10px 16px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 10px; max-height: 88dvh; overflow-y: auto;
+  background: var(--card);
+  background: linear-gradient(180deg, var(--glass), var(--glass-2));
+  -webkit-backdrop-filter: blur(26px) saturate(1.9); backdrop-filter: blur(26px) saturate(1.9);
+  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 -12px 40px var(--glass-shadow); }
+/* No blur on this phone, or the skater asked for less see-through: a solid sheet. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .all-in { background: var(--card); } }
+@media (prefers-reduced-transparency: reduce) { .all-in { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.all-grab { width: 44px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.22; margin: 0 auto; }
 .all-head { display: flex; justify-content: space-between; align-items: center; }
 .all-head h2 { font-size: 1.35rem; }
-.all-group h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
-.all-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
-.all-tile { display: grid; justify-items: center; gap: 6px; padding: 4px 2px; border-radius: 16px; color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.86rem; text-align: center; }
-.all-ic { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: var(--g-bg, var(--blue-soft)); color: var(--g-ink, var(--blue-deep)); }
-.all-ic .ic { width: 26px; height: 26px; }
-.all-tile[aria-current="page"] .all-ic { box-shadow: inset 0 0 0 2.5px currentColor; }
+.all-close { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 var(--glass-edge); }
+
+/* The rows: one card, or two small ones side by side. */
+.all-row { display: grid; gap: 10px; }
+.all-row--pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+/* Each group is a glass card, lightly tinted with its colour, with a bright top edge. */
+.all-group { border-radius: 24px; padding: 10px 10px 9px;
+  background: rgba(255, 255, 255, 0.45);
+  background: radial-gradient(130% 100% at 0% 0%, rgba(255, 255, 255, var(--card-spec)), transparent 55%), linear-gradient(140deg, var(--g-a), var(--g-b));
+  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, var(--card-rim)), 0 8px 22px var(--g-sh); }
+.all-group h3 { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--g-ink); margin: 0 0 8px 4px; }
+.all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.3); --g-b: rgba(29, 95, 214, 0.17); --g-sh: rgba(29, 95, 214, 0.16); --g-ink: #1d659f; }
+.all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-sh: rgba(224, 68, 58, 0.16); --g-ink: #b0392a; }
+.all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-sh: rgba(232, 150, 26, 0.16); --g-ink: #8a5a00; }
+.all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.3); --g-b: rgba(28, 158, 114, 0.17); --g-sh: rgba(28, 158, 114, 0.16); --g-ink: #1f6e47; }
+/* Warm glass needs a little more tint for the cool groups to read as their colour. */
+:root[data-theme="cabin"] .all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.38); --g-b: rgba(29, 95, 214, 0.24); }
+:root[data-theme="cabin"] .all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.38); --g-b: rgba(28, 158, 114, 0.24); }
+
+.all-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 4px; }
+.all-row--pair .all-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.all-tile { display: grid; justify-items: center; gap: 5px; padding: 3px 0 2px; border-radius: 16px; color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-align: center; }
+.all-tile:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .all-name { overflow-wrap: anywhere; }
-/* Each group has its own colour, as drawn (design/navigation.html, drawing B). */
-.all-group[data-group="rink"] { --g-bg: #e1effa; --g-ink: #1d659f; }
-.all-group[data-group="training"] { --g-bg: #fde3df; --g-ink: #b0392a; }
-.all-group[data-group="lodge"] { --g-bg: #fbefd2; --g-ink: #8a5a00; }
-.all-group[data-group="you"] { --g-bg: #e2f2e8; --g-ink: #1f6e47; }
-@keyframes all-rise { 0% { transform: translateY(30%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* Jelly candy: deep colour, a glossy top, light glowing up through the bottom, a soft shadow in its own colour. */
+.all-ic { position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; color: #fff;
+  background: linear-gradient(165deg, var(--c1), var(--c2));
+  background: radial-gradient(85% 55% at 50% 108%, rgba(255, 255, 255, 0.45), transparent 72%), linear-gradient(165deg, var(--c1), var(--c2));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 -2px 4px rgba(0, 0, 0, 0.16), 0 8px 16px var(--c-sh), 0 2px 3px var(--c-sh);
+  transition: transform 0.18s var(--spring); }
+.all-ic::before { content: ""; position: absolute; left: 5px; right: 5px; top: 3px; height: 46%; border-radius: 14px 14px 45% 45% / 14px 14px 65% 65%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.06)); }
+.all-ic::after { content: ""; position: absolute; left: 9px; top: 7px; width: 7px; height: 4px; border-radius: 50%; background: #fff; opacity: 0.9; transform: rotate(-20deg); }
+.all-ic .ic { position: relative; z-index: 1; width: 26px; height: 26px; stroke-width: 2.3; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.28)); }
+.all-tile:active .all-ic { transform: scale(0.94); }
+/* The page you're on gets a ring in its colour. */
+.all-tile[aria-current="page"] .all-ic { overflow: visible; outline: 3px solid var(--c2); outline-offset: 3px; }
+.all-tile[data-page="ice"] { --c1: #4c9bff; --c2: #1d5fd6; --c-sh: rgba(29, 95, 214, 0.34); }
+.all-tile[data-page="passport"] { --c1: #45c6ff; --c2: #1a86cf; --c-sh: rgba(26, 134, 207, 0.34); }
+.all-tile[data-page="practice"] { --c1: #ff8a6e; --c2: #e0443a; --c-sh: rgba(224, 68, 58, 0.34); }
+.all-tile[data-page="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; --c-sh: rgba(214, 59, 108, 0.34); }
+.all-tile[data-page="coach"] { --c1: #ffa55e; --c2: #e0622a; --c-sh: rgba(224, 98, 42, 0.34); }
+.all-tile[data-page="home"] { --c1: #ffd166; --c2: #f0a21b; --c-sh: rgba(240, 162, 27, 0.34); }
+.all-tile[data-page="trophies"] { --c1: #ffdd55; --c2: #e3a700; --c-sh: rgba(227, 167, 0, 0.34); }
+.all-tile[data-page="friends"] { --c1: #ffb766; --c2: #eb7f1c; --c-sh: rgba(235, 127, 28, 0.34); }
+.all-tile[data-page="club"] { --c1: #f6c56d; --c2: #d68f2b; --c-sh: rgba(214, 143, 43, 0.34); }
+.all-tile[data-page="account"] { --c1: #55d6a8; --c2: #1c9e72; --c-sh: rgba(28, 158, 114, 0.34); }
+.all-tile[data-page="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; --c-sh: rgba(29, 143, 153, 0.34); }
+
+@keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   dialog.all-sheet[open] .all-in { animation: none !important; }
-  .tab-pill { transition: none; }
+  .tab-pill, .all-ic { transition: none; }
+  .all-tile:active .all-ic { transform: none; }
 }
 @media (min-width: 760px) {
   dialog.all-sheet { margin: auto; }
-  .all-in { border-radius: 24px; }
+  .all-in { border-radius: 30px; }
 }

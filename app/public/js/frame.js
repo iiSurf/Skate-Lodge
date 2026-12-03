@@ -1,9 +1,10 @@
 /* The frame on every page (the redesign, approved by the owner 2026-12-03, design/looks.html and design/screens.html):
    the slim top bar gets today's date and the You button, and the page gets the floating bottom bar of four favourites
-   plus "All", which opens a sheet with every page in groups. Built from the fixed list in frame/pages.js as plain text,
+   plus "All", which opens a sheet with every page in groups: glass cards with candy icons (the owner's mix,
+   design/all-sheet-mix.html). Built from the fixed list in frame/pages.js as plain text,
    never as HTML; the four favourites are kept on this phone only. */
 
-import { page, readFavs, activeTab, grouped, pageForPath, FAVS_KEY } from "./frame/pages.js";
+import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, FAVS_KEY } from "./frame/pages.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -96,24 +97,30 @@ function buildSheet(onId) {
   close.addEventListener("click", () => d.close());
   head.append(h, close);
   inner.append(el("div", "all-grab"), head);
-  for (const g of grouped()) {
-    const sec = el("section", "all-group");
-    sec.dataset.group = g.id;
-    const gh = el("h3", null, g.name);
-    const ul = el("ul", "all-list");
-    for (const p of g.pages) {
-      const li = el("li");
-      const a = el("a", "all-tile");
-      a.href = p.path;
-      if (p.id === onId) a.setAttribute("aria-current", "page");
-      const ic = el("span", "all-ic");
-      ic.append(icon(p.icon));
-      a.append(ic, el("span", "all-name", p.name));
-      li.append(a);
-      ul.append(li);
+  /* Each group is a card; two small groups share a row. */
+  for (const row of sheetRows(grouped())) {
+    const r = el("div", row.length === 2 ? "all-row all-row--pair" : "all-row");
+    for (const g of row) {
+      const sec = el("section", "all-group");
+      sec.dataset.group = g.id;
+      const gh = el("h3", null, g.name);
+      const ul = el("ul", "all-list");
+      for (const p of g.pages) {
+        const li = el("li");
+        const a = el("a", "all-tile");
+        a.href = p.path;
+        a.dataset.page = p.id;
+        if (p.id === onId) a.setAttribute("aria-current", "page");
+        const ic = el("span", "all-ic");
+        ic.append(icon(p.icon));
+        a.append(ic, el("span", "all-name", p.name));
+        li.append(a);
+        ul.append(li);
+      }
+      sec.append(gh, ul);
+      r.append(sec);
     }
-    sec.append(gh, ul);
-    inner.append(sec);
+    inner.append(r);
   }
   d.append(inner);
   /* A tap outside the sheet closes it. */
