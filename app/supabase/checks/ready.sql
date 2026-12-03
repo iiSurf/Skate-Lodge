@@ -84,6 +84,12 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.shared_sessions', 'select')
       and not has_table_privilege('authenticated', 'public.shared_picks', 'select')
       and not has_function_privilege('authenticated', 'public.apply_change(bigint,uuid,text)', 'execute')
-      and has_function_privilege('anon', 'public.shared_week(date,date)', 'execute')$q$) = 1)
+      and has_function_privilege('anon', 'public.shared_week(date,date)', 'execute')$q$) = 1),
+  (19, 'When the ice moves: the security review''s fixes are in',
+    to_regprocedure('public.revert_change(bigint,text,uuid)') is not null
+    and to_regprocedure('public.forget_old_picks()') is not null
+    and pg_temp.n($q$select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'session_changes' and column_name = 'ended_by'$q$) = 1
+    and pg_temp.n($q$select count(*) where not has_function_privilege('authenticated', 'public.forget_old_picks()', 'execute')
+      and not has_function_privilege('authenticated', 'public.revert_change(bigint,text,uuid)', 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

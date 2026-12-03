@@ -156,7 +156,8 @@ begin
   perform set_config('t.move', v -> 'waiting' -> 0 ->> 'id', false);
 end;
 $$;
-select pg_temp.act_as('00000000-0000-0000-0000-000000000902');
+-- G confirms (B confirmed A's last change this week, and the same pair can't again: 0018).
+select pg_temp.act_as('00000000-0000-0000-0000-000000000907');
 select public.confirm_change(current_setting('t.move')::bigint);
 select pg_temp.act_as('00000000-0000-0000-0000-000000000905');
 do $$
@@ -232,10 +233,20 @@ begin
 end;
 $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000901');
+do $$
+begin
+  -- A confirmed B's last change this week, so not this one (0018); F does.
+  if (public.confirm_change((public.my_ice(pg_temp.d(0), pg_temp.d(6)) -> 'waiting' -> 0 ->> 'id')::bigint) ->> 'ok')::boolean then
+    raise exception 'TEST FAILED: the same pair confirmed twice in a week';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000906');
 select public.confirm_change((public.my_ice(pg_temp.d(0), pg_temp.d(6)) -> 'waiting' -> 0 ->> 'id')::bigint);
 select pg_temp.act_as('00000000-0000-0000-0000-000000000902');
 do $$
 begin
+  if public.shared_week(pg_temp.d(0), pg_temp.d(6)) -> 0 ->> 'start' <> '18:00' then raise exception 'TEST FAILED: F''s confirm didn''t go live'; end if;
   if (public.my_fresh_ice() ->> 'held')::int <> 1 then raise exception 'TEST FAILED: a token for changing it back: %', public.my_fresh_ice(); end if;
 end;
 $$;
@@ -278,6 +289,9 @@ begin
   for i in 1..4 loop perform public.suggest_change('add', 'kent', null, 'public', pg_temp.d(3), lpad((8 + i)::text, 2, '0') || ':00', lpad((9 + i)::text, 2, '0') || ':00'); end loop;
 end;
 $$;
+-- H has a Bremerton stamp too, so the 10-a-day limit is reached before the 6-a-day limit at one rink (0018).
+reset role;
+insert into public.rink_stamps (user_id, rink_id, first_visit, visits) values ('00000000-0000-0000-0000-000000000908', 'bremerton', current_date - 3, 1);
 select pg_temp.act_as('00000000-0000-0000-0000-000000000908');
 do $$
 declare
@@ -289,7 +303,12 @@ begin
     if not (public.suggest_change('cancel', null, ids[i]) ->> 'ok')::boolean then raise exception 'TEST FAILED: cancel % refused', i; end if;
   end loop;
   if (public.suggest_change('cancel', null, ids[4]) ->> 'ok')::boolean then raise exception 'TEST FAILED: a 4th cancel at one rink in a day'; end if;
-  for i in 1..7 loop perform public.suggest_change('add', 'kent', null, 'adult', pg_temp.d(4), lpad((6 + i)::text, 2, '0') || ':00', lpad((7 + i)::text, 2, '0') || ':00'); end loop;
+  for i in 1..7 loop
+    if not (public.suggest_change('add', case when i <= 4 then 'kent' else 'bremerton' end, null, 'adult', pg_temp.d(4),
+            lpad((6 + i)::text, 2, '0') || ':00', lpad((7 + i)::text, 2, '0') || ':00') ->> 'ok')::boolean then
+      raise exception 'TEST FAILED: add % refused', i;
+    end if;
+  end loop;
   if (public.suggest_change('add', 'kent', null, 'adult', pg_temp.d(5), '07:00', '08:00') ->> 'ok')::boolean then raise exception 'TEST FAILED: an 11th suggestion in a day'; end if;
 end;
 $$;
