@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More themes: drawings</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9edf2; color: #14243d; font: 17px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .intro { max-width: 1240px; margin: 0 auto; padding: 28px 22px 4px; }
+  .intro h1 { margin: 0 0 6px; font-size: 26px; }
+  .intro p { margin: 0 0 6px; color: #3b4d66; font-size: 15px; max-width: 92ch; }
+  .look { max-width: 1240px; margin: 0 auto; padding: 22px 22px 10px; }
+  .look h2 { margin: 0 0 2px; font-size: 22px; }
+  .look > p { margin: 0 0 14px; color: #3b4d66; font-size: 15px; max-width: 92ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .phone { width: 360px; height: 740px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative; display: flex; flex-direction: column;
+           background: var(--bg); color: var(--ink); box-shadow: 0 18px 40px rgba(20,36,61,.18); }
+  .status { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 800; color: var(--statusInk, var(--ink)); }
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 16px; display: grid; gap: 12px; align-content: start; }
+  .hello { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }
+  .hello .t { flex: 1; }
+  .hello small { display: block; font-size: 13px; color: var(--mute); font-weight: 700; }
+  .hello b { font-size: 22px; letter-spacing: -.01em; }
+  .round { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); position: relative; }
+  .round .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--chip); }
+  .me { width: 42px; height: 42px; border-radius: 50%; background: var(--accentSoft); color: var(--accentInk); display: grid; place-items: center; font-weight: 800; font-size: 15px; border: 2px solid var(--accent); }
+
+  .village { position: relative; height: 176px; border-radius: 24px; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); }
+  .village svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .village .tag { position: absolute; left: 12px; bottom: 10px; background: var(--glass); color: var(--ink); font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 99px; backdrop-filter: blur(6px); }
+
+  .card { background: var(--card); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); border: var(--cardLine); }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .next { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+  .next .when { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .next .what { color: var(--mute); font-size: 15px; }
+  .go { background: var(--accent); color: var(--onAccent); font-weight: 800; font-size: 14px; border-radius: 99px; padding: 10px 14px; grid-row: span 2; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { border-radius: 22px; padding: 14px; display: grid; gap: 8px; min-height: 112px; align-content: space-between; }
+  .tile b { font-size: 16px; }
+  .tile small { font-size: 13px; opacity: .85; display: block; font-weight: 600; }
+  .tile .badge { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.55); }
+  .strip { display: flex; gap: 8px; }
+  .pill { flex: 1; text-align: center; padding: 9px 4px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); border: var(--cardLine); font-size: 12.5px; font-weight: 700; color: var(--mute); }
+  .pill b { display: block; font-size: 18px; color: var(--ink); }
+
+  .bar { margin: 8px 12px 14px; background: var(--barBg); border-radius: 28px; padding: 8px 6px; display: flex; box-shadow: var(--barShadow); border: var(--cardLine); }
+  .bar a { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: var(--barMute); }
+  .bar a span { width: 48px; height: 30px; border-radius: 99px; display: grid; place-items: center; }
+  .bar a.on { color: var(--barLabelOn, var(--barOn)); }
+  .bar a.on span { background: var(--barPill); color: var(--barOn); }
+
+  /* Schedules screen */
+  .head2 { padding: 2px 16px 8px; display: flex; align-items: center; gap: 10px; }
+  .head2 h3 { margin: 0; font-size: 26px; flex: 1; letter-spacing: -.02em; }
+  .days { display: flex; gap: 6px; padding: 0 16px 10px; }
+  .days span { flex: 1; text-align: center; border-radius: 16px; padding: 7px 0; font-size: 12px; font-weight: 700; color: var(--mute); background: var(--chip); }
+  .days span b { display: block; font-size: 17px; color: var(--ink); }
+  .days span.on { background: var(--accent); color: var(--onAccent); }
+  .days span.on b { color: var(--onAccent); }
+  .filters { display: flex; gap: 8px; padding: 0 16px 10px; }
+  .filters span { padding: 7px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; background: var(--chip); color: var(--ink); }
+  .filters span.on { background: var(--ink); color: var(--bg); }
+  .sess { display: grid; grid-template-columns: 62px 1fr auto; gap: 2px 12px; align-items: center; }
+  .sess .time { font-weight: 800; font-size: 17px; }
+  .sess .time small { display: block; font-size: 12px; color: var(--mute); font-weight: 700; }
+  .sess .k { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 7px; }
+  .sess .k i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sess .r { color: var(--mute); font-size: 13.5px; }
+  .star { color: var(--accent); }
+  .star.off { color: var(--line); }
+  .label { font-size: 13px; font-weight: 800; color: var(--mute); margin: 4px 2px 0; }
+
+  /* Icons for the logos */
+  .logos { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; padding: 8px 0 4px; }
+  .logo { display: grid; justify-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #3b4d66; }
+  .logo svg { width: 120px; height: 120px; border-radius: 27px; box-shadow: 0 10px 24px rgba(20,36,61,.22); }
+  .note { font-size: 14px; color: #3b4d66; max-width: 92ch; }
+
+  /* ---- the three looks ---- */
+  .frost { --bg: #f3f7fb; --ink: #13284a; --mute: #5c7090; --card: #ffffff; --chip: #e5eef8; --line: #c6d6e8;
+           --accent: #2f7fe0; --accentSoft: #dceafc; --accentInk: #1b4f94; --onAccent: #fff;
+           --shadow: 0 6px 18px rgba(30,70,120,.08); --cardLine: 1px solid #e3ebf4;
+           --barBg: rgba(255,255,255,.94); --barShadow: 0 8px 24px rgba(30,70,120,.14); --barMute: #7a8ca6; --barOn: #13284a; --barPill: #dceafc;
+           --sky1: #bfdcfa; --sky2: #eef6ff; --glass: rgba(255,255,255,.75);
+           --snow: #ffffff; --snow2: #e4eefa; --pine: #3f7a8c; --pine2: #8db4c7; --wall: #f2e7d8; --roof: #6c8fb8; --glow: #ffd479; --ice: #d6ecff; --ice2: #a6cdf2; --skater: #13284a; }
+  .cabin { --bg: #f8f1e6; --ink: #3a2a20; --mute: #806a58; --card: #fffaf3; --chip: #efe3d2; --line: #dccbb4;
+           --accent: #c2473a; --accentSoft: #f7ddd6; --accentInk: #8e2c22; --onAccent: #fff;
+           --shadow: 0 6px 16px rgba(90,60,30,.10); --cardLine: 1px solid #efe2cf;
+           --barBg: #3a2a20; --barShadow: 0 8px 22px rgba(58,42,32,.28); --barMute: #cbb59c; --barOn: #fff; --barPill: #c2473a;
+           --sky1: #f4c9a0; --sky2: #fbe8d4; --glass: rgba(255,250,243,.8);
+           --snow: #fffdf8; --snow2: #f3e6d6; --pine: #2e5d48; --pine2: #6f9a7f; --wall: #a8643a; --roof: #6b3a26; --glow: #ffcf6b; --ice: #d9eef5; --ice2: #a9d2df; --skater: #3a2a20; }
+  .night { --bg: #0d1530; --ink: #eef2ff; --mute: #9aa8cf; --card: #18234a; --chip: #1e2b58; --line: #33427a;
+           --accent: #5ee0c1; --accentSoft: #1d4b52; --accentInk: #8ff0d8; --onAccent: #0d1530;
+           --shadow: 0 8px 22px rgba(0,0,0,.25); --cardLine: 1px solid #25336a;
+           --barBg: #18234a; --barShadow: 0 10px 26px rgba(0,0,0,.35); --barMute: #8090c0; --barOn: #0d1530; --barPill: #5ee0c1; --barLabelOn: #eef2ff;
+           --sky1: #1b2a63; --sky2: #3b3f8f; --glass: rgba(13,21,48,.6);
+           --snow: #dfe7ff; --snow2: #9fb0e6; --pine: #13204a; --pine2: #2c3b79; --wall: #3a4486; --roof: #1a2353; --glow: #ffd66e; --ice: #79e5d0; --ice2: #b49cff; --skater: #0d1530; --statusInk: #eef2ff; }
+  .night .tile .badge { background: rgba(255,255,255,.18); }
+  .seattle { --bg: #eef6f3; --ink: #0f3836; --mute: #4f706c; --card: #ffffff; --chip: #dcefe9; --line: #b9d8cf;
+           --accent: #1f9a8a; --accentSoft: #d3f0e8; --accentInk: #12665b; --onAccent: #fff;
+           --shadow: 0 6px 18px rgba(15,56,54,.09); --cardLine: 1px solid #dcebe6;
+           --barBg: #0f3836; --barShadow: 0 8px 22px rgba(15,56,54,.3); --barMute: #9cc4bc; --barOn: #0f3836; --barPill: #7fe0c8; --barLabelOn: #fff;
+           --sky1: #a9d6cf; --sky2: #e4f3ef; --glass: rgba(255,255,255,.78);
+           --snow: #f7fbfa; --snow2: #d7ebe5; --pine: #1d5a45; --pine2: #4f8a72; --wall: #d8e3dc; --roof: #2b4d52; --glow: #ffd479; --ice: #7fd6c5; --ice2: #2a9d9a; --skater: #0f3836; }
+  .purple { --bg: #f5f1fb; --ink: #2a1850; --mute: #6b5a8c; --card: #ffffff; --chip: #ebe3f7; --line: #d3c6ea;
+           --accent: #4b2e83; --accentSoft: #e6dcf5; --accentInk: #4b2e83; --onAccent: #fff;
+           --shadow: 0 6px 18px rgba(75,46,131,.12); --cardLine: 1px solid #e8e0f4;
+           --barBg: #4b2e83; --barShadow: 0 8px 22px rgba(75,46,131,.35); --barMute: #c9b8ea; --barOn: #2a1850; --barPill: #e8d3a2; --barLabelOn: #fff;
+           --sky1: #5b3f99; --sky2: #c8b6e8; --glass: rgba(255,255,255,.8);
+           --snow: #ffffff; --snow2: #e7def5; --pine: #2a1850; --pine2: #7a62a8; --wall: #efe6d2; --roof: #4b2e83; --glow: #f2cf6b; --ice: #ece3fa; --ice2: #c5b27f; --skater: #2a1850; }
+  .rink { --bg: #f4f7fb; --ink: #102a44; --mute: #5a6f86; --card: #ffffff; --chip: #e6edf5; --line: #c7d4e2;
+           --accent: #e8743b; --accentSoft: #fde6d9; --accentInk: #a4461a; --onAccent: #fff;
+           --shadow: 0 6px 18px rgba(16,42,68,.09); --cardLine: 1px solid #e1e9f2;
+           --barBg: #102a44; --barShadow: 0 8px 22px rgba(16,42,68,.3); --barMute: #9fb3c9; --barOn: #fff; --barPill: #e8743b; --barLabelOn: #fff;
+           --sky1: #f6b88f; --sky2: #fde9dc; --glass: rgba(255,255,255,.8);
+           --snow: #ffffff; --snow2: #eaf0f6; --pine: #23485f; --pine2: #7d9bb0; --wall: #dfe8f1; --roof: #102a44; --glow: #ffcf6b; --ice: #dceefc; --ice2: #e8743b; --skater: #102a44; }
+  .sparkle { position: absolute; width: 16px; height: 16px; fill: #f2cf6b; }
+  .sparkle.s { width: 10px; height: 10px; }
+  .village svg.sparkle { inset: auto; width: 16px; height: 16px; }
+  .village svg.sparkle.s { width: 10px; height: 10px; }
+  .mtn { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gold-line { border: 2px solid #e8d3a2 !important; }
+  /* Settings: the look picker */
+  .sect { font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 6px 2px -4px; }
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sw { border-radius: 18px; padding: 8px; background: var(--card); box-shadow: var(--shadow); border: var(--cardLine); display: grid; gap: 6px; font-size: 12.5px; font-weight: 800; text-align: center; position: relative; }
+  .sw.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .sw .mini { height: 52px; border-radius: 12px; position: relative; overflow: hidden; }
+  .sw .mini i { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 10px; border-radius: 99px; }
+  .sw .mini b { position: absolute; left: 8px; top: 8px; width: 26px; height: 10px; border-radius: 99px; }
+  .tick { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 13px; }
+  .rinks { display: grid; gap: 8px; }
+  .rk { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 16px; padding: 9px 12px; box-shadow: var(--shadow); border: var(--cardLine); font-weight: 800; font-size: 14.5px; }
+  .rk .dots { display: flex; gap: 3px; margin-left: auto; }
+  .rk .dots i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+  .rk small { color: var(--mute); font-weight: 600; font-size: 12.5px; display: block; }
+  .icons { display: flex; gap: 10px; }
+  .icons svg { width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 4px 10px rgba(20,36,61,.18); }
+  .icons .on { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 13px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="spark" viewBox="0 0 16 16"><path d="M8 0 L9.6 6.4 L16 8 L9.6 9.6 L8 16 L6.4 9.6 L0 8 L6.4 6.4Z"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="clip" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="staricon" viewBox="0 0 24 24"><path style="fill:currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+
+  <!-- The village. Colours come from the look around it. -->
+  <symbol id="village" viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice">
+    <path style="fill:var(--snow2)" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+    <g style="fill:var(--pine2)">
+      <path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/>
+    </g>
+    <!-- left cabin -->
+    <rect x="58" y="84" width="40" height="28" rx="2" style="fill:var(--wall)"/>
+    <path d="M52 87 78 64 104 87z" style="fill:var(--roof)"/><path d="M60 80 78 64 96 80 88 78 78 70 68 78z" style="fill:var(--snow)"/>
+    <rect x="66" y="92" width="9" height="9" rx="1.5" style="fill:var(--glow)"/><rect x="82" y="96" width="9" height="16" rx="1.5" style="fill:var(--roof)"/>
+    <!-- the lodge -->
+    <rect x="130" y="70" width="84" height="44" rx="3" style="fill:var(--wall)"/>
+    <rect x="190" y="40" width="10" height="22" style="fill:var(--roof)"/>
+    <circle cx="198" cy="32" r="5" style="fill:var(--snow);opacity:.8"/><circle cx="206" cy="22" r="6" style="fill:var(--snow);opacity:.6"/><circle cx="216" cy="12" r="7" style="fill:var(--snow);opacity:.4"/>
+    <path d="M120 74 172 36 224 74z" style="fill:var(--roof)"/><path d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z" style="fill:var(--snow)"/>
+    <rect x="140" y="82" width="14" height="12" rx="2" style="fill:var(--glow)"/><rect x="190" y="82" width="14" height="12" rx="2" style="fill:var(--glow)"/>
+    <path d="M164 114 v-20 a8 8 0 0 1 16 0 v20z" style="fill:var(--roof)"/>
+    <circle cx="172" cy="58" r="5" style="fill:var(--glow)"/>
+    <!-- right cabin -->
+    <rect x="240" y="88" width="36" height="25" rx="2" style="fill:var(--wall)"/>
+    <path d="M234 91 258 70 282 91z" style="fill:var(--roof)"/><path d="M242 84 258 70 274 84 266 82 258 76 250 82z" style="fill:var(--snow)"/>
+    <rect x="248" y="95" width="8" height="8" rx="1.5" style="fill:var(--glow)"/>
+    <!-- ground and pond -->
+    <path style="fill:var(--snow)" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+    <ellipse cx="176" cy="142" rx="88" ry="20" style="fill:var(--ice);stroke:var(--ice2);stroke-width:3"/>
+    <path d="M120 144 q30 -10 60 -2 t50 0" style="fill:none;stroke:var(--snow);stroke-width:2;opacity:.8;stroke-linecap:round"/>
+    <!-- a skater on the pond -->
+    <g style="fill:var(--skater)">
+      <circle cx="186" cy="118" r="4"/>
+      <path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/>
+      <path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/>
+    </g>
+    <path d="M178 141 h10M190 139 h7" style="stroke:var(--skater);stroke-width:2;stroke-linecap:round"/>
+    <!-- front trees -->
+    <g style="fill:var(--pine)"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+    <g style="fill:var(--snow)"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+  </symbol>
+</svg>
+
+
+<div class="intro">
+  <h1>More themes, the look picker, and the app icon</h1>
+  <p>Three new themes on the home page, how a skater would choose a theme, their rink's colours and an app icon in settings, and the lodge-and-S icon in two shapes and four colourways. A drawing, not the app. Every rink and person is made up.</p>
+</div>
+<section class="look">
+  <h2>Seattle, Purple &amp; Gold, and a rink theme</h2>
+  <p>Seattle: sea mint, evergreens, and plankton-green salt water, with a mountain behind the village. Purple &amp; Gold: deep purple, soft gold and a few gold sparkles; they would twinkle, and stay still for anyone who asks their phone to reduce motion. A rink theme: the colours of a skater's favourite rink (here a made-up "Harbor Ice", navy and sunset orange).</p>
+  <div class="row">
+    <div class="phone seattle">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hello"><div class="t"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><span class="round"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="me">MK</span></div>
+      <div class="scroll">
+        <div class="village"><svg class="mtn" viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice"><path d="M20 104 L150 26 L168 36 L186 24 L320 104Z" fill="#bcd9d3"/><path d="M126 41 L150 26 L168 36 L186 24 L210 39 L196 42 L184 35 L168 45 L152 37 L138 44Z" fill="#fff"/></svg><svg><use href="#village"/></svg><span class="tag">Seattle · 4 stamps</span></div>
+        <div class="card next " style="position:relative"><span class="eyebrow">Your next ice</span><span class="go">Directions</span><span class="when">Fri 6:00a</span><span class="what">Freestyle · Northgate Ice</span></div>
+        <div class="two">
+          <div class="tile" style="background:#1d5a45;color:#fff"><span class="badge"><svg class="i"><use href="#plus"/></svg></span><span><b>Log today</b><small>2 taps</small></span></div>
+          <div class="tile" style="background:linear-gradient(135deg,#7fe0c8,#2a9d9a);color:#0f3836"><span class="badge"><svg class="i"><use href="#clip"/></svg></span><span><b>Jump Lab</b><small>Measure a jump</small></span></div>
+        </div>
+        <div class="strip"><span class="pill"><b>3</b>days in a row</span><span class="pill"><b>12h</b>this month</span><span class="pill"><b>2</b>new stickers</span></div>
+      </div>
+      <nav class="bar"><a class="on"><span><svg class="i"><use href="#home"/></svg></span>Home</a><a><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+    <div class="phone purple">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hello"><div class="t"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><span class="round"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="me">MK</span></div>
+      <div class="scroll">
+        <div class="village"><svg><use href="#village"/></svg><svg class="sparkle" style="left:36px;top:18px"><use href="#spark"/></svg><svg class="sparkle s" style="left:300px;top:26px"><use href="#spark"/></svg><svg class="sparkle" style="left:250px;top:10px"><use href="#spark"/></svg><svg class="sparkle s" style="left:70px;top:58px"><use href="#spark"/></svg><svg class="sparkle s" style="left:118px;top:8px"><use href="#spark"/></svg><svg class="sparkle" style="left:310px;top:70px"><use href="#spark"/></svg><span class="tag">Purple &amp; Gold · 4 stamps</span></div>
+        <div class="card next gold-line" style="position:relative"><span class="eyebrow">Your next ice</span><span class="go">Directions</span><span class="when">Fri 6:00a</span><span class="what">Freestyle · Northgate Ice</span></div>
+        <div class="two">
+          <div class="tile" style="background:#4b2e83;color:#fff"><span class="badge"><svg class="i"><use href="#plus"/></svg></span><span><b>Log today</b><small>2 taps</small></span></div>
+          <div class="tile" style="background:linear-gradient(135deg,#f2dfae,#c5b27f);color:#2a1850"><span class="badge"><svg class="i"><use href="#clip"/></svg></span><span><b>Jump Lab</b><small>Measure a jump</small></span></div>
+        </div>
+        <div class="strip"><span class="pill"><b>3</b>days in a row</span><span class="pill"><b>12h</b>this month</span><span class="pill"><b>2</b>new stickers</span></div>
+      </div>
+      <nav class="bar"><a class="on"><span><svg class="i"><use href="#home"/></svg></span>Home</a><a><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+    <div class="phone rink">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hello"><div class="t"><small>Thursday, Dec 3</small><b>Morning, Mika</b></div><span class="round"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></span><span class="me">MK</span></div>
+      <div class="scroll">
+        <div class="village"><svg><use href="#village"/></svg><span class="tag">Harbor Ice colours · 4 stamps</span></div>
+        <div class="card next " style="position:relative"><span class="eyebrow">Your next ice</span><span class="go">Directions</span><span class="when">Fri 6:00a</span><span class="what">Freestyle · Northgate Ice</span></div>
+        <div class="two">
+          <div class="tile" style="background:#102a44;color:#fff"><span class="badge"><svg class="i"><use href="#plus"/></svg></span><span><b>Log today</b><small>2 taps</small></span></div>
+          <div class="tile" style="background:linear-gradient(135deg,#f6a26f,#e8743b);color:#fff"><span class="badge"><svg class="i"><use href="#clip"/></svg></span><span><b>Jump Lab</b><small>Measure a jump</small></span></div>
+        </div>
+        <div class="strip"><span class="pill"><b>3</b>days in a row</span><span class="pill"><b>12h</b>this month</span><span class="pill"><b>2</b>new stickers</span></div>
+      </div>
+      <nav class="bar"><a class="on"><span><svg class="i"><use href="#home"/></svg></span>Home</a><a><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+    <div class="phone frost">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="head2"><h3>Look</h3></div>
+      <div class="scroll" style="gap:12px">
+        <div class="sect">Themes</div>
+        <div class="swatches">
+          <div class="sw on"><span class=tick>✓</span><div class="mini" style="background:#f3f7fb"><b style="background:#2f7fe0"></b><i style="background:#ffffff"></i></div>Frost</div><div class="sw"><div class="mini" style="background:#f8f1e6"><b style="background:#c2473a"></b><i style="background:#3a2a20"></i></div>Cabin</div><div class="sw"><div class="mini" style="background:#0d1530"><b style="background:#5ee0c1"></b><i style="background:#18234a"></i></div>Night ice</div>
+          <div class="sw"><div class="mini" style="background:#eef6f3"><b style="background:#1f9a8a"></b><i style="background:#0f3836"></i></div>Seattle</div><div class="sw"><div class="mini" style="background:linear-gradient(#f5f1fb,#ebe3f7)"><b style="background:#e8d3a2"></b><i style="background:#4b2e83"></i></div>Purple &amp; Gold</div><div class="sw"><div class="mini" style="background:linear-gradient(90deg,#f3f7fb 50%,#0d1530 50%)"><b style="background:#2f7fe0"></b><i style="background:#8090c0"></i></div>Follow my phone</div>
+        </div>
+        <div class="sect">App icon</div>
+        <div class="icons"><span class="on"><svg viewBox="0 0 120 120"><defs><linearGradient id="set0b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3e8"/><stop offset="1" stop-color="#efe0cb"/></linearGradient><linearGradient id="set0s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2473a"/><stop offset="1" stop-color="#e9b44c"/></linearGradient></defs><rect width="120" height="120" fill="url(#set0b)"/><rect x="78" y="24" width="9" height="18" fill="#6b3a26"/><path d="M16 56 L60 20 L104 56Z" fill="#6b3a26"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#ffffff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#set0s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#2e5d48"/></svg></span><span><svg viewBox="0 0 120 120"><defs><linearGradient id="set1b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a63"/><stop offset="1" stop-color="#0d1530"/></linearGradient><linearGradient id="set1s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee0c1"/><stop offset="1" stop-color="#b49cff"/></linearGradient></defs><rect width="120" height="120" fill="url(#set1b)"/><rect x="78" y="24" width="9" height="18" fill="#3a4486"/><path d="M16 56 L60 20 L104 56Z" fill="#3a4486"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#dfe7ff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#set1s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#ffd66e"/></svg></span><span><svg viewBox="0 0 120 120"><defs><linearGradient id="set2b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4f3ef"/><stop offset="1" stop-color="#a9d6cf"/></linearGradient><linearGradient id="set2s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a9d9a"/><stop offset="1" stop-color="#7fe0c8"/></linearGradient></defs><rect width="120" height="120" fill="url(#set2b)"/><rect x="78" y="24" width="9" height="18" fill="#1d5a45"/><path d="M16 56 L60 20 L104 56Z" fill="#1d5a45"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#ffffff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#set2s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#0f3836"/></svg></span><span><svg viewBox="0 0 120 120"><defs><linearGradient id="set3b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3f99"/><stop offset="1" stop-color="#2a1850"/></linearGradient><linearGradient id="set3s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2cf6b"/><stop offset="1" stop-color="#e8d3a2"/></linearGradient></defs><rect width="120" height="120" fill="url(#set3b)"/><rect x="78" y="24" width="9" height="18" fill="#e8d3a2"/><path d="M16 56 L60 20 L104 56Z" fill="#e8d3a2"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#ffffff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#set3s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#ffffff"/></svg></span></div>
+        <p style="margin:-4px 2px 0;font-size:12.5px;color:var(--mute)">The icon shows when you add Skate Lodge to your Home Screen.</p>
+        <div class="sect">Your rink's colours</div>
+        <div class="rinks">
+          <div class="rk"><span>Harbor Ice<small>Port Ellis</small></span><span class="dots"><i style="background:#102a44"></i><i style="background:#e8743b"></i><i style="background:#dceefc"></i></span></div>
+          <div class="rk"><span>Northgate Ice<small>Northgate</small></span><span class="dots"><i style="background:#1d3b6e"></i><i style="background:#5fd8e6"></i><i style="background:#ffffff"></i></span></div>
+          <div class="rk"><span>Cedar Rink<small>Cedar Falls</small></span><span class="dots"><i style="background:#2e4d2c"></i><i style="background:#c9a227"></i><i style="background:#f5efe0"></i></span></div>
+        </div>
+      </div>
+      <nav class="bar"><a><span><svg class="i"><use href="#home"/></svg></span>Home</a><a><span><svg class="i"><use href="#cal"/></svg></span>Ice</a><a><span><svg class="i"><use href="#book"/></svg></span>Practice</a><a><span><svg class="i"><use href="#clip"/></svg></span>Jump Lab</a><a class="on"><span><svg class="i"><use href="#grid"/></svg></span>All</a></nav>
+    </div>
+  </div>
+</section>
+<section class="look">
+  <h2>The app icon: the lodge and the S, with its dot</h2>
+  <p>Two ways to put them together, each in four colourways. Top row: the S runs out from under the lodge's roof like a trace on the ice. Bottom row: the S sits inside the lodge.</p>
+  <div class="logos"><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="a0b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3e8"/><stop offset="1" stop-color="#efe0cb"/></linearGradient><linearGradient id="a0s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2473a"/><stop offset="1" stop-color="#e9b44c"/></linearGradient></defs><rect width="120" height="120" fill="url(#a0b)"/><rect x="78" y="24" width="9" height="18" fill="#6b3a26"/><path d="M16 56 L60 20 L104 56Z" fill="#6b3a26"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#ffffff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#a0s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#2e5d48"/></svg>Cabin</div><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="a1b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a63"/><stop offset="1" stop-color="#0d1530"/></linearGradient><linearGradient id="a1s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee0c1"/><stop offset="1" stop-color="#b49cff"/></linearGradient></defs><rect width="120" height="120" fill="url(#a1b)"/><rect x="78" y="24" width="9" height="18" fill="#3a4486"/><path d="M16 56 L60 20 L104 56Z" fill="#3a4486"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#dfe7ff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#a1s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#ffd66e"/></svg>Night ice</div><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="a2b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4f3ef"/><stop offset="1" stop-color="#a9d6cf"/></linearGradient><linearGradient id="a2s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a9d9a"/><stop offset="1" stop-color="#7fe0c8"/></linearGradient></defs><rect width="120" height="120" fill="url(#a2b)"/><rect x="78" y="24" width="9" height="18" fill="#1d5a45"/><path d="M16 56 L60 20 L104 56Z" fill="#1d5a45"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#ffffff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#a2s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#0f3836"/></svg>Seattle</div><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="a3b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3f99"/><stop offset="1" stop-color="#2a1850"/></linearGradient><linearGradient id="a3s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2cf6b"/><stop offset="1" stop-color="#e8d3a2"/></linearGradient></defs><rect width="120" height="120" fill="url(#a3b)"/><rect x="78" y="24" width="9" height="18" fill="#e8d3a2"/><path d="M16 56 L60 20 L104 56Z" fill="#e8d3a2"/><path d="M28 47 L60 20 L92 47 L82 44 L70 36 L60 30 L50 36 L38 44Z" fill="#ffffff"/><path d="M80 64 C54 56 38 72 56 82 C74 92 66 108 38 104" fill="none" stroke="url(#a3s)" stroke-width="11" stroke-linecap="round"/><circle cx="90" cy="102" r="5" fill="#ffffff"/></svg>Purple & Gold</div></div>
+  <div class="logos" style="margin-top:18px"><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="b0b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3e8"/><stop offset="1" stop-color="#efe0cb"/></linearGradient><linearGradient id="b0s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2473a"/><stop offset="1" stop-color="#e9b44c"/></linearGradient></defs><rect width="120" height="120" fill="url(#b0b)"/><path d="M14 58 L60 18 L106 58Z" fill="#6b3a26"/><path d="M27 48 L60 18 L93 48 L83 45 L70 36 L60 29 L50 36 L37 45Z" fill="#ffffff"/><rect x="28" y="56" width="64" height="46" rx="5" fill="#a8643a"/><path d="M72 64 C52 60 44 72 60 79 C76 86 70 100 48 97" fill="none" stroke="url(#b0s)" stroke-width="8" stroke-linecap="round"/><circle cx="101" cy="99" r="5" fill="#2e5d48"/></svg>Cabin</div><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="b1b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a63"/><stop offset="1" stop-color="#0d1530"/></linearGradient><linearGradient id="b1s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee0c1"/><stop offset="1" stop-color="#b49cff"/></linearGradient></defs><rect width="120" height="120" fill="url(#b1b)"/><path d="M14 58 L60 18 L106 58Z" fill="#3a4486"/><path d="M27 48 L60 18 L93 48 L83 45 L70 36 L60 29 L50 36 L37 45Z" fill="#dfe7ff"/><rect x="28" y="56" width="64" height="46" rx="5" fill="#25336a"/><path d="M72 64 C52 60 44 72 60 79 C76 86 70 100 48 97" fill="none" stroke="url(#b1s)" stroke-width="8" stroke-linecap="round"/><circle cx="101" cy="99" r="5" fill="#ffd66e"/></svg>Night ice</div><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="b2b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4f3ef"/><stop offset="1" stop-color="#a9d6cf"/></linearGradient><linearGradient id="b2s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a9d9a"/><stop offset="1" stop-color="#7fe0c8"/></linearGradient></defs><rect width="120" height="120" fill="url(#b2b)"/><path d="M14 58 L60 18 L106 58Z" fill="#1d5a45"/><path d="M27 48 L60 18 L93 48 L83 45 L70 36 L60 29 L50 36 L37 45Z" fill="#ffffff"/><rect x="28" y="56" width="64" height="46" rx="5" fill="#2b4d52"/><path d="M72 64 C52 60 44 72 60 79 C76 86 70 100 48 97" fill="none" stroke="url(#b2s)" stroke-width="8" stroke-linecap="round"/><circle cx="101" cy="99" r="5" fill="#0f3836"/></svg>Seattle</div><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="b3b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3f99"/><stop offset="1" stop-color="#2a1850"/></linearGradient><linearGradient id="b3s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2cf6b"/><stop offset="1" stop-color="#e8d3a2"/></linearGradient></defs><rect width="120" height="120" fill="url(#b3b)"/><path d="M14 58 L60 18 L106 58Z" fill="#e8d3a2"/><path d="M27 48 L60 18 L93 48 L83 45 L70 36 L60 29 L50 36 L37 45Z" fill="#ffffff"/><rect x="28" y="56" width="64" height="46" rx="5" fill="#4b2e83"/><path d="M72 64 C52 60 44 72 60 79 C76 86 70 100 48 97" fill="none" stroke="url(#b3s)" stroke-width="8" stroke-linecap="round"/><circle cx="101" cy="99" r="5" fill="#ffffff"/></svg>Purple & Gold</div></div>
+</section>
+<div style="height:30px"></div>
+</body>
+</html>

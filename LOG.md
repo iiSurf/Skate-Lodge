@@ -2243,3 +2243,21 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 **Drawn:** `design/looks.html` (picture: `design/looks-drawing.png`) shows a new home page and a one-day rink schedule in three looks: Frost, Cabin and Night ice. All three use B's bottom bar and a refined village from C. It also shows four app icon ideas.
 
 **Not verified:** nothing is built. Waiting for the owner's pick of a look.
+
+## 2026-12-03: More themes and the combined app icon drawn
+
+**Decided (in `ROADMAP.md`):**
+- All three looks (Frost, Cabin, Night ice) become themes.
+- Rink themes, five rinks to start: colours only, no rink logos.
+- A theme for the UW figure skating team: purple and gold, with sparkle.
+- A Seattle theme: sea mint, evergreen, and plankton-green salt water.
+- The app icon combines the lodge with the S and its dot. The other two icon ideas are dropped.
+
+**Open question added:** which five rinks. Also, the UW name, the W and the Husky are trademarks. The agent suggests a plain name ("Purple & Gold"), and "official" or a UW mark only with written OK from the team and the University.
+
+**Drawn:** `design/themes.html` (picture: `design/themes-drawing.png`):
+- the Seattle, Purple & Gold and rink (made-up "Harbor Ice") themes on the home page;
+- a Look page in settings with themes, the app icon and your rink's colours;
+- the lodge-and-S icon in two shapes and four colourways.
+
+**Not verified:** nothing is built.

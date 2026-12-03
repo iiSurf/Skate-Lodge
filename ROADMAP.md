@@ -333,7 +333,11 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Navigation (the owner, 2026-12-03): the owner likes drawings A (five rooms) and B (four favourites and "All"), and C (the village home) if it is refined a lot. Every page has a home in a category by default, and each skater can move icons between the bottom bar and the menu.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
 - [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
-- [ ] Colour themes the skater chooses, which change the look of the whole app.
+- [ ] Colour themes the skater chooses, which change the look of the whole app. The owner loved all three drawn looks (Frost, Cabin, Night ice, `design/looks.html`, 2026-12-03); each becomes a theme.
+- [ ] Rink themes (the owner, 2026-12-03): a theme in the colours of a rink the skater loves, five rinks to start. Colours only, never a rink's logo (our own look rule).
+- [ ] A theme for the University of Washington figure skating team (the owner, 2026-12-03): purple and gold, with a little sparkle where it fits.
+- [ ] A Seattle theme (the owner, 2026-12-03): sea mint, evergreen, and the green-blue of plankton in salt water.
+- [ ] The app icon (the owner, 2026-12-03): the lodge and the S traced on the ice combined into one mark, keeping the dot beside the S. The roof-and-trace and plain-skate ideas are dropped.
 - [ ] Animation wherever it helps, including the small things.
 - [ ] The passport moves slightly as the phone tilts.
 - [ ] A stamp is animated being added to the passport. It does not just appear.
@@ -534,6 +538,8 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start building" the same day, which made it the plan, with its stack defaults: Vercel, MySkate's plain JavaScript, two Supabase projects, email and Google sign-in, rink mode for the working screens, and local first. The old order put accounts and the rink list in the week of 11-16, and none of it was built.
 
 ## Open questions
+
+- Which five rinks get themes first (2026-12-03)? And the UW team theme: the University's name, the W and the Husky are its trademarks. The agent suggests the theme uses purple and gold under a plain name, and is only called official, or uses any UW mark, with written OK from the team and the University.
 
 - Choosing the app icon (2026-12-03), from memory and not checked: an iPhone takes a website's icon when it is added to the Home Screen and doesn't change it afterward. So a choice in settings would likely apply only when Skate Lodge is added (or removed and added again). To check on a real iPhone before promising more.
 
