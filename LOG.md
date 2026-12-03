@@ -2464,3 +2464,33 @@ So this slice doesn't touch signing in, permissions, uploads, sharing where some
 - Home has no page yet (slice 2).
 - No theme picker yet (slice 3).
 - Night ice waits for the colour sweep in slice 4.
+
+**Slice 2, Home. What could a stranger do with this?**
+- **What Home shows:** your picks, your practice log and the note of the day come from this phone. Your next ice comes from the same public week the Ice page reads. Signed in, Home also shows your own username and your own picks of sessions skaters keep, both through the calls the week page already makes.
+- **What Home sends:** nothing new. It never writes to the phone's storage.
+- **What reaches the page:** text only. A rink's name and address reach the page as text, and the address only goes into an Apple Maps link, encoded, the way Ice already does it.
+
+So a stranger gets nothing new. It needs no separate review.
+
+**Slice 2 built (on `redesign`, not merged):**
+- `home.html`, `css/home.css`, `js/home.js` and `js/home/logic.js` show:
+  - the greeting ("Good morning", or "Morning, username" signed in);
+  - the village, in the theme's colours, with gentle smoke and snow that stop for Reduce Motion;
+  - today's note, from the 42 kept lines in `js/words.js`, using the "Any day" group;
+  - your next picked ice, with Directions;
+  - two doors, Log today and Jump Lab;
+  - three counts from the practice log: days in a row, time this month, and sessions this week.
+- A change from the drawing: the drawing's third count was "new stickers", which needs the account, so it's sessions this week for now. "Log today" says "After you skate", not the drawing's "2 taps", because logging takes more taps until Practice is redrawn in slice 4.
+- The Home Screen app now starts on Home (`start_url` "/home"). Ice stays at "/", so old links and the lock-screen alert still open the week.
+
+**Checked:**
+- `npm test`: 193 pass, with 10 new tests for Home.
+- In the local browser at phone size, in Frost and in Cabin.
+- With four made-up practice sessions in that browser only: 3 days in a row, 3h this month, and 3 sessions this week were all right. The sessions were cleared afterward.
+- No errors in the console.
+
+**Not checked:**
+- "Your next ice" with a real pick: the local server has no sessions. The sums are covered by tests.
+- Signed in.
+- On the owner's iPhone.
+- A Home Screen app added before this change may keep opening on Ice. That's from memory, not checked.

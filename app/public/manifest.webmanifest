@@ -2,7 +2,7 @@
   "name": "Skate Lodge",
   "short_name": "Skate Lodge",
   "description": "Rink schedules, Jump Lab, a practice log and a rink passport for figure skaters.",
-  "start_url": "/",
+  "start_url": "/home",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f5f8fb",

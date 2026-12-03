@@ -60,9 +60,8 @@ test("every page is in exactly one known group, and every group has pages", () =
   assert.equal(page("nope"), null);
 });
 
-test("every page in the menu exists, except Home until slice 2", () => {
+test("every page in the menu exists", () => {
   for (const p of PAGES) {
-    if (p.id === "home") continue;
     const file = p.path === "/" ? "index.html" : `${p.path.slice(1)}.html`;
     assert.ok(existsSync(new URL(file, PUBLIC)), file);
   }
@@ -82,7 +81,7 @@ test("every page with the new top bar loads the look first, and the frame", () =
     assert.ok(html.includes('src="/js/frame.js"'), `${f}: frame script`);
     assert.ok(html.includes('<div class="top-acts"></div>'), `${f}: room for the bell and You`);
   }
-  assert.ok(withTop >= 13, `${withTop} pages have the top bar`);
+  assert.ok(withTop >= 14, `${withTop} pages have the top bar`);
 });
 
 test("the look only ever sets a theme from its own list", () => {

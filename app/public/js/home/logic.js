@@ -1,0 +1,75 @@
+/* Home's sums (the redesign, approved by the owner 2026-12-03, design/looks.html): the greeting, the note of the day,
+   your next picked ice, and three small counts from the practice log. Pure, with no page code, so it can be tested. */
+
+import { addDays, parseISODate } from "../util.js";
+import { toMin, isTime } from "../ice.js";
+
+/* "Good morning" before noon, "Good afternoon" before five, "Good evening" after. With a username: "Morning, mika". */
+export function greeting(hour, name = null) {
+  const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  return name ? `${part[0].toUpperCase()}${part.slice(1)}, ${name}` : `Good ${part}`;
+}
+
+/* The same note all day, a different one the next day, going round the whole list before any repeats. */
+export function noteOfDay(dayISO, lines) {
+  if (!Array.isArray(lines) || !lines.length) return "";
+  const days = Math.round(parseISODate(dayISO).getTime() / 86400000);
+  return lines[((days % lines.length) + lines.length) % lines.length];
+}
+
+/* A session's key in My picks, the same as the week page's: shared sessions by id, calendar ones by what they are. */
+export const keyOf = (s) => (s.shared ? `shared:${s.shared}` : [s.rinkId, s.date, s.start, s.end, s.kind].join("|"));
+
+/* The first picked session that hasn't ended: later today, or a later day. Cancelled ones never count. */
+export function nextPicked(sessions, isPick, today, nowMin) {
+  const ahead = (sessions || []).filter(
+    (s) => s && !s.cancelled && isTime(s.start) && isTime(s.end) && typeof s.date === "string" &&
+      (s.date > today || (s.date === today && toMin(s.end) > nowMin)) && isPick(keyOf(s)),
+  );
+  ahead.sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date < b.date ? -1 : 1));
+  return ahead[0] || null;
+}
+
+/* "Today", "Tomorrow", or the short weekday ("Fri") for the next six days, else "Fri Dec 11". */
+export function dayWord(dayISO, today) {
+  if (dayISO === today) return "Today";
+  if (dayISO === addDays(today, 1)) return "Tomorrow";
+  const d = parseISODate(dayISO);
+  const soon = dayISO <= addDays(today, 6);
+  return d.toLocaleDateString("en-US", soon ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" }).replace(",", "");
+}
+
+const daysWithPractice = (sessions) => new Set((sessions || []).map((s) => s.date));
+
+/* Days in a row with a logged session, counting back from today, or from yesterday when today has none yet (so a streak
+   isn't shown as broken in the morning before you've skated). */
+export function streakDays(sessions, today) {
+  const days = daysWithPractice(sessions);
+  let d = days.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (days.has(d) && n < 3660) {
+    n++;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
+/* Minutes on the ice logged this calendar month. */
+export function minutesThisMonth(sessions, today) {
+  const month = today.slice(0, 7);
+  return (sessions || []).filter((s) => s.date.slice(0, 7) === month && s.date <= today).reduce((n, s) => n + (s.minutes || 0), 0);
+}
+
+/* "45m", "1.5h", "12h". */
+export function hoursWord(min) {
+  if (min < 60) return `${min}m`;
+  const h = min / 60;
+  return h < 10 ? `${Math.round(h * 10) / 10}h` : `${Math.round(h)}h`;
+}
+
+/* Sessions logged this week, Monday to Sunday. */
+export function sessionsThisWeek(sessions, today) {
+  const back = (parseISODate(today).getDay() + 6) % 7;
+  const monday = addDays(today, -back);
+  return (sessions || []).filter((s) => s.date >= monday && s.date <= today).length;
+}

@@ -1,0 +1,139 @@
+/* Home (the redesign, approved by the owner 2026-12-03, design/looks.html): the village, the note of the day, your next
+   picked ice, two big doors (Log today and Jump Lab), and three small counts from your practice log. Everything shown
+   is read from this phone (picks, the practice log) or from the same public week the Ice page shows; signed in, also
+   your username and your picks of sessions skaters keep. Nothing new is sent anywhere. Built with text, never HTML. */
+
+import { todayISO, addDays } from "./util.js";
+import { fmtTime, kindName } from "./ice.js";
+import { joinBlocks } from "./schedule.js";
+import { fromShared } from "./shared.js";
+import { cleanLog } from "./practice/log.js";
+import { getClient } from "./account/client.js";
+import { gameCall, myName } from "./account/auto.js";
+import { WORDS } from "./words.js";
+import { greeting, noteOfDay, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const $ = (id) => document.getElementById(id);
+
+function readJSON(key, fallback) {
+  try {
+    const t = localStorage.getItem(key);
+    return t ? JSON.parse(t) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function monday(today, offsetWeeks) {
+  const back = (new Date(today + "T12:00:00").getDay() + 6) % 7;
+  return addDays(today, -back + 7 * offsetWeeks);
+}
+
+/* This week and next, calendar sessions and sessions skaters keep, with this phone's picks and the account's. */
+async function loadIce(today) {
+  const starts = [monday(today, 0), monday(today, 1)];
+  const weeks = await Promise.all(starts.map(async (start) => {
+    const res = await fetch(`/api/week?start=${encodeURIComponent(start)}`, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  }));
+  const from = starts[0], to = addDays(starts[1], 6);
+  const [shared, ice] = await Promise.all([
+    (async () => {
+      try {
+        const sb = await getClient();
+        if (!sb) return [];
+        const { data, error } = await sb.rpc("shared_week", { p_from: from, p_to: to });
+        return error || !Array.isArray(data) ? [] : data.map(fromShared).filter(Boolean);
+      } catch {
+        return [];
+      }
+    })(),
+    gameCall("my_ice", { p_from: from, p_to: to }).catch(() => null),
+  ]);
+  const rinks = new Map();
+  const sessions = [];
+  for (const w of weeks) {
+    for (const r of Array.isArray(w.rinks) ? w.rinks : []) rinks.set(r.id, r);
+    sessions.push(...joinBlocks(Array.isArray(w.sessions) ? w.sessions : []));
+  }
+  sessions.push(...shared);
+  const stored = readJSON("skatelodge.picks.v1", []);
+  const local = new Set((Array.isArray(stored) ? stored : []).filter((k) => typeof k === "string").slice(0, 500));
+  const server = ice && !ice.error && Array.isArray(ice.picks) ? new Set(ice.picks) : null;
+  const isPick = (k) => (server && k.startsWith("shared:") ? server.has(k.slice(7)) : local.has(k));
+  return { rinks, sessions, isPick };
+}
+
+function showNext(next, rinks, today) {
+  const box = $("hm-next");
+  box.replaceChildren();
+  box.append(el("p", "hm-eyebrow", "Your next ice"));
+  if (!next) {
+    box.append(el("p", "hm-when hm-when--none", "No ice picked yet"));
+    box.append(el("p", "hm-what", "Tap the star on a session in Ice, and your next one shows here."));
+    const a = el("a", "btn btn--small hm-go", "Find ice");
+    a.href = "/";
+    box.append(a);
+    return;
+  }
+  const rink = rinks.get(next.rinkId) || { name: "A rink" };
+  const when = el("p", "hm-when");
+  when.append(el("span", null, dayWord(next.date, today) + " "), el("span", null, fmtTime(next.start)));
+  box.append(when, el("p", "hm-what", `${kindName(next.kind)} · ${rink.name}`));
+  if (rink.address) {
+    const a = el("a", "btn btn--small hm-go", "Directions");
+    a.href = "https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    box.append(a);
+  } else {
+    const a = el("a", "btn btn--small hm-go", "See the week");
+    a.href = "/";
+    box.append(a);
+  }
+}
+
+function showCounts(today) {
+  const log = cleanLog(readJSON("skatelodge.practice.v1", null));
+  const items = [
+    [String(streakDays(log.sessions, today)), "days in a row"],
+    [hoursWord(minutesThisMonth(log.sessions, today)), "this month"],
+    [String(sessionsThisWeek(log.sessions, today)), "sessions this week"],
+  ];
+  const box = $("hm-counts");
+  box.replaceChildren(...items.map(([n, words]) => {
+    const d = el("div", "hm-count");
+    d.append(el("b", null, n), el("span", null, words));
+    return d;
+  }));
+}
+
+async function start() {
+  const now = new Date();
+  const today = todayISO(now);
+  $("hm-hello").textContent = greeting(now.getHours());
+  $("hm-note-words").textContent = noteOfDay(today, WORDS.any.lines);
+  showCounts(today);
+  myName().then((me) => {
+    if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);
+  }).catch(() => {});
+  try {
+    const { rinks, sessions, isPick } = await loadIce(today);
+    showNext(nextPicked(sessions, isPick, today, now.getHours() * 60 + now.getMinutes()), rinks, today);
+  } catch {
+    const box = $("hm-next");
+    box.replaceChildren(el("p", "hm-eyebrow", "Your next ice"), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this phone."));
+    const a = el("a", "btn btn--small btn--plain hm-go", "Try Ice");
+    a.href = "/";
+    box.append(a);
+  }
+}
+
+start();

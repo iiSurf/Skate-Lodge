@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: home</title>
+  <meta name="description" content="Your next ice, today's note, and a quick way to log or measure a jump.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/frame.js"></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/home.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" data-today></p>
+        <h1 id="hm-hello">Good morning</h1>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+
+  <main id="main" class="home">
+    <a class="village" href="/passport" aria-label="Your lodge: open your rink passport">
+      <svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="v-snow2" d="M0 96 C60 70 110 92 170 78 C230 64 280 86 340 72 V176 H0z"/>
+        <g class="v-pine2"><path d="M22 98 l12-30 12 30z"/><path d="M40 94 l10-24 10 24z"/><path d="M290 86 l12-30 12 30z"/><path d="M308 90 l9-22 9 22z"/><path d="M254 88 l9-20 9 20z"/></g>
+        <rect class="v-wall" x="58" y="84" width="40" height="28" rx="2"/>
+        <path class="v-roof" d="M52 87 78 64 104 87z"/><path class="v-snow" d="M60 80 78 64 96 80 88 78 78 70 68 78z"/>
+        <rect class="v-glow" x="66" y="92" width="9" height="9" rx="1.5"/><rect class="v-roof" x="82" y="96" width="9" height="16" rx="1.5"/>
+        <rect class="v-wall" x="130" y="70" width="84" height="44" rx="3"/>
+        <rect class="v-roof" x="190" y="40" width="10" height="22"/>
+        <g class="v-smoke"><circle class="v-snow" cx="198" cy="32" r="5" opacity=".8"/><circle class="v-snow" cx="206" cy="22" r="6" opacity=".6"/><circle class="v-snow" cx="216" cy="12" r="7" opacity=".4"/></g>
+        <path class="v-roof" d="M120 74 172 36 224 74z"/><path class="v-snow" d="M130 66 172 36 214 66 200 62 186 56 172 46 158 56 144 62z"/>
+        <rect class="v-glow" x="140" y="82" width="14" height="12" rx="2"/><rect class="v-glow" x="190" y="82" width="14" height="12" rx="2"/>
+        <path class="v-roof" d="M164 114 v-20 a8 8 0 0 1 16 0 v20z"/>
+        <circle class="v-glow" cx="172" cy="58" r="5"/>
+        <rect class="v-wall" x="240" y="88" width="36" height="25" rx="2"/>
+        <path class="v-roof" d="M234 91 258 70 282 91z"/><path class="v-snow" d="M242 84 258 70 274 84 266 82 258 76 250 82z"/>
+        <rect class="v-glow" x="248" y="95" width="8" height="8" rx="1.5"/>
+        <path class="v-snow" d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z"/>
+        <ellipse class="v-pond" cx="176" cy="142" rx="88" ry="20"/>
+        <path class="v-glint" d="M120 144 q30 -10 60 -2 t50 0"/>
+        <g class="v-skater"><circle cx="186" cy="118" r="4"/><path d="M183 123 h6 l2 10 -3 1 -2 -6 -3 7 -3 -1z"/><path d="M183 124 l-9 -4 1 -2 9 3zM189 124 l9 3 -1 2 -9 -2z"/></g>
+        <path class="v-blade" d="M178 141 h10M190 139 h7"/>
+        <g class="v-pine"><path d="M8 150 l14-38 14 38z"/><path d="M300 152 l14-40 14 40z"/><path d="M282 156 l9-24 9 24z"/></g>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.6"/><circle cx="80" cy="34" r="1.3"/><circle cx="110" cy="14" r="1.8"/><circle cx="250" cy="30" r="1.4"/><circle cx="290" cy="16" r="1.7"/><circle cx="320" cy="40" r="1.3"/><circle cx="60" cy="56" r="1.2"/><circle cx="236" cy="52" r="1.2"/></g>
+      </svg>
+      <span class="village-tag">Your lodge</span>
+    </a>
+
+    <figure class="hm-note">
+      <figcaption>Today's note</figcaption>
+      <blockquote id="hm-note-words"></blockquote>
+    </figure>
+
+    <section class="hm-next" id="hm-next" aria-live="polite">
+      <p class="hm-eyebrow">Your next ice</p>
+      <p class="hm-what">Looking at your picks…</p>
+    </section>
+
+    <div class="hm-doors">
+      <a class="hm-door hm-door--log" href="/practice">
+        <span class="hm-door-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <b>Log today</b><span>After you skate</span>
+      </a>
+      <a class="hm-door hm-door--jump" href="/jumplab">
+        <span class="hm-door-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span>
+        <b>Jump Lab</b><span>Measure a jump</span>
+      </a>
+    </div>
+
+    <div class="hm-counts" id="hm-counts" aria-label="From your practice log"></div>
+  </main>
+</body>
+</html>

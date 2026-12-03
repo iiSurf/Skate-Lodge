@@ -1,0 +1,63 @@
+/* Home (the redesign, approved by the owner 2026-12-03, design/looks.html). The village takes its colours from the
+   theme: Frost by default, Cabin below. */
+
+:root {
+  --v-sky1: #bfdcfa; --v-sky2: #eef6ff; --v-snow: #ffffff; --v-snow2: #e4eefa; --v-pine: #3f7a8c; --v-pine2: #8db4c7;
+  --v-wall: #f2e7d8; --v-roof: #6c8fb8; --v-glow: #ffd479; --v-ice: #d6ecff; --v-ice2: #a6cdf2; --v-skater: #13284a;
+  --v-tag: rgba(255, 255, 255, 0.78);
+}
+:root[data-theme="cabin"] {
+  --v-sky1: #f4c9a0; --v-sky2: #fbe8d4; --v-snow: #fffdf8; --v-snow2: #f3e6d6; --v-pine: #2e5d48; --v-pine2: #6f9a7f;
+  --v-wall: #a8643a; --v-roof: #6b3a26; --v-glow: #ffcf6b; --v-ice: #d9eef5; --v-ice2: #a9d2df; --v-skater: #3a2a20;
+  --v-tag: rgba(255, 250, 243, 0.82);
+}
+
+main.home { max-width: 560px; gap: 14px; }
+
+/* The village, with its tag. */
+.village { position: relative; display: block; aspect-ratio: 340 / 176; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2)); box-shadow: var(--shadow); color: var(--navy); text-decoration: none; }
+.village svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.village-tag { position: absolute; left: 12px; bottom: 10px; padding: 4px 11px; border-radius: 999px; background: var(--v-tag); font-weight: 800; font-size: 0.82rem; }
+.v-snow { fill: var(--v-snow); } .v-snow2 { fill: var(--v-snow2); } .v-pine { fill: var(--v-pine); } .v-pine2 { fill: var(--v-pine2); }
+.v-wall { fill: var(--v-wall); } .v-roof { fill: var(--v-roof); } .v-glow { fill: var(--v-glow); } .v-skater { fill: var(--v-skater); }
+.v-pond { fill: var(--v-ice); stroke: var(--v-ice2); stroke-width: 3; }
+.v-glint { fill: none; stroke: var(--v-snow); stroke-width: 2; opacity: 0.8; stroke-linecap: round; }
+.v-blade { fill: none; stroke: var(--v-skater); stroke-width: 2; stroke-linecap: round; }
+/* Chimney smoke drifts and the snow twinkles, gently; both stop for Reduce Motion. */
+.v-smoke { animation: v-drift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 100%; }
+.v-flakes circle { animation: v-twinkle 3.6s ease-in-out infinite; }
+.v-flakes circle:nth-child(2n) { animation-delay: 1.2s; } .v-flakes circle:nth-child(3n) { animation-delay: 2.4s; }
+@keyframes v-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -3px); } }
+@keyframes v-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .v-smoke, .v-flakes circle { animation: none !important; } }
+
+/* Today's note. */
+.hm-note { margin: 0; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 12px 16px; box-shadow: var(--shadow); }
+.hm-note figcaption { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.hm-note blockquote { margin: 4px 0 0; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+
+/* Your next ice. */
+.hm-next { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+.hm-eyebrow { grid-column: 1 / -1; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.hm-when { grid-column: 1; font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
+.hm-when--none { font-size: 1.25rem; }
+.hm-what { grid-column: 1; color: var(--mute); }
+.hm-go { grid-column: 2; grid-row: 2 / span 2; border-radius: 999px; }
+
+/* The two big doors. */
+.hm-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hm-door { display: grid; align-content: end; gap: 2px; min-height: 120px; padding: 14px; border-radius: 20px; text-decoration: none; color: var(--navy); }
+.hm-door b { font-size: 1.1rem; }
+.hm-door > span:last-child { font-size: 0.9rem; opacity: 0.8; }
+.hm-door-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.7); margin-bottom: 6px; }
+.hm-door--log { background: var(--blue-soft); color: var(--blue-deep); }
+.hm-door--jump { background: #fde3df; color: #9a3326; }
+:root[data-theme="cabin"] .hm-door--log { background: #2e5d48; color: #fff; }
+:root[data-theme="cabin"] .hm-door--jump { background: #e9b04a; color: #3a2a20; }
+:root[data-theme="cabin"] .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
+
+/* Three small counts. */
+.hm-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hm-count { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px 6px; text-align: center; display: grid; gap: 0; box-shadow: var(--shadow); }
+.hm-count b { font-size: 1.3rem; }
+.hm-count span { font-size: 0.8rem; color: var(--mute); font-weight: 600; }
