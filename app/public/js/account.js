@@ -9,7 +9,7 @@ import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 import { bornFrom, thirteen } from "./account/age.js";
-import { pushSupport, pushState, turnOn, turnOff, ringPush } from "./push.js";
+import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -280,6 +280,7 @@ $("form-reset").addEventListener("submit", async (e) => {
   $("reset-password").value = "";
   if (error) return say("reset-msg", "That didn't work. Ask for a new link and try again.");
   /* Anyone who knew the old password is signed out everywhere else. */
+  await keepOnlyThisPhone();
   await sb.auth.signOut({ scope: "others" });
   say("reset-msg", "Saved. Every other device has been signed out.");
   recovering = false;
@@ -388,16 +389,20 @@ $("form-invite").addEventListener("submit", async (e) => {
 });
 
 $("signout").addEventListener("click", async () => {
+  /* This phone stops getting this account's alerts (the separate review, 2026-12-02). */
+  await turnOff().catch(() => {});
   await sb.auth.signOut({ scope: "local" });
   render();
 });
 $("signout-all").addEventListener("click", async () => {
+  await forgetEverywhere();
   await sb.auth.signOut({ scope: "global" });
   render();
 });
 
 $("signout-clear").addEventListener("click", async () => {
   if (!confirm("Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone are deleted too.")) return;
+  await turnOff().catch(() => {});
   await sb.auth.signOut({ scope: "local" });
   try {
     for (const k of ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1"]) localStorage.removeItem(k);
@@ -439,6 +444,7 @@ $("delete").addEventListener("click", async () => {
   if (verified.error) return say("delete-msg", "That code didn't work. Type the newest one.");
   const { error } = await sb.rpc("delete_my_account");
   if (error) return say("delete-msg", "The account couldn't be deleted. Try again, or ask for help.");
+  await turnOff().catch(() => {});
   await sb.auth.signOut({ scope: "local" });
   try {
     localStorage.removeItem("skatelodge.sync.v1");

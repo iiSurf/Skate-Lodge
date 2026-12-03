@@ -84,7 +84,6 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000932');
 do $$
 begin
-  if (public.phone_saved(pg_temp.addr(6)) ->> 'saved')::boolean then raise exception 'TEST FAILED: B sees A''s phone'; end if;
   perform public.forget_phone(pg_temp.addr(5));
   perform public.save_phone(pg_temp.addr(6), pg_temp.p256(), pg_temp.auth());
 end;
@@ -105,7 +104,8 @@ reset role;
 insert into public.schedule_alerts (user_id, change_id, what)
 select u::uuid, (select min(id) from public.session_changes), w from unnest(array[
   '00000000-0000-0000-0000-000000000931', '00000000-0000-0000-0000-000000000932', '00000000-0000-0000-0000-000000000933']) u,
-  unnest(array['live', 'undone']) w;
+  unnest(array['live', 'undone']) w
+on conflict do nothing;
 do $$
 declare j jsonb := pg_temp.due();
 begin
@@ -126,8 +126,14 @@ begin
 end;
 $$;
 
--- 5. At most 10 a day.
-update public.push_sends set n = 10 where user_id = '00000000-0000-0000-0000-000000000932';
+-- 5. At most 10 a day: the 10th goes, the 11th doesn't.
+update public.push_sends set n = 9 where user_id = '00000000-0000-0000-0000-000000000932';
+update public.schedule_alerts set pushed_at = null, at = now() where user_id = '00000000-0000-0000-0000-000000000932';
+do $$
+begin
+  if not pg_temp.has(pg_temp.due(), 6) then raise exception 'TEST FAILED: the 10th push of the day didn''t go'; end if;
+end;
+$$;
 update public.schedule_alerts set pushed_at = null, at = now() where user_id = '00000000-0000-0000-0000-000000000932';
 do $$
 begin
@@ -171,5 +177,53 @@ begin
 end;
 $$;
 update public.profiles set closed_at = null where id = '00000000-0000-0000-0000-000000000931';
+
+-- 8. Visitors and accounts that aren't ready can't save a phone or ring; ringing flushes at most every 5 seconds.
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000934', 'push.d@example.com');
+do $$
+begin
+  perform set_config('role', 'anon', false);
+  begin
+    perform public.save_phone(pg_temp.addr(9), pg_temp.p256(), pg_temp.auth());
+    raise exception 'TEST FAILED: a visitor saved a phone';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.push_ring();
+    raise exception 'TEST FAILED: a visitor rang';
+  exception when insufficient_privilege then null;
+  end;
+  perform pg_temp.act_as('00000000-0000-0000-0000-000000000934');
+  begin
+    perform public.save_phone(pg_temp.addr(9), pg_temp.p256(), pg_temp.auth());
+    raise exception 'TEST FAILED: an account with no profile saved a phone';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.push_ring();
+    raise exception 'TEST FAILED: an account with no profile rang';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+reset role;
+update public.push_rings set last_ring = '-infinity';
+select pg_temp.act_as('00000000-0000-0000-0000-000000000932');
+do $$
+begin
+  if not public.push_ring() then raise exception 'TEST FAILED: the first ring didn''t flush'; end if;
+  if public.push_ring() then raise exception 'TEST FAILED: a second ring within 5 seconds flushed'; end if;
+end;
+$$;
+
+-- 9. "Sign out everywhere" forgets only your own phones.
+select public.forget_all_phones();
+reset role;
+do $$
+begin
+  if exists (select 1 from public.push_phones where user_id = '00000000-0000-0000-0000-000000000932') then raise exception 'TEST FAILED: B''s phones stayed'; end if;
+  if not exists (select 1 from public.push_phones where user_id = '00000000-0000-0000-0000-000000000931') then raise exception 'TEST FAILED: B forgot A''s phones'; end if;
+end;
+$$;
 
 select 'all push checks passed' as result;

@@ -16,9 +16,13 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find((c) => new URL(c.url).origin === self.location.origin);
     if (open) {
-      await open.focus();
-      if ("navigate" in open) await open.navigate("/");
-      return;
+      try {
+        await open.focus();
+        /* navigate() works only on a window this worker controls; otherwise open the week in a new one. */
+        if ("navigate" in open && (await open.navigate("/"))) return;
+      } catch {
+        /* fall through */
+      }
     }
     await self.clients.openWindow("/");
   })());

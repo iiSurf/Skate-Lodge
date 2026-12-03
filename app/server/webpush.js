@@ -99,7 +99,7 @@ export function httpsPost(url, { headers, body, signal }) {
 export const MESSAGE = JSON.stringify({ kind: "ice" });
 
 /* Sends one push. Returns "sent", "gone" (the push service says this address is over: forget it) or "failed". */
-export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs = 10000 } = {}) {
+export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs = 5000 } = {}) {
   if (!pushAddressOk(phone.endpoint)) return "gone";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

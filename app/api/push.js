@@ -1,20 +1,26 @@
-/* POST /api/push: "a change may have gone live; send what's due." The page that confirmed a change calls it (and the
-   Account page after turning alerts on). It takes nothing from the caller but proof they're signed in: no names, addresses,
-   or words. The database decides what's due (public.push_due in 0020_push.sql: claimed once, one per skater, at most 10 a
-   day, only sessions they picked), and the words on the phone are fixed. So calling it can only send alerts that were
-   already owed, and calling it again sends nothing new. */
+/* POST /api/push: "a change may have gone live; send what's due." The page that confirmed a change calls it, the week
+   calls it on each signed-in visit (so a closed tab doesn't hold alerts back), and the Account page after turning alerts
+   on. It takes nothing from the caller but proof they're signed in: no names, addresses, or words. The database decides
+   what's due (public.push_due in 0020_push.sql: claimed once, one per skater, at most 10 a day, only sessions they
+   picked), and the words on the phone are fixed. So calling it can only send alerts that were already owed, and calling
+   it again sends nothing new. */
 
 import { send } from "../server/http.js";
 import { checkKey } from "../server/store.js";
 import { vapidKeys, sendPush } from "../server/webpush.js";
 
-async function signedIn(env, token) {
-  if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token || "")) return false;
-  const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable"), authorization: `Bearer ${token}` },
+/* Asked with the caller's own sign-in: only a ready account (two-step sign-in, a profile, not closed) may ring, and the
+   database lets a flush through at most once every 5 seconds, whoever rings (public.push_ring, 0020). */
+async function mayRing(env, token) {
+  if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token || "")) return "no";
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/push_ring`, {
+    method: "POST",
+    headers: { apikey: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable"), authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: "{}",
     signal: AbortSignal.timeout(5000),
   });
-  return r.ok;
+  if (!r.ok) return "no";
+  return (await r.json()) === true ? "go" : "wait";
 }
 
 async function rpc(env, name, body) {
@@ -35,15 +41,20 @@ export async function flush(env = process.env, opts = {}) {
   if (!keys) return { sent: 0, off: true };
   const phones = await rpc(env, "push_due");
   if (!Array.isArray(phones) || !phones.length) return { sent: 0 };
-  let sent = 0;
+  let sent = 0, gone = 0, failed = 0;
   /* Ten at a time, so a slow push service can't hold up the rest for long. */
   for (let i = 0; i < phones.length; i += 10) {
     const results = await Promise.all(phones.slice(i, i + 10).map((p) => sendPush(p, keys, opts)));
     for (const [j, r] of results.entries()) {
       if (r === "sent") sent++;
-      else if (r === "gone") await rpc(env, "forget_dead_phone", { p_endpoint: phones[i + j].endpoint }).catch(() => {});
+      else if (r === "gone") {
+        gone++;
+        await rpc(env, "forget_dead_phone", { p_endpoint: phones[i + j].endpoint }).catch(() => {});
+      } else failed++;
     }
   }
+  /* Counts only: never an address, a key or who. */
+  console.log(`push: ${phones.length} phones, ${sent} sent, ${gone} gone, ${failed} failed`);
   return { sent };
 }
 
@@ -53,11 +64,13 @@ export default async function handler(req, res) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return send(res, 200, { ok: true });
   try {
     const token = String(req.headers.authorization || "").replace(/^Bearer /, "");
-    if (!(await signedIn(env, token))) return send(res, 401, { error: "Sign in first." });
-    await flush(env);
+    const may = await mayRing(env, token);
+    if (may === "no") return send(res, 401, { error: "Sign in first." });
+    if (may === "go") await flush(env);
     /* The answer says nothing about who was sent what. */
     return send(res, 200, { ok: true }, { "cache-control": "no-store" });
-  } catch {
+  } catch (err) {
+    console.log(`push: stopped (${err && err.name ? err.name : "error"}: ${String((err && err.message) || "").slice(0, 80)})`);
     return send(res, 200, { ok: true }, { "cache-control": "no-store" });
   }
 }

@@ -120,9 +120,93 @@ begin
 end;
 $$;
 
+-- Every phone of mine, forgotten: before "sign out everywhere", and when an account closes.
+create function public.forget_all_phones()
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in first.' using errcode = '42501';
+  end if;
+  delete from public.push_phones where user_id = auth.uid();
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- /api/push asks this with the caller's own sign-in: only a ready account (two-step sign-in, a profile, not closed) may ring,
+-- and the server flushes at most once every 5 seconds whoever rings. True when it's time to flush.
+create table public.push_rings (
+  id boolean primary key default true check (id),
+  last_ring timestamptz not null default '-infinity'
+);
+insert into public.push_rings default values;
+alter table public.push_rings enable row level security;
+revoke all on table public.push_rings from public, anon, authenticated;
+
+create function public.push_ring()
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  went boolean;
+begin
+  perform public.ready_or_stop();
+  update public.push_rings set last_ring = now() where id and last_ring < now() - interval '5 seconds' returning true into went;
+  return coalesce(went, false);
+end;
+$$;
+
+-- The one who undid a change hears nothing about their own undo (the separate review, 2026-12-02), as apply_change already
+-- leaves out the author and the confirmer. Otherwise as in 0018.
+create or replace function public.revert_change(p_id bigint, p_status text, p_by uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  c public.session_changes;
+begin
+  select * into c from public.session_changes where id = p_id for update;
+  perform 1 from public.shared_sessions where id = c.session_id for update;
+  -- Anything waiting on this session was suggested against the version being undone: turn it down.
+  update public.session_changes set status = 'declined', ended_at = now() where session_id = c.session_id and status = 'waiting';
+  if c.action = 'add' then
+    update public.shared_sessions set removed = true where id = c.session_id;
+  else
+    update public.shared_sessions set kind = c.before ->> 'kind', day = (c.before ->> 'day')::date,
+      start_time = (c.before ->> 'start')::time, end_time = (c.before ->> 'end')::time,
+      price_cents = (c.before ->> 'price')::integer, note = c.before ->> 'note', cancelled = (c.before ->> 'cancelled')::boolean
+    where id = c.session_id;
+  end if;
+  update public.session_changes set status = p_status, ended_at = now(), ended_by = p_by where id = p_id;
+  -- Nothing earned for a change undone as wrong (a token already spent stays spent).
+  if p_status = 'wrong' then
+    delete from public.fresh_ice_earned e where e.change_id = p_id;
+  end if;
+  insert into public.schedule_alerts (user_id, change_id, what)
+  select k.user_id, p_id, 'undone' from public.shared_picks k where k.session_id = c.session_id
+    and k.user_id is distinct from p_by
+  on conflict do nothing;
+end;
+$$;
+revoke execute on function public.revert_change(bigint, text, uuid) from public, anon, authenticated;
+
 -- ---------- what the server may do (its secret key only) ----------
 
--- Claims every alert not yet sent and returns the phones to push, one push per skater (the words are fixed, so one says it
+-- At most once, never twice: an alert is marked sent when it's claimed, before the push goes out, so a push service that
+-- fails or a server that stops loses that one push (the bell still has it) rather than ever buzzing a phone twice. The
+-- separate review (2026-12-02) asked for "after"; at most once was kept on purpose, and every signed-in visit to the week
+-- rings too, so a closed tab doesn't hold alerts back for long.
+-- Claims up to 100 alerts not yet sent and returns the phones to push, one push per skater (the words are fixed, so one says it
 -- all), at most 10 a day per skater. Claimed alerts are marked sent even when nothing goes out (switch off, the cap, no
 -- phone, older than a day), so nothing piles up and floods a phone later. Two callers at once never claim the same alert.
 create function public.push_due()
@@ -138,7 +222,7 @@ declare
   out jsonb;
 begin
   with due as (
-    select a.id from public.schedule_alerts a where a.pushed_at is null order by a.id limit 500 for update skip locked
+    select a.id from public.schedule_alerts a where a.pushed_at is null order by a.id limit 100 for update skip locked
   ), marked as (
     update public.schedule_alerts a set pushed_at = now() from due where a.id = due.id
     returning a.user_id, a.at
@@ -175,6 +259,8 @@ as $$
 $$;
 
 revoke execute on function public.push_on(), public.push_address_ok(text), public.push_due(), public.forget_dead_phone(text),
-  public.save_phone(text, text, text), public.forget_phone(text), public.phone_saved(text) from public, anon, authenticated;
-grant execute on function public.save_phone(text, text, text), public.forget_phone(text), public.phone_saved(text) to authenticated;
+  public.save_phone(text, text, text), public.forget_phone(text), public.phone_saved(text), public.forget_all_phones(),
+  public.push_ring() from public, anon, authenticated;
+grant execute on function public.save_phone(text, text, text), public.forget_phone(text), public.phone_saved(text),
+  public.forget_all_phones(), public.push_ring() to authenticated;
 grant execute on function public.push_due(), public.forget_dead_phone(text) to service_role;

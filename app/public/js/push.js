@@ -29,6 +29,12 @@ async function subscription() {
   return reg ? reg.pushManager.getSubscription() : null;
 }
 
+/* The server key a subscription was made with. New keys (tools/vapid-keys.mjs --replace) mean the phone must subscribe again. */
+function madeWith(sub) {
+  const k = sub && sub.options && sub.options.applicationServerKey;
+  return k ? unpad(btoa(String.fromCharCode(...new Uint8Array(k)))) : null;
+}
+
 /* { on: switch on server-side, saved: this phone is saved for me, key: alerts set up on this server } */
 export async function pushState() {
   const sb = await getClient();
@@ -41,7 +47,9 @@ export async function pushState() {
   }
   const { data, error } = await sb.rpc("phone_saved", { p_endpoint: sub.endpoint });
   if (error || !data) return { on: false, saved: false, key: true };
-  return { on: data.on === true, saved: data.saved === true, key: true };
+  /* Made with keys the server no longer uses: it can't reach this phone, so the switch shows off until it's turned on again. */
+  const current = madeWith(sub) === null || madeWith(sub) === key;
+  return { on: data.on === true, saved: data.saved === true && current, key: true };
 }
 
 /* Called from the switch's tap: the phone asks for permission here, never on its own. */
@@ -54,6 +62,11 @@ export async function turnOn() {
   const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
   await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
+  if (sub && madeWith(sub) !== null && madeWith(sub) !== key) {
+    await sb.rpc("forget_phone", { p_endpoint: sub.endpoint });
+    await sub.unsubscribe().catch(() => {});
+    sub = null;
+  }
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const j = sub.toJSON();
   const { data, error } = await sb.rpc("save_phone", { p_endpoint: sub.endpoint, p_p256dh: unpad(j.keys && j.keys.p256dh), p_auth: unpad(j.keys && j.keys.auth) });
@@ -67,12 +80,41 @@ export async function turnOn() {
 
 export async function turnOff() {
   const sb = await getClient();
-  const sub = await subscription().catch(() => null);
+  const sub = "serviceWorker" in navigator ? await subscription().catch(() => null) : null;
   if (sub) {
     if (sb) await sb.rpc("forget_phone", { p_endpoint: sub.endpoint });
     await sub.unsubscribe().catch(() => {});
   }
   return { ok: true };
+}
+
+/* Before signing out everywhere: every phone of this account forgotten, and this one unsubscribed. */
+export async function forgetEverywhere() {
+  try {
+    const sb = await getClient();
+    if (sb) await sb.rpc("forget_all_phones");
+    const sub = "serviceWorker" in navigator ? await subscription() : null;
+    if (sub) await sub.unsubscribe();
+  } catch {
+    /* Signing out goes ahead regardless. */
+  }
+}
+
+/* After a new password signs every other device out: their phones are forgotten, and this one is kept if it was on. */
+export async function keepOnlyThisPhone() {
+  try {
+    const sb = await getClient();
+    if (!sb) return;
+    const sub = "serviceWorker" in navigator ? await subscription() : null;
+    const { data } = sub ? await sb.rpc("phone_saved", { p_endpoint: sub.endpoint }) : { data: null };
+    await sb.rpc("forget_all_phones");
+    if (sub && data && data.saved) {
+      const j = sub.toJSON();
+      await sb.rpc("save_phone", { p_endpoint: sub.endpoint, p_p256dh: unpad(j.keys && j.keys.p256dh), p_auth: unpad(j.keys && j.keys.auth) });
+    }
+  } catch {
+    /* The password is saved regardless. */
+  }
 }
 
 /* After a change goes live: ask the server to send what's due. Says nothing, waits for nothing, and fails quietly. */

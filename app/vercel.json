@@ -3,6 +3,9 @@
   "framework": null,
   "outputDirectory": "public",
   "cleanUrls": true,
+  "functions": {
+    "api/push.js": { "maxDuration": 30 }
+  },
   "trailingSlash": false,
   "headers": [
     {

@@ -133,6 +133,8 @@ async function load() {
     [state.shared, state.ice] = await extra;
     state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
     await moveUp();
+    /* Signed in: ask the server to send any alerts that are due, in case the tab that made a change closed first. */
+    if (state.ice) ringPush();
   } catch {
     state.data = null;
     state.error = "Schedules could not be loaded. Check your connection and try again.";

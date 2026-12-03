@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { encrypt, pushAddressOk, vapidKeys, newVapidKeys, vapidToken, sendPush, fromB64u } from "../server/webpush.js";
-import { flush } from "../api/push.js";
+import handler, { flush } from "../api/push.js";
 import { accountsConfig } from "../api/config.js";
 
 const APPLE = "https://web.push.apple.com/QGuQyavXutnMH6bTMkMHnmx9mxOg9DsMnXz9W3y6dBXAJ3tXNg6cMUM8V_0mJhD7SIMZM6GwBmAhcY3lEnH8";
@@ -45,11 +45,14 @@ test("only the known push services' https addresses are ever used", () => {
   ]) assert.ok(!pushAddressOk(bad), String(bad));
 });
 
-test("the database and the server allow the same push services", () => {
+test("the database and the server allow the same push addresses, rule for rule", () => {
   const sql = readFileSync(new URL("../supabase/migrations/0020_push.sql", import.meta.url), "utf8");
   const js = readFileSync(new URL("../server/webpush.js", import.meta.url), "utf8");
-  const hosts = (t) => t.match(/\((web\\\.push\\\.apple\\\.com\|[^)]+)\)/)[1];
-  assert.equal(hosts(sql), hosts(js));
+  const sqlRule = sql.match(/p ~ '(\^https:[^']+)'/)[1];
+  const jsRule = js.match(/const PUSH_HOST = \/(.+)\/;/)[1].replace(/\\\//g, "/");
+  assert.equal(jsRule, sqlRule);
+  assert.match(sql, /char_length\(p\) between 30 and 600/);
+  assert.match(js, /endpoint\.length < 30 \|\| endpoint\.length > 600/);
 });
 
 test("the VAPID token is signed by our key, for that push service only, for at most a day", () => {
@@ -141,4 +144,50 @@ test("the page gets the public push key only when the pair is right", () => {
   assert.equal(accountsConfig(base).pushKey, undefined);
   assert.equal(accountsConfig({ ...base, VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: newVapidKeys().privateKey }).pushKey, undefined);
   assert.ok(!JSON.stringify(accountsConfig({ ...base, VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey })).includes(pair.privateKey));
+});
+
+/* A request and response just big enough for the handler. */
+function call(headers = {}, body = "") {
+  return new Promise((resolve) => {
+    const res = { headers: {}, statusCode: 0, setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, writeHead(code, h) { this.statusCode = code; Object.assign(this.headers, h || {}); },
+      end(b) { resolve({ status: this.statusCode, body: b ? JSON.parse(b) : null }); } };
+    handler({ method: "POST", headers, body, url: "/api/push" }, res);
+  });
+}
+
+test("/api/push: only a ready account rings, a flush runs at most when the database says so, and the caller chooses nothing", async () => {
+  const saved = { ...process.env };
+  Object.assign(process.env, { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x", SUPABASE_SECRET_KEY: "sb_secret_x",
+    VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey });
+  const real = globalThis.fetch;
+  let ring = 200, ringAnswer = true;
+  const calls = [];
+  globalThis.fetch = async (url, o) => {
+    calls.push({ url: String(url), auth: o.headers.authorization, body: o.body });
+    if (String(url).endsWith("/push_ring")) return new Response(JSON.stringify(ringAnswer), { status: ring });
+    return new Response("[]", { status: 200 });
+  };
+  try {
+    assert.equal((await call({})).status, 401, "no sign-in");
+    assert.equal((await call({ authorization: "Bearer not-a-token" })).status, 401, "not a token");
+    assert.equal(calls.length, 0, "nothing asked without a token of the right shape");
+    ring = 401;
+    assert.equal((await call({ authorization: "Bearer a.b.c" })).status, 401, "the database said not ready");
+    ring = 200;
+    calls.length = 0;
+    const r = await call({ authorization: "Bearer a.b.c" }, JSON.stringify({ endpoint: "https://evil.example.com/x", words: "hi", user: "someone" }));
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body, { ok: true });
+    assert.ok(calls.some((c) => c.url.endsWith("/push_due")), "a flush ran");
+    assert.ok(calls.every((c) => !String(c.body || "").includes("evil") && !String(c.body || "").includes("someone")), "nothing from the request went anywhere");
+    assert.equal(calls.find((c) => c.url.endsWith("/push_ring")).auth, "Bearer a.b.c", "asked with the caller's own sign-in");
+    ringAnswer = false;
+    calls.length = 0;
+    await call({ authorization: "Bearer a.b.c" });
+    assert.ok(!calls.some((c) => c.url.endsWith("/push_due")), "no flush when the database says wait");
+  } finally {
+    globalThis.fetch = real;
+    for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+    Object.assign(process.env, saved);
+  }
 });
