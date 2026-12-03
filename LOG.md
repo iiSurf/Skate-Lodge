@@ -2640,3 +2640,18 @@ Nothing is built yet. It waits for the owner's yes on this drawing.
   - whether Safari's own toolbar moving at the same time looks busy.
 - Jump Lab's working strip above the shorter bar. It only shows while a clip is being measured.
 - The "less see-through" setting.
+
+## 2026-12-03: the full bar back to its earlier size
+
+**Decided (the owner):** "since we have a shrinking menu bar, we can make the menu bar the size it was before it shrinks". This is recorded in ROADMAP.
+
+**Changed:** in `css/frame.css`, the full bar is back to the size it was before the redesign. It's 66 points tall, up to 520 wide, 10 points from the bottom of the screen, with names at 0.72rem and 23-point icons. It's still glass, with the page you're on in its own colour, and there's still no pill. The shrunk bar is unchanged at 232 by 42, with its icons a little smaller. The page's bottom padding and Jump Lab's working strip are back where they were.
+
+**Checked:**
+- `npm test`: 203 pass.
+- In the local browser at 375×812:
+  - the full bar measured 66 points tall, 351 wide and 10 from the bottom, with Practice in its own red;
+  - after scrolling down, the bar shrank to 232 by 42.
+- No errors in the console.
+
+**Not checked:** on the owner's iPhone.

@@ -45,11 +45,11 @@
 /* ---------- Line icons ---------- */
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
-/* ---------- The bottom bar: slim glass, your four plus "All" (the owner, 2026-12-03, design/bar-quiet.html) ----------
-   Only the page you're on changes: its icon and name turn that page's own colour. While you scroll down a page the bar
+/* ---------- The bottom bar: glass, your four plus "All" (the owner, 2026-12-03, design/bar-quiet.html) ----------
+   Full size is the size it was before the redesign, since it shrinks while you scroll. Only the page you're on changes: its icon and name turn that page's own colour. While you scroll down a page the bar
    shrinks to its icons; it's full size at the top, when you scroll back up, when you tap it, and on the page you go to. */
-.tabbar { position: fixed; z-index: 30; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(480px, calc(100% - 32px));
-  display: flex; padding: 5px 4px 4px; border-radius: 24px;
+.tabbar { position: fixed; z-index: 30; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(520px, calc(100% - 24px));
+  display: flex; padding: 7px 4px; border-radius: 28px;
   background: var(--card);
   background: linear-gradient(180deg, var(--bar-glass), var(--bar-glass-2));
   -webkit-backdrop-filter: blur(20px) saturate(1.9); backdrop-filter: blur(20px) saturate(1.9);
@@ -57,9 +57,9 @@
   transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabbar { background: var(--card); } }
 @media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.tab { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 1px; padding: 0; border: 0; background: none; color: var(--bar-mute); font: 800 0.68rem/1.2 var(--font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tab-pill { width: 40px; height: 26px; display: grid; place-items: center; transition: width 0.3s, height 0.3s; }
-.tab-pill .ic { width: 22px; height: 22px; }
+.tab { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 2px 0; border: 0; background: none; color: var(--bar-mute); font: 800 0.72rem/1.2 var(--font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tab-pill { width: 52px; height: 32px; display: grid; place-items: center; transition: width 0.3s, height 0.3s; }
+.tab-pill .ic { width: 23px; height: 23px; transition: width 0.3s, height 0.3s; }
 .tab-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; max-height: 1.2em; transition: max-height 0.25s, opacity 0.2s; }
 /* The page you're on, in its own colour (a darker shade, so the name is easy to read). */
 .tab[aria-current="page"] { color: var(--c-ink); }
@@ -71,9 +71,10 @@
 .tabbar.is-small { width: min(232px, calc(100% - 32px)); padding: 6px; }
 .tabbar.is-small .tab-name { max-height: 0; opacity: 0; }
 .tabbar.is-small .tab-pill { width: 34px; height: 24px; }
-body.has-tabbar { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.tabbar.is-small .tab-pill .ic { width: 21px; height: 21px; }
+body.has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 /* Jump Lab's working strip sits just above the bar. */
-body.has-tabbar .status { bottom: calc(66px + env(safe-area-inset-bottom)); }
+body.has-tabbar .status { bottom: calc(76px + env(safe-area-inset-bottom)); }
 body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
 
 /* ---------- The "All" sheet: liquid glass, a glass card for each group, jelly candy icons ----------
@@ -164,7 +165,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   dialog.all-sheet[open] .all-in { animation: none !important; }
-  .tabbar, .tab-pill, .tab-name, .all-ic { transition: none; }
+  .tabbar, .tab-pill, .tab-pill .ic, .tab-name, .all-ic { transition: none; }
   .all-tile:active .all-ic { transform: none; }
 }
 @media (min-width: 760px) {
