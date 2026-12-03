@@ -1981,3 +1981,17 @@ Not fixed (low): change ids are numbers in order, and the errors differ by statu
 - counts on the page, which need 3 other counting skaters;
 - the real project (`0017` and `0018` are not pasted there yet);
 - push alerts (later).
+
+## 2026-12-02: phase 5 live
+
+**Done.** The owner pasted `0017_ice_moves.sql`, `0018_ice_fixes.sql` and `checks/ready.sql` into the real project (uxcgjmhikbxxaavltifj) and reported every readiness row true, rows 18 to 20 included. With the owner's OK, `phase-5` was fast-forwarded into `main` (9bd076e) and pushed. Vercel deployed it within about 20 seconds.
+
+**Checked from outside, signed out, on https://skate-lodge.vercel.app:**
+- the new footer is there, and `js/shared.js` and `/api/week` answer 200;
+- the page's database is the real project;
+- `shared_week` answers (0 rows, since nobody has suggested anything yet);
+- `forget_old_picks` is refused to a visitor (42501, which shows in the console as a 401).
+
+The week still says "No schedules have been read yet", as it did when phase 4 went live. That is not new.
+
+**Not verified on the live site:** signed in, suggesting and confirming. That needs two real accounts with stamps, and only made-up test accounts were used (on the testing project). Push alerts come later.
