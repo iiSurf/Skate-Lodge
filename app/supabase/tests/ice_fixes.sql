@@ -8,6 +8,9 @@ begin
 end;
 $$;
 create function pg_temp.d(n integer) returns date language sql as $$ select (now() at time zone 'America/Los_Angeles')::date + n $$;
+-- The session under test, as the week shows it (day 3 also holds ice.sql's sessions).
+create function pg_temp.it() returns jsonb language sql as $$
+  select x from jsonb_array_elements(public.shared_week(pg_temp.d(3), pg_temp.d(3))) x where x ->> 'id' = current_setting('t.sid') $$;
 
 reset role;
 update public.kill_switches set enabled = true where name = 'signups';
@@ -120,7 +123,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-000000000915');
 do $$
 declare i jsonb;
 begin
-  if public.shared_week(pg_temp.d(3), pg_temp.d(3)) -> 0 ->> 'start' <> '18:00' then raise exception 'TEST FAILED: the undo'; end if;
+  if pg_temp.it() ->> 'start' <> '18:00' then raise exception 'TEST FAILED: the undo'; end if;
   -- 4. "Back as it was" says the time it went back to.
   select x into i from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'key' = 'ice:undone:' || current_setting('t.x');
   if i is null or position(current_setting('t.back') in i ->> 'detail') = 0 then raise exception 'TEST FAILED: the undo alert said %, not %', i, current_setting('t.back'); end if;
@@ -156,7 +159,7 @@ from public.shared_sessions s where s.id = current_setting('t.sid')::uuid;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000915');
 do $$
 begin
-  if (public.shared_week(pg_temp.d(3), pg_temp.d(3)) -> 0 ->> 'waiting')::boolean then raise exception 'TEST FAILED: a 4-day-old suggestion still says "may have changed"'; end if;
+  if (pg_temp.it() ->> 'waiting')::boolean then raise exception 'TEST FAILED: a 4-day-old suggestion still says "may have changed"'; end if;
 end;
 $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000911');
