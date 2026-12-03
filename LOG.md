@@ -2044,3 +2044,19 @@ Account's "Count me" switch is greyed out under 18, with "Counting starts at 18.
 **Order matters:** the Account page reads `may_count`. If the page went live before 0019, everyone's switch would be greyed out. So 0019 is pasted first, then `phase-5` is merged.
 
 **Not verified:** the greyed-out switch on a phone (the test accounts are adults).
+
+## 2026-12-02: 0019 live
+
+**Done.** The owner pasted `0019_stamp_strength.sql` and the readiness check into the testing project and then the real one, and reported all 22 rows true in the real project. With the owner's OK, `phase-5` was fast-forwarded into `main` (ae29f78) and pushed. Vercel deployed it within about 30 seconds.
+
+**Checked:**
+- **Testing project**, as the test account Bo:
+  - `my_ice` lists Bo's day-old Kent stamp under `soon` and not under `rinks`, so it can't change schedules yet;
+  - `may_count` is true for an adult.
+- **Live site**, signed out:
+  - the page uses the real project, and the week loads;
+  - `stamp_counts` and `set_count_me` are refused to a visitor (42501);
+  - the trigger function isn't reachable at all (PGRST202);
+  - `shared_week` answers.
+
+**Not verified:** signed in on the live site; the greyed-out switch for 13 to 17 on a phone.
