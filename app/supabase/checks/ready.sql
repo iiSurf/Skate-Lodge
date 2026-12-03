@@ -90,6 +90,8 @@ select what, coalesce(ok, false) as ok from (values
     and to_regprocedure('public.forget_old_picks()') is not null
     and pg_temp.n($q$select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'session_changes' and column_name = 'ended_by'$q$) = 1
     and pg_temp.n($q$select count(*) where not has_function_privilege('authenticated', 'public.forget_old_picks()', 'execute')
-      and not has_function_privilege('authenticated', 'public.revert_change(bigint,text,uuid)', 'execute')$q$) = 1)
+      and not has_function_privilege('authenticated', 'public.revert_change(bigint,text,uuid)', 'execute')$q$) = 1),
+  (20, 'Scheduled: picks of past sessions forgotten, once a day',
+    pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-picks'' and active') = 1)
 ) as t(n, what, ok)
 order by n;

@@ -1915,3 +1915,46 @@ This touches sharing where people skate (counts, picks), so it gets a separate r
 A drawing for the owner's yes, before any page is built: suggest a change, confirm, "may have changed", the alert in the bell, the token on Trophies, and the count. The database part (`0017`) and its checks can start alongside, since they show nothing.
 
 Phase 5 drawn (`design/ice-moves.html`), four phone screens with made-up rinks and numbers: the week (a change confirmed by 2 skaters with where it came from and a count; one waiting with "May have changed" and "Is this right?" for the skaters who picked it); suggest a change (Moved or Cancelled, the day, times from a list, a reason from a short list, and the rule that someone else confirms it and no name is shown); the alert in the bell (moved, cancelled, the helper's "reached 5 skaters" and token, the Rink Keeper badge); and Fresh Ice tokens on Trophies with "use one on a day", plus "count me" (off at first). Waiting on the owner's yes, and on the numbers under Suggested.
+
+## 2026-12-02: phase 5 built, and its security review
+
+**Database.** CI found three problems in the first push of `0017`, all fixed: a CASE inside an IF needed brackets; `game.sql` counted 24 badges (27 now, with Rink Keeper); and `ice.sql` used a username `friends.sql` already had. CI is green with `0017` and `ice.sql`.
+
+**Page side, from the approved drawing.**
+- **Rink schedules:** sessions from skaters appear beside the calendars' ones, tagged "From skaters". Each shows:
+  - where its last change came from ("Moved from 6–7 PM · confirmed by 2 skaters", never who);
+  - "May have changed" while a suggestion waits;
+  - "Is this right?" (Yes, confirm / This is wrong / Not sure) for those who may confirm, and a plain notice for pickers without the stamp;
+  - "Suggest a change", "Last change is wrong" (a coach sees "Put it back"), and "+ Add a session";
+  - the count.
+- **The suggest sheet:** choices only. Moved or Cancelled, day buttons up to 5 weeks, start and end from a 15-minute list, an optional reason, and the rule "Your name is never shown".
+- **Picks:** signed in, picks of these sessions go to the account (`pick_shared`), and phone picks move up once. With no account they stay on the phone.
+- **The rest:**
+  - the bell has icons for a changed session (clock), a cancelled one (cross) and your change going live (snowflake);
+  - Rink Keeper badges have their own art;
+  - Trophies has the Fresh Ice card (tokens, "Use one on" a day);
+  - Account has a "Sharing" section with "Count me on sessions I pick", off at first.
+- **Fix found while building:** `index.html` loaded `week.js` before the Supabase library, which would have left the week signed out. The library now loads first.
+- **Tests:** `shared.js` holds the page logic, with `tests/shared.test.js`. The badge test reads `0017`'s list. 160 pass.
+
+**Separate security review (a fresh reviewer, read-only).** It found one must-fix and ten should-fixes. All the fixes are in `0018_ice_fixes.sql`, so the `0017` paste stays valid:
+- **Must fix:** "It reached N skaters" counted every picker, with no floor and no opt-in, so a coach could learn that exactly one skater (maybe a teen) had picked a session. It now counts only skaters with "count me" on, and shows a number only from 3.
+- **Counts:** they leave out the skater asking (3 others are needed), and cover only today to 6 weeks ahead. Picks of past sessions are forgotten on every pick and daily by the scheduler.
+- **Undo:** a suggestion goes live only if the session is still as it was when suggested, and an undo turns down whatever was waiting on that session. Before this, an undone time could come back. "Back as it was" now gives the time it went back to.
+- **Records:** turning a suggestion down is recorded and counts toward the 10 a day. Who undid a change is kept (`ended_by`, SECURITY.md section 11).
+- **Limits:** recorded under Suggested in ROADMAP.
+- **Rink Keeper:** counts only changes someone else confirmed.
+- **The rest:** reports follow the off switch, and rows are locked before "only the latest change" is checked.
+- **Tests:** `supabase/tests/ice_fixes.sql` checks each fix, and readiness rows 19 and 20 were added. `ice.sql` was adjusted where the new pair limit and the rink limit changed who confirms.
+
+**Left for the owner (ROADMAP, Open questions):**
+- how hard a stamp should be to get before it counts for schedule changes;
+- whether a coach's powers should be limited to rinks where they hold a stamp;
+- whether skaters of 13 to 17 should be counted at all.
+
+Not fixed (low): change ids are numbers in order, and the errors differ by status, so anyone signed in can learn a change's status (nothing about people). The inbox shows the latest 50 items, so many schedule alerts can push older ones out.
+
+**Not verified yet:**
+- anything with real data: the testing project needs `0017` and `0018`;
+- the page on the simulator;
+- push alerts (later).

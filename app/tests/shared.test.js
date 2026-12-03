@@ -70,6 +70,8 @@ test("counts show only from 3", () => {
   assert.equal(countWords(2), "");
   assert.equal(countWords(undefined), "");
   assert.equal(countWords(5), "5 skaters picked this");
+  assert.equal(countWords(3, true), "You and 3 others picked this");
+  assert.equal(countWords(2, true), "");
 });
 
 test("shared picks have keys of their own", () => {

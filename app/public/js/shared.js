@@ -92,5 +92,6 @@ export function problemWith(f, today) {
   return "";
 }
 
-/* "5 skaters picked this": counts come from the server only at 3 or more, and the page never shows fewer. */
-export const countWords = (n) => (Number.isInteger(n) && n >= 3 ? `${n} skaters picked this` : "");
+/* "5 skaters picked this": the server counts only others who turned "count me" on, only from 3 (0018), and never the
+   skater asking; the page never shows fewer than 3 either. On your own pick it says "You and 3 others". */
+export const countWords = (n, mine = false) => (Number.isInteger(n) && n >= 3 ? (mine ? `You and ${n} others picked this` : `${n} skaters picked this`) : "");

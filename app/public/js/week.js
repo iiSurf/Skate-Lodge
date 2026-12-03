@@ -199,7 +199,7 @@ function sharedCard(s, ctx) {
   const w = ctx.waitingOf.get(s.shared);
   const recent = state.ice && state.ice.recent ? state.ice.recent[s.shared] : null;
   const line = changeLine(s);
-  const count = countWords(state.ice && state.ice.counts ? state.ice.counts[s.shared] : null);
+  const count = countWords(state.ice && state.ice.counts ? state.ice.counts[s.shared] : null, pick);
   const may = mayAt(s.rinkId) && !over;
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""} ${s.cancelled ? "is-cancelled" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
