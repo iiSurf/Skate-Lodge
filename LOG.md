@@ -2300,3 +2300,5 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 - The curved words' font is our closest match, not the team's own font, which isn't known.
 - The words depend on Avenir Next being installed. It is on iPhones and Macs, from memory. The app's icon files would be made as pictures, so that won't matter there.
 - Nothing is built.
+
+**Later the same day:** the owner approved the vector logo ("Yes, it's right").

@@ -339,7 +339,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A Seattle theme (the owner, 2026-12-03): sea mint, evergreen, and the green-blue of plankton in salt water.
 - [ ] The app icon (the owner, 2026-12-03): the lodge and the S traced on the ice combined into one mark, keeping the dot beside the S. The roof-and-trace and plain-skate ideas are dropped.
 - [ ] App icon choices (the owner, 2026-12-03, from `design/icons.html`): keep working on 1 (the roof is the S's top), 6 (with the circle made the shape of an ice rink), 7 (chimney smoke curls into the S: homey and cozy) and 8 (a bold S with snow on top). Each comes in the Night ice and Seattle colourways (purple and cream belong to the UWFS icon only, the owner, 2026-12-03).
-- [ ] The UW Figure Skating (UWFS) logo is one of the app icon choices. The owner says they have full rights to use it (2026-12-03). The original is `design/uwfs-logo.jpeg`, from the owner's `resources/` folder. It is used as the vector redrawing `design/uwfs-logo.svg`, so it stays sharp (the owner asked, 2026-12-03).
+- [ ] The UW Figure Skating (UWFS) logo is one of the app icon choices. The owner says they have full rights to use it (2026-12-03). The original is `design/uwfs-logo.jpeg`, from the owner's `resources/` folder. It is used as the vector redrawing `design/uwfs-logo.svg`, so it stays sharp (the owner asked, 2026-12-03, and approved the redrawing the same day).
 - [ ] Animation wherever it helps, including the small things.
 - [ ] The passport moves slightly as the phone tilts.
 - [ ] A stamp is animated being added to the passport. It does not just appear.
