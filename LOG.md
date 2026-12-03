@@ -1913,3 +1913,5 @@ This touches sharing where people skate (counts, picks), so it gets a separate r
 ### Next
 
 A drawing for the owner's yes, before any page is built: suggest a change, confirm, "may have changed", the alert in the bell, the token on Trophies, and the count. The database part (`0017`) and its checks can start alongside, since they show nothing.
+
+Phase 5 drawn (`design/ice-moves.html`), four phone screens with made-up rinks and numbers: the week (a change confirmed by 2 skaters with where it came from and a count; one waiting with "May have changed" and "Is this right?" for the skaters who picked it); suggest a change (Moved or Cancelled, the day, times from a list, a reason from a short list, and the rule that someone else confirms it and no name is shown); the alert in the bell (moved, cancelled, the helper's "reached 5 skaters" and token, the Rink Keeper badge); and Fresh Ice tokens on Trophies with "use one on a day", plus "count me" (off at first). Waiting on the owner's yes, and on the numbers under Suggested.

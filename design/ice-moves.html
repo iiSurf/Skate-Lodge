@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sneak peek: when the ice moves</title>
+<!-- A drawing for the owner's yes (phase 5, 2026-12-02). Not the app: every rink, time and number here is made up. -->
+<link rel="stylesheet" href="../app/public/css/fonts.css">
+<link rel="stylesheet" href="../app/public/css/app.css">
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  body { background: #e6edf4; }
+  .intro { max-width: 1560px; margin: 0 auto; padding: 26px 20px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; }
+  .intro p { margin: 0; color: var(--navy-2); font-size: 15px; max-width: 90ch; }
+  .row { max-width: 1560px; margin: 0 auto; padding: 18px 20px 30px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .shot { width: 360px; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; line-height: 1.4; }
+  .phone { width: 360px; height: 780px; border-radius: 40px; background: var(--floor); border: 10px solid #1b2433; overflow: hidden; position: relative; font-size: 16px; }
+  .top { background: var(--navy); color: #fff; padding: 20px 16px 14px; }
+  .top small { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #c8d6e6; }
+  .top h2 { margin: 6px 0 0; font-size: 22px; color: #fff; }
+  .bell { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.12); display: grid; place-items: center; position: relative; }
+  .bell b { position: absolute; top: -5px; right: -5px; background: var(--red); color: #fff; font-size: 11px; border-radius: 99px; min-width: 18px; height: 18px; display: grid; place-items: center; letter-spacing: 0; }
+  .pad { padding: 12px; display: grid; gap: 10px; }
+  .dayh { font-size: 1.1rem; font-weight: 800; margin: 4px 2px 0; }
+  .sess { --rk: #2a7fc1; }
+  .sess.teal { --rk: #127a73; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 800; border-radius: 99px; padding: 2px 9px; }
+  .tag.people { background: var(--blue-soft); color: var(--blue-deep); }
+  .tag.maybe { background: var(--gold-soft); color: var(--gold-text); border: 1.5px dashed var(--gold-fill); }
+  .count { color: var(--navy-2); font-size: .9rem; font-weight: 700; }
+  .ask { grid-column: 1 / -1; background: var(--gold-soft); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+  .ask p { margin: 0; font-size: .95rem; }
+  .ask .was { text-decoration: line-through; color: var(--mute); }
+  .mini { min-height: 38px; padding: 6px 12px; font-size: .92rem; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 30px rgba(14,35,71,.25); padding: 10px 14px 18px; display: grid; gap: 10px; }
+  .dim { position: absolute; inset: 0; background: rgba(14,35,71,.45); }
+  .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 2px; }
+  .sheet h3 { margin: 0; font-size: 1.15rem; }
+  .sheet .sub { margin: -6px 0 0; color: var(--mute); font-size: .92rem; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .seg span { text-align: center; padding: 9px; font-weight: 800; }
+  .seg .on { background: var(--navy); color: #fff; }
+  .fl { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: -4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips .chip { min-height: 36px; padding: 4px 11px; font-size: .92rem; }
+  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sel { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; font-weight: 800; display: flex; justify-content: space-between; }
+  .sel small { display: block; font-weight: 600; color: var(--mute); font-size: .75rem; }
+  .rule { background: var(--blue-soft); color: var(--navy-2); border-radius: 12px; padding: 9px 10px; font-size: .88rem; margin: 0; }
+  .item { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 12px; display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start; }
+  .item.new { border-color: var(--gold-fill); box-shadow: inset 0 0 0 1px var(--gold-fill); }
+  .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--blue-soft); }
+  .ico.c { background: var(--coral-soft); }
+  .ico.g { background: var(--gold-soft); }
+  .item b { display: block; }
+  .item p { margin: 2px 0 0; font-size: .93rem; color: var(--navy-2); }
+  .item .src { font-size: .85rem; color: var(--blue-deep); font-weight: 700; margin-top: 4px; }
+  .item .when { font-size: .8rem; color: var(--mute); }
+  .card2 { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 10px; }
+  .card2 h3 { margin: 0; font-size: 1.1rem; }
+  .tokens { display: flex; gap: 10px; }
+  .tok { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: linear-gradient(160deg, #e9f6ff, #b9dcf5); border: 2px solid #8cc4ea; }
+  .tok.empty { background: none; border: 2px dashed var(--line); }
+  .tok svg { width: 38px; height: 38px; }
+  .keeper { display: flex; gap: 10px; align-items: center; }
+  .bar { flex: 1; height: 10px; border-radius: 9px; background: var(--line-soft); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 20%; background: var(--gold-fill); }
+  .sw { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .tg { width: 50px; height: 30px; border-radius: 99px; background: var(--line); position: relative; flex: none; }
+  .tg::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+  .note2 { font-size: .88rem; color: var(--mute); margin: 0; }
+  .x { text-decoration: line-through; }
+  .sugg { display: inline-block; font-size: 11px; font-weight: 800; color: var(--gold-text); background: var(--gold-soft); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>When the ice moves</h1>
+  <p>Phase 5, drawn for a yes before it's built. Skaters with a rink's stamp suggest a change made only of choices; someone else confirms it; everyone who picked that session gets an alert in the bell saying where it came from, never who. The helper earns a Fresh Ice token. Every rink, time and number here is made up.</p>
+</div>
+<div class="row">
+
+  <!-- 1. The week, with a confirmed change and one waiting -->
+  <div class="shot">
+    <p class="label">1 · The week</p>
+    <div class="phone">
+      <div class="top"><small>SKATE LODGE <span class="bell">🔔<b>1</b></span></small><h2>Rink schedules</h2></div>
+      <div class="pad">
+        <div class="dayh">Saturday, Dec 5</div>
+        <article class="sess is-pick">
+          <div class="info">
+            <span class="time">7:30 – 8:30 pm</span>
+            <span class="kind">Freestyle</span>
+            <span class="rink"><i class="dot"></i>Cedar Lake Arena</span>
+            <span><span class="tag people">From skaters</span> <span class="count">· 5 skaters picked this</span></span>
+            <span class="from">Moved from 6:00 pm · confirmed by 2 skaters</span>
+          </div>
+          <span class="chip mini" aria-pressed="true">★ Picked</span>
+          <div class="acts"><span class="btn btn--plain btn--small">Suggest a change</span></div>
+        </article>
+        <article class="sess teal is-pick">
+          <div class="info">
+            <span class="time">10:00 – 11:30 am</span>
+            <span class="kind">Public skating</span>
+            <span class="rink"><i class="dot"></i>Harbor Ice Centre</span>
+            <span><span class="tag people">From skaters</span> <span class="tag maybe">May have changed</span></span>
+          </div>
+          <span class="chip mini" aria-pressed="true">★ Picked</span>
+          <div class="ask">
+            <p><b>Is this right?</b> A skater suggested: <span class="was">10:00 – 11:30 am</span> → <b>Cancelled this week</b>.</p>
+            <div class="cluster"><span class="btn btn--small mini">Yes, confirm</span><span class="btn btn--plain btn--small mini">This is wrong</span><span class="btn btn--plain btn--small mini">Not sure</span></div>
+          </div>
+        </article>
+        <article class="sess">
+          <div class="info">
+            <span class="time">1:00 – 2:00 pm</span>
+            <span class="kind">Adult</span>
+            <span class="rink"><i class="dot"></i>Cedar Lake Arena</span>
+            <span class="tag people">From skaters</span>
+          </div>
+          <span class="chip mini">☆ Pick</span>
+        </article>
+        <span class="btn btn--plain">+ Add a session at Cedar Lake</span>
+      </div>
+    </div>
+    <p class="caption">A change someone confirmed shows where it came from. One still waiting shows "May have changed" and nothing is cancelled; the skaters who picked it are asked "Is this right?". The count shows only from 3 skaters, and only those who turned "count me" on.</p>
+  </div>
+
+  <!-- 2. Suggest a change -->
+  <div class="shot">
+    <p class="label">2 · Suggest a change</p>
+    <div class="phone">
+      <div class="top"><small>SKATE LODGE <span class="bell">🔔</span></small><h2>Rink schedules</h2></div>
+      <div class="pad">
+        <div class="dayh">Saturday, Dec 5</div>
+        <article class="sess is-pick"><div class="info"><span class="time">6:00 – 7:00 pm</span><span class="kind">Freestyle</span><span class="rink"><i class="dot"></i>Cedar Lake Arena</span></div></article>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>Suggest a change</h3>
+        <p class="sub">Freestyle · Sat Dec 5, 6:00 pm · Cedar Lake Arena</p>
+        <div class="seg"><span class="on">Moved</span><span>Cancelled</span></div>
+        <div class="fl">Day</div>
+        <div class="chips"><span class="chip">Fri 4</span><span class="chip" aria-pressed="true">Sat 5</span><span class="chip">Sun 6</span><span class="chip">Mon 7</span><span class="chip">More…</span></div>
+        <div class="fl">Time</div>
+        <div class="times"><div class="sel"><span><small>Starts</small>7:30 pm</span>▾</div><div class="sel"><span><small>Ends</small>8:30 pm</span>▾</div></div>
+        <div class="fl">Why <span class="note2">(optional)</span></div>
+        <div class="chips"><span class="chip" aria-pressed="true">Moved</span><span class="chip">Holiday hours</span><span class="chip">Cancelled this week</span></div>
+        <p class="rule">It changes once another skater with a Cedar Lake stamp, or a coach, confirms it. Your name is never shown.</p>
+        <span class="btn">Send suggestion</span>
+      </div>
+    </div>
+    <p class="caption">Only choices: the day, times from a list, and a reason from a short list. No typing anywhere. Shown only to skaters with that rink's stamp, coaches and club admins; a coach's change goes live at once.</p>
+  </div>
+
+  <!-- 3. The bell -->
+  <div class="shot">
+    <p class="label">3 · The alert</p>
+    <div class="phone">
+      <div class="top"><small>SKATE LODGE <span class="bell">🔔<b>2</b></span></small><h2>Inbox</h2></div>
+      <div class="pad">
+        <div class="item new"><span class="ico">⏰</span><div><b>Your freestyle moved</b><p>Cedar Lake Arena · Sat Dec 5, now <b>7:30 – 8:30 pm</b> (was 6:00 – 7:00 pm)</p><div class="src">Confirmed by 2 skaters</div><div class="when">Today, 4:12 pm</div></div></div>
+        <div class="item new"><span class="ico c">✕</span><div><b>Cancelled: public skating</b><p>Harbor Ice Centre · Sun Dec 6, 10:00 – 11:30 am</p><div class="src">Confirmed by a coach</div><div class="when">Today, 9:05 am</div></div></div>
+        <div class="item"><span class="ico g">❄</span><div><b>Your change went live</b><p>It reached 5 skaters. You earned a Fresh Ice token.</p><div class="when">Yesterday</div></div></div>
+        <div class="item"><span class="ico g">🏅</span><div><b>Badge: Rink Keeper</b><p>Your first change that went live.</p><div class="when">Yesterday</div></div></div>
+        <p class="note2">Alerts come only for sessions you picked, and only once a change is confirmed. A push to your iPhone comes later.</p>
+      </div>
+    </div>
+    <p class="caption">The alert says what changed and where it came from: confirmed by skaters, or by a coach. Never who. The helper hears how many skaters their change reached.</p>
+  </div>
+
+  <!-- 4. Tokens and counting -->
+  <div class="shot">
+    <p class="label">4 · Fresh Ice and "count me"</p>
+    <div class="phone">
+      <div class="top"><small>SKATE LODGE <span class="bell">🔔</span></small><h2>Trophies</h2></div>
+      <div class="pad">
+        <div class="card2">
+          <h3>Fresh Ice tokens</h3>
+          <div class="tokens">
+            <span class="tok"><svg viewBox="0 0 24 24" fill="none" stroke="#1d659f" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></span>
+            <span class="tok"><svg viewBox="0 0 24 24" fill="none" stroke="#1d659f" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></span>
+            <span class="tok empty"></span>
+          </div>
+          <p class="note2">2 of 3. Earned when a change you suggested is confirmed by someone else, up to 2 a week.</p>
+          <div class="fl">Use one on</div>
+          <div class="chips"><span class="chip" aria-pressed="true">Today</span><span class="chip">Tomorrow</span><span class="chip">Sat 5</span></div>
+          <span class="btn">Use a token on today</span>
+          <p class="note2">That day's practice counts twice <span class="sugg">SUGGESTED</span> up to 600 XP.</p>
+        </div>
+        <div class="card2">
+          <div class="keeper"><span class="ico g">🏅</span><div style="flex:1"><b>Rink Keeper</b><div class="bar"><i></i></div></div><span class="count">2 / 10</span></div>
+        </div>
+        <div class="card2">
+          <div class="sw"><div><b>Count me on sessions I pick</b><p class="note2">Adds you to "skaters picked this" counts. Never your name, and only shown from 3.</p></div><span class="tg"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Tokens on Trophies, spent on a day you choose. "Count me" starts off; it lives on Account, beside the other sharing switches. Its home is drawn here to show it.</p>
+  </div>
+
+</div>
+</body>
+</html>
