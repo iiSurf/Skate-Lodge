@@ -338,6 +338,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A theme for the University of Washington figure skating team (the owner, 2026-12-03): purple and gold, with a little sparkle where it fits.
 - [ ] A Seattle theme (the owner, 2026-12-03): sea mint, evergreen, and the green-blue of plankton in salt water.
 - [ ] The app icon (the owner, 2026-12-03): the lodge and the S traced on the ice combined into one mark, keeping the dot beside the S. The roof-and-trace and plain-skate ideas are dropped.
+- [ ] App icon choices (the owner, 2026-12-03, from `design/icons.html`): keep working on 1 (the roof is the S's top), 6 (with the circle made the shape of an ice rink), 7 (chimney smoke curls into the S: homey and cozy) and 8 (a bold S with snow on top). Each icon comes in a few colourways the skater chooses from: Night ice, Seattle and UWFS.
+- [ ] The UW Figure Skating (UWFS) logo is one of the app icon choices. The owner says they have full rights to use it (2026-12-03). The file is `design/uwfs-logo.jpeg`, from the owner's `resources/` folder.
 - [ ] Animation wherever it helps, including the small things.
 - [ ] The passport moves slightly as the phone tilts.
 - [ ] A stamp is animated being added to the passport. It does not just appear.
@@ -539,7 +541,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ## Open questions
 
-- The UW team theme (2026-12-03): the University's name, the W and the Husky are its trademarks. The agent suggests the theme uses purple and gold under a plain name, and is only called official, or uses any UW mark, with written OK from the team and the University.
+- The UW team theme (2026-12-03): the owner says they have full rights to the UWFS logo, which answers it for the logo. Still to settle: the theme's name, and whether it is called official.
 
 - Choosing the app icon (2026-12-03), from memory and not checked: an iPhone takes a website's icon when it is added to the Home Screen and doesn't change it afterward. So a choice in settings would likely apply only when Skate Lodge is added (or removed and added again). To check on a real iPhone before promising more.
 

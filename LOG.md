@@ -2269,3 +2269,17 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 **Drawn:** `design/icons.html` (picture: `design/icons-drawing.png`) has eight icons that keep the lodge, the S and the dot. All are in Night ice colours, at three sizes, and on a made-up Home Screen.
 
 **Not verified:** nothing is built.
+
+## 2026-12-03: App icon round three, with colourways and the UWFS logo
+
+**Decided (in `ROADMAP.md`):**
+- Keep icons 1, 6 (as a rink), 7 and 8.
+- Each icon comes in colourways: Night ice, Seattle and UWFS.
+- The UW Figure Skating logo is an icon choice. The owner says they have full rights to use it.
+- The logo was copied from the owner's `resources/` folder to `design/uwfs-logo.jpeg`.
+
+**Drawn:** `design/icons-2.html` (picture: `design/icons-2-drawing.png`) has the four refined icons, each in three colourways and at two sizes, plus the team's logo. Icon 6 was redrawn once, because the first try's peaked outline looked like a speech bubble.
+
+**Not verified:**
+- The logo file is 225 pixels square. That's enough for the iPhone's 180-pixel Home Screen icon, but under the 512 pixels the app's install file wants, so it would look soft there. A larger file or an SVG would fix that.
+- Nothing is built.
