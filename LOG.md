@@ -2302,3 +2302,26 @@ The owner chose lock-screen alerts before sending a clip to a coach ("Lock-scree
 - Nothing is built.
 
 **Later the same day:** the owner approved the vector logo ("Yes, it's right").
+
+## 2026-12-03: Every screen redrawn
+
+**Asked:** "Yes, draw them": every screen in the new look.
+
+**Drawn:** `design/screens.html`, with pictures `design/screens-training.png`, `-coach.png`, `-lodge.png`, `-you.png` and `-new.png`. There are 14 screens, each in Frost and one other theme:
+- **Training:** practice "Tonight" and "Log" as tabs; the Jump Lab answer with "Send to Coach Dana".
+- **Coach and lessons:** your coach (book a lesson, the clips you sent, the coach's demos); booking a lesson; the coach's students.
+- **The lodge:** passport, trophies, friends, club.
+- **You and first steps:** You and settings (look, menu, alerts, quiet hours); the first-sign-in "Make it yours" menu step; the Home Screen guide.
+- **New:** shops and skate techs.
+
+**Checked against the rules while drawing:**
+- No chat button between a skater and a coach.
+- A coach's words on a clip are drawn as picks from a list.
+- The friends list doesn't show where anyone is.
+- The passport doesn't say "near you".
+- A booking has no payment.
+
+**Not verified:**
+- The Home Screen steps follow Safari's Share button from memory. Newer iOS versions may have moved Share into a menu, so check on a real iPhone before building.
+- Where the shops list comes from, and who may book a coach, are still open questions in `ROADMAP.md`.
+- Nothing is built.
