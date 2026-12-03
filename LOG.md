@@ -1864,3 +1864,15 @@ The owner chose "Go live, then 5". The live site (`main`) and the real project a
 - **See a profile or outfit?** Only friends and clubmates; a stranger, a block or a missing name all get the same answer.
 - **See an unchecked skill card?** The cards are in the page's code, as any visitor's browser gets it; the page shows them only to the owner and coaches until a coach checks them. They hold no personal data.
 - **Start a club?** Only with an account, and a club waits for the owner's approval.
+
+## 2026-12-02: phase 4 live
+
+The owner pasted `0011` to `0016` into the real project as one paste and ran the readiness check ("Both worked": every row true, including "Sign-ups closed"). With the owner's yes ("Go live"), `main` moved up to `phase-4` (a fast-forward to 42a091a) and Vercel put it live.
+
+Checked on the live site and the real project from outside, as a visitor, with only the publishable key the live site hands out:
+- `/api/config` names the real project; every page answers 200, the new `js/skill/outfit.js` included.
+- Sign-ups closed (`signups_open()` is false).
+- Every new function refuses a visitor: `my_outfit`, `set_outfit`, `friend_profile`, `my_look`, `my_clubs`, `report_account`, `use_friend_code`, `review_reports`, `coach_view`. So do the tables `profiles`, `friends`, `club_members`, `coach_shares` and `account_reports`. The list of charms is readable, by design (names and what unlocks them).
+- In a browser, the live profile page loads with no console errors and shows "My skater" with no account.
+
+Not checked: anything signed in on the live site (the owner's account; the agent has no key for the real project, by design). Phase 4 still has two pieces not built, sending a clip to your coach and the coach's demonstration beside a card; they come after phase 5 unless the owner says otherwise. Phase 5 starts on `phase-5`.
