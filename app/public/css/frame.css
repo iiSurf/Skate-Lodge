@@ -18,13 +18,9 @@
   --solid: #c2473a;
   --on-solid: #fff;
   --shadow: 0 6px 16px rgba(90, 60, 30, 0.1);
-  --bar-bg: #3a2a20;
-  --bar-line: #3a2a20;
-  --bar-shadow: 0 8px 22px rgba(58, 42, 32, 0.28);
-  --bar-mute: #cbb59c;
-  --bar-on: #fff;
-  --bar-on-label: #fff;
-  --bar-pill: #c2473a;
+  --bar-glass: rgba(255, 250, 243, 0.66);
+  --bar-glass-2: rgba(255, 246, 235, 0.44);
+  --bar-mute: #806a58;
   --scrim: rgba(58, 42, 32, 0.45);
 }
 
@@ -49,20 +45,35 @@
 /* ---------- Line icons ---------- */
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
-/* ---------- The bottom bar: four favourites plus "All", floating ---------- */
-.tabbar { position: fixed; z-index: 30; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(520px, calc(100% - 24px));
-  display: flex; padding: 7px 4px; border-radius: 28px; background: var(--bar-bg); border: 1px solid var(--bar-line); box-shadow: var(--bar-shadow);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
-.tab { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 2px 0; border: 0; background: none; color: var(--bar-mute); font: 800 0.72rem/1.2 var(--font); text-decoration: none; cursor: pointer; }
-.tab-pill { width: 52px; height: 32px; border-radius: 999px; display: grid; place-items: center; transition: background 0.2s; }
-.tab-pill .ic { width: 23px; height: 23px; }
-.tab-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.tab[aria-current="page"], .tab.is-on { color: var(--bar-on-label); }
-.tab[aria-current="page"] .tab-pill, .tab.is-on .tab-pill { background: var(--bar-pill); color: var(--bar-on); }
-.tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 16px; }
-body.has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+/* ---------- The bottom bar: slim glass, your four plus "All" (the owner, 2026-12-03, design/bar-quiet.html) ----------
+   Only the page you're on changes: its icon and name turn that page's own colour. While you scroll down a page the bar
+   shrinks to its icons; it's full size at the top, when you scroll back up, when you tap it, and on the page you go to. */
+.tabbar { position: fixed; z-index: 30; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(480px, calc(100% - 32px));
+  display: flex; padding: 5px 4px 4px; border-radius: 24px;
+  background: var(--card);
+  background: linear-gradient(180deg, var(--bar-glass), var(--bar-glass-2));
+  -webkit-backdrop-filter: blur(20px) saturate(1.9); backdrop-filter: blur(20px) saturate(1.9);
+  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 22px var(--glass-shadow);
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabbar { background: var(--card); } }
+@media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.tab { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 1px; padding: 0; border: 0; background: none; color: var(--bar-mute); font: 800 0.68rem/1.2 var(--font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tab-pill { width: 40px; height: 26px; display: grid; place-items: center; transition: width 0.3s, height 0.3s; }
+.tab-pill .ic { width: 22px; height: 22px; }
+.tab-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; max-height: 1.2em; transition: max-height 0.25s, opacity 0.2s; }
+/* The page you're on, in its own colour (a darker shade, so the name is easy to read). */
+.tab[aria-current="page"] { color: var(--c-ink); }
+.tab[aria-current="page"] .ic { fill: var(--c1); fill-opacity: 0.4; stroke-width: 2.2; }
+.tab-all.is-on { color: var(--navy); }
+.tab-all.is-on .ic { fill: var(--blue-soft); stroke-width: 2.2; }
+.tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 14px; }
+/* Shrunk while you scroll: icons only, a smaller pill. The names are still there for screen readers. */
+.tabbar.is-small { width: min(232px, calc(100% - 32px)); padding: 6px; }
+.tabbar.is-small .tab-name { max-height: 0; opacity: 0; }
+.tabbar.is-small .tab-pill { width: 34px; height: 24px; }
+body.has-tabbar { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* Jump Lab's working strip sits just above the bar. */
-body.has-tabbar .status { bottom: calc(76px + env(safe-area-inset-bottom)); }
+body.has-tabbar .status { bottom: calc(66px + env(safe-area-inset-bottom)); }
 body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
 
 /* ---------- The "All" sheet: liquid glass, a glass card for each group, jelly candy icons ----------
@@ -138,22 +149,22 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .all-tile:active .all-ic { transform: scale(0.94); }
 /* The page you're on gets a ring in its colour. */
 .all-tile[aria-current="page"] .all-ic { overflow: visible; outline: 3px solid var(--c2); outline-offset: 3px; }
-.all-tile[data-page="ice"] { --c1: #4c9bff; --c2: #1d5fd6; --c-sh: rgba(29, 95, 214, 0.34); }
-.all-tile[data-page="passport"] { --c1: #45c6ff; --c2: #1a86cf; --c-sh: rgba(26, 134, 207, 0.34); }
-.all-tile[data-page="practice"] { --c1: #ff8a6e; --c2: #e0443a; --c-sh: rgba(224, 68, 58, 0.34); }
-.all-tile[data-page="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; --c-sh: rgba(214, 59, 108, 0.34); }
-.all-tile[data-page="coach"] { --c1: #ffa55e; --c2: #e0622a; --c-sh: rgba(224, 98, 42, 0.34); }
-.all-tile[data-page="home"] { --c1: #ffd166; --c2: #f0a21b; --c-sh: rgba(240, 162, 27, 0.34); }
-.all-tile[data-page="trophies"] { --c1: #ffdd55; --c2: #e3a700; --c-sh: rgba(227, 167, 0, 0.34); }
-.all-tile[data-page="friends"] { --c1: #ffb766; --c2: #eb7f1c; --c-sh: rgba(235, 127, 28, 0.34); }
-.all-tile[data-page="club"] { --c1: #f6c56d; --c2: #d68f2b; --c-sh: rgba(214, 143, 43, 0.34); }
-.all-tile[data-page="account"] { --c1: #55d6a8; --c2: #1c9e72; --c-sh: rgba(28, 158, 114, 0.34); }
-.all-tile[data-page="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; --c-sh: rgba(29, 143, 153, 0.34); }
+:is(.all-tile, .tab)[data-page="ice"] { --c1: #4c9bff; --c2: #1d5fd6; --c-sh: rgba(29, 95, 214, 0.34); --c-ink: #1d5fd6; }
+:is(.all-tile, .tab)[data-page="passport"] { --c1: #45c6ff; --c2: #1a86cf; --c-sh: rgba(26, 134, 207, 0.34); --c-ink: #156da8; }
+:is(.all-tile, .tab)[data-page="practice"] { --c1: #ff8a6e; --c2: #e0443a; --c-sh: rgba(224, 68, 58, 0.34); --c-ink: #bc3931; }
+:is(.all-tile, .tab)[data-page="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; --c-sh: rgba(214, 59, 108, 0.34); --c-ink: #bc345f; }
+:is(.all-tile, .tab)[data-page="coach"] { --c1: #ffa55e; --c2: #e0622a; --c-sh: rgba(224, 98, 42, 0.34); --c-ink: #ac4b20; }
+:is(.all-tile, .tab)[data-page="home"] { --c1: #ffd166; --c2: #f0a21b; --c-sh: rgba(240, 162, 27, 0.34); --c-ink: #8b5e10; }
+:is(.all-tile, .tab)[data-page="trophies"] { --c1: #ffdd55; --c2: #e3a700; --c-sh: rgba(227, 167, 0, 0.34); --c-ink: #866300; }
+:is(.all-tile, .tab)[data-page="friends"] { --c1: #ffb766; --c2: #eb7f1c; --c-sh: rgba(235, 127, 28, 0.34); --c-ink: #9d5513; }
+:is(.all-tile, .tab)[data-page="club"] { --c1: #f6c56d; --c2: #d68f2b; --c-sh: rgba(214, 143, 43, 0.34); --c-ink: #8d5e1c; }
+:is(.all-tile, .tab)[data-page="account"] { --c1: #55d6a8; --c2: #1c9e72; --c-sh: rgba(28, 158, 114, 0.34); --c-ink: #157656; }
+:is(.all-tile, .tab)[data-page="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; --c-sh: rgba(29, 143, 153, 0.34); --c-ink: #17727a; }
 
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   dialog.all-sheet[open] .all-in { animation: none !important; }
-  .tab-pill, .all-ic { transition: none; }
+  .tabbar, .tab-pill, .tab-name, .all-ic { transition: none; }
   .all-tile:active .all-ic { transform: none; }
 }
 @media (min-width: 760px) {

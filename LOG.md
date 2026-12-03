@@ -2593,3 +2593,50 @@ Nothing is built yet. It waits for the owner's yes on this drawing.
 - How smooth the blur is on an older iPhone.
 - Whether Safari has the same fade problem. The fade is gone, so it shouldn't matter.
 - The "less see-through" setting, which I couldn't turn on in the local browser.
+
+## 2026-12-03: the bottom bar built, slim glass, marked in each page's own colour, shrinking as you scroll
+
+**Decided (the owner), recorded in ROADMAP, Decided, Look and feel:** "I like that idea of its own color, and the menu bar shrinks when scrolling and is big again to display the text for navigation when the user taps the menu bar to go somewhere else. It will both go to that destination and get bigger just in case the user went to the wrong menu". My suggestion is no longer under Suggested; it's decided now.
+
+**What could a stranger do with this?** Nothing new. The bar reads only how far the page is scrolled, keeps nothing, sends nothing, and still builds its links from the app's own fixed list. No separate review is needed.
+
+**Changed:**
+- `css/frame.css` and `css/app.css`:
+  - The bar is slim glass, about a quarter shorter, in Frost and in Cabin. Cabin's bar was dark brown and is now cream glass, as drawn in `design/all-sheet-mix.html`.
+  - Only the page you're on changes: its icon and name turn its own colour, with the icon softly filled. Each name colour is a darker shade of its page's colour, so it reads well on light glass. On a page that isn't one of your four, "All" is lit in the ink colour.
+  - There is no more pill behind the page you're on.
+  - It goes solid when the phone can't blur, or when the skater asks for less see-through.
+- `js/frame/bar.js` (new) has the shrink rule:
+  - The bar shrinks after you scroll down 24 points in one go.
+  - It grows after you scroll back up 48 points, so a small wobble doesn't flicker it.
+  - It's always full size near the top.
+  - The bounce past either end of a page on an iPhone is ignored.
+- `js/frame.js`:
+  - The bar is full size again when you tap it, when it has keyboard focus, after a reload, and when you come Back to a page.
+  - A tap on an icon in the small bar goes straight to that page, and the page you arrive at starts with the full bar and its names.
+  - Each tab is marked with its page, for its colour.
+  - The names stay readable to screen readers while the bar is small.
+- The page's bottom padding and Jump Lab's working strip moved down to match the shorter bar.
+
+**Checked:**
+- `npm test`: 203 pass, with 5 new tests:
+  - the shrink rule, including the nudge, the wobble, the top, a page too short to scroll, and the bounce;
+  - each page's name colour is at least 4.5 to 1 on light glass and on Cabin's cream;
+  - no pill;
+  - the full bar on tap and on Back.
+- In the local browser at 375×812:
+  - Home showed the full bar, with Home in its own gold.
+  - Scrolling down shrank the bar to icons.
+  - A tap on Practice in the small bar opened Practice, with the full bar and Practice in its own red.
+  - On Practice, scrolling down shrank it, scrolling up grew it back, and scrolling down shrank it again.
+  - Back to Home showed the full bar.
+  - In Cabin on Club, the bar was cream glass with "All" lit.
+- No errors in the console. The theme and the window size were set back afterward.
+
+**Not checked:**
+- On the owner's iPhone in Safari:
+  - how the shrink feels with a real finger;
+  - whether the bar resizes smoothly there;
+  - whether Safari's own toolbar moving at the same time looks busy.
+- Jump Lab's working strip above the shorter bar. It only shows while a clip is being measured.
+- The "less see-through" setting.

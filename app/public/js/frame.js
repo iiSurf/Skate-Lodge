@@ -5,6 +5,7 @@
    never as HTML; the four favourites are kept on this phone only. */
 
 import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, FAVS_KEY } from "./frame/pages.js";
+import { barStep } from "./frame/bar.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -140,6 +141,7 @@ function tabbar(favs, onId) {
     const p = page(id);
     const a = el("a", "tab");
     a.href = p.path;
+    a.dataset.page = p.id;
     if (on === id) a.setAttribute("aria-current", "page");
     const pill = el("span", "tab-pill");
     pill.append(icon(p.icon));
@@ -161,6 +163,41 @@ function tabbar(favs, onId) {
   nav.append(all);
   document.body.append(nav);
   document.body.classList.add("has-tabbar");
+  shrinkOnScroll(nav);
+}
+
+/* The bar shrinks to its icons while you scroll down, and is full size again at the top or when you scroll back up
+   (frame/bar.js). A tap on the small bar goes where you tapped, and the bar grows as you go; the page you arrive at
+   starts with the full bar and its names, so if it was the wrong page the right one is easy to find. */
+function shrinkOnScroll(nav) {
+  let state;
+  const show = (small) => nav.classList.toggle("is-small", small);
+  const full = () => {
+    state = { small: false, last: window.scrollY, travel: 0 };
+    show(false);
+  };
+  full();
+  let queued = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        state = barStep(state, window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
+        show(state.small);
+      });
+    },
+    { passive: true },
+  );
+  nav.addEventListener("click", full);
+  nav.addEventListener("focusin", full);
+  /* A reload can put you back partway down the page, and Back can show a page as you left it: both arrive full size. */
+  window.addEventListener("load", full);
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) full();
+  });
 }
 
 function start() {

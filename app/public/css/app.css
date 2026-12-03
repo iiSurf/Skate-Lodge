@@ -28,13 +28,9 @@
   --coral-soft: #fbe5e1;
   --red: #d9382c;
   --shadow: 0 6px 18px rgba(30, 70, 120, 0.08);
-  --bar-bg: rgba(255, 255, 255, 0.94);
-  --bar-line: #e3ebf4;
-  --bar-shadow: 0 8px 24px rgba(30, 70, 120, 0.14);
-  --bar-mute: #7a8ca6;
-  --bar-on: #13284a;
-  --bar-on-label: #13284a;
-  --bar-pill: #dceafc;
+  --bar-glass: rgba(255, 255, 255, 0.62);
+  --bar-glass-2: rgba(255, 255, 255, 0.4);
+  --bar-mute: #5c7090;
   --scrim: rgba(14, 35, 71, 0.45);
   --r: 18px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);

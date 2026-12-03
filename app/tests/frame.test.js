@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { barStep, BAR_START, SHRINK_AFTER, GROW_AFTER } from "../public/js/frame/bar.js";
 import { PAGES, GROUPS, DEFAULT_FAVS, FAV_COUNT, readFavs, pageForPath, activeTab, grouped, page, sheetRows } from "../public/js/frame/pages.js";
 
 const PUBLIC = new URL("../public/", import.meta.url);
@@ -124,7 +125,7 @@ test("every group appears once in the sheet's rows, whatever the sizes", () => {
 
 test("every page has its candy colours and every group its glass tint", () => {
   const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
-  for (const p of PAGES) assert.match(css, new RegExp(`\\.all-tile\\[data-page="${p.id}"\\] \\{ --c1: #[0-9a-f]{6}; --c2: #[0-9a-f]{6};`), p.id);
+  for (const p of PAGES) assert.match(css, new RegExp(`:is\\(\\.all-tile, \\.tab\\)\\[data-page="${p.id}"\\] \\{ --c1: #[0-9a-f]{6}; --c2: #[0-9a-f]{6}; --c-sh: rgba\\([^)]*\\); --c-ink: #[0-9a-f]{6}; \\}`), p.id);
   for (const [id] of GROUPS) assert.match(css, new RegExp(`\\.all-group\\[data-group="${id}"\\] \\{ --g-a:`), id);
 });
 
@@ -133,4 +134,55 @@ test("the glass sheet turns solid when the phone can't blur, or the skater asks 
   assert.match(css, /-webkit-backdrop-filter: blur\(26px\)/, "Safari's own name for the blur");
   assert.match(css, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{ \.all-in \{ background: var\(--card\); \} \}/);
   assert.match(css, /prefers-reduced-transparency: reduce\) \{ \.all-in \{ background: var\(--card\);/);
+});
+
+/* The contrast of a colour against the bar's light glass, by the usual formula. */
+function contrast(hex, bg = "#eaf0f6") {
+  const lum = (h) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [a, b] = [lum(hex), lum(bg)].sort((x, y) => y - x);
+  return (a + 0.05) / (b + 0.05);
+}
+
+test("the page you're on is named in its own colour, dark enough to read on the bar", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
+  for (const p of PAGES) {
+    const ink = css.match(new RegExp(`\\[data-page="${p.id}"\\] \\{[^}]*--c-ink: (#[0-9a-f]{6})`))[1];
+    assert.ok(contrast(ink) >= 4.5, `${p.id}: ${ink} is ${contrast(ink).toFixed(2)} to 1`);
+    assert.ok(contrast(ink, "#f3e9dc") >= 4.5, `${p.id}: ${ink} on Cabin's cream`);
+  }
+  assert.match(css, /\.tab\[aria-current="page"\] \{ color: var\(--c-ink\); \}/);
+  assert.doesNotMatch(css, /tab-pill \{[^}]*background/, "no pill behind the page you're on");
+});
+
+const scroll = (ys, maxY = 2000) => ys.reduce((s, y) => barStep(s, y, maxY), BAR_START);
+
+test("the bar shrinks after you scroll down a little way, not at the first nudge", () => {
+  assert.equal(scroll([5, 12, 20]).small, false, "a nudge of 20 points");
+  assert.equal(scroll([20, 60, 120]).small, true, "scrolling down");
+  assert.equal(scroll([10 + SHRINK_AFTER + 1]).small, true);
+});
+
+test("it's full size again at the top, or after scrolling back up a little way", () => {
+  assert.equal(scroll([200, 400, 5]).small, false, "back at the top");
+  assert.equal(scroll([200, 400, 380]).small, true, "a small wobble up keeps it small");
+  assert.equal(scroll([200, 400, 400 - GROW_AFTER - 1]).small, false, "scrolling back up");
+  assert.equal(scroll([200, 400, 360, 380, 440]).small, true, "down again shrinks it again");
+});
+
+test("a page too short to scroll, or the bounce past either end, never moves the bar", () => {
+  assert.equal(scroll([0, 50, 120], 0).small, false, "nothing to scroll");
+  assert.equal(scroll([200, 900, 1000, 1080, 1000], 1000).small, true, "the bounce at the bottom isn't a scroll up");
+  assert.equal(scroll([-40, -10, 0]).small, false, "the bounce at the top");
+  assert.equal(barStep(BAR_START, "not a number").small, false);
+});
+
+test("a tap on the bar, and the page you go to, show the full bar with its names", () => {
+  const js = readFileSync(new URL("js/frame.js", PUBLIC), "utf8");
+  assert.match(js, /nav\.addEventListener\("click", full\)/);
+  assert.match(js, /nav\.addEventListener\("focusin", full\)/);
+  assert.match(js, /if \(e\.persisted\) full\(\)/, "Back shows the full bar");
+  assert.match(js, /\{ passive: true \}/, "scrolling is never held up");
 });
