@@ -133,7 +133,7 @@ insert into public.practice_sessions (id, date, minutes, rink_id, note, saved_at
   ('t1', (now() at time zone 'America/Los_Angeles')::date, 30, 'kent', '', now());
 -- Today's session meets this week's homework whatever day it is (yesterday is last week on a Monday); the coach sees
 -- only yesterday's.
-insert into public.practice_entries (session_id, position, skill_id, landed, fell, stars) values ('y1', 0, 'waltz', 4, 1, 0), ('t1', 0, 'waltz', 3, 2, 0);
+insert into public.practice_entries (session_id, position, skill_id, landed, fell, stars) values ('y1', 0, 'pre-free-skate.waltz-jump', 4, 1, 0), ('t1', 0, 'pre-free-skate.waltz-jump', 3, 2, 0);
 select pg_temp.act_as('00000000-0000-0000-0000-0000000007b1');
 do $$
 declare v jsonb := public.coach_view('stu_student');
@@ -161,10 +161,10 @@ $$;
 do $$
 declare wk date := date_trunc('week', (now() at time zone 'America/Los_Angeles'))::date;
 begin
-  if (public.give_homework('stu_student', 'waltz', 3, 5, 4, wk) ->> 'ok')::boolean then raise exception 'TEST FAILED: two kinds of target'; end if;
-  if (public.give_homework('stu_student', 'waltz', null, null, null, wk + 21) ->> 'ok')::boolean then raise exception 'TEST FAILED: homework three weeks out'; end if;
-  if (public.give_homework('oli_other', 'waltz', null, null, null, wk) ->> 'ok')::boolean then raise exception 'TEST FAILED: homework for someone else''s skater'; end if;
-  if not (public.give_homework('stu_student', 'waltz', 3, 5, null, wk) ->> 'ok')::boolean then raise exception 'TEST FAILED: good homework refused'; end if;
+  if (public.give_homework('stu_student', 'pre-free-skate.waltz-jump', 3, 5, 4, wk) ->> 'ok')::boolean then raise exception 'TEST FAILED: two kinds of target'; end if;
+  if (public.give_homework('stu_student', 'pre-free-skate.waltz-jump', null, null, null, wk + 21) ->> 'ok')::boolean then raise exception 'TEST FAILED: homework three weeks out'; end if;
+  if (public.give_homework('oli_other', 'pre-free-skate.waltz-jump', null, null, null, wk) ->> 'ok')::boolean then raise exception 'TEST FAILED: homework for someone else''s skater'; end if;
+  if not (public.give_homework('stu_student', 'pre-free-skate.waltz-jump', 3, 5, null, wk) ->> 'ok')::boolean then raise exception 'TEST FAILED: good homework refused'; end if;
   if (public.send_cue_card('stu_student', array['knees bent', 'b', 'c', 'd']) ->> 'ok')::boolean then raise exception 'TEST FAILED: four cues'; end if;
   if (public.send_cue_card('stu_student', array[repeat('x', 81)]) ->> 'ok')::boolean then raise exception 'TEST FAILED: an 81-character cue'; end if;
   if (public.send_cue_card('stu_student', array['you are a slut']) ->> 'ok')::boolean then raise exception 'TEST FAILED: a blocked word in a cue'; end if;

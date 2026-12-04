@@ -181,9 +181,14 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       for (const [label, n] of lines) parts.append(el("span", null, label), el("b", null, String(n)));
       if (s.parts?.checked_in) parts.append(el("span", "times", "Checked in at the rink"), el("b", "times", "× 1.5"));
       for (const [label, n] of afterBonus(s.parts)) parts.append(el("span", null, label), el("b", null, String(n)));
+      /* Homework from a coach this session met: 15 each, in "added" (bug hunt PR-3). */
+      const hw = Math.max(0, Number(s.homework) || 0);
+      if (hw) parts.append(el("span", null, hw === 1 ? "Homework from your coach done" : `${hw} homework lines done`), el("b", null, String(15 * hw)));
+      /* The limit of the session's own day, which a Fresh Ice token doubles (bug hunt GAME-2). */
+      const limit = `${s.today === false ? "That day's" : "Today's"} limit is ${s.cap || p.cap} XP${s.fresh ? " (Fresh Ice)" : ""}`;
       why.textContent = !s.eligible
         ? "This session is from before your account, or reached it more than 2 days later, so it earns no XP."
-        : s.capped ? `Today's limit is ${p.cap} XP, so this session added ${xpTarget}.`
+        : s.capped ? `${limit}, so this session added ${xpTarget}.`
         : s.ring_closed ? "That closed your weekly goal ring: 30 of these are for it." : "";
       after = levelFrom(p.total);
       before = levelFrom(Math.max(0, p.total - xpTarget));
