@@ -62,7 +62,10 @@ test("the page refuses what the database refuses", () => {
   assert.match(problemWith({ ...ok, end: "19:00" }, "2026-12-02"), /ends after/);
   assert.match(problemWith({ ...ok, date: "2026-12-01" }, "2026-12-02"), /5 weeks/);
   assert.match(problemWith({ ...ok, date: "2027-01-07" }, "2026-12-02"), /5 weeks/);
-  assert.match(problemWith({ ...ok, kind: null, action: "add" }, "2026-12-02"), /kind/);
+  assert.match(problemWith({ ...ok, kind: null, action: "add", rink: "north" }, "2026-12-02"), /kind/);
+  assert.equal(problemWith({ ...ok, action: "add", rink: null }, "2026-12-02"), "Choose the rink.", "a new session needs its rink");
+  assert.equal(problemWith({ ...ok, action: "add", rink: "north" }, "2026-12-02"), "");
+  assert.equal(problemWith(ok, "2026-12-02"), "", "a move keeps the session's own rink");
   assert.equal(problemWith({ action: "cancel" }, "2026-12-02"), "");
 });
 

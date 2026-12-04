@@ -3,25 +3,14 @@
    the server. It rings twice when the count has grown since this phone last saw it; not with Reduce Motion. Signed out,
    there's no bell. */
 
-import { myInbox, markInboxRead } from "../account/auto.js";
+import { myInbox, markInboxRead, signedInAs } from "../account/auto.js";
+import { cachedInbox, rememberInbox } from "./inboxcache.js";
 
 const SEEN = "skatelodge.bell.v1";
-/* The count is kept for 2 minutes in this tab, so moving between pages doesn't replay everything on the server each time
-   (the review of 2026-11-30). Opening the inbox always asks afresh. */
-const CACHE = "skatelodge.bell.cache.v1", FRESH_MS = 2 * 60 * 1000;
-function cached() {
-  try {
-    const c = JSON.parse(sessionStorage.getItem(CACHE) || "null");
-    return c && Date.now() - c.at < FRESH_MS && c.data && Array.isArray(c.data.items) ? c.data : null;
-  } catch {
-    return null;
-  }
-}
-function remember(data) {
-  try {
-    sessionStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), data }));
-  } catch {}
-}
+/* The count is kept for 2 minutes in this tab, for the account signed in now only (inboxcache.js). Opening the inbox
+   always asks afresh. */
+const cached = () => cachedInbox(signedInAs());
+const remember = (data) => rememberInbox(signedInAs(), data);
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -103,6 +92,10 @@ async function start() {
     if (fresh) {
       remember(fresh);
       show(fresh);
+    } else if (!signedInAs()) {
+      /* Signed out since this page opened (in another tab): there's no bell, and nothing of the last account's to show. */
+      rememberInbox(null, null);
+      return btn.remove();
     }
     open(show, btn);
   });

@@ -3,20 +3,34 @@
    Resolves to null when accounts aren't switched on here, or the library isn't on the page. */
 
 let made = null;
+let trouble = null;
+
+/* Why the last getClient() gave null: "signal" (its settings couldn't be fetched), "off" (accounts aren't switched on
+   here, or the library isn't on the page), or null. So a page can tell a signed-in skater with no signal apart from a
+   site with no accounts (bug hunt, 2026-12-03). */
+export const clientTrouble = () => trouble;
 
 export function getClient() {
   if (!made) {
     made = (async () => {
-      if (!window.supabase?.createClient) return null;
+      trouble = null;
+      if (!window.supabase?.createClient) {
+        trouble = "off";
+        return null;
+      }
       let config;
       try {
         config = await (await fetch("/api/config")).json();
       } catch {
         /* No signal: ask again next time, so a save can still go out on this page when the signal comes back. */
         made = null;
+        trouble = "signal";
         return null;
       }
-      if (!config.accounts) return null;
+      if (!config.accounts) {
+        trouble = "off";
+        return null;
+      }
       /* PKCE: a link from our emails carries a one-time code that works only in the browser that asked for it, so nobody
          can sign a skater's phone into their own account by sending a link (the review of 2026-11-29). Links are read
          only on the account page; every other page ignores the address. */

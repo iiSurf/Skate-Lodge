@@ -5,6 +5,7 @@
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { codeFromHash } from "./friends/code.js";
+import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.friendcode.v1";
@@ -53,7 +54,7 @@ async function start() {
   $("loading").hidden = true;
   if (!data || data.error) {
     if (pending()) return ($("signin").hidden = false);
-    return ($("need").hidden = false);
+    return showNeed(needWhy({ failed: Boolean(data?.error) }));
   }
   const code = pending();
   if (code) {

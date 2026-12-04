@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { levelFrom, levelCost, sessionNumbers, breakdown } from "../public/js/game/xp.js";
+import { cachedInbox, rememberInbox, FRESH_MS } from "../public/js/game/inboxcache.js";
 
 test("levels cost 100 + 50 x (n - 1), the same as the database", () => {
   assert.equal(levelCost(1), 100);
@@ -168,4 +169,33 @@ test("skill cards: each is a real skill, only an exact id is taken from the addr
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(src));
   assert.ok(/prefers-reduced-motion/.test(src), "Reduce Motion is honoured");
   assert.ok(!/style="/.test(readFileSync(new URL("../public/skill.html", import.meta.url), "utf8")));
+});
+
+/* A sessionStorage stand-in. */
+const tab = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+};
+
+test("the bell's kept inbox is given back only to the account it was kept for (never after signing out)", () => {
+  const storage = tab();
+  const box = { unread: 2, items: [{ key: "badge:first-session", new: true }] };
+  rememberInbox("u1", box, { storage, now: 1000 });
+  assert.deepEqual(cachedInbox("u1", { storage, now: 2000 }), box);
+  assert.equal(cachedInbox(null, { storage, now: 2000 }), null, "signed out: nothing of the last account's");
+  assert.equal(cachedInbox("u2", { storage, now: 2000 }), null, "another account signed in: not the last one's inbox");
+  assert.equal(cachedInbox("u1", { storage, now: 1000 + FRESH_MS }), null, "kept for 2 minutes only");
+  assert.equal(cachedInbox("u1", { storage, now: 500 }), null, "a clock moved back doesn't keep it longer");
+  storage.setItem("skatelodge.bell.cache.v1", JSON.stringify({ at: 1000, data: box }));
+  assert.equal(cachedInbox("u1", { storage, now: 2000 }), null, "one kept before this fix (no account) is never used");
+  rememberInbox(null, null, { storage });
+  assert.equal(storage.m.size, 0);
+});
+
+test("the bell uses the kept inbox only through the account check, and goes when no one is signed in", () => {
+  const src = readFileSync(new URL("../public/js/game/bell.js", import.meta.url), "utf8");
+  assert.match(src, /const cached = \(\) => cachedInbox\(signedInAs\(\)\);/);
+  assert.match(src, /const remember = \(data\) => rememberInbox\(signedInAs\(\), data\);/);
+  assert.ok(!/sessionStorage/.test(src), "no other way into the tab's storage");
+  assert.match(src, /else if \(!signedInAs\(\)\) \{[\s\S]{0,200}?return btn\.remove\(\);/);
 });

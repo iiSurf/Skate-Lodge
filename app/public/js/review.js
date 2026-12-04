@@ -3,6 +3,7 @@
    reported. Text only: names and notes never go on the page as markup. */
 
 import { gameCall } from "./account/auto.js";
+import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", other: "Something else" };
@@ -22,7 +23,7 @@ const day = (d) => {
 async function load() {
   const v = await gameCall("review_reports");
   $("loading").hidden = true;
-  if (!v || v.error || !Array.isArray(v.accounts)) return ($("need").hidden = false);
+  if (!v || v.error || !Array.isArray(v.accounts)) return showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"
   const open = v.accounts.filter((a) => !a.paused).length;
   $("summary").hidden = false;
   $("summary").textContent = v.accounts.length

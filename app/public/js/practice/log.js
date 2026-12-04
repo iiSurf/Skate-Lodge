@@ -119,6 +119,14 @@ export function draftDate(stored, today) {
   return untouched ? today : stored.date;
 }
 
+/* The date for tonight's log when the plan changes while the page is open. The log already on screen keeps the date it
+   shows, even with nothing logged yet: the skater may have picked yesterday's, and adding a skill or changing the
+   minutes must not move it back to today (bug hunt, 2026-12-03). Never a future day. Without one on screen, as above. */
+export function nextDraftDate(onScreen, stored, today) {
+  if (onScreen?.date && onScreen.date <= today) return onScreen.date;
+  return draftDate(stored, today);
+}
+
 /* Per skill, across every session: tries by outcome, how many sessions, the last stars given, and targets met. */
 export function skillStats(sessions) {
   const by = new Map();

@@ -84,6 +84,9 @@ export const TIMES = Array.from({ length: (24 - 5) * 4 }, (_, i) => fromMin(5 * 
 /* The page's own check of a suggestion before it is sent (the database checks the same and more). "" when fine. */
 export function problemWith(f, today) {
   if (f.action === "cancel") return "";
+  /* A new session at a page with more than one rink starts with none chosen: say so here, not with the server's "That
+     rink isn't on our list" (bug hunt, 2026-12-03). */
+  if (f.action === "add" && !f.rink) return "Choose the rink.";
   if (!f.kind) return "Choose the kind of session.";
   if (!f.date || f.date < today || f.date > addDays(today, 35)) return "Choose a day from today up to 5 weeks ahead.";
   if (!TIME.test(f.start || "") || !TIME.test(f.end || "")) return "Choose a start and an end time.";

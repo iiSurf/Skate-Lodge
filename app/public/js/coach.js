@@ -5,6 +5,7 @@
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { loadSkills } from "./practice/skills.js";
+import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const PICKS = ["Knees bent on landing", "Arms in fast", "Look up", "Check the free leg", "Stay on the edge", "Hold the landing", "Push from the knee", "Breathe and relax"];
@@ -30,7 +31,7 @@ async function start() {
   const [list, sk] = await Promise.all([gameCall("my_students"), loadSkills().catch(() => null)]);
   if (sk) ({ skills, levels } = sk);
   $("loading").hidden = true;
-  if (!list || list.error) return ($("need").hidden = false);
+  if (!list || list.error) return showNeed(needWhy({ failed: Boolean(list?.error) }));
   if (!list.length) return ($("none").hidden = false);
   $("students").hidden = false;
   $("student-list").replaceChildren(...list.map((s) => {

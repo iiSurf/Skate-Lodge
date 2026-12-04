@@ -454,6 +454,13 @@ $("signout-clear").addEventListener("click", async () => {
     },
     signedIn: async () => Boolean((await sb.auth.getSession()).data.session),
     storage: localStorage,
+    tab: (() => {
+      try {
+        return sessionStorage;
+      } catch {
+        return null;
+      }
+    })(),
     deleteJumps: async () => (await import("./jump/history.js")).deleteAll(),
   });
   await render();

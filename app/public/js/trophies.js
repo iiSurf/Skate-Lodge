@@ -6,6 +6,7 @@ import { REWARDS, inkFor, xpTo, unlocked } from "./game/rewards.js";
 import { badgeArt, progressText } from "./game/badges.js";
 import { avatarColours } from "./passport/stamps.js";
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
+import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 let prog = null, profile = null;
@@ -15,7 +16,7 @@ start();
 async function start() {
   [prog, profile] = await Promise.all([myProgress(), myProfile()]);
   $("loading").hidden = true;
-  if (!prog || prog.signedIn === false || prog.error || !profile) return ($("need").hidden = false);
+  if (!prog || prog.signedIn === false || prog.error || !profile) return showNeed(needWhy({ failed: Boolean(prog?.error) }));
   $("tr-sub").textContent = `Level ${prog.level} · ${prog.into} of ${prog.need} XP to level ${prog.level + 1}`;
   $("tabs").hidden = false;
   drawRoad();

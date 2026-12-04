@@ -5,6 +5,7 @@
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { joinFromHash, CODE } from "./friends/code.js";
+import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.clubcode.v1";
@@ -36,7 +37,7 @@ let clubs = [], current = null;
 async function start() {
   const mine = await gameCall("my_clubs");
   $("loading").hidden = true;
-  if (!mine || mine.error) return ($("need").hidden = false);
+  if (!mine || mine.error) return showNeed(needWhy({ failed: Boolean(mine?.error) }));
   let code = null;
   try {
     code = sessionStorage.getItem(PENDING);

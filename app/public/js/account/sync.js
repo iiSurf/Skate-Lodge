@@ -188,6 +188,9 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
   let planPulled = false;
   if (log.plan.items.length) {
     check(await sb.from("practice_plans").upsert({ user_id: user.id, booked_min: log.plan.bookedMin, items: log.plan.items, updated_at: new Date().toISOString() }));
+    /* A plan cleared here and a new one made since: the new one replaces the old in the account, so the clearing is
+       done too. Without this the clearing would wait forever, and every page would keep trying (bug hunt, 2026-12-03). */
+    if (planCleared) sent.plan = true;
   } else if (planCleared) {
     sent.plan = !(await sb.from("practice_plans").delete().eq("user_id", user.id)).error;
   } else {

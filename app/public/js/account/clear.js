@@ -4,15 +4,33 @@
    and says plainly what was left and how to remove it. Pure apart from what it's given, so it can be tested. */
 
 /* What this phone keeps of a skater outside Jump Lab: the practice log, its draft and damaged copy, the last rink, where
-   the last sync got to, what was still waiting to be sent (waiting.js), and a "No" to moving the log in (frame/cloud.js). */
-export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask"];
+   the last sync got to, what was still waiting to be sent (waiting.js), a "No" to moving the log in (frame/cloud.js), and
+   the switch to be asked again (movein.js). Also the sessions starred on the Ice page, the avatar's outfit, the bell's
+   last count, and each skill's ticked drills, which it used to leave behind while saying "cleared" (bug hunt,
+   2026-12-03). Kept on purpose: the colour theme, the menu's order, the rink list (the same for everyone), and the
+   under-13 marker (young.v1), which must stay. */
+export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1"];
+/* One key per skill (skill.js): every key that starts with one of these. */
+export const PHONE_PREFIXES = ["skatelodge.drills.v1."];
+/* In this tab only (sessionStorage): the bell's inbox, and a friend's or club's code waiting for a sign-in, which the next
+   person to sign in here would otherwise be sent on with. */
+export const TAB_KEYS = ["skatelodge.bell.cache.v1", "skatelodge.friendcode.v1", "skatelodge.clubcode.v1"];
+
+function prefixed(storage) {
+  const out = [];
+  for (let i = 0; i < (Number(storage.length) || 0); i++) {
+    const k = storage.key(i);
+    if (typeof k === "string" && PHONE_PREFIXES.some((p) => k.startsWith(p))) out.push(k);
+  }
+  return out;
+}
 
 /* signOut() signs this phone out; signedIn() says whether it still is; storage is localStorage; deleteJumps() removes
    Jump Lab's jumps and clips; sendFirst() sends anything not yet in the account and says whether all of it got there.
    Resolves to { signedOut, left, waiting }, where left lists what couldn't be removed, so may still be on the phone:
    "log", "jumps", both, or nothing. If something couldn't be sent (waiting), or the phone is still signed in, nothing is
    removed: saves that haven't reached the account would otherwise be lost (the separate review, 2026-12-03). */
-export async function signOutAndClear({ signOut, signedIn, storage, deleteJumps, sendFirst = async () => true }) {
+export async function signOutAndClear({ signOut, signedIn, storage, tab = null, deleteJumps, sendFirst = async () => true }) {
   let sent = false;
   try {
     sent = await sendFirst();
@@ -35,10 +53,16 @@ export async function signOutAndClear({ signOut, signedIn, storage, deleteJumps,
 
   const left = [];
   try {
-    for (const k of PHONE_KEYS) storage.removeItem(k);
-    if (PHONE_KEYS.some((k) => storage.getItem(k) !== null)) left.push("log");
+    const keys = [...PHONE_KEYS, ...prefixed(storage)];
+    for (const k of keys) storage.removeItem(k);
+    if (keys.some((k) => storage.getItem(k) !== null) || prefixed(storage).length) left.push("log");
   } catch {
     left.push("log");
+  }
+  try {
+    for (const k of TAB_KEYS) tab?.removeItem(k);
+  } catch {
+    /* this tab's own storage ends with the tab */
   }
   try {
     await deleteJumps();

@@ -3139,3 +3139,45 @@ Before the push: `npm test`, 319 tests, 312 pass, 7 skipped, and the phone's fil
 - On the owner's iPhone.
 
 This entry is committed on `redesign` and goes out with the next push.
+
+## 2026-12-04: bug hunt, first pass: 8 bugs found and fixed, each with a test
+
+**The owner (2026-12-03):** "scan through all phases one by one throught phase 6 plus all of the tools and features we have added up until this point to create tests to catch any bugs or errors but also any logical errors such as click to and go to and should go to sort of logical errors". The first pass was cut short to save usage, so it covered only part of the site. These are what it found. A full second pass starts next (the owner, 2026-12-04: "No shortcuts this time").
+
+**What a stranger could do with this:** nothing new. No new way in, nothing new sent. Two fixes take away what a stranger on a shared phone could see: the last account's inbox (F) and its starred sessions, outfit and drills after "clear this phone" (H).
+
+**Found and fixed:**
+- **A. A plan cleared, then a new one made before the sync, waited forever** (`account/sync.js`). The new plan replaced the old one in the account, but the clearing was never marked as sent, so every page kept trying every 20 seconds and the cloud said the account didn't take it. This one is live on `main`.
+- **B. Practice moved the log's date back to today** (`practice.js`, `practice/log.js`). A skater who picked yesterday's date, then added a skill or changed the minutes, had the date reset to today before logging anything. New: `nextDraftDate`, which keeps the date on screen.
+- **C. Adding a session with no rink chosen got the server's "That rink isn't on our list"** (`shared.js`). The page now says "Choose the rink." first.
+- **D. A rink lost its "Schedule on …" link once skaters added a session there** (`week.js`). More rinks now lists the rinks whose schedule isn't read this week, whatever skaters added.
+- **E. Switching weeks quickly could show one week under another week's dates** (`week.js`). Each load is numbered, and only the newest one draws the page.
+- **F. After signing out, the bell showed the last account's inbox for up to 2 minutes** (`game/bell.js`). Even with no one signed in. Its tab copy is now kept with the account it belongs to (`game/inboxcache.js`), and the bell goes when no one is signed in.
+- **G. A signed-in skater with no signal was told they need an account** (Trophies, Friends, Clubs, Coaching, Profile, Review). On Passport it said "Accounts aren't switched on here yet", and when its profile couldn't be fetched, "Choose your username first". The new `account/need.js` says "Can't reach your account" with Try again instead. `account/client.js` now says why it gave no client ("signal" or "off").
+- **H. "Sign out and clear this phone" said "cleared" but left things behind** (`account/clear.js`). It left the starred sessions, the outfit, each skill's drill ticks and the bell's count. A friend's or club's code waiting in the tab would also have gone to the next person to sign in. It now removes them. Kept on purpose: the colour theme, the menu, the rink list and the under-13 marker. A new test fails if the app ever stores a key that's in neither list.
+
+**Also added:** `tests/site.test.js`, checks across the whole site:
+- every link, redirect and file a page names exists;
+- no id is used twice on a page;
+- every label points at something;
+- every element a page's script looks up is on that page;
+- every import names a real file and a real export;
+- every page in the menu exists.
+
+All of it passes.
+
+**Verified:**
+- `npm test`: 341 tests, 334 pass, 7 skipped (they need the database).
+- Each new test was run against the old code and fails there:
+  - A: the waiting test;
+  - B: the date helper and the page check;
+  - C: "Choose the rink.";
+  - D and E: `tests/week.test.js`;
+  - F: the bell check;
+  - G: `tests/need.test.js` against the old Trophies and Friends;
+  - H: both clear tests.
+- `npm run sw` was run.
+
+**Not verified:**
+- In a browser, or on an iPhone.
+- The separate review that signing out (F, H) calls for. It's owed before these are called done.

@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cleanLog, emptyLog, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, skillStats, landedPercent, safeCell, toCSV, totalTries, OUTCOMES } from "../public/js/practice/log.js";
+import { cleanLog, emptyLog, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, nextDraftDate, skillStats, landedPercent, safeCell, toCSV, totalTries, OUTCOMES } from "../public/js/practice/log.js";
 import { buildSkills } from "../public/js/practice/skills.js";
 import { bestOfEach } from "../public/js/jump/best.js";
 
@@ -187,4 +187,19 @@ test("an empty draft left from an earlier day takes today's date; one with somet
   assert.equal(draftDate({ ...empty, note: "tired legs" }, "2026-11-30"), "2026-11-29");
   assert.equal(draftDate({ ...empty, date: "2026-12-05" }, "2026-11-30"), "2026-11-30", "never a future day");
   assert.equal(draftDate(undefined, "2026-11-30"), "2026-11-30");
+});
+
+test("a log on screen keeps the date the skater picked when the plan changes, even with nothing logged yet", () => {
+  const plan = { bookedMin: 60, items: [{ skillId: "jump", target: null }] };
+  const onScreen = sessionFromPlan(plan, () => true, { id: "x", date: "2026-11-29" }); // picked yesterday, nothing logged
+  assert.equal(nextDraftDate(onScreen, onScreen, "2026-11-30"), "2026-11-29");
+  assert.equal(nextDraftDate({ ...onScreen, date: "2026-12-05" }, onScreen, "2026-11-30"), "2026-11-30", "never a future day");
+  /* Nothing on screen yet (the page just opened, or a session was just saved): the stored draft decides, as before. */
+  assert.equal(nextDraftDate(null, onScreen, "2026-11-30"), "2026-11-30");
+  assert.equal(nextDraftDate(null, null, "2026-11-30"), "2026-11-30");
+});
+
+test("the Practice page uses the log on screen when it rebuilds tonight's log", () => {
+  const src = readFileSync(new URL("../public/js/practice.js", import.meta.url), "utf8");
+  assert.match(src, /function syncDraft\(\) \{[\s\S]{0,300}?date: nextDraftDate\(draft, stored, today\(\)\)/);
 });

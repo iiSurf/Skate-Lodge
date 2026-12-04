@@ -9,6 +9,7 @@ import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
 import { inkFor } from "./game/rewards.js";
 import { html } from "./util.js";
+import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,7 +26,7 @@ start();
 async function start() {
   sb = await getClient();
   $("loading").hidden = true;
-  if (!sb) return need("Accounts aren't switched on here yet.");
+  if (!sb) return needWhy() === "away" ? showNeed("away") : need("Accounts aren't switched on here yet.");
   /* Right after another page, the sign-in can take a moment to be read back (found on the simulated iPhone, 2026-11-29):
      ask once more before saying there's no account. */
   let { data: s } = await sb.auth.getSession();
@@ -36,7 +37,9 @@ async function start() {
   if (!s.session) return need("Sign in to keep a passport: every rink you check in at gives you a stamp.");
   const { data: level } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (level?.currentLevel !== "aal2") return need("Finish signing in with your 6-digit code first.");
-  const { data: profile } = await sb.from("profiles").select("username, avatar_colour, title").eq("id", s.session.user.id).maybeSingle();
+  const { data: profile, error: profileError } = await sb.from("profiles").select("username, avatar_colour, title").eq("id", s.session.user.id).maybeSingle();
+  /* Not reached is not "no username" (bug hunt, 2026-12-03). */
+  if (profileError) return showNeed("away");
   if (!profile) return need("Choose your username first.");
   /* The colour and title the skater chose from what their levels unlocked (set_look checks the level). */
   const auto = avatarColours(profile.username);

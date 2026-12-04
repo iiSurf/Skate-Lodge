@@ -245,6 +245,20 @@ test("a cleared plan is cleared in the account, and isn't brought back down", as
   assert.equal(read().plan, false);
 });
 
+test("a plan cleared and then a new one made before the sync: the new one is sent, and nothing is left waiting", async () => {
+  synced();
+  putLog([]);
+  W.noteChange({ plan: true, user: "u1" });
+  putLog([], [{ skillId: "waltz-jump", target: null }]);
+  W.noteChange({});
+  const sb = account({ tables: { practice_plans: [{ user_id: "u1", booked_min: 60, items: [{ skillId: "salchow", target: null }] }] } });
+  await syncNow(sb, { jumpsStore: jumpsStore() });
+  assert.deepEqual(sb.tables.practice_plans.map((p) => p.items.map((i) => i.skillId)), [["waltz-jump"]]);
+  assert.equal(read().plan, false);
+  assert.equal(read().why, null);
+  assert.equal(W.somethingWaiting(), false, "a refused clearing would keep every page trying every 20 seconds");
+});
+
 test("a phone with no plan, that didn't clear one, still takes the account's (a new phone never wipes it)", async () => {
   synced();
   putLog([]);
@@ -469,7 +483,7 @@ test("every page sends what's waiting once loaded, when the signal comes back, a
 });
 
 test("with no signal, the client is asked for again later, so a save can still go out on that page", () => {
-  assert.match(src("account/client.js"), /catch \{[\s\S]{0,160}made = null;\s*return null;/);
+  assert.match(src("account/client.js"), /catch \{[\s\S]{0,160}made = null;\s*trouble = "signal";\s*return null;/);
 });
 
 test("Practice and Jump Lab delete through the waiting list, and Practice asks the browser to keep its data", () => {

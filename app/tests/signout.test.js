@@ -2,8 +2,10 @@
    2026-12-03), and removes nothing while the phone is still signed in, or a sync would bring it all back. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { signOutAndClear, clearWords, PHONE_KEYS } from "../public/js/account/clear.js";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { signOutAndClear, clearWords, PHONE_KEYS, TAB_KEYS } from "../public/js/account/clear.js";
 
 const CLEARED = "Signed out, and this phone is cleared.";
 
@@ -117,4 +119,48 @@ test("the You page sends what's waiting first, and only promises \"they stay in 
   assert.match(page, /sendFirst: async \(\) => \{\s*if \(!movedIn \|\| !somethingWaiting\(\)\) return true;\s*await autoSync\(\);\s*return !somethingWaiting\(\);/);
   assert.match(page, /const movedIn = pushAllowed\(lastSync\(\), me\?\.user\?\.id\);/);
   assert.match(page, /movedIn\s*\?\s*"[^"]*They stay in your account\.[^"]*"\s*:\s*"[^"]*gone for good[^"]*"/);
+});
+
+/* A real-shaped storage (length and key(i), as a browser's has). */
+function shelf(entries) {
+  const m = new Map(entries.map((k) => [k, "x"]));
+  return {
+    get length() {
+      return m.size;
+    },
+    key: (i) => [...m.keys()][i] ?? null,
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    m,
+  };
+}
+
+test("\"cleared\" means the skater's starred sessions, outfit, drills and bell are gone too; the theme, menu and age marker stay", async () => {
+  const storage = shelf([
+    "skatelodge.practice.v1", "skatelodge.picks.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1",
+    "skatelodge.drills.v1.waltz-jump", "skatelodge.drills.v1.salchow",
+    "skatelodge.look.v1", "skatelodge.menu.v1", "skatelodge.young.v1", "skatelodge.rinks.v1",
+  ]);
+  const tab = shelf([...TAB_KEYS, "skatelodge.passportOpen"]);
+  let signedIn = true;
+  const r = await signOutAndClear({ signOut: async () => (signedIn = false), signedIn: async () => signedIn, storage, tab, deleteJumps: async () => {} });
+  assert.equal(clearWords(r), CLEARED);
+  assert.deepEqual([...storage.m.keys()].sort(), ["skatelodge.look.v1", "skatelodge.menu.v1", "skatelodge.rinks.v1", "skatelodge.young.v1"]);
+  assert.deepEqual([...tab.m.keys()], ["skatelodge.passportOpen"], "a friend's code waiting in this tab isn't handed to the next person");
+});
+
+test("every key the app keeps about a skater is either cleared or kept on purpose", () => {
+  const kept = ["skatelodge.look.v1", "skatelodge.menu.v1", "skatelodge.young.v1", "skatelodge.rinks.v1", "skatelodge.rinkPlaces.v1", "skatelodge.passportOpen", "skatelodge.waiting.tried"];
+  const all = new Set();
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const f = join(dir, e.name);
+      if (e.isDirectory()) walk(f);
+      else if (f.endsWith(".js")) for (const m of readFileSync(f, "utf8").matchAll(/["'`](skatelodge\.[A-Za-z0-9_.]+?)(?:\$\{|["'`])/g)) all.add(m[1]);
+    }
+  };
+  walk(fileURLToPath(new URL("../public/js/", import.meta.url)));
+  const known = new Set([...PHONE_KEYS, ...TAB_KEYS, ...kept, "skatelodge.drills.v1."]);
+  assert.deepEqual([...all].filter((k) => !known.has(k)), [], "a new key: add it to clear.js, or here if it isn't the skater's");
 });

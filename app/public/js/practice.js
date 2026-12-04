@@ -1,7 +1,7 @@
 /* The practice log page: tonight's plan before skating, the log after, the history, and the spreadsheet download. Everything
    is kept in this browser (localStorage) and cleaned every time it is read (practice/log.js). Nothing is sent anywhere. */
 
-import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, skillStats, landedPercent, totalTries, toCSV } from "./practice/log.js";
+import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, nextDraftDate, skillStats, landedPercent, totalTries, toCSV } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
@@ -73,7 +73,7 @@ const isJump = (id) => skill(id)?.cat === "jumps";
 /* Tonight's draft log follows the plan: lines for skills still in it are kept, new ones are added, removed ones go. */
 function syncDraft() {
   const stored = draft || cleanLog({ schema: 1, sessions: [read(DRAFT)] }).sessions[0];
-  const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: draftDate(stored, today()) });
+  const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: nextDraftDate(draft, stored, today()) });
   if (stored) {
     fresh.minutes = stored.minutes;
     fresh.note = stored.note;

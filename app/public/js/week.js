@@ -120,7 +120,12 @@ function monday(offsetWeeks) {
   return addDays(t, -back + 7 * offsetWeeks);
 }
 
+/* Each load is numbered: switching weeks quickly starts a new one before the last has answered, and only the newest may
+   show, or the page could show one week under another week's dates (bug hunt, 2026-12-03). */
+let loads = 0;
+
 async function load() {
+  const mine = ++loads;
   state.error = "";
   const start = monday(state.week);
   document.getElementById("range").textContent = `${fmtDate(start, { month: "short", day: "numeric" })} to ${fmtDate(addDays(start, 6), { month: "short", day: "numeric" })}`;
@@ -129,16 +134,21 @@ async function load() {
   try {
     const res = await fetch(`/api/week?start=${encodeURIComponent(start)}`, { headers: { accept: "application/json" } });
     if (!res.ok) throw new Error(String(res.status));
-    state.data = await res.json();
-    [state.shared, state.ice] = await extra;
+    const data = await res.json();
+    const more = await extra;
+    if (mine !== loads) return;
+    state.data = data;
+    [state.shared, state.ice] = more;
     state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
     await moveUp();
     /* Signed in: ask the server to send any alerts that are due, in case the tab that made a change closed first. */
     if (state.ice) ringPush();
   } catch {
+    if (mine !== loads) return;
     state.data = null;
     state.error = "Schedules could not be loaded. Check your connection and try again.";
   }
+  if (mine !== loads) return;
   render();
 }
 
@@ -292,7 +302,10 @@ function render() {
   }
 
   const active = state.kinds.size + state.rinks.size;
-  const others = d.rinks.filter((r) => !withSessions.has(r.id));
+  /* Rinks whose schedule isn't read this week, with their own page's link. Sessions skaters added don't take a rink out
+     of this list, or its link would go with it (bug hunt, 2026-12-03). */
+  const readHere = new Set(d.sessions.map((s) => s.rinkId));
+  const others = d.rinks.filter((r) => !readHere.has(r.id));
   const addRinks = d.rinks.filter((r) => mayAt(r.id));
   /* Stamps that don't count for schedule changes yet (0019): a second day and a week are needed. */
   const soonIds = state.ice && state.ice.on && Array.isArray(state.ice.soon) ? state.ice.soon : [];

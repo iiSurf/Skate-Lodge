@@ -9,6 +9,7 @@ import { inkFor } from "./game/rewards.js";
 import { badgeArt } from "./game/badges.js";
 import { PIECES, setFor, nameOf, clean, saveLocal, myOutfit } from "./skill/outfit.js";
 import { skaterView, headView } from "./skill/view.js";
+import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -85,7 +86,7 @@ async function showFriend() {
   $("pr-h").textContent = "Profile";
   const p = await gameCall("friend_profile", { p_username: friendName });
   $("loading").hidden = true;
-  if (!p || p.error) return ($("need").hidden = false);
+  if (!p || p.error) return showNeed(needWhy({ failed: Boolean(p?.error) }));
   if (!p.ok) return ($("nope").hidden = false);
   document.title = `Skate Lodge: ${p.username}`;
   drawCard(p, { mine: false });
@@ -97,7 +98,7 @@ async function showMine() {
   [look, mine] = await Promise.all([gameCall("my_look"), myOutfit(gameCall)]);
   $("loading").hidden = true;
   const signedIn = !!look && !look.error;
-  if (!signedIn) $("need").hidden = false;
+  if (!signedIn) showNeed(needWhy({ failed: Boolean(look?.error) }));
   else {
     drawCard({ ...look, outfit: mine.serverOutfit }, { mine: true });
     drawEdit();
