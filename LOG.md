@@ -2875,3 +2875,17 @@ Nothing is changed yet.
 - **Slow the app down?** A check of one stored value on each page. The sync code loads only when something is waiting.
 - **A shared phone:** "Sign out and clear this phone" removes the waiting list too, and the new list holds only ids, never what was logged.
 - **Separate review:** this changes what's sent to the account, so it gets one before it's called done.
+
+## 2026-12-03: drawn, where each save is, and a sign while saves are still on the phone
+
+**Planned:** part 2 of "Nothing waits on the phone longer than it must" is drawn before it's built.
+
+**Changed:**
+- `design/save-status.html` (and `.png`): the line in its four states (in your account, waiting for signal, no account, signed in but not yet moved in), in Frost and Cabin, and three places it could show: under Your sessions and Your jumps, in the message after a save, or as a mark on each unsent session.
+- The owner then asked whether a thin progress bar, a slowly flashing save icon, or the bottom bar itself should show that saving is still going on, or whether nothing should, since it can be assumed.
+- `design/save-sign.html` (and `.png`): three ways to show it on every page (a still line along the top of the bar, the bar turned soft amber, a small cloud beside You), what a tap on the cloud says, and Practice with and without something waiting.
+- **Suggested** in ROADMAP (Suggested, Foundations): nothing shows when everything is in the account; while something waits, a still cloud beside You that explains itself when tapped, plus the line on Practice and Jump Lab; nothing moves.
+
+**Verified:** both drawings rendered in headless Chrome and looked at.
+
+**Not decided:** which places and which sign. Nothing of part 2 is built.
