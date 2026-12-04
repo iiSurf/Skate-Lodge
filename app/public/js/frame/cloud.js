@@ -1,14 +1,17 @@
 /* The cloud beside You (the owner, 2026-12-03: "I love the cloud icon idea", "one single snowflake with the cloud",
    "Snowflake in the cloud"; design/save-cloud.html). It shows only while something on this phone hasn't reached the
-   skater's account; when everything is there, nothing shows. Reads this phone's storage only: no network, no page,
-   so every page can ask for the cost of reading a few stored values, and tests can ask without a browser. */
+   skater's account; when everything is there, nothing shows. The line above Your sessions and Your jumps says the same,
+   and for someone without an account it says "Kept on this phone only" (design/save-status.html).
+
+   Everything here is decided from this phone's storage alone: no network, no page. Every page can ask for the cost of
+   reading a few small stored values, and the tests run the same decisions the pages use. */
 
 export const WAITING_KEY = "skatelodge.waiting.v1"; // account/waiting.js
 export const SYNC_KEY = "skatelodge.sync.v1"; // account/sync.js
 export const PRACTICE_KEY = "skatelodge.practice.v1"; // practice.js
 /* The skater said "No" to moving this phone's log into their account: the cloud doesn't ask again for that account. */
 export const SAID_NO_KEY = "skatelodge.movein.no";
-/* The event waiting.js sends on this page whenever what's waiting changes. */
+/* The event sent on the page whenever what's waiting, or who is signed in, changes. */
 export const CHANGED = "skatelodge:waiting";
 /* A save normally reaches the account a second or two after Save. Waiting this long first means the cloud never flickers
    after a save that goes through. */
@@ -47,46 +50,77 @@ export function storedSession(storage = globalThis.localStorage) {
   return null;
 }
 
-/* What the cloud says, from plain facts: "waiting" (it goes when there's signal), "ask" (signed in, but this phone's log
-   was never moved into the account), or null (nothing shows). recheckAt is when a quiet change becomes worth showing.
-   - user: who is signed in with two-step sign-in finished, or null.
-   - lastUser: the account this phone last synced with.
-   - at: when the newest change not yet sent was made (waiting.js).
-   - hasLog: whether this phone has a practice log or jumps of its own.
-   - saidNo: the account that said "No" to moving them in. */
-export function cloudState({ user, lastUser, at, hasLog, saidNo, now = Date.now() }) {
-  if (!user) return { state: null };
-  if (lastUser !== user) return { state: hasLog && saidNo !== user ? "ask" : null };
-  if (!at) return { state: null };
-  const due = Date.parse(at) + QUIET_MS;
-  if (!Number.isFinite(due) || now >= due) return { state: "waiting" };
-  return { state: null, recheckAt: due };
-}
-
-/* The same facts, read from this phone. hasLog covers the practice log; jumps (kept in IndexedDB) are counted by the
-   page only when that's the one thing left to know. */
+/* The facts, read from this phone. The practice log (which can be large) is read only when it matters: someone is
+   signed in whose account this phone's log hasn't been moved into. Jumps, kept in IndexedDB, are left to the page. */
 export function phoneFacts(storage = globalThis.localStorage, now = Date.now()) {
   const session = storedSession(storage);
-  const log = read(storage, PRACTICE_KEY);
+  const user = session?.ready ? session.user : null;
+  const lastUser = read(storage, SYNC_KEY)?.user ?? null;
+  const waiting = read(storage, WAITING_KEY);
   let saidNo = null;
   try {
     saidNo = storage.getItem(SAID_NO_KEY);
   } catch {}
-  return {
-    user: session?.ready ? session.user : null,
-    lastUser: read(storage, SYNC_KEY)?.user ?? null,
-    at: read(storage, WAITING_KEY)?.at ?? null,
-    hasLog: Boolean(log && ((Array.isArray(log.sessions) && log.sessions.length) || (Array.isArray(log.plan?.items) && log.plan.items.length))),
-    saidNo,
-    now,
-  };
+  let hasLog = false;
+  if (user && lastUser !== user) {
+    const log = read(storage, PRACTICE_KEY);
+    hasLog = Boolean(log && ((Array.isArray(log.sessions) && log.sessions.length) || (Array.isArray(log.plan?.items) && log.plan.items.length)));
+  }
+  return { user, lastUser, at: waiting?.at ?? null, why: waiting?.why ?? null, hasLog, saidNo, now };
 }
 
-/* The words, the same on the sheet and above Your sessions and Your jumps. */
-export const WORDS = {
-  waiting: { title: "On this phone for now", line: "It goes to your account when you have signal." },
-  ask: { title: "On this phone for now", line: "To keep it in your account too, say yes on the You page." },
+/* What shows, from those facts.
+   - cloud: "waiting" (it goes when it can), "ask" (signed in, and this phone's own log was never moved into any
+     account), or null.
+   - line, above Your sessions and Your jumps: the cloud's state, or "phone" (no account here), "off" (this account said
+     No to moving the log in, so new saves stay here too), "other" (the log here was last synced with another account,
+     so the You page asks first), or null.
+   - recheckAt: when a change that has waited quietly becomes worth showing.
+   A log last synced with another account is never offered to this one by the cloud: on a shared phone it is someone
+   else's (the separate review, 2026-12-03). The You page asks, with "Only say yes if they're yours". */
+export function decide({ user, lastUser, at, why = null, hasLog, saidNo, onYouPage = false, now = Date.now() }) {
+  if (!user) return { cloud: null, line: "phone", why: null };
+  if (lastUser !== user) {
+    if (saidNo === user) return { cloud: null, line: "off", why: null };
+    if (!hasLog) return { cloud: null, line: null, why: null };
+    if (lastUser) return { cloud: null, line: "other", why: null };
+    return { cloud: onYouPage ? null : "ask", line: "ask", why: null };
+  }
+  if (!at) return { cloud: null, line: null, why: null };
+  const due = Date.parse(at) + QUIET_MS;
+  /* Can't tell how old, or dated ahead of this phone's clock (the clock was moved back): show it now, so nothing waits
+     on a timer that can't be trusted. */
+  if (!Number.isFinite(due) || now >= due || due - now > QUIET_MS) return { cloud: "waiting", line: "waiting", why: why === "account" ? "account" : "signal" };
+  return { cloud: null, line: null, why: null, recheckAt: due };
+}
+
+/* How long to wait before looking again: never longer than the quiet time, so a strange date can't stop it (a timer
+   longer than about 24 days runs at once, every time). */
+export const recheckDelay = (recheckAt, now = Date.now()) => Math.min(Math.max(0, recheckAt - now), QUIET_MS) + 50;
+
+const WAITING_LINE = {
+  signal: "It goes to your account when you have signal.",
+  account: "Your account couldn't take it just now. Skate Lodge tries again by itself.",
 };
+
+/* The line's words, and its look: amber with the cloud while something is on its way, plain with a phone when it stays
+   here. phoneNote is the page's own extra words for "Kept on this phone only" (Practice: the spreadsheet download). */
+export function lineWords(line, why = "signal", phoneNote = "") {
+  switch (line) {
+    case "waiting":
+      return { look: "wait", title: "On this phone for now", text: WAITING_LINE[why] || WAITING_LINE.signal };
+    case "ask":
+      return { look: "wait", title: "On this phone for now", text: "To keep it in your account too, say yes on the You page." };
+    case "phone":
+      return { look: "phone", title: "Kept on this phone only", text: phoneNote };
+    case "off":
+      return { look: "phone", title: "Kept on this phone only", text: "Sync is off on this phone. Tap Sync now on the You page when you want it in your account." };
+    case "other":
+      return { look: "phone", title: "Kept on this phone only", text: "This phone was last used with another account. The You page asks whether its log is yours first." };
+    default:
+      return null;
+  }
+}
 
 /* "2 sessions and 1 jump haven't reached your account yet." Changes with nothing to count (a plan, a deletion) get the
    plain sentence. */
@@ -95,4 +129,27 @@ export function waitingSentence(sessions, jumps) {
   const parts = [sessions ? n(sessions, "session") : "", jumps ? n(jumps, "jump") : ""].filter(Boolean);
   if (!parts.length) return "Your latest changes haven't reached your account yet.";
   return `${parts.join(" and ")} ${sessions + jumps === 1 ? "hasn't" : "haven't"} reached your account yet.`;
+}
+
+/* The sheet a tap on the cloud opens: its heading, its words, and which buttons it has. */
+export function sheetWords(cloud, why = "signal", sessions = 0, jumps = 0) {
+  if (cloud === "ask") {
+    return { mark: true, title: "On this phone for now", text: "This phone's practice log and Jump Lab results aren't in your account yet. To keep them in your account too, say yes on the You page.", tryNow: false, goYou: true };
+  }
+  if (cloud === "waiting") {
+    const one = sessions + jumps === 1;
+    const [it, goes, itself] = one ? ["it", "It goes", "itself"] : ["them", "They go", "themselves"];
+    const how = why === "account"
+      ? `Your account couldn't take ${it} just now, and Skate Lodge tries again by itself.`
+      : `${goes} by ${itself} when you have signal.`;
+    return { mark: true, title: "On this phone for now", text: `${waitingSentence(sessions, jumps)} ${how} Closing the app doesn't lose ${it}.`, tryNow: true, goYou: false };
+  }
+  /* Only after everything went while the sheet was open: the status line under it says so (triedWords), once. */
+  return { mark: false, title: "In your account", text: "", tryNow: false, goYou: false };
+}
+
+/* What "Try now" says when it's done: nothing more to say if everything went, otherwise why it's still waiting. */
+export function triedWords(cloud, why) {
+  if (!cloud) return "Everything is in your account now.";
+  return why === "account" ? "Your account still couldn't take it. Skate Lodge tries again by itself." : "Still no signal. It goes by itself when there is.";
 }

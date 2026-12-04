@@ -6,7 +6,7 @@
 
 import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, FAVS_KEY } from "./frame/pages.js";
 import { barStep } from "./frame/bar.js";
-import { cloudState, phoneFacts, waitingSentence, WORDS, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
+import { decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -26,6 +26,7 @@ const ICONS = {
   user: [{ c: [12, 8, 4] }, "M4 21a8 8 0 0 1 16 0"],
   shield: ["M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"],
   close: ["M6 6l12 12M18 6 6 18"],
+  phone: [{ r: [7, 2.5, 10, 19, 2.6] }, "M10.6 18h2.8"],
   /* The cloud with one snowflake inside it (the owner, 2026-12-03, design/save-cloud.html). */
   snowcloud: [
     "M6.95 18.95h10.12a4.4 4.4 0 0 0 .44-8.78 6.16 6.16 0 0 0-11.88 1.54A3.74 3.74 0 0 0 6.95 18.95z",
@@ -253,13 +254,14 @@ function sendWhenYouCan() {
 }
 
 /* ---------- The cloud beside You (the owner, 2026-12-03: "Snowflake in the cloud", design/save-cloud.html) ----------
-   Shown only while something on this phone hasn't reached the skater's account (frame/cloud.js decides). It stays still.
-   A tap says what's waiting. The same words go in any [data-save-line] spot: above Your sessions and Your jumps. */
+   Shown only while something on this phone hasn't reached the skater's account; frame/cloud.js decides, from this
+   phone's storage alone. It stays still. A tap says what's waiting. Any [data-save-line] spot (above Your sessions and
+   Your jumps) says the same, or "Kept on this phone only" when it stays here. */
 let cloudBtn = null;
-let cloudNow = null;
+let shown = { cloud: null, line: null, why: null };
 let recheck = 0;
 let asked = 0;
-let jumpsHere = null; // whether Jump Lab keeps jumps on this phone: counted once a page, and only when it's all that's left to know
+let jumpsHere = null; // whether Jump Lab keeps jumps on this phone: counted only when it's the one thing left to know
 
 async function refreshCloud() {
   const mine = ++asked;
@@ -270,42 +272,45 @@ async function refreshCloud() {
   } catch {
     return;
   }
-  let { state, recheckAt } = cloudState(facts);
+  const onYouPage = pageForPath(location.pathname) === "account";
+  let now = decide({ ...facts, onYouPage });
   /* Jumps count as this phone's own log too. Jump Lab's store is opened for this only after the page has loaded. */
-  if (!state && facts.user && facts.lastUser !== facts.user && !facts.hasLog && facts.saidNo !== facts.user && document.readyState === "complete") {
+  if (facts.user && facts.lastUser !== facts.user && !facts.hasLog && facts.saidNo !== facts.user && document.readyState === "complete") {
     if (jumpsHere === null) {
       try {
         jumpsHere = (await (await import("./jump/history.js")).countJumps()) > 0;
       } catch {
         jumpsHere = false;
       }
+      if (mine !== asked) return;
     }
-    if (mine !== asked) return;
-    state = cloudState({ ...facts, hasLog: jumpsHere }).state;
+    if (jumpsHere) now = decide({ ...facts, hasLog: true, onYouPage });
   }
-  /* On the You page the question itself is on screen. */
-  if (state === "ask" && pageForPath(location.pathname) === "account") state = null;
-  showCloud(state);
-  if (recheckAt) recheck = setTimeout(refreshCloud, Math.max(0, recheckAt - Date.now()) + 50);
+  showCloud(now);
+  if (now.recheckAt) recheck = setTimeout(refreshCloud, recheckDelay(now.recheckAt));
 }
 
-function showCloud(state) {
-  cloudNow = state;
+function showCloud(now) {
+  shown = now;
   if (cloudBtn) {
-    cloudBtn.hidden = !state;
-    cloudBtn.setAttribute("aria-label", state === "ask" ? "On this phone for now: not in your account yet" : "On this phone for now: waiting for signal");
+    cloudBtn.hidden = !now.cloud;
+    cloudBtn.setAttribute("aria-label", now.cloud === "ask" ? "This phone's log isn't in your account yet" : "Some saves haven't reached your account yet");
   }
   for (const spot of document.querySelectorAll("[data-save-line]")) {
-    if ((spot.dataset.state || "") === (state || "")) continue;
-    spot.dataset.state = state || "";
-    spot.hidden = !state;
-    if (!state) {
+    const words = lineWords(now.line, now.why, spot.dataset.phoneNote || "");
+    const key = words ? `${now.line}/${now.why}` : "";
+    if ((spot.dataset.state || "") === key) continue;
+    spot.dataset.state = key;
+    spot.hidden = !words;
+    if (!words) {
       spot.replaceChildren();
       continue;
     }
-    const words = el("span");
-    words.append(el("b", null, WORDS[state].title), el("span", null, WORDS[state].line));
-    spot.replaceChildren(icon("snowcloud"), words);
+    spot.classList.toggle("save-line--phone", words.look === "phone");
+    const text = el("span");
+    text.append(el("b", null, words.title));
+    if (words.text) text.append(el("span", null, words.text));
+    spot.replaceChildren(icon(words.look === "phone" ? "phone" : "snowcloud"), text);
   }
   if (sheetParts?.dialog.open) fillCloudSheet();
 }
@@ -319,14 +324,14 @@ function cloudSheet() {
   const head = el("div", "all-head cloud-head");
   const mark = el("span", "top-btn wait-btn cloud-mark");
   mark.append(icon("snowcloud"));
-  const h = el("h2", null, WORDS.waiting.title);
-  h.id = "cloud-h";
+  const title = el("h2");
+  title.id = "cloud-h";
   const close = el("button", "top-btn all-close");
   close.type = "button";
   close.setAttribute("aria-label", "Close");
   close.append(icon("close"));
   close.addEventListener("click", () => dialog.close());
-  head.append(mark, h, close);
+  head.append(mark, title, close);
   const text = el("p", "cloud-text");
   const said = el("p", "note");
   said.setAttribute("role", "status");
@@ -346,7 +351,7 @@ function cloudSheet() {
     if (e.target === dialog) dialog.close();
   });
   document.body.append(dialog);
-  return { dialog, text, said, tryNow, goYou };
+  return { dialog, mark, title, text, said, tryNow, goYou, done, trying: false };
 }
 
 /* What's waiting, counted on this phone: sessions saved since the last sync began, and jumps not yet sent. */
@@ -366,15 +371,20 @@ async function waitingCounts() {
 
 async function fillCloudSheet() {
   const s = sheetParts;
-  s.tryNow.hidden = cloudNow !== "waiting";
-  s.goYou.hidden = cloudNow !== "ask";
-  if (cloudNow === "ask") s.text.textContent = "This phone's practice log and Jump Lab results aren't in your account yet. To keep them in your account too, say yes on the You page.";
-  else if (cloudNow === "waiting") {
-    const [sessions, jumps] = await waitingCounts();
-    if (cloudNow === "waiting") s.text.textContent = `${waitingSentence(sessions, jumps)} They go by themselves when you have signal. Closing the app doesn't lose them.`;
-  } else {
-    s.text.textContent = "Everything is in your account now.";
-    s.said.textContent = "";
+  const counts = shown.cloud === "waiting" ? await waitingCounts() : [0, 0];
+  const w = sheetWords(shown.cloud, shown.why, ...counts);
+  /* Asked before Try now is hidden: hiding it drops the focus to the page behind the sheet. */
+  const onTryNow = document.activeElement === s.tryNow;
+  s.mark.hidden = !w.mark;
+  s.title.textContent = w.title;
+  s.text.textContent = w.text;
+  s.text.hidden = !w.text;
+  s.tryNow.hidden = !w.tryNow;
+  s.goYou.hidden = !w.goYou;
+  /* Everything went while the sheet was open: say so where it's heard, and keep the focus on a button that's there. */
+  if (!shown.cloud) {
+    s.said.textContent = triedWords(null);
+    if (s.dialog.open && onTryNow) s.done.focus();
   }
 }
 
@@ -385,21 +395,26 @@ async function openCloud() {
   sheetParts.dialog.showModal();
 }
 
+/* The button stays usable (disabling it would drop the focus behind the sheet); a second tap while trying does nothing. */
 async function tryAgain() {
   const s = sheetParts;
-  s.tryNow.disabled = true;
+  if (s.trying) return;
+  s.trying = true;
   s.said.textContent = "Trying…";
   try {
     await (await import("./account/auto.js")).sendWaiting({ force: true });
   } catch {}
   await refreshCloud();
-  s.tryNow.disabled = false;
-  s.said.textContent = cloudNow ? "It couldn't reach your account just now. It goes by itself when it can." : "";
+  s.trying = false;
+  s.said.textContent = triedWords(shown.cloud, shown.why);
 }
 
 function watchCloud() {
   refreshCloud();
-  window.addEventListener(CHANGED, refreshCloud);
+  window.addEventListener(CHANGED, () => {
+    jumpsHere = null;
+    refreshCloud();
+  });
   /* Another tab saved, synced, or signed in or out. */
   window.addEventListener("storage", (e) => {
     if (!e.key || [WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY].includes(e.key) || e.key.startsWith("sb-")) refreshCloud();

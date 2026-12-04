@@ -5,7 +5,7 @@
 
 import { getClient } from "./client.js";
 import { syncNow } from "./sync.js";
-import { noteChange, stopTrying, somethingWaiting } from "./waiting.js";
+import { noteChange, noteTry, stopTrying, somethingWaiting } from "./waiting.js";
 import { storedSession } from "../frame/cloud.js";
 
 async function readyClient() {
@@ -35,13 +35,26 @@ async function once() {
     try {
       sessionStorage.setItem(TRIED, String(Date.now()));
     } catch {}
-    const sb = await reach.readyClient();
+    let sb = null;
+    try {
+      sb = await reach.readyClient();
+    } catch {
+      /* couldn't reach it: as below */
+    }
     if (!sb) {
       /* No account on this phone: nothing to send, so pages stop trying. Signed in but no signal: keep waiting. */
       if (!reach.signedInHere()) stopTrying();
+      else noteTry("signal");
       return null;
     }
-    const r = await reach.syncNow(sb);
+    let r;
+    try {
+      r = await reach.syncNow(sb);
+    } catch {
+      /* The account was reached, and the sync stopped: the cloud says so instead of blaming signal. */
+      noteTry("account");
+      return null;
+    }
     /* The skater hasn't said yes to moving this phone's data into this account: only the You page can ask. */
     if (r?.ask) stopTrying();
     else if (r?.down > 0) listener?.(r);

@@ -260,7 +260,8 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
     localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString(), from: startedAt }));
   } catch {}
   /* What was waiting when this began is in the account now; anything changed since stays waiting. */
-  settle({ sent, startedAt, user: user.id });
+  const refused = sent.sessions.length < gone.sessions.size || sent.jumps.length < gone.jumps.size || (planCleared && !sent.plan);
+  settle({ sent, startedAt, user: user.id, refused });
   return out;
 }
 

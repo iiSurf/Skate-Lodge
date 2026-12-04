@@ -25,6 +25,9 @@ export function clean(w) {
     sessions: ids(o.sessions),
     jumps: ids(o.jumps),
     plan: o.plan === true,
+    /* Why the last try didn't send it: "signal" (the account couldn't be reached) or "account" (it was reached, and
+       didn't take it). The cloud's words say which (frame/cloud.js), so a refusal is never blamed on signal. */
+    why: o.why === "signal" || o.why === "account" ? o.why : null,
   };
 }
 
@@ -37,6 +40,10 @@ export function readWaiting(storage = globalThis.localStorage) {
 }
 
 const empty = (w) => !w.at && !w.sessions.length && !w.jumps.length && !w.plan;
+
+/* A time to compare with: a change dated after this phone's clock (the clock was moved back since) counts as sent once
+   a sync succeeds, or it would wait, and be tried, until the clock caught up (the separate review, 2026-12-03). */
+const nowIso = () => new Date().toISOString();
 
 function write(w, storage) {
   try {
@@ -70,20 +77,32 @@ export function noteChange({ session, jump, plan = false, user = null, now = new
    from every page. Deletions stay until that account syncs, and the regular sync on opening Practice or Jump Lab sends
    any saves then. */
 export function stopTrying(storage = globalThis.localStorage) {
-  write({ ...readWaiting(storage), at: null }, storage);
+  write({ ...readWaiting(storage), at: null, why: null }, storage);
+}
+
+/* A try that didn't send it, and why ("signal" or "account"). */
+export function noteTry(why, storage = globalThis.localStorage) {
+  const w = readWaiting(storage);
+  if (w.at) write({ ...w, why }, storage);
 }
 
 /* A sync that began at `startedAt`, with `sent` (what was waiting when it began) succeeded for `user`. Forgets what it
-   sent, and keeps anything changed while it ran. Deletions noted for another account stay for that account. */
-export function settle({ sent, startedAt, user }, storage = globalThis.localStorage) {
+   sent, and keeps anything changed while it ran. Deletions noted for another account stay for that account. With
+   `refused` (the account turned down a deletion), it keeps waiting, so every page tries again and the cloud says the
+   account didn't take it. */
+export function settle({ sent, startedAt, user, refused = false }, storage = globalThis.localStorage) {
   const now = readWaiting(storage);
-  if (now.user !== user) return write({ ...now, at: now.at && now.at > startedAt ? now.at : null }, storage);
+  const changedSince = now.at && now.at > startedAt && now.at <= nowIso();
+  const at = changedSince ? now.at : refused ? now.at || startedAt : null;
+  const why = changedSince || !refused ? null : "account";
+  if (now.user !== user) return write({ ...now, at, why }, storage);
   const gone = (list, done) => list.filter((x) => !done.includes(x));
   write({
-    at: now.at && now.at > startedAt ? now.at : null,
+    at,
     user: now.user,
     sessions: gone(now.sessions, sent.sessions),
     jumps: gone(now.jumps, sent.jumps),
     plan: now.plan && !sent.plan,
+    why,
   }, storage);
 }

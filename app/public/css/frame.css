@@ -47,6 +47,7 @@
 /* The same words above Your sessions and Your jumps, and the sheet a tap on the cloud opens (the All sheet's look). */
 .save-line { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 12px; background: var(--wait-bg); color: var(--wait-ink); line-height: 1.3; }
 .save-line[hidden] { display: none; }
+.save-line--phone { background: var(--chip); color: var(--navy-2); }
 .save-line .ic { width: 22px; height: 22px; flex: none; }
 .save-line b { display: block; }
 .save-line b + span { display: block; font-size: 0.88rem; }

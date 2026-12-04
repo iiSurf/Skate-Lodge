@@ -3000,3 +3000,43 @@ Nothing is changed yet.
 - **The remembered "No":** it only hides the cloud. It never moves, deletes or stops anything, and "Sign out and clear this phone" removes it.
 - **Another website** can't read or change any of this: it is this site's own storage.
 - **Separate review:** it reads the sign-in state and starts syncs, so it gets one before it's called done.
+
+## 2026-12-03: built, the cloud with one snowflake; the separate review and what it changed
+
+**Built** (commit df83423, then the fixes below): the cloud beside You, its sheet, the line above Your sessions and Your jumps, and "Saved to your account" after a save, as planned in the entry above.
+
+**The separate review** read the cloud as a stranger and as a skater on a shared phone. It found ten problems, all fixed:
+1. **Another person's log was offered.** On a phone last synced with another account, the cloud asked the new account to take this phone's log. Now the cloud never offers it. The line says "This phone was last used with another account", and only the You page asks, with its "Only say yes if they're yours".
+2. **A clock moved back** made a change look like it came from the future. The page would set a timer of days (which a browser runs at once, again and again), and the waiting list would never empty. Now a change dated ahead shows at once, no timer is longer than 10 seconds, and a successful sync counts it as sent.
+3. **Signed out, nothing was said**, and after a No the old words were wrong. Now the line says "Kept on this phone only" in a plain look with a phone icon: on Practice with "Download a copy any time", and after a No with "Sync is off on this phone. Tap Sync now on the You page when you want it in your account." Practice's note and Jump Lab's footer now say the log is kept in the account "once it's moved in", which is true after a No too.
+4. **Every failure was blamed on signal.** Each try now notes why it didn't send: "signal" (the account couldn't be reached) or "account" (it was reached and refused). The line, the sheet and Try now say which.
+5. **Every page read the whole practice log** to decide. Now it is read only when it matters: someone is signed in whose account doesn't have it yet. Jump Lab's store is opened only after the page has loaded, and only when it is the one thing left to know.
+6. **A deletion the account refused was hidden:** pages stopped trying until Practice was opened again. Now it keeps waiting, every page tries again, and the cloud says the account didn't take it.
+7. **The count of jumps went stale** after a sync or a deletion. It is counted again whenever something changes.
+8. **After Try now** the focus could fall behind the sheet, and success was silent for screen readers. The button now stays usable (a second tap does nothing), what happened goes in a line that screen readers announce, and on success the focus moves to Close.
+9. **Wording:** the sheet now uses "it" or "them" to match one thing or several, and the cloud's spoken name says which case it is.
+10. **Signing out on the You page left the cloud showing.** Signing in or out in the same tab now makes it look again.
+
+The decisions moved into plain functions in `frame/cloud.js` (`decide`, `lineWords`, `sheetWords`, `triedWords`, `recheckDelay`). The tests run the same decisions the pages use instead of matching the code's text.
+
+**Checked in the browser** (local server, accounts off, made-up sign-in):
+- Signed out: "Kept on this phone only" in the plain look, with no cloud. Frost and Cabin are both readable (Cabin 7:1).
+- Waiting, "account" reason: the account's words. Try now (no account to reach locally): "Still no signal", and the words switch to signal.
+- Everything arrives while the sheet is open: "In your account", said once, and the focus moves to Close. The first try showed two faults, now fixed: the focus fell to the page because Try now was hidden before checking where the focus was, and the sentence appeared twice.
+- A change dated three days ahead shows at once. A fresh save stays quiet.
+- The other cases each show what they should:
+  - another account's log: the line, no cloud;
+  - never moved in: the cloud asks;
+  - after a No: "Sync is off";
+  - signed out while waiting: the cloud goes.
+- Jump Lab's footer and line.
+- Storage was cleaned up afterwards.
+
+**Tests:** 301, 294 pass, 7 skipped. Each of 23 fixes was undone in turn, and a test failed every time. Three needed tighter tests first: clearing the reason when pages stop trying, noting a reason only while something waits, and a client that throws counting as no signal.
+
+**Not verified:**
+- A real sync with Supabase: whether a refused deletion really comes back as an error the sync sees.
+- An iPhone (Safari/WebKit) or VoiceOver reading the status line.
+- The sign-in and sign-out events from the real Supabase library. Only the code's text is checked, plus the same event sent by hand.
+
+**Suggested, waiting for the owner:** a remembered "No" quiets the cloud (ROADMAP, Suggested, Foundations).

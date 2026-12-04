@@ -35,6 +35,8 @@ if (!sb) {
     if (event === "PASSWORD_RECOVERY") recovering = true;
     if (event === "SIGNED_OUT") setupFactor = null;
     if (event !== "TOKEN_REFRESHED") setTimeout(render, 0);
+    /* Signed in or out in this tab: the cloud beside You looks again (no storage event reaches the same tab). */
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "MFA_CHALLENGE_VERIFIED") setTimeout(() => dispatchEvent(new Event(CHANGED)), 0);
   });
   render();
 }
