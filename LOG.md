@@ -2699,3 +2699,30 @@ Nothing is changed yet.
 
 **From memory, not checked:**
 - Safari supports asking for code up front (`modulepreload`) from about iOS 17, and keeping an element in place across pages (cross-page view transitions) from about iOS 18.2.
+
+## 2026-12-03: plan, the bottom bar answering at once (the owner: "Yes, all three")
+
+**Planned:**
+1. **The phone keeps the app's own files.** `sw.js`, today only for lock-screen alerts, also keeps the site's own published files and opens them straight from the phone:
+   - every page, style, script, font, icon, and the skills data;
+   - the Supabase library and the QR library.
+
+   That's about 1.4 MB, fetched once in the background.
+   - The two big libraries (Jump Lab's body tracking, 23 MB, and the 3D library, 0.7 MB) are kept only the first time they're used, so nobody downloads Jump Lab's files without using it.
+   - The list of files is written into `sw.js` by `tools/sw-files.mjs`, together with a version made from what the files contain. A test fails if the list is out of date.
+   - Each new version: the phone fetches the whole new set in the background, switches to it in one go, and deletes the old set. So a page loads either all old files or all new ones.
+   - On this computer (`localhost`), it always asks the server first, so changes show at once while building.
+   - `frame.js` signs the phone up for it on every page, after the page has loaded.
+2. **The bar's code is asked for up front.** Every page asks for `frame/pages.js` and `frame/bar.js` alongside `frame.js`, and runs `frame.js` before the Supabase library. That way the bar arrives in one back-and-forth.
+3. **The bar stays in place.** Pages change with a short cross-fade, and the bar is the same element on both pages, so it stays put and grows from small to full.
+   - Each page's HTML has an empty bar, so it's there from the first moment.
+   - Taps go through during the cross-fade.
+   - With Reduce Motion, there's no cross-fade.
+
+**What could a stranger do with this?**
+- **What's kept:** only our own published files from a fixed list, the same for every visitor. Nothing a skater typed, nothing from `/api`, Supabase or any other site, and nothing but plain GETs. Never a redirect, an error, or part of a file. So on a shared phone, the next person finds nothing personal in the kept files. Account data stays where it was.
+- **A bad file kept:** to plant one, a stranger would already have to control our site. If a bad deploy ever went out, the next deploy replaces the whole set. A bad-day step: deploy a `sw.js` that empties the cache.
+- **Security headers:** kept pages keep their headers, including the content security policy, because the whole response is kept.
+- **Fixes arrive one page later:** after a deploy, the first page a phone opens is the old version, and the new set arrives in the background. A security fix reaches each phone one page late.
+- **No signal:** pages open, and anything that needs the server says it can't reach it, as today.
+- **Separate review:** this touches fetching, so it gets one before it's called done.
