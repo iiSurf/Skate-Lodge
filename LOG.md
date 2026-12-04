@@ -2971,3 +2971,32 @@ Nothing is changed yet.
 - Our own drawing: six arms, each with a small V.
 
 **Not built:** the cloud waits for the owner's pick of the three.
+
+## 2026-12-03: plan, the cloud with one snowflake (the owner: "Snowflake in the cloud")
+
+**Planned:**
+1. **When the cloud shows.** The rules live in a new `js/frame/cloud.js`, which only reads storage. It never touches the network.
+   - **Waiting for signal:** someone is signed in with two-step sign-in finished, this phone has synced with that account, and a change hasn't reached it for 10 seconds. A save normally gets there in a second or two, so the cloud never flickers after a save.
+   - **Not yet moved in:** someone is signed in, but this phone's log has never been moved into their account, the phone has a log, and they haven't said "No" to moving it in. A "No" is remembered for that account on this phone (`skatelodge.movein.no`), so the cloud doesn't nag about a log that isn't theirs.
+   - Otherwise nothing shows, including for anyone without an account.
+2. **`frame.js`:**
+   - Puts the cloud beside You, hidden until needed.
+   - Fills any `data-save-line` spot with the same words: on Practice above Your sessions, on Jump Lab above Your jumps.
+   - Updates them when the waiting list changes. `waiting.js` announces each change on the page, and other tabs are heard through the browser's `storage` event.
+3. **The sheet** opens on a tap, built like the All sheet (it slides up, and not when the phone asks for less motion).
+   - Waiting for signal: how many sessions and jumps haven't reached the account, then "Try now" and "Close".
+   - Not moved in: "Go to You" and "Close".
+4. **After a save:**
+   - Practice's "Saved." becomes "Saved to your account." once the sync has it.
+   - Jump Lab's "Saved on this phone." becomes "Saved to your account. The clip stays on this phone." (only if a clip was kept).
+   - To know when, `syncSoon` answers once its sync is done. A sync asked for while one is running now waits for the next one, so it is never told "sent" by a sync that began before the save.
+5. **Words that are no longer true for signed-in skaters:** Practice's "Everything stays on this phone." and "kept in this browser on this phone only" say where the log is in both cases.
+6. **The icon** is our own: the cloud from the drawing with a thin six-armed snowflake inside it.
+
+**What could a stranger do with this?**
+- **Read something they shouldn't:** the cloud and its sheet show only that saves are waiting, and how many. Never what was logged, and only to the person holding the phone.
+- **Make the phone send something:** "Try now" starts the same sync that already runs by itself, under the same rules. Nothing new is sent anywhere.
+- **The sign-in token:** read on the phone only, to see whether two-step sign-in is finished, as the Supabase library itself does. It's never sent or written anywhere new.
+- **The remembered "No":** it only hides the cloud. It never moves, deletes or stops anything, and "Sign out and clear this phone" removes it.
+- **Another website** can't read or change any of this: it is this site's own storage.
+- **Separate review:** it reads the sign-in state and starts syncs, so it gets one before it's called done.

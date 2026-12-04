@@ -85,7 +85,7 @@ It serves three audiences: the skater, the coach, and the club.
      - **While something is still on the phone** (no signal, or signed in but not yet moved in), a small still cloud with one snowflake, beside You, on every page. A tap on it says what's waiting, with a "Try now" button.
      - **The same words above Your sessions and Your jumps**, for as long as something waits.
      - **No cloud for someone without an account**: Practice says "Kept on this phone only".
-     - The cloud with its snowflake is drawn first.
+     - The snowflake sits inside the cloud (the owner, 2026-12-03: "Snowflake in the cloud", `design/save-cloud.html`).
   3. **The browser is asked to keep the practice log**, as Jump Lab already does.
   4. **The small settings are kept with the account:**
      - The outfit already is (with the profile, since 0016).
