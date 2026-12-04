@@ -2847,3 +2847,31 @@ Nothing is changed yet.
 **From memory, not checked:**
 - Safari may delete a website's data after about 7 days without a visit unless it's on the Home Screen.
 - Safari has no Background Sync, so a closed website can't send anything.
+
+## 2026-12-03: plan, nothing waits on the phone longer than it must (the owner: "Yes, all four")
+
+**Found while planning:**
+- **Part 4 is smaller than suggested.** The outfit is already kept with the account (in the profile, since 0016), and so are picks of shared sessions (`shared_picks`). Nothing can change the bar menu or the colour theme yet: their pickers come in slice 3. Their account copy, and picks from schedules read off a rink's page, get built into those pickers.
+- **Two older ways the phone and the account disagree.** More frequent sending would make both happen sooner.
+  - "Clear the plan" clears it only on the phone. The next sync brings it back, because a phone with no plan takes the account's.
+  - Deleting a practice session or a jump asks the account once and ignores the answer. With no signal, the next sync brings it back.
+
+**Planned:**
+1. **`app/public/js/account/waiting.js` (new, phone only, no network):** what this phone still has to send.
+   - The time of the newest change not yet sent.
+   - Sessions, jumps and a cleared plan deleted here, each marked with the account this phone last synced with.
+   - `sync.js` sends those deletions first and never brings them back down. It forgets them once the account has them. Deletions marked for another account are dropped, never sent to the account now signed in.
+2. **Sent at every chance.**
+   - `frame.js` checks for something waiting, on any page, after the page has loaded, when the signal comes back, and when the app comes back on screen. Only then does it load the sync code, so other page opens cost nothing.
+   - Tries are at least 20 seconds apart, except when the signal has just come back.
+   - With no account, or before the skater has said yes to moving this phone's data in, nothing is sent and the wait is dropped, as today.
+3. **Practice asks the browser to keep its data**, as Jump Lab does after a save.
+4. **"Sign out and clear this phone"** also removes the new waiting list.
+5. **"Where each save is"** is drawn for the owner first. Nothing is built until the owner says yes.
+
+**What could a stranger do with this?**
+- **Make the phone send something it shouldn't?** It sends only what the sync already sends, under the same allowlist, the same two-step rule and the same database rules. New are deletions of the skater's own rows, which the rules already allowed.
+- **Delete someone else's data?** A deletion carries the account it was made under. The phone sends it only while signed in to that same account, so after a different person signs in on a shared phone, the first person's deletions are dropped, not sent. The database's own rules still allow deleting only your own rows.
+- **Slow the app down?** A check of one stored value on each page. The sync code loads only when something is waiting.
+- **A shared phone:** "Sign out and clear this phone" removes the waiting list too, and the new list holds only ids, never what was logged.
+- **Separate review:** this changes what's sent to the account, so it gets one before it's called done.
