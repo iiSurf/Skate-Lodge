@@ -2953,3 +2953,21 @@ Nothing is changed yet.
 - The stored session's key name and shape were checked in the vendored supabase-js 2.119.
 
 **Not built:** part 2, "where each save is". It waits for the owner's pick from `design/save-status.html` and `design/save-sign.html`.
+
+## 2026-12-03: decided, the cloud beside You; drawn, the cloud with one snowflake
+
+**Decided** (the owner): "I dont like the bar progress Idea anymore. I love the cloud icon idea but we have to make sure there is one single snowflake with the cloud."
+- ROADMAP, Decided, Accounts: part 2 of "Nothing waits on the phone longer than it must" now says how it looks.
+  - Nothing shows when everything is in the account.
+  - While something is still on the phone, a still cloud with one snowflake sits beside You on every page, and a tap on it says what's waiting.
+  - The same words go above Your sessions and Your jumps.
+- The rest of what was drawn with the cloud in `design/save-sign.html` (the tap, the Practice line, the message after a save) is recorded as going with it. The owner can still change it.
+- ROADMAP, Set aside: the progress bar, a flashing or circling icon, and the bottom bar's edge line or tint.
+
+**Drawn:** `design/save-cloud.html` (and `.png`, at twice the size, closer to a phone's sharpness).
+- Three ways to put one snowflake with the cloud: inside it (suggested), falling below a smaller cloud, or overlapping its corner.
+- Each is shown large and at real size in the top bar, in Frost and Cabin, then in the app with the suggested one.
+- The first render's flake ran together into a blob at both sizes. I thinned its lines and gave it more room in a slightly larger cloud.
+- Our own drawing: six arms, each with a small V.
+
+**Not built:** the cloud waits for the owner's pick of the three.

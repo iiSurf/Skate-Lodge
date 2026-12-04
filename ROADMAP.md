@@ -80,7 +80,12 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] Everything about a skater's practice is kept in the database, so a new phone or a cleared browser loses nothing (the owner, 2026-11-29): the practice log, Jump Lab's results, and the skeleton points too ("Yes, save them"), so milestone cards and the ghost work on every device. Clips (video) stay on the phone: they are too big for the free database plan. Syncing happens by itself whenever the skater is signed in. This replaces "skeleton frames live in separate stores the sync code cannot read" in `BUILD.md` phase 3.
 - [ ] Nothing waits on the phone longer than it must (the owner, 2026-12-03, "Yes, all four", after asking what a lost, broken or stolen phone would cost):
   1. **Unsent saves go out at every chance while the app is open:** when the signal comes back, when the app comes back on screen, and on any page, not only Practice, Jump Lab and You. Only when something is waiting, after the page is drawn, so taps stay quick.
-  2. **Each save says where it is:** in your account, or on this phone until there's signal. Drawn first.
+  2. **Each save says where it is:** in your account, or on this phone until there's signal. How it looks (the owner, 2026-12-03: "I love the cloud icon idea", "one single snowflake with the cloud"; drawings `design/save-sign.html`, `design/save-cloud.html`):
+     - **Nothing shows when everything is in the account**, the usual case. The message after a save says "Saved to your account" once.
+     - **While something is still on the phone** (no signal, or signed in but not yet moved in), a small still cloud with one snowflake, beside You, on every page. A tap on it says what's waiting, with a "Try now" button.
+     - **The same words above Your sessions and Your jumps**, for as long as something waits.
+     - **No cloud for someone without an account**: Practice says "Kept on this phone only".
+     - The cloud with its snowflake is drawn first.
   3. **The browser is asked to keep the practice log**, as Jump Lab already does.
   4. **The small settings are kept with the account:**
      - The outfit already is (with the profile, since 0016).
@@ -421,12 +426,6 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - Sign-in emails through Resend's free plan (3,000 a month, 100 a day, "free-forever", read 2026-11-22), set up as Supabase's email sender before anyone but the owner signs up. Supabase's own sender only reaches the project's team members, at 2 an hour, and its docs say it is not for real use. Resend needs a domain of our own to send to other people (from memory), which brings the domain forward. A free first-year domain from the pack makes sense only if the owner will pay the renewal: if it lapsed, sign-in emails would stop and anyone could buy the name.
 - A check against sign-up robots before sign-ups open on the live site (the agent, 2026-11-29). With anyone 14 and over able to sign up, a script could make accounts in bulk. Supabase can ask Cloudflare Turnstile (free, no picture puzzles for most people) on sign-up, sign-in and password reset (from memory, not checked). Switch it on with the live "signups" switch, not before.
 - A lost authenticator (the agent, 2026-11-29). Two-step sign-in is required, so a skater who loses their phone can't get in. Suggested: they write to Skate Lodge from the account's own email, give their username, and the owner removes their old authenticator in Supabase (from memory, a user's factors can be deleted from the dashboard or with SQL on `auth.mfa_factors`; not checked). At their next sign-in the page asks them to set up a new one, and every other device is signed out. Backup codes printed at setup are the other way; Supabase doesn't make them itself (from memory).
-- How "each save says where it is" looks (the agent, 2026-12-03, after the owner asked about a progress bar, a flashing save icon, or using the bottom bar; drawings `design/save-status.html` and `design/save-sign.html`):
-  - **Nothing shows when everything is in the account**, the usual case: a save gets there a second or two after Save. The message after a save says "Saved to your account" once.
-  - **While something is still on the phone** (no signal, or signed in but not yet moved in), a small still cloud beside You, on every page. A tap on it says what's waiting, with a "Try now" button, so it explains itself and needs no first-day explanation.
-  - **The same words above Your sessions and Your jumps**, for as long as something waits.
-  - **Nothing moves.** A progress bar would have no real progress to show (it's one small send, done or not), would flicker after every save, and on a rink with no signal would run for hours. Closing the app mid-send loses nothing, unlike a game save.
-  - **No cloud for someone without an account**: there's nowhere to send it, and Practice says "Kept on this phone only".
 
 ### The lodge and the pond
 
@@ -789,6 +788,7 @@ The owner asked for names with "skate" in them and a theme attached. In the U.S.
 
 ## Set aside
 
+- A progress bar, a flashing or circling save icon, a line along the bottom bar, or the bottom bar tinted while saves are on the phone (the owner's ideas, set aside by the owner 2026-12-03: "I dont like the bar progress Idea anymore"). A save has no real progress to show, and the cloud beside You explains itself when tapped.
 - Apple Music and Spotify in the music room: neither can play an edited program cut, Spotify forbids playing music publicly from a business and caps small apps at five users, and Apple forbids editing or syncing its songs (2026-11-20).
 - Random edge and turn drills (Edge Exercises): thin next to a plan a coach fills, and it puts the phone in the skater's hand between drills (2026-11-20).
 - Finding the beats in program music automatically (Skate Plan): unreliable on free-tempo music, and marking elements by hand is already decided (2026-11-20).
