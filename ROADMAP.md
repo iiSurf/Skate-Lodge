@@ -399,6 +399,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 ### Foundations
 
 - Host on Vercel: the site, plus one small server function that keeps the AI key secret.
+- (2026-12-03) Make the bottom bar answer at once, after the owner noticed a short pause between taps. Measured on the live site: each tap loads a new page, and the phone checks about 40 of the app's files with the server each time. The bar's own code needs three back-and-forths in a row before it's there. Three parts:
+  1. The phone keeps the app's own files (pages, styles, code, fonts, icons) and opens them straight away, fetching any new version in the background. The app would also open with no signal at the rink. It never keeps anything from `/api`, Supabase, or anyone's account. This changes the service worker, which today caches nothing on purpose (LOG: "a separate decision"), so it needs the owner's yes and its own security review.
+  2. The bar's code is asked for up front on every page, so it arrives in one back-and-forth instead of three.
+  3. The bar stays in place while the page changes, instead of blinking away and back.
 - Start from MySkate's plain JavaScript code. Do not rewrite it into a framework.
 - Local first: the phone keeps working with no signal at the rink and syncs when it can.
 - Split the data: each skater's private things (notes, costs, colors, settings) saved as one bundle; only what is shared goes in tables (people, clubs, roles, which coach sees which skater, session summaries, skill ratings, homework, measurements, rinks and check-ins, quests). A coach can then never read a skater's private notes.

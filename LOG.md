@@ -2678,3 +2678,24 @@ Before the push, `npm test` passed 203.
 - Whether a Home Screen app added before this keeps opening Ice instead of Home. That's from memory.
 
 This entry is committed on `redesign` and goes out with the next push.
+
+## 2026-12-03: why there's a pause between taps on the bar
+
+**The owner:** after a tap on the bar, there's "a short little pause I have to wait before tapping the other icon". The owner asked whether that's because Skate Lodge is a website.
+
+**Measured** on the live site, in the local browser on a fast connection, going from Home to Practice a second time:
+- Practice loads 41 of the app's own files.
+- The phone re-checked 39 of them with the server, because the site says "always check" (`max-age=0, must-revalidate`) for everything except the Supabase library. Each check took about 41 ms here.
+- The bar's code (`frame.js`, then `frame/pages.js` and `frame/bar.js`) only arrived 119 ms after the tap. The bar is built by code, so until then there's nothing to tap.
+- The page was ready at 187 ms, and the last file arrived at 317 ms.
+- A phone at a rink has slower back-and-forths, so the same steps take several times as long.
+
+**Suggested** in ROADMAP, Suggested, Foundations:
+- keep the app's own files on the phone, through the service worker. That needs the owner's yes and a security review: an earlier entry calls caching pages "a separate decision";
+- ask for the bar's code up front;
+- keep the bar in place while pages change.
+
+Nothing is changed yet.
+
+**From memory, not checked:**
+- Safari supports asking for code up front (`modulepreload`) from about iOS 17, and keeping an element in place across pages (cross-page view transitions) from about iOS 18.2.
