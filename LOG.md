@@ -3115,3 +3115,27 @@ The owner: "Yes it should stop asking but maybe have a option in a menu to turn 
 - An iPhone.
 
 **Known and not changed:** this phone keeps one practice log, not one per account. On a shared phone, saves made by B while sync is off for B can later sync into A's account when A signs in. "Sign out and clear this phone" is the way to hand a phone on. This was true before.
+
+## 2026-12-03: the cloud and "Not now" merged to main and pushed
+
+**The owner:** "Yes, merge and push". `redesign` was fast-forwarded onto `main` with no merge commit, and pushed (`dfa59f0..45710bc`, 15 commits). It includes:
+- nothing waits on the phone longer than it must: unsent saves go out at every chance, offline deletions stick, and Practice asks the browser to keep its data;
+- the cloud with one snowflake beside You, the line above Your sessions and Your jumps, and "Saved to your account";
+- "Not now" stops the asking, with the "Ask at every sign-in" switch;
+- both separate reviews' fixes, and the drawings.
+
+Before the push: `npm test`, 319 tests, 312 pass, 7 skipped, and the phone's file list was current.
+
+**Checked live** (https://skate-lodge.vercel.app, in the local browser, not signed in):
+- The new phone file list (`c83ab3f239f6`) was served within about a minute.
+- Practice no longer says "Everything stays on this phone". It shows "Kept on this phone only" with "Download a copy any time", and its note says the log is kept in the account once moved in.
+- The cloud button is there and hidden, as it should be without an account.
+- The You page has "Ask at every sign-in". `movein.js` is served, and the phone keeps it.
+- No console errors, so the site's security rules allow everything new.
+- Only this browser's cached copy and its service worker were cleared for the check. Nothing stored on the site was touched.
+
+**Not checked:**
+- Signed in, on the live site: the cloud, Try now, and the switch with a real account.
+- On the owner's iPhone.
+
+This entry is committed on `redesign` and goes out with the next push.
