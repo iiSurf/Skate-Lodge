@@ -3040,3 +3040,78 @@ The decisions moved into plain functions in `frame/cloud.js` (`decide`, `lineWor
 - The sign-in and sign-out events from the real Supabase library. Only the code's text is checked, plus the same event sent by hand.
 
 **Suggested, waiting for the owner:** a remembered "No" quiets the cloud (ROADMAP, Suggested, Foundations).
+
+## 2026-12-03: plan, "Not now" stops the asking, with a switch to ask at every sign-in (the owner)
+
+The owner: "Yes it should stop asking but maybe have a option in a menu to turn the ask every sign-in to on or off." Recorded under Decided.
+
+**Found while planning:** only the cloud remembered "Not now". The You page showed its "Move this phone's log into your account?" card again on every visit. So "stop asking" needs the You page too.
+
+**Planned:**
+1. **A small module, `js/account/movein.js`,** that only reads and writes this phone's storage:
+   - Remember a "Not now" for an account, forget it, and check it.
+   - The switch, kept on this phone, per account: a list of the accounts that turned it on. One account's choice never changes another's on a shared phone.
+   - "Signed in again": when the code is accepted at sign-in, an account with the switch on has its "Not now" forgotten.
+2. **The You page:**
+   - **The question:** after "Not now", the card isn't shown again. The sync line says "Sync is off on this phone. Tap Sync now when you want to move its log in." Sync now still shows the card, so the skater can change their mind any time. A phone with nothing left to move just syncs.
+   - **"Yes, move it in"** forgets the "Not now" once the log is in. Otherwise a later visit from another account could leave an old "Not now" hiding the question.
+   - **The switch,** "Ask at every sign-in", goes in the signed-in card under Sync now, in the same style as the Sharing and Alerts switches. It is off unless turned on.
+   - **The code screen:** after a code is accepted, "signed in again" runs.
+3. **"Sign out and clear this phone"** removes the switch's list too.
+4. **The cloud is unchanged.** It already stops asking after "Not now"; now the "Not now" ends at the next sign-in when the switch is on.
+
+**Where it goes:** the owner said "a menu". The You page is where the other settings are (Sharing, Alerts), so it goes there. It uses the same switch style the owner has already seen, so no new drawing. A screenshot comes with the build, and it can move when slice 3 redraws the You page.
+
+**What could a stranger do with this?**
+- **Someone holding an unlocked, signed-in phone** could flip the switch. All it changes is whether a question appears. Nothing is moved into an account without "Yes, move it in", and that card still says "Only say yes if they're yours" when the log came from another account.
+- **Another account on a shared phone** can't change this account's switch or its "Not now": both are kept per account.
+- **The sign-in step:** the only change is forgetting a "Not now" after the code is accepted. It never moves or sends anything.
+- **Another website** can't read or change this site's storage.
+- **Separate review:** it touches what happens at sign-in, so it gets one before it's called done.
+
+## 2026-12-03: built, "Not now" stops the asking, and "Ask at every sign-in"; the separate review and what it changed
+
+**Built**, as planned above:
+- `js/account/movein.js` keeps "Not now" and the switch, per account.
+- The You page no longer shows the move-in card after "Not now". Sync now still does.
+- "Ask at every sign-in" sits under Sync now, off unless turned on.
+- An accepted code at sign-in forgets that account's "Not now" when its switch is on.
+- "Sign out and clear this phone" removes both.
+
+**The separate review** found no way for a log to move without "Yes, move it in". It found six real problems, all fixed, and one older one, also fixed:
+1. **An old "Not now" outlived a log that now belonged to someone else.**
+   - **Scenario:** A says "Not now". B moves the log into B's account. A signs back in.
+   - **What went wrong:** A got "Sync is off" instead of the warning that the log may be someone else's.
+   - **Fix:** moving a log into any account now forgets every "Not now". The cloud checks "another account" before "Not now".
+2. **The warning relied only on the last sync.**
+   - **Scenario:** A says "Not now", keeps logging with sync off, and signs out without clearing. B signs in.
+   - **What went wrong:** B was offered A's log without "Only say yes if they're yours". The same happened after an account was deleted on the phone.
+   - **Fix:** the warning, and the cloud's "another account" line, now also show when another account said "Not now" here. Deleting an account leaves its id marked the same way, so the next account is warned.
+3. **"Not now" had room for one account only:** B's replaced A's. It is a list now, as the switch is. A single id, as first kept, still reads.
+4. **The question Sync now opened vanished when the skater switched apps and came back.** The sign-in library (checked in `vendor/supabase-js-2.119.0`) reports "signed in" each time the page is back on screen, and the page redraws. Now a question opened with Sync now stays open until it's answered or the skater signs out.
+5. **The sign-in moment:**
+   - The user now comes from the accepted code's own answer, not a second look-up.
+   - Setting up two-step sign-in again on an existing account counts as a sign-in too.
+6. **Wording:**
+   - "Sync is off **for your account** on this phone": another account's sync isn't.
+   - The switch says "each time you sign in on this phone **with your 6-digit code**": coming back to the app, still signed in, isn't a sign-in.
+7. **Older, fixed with it:** a phone holding only a plan for tonight skipped the question and saved that plan into whichever account signed in. A plan now counts. The question lists only what's there ("3 practice sessions, 1 Jump Lab result and a plan for tonight") and says "it" or "them" to match.
+
+**What the You page does** is now a plain function, `moveInStep`, and the tests run it. Before, they only matched the page's code text, which, as the review said, would have caught none of problems 1 to 4.
+
+**Checked:**
+- 319 tests: 312 pass, 7 skipped.
+- 17 fixes undone in turn: a test failed every time, once the frame's check was tightened.
+- **In the browser, the cloud and its line** (local server, made-up sign-in):
+  - another account's "Not now": the warning line, no cloud;
+  - both accounts': still the warning;
+  - only mine (in the first single-id form): "Sync is off for your account";
+  - nobody's: the cloud asks.
+- **The switch on the You page:** a picture of it in the signed-in card. Accounts are off on the local server, so the card was shown by hand. Nothing is stored when nobody is signed in.
+- Storage was cleaned up.
+
+**Not verified:**
+- A real sign-in with the testing project: the code screen, the switch, and Sync now's question surviving a switch to another app.
+- An iPhone.
+
+**Known and not changed:** this phone keeps one practice log, not one per account. On a shared phone, saves made by B while sync is off for B can later sync into A's account when A signs in. "Sign out and clear this phone" is the way to hand a phone on. This was true before.

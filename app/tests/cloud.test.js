@@ -62,7 +62,7 @@ test("a deletion is tied to whoever is signed in, finished or not (auto.js uses 
 const T0 = Date.parse("2026-12-03T20:00:00.000Z");
 const at = (msAgo) => new Date(T0 - msAgo).toISOString();
 
-const D = (o) => C.decide({ user: "u1", lastUser: "u1", at: null, hasLog: true, saidNo: null, now: T0, ...o });
+const D = (o) => C.decide({ user: "u1", lastUser: "u1", at: null, hasLog: true, saidNo: false, othersHere: false, now: T0, ...o });
 
 test("no account here, or sign-in not finished: no cloud, and the line says it's kept on this phone only", () => {
   assert.deepEqual(D({ user: null, at: at(60000) }), { cloud: null, line: "phone", why: null });
@@ -105,9 +105,9 @@ test("why it waits: signal, or the account didn't take it", () => {
 test("signed in but this phone's own log never moved in: it asks, until that account says No", () => {
   assert.deepEqual(D({ lastUser: null }), { cloud: "ask", line: "ask", why: null });
   assert.deepEqual(D({ lastUser: null, onYouPage: true }), { cloud: null, line: "ask", why: null }, "the You page asks the question itself");
-  assert.deepEqual(D({ lastUser: null, saidNo: "u1" }), { cloud: null, line: "off", why: null }, "a No: kept on this phone, and it says how to change that");
-  assert.match(C.lineWords("off").text, /Sync now on the You page/);
-  assert.equal(D({ lastUser: null, saidNo: "u2" }).cloud, "ask", "another account's No doesn't count");
+  assert.deepEqual(D({ lastUser: null, saidNo: true }), { cloud: null, line: "off", why: null }, "\"Not now\": kept on this phone, and it says how to change that");
+  assert.match(C.lineWords("off").text, /^Sync is off for your account on this phone\. Tap Sync now on the You page/);
+  assert.equal(D({ lastUser: null, saidNo: true, hasLog: false }).line, null, "nothing on the phone: nothing to say");
   assert.deepEqual(D({ lastUser: null, hasLog: false }), { cloud: null, line: null, why: null }, "nothing on the phone to move");
 });
 
@@ -115,14 +115,18 @@ test("a log last synced with another account is never offered to this one by the
   assert.deepEqual(D({ lastUser: "u2", at: at(60000) }), { cloud: null, line: "other", why: null }, "on a shared phone it's someone else's");
   assert.match(C.lineWords("other").text, /another account/);
   assert.equal(D({ lastUser: "u2", hasLog: false }).line, null);
+  assert.equal(D({ lastUser: "u2", saidNo: true }).line, "other", "an old \"Not now\" never hides that the log may be someone else's");
+  assert.deepEqual(D({ lastUser: null, othersHere: true }), { cloud: null, line: "other", why: null }, "another account said \"Not now\" to it and kept logging");
 });
 
 test("the facts are read from this phone's storage", () => {
   signIn("u1");
   localStorage.setItem(C.SYNC_KEY, JSON.stringify({ user: "u1", from: "2026-12-03T00:00:00.000Z" }));
   localStorage.setItem(C.WAITING_KEY, JSON.stringify({ at: at(30000), why: "account" }));
-  localStorage.setItem(C.SAID_NO_KEY, "u9");
-  assert.deepEqual(C.phoneFacts(localStorage, T0), { user: "u1", lastUser: "u1", at: at(30000), why: "account", hasLog: false, saidNo: "u9", now: T0 });
+  localStorage.setItem(C.SAID_NO_KEY, JSON.stringify(["u9"]));
+  assert.deepEqual(C.phoneFacts(localStorage, T0), { user: "u1", lastUser: "u1", at: at(30000), why: "account", hasLog: false, saidNo: false, othersHere: true, now: T0 });
+  localStorage.setItem(C.SAID_NO_KEY, JSON.stringify(["u9", "u1"]));
+  assert.deepEqual([C.phoneFacts(localStorage, T0).saidNo, C.phoneFacts(localStorage, T0).othersHere], [true, true]);
   signIn("u1", "aal1");
   assert.equal(C.phoneFacts(localStorage, T0).user, null, "not finished signing in: no cloud");
   assert.equal(C.WAITING_KEY, W.WAITING_KEY, "the same list waiting.js keeps");
@@ -291,7 +295,7 @@ test("the frame puts the cloud beside You, hidden until needed, and looks again 
   assert.match(frame, /snowcloud: \[[\s\S]{0,200}\{ p: "M12\.4 14\.2V11\.1[^"]*", fine: true \}/, "one snowflake, drawn thin, inside the cloud");
   assert.match(frame, /const onYouPage = pageForPath\(location\.pathname\) === "account";\s*let now = decide\(\{ \.\.\.facts, onYouPage \}\);/, "the You page asks the question itself");
   assert.match(frame, /recheck = setTimeout\(refreshCloud, recheckDelay\(now\.recheckAt\)\)/, "never a long timer");
-  assert.match(frame, /document\.readyState === "complete"\) \{\s*if \(jumpsHere === null\)/, "Jump Lab's store is opened only once the page has loaded, and only when it's the one thing left to know");
+  assert.match(frame, /if \(facts\.user && facts\.lastUser !== facts\.user && !facts\.hasLog && document\.readyState === "complete"\) \{\s*if \(jumpsHere === null\)/, "Jump Lab's store is opened only once the page has loaded, and only when it's the one thing left to know (after \"Not now\" too: jumps alone still say the log may be someone else's)");
   assert.match(frame, /window\.addEventListener\(CHANGED, \(\) => \{\s*jumpsHere = null;\s*refreshCloud\(\);/, "a sync or a deletion counts the jumps again");
   assert.match(frame, /lineWords\(now\.line, now\.why, spot\.dataset\.phoneNote \|\| ""\)/);
   assert.match(frame, /const onTryNow = document\.activeElement === s\.tryNow;[\s\S]{0,200}s\.tryNow\.hidden = !w\.tryNow;[\s\S]{0,250}if \(!shown\.cloud\) \{\s*s\.said\.textContent = triedWords\(null\);\s*if \(s\.dialog\.open && onTryNow\) s\.done\.focus\(\);/, "everything went: it says so, and the focus moves to a button that's there (asked before Try now is hidden)");
@@ -328,7 +332,7 @@ test("after a save, Practice and Jump Lab say \"Saved to your account\" once it 
 
 test("a No on the You page is remembered for that account, and signing out and clearing removes it", async () => {
   const page = src("js/account.js");
-  assert.match(page, /\$\("movein-no"\)[\s\S]{0,200}localStorage\.setItem\(SAID_NO_KEY, me\.user\.id\);[\s\S]{0,60}dispatchEvent\(new Event\(CHANGED\)\);/);
+  assert.match(page, /\$\("movein-no"\)[\s\S]{0,250}rememberNotNow\(me\.user\.id\);/);
   assert.match(page, /onAuthStateChange\([\s\S]{0,400}if \(event === "SIGNED_IN" \|\| event === "SIGNED_OUT" \|\| event === "MFA_CHALLENGE_VERIFIED"\) setTimeout\(\(\) => dispatchEvent\(new Event\(CHANGED\)\), 0\);/, "signing in or out in this tab: the cloud looks again");
   const { PHONE_KEYS } = await import("../public/js/account/clear.js");
   assert.ok(PHONE_KEYS.includes(C.SAID_NO_KEY));

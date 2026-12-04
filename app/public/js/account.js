@@ -9,7 +9,8 @@ import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 import { somethingWaiting } from "./account/waiting.js";
-import { SAID_NO_KEY, CHANGED } from "./frame/cloud.js";
+import { CHANGED } from "./frame/cloud.js";
+import { rememberNotNow, forgetAllNotNow, asksEachSignIn, setAskEachSignIn, signedInAgain, moveInStep, moveInWhat, QUIET_WORDS } from "./account/movein.js";
 import { bornFrom, thirteen } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
@@ -23,6 +24,7 @@ const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "ow
 let recovering = false;
 let signupsOpen = false;
 let setupFactor = null;
+let askedByTap = false; // the skater opened the move-in question with Sync now (askMoveIn)
 let drawing = Promise.resolve();
 
 const sb = await getClient();
@@ -33,7 +35,10 @@ if (!sb) {
   /* The library's advice: don't call it again from inside this callback; hand the work on instead. */
   sb.auth.onAuthStateChange((event) => {
     if (event === "PASSWORD_RECOVERY") recovering = true;
-    if (event === "SIGNED_OUT") setupFactor = null;
+    if (event === "SIGNED_OUT") {
+      setupFactor = null;
+      askedByTap = false;
+    }
     if (event !== "TOKEN_REFRESHED") setTimeout(render, 0);
     /* Signed in or out in this tab: the cloud beside You looks again (no storage event reaches the same tab). */
     if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "MFA_CHALLENGE_VERIFIED") setTimeout(() => dispatchEvent(new Event(CHANGED)), 0);
@@ -172,10 +177,12 @@ $("form-setup").addEventListener("submit", async (e) => {
   if (!/^\d{6}$/.test(code)) return say("setup-msg", "Type the 6 digits your authenticator app shows.");
   if (!setupFactor) return render();
   say("setup-msg", "Checking…");
-  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: setupFactor, code });
+  const { data, error } = await sb.auth.mfa.challengeAndVerify({ factorId: setupFactor, code });
   $("setup-code").value = "";
   if (error) return say("setup-msg", "That code didn't work. The code changes every 30 seconds: type the newest one.");
   setupFactor = null;
+  /* Two-step sign-in set up again on an account that had it: this is its sign-in too. */
+  signedInAgain(data?.user?.id);
   say("setup-msg", "");
   render();
 });
@@ -194,10 +201,13 @@ $("form-code").addEventListener("submit", async (e) => {
   const { data: list } = await sb.auth.mfa.listFactors();
   const factor = list?.totp?.[0];
   if (!factor) return render();
-  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+  const { data, error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
   $("code-input").value = "";
   if (error) return say("code-msg", "That code didn't work. The code changes every 30 seconds: type the newest one.");
   say("code-msg", "");
+  /* Signed in: with "Ask at every sign-in" on, a "Not now" from before is forgotten, so the log is asked about again.
+     The user is the one this code was accepted for, from the answer itself. */
+  signedInAgain(data?.user?.id);
   render();
 });
 
@@ -304,6 +314,7 @@ async function signedIn(user, profile) {
   say("hello", `Hello, ${profile.username}`);
   say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two-step sign-in on`);
   showLastSync(user.id);
+  $("movein-ask").checked = asksEachSignIn(user.id);
   show("in");
   show("leave");
   /* The Home Screen note, unless it's already open from the Home Screen. */
@@ -323,19 +334,27 @@ async function signedIn(user, profile) {
 }
 
 /* Before this phone's own log goes into an account for the first time, the skater says yes. A phone with nothing on it
-   just brings the account's log down. */
-async function askMoveIn() {
+   (no sessions, jumps or plan) just brings the account's log down. After "Not now" it isn't asked again until Sync now
+   or, with "Ask at every sign-in" on, the next sign-in (the owner, 2026-12-03). A question Sync now opened stays open
+   when the page draws itself again, as it does each time the app comes back on screen (askedByTap, kept at the top). */
+async function askMoveIn({ force = false } = {}) {
   const { user, profile } = me;
+  if (force) askedByTap = true;
   const n = await localCounts();
-  if (!n.sessions && !n.jumps) {
+  const next = moveInStep({ user: user.id, lastUser: lastSync()?.user || null, counts: n, asked: askedByTap });
+  if (next.step === "sync") {
     await firstSync();
     return;
   }
-  const last = lastSync();
-  const what = `${n.sessions} practice session${n.sessions === 1 ? "" : "s"} and ${n.jumps} Jump Lab result${n.jumps === 1 ? "" : "s"}`;
-  say("movein-text", last && last.user && last.user !== user.id
-    ? `This phone was last used with a different Skate Lodge account. It has ${what}. Move them into your account, ${profile.username}? Only say yes if they're yours.`
-    : `This phone has ${what} from before you signed in. Move them into your account, ${profile.username}?`);
+  if (next.step === "quiet") {
+    show("movein", false);
+    say("sync-msg", QUIET_WORDS);
+    return;
+  }
+  const { what, them } = moveInWhat(n);
+  say("movein-text", next.warn
+    ? `This phone was used with a different Skate Lodge account. It has ${what}. Move ${them} into your account, ${profile.username}? Only say yes if ${them === "it" ? "it's" : "they're"} yours.`
+    : `This phone has ${what} from before you signed in. Move ${them} into your account, ${profile.username}?`);
   say("movein-msg", "");
   show("movein");
   say("sync-msg", "Sync is waiting for your answer below.");
@@ -346,6 +365,9 @@ async function firstSync() {
     const r = await syncNow(sb, { firstTime: true, onStep: (t) => say("sync-msg", t) });
     say("sync-msg", `Synced: ${r.up} saved to your account, ${r.down} brought down.`);
     show("movein", false);
+    askedByTap = false;
+    /* The log here is this account's now: no old "Not now" may hide the question from anyone later. */
+    forgetAllNotNow();
   } catch (err) {
     say("sync-msg", "Sync stopped: " + err.message);
   }
@@ -358,12 +380,14 @@ $("movein-yes").addEventListener("click", async () => {
 });
 $("movein-no").addEventListener("click", () => {
   show("movein", false);
-  /* The cloud beside You doesn't ask again about a log this account said no to (frame/cloud.js). */
-  try {
-    localStorage.setItem(SAID_NO_KEY, me.user.id);
-  } catch {}
-  dispatchEvent(new Event(CHANGED));
-  say("sync-msg", "Sync is off on this phone. Tap Sync now when you want to move its log in.");
+  /* Neither the cloud beside You nor this page asks again about a log this account said "Not now" to (account/movein.js). */
+  askedByTap = false;
+  rememberNotNow(me.user.id);
+  say("sync-msg", QUIET_WORDS);
+});
+
+$("movein-ask").addEventListener("change", () => {
+  if (me?.user?.id) setAskEachSignIn(me.user.id, $("movein-ask").checked);
 });
 
 function showLastSync(userId) {
@@ -377,7 +401,7 @@ $("sync").addEventListener("click", async () => {
   $("sync").disabled = true;
   try {
     const r = await syncNow(sb, { onStep: (t) => say("sync-msg", t) });
-    if (r.ask) await askMoveIn();
+    if (r.ask) await askMoveIn({ force: true });
     else say("sync-msg", `Synced: ${r.up} saved to your account, ${r.down} brought down.`);
   } catch (err) {
     say("sync-msg", "Sync stopped: " + err.message);
@@ -465,6 +489,9 @@ $("delete").addEventListener("click", async () => {
   if (verified.error) return say("delete-msg", "That code didn't work. Type the newest one.");
   const { error } = await sb.rpc("delete_my_account");
   if (error) return say("delete-msg", "The account couldn't be deleted. Try again, or ask for help.");
+  /* Its log stays on this phone: the next account to sign in here is warned it may be someone else's, as after a
+     "Not now" (account/movein.js), though this phone no longer remembers syncing with it. */
+  rememberNotNow(me?.user?.id);
   await turnOff().catch(() => {});
   await sb.auth.signOut({ scope: "local" });
   try {

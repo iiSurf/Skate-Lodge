@@ -275,7 +275,7 @@ async function refreshCloud() {
   const onYouPage = pageForPath(location.pathname) === "account";
   let now = decide({ ...facts, onYouPage });
   /* Jumps count as this phone's own log too. Jump Lab's store is opened for this only after the page has loaded. */
-  if (facts.user && facts.lastUser !== facts.user && !facts.hasLog && facts.saidNo !== facts.user && document.readyState === "complete") {
+  if (facts.user && facts.lastUser !== facts.user && !facts.hasLog && document.readyState === "complete") {
     if (jumpsHere === null) {
       try {
         jumpsHere = (await (await import("./jump/history.js")).countJumps()) > 0;

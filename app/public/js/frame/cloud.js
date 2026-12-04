@@ -9,7 +9,9 @@
 export const WAITING_KEY = "skatelodge.waiting.v1"; // account/waiting.js
 export const SYNC_KEY = "skatelodge.sync.v1"; // account/sync.js
 export const PRACTICE_KEY = "skatelodge.practice.v1"; // practice.js
-/* The skater said "No" to moving this phone's log into their account: the cloud doesn't ask again for that account. */
+/* The accounts that said "Not now" to moving this phone's log into them (account/movein.js): a list, so on a shared phone
+   one account's answer never replaces another's. The cloud doesn't ask them again, and any other account that signs in is
+   told the log here may be someone else's. */
 export const SAID_NO_KEY = "skatelodge.movein.no";
 /* The event sent on the page whenever what's waiting, or who is signed in, changes. */
 export const CHANGED = "skatelodge:waiting";
@@ -50,6 +52,25 @@ export function storedSession(storage = globalThis.localStorage) {
   return null;
 }
 
+/* Who said "Not now", from this phone. A single id (as first kept, 2026-12-03) reads as a list of one. */
+export function notNowList(storage = globalThis.localStorage) {
+  let raw = null;
+  try {
+    raw = storage.getItem(SAID_NO_KEY);
+  } catch {
+    return [];
+  }
+  if (!raw) return [];
+  let list;
+  try {
+    list = JSON.parse(raw);
+  } catch {
+    list = [raw];
+  }
+  if (typeof list === "string") list = [list];
+  return Array.isArray(list) ? list.filter((x) => typeof x === "string" && x && x.length <= 80) : [];
+}
+
 /* The facts, read from this phone. The practice log (which can be large) is read only when it matters: someone is
    signed in whose account this phone's log hasn't been moved into. Jumps, kept in IndexedDB, are left to the page. */
 export function phoneFacts(storage = globalThis.localStorage, now = Date.now()) {
@@ -57,33 +78,36 @@ export function phoneFacts(storage = globalThis.localStorage, now = Date.now()) 
   const user = session?.ready ? session.user : null;
   const lastUser = read(storage, SYNC_KEY)?.user ?? null;
   const waiting = read(storage, WAITING_KEY);
-  let saidNo = null;
-  try {
-    saidNo = storage.getItem(SAID_NO_KEY);
-  } catch {}
+  const notNow = user ? notNowList(storage) : [];
   let hasLog = false;
   if (user && lastUser !== user) {
     const log = read(storage, PRACTICE_KEY);
     hasLog = Boolean(log && ((Array.isArray(log.sessions) && log.sessions.length) || (Array.isArray(log.plan?.items) && log.plan.items.length)));
   }
-  return { user, lastUser, at: waiting?.at ?? null, why: waiting?.why ?? null, hasLog, saidNo, now };
+  return {
+    user, lastUser, at: waiting?.at ?? null, why: waiting?.why ?? null, hasLog,
+    saidNo: notNow.includes(user),
+    othersHere: notNow.some((x) => x !== user),
+    now,
+  };
 }
 
 /* What shows, from those facts.
    - cloud: "waiting" (it goes when it can), "ask" (signed in, and this phone's own log was never moved into any
      account), or null.
    - line, above Your sessions and Your jumps: the cloud's state, or "phone" (no account here), "off" (this account said
-     No to moving the log in, so new saves stay here too), "other" (the log here was last synced with another account,
-     so the You page asks first), or null.
+     "Not now" to moving the log in, so new saves stay here too), "other" (the log here may be another account's: it was
+     last synced with one, or one said "Not now" to it), or null.
    - recheckAt: when a change that has waited quietly becomes worth showing.
-   A log last synced with another account is never offered to this one by the cloud: on a shared phone it is someone
-   else's (the separate review, 2026-12-03). The You page asks, with "Only say yes if they're yours". */
-export function decide({ user, lastUser, at, why = null, hasLog, saidNo, onYouPage = false, now = Date.now() }) {
+   A log that may be another account's is never offered to this one by the cloud, whatever this account answered
+   before: on a shared phone it is someone else's (the separate reviews, 2026-12-03). The You page asks, with "Only say
+   yes if they're yours". */
+export function decide({ user, lastUser, at, why = null, hasLog, saidNo = false, othersHere = false, onYouPage = false, now = Date.now() }) {
   if (!user) return { cloud: null, line: "phone", why: null };
   if (lastUser !== user) {
-    if (saidNo === user) return { cloud: null, line: "off", why: null };
     if (!hasLog) return { cloud: null, line: null, why: null };
-    if (lastUser) return { cloud: null, line: "other", why: null };
+    if (lastUser || othersHere) return { cloud: null, line: "other", why: null };
+    if (saidNo) return { cloud: null, line: "off", why: null };
     return { cloud: onYouPage ? null : "ask", line: "ask", why: null };
   }
   if (!at) return { cloud: null, line: null, why: null };
@@ -114,9 +138,9 @@ export function lineWords(line, why = "signal", phoneNote = "") {
     case "phone":
       return { look: "phone", title: "Kept on this phone only", text: phoneNote };
     case "off":
-      return { look: "phone", title: "Kept on this phone only", text: "Sync is off on this phone. Tap Sync now on the You page when you want it in your account." };
+      return { look: "phone", title: "Kept on this phone only", text: "Sync is off for your account on this phone. Tap Sync now on the You page to move it in." };
     case "other":
-      return { look: "phone", title: "Kept on this phone only", text: "This phone was last used with another account. The You page asks whether its log is yours first." };
+      return { look: "phone", title: "Kept on this phone only", text: "This phone was used with another account. Its log goes into yours only if you say it's yours, on the You page." };
     default:
       return null;
   }
