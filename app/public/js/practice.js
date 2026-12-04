@@ -315,9 +315,14 @@ $("log-save").addEventListener("click", async () => {
   changed();
   /* Marked as waiting at once, and sent a moment later: not only when the kiss and cry closes, since a phone pocketed with
      it open may never get there (the separate review, 2026-12-03). */
-  syncSoon({ onChanged: reloadFromStore });
+  const sent = syncSoon({ onChanged: reloadFromStore });
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
-  $("log-msg").textContent = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
+  const said = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
+  $("log-msg").textContent = said;
+  /* "Saved to your account" once the account has it (the owner, 2026-12-03). */
+  sent.then((ok) => {
+    if (ok && storageOk && $("log-msg").textContent === said) $("log-msg").textContent = said.replace(/^Saved\./, "Saved to your account.");
+  });
   /* The kiss and cry: the session's own numbers at once, then its XP from the database (after it syncs). */
   const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const numbers = sessionNumbers(session, log.sessions.filter((x) => x.id !== session.id));

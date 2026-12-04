@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: practice log</title>
-  <meta name="description" content="Plan tonight's skills before you skate, and log how they went after. Everything stays on this phone.">
+  <meta name="description" content="Plan tonight's skills before you skate, and log how they went after.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -17,6 +17,7 @@
   <script type="module" src="/js/frame.js"></script>
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
@@ -32,7 +33,7 @@
       <div class="top-words">
         <p class="top-eyebrow" data-today></p>
         <h1>Practice</h1>
-        <p class="top-sub">Plan tonight's skills before you skate, and log how they went after. Everything stays on this phone.</p>
+        <p class="top-sub">Plan tonight's skills before you skate, and log how they went after.</p>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -133,6 +134,7 @@
 
     <section class="stack" aria-labelledby="h-sessions">
       <h2 id="h-sessions">Your sessions</h2>
+      <div class="save-line" data-save-line hidden></div>
       <div id="sessions" class="stack"></div>
     </section>
 
@@ -143,7 +145,7 @@
 
     <section class="card stack" aria-labelledby="h-data">
       <h2 id="h-data">Your practice log</h2>
-      <p class="note">It is kept in this browser on this phone only. Download it as a spreadsheet to keep a copy or show your coach.</p>
+      <p class="note">It is kept in this browser on this phone, and in your account too when you're signed in. Download it as a spreadsheet to keep a copy or show your coach.</p>
       <div class="cluster">
         <button type="button" class="btn btn--small" id="csv">Download as a spreadsheet</button>
         <button type="button" class="btn btn--plain btn--small" id="wipe">Delete everything in the practice log</button>

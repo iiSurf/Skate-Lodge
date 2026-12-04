@@ -9,7 +9,9 @@
      undone by the next sync. A cleared plan (plan: true) is the same.
    Only ids and times: never what was logged. "Sign out and clear this phone" removes it. */
 
-export const WAITING_KEY = "skatelodge.waiting.v1";
+import { WAITING_KEY, CHANGED } from "../frame/cloud.js";
+
+export { WAITING_KEY };
 const MAX = 500;
 
 const ids = (list) => (Array.isArray(list) ? [...new Set(list.filter((x) => typeof x === "string" && x && x.length <= 80))].slice(-MAX) : []);
@@ -43,6 +45,8 @@ function write(w, storage) {
   } catch {
     /* no storage: the regular sync on opening Practice or Jump Lab still sends saves */
   }
+  /* The cloud beside You (frame.js) looks again. */
+  if (typeof dispatchEvent === "function") dispatchEvent(new Event(CHANGED));
 }
 
 /* Whether any page should try sending now. */

@@ -453,8 +453,14 @@ $("save-form").addEventListener("submit", async (e) => {
   try {
     const id = await saveJump(record, $("save-clip").checked ? state.file : null);
     keepStorage();
-    syncSoon({ onChanged: renderHistory });
-    $("save-msg").textContent = firstLanded ? "Saved on this phone. Your first landed one: here's its card." : "Saved on this phone.";
+    const sent = syncSoon({ onChanged: renderHistory });
+    const kept = $("save-clip").checked;
+    const said = firstLanded ? "Saved on this phone. Your first landed one: here's its card." : "Saved on this phone.";
+    $("save-msg").textContent = said;
+    /* "Saved to your account" once the account has it (the owner, 2026-12-03). The clip never goes there. */
+    sent.then((ok) => {
+      if (ok && $("save-msg").textContent === said) $("save-msg").textContent = said.replace("Saved on this phone.", kept ? "Saved to your account. The clip stays on this phone." : "Saved to your account.");
+    });
     await renderHistory();
     if (firstLanded) await celebrateJump({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
   } catch (err) {

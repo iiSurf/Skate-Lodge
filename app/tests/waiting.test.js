@@ -431,7 +431,7 @@ const src = (f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), "
 
 test("every page sends what's waiting once loaded, when the signal comes back, and when the app is back on screen", () => {
   const frame = src("frame.js");
-  assert.match(frame, new RegExp(`const WAITING_KEY = "${W.WAITING_KEY.replaceAll(".", "\\.")}";`), "the same name as waiting.js");
+  assert.match(frame, /import \{[^}]*\bWAITING_KEY\b[^}]*\} from "\.\/frame\/cloud\.js";/, "the same name as waiting.js, from one place");
   assert.match(frame, /if \(waiting\(\)\) import\("\.\/account\/auto\.js"\)\.then\(\(m\) => m\.sendWaiting\(\{ force \}\)\)/);
   assert.match(frame, /addEventListener\("online", \(\) => go\(true\)\)/);
   assert.match(frame, /visibilitychange[\s\S]{0,120}visibilityState === "visible"\) go\(false\)/);

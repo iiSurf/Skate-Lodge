@@ -46,6 +46,9 @@ export async function listJumps() {
 }
 
 /* Updates a saved jump in place (it keeps its id). */
+/* How many jumps this phone keeps, without reading them. */
+export const countJumps = () => run(["jumps"], "readonly", (tx) => ask(tx.objectStore("jumps").count()));
+
 /* Updates a jump that is still on this phone, and resolves to whether it was. A jump deleted meanwhile (a sync can take
    a moment) is never put back (the separate review, 2026-12-03). The look and the write are one transaction. */
 export function putJump(record) {

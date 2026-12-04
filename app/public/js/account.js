@@ -9,6 +9,7 @@ import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 import { somethingWaiting } from "./account/waiting.js";
+import { SAID_NO_KEY, CHANGED } from "./frame/cloud.js";
 import { bornFrom, thirteen } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
@@ -355,6 +356,11 @@ $("movein-yes").addEventListener("click", async () => {
 });
 $("movein-no").addEventListener("click", () => {
   show("movein", false);
+  /* The cloud beside You doesn't ask again about a log this account said no to (frame/cloud.js). */
+  try {
+    localStorage.setItem(SAID_NO_KEY, me.user.id);
+  } catch {}
+  dispatchEvent(new Event(CHANGED));
   say("sync-msg", "Sync is off on this phone. Tap Sync now when you want to move its log in.");
 });
 

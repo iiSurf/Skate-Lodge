@@ -6,6 +6,7 @@
 import { getClient } from "./client.js";
 import { syncNow } from "./sync.js";
 import { noteChange, stopTrying, somethingWaiting } from "./waiting.js";
+import { storedSession } from "../frame/cloud.js";
 
 async function readyClient() {
   const sb = await getClient();
@@ -14,19 +15,10 @@ async function readyClient() {
   return data?.currentLevel === "aal2" ? sb : null;
 }
 
-/* Who is signed in on this phone, without the network: the Supabase library keeps the session, with its user, under
-   "sb-<project>-auth-token". With no signal the client can't be made, and that must not look like "no account here". */
+/* Who is signed in on this phone, without the network (frame/cloud.js reads the session the Supabase library keeps).
+   With no signal the client can't be made, and that must not look like "no account here". */
 export function signedInAs() {
-  try {
-    for (const k of Object.keys(localStorage)) {
-      if (!/^sb-[a-z0-9]+-auth-token$/.test(k)) continue;
-      const id = JSON.parse(localStorage.getItem(k) || "null")?.user?.id;
-      if (typeof id === "string" && id) return id;
-    }
-  } catch {
-    /* unreadable: treated as signed out */
-  }
-  return null;
+  return storedSession()?.user || null;
 }
 const signedInHere = () => Boolean(signedInAs());
 
@@ -36,51 +28,64 @@ export const reach = { readyClient, syncNow, signedInHere };
 const TRIED = "skatelodge.waiting.tried"; // in sessionStorage: when this tab last tried
 const EVERY = 20000;
 
-let running = null, again = false, listener = null;
+let running = null, queued = null, listener = null;
 
-/* Syncs now (or right after the sync already running). onChanged(summary) is called when something came down; the page's
-   last one is kept, so a sync started from elsewhere (frame.js) still updates the page. */
-export async function autoSync({ onChanged } = {}) {
+async function once() {
+  try {
+    try {
+      sessionStorage.setItem(TRIED, String(Date.now()));
+    } catch {}
+    const sb = await reach.readyClient();
+    if (!sb) {
+      /* No account on this phone: nothing to send, so pages stop trying. Signed in but no signal: keep waiting. */
+      if (!reach.signedInHere()) stopTrying();
+      return null;
+    }
+    const r = await reach.syncNow(sb);
+    /* The skater hasn't said yes to moving this phone's data into this account: only the You page can ask. */
+    if (r?.ask) stopTrying();
+    else if (r?.down > 0) listener?.(r);
+    return r;
+  } catch {
+    return null;
+  }
+}
+
+/* Syncs now, or right after the sync already running. Everyone who asks while one runs gets the next one's answer, so a
+   change made during a sync is never reported as sent by it. onChanged(summary) is called when something came down; the
+   page's last one is kept, so a sync started from elsewhere (frame.js) still updates the page. */
+export function autoSync({ onChanged } = {}) {
   if (onChanged) listener = onChanged;
   if (running) {
-    again = true;
-    return running;
+    queued ||= running.then(() => {
+      queued = null;
+      return autoSync();
+    });
+    return queued;
   }
-  running = (async () => {
-    try {
-      try {
-        sessionStorage.setItem(TRIED, String(Date.now()));
-      } catch {}
-      const sb = await reach.readyClient();
-      if (!sb) {
-        /* No account on this phone: nothing to send, so pages stop trying. Signed in but no signal: keep waiting. */
-        if (!reach.signedInHere()) stopTrying();
-        return null;
-      }
-      const r = await reach.syncNow(sb);
-      /* The skater hasn't said yes to moving this phone's data into this account: only the You page can ask. */
-      if (r?.ask) stopTrying();
-      else if (r?.down > 0) listener?.(r);
-      return r;
-    } catch {
-      return null;
-    } finally {
-      running = null;
-      if (again) {
-        again = false;
-        autoSync();
-      }
-    }
-  })();
+  running = once().finally(() => {
+    running = null;
+  });
   return running;
 }
 
-/* A save on this phone: it waits until the account has it, and a sync starts a moment later. */
+/* A save on this phone: it waits until the account has it, and a sync starts a moment later. Resolves to true once
+   the account has it and nothing else is waiting, so the page can say "Saved to your account" (the owner, 2026-12-03). */
 let timer = 0;
+let told = [];
 export function syncSoon(opts) {
   noteChange();
   clearTimeout(timer);
-  timer = setTimeout(() => autoSync(opts), 1500);
+  return new Promise((resolve) => {
+    told.push(resolve);
+    timer = setTimeout(async () => {
+      const waitingOn = told;
+      told = [];
+      const r = await autoSync(opts);
+      const sent = Boolean(r && !r.ask) && !somethingWaiting();
+      for (const tell of waitingOn) tell(sent);
+    }, 1500);
+  });
 }
 
 /* Sends what's waiting, from any page (frame.js). Not more than every 20 seconds, except when the signal has just come

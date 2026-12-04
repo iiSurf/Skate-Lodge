@@ -6,10 +6,12 @@
 
 import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, FAVS_KEY } from "./frame/pages.js";
 import { barStep } from "./frame/bar.js";
+import { cloudState, phoneFacts, waitingSentence, WORDS, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
-/* Our own line icons, drawn on a 24 grid: a string is a path, { r } a rounded box, { c } a circle. */
+/* Our own line icons, drawn on a 24 grid: a string is a path, { r } a rounded box, { c } a circle, { p, fine } a path
+   drawn with a thinner line. */
 const ICONS = {
   home: ["M4 11 12 4l8 7v9H4z", "M10 20v-5h4v5"],
   cal: [{ r: [3, 5, 18, 16, 3] }, "M3 10h18M8 3v4M16 3v4"],
@@ -24,6 +26,11 @@ const ICONS = {
   user: [{ c: [12, 8, 4] }, "M4 21a8 8 0 0 1 16 0"],
   shield: ["M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"],
   close: ["M6 6l12 12M18 6 6 18"],
+  /* The cloud with one snowflake inside it (the owner, 2026-12-03, design/save-cloud.html). */
+  snowcloud: [
+    "M6.95 18.95h10.12a4.4 4.4 0 0 0 .44-8.78 6.16 6.16 0 0 0-11.88 1.54A3.74 3.74 0 0 0 6.95 18.95z",
+    { p: "M12.4 14.2V11.1M12.4 12.34l-.81-.63M12.4 12.34l.81-.63M12.4 14.2 9.72 12.65M10.79 13.27l-.95.38M10.79 13.27l-.14-1.01M12.4 14.2 9.72 15.75M10.79 15.13l-.14 1.01M10.79 15.13l-.95-.38M12.4 14.2v3.1M12.4 16.06l.81.63M12.4 16.06l-.81.63M12.4 14.2l2.68 1.55M14.01 15.13l.95-.38M14.01 15.13l.14 1.01M12.4 14.2l2.68-1.55M14.01 13.27l.14-1.01M14.01 13.27l.95.38", fine: true },
+  ],
 };
 
 function icon(name) {
@@ -33,9 +40,10 @@ function icon(name) {
   s.setAttribute("class", "ic");
   for (const part of ICONS[name] || []) {
     let n;
-    if (typeof part === "string") {
+    if (typeof part === "string" || part.p) {
       n = document.createElementNS(NS, "path");
-      n.setAttribute("d", part);
+      n.setAttribute("d", part.p || part);
+      if (part.fine) n.setAttribute("class", "ic-fine");
     } else if (part.r) {
       const [x, y, w, h, rx] = part.r;
       n = document.createElementNS(NS, "rect");
@@ -73,6 +81,13 @@ function topbar(onId) {
   }
   const acts = document.querySelector(".top-acts");
   if (acts && !acts.querySelector(".you-btn")) {
+    cloudBtn = el("button", "top-btn wait-btn");
+    cloudBtn.type = "button";
+    cloudBtn.hidden = true;
+    cloudBtn.setAttribute("aria-haspopup", "dialog");
+    cloudBtn.append(icon("snowcloud"));
+    cloudBtn.addEventListener("click", openCloud);
+    acts.append(cloudBtn);
     const you = el("a", "top-btn you-btn");
     you.href = "/account";
     you.setAttribute("aria-label", "You: your account and settings");
@@ -217,8 +232,7 @@ function keepFiles() {
 
 /* Saves that haven't reached the account yet go out at every chance (the owner, 2026-12-03): once this page has loaded,
    when the signal comes back, and when the app comes back on screen. Only while something is waiting
-   (account/waiting.js keeps it under this name), so on every other page this costs one read of one stored value. */
-const WAITING_KEY = "skatelodge.waiting.v1";
+   (account/waiting.js keeps it under WAITING_KEY), so on every other page this costs one read of one stored value. */
 function waiting() {
   try {
     return Boolean(JSON.parse(localStorage.getItem(WAITING_KEY) || "null")?.at);
@@ -238,6 +252,167 @@ function sendWhenYouCan() {
   });
 }
 
+/* ---------- The cloud beside You (the owner, 2026-12-03: "Snowflake in the cloud", design/save-cloud.html) ----------
+   Shown only while something on this phone hasn't reached the skater's account (frame/cloud.js decides). It stays still.
+   A tap says what's waiting. The same words go in any [data-save-line] spot: above Your sessions and Your jumps. */
+let cloudBtn = null;
+let cloudNow = null;
+let recheck = 0;
+let asked = 0;
+let jumpsHere = null; // whether Jump Lab keeps jumps on this phone: counted once a page, and only when it's all that's left to know
+
+async function refreshCloud() {
+  const mine = ++asked;
+  clearTimeout(recheck);
+  let facts;
+  try {
+    facts = phoneFacts(localStorage);
+  } catch {
+    return;
+  }
+  let { state, recheckAt } = cloudState(facts);
+  /* Jumps count as this phone's own log too. Jump Lab's store is opened for this only after the page has loaded. */
+  if (!state && facts.user && facts.lastUser !== facts.user && !facts.hasLog && facts.saidNo !== facts.user && document.readyState === "complete") {
+    if (jumpsHere === null) {
+      try {
+        jumpsHere = (await (await import("./jump/history.js")).countJumps()) > 0;
+      } catch {
+        jumpsHere = false;
+      }
+    }
+    if (mine !== asked) return;
+    state = cloudState({ ...facts, hasLog: jumpsHere }).state;
+  }
+  /* On the You page the question itself is on screen. */
+  if (state === "ask" && pageForPath(location.pathname) === "account") state = null;
+  showCloud(state);
+  if (recheckAt) recheck = setTimeout(refreshCloud, Math.max(0, recheckAt - Date.now()) + 50);
+}
+
+function showCloud(state) {
+  cloudNow = state;
+  if (cloudBtn) {
+    cloudBtn.hidden = !state;
+    cloudBtn.setAttribute("aria-label", state === "ask" ? "On this phone for now: not in your account yet" : "On this phone for now: waiting for signal");
+  }
+  for (const spot of document.querySelectorAll("[data-save-line]")) {
+    if ((spot.dataset.state || "") === (state || "")) continue;
+    spot.dataset.state = state || "";
+    spot.hidden = !state;
+    if (!state) {
+      spot.replaceChildren();
+      continue;
+    }
+    const words = el("span");
+    words.append(el("b", null, WORDS[state].title), el("span", null, WORDS[state].line));
+    spot.replaceChildren(icon("snowcloud"), words);
+  }
+  if (sheetParts?.dialog.open) fillCloudSheet();
+}
+
+let sheetParts = null;
+
+function cloudSheet() {
+  const dialog = el("dialog", "all-sheet cloud-sheet");
+  dialog.setAttribute("aria-labelledby", "cloud-h");
+  const inner = el("div", "all-in");
+  const head = el("div", "all-head cloud-head");
+  const mark = el("span", "top-btn wait-btn cloud-mark");
+  mark.append(icon("snowcloud"));
+  const h = el("h2", null, WORDS.waiting.title);
+  h.id = "cloud-h";
+  const close = el("button", "top-btn all-close");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close");
+  close.append(icon("close"));
+  close.addEventListener("click", () => dialog.close());
+  head.append(mark, h, close);
+  const text = el("p", "cloud-text");
+  const said = el("p", "note");
+  said.setAttribute("role", "status");
+  const acts = el("div", "cluster");
+  const tryNow = el("button", "btn", "Try now");
+  tryNow.type = "button";
+  tryNow.addEventListener("click", tryAgain);
+  const goYou = el("a", "btn", "Go to You");
+  goYou.href = "/account";
+  const done = el("button", "btn btn--plain", "Close");
+  done.type = "button";
+  done.addEventListener("click", () => dialog.close());
+  acts.append(tryNow, goYou, done);
+  inner.append(el("div", "all-grab"), head, text, said, acts);
+  dialog.append(inner);
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  document.body.append(dialog);
+  return { dialog, text, said, tryNow, goYou };
+}
+
+/* What's waiting, counted on this phone: sessions saved since the last sync began, and jumps not yet sent. */
+async function waitingCounts() {
+  let sessions = 0, jumps = 0;
+  try {
+    const from = JSON.parse(localStorage.getItem(SYNC_KEY) || "null")?.from || "";
+    const log = JSON.parse(localStorage.getItem(PRACTICE_KEY) || "null");
+    sessions = (Array.isArray(log?.sessions) ? log.sessions : []).filter((s) => !from || String(s?.savedAt || "") >= from).length;
+  } catch {}
+  try {
+    const user = phoneFacts(localStorage).user;
+    jumps = (await (await import("./jump/history.js")).listJumps()).filter((j) => j.sentTo !== user).length;
+  } catch {}
+  return [sessions, jumps];
+}
+
+async function fillCloudSheet() {
+  const s = sheetParts;
+  s.tryNow.hidden = cloudNow !== "waiting";
+  s.goYou.hidden = cloudNow !== "ask";
+  if (cloudNow === "ask") s.text.textContent = "This phone's practice log and Jump Lab results aren't in your account yet. To keep them in your account too, say yes on the You page.";
+  else if (cloudNow === "waiting") {
+    const [sessions, jumps] = await waitingCounts();
+    if (cloudNow === "waiting") s.text.textContent = `${waitingSentence(sessions, jumps)} They go by themselves when you have signal. Closing the app doesn't lose them.`;
+  } else {
+    s.text.textContent = "Everything is in your account now.";
+    s.said.textContent = "";
+  }
+}
+
+async function openCloud() {
+  if (!sheetParts) sheetParts = cloudSheet();
+  sheetParts.said.textContent = "";
+  await fillCloudSheet();
+  sheetParts.dialog.showModal();
+}
+
+async function tryAgain() {
+  const s = sheetParts;
+  s.tryNow.disabled = true;
+  s.said.textContent = "Trying…";
+  try {
+    await (await import("./account/auto.js")).sendWaiting({ force: true });
+  } catch {}
+  await refreshCloud();
+  s.tryNow.disabled = false;
+  s.said.textContent = cloudNow ? "It couldn't reach your account just now. It goes by itself when it can." : "";
+}
+
+function watchCloud() {
+  refreshCloud();
+  window.addEventListener(CHANGED, refreshCloud);
+  /* Another tab saved, synced, or signed in or out. */
+  window.addEventListener("storage", (e) => {
+    if (!e.key || [WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY].includes(e.key) || e.key.startsWith("sb-")) refreshCloud();
+  });
+  if (document.readyState !== "complete") window.addEventListener("load", refreshCloud, { once: true });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) refreshCloud();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshCloud();
+  });
+}
+
 function start() {
   keepFiles();
   sendWhenYouCan();
@@ -245,6 +420,7 @@ function start() {
   const current = pageForPath(location.pathname);
   topbar(current);
   tabbar(storedFavs(), current);
+  watchCloud();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

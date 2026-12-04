@@ -17,6 +17,7 @@
   <script type="module" src="/js/frame.js"></script>
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
@@ -144,6 +145,7 @@
 
     <section class="stack" aria-labelledby="h-history">
       <h2 id="h-history">Your jumps</h2>
+      <div class="save-line" data-save-line hidden></div>
       <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>
       <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this phone</button></div>
     </section>
@@ -179,7 +181,7 @@
   </div>
 
   <footer>
-    <p>Jump Lab runs on your phone. Your clips, your skeleton and your history stay in this browser and are never sent anywhere. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
+    <p>Jump Lab runs on your phone. Your clips stay in this browser and are never sent anywhere. When you're signed in, your history and its skeleton points are kept in your account too. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

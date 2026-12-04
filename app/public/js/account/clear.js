@@ -4,8 +4,8 @@
    and says plainly what was left and how to remove it. Pure apart from what it's given, so it can be tested. */
 
 /* What this phone keeps of a skater outside Jump Lab: the practice log, its draft and damaged copy, the last rink, where
-   the last sync got to, and what was still waiting to be sent (waiting.js). */
-export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1"];
+   the last sync got to, what was still waiting to be sent (waiting.js), and a "No" to moving the log in (frame/cloud.js). */
+export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no"];
 
 /* signOut() signs this phone out; signedIn() says whether it still is; storage is localStorage; deleteJumps() removes
    Jump Lab's jumps and clips; sendFirst() sends anything not yet in the account and says whether all of it got there.

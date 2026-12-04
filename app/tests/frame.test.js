@@ -194,7 +194,7 @@ test("every page asks for the bar's code up front, runs it before the Supabase l
     if (!html.includes('<header class="top">')) continue;
     const frame = html.indexOf('<script type="module" src="/js/frame.js"></script>');
     assert.ok(frame > 0, `${f}: the frame`);
-    for (const part of ["/js/frame/pages.js", "/js/frame/bar.js"]) assert.ok(html.includes(`<link rel="modulepreload" href="${part}">`), `${f}: ${part} up front`);
+    for (const part of ["/js/frame/pages.js", "/js/frame/bar.js", "/js/frame/cloud.js"]) assert.ok(html.includes(`<link rel="modulepreload" href="${part}">`), `${f}: ${part} up front`);
     const lib = html.indexOf("/vendor/supabase-js-");
     assert.ok(lib === -1 || frame < lib, `${f}: the frame runs before the Supabase library`);
     assert.ok(html.includes('<nav class="tabbar" aria-label="Pages"></nav>\n</body>'), `${f}: the bar is in the page`);
