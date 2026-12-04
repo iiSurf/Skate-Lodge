@@ -2785,3 +2785,42 @@ Nothing is changed yet.
 **From memory, not checked:**
 - Safari supports `modulepreload` from about iOS 17, and the cross-fade between pages from about iOS 18.2.
 - A phone keeps its worker when `sw.js` goes missing (the reviewer's reading of the standard; not tried).
+
+## 2026-12-03: "Sign out and clear this phone" no longer says "cleared" when it wasn't
+
+**Found by** the separate review of the service worker (the entry above). The owner said to do it here.
+- The You page's "Sign out and clear this phone" ignored any failure while removing the practice log or Jump Lab's results.
+- It always ended with "Signed out, and this phone is cleared."
+- On a shared phone, that could leave a skater's log or jumps behind while telling them they were gone.
+
+**What could a stranger do with this?** Before: the next person on a shared phone could open Practice or Jump Lab and see what the skater thought they had removed. The fix only changes what the phone removes and what it says. Nothing new is sent anywhere, and nothing new is read.
+
+**Changed:**
+- New `app/public/js/account/clear.js`, a small piece the tests can run:
+  - It signs out first, then checks the phone really is signed out. If it isn't, or it can't tell, it removes nothing and says "That didn't sign you out, so nothing was removed from this phone. Try again in a minute." Otherwise the next sync would bring everything back.
+  - It removes the practice log keys and checks they're gone, then removes Jump Lab's jumps and clips.
+  - It says "cleared" only when both worked. Otherwise it names what may still be on the phone and the button that removes it there: Practice's "Delete everything in the practice log" and Jump Lab's "Delete everything Jump Lab keeps on this phone". Signed out, those delete from this phone only.
+- `account.js` uses it. A failed sign-out shows its words in the account card, where they can be seen.
+- `npm run sw`: 105 kept files.
+
+**Checked:**
+- `tests/signout.test.js` covers:
+  - everything removed;
+  - Jump Lab's store failing;
+  - the phone refusing to remove the log;
+  - the log still there after removing it;
+  - both failing;
+  - still signed in;
+  - can't tell;
+  - the page using it;
+  - the named buttons existing.
+
+  The page test fails on the code before this change. `npm test`: 233 pass and 7 skipped.
+- **In the local browser:**
+  - With the browser's real storage and Jump Lab's real store, and only the sign-out call replaced, it removed all five keys and a saved test jump, kept the colour theme, and said "cleared".
+  - With Jump Lab's store made to fail, it said what may be left.
+  - At phone width, the message fits in the card's note.
+
+**Not checked:**
+- A real sign-out against Supabase. The local server has no Supabase settings, so the page's sign-in card can't be used here.
+- If Jump Lab's store can't be opened at all, Jump Lab hides its delete button. Nothing could have been saved in it then either.

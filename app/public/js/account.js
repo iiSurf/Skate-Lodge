@@ -9,6 +9,7 @@ import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 import { bornFrom, thirteen } from "./account/age.js";
+import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
@@ -403,16 +404,15 @@ $("signout-all").addEventListener("click", async () => {
 $("signout-clear").addEventListener("click", async () => {
   if (!confirm("Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone are deleted too.")) return;
   await turnOff().catch(() => {});
-  await sb.auth.signOut({ scope: "local" });
-  try {
-    for (const k of ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1"]) localStorage.removeItem(k);
-  } catch {}
-  try {
-    const { deleteAll } = await import("./jump/history.js");
-    await deleteAll();
-  } catch {}
+  /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). */
+  const result = await signOutAndClear({
+    signOut: () => sb.auth.signOut({ scope: "local" }),
+    signedIn: async () => Boolean((await sb.auth.getSession()).data.session),
+    storage: localStorage,
+    deleteJumps: async () => (await import("./jump/history.js")).deleteAll(),
+  });
   await render();
-  say("in-msg", "Signed out, and this phone is cleared.");
+  say(result.signedOut ? "in-msg" : "leave-msg", clearWords(result));
 });
 
 $("download").addEventListener("click", async () => {
