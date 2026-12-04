@@ -156,6 +156,7 @@ Set once, as headers on every page:
 - [ ] Alerts for sudden jumps in sign-ups, failed sign-ins, proposals, and AI spending.
 - [ ] A way to report a security problem in private: GitHub's private reporting, turned on for this repository.
 - [ ] A one-page plan for a bad day, written before launch: switch the part off, replace the keys, restore if needed, find out what was reached, and tell the people affected plainly and soon. The owner decides.
+  - It must include the files kept on phones (2026-12-03). To switch them off, set `KEEP_FILES` to false in `app/public/sw.js`, run `npm run sw`, and deploy. Each phone then deletes its kept files on its next page, and lock-screen alerts keep working. Deleting `sw.js` or no longer registering it does not work: phones keep the worker they have.
 
 ## 14. How we build, so the rules hold
 

@@ -14,12 +14,14 @@
   <meta name="apple-mobile-web-app-title" content="Skate Lodge">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script src="/js/look.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/game.css">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
-  <script type="module" src="/js/frame.js"></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/practice.js"></script>
   <script type="module" src="/js/from-coach.js"></script>
@@ -155,5 +157,6 @@
   <footer>
     <p>Skill lists: Learn to Skate USA levels, as listed by MySkate from a published summary. Follow your own coach on how and when to work on each skill.</p>
   </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
 </body>
 </html>

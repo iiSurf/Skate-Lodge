@@ -369,6 +369,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   2. each page asks for the bar's code up front;
   3. the bar stays in place while the page changes.
   Part 1 changes the service worker, which used to cache nothing, so it gets its own security review.
+  Built 2026-12-03 on `redesign`. The review was done and its findings fixed, including an off switch in `sw.js` and a deploy that refuses an out-of-date list. Not live yet.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
 - [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
 - [ ] Colour themes the skater chooses, which change the look of the whole app. The owner loved all three drawn looks (Frost, Cabin, Night ice, `design/looks.html`, 2026-12-03); each becomes a theme.

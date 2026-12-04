@@ -186,3 +186,26 @@ test("a tap on the bar, and the page you go to, show the full bar with its names
   assert.match(js, /if \(e\.persisted\) full\(\)/, "Back shows the full bar");
   assert.match(js, /\{ passive: true \}/, "scrolling is never held up");
 });
+
+test("every page asks for the bar's code up front, runs it before the Supabase library, and has its bar from the start", () => {
+  const pages = readdirSync(PUBLIC).filter((f) => f.endsWith(".html"));
+  for (const f of pages) {
+    const html = readFileSync(new URL(f, PUBLIC), "utf8");
+    if (!html.includes('<header class="top">')) continue;
+    const frame = html.indexOf('<script type="module" src="/js/frame.js"></script>');
+    assert.ok(frame > 0, `${f}: the frame`);
+    for (const part of ["/js/frame/pages.js", "/js/frame/bar.js"]) assert.ok(html.includes(`<link rel="modulepreload" href="${part}">`), `${f}: ${part} up front`);
+    const lib = html.indexOf("/vendor/supabase-js-");
+    assert.ok(lib === -1 || frame < lib, `${f}: the frame runs before the Supabase library`);
+    assert.ok(html.includes('<nav class="tabbar" aria-label="Pages"></nav>\n</body>'), `${f}: the bar is in the page`);
+  }
+});
+
+test("the bar stays in place while pages change, taps go through, and there's no cross-fade with Reduce Motion", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
+  assert.match(css, /@view-transition \{ navigation: auto; \}/);
+  assert.match(css, /\.tabbar \{ view-transition-name: tabbar; \}/);
+  assert.match(css, /::view-transition \{ pointer-events: none; \}/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{\n  @view-transition \{ navigation: none; \}/);
+  assert.match(css, /\.tabbar:empty \{ height: 66px; \}/);
+});

@@ -1,11 +1,207 @@
-/* Skate Lodge's service worker: lock-screen alerts only (the owner, 2026-12-02). It caches nothing, reads nothing, and
-   whatever a push carries, shows the same fixed words: the lock screen never says which rink, when, or who (the owner
-   chose fixed words). Tapping the alert opens the week, where the details are behind the bell. */
+/* Skate Lodge's service worker. Two jobs.
+
+   1. Lock-screen alerts (the owner, 2026-12-02). Whatever a push carries, it shows the same fixed words: the lock screen
+      never says which rink, when, or who (the owner chose fixed words). Tapping the alert opens the week, where the
+      details are behind the bell.
+
+   2. Keeping the app's own files on the phone (the owner, 2026-12-03), so a tap on the bottom bar opens the next page at
+      once and the app opens with no signal. It keeps only the files in the list below: every file the site publishes,
+      the same for everyone, except the big libraries in LIB_DIRS, which are kept the first time they're used. Never
+      anything from /api, Supabase or any other site; nothing but plain GETs; never a redirect, an error or part of a file.
+      Each version of the site has its own list and version: the phone fetches the whole new set in the background, then
+      switches to it and deletes the old one. A page opened after the switch gets only new files. A page already open
+      may get a new file for something it loads later, as it would with no worker at all.
+      On this computer (localhost) it asks the server first, so changes show at once while building.
+
+   The off switch, for a bad day: set KEEP_FILES to false, run `npm run sw`, and deploy. Each phone picks up the new
+   sw.js on its next page, stops answering from kept files and deletes them, and lock-screen alerts keep working. Don't
+   delete sw.js or stop registering it instead: a phone keeps its worker when sw.js is missing, and keeps the frame.js
+   it already has; unregistering the worker would also end every phone's alerts. */
+
+// BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
+const VERSION = "1d9f8174089f";
+const LIBS_VERSION = "f7a4aeb9ca69";
+const FILES = [
+  "/account",
+  "/apple-touch-icon.png",
+  "/club",
+  "/coach",
+  "/css/app.css",
+  "/css/fonts.css",
+  "/css/frame.css",
+  "/css/game.css",
+  "/css/home.css",
+  "/css/passport.css",
+  "/css/profile.css",
+  "/css/skill.css",
+  "/data/skills/index.json",
+  "/data/skills/lts-adult.json",
+  "/data/skills/lts-basic.json",
+  "/data/skills/lts-freeskate.json",
+  "/fonts/atkinson-next-italic-latin.woff2",
+  "/fonts/atkinson-next-latin.woff2",
+  "/friends",
+  "/home",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/icon.svg",
+  "/",
+  "/js/account.js",
+  "/js/account/age.js",
+  "/js/account/auto.js",
+  "/js/account/breach.js",
+  "/js/account/client.js",
+  "/js/account/coaches.js",
+  "/js/account/sync.js",
+  "/js/celebrate/card.js",
+  "/js/celebrate/celebrate.js",
+  "/js/celebrate/confetti.js",
+  "/js/celebrate/stamps.js",
+  "/js/club.js",
+  "/js/coach.js",
+  "/js/frame.js",
+  "/js/frame/bar.js",
+  "/js/frame/pages.js",
+  "/js/friends.js",
+  "/js/friends/code.js",
+  "/js/friends/qr.js",
+  "/js/from-coach.js",
+  "/js/game/badges.js",
+  "/js/game/bell.js",
+  "/js/game/kisscry.js",
+  "/js/game/rewards.js",
+  "/js/game/xp.js",
+  "/js/home.js",
+  "/js/home/logic.js",
+  "/js/ice.js",
+  "/js/jump/best.js",
+  "/js/jump/clip.js",
+  "/js/jump/container.js",
+  "/js/jump/draw.js",
+  "/js/jump/history.js",
+  "/js/jump/integrity.js",
+  "/js/jump/status.js",
+  "/js/jump/tracker.js",
+  "/js/jump/turns.js",
+  "/js/jumplab.js",
+  "/js/look.js",
+  "/js/passport.js",
+  "/js/passport/checkin.js",
+  "/js/passport/stamps.js",
+  "/js/place.js",
+  "/js/practice.js",
+  "/js/practice/log.js",
+  "/js/practice/skills.js",
+  "/js/probe.js",
+  "/js/profile.js",
+  "/js/profile/art.js",
+  "/js/push.js",
+  "/js/reports.js",
+  "/js/review.js",
+  "/js/safety/menu.js",
+  "/js/schedule.js",
+  "/js/shared.js",
+  "/js/skill.js",
+  "/js/skill/cards-free.js",
+  "/js/skill/cards-more.js",
+  "/js/skill/cards.js",
+  "/js/skill/outfit.js",
+  "/js/skill/poses.js",
+  "/js/skill/skater.js",
+  "/js/skill/view.js",
+  "/js/trophies.js",
+  "/js/util.js",
+  "/js/week.js",
+  "/js/words.js",
+  "/jumplab",
+  "/manifest.webmanifest",
+  "/passport",
+  "/practice",
+  "/privacy",
+  "/probe",
+  "/profile",
+  "/review",
+  "/skill",
+  "/trophies",
+  "/vendor/qrcode-generator-2.0.4/qrcode.mjs",
+  "/vendor/supabase-js-2.119.0/supabase.js"
+];
+const LIB_DIRS = ["/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
+// END FILES
 
 const WORDS = "A session you picked changed. Open Skate Lodge to see it.";
 
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+const KEEP_FILES = true;
+
+const APP = `skate-lodge-${VERSION}`;
+const LIBS = `skate-lodge-libs-${LIBS_VERSION}`;
+const KEEP = new Set(FILES);
+const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(self.location.hostname);
+
+/* Only a whole, plain answer from our own site is ever kept. */
+const keepable = (res) => Boolean(res) && res.status === 200 && res.type === "basic" && !res.redirected;
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    (async () => {
+      if (!KEEP_FILES) return self.skipWaiting();
+      const cache = await caches.open(APP);
+      await Promise.all(
+        FILES.map(async (path) => {
+          const res = await fetch(path, { cache: "reload", redirect: "error" });
+          if (!keepable(res)) throw new Error(`not kept: ${path}`);
+          await cache.put(path, res);
+        }),
+      );
+      /* Only once every file is in: if any failed, this version is dropped and the phone keeps the one it has. */
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    (async () => {
+      /* Every older set, and every library set from older libraries. With the off switch, every set. */
+      for (const name of await caches.keys()) {
+        if (name.startsWith("skate-lodge-") && !(KEEP_FILES && (name === APP || name === LIBS))) await caches.delete(name);
+      }
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (!KEEP_FILES || req.method !== "GET" || req.headers.has("range")) return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  /* A page opened with something after "?" is still that page; any other file must be asked for exactly. */
+  if (KEEP.has(url.pathname) && (req.mode === "navigate" || !url.search)) e.respondWith(fromKept(url.pathname, req));
+  else if (!url.search && LIB_DIRS.some((d) => url.pathname.startsWith(d))) e.respondWith(fromLibs(url.pathname, req, e));
+});
+
+async function fromKept(path, req) {
+  if (LOCAL) {
+    try {
+      return await fetch(req);
+    } catch {
+      /* no server: use the kept copy */
+    }
+  }
+  const hit = await (await caches.open(APP)).match(path);
+  return hit || fetch(req);
+}
+
+async function fromLibs(path, req, e) {
+  const libs = await caches.open(LIBS);
+  const hit = LOCAL ? null : await libs.match(path);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (keepable(res)) e.waitUntil(libs.put(path, res.clone()));
+  return res;
+}
 
 self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));

@@ -67,6 +67,18 @@
 .tab-all.is-on { color: var(--navy); }
 .tab-all.is-on .ic { fill: var(--blue-soft); stroke-width: 2.2; }
 .tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 14px; }
+/* Before frame.js fills it, the empty bar in the page's HTML is already full size, so nothing jumps. */
+.tabbar:empty { height: 66px; }
+/* Pages change with a short cross-fade, and the bar is the same element on both pages, so it stays in place (and grows
+   back to full size if it was small). Taps go through to the new page during the fade. None with Reduce Motion. */
+@view-transition { navigation: auto; }
+.tabbar { view-transition-name: tabbar; }
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { animation-duration: 0.14s; }
+::view-transition-group(tabbar) { animation-duration: 0.22s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
 /* Shrunk while you scroll: icons only, a smaller pill. The names are still there for screen readers. */
 .tabbar.is-small { width: min(232px, calc(100% - 32px)); padding: 6px; }
 .tabbar.is-small .tab-name { max-height: 0; opacity: 0; }

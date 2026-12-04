@@ -2726,3 +2726,62 @@ Nothing is changed yet.
 - **Fixes arrive one page later:** after a deploy, the first page a phone opens is the old version, and the new set arrives in the background. A security fix reaches each phone one page late.
 - **No signal:** pages open, and anything that needs the server says it can't reach it, as today.
 - **Separate review:** this touches fetching, so it gets one before it's called done.
+
+## 2026-12-03: built, the bottom bar answering at once; the separate review and what it changed
+
+**Changed** (the plan is the entry above):
+1. **The phone keeps the app's own files.**
+   - `app/public/sw.js` keeps the 104 files in its list and answers them from the phone.
+   - The two big libraries are kept the first time they're used.
+   - The list is written by `app/tools/sw-files.mjs` (`npm run sw`).
+   - `frame.js` registers the worker on every page, once the page has loaded.
+2. **The bar's code is asked for up front.** The 14 pages run `frame.js` straight after `look.js`, with `modulepreload` for `frame/pages.js` and `frame/bar.js`.
+3. **The bar stays in place between pages.**
+   - Each page has an empty `<nav class="tabbar">` in its HTML.
+   - `frame.css` turns on the cross-fade between pages, with the bar named so it stays put, and taps go through during the fade.
+   - With Reduce Motion there's no fade.
+
+**Checked on this computer:**
+- Going from Home to Practice, every file of the page came from the phone. The page was ready at 31 to 40 ms and its last file arrived at 45 ms. The live site took 187 ms and 317 ms.
+  - Measured in the local browser at `app.localhost`, a test address where the worker uses its kept files first. On plain `localhost` it always asks the server first.
+- **With the local server stopped:**
+  - Jump Lab and Practice opened from the bar in the local browser.
+  - In Safari on the iPhone simulator, Jump Lab and Trophies opened. Trophies hadn't been opened before in that test, so it could only have come from the worker.
+- The site's security rules still apply to a kept page: an inline script was blocked.
+- A new version replaced the old one after one page: only the new set was left.
+- Four quick taps on the bar, with the browser pane on screen: all four landed, with no errors.
+  - With the pane hidden, Chrome treats each page as hidden, so it cancels every cross-fade and logs an error for each one. That's from testing only.
+  - A catch for those errors was tried in `look.js`. It didn't stop them and wasn't needed, so it was taken out.
+- `npm test`: 224 pass and 7 skipped.
+
+**The separate review** (SECURITY.md section 14). A fresh agent was given the code and SECURITY.md, not my conclusions. It removed each protection in turn to see whether a test failed. Its findings, and what was done:
+1. **Must fix: a change to the headers alone never reached phones.**
+   - A kept page keeps the headers it was served with, including the content security policy. So tightening the policy in `vercel.json` alone wouldn't have reached any phone that already had the files.
+   - **Done:** the version now includes `vercel.json`, and a test proves a header change makes a new version.
+2. **Should fix: nothing stopped a stale list from deploying.**
+   - Vercel deploys `main` whether or not the tests pass. A forgotten `npm run sw` would leave phones on old files with no end date.
+   - A listed file missing from Git would make every phone's install fail, so no phone would ever update.
+   - **Done:** `vercel.json` has `"buildCommand": "node tools/sw-files.mjs --check"`. It fails the build when the list doesn't match the files being deployed. Checked here both ways: a change to `vercel.json` alone made it fail, and after `npm run sw` it passed.
+3. **Should fix: no way to switch it off.**
+   - Deleting `sw.js` doesn't remove the worker, and phones keep their old `frame.js`. Unregistering would end every phone's lock-screen alerts.
+   - **Done:** `sw.js` has `KEEP_FILES`. Set to false, phones stop answering from kept files and delete them, and alerts keep working. Tested, and noted in SECURITY.md section 13 for the bad-day plan.
+4. **Minor:**
+   - **"Never a mix" overclaimed.** A page left open across an update can load a later file from the new version, as it could with no worker. The wording in `sw.js` now says so.
+   - **A library changed in place never reached phones.** **Done:** the big libraries have their own version made from their contents. A change to one makes phones fetch it again, and an app change doesn't make them fetch 23 MB again.
+   - **Two protections had no test that would fail without them** (the `/api` check and the "?" check for libraries), and the libraries were only tested against a redirect. **Done:** tests for each, plus 404, outside and part-of-a-file answers for libraries. I removed each protection in turn: every one now fails a test.
+   - **Taps go through during the 0.14 s cross-fade,** so a tap lands on the new page while the old one is still fading. The bar is in the same place on both pages. Elsewhere a mis-tap is possible, but check-in still asks for location and a confirm. Left as it is.
+   - **A fix reaches each phone one page late,** once the whole set is in. Accepted in the plan.
+5. **Found, not part of this change:** on the You page, "Sign out and clear this phone" says "this phone is cleared" even if removing the Jump Lab results failed (`account.js` around line 410). On a shared phone, that could leave results behind while saying they're gone. Not fixed here.
+
+**Also changed:**
+- `CLAUDE.md` says to run `npm run sw` after changing `app/public/` or `app/vercel.json`.
+- Test copies tidied up. In the local browser, `app.localhost` has no worker and no kept files. Safari in the simulator keeps its worker for `localhost`, where it always asks the server first.
+
+**Not checked:**
+- On the owner's iPhone, and on the live site.
+- Whether the cross-fade runs in Safari. The simulator showed the pages and the bar working, but the fade wasn't watched.
+- Vercel's build: that a failing build command leaves the previous deploy live is from memory, not checked. The first push with it will show whether the build runs.
+
+**From memory, not checked:**
+- Safari supports `modulepreload` from about iOS 17, and the cross-fade between pages from about iOS 18.2.
+- A phone keeps its worker when `sw.js` goes missing (the reviewer's reading of the standard; not tried).

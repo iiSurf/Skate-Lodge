@@ -135,7 +135,14 @@ function buildSheet(onId) {
 /* The bottom bar: your four, then All. onId is the page you're on, lit in the "All" sheet. */
 function tabbar(favs, onId) {
   const on = activeTab(location.pathname, favs);
-  const nav = el("nav", "tabbar");
+  /* Each page's HTML already has an empty bar, so it's on screen from the first moment and stays in place while pages
+     change (frame.css, view transitions). A page without one gets one here. */
+  let nav = document.querySelector("nav.tabbar");
+  if (!nav) {
+    nav = el("nav", "tabbar");
+    document.body.append(nav);
+  }
+  nav.replaceChildren();
   nav.setAttribute("aria-label", "Pages");
   for (const id of favs) {
     const p = page(id);
@@ -161,7 +168,6 @@ function tabbar(favs, onId) {
     sheet.showModal();
   });
   nav.append(all);
-  document.body.append(nav);
   document.body.classList.add("has-tabbar");
   shrinkOnScroll(nav);
 }
@@ -200,7 +206,17 @@ function shrinkOnScroll(nav) {
   });
 }
 
+/* The phone keeps the app's own files (sw.js), so the next page opens at once and the app opens with no signal. Signed up
+   after this page has loaded, so it never slows this page down. The same worker shows lock-screen alerts (push.js). */
+function keepFiles() {
+  if (!("serviceWorker" in navigator)) return;
+  const go = () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
 function start() {
+  keepFiles();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname);
   topbar(current);

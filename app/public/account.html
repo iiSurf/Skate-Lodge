@@ -14,11 +14,13 @@
   <meta name="apple-mobile-web-app-title" content="Skate Lodge">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script src="/js/look.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
-  <script type="module" src="/js/frame.js"></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/account.js"></script>
   <script type="module" src="/js/account/coaches.js"></script>
@@ -236,5 +238,6 @@
   <footer>
     <p><a href="/privacy">Privacy</a> · Passwords go straight to our sign-in service (Supabase) and are never seen or kept by Skate Lodge's own server.</p>
   </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
 </body>
 </html>

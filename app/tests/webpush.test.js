@@ -135,7 +135,7 @@ test("the phone only ever shows the fixed words", () => {
   const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
   assert.match(sw, /A session you picked changed\. Open Skate Lodge to see it\./);
   assert.ok(!/\.data\b/.test(sw), "the service worker never reads what a push carries");
-  assert.ok(!/addEventListener\("fetch"/.test(sw), "the service worker caches nothing");
+  /* Since 2026-12-03 it also keeps the app's own files (the owner's yes); what it keeps is tested in sw.test.js. */
 });
 
 test("the page gets the public push key only when the pair is right", () => {
