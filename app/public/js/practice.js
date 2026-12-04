@@ -594,9 +594,26 @@ try {
   $("adder").replaceChildren(el("p", "note", "The skill lists couldn't be loaded. Check your connection and reload."));
 }
 changed();
+openOnLog();
 try {
   navigator.storage?.persist?.();
 } catch {}
+
+/* Home's "Log today" opens on the log (/practice#log). It landed at the top of the page, four cards above the log
+   (bug hunt, 2026-12-04). Those cards fill in late, so the log is kept in view while they do, until the skater
+   scrolls or 4 seconds pass. No animation, so nothing moves for Reduce Motion. */
+function openOnLog() {
+  if (location.hash !== "#log") return;
+  const target = $("h-log").closest("section") || $("h-log");
+  const go = () => target.scrollIntoView({ block: "start", behavior: "auto" });
+  go();
+  if (typeof ResizeObserver !== "function") return;
+  const ro = new ResizeObserver(() => go());
+  const stop = () => ro.disconnect();
+  for (const t of ["touchstart", "wheel", "keydown", "pointerdown"]) addEventListener(t, stop, { once: true, passive: true });
+  ro.observe(document.querySelector("main") || document.body);
+  setTimeout(stop, 4000);
+}
 
 /* Signed in: bring down sessions logged on other devices. */
 /* A change to tonight's plan goes to the account a moment later too, not only at the next visit (the separate review,

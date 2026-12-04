@@ -75,9 +75,14 @@ function card(a) {
     });
     return b;
   };
-  if (a.paused) acts.append(act("Reopen", "btn--plain", "reopen_account", `Reopen ${a.username}? Their reports are cleared.`));
-  else {
-    if (a.reasons?.["under-13"]) acts.append(act("Delete now (under 13)", "btn--warn", "delete_under_13", `Delete ${a.username} and everything in it now? This can't be undone.`));
+  /* "Seems under 13" deletes at once, paused or not: a paused card offered only Reopen, which clears the reports, so the
+     account waited 30 days (bug hunt, 2026-12-04). delete_under_13 works on a paused account too. */
+  const under13 = () => act("Delete now (under 13)", "btn--warn", "delete_under_13", `Delete ${a.username} and everything in it now? This can't be undone.`);
+  if (a.paused) {
+    if (a.reasons?.["under-13"]) acts.append(under13());
+    acts.append(act("Reopen", "btn--plain", "reopen_account", `Reopen ${a.username}? Their reports are cleared.`));
+  } else {
+    if (a.reasons?.["under-13"]) acts.append(under13());
     acts.append(act("Pause account", "", "close_account", `Pause ${a.username}? Nothing in it works until you reopen it, and it's deleted in 30 days.`));
     acts.append(act("Dismiss", "btn--plain", "dismiss_reports", `Dismiss the reports about ${a.username}? Their notes are deleted.`));
   }

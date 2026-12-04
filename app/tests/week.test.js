@@ -109,3 +109,7 @@ test("the picks store is made after everything it reads is defined (a ReferenceE
     assert.ok(at >= 0 && at < store, `${name} comes before the picks store`);
   }
 });
+
+test("confirming someone's new session doesn't promise that skaters who picked it will hear", () => {
+  assert.match(week, /if \(act === "confirm"\) \{[\s\S]{0,400}w && w\.action === "add" \? "Confirmed\. It's live now\." : "Confirmed\. It's live, and skaters who picked it will hear\."/);
+});

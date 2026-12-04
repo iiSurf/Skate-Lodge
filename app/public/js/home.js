@@ -137,3 +137,6 @@ async function start() {
 }
 
 start();
+/* Back from a page where a session was saved brought Home back from the browser's cache with the old counts and next ice
+   (bug hunt, 2026-12-04). */
+addEventListener("pageshow", (e) => e.persisted && start());

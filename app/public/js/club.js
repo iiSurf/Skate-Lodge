@@ -5,7 +5,7 @@
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { joinFromHash, CODE } from "./friends/code.js";
-import { showNeed, needWhy } from "./account/need.js";
+import { needWhy, explainNeed } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.clubcode.v1";
@@ -37,7 +37,20 @@ let clubs = [], current = null;
 async function start() {
   const mine = await gameCall("my_clubs");
   $("loading").hidden = true;
-  if (!mine || mine.error) return showNeed(needWhy({ failed: Boolean(mine?.error) }));
+  if (!mine || mine.error) {
+    const why = needWhy({ failed: Boolean(mine?.error) });
+    /* An invite scanned while signed out waits in this tab: say so, and signing in comes back here (account.js) to
+       finish (bug hunt, 2026-12-04). */
+    let waiting = null;
+    try {
+      waiting = sessionStorage.getItem(PENDING);
+    } catch {}
+    if (why === "account" && waiting && CODE.test(waiting)) {
+      $("need-h").textContent = "Sign in to join the club";
+      $("need-h").after(el("p", "note", "Your invite is waiting. Sign in, and you'll come back here to finish joining."));
+    }
+    return explainNeed({ failed: Boolean(mine?.error) });
+  }
   let code = null;
   try {
     code = sessionStorage.getItem(PENDING);
@@ -108,7 +121,7 @@ function member(m, myRole) {
         return `${m.username} is no longer in the club.`;
       },
     }] : [];
-    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras), `More for ${m.username}`);
+    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current) }), `More for ${m.username}`);
     row.append(dots);
   }
   return row;
@@ -116,8 +129,16 @@ function member(m, myRole) {
 
 /* ---------- invites ---------- */
 
+/* One invite per tap: a double tap made two live codes and stacked two sheets (bug hunt, 2026-12-04). */
+let inviting = false;
 async function invite(role, myRole, opener) {
-  const r = await gameCall("make_club_invite", { p_club: current, p_role: role });
+  if (inviting) return;
+  inviting = true;
+  if (opener) opener.disabled = true;
+  const r = await gameCall("make_club_invite", { p_club: current, p_role: role }).finally(() => {
+    inviting = false;
+    if (opener) opener.disabled = false;
+  });
   if (!r?.ok) return ($("roster-msg").textContent = r?.why || "That didn't go through. Try again in a minute.");
   const { drawCode } = await import("./friends/qr.js");
   const dialog = el("dialog", "bell-sheet");
@@ -149,10 +170,12 @@ async function invite(role, myRole, opener) {
 
 /* ---------- joining ---------- */
 
+let joinedName = null;
 async function join(code) {
   const r = await gameCall("use_club_invite", { p_code: code });
   $("page").hidden = true;
   $("joined").hidden = false;
+  joinedName = r?.ok ? r.club : null;
   if (r?.ok) {
     $("joined-title").textContent = `You're in ${r.club}`;
     $("joined-note").textContent = r.coach
@@ -164,9 +187,15 @@ async function join(code) {
   }
   $("joined-ok").focus();
 }
+/* "See your club" opens the club just joined, not the one open before (bug hunt, 2026-12-04). With no signal now, it
+   says so: a null answer hid the whole page. */
 $("joined-ok").addEventListener("click", async () => {
   $("joined").hidden = true;
-  show(await gameCall("my_clubs"));
+  const mine = await gameCall("my_clubs");
+  if (!mine || mine.error) return explainNeed({ failed: Boolean(mine?.error) });
+  const joined = (mine.clubs || []).find((c) => c.name === joinedName);
+  if (joined) current = joined.id;
+  show(mine);
 });
 $("join").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -190,7 +219,12 @@ $("leave").addEventListener("click", async () => {
   if (!c || !confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
   await gameCall("leave_club", { p_club: current });
   current = null;
-  show(await gameCall("my_clubs"));
+  const mine = await gameCall("my_clubs");
+  if (!mine || mine.error) {
+    $("page").hidden = true;
+    return explainNeed({ failed: Boolean(mine?.error) });
+  }
+  show(mine);
 });
 
 start();

@@ -32,7 +32,8 @@ async function start() {
       b.addEventListener("click", async () => {
         if (!confirm("Send this cue card to Skate Lodge to look at? Your coach isn't told.")) return;
         const r = await gameCall("report_cue", { p_id: c.id });
-        $("fc-msg").textContent = r?.ok ? "Thanks for telling us. Your coach isn't told." : "That didn't go through. Try again in a minute.";
+        /* At the day's report limit it said "Try again in a minute" (bug hunt, 2026-12-04). */
+        $("fc-msg").textContent = r?.ok ? "Thanks for telling us. Your coach isn't told." : r?.why === "limit" ? "That's the most reports for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
       });
       return b;
     })(),

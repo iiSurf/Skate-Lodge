@@ -26,8 +26,10 @@ const button = (text, cls, onClick) => {
 };
 
 /* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run }], where run()
-   resolves to the words to show when it's done (or null if it didn't go through). */
-export function openPersonMenu(username, opener, extras = []) {
+   resolves to the words to show when it's done (or null if it didn't go through). onDone(what): called when the sheet
+   closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
+   the list with live buttons (bug hunt, 2026-12-04). */
+export function openPersonMenu(username, opener, extras = [], { onDone = null } = {}) {
   const name = String(username || "").slice(0, 20);
   const dialog = el("dialog", "bell-sheet sf-sheet");
   dialog.setAttribute("aria-labelledby", "sf-title");
@@ -35,9 +37,11 @@ export function openPersonMenu(username, opener, extras = []) {
   dialog.append(sheet);
   const close = () => dialog.close();
   dialog.addEventListener("click", (e) => e.target === dialog && close());
+  let changed = null;
   dialog.addEventListener("close", () => {
     dialog.remove();
     opener?.focus();
+    if (changed && onDone) onDone(changed);
   });
 
   const page = (...children) => {
@@ -70,6 +74,7 @@ export function openPersonMenu(username, opener, extras = []) {
       el("p", "note", extras.length ? "They aren't told about any of these." : "They aren't told about either of these."),
       ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", async () => {
         const said = await x.run();
+        if (said) changed = "extra";
         page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), button("Done", "btn sf-wide", close));
       })),
       option("⊘", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
@@ -80,6 +85,7 @@ export function openPersonMenu(username, opener, extras = []) {
   async function blockIt() {
     const r = await gameCall("block_user", { p_username: name });
     if (!r?.ok) return page(title(name), el("p", "note", failed(r)), button("Done", "btn sf-wide", close));
+    changed = "block";
     done(`${name} is blocked. They aren't told. You can unblock them on your account page.`);
   }
 
@@ -125,6 +131,7 @@ export function openPersonMenu(username, opener, extras = []) {
       const r = await gameCall("report_account", { p_username: name, p_reason: reason, p_note: note.value.slice(0, 200), p_block: box.checked });
       send.disabled = false;
       if (!r?.ok) return (msg.textContent = failed(r));
+      changed = box.checked ? "block" : "report";
       done(`Your report went to Skate Lodge${box.checked ? `, and ${name} is blocked` : ""}. They aren't told${box.checked ? " either. You can unblock them on your account page" : ""}.`);
     });
     page(title(`Report ${name}`), form);

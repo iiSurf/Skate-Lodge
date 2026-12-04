@@ -209,3 +209,12 @@ test("the bar stays in place while pages change, taps go through, and there's no
   assert.match(css, /prefers-reduced-motion: reduce\) \{\n  @view-transition \{ navigation: none; \}/);
   assert.match(css, /\.tabbar:empty \{ height: 66px; \}/);
 });
+
+test("a friend's or clubmate's profile lights Friends; your own lights You (bug hunt, 2026-12-04)", () => {
+  assert.equal(pageForPath("/profile#u=ice_fan"), "friends");
+  assert.equal(pageForPath("/profile.html#u=ice_fan"), "friends");
+  assert.equal(pageForPath("/profile"), "account");
+  assert.equal(pageForPath("/profile#"), "account");
+  assert.equal(activeTab("/profile#u=ice_fan", ["home", "ice", "practice", "friends"]), "friends");
+  assert.equal(activeTab("/profile#u=ice_fan", ["home", "ice", "practice", "passport"]), "all");
+});

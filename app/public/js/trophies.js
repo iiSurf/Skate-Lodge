@@ -6,7 +6,7 @@ import { REWARDS, inkFor, xpTo, unlocked } from "./game/rewards.js";
 import { badgeArt, progressText } from "./game/badges.js";
 import { avatarColours } from "./passport/stamps.js";
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
-import { showNeed, needWhy } from "./account/need.js";
+import { explainNeed } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 let prog = null, profile = null;
@@ -16,7 +16,7 @@ start();
 async function start() {
   [prog, profile] = await Promise.all([myProgress(), myProfile()]);
   $("loading").hidden = true;
-  if (!prog || prog.signedIn === false || prog.error || !profile) return showNeed(needWhy({ failed: Boolean(prog?.error) }));
+  if (!prog || prog.signedIn === false || prog.error || !profile) return explainNeed({ failed: Boolean(prog?.error) || Boolean(prog && prog.signedIn !== false && !profile) });
   $("tr-sub").textContent = `Level ${prog.level} · ${prog.into} of ${prog.need} XP to level ${prog.level + 1}`;
   $("tabs").hidden = false;
   drawRoad();
@@ -35,6 +35,9 @@ function tab(which) {
     $(p).hidden = !on;
   }
   if (which === "room" && !$("room").childElementCount) drawRoom();
+  /* "You are here" in the middle, once the road can be seen: scrolled while it was still hidden, it never moved (bug
+     hunt, 2026-12-04). */
+  if (which === "road") document.querySelector("#lr li.here")?.scrollIntoView({ block: "center" });
 }
 $("t-road").addEventListener("click", () => tab("road"));
 $("t-room").addEventListener("click", () => tab("room"));
@@ -67,12 +70,13 @@ function drawRoad() {
   const here = html`<li class="here"><span class="lr-lv">${lv}</span><div class="lr-what"><b>You are here</b><span>${prog.into} of ${prog.need} XP</span><div class="lr-bar"><i id="lr-fill"></i></div></div><span class="lr-art"></span></li>`;
   const at = REWARDS.findIndex((r) => r.level > lv);
   const list = at === -1 ? [...rows, here] : [...rows.slice(0, at), here, ...rows.slice(at)];
-  if (lv >= 20) list.push(html`<li><span class="lr-lv">21</span><div class="lr-what"><b>More to come</b><span>Every level from here unlocks something too.</span></div><span class="lr-art"></span></li>`);
+  /* Rewards are set up to level 20. Past it, nothing is unlocked yet, so the road says so: it promised something at every
+     level (bug hunt, 2026-12-04). */
+  if (lv >= 20) list.push(html`<li><span class="lr-lv">${lv + 1}</span><div class="lr-what"><b>More to come</b><span>Rewards stop at level 20 for now. New ones will come.</span></div><span class="lr-art"></span></li>`);
   $("lr").innerHTML = String(html`${list}`);
   $("lr-fill").style.setProperty("--w", `${Math.min(100, (prog.into / prog.need) * 100)}%`);
   /* Colours set from code: style="" attributes are refused by the security policy. Only real colours get through. */
   for (const sw of document.querySelectorAll(".lr-swatch[data-c]")) if (/^#[0-9a-f]{6}$/.test(sw.dataset.c)) sw.style.setProperty("--c", sw.dataset.c);
-  document.querySelector("#lr li.here")?.scrollIntoView({ block: "center" });
 }
 
 /* ---------- your look ---------- */

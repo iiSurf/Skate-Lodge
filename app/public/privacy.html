@@ -49,9 +49,9 @@
 
     <section class="card stack">
       <h2>With an account</h2>
-      <p><strong>What's kept:</strong> your email, your password (by our sign-in service, Supabase, which keeps only a scrambled form of it), your username, your age answer (14 to 17, or 18 and over), your practice log (plans, sessions, outcomes, targets, notes, the rink you chose), and your Jump Lab results as words and numbers (which jump, how it went, when, the rink you chose, the measurements, and the skeleton points: the positions of 33 points on the body, frame by frame, as plain numbers, so your ghost and cards work on a new phone). Two-step sign-in keeps a secret your authenticator app shares with our sign-in service, so the codes can be checked.</p>
+      <p><strong>What's kept:</strong> your email, your password (by our sign-in service, Supabase, which keeps only a scrambled form of it), your username, your age answer (13 to 17, or 18 and over), your practice log (plans, sessions, outcomes, targets, notes, the rink you chose), and your Jump Lab results as words and numbers (which jump, how it went, when, the rink you chose, the measurements, and the skeleton points: the positions of 33 points on the body, frame by frame, as plain numbers, so your ghost and cards work on a new phone). Two-step sign-in keeps a secret your authenticator app shares with our sign-in service, so the codes can be checked.</p>
       <p><strong>What's never kept:</strong> your real name, date of birth, address, phone number or school; your clips; pictures or video of you; your exact location.</p>
-      <p><strong>Who can see it:</strong> only you. Nobody else can read your log or results. Your username is the only thing other skaters will ever see, when sharing features come later. Like anyone who runs an online service, Skate Lodge's owner can reach the database itself to keep it working.</p>
+      <p><strong>Who can see it:</strong> your log and your Jump Lab results are yours alone, unless you link a coach and turn on what they may see (below). Other skaters see your username, and your friends and clubmates see your profile (below). Like anyone who runs an online service, Skate Lodge's owner can reach the database itself to keep it working.</p>
       <p><strong>Where:</strong> in a database run by Supabase. Skate Lodge's own server never sees your password. Like most online services, Supabase keeps its own short record of the requests made to it (when, and the internet address they came from).</p>
       <p><strong>Two-step sign-in:</strong> every account uses it. After your password, you type a 6-digit code from an authenticator app on your phone, and nothing in your account opens until you do. Setting a new password needs the link we email you and the code.</p>
       <p><strong>Passwords:</strong> when you choose one, we check it hasn't turned up in a known data breach. Your phone sends only the first 5 characters of a scrambled form of it, which matches hundreds of different passwords, and checks the rest itself.</p>
@@ -60,9 +60,9 @@
     <section class="card stack">
       <h2>Checking in, and the passport</h2>
       <p><strong>Your location:</strong> asked only when you tap Check in, once. Your phone works out which rink you're at by itself, and your location never leaves your phone. Only the rink goes to your account.</p>
-      <p><strong>What's kept:</strong> for each rink, your stamp: the rink, the date of your first visit, and how many visits. The check-in itself (which rink, and when) is kept for about 4 hours, so that one session counts once and two rinks far apart can't both be checked in at within minutes, then it's deleted. Back-to-back sessions each count. Your visits are never listed, for you or anyone else.</p>
+      <p><strong>What's kept:</strong> for each rink, your stamp: the rink, the date of your first visit, how many visits, and whether you've been there on more than one day. The check-in itself (which rink, and when) is kept for about 4 hours, so that one session counts once and two rinks far apart can't both be checked in at within minutes, then it's deleted. Back-to-back sessions each count. Your visits are never listed, for you or anyone else.</p>
       <p><strong>On your phone:</strong> after a check-in, your practice log and Jump Lab use that rink, so you don't have to pick it.</p>
-      <p><strong>Who can see it:</strong> only you, with two-step sign-in. "Download everything" on your account page includes your stamps; a check-in from the last 4 hours isn't in it.</p>
+      <p><strong>Who can see it:</strong> you, with two-step sign-in. Your friends and clubmates see how many rinks you've stamped, never which ones or when. "Download everything" on your account page includes your stamps; a check-in from the last 4 hours isn't in it.</p>
       <p><strong>Rink locations</strong> come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database License.</p>
       <p><strong>Session reports:</strong> after a session at a rink you checked in at, you can tap how busy it was and how the ice was. A report is kept with no name, only the rink, the day of the week, the part of the day and the week. Anyone can see how many said what for that time slot over the last 8 weeks, signed in or not, from the next day, with no dates and no names. Your account also keeps which of your own sessions you reported on (for its XP).</p>
       <p><strong>Good to know:</strong> the counts change each day, so someone who saved them every day could work out which day a new report was for (never who sent it). While there are few skaters, that could narrow it down to one of a few people.</p>
@@ -71,12 +71,38 @@
     <section class="card stack">
       <h2>Levels, badges and off-ice work</h2>
       <p><strong>What's kept:</strong> off-ice work you log (the day, the kind and the minutes), your weekly goal, which inbox items you've read, and the avatar colour and passport title you chose. Levels, badges and challenges are worked out from your own log each time; they aren't stored. "Download everything" includes all of this.</p>
-      <p><strong>Who can see it:</strong> only you, with two-step sign-in.</p>
+      <p><strong>Who can see it:</strong> you, with two-step sign-in. Your friends and clubmates see your level, how many badges you have and up to four of them, your colour and your title.</p>
+    </section>
+
+    <section class="card stack">
+      <h2>Friends and your profile</h2>
+      <p><strong>What's kept:</strong> who your friends are and since when, friend requests you sent and received, who may ask you (for under 18, only friends of friends and clubmates), and the picture, ring, charm and skater outfit you chose for your profile. A friend code from your screen works once, for 10 minutes.</p>
+      <p><strong>Who can see it:</strong> your friends and clubmates see your profile: username, colour, title, picture, ring, charm, outfit, level, badges and how many rinks you've stamped. Never where you skate, your log or your results. Removing a friend or being removed isn't told to the other.</p>
+    </section>
+
+    <section class="card stack">
+      <h2>Clubs and coaches</h2>
+      <p><strong>What's kept:</strong> the clubs you're in and your role in each (skater, coach or admin), a club's history of who joined, left or was invited (admins see it), and invites, which work once, for 7 days. A new club waits for Skate Lodge's yes.</p>
+      <p><strong>Who can see it:</strong> clubmates see each other's username, colour and role.</p>
+      <p><strong>A coach:</strong> a skater who joins with a coach's invite is linked to that coach. The coach sees nothing of your practice until you turn it on, line by line, on your account page: your sessions' minutes, skills and ratings, landed counts, homework, notes. They see each day from the next day, and never a rink, a start time or a session. Homework and cue cards your coach sends are kept with your account, and stay if you unlink them. Blocking a coach ends the link.</p>
+    </section>
+
+    <section class="card stack">
+      <h2>Shared rink schedules and alerts</h2>
+      <p><strong>Changes to a schedule:</strong> a change you suggest, confirm or call wrong is kept with your account, so it counts once and limits can be kept. Other skaters see where a change came from ("confirmed by 2 skaters", "by a coach"), never who.</p>
+      <p><strong>Picks:</strong> signed in, your picks of sessions skaters keep are kept with your account, so their changes reach your inbox, and they're forgotten once the day has passed. If you're 18 or over and turn "Count me" on, your pick counts toward "5 skaters picked this", shown only from 3 and never with a name.</p>
+      <p><strong>Lock-screen alerts:</strong> if you turn them on, your phone's alert address and its keys are kept, so alerts can reach it: only "a session you picked changed", at most 10 a day. Turning them off, or signing out, forgets this phone.</p>
+      <p><strong>Fresh Ice tokens</strong> you earn, and the days you use them on, are kept too.</p>
+    </section>
+
+    <section class="card stack">
+      <h2>Blocking and reporting</h2>
+      <p><strong>What's kept:</strong> who you've blocked, and reports you send (who, the reason you chose, and a short note if you wrote one). Skate Lodge's owner reads reports; the skater you report is never told who sent one. You can see and undo your blocks on your account page.</p>
     </section>
 
     <section class="card stack">
       <h2>Taking it with you, and leaving</h2>
-      <p>On your account page you can download everything kept in your account as one file, sign out on every device, and delete your account. Deleting removes your account and everything kept in it straight away. It can't be undone. While you're signed in, "delete everything" in Jump Lab or the practice log deletes from your account too.</p>
+      <p>On your account page you can download everything kept in your account as one file (your friends, clubs, coaching, picks, blocks and reports included), sign out on every device, and delete your account. Deleting removes your account and everything kept in it straight away. It can't be undone. While you're signed in, "delete everything" in Jump Lab or the practice log deletes from your account too.</p>
     </section>
 
     <section class="card stack">
@@ -84,7 +110,7 @@
       <p>A card you save shows the date, time and rink by default, because they're part of the moment. Untick any line before you save if you'd rather not share it. A card is made on your phone and only you can save or share it.</p>
     </section>
 
-    <p class="note">Last changed 30 November 2026. This page will grow as Skate Lodge does, before any new kind of information is kept.</p>
+    <p class="note">Last changed 4 December 2026. This page will grow as Skate Lodge does, before any new kind of information is kept.</p>
   </main>
 
   <footer>

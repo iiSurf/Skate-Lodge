@@ -530,7 +530,11 @@ document.addEventListener("click", (e) => {
     return openSheet(s ? { action: "move", session: s, rink, kind: s.kind, date: s.date, start: s.start, end: s.end }
       : { action: "add", session: null, rink, kind: null, date: null, start: "18:00", end: "19:00" });
   }
-  if (act === "confirm") return decide("confirm_change", b.dataset.id, () => "Confirmed. It's live, and skaters who picked it will hear.");
+  if (act === "confirm") {
+    /* A new session that someone suggested has no one who picked it yet (bug hunt, 2026-12-04). */
+    const w = (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []).find((x) => String(x.id) === b.dataset.id);
+    return decide("confirm_change", b.dataset.id, () => (w && w.action === "add" ? "Confirmed. It's live now." : "Confirmed. It's live, and skaters who picked it will hear."));
+  }
   if (act === "wrong") return decide("report_change", b.dataset.id, (r) => (r.done === "declined" ? "Thanks. That suggestion won't go live." : r.done === "undone" ? "Thanks. It's back as it was." : "Thanks. It goes back once 3 skaters, or a coach, say so."));
   if (act === "undo") return decide("undo_change", b.dataset.id, () => "Put back as it was. Skaters who picked it will hear.");
   if (act === "unsure") state.unsure.add(Number(b.dataset.id));

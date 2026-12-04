@@ -5,7 +5,7 @@
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { codeFromHash } from "./friends/code.js";
-import { showNeed, needWhy } from "./account/need.js";
+import { needWhy, explainNeed } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.friendcode.v1";
@@ -53,8 +53,11 @@ async function start() {
   data = await gameCall("my_friends");
   $("loading").hidden = true;
   if (!data || data.error) {
-    if (pending()) return ($("signin").hidden = false);
-    return showNeed(needWhy({ failed: Boolean(data?.error) }));
+    /* A scanned code waiting, and signed in with no signal: "Can't reach your account", not "Sign in" (bug hunt,
+       2026-12-04). The code stays in the tab for Try again. */
+    const why = needWhy({ failed: Boolean(data?.error) });
+    if (pending() && why !== "away") return ($("signin").hidden = false);
+    return explainNeed({ failed: Boolean(data?.error) });
   }
   const code = pending();
   if (code) {
@@ -85,6 +88,8 @@ async function useCode(code) {
 $("result-ok").addEventListener("click", async () => {
   $("result").hidden = true;
   data = await gameCall("my_friends");
+  /* The signal dropped after the code was used: say so, not an empty page and an error (bug hunt, 2026-12-04). */
+  if (!data || data.error) return explainNeed({ failed: Boolean(data?.error) });
   draw();
 });
 
@@ -106,13 +111,16 @@ function draw() {
     refresh();
   }, `Cancel your request to ${p.username}`)], () => "Waiting");
 
+  /* Under 18, "Anyone" is never what the database does (may_ask), so it is never shown chosen; and clubs are here
+     (bug hunt, 2026-12-04). */
+  const who = !data.adult && data.who_may_ask === "anyone" ? "fof" : data.who_may_ask;
   for (const r of document.querySelectorAll('input[name="who"]')) {
-    r.checked = r.value === data.who_may_ask;
+    r.checked = r.value === who;
     r.disabled = !data.adult && r.value === "anyone";
   }
   $("who-note").textContent = data.adult
     ? "Your QR code works whatever you choose here: showing it is your yes."
-    : "Under 18, requests come only from friends of friends (and clubmates, once clubs are here). Your QR code still works: showing it is your yes.";
+    : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it is your yes.";
 }
 
 function list(id, people, actions, sub, always = false) {
@@ -133,7 +141,7 @@ function list(id, people, actions, sub, always = false) {
 }
 
 function dots(p, extras) {
-  const b = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(p.username, b, extras), `More for ${p.username}`);
+  const b = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(p.username, b, extras, { onDone: refresh }), `More for ${p.username}`);
   return b;
 }
 

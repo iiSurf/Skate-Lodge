@@ -14,11 +14,12 @@ import { rememberNotNow, forgetAllNotNow, asksEachSignIn, setAskEachSignIn, sign
 import { bornFrom, thirteen } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
+import { draw as drawCoaches } from "./account/coaches.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts"];
+const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "my-coaches"];
 
 /* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
 let recovering = false;
@@ -307,13 +308,16 @@ $("form-reset").addEventListener("submit", async (e) => {
 let me = null;
 async function signedIn(user, profile) {
   me = { user, profile };
-  /* A friend code scanned before signing in waits in this tab: finish it on the Friends page. */
+  /* A friend code or a club invite scanned before signing in waits in this tab: finish it on its own page. The club's
+     waited unseen (bug hunt, 2026-12-04). */
   try {
     if (sessionStorage.getItem("skatelodge.friendcode.v1")) return location.replace("/friends");
+    if (sessionStorage.getItem("skatelodge.clubcode.v1")) return location.replace("/club");
   } catch {}
   say("hello", `Hello, ${profile.username}`);
   say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two-step sign-in on`);
   showLastSync(user.id);
+  drawCoaches();
   $("movein-ask").checked = asksEachSignIn(user.id);
   show("in");
   show("leave");

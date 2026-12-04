@@ -5,7 +5,9 @@
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { loadSkills } from "./practice/skills.js";
-import { showNeed, needWhy } from "./account/need.js";
+import { explainNeed } from "./account/need.js";
+import { todayIn } from "./schedule.js";
+import { addDays, weekKey } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const PICKS = ["Knees bent on landing", "Arms in fast", "Look up", "Check the free leg", "Stay on the edge", "Hold the landing", "Push from the knee", "Breathe and relax"];
@@ -31,7 +33,7 @@ async function start() {
   const [list, sk] = await Promise.all([gameCall("my_students"), loadSkills().catch(() => null)]);
   if (sk) ({ skills, levels } = sk);
   $("loading").hidden = true;
-  if (!list || list.error) return showNeed(needWhy({ failed: Boolean(list?.error) }));
+  if (!list || list.error) return explainNeed({ failed: Boolean(list?.error) });
   if (!list.length) return ($("none").hidden = false);
   $("students").hidden = false;
   $("student-list").replaceChildren(...list.map((s) => {
@@ -47,7 +49,16 @@ async function start() {
     const dots = el("button", "btn btn--plain btn--small", "⋯");
     dots.type = "button";
     dots.setAttribute("aria-label", `More for ${s.username}`);
-    dots.addEventListener("click", () => openPersonMenu(s.username, dots));
+    /* Blocked: they leave the list, and their card closes (bug hunt, 2026-12-04). */
+    dots.addEventListener("click", () => openPersonMenu(s.username, dots, [], { onDone: (what) => {
+      if (what !== "block") return;
+      row.remove();
+      if (student === s.username) {
+        $("card").hidden = $("hw").hidden = $("cue").hidden = true;
+        student = null;
+      }
+      if (!$("student-list").children.length) ($("students").hidden = true), ($("none").hidden = false);
+    } }));
     row.append(av, who, openB, dots);
     return row;
   }));
@@ -102,6 +113,19 @@ function fillSkills() {
     fillSkills();
   })));
   $("hw-skill").replaceChildren(new Option(lv ? "Choose a skill" : "Choose a level first", ""), ...here.filter((s) => s.cat === kind).map((s) => new Option(s.name, s.id)));
+  drawTarget();
+}
+/* Only a target the skater's log can record: "land some of some" for a jump (its log line counts tries), "4 stars" for
+   anything else (rated with stars). Either kind was offered for any skill, and the other could never be met (bug hunt,
+   2026-12-04). */
+function drawTarget() {
+  const offered = [["none", "No target"], kind === "jumps" ? ["landed", "Land some of some"] : ["stars", "4 stars"]];
+  if (!offered.some(([k]) => k === target)) target = "none";
+  $("hw-target").replaceChildren(...offered.map(([k, t]) => chip(t, target === k, () => {
+    target = k;
+    drawTarget();
+  })));
+  $("hw-numbers").hidden = target !== "landed";
 }
 function fillHomework() {
   const groups = new Map();
@@ -117,29 +141,34 @@ function fillHomework() {
   }));
   $("hw-level").addEventListener("change", fillSkills);
   fillSkills();
-  const drawTarget = () => {
-    $("hw-target").replaceChildren(...[["none", "No target"], ["landed", "Land some of some"], ["stars", "4 stars"]].map(([k, t]) => chip(t, target === k, () => {
-      target = k;
-      drawTarget();
-    })));
-    $("hw-numbers").hidden = target !== "landed";
-  };
   const drawWeek = () => $("hw-week").replaceChildren(...[[0, "This week"], [7, "Next week"]].map(([k, t]) => chip(t, week === k, () => {
     week = k;
     drawWeek();
   })));
-  drawTarget();
   drawWeek();
 }
-$("hw").addEventListener("submit", async (e) => {
+/* One send per tap: a double tap gave the student the line twice, and both counted toward the limits (bug hunt,
+   2026-12-04). */
+const once = (form, run) => form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (form.dataset.busy) return;
+  form.dataset.busy = "1";
+  try {
+    await run();
+  } finally {
+    delete form.dataset.busy;
+  }
+});
+once($("hw"), async () => {
   const skill = $("hw-skill").value;
   if (!skill) return ($("hw-msg").textContent = "Choose a skill.");
-  const now = new Date(), monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + week);
-  const iso = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
+  /* The week is the rinks' week, Pacific time, as the database checks it: a coach elsewhere was refused near the start
+     of the week (bug hunt, 2026-12-04). */
+  const iso = addDays(weekKey(todayIn("America/Los_Angeles")), week);
   const landed = target === "landed" ? Math.round(+$("hw-landed").value) : null, of = target === "landed" ? Math.round(+$("hw-of").value) : null;
   const r = await gameCall("give_homework", { p_student: student, p_skill: skill, p_target_landed: landed, p_target_of: of, p_target_stars: target === "stars" ? 4 : null, p_week: iso });
-  $("hw-msg").textContent = r?.ok ? `Added to ${student}'s plan.` : r?.why || "That didn't go through. Try again in a minute.";
+  /* It arrives under "From your coach" on their Practice page, not in their plan (bug hunt, 2026-12-04). */
+  $("hw-msg").textContent = r?.ok ? `Sent to ${student}. It shows on their Practice page, under From your coach.` : r?.why || "That didn't go through. Try again in a minute.";
   if (r?.ok) openStudent(student);
 });
 
@@ -160,8 +189,7 @@ function fillCues() {
   $("cue-count").textContent = `${picked.length + own} of 3 cues chosen${own ? ` · your words ${$("cue-own").value.length} / 80` : ""}. Kept in the club's history.`;
 }
 $("cue-own").addEventListener("input", fillCues);
-$("cue").addEventListener("submit", async (e) => {
-  e.preventDefault();
+once($("cue"), async () => {
   const own = $("cue-own").value.trim();
   const cues = [...picked, ...(own ? [own] : [])];
   if (!cues.length) return ($("cue-msg").textContent = "Pick a cue or write one.");

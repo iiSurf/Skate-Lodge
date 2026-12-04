@@ -223,6 +223,21 @@ export async function gameCall(name, args = {}) {
   return error ? { error: true } : data;
 }
 
+/* Why a signed-in account's own pages won't open when the signal isn't the reason: "none" (no username chosen yet),
+   "paused" (the owner paused it after a report), or null (it's fine, or it can't be told). The database refuses both
+   (account_ready), and the pages took the refusal for no signal (bug hunt, 2026-12-04). A paused account can still read
+   its own profile row. */
+export async function accountBlock() {
+  const sb = await readyClient();
+  if (!sb) return null;
+  const { data: s } = await sb.auth.getSession();
+  const uid = s?.session?.user?.id;
+  if (!uid) return null;
+  const { data, error } = await sb.from("profiles").select("closed_at").eq("id", uid).maybeSingle();
+  if (error) return null;
+  return !data ? "none" : data.closed_at ? "paused" : null;
+}
+
 /* The skater's own profile (username, age, colour, title), or null. */
 export async function myProfile() {
   const sb = await readyClient();

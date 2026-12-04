@@ -1,0 +1,124 @@
+/* Page code from the bug hunt's second pass (2026-12-04), read as text since the pages need a browser. Each check is for
+   one bug, and fails without its fix. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+const js = (f) => read(`js/${f}`);
+
+test("block or report from ⋯ tells the page, which redraws", () => {
+  const menu = js("safety/menu.js");
+  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null \} = \{\}\)/);
+  assert.match(menu, /if \(changed && onDone\) onDone\(changed\);/);
+  assert.match(menu, /changed = "block";\s*done\(`\$\{name\} is blocked\./);
+  assert.match(menu, /changed = box\.checked \? "block" : "report";/);
+  assert.match(menu, /if \(said\) changed = "extra";/);
+  assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}\)/);
+  assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\) \}\)/);
+  assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*row\.remove\(\);/);
+  assert.match(js("profile.js"), /onDone: \(what\) => \{\s*if \(what === "block"\) location\.replace\(back\.href\);/);
+});
+
+test("Friends: a waiting code with no signal says 'away'; a dropped signal after a code says so; teens never see Anyone chosen", () => {
+  const f = js("friends.js");
+  assert.match(f, /if \(pending\(\) && why !== "away"\) return \(\$\("signin"\)\.hidden = false\);/);
+  assert.match(f, /\$\("result-ok"\)\.addEventListener\("click", async \(\) => \{[\s\S]{0,300}if \(!data \|\| data\.error\) return explainNeed/);
+  assert.match(f, /const who = !data\.adult && data\.who_may_ask === "anyone" \? "fof" : data\.who_may_ask;\s*for \(const r of document\.querySelectorAll\('input\[name="who"\]'\)\) \{\s*r\.checked = r\.value === who;/);
+  assert.doesNotMatch(f, /once clubs are here/);
+});
+
+test("Club: one invite per tap, the joined club opens, a dropped signal says so, and a waiting invite is named", () => {
+  const c = js("club.js");
+  assert.match(c, /if \(inviting\) return;\s*inviting = true;\s*if \(opener\) opener\.disabled = true;/);
+  assert.match(c, /const joined = \(mine\.clubs \|\| \[\]\)\.find\(\(c\) => c\.name === joinedName\);\s*if \(joined\) current = joined\.id;/);
+  assert.match(c, /\$\("joined-ok"\)\.addEventListener\("click", async \(\) => \{[\s\S]{0,200}if \(!mine \|\| mine\.error\) return explainNeed/);
+  assert.match(c, /await gameCall\("leave_club"[\s\S]{0,200}if \(!mine \|\| mine\.error\) \{/);
+  assert.match(c, /if \(why === "account" && waiting && CODE\.test\(waiting\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
+  assert.match(read("club.html"), /<h2 id="need-h">Clubs need an account<\/h2>/);
+  assert.match(js("account.js"), /if \(sessionStorage\.getItem\("skatelodge\.clubcode\.v1"\)\) return location\.replace\("\/club"\);/, "signing in comes back to Club");
+});
+
+test("Coach: targets the log can record, the Pacific week, one send per tap, true words", () => {
+  const c = js("coach.js");
+  assert.match(c, /const offered = \[\["none", "No target"\], kind === "jumps" \? \["landed", "Land some of some"\] : \["stars", "4 stars"\]\];/);
+  assert.match(c, /if \(!offered\.some\(\(\[k\]\) => k === target\)\) target = "none";/);
+  assert.match(c, /const iso = addDays\(weekKey\(todayIn\("America\/Los_Angeles"\)\), week\);/);
+  assert.doesNotMatch(c, /now\.getDay\(\)/);
+  assert.match(c, /if \(form\.dataset\.busy\) return;\s*form\.dataset\.busy = "1";/);
+  assert.match(c, /once\(\$\("hw"\), async/);
+  assert.match(c, /once\(\$\("cue"\), async/);
+  assert.doesNotMatch(c, /Added to \$\{student\}'s plan/);
+  assert.match(read("coach.html"), /An admin's invite adds a member only\./);
+});
+
+test("Profile: Remove friend only for a friend, back to where you came from, an outfit waits with no signal, true words", () => {
+  const p = js("profile.js");
+  assert.match(p, /const extras = p\.since \? \[\{\s*label: "Remove friend"/);
+  assert.match(p, /const fromClub = cameFrom\(\) === "\/club";/);
+  assert.match(p, /dressUp\(signedIn, why === "away"\);/);
+  assert.match(p, /\$\("os-save"\)\.disabled = away \|\| /);
+  assert.match(p, /if \(!o \|\| away\) return;/);
+  assert.match(p, /Your friends and clubmates see it on your profile\./);
+  assert.match(read("profile.html"), /Only your friends and clubmates see your profile/);
+  assert.match(read("profile.html"), /This profile is for friends and clubmates/);
+  assert.doesNotMatch(read("friends.html"), /shows your username, colour and title, nothing/);
+});
+
+test("the bell: one sheet per tap, and leaving through Your trophies marks what was shown", () => {
+  const b = js("game/bell.js");
+  assert.match(b, /if \(opening \|\| document\.querySelector\("\.bell-sheet\[open\]"\)\) return;\s*opening = true;/);
+  assert.match(b, /finally \{\s*opening = false;/);
+  assert.match(b, /link\.addEventListener\("click", async \(e\) => \{[\s\S]{0,200}e\.preventDefault\(\);\s*await Promise\.race\(\[markShown\(\),/);
+  assert.match(read("review.html"), /<script type="module" src="\/js\/game\/bell\.js"><\/script>/, "the Reports page has the bell too");
+});
+
+test("the frame closes open sheets when the page is left, and lights a friend's profile as Friends", () => {
+  const f = js("frame.js");
+  assert.match(f, /addEventListener\("pagehide", \(\) => document\.querySelectorAll\("dialog\[open\]"\)\.forEach\(\(d\) => d\.close\(\)\)\);/);
+  assert.match(f, /activeTab\(location\.pathname \+ location\.hash, favs\)/);
+  assert.match(f, /const current = pageForPath\(location\.pathname \+ location\.hash\);/);
+});
+
+test("Home's Log today opens Practice on the log, and Home is fresh after Back", () => {
+  assert.match(read("home.html"), /class="hm-door hm-door--log" href="\/practice#log"/);
+  const p = js("practice.js");
+  assert.match(p, /changed\(\);\s*openOnLog\(\);/);
+  assert.match(p, /if \(location\.hash !== "#log"\) return;/);
+  assert.match(p, /behavior: "auto"/);
+  assert.match(js("home.js"), /addEventListener\("pageshow", \(e\) => e\.persisted && start\(\)\);/);
+});
+
+test("Reports: a paused account that seems under 13 can still be deleted now", () => {
+  const r = js("review.js");
+  assert.match(r, /if \(a\.paused\) \{\s*if \(a\.reasons\?\.\["under-13"\]\) acts\.append\(under13\(\)\);\s*acts\.append\(act\("Reopen"/);
+});
+
+test("You: the coaches card follows sign-in and sign-out; its switches save in the order tapped", () => {
+  assert.match(js("account.js"), /const SCREENS = \[[^\]]*"my-coaches"\]/);
+  assert.match(js("account.js"), /showLastSync\(user\.id\);\s*drawCoaches\(\);/);
+  const c = js("account/coaches.js");
+  assert.match(c, /export async function draw\(\)/);
+  assert.match(c, /const now = \{ \.\.\.state \};\s*queue = queue\.then\(async \(\) => \{/);
+  assert.match(c, /p_sessions: now\.sessions/);
+});
+
+test("a cue card report at the day's limit says so", () => {
+  assert.match(js("from-coach.js"), /r\?\.why === "limit" \? "That's the most reports for today\. Try again tomorrow\."/);
+});
+
+test("Trophies: You are here scrolls once the road shows; past level 20 nothing is promised", () => {
+  const t = js("trophies.js");
+  assert.match(t, /if \(which === "road"\) document\.querySelector\("#lr li\.here"\)\?\.scrollIntoView/);
+  assert.doesNotMatch(t.slice(t.indexOf("function drawRoad"), t.indexOf("/* ---------- your look")), /scrollIntoView/);
+  assert.doesNotMatch(t, /Every level from here unlocks something too/);
+});
+
+test("the stamp sheet and the privacy page say what is kept and who sees it", () => {
+  assert.match(read("passport.html"), /whether you've been on more than one day are kept/);
+  const p = read("privacy.html");
+  assert.doesNotMatch(p, /14 to 17/);
+  assert.doesNotMatch(p, /Who can see it:<\/strong> only you/);
+  assert.doesNotMatch(p, /when sharing features come later/);
+  for (const h of ["Friends and your profile", "Clubs and coaches", "Shared rink schedules and alerts", "Blocking and reporting"]) assert.match(p, new RegExp(`<h2>${h}</h2>`));
+});

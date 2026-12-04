@@ -9,7 +9,7 @@ import { inkFor } from "./game/rewards.js";
 import { badgeArt } from "./game/badges.js";
 import { PIECES, setFor, nameOf, clean, saveLocal, myOutfit } from "./skill/outfit.js";
 import { skaterView, headView } from "./skill/view.js";
-import { showNeed, needWhy } from "./account/need.js";
+import { explainNeed } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -24,6 +24,16 @@ const friendName = (() => {
   return m ? m[1] : null;
 })();
 
+/* The page this one was opened from, when it's on this site. */
+function cameFrom() {
+  try {
+    const r = new URL(document.referrer);
+    return r.origin === location.origin ? r.pathname.replace(/\.html$/, "") : "";
+  } catch {
+    return "";
+  }
+}
+
 let head = null;
 function drawCard(p, { mine }) {
   $("card").hidden = false;
@@ -33,15 +43,22 @@ function drawCard(p, { mine }) {
   const top = $("top");
   top.replaceChildren();
   if (!mine) {
-    const back = el("a", "pr-chip", "← Friends");
-    back.href = "/friends";
+    /* Back to where the skater came from: a clubmate opened from Club went "← Friends" (bug hunt, 2026-12-04). */
+    const fromClub = cameFrom() === "/club";
+    const back = el("a", "pr-chip", fromClub ? "← Club" : "← Friends");
+    back.href = fromClub ? "/club" : "/friends";
     const dots = el("button", "pr-chip", "⋯");
     dots.type = "button";
     dots.setAttribute("aria-label", `More for ${p.username}`);
-    dots.addEventListener("click", () => openPersonMenu(p.username, dots, [{
+    /* Remove friend only for a friend (friend_profile gives "since" only then): a clubmate was offered it, and told
+       "…is no longer your friend" though they never were (bug hunt, 2026-12-04). Blocked: the profile goes at once. */
+    const extras = p.since ? [{
       label: "Remove friend", sub: "They aren't told.", icon: "−",
       run: async () => ((await gameCall("remove_friend", { p_username: p.username }))?.ok ? `${p.username} is no longer your friend.` : null),
-    }]));
+    }] : [];
+    dots.addEventListener("click", () => openPersonMenu(p.username, dots, extras, { onDone: (what) => {
+      if (what === "block") location.replace(back.href);
+    } }));
     top.append(back, dots);
   }
   const ring = $("ring");
@@ -86,7 +103,7 @@ async function showFriend() {
   $("pr-h").textContent = "Profile";
   const p = await gameCall("friend_profile", { p_username: friendName });
   $("loading").hidden = true;
-  if (!p || p.error) return showNeed(needWhy({ failed: Boolean(p?.error) }));
+  if (!p || p.error) return explainNeed({ failed: Boolean(p?.error) });
   if (!p.ok) return ($("nope").hidden = false);
   document.title = `Skate Lodge: ${p.username}`;
   drawCard(p, { mine: false });
@@ -98,12 +115,12 @@ async function showMine() {
   [look, mine] = await Promise.all([gameCall("my_look"), myOutfit(gameCall)]);
   $("loading").hidden = true;
   const signedIn = !!look && !look.error;
-  if (!signedIn) showNeed(needWhy({ failed: Boolean(look?.error) }));
-  else {
+  const why = signedIn ? null : await explainNeed({ failed: Boolean(look?.error) });
+  if (signedIn) {
     drawCard({ ...look, outfit: mine.serverOutfit }, { mine: true });
     drawEdit();
   }
-  dressUp(signedIn);
+  dressUp(signedIn, why === "away");
 }
 
 function drawEdit() {
@@ -155,9 +172,13 @@ async function save(args) {
 
 /* ---------- My skater: the outfit editor ---------- */
 
-function dressUp(signedIn) {
+/* away: signed in, but the account can't be reached. A skater saved then was kept on the phone only, told "With no
+   account…", and replaced by the account's older one at the next signal (bug hunt, 2026-12-04). Now it waits. */
+function dressUp(signedIn, away = false) {
   $("dress").hidden = false;
-  if (!signedIn) {
+  if (away) {
+    $("os-note").textContent = "Your account can't be reached right now, so changes can't be saved to it. Try again when you have signal.";
+  } else if (!signedIn) {
     $("os-note").textContent = "With no account, your skater stays on this phone and plays in every skill card here.";
   }
   let saved = { ...mine.outfit }, now = { ...mine.outfit }, piece = "jacket";
@@ -165,7 +186,7 @@ function dressUp(signedIn) {
   const same = () => PIECES.every(([k]) => saved[k] === now[k]);
   const buttons = () => {
     $("os-undo").disabled = same();
-    $("os-save").disabled = same() && (!signedIn || !!mine.serverOutfit);
+    $("os-save").disabled = away || (same() && (!signedIn || !!mine.serverOutfit));
   };
   const show = () => {
     $("os-tabs").replaceChildren(...PIECES.map(([k, name]) => {
@@ -210,7 +231,7 @@ function dressUp(signedIn) {
   });
   $("os-save").addEventListener("click", async () => {
     const o = clean(now);
-    if (!o) return;
+    if (!o || away) return;
     if (!signedIn) {
       $("os-msg").textContent = saveLocal(o) ? "Saved on this phone." : "This phone wouldn't keep it. Try again.";
       saved = { ...o };
@@ -222,7 +243,7 @@ function dressUp(signedIn) {
     saveLocal(o);
     saved = { ...o };
     mine.serverOutfit = { ...o };
-    $("os-msg").textContent = "Saved. Your friends see it on your profile.";
+    $("os-msg").textContent = "Saved. Your friends and clubmates see it on your profile.";
     drawCard({ ...look, outfit: o }, { mine: true });
     show();
   });

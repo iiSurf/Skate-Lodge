@@ -13,7 +13,7 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-async function draw() {
+export async function draw() {
   const v = await gameCall("my_coaching");
   if (!v || v.error || !v.coaches?.length) return ($("my-coaches").hidden = true);
   $("my-coaches").hidden = false;
@@ -21,15 +21,22 @@ async function draw() {
     const box = el("div", "stack");
     box.append(el("h3", null, `What ${c.username} sees`));
     const state = Object.fromEntries(KINDS.map(([k]) => [k, !!c[k]]));
+    /* One save at a time for each coach, in the order tapped: two quick taps could arrive the other way round and leave
+       the older choice saved while the switch showed the newer (bug hunt, 2026-12-04). Each sends the state as it was
+       at its own tap, so the last one sent is the last one tapped. */
+    let queue = Promise.resolve();
     for (const [k, label] of KINDS) {
       const row = el("label", "cl-tog");
       const input = el("input");
       input.type = "checkbox";
       input.checked = state[k];
-      input.addEventListener("change", async () => {
+      input.addEventListener("change", () => {
         state[k] = input.checked;
-        const r = await gameCall("set_coach_shares", { p_coach: c.username, p_sessions: state.sessions, p_skills: state.skills, p_landed: state.landed, p_homework: state.homework, p_notes: state.notes });
-        $("my-coaches-msg").textContent = r?.ok ? "Saved. It applies at once." : "That didn't save. Try again in a minute.";
+        const now = { ...state };
+        queue = queue.then(async () => {
+          const r = await gameCall("set_coach_shares", { p_coach: c.username, p_sessions: now.sessions, p_skills: now.skills, p_landed: now.landed, p_homework: now.homework, p_notes: now.notes }).catch(() => null);
+          $("my-coaches-msg").textContent = r?.ok ? "Saved. It applies at once." : "That didn't save. Try again in a minute.";
+        });
       });
       row.append(el("span", null, label), input);
       box.append(row);
@@ -48,5 +55,7 @@ async function draw() {
   }));
 }
 
-/* The account page draws itself after signing in; wait a moment so the sign-in is ready. */
+/* The account page draws itself after signing in; wait a moment so the sign-in is ready. account.js draws it again on
+   signing in there, and hides it on signing out (SCREENS): it stayed on a shared phone after sign-out, and stayed
+   hidden after signing in on the page (bug hunt, 2026-12-04). */
 setTimeout(draw, 1200);

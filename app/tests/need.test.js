@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { needWhy, showNeed, AWAY } from "../public/js/account/need.js";
+import { needWhy, showNeed, AWAY, explainNeed, BLOCKED } from "../public/js/account/need.js";
 
 const signedIn = { user: "u1", ready: true };
 
@@ -91,7 +91,7 @@ test("the card says the account can't be reached, with Try again in place of the
 test("every page with a \"needs an account\" card shows it through the check", () => {
   for (const f of ["club", "coach", "friends", "profile", "review", "trophies", "passport"]) {
     const src = readFileSync(new URL(`../public/js/${f}.js`, import.meta.url), "utf8");
-    assert.match(src, /import \{ showNeed, needWhy \} from "\.\/account\/need\.js";/, f);
+    assert.match(src, /import \{ [^}]*\b(showNeed|explainNeed)\b[^}]* \} from "\.\/account\/need\.js";/, f);
     const direct = (src.match(/\$\("need"\)\.hidden = false/g) || []).length;
     assert.equal(direct, f === "passport" ? 1 : 0, `${f} shows #need only through showNeed (Passport's own need() for its other reasons)`);
   }
@@ -106,4 +106,42 @@ test("the client says why it couldn't be made", () => {
   const src = readFileSync(new URL("../public/js/account/client.js", import.meta.url), "utf8");
   assert.match(src, /made = null;\s*trouble = "signal";\s*return null;/);
   assert.match(src, /if \(!config\.accounts\) \{\s*trouble = "off";/);
+});
+
+/* Bug hunt, second pass (2026-12-04): no username yet, or a paused account, is not "no signal". */
+
+test("a refusal with no username yet, or a paused account, says so; a real failure still says 'away'", async () => {
+  const realNav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { value: { onLine: true }, configurable: true });
+  try {
+    for (const [block, title] of [["none", BLOCKED.none.title], ["paused", BLOCKED.paused.title]]) {
+      const c = card();
+      const why = await explainNeed({ failed: true, block: async () => block, card: c, session: signedIn });
+      assert.equal(why, block);
+      assert.equal(c.querySelector("h2").textContent, title);
+      assert.equal(c.hidden, false);
+      assert.ok(c.querySelector('a[href="/account"]'), "the link to the account page stays, which is where to fix it");
+      assert.equal(c.querySelector("button"), null, "no Try again that loops for ever");
+    }
+    const c = card();
+    assert.equal(await explainNeed({ failed: true, block: async () => null, card: c }), needWhy({ failed: true }));
+    let asked = 0;
+    await explainNeed({ failed: false, block: async () => (asked++, "none"), card: card() });
+    assert.equal(asked, 0, "only asked when a call reached the account and was refused");
+    Object.defineProperty(globalThis, "navigator", { value: { onLine: false }, configurable: true });
+    const off = card();
+    assert.equal(await explainNeed({ failed: true, block: async () => (asked++, "none"), card: off, session: signedIn }), "away");
+    assert.equal(asked, 0, "with no signal the account isn't asked: the card says to check your signal");
+  } finally {
+    if (realNav) Object.defineProperty(globalThis, "navigator", realNav);
+    else delete globalThis.navigator;
+  }
+});
+
+test("Trophies, Friends, Club, Coach and Profile explain a refusal instead of calling it no signal", () => {
+  for (const f of ["trophies", "friends", "club", "coach", "profile"]) {
+    const src = readFileSync(new URL(`../public/js/${f}.js`, import.meta.url), "utf8");
+    assert.match(src, /explainNeed\(\{ failed:/, f);
+    assert.doesNotMatch(src, /showNeed\(needWhy\(\{ failed/, `${f} never takes a refusal for no signal`);
+  }
 });

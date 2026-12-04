@@ -150,7 +150,7 @@ function buildSheet(onId) {
 
 /* The bottom bar: your four, then All. onId is the page you're on, lit in the "All" sheet. */
 function tabbar(favs, onId) {
-  const on = activeTab(location.pathname, favs);
+  const on = activeTab(location.pathname + location.hash, favs);
   /* Each page's HTML already has an empty bar, so it's on screen from the first moment and stays in place while pages
      change (frame.css, view transitions). A page without one gets one here. */
   let nav = document.querySelector("nav.tabbar");
@@ -272,7 +272,7 @@ async function refreshCloud() {
   } catch {
     return;
   }
-  const onYouPage = pageForPath(location.pathname) === "account";
+  const onYouPage = pageForPath(location.pathname + location.hash) === "account";
   let now = decide({ ...facts, onYouPage });
   /* Jumps count as this phone's own log too. Jump Lab's store is opened for this only after the page has loaded. */
   if (facts.user && facts.lastUser !== facts.user && !facts.hasLog && document.readyState === "complete") {
@@ -429,10 +429,13 @@ function watchCloud() {
 }
 
 function start() {
+  /* A sheet you left a page through (All, the cloud, the bell) stayed open over it when Back brought the page back from
+     the browser's cache (bug hunt, 2026-12-04). */
+  addEventListener("pagehide", () => document.querySelectorAll("dialog[open]").forEach((d) => d.close()));
   keepFiles();
   sendWhenYouCan();
   if (!document.querySelector("header.top")) return;
-  const current = pageForPath(location.pathname);
+  const current = pageForPath(location.pathname + location.hash);
   topbar(current);
   tabbar(storedFavs(), current);
   watchCloud();

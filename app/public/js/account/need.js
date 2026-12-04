@@ -6,6 +6,7 @@
 
 import { storedSession } from "../frame/cloud.js";
 import { clientTrouble } from "./client.js";
+import { accountBlock } from "./auto.js";
 
 export const AWAY = {
   title: "Can't reach your account",
@@ -44,4 +45,35 @@ export function showNeed(why = needWhy(), card = document.getElementById("need")
     else card.append(retry);
   }
   card.hidden = false;
+}
+
+/* A signed-in account the database refused for a reason of its own: no username yet, or paused. */
+export const BLOCKED = {
+  none: { title: "Choose your username first", text: "Your account needs a username before this opens. Choose one on your account page." },
+  paused: { title: "Your account is paused", text: "Nothing in it opens until Skate Lodge reopens it. Your account page says more." },
+};
+
+/* The #need card with the right words, as showNeed, after asking why a call that reached the account was refused:
+   with no username yet, or a paused account, the page said "Can't reach your account… check your signal", and Try
+   again looped for ever (bug hunt, 2026-12-04). Resolves to the reason shown: "away", "account", "none" or "paused". */
+export async function explainNeed({ failed = false, block = accountBlock, card = document.getElementById("need"), session } = {}) {
+  const why = needWhy({ failed, session });
+  if (why === "away" && failed && clientTrouble() !== "signal" && globalThis.navigator?.onLine !== false) {
+    const b = await Promise.resolve(block()).catch(() => null);
+    if (b && BLOCKED[b] && card) {
+      const h = card.querySelector("h2");
+      if (h) h.textContent = BLOCKED[b].title;
+      let p = card.querySelector("p");
+      if (!p) {
+        p = document.createElement("p");
+        if (h) h.after(p);
+        else card.prepend(p);
+      }
+      p.textContent = BLOCKED[b].text;
+      card.hidden = false;
+      return b;
+    }
+  }
+  showNeed(why, card);
+  return why;
 }

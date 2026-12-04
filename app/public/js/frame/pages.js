@@ -50,10 +50,14 @@ export function readFavs(raw) {
 /* Pages without a place of their own in the menu count as the page they belong to. */
 const BELONGS = { "/skill": "practice", "/profile": "account", "/review": "account" };
 
-/* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. */
+/* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. A
+   friend's or clubmate's profile ("/profile#u=name") belongs to Friends, your own to You: a friend's lit You, as if
+   it were your own page (bug hunt, 2026-12-04). */
 export function pageForPath(path) {
-  let p = String(path || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+  const whole = String(path || "/");
+  let p = whole.split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "") || "/";
   if (p === "/index") p = "/";
+  if (p === "/profile" && /#(?:.*&)?u=/.test(whole)) return "friends";
   if (BELONGS[p]) return BELONGS[p];
   const hit = PAGES.find((x) => x.path === p);
   return hit ? hit.id : null;

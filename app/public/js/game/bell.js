@@ -87,17 +87,26 @@ async function start() {
   try {
     localStorage.setItem(SEEN, String(inbox.unread || 0));
   } catch {}
+  /* One sheet per tap: a second tap while the inbox was being asked for opened a second sheet under the first (bug hunt,
+     2026-12-04). */
+  let opening = false;
   btn.addEventListener("click", async () => {
-    const fresh = await myInbox();
-    if (fresh) {
-      remember(fresh);
-      show(fresh);
-    } else if (!signedInAs()) {
-      /* Signed out since this page opened (in another tab): there's no bell, and nothing of the last account's to show. */
-      rememberInbox(null, null);
-      return btn.remove();
+    if (opening || document.querySelector(".bell-sheet[open]")) return;
+    opening = true;
+    try {
+      const fresh = await myInbox();
+      if (fresh) {
+        remember(fresh);
+        show(fresh);
+      } else if (!signedInAs()) {
+        /* Signed out since this page opened (in another tab): there's no bell, and nothing of the last account's to show. */
+        rememberInbox(null, null);
+        return btn.remove();
+      }
+      open(show, btn);
+    } finally {
+      opening = false;
     }
-    open(show, btn);
   });
 }
 
@@ -158,6 +167,14 @@ function open(show, opener) {
       mark.hidden = true;
     }
     mark.disabled = false;
+  });
+  /* Leaving through "Your trophies" has seen the items too, but leaving never closes the sheet: they stayed new (bug hunt,
+     2026-12-04). Marked first, for at most a second and a half, then on to Trophies. */
+  link.addEventListener("click", async (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    await Promise.race([markShown(), new Promise((r) => setTimeout(r, 1500))]);
+    location.href = link.href;
   });
   done.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
