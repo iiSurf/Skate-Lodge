@@ -2824,3 +2824,26 @@ Nothing is changed yet.
 **Not checked:**
 - A real sign-out against Supabase. The local server has no Supabase settings, so the page's sign-in card can't be used here.
 - If Jump Lab's store can't be opened at all, Jump Lab hides its delete button. Nothing could have been saved in it then either.
+
+## 2026-12-03: what a lost phone would cost (the owner asked)
+
+**The owner:** should we worry about data kept on the phone if it broke, was lost or was stolen? Could the app push phone-only data to Supabase in the background without slowing pages?
+
+**Found in the code:**
+- **The speed work keeps no skater data.** The service worker keeps only the app's own files, the same for everyone. A new phone downloads them again.
+- **Signed in:**
+  - The practice log, tonight's plan and Jump Lab's results (numbers and skeleton points) are sent 1.5 seconds after each save (`syncSoon`).
+  - Opening Practice, Jump Lab or You sends anything unsent and brings down what's new (`autoSync`).
+  - Nothing tries again when the signal comes back, or when the app comes back on screen (no `online` or `visibilitychange` listener). So a save made with no signal waits for the next visit to one of those three pages.
+- **Only on the phone:**
+  - Jump Lab clips, by the privacy rule.
+  - Everything, for a skater without an account. Practice has a spreadsheet download.
+  - The bar menu, the outfit, the colour theme and Ice picks. The server keeps picks only for alerts.
+- **Asking the browser to keep stored data:** Jump Lab asks (`navigator.storage.persist`); Practice doesn't.
+- **Signing back in on a new phone** needs the two-step code, which may have been on the lost phone. The "lost authenticator" suggestion from 2026-11-29 is still waiting for an answer.
+
+**Suggested** in ROADMAP, Suggested, Foundations: "Nothing waits on the phone longer than it must", in four parts. Nothing is built yet.
+
+**From memory, not checked:**
+- Safari may delete a website's data after about 7 days without a visit unless it's on the Home Screen.
+- Safari has no Background Sync, so a closed website can't send anything.

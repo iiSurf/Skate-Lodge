@@ -413,6 +413,20 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - Sign-in emails through Resend's free plan (3,000 a month, 100 a day, "free-forever", read 2026-11-22), set up as Supabase's email sender before anyone but the owner signs up. Supabase's own sender only reaches the project's team members, at 2 an hour, and its docs say it is not for real use. Resend needs a domain of our own to send to other people (from memory), which brings the domain forward. A free first-year domain from the pack makes sense only if the owner will pay the renewal: if it lapsed, sign-in emails would stop and anyone could buy the name.
 - A check against sign-up robots before sign-ups open on the live site (the agent, 2026-11-29). With anyone 14 and over able to sign up, a script could make accounts in bulk. Supabase can ask Cloudflare Turnstile (free, no picture puzzles for most people) on sign-up, sign-in and password reset (from memory, not checked). Switch it on with the live "signups" switch, not before.
 - A lost authenticator (the agent, 2026-11-29). Two-step sign-in is required, so a skater who loses their phone can't get in. Suggested: they write to Skate Lodge from the account's own email, give their username, and the owner removes their old authenticator in Supabase (from memory, a user's factors can be deleted from the dashboard or with SQL on `auth.mfa_factors`; not checked). At their next sign-in the page asks them to set up a new one, and every other device is signed out. Backup codes printed at setup are the other way; Supabase doesn't make them itself (from memory).
+- Nothing waits on the phone longer than it must (the agent, 2026-12-03, after the owner asked what a lost, broken or stolen phone would cost). Signed in, the practice log, tonight's plan and Jump Lab's results already go to the account 1.5 seconds after each save. But a save made with no signal waits until Practice, Jump Lab or You is next opened with signal. Four parts:
+  1. **Send unsent saves at every chance while the app is open:**
+     - when the signal comes back;
+     - when the app comes back on screen;
+     - on any page, not only those three.
+
+     Only what's new is sent, after the page is drawn, and the service worker never handles those requests, so taps stay quick.
+  2. **Say where each save is:** "Saved to your account", or "Saved on this phone. It goes to your account when you have signal." Needs a drawing first.
+  3. **Ask the browser to keep the practice log, as Jump Lab already does.** From memory, not checked: Safari may delete a website's data after about 7 days without a visit unless it's on the Home Screen. For a skater without an account, that's a bigger risk than a lost phone.
+  4. **Keep the small settings with the account too:** the bar menu, the outfit, the colour theme and Ice picks.
+
+  Not possible or not wanted:
+  - Clips stay on the phone (Decided privacy rule). The original stays in the skater's Photos.
+  - On an iPhone a website can't run while it's closed. From memory, not checked: Safari has no Background Sync.
 
 ### The lodge and the pond
 
