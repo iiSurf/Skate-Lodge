@@ -77,7 +77,9 @@ test("the card says the account can't be reached, with Try again in place of the
   assert.equal(b.textContent, "Try again");
   assert.equal(typeof b.listeners.click, "function");
   showNeed("away", c);
-  assert.equal(c.children.filter((x) => x.tag === "p").length, 1, "shown twice, it's still one card");
+  const all = (n) => [n, ...n.children.flatMap(all)];
+  assert.equal(all(c).filter((x) => x.tag === "p").length, 1, "shown twice, it's still one card");
+  assert.equal(all(c).filter((x) => x.tag === "button").length, 1, "with one Try again");
 
   const d = card();
   showNeed("account", d);

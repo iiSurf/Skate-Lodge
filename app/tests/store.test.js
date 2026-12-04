@@ -12,7 +12,7 @@ function withFetch(answer, fn) {
   const before = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     calls.push({ url, init });
-    return { ok: true, status: 200, json: async () => answer };
+    return { ok: true, status: 200, json: async () => answer, text: async () => JSON.stringify(answer) };
   };
   return Promise.resolve(fn(calls)).finally(() => (globalThis.fetch = before));
 }
@@ -52,4 +52,21 @@ test("on Vercel, a missing database setting is an error, never the local file", 
   assert.throws(() => createStore({ VERCEL_ENV: "production" }), /No database settings/);
   assert.equal(createStore({}).kind, "file", "on this computer with no settings, the local file is used");
   assert.equal(createStore({ ...ENV, VERCEL: "1" }).kind, "supabase");
+});
+
+test("a write that asks for no answer (return=minimal: 201 with an empty body) succeeds (bug hunt, 2026-12-04)", async () => {
+  const before = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push(init.method);
+    return { ok: true, status: 201, text: async () => "", json: async () => JSON.parse("") };
+  };
+  try {
+    const store = supabaseStore(ENV);
+    await store.setLastRun("refresh", "2026-12-04T10:00:00Z");
+    await store.recordCheck("kent-public", { lastTried: "2026-12-04T10:00:00Z", lastOk: "2026-12-04T10:00:00Z", ok: true, found: 3, message: "" });
+    assert.deepEqual(calls, ["POST", "POST"]);
+  } finally {
+    globalThis.fetch = before;
+  }
 });

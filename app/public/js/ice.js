@@ -267,9 +267,14 @@ function parseStamp(value, zone) {
   if (!m) return null;
   let [y, mo, d, h, mi] = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)];
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return null;
+  const utcDate = `${m[1]}-${m[2]}-${m[3]}`;
   if (m[7]) [y, mo, d, h, mi] = clockIn(Date.UTC(y, mo - 1, d, h, mi), zone);
   const date = `${y}-${pad(mo)}-${pad(d)}`;
-  return isDay(date) ? { date, min: h * 60 + mi, allDay: m[4] === undefined } : null;
+  /* shift: how many days the clock time is from the UTC date written (-1, 0 or 1). A weekly rule's days (BYDAY) count in
+     the time zone of DTSTART, so in UTC for a time ending in Z: a Wednesday evening session in Pacific time written as
+     Thursday 04:00Z with BYDAY=TH was shown on Thursdays (bug hunt, 2026-12-04). */
+  const shift = m[7] ? Math.round((Date.parse(date + "T00:00:00Z") - Date.parse(utcDate + "T00:00:00Z")) / 86400000) : 0;
+  return isDay(date) ? { date, min: h * 60 + mi, allDay: m[4] === undefined, shift } : null;
 }
 
 function parseRule(value) {
@@ -376,6 +381,9 @@ export function parseIcs(raw, { today = todayISO(), maxEvents = LIMITS.importEve
     if (e.DTEND) {
       const end = parseStamp(e.DTEND, zone);
       if (end && !end.allDay && end.date === start.date) endMin = end.min;
+      /* A session that ends at midnight ends on the next day's date: it was skipped. It is shown ending at 11:59 pm
+         (bug hunt, 2026-12-04). */
+      else if (end && !end.allDay && start.min > 0 && end.min === 0 && end.date === addDays(start.date, 1)) endMin = 24 * 60 - 1;
     } else if (e.DURATION) {
       const d = /^PT(?:(\d+)H)?(?:(\d+)M)?$/.exec(e.DURATION);
       if (d && (d[1] || d[2])) endMin = start.min + Number(d[1] || 0) * 60 + Number(d[2] || 0);
@@ -406,7 +414,7 @@ export function parseIcs(raw, { today = todayISO(), maxEvents = LIMITS.importEve
       }
       let days = [1, 2, 3, 4, 5, 6, 7];
       if (rule.FREQ === "WEEKLY") {
-        days = rule.BYDAY ? [...new Set(rule.BYDAY.split(",").map((t) => ICS_DAYS.indexOf(t.replace(/^[+-]?\d*/, "").toUpperCase()) + 1).filter((d) => d > 0))] : [isoWeekday(start.date)];
+        days = rule.BYDAY ? [...new Set(rule.BYDAY.split(",").map((t) => ICS_DAYS.indexOf(t.replace(/^[+-]?\d*/, "").toUpperCase()) + 1).filter((d) => d > 0).map((d) => ((((d - 1 + start.shift) % 7) + 7) % 7) + 1))] : [isoWeekday(start.date)];
         if (!days.length) {
           skipped++;
           continue;

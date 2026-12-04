@@ -66,16 +66,22 @@ export function finishRows(rows) {
 
 /* Freestyle at Sno-King and the Kraken rink is sold in 30-minute slots, so one morning can be six cards in a row. Sessions at the
    same rink, of the same kind and title, where one ends exactly when the next starts, are joined into one block that keeps its
-   parts. Input must be sorted by date and start. */
+   parts. Input must be sorted by date and start. Each rink's slots are followed on their own: looking only at the card
+   just before missed every join where another rink's session started in between, which is most mornings with two slot
+   rinks (bug hunt, 2026-12-04). Blocks come out in the order of their first slot, so still by date and start. */
 export function joinBlocks(sessions) {
   const out = [];
+  const last = new Map();
   for (const s of sessions) {
-    const prev = out[out.length - 1];
-    if (prev && prev.date === s.date && prev.rinkId === s.rinkId && prev.kind === s.kind && prev.title === s.title && toMin(prev.end) === toMin(s.start)) {
+    const k = [s.date, s.rinkId, s.kind, s.title].join("|");
+    const prev = last.get(k);
+    if (prev && toMin(prev.end) === toMin(s.start)) {
       prev.end = s.end;
       prev.parts.push(s);
     } else {
-      out.push({ ...s, parts: [s] });
+      const block = { ...s, parts: [s] };
+      out.push(block);
+      last.set(k, block);
     }
   }
   return out;

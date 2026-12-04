@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { NOTES, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, sharedKey, isSharedKey } from "../public/js/shared.js";
+import { NOTES, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, sharedKey, isSharedKey, keptPicks, slotWords, emptyWords, otherRinks } from "../public/js/shared.js";
 
 const SQL = readFileSync(new URL("../supabase/migrations/0017_ice_moves.sql", import.meta.url), "utf8");
 const ID = "0b9f6a7e-3c1d-4e2f-9a8b-1c2d3e4f5a6b";
@@ -81,4 +81,60 @@ test("shared picks have keys of their own", () => {
   assert.ok(isSharedKey(sharedKey(ID)));
   assert.ok(!isSharedKey("kent|2026-12-05|19:30|20:30|freestyle"));
   assert.ok(!isSharedKey("shared:../../x"));
+});
+
+/* Bug hunt, second pass (2026-12-04). */
+
+test("picks kept on the phone: past calendar picks go, shared ones stay, the newest 500 are kept", () => {
+  const cal = (date) => ["kent", date, "12:00", "13:30", "public"].join("|");
+  const shared = sharedKey(ID);
+  assert.deepEqual(keptPicks([cal("2026-12-01"), cal("2026-12-04"), cal("2026-12-09"), shared, 7, null], "2026-12-04"), [cal("2026-12-04"), cal("2026-12-09"), shared]);
+  const many = Array.from({ length: 600 }, (_, i) => cal(`2027-01-${String((i % 28) + 1).padStart(2, "0")}`).replace("12:00", `x${i}`));
+  const kept = keptPicks(many, "2026-12-04");
+  assert.equal(kept.length, 500);
+  assert.equal(kept[499], many[599], "the newest pick is kept");
+  assert.equal(kept[0], many[100], "the oldest go first");
+  assert.deepEqual(keptPicks("nope", "2026-12-04"), []);
+  assert.deepEqual(keptPicks([cal("2026-12-05"), cal("2026-12-05")], "2026-12-04"), [cal("2026-12-05")], "no pick twice");
+});
+
+test("a cancelled session put back on says 'Back on', not 'Moved from' the same times", () => {
+  const back = fromShared(row({ how: "skaters", action: "move", date: "2026-12-05", start: "19:30", end: "20:30", was: { day: "2026-12-05", start: "19:30", end: "20:30", cancelled: true } }));
+  assert.equal(back.was.cancelled, true);
+  assert.equal(changeLine(back), "Back on · confirmed by 2 skaters");
+  const moved = fromShared(row({ how: "coach", action: "move", was: { day: "2026-12-05", start: "18:00", end: "19:00", cancelled: true } }));
+  assert.match(changeLine(moved), /^Back on, moved from 6–7 PM · confirmed by a coach$/);
+  const plain = fromShared(row({ how: "coach", action: "move", was: { day: "2026-12-05", start: "18:00", end: "19:00" } }));
+  assert.match(changeLine(plain), /^Moved from /);
+  const w = waitingWords({ action: "move", date: "2026-12-05", start: "18:00", end: "19:00", before: { day: "2026-12-05", start: "18:00", end: "19:00", cancelled: true } });
+  assert.match(w.was, /^Cancelled: /);
+  assert.match(w.now, /^Back on, /);
+  assert.doesNotMatch(waitingWords({ action: "move", date: "2026-12-05", start: "18:00", end: "19:00", before: { day: "2026-12-05", start: "17:00", end: "18:00" } }).now, /Back on/);
+});
+
+test("joined slots: their length only when all are the same", () => {
+  const p = (start, end) => ({ start, end });
+  assert.equal(slotWords([p("06:00", "06:30"), p("06:30", "07:00"), p("07:00", "07:30")]), "3 slots of 30 minutes, back to back");
+  assert.equal(slotWords([p("06:00", "06:45"), p("06:45", "07:30"), p("07:30", "08:00")]), "3 slots, back to back");
+  assert.equal(slotWords([p("06:00", "06:30")]), "");
+  assert.equal(slotWords(undefined), "");
+});
+
+test("the empty week's words fit what's on", () => {
+  assert.equal(emptyWords({ filters: false, shown: 0, read: true }), "No more sessions this week.", "no filter on: never 'match these filters'");
+  assert.equal(emptyWords({ filters: true, shown: 4, read: true }), "No sessions match these filters this week.");
+  assert.equal(emptyWords({ filters: true, shown: 0, read: true }), "No more sessions this week.");
+  assert.equal(emptyWords({ shown: 0, read: false }), "No schedules have been read for this week yet.");
+  assert.equal(emptyWords({ picksOnly: true, filters: true, picks: 2 }), "None of your picks match these filters.");
+  assert.match(emptyWords({ picksOnly: true, filters: true, picks: 0 }), /^No picks this week/);
+  assert.match(emptyWords({ picksOnly: true }), /^No picks this week/);
+});
+
+test("More rinks marks a rink read when its calendar was read without a problem", () => {
+  const rinks = [{ id: "kent" }, { id: "bremerton" }, { id: "olympic" }];
+  const sessions = [{ rinkId: "olympic" }];
+  const sources = [{ id: "kent-public", rinkId: "kent" }, { id: "brem", rinkId: "bremerton" }];
+  const checks = { "kent-public": { lastOk: "2026-12-04T10:00:00Z" }, brem: { ok: false } };
+  assert.deepEqual(otherRinks(rinks, sessions, sources, checks), [{ id: "kent", read: true }, { id: "bremerton", read: false }]);
+  assert.deepEqual(otherRinks(rinks, [], undefined, undefined).map((r) => r.read), [false, false, false]);
 });

@@ -108,7 +108,10 @@ export function supabaseStore(env) {
     });
     /* Never echo the response body: it can carry database details. */
     if (!res.ok) throw new Error(`The database answered ${res.status} for ${method} ${path.split("?")[0]}.`);
-    return res.status === 204 ? null : res.json();
+    /* An answer with no body (204, or 201 to "return=minimal") is no data: res.json() threw on it, so every job write that
+       asked for no answer failed after it had worked (bug hunt, 2026-12-04). */
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
   };
   const read = (path) => call(path, { key: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable") });
   const write = (path, opts) => call(path, { key: checkKey(env.SUPABASE_SECRET_KEY, "secret"), ...opts });

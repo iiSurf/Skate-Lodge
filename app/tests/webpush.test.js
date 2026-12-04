@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { encrypt, pushAddressOk, vapidKeys, newVapidKeys, vapidToken, sendPush, fromB64u } from "../server/webpush.js";
-import handler, { flush } from "../api/push.js";
+import handler, { flush, ringGap } from "../api/push.js";
 import { accountsConfig } from "../api/config.js";
 
 const APPLE = "https://web.push.apple.com/QGuQyavXutnMH6bTMkMHnmx9mxOg9DsMnXz9W3y6dBXAJ3tXNg6cMUM8V_0mJhD7SIMZM6GwBmAhcY3lEnH8";
@@ -181,10 +181,22 @@ test("/api/push: only a ready account rings, a flush runs at most when the datab
     assert.ok(calls.some((c) => c.url.endsWith("/push_due")), "a flush ran");
     assert.ok(calls.every((c) => !String(c.body || "").includes("evil") && !String(c.body || "").includes("someone")), "nothing from the request went anywhere");
     assert.equal(calls.find((c) => c.url.endsWith("/push_ring")).auth, "Bearer a.b.c", "asked with the caller's own sign-in");
+    ringGap.ms = 10;
     ringAnswer = false;
     calls.length = 0;
     await call({ authorization: "Bearer a.b.c" });
-    assert.ok(!calls.some((c) => c.url.endsWith("/push_due")), "no flush when the database says wait");
+    assert.ok(!calls.some((c) => c.url.endsWith("/push_due")), "no flush when the database says wait, twice");
+    assert.equal(calls.filter((c) => c.url.endsWith("/push_ring")).length, 2, "a ring told to wait rings once more after the gap (bug hunt, 2026-12-04)");
+    /* Told to wait, then let through: what the caller's change made due is sent now, not on some later visit. */
+    let rings = 0;
+    globalThis.fetch = async (url, o) => {
+      calls.push({ url: String(url), auth: o.headers.authorization, body: o.body });
+      if (String(url).endsWith("/push_ring")) return new Response(JSON.stringify(++rings > 1), { status: 200 });
+      return new Response("[]", { status: 200 });
+    };
+    calls.length = 0;
+    await call({ authorization: "Bearer a.b.c" });
+    assert.ok(calls.some((c) => c.url.endsWith("/push_due")), "the second ring flushes");
   } finally {
     globalThis.fetch = real;
     for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];

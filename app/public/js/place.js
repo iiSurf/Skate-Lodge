@@ -24,8 +24,13 @@ export function cleanPlace(p) {
   return name ? { id: clean(p.id, 40) || "other", name } : null;
 }
 
+const keptList = () => {
+  const l = read(LIST);
+  return Array.isArray(l) ? l.map(cleanPlace).filter(Boolean) : [];
+};
+
 export async function rinkList() {
-  let rinks = read(LIST) || [];
+  let rinks = keptList();
   try {
     const res = await fetch("/api/week");
     if (res.ok) {
@@ -39,26 +44,42 @@ export async function rinkList() {
   return rinks;
 }
 
-/* Fills a <select> and the "another rink" text box next to it, and selects the last place used. */
-export async function fillPlaces(select, other) {
-  const rinks = await rinkList(), last = cleanPlace(read(LAST));
-  select.replaceChildren(new Option("Not at a rink", ""), ...rinks.map((r) => new Option(r.name, r.id)), new Option("Another rink…", "other"));
-  if (last && rinks.some((r) => r.id === last.id)) select.value = last.id;
-  else if (last) {
+/* Puts the list in the <select> with a place chosen: one of the rinks, "Another rink…" with its name, or "Not at a rink". */
+function put(select, other, rinks, place) {
+  /* A remembered rink missing from the list (none kept yet) is offered as itself, so it keeps its id. */
+  const list = place && place.id !== "other" && !rinks.some((r) => r.id === place.id) ? [...rinks, place] : rinks;
+  select.replaceChildren(new Option("Not at a rink", ""), ...list.map((r) => new Option(r.name, r.id)), new Option("Another rink…", "other"));
+  if (place && list.some((r) => r.id === place.id)) select.value = place.id;
+  else if (place) {
     select.value = "other";
-    other.value = last.name;
-  }
+    other.value = place.name;
+  } else select.value = "";
+}
+
+const current = (select, other) =>
+  select.value === "other" ? cleanPlace({ id: "other", name: other.value }) : select.value ? cleanPlace({ id: select.value, name: [...select.options].find((o) => o.value === select.value)?.textContent }) : null;
+
+/* Fills a <select> and the "another rink" text box next to it, and selects the last place used. It fills at once from the
+   list kept on this phone, then again when the fresh list comes: before, the box stayed empty until the rink page
+   answered, and a session saved on a slow connection had no rink and wiped the one remembered from the check-in (bug
+   hunt, 2026-12-04). A choice the skater makes meanwhile is kept. */
+export async function fillPlaces(select, other) {
+  let touched = false;
   const sync = () => (other.hidden = select.value !== "other");
-  select.addEventListener("change", sync);
+  select.addEventListener("change", () => ((touched = true), sync()));
+  other.addEventListener?.("input", () => (touched = true));
+  put(select, other, keptList(), cleanPlace(read(LAST)));
+  sync();
+  const rinks = await rinkList();
+  put(select, other, rinks, touched ? current(select, other) : cleanPlace(read(LAST)));
   sync();
   return rinks;
 }
 
-/* The chosen place, remembered for next time. */
+/* The chosen place, remembered for next time. Before the box is filled at all, it is the place remembered, untouched. */
 export function chosenPlace(select, other) {
-  let place = null;
-  if (select.value === "other") place = cleanPlace({ id: "other", name: other.value });
-  else if (select.value) place = cleanPlace({ id: select.value, name: select.selectedOptions[0]?.textContent });
+  if (!select.options || !select.options.length) return cleanPlace(read(LAST));
+  const place = current(select, other);
   write(LAST, place);
   return place;
 }

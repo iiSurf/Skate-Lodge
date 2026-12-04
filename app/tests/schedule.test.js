@@ -90,3 +90,28 @@ test("today is worked out on the rink's clock, not the server's", () => {
   assert.equal(isPublicSession("other", "Anything", "public"), true);
   assert.equal(isPublicSession("public", "Team Practice", "mixed"), false);
 });
+
+test("slots at one rink join even when another rink's session starts between them (bug hunt, 2026-12-04)", () => {
+  const x = (rinkId, start, end, kind = "freestyle", title = "Freestyle") => ({ rinkId, date: "2026-12-05", start, end, kind, title });
+  const mixed = joinBlocks([x("kent", "06:00", "06:30"), x("bremerton", "06:15", "08:00", "public", "Public Skate"), x("kent", "06:30", "07:00"), x("kent", "07:00", "07:30")]);
+  assert.deepEqual(mixed.map((b) => `${b.rinkId} ${b.start}-${b.end} ${b.parts.length}`), ["kent 06:00-07:30 3", "bremerton 06:15-08:00 1"]);
+  const two = joinBlocks([x("a", "06:00", "06:30"), x("b", "06:00", "06:30"), x("a", "06:30", "07:00"), x("b", "06:30", "07:00")]);
+  assert.deepEqual(two.map((b) => `${b.rinkId} ${b.start}-${b.end}`), ["a 06:00-07:00", "b 06:00-07:00"]);
+  const gap = joinBlocks([x("a", "06:00", "06:30"), x("a", "06:45", "07:15"), x("a", "07:15", "07:45")]);
+  assert.deepEqual(gap.map((b) => `${b.start}-${b.end}`), ["06:00-06:30", "06:45-07:45"], "a gap starts a new block, which goes on joining");
+  const day = joinBlocks([x("a", "23:00", "23:30"), { ...x("a", "23:30", "23:59"), date: "2026-12-06" }]);
+  assert.equal(day.length, 2, "never across days");
+});
+
+test("calendar files: a weekly rule written in UTC counts its days in UTC; a session ending at midnight is kept (bug hunt, 2026-12-04)", () => {
+  const cal = (...lines) => ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:w", ...lines, "SUMMARY:Public Skate", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const src = { id: "s", rinkId: "kent", kind: "public", zone: "America/Los_Angeles" };
+  const utc = readCalendar(cal("DTSTART:20261203T040000Z", "DTEND:20261203T053000Z", "RRULE:FREQ=WEEKLY;BYDAY=TH"), src, { today: "2026-12-02" }).rows;
+  assert.deepEqual(utc.slice(0, 2).map((r) => `${r.date} ${r.start}-${r.end}`), ["2026-12-02 20:00-21:30", "2026-12-09 20:00-21:30"], "Thursday 04:00 UTC is Wednesday evening in Pacific time");
+  const local = readCalendar(cal("DTSTART;TZID=America/Los_Angeles:20261203T200000", "DTEND;TZID=America/Los_Angeles:20261203T213000", "RRULE:FREQ=WEEKLY;BYDAY=TH"), src, { today: "2026-12-02" }).rows;
+  assert.equal(local[0].date, "2026-12-03", "a rule written in local time keeps its own days");
+  const morning = readCalendar(cal("DTSTART:20261203T170000Z", "DTEND:20261203T183000Z", "RRULE:FREQ=WEEKLY;BYDAY=TH,SA"), src, { today: "2026-12-02" }).rows;
+  assert.deepEqual(morning.slice(0, 2).map((r) => r.date), ["2026-12-03", "2026-12-05"], "same day in both zones: no shift");
+  const late = readCalendar(cal("DTSTART;TZID=America/Los_Angeles:20261205T220000", "DTEND;TZID=America/Los_Angeles:20261206T000000"), src, { today: "2026-12-02" }).rows;
+  assert.deepEqual(late.map((r) => `${r.date} ${r.start}-${r.end}`), ["2026-12-05 22:00-23:59"]);
+});

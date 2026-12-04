@@ -58,14 +58,23 @@ export async function flush(env = process.env, opts = {}) {
   return { sent };
 }
 
+/* How long a ring that was told "wait" waits before ringing once more: a little over the database's 5 seconds. */
+export const ringGap = { ms: 5500 };
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Use POST." }, { allow: "POST" });
   const env = process.env;
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return send(res, 200, { ok: true });
   try {
     const token = String(req.headers.authorization || "").replace(/^Bearer /, "");
-    const may = await mayRing(env, token);
+    let may = await mayRing(env, token);
     if (may === "no") return send(res, 401, { error: "Sign in first." });
+    /* Another ring flushed under 5 seconds ago, maybe just before this caller's change went live: it waited for the next
+       visit to the week, which may never come (bug hunt, 2026-12-04). Wait out the gap and ring once more. */
+    if (may === "wait") {
+      await new Promise((r) => setTimeout(r, ringGap.ms));
+      may = await mayRing(env, token);
+    }
     if (may === "go") await flush(env);
     /* The answer says nothing about who was sent what. */
     return send(res, 200, { ok: true }, { "cache-control": "no-store" });

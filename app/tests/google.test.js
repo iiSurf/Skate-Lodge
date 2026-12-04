@@ -88,3 +88,12 @@ test("Google's error is reported without the key", async () => {
   const fetch = async () => { throw new Error("The server answered 403."); };
   await assert.rejects(readGoogleCalendar(KENT, { key: "secret-key-abcdefghij", today: TODAY, zone: ZONE, fetch }), (err) => !String(err.message).includes("secret-key") && /403/.test(err.message));
 });
+
+test("a session that ends at midnight is kept, ending at 11:59 pm; midnight to midnight is not a session (bug hunt, 2026-12-04)", () => {
+  const { rows, counts } = eventsToRows([
+    ev("late", "2026-11-24T22:00:00-08:00", "2026-11-25T00:00:00-08:00", "Late public"),
+    ev("day", "2026-11-26T00:00:00-08:00", "2026-11-27T00:00:00-08:00", "All day"),
+  ], KENT, { today: TODAY, zone: ZONE });
+  assert.deepEqual(rows.map((r) => `${r.date} ${r.start}-${r.end}`), ["2026-11-24 22:00-23:59"]);
+  assert.equal(counts.skipped, 1);
+});

@@ -94,12 +94,22 @@ export async function turnOn() {
   return { ok: true };
 }
 
-export async function turnOff() {
-  const sb = await getClient();
-  const sub = "serviceWorker" in navigator ? await subscription().catch(() => null) : null;
+/* Off is only "off" when the phone really let go: a push call that hung, or an unsubscribe that failed, said "Off for this
+   phone" while alerts kept coming, and the phone's address stayed saved (bug hunt, 2026-12-04). The server is told to
+   forget the phone either way; the phone letting go is what stops the alerts. Its helpers can be swapped in a test. */
+const STUCK_OFF = "This phone didn't finish turning alerts off. Try again in a minute. If it keeps happening, restart the phone.";
+export async function turnOff({ client = getClient, current = () => ("serviceWorker" in navigator ? subscription() : null) } = {}) {
+  const sb = await client();
+  let sub = null;
+  try {
+    sub = await current();
+  } catch {
+    return { ok: false, why: STUCK_OFF };
+  }
   if (sub) {
-    if (sb) await sb.rpc("forget_phone", { p_endpoint: sub.endpoint });
-    await inTime(sub.unsubscribe()).catch(() => {});
+    if (sb) await Promise.resolve(sb.rpc("forget_phone", { p_endpoint: sub.endpoint })).catch(() => null);
+    const gone = await inTime(sub.unsubscribe()).catch(() => false);
+    if (gone === false) return { ok: false, why: STUCK_OFF };
   }
   return { ok: true };
 }

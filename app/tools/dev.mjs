@@ -43,7 +43,15 @@ const CLIPS = process.argv.includes("--clips") ? normalize(join(root, "..", "cli
 createServer(async (req, res) => {
   for (const h of headers) res.setHeader(h.key, h.value);
   res.setHeader("Cache-Control", "no-store");
-  const path = decodeURIComponent(new URL(req.url, "http://local").pathname);
+  /* A malformed address ("/%") threw here, outside any try, and the unhandled error stopped the whole server (bug hunt,
+     2026-12-04). */
+  let path;
+  try {
+    path = decodeURIComponent(new URL(req.url, "http://local").pathname);
+  } catch {
+    res.statusCode = 400;
+    return res.end("Bad address");
+  }
   if (CLIPS && path.startsWith("/__demo/")) {
     /* Made-up demo data for trying the app on this computer (tools/demo/). Never in public/, so never on the live site. */
     const demo = { "/__demo/": "seed.html", "/__demo/seed.js": "seed.js", "/__demo/menu": "menu.html", "/__demo/menu.js": "menu.js", "/__demo/cards": "cards.html", "/__demo/cards.js": "cards.js" }[path];

@@ -50,7 +50,10 @@ export function eventsToRows(items, source, { today, zone }) {
       continue;
     }
     const s = localParts(e.start.dateTime, zone);
-    const f = localParts(e.end.dateTime, zone);
+    let f = localParts(e.end.dateTime, zone);
+    /* A session that ends at midnight ends on the next day's date: it was skipped. It ends at 11:59 pm here (bug hunt,
+       2026-12-04). */
+    if (s && f && s.time !== "00:00" && f.time === "00:00" && f.date === addDays(s.date, 1)) f = { date: s.date, time: "23:59" };
     if (!s || !f || s.date !== f.date || f.time <= s.time) {
       skipped++;
       continue;

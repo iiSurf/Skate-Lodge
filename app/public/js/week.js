@@ -8,11 +8,11 @@
 
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
 import { KINDS, kindName, fmtRange, fmtTime, toMin, buildIcs } from "./ice.js";
-import { joinBlocks } from "./schedule.js";
+import { joinBlocks, todayIn } from "./schedule.js";
 import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
 import { getClient } from "./account/client.js";
 import { gameCall } from "./account/auto.js";
-import { NOTES, noteName, sharedKey, isSharedKey, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords } from "./shared.js";
+import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
 
 /* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
@@ -30,18 +30,21 @@ function reportBlock(r) {
 const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "",
   shared: [], ice: null, serverPicks: null, unsure: new Set(), msg: "", form: null };
 const PICKS = "skatelodge.picks.v1";
+/* The week is the rinks' week, by Pacific time, as the server judges it: a phone whose clock is behind asked for last week
+   early on a Monday, and was refused (bug hunt, 2026-12-04). */
+const ZONE = "America/Los_Angeles";
 
 /* My picks live in this browser only. Storage can be missing or full (private browsing), so every use is guarded. */
 const picks = (() => {
   let set = new Set();
   try {
-    set = new Set(JSON.parse(localStorage.getItem(PICKS) || "[]").filter((k) => typeof k === "string").slice(0, 500));
+    set = new Set(keptPicks(JSON.parse(localStorage.getItem(PICKS) || "[]"), todayIn(ZONE)));
   } catch {
     /* no storage: picks last until the page is closed */
   }
   const save = () => {
     try {
-      localStorage.setItem(PICKS, JSON.stringify([...set]));
+      localStorage.setItem(PICKS, JSON.stringify(keptPicks([...set], todayIn(ZONE))));
     } catch {
       /* ignore */
     }
@@ -53,7 +56,6 @@ const keyOf = (s) => (s.shared ? sharedKey(s.shared) : [s.rinkId, s.date, s.star
 
 /* Signed in, picks of shared sessions are the account's; everything else is this phone's. */
 const isPick = (k) => (isSharedKey(k) && state.serverPicks ? state.serverPicks.has(k.slice(7)) : picks.has(k));
-const pickCount = () => picks.keys().filter((k) => !(state.serverPicks && isSharedKey(k))).length + (state.serverPicks ? state.serverPicks.size : 0);
 const mayAt = (rinkId) => Boolean(state.ice && state.ice.on && Array.isArray(state.ice.rinks) && state.ice.rinks.includes(rinkId));
 
 async function togglePick(k) {
@@ -69,18 +71,29 @@ async function togglePick(k) {
   }
 }
 
-/* Picks of shared sessions made on this phone before signing in move up to the account once, then leave the phone. */
+/* Picks of shared sessions made on this phone before signing in move up to the account once, then leave the phone. One
+   the account refuses (a session that has passed or gone) leaves the phone too: kept, it was asked about again on every
+   visit, before the week was drawn, and fifty of them kept any newer pick from moving up (bug hunt, 2026-12-04). Only a
+   call that didn't get through keeps it for next time. Runs after the week is drawn, one run at a time. */
+let moving = false;
 async function moveUp() {
-  if (!state.serverPicks) return;
-  for (const k of picks.keys().filter(isSharedKey).slice(0, 50)) {
-    const id = k.slice(7);
-    if (!state.serverPicks.has(id)) {
-      const r = await gameCall("pick_shared", { p_session: id, p_on: true }).catch(() => null);
-      if (!r || r.error || r.ok === false) continue;
-      state.serverPicks.add(id);
+  if (!state.serverPicks || moving) return false;
+  moving = true;
+  let moved = false;
+  try {
+    for (const k of picks.keys().filter(isSharedKey).slice(0, 50)) {
+      const id = k.slice(7);
+      if (!state.serverPicks.has(id)) {
+        const r = await gameCall("pick_shared", { p_session: id, p_on: true }).catch(() => null);
+        if (!r || r.error) continue;
+        if (r.ok !== false) (state.serverPicks.add(id), (moved = true));
+      }
+      picks.remove(k);
     }
-    picks.remove(k);
+  } finally {
+    moving = false;
   }
+  return moved;
 }
 
 /* Sessions skaters keep, for anyone (signed out too). An empty list when accounts are off here or the call fails. */
@@ -114,7 +127,7 @@ function ago(iso) {
 }
 
 function monday(offsetWeeks) {
-  const t = todayISO();
+  const t = todayIn(ZONE);
   const d = new Date(t + "T12:00:00");
   const back = (d.getDay() + 6) % 7;
   return addDays(t, -back + 7 * offsetWeeks);
@@ -140,7 +153,6 @@ async function load() {
     state.data = data;
     [state.shared, state.ice] = more;
     state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
-    await moveUp();
     /* Signed in: ask the server to send any alerts that are due, in case the tab that made a change closed first. */
     if (state.ice) ringPush();
   } catch {
@@ -150,6 +162,7 @@ async function load() {
   }
   if (mine !== loads) return;
   render();
+  if (!state.error) moveUp().then((moved) => moved && mine === loads && render(), () => {});
 }
 
 function sessionCard(s, ctx) {
@@ -171,7 +184,7 @@ function sessionCard(s, ctx) {
       <span class="kind">${kindName(s.kind)}</span>
       <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
       ${showTitle ? html`<span class="title">${s.title}</span>` : ""}
-      ${s.parts && s.parts.length > 1 ? html`<span class="slots">${s.parts.length} slots of ${Math.round(toMin(s.parts[0].end) - toMin(s.parts[0].start))} minutes, back to back</span>` : ""}
+      ${slotWords(s.parts) ? html`<span class="slots">${slotWords(s.parts)}</span>` : ""}
       <span class="from ${stale ? "is-stale" : ""}">From ${rink.schedule_page ? html`<a href="${rink.schedule_page}" target="_blank" rel="noopener noreferrer">${src ? src.label : "the rink's calendar"}</a>` : src ? src.label : "the rink's calendar"}${check.lastOk ? html`, checked ${ago(check.lastOk)}` : ""}${stale ? ". It may be out of date." : ""}</span>
       ${over ? html`<span class="from">Finished for today</span>` : ""}
       ${reportBlock(reportFor(ctx.reports, s.rinkId, s.date, s.start))}
@@ -190,10 +203,12 @@ const ICON_WAIT = "May have changed";
 /* "Is this right?": a waiting suggestion, shown to those who may confirm it and to the skaters who picked the session. */
 function askBlock(w) {
   if (!w || state.unsure.has(w.id)) return "";
+  /* While schedule changes are switched off, nothing can be confirmed or called wrong (bug hunt, 2026-12-04). */
+  const on = Boolean(state.ice && state.ice.on);
   const t = waitingWords(w);
   const said = html`${t.was ? html`<span class="was">${t.was}</span> → ` : ""}<b>${t.now}</b>`;
   if (w.mine) return html`<div class="ask" role="note"><p>You suggested: ${said}. It changes once someone else confirms it.</p></div>`;
-  if (!w.may) return html`<div class="ask" role="note"><p><b>May have changed.</b> A skater suggested: ${said}. Skaters with this rink's stamp, or a coach, will check it.</p></div>`;
+  if (!w.may || !on) return html`<div class="ask" role="note"><p><b>May have changed.</b> A skater suggested: ${said}. Skaters with this rink's stamp, or a coach, will check it.</p></div>`;
   return html`<div class="ask"><p><b>Is this right?</b> A skater suggested: ${said}.</p>
     <div class="cluster">
       <button class="btn btn--small" type="button" data-act="confirm" data-id="${w.id}">Yes, confirm</button>
@@ -232,7 +247,7 @@ function sharedCard(s, ctx) {
       ${s.cancelled ? "" : html`<button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}">Add to calendar</button>`}
       ${rink.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address)}" target="_blank" rel="noopener noreferrer">Directions</a>` : ""}
       ${may && !s.waiting ? html`<button class="btn btn--plain btn--small" type="button" data-act="suggest" data-key="${key}">Suggest a change</button>` : ""}
-      ${recent && !recent.mine && !s.waiting ? (state.ice.trusted
+      ${recent && !recent.mine && !s.waiting && state.ice.on ? (state.ice.trusted
         ? html`<button class="btn btn--plain btn--small" type="button" data-act="undo" data-id="${recent.id}">Put it back</button>`
         : recent.reported ? html`<span class="from">You said the last change is wrong.</span>`
         : html`<button class="btn btn--plain btn--small" type="button" data-act="wrong" data-id="${recent.id}">Last change is wrong</button>`) : ""}
@@ -285,6 +300,9 @@ function render() {
   const pendingShown = state.picksOnly ? [] : pendingAdds.filter((s) => (!state.kinds.size || state.kinds.has(s.kind)) && (!state.rinks.size || state.rinks.has(s.rinkId)));
 
   const withSessions = new Set([...d.sessions, ...shared].map((s) => s.rinkId));
+  /* "My picks · N" is this week's picks from today on, the ones My picks lists: it counted every pick ever kept on the
+     phone, past ones and other weeks' (bug hunt, 2026-12-04). */
+  const pickCount = all.filter((s) => isPick(keyOf(s))).length;
   const kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id));
   const rinksHere = d.rinks.filter((r) => withSessions.has(r.id));
   const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [] };
@@ -304,8 +322,8 @@ function render() {
   const active = state.kinds.size + state.rinks.size;
   /* Rinks whose schedule isn't read this week, with their own page's link. Sessions skaters added don't take a rink out
      of this list, or its link would go with it (bug hunt, 2026-12-03). */
-  const readHere = new Set(d.sessions.map((s) => s.rinkId));
-  const others = d.rinks.filter((r) => !readHere.has(r.id));
+  const others = otherRinks(d.rinks, d.sessions, d.sources, checks);
+  const unread = others.filter((r) => !r.read);
   const addRinks = d.rinks.filter((r) => mayAt(r.id));
   /* Stamps that don't count for schedule changes yet (0019): a second day and a week are needed. */
   const soonIds = state.ice && state.ice.on && Array.isArray(state.ice.soon) ? state.ice.soon : [];
@@ -317,7 +335,7 @@ function render() {
       <div class="cluster">
         <div class="seg" role="group" aria-label="Show">
           <button type="button" data-act="all" aria-pressed="${!state.picksOnly}">All sessions</button>
-          <button type="button" data-act="mine" aria-pressed="${state.picksOnly}">My picks · ${pickCount()}</button>
+          <button type="button" data-act="mine" aria-pressed="${state.picksOnly}">My picks · ${pickCount}</button>
         </div>
         ${kindsHere.length > 1 || rinksHere.length > 1 ? html`<button class="chip" type="button" data-act="filters" aria-expanded="${state.filtersOpen}" aria-controls="filter-panel">Filter${active ? ` · ${active}` : ""}</button>` : ""}
         ${active ? html`<button class="chip" type="button" data-act="clear">Clear</button>` : ""}
@@ -328,15 +346,15 @@ function render() {
         <p class="note">Nothing selected means all of them.</p>
       </div>` : ""}
     </section>
-    <div class="days">${days.length ? days : html`<section class="card empty"><p class="dim">${state.picksOnly ? "No picks this week. Choose All sessions and tap the star on the ones you want." : withSessions.size ? "No sessions match these filters this week." : "No schedules have been read yet."}</p></section>`}</div>
+    <div class="days">${days.length ? days : html`<section class="card empty"><p class="dim">${emptyWords({ picksOnly: state.picksOnly, filters: active > 0, shown: all.length, picks: pickCount, read: withSessions.size > 0 })}</p></section>`}</div>
     ${addRinks.length && !state.picksOnly ? html`<div class="cluster"><button class="btn btn--plain" type="button" data-act="add">+ Add a session${addRinks.length === 1 ? ` at ${addRinks[0].name}` : ""}</button></div>` : ""}
     ${soon.length && !state.picksOnly ? html`<p class="note">You can suggest schedule changes at ${soon.map((r) => r.name).join(", ")} once your stamp there is a week old and you've checked in on two different days.</p>` : ""}
     ${others.length ? html`<section class="stack" aria-labelledby="others-h">
       <h2 id="others-h">More rinks</h2>
-      <p class="note">We don't read these schedules yet. Check each rink's own page.</p>
+      <p class="note">${unread.length === others.length ? "We don't read these schedules yet. Check each rink's own page." : unread.length ? "We don't read some of these schedules yet, and the others have nothing this week. Check each rink's own page." : "Their calendars have nothing this week. Check each rink's own page."}</p>
       <div class="others">${others.map((r) => html`<article class="other" data-rk="${r.color || ""}">
         <span class="name"><i class="dot" data-rk="${r.color || ""}"></i>${r.name}</span>
-        <span class="note">${r.city}${r.note ? html` · ${r.note}` : ""}</span>
+        <span class="note">${r.city}${r.note ? html` · ${r.note}` : ""}${r.read ? " · Nothing on its calendar this week" : ""}</span>
         ${linesForRink(d.reports, r.id).map((line) => html`<span class="said">Skaters say: ${line}</span>`)}
         <div class="cluster">
           ${r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer">Schedule on ${new URL(r.schedule_page).hostname.replace(/^www\./, "")}</a>` : ""}
@@ -426,7 +444,7 @@ function renderSheet() {
       </div>` : ""}
     <span class="label" id="sg-why">Why <span class="note">(optional)</span></span>
     <div class="cluster" role="group" aria-labelledby="sg-why">${NOTES.map(([id, name]) => html`<button class="chip" type="button" data-act="sg-note" data-id="${id}" aria-pressed="${f.note === id}">${name}</button>`)}</div>
-    <p class="rule">${state.ice.trusted ? "You're a coach or club admin, so it changes at once." : `It changes once another skater with a ${rink.name} stamp, or a coach, confirms it.`} Your name is never shown.</p>
+    <p class="rule">${state.ice.trusted ? "You're a coach or club admin, so it changes at once." : `It changes once another skater with a stamp at ${rinkOf.has(f.rink) ? rink.name : "that rink"}, or a coach, confirms it.`} Your name is never shown.</p>
     ${f.error ? html`<p class="banner banner--error" role="alert">${f.error}</p>` : ""}
     <div class="cluster">
       <button class="btn" type="button" data-act="sg-send" ${f.busy ? "disabled" : ""}>${f.busy ? "Sending…" : f.action === "add" ? "Send the new session" : "Send suggestion"}</button>
@@ -446,21 +464,28 @@ async function sendSheet() {
     : { p_action: f.action, p_rink: f.action === "add" ? f.rink : null, p_session: f.session ? f.session.shared : null, p_kind: f.kind,
         p_day: f.date, p_start: f.start, p_end: f.end, p_price: f.session ? f.session.price : null, p_note: f.note };
   const r = await gameCall("suggest_change", args).catch(() => null);
-  if (!state.form) return;
   f.busy = false;
-  if (!r) f.error = "Sign in again (with your second step) to send this.";
-  else if (r.error) f.error = "That didn't send. Check your connection and try again.";
-  else if (!r.ok) f.error = r.why || "That didn't send.";
-  if (f.error) return renderSheet();
-  sheetEl().close();
-  state.msg = r.live ? "Done. It's live now, and skaters who picked it will hear." : "Sent. It changes once someone else confirms it.";
-  if (r.live) ringPush();
+  f.error = !r ? "Sign in again (with your second step) to send this." : r.error ? "That didn't send. Check your connection and try again." : !r.ok ? r.why || "That didn't send." : "";
+  /* The sheet was closed, or another opened, while this one was sending: what happened goes on the page, and the sheet
+     now open is left alone. It closed the new sheet, and a change that went through said nothing (bug hunt, 2026-12-04). */
+  const here = state.form === f;
+  if (f.error && here) return renderSheet();
+  if (here) sheetEl().close();
+  /* A new session has no one who picked it yet, so no one to hear (bug hunt, 2026-12-04). */
+  state.msg = f.error ? `Your suggestion didn't send. ${f.error}` : r.live ? (f.action === "add" ? "Done. It's live now." : "Done. It's live now, and skaters who picked it will hear.") : "Sent. It changes once someone else confirms it.";
+  if (!f.error && r.live) ringPush();
+  if (f.error) return render();
   load();
 }
 
 /* Confirm, "This is wrong", or put back: each goes to the server, which decides; the page only says what came back. */
+/* One at a time for each change: a double tap sent it twice, and the second answer ("That change isn't waiting any more")
+   replaced the first (bug hunt, 2026-12-04). */
+const deciding = new Set();
 async function decide(name, id, said) {
-  const r = await gameCall(name, { p_id: Number(id) }).catch(() => null);
+  if (deciding.has(id)) return;
+  deciding.add(id);
+  const r = await gameCall(name, { p_id: Number(id) }).catch(() => null).finally(() => deciding.delete(id));
   state.msg = !r ? "Sign in again (with your second step) to do this." : r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : said(r);
   /* A confirm, an undo or a "this is wrong" may have made a change live: the server sends what's due, if anything. */
   if (r && !r.error && r.ok) ringPush();
