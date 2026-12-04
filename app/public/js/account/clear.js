@@ -3,14 +3,23 @@
    (found by the separate review, 2026-12-03). Now it signs out first, so nothing syncs back down, then removes each part
    and says plainly what was left and how to remove it. Pure apart from what it's given, so it can be tested. */
 
-/* What this phone keeps of a skater outside Jump Lab: the practice log, its draft and damaged copy, the last rink, and
-   where the last sync got to. */
-export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1"];
+/* What this phone keeps of a skater outside Jump Lab: the practice log, its draft and damaged copy, the last rink, where
+   the last sync got to, and what was still waiting to be sent (waiting.js). */
+export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1"];
 
 /* signOut() signs this phone out; signedIn() says whether it still is; storage is localStorage; deleteJumps() removes
-   Jump Lab's jumps and clips. Resolves to { signedOut, left }, where left lists what couldn't be removed, so may still
-   be on the phone: "log", "jumps", both, or nothing. If the phone is still signed in, nothing is removed. */
-export async function signOutAndClear({ signOut, signedIn, storage, deleteJumps }) {
+   Jump Lab's jumps and clips; sendFirst() sends anything not yet in the account and says whether all of it got there.
+   Resolves to { signedOut, left, waiting }, where left lists what couldn't be removed, so may still be on the phone:
+   "log", "jumps", both, or nothing. If something couldn't be sent (waiting), or the phone is still signed in, nothing is
+   removed: saves that haven't reached the account would otherwise be lost (the separate review, 2026-12-03). */
+export async function signOutAndClear({ signOut, signedIn, storage, deleteJumps, sendFirst = async () => true }) {
+  let sent = false;
+  try {
+    sent = await sendFirst();
+  } catch {
+    /* not sent */
+  }
+  if (!sent) return { signedOut: false, left: [], waiting: true };
   try {
     await signOut();
   } catch {
@@ -43,7 +52,8 @@ const LOG_STEP = 'open Practice and tap "Delete everything in the practice log"'
 const JUMPS_STEP = 'open Jump Lab and tap "Delete everything Jump Lab keeps on this phone"';
 
 /* The words for the result. They name what's left and the button that removes it from this phone only. */
-export function clearWords({ signedOut, left }) {
+export function clearWords({ signedOut, left, waiting = false }) {
+  if (waiting) return "Some of your saves haven't reached your account yet, so you're still signed in and nothing was removed. Try again when you have signal.";
   if (!signedOut) return "That didn't sign you out, so nothing was removed from this phone. Try again in a minute.";
   const log = left.includes("log");
   const jumps = left.includes("jumps");

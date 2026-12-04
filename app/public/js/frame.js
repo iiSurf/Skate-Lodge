@@ -215,8 +215,32 @@ function keepFiles() {
   else window.addEventListener("load", go, { once: true });
 }
 
+/* Saves that haven't reached the account yet go out at every chance (the owner, 2026-12-03): once this page has loaded,
+   when the signal comes back, and when the app comes back on screen. Only while something is waiting
+   (account/waiting.js keeps it under this name), so on every other page this costs one read of one stored value. */
+const WAITING_KEY = "skatelodge.waiting.v1";
+function waiting() {
+  try {
+    return Boolean(JSON.parse(localStorage.getItem(WAITING_KEY) || "null")?.at);
+  } catch {
+    return false;
+  }
+}
+function sendWhenYouCan() {
+  const go = (force) => {
+    if (waiting()) import("./account/auto.js").then((m) => m.sendWaiting({ force })).catch(() => {});
+  };
+  if (document.readyState === "complete") go(false);
+  else window.addEventListener("load", () => go(false), { once: true });
+  window.addEventListener("online", () => go(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") go(false);
+  });
+}
+
 function start() {
   keepFiles();
+  sendWhenYouCan();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname);
   topbar(current);

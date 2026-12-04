@@ -94,3 +94,27 @@ test("the buttons the words name are the ones on the Practice and Jump Lab pages
   assert.match(practice, />Delete everything in the practice log</);
   assert.match(jumplab, />Delete everything Jump Lab keeps on this phone</);
 });
+
+test("saves not yet in the account are sent first; if they can't be, nothing is removed and it says so", async () => {
+  const p = phone();
+  const r = await signOutAndClear({ ...p.deps, sendFirst: async () => false });
+  assert.deepEqual(r, { signedOut: false, left: [], waiting: true });
+  assert.deepEqual(p.calls, [], "not even signed out");
+  assert.equal(p.jumps, 3);
+  assert.equal(p.kept.size, PHONE_KEYS.length + 1);
+  assert.match(clearWords(r), /haven't reached your account yet, so you're still signed in and nothing was removed/);
+
+  const q = phone();
+  const r2 = await signOutAndClear({ ...q.deps, sendFirst: async () => { throw new Error("offline"); } });
+  assert.equal(r2.waiting, true, "a failed send counts as not sent");
+
+  const s = phone();
+  assert.equal(clearWords(await signOutAndClear({ ...s.deps, sendFirst: async () => true })), CLEARED);
+});
+
+test("the You page sends what's waiting first, and only promises \"they stay in your account\" when they were moved in", () => {
+  const page = readFileSync(new URL("../public/js/account.js", import.meta.url), "utf8");
+  assert.match(page, /sendFirst: async \(\) => \{\s*if \(!movedIn \|\| !somethingWaiting\(\)\) return true;\s*await autoSync\(\);\s*return !somethingWaiting\(\);/);
+  assert.match(page, /const movedIn = pushAllowed\(lastSync\(\), me\?\.user\?\.id\);/);
+  assert.match(page, /movedIn\s*\?\s*"[^"]*They stay in your account\.[^"]*"\s*:\s*"[^"]*gone for good[^"]*"/);
+});

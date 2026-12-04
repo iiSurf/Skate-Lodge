@@ -7,6 +7,7 @@
    nothing (Decided). */
 
 import { cleanLog, OUTCOMES } from "../practice/log.js";
+import { readWaiting, settle } from "./waiting.js";
 
 const PRACTICE = "skatelodge.practice.v1";
 const SYNC = "skatelodge.sync.v1";
@@ -128,8 +129,22 @@ const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (
 
 /* Sends what changed on this phone since its last sync, then brings down what only the account has.
    firstTime (the skater said yes to moving this phone's data in) sends everything. Resolves to a short summary, or
-   { ask: true } when the skater hasn't been asked yet. */
-export async function syncNow(sb, { onStep, firstTime = false } = {}) {
+   { ask: true } when the skater hasn't been asked yet. jumpsStore stands in for Jump Lab's store in tests.
+   One sync at a time on this page: a second one waits for the first, so two never bring down the same jump twice (the
+   separate review, 2026-12-03: the You page's buttons and the automatic sync could overlap). */
+let busy = null;
+export async function syncNow(sb, opts = {}) {
+  while (busy) await busy.catch(() => {});
+  const mine = syncOnce(sb, opts);
+  busy = mine;
+  try {
+    return await mine;
+  } finally {
+    if (busy === mine) busy = null;
+  }
+}
+
+async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {}) {
   const { data: auth } = await sb.auth.getUser();
   const user = auth.user;
   if (!user) throw new Error("Not signed in.");
@@ -145,18 +160,45 @@ export async function syncNow(sb, { onStep, firstTime = false } = {}) {
     return r.data;
   };
 
+  /* Deletions made on this phone go first, and are never brought back down (waiting.js). Only those made for this same
+     account: on a shared phone, one person's deletions never reach another's account. One that fails stays waiting for
+     the next sync, and doesn't stop this one (the separate review, 2026-12-03). */
+  const waiting = readWaiting();
+  const mine = waiting.user === user.id;
+  const gone = { sessions: new Set(mine ? waiting.sessions : []), jumps: new Set(mine ? waiting.jumps : []) };
+  const sent = { sessions: [], jumps: [], plan: false };
+  for (const part of chunks([...gone.sessions], 100)) {
+    if (!(await sb.from("practice_sessions").delete().eq("user_id", user.id).in("id", part)).error) sent.sessions.push(...part);
+  }
+  for (const part of chunks([...gone.jumps], 100)) {
+    if (!(await sb.from("jump_results").delete().eq("user_id", user.id).in("id", part)).error) sent.jumps.push(...part);
+  }
+  /* Deleted on this phone since the sync began, for this account. */
+  const deletedNow = (kind) => {
+    const w = readWaiting();
+    return new Set(w.user === user.id ? w[kind] : []);
+  };
+
   /* The practice log: the plan, and the sessions saved since the last sync began. */
   onStep?.("Saving your practice log to your account…");
   const log = readLog();
-  /* Tonight's plan: sent when this phone has one; brought down when it hasn't, so a new phone never wipes it. */
+  /* Tonight's plan: sent when this phone has one; brought down when it hasn't, so a new phone never wipes it, unless it
+     was cleared here. */
+  const planCleared = mine && waiting.plan;
+  let planPulled = false;
   if (log.plan.items.length) {
     check(await sb.from("practice_plans").upsert({ user_id: user.id, booked_min: log.plan.bookedMin, items: log.plan.items, updated_at: new Date().toISOString() }));
+  } else if (planCleared) {
+    sent.plan = !(await sb.from("practice_plans").delete().eq("user_id", user.id)).error;
   } else {
     const plan = check(await sb.from("practice_plans").select("booked_min, items").maybeSingle());
-    if (plan && Array.isArray(plan.items) && plan.items.length) log.plan = { bookedMin: plan.booked_min, items: plan.items };
+    if (plan && Array.isArray(plan.items) && plan.items.length) {
+      log.plan = { bookedMin: plan.booked_min, items: plan.items };
+      planPulled = true;
+    }
   }
   for (const s of log.sessions) {
-    if (since && s.savedAt < since) continue;
+    if ((since && s.savedAt < since) || gone.sessions.has(s.id)) continue;
     check(await sb.from("practice_sessions").upsert({ user_id: user.id, ...sessionRow(s, madeAt) }, { onConflict: "user_id,id" }));
     /* Entries are updated in place, and only extra ones removed, so sending a session again unchanged changes nothing
        (a change after a session's window would cost it its XP). */
@@ -168,23 +210,30 @@ export async function syncNow(sb, { onStep, firstTime = false } = {}) {
   onStep?.("Bringing down sessions from your other devices…");
   const have = new Set(log.sessions.map((s) => s.id));
   const ids = await allRows((a, b) => sb.from("practice_sessions").select("id").order("id").range(a, b));
-  const missing = ids.map((r) => r.id).filter((id) => !have.has(id));
+  const missing = ids.map((r) => r.id).filter((id) => !have.has(id) && !gone.sessions.has(id));
   const incoming = [];
   for (const part of chunks(missing, 100)) {
     const rows = check(await sb.from("practice_sessions").select("*").in("id", part));
     const entries = await allRows((a, b) => sb.from("practice_entries").select("*").in("session_id", part).order("session_id").order("position").range(a, b));
     for (const r of rows) incoming.push(sessionFromRows(r, entries.filter((e) => e.session_id === r.id)));
   }
-  const planCameDown = !readLog().plan.items.length && log.plan.items.length;
-  if (incoming.length || planCameDown) {
-    const merged = cleanLog({ ...log, sessions: [...log.sessions, ...incoming] });
+  /* Merged into the log as it is now, not as it was when the sync began: a session saved or deleted while it ran stays
+     saved or deleted. */
+  const fresh = readLog();
+  const goneNow = readWaiting();
+  const deletedSince = deletedNow("sessions");
+  const planCameDown = planPulled && !fresh.plan.items.length && !(goneNow.user === user.id && goneNow.plan);
+  const freshIds = new Set(fresh.sessions.map((x) => x.id));
+  const arriving = incoming.filter((x) => !freshIds.has(x.id) && !deletedSince.has(x.id));
+  if (arriving.length || planCameDown) {
+    const merged = cleanLog({ ...fresh, plan: planCameDown ? log.plan : fresh.plan, sessions: [...fresh.sessions, ...arriving] });
     localStorage.setItem(PRACTICE, JSON.stringify(merged));
-    out.down += incoming.length + (planCameDown ? 1 : 0);
+    out.down += arriving.length + (planCameDown ? 1 : 0);
   }
 
   /* Jump Lab's results: each sent once (marked "sent" on the phone), never the clip. */
   onStep?.("Saving your Jump Lab results…");
-  const { listJumps, saveJump, putJump } = await import("../jump/history.js");
+  const { listJumps, saveJump, putJump } = jumpsStore || (await import("../jump/history.js"));
   const jumps = await listJumps();
   for (const j of jumps) {
     /* A lasting id, the same on every device (the phone's own numbering starts at 1 on each phone). */
@@ -192,14 +241,16 @@ export async function syncNow(sb, { onStep, firstTime = false } = {}) {
     if (j.sentTo === user.id && !firstTime) continue;
     check(await sb.from("jump_results").upsert({ user_id: user.id, ...jumpRow(j, madeAt) }, { onConflict: "user_id,id" }));
     j.sentTo = user.id;
+    /* Only updates a jump still on the phone: one deleted meanwhile stays deleted (jump/history.js). */
     await putJump(j);
     out.up++;
   }
   const known = new Set(jumps.map((j) => String(j.syncId)));
   const remoteIds = await allRows((a, b) => sb.from("jump_results").select("id").order("id").range(a, b));
-  const missingJumps = remoteIds.map((r) => r.id).filter((id) => !known.has(id));
+  const missingJumps = remoteIds.map((r) => r.id).filter((id) => !known.has(id) && !gone.jumps.has(id));
   for (const part of chunks(missingJumps, 25)) {
     for (const r of check(await sb.from("jump_results").select("*").in("id", part))) {
+      if (deletedNow("jumps").has(String(r.id))) continue;
       await saveJump({ ...jumpFromRow(r), sentTo: user.id }, null);
       out.down++;
     }
@@ -208,6 +259,8 @@ export async function syncNow(sb, { onStep, firstTime = false } = {}) {
   try {
     localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString(), from: startedAt }));
   } catch {}
+  /* What was waiting when this began is in the account now; anything changed since stays waiting. */
+  settle({ sent, startedAt, user: user.id });
   return out;
 }
 

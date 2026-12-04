@@ -12,7 +12,7 @@ import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, skillForJump } from "./celebrate/stamps.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
-import { autoSync, syncSoon, deleteRemoteJump, deleteRemoteAll, inAccount } from "./account/auto.js";
+import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
 import { bestOfEach } from "./jump/best.js";
 
 const $ = (id) => document.getElementById(id);
@@ -604,7 +604,7 @@ async function renderHistory() {
     del.type = "button";
     del.addEventListener("click", async () => {
       await deleteJump(j.id);
-      deleteRemoteJump(j.syncId);
+      forgetJump(j.syncId);
       renderHistory();
     });
     acts.append(del);

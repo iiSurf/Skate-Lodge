@@ -2889,3 +2889,67 @@ Nothing is changed yet.
 **Verified:** both drawings rendered in headless Chrome and looked at.
 
 **Not decided:** which places and which sign. Nothing of part 2 is built.
+
+## 2026-12-03: built, nothing waits on the phone longer than it must (parts 1 and 3); the separate review and what it changed
+
+**Changed (parts 1 and 3 of the plan above):**
+- **`account/waiting.js` (new):** what this phone still has to send.
+  - The time of the newest change not yet sent.
+  - The ids of sessions and jumps deleted here, and a cleared plan, each tied to an account.
+  - Only ids and times, never what was logged.
+- **`account/sync.js`:**
+  - Sends those deletions first and never brings them back down.
+  - Merges what comes down into the log as it is at that moment, so saves and deletions made during a sync survive.
+  - Forgets only what it sent.
+- **`frame.js`:** on every page, sends what's waiting once the page has loaded, when the signal comes back, and when the app comes back on screen. Only then does it load the sync code. Tries are 20 seconds apart, except when the signal has just come back.
+- **`account/auto.js`:**
+  - With no account here, or before the skater says yes to moving data in, pages stop trying.
+  - Signed in with no signal, it keeps waiting.
+  - The old one-shot "delete in the account" calls are replaced.
+- **`account/client.js`:** with no signal, the client is asked for again later on the same page.
+- **Practice and Jump Lab:**
+  - Deleting a session or a jump, and "Clear the plan", go through the waiting list.
+  - Practice asks the browser to keep its data, as Jump Lab does.
+- **"Sign out and clear this phone"** removes the waiting list too.
+
+**The separate review** (a fresh agent, given the code and not my conclusions) found eight problems. All eight are fixed:
+1. **A deletion made while signed out, or by someone else signed in on the phone, could later reach the account last synced here.** Now a deletion is tied to the account signed in when it was made, read from the Supabase session on the phone, with no network. Signed out, nothing of it is ever sent.
+   - This corrects the plan's stranger check: deletions for another account are kept for that account, not dropped. They are still never sent to anyone else.
+2. **An offline Practice save wasn't marked as waiting until the kiss and cry closed.** It's marked as soon as it's saved.
+3. **A jump deleted while a sync ran came back on the phone.**
+   - The sync re-reads the waiting list before bringing a jump down.
+   - `putJump` now only updates a jump that is still on the phone. The check and the write are one IndexedDB transaction.
+4. **Removing the last plan item with "Remove" let the next sync bring the plan back.** It now clears the plan in the account, as "Clear" does. Plan edits also go up a moment later instead of at the next visit.
+5. **Older: "Delete everything" while signed in with no signal deleted on the phone only, and the next sync brought it all back.** It now waits for signal, like the online failure already did.
+6. **Older: "Sign out and clear this phone" removed saves that hadn't reached the account.**
+   - It now sends them first, and if it can't, removes nothing and says so.
+   - When the phone's log was never moved into the account, the confirm no longer says "They stay in your account": it says they'll be gone for good.
+7. **Two syncs at once could bring a jump down twice.** Syncs on a page now take turns.
+8. **One deletion the account refused would stop every sync.** It now waits for the next sync without stopping this one.
+
+**Accepted as they are:**
+- A half-finished sign-in, or a leftover sign-in from another project, keeps pages trying every 20 seconds or more. Each try is one small request.
+- A project address with a hyphen in its first part would look signed out with no signal. That is the old behaviour, and deletions are kept.
+
+**Verified:**
+- `npm test`: 275 tests, 268 pass, 7 skipped, 0 fail.
+- New tests for each finding, and for a plan cleared during a sync (a gap the review found).
+- I put each of seven fixes back to the old code in turn, and a test caught every one.
+- `npm run sw`: version 0270905963c1, 106 files.
+- **In the browser** (local server, no account):
+  - `putJump` updates a jump still there, and doesn't put back one deleted meanwhile.
+  - A plan edit marks something waiting, and with no account the page stops trying.
+  - With a made-up stored sign-in, removing the last plan item notes a cleared plan for that account and keeps waiting.
+  - No new console errors.
+
+**Not verified:**
+- A real sync against the testing project, including whether deleting a session past its scoring window is refused (the review couldn't tell without Postgres).
+- On an iPhone.
+- Whether Safari grants `navigator.storage.persist()` (`persisted()` said false on localhost).
+
+**From memory, not checked:**
+- Safari's 7-day rule for website data.
+- Safari has no Background Sync.
+- The stored session's key name and shape were checked in the vendored supabase-js 2.119.
+
+**Not built:** part 2, "where each save is". It waits for the owner's pick from `design/save-status.html` and `design/save-sign.html`.

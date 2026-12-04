@@ -46,8 +46,20 @@ export async function listJumps() {
 }
 
 /* Updates a saved jump in place (it keeps its id). */
+/* Updates a jump that is still on this phone, and resolves to whether it was. A jump deleted meanwhile (a sync can take
+   a moment) is never put back (the separate review, 2026-12-03). The look and the write are one transaction. */
 export function putJump(record) {
-  return run(["jumps"], "readwrite", (tx) => ask(tx.objectStore("jumps").put(record)));
+  return run(["jumps"], "readwrite", (tx) => new Promise((resolve, reject) => {
+    const store = tx.objectStore("jumps");
+    const look = store.get(record.id);
+    look.onerror = () => reject(look.error);
+    look.onsuccess = () => {
+      if (!look.result) return resolve(false);
+      const put = store.put(record);
+      put.onsuccess = () => resolve(true);
+      put.onerror = () => reject(put.error);
+    };
+  }));
 }
 
 export const getClip = (id) => run(["clips"], "readonly", (tx) => ask(tx.objectStore("clips").get(id)));
@@ -66,7 +78,8 @@ export function deleteAll() {
   });
 }
 
-/* Asks the browser not to clear Jump Lab's storage when space runs low. Resolves to true if it agreed. */
+/* Asks the browser not to clear this site's storage (Jump Lab's jumps and the practice log alike) when space runs low or
+   the site goes unused for a while. Resolves to true if it agreed. Jump Lab and Practice ask after a save. */
 export async function keepStorage() {
   try {
     return navigator.storage?.persist ? await navigator.storage.persist() : false;

@@ -12,6 +12,8 @@ export function getClient() {
       try {
         config = await (await fetch("/api/config")).json();
       } catch {
+        /* No signal: ask again next time, so a save can still go out on this page when the signal comes back. */
+        made = null;
         return null;
       }
       if (!config.accounts) return null;

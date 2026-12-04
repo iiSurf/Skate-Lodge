@@ -6,8 +6,8 @@ import { loadSkills } from "./practice/skills.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
-import { listJumps } from "./jump/history.js";
-import { autoSync, syncSoon, deleteRemoteSession, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
+import { listJumps, keepStorage } from "./jump/history.js";
+import { autoSync, syncSoon, forgetSession, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 
@@ -103,7 +103,12 @@ function renderPlan() {
     moves.append(
       button("↑", "btn btn--plain btn--small", () => move(k, -1), "Move up"),
       button("↓", "btn btn--plain btn--small", () => move(k, 1), "Move down"),
-      button("Remove", "btn btn--plain btn--small", () => { log.plan.items.splice(k, 1); changed(); }),
+      button("Remove", "btn btn--plain btn--small", () => {
+        log.plan.items.splice(k, 1);
+        planChanged();
+        /* The last one removed clears the plan in the account too, as "Clear" does. */
+        if (!log.plan.items.length) forgetPlan();
+      }),
     );
     head.append(name, moves);
     row.append(head, targetEditor(it));
@@ -128,7 +133,7 @@ function targetEditor(it) {
     const set = () => {
       const l = Math.round(+landed.value), o = Math.round(+of.value);
       it.target = l > 0 && o >= l && o <= 99 ? { landed: l, of: o } : null;
-      changed(false);
+      planChanged(false);
     };
     landed.addEventListener("change", set);
     of.addEventListener("change", set);
@@ -141,7 +146,7 @@ function targetEditor(it) {
     sel.value = it.target?.stars ? String(it.target.stars) : "";
     sel.addEventListener("change", () => {
       it.target = sel.value ? { stars: +sel.value } : null;
-      changed(false);
+      planChanged(false);
     });
     box.append(el("span", "note", "Target:"), sel);
   }
@@ -152,13 +157,13 @@ function move(k, by) {
   const items = log.plan.items, j = k + by;
   if (j < 0 || j >= items.length) return;
   [items[k], items[j]] = [items[j], items[k]];
-  changed();
+  planChanged();
 }
 
 $("booked").addEventListener("change", () => {
   log.plan.bookedMin = +$("booked").value;
   if (draft) draft.minutes = log.plan.bookedMin;
-  changed();
+  planChanged();
 });
 
 function fillLevels() {
@@ -186,7 +191,7 @@ function renderAdder() {
     const b = button(planned ? "Added" : "Add", "btn btn--small" + (planned ? " btn--plain" : ""), () => {
       if (planned || log.plan.items.length >= 30) return;
       log.plan.items.push({ skillId: id, target: null });
-      changed();
+      planChanged();
     });
     b.disabled = planned;
     row.append(b);
@@ -199,6 +204,8 @@ $("plan-clear").addEventListener("click", () => {
   if (!log.plan.items.length || !confirm("Clear tonight's plan?")) return;
   log.plan.items = [];
   changed();
+  /* Cleared in the account too, or the next sync would bring it back (waiting.js). */
+  forgetPlan();
 });
 
 /* The printed plan holds skills and targets only: never a rink, a session or a time (ROADMAP.md, Decided). */
@@ -306,6 +313,9 @@ $("log-save").addEventListener("click", async () => {
   } catch {}
   syncDraft();
   changed();
+  /* Marked as waiting at once, and sent a moment later: not only when the kiss and cry closes, since a phone pocketed with
+     it open may never get there (the separate review, 2026-12-03). */
+  syncSoon({ onChanged: reloadFromStore });
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
   $("log-msg").textContent = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
   /* The kiss and cry: the session's own numbers at once, then its XP from the database (after it syncs). */
@@ -321,7 +331,8 @@ $("log-save").addEventListener("click", async () => {
   const who = myName();
   resetReport();
   await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who, pbName, progress });
-  syncSoon({ onChanged: reloadFromStore });
+  /* Ask the browser not to clear this phone's log when space runs low or the site goes unused (the owner, 2026-12-03). */
+  keepStorage();
   showProgress();
   for (const f of firsts) await celebrateFirst(f, session, jumps);
 });
@@ -503,7 +514,7 @@ function renderSessions() {
     row.append(button("Delete", "btn btn--plain btn--small", () => {
       if (!confirm("Delete this session from the log?")) return;
       log.sessions = log.sessions.filter((x) => x.id !== s.id);
-      deleteRemoteSession(s.id);
+      forgetSession(s.id);
       changed();
     }));
     return row;
@@ -583,6 +594,13 @@ try {
 } catch {}
 
 /* Signed in: bring down sessions logged on other devices. */
+/* A change to tonight's plan goes to the account a moment later too, not only at the next visit (the separate review,
+   2026-12-03). */
+function planChanged(full = true) {
+  changed(full);
+  syncSoon({ onChanged: reloadFromStore });
+}
+
 function reloadFromStore() {
   log = load();
   changed();

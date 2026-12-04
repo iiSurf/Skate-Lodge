@@ -8,6 +8,7 @@ import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
+import { somethingWaiting } from "./account/waiting.js";
 import { bornFrom, thirteen } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
@@ -402,11 +403,23 @@ $("signout-all").addEventListener("click", async () => {
 });
 
 $("signout-clear").addEventListener("click", async () => {
-  if (!confirm("Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone are deleted too.")) return;
-  await turnOff().catch(() => {});
-  /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). */
+  /* "They stay in your account" only when this phone's log was moved in; otherwise they're gone for good. */
+  const movedIn = pushAllowed(lastSync(), me?.user?.id);
+  if (!confirm(movedIn
+    ? "Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone are deleted too."
+    : "Sign out, and remove the practice log and Jump Lab results on this phone? They haven't been moved into your account, so they'll be gone for good. Clips are deleted too.")) return;
+  /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). Saves still on their
+     way to the account go first; if they can't, nothing is removed. */
   const result = await signOutAndClear({
-    signOut: () => sb.auth.signOut({ scope: "local" }),
+    sendFirst: async () => {
+      if (!movedIn || !somethingWaiting()) return true;
+      await autoSync();
+      return !somethingWaiting();
+    },
+    signOut: async () => {
+      await turnOff().catch(() => {});
+      await sb.auth.signOut({ scope: "local" });
+    },
     signedIn: async () => Boolean((await sb.auth.getSession()).data.session),
     storage: localStorage,
     deleteJumps: async () => (await import("./jump/history.js")).deleteAll(),

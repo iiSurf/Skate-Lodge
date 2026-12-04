@@ -1,8 +1,11 @@
 /* Sync without a button: when this phone is signed in (with two-step sign-in), every save goes to the account a moment
-   later, and opening a page brings down anything saved on another device. Quiet: a failure is tried again next time. */
+   later, and opening a page brings down anything saved on another device. Quiet: a failure is tried again at the next
+   chance (the owner, 2026-12-03): on any page, when the signal comes back, and when the app comes back on screen, while
+   something is waiting (waiting.js, frame.js). */
 
 import { getClient } from "./client.js";
 import { syncNow } from "./sync.js";
+import { noteChange, stopTrying, somethingWaiting } from "./waiting.js";
 
 async function readyClient() {
   const sb = await getClient();
@@ -11,20 +14,53 @@ async function readyClient() {
   return data?.currentLevel === "aal2" ? sb : null;
 }
 
-let running = null, again = false;
+/* Who is signed in on this phone, without the network: the Supabase library keeps the session, with its user, under
+   "sb-<project>-auth-token". With no signal the client can't be made, and that must not look like "no account here". */
+export function signedInAs() {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (!/^sb-[a-z0-9]+-auth-token$/.test(k)) continue;
+      const id = JSON.parse(localStorage.getItem(k) || "null")?.user?.id;
+      if (typeof id === "string" && id) return id;
+    }
+  } catch {
+    /* unreadable: treated as signed out */
+  }
+  return null;
+}
+const signedInHere = () => Boolean(signedInAs());
 
-/* Syncs now (or right after the sync already running). onChanged(summary) is called when something came down. */
+/* What autoSync uses to reach the account; tests stand in for these. */
+export const reach = { readyClient, syncNow, signedInHere };
+
+const TRIED = "skatelodge.waiting.tried"; // in sessionStorage: when this tab last tried
+const EVERY = 20000;
+
+let running = null, again = false, listener = null;
+
+/* Syncs now (or right after the sync already running). onChanged(summary) is called when something came down; the page's
+   last one is kept, so a sync started from elsewhere (frame.js) still updates the page. */
 export async function autoSync({ onChanged } = {}) {
+  if (onChanged) listener = onChanged;
   if (running) {
     again = true;
     return running;
   }
   running = (async () => {
     try {
-      const sb = await readyClient();
-      if (!sb) return null;
-      const r = await syncNow(sb);
-      if (r.down > 0) onChanged?.(r);
+      try {
+        sessionStorage.setItem(TRIED, String(Date.now()));
+      } catch {}
+      const sb = await reach.readyClient();
+      if (!sb) {
+        /* No account on this phone: nothing to send, so pages stop trying. Signed in but no signal: keep waiting. */
+        if (!reach.signedInHere()) stopTrying();
+        return null;
+      }
+      const r = await reach.syncNow(sb);
+      /* The skater hasn't said yes to moving this phone's data into this account: only the You page can ask. */
+      if (r?.ask) stopTrying();
+      else if (r?.down > 0) listener?.(r);
       return r;
     } catch {
       return null;
@@ -32,28 +68,46 @@ export async function autoSync({ onChanged } = {}) {
       running = null;
       if (again) {
         again = false;
-        autoSync({ onChanged });
+        autoSync();
       }
     }
   })();
   return running;
 }
 
+/* A save on this phone: it waits until the account has it, and a sync starts a moment later. */
 let timer = 0;
 export function syncSoon(opts) {
+  noteChange();
   clearTimeout(timer);
   timer = setTimeout(() => autoSync(opts), 1500);
 }
 
-/* Deleting on this phone also deletes from the account, so it doesn't come back on the next sync. */
-export async function deleteRemoteSession(id) {
-  const sb = await readyClient();
-  if (sb) await sb.from("practice_sessions").delete().eq("id", id);
+/* Sends what's waiting, from any page (frame.js). Not more than every 20 seconds, except when the signal has just come
+   back (force). Nothing at all when nothing is waiting. */
+export async function sendWaiting({ force = false, now = Date.now() } = {}) {
+  if (!somethingWaiting()) return null;
+  if (!force) {
+    let last = 0;
+    try {
+      last = Number(sessionStorage.getItem(TRIED)) || 0;
+    } catch {}
+    if (now - last < EVERY) return null;
+  }
+  return autoSync();
 }
-export async function deleteRemoteJump(syncId) {
-  const sb = await readyClient();
-  if (sb && syncId) await sb.from("jump_results").delete().eq("id", syncId);
-}
+
+/* Deleting on this phone also deletes from the account, so the next sync doesn't bring it back. The deletion waits on
+   the phone until that account has it (waiting.js), and only for the account signed in when it was made: one made while
+   signed out, or by someone else signed in on this phone, never reaches the account last synced here (the separate
+   review, 2026-12-03). */
+const forget = (what) => {
+  noteChange({ ...what, user: signedInAs() });
+  syncSoon();
+};
+export const forgetSession = (id) => forget({ session: id == null ? null : String(id) });
+export const forgetJump = (syncId) => forget({ jump: syncId == null ? null : String(syncId) });
+export const forgetPlan = () => forget({ plan: true });
 
 /* Whether this phone is signed in with two-step sign-in, so a "delete everything" button can say what it will delete. */
 export async function inAccount() {
@@ -64,7 +118,9 @@ export async function inAccount() {
    account couldn't be reached (and then nothing on the phone should be deleted either). */
 export async function deleteRemoteAll(kind) {
   const sb = await readyClient();
-  if (!sb) return true;
+  /* Not signed in, or the sign-in isn't finished: only the phone has it. Signed in but no signal: wait, or the next sync
+     would bring it all back (the separate review, 2026-12-03). */
+  if (!sb) return (await getClient()) ? true : !signedInHere();
   const { data } = await sb.auth.getUser();
   const uid = data.user?.id;
   if (!uid) return false;
