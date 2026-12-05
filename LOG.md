@@ -3181,3 +3181,78 @@ All of it passes.
 **Not verified:**
 - In a browser, or on an iPhone.
 - The separate review that signing out (F, H) calls for. It's owed before these are called done.
+
+## 2026-12-04: bug hunt, second pass: 121 more bugs found, 114 fixed, each with a test
+
+**The owner (2026-12-04):** "lets start over and scan through the whole project to find bugs and or logical errors. Lets be thorough. ... No shortcuts this time." Nine hunters each read one part of the app (the Ice page, the server, practice, Jump Lab, accounts, the game, clubs and friends, the frame, the skill cards), ran what they could, and wrote down every bug with how to see it. The agent re-ran or re-read each one before it counted. Then the fixes, one part at a time, each with a test that fails without it.
+
+**What a stranger could do with this:** less than before. The biggest fixes close holes:
+- SOC-1: a club invite kept working after its maker was removed, left, or was paused. A removed admin's invite could still bring someone in as an admin. Now an invite works only while its maker could still make it.
+- AC-1: "Sign out and clear this phone" during a sync wrote the account's log and jumps back onto the phone after it said "cleared", for the next person to see.
+- SOC-17: homework and cue cards from a coach the student had blocked still showed.
+- New: `my_reports()` in 0021, so "Download everything" holds the reports the skater sent, as the privacy page says. It returns only the skater's own reports, never who else reported the same account.
+
+**The tally, both passes** (duplicates counted once):
+
+| Part | Found | Fixed | Left for the owner |
+|---|---|---|---|
+| First pass (A to H) | 8 | 8 | |
+| Ice page (ICE) | 15 | 15 | |
+| Server (SRV) | 7 | 7 | |
+| Frame (FR) | 9 | 8 | FR-8 |
+| Clubs, friends, coaching (SOC) | 20 | 20 | |
+| Game (GAME) | 12 | 12 | |
+| Practice (PR) | 14 | 13 | PR-16 |
+| Accounts and sync (AC) | 10 | 10 | |
+| Jump Lab (JL) | 19 | 19 | |
+| Skill cards (SK) | 14 | 9 | SK-3, 7, 8, 9, 10 |
+| Found while fixing (NEW-1) | 1 | 1 | |
+| **Total** | **129** | **122** | **7** |
+
+The same bug found by two hunters: FR-4 = SOC-18, FR-7 = SOC-6, FR-2 = AC-5, SOC-4 = AC-9, PR-2 = GAME-2, PR-13 = GAME-3, AC-3 = JL-6.
+
+**Found and fixed, by part** (the full list with how to see each is in the commit messages and the tests' names):
+- **Ice page and server** (0b917f4): picks counted for the week and kept by date; refused picks leave the phone; slots join per rink; the week in Pacific time; a late Send no longer closes a new sheet; one confirm per tap; no undo while changes are switched off (ICE-4, in 0021); true words on the sheets. Server: writes with an empty body, a ring told to wait rings again, a session ending at midnight, weekly days in UTC, the dev server crashing on a bad address. A session that has passed can't be moved, and two changes can't fill one slot (SRV-3, SRV-4, in 0021).
+- **Frame, friends, clubs, coaching, game pages** (393a55c): block or report redraws the page; no signal says so instead of "Sign in"; one invite or homework per tap; the joined club opens; a club invite waiting at sign-in comes back; Your coaches follows sign-in and sign-out; Remove friend only for friends; Trophies' "You are here" scrolls; the bell opens one sheet; the privacy page and stamp sheet say what is kept and who sees it.
+- **The database** (2607764, migration 0021): SOC-1, SOC-11, SOC-12, SOC-14, SOC-17, SOC-19; homework counts as done by the plan's own rule (PR-4) and a coach can only set a target the log can record (PR-5); the kiss and cry's XP adds up the way the total does, Fresh Ice days and homework included (GAME-2, GAME-3, PR-3); time and streak badges (GAME-4, GAME-5); the inbox (GAME-7, GAME-8); changing a title (GAME-9); and NEW-1, a large try count that stopped all XP.
+- **Practice** (fd3906e): two tabs no longer wipe each other's save; one kiss and cry per Save; dates before 2000 refused; a full log says so; sessions in the order skated; "Show older sessions"; the milestone card matches its chips; the log still works when the skill lists don't load.
+- **Jump Lab** (fd3906e): a new clip while tracking; Try again when tracking fails; one save per tracking; an unmeasured frame rate never shown as 60; "Other" jumps never "first"; the ghost of a deleted jump; long clips over 60 frames a second; "LANDED" on later landings' cards, "FIRST LANDED" only on the first.
+- **Accounts and sync** (fd3906e): AC-1 above; "Delete everything" during a sync, or with no signal, can't come back (AC-3, AC-4); a session saved after the phone's clock moved back still syncs (AC-2); one bad row no longer stops every sync (PR-9, JL-5); a paused account's deletes keep waiting (AC-10); the You page with no signal says so (AC-5, AC-6); the age check in Pacific time (AC-11); the password link says to open it in this browser (AC-7); the download holds everything the privacy page lists (AC-12).
+- **Skill cards** (fd3906e): the Drills tab was empty on 106 of 124 cards (SK-1); "On the ice" was a mirror image (SK-2); toe picks reach the ice (SK-4); landings and spin exits on the foot the words name (SK-5, SK-6); the lit blade follows the foot (SK-11); the waltz jump a metre high (SK-12); feet on the ice (SK-13); laces (SK-14).
+
+**Left for the owner** (in `ROADMAP.md` under Open questions, with the review's two questions and the full log):
+- FR-8: the Coach page shown to skaters who aren't coaches.
+- PR-16: homework a coach sets doesn't go into the skater's plan, though the coach is told "Added to plan".
+- SK-3, 7, 8, 9, 10: skating facts on the cards (which way a backward edge travels, the back outside pivot, the forward pivot's circle, tracings and pick marks, edges in the mohawk sequences). These need the owner or a coach.
+- SK-14's second half: `adult-2.fwd-skating-width` opens the March card. A content call.
+
+**Choices the agent made that the owner may want to change:**
+- PR-8: with 2,000 sessions kept, Save now says the log is full and keeps everything. Before, it said "Saved." and quietly dropped the oldest.
+- JL-3: a first landing already in the practice log isn't celebrated again in Jump Lab.
+- PR-12: sessions are listed in the order skated (by date), as the account orders them, not the order saved.
+- JL-2: a long stretch that looked like the air with no fast turning is kept, marked "Rough", and says it may be a spin or a glide.
+
+**Also noticed, not changed:**
+- A session pulled down from the account past the phone's 2,000 is dropped without a word.
+- In the skill cards, skates still dip a few centimetres into the ice while one pose blends into the next, and the backward-swizzle pose floats about 6 cm above it.
+- SK-2 turned "On the ice" the right way round; pick marks tuned by eye to the old drawing may now look off.
+
+**Verified:**
+- `npm test`: 446 pass, 0 fail.
+- Every fix's test was run against the code without the fix and failed there (the fix agents' own checks, and the agent's spot checks on each step: 7 of 7 caught on the last step, and the review's changes 7 of 8, the one missed being a check that later checks repeat).
+- In a browser on this computer (local, no account): the practice log saves and shows the kiss and cry, "Show older sessions" adds the rest, "Delete everything" with nobody signed in; the skill cards' poses (snowplow, Lutz, spins); Jump Lab, You and Home open with no errors.
+- `npm run sw` was run.
+- The separate review, below, and its changes.
+
+**The separate review** (a fresh reviewer, given the code, not the agent's conclusions): everything that touches signing in, permissions or what's sent: 0021's functions and grants, the sync and "Delete everything", sign-out and clear, the download, the club-code redirect, the bell's kept inbox, and the server changes. It found no way for a stranger, or one skater against another, to read rows that aren't theirs. What it found, and what changed:
+- `/api/push` held itself open 5.5 seconds when told to wait (the SRV-2 fix), so a signed-in account could run up server time by calling it over and over. Now it answers at once with "ring again after 5.5 seconds", and the page does that, once, at most 10 seconds later.
+- The bell kept an account's inbox for the tab before the 6-digit code was given; and with no signal, after another account signed in from another tab, it could open with the last account's items. Now it keeps and shows the inbox only once the sign-in is finished, and never another account's.
+- A friend's or club's code waiting in a tab stayed after a plain sign-out, so the next person to sign in on that tab would be joined with it. Now any sign-out lets go of it.
+- Sign-out and clear: no leak, but two hardenings. Alerts off and the sign-out itself now run with no sync on the page. The sync's check compares the phone's sign-in with the account being synced.
+- For the owner (Open questions): a club invite link joins with one tap, and a coach's invite makes them the skater's coach, so the reviewer suggested a "Join this club?" step (Suggested). The time badges now count each session's whole time (GAME-4), so one long typed-in session can earn "Ten hours".
+Each change has a test that fails without it.
+
+**Not verified:**
+- The SQL. There is no Postgres on this Mac. CI runs `supabase/tests/hunt.sql` and the "paste as one piece" check once the branch is pushed. The owner pastes 0021 into the testing project, then the real one.
+- "On the ice" and the step bar in a browser: unchecked cards show only to the owner or a coach, and no account runs locally.
+- Anything signed in, in a browser. On an iPhone.

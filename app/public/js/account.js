@@ -6,7 +6,7 @@
 
 import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
-import { syncNow, syncIdle, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
+import { syncNow, whenIdle, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 import { somethingWaiting } from "./account/waiting.js";
 import { CHANGED } from "./frame/cloud.js";
@@ -37,6 +37,14 @@ let me = null;
    form, to a skater signed in with no signal (bug hunt, 2026-12-04). */
 const away = () => showNeed("away", $("off"));
 
+/* A friend's or club's code waiting in this tab goes with the account on any sign-out, so the next person to sign in here
+   isn't joined with it (the separate review, 2026-12-04). "Sign out and clear this phone" did this already. */
+function forgetWaitingCodes() {
+  try {
+    for (const k of ["skatelodge.friendcode.v1", "skatelodge.clubcode.v1"]) sessionStorage.removeItem(k);
+  } catch {}
+}
+
 const sb = await getClient();
 show("loading", false);
 if (!sb) {
@@ -50,6 +58,7 @@ if (!sb) {
       setupFactor = null;
       askedByTap = false;
       me = null;
+      forgetWaitingCodes();
     }
     if (event !== "TOKEN_REFRESHED") setTimeout(render, 0);
     /* Signed in or out in this tab: the cloud beside You looks again (no storage event reaches the same tab). */
@@ -475,10 +484,12 @@ $("signout-clear").addEventListener("click", async () => {
     },
     signOut: async () => {
       /* A sync already running (this page starts one each time it draws) finishes first: it used to write the
-         account's log and jumps back onto the phone after it said "cleared" (bug hunt, 2026-12-04). */
-      await syncIdle();
-      await turnOff().catch(() => {});
-      await sb.auth.signOut({ scope: "local" });
+         account's log and jumps back onto the phone after it said "cleared" (bug hunt, 2026-12-04). And none starts
+         while the alerts are turned off and the sign-out happens (the separate review, 2026-12-04). */
+      await whenIdle(async () => {
+        await turnOff().catch(() => {});
+        await sb.auth.signOut({ scope: "local" });
+      });
     },
     signedIn: async () => Boolean((await sb.auth.getSession()).data.session),
     storage: localStorage,

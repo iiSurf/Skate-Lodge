@@ -144,14 +144,21 @@ export async function keepOnlyThisPhone() {
 }
 
 /* After a change goes live: ask the server to send what's due. Says nothing, waits for nothing, and fails quietly. */
-export async function ringPush() {
+/* Told to wait (another ring went under 5 seconds ago), it rings once more after the gap the server names, at most 10
+   seconds, while the page is open (the separate review, 2026-12-04: the server used to wait itself). */
+export async function ringPush({ client = getClient, post = (...a) => fetch(...a), again = true, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   try {
-    const sb = await getClient();
+    const sb = await client();
     if (!sb) return;
     const { data } = await sb.auth.getSession();
     const token = data.session && data.session.access_token;
     if (!token) return;
-    fetch("/api/push", { method: "POST", headers: { authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {});
+    const r = await post("/api/push", { method: "POST", headers: { authorization: `Bearer ${token}` }, keepalive: true });
+    const gap = r.ok ? Number((await r.json().catch(() => ({}))).again) : NaN;
+    if (again && Number.isFinite(gap) && gap > 0) {
+      await wait(Math.min(gap, 10000));
+      await ringPush({ client, post, again: false, wait });
+    }
   } catch {
     /* Nothing to say: the bell still has it. */
   }

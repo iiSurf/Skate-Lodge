@@ -37,6 +37,10 @@ test("Club: one invite per tap, the joined club opens, a dropped signal says so,
   assert.match(c, /if \(why === "account" && waiting && CODE\.test\(waiting\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
   assert.match(read("club.html"), /<h2 id="need-h">Clubs need an account<\/h2>/);
   assert.match(js("account.js"), /if \(sessionStorage\.getItem\("skatelodge\.clubcode\.v1"\)\) return location\.replace\("\/club"\);/, "signing in comes back to Club");
+  /* Any sign-out lets go of a waiting code, so the next person to sign in in this tab isn't joined with it (the separate
+     review, 2026-12-04). */
+  assert.match(js("account.js"), /if \(event === "SIGNED_OUT"\) \{[^}]*forgetWaitingCodes\(\);/);
+  assert.match(js("account.js"), /function forgetWaitingCodes\(\) \{[\s\S]{0,80}for \(const k of \["skatelodge\.friendcode\.v1", "skatelodge\.clubcode\.v1"\]\) sessionStorage\.removeItem\(k\);/);
 });
 
 test("Coach: targets the log can record, the Pacific week, one send per tap, true words", () => {

@@ -194,8 +194,12 @@ test("the bell's kept inbox is given back only to the account it was kept for (n
 
 test("the bell uses the kept inbox only through the account check, and goes when no one is signed in", () => {
   const src = readFileSync(new URL("../public/js/game/bell.js", import.meta.url), "utf8");
-  assert.match(src, /const cached = \(\) => cachedInbox\(signedInAs\(\)\);/);
-  assert.match(src, /const remember = \(data\) => rememberInbox\(signedInAs\(\), data\);/);
+  /* Only once the sign-in is finished, code and all (the separate review, 2026-12-04). */
+  assert.match(src, /const readyAs = \(\) => \{\s*const s = storedSession\(\);\s*return s\?\.ready \? s\.user : null;\s*\};/);
+  assert.match(src, /const cached = \(\) => cachedInbox\(readyAs\(\)\);/);
+  assert.match(src, /const remember = \(data\) => rememberInbox\(readyAs\(\), data\);/);
+  /* Another account's failed fetch doesn't open the sheet with the last account's inbox. */
+  assert.match(src, /shownFor = readyAs\(\);[\s\S]*?else if \(readyAs\(\) !== shownFor\) \{[\s\S]{0,200}?return;\s*\}\s*open\(show, btn\);/);
   assert.ok(!/sessionStorage/.test(src), "no other way into the tab's storage");
   assert.match(src, /else if \(!signedInAs\(\)\) \{[\s\S]{0,200}?return btn\.remove\(\);/);
 });

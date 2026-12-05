@@ -494,6 +494,15 @@ test("AC-1: a sync still running when the phone is signed out and cleared writes
   }
 });
 
+test("AC-1: a sync whose account isn't the one this phone has signed in writes nothing to the phone (the separate review)", async () => {
+  freshPhone();
+  keepSignIn("u2");
+  const store = jumpsStore();
+  current = account({ user: "u1", tables: { profiles: [profileRow("u1")], practice_sessions: [{ user_id: "u1", ...sessionRow(session("s1"), "x") }], practice_entries: [], jump_results: [] } });
+  await assert.rejects(sync.syncNow(current, { firstTime: true, jumpsStore: store }), /Signed out while syncing/);
+  assert.equal(logIds(), null, "nothing of u1's on the phone u2 signed in on");
+});
+
 test("AC-1: syncIdle resolves only once the running sync is done", async () => {
   freshPhone();
   synced();

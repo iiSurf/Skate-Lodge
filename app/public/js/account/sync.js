@@ -195,10 +195,13 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
   /* Signed out (or another account signed in) while this runs: nothing more is written to this phone. "Sign out and
      clear this phone" during a sync saw the account's log and jumps written back after it said "cleared" (bug hunt,
      2026-12-04). The session the sign-in library keeps on this phone, read without the network. */
-  const signedInAtStart = storedSession()?.user ?? null;
+  /* Compared with the account being synced, not with whatever was stored at the start (the separate review,
+     2026-12-04). Where the phone keeps no readable sign-in (storage the library can't use), there's nothing to compare. */
+  const storedAtStart = storedSession()?.user ?? null;
   const stillHere = () => {
-    if ((storedSession()?.user ?? null) !== signedInAtStart) throw new Error("Signed out while syncing.");
+    if (storedAtStart !== null && (storedSession()?.user ?? null) !== user.id) throw new Error("Signed out while syncing.");
   };
+  stillHere();
   const last = lastSync();
   if (!firstTime && !pushAllowed(last, user.id)) return { ask: true, up: 0, down: 0 };
   const startedAt = new Date().toISOString();

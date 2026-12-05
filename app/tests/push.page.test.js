@@ -1,7 +1,7 @@
 // The page side of lock-screen alerts (public/js/push.js): a phone push call that never answers can't hang the page.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inTime, turnOff } from "../public/js/push.js";
+import { inTime, turnOff, ringPush } from "../public/js/push.js";
 
 test("a push call that never answers gives up after its time limit", async () => {
   const started = Date.now();
@@ -33,4 +33,24 @@ test("alerts off says so only when the phone let go (bug hunt, 2026-12-04)", asy
   const offline = { endpoint: "https://push.example/3", unsubscribe: async () => true };
   const noServer = await turnOff({ client: async () => ({ rpc: async () => { throw new Error("offline"); } }), current: async () => offline });
   assert.deepEqual(noServer, { ok: true }, "with no signal the phone still lets go, which stops the alerts");
+});
+
+test("a ring told to wait rings once more after the gap the server names, and only once (the separate review, 2026-12-04)", async () => {
+  const client = async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "a.b.c" } } }) } });
+  const posts = [], waits = [];
+  const answer = (body) => ({ ok: true, json: async () => body });
+  let replies = [{ ok: true, again: 5500 }, { ok: true, again: 5500 }];
+  const post = async (url, o) => (posts.push([url, o.headers.authorization]), answer(replies.shift()));
+  await ringPush({ client, post, wait: async (ms) => void waits.push(ms) });
+  assert.deepEqual(posts, [["/api/push", "Bearer a.b.c"], ["/api/push", "Bearer a.b.c"]]);
+  assert.deepEqual(waits, [5500], "waited the gap once, and didn't ring a third time");
+  posts.length = waits.length = 0;
+  replies = [{ ok: true }];
+  await ringPush({ client, post, wait: async (ms) => void waits.push(ms) });
+  assert.equal(posts.length, 1, "let through: one ring");
+  assert.deepEqual(waits, []);
+  posts.length = 0;
+  replies = [{ ok: true, again: 99999999 }, { ok: true }];
+  await ringPush({ client, post, wait: async (ms) => void waits.push(ms) });
+  assert.deepEqual(waits, [10000], "never waits longer than 10 seconds, whatever the answer says");
 });

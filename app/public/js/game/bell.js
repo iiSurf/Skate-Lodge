@@ -5,12 +5,19 @@
 
 import { myInbox, markInboxRead, signedInAs } from "../account/auto.js";
 import { cachedInbox, rememberInbox } from "./inboxcache.js";
+import { storedSession } from "../frame/cloud.js";
 
 const SEEN = "skatelodge.bell.v1";
 /* The count is kept for 2 minutes in this tab, for the account signed in now only (inboxcache.js). Opening the inbox
    always asks afresh. */
-const cached = () => cachedInbox(signedInAs());
-const remember = (data) => rememberInbox(signedInAs(), data);
+/* Only once the sign-in is finished (the 6-digit code too): someone with the password alone, in the same tab, saw the
+   inbox kept for the account (the separate review, 2026-12-04). */
+const readyAs = () => {
+  const s = storedSession();
+  return s?.ready ? s.user : null;
+};
+const cached = () => cachedInbox(readyAs());
+const remember = (data) => rememberInbox(readyAs(), data);
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -70,8 +77,11 @@ async function start() {
   const dot = el("span", "bell-dot");
   btn.append(dot);
   band.prepend(btn);
+  /* The account whose inbox the bell holds now. */
+  let shownFor = readyAs();
   const show = (data) => {
     box = data;
+    shownFor = readyAs();
     const n = data.unread || 0;
     dot.textContent = n > 9 ? "9+" : String(n);
     dot.hidden = !n;
@@ -102,6 +112,10 @@ async function start() {
         /* Signed out since this page opened (in another tab): there's no bell, and nothing of the last account's to show. */
         rememberInbox(null, null);
         return btn.remove();
+      } else if (readyAs() !== shownFor) {
+        /* Another account signed in (in another tab) and its inbox couldn't be fetched: the last account's isn't shown to
+           it (the separate review, 2026-12-04). */
+        return;
       }
       open(show, btn);
     } finally {

@@ -414,7 +414,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ## Suggested (waiting for a yes or no)
 
-
+- A "Join this club?" step before a club invite link joins (the separate review, 2026-12-04; the question is under Open questions, "From the bug hunt").
 
 ### Foundations
 
@@ -604,6 +604,10 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
   - The "You asked" list on Friends has no block or report button, unlike every other avatar. Should it get one?
   - The privacy page was rewritten to say what friends, clubs, coaches, shared schedules, blocks and reports keep and who sees them. Its words need the owner's read.
   - Skating facts on the skill cards, for the owner or a coach: which way the backward cards travel for their edge; the back outside pivot drawn skating forward; which way the forward pivot circles; the tracings and pick marks; and the edges named in the mohawk sequences and the backspin entry.
+  - Also for the owner or a coach: the "Forward skating width" card for adult level 2 opens the March card. Is that the right card?
+  - A club invite link joins with one tap, with no "Join this club?" step, and a coach's invite also makes them the skater's coach (skaters of 13 to 17 included). The separate review of 2026-12-04 suggested asking first: "Join this club? An invite from a coach makes them your coach", with Join and Cancel. Should it ask? (A waiting code now goes with any sign-out, so the next person to sign in on that tab isn't joined with it.)
+  - Time badges ("Ten hours on the ice", "Long haul") now count each session's whole time, up to the log's 600 minutes, as their names say. Before, each session counted at most 2 hours. Time is what the skater types, so one long session can now earn "Ten hours", and badges show on profiles. XP is unchanged (still up to 2 hours a session). Keep the whole time, or go back to 2 hours a session?
+  - A log full at 2,000 sessions: Save now says the log is full and keeps everything (it used to say "Saved." and quietly drop the oldest). Sessions brought down from the account past 2,000 are still dropped without a word. Is 2,000 right, and what should a full log do?
 
 - Answered 2026-12-03 (see Decided, Look and feel): words of encouragement: where do they go? All three places: home, after saving, and a reminder the skater turns on.
 
