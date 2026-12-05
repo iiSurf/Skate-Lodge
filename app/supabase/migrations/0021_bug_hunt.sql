@@ -23,6 +23,9 @@
 --   GAME-9  Changing the title doesn't fail on a colour that wasn't touched.
 --   New     XP stopped for a skater with a large try count on a line with a target: two small numbers multiplied past
 --           the smallest number type's limit. Now counted as ordinary integers.
+-- The account download
+--   AC-12   "Download everything" holds the reports this skater sent that are still open, as the privacy page says: the
+--           accounts reported and the schedule changes marked "This is wrong". Session reports were in it already.
 -- Shared schedules
 --   ICE-4   Undo is refused while schedule changes are switched off, as every other change is.
 --   SRV-3   A session that has passed can't be moved, as it can't be cancelled.
@@ -1025,6 +1028,32 @@ begin
 end;
 $$;
 
+-- ---------- the account download ----------
+
+-- AC-12: the reports this skater sent and that are still open. Only their own: the account each one is about (by its
+-- username now), the reason and note they gave, and when; and the schedule changes they marked "This is wrong". Never
+-- who else reported the same account.
+create function public.my_reports()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  perform public.ready_or_stop();
+  return jsonb_build_object(
+    'accounts', (select coalesce(jsonb_agg(jsonb_build_object('username', p.username, 'reason', r.reason, 'note', r.note, 'at', r.at) order by r.at), '[]'::jsonb)
+      from public.account_reports r join public.profiles p on p.id = r.reported where r.reporter = me),
+    'schedule_changes', (select coalesce(jsonb_agg(jsonb_build_object('change', x.change_id, 'at', x.at) order by x.at), '[]'::jsonb)
+      from public.change_reports x where x.user_id = me));
+end;
+$$;
+
 -- ---------- who may call what ----------
 
+revoke execute on function public.my_reports() from public, anon;
+grant execute on function public.my_reports() to authenticated;
 revoke execute on function public.is_jump_skill(text), public.homework_met(uuid, text) from public, anon, authenticated;

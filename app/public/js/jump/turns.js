@@ -71,10 +71,17 @@ const range = (turns) => {
   return { low, high: Math.max(low + 0.5, half(turns + 0.75)) };
 };
 
-/* Way 1, the Jump Lab test's: the air stretch (feet together, legs long) with the most half turns in it. */
+/* Way 1, the Jump Lab test's: the air stretch (feet together, legs long) with the most half turns in it. Stretches of a
+   second or less are looked at first, so a spin or a glide later in the window (longer, with more half turns) can't push a
+   clear jump aside (bug hunt, 2026-12-04); only when none of them holds two half turns are the longer ones looked at. */
 function byAir(rows, cross, fps) {
+  const runs = airRuns(rows);
+  return mostTurning(runs.filter(([a, b]) => (b - a) / fps <= 1.0), cross, fps) || mostTurning(runs, cross, fps);
+}
+
+function mostTurning(runs, cross, fps) {
   let best = null;
-  for (const [a, b] of airRuns(rows)) {
+  for (const [a, b] of runs) {
     const inAir = cross.filter((c) => c >= a && c <= b);
     if (!best || inAir.length > best.inAir.length) best = { a, b, inAir };
   }
@@ -129,18 +136,21 @@ function byBurst(rows, cross, fps) {
    known answers back up at 60 frames a second); false when only the turning was (way 2), so the takeoff and landing are a
    guess and the numbers are rough. Chosen 2026-11-29 against 13 jumps with a known answer: way 1 alone found 6 within half
    a turn, way 2 alone 8, but way 2 alone did worse at 60 frames a second (1 of 4 against 3 of 4), so way 2 only fills in when way 1 finds no
-   believable air. */
+   believable air. `seen` says which it was, so the page can say what was seen: "air" (clear), "turning" (way 2), or
+   "long-air" (no fast turning at all, only a stretch of more than a second that looked like the air: maybe a spin or a
+   glide), since the page's words for a rough count were true only of way 2 (bug hunt, 2026-12-04). */
 export function countJump(frames, { w, h, fps }) {
   const rows = rowsFrom(frames, h / w);
   if (rows.length < 10) return null;
   const cross = halfTurns(rows);
   const air = byAir(rows, cross, fps);
-  let pick = null, clear = false;
+  let pick = null, clear = false, seen = null;
   /* An air stretch no longer than a second is believable, wherever it is. Longer is a glide misread as air. */
-  if (air && (air.to - air.from) / fps <= 1.0) (pick = air), (clear = true);
-  else pick = byBurst(rows, cross, fps) || air; // a long "air" with no fast turning anywhere: kept, but marked rough
+  if (air && (air.to - air.from) / fps <= 1.0) (pick = air), (clear = true), (seen = "air");
+  else if ((pick = byBurst(rows, cross, fps))) seen = "turning";
+  else if ((pick = air)) seen = "long-air"; // a long "air" with no fast turning anywhere: kept, but marked rough
   if (!pick) return null;
-  return { ...pick, ...range(pick.turns), clear };
+  return { ...pick, ...range(pick.turns), clear, seen };
 }
 
 /* How tall the skater is in the picture, as a share of its height, at the middle of the clip's frames. */

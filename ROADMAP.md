@@ -598,6 +598,13 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ## Open questions
 
+- From the bug hunt (2026-12-04), each to settle before the part it touches changes again:
+  - Coach homework never reaches the skater's plan for tonight; it shows on Practice under "From your coach". Should a coach's homework also add itself to the plan? The coach's page now says where it shows instead of "Added to their plan".
+  - A plain skater (not a coach or admin anywhere) can open the Coach page and sees "No students yet". Should the page say it is for coaches, or should the menu hide it from skaters?
+  - The "You asked" list on Friends has no block or report button, unlike every other avatar. Should it get one?
+  - The privacy page was rewritten to say what friends, clubs, coaches, shared schedules, blocks and reports keep and who sees them. Its words need the owner's read.
+  - Skating facts on the skill cards, for the owner or a coach: which way the backward cards travel for their edge; the back outside pivot drawn skating forward; which way the forward pivot circles; the tracings and pick marks; and the edges named in the mohawk sequences and the backspin entry.
+
 - Answered 2026-12-03 (see Decided, Look and feel): words of encouragement: where do they go? All three places: home, after saving, and a reminder the skater turns on.
 
 - The UW team theme (2026-12-03): the owner says they have full rights to the UWFS logo, which answers it for the logo. Still to settle: the theme's name, and whether it is called official.

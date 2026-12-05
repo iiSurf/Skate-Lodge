@@ -43,9 +43,14 @@ export function frameRateVerdict(fps) {
   return { ok: false, rough: true, text: `About ${shown} frames a second. Jump Lab needs 60.` };
 }
 
-/* How many frames to track, from a start time: up to `most` seconds, and never past the end. */
+/* The most frames one jump keeps: 8 seconds at 60 frames a second, all that the account keeps of its body points. */
+export const MOST_FRAMES = 480;
+
+/* How many frames to track, from a start time: up to `most` seconds and MOST_FRAMES frames, and never past the end. A
+   clip at 120 or 240 frames a second gets a shorter window, so none of its frames is lost on the way to the account and
+   the ghost and milestone card work the same on a new phone (bug hunt, 2026-12-04). */
 export function trackWindow(start, duration, fps, most = 8) {
   const from = Math.max(0, Math.floor(start * fps));
-  const to = Math.min(Math.floor(duration * fps), from + Math.round(most * fps));
+  const to = Math.min(Math.floor(duration * fps), from + Math.min(Math.round(most * fps), MOST_FRAMES));
   return { from, to, seconds: (to - from) / fps };
 }

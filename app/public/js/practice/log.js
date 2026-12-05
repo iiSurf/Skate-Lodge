@@ -10,6 +10,14 @@ export const STAR_NAMES = ["", "Just trying", "Rough", "Getting there", "Solid",
 
 const LIMIT = { id: 80, skillId: 120, note: 500, sessionNote: 1000, planItems: 30, entries: 60, sessions: 2000, tries: 999 };
 
+/* How many sessions the log keeps. The page refuses a save past it rather than drop one (bug hunt, 2026-12-04). */
+export const MAX_SESSIONS = LIMIT.sessions;
+
+/* The first day a session can be dated: the account keeps sessions dated after 1 January 2000, and one dated before
+   would stop every sync after it. The page refuses an earlier date when saving; sessions already kept are not touched
+   (bug hunt, 2026-12-04). */
+export const FIRST_DAY = "2000-01-02";
+
 const str = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, max) : "");
 const int = (v, lo, hi, dflt) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
 const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T12:00:00Z"));
@@ -78,8 +86,16 @@ export function cleanLog(raw) {
     ids.add(s.id);
     log.sessions.push(s);
   }
-  log.sessions.sort((a, b) => (a.savedAt < b.savedAt ? -1 : 1));
+  log.sessions.sort(bySkated);
   return log;
+}
+
+/* Sessions are kept in the order they were skated (by date, then the time saved), not the order saved: a session logged
+   late for an earlier day goes in its place, as in the account (bug hunt, 2026-12-04). Only the order changes, after
+   the limit is applied, so the same sessions are kept as before. */
+function bySkated(a, b) {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  return a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : 0;
 }
 
 export const totalTries = (tries) => (tries ? OUTCOMES.reduce((n, k) => n + tries[k], 0) : 0);

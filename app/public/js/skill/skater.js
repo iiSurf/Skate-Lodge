@@ -111,9 +111,11 @@ export function makeSkate(M, o, s, edges, only = null) {
   const laceM = new THREE.MeshStandardMaterial({ color: dark ? 0xdfe3e7 : 0x8a939c, roughness: 0.9 });
   const hookM = new THREE.MeshStandardMaterial({ color: 0x8c96a1, roughness: 0.3, metalness: 0.6 });
   const front = [[0.165, -0.078], [0.14, -0.071], [0.115, -0.062], [0.095, -0.05], [0.078, -0.036], [0.068, -0.018]];
-  for (const [u, v] of front) {
+  // Each lace turns the other way from the one before, so they cross. (indexOf on a new [u, v] array was always -1, so
+  // every lace turned the same way: bug hunt, 2026-12-04.)
+  for (const [i, [u, v]] of front.entries()) {
     const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.004, 0.006), laceM);
-    l.position.set(0, v + 0.009, u + 0.002); l.rotation.y = (front.indexOf([u, v]) % 2 ? 0.35 : -0.35); g.add(l);
+    l.position.set(0, v + 0.009, u + 0.002); l.rotation.y = (i % 2 ? 0.35 : -0.35); g.add(l);
     for (const x of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 8, 6), hookM); e.position.set(x * 0.027, v + 0.008, u); g.add(e); }
   }
   for (const v of [0.012, 0.036, 0.058]) for (const x of [-1, 1]) {

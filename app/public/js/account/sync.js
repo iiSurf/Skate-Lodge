@@ -6,8 +6,9 @@
    store, and a test checks it. What was logged before the account was made moves in marked "before_account", and earns
    nothing (Decided). */
 
-import { cleanLog, OUTCOMES } from "../practice/log.js";
+import { cleanLog, OUTCOMES, FIRST_DAY } from "../practice/log.js";
 import { readWaiting, settle } from "./waiting.js";
+import { storedSession } from "../frame/cloud.js";
 
 const PRACTICE = "skatelodge.practice.v1";
 const SYNC = "skatelodge.sync.v1";
@@ -37,23 +38,52 @@ export function entryRows(s) {
   });
 }
 
-/* Skeleton points as plain numbers only: each frame is 33 [x, y, seen] triples or null, at most 480 frames. */
+/* Skeleton points as plain numbers only: each frame is 33 [x, y, seen] triples or null, at most 480 frames (the
+   account's limit). A longer track, from a clip over 60 frames a second, keeps every 2nd (or 3rd...) frame of the whole
+   of it, at the matching lower rate: it used to keep only its first 480 frames, so a 120 fps clip lost its last 4
+   seconds (bug hunt, 2026-12-04). The frames kept are the ones whose place in the clip divides by the step, so `from`
+   and `fps` still say where each one is. */
+export const MOST_FRAMES = 480;
 export function cleanPoints(p) {
   if (!p || !Array.isArray(p.frames)) return null;
   const n4 = (v) => (Number.isFinite(+v) ? Math.round(+v * 10000) / 10000 : 0);
+  let fps = Number.isFinite(+p.fps) ? +p.fps : 60, from = Math.round(+p.from) || 0, frames = p.frames;
+  if (frames.length > MOST_FRAMES) {
+    const step = Math.ceil(frames.length / MOST_FRAMES);
+    const first = Math.ceil(from / step) * step;
+    const kept = [];
+    for (let i = first - from; i < frames.length && kept.length < MOST_FRAMES; i += step) kept.push(frames[i]);
+    frames = kept;
+    from = first / step;
+    fps /= step;
+  }
   return {
-    w: Math.round(+p.w) || 0, h: Math.round(+p.h) || 0, fps: Number.isFinite(+p.fps) ? +p.fps : 60, from: Math.round(+p.from) || 0,
-    frames: p.frames.slice(0, 480).map((f) => (Array.isArray(f) && f.length === 33 ? f.map((k) => [n4(k[0]), n4(k[1]), n4(k[2])]) : null)),
+    w: Math.round(+p.w) || 0, h: Math.round(+p.h) || 0, fps, from,
+    frames: frames.slice(0, MOST_FRAMES).map((f) => (Array.isArray(f) && f.length === 33 ? f.map((k) => [n4(k[0]), n4(k[1]), n4(k[2])]) : null)),
   };
 }
 
+/* The account's own date rules (0003_accounts.sql, 0004_accounts_review.sql): a session's day from FIRST_DAY (2 January
+   2000, practice/log.js) and before 2100, and every saved or filmed time from 2000 to 2100. */
+const inRange = (iso) => typeof iso === "string" && iso >= "2000-01-01T00:00:00.000Z" && iso <= "2100-01-01T00:00:00.000Z";
+export const sessionFits = (s) => typeof s.date === "string" && s.date >= FIRST_DAY && s.date < "2100-01-01" && inRange(s.savedAt);
+export const jumpFits = (row) => inRange(row.saved_at);
+function filmedAt(when) {
+  if (!when) return null;
+  const d = new Date(when);
+  if (Number.isNaN(d.getTime())) return null;
+  const iso = d.toISOString();
+  return inRange(iso) ? iso : null;
+}
+
 /* A Jump Lab record as a row: what it was, how it went, when, where, the measurements and the skeleton points as
-   numbers. Never the clip. */
+   numbers. Never the clip. A "When" the account wouldn't take (before 2000 or after 2100, or not a date) goes as none:
+   it used to stop every sync, for good (bug hunt, 2026-12-04). */
 export function jumpRow(j, accountMadeAt) {
   const m = j.measured || {};
   return {
     id: String(j.syncId || `local-${j.id}`).slice(0, 80), jump: j.jump, level: j.level, tried: j.tried, outcome: j.outcome,
-    note: text(j.note, 200), filmed_at: j.when ? new Date(j.when).toISOString() : null,
+    note: text(j.note, 200), filmed_at: filmedAt(j.when),
     rink_id: j.rink ? text(j.rink.id, 40) : null, rink_name: j.rink ? text(j.rink.name, 80) : null,
     fps: num(m.fps, 1, 240), rough: m.rough ?? null, turns: num(m.turns, 0, 8), turns_low: num(m.turnsLow, 0, 9), turns_high: num(m.turnsHigh, 0, 9),
     clear: m.clear ?? null, share: num(m.share, 0, 1), ms_per_frame: num(m.msPerFrame, 0, 100000) == null ? null : Math.round(m.msPerFrame),
@@ -133,9 +163,16 @@ const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (
    One sync at a time on this page: a second one waits for the first, so two never bring down the same jump twice (the
    separate review, 2026-12-03: the You page's buttons and the automatic sync could overlap). */
 let busy = null;
-export async function syncNow(sb, opts = {}) {
+export function syncNow(sb, opts = {}) {
+  return whenIdle(() => syncOnce(sb, opts));
+}
+
+/* Runs work() on its own: after any sync already running on this page, and no sync starts until it's done. "Delete
+   everything" and "Sign out and clear this phone" use it, so a sync running at the time can't put back what they
+   removed (bug hunt, 2026-12-04). Resolves to work()'s answer. */
+export async function whenIdle(work) {
   while (busy) await busy.catch(() => {});
-  const mine = syncOnce(sb, opts);
+  const mine = (async () => work())();
   busy = mine;
   try {
     return await mine;
@@ -144,17 +181,42 @@ export async function syncNow(sb, opts = {}) {
   }
 }
 
+/* Resolves once no sync is running on this page. */
+export const syncIdle = () => whenIdle(() => {});
+
+/* A refusal of one row for what's in it (Postgres's classes 22 and 23: a value out of range, a rule of the table), as
+   opposed to no signal or no permission, which stop the sync. */
+const rowRefused = (r) => Boolean(r.error) && /^2[23]/.test(String(r.error.code || ""));
+
 async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {}) {
   const { data: auth } = await sb.auth.getUser();
   const user = auth.user;
   if (!user) throw new Error("Not signed in.");
+  /* Signed out (or another account signed in) while this runs: nothing more is written to this phone. "Sign out and
+     clear this phone" during a sync saw the account's log and jumps written back after it said "cleared" (bug hunt,
+     2026-12-04). The session the sign-in library keeps on this phone, read without the network. */
+  const signedInAtStart = storedSession()?.user ?? null;
+  const stillHere = () => {
+    if ((storedSession()?.user ?? null) !== signedInAtStart) throw new Error("Signed out while syncing.");
+  };
   const last = lastSync();
   if (!firstTime && !pushAllowed(last, user.id)) return { ask: true, up: 0, down: 0 };
   const startedAt = new Date().toISOString();
-  const since = firstTime ? "" : last.from || "";
-  const { data: profile } = await sb.from("profiles").select("created_at").eq("id", user.id).single();
+  /* Everything goes once when the phone's clock was moved back: the last sync seems to have begun after this one, or
+     a change still waiting was dated before it. Without this, a session saved after the clock went back was skipped
+     by every later sync, while the page said it was saved to the account (bug hunt, 2026-12-04). Sending a session
+     again changes nothing. A waiting change the account refused (why "account") is older on purpose, so it isn't one. */
+  const waitingAt = readWaiting();
+  const clockMoved = Boolean(last?.from) && (last.from > startedAt || (Boolean(waitingAt.at) && waitingAt.at < last.from && waitingAt.why !== "account"));
+  const since = firstTime || clockMoved ? "" : last.from || "";
+  /* A paused account (closed_at) can read its own profile, and nothing else: its rules hide every row, so a deletion
+     sent now reaches nothing, without an error, and was forgotten as if done; reopened, the next sync brought the
+     deleted session back. The sync stops instead, and what's waiting keeps waiting (bug hunt, 2026-12-04). */
+  const { data: profile } = await sb.from("profiles").select("created_at, closed_at").eq("id", user.id).single();
+  if (profile?.closed_at) throw new Error("Your account is paused, so nothing can be synced.");
   const madeAt = profile?.created_at || user.created_at;
   const out = { up: 0, down: 0 };
+  let skipped = 0;
   const check = (r) => {
     if (r.error) throw new Error(r.error.message);
     return r.data;
@@ -202,11 +264,29 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
   }
   for (const s of log.sessions) {
     if ((since && s.savedAt < since) || gone.sessions.has(s.id)) continue;
-    check(await sb.from("practice_sessions").upsert({ user_id: user.id, ...sessionRow(s, madeAt) }, { onConflict: "user_id,id" }));
+    /* One the account won't take (a day before 2000, say) stays on this phone, and the rest still go: it used to stop
+       every sync after it, so nothing else reached the account (bug hunt, 2026-12-04). */
+    if (!sessionFits(s)) {
+      skipped++;
+      continue;
+    }
+    const answer = await sb.from("practice_sessions").upsert({ user_id: user.id, ...sessionRow(s, madeAt) }, { onConflict: "user_id,id" });
+    if (rowRefused(answer)) {
+      skipped++;
+      continue;
+    }
+    check(answer);
     /* Entries are updated in place, and only extra ones removed, so sending a session again unchanged changes nothing
        (a change after a session's window would cost it its XP). */
     const rows = entryRows(s).map((r) => ({ user_id: user.id, ...r }));
-    if (rows.length) check(await sb.from("practice_entries").upsert(rows, { onConflict: "user_id,session_id,position" }));
+    if (rows.length) {
+      const lines = await sb.from("practice_entries").upsert(rows, { onConflict: "user_id,session_id,position" });
+      if (rowRefused(lines)) {
+        skipped++;
+        continue;
+      }
+      check(lines);
+    }
     check(await sb.from("practice_entries").delete().eq("session_id", s.id).gte("position", rows.length));
     out.up++;
   }
@@ -230,6 +310,7 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
   const arriving = incoming.filter((x) => !freshIds.has(x.id) && !deletedSince.has(x.id));
   if (arriving.length || planCameDown) {
     const merged = cleanLog({ ...fresh, plan: planCameDown ? log.plan : fresh.plan, sessions: [...fresh.sessions, ...arriving] });
+    stillHere();
     localStorage.setItem(PRACTICE, JSON.stringify(merged));
     out.down += arriving.length + (planCameDown ? 1 : 0);
   }
@@ -242,8 +323,21 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
     /* A lasting id, the same on every device (the phone's own numbering starts at 1 on each phone). */
     if (!j.syncId) j.syncId = crypto.randomUUID();
     if (j.sentTo === user.id && !firstTime) continue;
-    check(await sb.from("jump_results").upsert({ user_id: user.id, ...jumpRow(j, madeAt) }, { onConflict: "user_id,id" }));
+    /* As with sessions: one the account won't take stays on this phone, and is tried again next time, without stopping
+       the rest (bug hunt, 2026-12-04). */
+    const row = jumpRow(j, madeAt);
+    if (!jumpFits(row)) {
+      skipped++;
+      continue;
+    }
+    const answer = await sb.from("jump_results").upsert({ user_id: user.id, ...row }, { onConflict: "user_id,id" });
+    if (rowRefused(answer)) {
+      skipped++;
+      continue;
+    }
+    check(answer);
     j.sentTo = user.id;
+    stillHere();
     /* Only updates a jump still on the phone: one deleted meanwhile stays deleted (jump/history.js). */
     await putJump(j);
     out.up++;
@@ -254,17 +348,21 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
   for (const part of chunks(missingJumps, 25)) {
     for (const r of check(await sb.from("jump_results").select("*").in("id", part))) {
       if (deletedNow("jumps").has(String(r.id))) continue;
+      stillHere();
       await saveJump({ ...jumpFromRow(r), sentTo: user.id }, null);
       out.down++;
     }
   }
 
+  stillHere();
   try {
     localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString(), from: startedAt }));
   } catch {}
   /* What was waiting when this began is in the account now; anything changed since stays waiting. */
   const refused = sent.sessions.length < gone.sessions.size || sent.jumps.length < gone.jumps.size || (planCleared && !sent.plan);
   settle({ sent, startedAt, user: user.id, refused });
+  /* How many the account wouldn't take, kept on this phone (only when there were some). */
+  if (skipped) out.skipped = skipped;
   return out;
 }
 

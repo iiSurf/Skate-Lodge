@@ -367,11 +367,30 @@ begin
 end;
 $$;
 
+-- ---------- AC-12: the download holds the reports this skater sent, and only theirs ----------
+select pg_temp.act_as(pg_temp.u('12'));
+do $$
+declare r jsonb := public.my_reports();
+begin
+  if jsonb_array_length(r -> 'accounts') <> 1 or r -> 'accounts' -> 0 ->> 'username' <> 'hu_three' or r -> 'accounts' -> 0 ->> 'reason' <> 'unkind' then
+    raise exception 'TEST FAILED: the download doesn''t hold the account this skater reported: %', r;
+  end if;
+  if jsonb_typeof(r -> 'schedule_changes') <> 'array' then raise exception 'TEST FAILED: no list of schedule changes marked wrong'; end if;
+end;
+$$;
+select pg_temp.act_as(pg_temp.u('01'));
+do $$
+begin
+  if jsonb_array_length(public.my_reports() -> 'accounts') <> 0 then raise exception 'TEST FAILED: the download holds someone else''s reports'; end if;
+end;
+$$;
+
 reset role;
 do $$
 begin
   if exists (select 1 from public.tables_without_rules()) then raise exception 'TEST FAILED: a table has no rules'; end if;
-  if has_function_privilege('authenticated', 'public.homework_met(uuid,text)', 'execute') or has_function_privilege('anon', 'public.is_jump_skill(text)', 'execute') then
+  if has_function_privilege('authenticated', 'public.homework_met(uuid,text)', 'execute') or has_function_privilege('anon', 'public.is_jump_skill(text)', 'execute')
+     or has_function_privilege('anon', 'public.my_reports()', 'execute') then
     raise exception 'TEST FAILED: a helper is open to callers';
   end if;
 end;

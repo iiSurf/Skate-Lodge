@@ -9,7 +9,7 @@ import { createStatus } from "./jump/status.js";
 import { drawSkeleton, bodyFrame, steadyTorso, placeGhost } from "./jump/draw.js";
 import { getClip } from "./jump/history.js";
 import { celebrate } from "./celebrate/celebrate.js";
-import { buildUp, stampsFor, sinceLine, skillForJump } from "./celebrate/stamps.js";
+import { buildUp, stampsFor, sinceLine, skillForJump, localDay } from "./celebrate/stamps.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
@@ -18,7 +18,7 @@ import { bestOfEach } from "./jump/best.js";
 const $ = (id) => document.getElementById(id);
 const video = $("video");
 const status = createStatus();
-const state = { openId: 0, file: null, url: null, fps: 60, rough: false, from: 0, to: 0, data: null, result: null, at: 0, bones: true, speed: 0.25, playing: false, stop: null };
+const state = { openId: 0, file: null, url: null, fps: 60, measuredFps: null, rough: false, from: 0, to: 0, data: null, result: null, at: 0, bones: true, speed: 0.25, playing: false, stop: null, tracking: null, saving: false, savedId: null };
 
 const show = (id, on = true) => ($(id).hidden = !on);
 const el = (tag, cls, text) => {
@@ -110,7 +110,7 @@ $("file").addEventListener("change", () => {
 
 async function openClip(file) {
   reset();
-  const id = ++state.openId, stale = () => id !== state.openId;
+  const id = state.openId, stale = () => id !== state.openId;
   state.file = file;
   $("clip-facts").textContent = "";
   $("clip-facts").className = "result";
@@ -121,7 +121,7 @@ async function openClip(file) {
   /* When it was filmed: the clip's own header, else the file's date. A time within a few minutes of now is the moment the
      phone copied the clip for the page (iPhones do this), not when it was filmed, so it counts as unknown. */
   const filmed = timing?.created || (file.lastModified ? new Date(file.lastModified) : null);
-  state.filmedKnown = !!filmed && Date.now() - filmed.getTime() > 10 * 60 * 1000;
+  state.filmedKnown = !!filmed && Date.now() - filmed.getTime() > 10 * 60 * 1000 && filmedOk(filmed);
   state.filmed = state.filmedKnown ? filmed : new Date();
   status.say("Opening your clip on this phone. Nothing is uploaded.");
   state.url = URL.createObjectURL(file);
@@ -150,6 +150,9 @@ async function openClip(file) {
   }
   status.finish();
   const verdict = frameRateVerdict(fps);
+  /* An unknown or very low rate is still stepped through as 60 frames a second, but only the rate measured (or none) is
+     shown and saved, never 60 as if it had been measured (bug hunt, 2026-12-04). */
+  state.measuredFps = fps || null;
   state.fps = fps && fps > 20 ? fps : 60;
   state.rough = verdict.rough;
   $("clip-facts").textContent = `${verdict.text} ${video.duration.toFixed(1)} seconds long.`;
@@ -158,6 +161,9 @@ async function openClip(file) {
     $("rate-text").textContent = verdict.text;
     const answer = await new Promise((resolve) => {
       $("rate-dialog").onclose = () => resolve($("rate-dialog").returnValue);
+      /* Closed without a button (Esc, or a back swipe), the pop-up keeps its last answer, which may be "Use it anyway"
+         from the clip before (bug hunt, 2026-12-04). */
+      $("rate-dialog").returnValue = "";
       $("rate-dialog").showModal();
     });
     if (answer !== "use") {
@@ -171,9 +177,14 @@ async function openClip(file) {
 }
 
 function reset() {
+  /* Whatever was still running for the last clip (opening it, finding people, tracking) sees that the clip changed and
+     ends quietly, so it can't open step 3 for the new clip at the old clip's time (bug hunt, 2026-12-04). */
+  state.openId++;
   state.stop?.abort();
+  pause();
   if (state.url) URL.revokeObjectURL(state.url);
-  Object.assign(state, { file: null, url: null, data: null, result: null, playing: false });
+  Object.assign(state, { file: null, url: null, data: null, result: null, from: 0, to: 0, tracking: null, savedId: null });
+  found = [];
   for (const id of ["step-find", "step-who", "step-replay", "step-result", "step-save"]) show(id, false);
   $("save-msg").textContent = "";
 }
@@ -215,8 +226,14 @@ $("find-go").addEventListener("click", async () => {
 
 /* ---------- 3. tap yourself ---------- */
 
-let found = [];
+/* The people found in step 3. Kept after tracking, so the skater can scroll back and tap someone else (bug hunt,
+   2026-12-04), and emptied by a new search or a new clip. */
+let found = [], whoRun = 0;
 async function startWho() {
+  /* Only the latest search speaks: a new clip, or a second search (a double tap, "Try again"), quiets this one. */
+  const id = state.openId, run = ++whoRun, stale = () => id !== state.openId || run !== whoRun;
+  pause();
+  found = [];
   show("step-who");
   $("step-who").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const canvas = $("who-canvas");
@@ -225,15 +242,21 @@ async function startWho() {
   status.start("Getting body tracking ready…", { slowAfterMs: 45000, retry: startWho, cancel: chooseAnother });
   try {
     const tracker = await import("./jump/tracker.js");
+    if (stale()) return;
     await tracker.loadTracker({
       onProgress: (done, total) => {
+        if (stale()) return;
         status.say(done < total ? "Downloading body tracking. Only the first time: your phone keeps it." : "Starting body tracking…");
         status.progress(done, total, "MB");
       },
     });
+    if (stale()) return;
     status.say("Looking for people in the picture…");
-    found = await tracker.findPeople(video, (state.from + 0.5) / state.fps);
+    const people = await tracker.findPeople(video, (state.from + 0.5) / state.fps);
+    if (stale()) return;
+    found = people;
   } catch (err) {
+    if (stale()) return;
     status.fail("Body tracking couldn't start: " + err.message);
     $("who-note").textContent = "Body tracking couldn't start.";
     return;
@@ -252,48 +275,60 @@ async function startWho() {
 }
 
 $("who-canvas").addEventListener("click", async (e) => {
-  if (!found.length) return;
+  if (!found.length || state.tracking) return;
   const r = e.currentTarget.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   const { nearest, hipCentre } = await import("./jump/tracker.js");
   const pick = nearest(found, x, y);
-  if (!pick) return;
-  found = [];
+  if (!pick || state.tracking) return; // one tracking at a time: a double tap starts it once
   await runTracking(hipCentre(pick.person.p));
 });
 
 /* ---------- 4. track ---------- */
 
 async function runTracking(target) {
+  const id = state.openId, stale = () => id !== state.openId, stop = new AbortController();
+  state.stop = state.tracking = stop;
+  pause(); // the tracker steps through the clip itself: a replay left playing would fight it (bug hunt, 2026-12-04)
   show("step-replay", false);
   show("step-result", false);
   show("step-save", false);
-  state.stop = new AbortController();
   const total = state.to - state.from, t0 = performance.now();
-  status.start("Tracking your body, frame by frame…", { slowAfterMs: Infinity, cancel: () => state.stop?.abort(), cancelLabel: "Stop", actionsNow: true });
+  status.start("Tracking your body, frame by frame…", { slowAfterMs: Infinity, cancel: () => stop.abort(), cancelLabel: "Stop", actionsNow: true });
   status.progress(0, total, "frames");
+  let data;
   try {
     const { track } = await import("./jump/tracker.js");
-    state.data = await track(video, {
-      fps: state.fps, from: state.from, to: state.to, target, signal: state.stop.signal,
+    data = await track(video, {
+      fps: state.fps, from: state.from, to: state.to, target, signal: stop.signal,
       onProgress: (done, all) => {
+        if (stale()) return;
         const left = Math.round((((performance.now() - t0) / done) * (all - done)) / 1000);
         status.say(`Tracking your body, frame by frame. About ${left} s left.`);
         status.progress(done, all, "frames");
       },
     });
   } catch (err) {
+    /* Stopped because a new clip was chosen: that clip has the page now, so this ends quietly (bug hunt, 2026-12-04). */
+    if (stale()) return;
     if (err.name === "AbortError") {
       status.finish();
       startWho(); // so the skater can tap again, or go back to step 2
-    } else status.fail("Tracking stopped: " + err.message);
+    } else status.fail("Tracking stopped: " + err.message, { retry: startWho, cancel: chooseAnother }); // not a Stop: a way on (bug hunt, 2026-12-04)
     return;
+  } finally {
+    if (state.tracking === stop) state.tracking = null;
   }
+  if (stale()) return;
+  state.data = data;
   status.finish();
   state.result = countJump(state.data.frames, state.data);
   showResult();
   startReplay();
   show("step-save");
+  /* One save for each tracking: a second tap on Save would keep the same jump twice (bug hunt, 2026-12-04). Deleting
+     that saved jump allows it again (unsaved below). */
+  unsaved();
   $("save-when").value = localStamp(state.filmed || new Date());
   $("save-when-note").hidden = !!state.filmedKnown;
   $("step-replay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -373,7 +408,9 @@ $("replay-play").addEventListener("click", async () => {
   video.playbackRate = state.speed;
   const onFrame = (_now, meta) => {
     if (!state.playing) return;
-    const i = Math.floor(meta.mediaTime * state.fps);
+    /* A frame's time can come a hair early (browsers keep it in whole microseconds), so it is rounded to the nearest
+       frame, not floored to the one before (bug hunt, 2026-12-04). */
+    const i = Math.round(meta.mediaTime * state.fps);
     if (i >= state.to - 1) {
       pause();
       showReplay(state.to - 1);
@@ -404,11 +441,14 @@ function showResult() {
   /* Say exactly what was and wasn't found: following the body, and finding the jump, are two different things. */
   let turnsNote;
   if (r && r.clear) turnsNote = "Likely, still being tested.";
+  /* No fast turning at all, only a long stretch that looked like the air (bug hunt, 2026-12-04). */
+  else if (r && r.seen === "long-air") turnsNote = "Rough: Jump Lab didn't see the fast turning of a jump. It counted the turns in more than a second that looked like the air, so this may be a spin or a glide.";
   else if (r) turnsNote = "Rough: Jump Lab saw the fast turning, but not clearly when you left the ice and landed. That happens when you're small in the picture or filmed from above.";
   else if (foundPct < 50) turnsNote = `Jump Lab could follow your body in only ${foundPct}% of these frames, so it couldn't look for the jump. Closer, with your whole body in the picture, helps.`;
   else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off.`;
   add("Turns", r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found", turnsNote);
-  add("Frame rate", `${Math.round(state.fps)} frames a second`, state.rough ? "Under 60, so these numbers are rough." : "");
+  const rate = state.measuredFps;
+  add("Frame rate", rate ? `${Math.round(rate)} frames a second` : "couldn't be measured on this phone", state.rough ? (rate ? "Under 60, so these numbers are rough." : "So these numbers are rough.") : "");
   add("Body found", `in ${foundPct}% of frames`);
   if (share != null) add("Your size in the picture", `${Math.round(share * 100)}% of its height`, share < 0.25 ? "Small, so the numbers are rougher. Filming closer helps: aim for at least a quarter of the picture's height." : "");
   add("Tracking speed", `${d.msPerFrame} ms a frame on this phone`);
@@ -432,26 +472,34 @@ const triedTurns = (jump, level) => (jump === "waltz" ? 0.5 : level + (jump === 
 
 $("save-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (state.saving || state.savedId != null) return;
   const jump = $("save-jump").value, level = +$("save-level").value;
   if (!jump) return ($("save-msg").textContent = "Choose which jump it was.");
   if (!outcome) return ($("save-msg").textContent = "Choose how it went.");
+  const typed = $("save-when").value, whenTyped = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(typed);
+  if (whenTyped && !filmedOk(new Date(typed))) return ($("save-msg").textContent = "Check the date under When: Jump Lab takes dates from 2000 to 2099.");
   const r = state.result, d = state.data;
   const record = {
     savedAt: new Date().toISOString(), syncId: crypto.randomUUID(),
     jump, level, tried: triedTurns(jump, level), outcome,
     note: $("save-note").value.trim().slice(0, 200),
-    when: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test($("save-when").value) ? $("save-when").value : localStamp(new Date()),
+    when: whenTyped ? typed : localStamp(new Date()),
     rink: chosenPlace($("save-rink"), $("save-rink-other")),
     measured: {
-      fps: Math.round(state.fps * 100) / 100, rough: state.rough,
+      fps: state.measuredFps ? Math.round(state.measuredFps * 100) / 100 : null, rough: state.rough,
       turnsLow: r ? r.low : null, turnsHigh: r ? r.high : null, turns: r ? Math.round(r.turns * 100) / 100 : null, clear: r ? r.clear : null,
       share: skaterShare(d.frames, d), msPerFrame: d.msPerFrame,
     },
     points: { w: d.w, h: d.h, fps: d.fps, from: d.from, frames: d.frames.map((f) => f.p) },
   };
-  const firstLanded = outcome === "landed" && !historyCache.some((j) => j.jump === jump && j.level === level && j.outcome === "landed");
+  /* A first pays once, whichever comes first: not again when the practice log already has it landed, nor for "Another
+     jump", which is many jumps (bug hunt, 2026-12-04). */
+  const firstLanded = outcome === "landed" && jump !== "other" && !historyCache.some((j) => j.jump === jump && j.level === level && j.outcome === "landed") && !landedInPractice(jump, level);
+  state.saving = true;
+  $("save-go").disabled = true;
   try {
     const id = await saveJump(record, $("save-clip").checked ? state.file : null);
+    state.savedId = id;
     keepStorage();
     const sent = syncSoon({ onChanged: renderHistory });
     const kept = $("save-clip").checked;
@@ -465,15 +513,28 @@ $("save-form").addEventListener("submit", async (e) => {
     if (firstLanded) await celebrateJump({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
   } catch (err) {
     $("save-msg").textContent = "It couldn't be saved: " + err.message;
+  } finally {
+    state.saving = false;
+    $("save-go").disabled = state.savedId != null;
   }
 });
 
+/* The jump just tracked may be saved (again): after a new tracking, or once its saved copy is deleted. */
+function unsaved() {
+  state.savedId = null;
+  $("save-go").disabled = false;
+}
+
 /* ---------- the ghost: your best of each jump ---------- */
 
-const nameOf = (j) => (j.jump === "waltz" ? JUMPS.waltz : `${LEVELS[j.level]} ${JUMPS[j.jump].toLowerCase()}`);
+/* "Another jump" is named as "Other double jump", not "Double another jump" (bug hunt, 2026-12-04). */
+const nameOf = (j) => (j.jump === "waltz" ? JUMPS.waltz : j.jump === "other" ? `Other ${LEVELS[j.level].toLowerCase()} jump` : `${LEVELS[j.level]} ${JUMPS[j.jump].toLowerCase()}`);
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 let historyCache = [];
+const GHOST_NOTE = "Lay one of your saved jumps over this one, in gold, lined up at takeoff.";
+/* Fills the Ghost menu. Returns true when the ghost being drawn is no longer offered (it was deleted, or a newer best
+   took its place) and so was dropped too, not left on screen under a menu saying "None" (bug hunt, 2026-12-04). */
 function fillGhosts() {
   const pick = $("ghost-pick"), keep = pick.value;
   pick.replaceChildren(el("option", null, "None"));
@@ -483,8 +544,13 @@ function fillGhosts() {
     o.value = String(j.id);
     pick.append(o);
   }
-  pick.value = [...pick.options].some((o) => o.value === keep) ? keep : "";
+  const still = [...pick.options].some((o) => o.value === keep);
+  pick.value = still ? keep : "";
   pick.disabled = pick.options.length < 2;
+  if (still || !state.ghost) return false;
+  state.ghost = null;
+  $("ghost-note").textContent = GHOST_NOTE;
+  return true;
 }
 
 $("ghost-pick").addEventListener("change", () => {
@@ -495,7 +561,7 @@ $("ghost-pick").addEventListener("change", () => {
     const r = countJump(frames, pts);
     state.ghost = { w: pts.w, h: pts.h, fps: pts.fps, frames: pts.frames, airFrom: r ? r.from - pts.from : 0, torso: steadyTorso(pts.frames, pts.w, pts.h) };
     $("ghost-note").textContent = `Gold: your best ${nameOf(j).toLowerCase()}, lined up at takeoff and sized to you.${r ? "" : " Its takeoff wasn't found, so it starts at its first frame."}`;
-  } else $("ghost-note").textContent = "Lay one of your saved jumps over this one, in gold, lined up at takeoff.";
+  } else $("ghost-note").textContent = GHOST_NOTE;
   if (state.data) paintReplay(state.at);
 });
 
@@ -516,6 +582,25 @@ function practiceSessions() {
   } catch {
     return [];
   }
+}
+
+/* The account keeps filming times from 2000 to 2100 and refuses any other, which would stop every sync (bug hunt,
+   2026-12-04). */
+const filmedOk = (d) => d instanceof Date && d.getTime() >= Date.UTC(2000, 0, 1) && d.getTime() <= Date.UTC(2100, 0, 1);
+
+/* Whether the practice log has this jump landed (only singles and the waltz jump are in its lists), on any day or only on
+   days before `beforeDay` ("YYYY-MM-DD"). */
+function landedInPractice(jump, level, beforeDay = null, sessions = practiceSessions()) {
+  const skill = skillForJump(jump, level);
+  return !!skill && sessions.some((s) => (!beforeDay || s.date < beforeDay) && s.entries.some((e) => e.skillId === skill && e.tries && e.tries.landed > 0));
+}
+
+/* Whether a saved landed jump is the first of its kind and level: none landed earlier in Jump Lab, nor on an earlier
+   day in the practice log. Its milestone card says "First landed"; a later one's says "Landed" (bug hunt, 2026-12-04). */
+function firstLandedOf(j, jumps, sessions) {
+  const at = (x) => Date.parse(x.when || x.savedAt) || Date.parse(x.savedAt) || 0;
+  const earlier = jumps.some((x) => x !== j && x.jump === j.jump && x.level === j.level && x.outcome === "landed" && (at(x) < at(j) || (at(x) === at(j) && x.savedAt < j.savedAt)));
+  return !earlier && !landedInPractice(j.jump, j.level, localDay(j.when || j.savedAt), sessions);
 }
 
 /* A picture of the clip at frame `abs`: the clip just tracked, or one kept on the phone. */
@@ -551,7 +636,7 @@ async function framePicture(j, abs, liveClip) {
 }
 
 /* The celebration for a landed jump: its card, with when, where, the stamps and what built up to it. */
-async function celebrateJump(j, { liveClip = false, heading } = {}) {
+async function celebrateJump(j, { liveClip = false, heading, first = true } = {}) {
   const pts = j.points, frames = pts.frames, all = frames.map((p, k) => ({ i: pts.from + k, p }));
   const r = countJump(all, pts);
   let peak = r ? Math.round((r.from + r.to) / 2) - pts.from : Math.floor(frames.length / 2);
@@ -562,9 +647,11 @@ async function celebrateJump(j, { liveClip = false, heading } = {}) {
   const agrees = m.turnsLow != null && m.turnsLow <= j.tried && j.tried <= m.turnsHigh && m.clear !== false && !m.rough;
   await celebrate({
     heading: heading || `First landed ${nameOf(j).toLowerCase()}!`,
-    name: `skate-lodge-${j.jump}-first-landed`,
+    name: `skate-lodge-${j.jump}-${first ? "first-" : ""}landed`,
     card: {
-      label: "FIRST LANDED",
+      /* Every landed jump can make its card again (the plan of 2026-11-26); only the first says "First landed" (bug
+         hunt, 2026-12-04). */
+      label: first ? "FIRST LANDED" : "LANDED",
       title: cap(nameOf(j)),
       when: whenText(when),
       rink: j.rink?.name || null,
@@ -588,9 +675,10 @@ async function renderHistory() {
     return;
   }
   historyCache = jumps;
-  if (state.data) fillGhosts();
+  if (state.data && fillGhosts() && !$("step-replay").hidden) paintReplay(state.at);
   show("history-clear", jumps.length > 0);
   if (!jumps.length) return box.replaceChildren(el("p", "note", "Nothing saved yet."));
+  const sessions = practiceSessions();
   box.replaceChildren(...jumps.map((j) => {
     const item = el("article", "jumprow");
     item.append(el("h3", null, cap(nameOf(j))));
@@ -600,23 +688,31 @@ async function renderHistory() {
     item.append(el("p", "note", m.turnsLow != null ? `Jump Lab counted between ${turnsText(m.turnsLow)} and ${turnsText(m.turnsHigh)} turns${m.rough || m.clear === false ? " (rough)" : ""}. Tried: ${turnsText(j.tried)}.` : "Jump Lab found no jump in this clip."));
     if (j.note) item.append(el("p", null, j.note));
     const acts = el("div", "acts");
-    if (j.outcome === "landed" && j.points?.frames?.some(Boolean)) {
+    /* "Another jump" is many jumps, so it has no card (bug hunt, 2026-12-04). */
+    if (j.outcome === "landed" && j.jump !== "other" && j.points?.frames?.some(Boolean)) {
+      const first = firstLandedOf(j, jumps, sessions);
       const card = el("button", "btn btn--plain btn--small", "Milestone card");
       card.type = "button";
-      card.addEventListener("click", () => celebrateJump(j, { heading: "Your milestone" }));
+      card.addEventListener("click", () => celebrateJump(j, { heading: "Your milestone", first }));
       acts.append(card);
     }
     const del = el("button", "btn btn--plain btn--small", "Delete");
     del.type = "button";
-    del.addEventListener("click", async () => {
-      await deleteJump(j.id);
-      forgetJump(j.syncId);
-      renderHistory();
-    });
+    del.addEventListener("click", () => removeJump(j));
     acts.append(del);
     item.append(acts);
     return item;
   }));
+}
+
+/* Deletes a jump from this phone, and from the account at the next sync. The sync id is the one kept on the phone: a sync
+   may have given an older jump its id after this list was drawn, and without it the account would send the jump back
+   (bug hunt, 2026-12-04). */
+async function removeJump(listed) {
+  const j = (await deleteJump(listed.id)) || listed;
+  forgetJump(j.syncId);
+  if (listed.id === state.savedId) unsaved();
+  renderHistory();
 }
 
 $("history-clear").addEventListener("click", async () => {
@@ -624,8 +720,10 @@ $("history-clear").addEventListener("click", async () => {
   if (!confirm(account
     ? "Delete every Jump Lab result from this phone and from your account, and every clip on this phone? This can't be undone."
     : "Delete every jump and clip Jump Lab keeps on this phone? This can't be undone.")) return;
-  if (!(await deleteRemoteAll("jumps"))) return alert("Your account couldn't be reached, so nothing was deleted. Try again in a minute.");
-  await deleteAll();
+  /* The phone's jumps and clips go inside the same step as the account's, so a sync can't start in between and send them
+     back up (bug hunt, 2026-12-04). */
+  if (!(await deleteRemoteAll("jumps", deleteAll))) return alert("Your account couldn't be reached, so nothing was deleted. Try again in a minute.");
+  if (state.savedId != null) unsaved();
   try {
     localStorage.removeItem("skatelodge.lastRink.v1");
   } catch {}

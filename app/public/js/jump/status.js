@@ -22,24 +22,27 @@ export function createStatus() {
   }
   retryBtn.addEventListener("click", () => handlers.retry?.());
   cancelBtn.addEventListener("click", () => handlers.cancel?.());
+  function actions({ retry = null, cancel = null, retryLabel = "Try again", cancelLabel = "Choose another clip" }) {
+    handlers = { retry, cancel };
+    retryBtn.hidden = !retry;
+    cancelBtn.hidden = !cancel;
+    retryBtn.textContent = retryLabel;
+    cancelBtn.textContent = cancelLabel;
+  }
 
   return {
     /* message: what is happening, in plain words. retry/cancel: what the two buttons do if it is slow or fails. */
-    start(message, { slowAfterMs = 15000, retry = null, cancel = null, retryLabel = "Try again", cancelLabel = "Choose another clip", actionsNow = false } = {}) {
+    start(message, { slowAfterMs = 15000, actionsNow = false, ...buttons } = {}) {
       clearInterval(timer);
       started = performance.now();
       slowAfter = slowAfterMs;
-      handlers = { retry, cancel };
       known = null;
       text.textContent = message;
       bar.hidden = true;
       bar.removeAttribute("value");
       slow.hidden = !actionsNow;
       slowText.textContent = "";
-      retryBtn.hidden = !retry;
-      cancelBtn.hidden = !cancel;
-      retryBtn.textContent = retryLabel;
-      cancelBtn.textContent = cancelLabel;
+      actions(buttons);
       spinner.hidden = false;
       root.hidden = false;
       render();
@@ -61,8 +64,11 @@ export function createStatus() {
       clearInterval(timer);
       root.hidden = true;
     },
-    fail(message) {
+    /* buttons, if given, replace the ones from start(): a step whose only button was "Stop" needs a way on once it has
+       failed (bug hunt, 2026-12-04). */
+    fail(message, buttons = null) {
       clearInterval(timer);
+      if (buttons) actions(buttons);
       spinner.hidden = true;
       text.textContent = message;
       meta.textContent = "";

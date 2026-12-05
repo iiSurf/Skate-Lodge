@@ -187,8 +187,10 @@ function words(st) {
     lastStep = st;
     $("cue-h").textContent = st[1];
     $("cue").textContent = st[5];
+    // A step that only changes the foot or edge has no button of its own: the button of the step it belongs to stays lit
+    // (bug hunt, 2026-12-04).
     for (const b of $("steps").children) {
-      if (b.dataset.t === String(st[0])) {
+      if (b.dataset.t === String(st[7] ?? st[0])) {
         b.setAttribute("aria-current", "step");
         // A long sequence scrolls its step bar sideways: keep the current step in view without moving the page.
         const bar = $("steps");
@@ -200,7 +202,7 @@ function words(st) {
 }
 
 function controls() {
-  $("steps").replaceChildren(...card.steps.map((st) => {
+  $("steps").replaceChildren(...card.steps.filter((st) => st[7] == null).map((st) => {
     const b = el("button", null, st[1]);
     b.type = "button";
     b.dataset.t = String(st[0]);
@@ -247,7 +249,8 @@ function controls() {
 /* ---------- right and wrong ---------- */
 
 function mistakes() {
-  $("mistakes").replaceChildren(...card.mistakes.map(([title, text, good, bad]) => {
+  // Many cards have no right-and-wrong pictures: none is shown, and the drills still are (bug hunt, 2026-12-04).
+  $("mistakes").replaceChildren(...(card.mistakes || []).map(([title, text, good, bad]) => {
     const box = el("section", "card stack");
     const why = el("div", "sk-why");
     for (const [[label, change, view], cls, mark] of [[good, "sk-ok", "✓"], [bad, "sk-bad", "✕"]]) {
@@ -300,7 +303,9 @@ function rink() {
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
   const span = Math.max(5, Math.max(...xs) - Math.min(...xs) + 2.4, Math.max(...zs) - Math.min(...zs) + 1.2);
   const k = Math.min(w, h) / span;
-  const P = (a, b) => [w / 2 + (a - cx) * k, h / 2 - (b - cz) * k];
+  // Seen from above with the skater travelling up the page, +x (the skater's left, as in the 3-D skater) is on the
+  // left of the page. It was drawn on the right, a mirror image (bug hunt, 2026-12-04).
+  const P = (a, b) => [w / 2 - (a - cx) * k, h / 2 - (b - cz) * k];
   const COL = { out: "#2a7fc1", in: "#c8402f", flat: "#0e2347", air: "#51677f", pick: "#0e2347" };
   rinkReady = () => {
     x.fillStyle = "#eef5fb";
@@ -328,7 +333,9 @@ function rink() {
     x.setLineDash([]);
     x.font = "800 22px system-ui, sans-serif";
     x.fillStyle = "#0e2347";
-    for (const [t, a, b] of card.labels) { const [u, v] = P(a, b); x.fillText(t, Math.max(20, Math.min(u, w - 20 - x.measureText(t).width)), v); }
+    // Each label ends at its point, so it sits on the same side of the tracing as before the drawing was turned the
+    // right way round (bug hunt, 2026-12-04).
+    for (const [t, a, b] of card.labels) { const [u, v] = P(a, b), tw = x.measureText(t).width; x.fillText(t, Math.max(20, Math.min(u - tw, w - 20 - tw)), v); }
     // The dot: where the skater is now.
     const at = poseAt(now);
     const [u, v] = P(at.x, at.z);

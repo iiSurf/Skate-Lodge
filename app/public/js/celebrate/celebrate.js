@@ -118,11 +118,17 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
   chips.setAttribute("aria-label", "On your card");
   const photoNote = el("p", "cele-note", "Check that nobody else is in the picture before you share it.");
   photoNote.hidden = true;
+  /* While the video is being made, what goes on the card can't change: the video is made from the card as it was at
+     the tap, so a line left off then would still be on it (bug hunt, 2026-12-04). */
+  let making = false;
+  const chipButtons = [];
   const toggle = (key, label, on) => {
     const b = el("button", "cele-chip", label);
     b.type = "button";
     b.setAttribute("aria-pressed", String(on));
+    chipButtons.push(b);
     b.addEventListener("click", async () => {
+      if (making) return;
       shown[key] = !shown[key];
       b.setAttribute("aria-pressed", String(shown[key]));
       if (key === "photo") {
@@ -164,9 +170,10 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
     drawCard(pic, view(), t, frameFor(m, range, t));
     if (!still) raf = requestAnimationFrame(tick);
   };
+  /* Anything that changes the card throws away a video already made, and the button goes back to making one. */
   function refresh() {
     if (still) tick(0);
-    if (video && saveVid) {
+    if (saveVid) {
       video = null;
       saveVid.textContent = "Save the animation";
       saveVid.className = "btn btn--glass";
@@ -191,6 +198,8 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
       return;
     }
     saveVid.disabled = true;
+    making = true;
+    for (const b of chipButtons) b.disabled = true;
     msg.textContent = "Making the video. It takes a few seconds…";
     try {
       video = await recordAnimation(view(), m, range);
@@ -200,6 +209,8 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
     } catch (err) {
       msg.textContent = "The video couldn't be made on this phone: " + err.message;
     }
+    making = false;
+    for (const b of chipButtons) b.disabled = false;
     saveVid.disabled = false;
   });
 
@@ -211,10 +222,11 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
       resolve();
     };
     close.addEventListener("click", () => dialog.close());
-    /* The card is drawn at the screen's shape, so it fills the stage; it is sized again if the phone turns. */
+    /* The card is drawn at the screen's shape, so it fills the stage; it is sized again if the phone turns. refresh()
+       throws away a video made at the old shape and puts the button back to "Save the animation". This set video to
+       null before refresh(), so the button kept saying "Save the video" (bug hunt, 2026-12-04). */
     const onResize = () => {
       current.H = cardHeight(window.innerWidth, window.innerHeight);
-      video = null;
       refresh();
     };
     window.addEventListener("resize", onResize);

@@ -6,7 +6,7 @@
 
 import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
-import { syncNow, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
+import { syncNow, syncIdle, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
 import { autoSync } from "./account/auto.js";
 import { somethingWaiting } from "./account/waiting.js";
 import { CHANGED } from "./frame/cloud.js";
@@ -15,11 +15,12 @@ import { bornFrom, thirteen } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
+import { needWhy, showNeed } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "my-coaches"];
+const SCREENS = ["off", "out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "my-coaches"];
 
 /* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
 let recovering = false;
@@ -27,11 +28,20 @@ let signupsOpen = false;
 let setupFactor = null;
 let askedByTap = false; // the skater opened the move-in question with Sync now (askMoveIn)
 let drawing = Promise.resolve();
+/* The account on screen, and its profile: set for a paused account too, and cleared on signing out, so a paused account
+   deleting itself leaves its own "Not now" behind, never the last account's (bug hunt, 2026-12-04). */
+let me = null;
+
+/* Signed in on this phone, and the account can't be reached: the words other pages use (account/need.js), with Try
+   again, on the card that otherwise says accounts aren't switched on. The You page said that, or showed the username
+   form, to a skater signed in with no signal (bug hunt, 2026-12-04). */
+const away = () => showNeed("away", $("off"));
 
 const sb = await getClient();
 show("loading", false);
 if (!sb) {
-  show("off");
+  if (needWhy() === "away") away();
+  else show("off");
 } else {
   /* The library's advice: don't call it again from inside this callback; hand the work on instead. */
   sb.auth.onAuthStateChange((event) => {
@@ -39,6 +49,7 @@ if (!sb) {
     if (event === "SIGNED_OUT") {
       setupFactor = null;
       askedByTap = false;
+      me = null;
     }
     if (event !== "TOKEN_REFRESHED") setTimeout(render, 0);
     /* Signed in or out in this tab: the cloud beside You looks again (no storage event reaches the same tab). */
@@ -54,10 +65,14 @@ function render() {
 }
 
 async function draw() {
-  const { data } = await sb.auth.getSession();
+  const { data, error: sessionError } = await sb.auth.getSession();
   const user = data.session?.user;
   for (const id of SCREENS) show(id, false);
   if (!user) {
+    me = null;
+    /* The sign-in's access ran out and couldn't be renewed for want of signal: the library keeps the sign-in and
+       answers with an error, which isn't "signed out". */
+    if (sessionError && needWhy({ failed: true }) === "away") return away();
     recovering = false;
     /* A link from our email opened in a different browser from the one that asked for it: its code only works there. */
     const url = new URL(location.href);
@@ -70,19 +85,24 @@ async function draw() {
     return show("out");
   }
   /* aal1: the password only. aal2: the password and the code. Nothing in the account opens before aal2. */
-  const { data: level } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  const { data: level, error: levelError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (levelError && needWhy({ failed: true }) === "away") return away();
   if (level?.currentLevel !== "aal2") return level?.nextLevel === "aal2" ? askCode() : startSetup();
   if (recovering) {
     show("reset");
     return $("reset-password").focus();
   }
-  const { data: profile } = await sb.from("profiles").select("username, age_band, closed_at").eq("id", user.id).maybeSingle();
+  /* A profile that couldn't be fetched isn't a missing one: the page came back on screen with no signal and showed
+     "Choose your username" to a skater who has one (bug hunt, 2026-12-04). */
+  const { data: profile, error: profileError } = await sb.from("profiles").select("username, age_band, closed_at").eq("id", user.id).maybeSingle();
+  if (profileError) return away();
   if (!profile) {
     show("profile");
     return $("pf-name").focus();
   }
   /* Paused by the owner after a report: nothing in the account opens, but signing out and deleting still work. */
   if (profile.closed_at) {
+    me = { user, profile };
     show("paused");
     $("download").hidden = true;
     return show("leave");
@@ -149,7 +169,7 @@ $("forgot").addEventListener("click", async () => {
   const email = $("in-email").value.trim();
   if (!email) return say("in-msg", "Type your email above first.");
   await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account` });
-  say("in-msg", "If that email has an account, a link to set a new password is on its way. You'll need your 6-digit code too.");
+  say("in-msg", "If that email has an account, a link to set a new password is on its way. Open it in this browser, on this phone. You'll need your 6-digit code too.");
 });
 
 /* ---------- two-step sign-in ---------- */
@@ -305,7 +325,6 @@ $("form-reset").addEventListener("submit", async (e) => {
 
 /* ---------- signed in ---------- */
 
-let me = null;
 async function signedIn(user, profile) {
   me = { user, profile };
   /* A friend code or a club invite scanned before signing in waits in this tab: finish it on its own page. The club's
@@ -417,7 +436,9 @@ $("change-password").addEventListener("click", async () => {
   const { data } = await sb.auth.getUser();
   if (!data.user?.email) return;
   await sb.auth.resetPasswordForEmail(data.user.email, { redirectTo: `${location.origin}/account` });
-  say("leave-msg", "A link to set a new password is on its way to your email. Open it on any device; you'll need your code too.");
+  /* The link works only in the browser that asked for it (PKCE, account/client.js): it used to say "on any device" (bug
+     hunt, 2026-12-04). */
+  say("leave-msg", "A link to set a new password is on its way to your email. Open it in this browser, on this phone; you'll need your code too.");
 });
 
 $("form-invite").addEventListener("submit", async (e) => {
@@ -453,6 +474,9 @@ $("signout-clear").addEventListener("click", async () => {
       return !somethingWaiting();
     },
     signOut: async () => {
+      /* A sync already running (this page starts one each time it draws) finishes first: it used to write the
+         account's log and jumps back onto the phone after it said "cleared" (bug hunt, 2026-12-04). */
+      await syncIdle();
       await turnOff().catch(() => {});
       await sb.auth.signOut({ scope: "local" });
     },
@@ -471,11 +495,33 @@ $("signout-clear").addEventListener("click", async () => {
   say(result.signedOut ? "in-msg" : "leave-msg", clearWords(result));
 });
 
-$("download").addEventListener("click", async () => {
-  const tables = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read"];
+/* Everything kept in the account, as one file (privacy.html, "Taking it with you"): the tables the account may read, and
+   what is read only through the database's own functions: friends and requests, clubs, coaching (coaches, what each
+   may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
+   with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
+   tables only (bug hunt, 2026-12-04). */
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read"];
+const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"]];
+
+async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
+  for (const t of DOWNLOAD_TABLES) all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  for (const [key, name] of DOWNLOAD_CALLS) {
+    const { data, error } = await sb.rpc(name, name === "my_ice" ? { p_from: today, p_to: today } : {});
+    if (error) throw new Error(error.message);
+    /* my_ice answers for the Ice page, with other skaters' counts and suggestions: only this skater's own part. */
+    all[key] = name === "my_ice"
+      ? { count_me: data?.count_me ?? null, picks: data?.picks ?? [], my_changes_waiting: (data?.waiting || []).filter((c) => c.mine) }
+      : data;
+  }
+  return all;
+}
+
+$("download").addEventListener("click", async () => {
+  let all;
   try {
-    for (const t of tables) all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+    all = await download();
   } catch {
     return say("leave-msg", "The download couldn't be made right now. Try again in a minute.");
   }

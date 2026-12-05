@@ -15,6 +15,31 @@ const circles = (cx, cz, r, turns, n = 40) =>
 const C = (cx, cz, r, a, side = "l", back = false) => [
   side === "l" ? cx - r * Math.cos(a) : cx + r * Math.cos(a), cz + r * Math.sin(a), (side === "l" ? a : -a) + (back ? π : 0)];
 
+/* What move i stands on, named the way the cards name it: its foot, the way it travels (forward or back, from its facing
+   and the way it came) and its edge, a toe pick or a push. Where an earlier step of the card stood the same way, that
+   step's own words are used. */
+const poseName = (p) => (typeof p === "string" ? p : p.from || "");
+function edgeName(moves, i, reuse = true) {
+  const [p, , , f, o = {}] = moves[i];
+  const [a, b] = i > 0 ? [moves[i - 1], moves[i]] : [moves[i], moves[i + 1] || moves[i]];
+  const d = (b[1] - a[1]) * Math.sin(f) + (b[2] - a[2]) * Math.cos(f);
+  const way = Math.abs(d) < 1e-6 ? "" : d > 0 ? "forward " : "back ";
+  const edge = o.e === "out" ? "outside" : "inside";
+  const named = !o.ft ? "In the air"
+    : o.ft === "lr" ? (o.e ? `Both feet, ${edge} edges` : "Both blades flat")
+    : o.pick ? `${FOOT[o.ft]} toe pick`
+    : /push/i.test(poseName(p)) && o.e === "in" ? `Pushing from the ${FOOT[o.ft].toLowerCase()} inside edge`
+    : /xoverPush/.test(poseName(p)) && o.e === "out" ? `${FOOT[o.ft]} outside edge, pushing under`
+    : !o.e ? `${FOOT[o.ft]} blade flat`
+    : `${FOOT[o.ft]} ${way}${edge} edge`;
+  if (!reuse) return named;
+  for (let j = i - 1; j >= 0; j--) {
+    const [pj, , , , oj = {}] = moves[j];
+    if (oj.s && poseName(pj) === poseName(p) && (oj.e || null) === (o.e || null) && (oj.ft || null) === (o.ft || null) && edgeName(moves, j, false) === named) return oj.s[1];
+  }
+  return named;
+}
+
 /* A card from moves: [pose, x, z, facing, { h: height, l: lean (+ to the skater's left), e: edge, ft: foot, k: kind of
    tracing from here to the next move (default: the edge, else flat), pick: [x, z] toe pick mark, ring: [r, turns] spin
    circles from here, s: [title, what's named at the top, cue, callout] starts a step }]. */
@@ -23,10 +48,18 @@ function chain(name, moves, more = {}) {
   const T = more.times || moves.map((_, i) => i / (n - 1));
   const keys = moves.map(([p, x, z, f, o = {}], i) => [T[i], p, x, z, f, o.h || 0, o.l || 0]);
   const steps = [], path = [], labels = [];
+  let showing = null;
   moves.forEach(([, x, z, , o = {}], i) => {
     if (o.s) {
       steps.push([i === 0 ? 0 : Math.max(0, T[i] - 0.01), o.s[0], o.e || null, o.ft || null, o.s[1], o.s[2], o.s[3]]);
       labels.push([o.s[0], x + 0.35, z]);
+      showing = steps[steps.length - 1];
+    } else if (showing && ((o.e || null) !== showing[2] || (o.ft || null) !== showing[3])) {
+      // A move that changes the foot or edge within a step: the lit blade and the words at the top follow the skater,
+      // while the step's title, cue and button stay. Its 8th item is the time of the step it belongs to. They used to
+      // stay on the step's first foot (bug hunt, 2026-12-04).
+      steps.push([Math.max(0, T[i] - 0.01), showing[1], o.e || null, o.ft || null, edgeName(moves, i), showing[5], showing[6], showing[7] ?? showing[0]]);
+      showing = steps[steps.length - 1];
     }
     if (o.pick) path.push(["pick", [o.pick]]);
     if (i === n - 1) return;
@@ -56,7 +89,9 @@ function jumpMoves(o) {
   m.push([o.takeoff || (o.pick ? "vault" : "takeoff"), 0, -0.25, f0 + 0.3 * Math.sign(R || 1), { h: 0.08, k: "air", e: o.pick ? null : o.e, ft: o.pick ? null : o.ft, s: o.pick ? null : o.upS }]);
   m.push([o.air || "airIn", 0, 0.15, f0 + R * 0.5, { h: o.h || 0.42, k: "air", s: o.airS || ["In the air", "In the air", o.airCue || "Arms in, legs crossed, tall and tight.", "Tight"] }]);
   m.push([o.air || "airIn", 0, 0.5, f0 + R - 0.4 * Math.sign(R || 1) * (R ? 1 : 0), { h: (o.h || 0.42) * 0.6, k: "air" }]);
-  m.push([o.land || "land", 0, 0.82, f0 + R, { e: o.landE === undefined ? "out" : o.landE, ft: o.landFt || "r", s: o.landS || ["Land", "Right back outside edge", "Land on the right back outside edge, knee bent, left leg back, arms out.", "Knee bent"] }]);
+  // `touch`: the pose the landing touches down in, when it lands on a toe pick before stepping onto `land` (bug hunt,
+  // 2026-12-04: these landings were drawn already on the other foot).
+  m.push([o.touch || o.land || "land", 0, 0.82, f0 + R, { e: o.landE === undefined ? "out" : o.landE, ft: o.landFt || "r", s: o.landS || ["Land", "Right back outside edge", "Land on the right back outside edge, knee bent, left leg back, arms out.", "Knee bent"] }]);
   m.push([o.land || "land", 0, 1.9, f0 + R, { e: o.landE === undefined ? "out" : o.landE, ft: o.landFt || "r" }]);
   const T = o.pick ? [0, 0.14, 0.27, 0.38, 0.52, 0.66, 0.78, 1] : [0, 0.16, 0.36, 0.5, 0.66, 0.78, 1];
   return { m, T, turnFrom: T[o.pick ? 3 : 2] };
@@ -67,23 +102,26 @@ function jump(name, o) {
 }
 /* Two or more jumps in a row, each landing edge the next one's take-off; titles say which jump. */
 function combo(name, parts, more = {}) {
-  let moves = [], times = [], dz = 0, lastF = 0;
+  let moves = [], times = [], dz = 0, lastF = 0, landed = {};
   parts.forEach(([label, o], i) => {
     const { m, T } = jumpMoves(o);
-    // Each later jump starts from the last one's landing glide: drop its first move, and carry on along the line.
+    // Each later jump starts from the last one's landing glide: drop its first move, and carry on along the line, still
+    // on the landing's foot and edge (bug hunt, 2026-12-04).
     const df = i ? Math.round((lastF - m[0][3]) / TAU) * TAU : 0;
     const keep = i ? m.slice(1) : m, tt = (i ? T.slice(1) : T).map((t) => (i + t) / parts.length);
     if (i) dz += 1.9 + 1.2 + 0.4;
-    moves = moves.concat(keep.map(([p, x, z, f, op]) => [p, x, z + dz, f + df, { ...op, s: op.s ? [`${label}: ${op.s[0]}`, op.s[1], op.s[2], op.s[3]] : null }]));
+    moves = moves.concat(keep.map(([p, x, z, f, op], k) => [p, x, z + dz, f + df, { ...op, ...(i && !k ? { e: landed.e, ft: landed.ft } : {}), s: op.s ? [`${label}: ${op.s[0]}`, op.s[1], op.s[2], op.s[3]] : null }]));
     times = times.concat(tt);
     lastF = m[m.length - 1][3] + df;
+    landed = m[m.length - 1][4];
   });
   return chain(name, moves, { times, drills: more.drills, mistakes: more.mistakes });
 }
 
 /* ---------- spins ---------- */
 
-/* Enter on an edge, spin `rot` turns in a pose, exit on the right back outside edge (or as given). `pre` moves come first. */
+/* Enter on an edge, spin `rot` turns in a pose, exit on the right back outside edge (or as given). `pre` moves come first.
+   The exit pose stands on the right, the left leg back (`land`); it stood on the left before (bug hunt, 2026-12-04). */
 function spin(name, o) {
   const pre = o.pre || [];
   const start = pre.length ? 0.32 : 0;
@@ -94,8 +132,8 @@ function spin(name, o) {
     [o.entry || "spinEntry", -0.2, -0.4, 1.4, { e: o.e || "out", ft: o.ft || "l", l: 0.15 }],
     [o.pose, 0, 0, f1, { e: o.spinE || "in", ft: o.spinFt || "l", ring: [0.06, Math.min(3, o.rot)], s: o.spinS }],
     [o.pose, 0, 0, f2, { e: o.spinE || "in", ft: o.spinFt || "l" }],
-    [o.exit || "backR~", 0.2, 0.6, f2 + 0.4, { e: "out", ft: "r", s: o.exitS || ["Exit", "Right back outside edge", "Step out onto the right back outside edge, left leg back, arms out.", "Check"] }],
-    [o.exit || "backR~", 0.4, 1.6, f2 + 0.4, { e: "out", ft: "r" }],
+    [o.exit || "land", 0.2, 0.6, f2 + 0.4, { e: "out", ft: "r", s: o.exitS || ["Exit", "Right back outside edge", "Step out onto the right back outside edge, left leg back, arms out.", "Check"] }],
+    [o.exit || "land", 0.4, 1.6, f2 + 0.4, { e: "out", ft: "r" }],
   ];
   const times = [...pre.map((_, i) => (i / pre.length) * start), ...[0, 0.18, 0.3, 0.86, 0.93, 1].map(sp)];
   return chain(name, [...pre, ...sm], { times, turns: "spin", turnFrom: sp(0.25), mistakes: o.mistakes, drills: o.drills });
@@ -194,11 +232,11 @@ export const MORE = {
   ], { drills: [["March on the floor in skates", "Knees soft", "off"], ["March at the boards", "Hand on the rail", "on"], ["March across the ice", "Then glide", "on"]] }),
 
   "basic-1.fwd-swizzles": chain("Forward swizzles", [
-    line("swizzleIn", -1.8, { ft: "lr", s: ["Heels together", "Both feet, inside edges", "Heels together, toes turned out, knees bent.", "Toes out"] }),
-    line("swizzleOut", -1.0, { ft: "lr", s: ["Out", "Both feet, inside edges", "Push both feet out and apart on their inside edges.", "Out"] }),
-    line("swizzleIn", -0.2, { ft: "lr", s: ["In", "Both feet, inside edges", "Pull the toes together and straighten up as the feet come in. Repeat.", "In"] }),
-    line("swizzleOut", 0.6, { ft: "lr" }),
-    line("swizzleIn", 1.4, { ft: "lr" }),
+    line("swizzleIn", -1.8, { e: "in", ft: "lr", k: "flat", s: ["Heels together", "Both feet, inside edges", "Heels together, toes turned out, knees bent.", "Toes out"] }),
+    line("swizzleOut", -1.0, { e: "in", ft: "lr", k: "flat", s: ["Out", "Both feet, inside edges", "Push both feet out and apart on their inside edges.", "Out"] }),
+    line("swizzleIn", -0.2, { e: "in", ft: "lr", k: "flat", s: ["In", "Both feet, inside edges", "Pull the toes together and straighten up as the feet come in. Repeat.", "In"] }),
+    line("swizzleOut", 0.6, { e: "in", ft: "lr", k: "flat" }),
+    line("swizzleIn", 1.4, { e: "in", ft: "lr", k: "flat" }),
   ], { drills: [["Lemon shapes on the floor", "In shoes, toes out then in", "off"], ["Swizzles at the boards", "Three in a row", "on"], ["Forward swizzles", "6 to 8 in a row", "on"]] }),
 
   "basic-1.bkwd-wiggles": chain("Backward wiggles", [
@@ -213,8 +251,8 @@ export const MORE = {
   "basic-1.snowplow-stop": chain("Snowplow stop", [
     line("twoFoot", -2.0, { ft: "lr", s: ["Glide", "Both blades flat", "Glide forward on both feet.", "Glide"] }),
     line("twoFoot", -0.6, { ft: "lr" }),
-    line("snowplow", 0.1, { ft: "lr", k: "flat", s: ["Push out", "Both feet, inside edges, scraping", "Bend the knees, turn the toes in and push the heels out, scraping the ice.", "Heels out"] }),
-    line("snowplow", 0.35, { ft: "lr", s: ["Stop", "Both feet, inside edges", "Keep pushing until you stop. Snow builds up in front of the blades.", "Stop"] }),
+    line("snowplow", 0.1, { e: "in", ft: "lr", k: "flat", s: ["Push out", "Both feet, inside edges, scraping", "Bend the knees, turn the toes in and push the heels out, scraping the ice.", "Heels out"] }),
+    line("snowplow", 0.35, { e: "in", ft: "lr", s: ["Stop", "Both feet, inside edges", "Keep pushing until you stop. Snow builds up in front of the blades.", "Stop"] }),
   ], { mistakes: [["Knees bent, toes in", "Bent knees and toes turned in let the blades scrape. Straight legs just glide on.",
     ["Knees bent, toes in", { from: "snowplow" }, "front"], ["Straight legs", { from: "snowplow", lshn: [0.1], rshn: [0.1], lth: [-0.05, -0.1, 0.15], rth: [-0.05, 0.1, -0.15], root: { y: -0.01 } }, "front"]]],
   drills: [["Scrape snow at the boards", "One foot, then the other", "on"], ["Snowplow stop, slow", "From a short glide", "on"], ["Snowplow stop", "From a longer glide", "on"]] }),
@@ -236,19 +274,19 @@ export const MORE = {
   ], { drills: [["Backward wiggles", "Six in a row", "on"], ["Backward glide", "As long as your height", "on"]] }),
 
   "basic-2.rocking-horse": chain("Rocking horse", [
-    line("swizzleOut", -0.6, { ft: "lr", s: ["Forward swizzle", "Both feet, inside edges", "One forward swizzle: out and in.", "Out, in"] }),
-    line("swizzleIn", 0.2, { ft: "lr" }),
-    lineB("bSwizzleOut", -0.4, { ft: "lr", s: ["Backward swizzle", "Both feet, inside edges", "Rock onto the front of the blades and do one backward swizzle: heels out and in.", "Rock back"] }),
-    line("swizzleIn", -0.9, { ft: "lr" }),
-    line("swizzleOut", -0.3, { ft: "lr", s: ["Again", "Both feet, inside edges", "Repeat: forward, then backward.", "Rock"] }),
-    line("swizzleIn", 0.4, { ft: "lr" }),
+    line("swizzleOut", -0.6, { e: "in", ft: "lr", k: "flat", s: ["Forward swizzle", "Both feet, inside edges", "One forward swizzle: out and in.", "Out, in"] }),
+    line("swizzleIn", 0.2, { e: "in", ft: "lr", k: "flat" }),
+    lineB("bSwizzleOut", -0.4, { e: "in", ft: "lr", k: "flat", s: ["Backward swizzle", "Both feet, inside edges", "Rock onto the front of the blades and do one backward swizzle: heels out and in.", "Rock back"] }),
+    line("swizzleIn", -0.9, { e: "in", ft: "lr", k: "flat" }),
+    line("swizzleOut", -0.3, { e: "in", ft: "lr", k: "flat", s: ["Again", "Both feet, inside edges", "Repeat: forward, then backward.", "Rock"] }),
+    line("swizzleIn", 0.4, { e: "in", ft: "lr", k: "flat" }),
   ], { drills: [["Rock on the floor", "Toes, then heels", "off"], ["Forward and backward swizzles", "Three each", "on"], ["Rocking horse", "Twice", "on"]] }),
 
   "basic-2.bkwd-swizzles": chain("Backward swizzles", [
-    lineB("swizzleIn~", -1.8, { ft: "lr", s: ["Toes together", "Both feet, inside edges", "Toes together, heels apart, knees bent, weight on the front of the blades.", "Toes in"] }),
-    lineB("bSwizzleOut", -1.0, { ft: "lr", s: ["Out", "Both feet, inside edges", "Push both heels out and apart.", "Heels out"] }),
+    lineB("swizzleIn~", -1.8, { e: "in", ft: "lr", k: "flat", s: ["Toes together", "Both feet, inside edges", "Toes together, heels apart, knees bent, weight on the front of the blades.", "Toes in"] }),
+    lineB("bSwizzleOut", -1.0, { e: "in", ft: "lr", k: "flat", s: ["Out", "Both feet, inside edges", "Push both heels out and apart.", "Heels out"] }),
     lineB("twoFoot", -0.2, { ft: "lr", s: ["In", "Both feet", "Pull the heels together and straighten up. Repeat.", "In"] }),
-    lineB("bSwizzleOut", 0.6, { ft: "lr" }),
+    lineB("bSwizzleOut", 0.6, { e: "in", ft: "lr", k: "flat" }),
     lineB("twoFoot", 1.4, { ft: "lr" }),
   ], { drills: [["Backward lemons on the floor", "Heels out, then in", "off"], ["Backward swizzles at the boards", "Three in a row", "on"], ["Backward swizzles", "6 to 8 in a row", "on"]] }),
 
@@ -260,11 +298,12 @@ export const MORE = {
     ["twoFoot", 0, 0, TAU, { ft: "lr" }],
   ], { drills: [["Jump turns on the floor", "Half a turn", "off"], ["Two-foot turns at the boards", "Hands on the rail", "on"], ["Two-foot turns", "Clockwise and counterclockwise", "on"]] }),
 
+  // The scraping right blade is on the ice; it was 6 cm above it (bug hunt, 2026-12-04).
   "basic-2.moving-snowplow-stop": chain("Moving snowplow stop", [
     line("twoFoot", -2.2, { ft: "lr", s: ["Glide", "Both blades flat", "Glide forward on both feet at a good speed.", "Glide"] }),
     line("glideL", -0.9, { ft: "l", s: ["Shift", "Left blade flat", "Weight onto the left foot, knee bent.", "Weight left"] }),
-    line({ from: "glideL", rth: [-0.3, 0.4, -0.18], rshn: [0.7], rft: [-0.3] }, 0.0, { e: "in", ft: "r", s: ["Scrape", "Right inside edge, scraping", "Turn the right toe in and push its heel out, scraping the ice until you stop. Or push both feet out.", "Heel out"] }),
-    line({ from: "glideL", rth: [-0.3, 0.4, -0.18], rshn: [0.7], rft: [-0.3] }, 0.35, { ft: "lr" }),
+    line({ from: "glideL", rth: [-0.1, 0.4, -0.18], rshn: [0.2], rft: [0] }, 0.0, { e: "in", ft: "r", s: ["Scrape", "Right inside edge, scraping", "Turn the right toe in and push its heel out, scraping the ice until you stop. Or push both feet out.", "Heel out"] }),
+    line({ from: "glideL", rth: [-0.1, 0.4, -0.18], rshn: [0.2], rft: [0] }, 0.35, { e: "in", ft: "r" }),
   ], { drills: [["Scrape with one foot at the boards", "Right and left", "on"], ["Snowplow stop from a glide", "Both feet", "on"], ["Moving snowplow stop", "One foot", "on"]] }),
 
   "basic-2.curves": chain("Curves", [
@@ -305,7 +344,7 @@ export const MORE = {
     lineB("twoFoot", -1.8, { ft: "lr", s: ["Glide back", "Both blades", "Glide backward on both feet.", "Glide"] }),
     lineB("twoFoot", -0.6, { ft: "lr" }),
     lineB("bSnowplow", 0.1, { e: "in", ft: "r", s: ["Toe out, heel in", "Right inside edge, scraping", "Bend the knees, turn the right toe out and press its heel into the ice until you stop.", "Heel down"] }),
-    lineB("bSnowplow", 0.35, { ft: "lr" }),
+    lineB("bSnowplow", 0.35, { e: "in", ft: "r" }),
   ], { drills: [["Backward glides", "Knees bent", "on"], ["Backward snowplow at the boards", "Right and left", "on"], ["Backward snowplow stop", "Right and left", "on"]] }),
 
   "basic-3.fwd-slalom": edges("Forward slalom", {
@@ -334,7 +373,8 @@ export const MORE = {
     for (let i = 0; i < 4; i++) {
       const a = -0.9 + i * 0.45;
       m.push(["backR", ...C(3, 0, 3, a, "l", true), { e: "out", ft: "r", l: -0.15, s: i === 0 ? ["Glide back", "Right back outside edge", "Clockwise, backward: glide on the right foot round the circle, looking in.", "Look in"] : null }]);
-      m.push([{ from: "backR", lth: [-0.3, 0.45, 0.28], lshn: [0.7], lft: [-0.3] }, ...C(3, 0, 3, a + 0.22, "l", true), { e: "in", ft: "l", l: -0.15, s: i === 0 ? ["Pump", "Left inside edge, pumping", "Press the left foot out and back in on its inside edge. The right never leaves the ice.", "Out and in"] : null }]);
+      // The pumping left blade is on the ice; it was 5 cm above it (bug hunt, 2026-12-04).
+      m.push([{ from: "backR", lth: [-0.3, 0.45, 0.2], lshn: [0.5], lft: [0] }, ...C(3, 0, 3, a + 0.22, "l", true), { e: "in", ft: "l", l: -0.15, s: i === 0 ? ["Pump", "Left inside edge, pumping", "Press the left foot out and back in on its inside edge. The right never leaves the ice.", "Out and in"] : null }]);
     }
     m.push(["backR", ...C(3, 0, 3, 0.9, "l", true), { e: "out", ft: "r", l: -0.1 }]);
     return chain("Backward half swizzle pumps", m, { drills: [["Forward pumps", "Both ways", "on"], ["Backward pumps at the boards", "Slowly", "on"], ["Backward pumps on a circle", "Both ways", "on"]] });

@@ -1,7 +1,7 @@
 /* The practice log page: tonight's plan before skating, the log after, the history, and the spreadsheet download. Everything
    is kept in this browser (localStorage) and cleaned every time it is read (practice/log.js). Nothing is sent anywhere. */
 
-import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, nextDraftDate, skillStats, landedPercent, totalTries, toCSV } from "./practice/log.js";
+import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, nextDraftDate, skillStats, landedPercent, totalTries, toCSV, MAX_SESSIONS, FIRST_DAY } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
@@ -42,10 +42,13 @@ function read(key) {
     return null;
   }
 }
+/* The log's text in storage as this page last read or wrote it, so a change made by another tab can be told apart. */
+let known = null;
 function load() {
   let raw = null;
   try {
     const text = localStorage.getItem(KEY);
+    known = text;
     if (text) raw = JSON.parse(text);
   } catch {
     /* A damaged store is kept aside, not lost, and the log starts fresh. */
@@ -58,7 +61,10 @@ function load() {
 let storageOk = true;
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(log));
+    takeOthers();
+    const text = JSON.stringify(log);
+    localStorage.setItem(KEY, text);
+    known = text;
     localStorage.setItem(DRAFT, JSON.stringify(draft));
     storageOk = true;
   } catch {
@@ -66,20 +72,47 @@ function save() {
   }
 }
 
+/* Practice open in two tabs: each kept its own copy of the log and wrote it over the other's on every tap, so one tap
+   in the older tab wiped a session saved in the newer one. Before writing, sessions saved elsewhere since this page last
+   read the log are taken in; a session deleted here stays deleted (bug hunt, 2026-12-04). The other tab is also told at
+   once, by the "storage" event below. */
+const deletedHere = new Set();
+function takeOthers() {
+  let theirs;
+  try {
+    const text = localStorage.getItem(KEY);
+    if (!text || text === known) return;
+    theirs = cleanLog(JSON.parse(text));
+  } catch {
+    return;
+  }
+  const have = new Set(log.sessions.map((s) => s.id));
+  const extra = theirs.sessions.filter((s) => !have.has(s.id) && !deletedHere.has(s.id));
+  if (extra.length) log = cleanLog({ ...log, sessions: [...log.sessions, ...extra] });
+}
+
 let log = load(), skills = null, draft = null;
 const skill = (id) => skills?.skills.get(id);
 const isJump = (id) => skill(id)?.cat === "jumps";
 
+/* A draft that is already a saved session (saved in another tab) is done: a new one starts, as after a save
+   (bug hunt, 2026-12-04). */
+const notSaved = (d) => (d && log.sessions.some((s) => s.id === d.id) ? null : d);
+
 /* Tonight's draft log follows the plan: lines for skills still in it are kept, new ones are added, removed ones go. */
 function syncDraft() {
-  const stored = draft || cleanLog({ schema: 1, sessions: [read(DRAFT)] }).sessions[0];
+  draft = notSaved(draft);
+  const stored = draft || notSaved(cleanLog({ schema: 1, sessions: [read(DRAFT)] }).sessions[0]);
   const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: nextDraftDate(draft, stored, today()) });
   if (stored) {
     fresh.minutes = stored.minutes;
     fresh.note = stored.note;
     fresh.entries = fresh.entries.map((e) => {
       const old = stored.entries.find((o) => o.skillId === e.skillId);
-      return old ? { ...old, target: e.target, tries: e.tries ? old.tries || e.tries : null } : e;
+      /* Without the skill lists a line can't tell whether it is a jump, so it keeps the tries it had rather than lose
+         tonight's (bug hunt, 2026-12-04). */
+      const tries = skills ? (e.tries ? old?.tries || e.tries : null) : old?.tries ?? null;
+      return old ? { ...old, target: e.target, tries } : e;
     });
   }
   draft = fresh;
@@ -181,6 +214,9 @@ function fillLevels() {
 }
 
 function renderAdder() {
+  /* The skill lists didn't load: the page says so in place of the adder, and everything else still works. This ran
+     anyway and stopped the page, so no sessions were listed and Save said nothing (bug hunt, 2026-12-04). */
+  if (!skills) return;
   const level = skills.levels.find((l) => l.key === $("add-level").value);
   const box = $("add-list");
   if (!level) return box.replaceChildren();
@@ -297,14 +333,26 @@ $("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test(
 $("log-minutes").addEventListener("change", () => { draft.minutes = Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0)); save(); });
 $("log-note").addEventListener("input", () => { draft.note = $("log-note").value.slice(0, 1000); save(); });
 
+/* One save per tap: a quick second tap, while the first waited on Jump Lab's store, opened a second kiss and cry and sent
+   the report twice (bug hunt, 2026-12-04). From the end of that wait to the kiss and cry opening, nothing waits. */
+let saving = false;
 $("log-save").addEventListener("click", async () => {
+  if (saving) return;
   if (draft.date > today()) return ($("log-msg").textContent = "The date is in the future.");
+  /* The account keeps sessions from 2 January 2000 on; one dated earlier was kept here and stopped every sync after it
+     (bug hunt, 2026-12-04). */
+  if (draft.date < FIRST_DAY) return ($("log-msg").textContent = "The date is before 2000. Check the year.");
+  /* A full log said "Saved." and then dropped tonight's session. Nothing is deleted to make room: the skater chooses
+     (bug hunt, 2026-12-04). */
+  if (log.sessions.length >= MAX_SESSIONS) return ($("log-msg").textContent = `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session to make room for this one.`);
   const session = keepFilled({ ...draft, savedAt: new Date().toISOString(), rink: chosenPlace($("log-rink"), $("log-rink-other")) });
   if (!session.entries.length) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
+  saving = true;
   let jumps = [];
   try {
     jumps = await listJumps();
   } catch {}
+  saving = false;
   const firsts = firstsIn(session, log.sessions, jumps);
   log = cleanLog({ ...log, sessions: [...log.sessions, session] });
   draft = null;
@@ -502,10 +550,13 @@ async function celebrateFirst({ kind, entry }, session, jumps) {
 
 /* ---------- history ---------- */
 
+/* The newest 60 are listed, and "Show older sessions" adds 60 more, so every session can be seen and deleted on its own.
+   Older ones could only go with "Delete everything" (bug hunt, 2026-12-04). */
+let listed = 60;
 function renderSessions() {
   const box = $("sessions");
   if (!log.sessions.length) return box.replaceChildren(el("p", "note", "No sessions logged yet."));
-  box.replaceChildren(...[...log.sessions].reverse().slice(0, 60).map((s) => {
+  const rows = [...log.sessions].reverse().slice(0, listed).map((s) => {
     const row = el("article", "jumprow");
     const day = new Date(s.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     row.append(el("h3", null, day), el("p", "dim", `${s.minutes} minutes on the ice`));
@@ -518,12 +569,22 @@ function renderSessions() {
     if (s.note) row.append(el("p", null, s.note));
     row.append(button("Delete", "btn btn--plain btn--small", () => {
       if (!confirm("Delete this session from the log?")) return;
+      deletedHere.add(s.id);
       log.sessions = log.sessions.filter((x) => x.id !== s.id);
       forgetSession(s.id);
       changed();
     }));
     return row;
-  }));
+  });
+  if (log.sessions.length > listed) {
+    const more = el("div", "cluster");
+    more.append(button("Show older sessions", "btn btn--plain btn--small", () => {
+      listed += 60;
+      renderSessions();
+    }));
+    rows.push(more);
+  }
+  box.replaceChildren(...rows);
 }
 
 function renderSkills() {
@@ -562,12 +623,16 @@ $("wipe").addEventListener("click", async () => {
   if (!confirm(account
     ? "Delete tonight's plan and every session in the practice log, on this phone and in your account? This can't be undone."
     : "Delete tonight's plan and every session in the practice log on this phone? This can't be undone.")) return;
-  if (!(await deleteRemoteAll("practice"))) return ($("data-msg").textContent = "Your account couldn't be reached, so nothing was deleted. Try again in a minute.");
-  log = emptyLog();
-  draft = null;
-  try {
-    for (const k of [KEY, DRAFT, KEY + ".damaged", "skatelodge.lastRink.v1"]) localStorage.removeItem(k);
-  } catch {}
+  /* The phone's log goes inside the same step as the account's, so a sync can't start in between and send it back up
+     (bug hunt, 2026-12-04). */
+  const cleared = await deleteRemoteAll("practice", () => {
+    log = emptyLog();
+    draft = null;
+    try {
+      for (const k of [KEY, DRAFT, KEY + ".damaged", "skatelodge.lastRink.v1"]) localStorage.removeItem(k);
+    } catch {}
+  });
+  if (!cleared) return ($("data-msg").textContent = "Your account couldn't be reached, so nothing was deleted. Try again in a minute.");
   syncDraft();
   changed();
   $("data-msg").textContent = "Deleted.";
@@ -628,3 +693,8 @@ function reloadFromStore() {
   changed();
 }
 autoSync({ onChanged: reloadFromStore });
+
+/* Practice open in another tab: what it saves or deletes shows here at once (bug hunt, 2026-12-04). */
+addEventListener("storage", (e) => {
+  if ((e.key === KEY || e.key === null) && e.newValue !== known) reloadFromStore();
+});

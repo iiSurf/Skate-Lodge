@@ -131,7 +131,7 @@
           </div>
         </fieldset>
         <div class="field-row">
-          <label class="field"><span>When</span><input type="datetime-local" id="save-when"></label>
+          <label class="field"><span>When</span><input type="datetime-local" id="save-when" min="2000-01-02T00:00" max="2099-12-31T00:00"></label>
           <label class="field"><span>Where</span><select id="save-rink"></select></label>
         </div>
         <p class="note warn" id="save-when-note" hidden>Your phone didn't pass along when this clip was filmed, so set the day and time you skated: it goes on your milestone card.</p>
@@ -139,7 +139,7 @@
         <label class="field"><span>Note (optional)</span><input type="text" id="save-note" maxlength="200" autocomplete="off"></label>
         <label class="check"><input type="checkbox" id="save-clip"> Keep the clip on this phone too</label>
         <p class="note" id="save-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Save</button></div>
+        <div class="cluster"><button type="submit" class="btn" id="save-go">Save</button></div>
       </form>
     </section>
 

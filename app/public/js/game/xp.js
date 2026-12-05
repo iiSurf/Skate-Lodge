@@ -15,18 +15,22 @@ export function levelFrom(total) {
   return { level, into: rest, need: levelCost(level) };
 }
 
-/* The lines of the scoreboard for one saved session, from the phone's log. history is the sessions saved before it. */
+/* The lines of the scoreboard for one saved session, from the phone's log. history is the log's other sessions. */
 export function sessionNumbers(session, history = []) {
   const entries = session.entries || [];
   const practiced = entries.filter((e) => totalTries(e.tries) > 0 || e.stars > 0).length;
   const jumps = entries.filter((e) => totalTries(e.tries) > 0);
   const landed = jumps.reduce((n, e) => n + (e.tries.landed || 0), 0), tries = jumps.reduce((n, e) => n + totalTries(e.tries), 0);
   const withTarget = entries.map(targetMet).filter((m) => m !== null);
-  /* A personal best: more stars than ever before on that skill (the first rating isn't a best). */
+  /* A personal best: more stars than ever before on that skill (the first rating isn't a best). "Before" is by the day
+     skated, as in the database: a session logged late for an earlier day is measured against the days before it, not
+     the ones after (bug hunt, 2026-12-04). */
+  const later = (s) => s.date > session.date || (s.date === session.date && s.savedAt > session.savedAt);
+  const earlier = history.filter((s) => !later(s));
   let pb = null;
   for (const e of entries) {
     if (!(e.stars > 0)) continue;
-    const before = Math.max(0, ...history.flatMap((s) => (s.entries || []).filter((x) => x.skillId === e.skillId).map((x) => x.stars || 0)));
+    const before = Math.max(0, ...earlier.flatMap((s) => (s.entries || []).filter((x) => x.skillId === e.skillId).map((x) => x.stars || 0)));
     if (before > 0 && e.stars > before && (!pb || e.stars > pb.stars)) pb = { skillId: e.skillId, stars: e.stars };
   }
   return { minutes: Math.max(0, session.minutes || 0), practiced, landed, tries, met: withTarget.filter(Boolean).length, targets: withTarget.length, pb };

@@ -7,7 +7,8 @@ import { checkedModel } from "./integrity.js";
 const BASE = "/vendor/mediapipe-1.2.3";
 export const CONNECTIONS = PoseLandmarker.POSE_CONNECTIONS;
 
-let landmarker = null;
+let landmarker = null, loading = null;
+const listeners = new Set();
 let clock = 0; // the tracker wants times that only go up, so each call gets the next one
 
 /* The two big files, with their sizes, so the download can show how far along it is even if the server gives no size. */
@@ -37,11 +38,24 @@ async function download(path, onBytes) {
 
 /* onProgress(doneMB, totalMB) while the files download. The first time is about 24 MB; after that the phone keeps them, so
    it is quick. The tracking code (WebAssembly) is downloaded here first so the phone keeps it; MediaPipe then loads it from
-   the phone's own copy. */
+   the phone's own copy. A second call while the first is still loading (a double tap, or "Try again" while it is slow)
+   waits for the same download instead of starting another, and hears its progress too (bug hunt, 2026-12-04). If loading
+   fails, the next call starts over. */
 export async function loadTracker({ onProgress } = {}) {
   if (landmarker) return landmarker;
+  if (onProgress) listeners.add(onProgress);
+  try {
+    return await (loading ||= load().finally(() => (loading = null)));
+  } finally {
+    listeners.delete(onProgress);
+  }
+}
+
+async function load() {
   const total = FILES.reduce((n, f) => n + f.size, 0), got = FILES.map(() => 0);
-  const report = () => onProgress?.(got.reduce((a, b) => a + b, 0) / 1e6, total / 1e6);
+  const report = () => {
+    for (const fn of listeners) fn(got.reduce((a, b) => a + b, 0) / 1e6, total / 1e6);
+  };
   const [, modelBytes] = await Promise.all(FILES.map((f, k) => download(f.path, (n) => ((got[k] = Math.min(n, f.size)), report()))));
   const model = await checkedModel(modelBytes);
   const files = await FilesetResolver.forVisionTasks(`${BASE}/wasm`);

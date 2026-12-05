@@ -24,7 +24,8 @@
       <p class="note">Choose a video from Photos. It is played here, on the phone, to time its frames. It is not uploaded.</p>
       <label class="btn btn--plain" for="clip">Choose a video</label>
       <input class="sr" id="clip" type="file" accept="video/*">
-      <video id="video" muted playsinline hidden></video>
+      <!-- Off screen, not hidden: a hidden video reports no frames to time (LOG.md; bug hunt, 2026-12-04). -->
+      <video id="video" class="offstage" muted playsinline></video>
       <p class="result" id="fps"></p>
     </section>
     <section class="card row">

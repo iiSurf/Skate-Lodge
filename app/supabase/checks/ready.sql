@@ -109,6 +109,7 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('anon', 'public.save_phone(text,text,text)', 'execute')$q$) = 1),
   (24, 'The bug hunt''s fixes (0021) are in',
     to_regprocedure('public.homework_met(uuid,text)') is not null
+    and to_regprocedure('public.my_reports()') is not null
     and pg_temp.n($q$select count(*) where public.is_jump_skill('free-skate-1.toe-loop') and not public.is_jump_skill('pre-free-skate.fi-open-mohawk')$q$) = 1
     and pg_temp.n($q$select count(*) where not has_function_privilege('authenticated', 'public.homework_met(uuid,text)', 'execute')$q$) = 1)
 ) as t(n, what, ok)

@@ -6,7 +6,8 @@
           skater travels toward +z; the camera follows. Facing grows by 2π for each turn (one turn in a toe loop, three
           in a spin).
    steps: [from time, title, edge in use ("out", "in" or null), foot ("l", "r", "lr" or null), what's named at the top,
-          the cue, the callout].
+          the cue, the callout]. A step with an 8th item only changes the foot or edge within the step that starts at
+          that time: it has no button of its own (chain() in cards-more.js makes these).
    path:  the tracing on the ice, in metres: [kind ("out", "in", "flat", "air", "pick"), points [x, z]].
    labels: [text, x, z] on the tracing from above.
    turns: "jump" or "spin" counts turns from `turnFrom`; null shows none. */
@@ -36,7 +37,8 @@ export const CARDS = {
     name: "Waltz jump",
     checked: null,
     turns: "jump", turnFrom: 0.32,
-    keys: [[0, "glide", 0, -1.0, 0, 0], [0.32, "takeoff", 0, -0.2, 0, 0], [0.58, "air", 0, 0.42, π / 2, 0.45], [0.86, "land", 0, 1.0, π, 0], [1, "land", 0, 1.35, π, 0]],
+    // The air pose already lifts the skater: a small height on top, as in the combinations (bug hunt, 2026-12-04).
+    keys: [[0, "glide", 0, -1.0, 0, 0], [0.32, "takeoff", 0, -0.2, 0, 0], [0.58, "air", 0, 0.42, π / 2, 0.05], [0.86, "land", 0, 1.0, π, 0], [1, "land", 0, 1.35, π, 0]],
     steps: [
       [0, "Glide in", "out", "l", "Left forward outside edge", "On a left forward outside edge, knee bent, arms back, eyes up.", "Knee bent"],
       [0.25, "Take off", "out", "l", "Left forward outside edge", "Swing the right leg and both arms forward and up. Jump straight up off the edge before turning.", "Arms up"],
@@ -99,7 +101,8 @@ export const CARDS = {
     name: "Half flip",
     checked: null,
     turns: "jump", turnFrom: 0.42,
-    keys: [[0, "lbiReady", 0, -1.6, π, 0], [0.26, "toePickL~", 0, -0.7, π, 0], [0.42, "vault", 0, -0.25, π + 0.4, 0.08], [0.56, "hop", 0, 0.12, π + π / 2 + 0.3, 0.32], [0.7, "toePickL~", 0, 0.5, 2 * π, 0.02], [0.82, "glideL", 0, 0.85, 2 * π, 0], [1, "glideL", 0, 1.5, 2 * π, 0]],
+    // Lands on the right toe pick (toeL~), then steps onto the left, as the step says (bug hunt, 2026-12-04).
+    keys: [[0, "lbiReady", 0, -1.6, π, 0], [0.26, "toePickL~", 0, -0.7, π, 0], [0.42, "vault", 0, -0.25, π + 0.4, 0.08], [0.56, "hop", 0, 0.12, π + π / 2 + 0.3, 0.32], [0.7, "toeL~", 0, 0.5, 2 * π, 0], [0.82, "glideL", 0, 0.85, 2 * π, 0], [1, "glideL", 0, 1.5, 2 * π, 0]],
     steps: [
       [0, "Back inside edge", "in", "l", "Left back inside edge", "Glide back on the left back inside edge, knee bent.", "Knee bent"],
       [0.22, "Pick", "in", "l", "Left back inside edge, right toe pick in", "Reach the right leg straight back and put its toe pick in.", "Pick"],
@@ -132,7 +135,8 @@ export const CARDS = {
     name: "One-foot upright spin",
     checked: null,
     turns: "spin", turnFrom: 0.3,
-    keys: [[0, "spinEntry", -0.7, -1.6, 0.2, 0], [0.18, "spinEntry", -0.2, -0.4, 1.4, 0], [0.3, "spin", 0, 0, 2.6, 0], [0.88, "spin", 0, 0, 2.6 + 2 * π * 3.5, 0], [1, "backR~", 0.2, 0.5, 2.6 + 2 * π * 3.5 + 0.4, 0]],
+    // Exits backward on the right, left leg back, as the step says; it went out forward on the left (bug hunt, 2026-12-04).
+    keys: [[0, "spinEntry", -0.7, -1.6, 0.2, 0], [0.18, "spinEntry", -0.2, -0.4, 1.4, 0], [0.3, "spin", 0, 0, 2.6, 0], [0.88, "spin", 0, 0, 2.6 + 2 * π * 3, 0], [1, "land", 0.2, 0.5, 2.6 + 2 * π * 3 + 0.4, 0]],
     steps: [
       [0, "Enter", "out", "l", "Left forward outside edge", "Skate into the spin on a deep left forward outside edge, knee bent, arms open.", "Knee bent"],
       [0.28, "Spin", "in", "l", "Left back inside edge, near the front of the blade", "Rise up tall, cross the right foot in front of the left shin, pull the arms in. 3 turns or more.", "Tall and tight"],
@@ -279,7 +283,7 @@ export const CARDS = {
         [0.58, "Step back in", "out", "l", "Left forward outside edge", "Bring the left foot back in front and step onto its outside edge. Repeat round the circle.", "Lean in"],
       ],
       path: [["out", ring(4, 0, 4, -0.8, 0.95, "l", 24)], ["in", ring(4, 0, 3.86, -0.4, 0.02, "l", 6)], ["in", ring(4, 0, 3.86, 0.55, 0.95, "l", 6)]],
-      labels: [["L forward outside", 0.6, -2.6], ["R crosses over", 1.3, -1.4], ["L pushes under", -0.4, 0.4], ["Centre of the circle →", 2.2, 0.6]],
+      labels: [["L forward outside", 0.6, -2.6], ["R crosses over", 1.3, -1.4], ["L pushes under", -0.4, 0.4], ["← Centre of the circle", 2.2, 0.6]],
       mistakes: [
         ["Over the toe, not the heel", "The right foot passes over in front of the left toe and lands close beside it. Stepping wide or round the heel breaks the circle.",
           ["Close, over the toe", { from: "xoverL" }, "front"], ["Stepped wide", { from: "xoverL", rth: [-0.45, 0, -0.15] }, "front"]],
@@ -303,7 +307,7 @@ export const CARDS = {
         [0.76, "Back outside glide", "out", "r", "Right back outside edge", "After the last crossover, step onto the right back outside edge and hold it: knee bent, left leg back, arms out.", "Hold it"],
       ],
       path: [["out", ring(4, 0, 4, -0.8, 0.98, "l", 24)], ["in", ring(4, 0, 4.14, -0.45, -0.1, "l", 6)], ["in", ring(4, 0, 4.14, 0.35, 0.55, "l", 4)]],
-      labels: [["R back outside", 0.6, -2.6], ["L crosses in front", -0.9, -1.4], ["Glide: R back outside", 1.6, 2.2], ["Centre of the circle →", 2.2, 0.6]],
+      labels: [["R back outside", 0.6, -2.6], ["L crosses in front", -0.9, -1.4], ["Glide: R back outside", 1.6, 2.2], ["← Centre of the circle", 2.2, 0.6]],
       drills: [["Backward half swizzle pumps", "On a circle, both ways", "on"], ["Back crossovers at the boards", "Step in front, slowly", "on"], ["Back crossovers, then hold the edge", "Count of 3", "on"]],
     };
   })(),
@@ -320,7 +324,7 @@ export const CARDS = {
         [0.18, "Hold the edge", "out", "l", "Left forward outside edge", "Lean into the circle from the ankle up, knee bent, right leg behind, arms out. Hold it for half a circle.", "Lean in"],
       ],
       path: [["out", ring(3, 0, 3, -0.75, 1.15, "l", 20)]],
-      labels: [["L forward outside", 0.4, -1.6], ["Half a circle", 0.9, 1.6], ["Centre →", 2.0, 0.2]],
+      labels: [["L forward outside", 0.4, -1.6], ["Half a circle", 0.9, 1.6], ["← Centre", 2.0, 0.2]],
       mistakes: [
         ["Lean from the ankle", "The whole body leans in as one line. Bending at the waist leaves the blade on its flat.",
           ["One line", { from: "glideL" }, "front"], ["Bent at the waist", { from: "glideL", torso: [0.15, 0, 0.35], head: [0, 0, -0.2] }, "front"]],
@@ -348,7 +352,8 @@ export const CARDS = {
     name: "Half Lutz",
     checked: null,
     turns: "jump", turnFrom: 0.42,
-    keys: [[0, "toePickL~", 0, -1.6, π, 0, 0.12], [0.26, "toePickL~", 0, -0.7, π, 0, 0.1], [0.42, "vault", 0, -0.25, π + 0.4, 0.08], [0.56, "hop", 0, 0.12, π + π / 2 + 0.3, 0.32], [0.7, "toePickL~", 0, 0.5, 2 * π, 0.02], [0.82, "glideL", 0, 0.85, 2 * π, 0], [1, "glideL", 0, 1.5, 2 * π, 0]],
+    // Glides in with the right leg reaching back off the ice, picks, and lands on the right toe pick (bug hunt, 2026-12-04).
+    keys: [[0, "reachL~", 0, -1.6, π, 0, 0.12], [0.26, "toePickL~", 0, -0.7, π, 0, 0.1], [0.42, "vault", 0, -0.25, π + 0.4, 0.08], [0.56, "hop", 0, 0.12, π + π / 2 + 0.3, 0.32], [0.7, "toeL~", 0, 0.5, 2 * π, 0], [0.82, "glideL", 0, 0.85, 2 * π, 0], [1, "glideL", 0, 1.5, 2 * π, 0]],
     steps: [
       [0, "Back outside edge", "out", "l", "Left back outside edge", "Glide back on the left back outside edge, knee bent, right leg reaching back.", "Stay outside"],
       [0.22, "Pick", "out", "l", "Left back outside edge, right toe pick in", "Put the right toe pick in straight behind, still on the outside edge.", "Pick"],
@@ -385,7 +390,8 @@ export const CARDS = {
     name: "Beginning backspin",
     checked: null,
     turns: "spin", turnFrom: 0.2,
-    keys: [[0, "twoFoot", 0, 0, 0, 0], [0.18, "twoFootSpin", 0, 0, 0.4, 0], [0.32, "spin~", 0, 0, 0.4 + 2 * π * 0.6, 0], [0.86, "spin~", 0, 0, 0.4 + 2 * π * 2, 0], [1, "land", 0, 0.4, 0.4 + 2 * π * 2 + 0.2, 0]],
+    // The exit turns on to face back, so it glides out backward as the step says (bug hunt, 2026-12-04).
+    keys: [[0, "twoFoot", 0, 0, 0, 0], [0.18, "twoFootSpin", 0, 0, 0.4, 0], [0.32, "spin~", 0, 0, 0.4 + 2 * π * 0.6, 0], [0.86, "spin~", 0, 0, 0.4 + 2 * π * 2, 0], [1, "land", 0, 0.4, π + 2 * π * 2, 0]],
     steps: [
       [0, "Two-foot spin", null, "lr", "Both feet", "Start a two-foot spin, arms in.", "Arms in"],
       [0.24, "Onto the right foot", "out", "r", "Right back outside edge", "Shift your weight to the right foot and lift the left, crossing it in front at the shin. Spin on the right back outside edge.", "Weight right"],

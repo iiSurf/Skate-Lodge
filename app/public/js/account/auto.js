@@ -4,7 +4,7 @@
    something is waiting (waiting.js, frame.js). */
 
 import { getClient } from "./client.js";
-import { syncNow } from "./sync.js";
+import { syncNow, whenIdle, lastSync, pushAllowed } from "./sync.js";
 import { noteChange, noteTry, stopTrying, somethingWaiting } from "./waiting.js";
 import { storedSession } from "../frame/cloud.js";
 
@@ -133,27 +133,44 @@ export async function inAccount() {
 }
 
 /* "Delete everything" deletes from the account too, or the next sync would bring it all back. Resolves to false if the
-   account couldn't be reached (and then nothing on the phone should be deleted either). */
-export async function deleteRemoteAll(kind) {
+   account couldn't be reached (and then nothing on the phone should be deleted either).
+   It waits for any sync running on the page, and no sync starts until it's done: a sync running at the time put back
+   what it was bringing down, or sent again what it had read, after "Deleted." (bug hunt, 2026-12-04). local, if given,
+   is the page's own removal from the phone, done before any sync can start again; whenever this resolves to true, it
+   has been done, and when false, it hasn't. */
+export async function deleteRemoteAll(kind, local = null) {
   const sb = await readyClient();
-  /* Not signed in, or the sign-in isn't finished: only the phone has it. Signed in but no signal: wait, or the next sync
-     would bring it all back (the separate review, 2026-12-03). */
-  if (!sb) return (await getClient()) ? true : !signedInHere();
-  const { data } = await sb.auth.getUser();
-  const uid = data.user?.id;
-  if (!uid) return false;
-  for (const table of kind === "jumps" ? ["jump_results"] : ["practice_sessions", "practice_plans"]) {
-    const { error } = await sb.from(table).delete().eq("user_id", uid);
-    if (error) return false;
+  if (!sb) {
+    /* Not signed in, or the sign-in isn't finished (no code yet), with signal: only the phone has it. Signed in with the
+       code but the account can't be reached: wait, or the next sync would bring it all back (the separate review,
+       2026-12-03). That second case used to delete on the phone alone when the page had made its client earlier, with
+       signal, and the sign-in's access had run out since (bug hunt, 2026-12-04). */
+    const here = storedSession();
+    if (here?.ready) return false;
+    const onlyHere = !here || Boolean(await getClient());
+    if (onlyHere && local) await local();
+    return onlyHere;
   }
-  return true;
+  return whenIdle(async () => {
+    const { data } = await sb.auth.getUser();
+    const uid = data.user?.id;
+    if (!uid) return false;
+    for (const table of kind === "jumps" ? ["jump_results"] : ["practice_sessions", "practice_plans"]) {
+      const { error } = await sb.from(table).delete().eq("user_id", uid);
+      if (error) return false;
+    }
+    if (local) await local();
+    return true;
+  });
 }
 
 /* XP, level and the week, worked out by the database (my_progress). With a session id, that session's breakdown too,
    once it has synced. Resolves to { signedIn: false }, { error: true }, or the database's answer. */
 export async function myProgress(sessionId = null) {
   const sb = await readyClient();
-  if (!sb) return { signedIn: false };
+  /* Signed in with the code on this phone, and the account can't be reached: the kiss and cry says the XP shows when
+     back online, not "Sign in to earn XP" (bug hunt, 2026-12-04). */
+  if (!sb) return storedSession()?.ready ? { error: true } : { signedIn: false };
   const ask = () => sb.rpc("my_progress", sessionId ? { p_session: String(sessionId).slice(0, 80) } : {});
   if (sessionId) await autoSync();
   let { data, error } = await ask();
@@ -161,6 +178,10 @@ export async function myProgress(sessionId = null) {
   if (sessionId && !error && data && !data.session) {
     await autoSync();
     ({ data, error } = await ask());
+    /* Still missing, on a phone whose log is already in this account: tonight's session didn't get there (the signal
+       dropped, or the account didn't take it). That isn't "this phone's log isn't in your account yet. Move it in"
+       (bug hunt, 2026-12-04). */
+    if (!error && data && !data.session && pushAllowed(lastSync(), signedInAs())) return { error: true };
   }
   return error || !data ? { error: true } : data;
 }

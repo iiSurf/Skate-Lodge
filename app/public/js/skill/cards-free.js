@@ -35,7 +35,8 @@ const J = {
   loop: { back: true, entry: "loopReady", e: "out", ft: "r", takeoff: "loopReady", rot: 1, entryS: ["Sit", "Right back outside edge", "Sit on the right back outside edge, left leg crossed in front.", "Sit"], upS: ["Take off", "Right back outside edge", "Spring up off the same edge. No toe pick.", "Up"] },
   halfLoop: { back: true, entry: "loopReady", e: "out", ft: "r", takeoff: "loopReady", rot: 1, land: "lbiReady", landE: "in", landFt: "l", entryS: ["Sit", "Right back outside edge", "Sit on the right back outside edge, left leg crossed in front.", "Sit"], upS: ["Take off", "Right back outside edge", "Spring up off the edge, one turn.", "Up"], landS: ["Land", "Left back inside edge", "Land on the left back inside edge, knee bent, right leg behind.", "Knee bent"] },
   flip: { back: true, entry: "lbiReady", e: "in", ft: "l", pick: "toePickL~", rot: 1, entryS: ["Back inside edge", "Left back inside edge", "Glide on the left back inside edge, knee bent.", "Knee bent"], pickS: ["Pick", "Left back inside edge, right toe pick in", "Reach the right leg straight back and put its toe pick in.", "Pick"] },
-  lutz: { back: true, entry: "toePickL~", e: "out", ft: "l", l: 0.12, pick: "toePickL~", rot: 1, entryS: ["Back outside edge", "Left back outside edge", "Glide back on a long left back outside edge, right leg reaching back.", "Stay outside"], pickS: ["Pick", "Left back outside edge, right toe pick in", "Put the right toe pick in, still on the outside edge.", "Stay outside"] },
+  // The Lutz glides in with the right leg reaching back off the ice; its toe pick goes in only at the pick (bug hunt, 2026-12-04).
+  lutz: { back: true, entry: "reachL~", e: "out", ft: "l", l: 0.12, pick: "toePickL~", rot: 1, entryS: ["Back outside edge", "Left back outside edge", "Glide back on a long left back outside edge, right leg reaching back.", "Stay outside"], pickS: ["Pick", "Left back outside edge, right toe pick in", "Put the right toe pick in, still on the outside edge.", "Stay outside"] },
 };
 
 export const FREE = {
@@ -58,11 +59,13 @@ export const FREE = {
   ], { drills: [["Forward crossovers", "Both ways", "on"], ["Mohawks from a standstill", "Both ways", "on"], ["The whole sequence, slowly", "Both ways", "on"]] }),
 
   "pre-free-skate.mazurka": jump("Mazurka", {
-    entry: "glideL~", e: "out", ft: "r", pick: { from: "glideL~", lth: [0.55, 0, 0.05], lshn: [0.2], lft: [0.9] }, takeoff: "vault", air: "bunnyAir", rot: 0, h: 0.32,
+    // The left toe pick reaches the ice at the pick, and the landing touches down on the right toe pick before the left
+    // foot, as the steps say (bug hunt, 2026-12-04).
+    entry: "glideL~", e: "out", ft: "r", pick: { from: "glideL~", lth: [0.35, 0, 0.05], lshn: [0.1], lft: [0.9] }, takeoff: "vault", air: "bunnyAir", rot: 0, h: 0.32,
     entryS: ["Glide", "Right forward outside edge", "Glide on the right forward outside edge.", "Glide"],
     pickS: ["Pick", "Right forward outside edge, left toe pick in", "Put the left toe pick in behind you.", "Pick"],
     airS: ["In the air", "In the air", "Jump up over the pick and pass the legs like scissors in the air.", "Scissors"],
-    land: "glideL", landE: null, landFt: "r", landS: ["Land", "Right toe pick, then the left foot", "Land on the right toe pick and step forward onto the left foot.", "Toe, step"],
+    touch: "toeL~", land: "glideL", landE: null, landFt: "r", landS: ["Land", "Right toe pick, then the left foot", "Land on the right toe pick and step forward onto the left foot.", "Toe, step"],
     drills: [["Scissor jumps on the floor", "Both ways", "off"], ["Mazurka at the boards", "Slowly", "on"], ["Mazurka", "Right or left", "on"]],
   }),
 
@@ -195,7 +198,8 @@ export const FREE = {
     entryS: ["Back inside edge", "Left back inside edge", "Glide on the left back inside edge, as for a half flip.", "Knee bent"],
     pickS: ["Pick", "Left back inside edge, right toe pick in", "Put the right toe pick in behind.", "Pick"],
     airS: ["Split", "In the air", "Spring up, turn half a turn and open the legs into a split, front and back. (A stag jump bends the front knee.)", "Legs wide"],
-    land: "glideL", landE: null, landFt: "r", landS: ["Land", "Right toe pick, then the left foot", "Land on the right toe pick and step forward onto the left.", "Toe, step"],
+    // Touches down on the right toe pick before the left foot, as the step says (bug hunt, 2026-12-04).
+    touch: "toeL~", land: "glideL", landE: null, landFt: "r", landS: ["Land", "Right toe pick, then the left foot", "Land on the right toe pick and step forward onto the left.", "Toe, step"],
     drills: [["Splits stretching", "Every day", "off"], ["Half flip", "Clean", "on"], ["Split jump", "Or stag, or split falling leaf", "on"]],
   }),
 
@@ -256,8 +260,10 @@ export const FREE = {
     ["camel", 0, 0, 2.6, { e: "in", ft: "l", ring: [0.06, 2], s: ["Camel", "Left back inside edge", "Camel position: chest and free leg level. 2 turns or more.", "Level"] }],
     ["camel", 0, 0, 2.6 + TAU * 2, { e: "in", ft: "l" }],
     ["sit", 0, 0, 2.6 + TAU * 2.6, { e: "in", ft: "l", ring: [0.06, 2], s: ["Sit", "Left back inside edge", "Bring the free leg round to the front and sit. 2 turns or more.", "Down"] }],
-    ["sit", 0, 0, 2.6 + TAU * 4.6, { e: "in", ft: "l" }],
-    ["backR~", 0.3, 1.0, 2.6 + TAU * 4.6 + 0.4, { e: "out", ft: "r", s: ["Exit", "Right back outside edge", "Rise and step out onto the right back outside edge.", "Check"] }],
+    // The exit stands on the right, left leg back, travelling backward: the sit turns on to a whole number of turns so
+    // the exit faces back (bug hunt, 2026-12-04).
+    ["sit", 0, 0, 2.6 + TAU * 5, { e: "in", ft: "l" }],
+    ["land", 0.3, 1.0, 2.6 + TAU * 5 + 0.4, { e: "out", ft: "r", s: ["Exit", "Right back outside edge", "Rise and step out onto the right back outside edge.", "Check"] }],
   ], { times: [0, 0.12, 0.45, 0.55, 0.9, 1], turns: "spin", turnFrom: 0.1, drills: [["Camel spin", "3 turns", "on"], ["Sit spin", "3 turns", "on"], ["Camel-sit", "2 turns each", "on"]] }),
 
   "free-skate-6.layback-attitude-cross-foot": spin("Layback spin", {
@@ -307,7 +313,8 @@ export const FREE = {
     ["twoFootSpin", 0, 0, 0.3 + TAU * 2, { ft: "lr" }],
     ["spin", 0, 0, 0.3 + TAU * 2.4, { e: "in", ft: "l", ring: [0.06, 2], s: ["One foot", "Left back inside edge, near the front of the blade", "Lift the right foot to the left shin and keep spinning on the left.", "Lift"] }],
     ["spin", 0, 0, 0.3 + TAU * 4.4, { e: "in", ft: "l" }],
-    ["backR~", 0.3, 0.9, 0.3 + TAU * 4.4 + 0.3, { e: "out", ft: "r", s: ["Exit", "Right back outside edge", "Step out onto the right foot.", "Check"] }],
+    // The exit stands on the right, left leg back; it stood on the left (bug hunt, 2026-12-04).
+    ["land", 0.3, 0.9, 0.3 + TAU * 4.4 + 0.3, { e: "out", ft: "r", s: ["Exit", "Right back outside edge", "Step out onto the right foot.", "Check"] }],
   ], { times: [0, 0.12, 0.45, 0.52, 0.9, 1], turns: "spin", turnFrom: 0.1, drills: [["Two-foot spin", "4 turns", "on"], ["Two-foot to one-foot spin", "The full skill", "on"]] }),
 };
 

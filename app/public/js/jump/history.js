@@ -67,10 +67,15 @@ export function putJump(record) {
 
 export const getClip = (id) => run(["clips"], "readonly", (tx) => ask(tx.objectStore("clips").get(id)));
 
+/* Deletes a jump and its clip, and resolves to the jump as it was kept (or null). Read in the same step as the delete,
+   since a sync may have given an older jump its sync id after the page listed it: the page needs that id to delete it from
+   the account too (bug hunt, 2026-12-04). */
 export function deleteJump(id) {
-  return run(["jumps", "clips"], "readwrite", (tx) => {
-    tx.objectStore("jumps").delete(id);
+  return run(["jumps", "clips"], "readwrite", async (tx) => {
+    const jumps = tx.objectStore("jumps"), kept = await ask(jumps.get(id));
+    jumps.delete(id);
     tx.objectStore("clips").delete(id);
+    return kept || null;
   });
 }
 
