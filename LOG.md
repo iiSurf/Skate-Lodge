@@ -3309,3 +3309,4 @@ Each change has a test that fails without it.
 - The owner pasted `0021` and `0022` into the real project (**skate-lodge**). `0022` ran a second time by mistake (the agent's step list repeated its steps); the second run stops at its first statement and changes nothing. The readiness check: all 25 rows true, "Sign-ups closed" included.
 - `redesign` merged into `main` (a fast-forward, 10 commits) and pushed, with the owner's yes ("all true, merge and push").
 - Not yet checked: the live site after the deploy.
+- Checked live after the deploy: the site serves the new version (`sw.js` f4004b55c18c); Home, Ice, Practice and You open with no console errors. The week still says "No schedules have been read for this week yet", as it has since phase 4 went live. Not tried signed in.
