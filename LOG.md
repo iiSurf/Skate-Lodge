@@ -3611,3 +3611,16 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** 491 tests pass (new: `weekTarget` counts only this week and caps at the target). In the built-in browser at phone size in the journal look, with a made-up plan and session: the card showed four of six boxes ticked and "4 so far, 2 to go!". Test data removed afterwards.
 
 **Not verified:** the iPhone simulator.
+
+## 2026-12-06: the other ten rinks' terms, and emails asking for a yes
+
+**Planned:** the owner asked to get "all of the calendars from all of the rinks displaying and working". A research agent read each remaining rink's schedule page, terms of use and robots file (home, schedule, terms and robots pages only: no booking system's data service, no key, no sign-in, no form).
+
+**Found:**
+- Kraken, Sno-King (Renton, Snoqualmie, Kirkland), Tacoma Twin Rinks, Lynnwood and Olympicview, and Everett: schedules shown through DaySmart, LeagueApps, RecTimes or Bond Sports. Each system's terms forbid robots or automatic tools without permission (Kraken's own terms too). Those pages also fill themselves from the booking system's data service, which the page reader's rules already forbid. None offers a calendar feed.
+- Sprinker: Pierce County's calendar has an iCalendar feed, but the county's robots file shuts it to every robot (an AI group by name) and its terms ask for written approval. The county refused the agent's fetch (403).
+- Bellevue: a Wix page with no terms in the way; hours mostly fixed for the season.
+
+**So:** no new rink can be switched on today. Those rinks keep showing the sessions skaters, coaches and club admins add and confirm, and a link to the rink's page. Six emails asking for a written yes like Kent's are drafted in `outreach/rink-emails.md`, each also asking whether the booking system can give the rink a public calendar link. Recorded in ROADMAP (Decided: the finding; Suggested: the emails, and Bellevue's hours by hand).
+
+**Not verified:** Pierce County's exact feed address and full terms (the site refused); whether RecTimes' and LeagueApps' terms name the rink-specific addresses; SportsEngine's and Boom's terms; whether any booking system can give a rink a calendar link.
