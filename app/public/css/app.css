@@ -71,6 +71,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px 16px 48px; display: grid
 .btn--plain { background: var(--chip); color: var(--navy); border: 0; box-shadow: none; }
 .btn--plain:active { transform: scale(0.97); box-shadow: none; }
 .btn--small { min-height: 40px; padding: 8px 12px; font-size: 0.95rem; }
+/* A switched-off button looks it: no colour, no shadow, no press. It looked fully on and did nothing when tapped
+   (simulator test, 2026-12-05). */
+.btn:disabled { background: var(--chip); color: var(--mute); box-shadow: none; cursor: not-allowed; transform: none; opacity: 0.75; }
+/* "Loading…" keeps about a card's room, so what's below it moves less when the page's card arrives. */
+main > #loading { min-height: 9rem; margin: 0; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 13px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--navy); font-weight: 600; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }

@@ -20,6 +20,14 @@ export function noteOfDay(dayISO, lines) {
   return lines[((days % lines.length) + lines.length) % lines.length];
 }
 
+/* The notes that fit today: the ones about having shown up ("You showed up…") only once a session is logged for today,
+   so a skater who hasn't skated isn't told they did (simulator test, 2026-12-05). */
+export const SHOWED_UP = /show(ed|ing) up\b/i;
+export function notesForToday(lines, skatedToday) {
+  const all = Array.isArray(lines) ? lines : [];
+  return skatedToday ? all : all.filter((l) => !SHOWED_UP.test(l));
+}
+
 /* A session's key in My picks, the same as the week page's: shared sessions by id, calendar ones by what they are. */
 export const keyOf = (s) => (s.shared ? `shared:${s.shared}` : [s.rinkId, s.date, s.start, s.end, s.kind].join("|"));
 

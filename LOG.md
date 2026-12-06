@@ -3512,3 +3512,26 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Expected, not a problem:** Ice lists no sessions, because the schedule reader stays off until rinks give written permission.
 
 **Not verified:** signing in and everything behind it (no test account was used); choosing a Jump Lab clip; the other six looks page by page; a real iPhone. The simulator is left on the Cabin look, with the mohawk still in tonight's plan.
+
+## 2026-12-06: fixed the eleven problems from the iPhone test
+
+**Planned:** the owner said "Fix all of it". Nothing here touches signing in, permissions, uploads, sharing where someone is, or fetching, so no separate review.
+
+**Changed:**
+1. Switched-off buttons now look switched off: grey, muted text, no shadow (`.btn:disabled` in `app.css`).
+2. Late content no longer pushes the page down. On You, the Look card waits until the account card has drawn, then appears below it (with a 4 second fallback). "Loading…" keeps about a card's room. Home keeps room for Today's note and Your next ice, and the greeting starts blank instead of "Good morning".
+3. Checked at full scroll: the end of Practice clears the tab bar and Safari's bar. Safari's bar floating over a page mid-scroll is how iOS works, so no change.
+4. The strip behind the clock now matches the band: Safari colours it with the page's background colour, so Aurora and Ice & berry set that colour to their band's. Ice & berry keeps its pale floor by painting it as a picture over that colour.
+5. The front-left tree in the village moved up and in, clear of the "Your lodge" label.
+6. Notes about having shown up only appear on a day with a session logged (`notesForToday`, with a test).
+7. Coach and Club need-account cards each have a reason line. A Club invite link changes that line to say the invite is waiting.
+8. The kiss and cry is centred on the screen.
+9. Long skill names on the "now solid" card wrap onto up to three lines at a smaller size instead of being squeezed.
+10. Deleting a session clears "Saved.".
+11. The slow first open is the simulator, not the site: the same page paints in 180 ms in a desktop browser, and the simulator shows 2 to 3 seconds of white even from this computer. Moving between pages inside the app is quick. No change.
+
+**Verified:** 483 tests pass, 7 skipped. On the iPhone simulator (local server): the blue strip and white clock on Home and Practice, Ice & berry's dark strip over a pale page, Cabin unchanged, the Look card below the account card, the end of Practice. In the built-in browser at phone size: the switched-off Save button, the centred kiss and cry, a three-line skill name on the solid card, "Saved." cleared after delete, the reason lines on Coach and Club, and that the Look card never moves the account card.
+
+**Side effect for the owner to judge:** when Safari shrinks its address bar while scrolling, or at the very end of a page, the bar takes the same band colour (blue on Aurora), because Safari uses one colour for both.
+
+**Not verified:** the signed-out sign-in form on the live site (the local server has no accounts, so the no-accounts card was checked instead; both use the same code); a real iPhone, where the first open may well be fast.

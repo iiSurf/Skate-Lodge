@@ -50,6 +50,7 @@ show("loading", false);
 if (!sb) {
   if (needWhy() === "away") away();
   else show("off");
+  show("look");
 } else {
   /* The library's advice: don't call it again from inside this callback; hand the work on instead. */
   sb.auth.onAuthStateChange((event) => {
@@ -64,7 +65,9 @@ if (!sb) {
     /* Signed in or out in this tab: the cloud beside You looks again (no storage event reaches the same tab). */
     if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "MFA_CHALLENGE_VERIFIED") setTimeout(() => dispatchEvent(new Event(CHANGED)), 0);
   });
-  render();
+  /* The Look card waits for the first account card, so the page settles once instead of moving down under a finger: a
+     tap meant for a look landed in the password box (simulator test, 2026-12-05). */
+  render().finally(() => show("look"));
 }
 
 /* One screen at a time, drawn one after another (sign-in events can arrive close together). */

@@ -11,7 +11,7 @@ import { cleanLog } from "./practice/log.js";
 import { getClient } from "./account/client.js";
 import { gameCall, myName } from "./account/auto.js";
 import { WORDS } from "./words.js";
-import { greeting, noteOfDay, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
+import { greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -119,7 +119,8 @@ async function start() {
   const now = new Date();
   const today = todayISO(now);
   $("hm-hello").textContent = greeting(now.getHours());
-  $("hm-note-words").textContent = noteOfDay(today, WORDS.any.lines);
+  const skatedToday = cleanLog(readJSON("skatelodge.practice.v1", null)).sessions.some((s) => s.date === today);
+  $("hm-note-words").textContent = noteOfDay(today, notesForToday(WORDS.any.lines, skatedToday));
   showCounts(today);
   myName().then((me) => {
     if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);

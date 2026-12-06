@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { greeting, noteOfDay, keyOf, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "../public/js/home/logic.js";
+import { greeting, noteOfDay, notesForToday, keyOf, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "../public/js/home/logic.js";
 import { WORDS } from "../public/js/words.js";
 
 test("the greeting follows the time of day, with the username when there is one", () => {
@@ -99,4 +99,15 @@ test("Home builds its page with text, never HTML, and reads nothing it doesn't s
   const js = readFileSync(new URL("../public/js/home.js", import.meta.url), "utf8");
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.doesNotMatch(js, /localStorage\.setItem/, "Home only reads the phone's storage");
+});
+
+test("the notes about having shown up wait for a session logged today", () => {
+  const lines = WORDS.any.lines;
+  const showed = lines.filter((l) => /show(ed|ing) up/i.test(l));
+  assert.ok(showed.length >= 2, "the list still has the shown-up notes");
+  const none = notesForToday(lines, false);
+  assert.equal(none.length, lines.length - showed.length);
+  for (const l of showed) assert.ok(!none.includes(l));
+  assert.deepEqual(notesForToday(lines, true), lines);
+  for (let d = 1; d <= 31; d++) assert.ok(!showed.includes(noteOfDay(`2026-12-${String(d).padStart(2, "0")}`, none)));
 });

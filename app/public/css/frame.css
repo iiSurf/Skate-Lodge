@@ -80,6 +80,10 @@
   --glass-shadow: rgba(15, 59, 87, 0.22); --scrim: rgba(15, 59, 87, 0.45);
 }
 :root[data-theme="aurora"] body, :root[data-theme="snowglobe"] body { background: var(--page-bg); background-color: var(--floor); }
+/* Safari colours the strip behind the clock with the page's background colour, so with a coloured band that colour is
+   the band's own: the strip was pale above the band (simulator test, 2026-12-05). The picture on top still fills the page. */
+:root[data-theme="aurora"] body { background-color: #2f63a8; }
+:root[data-theme="iceberry"] body { background: linear-gradient(var(--floor), var(--floor)); background-color: #0f3b57; }
 
 /* The coloured band behind the top bar: white words on it, and the week switch keeps its own colours. */
 :root[data-theme="aurora"] .top, :root[data-theme="iceberry"] .top { background: var(--top-band); color: #fff; border-radius: 0 0 28px 28px; padding-bottom: 18px; margin-bottom: 4px; }

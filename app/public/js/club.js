@@ -47,7 +47,7 @@ async function start() {
     } catch {}
     if (why === "account" && waiting && CODE.test(waiting)) {
       $("need-h").textContent = "Sign in to join the club";
-      $("need-h").after(el("p", "note", "Your invite is waiting. Sign in, and you'll come back here to finish joining."));
+      $("need-p").textContent = "Your invite is waiting. Sign in, and you'll come back here to finish joining.";
     }
     return explainNeed({ failed: Boolean(mine?.error) });
   }

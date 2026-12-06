@@ -17,4 +17,8 @@ if (typeof document !== "undefined") {
     r.checked = r.value === now;
     r.addEventListener("change", () => { if (r.checked) pickLook(r.value); });
   }
+  /* The account page shows this card once its own card is drawn. If that never happens (no signal, a script that
+     didn't load), the picker still appears: it needs no account. */
+  const card = document.getElementById("look");
+  if (card?.hidden) setTimeout(() => { card.hidden = false; }, 4000);
 }

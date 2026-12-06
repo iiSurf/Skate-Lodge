@@ -192,8 +192,13 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
   y += 108;
   dy = rise(400);
   g.fillStyle = "#ffffff";
-  g.font = `800 ${card.title.length > 16 ? 78 : 98}px ${FONT}`;
-  g.fillText(card.title, x0, y + dy, inner);
+  /* A long name wraps onto a second (or third) line, smaller if it must, rather than being squeezed sideways to fit
+     (simulator test, 2026-12-05). */
+  const titleLines = wrapTitle(g, card.title, inner);
+  titleLines.lines.forEach((l, k) => {
+    if (k) y += titleLines.size * 1.08;
+    g.fillText(l, x0, y + dy, inner);
+  });
   dy = rise(650);
   g.fillStyle = DIM;
   g.font = `600 38px ${FONT}`;
@@ -264,4 +269,30 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
   g.fillText("SKATE LODGE", x0 + inner, bottom - 70);
   g.textAlign = "left";
   g.globalAlpha = 1;
+}
+
+/* The title in as few lines as fit (at most 3), at the largest size that lets every word fit across: 98px for a short
+   name, then 78, 64 and 54. Sets the context's font to the size chosen. */
+function wrapTitle(g, title, width) {
+  const words = String(title).split(/\s+/).filter(Boolean);
+  const sizes = String(title).length > 16 ? [78, 64, 54] : [98, 78, 64, 54];
+  let best = null;
+  for (const size of sizes) {
+    g.font = `800 ${size}px ${FONT}`;
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? `${line} ${w}` : w;
+      if (line && g.measureText(next).width > width) {
+        lines.push(line);
+        line = w;
+      } else line = next;
+    }
+    if (line) lines.push(line);
+    const fits = lines.every((l) => g.measureText(l).width <= width);
+    best = { lines, size };
+    if (fits && lines.length <= 3) break;
+  }
+  if (best.lines.length > 3) best.lines = [...best.lines.slice(0, 2), best.lines.slice(2).join(" ")];
+  return best;
 }

@@ -569,6 +569,8 @@ function renderSessions() {
     if (s.note) row.append(el("p", null, s.note));
     row.append(button("Delete", "btn btn--plain btn--small", () => {
       if (!confirm("Delete this session from the log?")) return;
+      /* "Saved." from an earlier save stayed on screen after the session was gone (simulator test, 2026-12-05). */
+      $("log-msg").textContent = "";
       deletedHere.add(s.id);
       log.sessions = log.sessions.filter((x) => x.id !== s.id);
       forgetSession(s.id);

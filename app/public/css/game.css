@@ -6,6 +6,8 @@
       color: #fff; overflow-y: auto; background: radial-gradient(120% 60% at 50% 0%, #1b3a6e 0%, var(--navy) 45%, #081733 100%); }
 .kc::backdrop { background: rgba(7, 21, 48, 0.35); }
 .kc-board, .kc-levelup { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom)); }
+/* A short board sits in the middle of the screen rather than leaving its lower half empty (simulator test, 2026-12-05). */
+.kc-board { box-sizing: border-box; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; }
 .kc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .kc-title { font-weight: 800; letter-spacing: 0.22em; font-size: 14px; color: var(--gold-fill); }
 .kc-who { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
