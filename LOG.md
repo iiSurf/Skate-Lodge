@@ -3401,3 +3401,15 @@ Recorded in `ROADMAP.md`. Still open: what's on the card and whether a sent card
 **Recorded** in `ROADMAP.md` under Decided, and the full-screen question under Open questions with the agent's suggestion. Nothing built.
 
 **Answered the same day:** the rink, inside the page or full screen. The owner: "Yes, both." Recorded under Decided: inside the page, with a button that opens it over the whole screen, best held sideways. The open question is gone. The planner needs a drawing before it's built.
+
+## 2026-12-05: drawn, the player card, the podiums and the unlock shop
+
+**The owner:** "lets work on Draw the player card, podium and unlock shop next".
+
+**Drawn:** `design/card-podium-shop.html` and its picture `design/card-podium-shop.png`, in Aurora with our own 3-D skater (`design/skater.js`) on seven phones:
+- The player card: the skater gliding on a card in the theme's colours, with a blue and coral skating trace behind; level, username, XP, streak, trophies, hours, and two Jump Lab bests. Share and QR code buttons. Sending: a QR code, the phone's own share sheet, and "Cards you've sent", each with Stop.
+- The podiums: Friends and a club as two tabs; the top three of this week's XP on blocks under a spotlight, each in their own outfit; the rest of those who turned it on below. A page with the two switches, both off at first, and what's shown (username, skater, this week's XP; never a rink, time, sessions or practice).
+- The level road and the shop: every level with its reward and how far away; a shop of costumes with "XP to spend" beside the level and total XP, which never go down; some items need a level first; buying shows a preview on the skater, the price, what's left, and that the level stays.
+The skating dresses are a flared skirt added to the skater in the drawing only. The QR code is a made-up pattern, not a working code. `.claude/launch.json` has a `design-preview` server, since the 3-D skater can't load from a plain file.
+
+**Not decided:** the owner approves, changes or turns down each part. Nothing built.
