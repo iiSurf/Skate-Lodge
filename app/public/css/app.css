@@ -411,6 +411,11 @@ dialog.sg-dlg[open] .sg { animation: sg-rise 0.3s var(--spring) both; }
 .acc-switch input:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .acc-switch input, .acc-switch input::after { transition: none; } }
 .chip:disabled { opacity: 0.5; cursor: not-allowed; }
+/* The line of encouragement after saving: a note in the page's own colours; in the journal, taped in (design/journal.html). */
+.cheer { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--blue-soft); color: var(--navy); font-weight: 600; line-height: 1.4; }
+.cheer[hidden] { display: none; }
+:root[data-theme="journal"] .cheer { position: relative; margin-top: 10px; border-radius: 2px; background: #e4eefa; color: #24357a; font-family: var(--hand); font-weight: 400; font-size: 1.15rem; transform: rotate(-0.8deg); box-shadow: 0 4px 10px rgba(60, 40, 20, 0.12); }
+:root[data-theme="journal"] .cheer::before { content: ""; position: absolute; top: -10px; left: 18px; width: 70px; height: 20px; background: rgba(150, 190, 230, 0.75); transform: rotate(-3deg); }
 /* Star ratings: five stars, each a button, lit up to the one tapped. Each is 44 points wide so a thumb finds it. */
 .stars { display: flex; gap: 2px; }
 .star { width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 2rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--mute); cursor: pointer; touch-action: manipulation; transition: transform 0.15s var(--spring), color 0.15s; }

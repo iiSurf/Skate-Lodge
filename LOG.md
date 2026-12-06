@@ -3575,3 +3575,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 ## 2026-12-06: Kent's freestyle calendar included
 
 **The owner:** "Yes, include freestyle", meaning Kent Valley's yes covers its freestyle calendar as well as public skating. `kent-freestyle` now carries `terms_checked` 2026-12-06 in `data/rinks.json` and in migration 0023 (not yet applied anywhere, so it was edited in place). ROADMAP and BUILD updated. All three calendars are now recorded as allowed; sessions still wait for the Google key, `JOB_SECRET` in GitHub, and 0023 applied.
+
+## 2026-12-06: a line of encouragement after saving a session
+
+**Planned:** the second of the three places decided on 2026-12-03 ("All three places") was never built: a short line after saving a session, which `design/journal.html` draws as a taped-in note. Built while the rink research runs.
+
+**Changed:** `js/practice/cheer.js` picks the group that fits (a first landing or new Solid: a win line; every rated skill at 1 or 2 stars: a tough-session line; 14 days or more since the last session: a welcome-back line, so a December nudge never reaches someone returning; December otherwise: a December line; else any day), and a line from it fixed by the session's id. It shows under "Saved." on Practice, hides when the log is changed or the session deleted. A soft note in every look; in the journal, a pale blue note taped in, in ink.
+
+**Verified:** 489 tests pass (new `tests/cheer.test.js`). In the built-in browser at phone size in the journal look: rating a skill Solid and saving showed "The first one is a celebration. The tenth one is a skill." as a taped note; deleting the session hid it.
+
+**Not verified:** the iPhone simulator. Still not built from the journal drawing: the taped goal card with tick boxes on Home. The third place (a reminder an hour before starred ice) waits on push to an iPhone.

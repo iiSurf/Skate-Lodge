@@ -1,6 +1,7 @@
 /* The practice log page: tonight's plan before skating, the log after, the history, and the spreadsheet download. Everything
    is kept in this browser (localStorage) and cleaned every time it is read (practice/log.js). Nothing is sent anywhere. */
 
+import { cheerFor } from "./practice/cheer.js";
 import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, nextDraftDate, skillStats, landedPercent, totalTries, toCSV, MAX_SESSIONS, FIRST_DAY } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
 import { fillPlaces, chosenPlace } from "./place.js";
@@ -329,6 +330,7 @@ function summary(e) {
 }
 
 function stepped() {
+  $("log-cheer").hidden = true;
   save();
   renderLog();
 }
@@ -358,6 +360,7 @@ $("log-save").addEventListener("click", async () => {
   } catch {}
   saving = false;
   const firsts = firstsIn(session, log.sessions, jumps);
+  const cheer = cheerFor(session, log.sessions, firsts);
   log = cleanLog({ ...log, sessions: [...log.sessions, session] });
   draft = null;
   try {
@@ -371,6 +374,11 @@ $("log-save").addEventListener("click", async () => {
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
   const said = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
   $("log-msg").textContent = said;
+  /* A short line of encouragement, taped in under the message (design/journal.html). */
+  if (storageOk) {
+    $("log-cheer").textContent = cheer.line;
+    $("log-cheer").hidden = false;
+  }
   /* "Saved to your account" once the account has it (the owner, 2026-12-03). */
   sent.then((ok) => {
     if (ok && storageOk && $("log-msg").textContent === said) $("log-msg").textContent = said.replace(/^Saved\./, "Saved to your account.");
@@ -575,6 +583,7 @@ function renderSessions() {
       if (!confirm("Delete this session from the log?")) return;
       /* "Saved." from an earlier save stayed on screen after the session was gone (simulator test, 2026-12-05). */
       $("log-msg").textContent = "";
+      $("log-cheer").hidden = true;
       deletedHere.add(s.id);
       log.sessions = log.sessions.filter((x) => x.id !== s.id);
       forgetSession(s.id);
