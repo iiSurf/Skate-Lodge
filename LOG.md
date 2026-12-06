@@ -3399,3 +3399,5 @@ Recorded in `ROADMAP.md`. Still open: what's on the card and whether a sent card
 **Checked in MySkate** (`js/screens/compete.js`, `css/compete.css`, its ROADMAP): the rink sits inside the page at the page's width; there's no full-screen view. Its Layout step places marks on the rink and draws the route between them; its Timing step puts each element on a track of the music's length, with a run-through clock. It plays no music and never claims an event's rules.
 
 **Recorded** in `ROADMAP.md` under Decided, and the full-screen question under Open questions with the agent's suggestion. Nothing built.
+
+**Answered the same day:** the rink, inside the page or full screen. The owner: "Yes, both." Recorded under Decided: inside the page, with a button that opens it over the whole screen, best held sideways. The open question is gone. The planner needs a drawing before it's built.
