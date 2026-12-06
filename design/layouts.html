@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate Lodge sneak peek: ten ways to lay out a page</title>
+<!-- A sneak peek, not the app. Every name and number here is made up. Theme, colours and type are Frost, unchanged;
+     only how the content is laid out differs between the ten options. -->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+:root {
+  --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+  --navy: #13284a; --navy-2: #34507a; --mute: #5c7090; --floor: #f3f7fb; --card: #fff; --chip: #e5eef8;
+  --line: #c6d6e8; --line-soft: #e3ebf4; --blue: #2f7fe0; --blue-deep: #1b4f94; --blue-soft: #dceafc;
+  --gold-fill: #f4c04e; --gold-text: #8a5a00; --gold-soft: #fbf0d6; --coral: #c8402f; --coral-soft: #fbe5e1;
+  --shadow: 0 6px 18px rgba(30, 70, 120, 0.08); --r: 18px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #dfe7f1; color: var(--navy); font: 400 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.intro { max-width: 1100px; margin: 0 auto; padding: 28px 20px 8px; }
+.intro h1 { font-size: 30px; font-weight: 800; }
+.intro p { color: var(--navy-2); margin-top: 8px; max-width: 70ch; }
+.grid { max-width: 1240px; margin: 0 auto; padding: 16px 20px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 34px 24px; justify-items: center; }
+.opt { width: 360px; }
+.opt > h2.t { font-size: 19px; font-weight: 800; line-height: 1.3; margin: 0; }
+.opt > h2.t b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 14px; margin-right: 8px; vertical-align: 2px; }
+.opt > p { color: var(--navy-2); font-size: 15px; line-height: 1.4; margin: 6px 0 12px; min-height: 63px; }
+
+/* The phone: the frame stays as it is now (top bar and glass bottom bar). Only what's between changes. */
+.phone { position: relative; width: 360px; height: 740px; border-radius: 40px; background: var(--floor); overflow: hidden; box-shadow: 0 0 0 10px #10213d, 0 20px 40px rgba(16, 33, 61, .3); }
+.scroll { height: 100%; overflow: hidden; padding: 22px 16px 110px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.top small { display: block; font-size: 14px; font-weight: 700; color: var(--mute); }
+.top h1 { font-size: 32px; font-weight: 800; line-height: 1.05; }
+.you { width: 42px; height: 42px; border-radius: 50%; background: var(--blue-soft); box-shadow: inset 0 0 0 2px var(--blue); display: grid; place-items: center; color: var(--blue-deep); }
+.bar { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 64px; border-radius: 24px; background: rgba(255,255,255,.78); box-shadow: 0 8px 22px rgba(30,70,120,.14), inset 0 0 0 1px rgba(255,255,255,.6); display: flex; align-items: center; justify-content: space-around; font-size: 11px; font-weight: 800; color: var(--mute); }
+.bar span { display: grid; justify-items: center; gap: 3px; }
+.bar i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid currentColor; }
+.bar .on { color: var(--coral); }
+svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Shared bits */
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 16px; border-radius: 14px; background: var(--blue); color: #fff; font-weight: 700; font-size: 16px; }
+.btn.plain { background: var(--chip); color: var(--navy); }
+.label { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.muted { color: var(--mute); }
+.tgt { color: var(--gold-text); font-weight: 700; }
+.field { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); display: flex; justify-content: space-between; }
+
+/* 0: how it is now */
+.o0 .card { padding: 16px; margin-bottom: 14px; }
+.o0 h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.o0 .stackb { display: grid; gap: 8px; justify-items: start; margin: 10px 0; }
+
+/* 1: grouped list */
+.o1 .glabel { font-size: 14px; font-weight: 700; color: var(--mute); margin: 18px 6px 6px; }
+.o1 .group { background: var(--card); border-radius: 14px; overflow: hidden; }
+.o1 .row { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 10px 14px; }
+.o1 .row + .row { box-shadow: inset 0 1px 0 var(--line-soft); }
+.o1 .row .grow { flex: 1; }
+.o1 .row .val { color: var(--mute); }
+.o1 .row.act { color: var(--blue-deep); font-weight: 700; }
+.o1 .row.warn { color: var(--coral); font-weight: 700; }
+.o1 .foot { font-size: 14px; color: var(--mute); margin: 6px 6px 0; line-height: 1.35; }
+
+/* 2: open page, no cards */
+.o2 h2 { font-size: 22px; font-weight: 800; margin: 18px 0 2px; }
+.o2 .sub { color: var(--mute); font-size: 15px; margin-bottom: 10px; }
+.o2 .item { display: flex; gap: 12px; padding: 10px 0; align-items: baseline; }
+.o2 .num { font-weight: 800; color: var(--blue); width: 18px; }
+.o2 .item p { flex: 1; }
+.o2 .links { display: flex; gap: 18px; margin: 8px 0 4px; font-weight: 700; color: var(--blue-deep); font-size: 16px; }
+.o2 .rule { height: 6px; border-radius: 3px; background: var(--line-soft); margin: 20px 0 4px; width: 48px; }
+
+/* 3: compact cards with actions in the header */
+.o3 .card { padding: 14px; margin-bottom: 12px; }
+.o3 .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.o3 .head h2 { font-size: 19px; font-weight: 800; }
+.o3 .head .acts { display: flex; gap: 6px; }
+.o3 .ib { width: 38px; height: 38px; border-radius: 12px; background: var(--chip); display: grid; place-items: center; color: var(--navy); }
+.o3 .ib.solid { background: var(--blue); color: #fff; }
+.o3 .pill { display: inline-flex; gap: 6px; align-items: center; background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.o3 .li { display: flex; justify-content: space-between; padding: 8px 0; box-shadow: inset 0 -1px 0 var(--line-soft); font-size: 16px; }
+.o3 .li:last-child { box-shadow: none; }
+.o3 .menu { position: absolute; right: 26px; top: 128px; width: 200px; background: var(--card); border-radius: 14px; box-shadow: 0 14px 30px rgba(16,33,61,.22); padding: 6px; font-size: 16px; z-index: 2; }
+.o3 .menu div { padding: 10px 12px; border-radius: 10px; }
+.o3 .menu div:first-child { background: var(--chip); }
+.o3 .menu .warn { color: var(--coral); font-weight: 700; }
+
+/* 4: tabs within the page */
+.o4 .tabs { display: flex; background: var(--chip); border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+.o4 .tabs span { flex: 1; text-align: center; padding: 8px 0; border-radius: 10px; font-weight: 700; font-size: 15px; color: var(--navy-2); }
+.o4 .tabs .on { background: var(--card); color: var(--navy); box-shadow: 0 2px 6px rgba(30,70,120,.12); }
+.o4 .sum { display: flex; gap: 8px; margin-bottom: 12px; }
+.o4 .sum div { flex: 1; background: var(--card); border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); }
+.o4 .sum b { display: block; font-size: 22px; }
+.o4 .sum small { color: var(--mute); font-size: 13px; font-weight: 700; }
+.o4 .card { padding: 4px 14px; }
+.o4 .row { display: flex; gap: 12px; padding: 12px 0; align-items: center; }
+.o4 .row + .row { box-shadow: inset 0 1px 0 var(--line-soft); }
+.o4 .box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); flex: none; }
+.o4 .row p { flex: 1; line-height: 1.3; }
+.o4 .full { display: flex; width: 100%; margin-top: 12px; }
+
+/* 5: timeline of the session */
+.o5 .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.o5 .tl { position: relative; padding-left: 64px; }
+.o5 .tl::before { content: ""; position: absolute; left: 50px; top: 8px; bottom: 8px; width: 4px; border-radius: 2px; background: var(--blue-soft); }
+.o5 .step { position: relative; margin-bottom: 12px; }
+.o5 .step time { position: absolute; left: -64px; top: 12px; width: 40px; text-align: right; font-size: 14px; font-weight: 800; color: var(--mute); }
+.o5 .step::before { content: ""; position: absolute; left: -19px; top: 16px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 3px var(--blue); }
+.o5 .step .card { padding: 10px 14px; }
+.o5 .step.rest .card { background: transparent; box-shadow: none; padding: 10px 0; color: var(--mute); }
+.o5 .step.rest::before { box-shadow: 0 0 0 3px var(--line); }
+
+/* 6: tiles */
+.o6 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.o6 .tile { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 12px; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; }
+.o6 .tile h3 { font-size: 17px; line-height: 1.2; }
+.o6 .ring { width: 46px; height: 46px; }
+.o6 .tile.add { background: var(--blue-soft); color: var(--blue-deep); box-shadow: none; align-items: center; justify-content: center; font-weight: 800; gap: 4px; }
+.o6 .tile.wide { grid-column: span 2; min-height: 0; flex-direction: row; align-items: center; }
+.o6 .hdr { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 10px; }
+.o6 .hdr h2 { font-size: 20px; font-weight: 800; }
+
+/* 7: folding sections */
+.o7 .fold { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+.o7 .fold > .sum { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.o7 .fold > .sum .t { flex: 1; }
+.o7 .fold > .sum h2 { font-size: 18px; font-weight: 800; }
+.o7 .fold > .sum small { color: var(--mute); font-size: 14px; }
+.o7 .badge { min-width: 30px; height: 30px; border-radius: 10px; background: var(--chip); display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.o7 .body { padding: 0 14px 14px; }
+.o7 .li { padding: 8px 0; box-shadow: inset 0 1px 0 var(--line-soft); display: flex; justify-content: space-between; }
+.o7 .open .chev { transform: rotate(90deg); }
+
+/* 8: a checklist, big and plain */
+.o8 .when { font-size: 15px; font-weight: 700; color: var(--mute); margin-bottom: 4px; }
+.o8 h2 { font-size: 26px; font-weight: 800; margin-bottom: 12px; line-height: 1.15; }
+.o8 .check { display: flex; gap: 14px; align-items: flex-start; padding: 14px 4px; box-shadow: inset 0 -2px 0 var(--line-soft); }
+.o8 .cb { width: 30px; height: 30px; border-radius: 9px; border: 2.5px solid var(--line); flex: none; }
+.o8 .cb.done { background: var(--blue); border-color: var(--blue); }
+.o8 .check p { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.o8 .check small { display: block; font-size: 15px; font-weight: 400; color: var(--mute); margin-top: 2px; }
+.o8 .check.done p { color: var(--mute); text-decoration: line-through; text-decoration-thickness: 2px; }
+.o8 .add { display: flex; gap: 14px; align-items: center; padding: 14px 4px; color: var(--blue-deep); font-weight: 700; font-size: 18px; }
+
+/* 9: a summary on top, actions in one sheet */
+.o9 .hero { background: var(--blue); color: #fff; border-radius: 22px; padding: 16px; margin-bottom: 14px; }
+.o9 .hero small { font-weight: 700; opacity: .85; font-size: 14px; }
+.o9 .hero .big { font-size: 30px; font-weight: 800; line-height: 1.1; margin: 4px 0 10px; }
+.o9 .hero .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.o9 .hero .chips span { background: rgba(255,255,255,.2); border-radius: 999px; padding: 3px 10px; font-size: 14px; font-weight: 700; }
+.o9 .li { display: flex; justify-content: space-between; padding: 12px 4px; box-shadow: inset 0 -1px 0 var(--line); }
+.o9 .scrim { position: absolute; inset: 0; background: rgba(14,35,71,.35); }
+.o9 .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 16px 24px; }
+.o9 .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+.o9 .sheet h3 { font-size: 18px; margin-bottom: 8px; }
+.o9 .sa { display: flex; align-items: center; gap: 12px; padding: 12px 4px; font-size: 17px; font-weight: 700; }
+.o9 .sa .ib { width: 38px; height: 38px; border-radius: 12px; background: var(--chip); display: grid; place-items: center; }
+.o9 .sa.warn { color: var(--coral); }
+.o9 .sa.warn .ib { background: var(--coral-soft); }
+
+/* 10: cards that slide sideways */
+.o10 .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.o10 .hdr h2 { font-size: 20px; font-weight: 800; }
+.o10 .rail { display: flex; gap: 12px; margin: 0 -16px; padding: 4px 16px 10px; overflow: hidden; }
+.o10 .big { flex: none; width: 262px; height: 250px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; }
+.o10 .big .k { font-size: 14px; font-weight: 800; color: var(--mute); }
+.o10 .big h3 { font-size: 26px; line-height: 1.1; margin: 6px 0 auto; }
+.o10 .bars { display: flex; gap: 4px; margin: 10px 0; }
+.o10 .bars i { flex: 1; height: 10px; border-radius: 5px; background: var(--chip); }
+.o10 .bars i.on { background: var(--gold-fill); }
+.o10 .dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.o10 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.o10 .dots i.on { width: 22px; border-radius: 4px; background: var(--blue); }
+.o10 .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.o10 .quick div { background: var(--card); border-radius: 14px; padding: 10px 6px; text-align: center; font-size: 13px; font-weight: 800; box-shadow: var(--shadow); display: grid; justify-items: center; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Ten ways to lay out a page</h1>
+  <p>Each phone shows the same Practice page: tonight's plan, its three actions, and the start of tonight's log. Frost's colours, its typeface, the top bar and the bottom bar are as they are now. Only the layout changes: how the text, lists, buttons and menus sit on the page. Option 0 is how the page looks today, for comparison. Every name and number is made up.</p>
+</div>
+<div class="grid">
+
+<!-- 0 -->
+<section class="opt o0"><h2 class="t"><b>0</b>How it is now</h2><p>Big white cards, each with a large heading. Every action is its own button, stacked one under another, and fields sit in the card.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="card"><h2>Tonight's plan</h2>
+    <div class="label">Ice time</div><div class="field" style="margin:6px 0 10px">1 hour <span>⌄</span></div>
+    <p>Waltz jump · <span class="tgt">land 6 of 10</span></p><p>Back crossovers · <span class="tgt">★★★</span></p><p>One-foot spin · <span class="tgt">3 turns</span></p>
+    <div class="stackb"><span class="btn plain">Add skills</span><span class="btn plain">Print or save the plan</span><span class="btn plain">Clear the plan</span></div>
+    <p class="muted" style="font-size:15px">A target is optional: "land 6 of 10" for a jump, a star rating for anything else.</p></div>
+  <div class="card"><h2>After skating: log tonight</h2><p class="muted">No phone on the ice. Fill this in after you skate.</p></div>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 1 -->
+<section class="opt o1"><h2 class="t"><b>1</b>Grouped list</h2><p>Like the iPhone's Settings. Short grey labels sit above white groups of rows; a value sits on the right with an arrow. Actions are rows too, so nothing stacks.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="glabel" style="margin-top:4px">Tonight's plan</div>
+  <div class="group">
+    <div class="row"><span class="grow">Ice time</span><span class="val">1 hour</span><svg class="ic" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    <div class="row"><span class="grow">Waltz jump</span><span class="tgt">6 of 10</span></div>
+    <div class="row"><span class="grow">Back crossovers</span><span class="tgt">★★★</span></div>
+    <div class="row"><span class="grow">One-foot spin</span><span class="tgt">3 turns</span></div>
+    <div class="row act"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="grow">Add skills</span></div>
+  </div>
+  <div class="foot">A target is optional: "6 of 10" for a jump, stars for anything else.</div>
+  <div class="group" style="margin-top:14px">
+    <div class="row act"><span class="grow">Print or save the plan</span></div>
+    <div class="row warn"><span class="grow">Clear the plan</span></div>
+  </div>
+  <div class="glabel">After skating: log tonight</div>
+  <div class="group">
+    <div class="row"><span class="grow">Date</span><span class="val">Today</span></div>
+    <div class="row"><span class="grow">Minutes on the ice</span><span class="val">60</span></div>
+  </div>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 2 -->
+<section class="opt o2"><h2 class="t"><b>2</b>Open page, no boxes</h2><p>Text sits right on the page, like a well-set article. Sections are told apart by space and a small bar, not by white boxes. Actions are plain blue words.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <h2 style="margin-top:4px">Tonight's plan</h2>
+  <p class="sub">1 hour of ice · 3 skills</p>
+  <div class="item"><span class="num">1</span><p>Waltz jump</p><span class="tgt">6 of 10</span></div>
+  <div class="item"><span class="num">2</span><p>Back crossovers</p><span class="tgt">★★★</span></div>
+  <div class="item"><span class="num">3</span><p>One-foot spin</p><span class="tgt">3 turns</span></div>
+  <div class="links"><span>+ Add skills</span><span>Print</span><span style="color:var(--coral)">Clear</span></div>
+  <div class="rule"></div>
+  <h2>After skating</h2>
+  <p class="sub">No phone on the ice. Fill this in after you skate.</p>
+  <div class="label" style="margin-top:6px">Date</div><div class="field" style="margin:6px 0 12px">Saturday, Dec 5</div>
+  <div class="label">Minutes on the ice</div><div class="field" style="margin-top:6px">60</div>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 3 -->
+<section class="opt o3"><h2 class="t"><b>3</b>Small cards, actions up top</h2><p>Smaller headings. Each card's actions are small buttons in its top corner: + adds, and ⋯ opens a short menu (shown open) for the rarer ones like print and clear.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="card"><div class="head"><h2>Tonight's plan</h2><div class="acts"><span class="ib solid"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="ib">⋯</span></div></div>
+    <span class="pill">1 hour ⌄</span>
+    <div class="li"><span>Waltz jump</span><span class="tgt">6 of 10</span></div>
+    <div class="li"><span>Back crossovers</span><span class="tgt">★★★</span></div>
+    <div class="li"><span>One-foot spin</span><span class="tgt">3 turns</span></div>
+  </div>
+  <div class="menu"><div>Print or save the plan</div><div>Edit targets</div><div class="warn">Clear the plan</div></div>
+  <div class="card"><div class="head"><h2>Log tonight</h2><div class="acts"><span class="ib">⋯</span></div></div>
+    <div class="li"><span>Date</span><span class="muted">Today</span></div>
+    <div class="li"><span>Minutes</span><span class="muted">60</span></div>
+    <div class="li"><span>Rink</span><span class="muted">Not at a rink</span></div>
+  </div>
+  <div class="card"><div class="head"><h2>This week</h2><span class="muted" style="font-size:15px">3 sessions</span></div></div>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 4 -->
+<section class="opt o4"><h2 class="t"><b>4</b>Tabs within the page</h2><p>A switch at the top shows one part at a time: Plan, Log or History. Three small counts up top, a checklist, and one full-width main button.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="tabs"><span class="on">Plan</span><span>Log</span><span>History</span></div>
+  <div class="sum"><div><b>60</b><small>minutes</small></div><div><b>3</b><small>skills</small></div><div><b>1</b><small>target met</small></div></div>
+  <div class="card">
+    <div class="row"><span class="box"></span><p>Waltz jump<br><span class="tgt" style="font-size:15px">land 6 of 10</span></p></div>
+    <div class="row"><span class="box"></span><p>Back crossovers<br><span class="tgt" style="font-size:15px">★★★</span></p></div>
+    <div class="row"><span class="box"></span><p>One-foot spin<br><span class="tgt" style="font-size:15px">3 turns</span></p></div>
+  </div>
+  <span class="btn full">+ Add skills</span>
+  <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--blue-deep);font-size:15px">Print · <span style="color:var(--coral)">Clear</span></p>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 5 -->
+<section class="opt o5"><h2 class="t"><b>5</b>A timeline</h2><p>Tonight laid out in the order you'll skate it, minute by minute down a line. Warm-up and rest show as quiet steps; skills are small cards.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="meta"><div><div class="label">Tonight · 1 hour</div><b style="font-size:20px">3 skills planned</b></div><span class="btn plain" style="min-height:38px;padding:6px 12px">Edit</span></div>
+  <div class="tl">
+    <div class="step rest"><time>0:00</time><div class="card">Warm up, stroking</div></div>
+    <div class="step"><time>0:10</time><div class="card"><b>Waltz jump</b><br><span class="tgt" style="font-size:15px">land 6 of 10</span></div></div>
+    <div class="step"><time>0:25</time><div class="card"><b>Back crossovers</b><br><span class="tgt" style="font-size:15px">★★★</span></div></div>
+    <div class="step"><time>0:40</time><div class="card"><b>One-foot spin</b><br><span class="tgt" style="font-size:15px">3 turns</span></div></div>
+    <div class="step rest"><time>0:55</time><div class="card">Cool down</div></div>
+  </div>
+  <span class="btn" style="width:100%">After skating: log it</span>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 6 -->
+<section class="opt o6"><h2 class="t"><b>6</b>Tiles</h2><p>Each skill is a square tile with its target as a ring, two to a row. Adding is a tile too. Log tonight is one wide tile below.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="hdr"><h2>Tonight's plan</h2><span class="muted" style="font-size:15px">1 hour ⌄</span></div>
+  <div class="tiles">
+    <div class="tile"><svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--chip)" stroke-width="6"/><circle cx="23" cy="23" r="19" fill="none" stroke="var(--gold-fill)" stroke-width="6" stroke-dasharray="72 120" transform="rotate(-90 23 23)" stroke-linecap="round"/><text x="23" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="var(--navy)">6/10</text></svg><h3>Waltz jump</h3></div>
+    <div class="tile"><svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--chip)" stroke-width="6"/><text x="23" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="var(--gold-text)">★★★</text></svg><h3>Back crossovers</h3></div>
+    <div class="tile"><svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--chip)" stroke-width="6"/><text x="23" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="var(--navy)">3×</text></svg><h3>One-foot spin</h3></div>
+    <div class="tile add"><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 5v14M5 12h14"/></svg>Add a skill</div>
+    <div class="tile wide"><div><h3>Log tonight</h3><span class="muted" style="font-size:15px">After you skate</span></div><span class="btn" style="margin-left:auto">Log</span></div>
+  </div>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 7 -->
+<section class="opt o7"><h2 class="t"><b>7</b>Folding sections</h2><p>Every section folds shut to one line that sums it up ("3 skills · 1 hour"). Tap to open one. The page stays short however much is in it.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="fold open"><div class="sum"><span class="badge">3</span><div class="t"><h2>Tonight's plan</h2><small>1 hour · 3 skills</small></div><svg class="ic chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    <div class="body">
+      <div class="li"><span>Waltz jump</span><span class="tgt">6 of 10</span></div>
+      <div class="li"><span>Back crossovers</span><span class="tgt">★★★</span></div>
+      <div class="li"><span>One-foot spin</span><span class="tgt">3 turns</span></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><span class="btn">+ Add</span><span class="btn plain">Print</span><span class="btn plain" style="color:var(--coral)">Clear</span></div>
+    </div></div>
+  <div class="fold"><div class="sum"><span class="badge">✎</span><div class="t"><h2>Log tonight</h2><small>Not logged yet</small></div><svg class="ic chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div></div>
+  <div class="fold"><div class="sum"><span class="badge">4</span><div class="t"><h2>This week</h2><small>4 sessions · 3 h 10 min</small></div><svg class="ic chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div></div>
+  <div class="fold"><div class="sum"><span class="badge">★</span><div class="t"><h2>Goals</h2><small>2 of 3 on track</small></div><svg class="ic chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div></div>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 8 -->
+<section class="opt o8"><h2 class="t"><b>8</b>A big, plain checklist</h2><p>Large text and large tick boxes, one skill per line, easy to read at the boards with gloves on. Very little else on the page.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="when">Tonight · 1 hour</div>
+  <h2>Three things to work on</h2>
+  <div class="check done"><span class="cb done"></span><p>Back crossovers<small>★★★</small></p></div>
+  <div class="check"><span class="cb"></span><p>Waltz jump<small>Land 6 of 10</small></p></div>
+  <div class="check"><span class="cb"></span><p>One-foot spin<small>3 turns</small></p></div>
+  <div class="add"><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 5v14M5 12h14"/></svg>Add a skill</div>
+  <span class="btn" style="width:100%;margin-top:10px;min-height:52px;font-size:18px">Done skating: log it</span>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+<!-- 9 -->
+<section class="opt o9"><h2 class="t"><b>9</b>Summary on top, actions in a sheet</h2><p>A blue summary of tonight at the top, a plain list below. Every action lives in one sheet that slides up from the bottom (shown open).</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="hero"><small>Tonight's plan</small><div class="big">3 skills in<br>1 hour of ice</div><div class="chips"><span>Waltz jump</span><span>Crossovers</span><span>Spin</span></div></div>
+  <div class="li"><span>Waltz jump</span><span class="tgt">6 of 10</span></div>
+  <div class="li"><span>Back crossovers</span><span class="tgt">★★★</span></div>
+  <div class="li"><span>One-foot spin</span><span class="tgt">3 turns</span></div>
+</div>
+<div class="scrim"></div>
+<div class="sheet"><div class="grab"></div><h3>Tonight's plan</h3>
+  <div class="sa"><span class="ib"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Add skills</div>
+  <div class="sa"><span class="ib"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg></span>Print or save the plan</div>
+  <div class="sa"><span class="ib"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>Log tonight</div>
+  <div class="sa warn"><span class="ib"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>Clear the plan</div>
+</div></div></section>
+
+<!-- 10 -->
+<section class="opt o10"><h2 class="t"><b>10</b>Cards that slide sideways</h2><p>One big card per skill, swiped left and right, with dots to show where you are. Quick actions sit in a row of three below.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="you">●</div></div>
+  <div class="hdr"><h2>Tonight · 1 hour</h2><span class="muted" style="font-size:15px">1 of 3</span></div>
+  <div class="rail">
+    <div class="big"><span class="k">JUMP</span><h3>Waltz jump</h3><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><span class="tgt">Target: land 6 of 10</span></div>
+    <div class="big"><span class="k">STROKING</span><h3>Back crossovers</h3></div>
+  </div>
+  <div class="dots"><i class="on"></i><i></i><i></i></div>
+  <div class="quick">
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Log</div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>Print</div>
+  </div>
+</div><div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span class="on"><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div></div></section>
+
+</div>
+</body>
+</html>

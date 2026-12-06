@@ -3335,3 +3335,13 @@ Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 includ
 **Answered the same day:** payment. The owner: "Yes, leave it out." Recorded under Decided: a booking holds a time, and the skater and coach settle payment themselves. Still open: whether a booking shows the rink and time to the coach only.
 
 **Answered the same day:** who sees a booking. The owner: "yes on the first one. but the second one does not benefit anyone for knowing, it does not matter. Just keep that information between the coach and the skater." Recorded under Decided: only the coach and the skater see a booking's rink and time; others see only that a time is taken. Past lessons are shown to no one else, not even as a count. The agent's choice, since no one needs past dates: only the number of lessons the two have had is kept. Two open questions are gone: this one, and the older one about lessons being the one place a coach sees a student's rink and time. Coach bookings have no open questions left.
+
+## 2026-12-05: drawn, ten ways to lay out a page
+
+**The owner:** the redesign changed the colours, the bars and the menus, but not "how the menus and information on the webpages are shown". Asked for 10 drafts of layout only, with the theme and colours unchanged.
+
+**Drawn:** `design/layouts.html` and its picture `design/layouts.png`. The same Practice page (tonight's plan, its actions, the start of tonight's log) in Frost, with the top and bottom bars as they are, laid out ten ways: 1 grouped list (like iPhone Settings), 2 open page with no boxes, 3 small cards with + and a ⋯ menu in the corner, 4 tabs within the page, 5 a timeline of the session, 6 tiles, 7 folding sections, 8 a big plain checklist, 9 a summary on top with every action in a sheet from the bottom, 10 cards that slide sideways. Option 0 is the page as it is now. Names and numbers are made up.
+
+**The owner also asked** why Home's village has a stick figure, not the custom skater. The custom 3-D skater is built and is dressed on the profile; it shows in the skill cards. The village picture on Home was drawn before it, and the pond and the village are in `BUILD.md` under "After 12-13", each needing an approved drawing. Not changed.
+
+**Not verified:** none of the layouts is built; the drawing was checked only as a picture at computer size.
