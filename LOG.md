@@ -3634,3 +3634,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Sprinker:** the county calendar's category 173 ("Parks & Recreation - Ice Lights") holds Sprinker's skating sessions, seen on the county's page in the built-in browser (Dec 6 to 14, 10:30 to 1:00 and 6:00 to 9:00 most days). The page has a "Subscribe to iCalendar" link. The agent's attempt to download that feed in the browser was blocked by its own safety check, because the county's robots file asks programs to stay out of it, and the agent didn't try another way. The owner copying the link from the page is the step left. The reader already reads calendar files, so it then goes in as one source entry.
 
 **Not verified:** the feed's exact address and contents.
+
+## 2026-12-06: the owner's schedule links; Sprinker's feed added
+
+**The owner sent** each rink's schedule link: Sprinker's iCalendar feed (county category 142), and the booking-system pages for Kraken and Sno-King (DaySmart), Lynnwood and Olympicview (RecTimes), Tacoma Twin Rinks (LeagueApps) and Everett (Bond Sports).
+
+**Changed:** Sprinker's feed is a source (`sprinker-ice`, public sessions, read as a calendar file the way the reader already reads them) in `data/rinks.json` and migration 0024. Tacoma Twin Rinks' link now opens its calendar. The other links already matched.
+
+**Found:** the county's server refused a plain download of the feed (403, a page of HTML, 2026-12-06). It turns programs away whatever they call themselves. The reader won't pretend to be a browser to get past it, so this source fails quietly (its check records the refusal) and Sprinker stays a link until the county lets the reader in. The booking-system links are the pages a visitor sees. They fill themselves from the booking system's data service, which the reader may not ask, and those systems' terms forbid automatic tools. They stay links, and the thank-you email asking for a calendar link still applies.
+
+**Verified:** 491 tests pass. **Not verified:** the feed's contents, and that category 142 holds skating sessions (on the county's page, 173 does).

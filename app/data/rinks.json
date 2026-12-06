@@ -92,7 +92,7 @@
       "city": "Tacoma",
       "address": "2645 S 80th St, Tacoma, WA 98409",
       "website": "https://psicesports.com",
-      "schedule_page": "https://tacomatwinrinks.leagueapps.com/bookings",
+      "schedule_page": "https://tacomatwinrinks.leagueapps.com/calendar",
       "time_zone": "America/Los_Angeles",
       "color": "#ff9f9f",
       "note": "",
@@ -206,6 +206,17 @@
       "termsNote": "Bremerton Ice Center said yes in writing (2026-12-06, to the owner): its public calendar may be read, as it is publicly available. Read through Google's Calendar API (the owner's choice, 2026-11-22), not the public calendar address, which Google's robots file disallows. The rink's site has no terms page (read 2026-11-22). Rentals, practices and maintenance are sorted out and never shown.",
       "via": "google",
       "calendarId": "5436t72far42osn97g24b3fr2k@group.calendar.google.com"
+    },
+    {
+      "id": "sprinker-ice",
+      "rinkId": "sprinker",
+      "kind": "public",
+      "label": "Sprinker's ice rink calendar",
+      "url": "https://www.piercecountywa.gov/common/modules/iCalendar/iCalendar.aspx?catID=142&feed=calendar",
+      "approved": true,
+      "termsChecked": "2026-12-06",
+      "termsNote": "Pierce County said its calendar is public and free to read (to the owner, 2026-12-06). The feed address is the one the owner copied from the county's \"Subscribe to iCalendar\" link. On 2026-12-06 the county's server refused a plain download from a program (403), so until the county lets the reader in, this source fails quietly and Sprinker stays a link. The reader never pretends to be a browser to get past that.",
+      "via": "ics"
     }
   ],
   "places": "Each rink's lat and lng: the arena building in OpenStreetMap (© OpenStreetMap contributors, ODbL), looked up 2026-11-29 by name (by address for lynnwood and everett) and checked against the US Census geocoder. Used only on the phone, to work out \"you're at this rink\"."
