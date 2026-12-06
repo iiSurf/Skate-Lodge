@@ -3256,3 +3256,44 @@ Each change has a test that fails without it.
 - The SQL. There is no Postgres on this Mac. CI runs `supabase/tests/hunt.sql` and the "paste as one piece" check once the branch is pushed. The owner pastes 0021 into the testing project, then the real one.
 - "On the ice" and the step bar in a browser: unchecked cards show only to the owner or a coach, and no account runs locally.
 - Anything signed in, in a browser. On an iPhone.
+
+## 2026-12-05: bug hunt, the second look: 31 more bugs fixed, each with a test
+
+**The owner (2026-12-04):** "Please have a look at the tests I had a second set of eyes look at ... Maybe you will find new bugs and potential errors or if they are all already caught by you already." Then: "Yes, fix them."
+
+**What the second look was:** another reviewer's 46 bugs, with Node and SQL tests, written against the code before our second pass (`second-eyes/skate-lodge-audit-tests-secondLook/`, not in Git). Its Node tests were run against today's code in a scratch copy (their pretend browser patched where today's code imports more). Its SQL tests were read against today's database code, as there is no Postgres here. Of its 46: 16 we had already fixed, 3 we had fixed differently on purpose ("Another jump" is never a first; a full log refuses the save; "ring closed" means this session was needed), and 27 were still there. Its "worth a look" list added 4 more: no alert renewal, the last admin can leave a club, a new coach with no students can't see unchecked cards, and an old line in SECURITY.md.
+
+**What a stranger could do with this:** less than before. The fixes close:
+- 07-a: "You asked" showed a request only if the name existed, took requests and hadn't blocked you, so a stranger could learn who uses the app, and a blocked skater could tell. Now it lists what the asker asked for, whatever the other account's state, and only a request that's allowed reaches anyone.
+- 07-b: a paused account still linked an adult to a 13 to 17 skater as a "friend of a friend".
+- 08-b: a coach's homework "skill" could be any 120 characters, around the cue cards' word check. Now only real skill ids.
+- 02-b: the Google key went on to whatever host a redirect named. Now only to the first address's own host.
+- 08-d: with only Notes shared, a coach saw every practice date. Now only days with a note.
+
+**Fixed, by part:**
+- **Database (migration 0022, with `supabase/tests/second_look.sql`):** 07-a, 07-b, 08-b, 08-d; 08-e (invite and friend codes used only half the letters in one place); 05-a (look-alike usernames with "_"); the last admin can't leave while others remain; 06-a (a late Jump Lab edit earns nothing, as a late session edit doesn't); 06-c (a lower weekly goal starts next week); 06-e (only a check-in from the last 4 hours gives × 1.5); 06-f (a Jump Lab result's XP day no longer comes from the phone's save time); 10-b (a token already spent isn't taken back, so the count never goes below 0); 11-b (one skater's busy day can't stop everyone's alerts); 09-a (an empty outfit is refused); and `claim_job`, so the schedule job runs at most once every ten minutes across server instances too.
+- **Server:** 02-b, 02-c (`localhost.` with a trailing dot refused at once), 02-d (two calls at the same moment run the job once: in the process, and through `claim_job` once 0022 is in), 02-e (`/api/week` refuses a Monday past the last kept day).
+- **Jump Lab:** 03-b and 09-d (a waltz jump has no levels: one best ghost, one first, and the practice log counts every waltz try); 03-d (tracking starts on the frame the slider shows); 03-e (a 60 fps clip with uneven timing no longer reads as 30); 09-c (a milestone card opened again later counts only the tries up to the first).
+- **Frame and the rest:** 01-a (the cloud shows on Profile and Reports; only You asks the question itself); 01-b (an odd stored value no longer shows the cloud forever); 01-c (the note of the day counts calendar days); 04-c (the log refuses days that don't exist, like 31 February); 10-d (an every-2-weeks calendar file starts on a week it happens); alert renewal (below); unchecked skill cards show to club coaches and admins, not only to coaches with students; SECURITY.md's "Not verified" line about breached passwords.
+- **Alert renewal:** when the browser renews a phone's alert address, the service worker only notes it and tells any open page; it never sends anything itself, as it can't sign in. The next page opened while signed in saves the new address, only if the old one belonged to this account, and forgets the old one. If it can't tell, the You page asks the skater to turn alerts on again.
+- **Club page:** a refused "Leave this club" says why.
+
+**Choices the agent made, for the owner:**
+- 06-c: a lower weekly goal always starts next week. Someone who raises it by mistake on an empty Monday can't lower it until next week.
+- 10-b: undoing a change as wrong takes its token back only while the skater still holds one; a spent token stays spent.
+- 07-a: "You asked" keeps up to 100 names per skater; a decline or a block doesn't remove the name, so the asker sees nothing change.
+- Skill cards: club admins count as coaches for unchecked cards (an admin may link students).
+- A new waltz jump is saved as level 1 whatever the level picker shows.
+- An empty outfit already saved stays until it's next changed.
+- These are also in `ROADMAP.md` under Open questions, "From the second look".
+
+**Verified:**
+- `npm test`: 478 pass, 0 fail.
+- Each fix's test fails without its fix: the four fix agents' own checks, and the agent's spot checks on a scratch copy (8 caught, including the frame-rate fix with the whole old file put back).
+- The second look's own Node tests on today's code: all pass but the ones that expect the old links or a choice we made on purpose.
+- The separate review (a fresh reviewer, given the code): no way found for anyone to reach another skater's rows, learn who uses the app through "You asked", or get the Google key. It found one small gap, fixed with a test: turning alerts off (as signing out does) left a renewed phone's old address kept for the account; now it goes too. Its two other notes are owner questions in ROADMAP: the last-admin rule, and that unchecked skill cards are hidden only on the page.
+
+**Not verified:**
+- The SQL. There is no Postgres here; CI runs `second_look.sql` and the paste-as-one-piece check once the branch is pushed. The owner pastes 0021, then 0022, into the testing project, then the real one.
+- Alert renewal in a real browser: browsers rarely send it.
+- Anything in a browser for these changes, and on an iPhone.

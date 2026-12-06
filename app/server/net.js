@@ -70,7 +70,9 @@ export function checkUrl(raw) {
   if (u.protocol !== "https:") throw new Error("Only https addresses are fetched.");
   if (u.username || u.password) throw new Error("Addresses with a user name or password are not fetched.");
   if (u.port && u.port !== "443") throw new Error("Only the normal https port is used.");
-  const host = u.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  /* A name may end in a dot ("localhost.", "printer.local.") and still mean the same machine, so the dots go before the
+     checks below (second look, 2026-12-05). */
+  const host = u.hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.+$/, "");
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
     throw new Error("That address points inside a private network.");
   }

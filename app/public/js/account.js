@@ -13,7 +13,7 @@ import { CHANGED } from "./frame/cloud.js";
 import { rememberNotNow, forgetAllNotNow, asksEachSignIn, setAskEachSignIn, signedInAgain, moveInStep, moveInWhat, QUIET_WORDS } from "./account/movein.js";
 import { bornFrom, thirteen } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
-import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone } from "./push.js";
+import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone, renewAlerts } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
 import { needWhy, showNeed } from "./account/need.js";
 
@@ -604,11 +604,14 @@ async function drawAlerts() {
     say("alerts-msg", "On an iPhone, add Skate Lodge to the Home Screen (Share, then Add to Home Screen) and open it from there to turn these on.");
     return show("alerts");
   }
+  /* A push address the phone renewed is saved again first, so the switch shows the truth (second look, 2026-12-05). */
+  const renewed = await renewAlerts().catch(() => "later");
   const st = await pushState().catch(() => null);
   if (!st || !st.key) return show("alerts", false);
   $("push-on").checked = st.saved;
   $("push-on").disabled = !st.on && !st.saved;
-  say("alerts-msg", st.on ? "" : "Lock-screen alerts are switched off for now.");
+  const ask = renewed === "ask" && st.on && !st.saved;
+  say("alerts-msg", !st.on ? "Lock-screen alerts are switched off for now." : ask ? "This phone renewed its alerts, so they may have stopped. Turn them on again to keep getting them." : "");
   show("alerts");
 }
 $("push-on").addEventListener("change", async (e) => {

@@ -104,7 +104,7 @@ test("why it waits: signal, or the account didn't take it", () => {
 
 test("signed in but this phone's own log never moved in: it asks, until that account says No", () => {
   assert.deepEqual(D({ lastUser: null }), { cloud: "ask", line: "ask", why: null });
-  assert.deepEqual(D({ lastUser: null, onYouPage: true }), { cloud: null, line: "ask", why: null }, "the You page asks the question itself");
+  assert.deepEqual(D({ lastUser: null, onYouPage: true }), { cloud: null, line: "ask", why: null }, "the You page asks the question itself (only /account: second look, 2026-12-05)");
   assert.deepEqual(D({ lastUser: null, saidNo: true }), { cloud: null, line: "off", why: null }, "\"Not now\": kept on this phone, and it says how to change that");
   assert.match(C.lineWords("off").text, /^Sync is off for your account on this phone\. Tap Sync now on the You page/);
   assert.equal(D({ lastUser: null, saidNo: true, hasLog: false }).line, null, "nothing on the phone: nothing to say");
@@ -293,7 +293,7 @@ test("the frame puts the cloud beside You, hidden until needed, and looks again 
   assert.match(frame, /cloudBtn = el\("button", "top-btn wait-btn"\);[\s\S]{0,80}cloudBtn\.hidden = true;[\s\S]{0,300}acts\.append\(cloudBtn\);\s*const you = /, "before You");
   assert.match(frame, /addEventListener\("storage"/, "another tab's changes too");
   assert.match(frame, /snowcloud: \[[\s\S]{0,200}\{ p: "M12\.4 14\.2V11\.1[^"]*", fine: true \}/, "one snowflake, drawn thin, inside the cloud");
-  assert.match(frame, /const onYouPage = pageForPath\(location\.pathname \+ location\.hash\) === "account";\s*let now = decide\(\{ \.\.\.facts, onYouPage \}\);/, "the You page asks the question itself");
+  assert.match(frame, /const onYouPage = isYouPage\(location\.pathname\);.*\s*let now = decide\(\{ \.\.\.facts, onYouPage \}\);/, "the You page asks the question itself");
   assert.match(frame, /recheck = setTimeout\(refreshCloud, recheckDelay\(now\.recheckAt\)\)/, "never a long timer");
   assert.match(frame, /if \(facts\.user && facts\.lastUser !== facts\.user && !facts\.hasLog && document\.readyState === "complete"\) \{\s*if \(jumpsHere === null\)/, "Jump Lab's store is opened only once the page has loaded, and only when it's the one thing left to know (after \"Not now\" too: jumps alone still say the log may be someone else's)");
   assert.match(frame, /window\.addEventListener\(CHANGED, \(\) => \{\s*jumpsHere = null;\s*refreshCloud\(\);/, "a sync or a deletion counts the jumps again");

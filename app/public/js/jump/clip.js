@@ -50,7 +50,9 @@ export const MOST_FRAMES = 480;
    clip at 120 or 240 frames a second gets a shorter window, so none of its frames is lost on the way to the account and
    the ghost and milestone card work the same on a new phone (bug hunt, 2026-12-04). */
 export function trackWindow(start, duration, fps, most = 8) {
-  const from = Math.max(0, Math.floor(start * fps));
+  /* The page passes frame i as i / fps seconds, which can come back as just under i; the small nudge keeps it on the frame
+     the slider shows, not the one before (second look, 2026-12-05). */
+  const from = Math.max(0, Math.floor(start * fps + 1e-6));
   const to = Math.min(Math.floor(duration * fps), from + Math.min(Math.round(most * fps), MOST_FRAMES));
   return { from, to, seconds: (to - from) / fps };
 }

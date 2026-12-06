@@ -10,10 +10,13 @@ export function greeting(hour, name = null) {
   return name ? `${part[0].toUpperCase()}${part.slice(1)}, ${name}` : `Good ${part}`;
 }
 
-/* The same note all day, a different one the next day, going round the whole list before any repeats. */
+/* The same note all day, a different one the next day, going round the whole list before any repeats. Days are counted
+   by the calendar date itself, never by this phone's clock time, which skips or repeats a note where the clocks change
+   (New Zealand, for one) (second look, 2026-12-05). */
 export function noteOfDay(dayISO, lines) {
   if (!Array.isArray(lines) || !lines.length) return "";
-  const days = Math.round(parseISODate(dayISO).getTime() / 86400000);
+  const [y, m, d] = String(dayISO).split("-").map(Number);
+  const days = Number.isInteger(y + m + d) ? Date.UTC(y, m - 1, d) / 86400000 : 0;
   return lines[((days % lines.length) + lines.length) % lines.length];
 }
 

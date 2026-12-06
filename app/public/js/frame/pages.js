@@ -63,6 +63,12 @@ export function pageForPath(path) {
   return hit ? hit.id : null;
 }
 
+/* Whether this is the You page itself, the only page that asks the move-in question (account.js). Profile and Reports
+   light You in the menu but don't ask it, so the asking cloud must still show there (second look, 2026-12-05). */
+export function isYouPage(path) {
+  return String(path || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "") === "/account";
+}
+
 /* The bar lights the page you're on when it's one of your four, and "All" for any other page. */
 export function activeTab(path, favs) {
   const id = pageForPath(path);

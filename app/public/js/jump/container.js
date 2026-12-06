@@ -42,8 +42,9 @@ export function createdFromMoov(buffer, now = Date.now()) {
   }
 }
 
-/* From a "moov" box's bytes: { fps, frames, seconds, created } for the first video track, or null. fps uses the most common
-   gap between frames, because phones often stretch the first and last frame. */
+/* From a "moov" box's bytes: { fps, frames, seconds, created } for the first video track, or null. fps uses the middle gap
+   between frames, counting every frame and leaving out the first, because phones often stretch the first and last frame
+   and a clip with uneven timing has many short entries (second look, 2026-12-05). */
 export function timingFromMoov(buffer) {
   try {
     const view = new DataView(buffer), moov = { start: 0, end: buffer.byteLength };
@@ -59,13 +60,19 @@ export function timingFromMoov(buffer) {
       const scale = view.getUint32(mdhd.start + (v1 ? 20 : 12));
       const entries = view.getUint32(stts.start + 4);
       if (!scale || entries > (stts.end - stts.start - 8) / 8) continue;
-      let frames = 0, ticks = 0, common = 0, commonCount = 0;
+      let frames = 0, ticks = 0;
+      const gaps = [];
       for (let k = 0; k < entries; k++) {
         const count = view.getUint32(stts.start + 8 + k * 8), delta = view.getUint32(stts.start + 12 + k * 8);
         frames += count;
         ticks += count * delta;
-        if (count > commonCount && delta > 0) (common = delta), (commonCount = count);
+        if (count > 0 && delta > 0) gaps.push([delta, count, k]);
       }
+      if (gaps.length && gaps[0][2] === 0 && gaps.reduce((n, g) => n + g[1], 0) > 1) gaps[0][1] -= 1;
+      const counted = gaps.reduce((n, g) => n + g[1], 0);
+      gaps.sort((a, b) => a[0] - b[0]);
+      let common = 0;
+      for (let k = 0, seen = 0; k < gaps.length; k++) if ((seen += gaps[k][1]) > Math.floor((counted - 1) / 2)) { common = gaps[k][0]; break; }
       if (!frames || !common) continue;
       return { fps: Math.round((scale / common) * 100) / 100, frames, seconds: ticks / scale, created: createdFromMoov(buffer) };
     }

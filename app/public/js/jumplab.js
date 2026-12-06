@@ -13,7 +13,7 @@ import { buildUp, stampsFor, sinceLine, skillForJump, localDay } from "./celebra
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
-import { bestOfEach } from "./jump/best.js";
+import { bestOfEach, levelOf, sameJump } from "./jump/best.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");
@@ -473,7 +473,8 @@ const triedTurns = (jump, level) => (jump === "waltz" ? 0.5 : level + (jump === 
 $("save-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (state.saving || state.savedId != null) return;
-  const jump = $("save-jump").value, level = +$("save-level").value;
+  /* A waltz jump has no levels: it is saved as one whatever the level picker shows (second look, 2026-12-05). */
+  const jump = $("save-jump").value, level = levelOf(jump, +$("save-level").value);
   if (!jump) return ($("save-msg").textContent = "Choose which jump it was.");
   if (!outcome) return ($("save-msg").textContent = "Choose how it went.");
   const typed = $("save-when").value, whenTyped = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(typed);
@@ -494,7 +495,7 @@ $("save-form").addEventListener("submit", async (e) => {
   };
   /* A first pays once, whichever comes first: not again when the practice log already has it landed, nor for "Another
      jump", which is many jumps (bug hunt, 2026-12-04). */
-  const firstLanded = outcome === "landed" && jump !== "other" && !historyCache.some((j) => j.jump === jump && j.level === level && j.outcome === "landed") && !landedInPractice(jump, level);
+  const firstLanded = outcome === "landed" && jump !== "other" && !historyCache.some((j) => sameJump(j, record) && j.outcome === "landed") && !landedInPractice(jump, level);
   state.saving = true;
   $("save-go").disabled = true;
   try {
@@ -599,7 +600,7 @@ function landedInPractice(jump, level, beforeDay = null, sessions = practiceSess
    day in the practice log. Its milestone card says "First landed"; a later one's says "Landed" (bug hunt, 2026-12-04). */
 function firstLandedOf(j, jumps, sessions) {
   const at = (x) => Date.parse(x.when || x.savedAt) || Date.parse(x.savedAt) || 0;
-  const earlier = jumps.some((x) => x !== j && x.jump === j.jump && x.level === j.level && x.outcome === "landed" && (at(x) < at(j) || (at(x) === at(j) && x.savedAt < j.savedAt)));
+  const earlier = jumps.some((x) => x !== j && sameJump(x, j) && x.outcome === "landed" && (at(x) < at(j) || (at(x) === at(j) && x.savedAt < j.savedAt)));
   return !earlier && !landedInPractice(j.jump, j.level, localDay(j.when || j.savedAt), sessions);
 }
 
@@ -642,7 +643,7 @@ async function celebrateJump(j, { liveClip = false, heading, first = true } = {}
   let peak = r ? Math.round((r.from + r.to) / 2) - pts.from : Math.floor(frames.length / 2);
   while (peak > 0 && !frames[peak]) peak--;
   const when = j.when || j.savedAt;
-  const built = buildUp({ skillId: skillForJump(j.jump, j.level), jump: j.jump, level: j.level, sessions: practiceSessions(), jumps: historyCache, when });
+  const built = buildUp({ skillId: skillForJump(j.jump, j.level), jump: j.jump, level: j.level, sessions: practiceSessions(), jumps: historyCache, when, savedAt: j.savedAt });
   const m = j.measured;
   const agrees = m.turnsLow != null && m.turnsLow <= j.tried && j.tried <= m.turnsHigh && m.clear !== false && !m.rough;
   await celebrate({

@@ -484,7 +484,10 @@ export function buildIcs(sessions, rinks, { now = new Date() } = {}) {
     if (!first) {
       for (let i = 0; i < 400 && !first; i++) {
         const d = addDays(s.from && s.from > today ? s.from : today, i);
-        if (s.days.includes(isoWeekday(d))) first = d;
+        /* An every-2-weeks session starts on a day it happens, in one of its own weeks, as the week view counts them
+           (second look, 2026-12-05). */
+        const onWeek = !(s.every > 1 && s.from) || (daysBetween(weekKey(s.from), weekKey(d)) / 7) % s.every === 0;
+        if (onWeek && s.days.includes(isoWeekday(d))) first = d;
       }
     }
     if (!first) continue;

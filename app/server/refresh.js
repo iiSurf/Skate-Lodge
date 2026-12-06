@@ -13,11 +13,31 @@ import { readCalendar, todayIn } from "../public/js/schedule.js";
 export const JOB = "schedule_job";
 export const MIN_GAP_MS = 10 * 60 * 1000;
 
-export async function runRefresh({ store, fetch = safeFetch, now = () => new Date(), env = process.env }) {
-  if (!(await store.switchOn(JOB))) return { ran: false, reason: "The schedule job is switched off." };
+/* Claims are made one at a time in this process: reading the last run and writing the new one happen with no other claim in
+   between, so two calls at the same moment cannot both see "not run yet". This covers one server instance only; two
+   instances at once would need the database to make the claim in one step (second look, 2026-12-05). */
+let claims = Promise.resolve();
+
+async function claim(store, now) {
+  if (!(await store.switchOn(JOB))) return "The schedule job is switched off.";
+  /* Across server instances: the database makes the claim in one step (0022's claim_job), where the store can. Until
+     0022 is in, or for the local store, the steps below (second look, 2026-12-05). */
+  if (store.claimRun) {
+    const got = await store.claimRun(JOB, MIN_GAP_MS).catch(() => null);
+    if (got === true) return "";
+    if (got === false) return "It ran less than ten minutes ago.";
+  }
   const last = await store.lastRun(JOB);
-  if (last && now() - new Date(last) < MIN_GAP_MS) return { ran: false, reason: "It ran less than ten minutes ago." };
+  if (last && now() - new Date(last) < MIN_GAP_MS) return "It ran less than ten minutes ago.";
   await store.setLastRun(JOB, now().toISOString());
+  return "";
+}
+
+export async function runRefresh({ store, fetch = safeFetch, now = () => new Date(), env = process.env }) {
+  const mine = claims.then(() => claim(store, now));
+  claims = mine.catch(() => {});
+  const refused = await mine;
+  if (refused) return { ran: false, reason: refused };
 
   const rinks = new Map((await store.rinks()).map((r) => [r.id, r]));
   const results = [];

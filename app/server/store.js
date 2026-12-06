@@ -153,6 +153,14 @@ export function supabaseStore(env) {
     async setLastRun(name, when) {
       await write("/job_runs", { method: "POST", body: { name, last_started: when }, prefer: "resolution=merge-duplicates,return=minimal" });
     },
+    /* The claim in one step, in the database (0022's claim_job): true for the one caller that may run now, false if it ran
+       within the gap. Anything else (0022 not in yet) is an error, and the job falls back to lastRun and setLastRun
+       (second look, 2026-12-05). */
+    async claimRun(name, gapMs) {
+      const got = await write("/rpc/claim_job", { method: "POST", body: { p_name: name, p_every: `${Math.round(gapMs / 1000)} seconds` } });
+      if (typeof got !== "boolean") throw new Error("claim_job gave no answer.");
+      return got;
+    },
     async replaceSessions(sourceId, fromDate, rows) {
       await write("/rpc/replace_source_sessions", {
         method: "POST",

@@ -173,7 +173,7 @@ The short list that must all be true first: sections 1, 2, 3, and 8 complete; bl
 
 These came from the agent's memory and must be checked against each service's own documentation when building:
 
-- That Supabase refuses breached passwords, offers two-step sign-in, and backs up on the plan we use.
+- That Supabase offers two-step sign-in and backs up on the plan we use. (Breached passwords are no longer on this list: Supabase's own check is paid only, so ours, `/api/pwned`, refuses them on the page; see section 2. Second look, 2026-12-05.)
 - That GitHub's secret scanning, push protection, and private reporting are free for a public repository.
 - ~~The exact header settings Vercel needs, and what the content security policy must allow for the body-tracking files to run.~~ Answered 2026-11-29: `vercel.json` headers work on Vercel, and the body-tracking files need `'wasm-unsafe-eval'` and nothing more (checked in Chrome, in Safari on a simulated iPhone, on the owner's iPhone, and on the live site).
 - What a privacy policy and terms must say for an app that shows where people are and that some skaters of 13 to 17 will use. This needs someone qualified, not the agent.

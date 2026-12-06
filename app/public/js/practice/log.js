@@ -20,7 +20,12 @@ export const FIRST_DAY = "2000-01-02";
 
 const str = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, max) : "");
 const int = (v, lo, hi, dflt) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
-const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T12:00:00Z"));
+/* A day that exists: 2026-02-31 reads as a date, so it must also come back as itself (second look, 2026-12-05). */
+const isDay = (v) => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const t = Date.parse(v + "T12:00:00Z");
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
+};
 const isStamp = (v) => typeof v === "string" && v.length <= 40 && !Number.isNaN(Date.parse(v));
 
 export const emptyLog = () => ({ schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [] });

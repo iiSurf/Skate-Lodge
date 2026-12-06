@@ -4,7 +4,7 @@
    design/all-sheet-mix.html). Built from the fixed list in frame/pages.js as plain text,
    never as HTML; the four favourites are kept on this phone only. */
 
-import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, FAVS_KEY } from "./frame/pages.js";
+import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, isYouPage, FAVS_KEY } from "./frame/pages.js";
 import { barStep } from "./frame/bar.js";
 import { decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
 
@@ -236,11 +236,30 @@ function keepFiles() {
    (account/waiting.js keeps it under WAITING_KEY), so on every other page this costs one read of one stored value. */
 function waiting() {
   try {
-    return Boolean(JSON.parse(localStorage.getItem(WAITING_KEY) || "null")?.at);
+    /* Only a text "at", as account/waiting.js reads it: an array's built-in .at isn't a save (second look, 2026-12-05). */
+    const w = JSON.parse(localStorage.getItem(WAITING_KEY) || "null");
+    return Boolean(w && typeof w === "object" && !Array.isArray(w) && typeof w.at === "string" && w.at);
   } catch {
     return false;
   }
 }
+/* The phone renewed its push address (sw.js notes it; the worker can't sign in). A signed-in page saves the new one, so
+   lock-screen alerts don't stop without a word. Costs one look at this phone's storage when nothing was renewed
+   (second look, 2026-12-05). */
+const RENEWED = "push-renewed-v1"; // the same name as in sw.js and push.js
+function renewAlertsWhenNoted() {
+  if (!("serviceWorker" in navigator) || !("caches" in window)) return;
+  const go = () => caches.has(RENEWED).then((noted) => {
+    if (noted) return import("./push.js").then((m) => m.renewAlerts());
+  }).catch(() => {});
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "push-renewed") go();
+  });
+  navigator.serviceWorker.startMessages?.();
+}
+
 function sendWhenYouCan() {
   const go = (force) => {
     if (waiting()) import("./account/auto.js").then((m) => m.sendWaiting({ force })).catch(() => {});
@@ -272,7 +291,7 @@ async function refreshCloud() {
   } catch {
     return;
   }
-  const onYouPage = pageForPath(location.pathname + location.hash) === "account";
+  const onYouPage = isYouPage(location.pathname); // only the You page asks; Profile and Reports don't (second look, 2026-12-05)
   let now = decide({ ...facts, onYouPage });
   /* Jumps count as this phone's own log too. Jump Lab's store is opened for this only after the page has loaded. */
   if (facts.user && facts.lastUser !== facts.user && !facts.hasLog && document.readyState === "complete") {
@@ -434,6 +453,7 @@ function start() {
   addEventListener("pagehide", () => document.querySelectorAll("dialog[open]").forEach((d) => d.close()));
   keepFiles();
   sendWhenYouCan();
+  renewAlertsWhenNoted();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);
   topbar(current);

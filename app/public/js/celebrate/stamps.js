@@ -3,6 +3,7 @@
    stamps or experience points, which only the server can award: ROADMAP.md.) */
 
 import { totalTries } from "../practice/log.js";
+import { levelOf } from "../jump/best.js";
 
 /* Jump Lab's single jumps and the same jump in the Learn to Skate USA lists. Doubles and up have no list entry yet. */
 export const JUMP_SKILL = {
@@ -28,9 +29,13 @@ export function localDay(v) {
 const dayNumber = (day) => Math.round(Date.parse(day + "T12:00:00Z") / 86400000);
 
 /* Everything up to and including the day of the first: how many days it was practised on, how many tries, and since when.
-   `skillId` is the practice log's skill; `jump` and `level` are Jump Lab's (either may be missing). */
-export function buildUp({ skillId = null, jump = null, level = null, sessions = [], jumps = [], when }) {
+   `skillId` is the practice log's skill; `jump` and `level` are Jump Lab's (either may be missing). A waltz jump counts
+   whatever level it was saved under. When `when` has a time (a Jump Lab first), Jump Lab's jumps count only up to that
+   moment, and `savedAt` settles a tie in the same minute, so the card says the same when opened again later that day
+   (second look, 2026-12-05). */
+export function buildUp({ skillId = null, jump = null, level = null, sessions = [], jumps = [], when, savedAt = null }) {
   const last = localDay(when);
+  const moment = typeof when === "string" && /^\d{4}-\d{2}-\d{2}$/.test(when) ? null : Date.parse(when instanceof Date ? when.toISOString() : when);
   const days = new Set();
   let tries = 0, first = "";
   const seen = (day) => {
@@ -46,9 +51,13 @@ export function buildUp({ skillId = null, jump = null, level = null, sessions = 
     }
   }
   for (const j of jumps) {
-    if (!jump || j.jump !== jump || j.level !== level) continue;
+    if (!jump || j.jump !== jump || levelOf(j.jump, j.level) !== levelOf(jump, level)) continue;
     const day = localDay(j.when || j.savedAt);
     if (!day || day > last) continue;
+    if (moment != null && !Number.isNaN(moment)) {
+      const at = Date.parse(j.when || j.savedAt);
+      if (at > moment || (at === moment && savedAt && j.savedAt && j.savedAt > savedAt)) continue;
+    }
     seen(day);
     tries += 1;
   }
@@ -79,7 +88,7 @@ export function firstsIn(session, before = [], jumps = []) {
     if (e.tries && e.tries.landed > 0) {
       const earlier = before.some((s) => s.entries.some((x) => x.skillId === e.skillId && x.tries && x.tries.landed > 0));
       const j = jumpForSkill(e.skillId);
-      const inLab = j && jumps.some((r) => r.jump === j && (r.level === 1 || j === "waltz") && r.outcome === "landed");
+      const inLab = j && jumps.some((r) => r.jump === j && levelOf(r.jump, r.level) === 1 && r.outcome === "landed");
       if (!earlier && !inLab) out.push({ kind: "landed", entry: e });
     } else if (!e.tries && e.stars >= 4) {
       if (!before.some((s) => s.entries.some((x) => x.skillId === e.skillId && x.stars >= 4))) out.push({ kind: "solid", entry: e });

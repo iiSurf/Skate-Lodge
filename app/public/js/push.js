@@ -84,14 +84,86 @@ export async function turnOn() {
     if (err && err.message === SLOW) return { ok: false, why: STUCK };
     throw err;
   }
+  const saved = await savePhone(sb, sub);
+  if (!saved.ok) {
+    if (saved.refused) await inTime(sub.unsubscribe()).catch(() => {});
+    return { ok: false, why: saved.why };
+  }
+  await forgetRenewal().catch(() => {});
+  return { ok: true };
+}
+
+/* This phone's push address saved for the signed-in account: the one way in, for turning alerts on and for a renewed
+   address (second look, 2026-12-05). The database checks the address and the switch (0020_push.sql save_phone). */
+async function savePhone(sb, sub) {
   const j = sub.toJSON();
   const { data, error } = await sb.rpc("save_phone", { p_endpoint: sub.endpoint, p_p256dh: unpad(j.keys && j.keys.p256dh), p_auth: unpad(j.keys && j.keys.auth) });
   if (error || !data) return { ok: false, why: "That didn't save. Try again in a minute." };
-  if (!data.ok) {
-    await inTime(sub.unsubscribe()).catch(() => {});
-    return { ok: false, why: data.why || "That didn't save." };
-  }
+  if (!data.ok) return { ok: false, refused: true, why: data.why || "That didn't save." };
   return { ok: true };
+}
+
+/* ---------- a push address the browser renewed (sw.js, pushsubscriptionchange) ----------
+   The worker can't sign in, so it only notes the change on this phone, with the old address. A page that can sign in
+   then saves the new address, only if the old one was saved for this account, and forgets the old one. Without the old
+   address it can't tell whether alerts were on, so nothing is saved and the You page asks to turn them on again
+   (second look, 2026-12-05). */
+export const RENEWED = "push-renewed-v1"; // the same name as in sw.js and frame.js
+const NOTE = "/push-renewed";
+async function readRenewal() {
+  if (!globalThis.caches || !(await caches.has(RENEWED))) return null;
+  const r = await (await caches.open(RENEWED)).match(NOTE);
+  return r ? r.json() : null;
+}
+async function forgetRenewal() {
+  if (globalThis.caches) await caches.delete(RENEWED);
+}
+
+/* "none" (nothing renewed), "later" (not signed in here, or no signal: the note stays), "renewed", "ask" (alerts may
+   have stopped: the You page says to turn them on again) or "dropped" (the old address wasn't this account's). */
+export async function renewAlerts({
+  client = getClient, note = readRenewal, done = forgetRenewal, key = pushKey,
+  current = async () => {
+    const sub = await subscription();
+    if (sub || globalThis.Notification?.permission !== "granted") return sub;
+    /* The browser gave no new address: make one with the server's key. Permission was given before, so nothing is asked. */
+    const k = await key();
+    const reg = k ? await inTime(navigator.serviceWorker.getRegistration("/")) : null;
+    return reg ? inTime(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }), 15000) : null;
+  },
+} = {}) {
+  let n;
+  try {
+    n = await note();
+  } catch {
+    return "none";
+  }
+  if (!n || typeof n !== "object") return "none";
+  const old = typeof n.old === "string" && n.old.length <= 1000 ? n.old : null;
+  if (!old) return "ask";
+  try {
+    const sb = await client();
+    if (!sb) return "later";
+    const { data: s } = await sb.auth.getSession();
+    if (!s || !s.session) return "later";
+    const { data, error } = await sb.rpc("phone_saved", { p_endpoint: old });
+    if (error || !data) return "later";
+    if (data.saved !== true) {
+      await done();
+      return "dropped";
+    }
+    const sub = await current();
+    if (!sub) return "ask";
+    if (sub.endpoint !== old) {
+      const saved = await savePhone(sb, sub);
+      if (!saved.ok) return saved.refused ? "ask" : "later";
+      await Promise.resolve(sb.rpc("forget_phone", { p_endpoint: old })).catch(() => null);
+    }
+    await done();
+    return "renewed";
+  } catch {
+    return "later";
+  }
 }
 
 /* Off is only "off" when the phone really let go: a push call that hung, or an unsubscribe that failed, said "Off for this
@@ -111,6 +183,11 @@ export async function turnOff({ client = getClient, current = () => ("serviceWor
     const gone = await inTime(sub.unsubscribe()).catch(() => false);
     if (gone === false) return { ok: false, why: STUCK_OFF };
   }
+  /* A renewal the page hadn't saved yet: the old address is still kept for this account, so it goes too (the separate
+     review, 2026-12-05). */
+  const note = await readRenewal().catch(() => null);
+  if (sb && note?.old) await Promise.resolve(sb.rpc("forget_phone", { p_endpoint: String(note.old) })).catch(() => null);
+  await forgetRenewal().catch(() => {});
   return { ok: true };
 }
 

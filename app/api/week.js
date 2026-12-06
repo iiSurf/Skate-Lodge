@@ -12,8 +12,9 @@ export default async function handler(req, res) {
   const today = todayIn("America/Los_Angeles");
   const thisWeek = weekKey(today);
   const asked = query(req).get("start") || thisWeek;
-  /* Only real Mondays from this week up to the last week we keep. */
-  if (!isDay(asked) || weekKey(asked) !== asked || asked < thisWeek || asked > addDays(today, DAYS_AHEAD)) {
+  /* Only real Mondays from this week up to the last week we keep. Sessions are kept from today to today + DAYS_AHEAD - 1,
+     so a Monday after that last day would only be an empty week (second look, 2026-12-05). */
+  if (!isDay(asked) || weekKey(asked) !== asked || asked < thisWeek || asked > addDays(today, DAYS_AHEAD - 1)) {
     return send(res, 400, { error: "Ask for a Monday from this week on." }, { "cache-control": "no-store" });
   }
   try {

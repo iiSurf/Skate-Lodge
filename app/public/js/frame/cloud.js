@@ -77,7 +77,10 @@ export function phoneFacts(storage = globalThis.localStorage, now = Date.now()) 
   const session = storedSession(storage);
   const user = session?.ready ? session.user : null;
   const lastUser = read(storage, SYNC_KEY)?.user ?? null;
-  const waiting = read(storage, WAITING_KEY);
+  /* Read the way account/waiting.js reads it: only an object with a text "at" is waiting. An array or a text has a
+     built-in .at, which showed the cloud for ever while nothing was waiting (second look, 2026-12-05). */
+  let waiting = read(storage, WAITING_KEY);
+  if (!waiting || typeof waiting !== "object" || Array.isArray(waiting)) waiting = null;
   const notNow = user ? notNowList(storage) : [];
   let hasLog = false;
   if (user && lastUser !== user) {
@@ -85,7 +88,7 @@ export function phoneFacts(storage = globalThis.localStorage, now = Date.now()) 
     hasLog = Boolean(log && ((Array.isArray(log.sessions) && log.sessions.length) || (Array.isArray(log.plan?.items) && log.plan.items.length)));
   }
   return {
-    user, lastUser, at: waiting?.at ?? null, why: waiting?.why ?? null, hasLog,
+    user, lastUser, at: typeof waiting?.at === "string" ? waiting.at : null, why: typeof waiting?.why === "string" ? waiting.why : null, hasLog,
     saidNo: notNow.includes(user),
     othersHere: notNow.some((x) => x !== user),
     now,

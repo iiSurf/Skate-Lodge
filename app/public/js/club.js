@@ -217,7 +217,13 @@ $("ask").addEventListener("submit", async (e) => {
 $("leave").addEventListener("click", async () => {
   const c = clubs.find((x) => x.id === current);
   if (!c || !confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
-  await gameCall("leave_club", { p_club: current });
+  /* Refused (the last admin, while others are still in the club: second look, 2026-12-05): say why, and stay. */
+  const r = await gameCall("leave_club", { p_club: current });
+  if (!r || r.error || r.ok === false) {
+    $("leave-msg").textContent = r?.why || (r?.error ? "Couldn't reach your account. Try again in a minute." : "You couldn't leave the club right now.");
+    return;
+  }
+  $("leave-msg").textContent = "";
   current = null;
   const mine = await gameCall("my_clubs");
   if (!mine || mine.error) {

@@ -57,10 +57,14 @@ export async function safeFetch(rawUrl, opts = {}) {
   const timer = setTimeout(() => controller.abort(), o.timeoutMs);
   try {
     let url = checkUrl(rawUrl);
+    const origin = url.origin;
     for (let hop = 0; ; hop++) {
+      /* The extra headers (the Google key) go only to the address first asked for: a redirect to another scheme, host or port
+         gets none, so a redirect can never carry the key somewhere else (second look, 2026-12-05). */
+      const extra = url.origin === origin ? o.headers || {} : {};
       const res = await transport(url.href, {
         /* Extra headers (an API key) go in headers, never in the address, so they cannot end up in a log. */
-        headers: { ...(o.headers || {}), "user-agent": o.userAgent, accept: o.accept.join(", "), "accept-encoding": "identity" },
+        headers: { ...extra, "user-agent": o.userAgent, accept: o.accept.join(", "), "accept-encoding": "identity" },
         signal: controller.signal,
       });
       if (res.status >= 300 && res.status < 400 && res.headers.location) {

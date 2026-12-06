@@ -34,9 +34,11 @@ async function start() {
   $("sk-title").textContent = card.name;
   document.title = `Skate Lodge: ${card.name}`;
   if (!card.checked) {
-    // Not checked by a coach yet: only the owner and coaches see it.
-    const [owner, students] = await Promise.all([gameCall("am_i_owner"), gameCall("my_students")]);
-    if (owner !== true && !(Array.isArray(students) && students.length)) {
+    // Not checked by a coach yet: only the owner and coaches see it. A coach is someone who coaches in a club (a coach or
+    // an admin, who may coach there too), with or without students yet (second look, 2026-12-05).
+    const [owner, mine] = await Promise.all([gameCall("am_i_owner"), gameCall("my_clubs")]);
+    const coach = Array.isArray(mine?.clubs) && mine.clubs.some((c) => c && (c.role === "coach" || c.role === "admin"));
+    if (owner !== true && !coach) {
       $("loading").hidden = true;
       return ($("waiting").hidden = false);
     }

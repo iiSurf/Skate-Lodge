@@ -19,7 +19,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "e28ea547cb9d";
+const VERSION = "f4004b55c18c";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -211,6 +211,31 @@ async function fromLibs(path, req, e) {
 
 self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));
+});
+
+/* The browser renewed this phone's push address (the old one stops working). The worker can't sign in, so it never sends
+   anything to our server itself: it gets the new address on this phone if the browser didn't give one, notes on this
+   phone that the address changed (with the old address, so the page knows which one this was), and tells any open
+   page. The next page that opens signed in saves the new address through the same path as turning alerts on, and
+   forgets the old one (push.js, renewAlerts) (second look, 2026-12-05). */
+const RENEWED = "push-renewed-v1"; // not "skate-lodge-...", so a new version of the files never deletes the note
+self.addEventListener("pushsubscriptionchange", (e) => {
+  e.waitUntil((async () => {
+    const old = e.oldSubscription && typeof e.oldSubscription.endpoint === "string" ? e.oldSubscription.endpoint : null;
+    try {
+      if (!e.newSubscription && !(await self.registration.pushManager.getSubscription()) && e.oldSubscription && e.oldSubscription.options) {
+        await self.registration.pushManager.subscribe(e.oldSubscription.options);
+      }
+    } catch {
+      /* The page tries again with the server's key. */
+    }
+    const cache = await caches.open(RENEWED);
+    const before = await cache.match("/push-renewed").then((r) => (r ? r.json() : null)).catch(() => null);
+    /* An address renewed twice before a page opened: the first old one is the one the server knows. */
+    const note = { old: (before && before.old) || old, at: new Date().toISOString() };
+    await cache.put("/push-renewed", new Response(JSON.stringify(note), { headers: { "content-type": "application/json" } }));
+    for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) c.postMessage({ type: "push-renewed" });
+  })());
 });
 
 self.addEventListener("notificationclick", (e) => {

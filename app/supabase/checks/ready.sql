@@ -111,6 +111,15 @@ select what, coalesce(ok, false) as ok from (values
     to_regprocedure('public.homework_met(uuid,text)') is not null
     and to_regprocedure('public.my_reports()') is not null
     and pg_temp.n($q$select count(*) where public.is_jump_skill('free-skate-1.toe-loop') and not public.is_jump_skill('pre-free-skate.fi-open-mohawk')$q$) = 1
-    and pg_temp.n($q$select count(*) where not has_function_privilege('authenticated', 'public.homework_met(uuid,text)', 'execute')$q$) = 1)
+    and pg_temp.n($q$select count(*) where not has_function_privilege('authenticated', 'public.homework_met(uuid,text)', 'execute')$q$) = 1),
+  (25, 'The second look''s fixes (0022) are in',
+    to_regprocedure('public.is_skill(text)') is not null
+    and to_regprocedure('public.claim_job(text,interval)') is not null
+    and to_regclass('public.friend_asks') is not null and to_regclass('public.late_jumps') is not null
+    and pg_temp.n($q$select count(*) where public.is_skill('free-skate-1.toe-loop') and not public.is_skill('land a double axel')
+      and not public.outfit_ok('{}')
+      and not has_function_privilege('authenticated', 'public.is_skill(text)', 'execute')
+      and not has_function_privilege('authenticated', 'public.claim_job(text,interval)', 'execute')
+      and not has_table_privilege('authenticated', 'public.friend_asks', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

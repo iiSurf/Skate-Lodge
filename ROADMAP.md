@@ -608,6 +608,13 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
   - A club invite link joins with one tap, with no "Join this club?" step, and a coach's invite also makes them the skater's coach (skaters of 13 to 17 included). The separate review of 2026-12-04 suggested asking first: "Join this club? An invite from a coach makes them your coach", with Join and Cancel. Should it ask? (A waiting code now goes with any sign-out, so the next person to sign in on that tab isn't joined with it.)
   - Time badges ("Ten hours on the ice", "Long haul") now count each session's whole time, up to the log's 600 minutes, as their names say. Before, each session counted at most 2 hours. Time is what the skater types, so one long session can now earn "Ten hours", and badges show on profiles. XP is unchanged (still up to 2 hours a session). Keep the whole time, or go back to 2 hours a session?
   - A log full at 2,000 sessions: Save now says the log is full and keeps everything (it used to say "Saved." and quietly drop the oldest). Sessions brought down from the account past 2,000 are still dropped without a word. Is 2,000 right, and what should a full log do?
+- From the second look (2026-12-05), choices the agent made while fixing, each for the owner to keep or change:
+  - The last admin of a club can't leave while others are still in it (they can remove members or invite another admin first). The separate review noted a teenage admin wanting to get away from someone would have to remove everyone. Keep the rule, or let the last admin leave and the club go on without one?
+  - Unchecked skill cards now show to club coaches and admins (not only coaches with students). They are only hidden on the page: the cards' words ship to every browser. If they must stay private until a coach checks them, they need to come from the server.
+  - A lower weekly goal always starts next week, so someone who raises it by mistake on an empty Monday can't lower it until next week.
+  - Undoing a change as wrong takes its Fresh Ice token back only while the skater still holds one; a spent one stays spent.
+  - "You asked" keeps up to 100 names a skater asked for, and a decline or block doesn't remove one, so the asker can't tell.
+  - A new waltz jump is saved as level 1, whatever the level picker shows.
 
 - Answered 2026-12-03 (see Decided, Look and feel): words of encouragement: where do they go? All three places: home, after saving, and a reminder the skater turns on.
 
