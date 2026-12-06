@@ -3329,3 +3329,5 @@ The agent had a helper read those three pages, their terms of use and their robo
 Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 included) may book any certified coach; a coach is bookable only from their own account; rink coach pages and the Skates US finder are linked, never copied. The bookings open question now asks how "certified" is checked, and whether payment stays out. A new open question: the Kraken rink's terms rule out the page reader there without the rink's written yes.
 
 **Not verified:** the Skates US page was longer than the helper could read whole, so the Washington ice dealers weren't counted. None of this is legal advice; the terms were read as written.
+
+**Answered the same day:** how a coach is checked as certified. The owner: "Club admin confirms." Recorded under Decided: an admin of a club the coach belongs to confirms it, and until then the coach can't be booked. Still open: payment, and whether a booking shows the rink and time to the coach only.
