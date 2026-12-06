@@ -9,7 +9,9 @@
 <link rel="stylesheet" href="../app/public/css/app.css">
 <style>
   @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
-  :root { --navy:#13284a; --navy-2:#34507a; --mute:#5c7090; --floor:#f3f7fb; --line:#c6d6e8; --blue:#2f7fe0; --blue-deep:#1b4f94; --blue-soft:#dceafc; --gold-fill:#f4c04e; }
+  /* Aurora, the default look: the same values as :root[data-theme="aurora"] in app/public/css/frame.css. */
+  :root { --navy:#1d2342; --navy-2:#3a4266; --mute:#4f5878; --floor:#eaf1f6; --line:#cdd8e4; --blue:#13807a; --blue-deep:#0e6560; --blue-soft:#d6f0ec; --solid:#13807a; --gold-fill:#f4c04e;
+    --page-bg: linear-gradient(180deg, #e6f5f2 0%, #efeafb 100%); --top-band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%); --bar-glass: rgba(29,35,66,.94); --bar-mute:#b4bbd8; }
   body { margin:0; background: #e6edf4; color: var(--navy); font: 400 1rem/1.45 -apple-system, system-ui, sans-serif; }
   .phone, .phone * { box-sizing: border-box; }
   .intro { max-width: 1200px; margin: 0 auto; padding: 26px 20px 6px; }
@@ -19,12 +21,12 @@
   .shot { width: 360px; }
   .lbl { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
   .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; line-height: 1.4; }
-  .phone { width: 360px; height: 780px; border-radius: 40px; background: var(--floor); border: 10px solid #1b2433; overflow: hidden; position: relative; font-size: 16px; }
-  .tp { background: var(--navy); color: #fff; padding: 20px 16px 12px; }
-  .tp small { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #c8d6e6; }
+  .phone { width: 360px; height: 780px; border-radius: 40px; background: var(--page-bg); border: 10px solid #1b2433; overflow: hidden; position: relative; font-size: 16px; }
+  .tp { background: var(--top-band); color: #fff; padding: 20px 16px 16px; border-radius: 0 0 28px 28px; }
+  .tp small { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #fff; }
   .tp h2 { margin: 4px 0 10px; font-size: 22px; color: #fff; }
-  .sg { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.12); border-radius: 12px; padding: 3px; }
-  .sg span { text-align: center; padding: 7px; font-weight: 800; font-size: .92rem; border-radius: 10px; color: #dbe6f2; }
+  .sg { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.2); border-radius: 12px; padding: 3px; }
+  .sg span { text-align: center; padding: 7px; font-weight: 800; font-size: .92rem; border-radius: 10px; color: #fff; }
   .sg .on { background: #fff; color: var(--navy); }
   .strip { display: flex; gap: 6px; padding: 10px 12px 4px; overflow: hidden; }
   .d { flex: none; width: 44px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); text-align: center; padding: 6px 0 7px; }
@@ -32,8 +34,8 @@
   .d b { display: block; font-size: 1.15rem; }
   .d i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin: 2px auto 0; }
   .d i.no { background: transparent; }
-  .d.on { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .d.on small { color: #c8d6e6; } .d.on i { background: #fff; }
+  .d.on { background: var(--solid); border-color: var(--solid); color: #fff; }
+  .d.on small { color: #d6f0ec; } .d.on i { background: #fff; }
   .pad { padding: 8px 12px; display: grid; gap: 9px; }
   .dh { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 0; }
   .dh h3 { margin: 0; font-size: 1.1rem; }
@@ -54,7 +56,7 @@
   .rc span { font-size: .78rem; color: var(--mute); }
   .cal { display: inline-block; font-size: .7rem; font-weight: 800; background: #e3f4e6; color: #1d6b34; border-radius: 6px; padding: 1px 6px; margin-top: 4px; }
   .sh { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 6px 2px -2px; }
-  .dim { position: absolute; inset: 0; background: rgba(14,35,71,.45); }
+  .dim { position: absolute; inset: 0; background: rgba(29,35,66,.45); }
   .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 14px 18px; display: grid; gap: 9px; align-content: start; overflow: hidden; }
   .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 2px; }
   .sheet h3 { margin: 0; font-size: 1.2rem; }
@@ -63,20 +65,20 @@
   .rr .nm { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .c { border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: .86rem; font-weight: 700; background: #fff; }
-  .c.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .c.on { background: var(--solid); border-color: var(--solid); color: #fff; }
   .c.on::before { content: "✓ "; }
   .c.no { color: var(--mute); border-style: dashed; }
-  .btn2 { background: var(--navy); color: #fff; font-weight: 800; text-align: center; border-radius: 14px; padding: 12px; }
+  .btn2 { background: var(--solid); color: #fff; font-weight: 800; text-align: center; border-radius: 14px; padding: 12px; }
   .empty { background: #fff; border: 1.5px dashed var(--line); border-radius: 16px; padding: 16px; text-align: center; display: grid; gap: 8px; }
   .empty p { margin: 0; color: var(--navy-2); }
-  .tabbar { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 58px; border-radius: 20px; background: #fff; box-shadow: 0 4px 18px rgba(14,35,71,.15); display: flex; justify-content: space-around; align-items: center; font-size: .72rem; font-weight: 800; color: var(--mute); }
-  .tabbar .on { color: var(--blue-deep); }
+  .tabbar { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 58px; border-radius: 20px; background: var(--bar-glass); box-shadow: 0 6px 18px rgba(29,35,66,.3); display: flex; justify-content: space-around; align-items: center; font-size: .72rem; font-weight: 800; color: var(--bar-mute); }
+  .tabbar .on { color: #7fe0d6; }
 </style>
 </head>
 <body>
 <div class="intro">
   <h1>Sneak peek: my ice, day by day</h1>
-  <p>A drawing for your yes, not the app. Every time here is made up. Ice opens on <b>My ice</b>: a strip of days (a dot means you have ice that day), and the ice you chose for the day you tap. <b>All ice</b> is today's whole list, as now. You choose your ice once, per rink and per kind of ice (Freestyle, Public skate, Collegiate…), and change it any time with <b>Choose my ice</b>. Rinks whose calendar we read come first, marked <b>Calendar</b>.</p>
+  <p>A drawing for your yes, not the app, in Aurora (the default look). Every time here is made up. Ice opens on <b>My ice</b>: a strip of days (a dot means you have ice that day), and the ice you chose for the day you tap. <b>All ice</b> is today's whole list, as now. You choose your ice once, per rink and per kind of ice (Freestyle, Public skate, Collegiate…), and change it any time with <b>Choose my ice</b>. Rinks whose calendar we read come first, marked <b>Calendar</b>.</p>
   <p>Your choices stay on this phone, like your picks of rink sessions do now. The star still picks one session for an alert when it moves.</p>
 </div>
 <div class="row">
