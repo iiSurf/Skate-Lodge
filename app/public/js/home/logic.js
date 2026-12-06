@@ -84,3 +84,20 @@ export function sessionsThisWeek(sessions, today) {
   const monday = addDays(today, -back);
   return (sessions || []).filter((s) => s.date >= monday && s.date <= today).length;
 }
+
+/* The journal's taped target card (design/journal.html): the first jump target in tonight's plan ("land 6 of 10"), with the
+   best number landed for that skill in a session this week (Monday to today). Null when the plan has no jump target. */
+export function weekTarget(log, today) {
+  const it = (log?.plan?.items || []).find((i) => i.target && i.target.of > 0 && i.target.landed > 0);
+  if (!it) return null;
+  const back = (parseISODate(today).getDay() + 6) % 7;
+  const monday = addDays(today, -back);
+  let best = 0;
+  for (const s of log.sessions || []) {
+    if (s.date < monday || s.date > today) continue;
+    const e = (s.entries || []).find((x) => x.skillId === it.skillId);
+    if (e?.tries?.landed > best) best = e.tries.landed;
+  }
+  const want = it.target.landed;
+  return { skillId: it.skillId, want, of: it.target.of, best: Math.min(best, want), left: Math.max(0, want - best) };
+}

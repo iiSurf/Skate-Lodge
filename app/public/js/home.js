@@ -11,7 +11,8 @@ import { cleanLog } from "./practice/log.js";
 import { getClient } from "./account/client.js";
 import { gameCall, myName } from "./account/auto.js";
 import { WORDS } from "./words.js";
-import { greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
+import { loadSkills } from "./practice/skills.js";
+import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -115,12 +116,29 @@ function showCounts(today) {
   }));
 }
 
+/* The journal's target card: the first jump target in tonight's plan, ticked off from the best session this week. */
+function showTarget(today) {
+  if (document.documentElement.getAttribute("data-theme") !== "journal") return;
+  const t = weekTarget(cleanLog(readJSON("skatelodge.practice.v1", null)), today);
+  if (!t) return;
+  const what = (name) => `Land ${t.want} of ${t.of}: ${name}`;
+  $("hm-goal-what").textContent = what("your jump");
+  $("hm-ticks").replaceChildren(...Array.from({ length: Math.min(t.want, 12) }, (_, i) => el("span", i < t.best ? "on" : null)));
+  $("hm-goal-left").textContent = t.best === 0 ? "Not landed yet this week." : t.left ? `${t.best} so far, ${t.left} to go!` : `${t.best} landed. Target met!`;
+  $("hm-goal").hidden = false;
+  loadSkills().then((sk) => {
+    const s = sk.skills.get(t.skillId);
+    if (s) $("hm-goal-what").textContent = what(s.name.split(" (")[0].toLowerCase());
+  }).catch(() => {});
+}
+
 async function start() {
   const now = new Date();
   const today = todayISO(now);
   $("hm-hello").textContent = greeting(now.getHours());
   const skatedToday = cleanLog(readJSON("skatelodge.practice.v1", null)).sessions.some((s) => s.date === today);
   $("hm-note-words").textContent = noteOfDay(today, notesForToday(WORDS.any.lines, skatedToday));
+  showTarget(today);
   showCounts(today);
   myName().then((me) => {
     if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);

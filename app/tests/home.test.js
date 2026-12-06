@@ -1,8 +1,8 @@
 /* Home (the redesign, slice 2): the greeting, the note of the day, your next picked ice, and the three counts. */
-import { test } from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { greeting, noteOfDay, notesForToday, keyOf, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "../public/js/home/logic.js";
+import { weekTarget, greeting, noteOfDay, notesForToday, keyOf, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "../public/js/home/logic.js";
 import { WORDS } from "../public/js/words.js";
 
 test("the greeting follows the time of day, with the username when there is one", () => {
@@ -110,4 +110,13 @@ test("the notes about having shown up wait for a session logged today", () => {
   for (const l of showed) assert.ok(!none.includes(l));
   assert.deepEqual(notesForToday(lines, true), lines);
   for (let d = 1; d <= 31; d++) assert.ok(!showed.includes(noteOfDay(`2026-12-${String(d).padStart(2, "0")}`, none)));
+});
+
+test("the journal's target card: the first jump target, and the best this week", () => {
+  const plan = { items: [{ skillId: "spin", target: { stars: 4 } }, { skillId: "waltz", target: { landed: 6, of: 10 } }] };
+  const ses = (date, landed) => ({ date, entries: [{ skillId: "waltz", tries: { landed } }] });
+  const t = weekTarget({ plan, sessions: [ses("2026-11-30", 2), ses("2026-12-02", 4), ses("2026-11-27", 9)] }, "2026-12-03");
+  assert.deepEqual(t, { skillId: "waltz", want: 6, of: 10, best: 4, left: 2 }, "last week's 9 doesn't count");
+  assert.equal(weekTarget({ plan: { items: [{ skillId: "spin", target: { stars: 4 } }] }, sessions: [] }, "2026-12-03"), null);
+  assert.equal(weekTarget({ plan, sessions: [ses("2026-12-01", 8)] }, "2026-12-03").left, 0);
 });

@@ -147,6 +147,14 @@ main.home { max-width: 560px; gap: 14px; }
 :root[data-theme="journal"] .hm-note::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #c9452d; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
 :root[data-theme="journal"] .hm-note figcaption { color: #6a5418; }
 :root[data-theme="journal"] .hm-note blockquote { font-family: var(--hand); font-weight: 400; font-size: 1.25rem; color: #24357a; }
+.hm-goal { display: none; }
+:root[data-theme="journal"] .hm-goal:not([hidden]) { display: grid; gap: 4px; position: relative; background: #fffdf8; padding: 18px 16px 14px; border-radius: 2px; transform: rotate(-0.6deg); box-shadow: 0 6px 12px rgba(60, 40, 20, 0.14); }
+:root[data-theme="journal"] .hm-goal::before { content: ""; position: absolute; top: -10px; left: 40%; width: 80px; height: 22px; background: rgba(240, 160, 160, 0.72); transform: rotate(3deg); }
+.hm-goal-what { font-weight: 800; font-size: 1.1rem; }
+.hm-ticks { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.hm-ticks span { width: 24px; height: 24px; border: 2px solid #33291f; border-radius: 4px; position: relative; }
+.hm-ticks span.on::after { content: "✓"; position: absolute; inset: -6px 0 0 3px; color: #b93e27; font-family: var(--hand); font-size: 1.4rem; line-height: 1; }
+.hm-goal-left { font-family: var(--hand); font-size: 1.2rem; color: #24357a; }
 :root[data-theme="journal"] .hm-next { border: 2px dashed #c9b994; border-radius: 12px; transform: rotate(-0.5deg); box-shadow: none; }
 :root[data-theme="nightice"] .hm-door--jump { background: linear-gradient(135deg, #b49cff, #7c6cf0); color: #0d1530; }
 :root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }

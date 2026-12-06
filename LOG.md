@@ -3601,3 +3601,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Noted:** GitHub switches off a public repository's scheduled workflows after 60 days with no activity; the schedule also starts only once the workflow is on `main`.
 
 **Verified:** 490 tests pass (new: names never shown from a mixed calendar; private, confidential and untitled events left out).
+
+## 2026-12-06: the taped target card on Home, in the journal look
+
+**Planned:** the last piece of `design/journal.html` still unbuilt: a taped card on Home with this week's target and tick boxes.
+
+**Changed:** `weekTarget(log, today)` in `js/home/logic.js` finds the first skill in the practice plan with a "land N of M" target and the best number landed for it in a session from Monday to today. In the journal look, Home shows it as a card taped above the sticky note: "Land 6 of 10: waltz jump", one box per landing wanted, ticked in red pen, and a handwritten line ("4 so far, 2 to go!", "Not landed yet this week.", or "Target met!"). Other looks don't show it; with no target in the plan, nothing shows.
+
+**Verified:** 491 tests pass (new: `weekTarget` counts only this week and caps at the target). In the built-in browser at phone size in the journal look, with a made-up plan and session: the card showed four of six boxes ticked and "4 so far, 2 to go!". Test data removed afterwards.
+
+**Not verified:** the iPhone simulator.
