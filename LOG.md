@@ -3318,3 +3318,14 @@ Each change has a test that fails without it.
 Both were already under Decided ("Asked for on 2026-12-03"). The one new detail: looking through the many shops in the area, not just the nearest one, is now part of the shops line in `ROADMAP.md`. Nothing is built yet. The open questions from 2026-12-03 still need answers before either is built: where the shops list comes from, and who may book a coach (skaters of 13 to 17 especially), with payment left out of the app.
 
 **Answered the same day:** where the shops list comes from. The owner: "Both, by hand and suggested." Recorded under Decided; the open question is gone. The agent added two rules to it, from rules already in the plan: a suggestion is choices and short fields the server checks (as shared schedules are), and a shop's site's terms of use are read before anything is read from it. Still open: who may book a coach, and payment.
+
+**Then, coach bookings and where shops and coaches are listed.** The owner: "Any certified coach ... Any one should be able to book a coach." Skate techs are found on Skates US's dealer finder; coaches show their picture and contact on their rink's website (the Kraken rink's and Kent Valley's coach pages as examples).
+
+The agent had a helper read those three pages, their terms of use and their robots files (2026-12-05). What it found:
+- Skates US: a list of dealers by state, with ice and roller dealers in separate sections; each has a name, often a phone and address, sometimes a website. No email in the page text. Its terms claim copyright on the list as a whole and forbid republishing it without written permission. Its robots file allows the page.
+- The Kraken rink: 33 coaches with a photo, ratings and a rate, and contact through a form. Its terms forbid copying its pages and any automatic access, monitoring included, without written permission. It has no robots file.
+- Kent Valley: 4 coaches with a photo, ratings and an email link. No terms of use were found on that page.
+
+Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 included) may book any certified coach; a coach is bookable only from their own account; rink coach pages and the Skates US finder are linked, never copied. The bookings open question now asks how "certified" is checked, and whether payment stays out. A new open question: the Kraken rink's terms rule out the page reader there without the rink's written yes.
+
+**Not verified:** the Skates US page was longer than the helper could read whole, so the Washington ice dealers weren't counted. None of this is legal advice; the terms were read as written.
