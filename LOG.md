@@ -3479,3 +3479,5 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - The podium ceremony pulled back, with the same lights and crowd and the new skaters on the blocks, wide and on the phone.
 
 **Not verified:** the pieces are drawn in SVG with soft blur and grain, not painted by hand, so they are still simpler than the owner's example. The 3-D dress on the skater is a simple skirt; it doesn't yet have the stones or sheer sleeves of the painted one. Names and numbers are made up; the costume names are our own. Nothing built in the app.
+
+**The owner, on the shop and the podium:** "Approve both." Recorded under Decided. Both are drawings only; nothing is built in the app.
