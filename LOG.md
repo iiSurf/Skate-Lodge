@@ -3489,3 +3489,26 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified on https://skate-lodge.vercel.app:** the new `look.js` (Aurora as the default, eight looks) was live about 50 seconds after the push, and the You page has the eight Look choices. In a browser that had visited before, the first visit still showed Frost from the service worker's saved copy; after the worker updated, the next visit showed Aurora with the northern lights over the village. Phones that visited before will do the same: the old look for one visit, then the new one.
 
 **Not verified:** the new looks on an iPhone, and every page in every look.
+
+## 2026-12-05: tested the live site on an iPhone 18 Pro Max (simulator)
+
+**Planned:** the owner asked to go through the live site on the iPhone simulator and test it. Signed out, as a new skater would be.
+
+**Checked and working:** Home, Ice, Practice, Jump Lab, the All pages sheet, Passport, Trophies, Coach, Club, You, and the Look picker (Aurora, then Cabin, which changes the whole app at once). A full practice log: added a skill to tonight's plan, rated it, wrote a note, saved. The kiss and cry and the "now solid" card opened, and the session and skill showed in the lists. Deleting it asked first, then removed it. Pages that need an account say so and point to You.
+
+**Problems found:**
+1. Switched-off buttons look tappable. "Save tonight's session" stays switched off until a skill is in tonight's plan, but it looks fully active and does nothing when tapped. The app has no general look for a switched-off button (`.btn:disabled` is not styled), so any switched-off button does the same.
+2. Content arrives late and pushes the page down. On You, the sign-in form appears about a second after the page, so a tap aimed at a Look choice landed in the Password box. Passport, Home ("Looking at your picks…", Today's note) and the greeting ("Good morning" in the page, then "Good evening") do the same.
+3. Safari's address bar covers the bottom of long pages: the end of "Your practice log" and its buttons sit under it.
+4. The strip behind the clock at the top stays pale above the coloured header band.
+5. The "Your lodge" label sits over a tree in the village picture.
+6. Today's note says "You showed up. That's the hardest part" when nothing has been logged.
+7. Coach and Club say "needs an account" with no line saying why, unlike Passport and Trophies.
+8. The kiss and cry leaves the bottom half of the screen empty.
+9. On the "now solid" card, a long skill name is squeezed sideways to fit.
+10. After deleting a session, the old "Saved." message stays.
+11. A cold first open shows about 4 seconds of white.
+
+**Expected, not a problem:** Ice lists no sessions, because the schedule reader stays off until rinks give written permission.
+
+**Not verified:** signing in and everything behind it (no test account was used); choosing a Jump Lab clip; the other six looks page by page; a real iPhone. The simulator is left on the Cabin look, with the mohawk still in tonight's plan.
