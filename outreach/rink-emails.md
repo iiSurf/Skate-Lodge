@@ -1,105 +1,34 @@
-# Emails asking rinks for a written yes
+# Asking the rinks for their calendar link
 
-Drafts for the owner to send from their own email (or not). Each is short, says what Skate Lodge would and wouldn't do, and asks one easy question. Kent Valley and Bremerton answered a message like these with "Yes you are welcome to use the public link for our public skate calendar (read only)".
+Every rink has told the owner its calendar is public and Skate Lodge may read it (2026-12-06). What's still missing at most of them is a way to read it that their booking system allows. DaySmart, LeagueApps, RecTimes and Bond Sports each forbid automatic tools on their own pages, and a rink can't waive another company's terms. Most of these systems can give the rink a calendar link (an iCal or Google Calendar address) to share. That link is what Skate Lodge needs. This is a guess from how such systems usually work, and it is not checked.
 
-Fill in `[your name]` before sending. The contact address for each rink is on its own website; none is copied here.
+Fill in `[your name]` before sending. Send it to the person who said yes.
 
 ---
 
-## 1. Sno-King Ice Arenas (Renton, Snoqualmie, Kirkland)
-
-**Subject:** Showing your public skate and freestyle times in a skaters' app?
+**Subject:** Thank you! One small thing for the schedule
 
 Hi,
 
-I'm an adult figure skater at Learn to Skate and a student at UW Tacoma. For a class project I'm building Skate Lodge, a free website where skaters see the public skate and freestyle times of several rinks on one page, and get a heads-up when a session they planned on moves.
+Thank you again for saying Skate Lodge can show your public skate and freestyle times. I can't wait to show you the app.
 
-Your schedule is on DaySmart, and DaySmart's terms don't allow automatic reading, so I'd rather ask you first. Would it be all right to show your public skate and freestyle times at Renton, Snoqualmie and Kirkland? Each session would link back to your own page for sign-up, and I'd stop right away if you asked.
+One small thing: your schedule is on [DaySmart / LeagueApps / RecTimes / Bond Sports], and their terms don't let apps read their pages automatically, even with your blessing. Could you send me a calendar link for your public sessions? Most booking systems have an "iCal", "subscribe" or "calendar feed" option in the admin settings. If yours has a Google Calendar you share it to, that works perfectly too (Kent Valley and Bremerton share theirs that way).
 
-If DaySmart can give you a public calendar link (an iCal or Google Calendar link) to share, that would be the easiest way, and read only.
+Read only, every session links back to your page to sign up, and I'd stop any time you asked.
 
-Thank you either way,
+Thank you!
 [your name]
 
 ---
 
-## 2. Kraken Community Iceplex
+| Rink | Booking system to name |
+|---|---|
+| Sno-King (Renton, Snoqualmie, Kirkland): one email | DaySmart |
+| Kraken Community Iceplex | DaySmart |
+| Lynnwood Ice Center and Olympicview Arena: one email | RecTimes |
+| Tacoma Twin Rinks | LeagueApps |
+| Everett Community Ice Rink | Bond Sports |
 
-**Subject:** Showing your drop-in and freestyle times in a skaters' app?
+**Sprinker (Pierce County)** needs no email. Its calendar page has a "Subscribe to iCalendar" link: on the county's calendar, choose the category "Parks & Recreation - Ice Lights" (number 173). The county's robots file asks programs not to read that feed, but the county's yes covers it. Copy the link and send it over; it goes in as a source.
 
-Hi,
-
-I'm an adult figure skater and a UW Tacoma student building Skate Lodge for a class: a free website where skaters see the public skate and freestyle times of several Puget Sound rinks on one page, with a heads-up when a session moves.
-
-Your site's terms ask for written permission before anything reads it automatically, so I'm asking. Would it be all right to show your public skate and freestyle sessions? Each one would link back to your page to book, nothing would be changed or resold, and I'd stop whenever you asked.
-
-If your booking system can give you a public calendar link to share, that's the simplest, read-only way.
-
-Thanks so much,
-[your name]
-
----
-
-## 3. Lynnwood Ice Center and Olympicview Arena
-
-**Subject:** Showing your public skate times in a skaters' app?
-
-Hi,
-
-I'm an adult figure skater building Skate Lodge as a UW Tacoma class project: a free website with several rinks' public skate and freestyle times on one page, and a heads-up when a session moves.
-
-Your schedule is on RecTimes, whose terms don't allow automatic reading without permission. Would it be all right to show the public skate and freestyle sessions at Lynnwood and Olympicview? Every session would link back to your page, and I'd stop on request.
-
-If RecTimes can give you a public calendar link (iCal) to share, that would be perfect.
-
-Thank you,
-[your name]
-
----
-
-## 4. Pierce County Parks (Sprinker Recreation Center)
-
-**Subject:** Permission to use Sprinker's ice rink calendar feed
-
-Hi,
-
-I'm an adult figure skater building Skate Lodge as a UW Tacoma class project: a free website that shows several rinks' public skate and freestyle times on one page, with a heads-up when a session moves.
-
-The county's calendar for the Sprinker ice rink has a "Subscribe to iCalendar" link. The county's terms of use ask for written approval before showing its content elsewhere, and its robots file asks programs not to read that feed, so I'm asking first. Would it be all right for Skate Lodge to read that feed a few times a day and show the public skating sessions, each linked back to the county's page? I'd stop whenever you asked.
-
-Thank you,
-[your name]
-
----
-
-## 5. Tacoma Twin Rinks
-
-**Subject:** Showing your public skate times in a skaters' app?
-
-Hi,
-
-I'm an adult figure skater and UW Tacoma student building Skate Lodge for a class: a free website where skaters see public skate and freestyle times for several rinks in one place, with a heads-up when a session moves.
-
-Your schedule is on LeagueApps, whose terms don't allow automatic tools without permission. Would it be all right to show your public skate and freestyle sessions, each linked back to your page? I'd stop if you ever asked.
-
-If LeagueApps can give you a public calendar link to share, that would be the easiest, read-only way.
-
-Thanks,
-[your name]
-
----
-
-## 6. Everett Community Ice Rink
-
-**Subject:** Showing your public skate times in a skaters' app?
-
-Hi,
-
-I'm an adult figure skater building Skate Lodge as a UW Tacoma class project: a free website with several rinks' public skate and freestyle times on one page, and a heads-up when a session moves.
-
-Your schedule is on Bond Sports, whose terms ask for written permission before anything reads it automatically. Would it be all right to show your public skate and freestyle sessions, each linked back to your page? I'd stop on request.
-
-If Bond Sports can give you a public calendar link to share, that would be the simplest way.
-
-Thank you,
-[your name]
+**Bellevue** needs no email either: its hours are mostly fixed for the season and can be typed in by hand.

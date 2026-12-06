@@ -3624,3 +3624,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **So:** no new rink can be switched on today. Those rinks keep showing the sessions skaters, coaches and club admins add and confirm, and a link to the rink's page. Six emails asking for a written yes like Kent's are drafted in `outreach/rink-emails.md`, each also asking whether the booking system can give the rink a public calendar link. Recorded in ROADMAP (Decided: the finding; Suggested: the emails, and Bellevue's hours by hand).
 
 **Not verified:** Pierce County's exact feed address and full terms (the site refused); whether RecTimes' and LeagueApps' terms name the rink-specific addresses; SportsEngine's and Boom's terms; whether any booking system can give a rink a calendar link.
+
+## 2026-12-06: every rink said yes
+
+**The owner:** every rink has said its calendar is public and Skate Lodge is free to read from it, and they're excited to see the app. Recorded under Decided in ROADMAP.
+
+**What that changes:** the rinks' permission is in place for all twelve. At ten, the open question is now how to reach the schedule, not whether. DaySmart, LeagueApps, RecTimes and Bond Sports forbid automatic tools in their own terms, which bind whoever reads their pages, and the page reader's rule (never ask a booking system's data service) is unchanged. So the emails in `outreach/rink-emails.md` became one short thank-you asking each of those rinks for a calendar link.
+
+**Sprinker:** the county calendar's category 173 ("Parks & Recreation - Ice Lights") holds Sprinker's skating sessions, seen on the county's page in the built-in browser (Dec 6 to 14, 10:30 to 1:00 and 6:00 to 9:00 most days). The page has a "Subscribe to iCalendar" link. The agent's attempt to download that feed in the browser was blocked by its own safety check, because the county's robots file asks programs to stay out of it, and the agent didn't try another way. The owner copying the link from the page is the step left. The reader already reads calendar files, so it then goes in as one source entry.
+
+**Not verified:** the feed's exact address and contents.
