@@ -3387,3 +3387,5 @@ Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 includ
 - The player card: anyone can send their card to anyone, by QR code, or tap-to-share between phones if possible. The agent's answer, from memory and not checked: a website can't use the phones' tap (NFC) on an iPhone, and Android's phone-to-phone tap is gone; but a website can open the phone's own share sheet, which offers AirDrop on an iPhone and Quick Share on Android. So: a QR code, and a Share button.
 - The podium: both, a friends podium and a club podium, each with its own switch.
 Recorded in `ROADMAP.md`. Still open: what's on the card and whether a sent card can be stopped (Suggested), and 13 to 17 skaters on a club podium.
+
+**Answered the same day:** skaters of 13 to 17 on a club podium. The owner: "Yes, if they switch it on." Recorded under Decided; the switch starts off for everyone. Still open: what's on the player card and whether a sent card can be stopped (Suggested).
