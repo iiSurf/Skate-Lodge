@@ -3686,3 +3686,11 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** 498 tests pass. On the simulator: the sheet opens at the top, with Done pinned and ✓ marks. In the built-in browser at phone size, it opened twice in a row at the top (scroll position 0, where it had been 587).
 
 **Not verified:** the suggest-a-change sheet after the animation moved to the whole sheet (same rule, not opened); a real iPhone; migration 0025 on Supabase.
+
+## 2026-12-06: `redesign` pushed
+
+**The owner:** "push". The agent pushed `redesign` (up to `de98752`, which adds readiness row 26 for 0023 to 0025).
+
+**Verified:** CI run 47707673620 passed: the Node tests, every migration on a fresh Postgres (0023 to 0025 included), the readiness check (row 26 included), and the access check.
+
+**Left for the owner:** paste 0023, 0024 and 0025 into the testing project, then the real one, and run the readiness check in each; the Google key into Doppler (`prd`, `stg`); GitHub's `refresh` environment and the `gh-refresh` sync of `JOB_SECRET`; then the merge.
