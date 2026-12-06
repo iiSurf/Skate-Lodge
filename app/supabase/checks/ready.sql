@@ -120,6 +120,11 @@ select what, coalesce(ok, false) as ok from (values
       and not public.outfit_ok('{}')
       and not has_function_privilege('authenticated', 'public.is_skill(text)', 'execute')
       and not has_function_privilege('authenticated', 'public.claim_job(text,interval)', 'execute')
-      and not has_table_privilege('authenticated', 'public.friend_asks', 'select')$q$) = 1)
+      and not has_table_privilege('authenticated', 'public.friend_asks', 'select')$q$) = 1),
+  (26, 'The rinks'' yes, Sprinker and collegiate ice (0023 to 0025) are in',
+    pg_temp.n($q$select count(*) from public.schedule_sources
+      where id in ('kent-public', 'kent-freestyle', 'bremerton-all', 'sprinker-ice') and terms_checked is not null$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint
+      where conname = 'sessions_kind_check' and pg_get_constraintdef(oid) like '%collegiate%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;
