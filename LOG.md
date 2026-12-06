@@ -3652,3 +3652,20 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Drawn:** `design/my-ice.html` (picture: `design/my-ice.png`). Ice opens on My ice: a strip of seven days with a dot where you have ice, and that day's chosen ice in time order. All ice is the whole list, as now. Choose my ice is a sheet with one row per rink, rinks read from a calendar first, and a chip for each kind of ice that rink actually has. Choices stay on the phone. A first-time card asks once. A row of rinks, calendar ones first, sits under the day. Collegiate would be a new kind of ice (a migration widens the kinds the database allows).
 
 **Not built yet:** waits for the owner's yes on the drawing.
+
+## 2026-12-06: My ice, built
+
+**The owner:** "Yes, build it" (the drawing in `design/my-ice.html`, in Aurora).
+
+**Changed:**
+- Ice opens on **My ice** (the switch to **All ice** is in the header, and the phone remembers which one you used last). A strip of seven days from today, with a dot on each day that has ice you follow; tap a day for its ice in time order. The next session today says how soon ("In 40 min", "Now"); finished ones fade. Cards are compact, as drawn: Add to calendar and Directions stay in All ice. The star still picks a session.
+- **Choose my ice:** a sheet with one row per rink, rinks with a calendar first ("Read from the rink's calendar"), then "Kept by skaters". Each row offers the kinds of ice that rink actually lists, or the usual figure skating kinds where nothing is listed yet. Choices stay on the phone (`skatelodge.myice.v1`), and signing out clears them, as it does picks.
+- A first-time card asks once; a row of rinks sits under the day, calendar ones first. A calendar rink's button opens All ice filtered to it; the others link to the rink's own schedule page. All ice's "More rinks" list also puts calendar rinks first.
+- The page now loads this week and next together, since seven days from today cross into next week; the week buttons switch without loading again.
+- **Collegiate** is a new kind of ice: in the app's list, sorted from calendar titles that say "collegiate" or "college", and in the database (migration 0025: the kind lists on sessions, skaters' sessions, suggested changes and calendar sources, the words alerts use, and `suggest_change`). Not applied anywhere yet.
+
+**Found and fixed while checking:** the page first marked the body with the same attribute as the My ice / All ice buttons, so every tap counted as a tap on that switch. Ticking a kind in the sheet first redrew the whole sheet and replayed its slide-in; the chip now changes in place.
+
+**Verified:** 498 tests pass (new `tests/myice.test.js`). In the built-in browser at phone size, with made-up sessions written into the local test file (`app/.data/store.json`, ignored by Git; the old made-up ones were from November): the first-time card, the sheet, choices kept, the strip's dots and counts, Today and Tomorrow, "In 39 min", a finished session faded, a rink's button opening All ice filtered to it; in Aurora and in Night ice.
+
+**Not verified:** the iPhone simulator; migration 0025 on Supabase; sessions skaters keep shown in My ice (none in the local file).

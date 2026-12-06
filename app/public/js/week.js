@@ -14,6 +14,7 @@ import { getClient } from "./account/client.js";
 import { gameCall } from "./account/auto.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
+import { MY_ICE, choiceKey, cleanChoices, rinksByCalendar, kindsAt, iceOn, dayStrip, soonWords } from "./myice.js";
 
 /* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
 function reportBlock(r) {
@@ -28,7 +29,29 @@ function reportBlock(r) {
 }
 
 const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "",
-  shared: [], ice: null, serverPicks: null, unsure: new Set(), msg: "", form: null };
+  shared: [], ice: null, serverPicks: null, unsure: new Set(), msg: "", form: null,
+  /* My ice (design/my-ice.html): which view, the day tapped, and the ice chosen, kept on this phone. */
+  view: "mine", day: null, chosen: null };
+const VIEW = "skatelodge.iceview.v1";
+try {
+  if (localStorage.getItem(VIEW) === "all") state.view = "all";
+} catch {
+  /* no storage */
+}
+function keepChoices() {
+  try {
+    localStorage.setItem(MY_ICE, JSON.stringify([...state.chosen]));
+  } catch {
+    /* no storage: the choices last until the page is closed */
+  }
+}
+function keepView() {
+  try {
+    localStorage.setItem(VIEW, state.view);
+  } catch {
+    /* ignore */
+  }
+}
 const PICKS = "skatelodge.picks.v1";
 /* The week is the rinks' week, by Pacific time, as the server judges it: a phone whose clock is behind asked for last week
    early on a Monday, and was refused (bug hunt, 2026-12-04). */
@@ -137,17 +160,29 @@ function monday(offsetWeeks) {
    show, or the page could show one week under another week's dates (bug hunt, 2026-12-03). */
 let loads = 0;
 
+function showRange() {
+  const start = monday(state.week);
+  document.getElementById("range").textContent = `${fmtDate(start, { month: "short", day: "numeric" })} to ${fmtDate(addDays(start, 6), { month: "short", day: "numeric" })}`;
+}
+
+async function getWeek(start) {
+  const res = await fetch(`/api/week?start=${encodeURIComponent(start)}`, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+
+/* Both weeks at once: My ice shows the seven days from today, which cross into next week from Tuesday on, and the week
+   buttons then switch without waiting. Next week failing on its own leaves it empty rather than breaking this week. */
 async function load() {
   const mine = ++loads;
   state.error = "";
-  const start = monday(state.week);
-  document.getElementById("range").textContent = `${fmtDate(start, { month: "short", day: "numeric" })} to ${fmtDate(addDays(start, 6), { month: "short", day: "numeric" })}`;
-  const end = addDays(start, 6);
+  showRange();
+  const start = monday(0);
+  const end = addDays(start, 13);
   const extra = Promise.all([loadShared(start, end), loadIce(start, end)]);
   try {
-    const res = await fetch(`/api/week?start=${encodeURIComponent(start)}`, { headers: { accept: "application/json" } });
-    if (!res.ok) throw new Error(String(res.status));
-    const data = await res.json();
+    const [one, two] = await Promise.all([getWeek(start), getWeek(addDays(start, 7)).catch(() => null)]);
+    const data = two ? { ...one, sessions: [...one.sessions, ...(two.sessions || [])] } : one;
     const more = await extra;
     if (mine !== loads) return;
     state.data = data;
@@ -165,6 +200,12 @@ async function load() {
   if (!state.error) moveUp().then((moved) => moved && mine === loads && render(), () => {});
 }
 
+/* "In 40 min" beside the next session today, in My ice only. */
+function soonTag(s, ctx) {
+  const words = ctx.mine ? soonWords(s, ctx.today, ctx.nowMin) : null;
+  return words ? html` <span class="soon">${words}</span>` : "";
+}
+
 function sessionCard(s, ctx) {
   const rink = ctx.rinkOf.get(s.rinkId) || { name: "A rink" };
   const key = keyOf(s);
@@ -180,7 +221,7 @@ function sessionCard(s, ctx) {
   const showTitle = s.title && !plainTitle.test(s.title.trim());
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
-      <span class="time">${fmtRange(s.start, s.end)}</span>
+      <span class="time">${fmtRange(s.start, s.end)}${soonTag(s, ctx)}</span>
       <span class="kind">${kindName(s.kind)}</span>
       <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
       ${showTitle ? html`<span class="title">${s.title}</span>` : ""}
@@ -231,7 +272,7 @@ function sharedCard(s, ctx) {
   const may = mayAt(s.rinkId) && !over;
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""} ${s.cancelled ? "is-cancelled" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
-      <span class="time">${s.cancelled ? html`<s>${fmtRange(s.start, s.end)}</s>` : fmtRange(s.start, s.end)}</span>
+      <span class="time">${s.cancelled ? html`<s>${fmtRange(s.start, s.end)}</s>` : fmtRange(s.start, s.end)}${soonTag(s, ctx)}</span>
       <span class="kind">${s.cancelled ? `Cancelled: ${kindName(s.kind).toLowerCase()}` : kindName(s.kind)}</span>
       <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
       <span class="tags"><span class="tag tag--people">From skaters</span>${s.waiting ? html` <span class="tag tag--maybe">${ICON_WAIT}</span>` : ""}${count ? html` <span class="count">· ${count}</span>` : ""}</span>
@@ -284,13 +325,19 @@ function render() {
   const sourceOf = new Map((d.sources || []).map((s) => [s.id, s]));
   const checks = d.checks || {};
 
-  const shared = state.shared.filter((s) => s.date >= today && s.date >= d.start && s.date <= addDays(d.start, 6));
-  const all = [...joinBlocks(d.sessions.filter((s) => s.date >= today)), ...shared];
+  document.body.dataset.iceView = state.view;
+  document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+  if (state.view === "mine") return renderMine(d, today, now);
+  const wk = addDays(d.start, 7 * state.week);
+  const inWeek = (s) => s.date >= wk && s.date <= addDays(wk, 6);
+  const shared = state.shared.filter((s) => s.date >= today && inWeek(s));
+  const weekSessions = d.sessions.filter(inWeek);
+  const all = [...joinBlocks(weekSessions.filter((s) => s.date >= today)), ...shared];
   const waitingOf = new Map();
   const pendingAdds = [];
   for (const w of (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : [])) {
     if (w.session) waitingOf.set(w.session, w);
-    else if (w.action === "add" && w.date >= today && w.date >= d.start && w.date <= addDays(d.start, 6)) pendingAdds.push({ ...w, rinkId: w.rink, pending: true });
+    else if (w.action === "add" && w.date >= today && inWeek(w)) pendingAdds.push({ ...w, rinkId: w.rink, pending: true });
   }
   /* Picks that overlap on the same day (a cancelled one overlaps nothing). */
   const picked = all.filter((s) => !s.cancelled && isPick(keyOf(s)));
@@ -299,7 +346,7 @@ function render() {
   const shown = all.filter((s) => (!state.kinds.size || state.kinds.has(s.kind)) && (!state.rinks.size || state.rinks.has(s.rinkId)) && (!state.picksOnly || isPick(keyOf(s))));
   const pendingShown = state.picksOnly ? [] : pendingAdds.filter((s) => (!state.kinds.size || state.kinds.has(s.kind)) && (!state.rinks.size || state.rinks.has(s.rinkId)));
 
-  const withSessions = new Set([...d.sessions, ...shared].map((s) => s.rinkId));
+  const withSessions = new Set([...weekSessions, ...shared].map((s) => s.rinkId));
   /* "My picks · N" is this week's picks from today on, the ones My picks lists: it counted every pick ever kept on the
      phone, past ones and other weeks' (bug hunt, 2026-12-04). */
   const pickCount = all.filter((s) => isPick(keyOf(s))).length;
@@ -309,7 +356,7 @@ function render() {
 
   const days = [];
   for (let i = 0; i < 7; i++) {
-    const date = addDays(d.start, i);
+    const date = addDays(wk, i);
     if (date < today) continue;
     const list = [...shown, ...pendingShown].filter((s) => s.date === date).sort((a, b) => a.start.localeCompare(b.start));
     if (!list.length) continue;
@@ -322,7 +369,7 @@ function render() {
   const active = state.kinds.size + state.rinks.size;
   /* Rinks whose schedule isn't read this week, with their own page's link. Sessions skaters added don't take a rink out
      of this list, or its link would go with it (bug hunt, 2026-12-03). */
-  const others = otherRinks(d.rinks, d.sessions, d.sources, checks);
+  const others = rinksByCalendar(otherRinks(d.rinks, weekSessions, d.sources, checks), d.sources);
   const unread = others.filter((r) => !r.read);
   const addRinks = d.rinks.filter((r) => mayAt(r.id));
   /* Stamps that don't count for schedule changes yet (0019): a second day and a week are needed. */
@@ -387,6 +434,111 @@ function downloadIcs(key) {
 }
 
 /* ---------- Suggest a change, or add a session: a sheet of choices, no typing (design/ice-moves.html, screen 2) ---------- */
+
+/* My ice: a strip of seven days from today, and the chosen ice on the day tapped. */
+function renderMine(d, today, now) {
+  const main = document.getElementById("main");
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const rinkOf = new Map(d.rinks.map((r) => [r.id, r]));
+  const sourceOf = new Map((d.sources || []).map((s) => [s.id, s]));
+  const checks = d.checks || {};
+  if (!state.chosen) {
+    let kept = [];
+    try {
+      kept = JSON.parse(localStorage.getItem(MY_ICE) || "[]");
+    } catch {
+      /* no storage, or something unreadable: start with nothing chosen */
+    }
+    state.chosen = cleanChoices(kept, d.rinks.map((r) => r.id));
+  }
+  const shared = state.shared.filter((s) => s.date >= today);
+  const all = [...joinBlocks(d.sessions.filter((s) => s.date >= today)), ...shared];
+  const strip = dayStrip(all, state.chosen, today);
+  if (!strip.some((x) => x.date === state.day)) state.day = today;
+  const list = iceOn(all, state.chosen, state.day);
+  const picked = all.filter((s) => !s.cancelled && isPick(keyOf(s)));
+  const clashes = new Map();
+  for (const a of picked) for (const b of picked) if (a !== b && a.date === b.date && a.start < b.end && b.start < a.end && !clashes.has(keyOf(a))) clashes.set(keyOf(a), b);
+  const waitingOf = new Map();
+  for (const w of state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []) if (w.session) waitingOf.set(w.session, w);
+  /* Only the first session today that hasn't finished says how soon. */
+  const next = list.find((s) => soonWords(s, today, nowMin));
+  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [], mine: true };
+  const cardCtx = (s) => (s === next ? ctx : { ...ctx, mine: false });
+  const dayName = state.day === today ? "Today" : state.day === addDays(today, 1) ? "Tomorrow" : fmtDate(state.day, { weekday: "long", month: "short", day: "numeric" });
+  const rinks = rinksByCalendar(d.rinks, d.sources);
+  const anyCal = rinks.some((r) => r.calendar);
+  main.innerHTML = String(html`
+    ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
+    ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
+    <div class="mi-strip" role="group" aria-label="Day">${strip.map((x) => html`<button class="mi-day" type="button" data-act="day" data-id="${x.date}" aria-pressed="${x.date === state.day}" aria-label="${fmtDate(x.date, { weekday: "long", month: "long", day: "numeric" })}${x.count ? `, ${x.count} ${x.count === 1 ? "session" : "sessions"}` : ""}">
+      <small>${fmtDate(x.date, { weekday: "short" })}</small><b>${Number(x.date.slice(8))}</b><i class="${x.count ? "on" : ""}"></i></button>`)}</div>
+    ${state.chosen.size ? html`
+      <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose my ice</button></div>
+      ${list.length ? html`<div class="sessions">${list.map((s) => (s.shared ? sharedCard(s, cardCtx(s)) : sessionCard(s, cardCtx(s))))}</div>`
+        : html`<section class="card empty"><p class="dim">No ice you follow ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All ice</button></p></section>`}`
+    : html`<section class="card mi-first">
+      <h2>Which ice do you skate?</h2>
+      <p>Choose the rinks and kinds of ice you'd go to, and each day shows just those.</p>
+      <button class="btn" type="button" data-act="choose">Choose my ice</button>
+      <button class="linkish" type="button" data-view="all">Or see All ice</button>
+    </section>`}
+    <section class="stack" aria-labelledby="mi-rinks-h">
+      <h2 class="mi-rinks-h" id="mi-rinks-h">${anyCal ? "Rinks · calendar ones first" : "Rinks"}</h2>
+      <div class="mi-rinks">${rinks.map((r) => html`<article class="mi-rink" data-rk="${r.color || ""}">
+        <b>${r.name}</b><span class="note">${r.city}</span>
+        ${r.calendar ? html`<span class="mi-cal">Calendar</span>` : ""}
+        ${r.calendar ? html`<button class="btn btn--plain btn--small" type="button" data-act="rink-all" data-id="${r.id}">This week's ice</button>`
+          : r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer">Rink's schedule</a>` : ""}
+      </article>`)}</div>
+    </section>
+  `);
+  main.querySelectorAll("[data-rk]").forEach((el) => {
+    if (/^#[0-9a-f]{6}$/i.test(el.dataset.rk)) el.style.setProperty("--rk", el.dataset.rk);
+  });
+  state.lastShown = { all, rinkOf, addRinks: d.rinks.filter((r) => mayAt(r.id)), rinks, mineAll: all };
+}
+
+/* Choose my ice: one row per rink (calendar rinks first), a chip for each kind of ice that rink has. */
+function chooserEl() {
+  let dl = document.getElementById("myice");
+  if (!dl) {
+    dl = document.createElement("dialog");
+    dl.id = "myice";
+    dl.className = "sg-dlg";
+    dl.setAttribute("aria-labelledby", "mi-h");
+    dl.addEventListener("close", () => render());
+    document.body.appendChild(dl);
+  }
+  return dl;
+}
+
+const doneWords = (n) => (n ? `Done · ${n} ${n === 1 ? "kind" : "kinds"} of ice` : "Done");
+
+function renderChooser() {
+  const d = state.data;
+  if (!d) return;
+  const all = (state.lastShown && state.lastShown.mineAll) || d.sessions;
+  const rinks = rinksByCalendar(d.rinks, d.sources);
+  const row = (r) => html`<div class="mi-row" data-rk="${r.color || ""}">
+    <span class="mi-name">${r.name}${r.calendar ? html` <span class="mi-cal">Calendar</span>` : ""}</span>
+    <div class="cluster" role="group" aria-label="${r.name}">${kindsAt(r.id, all, state.chosen).map((k) => html`<button class="chip" type="button" data-act="mi-kind" data-id="${choiceKey(r.id, k)}" aria-pressed="${state.chosen.has(choiceKey(r.id, k))}">${kindName(k)}</button>`)}</div>
+  </div>`;
+  const cal = rinks.filter((r) => r.calendar);
+  const rest = rinks.filter((r) => !r.calendar);
+  const n = state.chosen.size;
+  const dl = chooserEl();
+  dl.innerHTML = String(html`<div class="sg">
+    <h2 id="mi-h">Choose my ice</h2>
+    <p class="sg-sub">Tap the kinds of ice you'd go to. Only these show in My ice. They stay on this phone.</p>
+    ${cal.length ? html`<h3 class="label">Read from the rink's calendar</h3>${cal.map(row)}` : ""}
+    ${rest.length ? html`<h3 class="label">Kept by skaters</h3>${rest.map(row)}` : ""}
+    <button class="btn" type="button" data-act="mi-done">${doneWords(n)}</button>
+  </div>`);
+  dl.querySelectorAll("[data-rk]").forEach((el) => {
+    if (/^#[0-9a-f]{6}$/i.test(el.dataset.rk)) el.style.setProperty("--rk", el.dataset.rk);
+  });
+}
 
 function sheetEl() {
   let d = document.getElementById("suggest");
@@ -512,16 +664,62 @@ document.addEventListener("click", (e) => {
     if (again) again.focus();
     return;
   }
+  const mi = e.target.closest("#myice [data-act]");
+  if (mi) {
+    if (mi.dataset.act === "mi-done") return chooserEl().close();
+    if (mi.dataset.act === "mi-kind") {
+      const k = mi.dataset.id;
+      state.chosen.has(k) ? state.chosen.delete(k) : state.chosen.add(k);
+      keepChoices();
+      /* Changed in place: drawing the sheet again would replay its slide-in on every tap. */
+      mi.setAttribute("aria-pressed", String(state.chosen.has(k)));
+      const done = document.querySelector('#myice [data-act="mi-done"]');
+      if (done) done.textContent = doneWords(state.chosen.size);
+    }
+    return;
+  }
   const weekBtn = e.target.closest("[data-week]");
   if (weekBtn) {
     state.week = Number(weekBtn.dataset.week);
-    load();
+    showRange();
+    if (state.data) render();
+    return;
+  }
+  const viewBtn = e.target.closest("button[data-view]");
+  if (viewBtn) {
+    state.view = viewBtn.dataset.view === "all" ? "all" : "mine";
+    keepView();
+    if (state.data) render();
     return;
   }
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const act = b.dataset.act;
   if (act === "retry") return load();
+  if (act === "choose") {
+    if (!state.chosen) state.chosen = new Set();
+    renderChooser();
+    return chooserEl().showModal();
+  }
+  if (act === "day") {
+    state.day = b.dataset.id;
+    render();
+    const again = document.querySelector(`[data-act="day"][data-id="${CSS.escape(state.day)}"]`);
+    if (again) again.focus();
+    return;
+  }
+  if (act === "rink-all") {
+    state.view = "all";
+    keepView();
+    state.week = 0;
+    showRange();
+    state.rinks = new Set([b.dataset.id]);
+    state.kinds.clear();
+    state.picksOnly = false;
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
   state.msg = "";
   if (act === "suggest" || act === "add") {
     const s = act === "suggest" ? (state.lastShown.all || []).find((x) => keyOf(x) === b.dataset.key) : null;

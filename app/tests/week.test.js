@@ -9,7 +9,7 @@ const week = readFileSync(new URL("../public/js/week.js", import.meta.url), "utf
 
 test("a rink whose only sessions were added by skaters stays in More rinks, with its schedule link", () => {
   const others = week.match(/const others = ([^\n]+)/)?.[1] || "";
-  assert.match(others, /otherRinks\(d\.rinks, d\.sessions,/, "More rinks is the rinks with no schedule session read this week");
+  assert.match(others, /otherRinks\(d\.rinks, (d\.sessions|weekSessions),/, "More rinks is the rinks with no schedule session read this week");
   assert.doesNotMatch(others, /withSessions|shared/, "skater-added sessions must not take a rink (and its link) out of More rinks");
   assert.match(week, /others\.map\(\(r\) => html`[\s\S]{0,800}Schedule on \$\{/, "each rink in More rinks has its link");
 });

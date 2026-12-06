@@ -13,6 +13,7 @@ import { addDays, weekKey, parseISODate, todayISO, daysBetween } from "./util.js
 export const KINDS = [
   { id: "freestyle", name: "Freestyle" },
   { id: "public", name: "Public skate" },
+  { id: "collegiate", name: "Collegiate" },
   { id: "stick", name: "Stick and puck" },
   { id: "learn", name: "Learn to skate" },
   { id: "adult", name: "Adult skate" },
@@ -228,6 +229,7 @@ export function applyImport(existing, found, { rinkId, replace = false, pickAll 
 export function guessKind(title) {
   const t = String(title || "").toLowerCase();
   if (/stick|puck/.test(t)) return "stick";
+  if (/collegiate|college/.test(t)) return "collegiate";
   if (/free ?style|free ?skate|freeskate|figure|\bfs\b/.test(t)) return "freestyle";
   if (/learn|\blts\b|lesson|class|beginner|snowplow|basic skills/.test(t)) return "learn";
   if (/adult/.test(t)) return "adult";

@@ -1,0 +1,82 @@
+/* My ice (design/my-ice.html, the owner's yes 2026-12-06): the ice a skater chose to follow, per rink and per kind of ice,
+   shown a day at a time. Plain functions, so the tests can check them without a page. The choices stay on this phone. */
+
+import { KINDS } from "./ice.js";
+import { addDays } from "./util.js";
+
+export const MY_ICE = "skatelodge.myice.v1";
+/* Kinds offered at a rink nobody has listed anything for yet: the ones a figure skater is likely to follow. */
+const USUAL = ["freestyle", "public", "collegiate", "adult"];
+const KIND_ORDER = KINDS.map((k) => k.id);
+
+export const choiceKey = (rinkId, kind) => `${rinkId}|${kind}`;
+
+/* Only well-formed choices for rinks and kinds that exist, at most 200, no repeats. */
+export function cleanChoices(list, rinkIds) {
+  const ok = new Set(rinkIds);
+  const out = new Set();
+  for (const v of Array.isArray(list) ? list : []) {
+    if (typeof v !== "string" || v.length > 80) continue;
+    const [rink, kind, extra] = v.split("|");
+    if (extra !== undefined || !ok.has(rink) || !KIND_ORDER.includes(kind)) continue;
+    out.add(v);
+    if (out.size >= 200) break;
+  }
+  return out;
+}
+
+/* The rinks whose own calendar Skate Lodge reads (an approved source), first; the rest after, each group in list order. */
+export function rinksByCalendar(rinks, sources) {
+  const read = new Set((sources || []).map((s) => s.rinkId));
+  const withCal = rinks.filter((r) => read.has(r.id)).map((r) => ({ ...r, calendar: true }));
+  const rest = rinks.filter((r) => !read.has(r.id)).map((r) => ({ ...r, calendar: false }));
+  return [...withCal, ...rest];
+}
+
+/* The kinds of ice to offer at a rink: what its calendar or skaters actually list, plus anything already chosen there.
+   A rink with nothing listed yet offers the usual figure skating kinds. */
+export function kindsAt(rinkId, sessions, chosen) {
+  const seen = new Set();
+  for (const s of sessions) if (s.rinkId === rinkId && !s.cancelled) seen.add(s.kind);
+  for (const c of chosen) {
+    const [rink, kind] = c.split("|");
+    if (rink === rinkId) seen.add(kind);
+  }
+  seen.delete("other");
+  const list = seen.size ? [...seen] : USUAL;
+  return KIND_ORDER.filter((k) => list.includes(k));
+}
+
+const isMine = (s, chosen) => chosen.has(choiceKey(s.rinkId, s.kind));
+
+/* One day's chosen ice, in time order. Cancelled sessions stay, so a skater sees what was called off. */
+export function iceOn(sessions, chosen, date) {
+  return sessions
+    .filter((s) => s.date === date && isMine(s, chosen))
+    .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.rinkId.localeCompare(b.rinkId));
+}
+
+/* Seven days from today, each with how many chosen sessions it has (cancelled ones don't count). */
+export function dayStrip(sessions, chosen, today) {
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const date = addDays(today, i);
+    days.push({ date, count: sessions.filter((s) => s.date === date && !s.cancelled && isMine(s, chosen)).length });
+  }
+  return days;
+}
+
+/* "In 40 min" or "Now" for the next session today that hasn't finished; null otherwise. Times are "HH:MM". */
+export function soonWords(s, today, nowMin) {
+  if (s.date !== today || s.cancelled) return null;
+  const [sh, sm] = s.start.split(":").map(Number);
+  const [eh, em] = s.end.split(":").map(Number);
+  const start = sh * 60 + sm;
+  const end = eh * 60 + em;
+  if (nowMin >= end) return null;
+  if (nowMin >= start) return "Now";
+  const wait = start - nowMin;
+  if (wait < 60) return `In ${wait} min`;
+  if (wait < 180) return `In ${Math.floor(wait / 60)} h ${wait % 60 ? `${wait % 60} min` : ""}`.trim();
+  return null;
+}

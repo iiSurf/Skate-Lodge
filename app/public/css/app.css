@@ -87,6 +87,36 @@ main > #loading { min-height: 9rem; margin: 0; }
 /* The week switcher in the band. */
 .weeknav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .weeknav .range { color: var(--mute); font-weight: 600; }
+/* My ice (design/my-ice.html) */
+.ice-view { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+body[data-ice-view="mine"] .weeknav { display: none; }
+/* Compact cards in My ice, as drawn: time, kind, rink, where it came from, and the star. The buttons stay in All ice. */
+body[data-ice-view="mine"] .sess .acts { display: none; }
+body[data-ice-view="mine"] .sess { padding-top: 10px; padding-bottom: 10px; }
+.mi-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.mi-day { display: grid; justify-items: center; gap: 1px; min-height: 64px; padding: 6px 0 7px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--navy); font: inherit; cursor: pointer; }
+.mi-day small { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.mi-day b { font-size: 1.15rem; line-height: 1.1; }
+.mi-day i { width: 6px; height: 6px; border-radius: 50%; }
+.mi-day i.on { background: var(--blue); }
+.mi-day[aria-pressed="true"] { background: var(--solid, var(--navy)); border-color: var(--solid, var(--navy)); color: var(--on-solid, #fff); }
+.mi-day[aria-pressed="true"] small { color: inherit; opacity: 0.85; }
+.mi-day[aria-pressed="true"] i.on { background: currentColor; }
+.mi-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 6px 2px -4px; }
+.mi-head h2 { margin: 0; font-size: 1.2rem; }
+.linkish { background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 800; color: var(--blue-deep); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.soon { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 0.78rem; font-weight: 800; color: #fff; background: var(--red, #c8412f); border-radius: 99px; padding: 2px 8px; }
+.mi-first { text-align: center; display: grid; gap: 10px; justify-items: center; border-style: dashed; }
+.mi-first h2 { margin: 0; font-size: 1.15rem; }
+.mi-first p { margin: 0; color: var(--navy-2); }
+.mi-rinks-h { margin: 8px 2px -4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.mi-rinks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+.mi-rink { flex: none; width: 150px; scroll-snap-align: start; display: grid; gap: 2px; align-content: start; background: var(--card); border: 1.5px solid var(--line); border-top: 5px solid var(--rk, var(--blue)); border-radius: 14px; padding: 8px 10px 10px; }
+.mi-rink b { font-size: 0.95rem; line-height: 1.2; }
+.mi-rink .btn { margin-top: 6px; }
+.mi-cal { justify-self: start; display: inline-block; font-size: 0.72rem; font-weight: 800; background: #e3f4e6; color: #1d6b34; border-radius: 6px; padding: 1px 6px; vertical-align: 1px; }
+.mi-row { display: grid; gap: 6px; border: 1.5px solid var(--line); border-left: 6px solid var(--rk, var(--blue)); border-radius: 14px; padding: 8px 10px; }
+.mi-name { font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
 .filters { display: grid; gap: 12px; }
 .filters .label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }

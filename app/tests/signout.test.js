@@ -151,7 +151,7 @@ test("\"cleared\" means the skater's starred sessions, outfit, drills and bell a
 });
 
 test("every key the app keeps about a skater is either cleared or kept on purpose", () => {
-  const kept = ["skatelodge.look.v1", "skatelodge.menu.v1", "skatelodge.young.v1", "skatelodge.rinks.v1", "skatelodge.rinkPlaces.v1", "skatelodge.passportOpen", "skatelodge.waiting.tried"];
+  const kept = ["skatelodge.look.v1", "skatelodge.iceview.v1", "skatelodge.menu.v1", "skatelodge.young.v1", "skatelodge.rinks.v1", "skatelodge.rinkPlaces.v1", "skatelodge.passportOpen", "skatelodge.waiting.tried"];
   const all = new Set();
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
