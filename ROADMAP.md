@@ -409,8 +409,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] The Safari card that asks to add Skate Lodge to the Home Screen says what it's for now: alerts when a session you picked changes.
 - [ ] Show each new skater how to add Skate Lodge to the Home Screen, so lock-screen alerts can work: on first use, or the first time they sign in.
 - [ ] Get sending a Jump Lab clip to your own linked coach, and a coach's own demonstration for their linked students (both decided 2026-12-01), working and tested with the owner's clips in `clips/`.
-- [ ] Find skate shops and skate techs nearby, for sharpening and fitting.
-- [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete.
+- [ ] Find skate shops and skate techs nearby, for sharpening and fitting. Look through the many skate shops in the area, not just the nearest one (asked again 2026-12-05).
+- [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete (asked again 2026-12-05).
 
 ## Suggested (waiting for a yes or no)
 

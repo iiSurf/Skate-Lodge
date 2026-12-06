@@ -3310,3 +3310,9 @@ Each change has a test that fails without it.
 - `redesign` merged into `main` (a fast-forward, 10 commits) and pushed, with the owner's yes ("all true, merge and push").
 - Not yet checked: the live site after the deploy.
 - Checked live after the deploy: the site serves the new version (`sw.js` f4004b55c18c); Home, Ice, Practice and You open with no console errors. The week still says "No schedules have been read for this week yet", as it has since phase 4 went live. Not tried signed in.
+
+## 2026-12-05: shops, skate techs and coach bookings, asked for again
+
+**The owner:** "Be able to find local skate techs for shops and sharpening. Look at many local skate shops in the area. Coaches are able to have bookings from skaters that want to book a session and coaches should be able to publish available bookings."
+
+Both were already under Decided ("Asked for on 2026-12-03"). The one new detail: looking through the many shops in the area, not just the nearest one, is now part of the shops line in `ROADMAP.md`. Nothing is built yet. The open questions from 2026-12-03 still need answers before either is built: where the shops list comes from, and who may book a coach (skaters of 13 to 17 especially), with payment left out of the app.
