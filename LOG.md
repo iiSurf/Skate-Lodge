@@ -3419,3 +3419,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Recorded** in `ROADMAP.md` under Decided, replacing the earlier card and podium lines. The agent's note: Unfriend, Block and Report stay on every friend, as `CLAUDE.md` asks of every avatar. Suggested, for an answer: opening a card sends a friend request the other skater accepts. Next: drawings of the smoother skater with detailed costumes, the card as a way to add friends, and the encouraging podiums.
 
 **Answered the same day:** opening a card sends a friend request the other skater accepts (the owner: "Yes, they accept"). Recorded under Decided.
+
+## 2026-12-05: drawn again, a smoother skater, glowing costumes, a card that adds friends, podiums that cheer
+
+**Drawn:** `design/card-podium-shop-2.html` and its picture `design/card-podium-shop-2.png`, after the owner's notes on the first drawing:
+- **The skater, before and after.** `design/skater.js` has a detail setting: smooth curves through each body outline, about three times the faces, softer film-like lighting and a rim light. The old one is drawn beside it.
+- **The costume shop**, on a dark stage: each costume drawn in detail with a spotlight, a glow, a layered skirt, rhinestones and sparkles, marked Legendary, Rare or Trophy. A try-on with the 3-D skater in a layered skirt with a wavy hem and sparkles, and "Unlock for 600 XP".
+- **The card adds friends:** scanning a card sends a request; the other skater accepts. A Friends list with good news and a Cheer button, and a friend's card with six weeks of practice. Unfriend, Block and Report on every friend; no list of sent cards.
+- **Podiums that cheer:** several each week (Biggest step up, Most days, Most XP, Homework), a nudge with no rank for anyone outside the top three, your own podium against your last three weeks, a finisher medal for everyone who meets their goal, and a club group goal with a shared reward.
+
+**Not verified:** the smoother skater is the same build cut finer and lit more softly. Its shape and jointed body are unchanged, so it may still look stiff; a truly natural body would need a sculpted model. Names and numbers are made up. Not decided: the owner approves, changes or turns down each part. Nothing built.

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate Lodge sneak peek: costumes that glow, the card that adds friends, podiums that cheer</title>
+<!-- A sneak peek, not the app. Every name, username and number is made up. Aurora, with our own skater made smoother
+     (design/skater.js, setDetail). The costumes are our own designs. -->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+:root { --ink: #1d2342; --ink2: #3a4266; --mute: #4f5878; --teal: #13807a; --teal-d: #0e6560; --violet: #6544b8; --chip: #e4ecf3; --line: #e5ebf2;
+  --gold: #f4c04e; --gold-t: #8a5a00; --coral: #c8402f; --band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e4e8ef; color: var(--ink); font: 400 17px/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.intro { max-width: 1300px; margin: 0 auto; padding: 28px 24px 0; }
+.intro h1 { font-size: 30px; font-weight: 800; }
+.intro p { color: var(--ink2); margin-top: 8px; max-width: 88ch; }
+.sec { max-width: 1300px; margin: 0 auto; padding: 28px 24px 0; }
+.sec > h2 { font-size: 23px; font-weight: 800; }
+.sec > p { color: var(--ink2); font-size: 15px; margin: 4px 0 14px; max-width: 96ch; }
+.row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+.cap { width: 300px; font-size: 14px; color: var(--ink2); margin-top: 10px; line-height: 1.35; }
+.cap b { color: var(--ink); }
+
+.phone { position: relative; width: 300px; height: 640px; border-radius: 38px; overflow: hidden; background: linear-gradient(180deg, #e6f5f2, #efeafb); box-shadow: 0 0 0 9px #10213d, 0 16px 32px rgba(16,33,61,.28); font-size: 14px; line-height: 1.35; }
+.phone.dark { background: linear-gradient(180deg, #141a3a, #251a4d); color: #fff; }
+.top { background: var(--band); color: #fff; border-radius: 0 0 26px 26px; padding: 18px 14px 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+.top small { display: block; font-size: 11px; font-weight: 700; }
+.top h1 { font-size: 24px; font-weight: 800; line-height: 1.05; }
+.top .you { width: 34px; height: 34px; border-radius: 50%; background: #dceafc; box-shadow: inset 0 0 0 2px #2f7fe0; }
+.top .back { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; font-weight: 800; }
+.in { padding: 12px 12px 0; }
+.card { background: #fff; border-radius: 18px; box-shadow: 0 6px 18px rgba(40,50,110,.1); padding: 12px; margin-bottom: 10px; }
+.eye { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 800; font-size: 13px; padding: 9px 14px; }
+.btn.plain { background: var(--chip); color: var(--ink); }
+.btn.gold { background: linear-gradient(180deg, #ffd978, #e3a700); color: #3a2400; box-shadow: 0 0 18px rgba(255,200,80,.55); }
+.btn.wide { display: flex; width: 100%; }
+.mute { color: var(--mute); }
+.bar { position: absolute; left: 9px; right: 9px; bottom: 9px; height: 52px; border-radius: 22px; background: rgba(29,35,66,.94); display: flex; justify-content: space-around; align-items: center; font-size: 9px; font-weight: 800; color: #b4bbd8; z-index: 5; }
+.bar span { display: grid; justify-items: center; gap: 2px; }
+.bar i { width: 16px; height: 16px; border-radius: 5px; border: 2px solid currentColor; }
+.bar .on { color: #ffd166; }
+.seg { display: flex; background: var(--chip); border-radius: 12px; padding: 3px; margin-bottom: 10px; }
+.seg span { flex: 1; text-align: center; padding: 6px 0; border-radius: 9px; font-weight: 800; font-size: 12px; color: var(--ink2); }
+.seg .on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(30,70,120,.12); }
+
+/* Section 1: the smoother skater */
+.cmp { display: flex; gap: 16px; }
+.cmp figure { margin: 0; width: 300px; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 24px rgba(16,33,61,.14); }
+.cmp canvas { display: block; width: 300px; height: 380px; background: radial-gradient(circle at 50% 30%, #ffffff, #e6eefa); }
+.cmp figcaption { padding: 10px 14px 14px; font-size: 14px; color: var(--ink2); }
+.cmp figcaption b { display: block; color: var(--ink); font-size: 15px; }
+
+/* Section 2: the costume shop (dark, with a spotlight) */
+.dark .top { background: linear-gradient(120deg, #1c2f6e, #4b2f8f); }
+.spend { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.spend b { font-size: 22px; line-height: 1; } .spend small { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #d9d2ff; }
+.hero { position: relative; border-radius: 22px; overflow: hidden; height: 250px; margin-bottom: 10px; background: radial-gradient(120% 80% at 50% 0%, #6b56c9 0%, #2a1f5c 55%, #170f33 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 0 34px rgba(150,120,255,.35); }
+.hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero .lab { position: absolute; left: 12px; bottom: 10px; right: 12px; }
+.tier { display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: .14em; padding: 2px 8px; border-radius: 999px; }
+.tier.leg { background: linear-gradient(90deg, #ffe08a, #ffb347); color: #3a2400; box-shadow: 0 0 12px rgba(255,200,80,.7); }
+.tier.rare { background: #b9a6ff; color: #1f1356; }
+.tier.spec { background: #8fe3d6; color: #0b3b37; }
+.hero h3 { font-size: 20px; font-weight: 800; margin-top: 4px; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.hero p { font-size: 12px; color: #e3ddff; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { position: relative; border-radius: 18px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--g1), #1a1240 75%); box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+.tile svg { display: block; width: 100%; height: 118px; }
+.tile .tx { padding: 0 9px 9px; font-size: 11px; line-height: 1.25; }
+.tile .tx b { display: block; font-size: 12.5px; }
+.cost { display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.cost.lock { background: rgba(0,0,0,.3); color: #cfc8ff; }
+.bar-prog { height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); margin-top: 5px; overflow: hidden; }
+.bar-prog i { display: block; height: 100%; background: linear-gradient(90deg, #8fe3d6, #b58cff); border-radius: 3px; }
+.tryon { position: relative; height: 330px; border-radius: 22px; overflow: hidden; margin-bottom: 10px; background: radial-gradient(90% 70% at 50% 10%, #5a48b8 0%, #241a52 60%, #150e30 100%); }
+.tryon canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tryon svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.math { background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; margin: 6px 0 10px; font-size: 12.5px; }
+.math div { display: flex; justify-content: space-between; padding: 1px 0; }
+.math .eq { box-shadow: inset 0 1px 0 rgba(255,255,255,.18); margin-top: 3px; padding-top: 4px; font-weight: 800; }
+
+/* Section 3: the card that adds friends */
+.scan { position: relative; height: 270px; border-radius: 22px; overflow: hidden; background: #1b2230; margin-bottom: 10px; }
+.scan .frame { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; transform: translate(-50%, -50%); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+.scan .frame::before, .scan .frame::after { content: ""; position: absolute; inset: -3px; border: 4px solid #8fe3d6; border-radius: 20px; clip-path: polygon(0 0, 30% 0, 30% 6%, 6% 6%, 6% 30%, 0 30%, 0 70%, 6% 70%, 6% 94%, 30% 94%, 30% 100%, 70% 100%, 70% 94%, 94% 94%, 94% 70%, 100% 70%, 100% 30%, 94% 30%, 94% 6%, 70% 6%, 70% 0); }
+.scan .qrs { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; transform: translate(-50%, -50%) rotate(-6deg); background: #fff; border-radius: 10px; padding: 7px; }
+.scan small { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; }
+.ask { display: flex; gap: 12px; align-items: center; }
+.ask .av { width: 64px; height: 64px; border-radius: 18px; overflow: hidden; flex: none; background: linear-gradient(160deg, #12736e, #6544b8); position: relative; }
+.ask .av canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ask b { font-size: 16px; display: block; }
+.fr { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.fr + .fr { box-shadow: inset 0 1px 0 var(--line); }
+.fr .av { width: 46px; height: 46px; border-radius: 14px; overflow: hidden; flex: none; position: relative; }
+.fr .av canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fr .t { flex: 1; font-size: 12px; line-height: 1.3; } .fr .t b { font-size: 14px; display: block; }
+.fr .up { font-size: 11px; font-weight: 800; color: var(--teal-d); background: #d6f0ec; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.cheer { font-size: 11px; font-weight: 800; color: var(--violet); }
+.mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.mini div { background: var(--chip); border-radius: 12px; padding: 6px 2px; text-align: center; font-size: 10px; font-weight: 700; color: var(--ink2); }
+.mini b { display: block; font-size: 15px; color: var(--ink); }
+.spark { display: flex; align-items: flex-end; gap: 4px; height: 46px; margin-top: 8px; }
+.spark i { flex: 1; border-radius: 4px 4px 2px 2px; background: #c9d6ea; }
+.spark i.now { background: linear-gradient(180deg, #2fa39a, #6544b8); }
+
+/* Section 4: podiums that cheer */
+.chips { display: flex; gap: 6px; overflow: hidden; margin-bottom: 10px; }
+.chips span { white-space: nowrap; font-size: 11.5px; font-weight: 800; padding: 6px 10px; border-radius: 999px; background: #fff; color: var(--ink2); box-shadow: 0 2px 6px rgba(30,70,120,.08); }
+.chips .on { background: var(--ink); color: #fff; }
+.pod { position: relative; height: 214px; border-radius: 22px; overflow: hidden; background: radial-gradient(90% 80% at 50% 0%, #6c5bc9 0%, #33307f 55%, #1c2a5a 100%); margin-bottom: 10px; }
+.pod canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pod .wk { position: absolute; left: 12px; top: 10px; color: #fff; font-size: 11px; font-weight: 800; }
+.pod .names { position: absolute; left: 0; right: 0; bottom: 8px; display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; color: #fff; font-size: 10.5px; line-height: 1.2; }
+.pod .names b { display: block; font-size: 11.5px; }
+.nudge { display: flex; gap: 10px; align-items: center; background: linear-gradient(120deg, #fff8e6, #fff); border-radius: 16px; padding: 10px 12px; box-shadow: 0 0 0 2px #f4c04e, 0 6px 16px rgba(240,180,40,.18); margin-bottom: 10px; }
+.nudge .ic { width: 36px; height: 36px; border-radius: 12px; background: #f4c04e; display: grid; place-items: center; font-weight: 800; color: #5a3a00; flex: none; }
+.nudge b { display: block; font-size: 13.5px; } .nudge span { font-size: 12px; color: var(--ink2); }
+.self { display: flex; align-items: flex-end; justify-content: space-around; height: 150px; margin-top: 8px; padding: 0 6px; }
+.self .col { display: grid; justify-items: center; gap: 4px; width: 22%; font-size: 10.5px; font-weight: 800; color: var(--mute); }
+.self .col i { display: block; width: 100%; border-radius: 10px 10px 4px 4px; background: #d6deea; }
+.self .col.now i { background: linear-gradient(180deg, #2fa39a, #6544b8); box-shadow: 0 0 16px rgba(101,68,184,.35); }
+.self .col.now { color: var(--ink); }
+.self .col b { font-size: 12px; color: var(--ink); }
+.medal { display: flex; gap: 12px; align-items: center; }
+.medal svg { width: 74px; height: 74px; flex: none; filter: drop-shadow(0 0 10px rgba(255,200,80,.55)); }
+.medal b { font-size: 15px; display: block; }
+.goal { margin-top: 2px; }
+.goal .track { height: 16px; border-radius: 8px; background: var(--chip); overflow: hidden; position: relative; }
+.goal .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 72%; background: linear-gradient(90deg, #2fa39a, #6544b8); border-radius: 8px; }
+.goal .row2 { display: flex; justify-content: space-between; font-size: 12px; margin-top: 4px; }
+.faces { display: flex; margin-top: 8px; }
+.faces span { width: 26px; height: 26px; border-radius: 50%; margin-right: -6px; box-shadow: 0 0 0 2px #fff; }
+</style>
+<script type="importmap">{ "imports": { "three": "../app/public/vendor/three-0.160.0/three.module.min.js" } }</script>
+</head>
+<body>
+<div class="intro">
+  <h1>Costumes that glow, the card that adds friends, podiums that cheer</h1>
+  <p>The second round, after your notes: a smoother skater, costumes with real detail and glow that a skater wants to earn, the player card as a way to add friends and follow them, and podiums that get everyone back on the ice. Aurora, our own skater, our own designs. Every name and number is made up.</p>
+</div>
+
+<!-- ============ 1. The smoother skater ============ -->
+<section class="sec">
+  <h2>1. A smoother skater</h2>
+  <p>The same skater, cut far more finely: rounded limbs and head instead of flat facets, smooth joins, and softer light with a cool rim of light from behind. On the right, wearing the Northern lights dress from the shop.</p>
+  <div class="cmp">
+    <figure><canvas id="old" width="600" height="760"></canvas><figcaption><b>Before</b>The approved skater as it is now.</figcaption></figure>
+    <figure><canvas id="new" width="600" height="760"></canvas><figcaption><b>After</b>Smoother, with softer light.</figcaption></figure>
+    <figure><canvas id="newdress" width="600" height="760"></canvas><figcaption><b>After, in a costume</b>A layered skirt that flares, a sparkling bodice, and a glow.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ 2. Costumes ============ -->
+<section class="sec">
+  <h2>2. Costumes worth earning</h2>
+  <p>The shop turns dark, like an arena before a skate, with each costume under its own spotlight: layered skirts, rhinestones, sparkles and a soft glow. Each shows its price or the level it needs, and how close you are. Trying one on shows it on your own skater before you spend anything.</p>
+  <div class="row">
+    <div><div class="phone dark">
+      <div class="top"><div><small>Costumes and extras</small><h1>Shop</h1></div><span class="you"></span></div>
+      <div class="in">
+        <div class="spend"><div><small>XP TO SPEND</small><br><b>1,250</b></div><div style="text-align:right"><small>LEVEL 7</small><br><span style="font-size:12px;color:#d9d2ff">level never goes down</span></div></div>
+        <div class="hero"><svg id="hero" viewBox="0 0 276 250"></svg>
+          <div class="lab"><span class="tier leg">LEGENDARY</span><h3>Northern lights dress</h3><p>Teal to violet, with a skirt that shimmers · 600 XP</p></div></div>
+        <div class="grid2">
+          <div class="tile" style="--g1:#a3402f"><svg id="t1" viewBox="0 0 140 118"></svg><div class="tx"><b>Ember suit</b><span class="cost">450 XP</span></div></div>
+          <div class="tile" style="--g1:#8a6a1a"><svg id="t2" viewBox="0 0 140 118"></svg><div class="tx"><b>Gold medal dress</b><span class="cost lock">Level 12</span><div class="bar-prog"><i style="width:58%"></i></div></div></div>
+        </div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>The shop.</b> One costume in the spotlight, the rest in glowing tiles. A locked one shows how far you are.</p></div>
+
+    <div><div class="phone dark">
+      <div class="top"><div><small>Shop</small><h1>Costumes</h1></div><span class="you"></span></div>
+      <div class="in">
+        <div class="seg" style="background:rgba(255,255,255,.1)"><span class="on">Dresses</span><span style="color:#d9d2ff">Suits</span><span style="color:#d9d2ff">Skates</span><span style="color:#d9d2ff">Toques</span></div>
+        <div class="grid2">
+          <div class="tile" style="--g1:#2b6f9a"><svg id="t3" viewBox="0 0 140 118"></svg><div class="tx"><span class="tier rare">RARE</span><b>Frost queen</b><span class="cost">380 XP</span></div></div>
+          <div class="tile" style="--g1:#6e2f8a"><svg id="t4" viewBox="0 0 140 118"></svg><div class="tx"><span class="tier leg">LEGENDARY</span><b>Midnight velvet</b><span class="cost">900 XP</span></div></div>
+          <div class="tile" style="--g1:#9a2f5c"><svg id="t5" viewBox="0 0 140 118"></svg><div class="tx"><span class="tier spec">TROPHY</span><b>Rose petal</b><span class="cost lock">Earn "10 hours"</span><div class="bar-prog"><i style="width:80%"></i></div></div></div>
+          <div class="tile" style="--g1:#1f7a6a"><svg id="t6" viewBox="0 0 140 118"></svg><div class="tx"><span class="tier rare">RARE</span><b>Evergreen</b><span class="cost">320 XP</span></div></div>
+        </div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>All costumes.</b> By kind. "Trophy" costumes come only with a trophy, never for XP. Nothing is random: you always see what you'll get.</p></div>
+
+    <div><div class="phone dark">
+      <div class="top"><div><small>Northern lights dress</small><h1>Try it on</h1></div><span class="back">✕</span></div>
+      <div class="in">
+        <div class="tryon"><canvas id="try" width="552" height="660"></canvas><svg id="trysp" viewBox="0 0 276 330"></svg></div>
+        <div class="math"><div><span>XP to spend</span><span>1,250</span></div><div><span>This dress</span><span>− 600</span></div><div class="eq"><span>Left to spend</span><span>650</span></div></div>
+        <span class="btn gold wide">Unlock for 600 XP</span>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>Try it on.</b> Your own skater in the costume, turning under the light, before you spend. Your level stays 7.</p></div>
+  </div>
+</section>
+
+<!-- ============ 3. The card that adds friends ============ -->
+<section class="sec">
+  <h2>3. The player card adds friends</h2>
+  <p>Scan a skater's card with your camera, or open one they sent with AirDrop or Quick Share. They get a friend request and accept it, as Friends works today. Once you're friends, their card stays on Friends, so you can follow how they're doing any time, and cheer them on. Unfriend, Block and Report are on every friend.</p>
+  <div class="row">
+    <div><div class="phone">
+      <div class="top"><div><small>Friends</small><h1>Add a friend</h1></div><span class="back">✕</span></div>
+      <div class="in">
+        <div class="scan"><div class="qrs"><svg id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg></div><div class="frame"></div><small>Point at a friend's card</small></div>
+        <div class="card"><div class="ask"><div class="av"><canvas id="av0" width="128" height="128"></canvas></div><div><b>snowpea</b><span class="mute" style="font-size:12px">Level 9 · Basic 6</span></div></div>
+          <p style="font-size:12.5px;margin:8px 0">Ask snowpea to be your friend? They'll see your request and say yes or no.</p>
+          <span class="btn wide">Send a friend request</span></div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>Adding.</b> The camera finds the card's code; you ask, they accept. The same from a card sent with AirDrop.</p></div>
+
+    <div><div class="phone">
+      <div class="top"><div><small>4 friends</small><h1>Friends</h1></div><span class="you"></span></div>
+      <div class="in">
+        <div class="card" style="padding:4px 12px">
+          <div class="fr"><div class="av" style="background:linear-gradient(160deg,#12736e,#6544b8)"><canvas id="av1" width="92" height="92"></canvas></div><div class="t"><b>snowpea</b>Level 9 · landed a toe loop</div><span class="up">+2 days</span></div>
+          <div class="fr"><div class="av" style="background:linear-gradient(160deg,#c43f2a,#f2a23a)"><canvas id="av2" width="92" height="92"></canvas></div><div class="t"><b>edge.lord</b>Level 6 · new trophy</div><span class="up">Goal met</span></div>
+          <div class="fr"><div class="av" style="background:linear-gradient(160deg,#5050c8,#c94478)"><canvas id="av3" width="92" height="92"></canvas></div><div class="t"><b>tobi.spins</b>Level 4 · back on the ice</div><span class="cheer">Cheer ✦</span></div>
+          <div class="fr"><div class="av" style="background:linear-gradient(160deg,#1f6b4d,#b9520c)"><canvas id="av4" width="92" height="92"></canvas></div><div class="t"><b>bluebird</b>Level 11 · 3 weeks in a row</div><span class="cheer">Cheer ✦</span></div>
+        </div>
+        <span class="btn plain wide">+ Add a friend</span>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>Friends.</b> Each friend's latest good news, never a rink or a time. A cheer is a tap: no typing.</p></div>
+
+    <div><div class="phone">
+      <div class="top"><div><small>Friends</small><h1>snowpea</h1></div><span class="back">‹</span></div>
+      <div class="in">
+        <div class="card" style="background:linear-gradient(160deg,#12736e,#2f63a8 55%,#6544b8);color:#fff;padding:0;overflow:hidden">
+          <div style="position:relative;height:170px"><canvas id="fcard" width="552" height="340" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+            <div style="position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);display:grid;place-items:center;text-align:center;line-height:1"><div><small style="font-size:8px;font-weight:800">LEVEL</small><b style="display:block;font-size:18px">9</b></div></div></div>
+          <div style="padding:0 12px 12px"><b style="font-size:19px">snowpea</b><div style="font-size:11.5px;opacity:.9">Basic 6 · friends since Nov 2026</div></div>
+        </div>
+        <div class="card"><div class="eye">The last six weeks</div><div class="spark"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:62%"></i><i class="now" style="height:90%"></i></div>
+          <div class="mini"><div><b>6,210</b>XP</div><div><b>5 wk</b>streak</div><div><b>19</b>trophies</div></div></div>
+        <div style="display:flex;gap:8px"><span class="btn" style="flex:2">Cheer ✦</span><span class="btn plain" style="flex:1">⋯</span></div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>A friend's card.</b> Their skater, level and weeks on the ice. ⋯ holds Unfriend, Block and Report.</p></div>
+  </div>
+</section>
+
+<!-- ============ 4. Podiums that cheer ============ -->
+<section class="sec">
+  <h2>4. Podiums that get you skating</h2>
+  <p>Four podiums every week, so different skaters win: most XP, most days on the ice, biggest step up from last week, and most homework done. Your own podium, this week against your last three. A finisher medal for everyone who meets their own goal. A group goal everyone fills together. And outside the top three, a nudge, never a rank.</p>
+  <div class="row">
+    <div><div class="phone">
+      <div class="top"><div><small>Week of Dec 1 · Friends</small><h1>Podiums</h1></div><span class="you"></span></div>
+      <div class="in">
+        <div class="chips"><span class="on">Biggest step up</span><span>Most days</span><span>Most XP</span><span>Homework</span></div>
+        <div class="pod"><canvas id="pod" width="552" height="428"></canvas><span class="wk">More than last week · 2 days left</span>
+          <div class="names"><div><b>tobi.spins</b>2nd · +3 days</div><div><b>bluebird</b>1st · +4 days</div><div><b>edge.lord</b>3rd · +2 days</div></div></div>
+        <div class="nudge"><span class="ic">+1</span><div><b>One more session puts you on this podium.</b><span>Your next ice: tomorrow is a good day.</span></div></div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>Four podiums.</b> A beginner can top "Biggest step up" or "Most days" over a stronger skater. You see a nudge, not a place.</p></div>
+
+    <div><div class="phone">
+      <div class="top"><div><small>Week of Dec 1</small><h1>Your podium</h1></div><span class="you"></span></div>
+      <div class="in">
+        <div class="card"><div class="eye">You against your last three weeks</div>
+          <div class="self"><div class="col"><i style="height:36px"></i>Nov 10<span>2 days</span></div><div class="col"><i style="height:54px"></i>Nov 17<span>3 days</span></div><div class="col"><i style="height:44px"></i>Nov 24<span>3 days</span></div><div class="col now"><i style="height:72px"></i><b>This week</b><span>4 days</span></div></div>
+          <p style="font-size:13px;margin-top:8px"><b>Your best week in a month.</b> One more day ties your best ever.</p></div>
+        <div class="card"><div class="medal"><svg viewBox="0 0 80 80"><path d="M26 2h12l4 26-10 0zM54 2H42l-4 26 10 0z" fill="#6544b8"/><circle cx="40" cy="50" r="26" fill="#f4c04e"/><circle cx="40" cy="50" r="19" fill="none" stroke="#c9962b" stroke-width="2.5"/><path d="M40 37l4 9 10 1-7.5 6.5 2.3 9.5L40 58l-8.8 5 2.3-9.5L26 47l10-1z" fill="#fff"/></svg>
+          <div><span class="eye">This week's finisher medal</span><b>You met your goal: 3 sessions</b><span class="mute" style="font-size:12px">Everyone who meets their own goal gets it, whatever their place.</span></div></div></div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>Your podium and your medal.</b> Beating yourself counts most. The medal goes to every skater who meets their own goal.</p></div>
+
+    <div><div class="phone">
+      <div class="top"><div><small>Harbor FSC · December</small><h1>Group goal</h1></div><span class="you"></span></div>
+      <div class="in">
+        <div class="card"><div class="eye">Together this month</div>
+          <p style="font-size:22px;font-weight:800;line-height:1.1;margin:4px 0 8px">144 of 200 hours on the ice</p>
+          <div class="goal"><div class="track"><div class="fill"></div></div><div class="row2"><span class="mute">72%</span><span class="mute">11 days left</span></div></div>
+          <div class="faces"><span style="background:#2fa39a"></span><span style="background:#6544b8"></span><span style="background:#f2a23a"></span><span style="background:#c94478"></span><span style="background:#2f63a8"></span><span style="background:#1f6b4d"></span></div>
+          <p class="mute" style="font-size:12px;margin-top:6px">18 skaters added hours. You added 6.</p></div>
+        <div class="card" style="background:linear-gradient(120deg,#fff8e6,#fff);box-shadow:0 0 0 2px #f4c04e"><div class="eye" style="color:#8a5a00">The shared reward at 200 hours</div><b style="font-size:15px">The Harbor snowflake toque</b><p class="mute" style="font-size:12px">For everyone who added at least one hour.</p></div>
+        <div class="nudge" style="box-shadow:0 0 0 2px #8fe3d6"><span class="ic" style="background:#8fe3d6;color:#0b3b37">1h</span><div><b>Your next hour adds to the club's.</b><span>56 hours to go.</span></div></div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+    <p class="cap"><b>The group goal.</b> A club or friends fill one bar together, and everyone who helped shares the reward.</p></div>
+  </div>
+</section>
+<div style="height:40px"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { skater, pose, POSES, setDetail } from "./skater.js";
+
+const me = { toque: "#1f7a4f", jacket: "#f4f4f0", pants: "#c8402f", gloves: "#7b4fc8", skates: "#1b1d22", skin: "#c08a63", hair: "#3b2a20" };
+const nl = { ...me, jacket: "#2fa39a", pants: "#2b2f5c", gloves: "#c9b8ff", toque: "#7a55cf", skates: "#f7f7f2" };
+const F = [
+  { toque: "#e98fb5", jacket: "#127a73", pants: "#22355a", gloves: "#f4c04e", skates: "#f7f7f2", skin: "#f0c7a8", hair: "#d7a35a" },
+  { toque: "#f4c04e", jacket: "#c8402f", pants: "#3a3f47", gloves: "#9fd3f5", skates: "#1b1d22", skin: "#7c4e33", hair: "#1e1611" },
+  { toque: "#9fd3f5", jacket: "#5050c8", pants: "#1b1d22", gloves: "#e98fb5", skates: "#f7f7f2", skin: "#e4b08c", hair: "#7a3e22" },
+  { toque: "#e8833a", jacket: "#1f6b4d", pants: "#22355a", gloves: "#f4f4f0", skates: "#1b1d22", skin: "#a46b47", hair: "#3b2a20" },
+];
+
+/* A layered skating skirt: three flared layers with a wavy hem, the top one sheer, rhinestones and a glow. */
+function dressUp(p, [top, skirt, edge], glow = true) {
+  const layer = (rTop, rBot, h, y, col, op, waves, amp) => {
+    const g = new THREE.CylinderGeometry(rTop, rBot, h, 96, 6, true);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), yy = pos.getY(i);
+      const t = (h / 2 - yy) / h; const a = Math.atan2(z, x);
+      const k = 1 + amp * t * t * Math.sin(a * waves);
+      pos.setX(i, x * k); pos.setZ(i, z * k); pos.setY(i, yy - 0.02 * t * t * Math.cos(a * waves));
+    }
+    g.computeVertexNormals();
+    const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.05, side: THREE.DoubleSide, transparent: op < 1, opacity: op, emissive: new THREE.Color(col).multiplyScalar(glow ? 0.25 : 0.05) });
+    const mesh = new THREE.Mesh(g, m); mesh.position.y = y; return mesh;
+  };
+  p.hips.add(layer(0.13, 0.3, 0.27, -0.11, skirt, 1, 9, 0.08));
+  p.hips.add(layer(0.135, 0.32, 0.24, -0.1, top, 0.55, 11, 0.1));
+  p.hips.add(layer(0.14, 0.34, 0.2, -0.08, edge, 0.3, 7, 0.12));
+  if (glow) {
+    const pts = []; for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, y = 0.05 + Math.random() * 0.4; const r = 0.115 + 0.03 * Math.sin(y * 7); pts.push(Math.cos(a) * r, y, Math.sin(a) * r * 0.72 + 0.004); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    p.torso.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.012, transparent: true, opacity: 0.95 })));
+    const hem = []; for (let i = 0; i < 90; i++) { const a = (i / 90) * Math.PI * 2; hem.push(Math.cos(a) * 0.31, -0.24 + 0.015 * Math.sin(a * 9), Math.sin(a) * 0.31); }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute("position", new THREE.Float32BufferAttribute(hem, 3));
+    p.hips.add(new THREE.Points(hg, new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.016, transparent: true, opacity: 0.95 })));
+  }
+}
+let seed = 11; Math.random = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+
+function scene(id, list, { cam = [0, 1.0, 4.3], look = [0, 0.9, 0], ice = 0xeaf4fb, iceR = 3, soft = false, rim = 0x9fe6ff, extra } = {}) {
+  const c = document.getElementById(id);
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  if (soft) { r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.outputColorSpace = THREE.SRGBColorSpace; }
+  const s = new THREE.Scene();
+  if (soft) {
+    s.add(new THREE.HemisphereLight(0xffffff, 0x9fb3d6, 1.9));
+    const k = new THREE.DirectionalLight(0xfff4e6, 1.6); k.position.set(2, 4, 3); s.add(k);
+    const f = new THREE.DirectionalLight(0xdfe8ff, 0.7); f.position.set(-3, 2, 2); s.add(f);
+    const back = new THREE.DirectionalLight(rim, 2.2); back.position.set(-1, 3, -4); s.add(back);
+  } else {
+    s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
+    const k = new THREE.DirectionalLight(0xffffff, 1.7); k.position.set(2, 4, 3); s.add(k);
+  }
+  if (ice) { const d = new THREE.Mesh(new THREE.CircleGeometry(iceR, 64), new THREE.MeshStandardMaterial({ color: ice, roughness: 0.25, transparent: true, opacity: 0.85 })); d.rotation.x = -Math.PI / 2; s.add(d); }
+  if (extra) extra(s);
+  for (const { o, p = POSES.stand, x = 0, y = 0, ry = 0, dress } of list) {
+    const sk = skater(o); pose(sk, p); sk.root.rotation.y = ry; sk.root.position.x = x; sk.root.position.y += y;
+    if (dress) dressUp(sk, dress, soft);
+    s.add(sk.root);
+  }
+  const camera = new THREE.PerspectiveCamera(30, c.width / c.height, 0.05, 50);
+  camera.position.set(...cam); camera.lookAt(...look);
+  r.render(s, camera);
+}
+
+// 1. Before and after.
+setDetail(1);
+scene("old", [{ o: me, ry: 0.5 }], { cam: [0, 1.0, 4.6], look: [0, 0.86, 0] });
+setDetail(3);
+scene("new", [{ o: me, ry: 0.5 }], { cam: [0, 1.0, 4.6], look: [0, 0.86, 0], soft: true });
+scene("newdress", [{ o: nl, p: POSES.glide, ry: 0.8, dress: ["#2fa39a", "#6f52c4", "#c9b8ff"] }], { cam: [0, 1.0, 4.6], look: [0, 0.82, 0], soft: true, rim: 0xc9b8ff });
+
+// 2. Try it on, in the arena.
+scene("try", [{ o: nl, p: POSES.glide, ry: 0.6, dress: ["#2fa39a", "#6f52c4", "#c9b8ff"] }], { cam: [0, 1.02, 4.4], look: [0, 0.8, 0], soft: true, rim: 0xc9b8ff, ice: 0x8f86d8, iceR: 1.1 });
+
+// 3. Friends' skaters.
+scene("av0", [{ o: F[0], ry: 0.3 }], { cam: [0, 1.55, 1.4], look: [0, 1.45, 0], soft: true, ice: null });
+F.forEach((o, i) => scene("av" + (i + 1), [{ o, ry: 0.3 }], { cam: [0, 1.55, 1.4], look: [0, 1.45, 0], soft: true, ice: null }));
+scene("fcard", [{ o: F[0], p: POSES.land, ry: 0.4 }], { cam: [0, 1.0, 4.8], look: [0, 0.78, 0], soft: true, ice: 0xffffff, iceR: 1.2 });
+
+// 4. The podium: the winners of "Biggest step up".
+scene("pod", [
+  { o: F[3], p: POSES.land, y: 0.55, ry: 0.2 },
+  { o: F[2], p: POSES.stand, x: -0.85, y: 0.38, ry: 0.35 },
+  { o: F[1], p: POSES.stand, x: 0.85, y: 0.24, ry: -0.35 },
+], { cam: [0, 1.4, 8.4], look: [0, 0.95, 0], ice: null, soft: true, rim: 0xc9b8ff, extra: (s) => {
+  const m = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, emissive: c, emissiveIntensity: 0.12 });
+  for (const [x, h, c] of [[0, 0.55, 0xc4b6ff], [-0.85, 0.38, 0xae9ff7], [0.85, 0.24, 0xa190f2]]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, h, 0.7), m(c)); b.position.set(x, h / 2, 0); s.add(b);
+  }
+} });
+
+/* Costume art, drawn in SVG: a spotlight, a glow, a dress or a suit in layers, rhinestones and sparkles. */
+const NS = "http://www.w3.org/2000/svg";
+function art(id, { kind = "dress", a, b, c, gem = "#fff", W = 140, H = 118, cx = W / 2, top = 10, scale = 1 }) {
+  const svg = document.getElementById(id); const u = id;
+  const k = scale, X = (v) => cx + v * k, Y = (v) => top + v * k;
+  let h = `<defs>
+    <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+    <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+    <radialGradient id="${u}l" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="${u}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${4 * k}"/></filter>
+    <filter id="${u}t" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter></defs>
+    <path d="M${cx - 14 * k} 0 L${cx + 14 * k} 0 L${cx + 70 * k} ${H} L${cx - 70 * k} ${H} Z" fill="url(#${u}l)"/>
+    <ellipse cx="${cx}" cy="${Y(58)}" rx="${36 * k}" ry="${44 * k}" fill="${b}" opacity=".55" filter="url(#${u}g)"/>`;
+  if (kind === "dress") {
+    h += `<path d="M${X(-9)} ${Y(4)} q${9 * k} ${8 * k} ${18 * k} 0 l${3 * k} ${-1 * k} q${2 * k} ${10 * k} ${-1 * k} ${24 * k} q${-2 * k} ${8 * k} ${1 * k} ${12 * k} l${-24 * k} 0 q${3 * k} ${-4 * k} ${1 * k} ${-12 * k} q${-3 * k} ${-14 * k} ${-1 * k} ${-24 * k} z" fill="url(#${u}b)"/>
+      <path d="M${X(-13)} ${Y(40)} C${X(-26)} ${Y(56)} ${X(-40)} ${Y(74)} ${X(-48)} ${Y(92)} q${12 * k} ${8 * k} ${20 * k} ${1 * k} q${10 * k} ${8 * k} ${20 * k} 0 q${10 * k} ${8 * k} ${18 * k} 0 q${10 * k} ${8 * k} ${20 * k} -${1 * k} q${10 * k} ${7 * k} ${18 * k} 0 C${X(40)} ${Y(74)} ${X(26)} ${Y(56)} ${X(13)} ${Y(40)} z" fill="url(#${u}s)"/>
+      <path d="M${X(-13)} ${Y(42)} C${X(-22)} ${Y(56)} ${X(-30)} ${Y(70)} ${X(-36)} ${Y(86)} q${12 * k} ${6 * k} ${22 * k} 0 q${8 * k} ${6 * k} ${16 * k} 0 q${8 * k} ${6 * k} ${16 * k} 0 q${8 * k} ${6 * k} ${18 * k} 0 C${X(30)} ${Y(70)} ${X(22)} ${Y(56)} ${X(13)} ${Y(42)} z" fill="#fff" opacity=".22"/>
+      <path d="M${X(-6)} ${Y(42)} C${X(-10)} ${Y(60)} ${X(-16)} ${Y(76)} ${X(-22)} ${Y(92)}" stroke="#fff" stroke-opacity=".35" stroke-width="${1.2 * k}" fill="none"/>
+      <path d="M${X(6)} ${Y(42)} C${X(10)} ${Y(60)} ${X(16)} ${Y(76)} ${X(22)} ${Y(92)}" stroke="#fff" stroke-opacity=".3" stroke-width="${1.2 * k}" fill="none"/>
+      <path d="M${X(-9)} ${Y(4)} l${-2 * k} ${-6 * k} M${X(9)} ${Y(4)} l${2 * k} ${-6 * k}" stroke="${a}" stroke-width="${2 * k}"/>
+      <path d="M${X(-12)} ${Y(40)} q${12 * k} ${5 * k} ${24 * k} 0" stroke="${gem}" stroke-width="${2 * k}" fill="none" stroke-linecap="round"/>`;
+    for (let i = 0; i < 16; i++) { const t = i / 15; h += `<circle cx="${X(-10 + 20 * t)}" cy="${Y(6 + 6 * Math.sin(t * Math.PI))}" r="${0.9 * k}" fill="${gem}"/>`; }
+    for (let i = 0; i < 22; i++) { const t = i / 21; h += `<circle cx="${X(-7 + 14 * Math.sin(t * 6) * 0.5 + 0)}" cy="${Y(12 + 26 * t)}" r="${0.7 * k}" fill="${gem}" opacity=".9"/>`; }
+    for (let i = 0; i < 26; i++) { const ax = -46 + 92 * (i / 25); h += `<circle cx="${X(ax)}" cy="${Y(92 + 3 * Math.sin(i * 1.7))}" r="${0.85 * k}" fill="${gem}"/>`; }
+  } else {
+    h += `<path d="M${X(-16)} ${Y(4)} l${-8 * k} ${4 * k} l${-6 * k} ${36 * k} l${8 * k} ${2 * k} l${4 * k} ${-24 * k} l${2 * k} ${28 * k} l${32 * k} 0 l${2 * k} ${-28 * k} l${4 * k} ${24 * k} l${8 * k} ${-2 * k} l${-6 * k} ${-36 * k} l${-8 * k} ${-4 * k} q${-16 * k} ${8 * k} ${-32 * k} 0 z" fill="url(#${u}b)"/>
+      <path d="M${X(-6)} ${Y(4)} l${6 * k} ${20 * k} l${6 * k} ${-20 * k}" fill="#fff" opacity=".9"/>
+      <path d="M${X(-6)} ${Y(4)} l${-4 * k} ${16 * k} l${10 * k} ${8 * k} M${X(6)} ${Y(4)} l${4 * k} ${16 * k} l${-10 * k} ${8 * k}" stroke="${c}" stroke-width="${2 * k}" fill="none"/>
+      <path d="M${X(-15)} ${Y(42)} l${-3 * k} ${50 * k} l${12 * k} 0 l${6 * k} ${-36 * k} l${6 * k} ${36 * k} l${12 * k} 0 l${-3 * k} ${-50 * k} z" fill="#1b1d22"/>
+      <path d="M${X(-15)} ${Y(42)} l${-3 * k} ${50 * k}" stroke="${c}" stroke-width="${1.4 * k}"/><path d="M${X(15)} ${Y(42)} l${3 * k} ${50 * k}" stroke="${c}" stroke-width="${1.4 * k}"/>`;
+    for (let i = 0; i < 30; i++) { const t = i / 29; h += `<circle cx="${X(-14 + 28 * t)}" cy="${Y(30 + 6 * Math.sin(t * 9))}" r="${0.8 * k}" fill="${gem}"/>`; }
+  }
+  const star = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * .25} ${y - r * .25} L${x + r} ${y} L${x + r * .25} ${y + r * .25} L${x} ${y + r} L${x - r * .25} ${y + r * .25} L${x - r} ${y} L${x - r * .25} ${y - r * .25} Z" fill="#fff"/>`;
+  for (const [sx, sy, sr] of [[-38, 18, 5], [36, 10, 4], [44, 50, 3.4], [-46, 60, 3], [24, 78, 2.6], [-28, 34, 2.2], [52, 28, 2]]) h += `<g filter="url(#${u}t)">${star(X(sx), Y(sy), sr * k)}</g>${star(X(sx), Y(sy), sr * k * 0.8)}`;
+  svg.innerHTML = h;
+}
+art("hero", { a: "#3fd0c0", b: "#6f52c4", c: "#c9b8ff", W: 276, H: 250, top: 26, scale: 1.75, gem: "#fff8d6" });
+art("t1", { kind: "suit", a: "#ff7a3d", b: "#b2341c", c: "#ffd166", gem: "#ffe6a8", top: 12, scale: 0.95 });
+art("t2", { a: "#fff6d8", b: "#e3b23c", c: "#fff3c4", gem: "#fff", top: 12, scale: 0.95 });
+art("t3", { a: "#e8f6ff", b: "#7fc4f2", c: "#ffffff", gem: "#ffffff", top: 12, scale: 0.95 });
+art("t4", { a: "#6a3fb4", b: "#2a1650", c: "#b58cff", gem: "#e9ddff", top: 12, scale: 0.95 });
+art("t5", { a: "#ffc0d4", b: "#d6457a", c: "#ffe0ea", gem: "#fff", top: 12, scale: 0.95 });
+art("t6", { kind: "suit", a: "#3fae88", b: "#16523e", c: "#bfe8d6", gem: "#e8fff4", top: 12, scale: 0.95 });
+
+// Sparkles over the try-on.
+{ const s = document.getElementById("trysp"); let h = "";
+  for (const [x, y, r] of [[48, 60, 6], [226, 48, 5], [236, 150, 4], [40, 170, 4], [200, 230, 3.4], [70, 250, 3], [150, 30, 3.5]]) h += `<path d="M${x} ${y - r} L${x + r * .25} ${y - r * .25} L${x + r} ${y} L${x + r * .25} ${y + r * .25} L${x} ${y + r} L${x - r * .25} ${y + r * .25} L${x - r} ${y} L${x - r * .25} ${y - r * .25} Z" fill="#fff" opacity=".95"/>`;
+  h += `<path d="M118 0 L158 0 L250 330 L26 330 Z" fill="#fff" opacity=".07"/>`; s.innerHTML = h; }
+
+// A made-up QR-like pattern for the scan.
+{ const q = document.getElementById("qr");
+  const put = (x, y, w = 1, h = 1, f = "#1d2342") => { const r = document.createElementNS(NS, "rect"); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("fill", f); q.append(r); };
+  for (const [x, y] of [[0, 0], [22, 0], [0, 22]]) { put(x, y, 7, 7); put(x + 1, y + 1, 5, 5, "#fff"); put(x + 2, y + 2, 3, 3); }
+  for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) { const c = (x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20); if (!c && Math.random() < 0.47) put(x, y); }
+  put(11, 11, 7, 7, "#fff"); put(12, 12, 5, 5, "#13807a"); }
+</script>
+</body>
+</html>

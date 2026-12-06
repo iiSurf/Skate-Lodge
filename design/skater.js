@@ -15,13 +15,19 @@ export function mats(o) {
     blade: m("#c3ccd6", 0.22, { metalness: 0.3 }), eye: m("#16161c", 0.3), mouth: m("#9c4a43", 0.6), cheek: m("#e98f84", 0.8, { transparent: true, opacity: 0.35 }) };
 }
 // A smooth shape turned around an axis from a profile [radius, height]; flatten squashes it front to back.
+/* How finely the round parts are cut. 1 is the approved look (2026-12-01); a drawing can ask for more with setDetail,
+   which the smoother skater (the owner, 2026-12-05: "not so blocky") uses. */
+let DETAIL = 1;
+export function setDetail(d) { DETAIL = d; }
 function lathe(pts, m, flatten = 1, seg = 20) {
-  const mesh = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), m);
+  const p = pts.map(([r, y]) => new THREE.Vector2(r, y));
+  const path = DETAIL > 1 ? new THREE.SplineCurve(p).getPoints(p.length * 6) : p;
+  const mesh = new THREE.Mesh(new THREE.LatheGeometry(path, Math.round(seg * DETAIL)), m);
   mesh.scale.z = flatten;
   return mesh;
 }
 function joint(parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; }
-function sphere(r, m, sx = 1, sy = 1, sz = 1) { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); s.scale.set(sx, sy, sz); return s; }
+function sphere(r, m, sx = 1, sy = 1, sz = 1) { const s = new THREE.Mesh(new THREE.SphereGeometry(r, Math.round(20 * DETAIL), Math.round(14 * DETAIL)), m); s.scale.set(sx, sy, sz); return s; }
 
 // A figure skating blade (after the owner's example of a real one, 2026-12-01; our own simple version): a long thin
 // steel runner, longer than the boot, with a rocker-curved bottom, a tail past the heel and toe pick teeth at the front;
