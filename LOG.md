@@ -3345,3 +3345,11 @@ Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 includ
 **The owner also asked** why Home's village has a stick figure, not the custom skater. The custom 3-D skater is built and is dressed on the profile; it shows in the skill cards. The village picture on Home was drawn before it, and the pond and the village are in `BUILD.md` under "After 12-13", each needing an approved drawing. Not changed.
 
 **Not verified:** none of the layouts is built; the drawing was checked only as a picture at computer size.
+
+## 2026-12-05: drawn, six new default themes to replace Frost
+
+**The owner:** none of the ten layouts stood out, and "I am really not liking this default theme". Chose new drafts over the themes already drawn, and said what's wrong with Frost: "too plain or empty".
+
+**Drawn:** `design/default-themes.html` and its picture `design/default-themes.png`. Six themes, each on Home and Practice with today's layout, so only the theme changes: 1 Aurora (mint-to-lilac page, a northern-lights band on top, teal and violet), 2 Sunrise (peach page, plum ink, coral and gold), 3 Snow globe (lavender page with snowflakes behind, periwinkle and pink), 4 Evergreen (sage page, pine green, tangerine), 5 Bold blocks (white page, each part its own strong colour: cobalt, mint, coral, sunshine), 6 Ice & berry (a deep teal header the cards rise over, berry pink). Frost, Cabin and Night ice would stay as choices. Names and numbers are made up.
+
+**Not decided:** the owner picks one, a mix, or none. The ten layouts (`design/layouts.html`) wait: the owner may judge them again in the new theme. Contrast of text on the coloured blocks is not checked yet; it gets checked before any theme is built.

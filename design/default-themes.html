@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate Lodge sneak peek: six new default themes</title>
+<!-- A sneak peek, not the app. Every name and number is made up. Six candidates to replace Frost as the default,
+     each with more colour and character than Frost (the owner, 2026-12-05: Frost is "too plain or empty"). -->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e4e8ef; color: #13284a; font: 400 17px/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.intro { max-width: 1180px; margin: 0 auto; padding: 28px 24px 4px; }
+.intro h1 { font-size: 30px; font-weight: 800; }
+.intro p { color: #34507a; margin-top: 8px; max-width: 78ch; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 8px 24px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 36px; }
+.theme > h2 { font-size: 21px; font-weight: 800; }
+.theme > h2 b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #13284a; color: #fff; font-size: 15px; margin-right: 8px; vertical-align: 2px; }
+.theme > p { color: #34507a; font-size: 15px; line-height: 1.4; margin: 6px 0 12px; min-height: 63px; }
+.sw { display: flex; gap: 6px; margin: -4px 0 12px; }
+.sw i { width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.pair { display: flex; gap: 14px; }
+
+.phone { position: relative; width: 262px; height: 560px; border-radius: 34px; overflow: hidden; background: var(--floor); color: var(--ink); box-shadow: 0 0 0 8px #10213d, 0 16px 32px rgba(16,33,61,.28); font-size: 13px; line-height: 1.35; }
+.in { position: relative; padding: 16px 12px 90px; height: 100%; }
+.band { position: absolute; left: 0; right: 0; top: 0; height: var(--band-h, 0); background: var(--band, none); border-radius: 0 0 28px 28px; }
+.top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; color: var(--top-ink, var(--ink)); }
+.top small { display: block; font-size: 11px; font-weight: 700; opacity: .75; }
+.top h1 { font-size: 22px; font-weight: 800; line-height: 1.05; }
+.acts { display: flex; gap: 6px; }
+.acts span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); font-size: 11px; font-weight: 800; }
+.acts span.me { background: var(--accent); color: var(--on-accent); }
+.card { position: relative; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px; margin-bottom: 9px; border: var(--card-border, 0); }
+.eye { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.big { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.mute { color: var(--mute); }
+.btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 12px; padding: 7px 12px; }
+.village { position: relative; border-radius: 20px; overflow: hidden; height: 128px; margin-bottom: 9px; box-shadow: var(--shadow); }
+.village svg { display: block; width: 100%; height: 100%; }
+.tag { position: absolute; left: 8px; bottom: 8px; background: rgba(255,255,255,.88); color: #13284a; border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 800; }
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.door { border-radius: 18px; padding: 10px; min-height: 84px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: var(--shadow); }
+.door i { width: 26px; height: 26px; border-radius: 9px; background: rgba(255,255,255,.28); display: grid; place-items: center; font-style: normal; font-weight: 800; margin-bottom: auto; }
+.door b { font-size: 14px; }
+.door small { font-size: 11px; opacity: .85; }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.counts div { background: var(--count-bg, var(--card)); color: var(--count-ink, var(--ink)); border-radius: 14px; padding: 6px 4px; text-align: center; box-shadow: var(--shadow); }
+.counts b { display: block; font-size: 16px; }
+.counts small { font-size: 10px; opacity: .8; }
+.bar { position: absolute; left: 9px; right: 9px; bottom: 9px; height: 50px; border-radius: 20px; background: var(--bar); display: flex; align-items: center; justify-content: space-around; font-size: 9px; font-weight: 800; color: var(--bar-ink); box-shadow: 0 6px 16px rgba(0,0,0,.14); }
+.bar span { display: grid; justify-items: center; gap: 2px; padding: 4px 6px; border-radius: 12px; }
+.bar i { width: 15px; height: 15px; border-radius: 5px; border: 2px solid currentColor; }
+.bar .on { background: var(--bar-on); color: var(--bar-on-ink); }
+/* Practice */
+.plan-head { border-radius: 18px; padding: 12px; margin-bottom: 9px; background: var(--hero); color: var(--hero-ink); box-shadow: var(--shadow); }
+.plan-head small { font-weight: 800; font-size: 11px; opacity: .85; }
+.plan-head .big { margin: 2px 0 8px; }
+.plan-head .pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.plan-head .pills span { background: rgba(255,255,255,.22); border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 800; }
+.sk { display: flex; align-items: center; gap: 9px; padding: 7px 0; }
+.sk + .sk { box-shadow: inset 0 1px 0 var(--line); }
+.sk .ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+.sk p { flex: 1; font-weight: 700; }
+.sk .t { font-weight: 800; color: var(--gold); font-size: 12px; }
+.row2 { display: flex; gap: 6px; margin-top: 8px; }
+.ghost { background: var(--chip); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Six new default themes</h1>
+  <p>Frost felt too plain and empty, so each of these has more colour and more character: tinted pages, coloured headers, and the village in its own colours. Each is shown on Home and on Practice, with the layout as it is now, so only the theme changes. One would replace Frost as the default, and Frost, Cabin and Night ice stay as choices. Every name and number is made up.</p>
+</div>
+<div class="wrap" id="wrap"></div>
+
+<script>
+const THEMES = [
+  { n: "Aurora", d: "A soft mint-to-lilac page, and a band of northern lights across the top of every page. Teal for what you tap, violet as its partner. Calm, but never empty.",
+    v: { floor: "linear-gradient(180deg,#e6f5f2 0%,#efeafb 100%)", ink: "#1d2342", mute: "#5d6583", card: "#ffffff", chip: "#e4ecf3", line: "#e7ebf3",
+         accent: "#13857f", "on-accent": "#fff", gold: "#9a6400", shadow: "0 6px 16px rgba(40,50,110,.10)",
+         band: "linear-gradient(120deg,#1a8f88 0%,#3c7bc7 55%,#7a55cf 100%)", "band-h": "92px", "top-ink": "#ffffff",
+         hero: "linear-gradient(120deg,#1a8f88,#7a55cf)", "hero-ink": "#fff",
+         bar: "#1d2342", "bar-ink": "#aeb6d6", "bar-on": "#4fd1c0", "bar-on-ink": "#10233a" },
+    sky: ["#123a5c", "#5b4bb0"], aur: true, hill: "#2f6f86", snow: "#eef6fb", pond: "#8fe3d6", wall: "#f3e6cf", roof: "#2c2f5c", glow: "#ffd66b",
+    doors: [["#13857f", "#fff"], ["#7a55cf", "#fff"]], skills: ["#d8f2ee", "#e8e0fa", "#dce8f8"] },
+
+  { n: "Sunrise", d: "An early freestyle at dawn: a warm peach page, plum ink, and coral for what you tap, with gold for targets. Friendly and awake.",
+    v: { floor: "#fff3ec", ink: "#3b1f3f", mute: "#7a5a70", card: "#ffffff", chip: "#fbe3d8", line: "#f6e4dc",
+         accent: "#e4533f", "on-accent": "#fff", gold: "#a35f00", shadow: "0 6px 16px rgba(120,50,40,.10)",
+         hero: "linear-gradient(135deg,#f08a5d,#e4533f 60%,#b8406a)", "hero-ink": "#fff",
+         bar: "#fffaf6", "bar-ink": "#8a6a7e", "bar-on": "#e4533f", "bar-on-ink": "#fff" },
+    sky: ["#fbb48a", "#f7d6a8"], hill: "#c06a7a", snow: "#fff7f0", pond: "#ffd0b8", wall: "#fff1df", roof: "#5a2a52", glow: "#ffcf5a",
+    doors: [["#3b1f3f", "#fff"], ["#f2a23a", "#3b1f3f"]], skills: ["#fde0d6", "#fdebc9", "#f3dcee"] },
+
+  { n: "Snow globe", d: "A lavender page with snowflakes falling behind everything. Periwinkle for what you tap, a pink to cheer you on. Playful and a little magical.",
+    v: { floor: "radial-gradient(circle at 20% 30%,#fff 0 1.6px,transparent 2px) 0 0/34px 34px, radial-gradient(circle at 70% 75%,#fff 0 1.2px,transparent 1.6px) 0 0/26px 26px, linear-gradient(180deg,#ecebfb,#f6effa)",
+         ink: "#22204a", mute: "#67658f", card: "rgba(255,255,255,.92)", chip: "#e6e4f8", line: "#eceaf8",
+         accent: "#5b5bd6", "on-accent": "#fff", gold: "#9a5f00", shadow: "0 6px 16px rgba(60,50,140,.12)",
+         hero: "linear-gradient(135deg,#5b5bd6,#9a6be0)", "hero-ink": "#fff",
+         bar: "rgba(255,255,255,.85)", "bar-ink": "#67658f", "bar-on": "#5b5bd6", "bar-on-ink": "#fff" },
+    sky: ["#a9a6ef", "#f2c9e4"], hill: "#8b86d8", snow: "#fbfaff", pond: "#cfe0ff", wall: "#fff6ea", roof: "#3c3a85", glow: "#ffd66b",
+    doors: [["#5b5bd6", "#fff"], ["#ef7aa8", "#fff"]], skills: ["#e2e1fb", "#fbe0ec", "#e0ecfb"] },
+
+  { n: "Evergreen", d: "Pine forest and a bright tangerine: a pale sage page, deep green ink, and orange for what you tap, like a knit hat on a snowy trail.",
+    v: { floor: "#eef4ee", ink: "#173a2c", mute: "#557064", card: "#ffffff", chip: "#dfeae1", line: "#e5eee6",
+         accent: "#ef7a2a", "on-accent": "#fff", gold: "#9a5a00", shadow: "0 6px 16px rgba(30,70,50,.10)",
+         hero: "linear-gradient(135deg,#1f6b4d,#2f8a62)", "hero-ink": "#fff",
+         bar: "#173a2c", "bar-ink": "#a8c6b6", "bar-on": "#ef7a2a", "bar-on-ink": "#fff" },
+    sky: ["#bfe2d3", "#eef7ef"], hill: "#2f6b52", snow: "#f8fbf8", pond: "#b9e6dc", wall: "#f4e5cf", roof: "#173a2c", glow: "#ffc457",
+    doors: [["#1f6b4d", "#fff"], ["#ef7a2a", "#fff"]], skills: ["#dcefe3", "#fde3cf", "#e6eedd"] },
+
+  { n: "Bold blocks", d: "A clean white page where each part has its own strong colour: your next ice in cobalt, logging in mint, Jump Lab in coral, counts in sunshine. Nothing is plain, and colour tells you where you are.",
+    v: { floor: "#f7f8fb", ink: "#111c33", mute: "#5a6478", card: "#ffffff", chip: "#eceff5", line: "#eceff5",
+         accent: "#2456e6", "on-accent": "#fff", gold: "#8a5a00", shadow: "0 4px 12px rgba(17,28,51,.08)",
+         hero: "#2456e6", "hero-ink": "#fff", "count-bg": "#ffd84d", "count-ink": "#111c33",
+         bar: "#111c33", "bar-ink": "#9aa6c0", "bar-on": "#ffd84d", "bar-on-ink": "#111c33" },
+    sky: ["#6f9bff", "#c9dbff"], hill: "#2456e6", snow: "#ffffff", pond: "#9fe8d4", wall: "#fff3d6", roof: "#111c33", glow: "#ffd84d",
+    doors: [["#22c39a", "#08312a"], ["#ff6b57", "#fff"]], skills: ["#dbe5ff", "#d4f5ea", "#ffe3de"], nextBlue: true },
+
+  { n: "Ice & berry", d: "A deep teal header holds the page name and the village, and the cards rise over it onto a light page. Berry pink for what you tap. Rich at the top, calm below.",
+    v: { floor: "#f2f6f8", ink: "#15303f", mute: "#5b7280", card: "#ffffff", chip: "#e3edf1", line: "#e6eef2",
+         accent: "#d23a6c", "on-accent": "#fff", gold: "#985a00", shadow: "0 8px 18px rgba(15,59,87,.14)",
+         band: "linear-gradient(180deg,#0f3b57,#155a73)", "band-h": "236px", "top-ink": "#ffffff",
+         hero: "linear-gradient(135deg,#0f3b57,#1c6f86)", "hero-ink": "#fff",
+         bar: "#ffffff", "bar-ink": "#5b7280", "bar-on": "#d23a6c", "bar-on-ink": "#fff" },
+    sky: ["#0c2f47", "#2a7d93"], hill: "#0f3b57", snow: "#eaf4f8", pond: "#8fd6e6", wall: "#f6e8d4", roof: "#d23a6c", glow: "#ffd66b",
+    doors: [["#0f3b57", "#fff"], ["#d23a6c", "#fff"]], skills: ["#dcecf2", "#f8dbe5", "#e4f0e9"], bandPractice: "150px" },
+];
+
+function village(t) {
+  const id = "g" + Math.random().toString(36).slice(2, 7);
+  const aur = t.aur ? `<path d="M0 40 C60 10 120 60 180 26 S300 30 340 12" stroke="#5ff2c9" stroke-width="10" fill="none" opacity=".45"/><path d="M0 58 C80 30 140 70 210 40 S300 50 340 30" stroke="#b58cff" stroke-width="8" fill="none" opacity=".4"/>` : "";
+  return `<svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient></defs>
+  <rect width="340" height="176" fill="url(#${id})"/>${aur}
+  <path d="M0 110 L50 70 90 100 140 60 200 104 250 66 300 98 340 74 V176 H0z" fill="${t.hill}" opacity=".55"/>
+  <path d="M0 112 C70 104 120 116 170 112 C230 106 290 116 340 108 V176 H0z" fill="${t.snow}"/>
+  <rect x="128" y="74" width="88" height="40" rx="3" fill="${t.wall}"/><path d="M120 76 172 40 224 76z" fill="${t.roof}"/><path d="M132 68 172 40 212 68 172 52z" fill="#fff" opacity=".9"/>
+  <rect x="140" y="84" width="14" height="12" rx="2" fill="${t.glow}"/><rect x="190" y="84" width="14" height="12" rx="2" fill="${t.glow}"/><path d="M164 114 v-18 a8 8 0 0 1 16 0 v18z" fill="${t.roof}"/>
+  <rect x="236" y="90" width="38" height="24" rx="2" fill="${t.wall}"/><path d="M230 92 255 72 280 92z" fill="${t.roof}"/><rect x="246" y="97" width="8" height="8" rx="1.5" fill="${t.glow}"/>
+  <rect x="70" y="92" width="34" height="22" rx="2" fill="${t.wall}"/><path d="M64 94 87 76 110 94z" fill="${t.roof}"/><rect x="80" y="99" width="8" height="8" rx="1.5" fill="${t.glow}"/>
+  <ellipse cx="176" cy="144" rx="92" ry="20" fill="${t.pond}"/><path d="M120 146 q30 -10 60 -2 t50 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>
+  <g fill="${t.roof}"><circle cx="190" cy="118" r="4.5"/><path d="M186 124 h8 l2 11 -3 1 -3 -6 -3 7 -3 -1z"/><path d="M187 125 l-10 -4 1 -2 10 3zM193 125 l10 3 -1 2 -10 -2z"/></g>
+  <g fill="${t.hill}"><path d="M8 152 l14-40 14 40z"/><path d="M300 154 l14-42 14 42z"/><path d="M282 158 l9-26 9 26z"/></g>
+  <g fill="#fff"><circle cx="30" cy="22" r="1.8"/><circle cx="80" cy="36" r="1.4"/><circle cx="112" cy="16" r="2"/><circle cx="250" cy="30" r="1.5"/><circle cx="292" cy="18" r="1.8"/><circle cx="322" cy="44" r="1.4"/></g></svg>`;
+}
+const bar = (on) => `<div class="bar">${["Home","Ice","Practice","Jump Lab","All"].map((x) => `<span class="${x === on ? "on" : ""}"><i></i>${x}</span>`).join("")}</div>`;
+const style = (t, extra = {}) => Object.entries({ ...t.v, ...extra }).map(([k, v]) => `--${k}:${v}`).join(";");
+
+function home(t) {
+  const next = t.nextBlue
+    ? `<div class="card" style="background:#2456e6;color:#fff"><div class="eye" style="color:#cfe0ff">Your next ice</div><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="big">Fri 6:00a</div><div style="opacity:.85">Freestyle · Northgate Ice</div></div><span class="btn" style="background:#fff;color:#2456e6">Directions</span></div></div>`
+    : `<div class="card"><div class="eye">Your next ice</div><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="big">Fri 6:00a</div><div class="mute">Freestyle · Northgate Ice</div></div><span class="btn">Directions</span></div></div>`;
+  return `<div class="phone" style="${style(t)}"><div class="band"></div><div class="in">
+    <div class="top"><div><small>Saturday, Dec 5</small><h1>Evening, Mika</h1></div><div class="acts"><span>🔔</span><span class="me">MK</span></div></div>
+    <div class="village">${village(t)}<span class="tag">Your lodge · 4 stamps</span></div>
+    ${next}
+    <div class="doors"><div class="door" style="background:${t.doors[0][0]};color:${t.doors[0][1]}"><i>+</i><b>Log today</b><small>2 taps</small></div><div class="door" style="background:${t.doors[1][0]};color:${t.doors[1][1]}"><i>▶</i><b>Jump Lab</b><small>Measure a jump</small></div></div>
+    <div class="counts"><div><b>3</b><small>days in a row</small></div><div><b>12h</b><small>this month</small></div><div><b>2</b><small>new stickers</small></div></div>
+  </div>${bar("Home")}</div>`;
+}
+function practice(t) {
+  const extra = t.bandPractice ? { "band-h": t.bandPractice } : {};
+  const sk = [["Waltz jump", "6 of 10", "J"], ["Back crossovers", "★★★", "C"], ["One-foot spin", "3 turns", "S"]];
+  return `<div class="phone" style="${style(t, extra)}"><div class="band"></div><div class="in">
+    <div class="top"><div><small>Saturday, Dec 5</small><h1>Practice</h1></div><div class="acts"><span class="me">MK</span></div></div>
+    <div class="plan-head"><small>Tonight's plan · 1 hour</small><div class="big">3 skills to work on</div><div class="pills"><span>Jumps</span><span>Stroking</span><span>Spins</span></div></div>
+    <div class="card">${sk.map(([a, b, c], i) => `<div class="sk"><span class="ic" style="background:${t.skills[i]}">${c}</span><p>${a}</p><span class="t">${b}</span></div>`).join("")}
+      <div class="row2"><span class="btn">+ Add skills</span><span class="btn ghost">Print</span></div></div>
+    <div class="card"><div class="eye">After skating</div><b style="font-size:15px">Log tonight</b><div class="mute">No phone on the ice. Fill this in after.</div></div>
+  </div>${bar("Practice")}</div>`;
+}
+const swatches = (t) => [t.v.accent, t.doors[0][0], t.doors[1][0], t.v.ink, t.sky[0], t.pond].map((c) => `<i style="background:${c}"></i>`).join("");
+document.getElementById("wrap").innerHTML = THEMES.map((t, i) => `<section class="theme"><h2><b>${i + 1}</b>${t.n}</h2><p>${t.d}</p><div class="sw">${swatches(t)}</div><div class="pair">${home(t)}${practice(t)}</div></section>`).join("");
+</script>
+</body>
+</html>
