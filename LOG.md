@@ -3429,3 +3429,19 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - **Podiums that cheer:** several each week (Biggest step up, Most days, Most XP, Homework), a nudge with no rank for anyone outside the top three, your own podium against your last three weeks, a finisher medal for everyone who meets their goal, and a club group goal with a shared reward.
 
 **Not verified:** the smoother skater is the same build cut finer and lit more softly. Its shape and jointed body are unchanged, so it may still look stiff; a truly natural body would need a sculpted model. Names and numbers are made up. Not decided: the owner approves, changes or turns down each part. Nothing built.
+
+## 2026-12-05: drawn, round 3: a new skater, the skate locker, the podium ceremony, team goals
+
+**The owner, on round 2:** more team goals ("I love that idea"); the 3-D skater "looks too similar as before, not much changed other than some smoothing"; clothes of every kind (shirts, pants, dresses, gloves, scarves, hats, socks) for guys and for girls, shown our own way with a little more detail; and podiums like a real ceremony, with lights and a crowd.
+
+**Recorded** in `ROADMAP.md`: all four under Decided; a list of team goals under Suggested (the relay, everyone in, the skill quilt, an ice sculpture, buddy days, homework night, and shared rewards), each counting totals only.
+
+**Built for the drawings:** `design/skater2.js`, a new skater. It's one continuous skin over a skeleton, so elbows and knees bend smoothly instead of separate pieces meeting at balls. Slimmer, longer limbs; a sculpted head with eyes that have an iris, a pupil and a glint; hair cut to a hairline; hands with fingers; clothes as layers (a dress with a two-layer skirt and stones, a competition shirt with piping, a jacket, pants or tights, leg warmers, a toque or beanie, a scarf). A girls' cut and a guys' cut. It keeps the old joint names, so the old poses work.
+
+**Drawn:** `design/wardrobe-ceremony.html` and `design/wardrobe-ceremony.png`:
+- The old skater beside four new looks, and their faces up close.
+- The skate locker: wooden cubbies, each lit by its own little lamp, a piece on a hanger or a hook with a paper tag (price, or what unlocks it); rare pieces glow in their own colour. A girls' cut, a guys' cut and All. The mirror: your own skater wearing the piece, with "Unlock for 600 XP".
+- The podium ceremony: a dark arena, spotlight beams, a crowd with phone lights and camera flashes, confetti, three blocks with medals. On the phone the same, tall, with a nudge; and "Your moment", one skater alone under the lights for a finisher medal.
+- Team goals: the relay, everyone in, the skill quilt; and a month's ice sculpture with buddy days.
+
+**Not verified:** the shoulders still bulge a little where the arms meet the body, and the skater is still built from shapes in code, not sculpted by an artist. Anyone may wear any cut in the drawing; that is the agent's choice, not yet the owner's. Names and numbers are made up. Nothing built in the app.
