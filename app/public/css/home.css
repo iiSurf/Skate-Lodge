@@ -1,5 +1,5 @@
 /* Home (the redesign, approved by the owner 2026-12-03, design/looks.html). The village takes its colours from the
-   theme: Frost by default, Cabin below. */
+   theme: each theme's village colours are below. */
 
 :root {
   --v-sky1: #bfdcfa; --v-sky2: #eef6ff; --v-snow: #ffffff; --v-snow2: #e4eefa; --v-pine: #3f7a8c; --v-pine2: #8db4c7;
@@ -42,8 +42,27 @@
   --v-wall: #f6e8d4; --v-roof: #c42f62; --v-glow: #ffd66b; --v-ice: #a9e0ec; --v-ice2: #5fbcd2; --v-skater: #15303f;
   --v-tag: rgba(255, 255, 255, 0.88);
 }
-.v-aurora { display: none; fill: none; stroke-linecap: round; }
-:root[data-theme="aurora"] .v-aurora { display: inline; }
+/* Three more (2026-12-06): Purple & Gold with gold sparkles, Seattle with a mountain behind, Night ice under a night sky. */
+:root[data-theme="purplegold"] {
+  --v-sky1: #4b2e83; --v-sky2: #c8b6e8; --v-snow: #ffffff; --v-snow2: #e7def5; --v-pine: #2a1850; --v-pine2: #7a62a8;
+  --v-wall: #efe6d2; --v-roof: #4b2e83; --v-glow: #f2cf6b; --v-ice: #ece3fa; --v-ice2: #c5b27f; --v-skater: #2a1850;
+  --v-tag: rgba(255, 255, 255, 0.88);
+}
+:root[data-theme="seattle"] {
+  --v-sky1: #a9d6cf; --v-sky2: #e4f3ef; --v-snow: #f7fbfa; --v-snow2: #d7ebe5; --v-pine: #1d5a45; --v-pine2: #4f8a72;
+  --v-wall: #d8e3dc; --v-roof: #2b4d52; --v-glow: #ffd479; --v-ice: #7fd6c5; --v-ice2: #2a9d9a; --v-skater: #0f3836;
+  --v-tag: rgba(255, 255, 255, 0.88);
+}
+:root[data-theme="nightice"] {
+  --v-sky1: #1b2a63; --v-sky2: #3b3f8f; --v-snow: #dfe7ff; --v-snow2: #9fb0e6; --v-pine: #13204a; --v-pine2: #2c3b79;
+  --v-wall: #3a4486; --v-roof: #1a2353; --v-glow: #ffd66e; --v-ice: #79e5d0; --v-ice2: #b49cff; --v-skater: #0d1530;
+  --v-tag: rgba(24, 35, 74, 0.88);
+}
+.v-aurora, .v-sparkle, .v-mtn { display: none; }
+.v-aurora { fill: none; stroke-linecap: round; }
+:root:is([data-theme="aurora"], [data-theme="nightice"]) .v-aurora { display: inline; }
+:root[data-theme="purplegold"] .v-sparkle { display: inline; fill: #f2cf6b; }
+:root[data-theme="seattle"] .v-mtn { display: inline; }
 
 main.home { max-width: 560px; gap: 14px; }
 
@@ -62,7 +81,9 @@ main.home { max-width: 560px; gap: 14px; }
 .v-flakes circle:nth-child(2n) { animation-delay: 1.2s; } .v-flakes circle:nth-child(3n) { animation-delay: 2.4s; }
 @keyframes v-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -3px); } }
 @keyframes v-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .v-smoke, .v-flakes circle { animation: none !important; } }
+.v-sparkle path { animation: v-twinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.v-sparkle path:nth-child(2n) { animation-delay: 0.9s; } .v-sparkle path:nth-child(3n) { animation-delay: 1.8s; }
+@media (prefers-reduced-motion: reduce) { .v-smoke, .v-flakes circle, .v-sparkle path { animation: none !important; } }
 
 /* Today's note. */
 .hm-note { margin: 0; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 12px 16px; box-shadow: var(--shadow); }
@@ -103,7 +124,14 @@ main.home { max-width: 560px; gap: 14px; }
 :root[data-theme="bold"] .hm-door--jump { background: #ff7a66; color: #3a0d06; }
 :root[data-theme="iceberry"] .hm-door--log { background: #0f3b57; color: #fff; }
 :root[data-theme="iceberry"] .hm-door--jump { background: #c42f62; color: #fff; }
-:root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
+:root[data-theme="purplegold"] .hm-door--log { background: #4b2e83; color: #fff; }
+:root[data-theme="purplegold"] .hm-door--jump { background: linear-gradient(135deg, #f2dfae, #d9bf72); color: #2a1850; }
+:root[data-theme="purplegold"] .hm-next { border: 2px solid #e8d3a2; }
+:root[data-theme="seattle"] .hm-door--log { background: #1d5a45; color: #fff; }
+:root[data-theme="seattle"] .hm-door--jump { background: linear-gradient(135deg, #7fe0c8, #3fb0a6); color: #0f3836; }
+:root[data-theme="nightice"] .hm-door--log { background: linear-gradient(135deg, #5ee0c1, #3aa9d8); color: #0d1530; }
+:root[data-theme="nightice"] .hm-door--jump { background: linear-gradient(135deg, #b49cff, #7c6cf0); color: #0d1530; }
+:root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
 :root[data-theme="bold"] .hm-door-ic { background: rgba(255, 255, 255, 0.45); }
 /* Bold blocks: your next ice in cobalt, the counts in sunshine. */
 :root[data-theme="bold"] .hm-next { background: #2456e6; border-color: #2456e6; color: #fff; }

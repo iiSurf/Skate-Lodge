@@ -1,6 +1,6 @@
 /* The frame (the redesign, approved by the owner 2026-12-03, design/looks.html and design/screens.html): the themes,
    the slim top bar, the floating bottom bar of four favourites plus "All", and the "All" sheet. The theme names come from
-   js/look.js; Frost is the default and lives in app.css's :root. */
+   js/look.js. app.css's :root holds the plain base colours every theme starts from (once Frost, now gone). */
 
 /* ---------- Cabin: cream paper, pine, berry red and wood brown ---------- */
 :root[data-theme="cabin"] {
@@ -79,6 +79,55 @@
   --bar-glass: rgba(255, 255, 255, 0.8); --bar-glass-2: rgba(255, 255, 255, 0.6); --bar-mute: #4d6577;
   --glass-shadow: rgba(15, 59, 87, 0.22); --scrim: rgba(15, 59, 87, 0.45);
 }
+/* ---------- Three more, drawn 2026-12-03 and decided then, built 2026-12-06 (design/themes.html, design/looks.html) ----------
+   Purple & Gold for the UW figure skating team, with gold sparkles over the village; Seattle, sea mint and evergreen
+   with a mountain behind the village; Night ice, the one dark theme. Text colours checked for 4.5 to 1 or more. */
+:root[data-theme="purplegold"] {
+  --navy: #2a1850; --navy-2: #4b3a70; --mute: #625282; --floor: #f5f1fb; --card: #ffffff; --chip: #ebe3f7;
+  --line: #d3c6ea; --line-soft: #e8e0f4; --blue: #4b2e83; --blue-deep: #3a2266; --blue-soft: #e6dcf5;
+  --solid: #4b2e83; --on-solid: #fff; --shadow: 0 6px 18px rgba(75, 46, 131, 0.12);
+  --gold-fill: #e8c46a; --gold-soft: #f6ecd2;
+  --bar-glass: rgba(75, 46, 131, 0.95); --bar-glass-2: rgba(75, 46, 131, 0.92); --bar-mute: #d2c4ee; --bar-dark: 1;
+  --glass-shadow: rgba(75, 46, 131, 0.32); --scrim: rgba(42, 24, 80, 0.45);
+}
+:root[data-theme="seattle"] {
+  --navy: #0f3836; --navy-2: #2a5450; --mute: #4a6a66; --floor: #eef6f3; --card: #ffffff; --chip: #dcefe9;
+  --line: #b9d8cf; --line-soft: #dcebe6; --blue: #17786b; --blue-deep: #12665b; --blue-soft: #d3f0e8;
+  --solid: #17786b; --on-solid: #fff; --shadow: 0 6px 18px rgba(15, 56, 54, 0.09);
+  --bar-glass: rgba(15, 56, 54, 0.95); --bar-glass-2: rgba(15, 56, 54, 0.92); --bar-mute: #a6cbc3; --bar-dark: 1;
+  --glass-shadow: rgba(15, 56, 54, 0.3); --scrim: rgba(15, 56, 54, 0.45);
+}
+:root[data-theme="nightice"] {
+  color-scheme: dark;
+  --navy: #eef2ff; --navy-2: #c9d2f0; --mute: #a3b0d6; --floor: #0d1530; --card: #18234a; --chip: #1e2b58;
+  --line: #33427a; --line-soft: #25336a; --blue: #5ee0c1; --blue-deep: #8ff0d8; --blue-soft: #1d4b52;
+  --solid: #5ee0c1; --on-solid: #0d1530; --shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  --gold-text: #f4c04e; --gold-soft: #3a3218; --coral: #ff8a78; --coral-soft: #4a2230; --red: #ff7a6e;
+  --wait-bg: #3a3218; --wait-ink: #f4d58a;
+  --bar-glass: rgba(24, 35, 74, 0.94); --bar-glass-2: rgba(24, 35, 74, 0.9); --bar-mute: #8f9cc8; --bar-dark: 1;
+  --glass-shadow: rgba(0, 0, 0, 0.4); --scrim: rgba(0, 0, 0, 0.55);
+}
+/* In Night ice the ink is light, so the places that put white words on the ink colour get the page's dark instead. */
+:root[data-theme="nightice"] :is(.chip[aria-pressed="true"], .chip[aria-checked="true"], .seg button[aria-pressed="true"],
+  .seg [role="tab"][aria-selected="true"], .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
+  .cl-chip[aria-pressed="true"], .lr li.here .lr-lv, .status-in, .fr-show, .os-tab[aria-pressed="true"],
+  .sk-tabs button[aria-selected="true"], .sk-play) { color: #0d1530; }
+:root[data-theme="nightice"] .status-slow .btn--plain { color: #0d1530; border-color: #0d1530; }
+:root[data-theme="nightice"] :is(.tr-av, .av, .lr-pick, .sf-av, .pr-face) { --c: #3a4486; }
+/* Things that keep their own light surface in every theme (the passport's paper, the trophy room's wood, the outfit and
+   skill stages) keep the dark ink they were drawn with. */
+:root[data-theme="nightice"] :is(.paper, .tr-room, .os-stage, .sk-stage) {
+  --navy: #13284a; --navy-2: #34507a; --mute: #5c7090; --card: #ffffff; --chip: #e5eef8; --line: #c6d6e8; --line-soft: #e3ebf4;
+  --blue: #2f7fe0; --blue-deep: #1b4f94; --blue-soft: #dceafc; --gold-text: #8a5a00; --coral: #c8402f; color: var(--navy);
+}
+:root[data-theme="nightice"] :is(.sf-reason:has(input:checked), .pr-ch[aria-pressed="true"]) { background: var(--blue-soft); }
+/* The kiss and cry is navy in every theme; its glow is built from the ink colour, so it gets a dark ink here. */
+:root[data-theme="nightice"] .kc { --navy: #0e2347; }
+:root[data-theme="nightice"] .banner { color: #f4d58a; }
+:root[data-theme="nightice"] .banner--error { color: #ffb3a6; border-color: #7a3a32; }
+:root[data-theme="nightice"] .result.ok { color: #7fe0a8; }
+:root[data-theme="nightice"] .sk-ok { background: #1d4b3a; color: #9ff0c4; }
+
 :root[data-theme="aurora"] body, :root[data-theme="snowglobe"] body { background: var(--page-bg); background-color: var(--floor); }
 /* Safari colours the strip behind the clock with the page's background colour, so with a coloured band that colour is
    the band's own: the strip was pale above the band (simulator test, 2026-12-05). The picture on top still fills the page. */
@@ -95,9 +144,9 @@
 :root[data-theme="aurora"] .top-acts .bell-dot, :root[data-theme="iceberry"] .top-acts .bell-dot { box-shadow: 0 0 0 2px #fff; }
 
 /* A dark bottom bar: the page you're on in its bright colour, so it reads on the dark glass. */
-:root[data-theme="aurora"] .tab[aria-current="page"], :root[data-theme="evergreen"] .tab[aria-current="page"], :root[data-theme="bold"] .tab[aria-current="page"] { color: var(--c1); }
-:root[data-theme="aurora"] .tab-all.is-on, :root[data-theme="evergreen"] .tab-all.is-on, :root[data-theme="bold"] .tab-all.is-on { color: #fff; }
-:root[data-theme="aurora"] .tab-all.is-on .ic, :root[data-theme="evergreen"] .tab-all.is-on .ic, :root[data-theme="bold"] .tab-all.is-on .ic { fill: rgba(255, 255, 255, 0.25); }
+:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .tab[aria-current="page"] { color: var(--c1); }
+:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .tab-all.is-on { color: #fff; }
+:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .tab-all.is-on .ic { fill: rgba(255, 255, 255, 0.25); }
 
 /* ---------- The top bar: the date, the page name, the bell and You ---------- */
 .top { padding: calc(16px + env(safe-area-inset-top)) 16px 4px; }
@@ -286,10 +335,12 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .look-sw { width: 64px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
   background: linear-gradient(var(--a), var(--a)) 8px 9px / 26px 8px no-repeat, linear-gradient(var(--b), var(--b)) 8px 25px / 48px 8px no-repeat, var(--f); }
 .look-opt:has(input[value="aurora"]) .look-sw { --a: #13807a; --b: #6544b8; --f: linear-gradient(180deg, #e6f5f2, #efeafb); }
-.look-opt:has(input[value="frost"]) .look-sw { --a: #2f7fe0; --b: #c6d6e8; --f: #f3f7fb; }
 .look-opt:has(input[value="cabin"]) .look-sw { --a: #c2473a; --b: #2e5d48; --f: #f8f1e6; }
 .look-opt:has(input[value="sunrise"]) .look-sw { --a: #c43f2a; --b: #f2a23a; --f: #fff3ec; }
 .look-opt:has(input[value="snowglobe"]) .look-sw { --a: #5050c8; --b: #c94478; --f: #eeecfa; }
 .look-opt:has(input[value="evergreen"]) .look-sw { --a: #b9520c; --b: #1f6b4d; --f: #eef4ee; }
 .look-opt:has(input[value="bold"]) .look-sw { --a: #2456e6; --b: #ffd84d; --f: #f7f8fb; }
 .look-opt:has(input[value="iceberry"]) .look-sw { --a: #c42f62; --b: #0f3b57; --f: #f2f6f8; }
+.look-opt:has(input[value="purplegold"]) .look-sw { --a: #e8c46a; --b: #4b2e83; --f: linear-gradient(180deg, #f5f1fb, #ebe3f7); }
+.look-opt:has(input[value="seattle"]) .look-sw { --a: #1f9a8a; --b: #0f3836; --f: #eef6f3; }
+.look-opt:has(input[value="nightice"]) .look-sw { --a: #5ee0c1; --b: #b49cff; --f: #0d1530; }

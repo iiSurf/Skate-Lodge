@@ -3535,3 +3535,20 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Side effect for the owner to judge:** when Safari shrinks its address bar while scrolling, or at the very end of a page, the bar takes the same band colour (blue on Aurora), because Safari uses one colour for both.
 
 **Not verified:** the signed-out sign-in form on the live site (the local server has no accounts, so the no-accounts card was checked instead; both use the same code); a real iPhone, where the first open may well be fast.
+
+## 2026-12-06: three looks that were never built, Frost out, and stars you tap
+
+**The owner:** "We lost some of the themes we had. Didnt we have a UW purple and gold theme and some others? We also have frost in the theme options that I thought we replaced with aurora." And: "instead of having 5 buttons that have the user rate somethign from 1 to 5 stars, can we have it so each star is a button?"
+
+**What had happened:** nothing was lost. Purple & Gold (UW), Seattle and Night ice were drawn and decided on 2026-12-03 but never built. When the six looks of 2026-12-05 went in, the agent built only those six and kept Frost, because the note that day said "Frost and Cabin stay as choices". Still decided and not built: the five rink themes, and five looks from `design/ten-looks.html` (the journal, the pixel game, rink lines, candy pastel, neon night).
+
+**Changed:**
+- Frost is off the list. A phone that kept it gets Aurora. Its colours stay in `app.css` as the base every theme starts from.
+- Purple & Gold: deep purple and soft gold, a purple sky with gold sparkles that twinkle (still with Reduce Motion), a gold edge on Your next ice, a purple bar.
+- Seattle: sea mint and evergreen, a mountain behind the village (moved right of the drawing's place so its peak doesn't sit on the lodge's roof), a dark green bar.
+- Night ice: the one dark theme, navy with mint and violet. Places that put white words on the ink colour, the passport's paper, the trophy room, the outfit and skill stages, the kiss and cry and a few chips were each given colours that work on dark.
+- Star ratings in Practice ("How it went" and the target in tonight's plan) are five stars, each a button 44 points wide. Empty stars are outlines; lit ones are gold. Tapping the lit star you're on clears it. A screen reader still hears five choices with their names. The target was a drop-down list before.
+
+**Verified:** 485 tests pass, 7 skipped (new: Frost gone, ten themes each complete, stars are single buttons). In the built-in browser at phone size: Home in all three new looks; the Look picker with ten choices; tapping the 4th target star and the 3rd rating star lit four and three, and the line under them updated; the kiss and cry stays navy in Night ice. A contrast scan of every page that opens without an account (Ice, Home, Practice, Jump Lab, You, Skill, Privacy) in Night ice found only the made-up-sessions banner, which was fixed.
+
+**Not verified:** Night ice on the pages that need an account (passport stamps, trophies, clubs, friends, profile, coach), which were fixed from their styles but not seen; the new looks on the iPhone simulator; Safari's strip and bars in Night ice.

@@ -7,24 +7,36 @@ import { pickLook } from "../public/js/account/look.js";
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), "utf8");
 const list = JSON.parse(read("js/look.js").match(/var THEMES = (\[[^\]]+\])/)[1]);
 
-test("Aurora is the default, and the list has all eight themes", () => {
+test("Aurora is the default, Frost is gone, and the list has all ten themes", () => {
   assert.match(read("js/look.js"), /var theme = "aurora";/);
-  assert.deepEqual([...list].sort(), ["aurora", "bold", "cabin", "evergreen", "frost", "iceberry", "snowglobe", "sunrise"]);
+  assert.deepEqual([...list].sort(), ["aurora", "bold", "cabin", "evergreen", "iceberry", "nightice", "purplegold", "seattle", "snowglobe", "sunrise"]);
 });
 
 test("every theme has its colours, its village, a picker tile and a browser-bar colour", () => {
   const frame = read("css/frame.css"), home = read("css/home.css"), you = read("account.html");
   const look = read("js/look.js"), picker = read("js/account/look.js");
   for (const t of list) {
-    if (t !== "frost") {
-      assert.match(frame, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*--navy:`), `${t}: colours`);
-      assert.match(home, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*--v-sky1:`), `${t}: village`);
-    }
+    assert.match(frame, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*(color-scheme: dark;\\s*)?--navy:`), `${t}: colours`);
+    assert.match(home, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*--v-sky1:`), `${t}: village`);
     assert.ok(you.includes(`name="look" value="${t}"`), `${t}: a tile on You`);
     assert.match(frame, new RegExp(`input\\[value="${t}"\\]\\) \\.look-sw`), `${t}: a swatch`);
     assert.match(look, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in look.js`);
     assert.match(picker, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in the picker`);
   }
+});
+
+test("Frost is no longer offered: a phone that kept it gets the default", () => {
+  assert.ok(!list.includes("frost"));
+  assert.doesNotMatch(read("account.html"), /value="frost"/);
+  assert.equal(pickLook("frost", { documentElement: { setAttribute() {} }, querySelector: () => null }, { setItem() {} }), false);
+});
+
+test("practice ratings are five stars, each its own button", () => {
+  const js = read("js/practice.js");
+  assert.match(js, /const starRow = /);
+  assert.doesNotMatch(js, /"★"\.repeat\(n\)/, "no more buttons of one to five stars");
+  assert.doesNotMatch(js, /new Option\(`\$\{"★"/, "the target is stars too, not a list");
+  assert.match(read("css/app.css"), /\.star \{[^}]*width: 44px/);
 });
 
 test("the picker stores and shows only a known theme", () => {

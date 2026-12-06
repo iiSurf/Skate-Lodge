@@ -26,6 +26,24 @@ const button = (text, cls, onClick, label) => {
   b.addEventListener("click", onClick);
   return b;
 };
+/* A row of five stars, each its own button (the owner, 2026-12-06): tapping the third lights the first three, and
+   tapping the lit star you're on clears it. A screen reader hears it as five choices with their names. */
+const starRow = (value, onPick, label, small = false) => {
+  const row = el("div", small ? "stars stars--small" : "stars");
+  row.setAttribute("role", "radiogroup");
+  row.setAttribute("aria-label", label);
+  const show = (v) => row.querySelectorAll("button").forEach((b, i) => {
+    b.classList.toggle("on", i < v);
+    b.setAttribute("aria-checked", String(i + 1 === v));
+  });
+  for (let n = 1; n <= 5; n++) {
+    const b = button("★", "star", () => { const v = value === n ? 0 : n; value = v; show(v); onPick(v); }, `${n} ${n === 1 ? "star" : "stars"}: ${STAR_NAMES[n]}`);
+    b.setAttribute("role", "radio");
+    row.append(b);
+  }
+  show(value);
+  return row;
+};
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -172,16 +190,11 @@ function targetEditor(it) {
     of.addEventListener("change", set);
     box.append(landed, el("span", "note", "of"), of);
   } else {
-    const sel = el("select");
-    sel.setAttribute("aria-label", "Target rating");
-    sel.append(new Option("No target", ""));
-    for (let n = 1; n <= 5; n++) sel.append(new Option(`${"★".repeat(n)} ${STAR_NAMES[n]}`, String(n)));
-    sel.value = it.target?.stars ? String(it.target.stars) : "";
-    sel.addEventListener("change", () => {
-      it.target = sel.value ? { stars: +sel.value } : null;
+    const stars = starRow(it.target?.stars || 0, (v) => {
+      it.target = v ? { stars: v } : null;
       planChanged(false);
-    });
-    box.append(el("span", "note", "Target:"), sel);
+    }, "Target rating", true);
+    box.append(el("span", "note", "Target:"), stars);
   }
   return box;
 }
@@ -286,16 +299,7 @@ function renderLog() {
       }
       row.append(grid);
     } else {
-      const stars = el("div", "cluster");
-      stars.setAttribute("role", "radiogroup");
-      stars.setAttribute("aria-label", "How it went");
-      for (let n = 1; n <= 5; n++) {
-        const b = button("★".repeat(n), "chip", () => { e.stars = e.stars === n ? 0 : n; stepped(); }, `${n} stars: ${STAR_NAMES[n]}`);
-        b.setAttribute("role", "radio");
-        b.setAttribute("aria-checked", String(e.stars === n));
-        stars.append(b);
-      }
-      row.append(stars);
+      row.append(starRow(e.stars, (v) => { e.stars = v; stepped(); }, "How it went"));
     }
     row.append(el("p", "note", summary(e)));
     const note = el("input");

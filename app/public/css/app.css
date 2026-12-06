@@ -411,3 +411,11 @@ dialog.sg-dlg[open] .sg { animation: sg-rise 0.3s var(--spring) both; }
 .acc-switch input:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .acc-switch input, .acc-switch input::after { transition: none; } }
 .chip:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Star ratings: five stars, each a button, lit up to the one tapped. Each is 44 points wide so a thumb finds it. */
+.stars { display: flex; gap: 2px; }
+.star { width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 2rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--mute); cursor: pointer; touch-action: manipulation; transition: transform 0.15s var(--spring), color 0.15s; }
+.star.on { color: var(--gold-fill); -webkit-text-stroke: 1.5px #c9962b; }
+.star:active { transform: scale(0.88); }
+.star:focus-visible { outline: 3px solid var(--blue); outline-offset: -2px; border-radius: 10px; }
+.stars--small .star { width: 40px; height: 40px; font-size: 1.5rem; }
+@media (prefers-reduced-motion: reduce) { .star { transition: none; } }
