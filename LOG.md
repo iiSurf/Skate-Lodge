@@ -3331,3 +3331,5 @@ Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 includ
 **Not verified:** the Skates US page was longer than the helper could read whole, so the Washington ice dealers weren't counted. None of this is legal advice; the terms were read as written.
 
 **Answered the same day:** how a coach is checked as certified. The owner: "Club admin confirms." Recorded under Decided: an admin of a club the coach belongs to confirms it, and until then the coach can't be booked. Still open: payment, and whether a booking shows the rink and time to the coach only.
+
+**Answered the same day:** payment. The owner: "Yes, leave it out." Recorded under Decided: a booking holds a time, and the skater and coach settle payment themselves. Still open: whether a booking shows the rink and time to the coach only.
