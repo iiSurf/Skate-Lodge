@@ -3303,3 +3303,9 @@ Each change has a test that fails without it.
 - CI on `redesign` (run 184, `ffc4158`) passed: the Node tests, every migration in a real Postgres with `hunt.sql` and `second_look.sql`, and the readiness check.
 - The owner pasted `0021`, then `0022`, into the testing project (`bxwnpefnmlmvmwglrely`) and ran the readiness check: every row true except "Sign-ups closed", which is false there on purpose. Rows 24 (0021) and 25 (0022) are true.
 - Not yet: the real project, which gets both when `redesign` is merged into `main`. Not tried by hand on the testing site.
+
+## 2026-12-05: 0021 and 0022 in the real project; the bug hunt merged to main
+
+- The owner pasted `0021` and `0022` into the real project (**skate-lodge**). `0022` ran a second time by mistake (the agent's step list repeated its steps); the second run stops at its first statement and changes nothing. The readiness check: all 25 rows true, "Sign-ups closed" included.
+- `redesign` merged into `main` (a fast-forward, 10 commits) and pushed, with the owner's yes ("all true, merge and push").
+- Not yet checked: the live site after the deploy.
