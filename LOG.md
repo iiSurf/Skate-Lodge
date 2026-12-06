@@ -3469,3 +3469,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - The clothing pictures and the wider podium wait until the owner judges the skater.
 
 **The owner, on the fourth try:** "Yes, keep this one." Recorded under Decided. Next: the clothing pictures in the spirit of the owner's spotlit example, and the podium ceremony pulled back, both with this skater.
+
+## 2026-12-05: drawn, the costume shop painted, and the podium pulled back, with the new skater
+
+**Drawn:** `design/shop-ceremony.html` and `design/shop-ceremony.png`:
+- The costume shop on a dark warm card, in the spirit of the owner's example: one piece of the week ("Golden hour") painted softly under a spotlight, with a sheer skirt in layers, stones in a sweeping line, gold sparkles and leaves; Ice XP to spend, and that spending never lowers your level.
+- Every piece, painted the same way under small spotlights: a guys' cut page (a shirt with piping, pants, a scarf, a toque) and a girls' cut page (two dresses, lace gloves, leg warmers). Prices, or what unlocks a piece (a level, a streak).
+- Trying on: the new skater wearing the dress under warm light.
+- The podium ceremony pulled back, with the same lights and crowd and the new skaters on the blocks, wide and on the phone.
+
+**Not verified:** the pieces are drawn in SVG with soft blur and grain, not painted by hand, so they are still simpler than the owner's example. The 3-D dress on the skater is a simple skirt; it doesn't yet have the stones or sheer sleeves of the painted one. Names and numbers are made up; the costume names are our own. Nothing built in the app.

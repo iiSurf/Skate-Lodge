@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate Lodge sneak peek: the costume shop and the podium, with the new skater</title>
+<!-- A sneak peek, not the app. Every name and number is made up. Our own costumes, painted in the spirit of the
+     owner's example (a spotlit, glowing piece on a dark warm card), and our own skater (design/skater3.js). -->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+:root { --cream: #f6e9cf; --gold: #e8c27a; --gold-d: #b8893c; --mute: #c9b28c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e4e8ef; color: #1d2342; font: 400 17px/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.w { max-width: 1340px; margin: 0 auto; padding: 26px 24px 0; }
+.w > h1 { font-size: 30px; font-weight: 800; } .w > h2 { font-size: 23px; font-weight: 800; }
+.w > p { color: #3a4266; margin: 6px 0 14px; max-width: 100ch; font-size: 15.5px; }
+.row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+.cap { width: 300px; font-size: 14px; color: #3a4266; margin-top: 10px; line-height: 1.35; }
+.cap b { color: #1d2342; }
+.phone { position: relative; width: 300px; height: 640px; border-radius: 38px; overflow: hidden; box-shadow: 0 0 0 9px #10213d, 0 16px 32px rgba(16,33,61,.28); font-size: 14px; line-height: 1.35;
+  background: radial-gradient(120% 60% at 50% 0%, #4a3320 0%, #24170d 55%, #140c06 100%); color: var(--cream); }
+.hd { padding: 20px 16px 6px; display: flex; justify-content: space-between; align-items: flex-start; }
+.hd small { font-size: 11px; font-weight: 700; color: var(--mute); letter-spacing: .04em; display: block; }
+.hd h1 { font: 600 27px/1.05 Georgia, "Times New Roman", serif; color: #fff7e6; }
+.hd .you { width: 34px; height: 34px; border-radius: 50%; background: #f6e9cf; box-shadow: inset 0 0 0 2px var(--gold); }
+.xp { margin: 4px 14px 10px; display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 16px; background: rgba(255,226,170,.07); box-shadow: inset 0 0 0 1px rgba(255,226,170,.16); }
+.xp small { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: var(--mute); display: block; }
+.xp b { font: 600 24px/1 Georgia, serif; color: #fff3d6; }
+.xp span { font-size: 11px; color: var(--mute); text-align: right; }
+.hero { position: relative; margin: 0 12px 10px; height: 318px; border-radius: 24px; overflow: hidden; background: radial-gradient(90% 70% at 50% 0%, #6b4a26 0%, #3a2513 55%, #1d1209 100%); box-shadow: 0 0 0 1px rgba(255,214,140,.18), 0 18px 30px rgba(0,0,0,.45); }
+.hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero .lab { position: absolute; left: 14px; right: 14px; bottom: 12px; }
+.tier { display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: .18em; color: var(--gold); }
+.lab h3 { font: 600 22px/1.1 Georgia, serif; color: #fff7e6; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.lab p { font-size: 12px; color: #e9d7b4; }
+.btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 800; font-size: 13px; padding: 10px 14px; }
+.btn.gold { background: linear-gradient(180deg, #f6d68e, #c9953f); color: #2a1806; box-shadow: 0 0 20px rgba(240,190,90,.45); }
+.btn.line { box-shadow: inset 0 0 0 1px rgba(255,226,170,.4); color: var(--cream); }
+.btns { display: flex; gap: 8px; margin: 0 12px; } .btns .gold { flex: 1; }
+.cut { display: flex; gap: 6px; margin: 0 12px 8px; }
+.cut span { flex: 1; text-align: center; font-size: 11.5px; font-weight: 800; padding: 6px 0; border-radius: 999px; color: var(--mute); box-shadow: inset 0 0 0 1px rgba(255,226,170,.2); }
+.cut .on { background: var(--cream); color: #2a1806; box-shadow: none; }
+.kinds { display: flex; gap: 12px; margin: 2px 14px 8px; font-size: 12px; font-weight: 800; color: var(--mute); white-space: nowrap; overflow: hidden; }
+.kinds .on { color: #fff3d6; box-shadow: inset 0 -2px 0 var(--gold); padding-bottom: 3px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 12px; }
+.tile { position: relative; height: 156px; border-radius: 18px; overflow: hidden; background: radial-gradient(90% 75% at 50% 0%, var(--g, #5a3f22) 0%, #2c1c0e 62%, #1a1008 100%); box-shadow: 0 0 0 1px rgba(255,214,140,.14); }
+.tile svg { position: absolute; left: 0; top: 0; width: 100%; height: 112px; }
+.tile .t { position: absolute; left: 10px; right: 10px; bottom: 8px; font-size: 11px; color: #e9d7b4; line-height: 1.25; }
+.tile .t b { display: block; font: 600 14px/1.15 Georgia, serif; color: #fff7e6; }
+.tile .t i { font-style: normal; font-weight: 800; color: var(--gold); }
+.tile .t .lk { color: #d9c4a0; }
+.mirror { position: relative; margin: 0 12px 10px; height: 372px; border-radius: 150px 150px 24px 24px; overflow: hidden; background: radial-gradient(70% 55% at 50% 20%, #7a5530 0%, #3a2513 60%, #1d1209 100%); box-shadow: 0 0 0 2px rgba(255,214,140,.5), 0 0 34px rgba(240,190,90,.25); }
+.mirror canvas, .mirror svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.note { margin: 0 12px 10px; font-size: 12px; color: #e9d7b4; }
+.note b { font: 600 18px/1.1 Georgia, serif; color: #fff7e6; display: block; }
+.bar { position: absolute; left: 9px; right: 9px; bottom: 9px; height: 52px; border-radius: 22px; background: rgba(20,12,6,.92); box-shadow: inset 0 0 0 1px rgba(255,214,140,.12); display: flex; justify-content: space-around; align-items: center; font-size: 9px; font-weight: 800; color: #b9a78a; z-index: 5; }
+.bar span { display: grid; justify-items: center; gap: 2px; } .bar i { width: 16px; height: 16px; border-radius: 5px; border: 2px solid currentColor; } .bar .on { color: #f6d68e; }
+/* The ceremony */
+.arena { position: relative; overflow: hidden; background: #070a1c; }
+.arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.big { width: 1292px; height: 520px; border-radius: 24px; box-shadow: 0 14px 32px rgba(10,14,40,.4); }
+.big .ttl { position: absolute; left: 0; right: 0; top: 18px; text-align: center; color: #fff; z-index: 2; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+.big .ttl small { font-size: 13px; font-weight: 800; letter-spacing: .18em; color: #ffd68c; } .big .ttl b { display: block; font-size: 28px; }
+.big .nm { position: absolute; bottom: 18px; width: 140px; margin-left: -70px; text-align: center; color: #fff; font-size: 13px; z-index: 2; text-shadow: 0 2px 8px #000; } .big .nm b { display: block; font-size: 15px; }
+.night { background: #070a1c; color: #fff; }
+.night .arena { position: absolute; inset: 0; }
+.night .hd { position: relative; z-index: 3; } .night .hd small { color: #b8c3ff; } .night .hd h1 { color: #fff; }
+.over { position: absolute; left: 12px; right: 12px; z-index: 3; }
+.glass { background: rgba(12,16,42,.72); border-radius: 16px; padding: 10px 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font-size: 12.5px; } .glass b { font-size: 14px; display: block; }
+.pill { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; margin: 0 4px 4px 0; } .pill.on { background: #ffd68c; color: #3a2400; }
+</style>
+<script type="importmap">{ "imports": { "three": "../app/public/vendor/three-0.160.0/three.module.min.js" } }</script>
+</head>
+<body>
+<div class="w">
+  <h1>The costume shop and the podium, with the new skater</h1>
+  <p>A drawing to judge. The clothes are painted softly under a warm spotlight, with sheer fabric, stones and gold sparkle, in the spirit of the owner's example but our own. Every kind of piece, for guys and for girls. The podium ceremony is pulled back. Every name and number is made up.</p>
+</div>
+
+<div class="w">
+  <h2>1. The costume shop</h2>
+  <div class="row">
+    <div><div class="phone">
+      <div class="hd"><div><small>Spend your Ice XP</small><h1>Costumes</h1></div><span class="you"></span></div>
+      <div class="xp"><div><small>ICE XP TO SPEND</small><b>742</b></div><span>Your level stays<br>when you spend</span></div>
+      <div class="hero"><svg id="hero" viewBox="0 0 276 318"></svg>
+        <div class="lab"><span class="tier">LEGENDARY</span><h3>Golden hour</h3><p>Sheer sleeves of light, 60 stones, a skirt in three layers.</p></div></div>
+      <div class="btns"><span class="btn gold">Unlock for 600 XP</span><span class="btn line">Try on</span></div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+      <p class="cap"><b>The piece of the week.</b> One costume under the spotlight, with what it is, its price, and that spending never lowers your level.</p></div>
+
+    <div><div class="phone">
+      <div class="hd"><div><small>Costumes</small><h1>Every piece</h1></div><span class="you"></span></div>
+      <div class="cut"><span>All</span><span>Girls' cut</span><span class="on">Guys' cut</span></div>
+      <div class="kinds"><span class="on">All</span><span>Tops</span><span>Pants</span><span>Gloves</span><span>Scarves</span><span>Hats</span><span>Socks</span></div>
+      <div class="grid">
+        <div class="tile" style="--g:#43507a"><svg id="t1" viewBox="0 0 138 112"></svg><div class="t"><span class="tier">RARE</span><b>Midnight piping</b><i>420 XP</i></div></div>
+        <div class="tile"><svg id="t2" viewBox="0 0 138 112"></svg><div class="t"><b>Rink pants</b><i>150 XP</i></div></div>
+        <div class="tile" style="--g:#6a3040"><svg id="t3" viewBox="0 0 138 112"></svg><div class="t"><b>Ember scarf</b><span class="lk">Level 6</span></div></div>
+        <div class="tile" style="--g:#2f5a6a"><svg id="t4" viewBox="0 0 138 112"></svg><div class="t"><span class="tier">TROPHY</span><b>Frost toque</b><span class="lk">A 7-day streak</span></div></div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+      <p class="cap"><b>Guys' cut, every kind.</b> Each piece painted under its own small spotlight. A locked one says what opens it.</p></div>
+
+    <div><div class="phone">
+      <div class="hd"><div><small>Costumes</small><h1>Every piece</h1></div><span class="you"></span></div>
+      <div class="cut"><span>All</span><span class="on">Girls' cut</span><span>Guys' cut</span></div>
+      <div class="kinds"><span>All</span><span class="on">Dresses</span><span>Tops</span><span>Gloves</span><span>Hats</span><span>Socks</span></div>
+      <div class="grid">
+        <div class="tile" style="--g:#3a5a8a"><svg id="t5" viewBox="0 0 138 112"></svg><div class="t"><span class="tier">RARE</span><b>Glacier</b><i>380 XP</i></div></div>
+        <div class="tile" style="--g:#7a3a58"><svg id="t6" viewBox="0 0 138 112"></svg><div class="t"><b>Rose quartz</b><i>300 XP</i></div></div>
+        <div class="tile" style="--g:#5a4a2a"><svg id="t7" viewBox="0 0 138 112"></svg><div class="t"><b>Lace gloves</b><i>90 XP</i></div></div>
+        <div class="tile" style="--g:#3a6a5a"><svg id="t8" viewBox="0 0 138 112"></svg><div class="t"><b>Pine leg warmers</b><span class="lk">Level 4</span></div></div>
+      </div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+      <p class="cap"><b>Girls' cut, dresses first.</b> Anyone may wear any cut; the switch only chooses what shows first.</p></div>
+
+    <div><div class="phone">
+      <div class="hd"><div><small>Try on</small><h1>Golden hour</h1></div><span class="you"></span></div>
+      <div class="mirror"><canvas id="m1" width="552" height="744"></canvas><svg id="m1s" viewBox="0 0 276 372"></svg></div>
+      <div class="note"><b>On your skater</b>It goes with your skates and hair. Turn to see the back.</div>
+      <div class="btns"><span class="btn gold">Unlock for 600 XP</span><span class="btn line">Turn</span></div>
+      <div class="bar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+      <p class="cap"><b>Trying it on.</b> Your own skater wears it under the same warm light.</p></div>
+  </div>
+</div>
+
+<div class="w">
+  <h2>2. The podium ceremony, pulled back</h2>
+  <p>The same lights and crowd as before, framed wider so the whole podium, the floor and the stands fit, with the new skaters on the blocks.</p>
+  <div class="arena big"><canvas id="cer" width="1292" height="520"></canvas>
+    <div class="ttl"><small>BIGGEST STEP UP · WEEK OF DEC 1</small><b>Harbor FSC podium</b></div>
+    <div class="nm" style="left:500px"><b>2 · glidewithme</b>+3 sessions</div>
+    <div class="nm" style="left:646px"><b>1 · axel_at_dawn</b>+5 sessions</div>
+    <div class="nm" style="left:792px"><b>3 · pondloop</b>+2 sessions</div>
+  </div>
+  <div class="row" style="margin-top:22px">
+    <div><div class="phone night">
+      <div class="arena"><canvas id="cp1" width="600" height="1280"></canvas></div>
+      <div class="hd"><div><small>Week of Dec 1 · Friends</small><h1>Podiums</h1></div><span class="you"></span></div>
+      <div class="over" style="top:84px"><span class="pill on">Most days</span><span class="pill">Step up</span><span class="pill">Most XP</span><span class="pill">Homework</span></div>
+      <div class="over" style="bottom:72px"><div class="glass"><b>You're one day off this podium.</b>Skate Saturday and you're on it.</div></div>
+      <div class="bar" style="background:rgba(12,16,42,.92)"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div></div>
+      <p class="cap"><b>On the phone, pulled back.</b> The whole podium in view, with room for the nudge.</p></div>
+  </div>
+</div>
+<div style="height:36px"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { makeSkater, LOOKS, POSES } from "./skater3.js";
+
+/* ---------- Painted pieces ---------- */
+let U = 0;
+const star = (x, y, s, c = "#fff4d6", o = 1) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="${c}" opacity="${o}"/>`;
+const leaf = (x, y, r, a, c = "#e3b65e") => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.38}" fill="${c}" opacity=".85" transform="rotate(${a} ${x} ${y})"/>`;
+function defs(u, c) {
+  return `<defs>
+  <filter id="${u}p" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".55" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${U}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0" result="g"/>
+    <feComposite in="g" in2="b" operator="in" result="t"/><feBlend in="b" in2="t" mode="multiply"/></filter>
+  <filter id="${u}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="${u}bl"><feGaussianBlur stdDeviation="7"/></filter>
+  <linearGradient id="${u}spot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6ad" stop-opacity=".55"/><stop offset="1" stop-color="#ffe6ad" stop-opacity="0"/></linearGradient>
+  <radialGradient id="${u}halo" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="${c.halo || "#ffd98a"}" stop-opacity=".55"/><stop offset="1" stop-color="${c.halo || "#ffd98a"}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${u}a" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c.l}"/><stop offset=".5" stop-color="${c.m}"/><stop offset="1" stop-color="${c.d}"/></linearGradient>
+  <linearGradient id="${u}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.m}" stop-opacity=".95"/><stop offset=".6" stop-color="${c.l}" stop-opacity=".75"/><stop offset="1" stop-color="${c.l}" stop-opacity=".45"/></linearGradient>
+  <linearGradient id="${u}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".55"/><stop offset="1" stop-color="#fffaf0" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="${u}hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>`;
+}
+const stage = (u, cx, top, w, h, floor) => `<path d="M${cx - 14} 0 L${cx + 14} 0 L${cx + w} ${h} L${cx - w} ${h} Z" fill="url(#${u}spot)" filter="url(#${u}bl)"/>
+  <ellipse cx="${cx}" cy="${top + h * 0.48}" rx="${w * 0.95}" ry="${h * 0.42}" fill="url(#${u}halo)"/>
+  <ellipse cx="${cx}" cy="${floor}" rx="${w * 0.55}" ry="7" fill="#000" opacity=".35" filter="url(#${u}bl)"/>`;
+const dust = (u, W, H, n, seed, c) => Array.from({ length: n }, (_, i) => {
+  const x = (i * 97 + seed * 31) % W, y = (i * 61 + seed * 17) % (H * 0.9);
+  return i % 4 === 0 ? star(x, y, 3 + (i % 3) * 2, "#fff4d6", 0.9) : i % 4 === 1 ? leaf(x, y, 4 + (i % 3), (i * 47) % 180, c) : `<circle cx="${x}" cy="${y}" r="${0.8 + (i % 3) * 0.5}" fill="#fff1c9" opacity=".7"/>`;
+}).join("");
+
+// A dress, front view: straps, a bodice with a sheer upper and stones in a sweeping line, and a skirt in layers.
+function dress(u, c, cx, y0, s) {
+  const S = (v) => v * s, X = (v) => cx + v * s, Y = (v) => y0 + v * s;
+  const hem = (w, drop, waves, ph, amp) => {
+    let d = `M${X(-34)} ${Y(92)} C${X(-46)} ${Y(110)} ${X(-w)} ${Y(140)} ${X(-w)} ${Y(150 + drop)}`;
+    const n = 14;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, x = -w + 2 * w * t, y = 150 + drop + Math.sin(t * Math.PI) * 14 + Math.sin(t * Math.PI * waves + ph) * amp;
+      const xm = -w + 2 * w * (t - 0.5 / n), ym = 150 + drop + Math.sin((t - 0.5 / n) * Math.PI) * 14 + Math.sin((t - 0.5 / n) * Math.PI * waves + ph) * amp + amp * 0.9;
+      d += ` Q${X(xm)} ${Y(ym)} ${X(x)} ${Y(y)}`;
+    }
+    return d + ` C${X(w)} ${Y(140)} ${X(46)} ${Y(110)} ${X(34)} ${Y(92)} Z`;
+  };
+  const folds = Array.from({ length: 9 }, (_, i) => { const t = (i + 0.5) / 9, x = -60 + 120 * t; return `<path d="M${X(x * 0.45)} ${Y(96)} Q${X(x * 0.8)} ${Y(126)} ${X(x * 1.05)} ${Y(158 + Math.sin(t * Math.PI) * 12)}" stroke="${i % 2 ? "#fff" : c.d}" stroke-opacity="${i % 2 ? 0.35 : 0.3}" stroke-width="${S(i % 2 ? 2.2 : 3)}" fill="none"/>`; }).join("");
+  const stones = (() => { let o = ""; for (let i = 0; i <= 16; i++) { const t = i / 16, x = -26 + 50 * t + Math.sin(t * 5) * 4, y = 20 + 66 * t - Math.sin(t * Math.PI) * 18; o += `<circle cx="${X(x)}" cy="${Y(y)}" r="${S(1.4 + (i % 3) * 0.5)}" fill="#fffbe8" filter="url(#${u}g)"/>`; } for (let i = 0; i < 12; i++) { const a = i / 11 * Math.PI; o += `<circle cx="${X(Math.cos(a) * 32)}" cy="${Y(90 + Math.sin(a) * 4)}" r="${S(1.3)}" fill="#fff7d6" filter="url(#${u}g)"/>`; } return o; })();
+  return `<g filter="url(#${u}p)">
+    <path d="${hem(70, 4, 7, 0.6, 7)}" fill="url(#${u}sh)"/>
+    <path d="${hem(62, -2, 6, 1.7, 8)}" fill="url(#${u}sk)" opacity=".8"/>
+    <path d="${hem(54, -8, 5, 0.2, 9)}" fill="url(#${u}a)"/>
+    ${folds}
+    <path d="M${X(-24)} ${Y(-6)} Q${X(-30)} ${Y(-14)} ${X(-22)} ${Y(-20)} L${X(-14)} ${Y(-18)} Q${X(-10)} ${Y(8)} ${X(0)} ${Y(26)} Q${X(10)} ${Y(8)} ${X(14)} ${Y(-18)} L${X(22)} ${Y(-20)} Q${X(30)} ${Y(-14)} ${X(24)} ${Y(-6)} Q${X(30)} ${Y(40)} ${X(34)} ${Y(92)} Q${X(0)} ${Y(100)} ${X(-34)} ${Y(92)} Q${X(-30)} ${Y(40)} ${X(-24)} ${Y(-6)}Z" fill="url(#${u}a)"/>
+    <path d="M${X(-14)} ${Y(-18)} Q${X(-10)} ${Y(8)} ${X(0)} ${Y(26)} Q${X(10)} ${Y(8)} ${X(14)} ${Y(-18)} Z" fill="#fff6e0" opacity=".28"/>
+    <path d="M${X(-30)} ${Y(-2)} Q${X(-50)} ${Y(30)} ${X(-58)} ${Y(66)} L${X(-50)} ${Y(70)} Q${X(-42)} ${Y(36)} ${X(-24)} ${Y(14)}Z M${X(30)} ${Y(-2)} Q${X(50)} ${Y(30)} ${X(58)} ${Y(66)} L${X(50)} ${Y(70)} Q${X(42)} ${Y(36)} ${X(24)} ${Y(14)}Z" fill="${c.sleeve || "#fff6e0"}" opacity=".3"/>
+    <path d="M${X(-18)} ${Y(30)} Q${X(-8)} ${Y(60)} ${X(-2)} ${Y(90)}" stroke="url(#${u}hl)" stroke-width="${S(6)}" fill="none" opacity=".7"/>
+    <path d="M${X(-34)} ${Y(92)} Q${X(0)} ${Y(100)} ${X(34)} ${Y(92)}" stroke="${c.trim}" stroke-width="${S(2)}" fill="none"/>
+    ${stones}</g>`;
+}
+function shirt(u, c, cx, y0, s) {
+  const X = (v) => cx + v * s, Y = (v) => y0 + v * s, S = (v) => v * s;
+  return `<g filter="url(#${u}p)">
+    <path d="M${X(-18)} ${Y(0)} Q${X(0)} ${Y(8)} ${X(18)} ${Y(0)} L${X(40)} ${Y(8)} Q${X(52)} ${Y(30)} ${X(60)} ${Y(78)} L${X(48)} ${Y(82)} Q${X(42)} ${Y(50)} ${X(34)} ${Y(34)} L${X(32)} ${Y(92)} Q${X(0)} ${Y(98)} ${X(-32)} ${Y(92)} L${X(-34)} ${Y(34)} Q${X(-42)} ${Y(50)} ${X(-48)} ${Y(82)} L${X(-60)} ${Y(78)} Q${X(-52)} ${Y(30)} ${X(-40)} ${Y(8)}Z" fill="url(#${u}a)"/>
+    <path d="M${X(-12)} ${Y(6)} Q${X(-20)} ${Y(50)} ${X(-10)} ${Y(92)} M${X(12)} ${Y(6)} Q${X(20)} ${Y(50)} ${X(10)} ${Y(92)}" stroke="${c.trim}" stroke-width="${S(1.8)}" fill="none" filter="url(#${u}g)"/>
+    <path d="M${X(-18)} ${Y(0)} Q${X(0)} ${Y(8)} ${X(18)} ${Y(0)} Q${X(0)} ${Y(14)} ${X(-18)} ${Y(0)}Z" fill="${c.trim}"/>
+    <path d="M${X(48)} ${Y(82)} L${X(60)} ${Y(78)} M${X(-48)} ${Y(82)} L${X(-60)} ${Y(78)}" stroke="${c.trim}" stroke-width="${S(4)}"/>
+    <path d="M${X(-26)} ${Y(20)} Q${X(-22)} ${Y(50)} ${X(-24)} ${Y(86)}" stroke="url(#${u}hl)" stroke-width="${S(7)}" fill="none" opacity=".45"/>
+    ${[18, 34, 50, 66, 82].map((y) => `<circle cx="${X(0)}" cy="${Y(y)}" r="${S(1.6)}" fill="#fff6d6" filter="url(#${u}g)"/>`).join("")}</g>`;
+}
+function pants(u, c, cx, y0, s) {
+  const X = (v) => cx + v * s, Y = (v) => y0 + v * s, S = (v) => v * s;
+  return `<g filter="url(#${u}p)"><path d="M${X(-28)} ${Y(0)} L${X(28)} ${Y(0)} L${X(32)} ${Y(20)} L${X(26)} ${Y(96)} L${X(8)} ${Y(96)} L${X(2)} ${Y(30)} L${X(-2)} ${Y(30)} L${X(-8)} ${Y(96)} L${X(-26)} ${Y(96)} L${X(-32)} ${Y(20)}Z" fill="url(#${u}a)"/>
+    <rect x="${X(-28)}" y="${Y(0)}" width="${S(56)}" height="${S(6)}" fill="${c.trim}"/>
+    <path d="M${X(-18)} ${Y(10)} L${X(-17)} ${Y(94)} M${X(18)} ${Y(10)} L${X(17)} ${Y(94)}" stroke="url(#${u}hl)" stroke-width="${S(4)}" opacity=".6"/>
+    <path d="M${X(-24)} ${Y(96)} q${S(7)} ${S(8)} ${S(14)} 0 M${X(10)} ${Y(96)} q${S(7)} ${S(8)} ${S(14)} 0" stroke="${c.d}" stroke-width="${S(2)}" fill="none"/></g>`;
+}
+function scarf(u, c, cx, y0, s) {
+  const X = (v) => cx + v * s, Y = (v) => y0 + v * s, S = (v) => v * s;
+  const knit = Array.from({ length: 9 }, (_, i) => `<path d="M${X(-30)} ${Y(14 + i * 9)} h${S(14)} M${X(16)} ${Y(14 + i * 9)} h${S(14)}" stroke="#000" stroke-opacity=".14" stroke-width="${S(1.4)}"/>`).join("");
+  return `<g filter="url(#${u}p)"><path d="M${X(-30)} ${Y(0)} Q${X(0)} ${Y(-14)} ${X(30)} ${Y(0)} L${X(30)} ${Y(90)} L${X(16)} ${Y(90)} L${X(16)} ${Y(12)} Q${X(0)} ${Y(4)} ${X(-16)} ${Y(12)} L${X(-16)} ${Y(96)} L${X(-30)} ${Y(96)}Z" fill="url(#${u}a)"/>
+    ${knit}<path d="M${X(-30)} ${Y(66)} h${S(14)} M${X(-30)} ${Y(74)} h${S(14)} M${X(16)} ${Y(60)} h${S(14)} M${X(16)} ${Y(68)} h${S(14)}" stroke="${c.trim}" stroke-width="${S(3.5)}"/>
+    ${Array.from({ length: 6 }, (_, i) => `<path d="M${X(-29 + i * 2.6)} ${Y(96)} v${S(8)} M${X(17 + i * 2.6)} ${Y(90)} v${S(8)}" stroke="${c.m}" stroke-width="${S(1.4)}"/>`).join("")}</g>`;
+}
+function toque(u, c, cx, y0, s) {
+  const X = (v) => cx + v * s, Y = (v) => y0 + v * s, S = (v) => v * s;
+  return `<g filter="url(#${u}p)"><path d="M${X(-36)} ${Y(66)} Q${X(-38)} ${Y(10)} ${X(0)} ${Y(8)} Q${X(38)} ${Y(10)} ${X(36)} ${Y(66)}Z" fill="url(#${u}a)"/>
+    ${Array.from({ length: 7 }, (_, i) => `<path d="M${X(-30 + i * 10)} ${Y(62)} Q${X(-24 + i * 8)} ${Y(30)} ${X(-6 + i * 2)} ${Y(12)}" stroke="#000" stroke-opacity=".12" stroke-width="${S(2)}" fill="none"/>`).join("")}
+    <path d="M${X(-30)} ${Y(38)} l${S(6)} ${S(6)} l${S(6)} -${S(6)} l${S(6)} ${S(6)} l${S(6)} -${S(6)} l${S(6)} ${S(6)} l${S(6)} -${S(6)} l${S(6)} ${S(6)} l${S(6)} -${S(6)} l${S(6)} ${S(6)} l${S(6)} -${S(6)}" stroke="${c.trim}" stroke-width="${S(2)}" fill="none" filter="url(#${u}g)"/>
+    <rect x="${X(-40)}" y="${Y(60)}" width="${S(80)}" height="${S(18)}" rx="${S(8)}" fill="${c.d}"/>
+    ${Array.from({ length: 13 }, (_, i) => `<path d="M${X(-36 + i * 6)} ${Y(63)} v${S(12)}" stroke="#fff" stroke-opacity=".14" stroke-width="${S(2)}"/>`).join("")}
+    <circle cx="${X(0)}" cy="${Y(4)}" r="${S(12)}" fill="${c.l}"/><circle cx="${X(-4)}" cy="${Y(0)}" r="${S(5)}" fill="#fff" opacity=".45"/></g>`;
+}
+function gloves(u, c, cx, y0, s) {
+  const X = (v) => cx + v * s, Y = (v) => y0 + v * s, S = (v) => v * s;
+  const one = (dx, flip) => `<g transform="translate(${X(dx)} ${Y(0)}) scale(${flip * s} ${s})"><path d="M-12 70 L-14 30 Q-16 18 -12 6 Q-10 0 -6 6 L-6 22 Q-6 -4 -1 -6 Q4 -6 3 20 Q4 -8 9 -6 Q14 -4 11 24 Q14 4 18 6 Q22 10 17 34 L14 70Z" fill="url(#${u}a)"/>
+    <path d="M-14 30 Q-24 26 -26 34 Q-22 42 -14 44" fill="url(#${u}a)"/><path d="M-12 56 h26" stroke="${c.trim}" stroke-width="2"/>
+    ${[[-2, 34], [6, 40], [0, 48], [-6, 42]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff6d6"/>`).join("")}</g>`;
+  return `<g filter="url(#${u}p)">${one(-18, 1)}${one(18, -1)}</g>`;
+}
+function warmers(u, c, cx, y0, s) {
+  const X = (v) => cx + v * s, Y = (v) => y0 + v * s, S = (v) => v * s;
+  const one = (dx) => `<path d="M${X(dx - 14)} ${Y(0)} L${X(dx + 14)} ${Y(0)} L${X(dx + 12)} ${Y(86)} L${X(dx - 12)} ${Y(86)}Z" fill="url(#${u}a)"/>
+    ${Array.from({ length: 6 }, (_, i) => `<path d="M${X(dx - 13)} ${Y(4 + i * 15)} h${S(26)}" stroke="#000" stroke-opacity=".16" stroke-width="${S(2.4)}"/>`).join("")}
+    <path d="M${X(dx - 13)} ${Y(40)} h${S(26)}" stroke="${c.trim}" stroke-width="${S(4)}"/>`;
+  return `<g filter="url(#${u}p)">${one(-18)}${one(18)}</g>`;
+}
+function paint(id, kind, c, big = false) {
+  const el = document.getElementById(id), u = "p" + U++;
+  const [W, H] = big ? [276, 318] : [138, 112];
+  const cx = W / 2, floor = big ? 222 : 106;
+  const body = { dress, shirt, pants, scarf, toque, gloves, warmers }[kind];
+  const sc = big ? 0.86 : { dress: 0.46, shirt: 0.7, pants: 0.8, scarf: 0.8, toque: 0.95, gloves: 0.9, warmers: 0.85 }[kind];
+  const y0 = big ? 52 : { dress: 18, shirt: 12, pants: 10, scarf: 12, toque: 18, gloves: 20, warmers: 14 }[kind];
+  el.innerHTML = defs(u, c) + stage(u, cx, 0, big ? 120 : 62, big ? 300 : 110, floor) + dust(u, W, H, big ? 34 : 12, U, c.leaf || "#e3b65e") + body(u, c, cx, y0, sc);
+}
+const GOLD = { l: "#fff1cf", m: "#e9c07a", d: "#8a5a26", trim: "#fff3d0", sleeve: "#fff3d6", halo: "#ffd98a" };
+paint("hero", "dress", GOLD, true);
+paint("t1", "shirt", { l: "#6a7cb4", m: "#2a3566", d: "#121a38", trim: "#f2cd5c", halo: "#8fa6ff" });
+paint("t2", "pants", { l: "#5a6072", m: "#262a38", d: "#0f121a", trim: "#3a3f52" });
+paint("t3", "scarf", { l: "#ff9a86", m: "#c0392b", d: "#6a1a14", trim: "#f4c04e", halo: "#ff9a7a" });
+paint("t4", "toque", { l: "#e6f6ff", m: "#6fb3d9", d: "#1f5f84", trim: "#ffffff", halo: "#9fdcff", leaf: "#cfefff" });
+paint("t5", "dress", { l: "#e6f4ff", m: "#7fb3ec", d: "#1f4f9a", trim: "#eaf6ff", sleeve: "#dff0ff", halo: "#9fc8ff", leaf: "#cfe6ff" });
+paint("t6", "dress", { l: "#ffe1ea", m: "#e38aa6", d: "#7a2a4a", trim: "#ffe6ef", sleeve: "#ffe6ef", halo: "#ff9fc0", leaf: "#ffc6d6" });
+paint("t7", "gloves", { l: "#fffaf0", m: "#efe3cc", d: "#b9a27a", trim: "#e8c27a" });
+paint("t8", "warmers", { l: "#9fe0c4", m: "#2f8a6a", d: "#0f4a38", trim: "#f6e9cf", halo: "#7fe0b8", leaf: "#bff0d8" });
+document.getElementById("m1s").innerHTML = (() => { const u = "p" + U++; return defs(u, GOLD) + dust(u, 276, 372, 26, 7, "#e3b65e"); })();
+
+/* ---------- 3-D: one renderer, copied to each canvas ---------- */
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
+function shot(id, sc, cam, exp = 1) {
+  const c = document.getElementById(id); R.setSize(c.width, c.height, false); R.toneMappingExposure = exp;
+  cam.aspect = c.width / c.height; cam.updateProjectionMatrix(); R.setClearColor(0, 0); R.render(sc, cam);
+  c.getContext("2d").drawImage(R.domElement, 0, 0);
+}
+// The try-on: warm light from above.
+{
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight("#fff0d6", "#5a3a20", 1.8));
+  const k = new THREE.SpotLight("#ffe2b0", 40, 12, 0.45, 0.6); k.position.set(0.8, 4.5, 3); k.target.position.set(0, 1, 0); sc.add(k, k.target);
+  const rim = new THREE.DirectionalLight("#ffd28a", 2.2); rim.position.set(-2.5, 2, -2.5); sc.add(rim);
+  const look = { style: "girl", skin: "#f2cdb4", hair: "#3d322d", top: "#d9a85a", legs: "#e7b897", skates: "#f7f7f2", blush: "#f19a8c", dress: "#f3dca6" };
+  const g = makeSkater(look, { ...POSES.stand, lua: [-0.1, 0, 0.75], lfa: [-0.5], rua: [-0.1, 0, -0.75], rfa: [-0.5], head: [-0.05, -0.2], rth: [-0.2, 0, -0.03], rft: [0.15, -0.4] });
+  g.rotation.y = 0.3; sc.add(g);
+  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 40); cam.position.set(0, 1.0, 4.9); cam.lookAt(0, 0.98, 0); shot("m1", sc, cam, 1.05);
+}
+// The ceremony.
+const RAISE = { lua: [-0.15, 0, 2.5], lfa: [-0.2], rua: [-0.15, 0, -2.5], rfa: [-0.2] };
+const WAVE = { rua: [-0.1, 0, -2.3], rfa: [-0.5] };
+function arena(who) {
+  const sc = new THREE.Scene();
+  sc.fog = new THREE.Fog("#070a1c", 12, 30);
+  sc.add(new THREE.HemisphereLight("#4a5aa8", "#05060f", 0.5));
+  const ice = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.MeshPhysicalMaterial({ color: "#2a3a66", roughness: 0.12, clearcoat: 1, metalness: 0.2 }));
+  ice.rotation.x = -Math.PI / 2; sc.add(ice);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(2.6, 64), new THREE.MeshBasicMaterial({ color: "#9fc4ff", transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.005; sc.add(halo);
+  const blockM = new THREE.MeshPhysicalMaterial({ color: "#f4f6fb", roughness: 0.3, clearcoat: 0.6 });
+  const edgeM = new THREE.MeshStandardMaterial({ color: "#f4c04e", emissive: "#f4c04e", emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 });
+  const spots = [[-1.0, 0.5, "2"], [0, 0.75, "1"], [1.0, 0.35, "3"]];
+  const numTex = (n) => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#1d2342"; x.font = "800 96px system-ui"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n, 64, 70); return new THREE.CanvasTexture(c); };
+  for (const [x, h, n] of spots) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.95, h, 0.8), blockM); b.position.set(x, h / 2, 0); sc.add(b);
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.97, 0.03, 0.82), edgeM); e.position.set(x, h, 0); sc.add(e);
+    const num = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), new THREE.MeshBasicMaterial({ map: numTex(n), transparent: true })); num.position.set(x, h / 2, 0.401); sc.add(num);
+  }
+  const medals = ["#c9d2dc", "#f4c04e", "#c98a4e"];
+  who.forEach((look, i) => {
+    const [x, h] = spots[i];
+    const g = makeSkater(look, i === 1 ? { ...POSES.stand, ...RAISE, head: [-0.12] } : { ...POSES.stand, ...WAVE, head: [-0.05, -x * 0.2] });
+    g.position.set(x, h + 0.01, 0); g.rotation.y = -x * 0.15; sc.add(g);
+    const torso = g.userData.parts.torso;
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.009, 8, 32, Math.PI), new THREE.MeshStandardMaterial({ color: "#2f63a8" })); rib.rotation.z = Math.PI; rib.position.y = 0.47; torso.add(rib);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.008, 32), new THREE.MeshPhysicalMaterial({ color: medals[i], metalness: 1, roughness: 0.22, emissive: medals[i], emissiveIntensity: 0.25 }));
+    disc.rotation.x = Math.PI / 2; disc.position.set(0, 0.34, 0.1); torso.add(disc);
+  });
+  const beamM = (col) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  for (const [sx, col, tx] of [[-1, "#cfe2ff", -1], [0, "#fff2d6", 0], [1, "#e6d6ff", 1], [-4, "#9fc4ff", -0.5], [4, "#d3b8ff", 0.5]]) {
+    const top = new THREE.Vector3(sx * 1.2, 7.5, 2.5), bot = new THREE.Vector3(tx, 0, 0), len = top.distanceTo(bot);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75, len, 40, 1, true), beamM(col)); cone.position.copy(top).lerp(bot, 0.5); cone.lookAt(bot); cone.rotateX(-Math.PI / 2); sc.add(cone);
+    const L = new THREE.SpotLight(col, 60, 20, 0.16, 0.5, 1.4); L.position.copy(top); L.target.position.copy(bot).setY(0.9); sc.add(L, L.target);
+  }
+  const rows = 10, per = 56;
+  const crowdM = new THREE.MeshStandardMaterial({ color: "#3a4680", roughness: 0.9 });
+  const fill = new THREE.DirectionalLight("#8fa6ff", 0.9); fill.position.set(0, 3, 6); fill.target.position.set(0, 2, -6); sc.add(fill, fill.target);
+  const bodies = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.16, 0.32, 4, 8), crowdM, rows * per), heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 10, 8), crowdM, rows * per);
+  const phones = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.06, 0.1), new THREE.MeshBasicMaterial({ color: "#ffffff" }), rows * per);
+  const m = new THREE.Matrix4(); let n = 0, ph = 0;
+  for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
+    const x = (i - per / 2) * 0.48 + (r % 2) * 0.24 + Math.sin(i * 7.1 + r) * 0.06, z = -4.2 - r * 0.75, y = 0.45 + r * 0.42 + Math.sin(i * 3.3 + r * 1.7) * 0.05;
+    m.makeTranslation(x, y, z); bodies.setMatrixAt(n, m); m.makeTranslation(x, y + 0.38, z); heads.setMatrixAt(n, m); n++;
+    if ((i * 13 + r * 7) % 5 === 0) { m.makeTranslation(x + 0.12, y + 0.42 + ((i + r) % 3) * 0.1, z + 0.2); phones.setMatrixAt(ph++, m); }
+  }
+  phones.count = ph; sc.add(bodies, heads, phones);
+  const flashTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(220,235,255,.6)"); g.addColorStop(1, "rgba(200,220,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const flashM = new THREE.SpriteMaterial({ map: flashTex, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(flashM); const r = i % rows; s.position.set(((i * 37) % 25) - 12.5, 1 + r * 0.42, -4 - r * 0.75); s.scale.setScalar(0.35 + (i % 4) * 0.25); sc.add(s); }
+  const cols = ["#f4c04e", "#8fe3d6", "#b58cff", "#ff8fa8", "#ffffff", "#7fb8ff"];
+  for (let i = 0; i < 160; i++) {
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.09), new THREE.MeshBasicMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide }));
+    c.position.set(Math.sin(i * 12.9898) * 3.2, 0.9 + ((i * 0.618) % 1) * 3.6, Math.cos(i * 4.1) * 1.4 + 0.3); c.rotation.set(i, i * 2.1, i * 0.7); sc.add(c);
+  }
+  return sc;
+}
+const pod = [{ ...LOOKS.guy, top: "#6544b8" }, { ...LOOKS.girl2, top: "#2b63d6", dress: "#9fc8ff" }, { ...LOOKS.girl, top: "#13807a" }];
+const A = arena(pod);
+{ const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60); cam.position.set(0, 2.3, 10.6); cam.lookAt(0, 1.3, 0); shot("cer", A, cam); }
+{ const cam = new THREE.PerspectiveCamera(46, 1, 0.1, 60); cam.position.set(0, 2.2, 9.2); cam.lookAt(0, 1.2, 0); shot("cp1", A, cam); }
+document.title = "done";
+</script>
+</body>
+</html>
