@@ -414,7 +414,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete (asked again 2026-12-05).
   - Who may book (the owner, 2026-12-05): anyone with an account, skaters of 13 to 17 included, may book any certified coach. The owner: most coaches already show their picture and how to reach them on their rink's website.
   - A coach can be booked only once they have their own account and publish their own open times. We never build a coach's profile from a rink's page. A coach shows as certified once an admin of a club they belong to confirms it (the owner, 2026-12-05); until then they can't be booked.
-  - Payment stays out of the app (the owner, 2026-12-05). A booking holds a time; the skater and coach settle payment themselves. Their rink's coach page is linked, not copied: the Kraken rink's terms of use (read 2026-12-05) forbid copying its pages, by hand or by program, without written permission.
+  - Payment stays out of the app (the owner, 2026-12-05). A booking holds a time; the skater and coach settle payment themselves.
+  - Who sees a booking (the owner, 2026-12-05): only the coach and the skater. Nobody else sees who booked, where or when; others see only that a time is taken. Past lessons stay between the two as well and are shown to no one else, not even as a count. The owner: "Just keep that information between the coach and the skater." The agent's choice: as nobody needs past dates, the app keeps only how many lessons the two have had, which only they see. Their rink's coach page is linked, not copied: the Kraken rink's terms of use (read 2026-12-05) forbid copying its pages, by hand or by program, without written permission.
 
 ## Suggested (waiting for a yes or no)
 
@@ -626,7 +627,6 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 - Choosing the app icon (2026-12-03), from memory and not checked: an iPhone takes a website's icon when it is added to the Home Screen and doesn't change it afterward. So a choice in settings would likely apply only when Skate Lodge is added (or removed and added again). To check on a real iPhone before promising more.
 
-- Coach bookings (2026-12-05): does a booking show the rink and time to the coach only (the lesson exception above)?
 
 
 - A library of skills from real skaters, for later (the owner's idea, 2026-12-01: "Maybe something to think about later on?"). Skaters film themselves doing a skill; once enough examples exist, each skill's motion comes from real coach-approved examples instead of poses we set by hand, so the library grows to every skill and stays accurate. Each card gets a button: "Is this inaccurate? Send a better example." For now, cards are made one by one as a base. To answer before it's built: (1) the owner suggested the app could fix a card "on the spot"; the agent recommends instead that a sent example waits for a coach to approve it, because one wrong or mischievous upload would otherwise change what every skater learns; (2) only the skeleton points would be sent, never the video, as the open question on giving single attempts already says; (3) who may send (adults only, as in that question?), and what they get for it: XP, a thank-you sticker and an "example by …" credit on the card (the owner liked all three, 2026-12-01).
@@ -640,7 +640,6 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Do you want four steps to gold (tried, landed in frost silver, steady, coach-passed in gold) in place of gold on the first landing?
 - For cue cards, keep the coach's own words with a length limit, an admin-visible history, and report and block, or limit cues to the list only? And are you happy for homework and coach corrections to be picks from lists?
 - Should the coach see only the lines a skater turns on, off by default, shown the next day or as weekly totals (weekly totals by default under 18), never rink, start time or session?
-- Lessons would be the one place a coach sees a student's rink and time: only future lessons the student accepted, with past lessons kept only as a count. Is that exception to the past-visits rule acceptable?
 - Voice through Safari may send audio to Apple, and our page's rules cannot stop that. After a test on a real iPhone, which do you want: speech recognition that runs on the phone (if it works), an exception, or tapping only?
 - Should a second phone be able to film a test-skate try (recorded in the page, measured and thrown away, never saved, with its owner not stored)? Adults could let a friend approved both ways join. Under 18 it would be off until the SafeSport check, then only the linked coach or a friend also under 18. Is that acceptable, or should it be adults only, or left out?
 - Do you agree to the one rule for check-ins: check-in records kept a few hours at most, then only counts or yes-or-no flags deleted once used, with the stamp kept as rink, first-visit date and a count?
