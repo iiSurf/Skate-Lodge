@@ -410,6 +410,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Show each new skater how to add Skate Lodge to the Home Screen, so lock-screen alerts can work: on first use, or the first time they sign in.
 - [ ] Get sending a Jump Lab clip to your own linked coach, and a coach's own demonstration for their linked students (both decided 2026-12-01), working and tested with the owner's clips in `clips/`.
 - [ ] Find skate shops and skate techs nearby, for sharpening and fitting. Look through the many skate shops in the area, not just the nearest one (asked again 2026-12-05).
+  - Where the list comes from (the owner, 2026-12-05): both. We enter shops and techs by hand, and skaters suggest more, which go live once someone else confirms them, the same way as rink guides. A suggestion is made of choices and short fields the server checks, not free text. Read a shop's site's terms of use before reading anything from it.
 - [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete (asked again 2026-12-05).
 
 ## Suggested (waiting for a yes or no)
@@ -623,7 +624,6 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Choosing the app icon (2026-12-03), from memory and not checked: an iPhone takes a website's icon when it is added to the Home Screen and doesn't change it afterward. So a choice in settings would likely apply only when Skate Lodge is added (or removed and added again). To check on a real iPhone before promising more.
 
 - Coach bookings (2026-12-03): may skaters of 13 to 17 book a coach directly, or only a coach they are already linked to, or only with a parent told? Does a booking show the rink and time to the coach only (the lesson exception above), and is payment left out of the app?
-- Skate shops and techs (2026-12-03): where does the list come from: entered by hand by us, suggested by skaters and confirmed by someone else (as rink guides are), or both? Read a site's terms of use before reading anything from it.
 
 
 - A library of skills from real skaters, for later (the owner's idea, 2026-12-01: "Maybe something to think about later on?"). Skaters film themselves doing a skill; once enough examples exist, each skill's motion comes from real coach-approved examples instead of poses we set by hand, so the library grows to every skill and stays accurate. Each card gets a button: "Is this inaccurate? Send a better example." For now, cards are made one by one as a base. To answer before it's built: (1) the owner suggested the app could fix a card "on the spot"; the agent recommends instead that a sent example waits for a coach to approve it, because one wrong or mischievous upload would otherwise change what every skater learns; (2) only the skeleton points would be sent, never the video, as the open question on giving single attempts already says; (3) who may send (adults only, as in that question?), and what they get for it: XP, a thank-you sticker and an "example by …" credit on the card (the owner liked all three, 2026-12-01).

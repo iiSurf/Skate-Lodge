@@ -3316,3 +3316,5 @@ Each change has a test that fails without it.
 **The owner:** "Be able to find local skate techs for shops and sharpening. Look at many local skate shops in the area. Coaches are able to have bookings from skaters that want to book a session and coaches should be able to publish available bookings."
 
 Both were already under Decided ("Asked for on 2026-12-03"). The one new detail: looking through the many shops in the area, not just the nearest one, is now part of the shops line in `ROADMAP.md`. Nothing is built yet. The open questions from 2026-12-03 still need answers before either is built: where the shops list comes from, and who may book a coach (skaters of 13 to 17 especially), with payment left out of the app.
+
+**Answered the same day:** where the shops list comes from. The owner: "Both, by hand and suggested." Recorded under Decided; the open question is gone. The agent added two rules to it, from rules already in the plan: a suggestion is choices and short fields the server checks (as shared schedules are), and a shop's site's terms of use are read before anything is read from it. Still open: who may book a coach, and payment.
