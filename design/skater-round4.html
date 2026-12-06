@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate Lodge sneak peek: the skater, a fourth try</title>
+<!-- A sneak peek, not the app. Our own skater (design/skater3.js), aiming for the feeling of the owner's example:
+     one smooth body, a big head with a simple drawn face. Names are made up. -->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+body { margin: 0; background: #e4e8ef; color: #1d2342; font: 400 17px/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif; }
+h1, h2, p { margin: 0; }
+.w { max-width: 1340px; margin: 0 auto; padding: 26px 24px 0; }
+h1 { font-size: 30px; font-weight: 800; } h2 { font-size: 22px; font-weight: 800; }
+.w > p { color: #3a4266; margin: 6px 0 14px; max-width: 100ch; font-size: 15.5px; }
+.stage { position: relative; width: 1292px; border-radius: 24px; overflow: hidden; background: radial-gradient(70% 90% at 50% 25%, #5a74c4, #2c3f86 70%, #22336f); box-shadow: 0 12px 28px rgba(16,33,61,.25); }
+.stage canvas { display: block; }
+.lab { position: absolute; top: 14px; color: #fff; font-size: 14px; font-weight: 800; }
+.lab span { display: block; font-weight: 400; font-size: 12.5px; color: #d6e0ff; }
+.pair { display: flex; gap: 16px; }
+.pair .stage { width: 638px; }
+</style>
+<script type="importmap">{ "imports": { "three": "../app/public/vendor/three-0.160.0/three.module.min.js" } }</script>
+</head>
+<body>
+<div class="w">
+  <h1>The skater, a fourth try</h1>
+  <p>Round 3 is set aside. This time the body is one blended surface, the way a sculpt is made: the chest, the hips, the thighs and the calves melt into each other, so there are no joins anywhere, and it is traced in each pose, so a bent knee is as smooth as a straight one. A big head with a simple drawn face, blush and a bun, as in the owner's example, but our own. It keeps the approved skater's joints, poses and skates.</p>
+</div>
+<div class="w">
+  <h2>Before and now</h2>
+  <p>Left, the approved skater from round 2. Right, the new one in the same clothes and the same pose.</p>
+  <div class="pair">
+    <div class="stage"><canvas id="before" width="638" height="560"></canvas><div class="lab" style="left:22px">Before<span>Round 2, approved</span></div></div>
+    <div class="stage"><canvas id="after" width="638" height="560"></canvas><div class="lab" style="left:22px">Now<span>One blended body</span></div></div>
+  </div>
+</div>
+<div class="w">
+  <h2>Four skaters</h2>
+  <p>A girls' build and a guys' build, different skin, hair and clothes. Standing, gliding, and landing with arms out.</p>
+  <div class="stage"><canvas id="four" width="1292" height="560"></canvas>
+    <div class="lab" style="left:120px">Lia<span>Practice top, leggings</span></div>
+    <div class="lab" style="left:430px">Kai<span>Practice top</span></div>
+    <div class="lab" style="left:740px">Nia<span>A skirt over leggings, gliding</span></div>
+    <div class="lab" style="left:1040px">Dev<span>Landing, from behind</span></div>
+  </div>
+</div>
+<div class="w">
+  <h2>Faces up close</h2>
+  <div class="stage"><canvas id="faces" width="1292" height="380"></canvas></div>
+</div>
+<div style="height:36px"></div>
+<script type="module">
+import * as THREE from "three";
+import { makeSkater, LOOKS, POSES } from "./skater3.js";
+import { skater as oldSkater, pose as oldPose, setDetail } from "./skater.js";
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.95; R.outputColorSpace = THREE.SRGBColorSpace;
+function shot(id, sc, cam) {
+  const c = document.getElementById(id); R.setSize(c.width, c.height, false); cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
+  R.setClearColor(0, 0); R.render(sc, cam); c.getContext("2d").drawImage(R.domElement, 0, 0);
+}
+function scene() {
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight("#f4f8ff", "#8090c8", 2.6));
+  const d = new THREE.DirectionalLight("#fff6ee", 2.6); d.position.set(2, 3, 4); sc.add(d);
+  const rim = new THREE.DirectionalLight("#aac8ff", 1.6); rim.position.set(-3, 2, -3); sc.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.4, 64), new THREE.MeshBasicMaterial({ color: "#9fb6ff", transparent: true, opacity: 0.25 }));
+  floor.rotation.x = -Math.PI / 2; floor.scale.set(1.6, 1, 1); sc.add(floor);
+  return sc;
+}
+const same = { style: "girl", skin: "#f2cdb4", hair: "#3d322d", top: "#bcd6f2", legs: "#2d3b60", skates: "#f7f7f2", blush: "#f19a8c" };
+{ // Before: the approved skater in matching colours
+  const sc = scene(); setDetail(3);
+  const o = oldSkater({ toque: "#5a4a43", jacket: same.top, pants: same.legs, gloves: same.skin, skates: same.skates, skin: same.skin, hair: same.hair });
+  oldPose(o, POSES.stand); o.root.rotation.y = 0.35; sc.add(o.root);
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 40); cam.position.set(0, 1.05, 4.6); cam.lookAt(0, 0.95, 0); shot("before", sc, cam);
+}
+{ const sc = scene(); const g = makeSkater(same, POSES.stand); g.rotation.y = 0.35; sc.add(g);
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 40); cam.position.set(0, 1.05, 4.6); cam.lookAt(0, 0.95, 0); shot("after", sc, cam); }
+{ const sc = scene();
+  const set = [[LOOKS.girl, POSES.stand, -1.85, 0.35], [LOOKS.guy, POSES.stand, -0.62, -0.2], [LOOKS.girl2, POSES.glide, 0.62, 0.5], [LOOKS.guy2, POSES.land, 1.85, 0]];
+  for (const [o, q, x, ry] of set) { const g = makeSkater(o, q); g.position.x = x; g.rotation.y = ry; sc.add(g); }
+  sc.children.filter((m) => m.geometry?.type === "CircleGeometry").forEach((m) => m.scale.set(3.4, 1, 1));
+  const cam = new THREE.PerspectiveCamera(22, 1, 0.1, 40); cam.position.set(0, 1.15, 8.2); cam.lookAt(0, 0.98, 0); shot("four", sc, cam); }
+{ const sc = scene(); sc.children.filter((m) => m.geometry).forEach((m) => sc.remove(m));
+  [LOOKS.girl, LOOKS.guy, LOOKS.girl2, LOOKS.guy2].forEach((o, i) => { const g = makeSkater(o, { ...POSES.stand, head: [0, [-0.2, 0.15, -0.1, 0.25][i]] }); g.position.x = -0.72 + i * 0.48; sc.add(g); });
+  const cam = new THREE.PerspectiveCamera(6.5, 1, 0.1, 40); cam.position.set(0, 1.68, 9); cam.lookAt(0, 1.64, 0); shot("faces", sc, cam); }
+document.title = "done";
+</script>
+</body>
+</html>

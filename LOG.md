@@ -3454,3 +3454,16 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - The podium ceremony: pulled back, with the same lights and crowd, framed wider.
 
 **The agent's note:** a body that smooth is sculpted in a 3-D tool, not stacked from shapes in code. Both code tries (round 2 smoothing, round 3 skin over a skeleton) fell short of it.
+
+## 2026-12-05: drawn, the skater, a fourth try in code
+
+**The owner:** "lets try one more time in code before blender", since model files might slow pages down. (The agent's note, from memory and not checked: a model file for one stylized character is often a few hundred KB, about the size of three.js itself.)
+
+**Built for the drawings:** `design/skater3.js`. The body is one blended surface (soft shapes for the chest, hips, thighs, calves, arms and head that melt together, then traced into a mesh in the pose itself), so there are no joins and bends stay smooth. A big head with a simple drawn face (dark eyes with a glint, brows, blush, a small smile), hair cut to a hairline with a messy bun or short hair, a girls' build and a guys' build. It keeps the approved skater's joints, poses and skates.
+
+**Drawn:** `design/skater-round4.html` and `design/skater-round4.png`: the approved round 2 skater beside the new one in the same clothes and pose; four skaters standing, gliding and landing; and their faces up close.
+
+**Not verified:**
+- Building one skater takes about 2 seconds in a desktop browser (8 seconds for four). That is too slow to build live on a phone each time. The app would need to build each outfit and pose once and keep it, or ship them already traced. Neither has been tried.
+- Up close, the hairline and the neckline edges are slightly rough.
+- The clothing pictures and the wider podium wait until the owner judges the skater.
