@@ -3481,3 +3481,11 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Not verified:** the pieces are drawn in SVG with soft blur and grain, not painted by hand, so they are still simpler than the owner's example. The 3-D dress on the skater is a simple skirt; it doesn't yet have the stones or sheer sleeves of the painted one. Names and numbers are made up; the costume names are our own. Nothing built in the app.
 
 **The owner, on the shop and the podium:** "Approve both." Recorded under Decided. Both are drawings only; nothing is built in the app.
+
+## 2026-12-05: pushed and merged
+
+**The owner:** "Yes, push and merge." Tests: 482 pass, 7 skipped, 0 fail. Pushed `redesign` and fast-forwarded `main` to 60c22f6.
+
+**Verified on https://skate-lodge.vercel.app:** the new `look.js` (Aurora as the default, eight looks) was live about 50 seconds after the push, and the You page has the eight Look choices. In a browser that had visited before, the first visit still showed Frost from the service worker's saved copy; after the worker updated, the next visit showed Aurora with the northern lights over the village. Phones that visited before will do the same: the old look for one visit, then the new one.
+
+**Not verified:** the new looks on an iPhone, and every page in every look.
