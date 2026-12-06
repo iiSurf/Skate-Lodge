@@ -3447,3 +3447,10 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Not verified:** the shoulders still bulge a little where the arms meet the body, and the skater is still built from shapes in code, not sculpted by an artist. Anyone may wear any cut in the drawing; that is the agent's choice, not yet the owner's. Names and numbers are made up. Nothing built in the app.
 
 **The owner, on round 3:** the team goals are great (moved from Suggested to Decided in `ROADMAP.md`). But the new skater is "a big step back", and so are the clothing pictures. The podium ceremony is too flashy or too zoomed in; the owner hasn't decided which. Not adopted: `design/skater2.js` and the locker art stay in `design/` as a record of what was tried. The approved skater (`design/skater.js`) is still the one to build on.
+
+**Answered the same day, from options:**
+- The skater: the owner likes the character in their screen recording (`clips/ScreenRecording_11-25-2026 00-44-00_1.mp4`, a reel from another app teaching a waltz jump). Looked at ten frames: one smooth sculpted body with soft natural curves at the hips and calves, a large head with a simple drawn face (dot eyes, blush, a small nose), a messy bun, a fitted long-sleeved top, leggings and sneakers, and soft shading. That is for the feeling only; ours stays our own character.
+- The clothes: the owner's picture `../resources/detailedLevelUnlocks.PNG` again. Looked again: a single costume painted softly, floating under a warm spotlight, with a sheer, flowing skirt, rhinestones, and gold sparkles and leaves around it, on a dark brown-gold card with serif titles. Again, for the feeling only, and no costumes named after real programs.
+- The podium ceremony: pulled back, with the same lights and crowd, framed wider.
+
+**The agent's note:** a body that smooth is sculpted in a 3-D tool, not stacked from shapes in code. Both code tries (round 2 smoothing, round 3 skin over a skeleton) fell short of it.
