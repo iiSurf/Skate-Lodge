@@ -3391,3 +3391,11 @@ Recorded in `ROADMAP.md`. Still open: what's on the card and whether a sent card
 **Answered the same day:** skaters of 13 to 17 on a club podium. The owner: "Yes, if they switch it on." Recorded under Decided; the switch starts off for everyone. Still open: what's on the player card and whether a sent card can be stopped (Suggested).
 
 **Answered the same day:** the player card rules. The owner: "Yes, use them." Recorded under Decided: username, level, XP, streak, trophies, hours and Jump Lab bests with the skater's own character; never a rink, a time or where the skater is; and a sent card can be stopped. Unlockables, the player card and the podiums now have no open questions. Each needs a drawing before it's built.
+
+## 2026-12-05: asked for, the program planner (a rink to draw on, and a timeline)
+
+**The owner:** MySkate had a rink to draw on and plan a program, and a timeline where each jump or skill happens at its time; Skate Lodge should have both, for short programs, long programs, exhibitions, rhythm dance, free dance and the rest. The owner asked whether the rink shows full screen.
+
+**Checked in MySkate** (`js/screens/compete.js`, `css/compete.css`, its ROADMAP): the rink sits inside the page at the page's width; there's no full-screen view. Its Layout step places marks on the rink and draws the route between them; its Timing step puts each element on a track of the music's length, with a run-through clock. It plays no music and never claims an event's rules.
+
+**Recorded** in `ROADMAP.md` under Decided, and the full-screen question under Open questions with the agent's suggestion. Nothing built.
