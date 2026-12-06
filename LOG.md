@@ -3375,3 +3375,9 @@ Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 includ
 - On an iPhone, and on the Home Screen app.
 - Every page in every theme. Pages with their own fixed colours (Jump Lab, the passport, the celebration) were not looked at in the new themes.
 - Contrast of chips, gold target text and the All sheet's groups on the tinted pages, beyond the pairs listed.
+
+## 2026-12-05: asked for, more trophies, unlockables, a player card and a weekly podium; what MySkate has that Skate Lodge doesn't
+
+**The owner:** three ideas found while researching, with a picture of each (`detailedLevelUnlocks`, `playerCard`, `podium`): many more trophies, more unlockables like the first, a player card to share like MySkate's, and a podium for the week's XP. Recorded in `ROADMAP.md` under Decided, with open questions on who sees the card and the podium. The pictures are outside the workspace, so the agent hasn't opened them; the owner is asked to move them in.
+
+**The owner also asked:** which MySkate features Skate Lodge doesn't have. The agent compared MySkate's README with Skate Lodge's pages and code (not a full read of either). The list went to the owner in chat. Nothing changed in the app.
