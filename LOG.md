@@ -3413,3 +3413,7 @@ Recorded in `ROADMAP.md`. Still open: what's on the card and whether a sent card
 The skating dresses are a flared skirt added to the skater in the drawing only. The QR code is a made-up pattern, not a working code. `.claude/launch.json` has a `design-preview` server, since the 3-D skater can't load from a plain file.
 
 **Not decided:** the owner approves, changes or turns down each part. Nothing built.
+
+**The owner, on the drawing:** the 3-D skater is too blocky, and the clothes to unlock need far more detail, with glow, so a skater wants them. The player card should be a way to add friends and follow their progress any time, not a link that can be stopped, so no list of sent cards. And podiums must not discourage skaters who see others doing better: they should get people using the app and going skating. Chosen from options: all four of several podiums a week, you against your last weeks, finisher medals for everyone who reaches their goal, and a group goal; and a nudge, never a rank, for anyone outside the top three.
+
+**Recorded** in `ROADMAP.md` under Decided, replacing the earlier card and podium lines. The agent's note: Unfriend, Block and Report stay on every friend, as `CLAUDE.md` asks of every avatar. Suggested, for an answer: opening a card sends a friend request the other skater accepts. Next: drawings of the smoother skater with detailed costumes, the card as a way to add friends, and the encouraging podiums.
