@@ -3297,3 +3297,9 @@ Each change has a test that fails without it.
 - The SQL. There is no Postgres here; CI runs `second_look.sql` and the paste-as-one-piece check once the branch is pushed. The owner pastes 0021, then 0022, into the testing project, then the real one.
 - Alert renewal in a real browser: browsers rarely send it.
 - Anything in a browser for these changes, and on an iPhone.
+
+## 2026-12-05: 0021 and 0022 in the testing project
+
+- CI on `redesign` (run 184, `ffc4158`) passed: the Node tests, every migration in a real Postgres with `hunt.sql` and `second_look.sql`, and the readiness check.
+- The owner pasted `0021`, then `0022`, into the testing project (`bxwnpefnmlmvmwglrely`) and ran the readiness check: every row true except "Sign-ups closed", which is false there on purpose. Rows 24 (0021) and 25 (0022) are true.
+- Not yet: the real project, which gets both when `redesign` is merged into `main`. Not tried by hand on the testing site.
