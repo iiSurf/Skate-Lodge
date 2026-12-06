@@ -3467,3 +3467,5 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - Building one skater takes about 2 seconds in a desktop browser (8 seconds for four). That is too slow to build live on a phone each time. The app would need to build each outfit and pose once and keep it, or ship them already traced. Neither has been tried.
 - Up close, the hairline and the neckline edges are slightly rough.
 - The clothing pictures and the wider podium wait until the owner judges the skater.
+
+**The owner, on the fourth try:** "Yes, keep this one." Recorded under Decided. Next: the clothing pictures in the spirit of the owner's spotlit example, and the podium ceremony pulled back, both with this skater.
