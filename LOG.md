@@ -3585,3 +3585,19 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** 489 tests pass (new `tests/cheer.test.js`). In the built-in browser at phone size in the journal look: rating a skill Solid and saving showed "The first one is a celebration. The tenth one is a skill." as a taped note; deleting the session hid it.
 
 **Not verified:** the iPhone simulator. Still not built from the journal drawing: the taped goal card with tick boxes on Home. The third place (a reminder an hour before starred ice) waits on push to an iPhone.
+
+## 2026-12-06: the separate review of the scheduled calendar run, and its fixes
+
+**The review** (a fresh reviewer, given the code, not the agent's conclusions; read only, no network): a stranger can't make the job run or learn anything (the secret is checked in constant time, no secret means nobody gets in, the job has its off switch and ten-minute gap); the Google key travels only in a header and Google's error text never comes back; only id, status, summary and times are asked of Google, only five weeks are kept. The workflow's permissions are none, with no checkout and nothing a stranger can inject.
+
+**Fixed:**
+- Must-fix: the workflow's note said `JOB_SECRET` would reach GitHub through Doppler's sync of the prd config. A synced config goes over whole, so every production key would have become a GitHub secret. Now: a Doppler config of its own (`gh-refresh`) holding only `JOB_SECRET`, synced to GitHub.
+- The secret lives in a `refresh` environment that only `main` may use, so a workflow pushed to another branch can't read it.
+- The public Actions log now shows only whether the job ran and whether each calendar was read. Before, it printed counts, including how many private bookings Bremerton's calendar hid.
+- Bremerton's mixed calendar shows the kind's name ("Public skate", "Freestyle") instead of the event's own title, so a booking like "Lesson - <name>" can never put a person's name on the page.
+- Private, confidential and untitled events are left out of every calendar (`visibility` is now asked for).
+- `/api/refresh` may run 60 seconds, so three calendars of up to four pages each can finish.
+
+**Noted:** GitHub switches off a public repository's scheduled workflows after 60 days with no activity; the schedule also starts only once the workflow is on `main`.
+
+**Verified:** 490 tests pass (new: names never shown from a mixed calendar; private, confidential and untitled events left out).

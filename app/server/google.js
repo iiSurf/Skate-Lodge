@@ -7,12 +7,12 @@
    - At most a few pages, and only the window we show: from yesterday to five weeks ahead. */
 
 import { safeFetch } from "./fetcher.js";
-import { guessKind } from "../public/js/ice.js";
+import { guessKind, kindName } from "../public/js/ice.js";
 import { addDays } from "../public/js/util.js";
 import { isPublicSession, finishRows, DAYS_AHEAD } from "../public/js/schedule.js";
 
 export const CALENDAR_API = "https://www.googleapis.com/calendar/v3/calendars/";
-const FIELDS = "items(id,status,summary,start,end),nextPageToken";
+const FIELDS = "items(id,status,visibility,summary,start,end),nextPageToken";
 
 export function eventsUrl(calendarId, { timeMin, timeMax, zone, pageToken }) {
   if (!/^[a-z0-9._%+-]{1,120}@(group\.calendar\.google\.com|gmail\.com|[a-z0-9.-]+\.[a-z]{2,})$/i.test(calendarId)) throw new Error("Not a calendar ID.");
@@ -60,12 +60,20 @@ export function eventsToRows(items, source, { today, zone }) {
     }
     if (s.date < today || s.date > last) continue;
     const title = String(e.summary || "").trim().slice(0, 200);
+    /* A private or confidential event, or one with no title, is a booking, not a public session: on a single-kind calendar it
+       would otherwise show as that kind (the separate review, 2026-12-06). */
+    if (e.visibility === "private" || e.visibility === "confidential" || !title) {
+      hidden++;
+      continue;
+    }
     const kind = source.kind === "mixed" ? guessKind(title) : source.kind;
     if (!isPublicSession(kind, title, source.kind)) {
       hidden++;
       continue;
     }
-    rows.push({ sourceId: source.id, rinkId: source.rinkId, date: s.date, start: s.time, end: f.time, kind, title });
+    /* A mixed calendar holds bookings with people's names in them ("Lesson - <name>"); only the kind is shown, never the
+       event's own words (the separate review, 2026-12-06). */
+    rows.push({ sourceId: source.id, rinkId: source.rinkId, date: s.date, start: s.time, end: f.time, kind, title: source.kind === "mixed" ? kindName(kind) : title });
   }
   const unique = finishRows(rows);
   return { rows: unique, counts: { events: Array.isArray(items) ? items.length : 0, kept: unique.length, hidden, skipped } };

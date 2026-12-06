@@ -1,6 +1,9 @@
 # Reads the rinks' approved calendars a few times a day by calling the live site's /api/refresh (BUILD.md, Phase final).
 # - The job itself decides what to read: only sources approved AND with their rink's written yes recorded (terms_checked).
-# - JOB_SECRET reaches GitHub through Doppler's sync (prd config), never typed into the repository. Without it this does nothing.
+# - JOB_SECRET reaches GitHub through Doppler's sync from a config of its own (gh-refresh) holding JOB_SECRET and nothing else,
+#   never the prd config: a synced config goes over whole, and GitHub never gets production's keys (SECURITY.md section 8,
+#   the separate review 2026-12-06). It lives in the "refresh" environment, which only main may use, so a workflow pushed to
+#   another branch can't read it. Without it this does nothing.
 # - The secret goes in a header from an environment variable, never in an address or the log. No checkout, no code from the repo,
 #   and the workflow's own token can do nothing.
 # - Times are UTC, at uneven minutes, never at midnight in Seattle (08:00 UTC): about 5:40 am, 11:20 am, 4:50 pm and 9:10 pm.
@@ -16,6 +19,7 @@ permissions: {}
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    environment: refresh
     timeout-minutes: 3
     steps:
       - name: Ask the site to read the calendars
@@ -26,6 +30,7 @@ jobs:
           code=$(curl -sS -o result.json -w '%{http_code}' --max-time 120 -X POST \
             -H "Authorization: Bearer $JOB_SECRET" https://skate-lodge.vercel.app/api/refresh)
           echo "The site answered $code."
-          # Only the counts and short messages the job returns; it never returns a calendar's contents.
-          head -c 2000 result.json; echo
+          # The log is public: only whether it ran and whether each calendar was read, never counts or messages (a count of
+          # what a mixed calendar hid would be a public tally of a rink's private bookings).
+          jq -c '{ran, read: [.results[]? | {source, ok}]}' result.json 2>/dev/null || echo "The answer wasn't readable."
           [ "$code" = "200" ]

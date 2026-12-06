@@ -45,6 +45,20 @@ test("a mixed calendar keeps only public sessions", () => {
   ];
   const { rows } = eventsToRows(items, brem, { today: TODAY, zone: ZONE });
   assert.deepEqual(rows.map((r) => r.kind), ["freestyle", "public"]);
+  assert.ok(rows.every((r) => !/Session/.test(r.title)), "a mixed calendar shows the kind's name, not the event's words");
+});
+
+test("a booking with a name in it never shows, and private or untitled events are left out", () => {
+  const brem = { ...KENT, id: "bremerton-all", rinkId: "bremerton", kind: "mixed" };
+  const mixed = eventsToRows([ev("a", "2026-11-24T13:00:00-08:00", "2026-11-24T14:00:00-08:00", "Lesson - Jane Doe")], brem, { today: TODAY, zone: ZONE });
+  assert.ok(mixed.rows.every((r) => !/Jane|Doe/.test(r.title)));
+  const single = eventsToRows([
+    ev("a", "2026-11-24T13:00:00-08:00", "2026-11-24T14:00:00-08:00", "Rental", { visibility: "private" }),
+    ev("b", "2026-11-24T15:00:00-08:00", "2026-11-24T16:00:00-08:00", "Hold", { visibility: "confidential" }),
+    ev("c", "2026-11-24T17:00:00-08:00", "2026-11-24T18:00:00-08:00", ""),
+  ], KENT, { today: TODAY, zone: ZONE });
+  assert.equal(single.rows.length, 0);
+  assert.equal(single.counts.hidden, 3);
 });
 
 test("pages are followed, the key goes in a header, and only JSON is accepted", async () => {

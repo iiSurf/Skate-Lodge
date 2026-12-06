@@ -5,7 +5,8 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "functions": {
-    "api/push.js": { "maxDuration": 30 }
+    "api/push.js": { "maxDuration": 30 },
+    "api/refresh.js": { "maxDuration": 60 }
   },
   "trailingSlash": false,
   "headers": [
