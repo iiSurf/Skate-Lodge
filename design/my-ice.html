@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sneak peek: my ice, day by day</title>
+<!-- A drawing for the owner's yes (2026-12-06). Not the app: every rink, time and number here is made up. -->
+<link rel="stylesheet" href="../app/public/css/fonts.css">
+<link rel="stylesheet" href="../app/public/css/app.css">
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root { --navy:#13284a; --navy-2:#34507a; --mute:#5c7090; --floor:#f3f7fb; --line:#c6d6e8; --blue:#2f7fe0; --blue-deep:#1b4f94; --blue-soft:#dceafc; --gold-fill:#f4c04e; }
+  body { margin:0; background: #e6edf4; color: var(--navy); font: 400 1rem/1.45 -apple-system, system-ui, sans-serif; }
+  .phone, .phone * { box-sizing: border-box; }
+  .intro { max-width: 1200px; margin: 0 auto; padding: 26px 20px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; }
+  .intro p { margin: 0 0 6px; color: var(--navy-2); font-size: 15px; max-width: 95ch; }
+  .row { max-width: 1200px; margin: 0 auto; padding: 18px 20px 30px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .shot { width: 360px; }
+  .lbl { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; line-height: 1.4; }
+  .phone { width: 360px; height: 780px; border-radius: 40px; background: var(--floor); border: 10px solid #1b2433; overflow: hidden; position: relative; font-size: 16px; }
+  .tp { background: var(--navy); color: #fff; padding: 20px 16px 12px; }
+  .tp small { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #c8d6e6; }
+  .tp h2 { margin: 4px 0 10px; font-size: 22px; color: #fff; }
+  .sg { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.12); border-radius: 12px; padding: 3px; }
+  .sg span { text-align: center; padding: 7px; font-weight: 800; font-size: .92rem; border-radius: 10px; color: #dbe6f2; }
+  .sg .on { background: #fff; color: var(--navy); }
+  .strip { display: flex; gap: 6px; padding: 10px 12px 4px; overflow: hidden; }
+  .d { flex: none; width: 44px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); text-align: center; padding: 6px 0 7px; }
+  .d small { display: block; font-size: .72rem; font-weight: 800; color: var(--mute); letter-spacing: .05em; }
+  .d b { display: block; font-size: 1.15rem; }
+  .d i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin: 2px auto 0; }
+  .d i.no { background: transparent; }
+  .d.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .d.on small { color: #c8d6e6; } .d.on i { background: #fff; }
+  .pad { padding: 8px 12px; display: grid; gap: 9px; }
+  .dh { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 0; }
+  .dh h3 { margin: 0; font-size: 1.1rem; }
+  .dh a { font-size: .9rem; font-weight: 800; color: var(--blue-deep); text-decoration: none; }
+  .ses { background: #fff; border: 1.5px solid var(--line); border-left: 6px solid var(--rk); border-radius: 14px; padding: 9px 11px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+  .ses .t { font-weight: 800; font-size: 1.05rem; }
+  .ses .k { font-size: .78rem; font-weight: 800; border-radius: 99px; padding: 2px 8px; background: var(--blue-soft); color: var(--blue-deep); justify-self: start; }
+  .ses .r { color: var(--navy-2); font-size: .92rem; }
+  .ses .src { grid-column: 1 / -1; font-size: .8rem; color: var(--mute); }
+  .star { font-size: 1.4rem; color: var(--gold-fill); grid-row: 1 / span 2; grid-column: 2; }
+  .star.off { color: var(--line); }
+  .ses.past { opacity: .55; }
+  .now { font-size: .78rem; font-weight: 800; color: #fff; background: var(--coral, #d9534f); border-radius: 99px; padding: 2px 8px; margin-left: 6px; }
+  .rk-k { --rk: #5fd8e6; } .rk-b { --rk: #ffd98a; } .rk-s { --rk: #9fd39a; } .rk-n { --rk: #b9a6ff; }
+  .rinks { display: flex; gap: 8px; overflow: hidden; }
+  .rc { flex: none; width: 132px; background: #fff; border: 1.5px solid var(--line); border-top: 5px solid var(--rk); border-radius: 14px; padding: 8px 10px; }
+  .rc b { display: block; font-size: .95rem; line-height: 1.2; }
+  .rc span { font-size: .78rem; color: var(--mute); }
+  .cal { display: inline-block; font-size: .7rem; font-weight: 800; background: #e3f4e6; color: #1d6b34; border-radius: 6px; padding: 1px 6px; margin-top: 4px; }
+  .sh { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 6px 2px -2px; }
+  .dim { position: absolute; inset: 0; background: rgba(14,35,71,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 14px 18px; display: grid; gap: 9px; align-content: start; overflow: hidden; }
+  .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 2px; }
+  .sheet h3 { margin: 0; font-size: 1.2rem; }
+  .sheet .sub { margin: -4px 0 0; color: var(--mute); font-size: .9rem; }
+  .rr { border: 1.5px solid var(--line); border-left: 6px solid var(--rk); border-radius: 14px; padding: 8px 10px; display: grid; gap: 6px; }
+  .rr .nm { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .c { border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: .86rem; font-weight: 700; background: #fff; }
+  .c.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .c.on::before { content: "✓ "; }
+  .c.no { color: var(--mute); border-style: dashed; }
+  .btn2 { background: var(--navy); color: #fff; font-weight: 800; text-align: center; border-radius: 14px; padding: 12px; }
+  .empty { background: #fff; border: 1.5px dashed var(--line); border-radius: 16px; padding: 16px; text-align: center; display: grid; gap: 8px; }
+  .empty p { margin: 0; color: var(--navy-2); }
+  .tabbar { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 58px; border-radius: 20px; background: #fff; box-shadow: 0 4px 18px rgba(14,35,71,.15); display: flex; justify-content: space-around; align-items: center; font-size: .72rem; font-weight: 800; color: var(--mute); }
+  .tabbar .on { color: var(--blue-deep); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Sneak peek: my ice, day by day</h1>
+  <p>A drawing for your yes, not the app. Every time here is made up. Ice opens on <b>My ice</b>: a strip of days (a dot means you have ice that day), and the ice you chose for the day you tap. <b>All ice</b> is today's whole list, as now. You choose your ice once, per rink and per kind of ice (Freestyle, Public skate, Collegiate…), and change it any time with <b>Choose my ice</b>. Rinks whose calendar we read come first, marked <b>Calendar</b>.</p>
+  <p>Your choices stay on this phone, like your picks of rink sessions do now. The star still picks one session for an alert when it moves.</p>
+</div>
+<div class="row">
+
+<div class="shot"><p class="lbl">1 · Opening Ice</p>
+<div class="phone">
+  <div class="tp"><small>SUNDAY, DEC 6</small><h2>Ice</h2>
+    <div class="sg"><span class="on">My ice</span><span>All ice</span></div></div>
+  <div class="strip">
+    <div class="d on"><small>SUN</small><b>6</b><i></i></div>
+    <div class="d"><small>MON</small><b>7</b><i></i></div>
+    <div class="d"><small>TUE</small><b>8</b><i class="no"></i></div>
+    <div class="d"><small>WED</small><b>9</b><i></i></div>
+    <div class="d"><small>THU</small><b>10</b><i></i></div>
+    <div class="d"><small>FRI</small><b>11</b><i class="no"></i></div>
+    <div class="d"><small>SAT</small><b>12</b><i></i></div>
+  </div>
+  <div class="pad">
+    <div class="dh"><h3>Today</h3><a>Choose my ice</a></div>
+    <div class="ses rk-k past"><span class="t">6:15 – 7:30 am</span><span class="star off">★</span><span class="r">Kent Valley · <span class="k">Freestyle</span></span><span class="src">From the rink's calendar · over</span></div>
+    <div class="ses rk-b"><span class="t">12:30 – 2:00 pm<span class="now">In 40 min</span></span><span class="star">★</span><span class="r">Bremerton · <span class="k">Public skate</span></span><span class="src">From the rink's calendar</span></div>
+    <div class="ses rk-k"><span class="t">3:00 – 4:15 pm</span><span class="star off">★</span><span class="r">Kent Valley · <span class="k">Collegiate</span></span><span class="src">From the rink's calendar</span></div>
+    <div class="ses rk-n"><span class="t">7:45 – 9:00 pm</span><span class="star off">★</span><span class="r">Sno-King Renton · <span class="k">Freestyle</span></span><span class="src">From skaters · 2 confirmed</span></div>
+    <p class="sh">Rinks</p>
+    <div class="rinks">
+      <div class="rc rk-k"><b>Kent Valley</b><span>Kent</span><br><span class="cal">Calendar</span></div>
+      <div class="rc rk-b"><b>Bremerton</b><span>Bremerton</span><br><span class="cal">Calendar</span></div>
+      <div class="rc rk-s"><b>Sprinker</b><span>Parkland</span><br><span class="cal">Calendar</span></div>
+    </div>
+  </div>
+  <div class="tabbar"><span>Home</span><span class="on">Ice</span><span>Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">Today's ice, in time order. Past sessions fade; the next one says how soon. Swipe the rinks row for the rest: the ones with a calendar first, then the rinks where skaters keep the times.</p></div>
+
+<div class="shot"><p class="lbl">2 · Choose my ice</p>
+<div class="phone">
+  <div class="tp"><small>SUNDAY, DEC 6</small><h2>Ice</h2><div class="sg"><span class="on">My ice</span><span>All ice</span></div></div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>Choose my ice</h3>
+    <p class="sub">Tap the kinds of ice you'd go to. Only these show in My ice.</p>
+    <p class="sh">Read from the rink's calendar</p>
+    <div class="rr rk-k"><div class="nm">Kent Valley Ice Centre <span class="cal">Calendar</span></div>
+      <div class="chips"><span class="c on">Freestyle</span><span class="c on">Collegiate</span><span class="c">Public skate</span></div></div>
+    <div class="rr rk-b"><div class="nm">Bremerton Ice Center <span class="cal">Calendar</span></div>
+      <div class="chips"><span class="c on">Public skate</span><span class="c">Freestyle</span><span class="c">Stick and puck</span><span class="c">Learn to skate</span></div></div>
+    <div class="rr rk-s"><div class="nm">Sprinker <span class="cal">Calendar</span></div>
+      <div class="chips"><span class="c">Public skate</span></div></div>
+    <p class="sh">Kept by skaters</p>
+    <div class="rr rk-n"><div class="nm">Sno-King Renton</div>
+      <div class="chips"><span class="c on">Freestyle</span><span class="c">Public skate</span><span class="c">Adult skate</span><span class="c">Collegiate</span></div></div>
+    <div class="btn2">Done · 5 kinds of ice</div>
+  </div>
+</div>
+<p class="caption">One row per rink, one chip per kind of ice that rink has. A rink's chips come from what its calendar (or skaters) actually list, so you never tick something that never happens there.</p></div>
+
+<div class="shot"><p class="lbl">3 · The first time</p>
+<div class="phone">
+  <div class="tp"><small>SUNDAY, DEC 6</small><h2>Ice</h2><div class="sg"><span class="on">My ice</span><span>All ice</span></div></div>
+  <div class="strip">
+    <div class="d on"><small>SUN</small><b>6</b><i class="no"></i></div>
+    <div class="d"><small>MON</small><b>7</b><i class="no"></i></div>
+    <div class="d"><small>TUE</small><b>8</b><i class="no"></i></div>
+    <div class="d"><small>WED</small><b>9</b><i class="no"></i></div>
+    <div class="d"><small>THU</small><b>10</b><i class="no"></i></div>
+    <div class="d"><small>FRI</small><b>11</b><i class="no"></i></div>
+    <div class="d"><small>SAT</small><b>12</b><i class="no"></i></div>
+  </div>
+  <div class="pad">
+    <div class="empty"><p><b>Which ice do you skate?</b></p><p>Choose the rinks and kinds of ice you'd go to, and each day shows just those.</p><div class="btn2">Choose my ice</div><p class="dim2" style="font-size:.88rem;color:var(--mute)">Or see All ice.</p></div>
+    <p class="sh">Rinks with a calendar</p>
+    <div class="rinks">
+      <div class="rc rk-k"><b>Kent Valley</b><span>Kent</span><br><span class="cal">Calendar</span></div>
+      <div class="rc rk-b"><b>Bremerton</b><span>Bremerton</span><br><span class="cal">Calendar</span></div>
+      <div class="rc rk-s"><b>Sprinker</b><span>Parkland</span><br><span class="cal">Calendar</span></div>
+    </div>
+  </div>
+  <div class="tabbar"><span>Home</span><span class="on">Ice</span><span>Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">Before you've chosen, My ice asks once. All ice is always one tap away.</p></div>
+
+</div>
+</body>
+</html>

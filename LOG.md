@@ -3644,3 +3644,11 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Found:** the county's server refused a plain download of the feed (403, a page of HTML, 2026-12-06). It turns programs away whatever they call themselves. The reader won't pretend to be a browser to get past it, so this source fails quietly (its check records the refusal) and Sprinker stays a link until the county lets the reader in. The booking-system links are the pages a visitor sees. They fill themselves from the booking system's data service, which the reader may not ask, and those systems' terms forbid automatic tools. They stay links, and the thank-you email asking for a calendar link still applies.
 
 **Verified:** 491 tests pass. **Not verified:** the feed's contents, and that category 142 holds skating sessions (on the county's page, 173 does).
+
+## 2026-12-06: My ice, drawn
+
+**The owner asked:** rinks with a calendar at the top, easy to reach; and a calendar of the skater's own ice, where they choose which rinks and which kinds of ice (collegiate, freestyle, public skate…) to follow, to see any day's ice at a glance.
+
+**Drawn:** `design/my-ice.html` (picture: `design/my-ice.png`). Ice opens on My ice: a strip of seven days with a dot where you have ice, and that day's chosen ice in time order. All ice is the whole list, as now. Choose my ice is a sheet with one row per rink, rinks read from a calendar first, and a chip for each kind of ice that rink actually has. Choices stay on the phone. A first-time card asks once. A row of rinks, calendar ones first, sits under the day. Collegiate would be a new kind of ice (a migration widens the kinds the database allows).
+
+**Not built yet:** waits for the owner's yes on the drawing.
