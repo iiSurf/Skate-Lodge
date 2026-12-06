@@ -83,11 +83,17 @@
    Purple & Gold for the UW figure skating team, with gold sparkles over the village; Seattle, sea mint and evergreen
    with a mountain behind the village; Night ice, the one dark theme. Text colours checked for 4.5 to 1 or more. */
 :root[data-theme="purplegold"] {
-  --navy: #2a1850; --navy-2: #4b3a70; --mute: #625282; --floor: #f5f1fb; --card: #ffffff; --chip: #ebe3f7;
-  --line: #d3c6ea; --line-soft: #e8e0f4; --blue: #4b2e83; --blue-deep: #3a2266; --blue-soft: #e6dcf5;
-  --solid: #4b2e83; --on-solid: #fff; --shadow: 0 6px 18px rgba(75, 46, 131, 0.12);
-  --gold-fill: #e8c46a; --gold-soft: #f6ecd2;
-  --bar-glass: rgba(75, 46, 131, 0.95); --bar-glass-2: rgba(75, 46, 131, 0.92); --bar-mute: #d2c4ee; --bar-dark: 1;
+  --navy: #2a1850; --navy-2: #4b3a70; --mute: #5e4a86; --floor: #f3ecfb; --card: #fffdf8; --chip: #ece2f8;
+  --line: #d9c7a0; --line-soft: #ead9b0; --blue: #4b2e83; --blue-deep: #3a2266; --blue-soft: #e8ddf7;
+  --solid: #4b2e83; --on-solid: #fff; --shadow: 0 6px 18px rgba(75, 46, 131, 0.14);
+  --gold-fill: #e8c46a; --gold-soft: #f6ecd2; --gold-text: #7a5a10;
+  /* "Even more purple and gold" (the owner, 2026-12-06): a purple band with gold specks, a page from lavender to soft gold,
+     and gold edges on the cards. */
+  --page-bg: linear-gradient(180deg, #efe6fb 0%, #f4ecf6 45%, #f8efd9 100%);
+  --top-band: radial-gradient(circle at 18% 30%, #f2cf6b 0 1.4px, transparent 2px) 0 0 / 46px 38px,
+    radial-gradient(circle at 70% 70%, rgba(242, 207, 107, 0.8) 0 1px, transparent 1.6px) 0 0 / 31px 29px,
+    linear-gradient(120deg, #3b1f6e 0%, #4b2e83 55%, #6a43a8 100%);
+  --bar-glass: rgba(59, 31, 110, 0.95); --bar-glass-2: rgba(59, 31, 110, 0.92); --bar-mute: #d2c4ee; --bar-dark: 1;
   --glass-shadow: rgba(75, 46, 131, 0.32); --scrim: rgba(42, 24, 80, 0.45);
 }
 :root[data-theme="seattle"] {
@@ -106,7 +112,35 @@
   --wait-bg: #3a3218; --wait-ink: #f4d58a;
   --bar-glass: rgba(24, 35, 74, 0.94); --bar-glass-2: rgba(24, 35, 74, 0.9); --bar-mute: #8f9cc8; --bar-dark: 1;
   --glass-shadow: rgba(0, 0, 0, 0.4); --scrim: rgba(0, 0, 0, 0.55);
+  /* A quiet starry sky behind everything (the owner, 2026-12-06), still, so there is nothing to turn off for Reduce Motion. */
+  --page-bg: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.6px) 0 0 / 93px 97px,
+    radial-gradient(circle at 62% 64%, rgba(255, 255, 255, 0.4) 0 0.9px, transparent 1.5px) 0 0 / 131px 127px,
+    radial-gradient(circle at 40% 80%, rgba(180, 156, 255, 0.55) 0 1.2px, transparent 1.9px) 0 0 / 173px 181px,
+    radial-gradient(circle at 85% 30%, rgba(94, 224, 193, 0.5) 0 1.1px, transparent 1.8px) 0 0 / 211px 199px,
+    linear-gradient(180deg, #0d1530 0%, #121a45 60%, #19143f 100%);
 }
+/* ---------- The journal (the owner's favourite, drawn 2026-12-03 in design/journal.html, built 2026-12-06) ----------
+   A school notebook: lined cream paper with a red margin, handwriting for page names, taped-in cards, a sticky note in ink,
+   and faint class notes and doodles behind Home and Practice. The rink screens keep the plain paper and plain type. */
+:root[data-theme="journal"] {
+  --navy: #33291f; --navy-2: #54473a; --mute: #6a5b49; --floor: #fbf6ea; --card: #fffdf8; --chip: #f1e8d3;
+  --line: #ddcfb0; --line-soft: #e9dfc8; --blue: #b93e27; --blue-deep: #8f2f1d; --blue-soft: #f8dccf;
+  --solid: #b93e27; --on-solid: #fff; --shadow: 0 4px 10px rgba(80, 60, 30, 0.12);
+  --hand: "Marker Felt", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+  --page-bg: linear-gradient(90deg, transparent 26px, rgba(214, 90, 80, 0.38) 26px 28px, transparent 28px),
+    repeating-linear-gradient(180deg, transparent 0 27px, #e8dcc2 27px 28px);
+  --bar-glass: rgba(51, 41, 31, 0.96); --bar-glass-2: rgba(51, 41, 31, 0.93); --bar-mute: #d8c9a8; --bar-dark: 1;
+  --glass-shadow: rgba(51, 41, 31, 0.3); --scrim: rgba(51, 41, 31, 0.45);
+}
+:root[data-theme="journal"] body { background: var(--page-bg); background-color: var(--floor); }
+:root[data-theme="journal"] body:is(:has(main.home), :has(#log-date)) {
+  /* Placed below the page name, three times down the page, never behind the words at the top. */
+  background: url("/img/journal-doodles.svg") 0 200px / 400px auto no-repeat, url("/img/journal-doodles.svg") 0 920px / 400px auto no-repeat,
+    url("/img/journal-doodles.svg") 0 1640px / 400px auto no-repeat, var(--page-bg); background-color: var(--floor);
+}
+:root[data-theme="journal"] .top h1 { font-family: var(--hand); font-weight: 400; letter-spacing: 0.01em; }
+:root[data-theme="journal"] .card { border: 1px solid var(--line-soft); }
+
 /* In Night ice the ink is light, so the places that put white words on the ink colour get the page's dark instead. */
 :root[data-theme="nightice"] :is(.chip[aria-pressed="true"], .chip[aria-checked="true"], .seg button[aria-pressed="true"],
   .seg [role="tab"][aria-selected="true"], .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
@@ -128,25 +162,26 @@
 :root[data-theme="nightice"] .result.ok { color: #7fe0a8; }
 :root[data-theme="nightice"] .sk-ok { background: #1d4b3a; color: #9ff0c4; }
 
-:root[data-theme="aurora"] body, :root[data-theme="snowglobe"] body { background: var(--page-bg); background-color: var(--floor); }
+:root:is([data-theme="aurora"], [data-theme="snowglobe"], [data-theme="purplegold"], [data-theme="nightice"]) body { background: var(--page-bg); background-color: var(--floor); }
 /* Safari colours the strip behind the clock with the page's background colour, so with a coloured band that colour is
    the band's own: the strip was pale above the band (simulator test, 2026-12-05). The picture on top still fills the page. */
 :root[data-theme="aurora"] body { background-color: #2f63a8; }
+:root[data-theme="purplegold"] body { background-color: #4b2e83; }
 :root[data-theme="iceberry"] body { background: linear-gradient(var(--floor), var(--floor)); background-color: #0f3b57; }
 
 /* The coloured band behind the top bar: white words on it, and the week switch keeps its own colours. */
-:root[data-theme="aurora"] .top, :root[data-theme="iceberry"] .top { background: var(--top-band); color: #fff; border-radius: 0 0 28px 28px; padding-bottom: 18px; margin-bottom: 4px; }
-:root[data-theme="aurora"] .top :is(.top-eyebrow, .top-sub), :root[data-theme="iceberry"] .top :is(.top-eyebrow, .top-sub) { color: #fff; }
-:root[data-theme="aurora"] .top a:not(.top-btn):not(.you-btn), :root[data-theme="iceberry"] .top a:not(.top-btn):not(.you-btn) { color: #fff; }
-:root[data-theme="aurora"] .top .top-btn, :root[data-theme="iceberry"] .top .top-btn { background: rgba(255, 255, 255, 0.2); color: #fff; }
-:root[data-theme="aurora"] .top .seg, :root[data-theme="iceberry"] .top .seg { color: var(--navy); }
-:root[data-theme="aurora"] .top .range, :root[data-theme="iceberry"] .top .range { color: #fff; }
-:root[data-theme="aurora"] .top-acts .bell-dot, :root[data-theme="iceberry"] .top-acts .bell-dot { box-shadow: 0 0 0 2px #fff; }
+:root[data-theme="aurora"] .top, :root[data-theme="iceberry"] .top, :root[data-theme="purplegold"] .top { background: var(--top-band); color: #fff; border-radius: 0 0 28px 28px; padding-bottom: 18px; margin-bottom: 4px; }
+:root:is([data-theme="aurora"], [data-theme="iceberry"], [data-theme="purplegold"]) .top :is(.top-eyebrow, .top-sub) { color: #fff; }
+:root[data-theme="aurora"] .top a:not(.top-btn):not(.you-btn), :root[data-theme="iceberry"] .top a:not(.top-btn):not(.you-btn), :root[data-theme="purplegold"] .top a:not(.top-btn):not(.you-btn) { color: #fff; }
+:root[data-theme="aurora"] .top .top-btn, :root[data-theme="iceberry"] .top .top-btn, :root[data-theme="purplegold"] .top .top-btn { background: rgba(255, 255, 255, 0.2); color: #fff; }
+:root[data-theme="aurora"] .top .seg, :root[data-theme="iceberry"] .top .seg, :root[data-theme="purplegold"] .top .seg { color: var(--navy); }
+:root[data-theme="aurora"] .top .range, :root[data-theme="iceberry"] .top .range, :root[data-theme="purplegold"] .top .range { color: #fff; }
+:root[data-theme="aurora"] .top-acts .bell-dot, :root[data-theme="iceberry"] .top-acts .bell-dot, :root[data-theme="purplegold"] .top-acts .bell-dot { box-shadow: 0 0 0 2px #fff; }
 
 /* A dark bottom bar: the page you're on in its bright colour, so it reads on the dark glass. */
-:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .tab[aria-current="page"] { color: var(--c1); }
-:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .tab-all.is-on { color: #fff; }
-:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .tab-all.is-on .ic { fill: rgba(255, 255, 255, 0.25); }
+:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="journal"]) .tab[aria-current="page"] { color: var(--c1); }
+:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="journal"]) .tab-all.is-on { color: #fff; }
+:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="journal"]) .tab-all.is-on .ic { fill: rgba(255, 255, 255, 0.25); }
 
 /* ---------- The top bar: the date, the page name, the bell and You ---------- */
 .top { padding: calc(16px + env(safe-area-inset-top)) 16px 4px; }
@@ -341,6 +376,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .look-opt:has(input[value="evergreen"]) .look-sw { --a: #b9520c; --b: #1f6b4d; --f: #eef4ee; }
 .look-opt:has(input[value="bold"]) .look-sw { --a: #2456e6; --b: #ffd84d; --f: #f7f8fb; }
 .look-opt:has(input[value="iceberry"]) .look-sw { --a: #c42f62; --b: #0f3b57; --f: #f2f6f8; }
-.look-opt:has(input[value="purplegold"]) .look-sw { --a: #e8c46a; --b: #4b2e83; --f: linear-gradient(180deg, #f5f1fb, #ebe3f7); }
+.look-opt:has(input[value="purplegold"]) .look-sw { --a: #e8c46a; --b: #4b2e83; --f: linear-gradient(180deg, #e9dcf9, #f6e8c4); }
 .look-opt:has(input[value="seattle"]) .look-sw { --a: #1f9a8a; --b: #0f3836; --f: #eef6f3; }
 .look-opt:has(input[value="nightice"]) .look-sw { --a: #5ee0c1; --b: #b49cff; --f: #0d1530; }
+.look-opt:has(input[value="journal"]) .look-sw { --a: #b93e27; --b: #33291f; --f: repeating-linear-gradient(180deg, #fbf6ea 0 7px, #e8dcc2 7px 8px); }

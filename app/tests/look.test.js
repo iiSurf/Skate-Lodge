@@ -7,9 +7,9 @@ import { pickLook } from "../public/js/account/look.js";
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), "utf8");
 const list = JSON.parse(read("js/look.js").match(/var THEMES = (\[[^\]]+\])/)[1]);
 
-test("Aurora is the default, Frost is gone, and the list has all ten themes", () => {
+test("Aurora is the default, Frost is gone, and the list has all eleven themes", () => {
   assert.match(read("js/look.js"), /var theme = "aurora";/);
-  assert.deepEqual([...list].sort(), ["aurora", "bold", "cabin", "evergreen", "iceberry", "nightice", "purplegold", "seattle", "snowglobe", "sunrise"]);
+  assert.deepEqual([...list].sort(), ["aurora", "bold", "cabin", "evergreen", "iceberry", "journal", "nightice", "purplegold", "seattle", "snowglobe", "sunrise"]);
 });
 
 test("every theme has its colours, its village, a picker tile and a browser-bar colour", () => {

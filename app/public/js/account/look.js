@@ -1,7 +1,7 @@
 /* The Look picker on You (the owner, 2026-12-05). The choice is kept on this phone only, under the same name look.js
    reads before every page is drawn, and the page changes at once. Only a theme from look.js's list is ever stored. */
 const KEY = "skatelodge.look.v1";
-const BAR = { aurora: "#12736e", cabin: "#f8f1e6", sunrise: "#fff3ec", snowglobe: "#eeecfa", evergreen: "#eef4ee", bold: "#f7f8fb", iceberry: "#0f3b57", purplegold: "#f5f1fb", seattle: "#eef6f3", nightice: "#0d1530" };
+const BAR = { aurora: "#12736e", cabin: "#f8f1e6", sunrise: "#fff3ec", snowglobe: "#eeecfa", evergreen: "#eef4ee", bold: "#f7f8fb", iceberry: "#0f3b57", purplegold: "#f5f1fb", seattle: "#eef6f3", nightice: "#0d1530", journal: "#fbf6ea" };
 
 export function pickLook(name, doc = document, store = localStorage) {
   if (!Object.hasOwn(BAR, name)) return false;

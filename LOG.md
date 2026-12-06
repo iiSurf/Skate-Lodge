@@ -3552,3 +3552,22 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** 485 tests pass, 7 skipped (new: Frost gone, ten themes each complete, stars are single buttons). In the built-in browser at phone size: Home in all three new looks; the Look picker with ten choices; tapping the 4th target star and the 3rd rating star lit four and three, and the line under them updated; the kiss and cry stays navy in Night ice. A contrast scan of every page that opens without an account (Ice, Home, Practice, Jump Lab, You, Skill, Privacy) in Night ice found only the made-up-sessions banner, which was fixed.
 
 **Not verified:** Night ice on the pages that need an account (passport stamps, trophies, clubs, friends, profile, coach), which were fixed from their styles but not seen; the new looks on the iPhone simulator; Safari's strip and bars in Night ice.
+
+## 2026-12-06: Kent Valley and Bremerton said yes; Purple & Gold richer; stars over Night ice; the journal look built
+
+**The owner:** Kent Valley Ice Centre and Bremerton Ice Center replied, giving the okay to read their calendars: "Yes you are welcome to use the public link for our public skate calendar (read only)". Purple & Gold should be "even more purple and gold colors", since most themes keep the same white background. Night ice should have "a starry night sky added as a subtle background". The journal look "has disappeared as well", and "We had enough themes, I just do not know where they went."
+
+**What had happened to the journal:** like Purple & Gold, it was drawn (`design/journal.html`, 2026-12-03) and decided, but never built. Still decided and not in the app: pixel game, rink lines, candy pastel and neon night (`design/ten-looks.html`), and the five rink themes. A memory note now says every decided drawing is expected in the app.
+
+**What could a stranger do with this?** The calendar part changes no code path: the job already refuses callers without its secret and reads only approved sources with a recorded yes. The new scheduled workflow sends the secret in a header from an environment variable, checks nothing out, has no permissions, and prints only the job's counts and short messages (never a calendar's contents). It needs its separate review before the reader is called done.
+
+**Changed:**
+- `data/rinks.json` and `supabase/migrations/0023_kent_bremerton_yes.sql`: `kent-public` and `bremerton-all` carry `terms_checked` 2026-12-06 and the rinks' words. `kent-freestyle` stays off until the owner says Kent's yes covers it.
+- `.github/workflows/refresh.yml`: calls `/api/refresh` at about 5:40 am, 11:20 am, 4:50 pm and 9:10 pm Seattle time; does nothing until `JOB_SECRET` is in GitHub.
+- Purple & Gold: a purple band with gold specks behind the top bar (and Safari's strip), a page from lavender to soft gold, cream cards with gold edges, a deeper purple bar.
+- Night ice: a quiet, still starry sky (white, violet and mint specks over deep navy) behind everything.
+- The journal look: lined cream paper with a red margin, handwritten page names (Marker Felt or Bradley Hand, already on iPhones), the village taped in like a photo, Today's note on a pinned yellow sticky note in ink, Your next ice in a dashed box, tilted green and peach doors, a dark brown bar, and faint class notes and doodles (`img/journal-doodles.svg`, our own words) behind Home and Practice, placed below the page name. The Ice page keeps plain paper and plain type. Picker tile "Journal".
+
+**Verified:** 485 tests pass. In the built-in browser at phone size: the journal on Home, Practice and Ice (a class note first collided with Practice's subtitle; the doodles now start below the heading), Purple & Gold and Night ice on Home.
+
+**Not verified:** the scheduled workflow (it hasn't run); any real sessions (no Google key yet; 0023 not applied to either database); the looks on the iPhone simulator; the journal and the new Purple & Gold on pages beyond Home, Practice and Ice.

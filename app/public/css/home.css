@@ -58,6 +58,11 @@
   --v-wall: #3a4486; --v-roof: #1a2353; --v-glow: #ffd66e; --v-ice: #79e5d0; --v-ice2: #b49cff; --v-skater: #0d1530;
   --v-tag: rgba(24, 35, 74, 0.88);
 }
+:root[data-theme="journal"] {
+  --v-sky1: #cfe2f2; --v-sky2: #f3ead6; --v-snow: #fffdf8; --v-snow2: #ece2cc; --v-pine: #5b8a6b; --v-pine2: #a9c4ae;
+  --v-wall: #f6d9a8; --v-roof: #b93e27; --v-glow: #ffd66b; --v-ice: #d6ecf2; --v-ice2: #9cc6d6; --v-skater: #33291f;
+  --v-tag: rgba(255, 253, 248, 0.92);
+}
 .v-aurora, .v-sparkle, .v-mtn { display: none; }
 .v-aurora { fill: none; stroke-linecap: round; }
 :root:is([data-theme="aurora"], [data-theme="nightice"]) .v-aurora { display: inline; }
@@ -130,6 +135,19 @@ main.home { max-width: 560px; gap: 14px; }
 :root[data-theme="seattle"] .hm-door--log { background: #1d5a45; color: #fff; }
 :root[data-theme="seattle"] .hm-door--jump { background: linear-gradient(135deg, #7fe0c8, #3fb0a6); color: #0f3836; }
 :root[data-theme="nightice"] .hm-door--log { background: linear-gradient(135deg, #5ee0c1, #3aa9d8); color: #0d1530; }
+:root[data-theme="journal"] .hm-door--log { background: #cfe5d0; color: #23402b; transform: rotate(-1.2deg); }
+:root[data-theme="journal"] .hm-door--jump { background: #f6d9a8; color: #4a3014; transform: rotate(1.4deg); }
+:root[data-theme="journal"] .hm-door-ic { background: rgba(255, 255, 255, 0.55); }
+/* The journal's Home: the village taped in like a photo, the note of the day on a sticky note in ink, Your next ice in a
+   dashed box (design/journal.html). The tilts are still, so there is nothing to turn off for Reduce Motion. */
+:root[data-theme="journal"] .village { border: 8px solid #fffdf8; border-bottom-width: 12px; border-radius: 6px; transform: rotate(-1deg); overflow: visible; box-shadow: 0 6px 14px rgba(60, 40, 20, 0.18); }
+:root[data-theme="journal"] .village svg { border-radius: 2px; }
+:root[data-theme="journal"] .village::before { content: ""; position: absolute; z-index: 2; top: -16px; left: 50%; width: 84px; height: 24px; margin-left: -42px; background: rgba(240, 160, 160, 0.72); transform: rotate(-4deg); }
+:root[data-theme="journal"] .hm-note { position: relative; background: #fff4a8; border: 0; border-radius: 2px; transform: rotate(0.8deg); box-shadow: 0 8px 14px rgba(80, 60, 10, 0.16); padding-top: 18px; }
+:root[data-theme="journal"] .hm-note::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #c9452d; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
+:root[data-theme="journal"] .hm-note figcaption { color: #6a5418; }
+:root[data-theme="journal"] .hm-note blockquote { font-family: var(--hand); font-weight: 400; font-size: 1.25rem; color: #24357a; }
+:root[data-theme="journal"] .hm-next { border: 2px dashed #c9b994; border-radius: 12px; transform: rotate(-0.5deg); box-shadow: none; }
 :root[data-theme="nightice"] .hm-door--jump { background: linear-gradient(135deg, #b49cff, #7c6cf0); color: #0d1530; }
 :root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
 :root[data-theme="bold"] .hm-door-ic { background: rgba(255, 255, 255, 0.45); }

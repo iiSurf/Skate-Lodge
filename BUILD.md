@@ -171,6 +171,7 @@ Added 2026-11-28 by the owner: a place for features that are wanted but can't be
 
 ### Rink calendars read automatically (Kent Valley and Bremerton)
 
+- **Update 2026-12-06:** Kent Valley and Bremerton said yes in writing; both are recorded (migration 0023, Kent's freestyle calendar still to confirm), and `.github/workflows/refresh.yml` calls the job four times a day once `JOB_SECRET` reaches GitHub. Left: the Google key, Doppler's sync of `JOB_SECRET` to GitHub, applying 0023, and the first runs.
 - **Waits for:** each rink's written yes. Google's API terms (section 5e) let only the calendar's owner, the rink, permit keeping and showing its content. The owner emailed both rinks; neither had answered by 11-28. Until a rink says yes, it stays a link to its own page.
 - **Already built, and switched off:** the safe fetcher; the reader for Google's Calendar API (`server/google.js`) and for calendar files; Bremerton's mixed calendar sorted; the job's address `/api/refresh`, which refuses any caller without `JOB_SECRET` and has its own off switch; the tables, `replace_source_sessions` (nothing kept once it has ended) and `forget_source`. `JOB_SECRET` is already in Doppler (`stg` and `prd`).
 - **Left to do when it's unpaused:**

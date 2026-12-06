@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="720" viewBox="0 0 400 720">
+  <!-- The journal look's faint class notes and doodles (design/journal.html, approved 2026-12-03). Our own words and marks.
+       Shown behind Home and Practice only; the rink screens stay plain. -->
+  <g fill="none" stroke="#8a98c2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <path d="M352 40 l6 14 15 1 -11 10 4 15 -14 -8 -13 8 3 -15 -11 -10 15 -1z"/>
+    <path d="M44 300 c-8 -10 -22 -2 -14 10 l14 14 14 -14 c8 -12 -6 -20 -14 -10z"/>
+    <path d="M300 420 c10 -18 22 18 32 0 s22 18 32 0"/>
+    <path d="M60 600 l5 12 13 1 -10 8 3 13 -11 -7 -11 7 3 -13 -10 -8 13 -1z"/>
+    <circle cx="330" cy="610" r="9"/><path d="M330 601 v-6 M339 610 h6 M330 619 v6 M321 610 h-6"/>
+    <path d="M250 190 q20 -14 40 0 t40 0"/>
+    <path d="M40 120 h50 l6 -10 m-6 10 l6 10"/>
+  </g>
+  <g fill="#8a98c2" opacity="0.6" font-family="'Bradley Hand', 'Marker Felt', 'Chalkboard SE', cursive" font-size="17">
+    <text x="36" y="66" transform="rotate(-4 36 66)">arms in = spin faster</text>
+    <text x="220" y="140" transform="rotate(3 220 140)">knees bent!!</text>
+    <text x="70" y="240" transform="rotate(-2 70 240)">look up, not down</text>
+    <text x="210" y="350" transform="rotate(-3 210 350)">3-turn: check the shoulders</text>
+    <text x="40" y="470" transform="rotate(2 40 470)">breathe out on take-off</text>
+    <text x="200" y="560" transform="rotate(-2 200 560)">knees bent!!</text>
+    <text x="110" y="680" transform="rotate(3 110 680)">deep edges = more speed</text>
+  </g>
+</svg>
