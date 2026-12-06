@@ -3571,3 +3571,7 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** 485 tests pass. In the built-in browser at phone size: the journal on Home, Practice and Ice (a class note first collided with Practice's subtitle; the doodles now start below the heading), Purple & Gold and Night ice on Home.
 
 **Not verified:** the scheduled workflow (it hasn't run); any real sessions (no Google key yet; 0023 not applied to either database); the looks on the iPhone simulator; the journal and the new Purple & Gold on pages beyond Home, Practice and Ice.
+
+## 2026-12-06: Kent's freestyle calendar included
+
+**The owner:** "Yes, include freestyle", meaning Kent Valley's yes covers its freestyle calendar as well as public skating. `kent-freestyle` now carries `terms_checked` 2026-12-06 in `data/rinks.json` and in migration 0023 (not yet applied anywhere, so it was edited in place). ROADMAP and BUILD updated. All three calendars are now recorded as allowed; sessions still wait for the Google key, `JOB_SECRET` in GitHub, and 0023 applied.

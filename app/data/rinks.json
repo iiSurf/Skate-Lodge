@@ -190,8 +190,8 @@
       "label": "Kent Valley's freestyle calendar",
       "url": "https://www.googleapis.com/calendar/v3/calendars/46olt2gkbpsi5sht4l6fcot9bk%40group.calendar.google.com/events",
       "approved": true,
-      "termsChecked": null,
-      "termsNote": "Read through Google's Calendar API (the owner's choice, 2026-11-22), not the public calendar address, which Google's robots file disallows. Switched on once Google's API terms are read and a key exists.",
+      "termsChecked": "2026-12-06",
+      "termsNote": "Kent Valley Ice Centre said yes in writing (2026-12-06, to the owner): \"Yes you are welcome to use the public link for our public skate calendar (read only)\". The owner confirmed the same day that Kent's yes covers its freestyle calendar too. Read through Google's Calendar API (the owner's choice, 2026-11-22), not the public calendar address, which Google's robots file disallows. The rink's site has no terms page (read 2026-11-22).",
       "via": "google",
       "calendarId": "46olt2gkbpsi5sht4l6fcot9bk@group.calendar.google.com"
     },
