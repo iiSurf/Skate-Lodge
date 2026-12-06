@@ -3445,3 +3445,5 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - Team goals: the relay, everyone in, the skill quilt; and a month's ice sculpture with buddy days.
 
 **Not verified:** the shoulders still bulge a little where the arms meet the body, and the skater is still built from shapes in code, not sculpted by an artist. Anyone may wear any cut in the drawing; that is the agent's choice, not yet the owner's. Names and numbers are made up. Nothing built in the app.
+
+**The owner, on round 3:** the team goals are great (moved from Suggested to Decided in `ROADMAP.md`). But the new skater is "a big step back", and so are the clothing pictures. The podium ceremony is too flashy or too zoomed in; the owner hasn't decided which. Not adopted: `design/skater2.js` and the locker art stay in `design/` as a record of what was tried. The approved skater (`design/skater.js`) is still the one to build on.
