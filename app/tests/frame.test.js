@@ -88,7 +88,7 @@ test("every page with the new top bar loads the look first, and the frame", () =
 test("the look only ever sets a theme from its own list", () => {
   const js = readFileSync(new URL("js/look.js", PUBLIC), "utf8");
   assert.match(js, /THEMES\.indexOf\(saved\) !== -1/);
-  assert.match(js, /var theme = "frost"/);
+  assert.match(js, /var theme = "aurora"/);
   assert.doesNotMatch(js, /innerHTML|eval|import/);
 });
 

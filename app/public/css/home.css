@@ -11,6 +11,39 @@
   --v-wall: #a8643a; --v-roof: #6b3a26; --v-glow: #ffcf6b; --v-ice: #d9eef5; --v-ice2: #a9d2df; --v-skater: #3a2a20;
   --v-tag: rgba(255, 250, 243, 0.82);
 }
+/* The six themes of 2026-12-05 (design/default-themes.html). Aurora, the default, adds northern lights over the village. */
+:root[data-theme="aurora"] {
+  --v-sky1: #123a5c; --v-sky2: #5b4bb0; --v-snow: #eef6fb; --v-snow2: #d9e4f2; --v-pine: #2f6f86; --v-pine2: #6b8fb5;
+  --v-wall: #f3e6cf; --v-roof: #2c2f5c; --v-glow: #ffd66b; --v-ice: #bdf0e6; --v-ice2: #6fd3c2; --v-skater: #1d2342;
+  --v-tag: rgba(255, 255, 255, 0.88);
+}
+:root[data-theme="sunrise"] {
+  --v-sky1: #fbb48a; --v-sky2: #f7d6a8; --v-snow: #fff7f0; --v-snow2: #f6e2d6; --v-pine: #7a3d5e; --v-pine2: #c98a9a;
+  --v-wall: #fff1df; --v-roof: #5a2a52; --v-glow: #ffcf5a; --v-ice: #ffd9c6; --v-ice2: #f3a98a; --v-skater: #3b1f3f;
+  --v-tag: rgba(255, 250, 246, 0.88);
+}
+:root[data-theme="snowglobe"] {
+  --v-sky1: #a9a6ef; --v-sky2: #f2c9e4; --v-snow: #fbfaff; --v-snow2: #e7e4f7; --v-pine: #6c66c4; --v-pine2: #b0abe6;
+  --v-wall: #fff6ea; --v-roof: #3c3a85; --v-glow: #ffd66b; --v-ice: #d6e4ff; --v-ice2: #a7bdf4; --v-skater: #22204a;
+  --v-tag: rgba(255, 255, 255, 0.88);
+}
+:root[data-theme="evergreen"] {
+  --v-sky1: #bfe2d3; --v-sky2: #eef7ef; --v-snow: #f8fbf8; --v-snow2: #dfeadf; --v-pine: #2f6b52; --v-pine2: #7fae95;
+  --v-wall: #f4e5cf; --v-roof: #173a2c; --v-glow: #ffc457; --v-ice: #c4ece2; --v-ice2: #86cdbb; --v-skater: #173a2c;
+  --v-tag: rgba(255, 255, 255, 0.88);
+}
+:root[data-theme="bold"] {
+  --v-sky1: #6f9bff; --v-sky2: #c9dbff; --v-snow: #ffffff; --v-snow2: #e3ebff; --v-pine: #2456e6; --v-pine2: #8fb0ff;
+  --v-wall: #fff3d6; --v-roof: #111c33; --v-glow: #ffd84d; --v-ice: #bff2e2; --v-ice2: #6fd8b8; --v-skater: #111c33;
+  --v-tag: rgba(255, 255, 255, 0.9);
+}
+:root[data-theme="iceberry"] {
+  --v-sky1: #0c2f47; --v-sky2: #2a7d93; --v-snow: #eaf4f8; --v-snow2: #cfe2ea; --v-pine: #0f3b57; --v-pine2: #4f8aa0;
+  --v-wall: #f6e8d4; --v-roof: #c42f62; --v-glow: #ffd66b; --v-ice: #a9e0ec; --v-ice2: #5fbcd2; --v-skater: #15303f;
+  --v-tag: rgba(255, 255, 255, 0.88);
+}
+.v-aurora { display: none; fill: none; stroke-linecap: round; }
+:root[data-theme="aurora"] .v-aurora { display: inline; }
 
 main.home { max-width: 560px; gap: 14px; }
 
@@ -55,6 +88,28 @@ main.home { max-width: 560px; gap: 14px; }
 :root[data-theme="cabin"] .hm-door--log { background: #2e5d48; color: #fff; }
 :root[data-theme="cabin"] .hm-door--jump { background: #e9b04a; color: #3a2a20; }
 :root[data-theme="cabin"] .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
+/* Strong doors in the six themes: the door's own colour, and its words checked for contrast on it. */
+:root[data-theme="aurora"] .hm-door--log { background: #13807a; color: #fff; }
+:root[data-theme="aurora"] .hm-door--jump { background: #6544b8; color: #fff; }
+:root[data-theme="sunrise"] .hm-door--log { background: #3b1f3f; color: #fff; }
+:root[data-theme="sunrise"] .hm-door--jump { background: #f2a23a; color: #3b1f3f; }
+:root[data-theme="snowglobe"] .hm-door--log { background: #5050c8; color: #fff; }
+:root[data-theme="snowglobe"] .hm-door--jump { background: #c94478; color: #fff; }
+:root[data-theme="evergreen"] .hm-door--log { background: #1f6b4d; color: #fff; }
+:root[data-theme="evergreen"] .hm-door--jump { background: #b9520c; color: #fff; }
+:root[data-theme="bold"] .hm-door--log { background: #2ec4a0; color: #06302a; }
+:root[data-theme="bold"] .hm-door--jump { background: #ff7a66; color: #3a0d06; }
+:root[data-theme="iceberry"] .hm-door--log { background: #0f3b57; color: #fff; }
+:root[data-theme="iceberry"] .hm-door--jump { background: #c42f62; color: #fff; }
+:root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
+:root[data-theme="bold"] .hm-door-ic { background: rgba(255, 255, 255, 0.45); }
+/* Bold blocks: your next ice in cobalt, the counts in sunshine. */
+:root[data-theme="bold"] .hm-next { background: #2456e6; border-color: #2456e6; color: #fff; }
+:root[data-theme="bold"] .hm-next :is(.hm-eyebrow, .hm-what) { color: #dfe8ff; }
+:root[data-theme="bold"] .hm-next a:not(.btn) { color: #fff; }
+:root[data-theme="bold"] .hm-next .btn { background: #fff; color: #1a3fb0; }
+:root[data-theme="bold"] .hm-count { background: #ffd84d; border-color: #ffd84d; }
+:root[data-theme="bold"] .hm-count span { color: #111c33; }
 
 /* Three small counts. */
 .hm-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

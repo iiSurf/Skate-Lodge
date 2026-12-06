@@ -25,6 +25,7 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/account.js"></script>
   <script type="module" src="/js/account/coaches.js"></script>
+  <script type="module" src="/js/account/look.js"></script>
 </head>
 <body>
   <header class="top">
@@ -237,6 +238,21 @@
           <p class="note" id="delete-msg" aria-live="polite"></p>
         </div>
       </details>
+    </section>
+    <!-- The look: a colour theme for this phone, no account needed (the owner, 2026-12-05). -->
+    <section class="card stack" id="look">
+      <h2>Look</h2>
+      <fieldset class="look-grid">
+        <legend class="note">The colours of the whole app, on this phone. Aurora is the default.</legend>
+        <label class="look-opt"><input type="radio" name="look" value="aurora"><span class="look-sw" aria-hidden="true"></span><span>Aurora</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="frost"><span class="look-sw" aria-hidden="true"></span><span>Frost</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="cabin"><span class="look-sw" aria-hidden="true"></span><span>Cabin</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="sunrise"><span class="look-sw" aria-hidden="true"></span><span>Sunrise</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="snowglobe"><span class="look-sw" aria-hidden="true"></span><span>Snow globe</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="evergreen"><span class="look-sw" aria-hidden="true"></span><span>Evergreen</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="bold"><span class="look-sw" aria-hidden="true"></span><span>Bold blocks</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="iceberry"><span class="look-sw" aria-hidden="true"></span><span>Ice &amp; berry</span></label>
+      </fieldset>
     </section>
   </main>
 

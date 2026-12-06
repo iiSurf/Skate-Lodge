@@ -28,6 +28,73 @@
 :root { --wait-bg: #fbf0d6; --wait-ink: #845600; }
 :root[data-theme="cabin"] { --wait-bg: #f7e6c6; --wait-ink: #744b00; }
 
+/* ---------- Six more themes (the owner, 2026-12-05, design/default-themes.html), Aurora the default ----------
+   Frost was "too plain or empty", so each of these has more colour: a tinted page, and for Aurora and Ice & berry a
+   coloured band behind the top bar. Every text colour here was checked for contrast (4.5 to 1 or more) on the
+   backgrounds it sits on. --page-bg is the page behind everything; --top-band, when set, colours the top bar. */
+:root[data-theme="aurora"] {
+  --navy: #1d2342; --navy-2: #3a4266; --mute: #4f5878; --floor: #eaf1f6; --card: #ffffff; --chip: #e4ecf3;
+  --line: #cdd8e4; --line-soft: #e5ebf2; --blue: #13807a; --blue-deep: #0e6560; --blue-soft: #d6f0ec;
+  --solid: #13807a; --on-solid: #fff; --shadow: 0 6px 18px rgba(40, 50, 110, 0.1);
+  --page-bg: linear-gradient(180deg, #e6f5f2 0%, #efeafb 100%);
+  --top-band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%);
+  --bar-glass: rgba(29, 35, 66, 0.94); --bar-glass-2: rgba(29, 35, 66, 0.9); --bar-mute: #b4bbd8; --bar-dark: 1;
+  --glass-shadow: rgba(29, 35, 66, 0.3); --scrim: rgba(29, 35, 66, 0.45);
+}
+:root[data-theme="sunrise"] {
+  --navy: #3b1f3f; --navy-2: #5a3a5c; --mute: #74546a; --floor: #fff3ec; --card: #ffffff; --chip: #fbe3d8;
+  --line: #efcfc2; --line-soft: #f6e4dc; --blue: #c43f2a; --blue-deep: #a3321f; --blue-soft: #fde0d6;
+  --solid: #c43f2a; --on-solid: #fff; --shadow: 0 6px 16px rgba(120, 50, 40, 0.1);
+  --bar-glass: rgba(255, 250, 246, 0.72); --bar-glass-2: rgba(255, 244, 236, 0.5); --bar-mute: #7f5f74;
+  --glass-shadow: rgba(120, 50, 40, 0.2); --scrim: rgba(59, 31, 63, 0.45);
+}
+:root[data-theme="snowglobe"] {
+  --navy: #22204a; --navy-2: #3f3d70; --mute: #5a5884; --floor: #eeecfa; --card: #ffffff; --chip: #e6e4f8;
+  --line: #d3d0ee; --line-soft: #e8e6f6; --blue: #5050c8; --blue-deep: #3a3aa6; --blue-soft: #e2e1fb;
+  --solid: #5050c8; --on-solid: #fff; --shadow: 0 6px 16px rgba(60, 50, 140, 0.12);
+  --page-bg: radial-gradient(circle at 20% 30%, #fff 0 1.6px, transparent 2.2px) 0 0 / 34px 34px,
+    radial-gradient(circle at 70% 75%, #fff 0 1.2px, transparent 1.8px) 0 0 / 26px 26px, linear-gradient(180deg, #ecebfb, #f6effa);
+  --bar-glass: rgba(255, 255, 255, 0.74); --bar-glass-2: rgba(255, 255, 255, 0.52); --bar-mute: #5a5884;
+  --glass-shadow: rgba(60, 50, 140, 0.22); --scrim: rgba(34, 32, 74, 0.45);
+}
+:root[data-theme="evergreen"] {
+  --navy: #173a2c; --navy-2: #2f5444; --mute: #4a665a; --floor: #eef4ee; --card: #ffffff; --chip: #dfeae1;
+  --line: #c9dacd; --line-soft: #e3ece4; --blue: #b9520c; --blue-deep: #8f3f0a; --blue-soft: #fde3cf;
+  --solid: #b9520c; --on-solid: #fff; --shadow: 0 6px 16px rgba(30, 70, 50, 0.1);
+  --bar-glass: rgba(16, 43, 31, 0.95); --bar-glass-2: rgba(16, 43, 31, 0.92); --bar-mute: #a8c6b6; --bar-dark: 1;
+  --glass-shadow: rgba(16, 43, 31, 0.3); --scrim: rgba(23, 58, 44, 0.45);
+}
+:root[data-theme="bold"] {
+  --navy: #111c33; --navy-2: #2c3854; --mute: #535d72; --floor: #f7f8fb; --card: #ffffff; --chip: #eceff5;
+  --line: #d5dae4; --line-soft: #eceff5; --blue: #2456e6; --blue-deep: #1a3fb0; --blue-soft: #dbe5ff;
+  --solid: #2456e6; --on-solid: #fff; --shadow: 0 4px 12px rgba(17, 28, 51, 0.08);
+  --bar-glass: rgba(17, 28, 51, 0.95); --bar-glass-2: rgba(17, 28, 51, 0.92); --bar-mute: #9aa6c0; --bar-dark: 1;
+  --glass-shadow: rgba(17, 28, 51, 0.3); --scrim: rgba(17, 28, 51, 0.45);
+}
+:root[data-theme="iceberry"] {
+  --navy: #15303f; --navy-2: #2f4c5c; --mute: #4d6577; --floor: #f2f6f8; --card: #ffffff; --chip: #e3edf1;
+  --line: #cddbe2; --line-soft: #e6eef2; --blue: #c42f62; --blue-deep: #9c234c; --blue-soft: #f8dbe5;
+  --solid: #c42f62; --on-solid: #fff; --shadow: 0 8px 18px rgba(15, 59, 87, 0.12);
+  --top-band: linear-gradient(180deg, #0f3b57, #155a73);
+  --bar-glass: rgba(255, 255, 255, 0.8); --bar-glass-2: rgba(255, 255, 255, 0.6); --bar-mute: #4d6577;
+  --glass-shadow: rgba(15, 59, 87, 0.22); --scrim: rgba(15, 59, 87, 0.45);
+}
+:root[data-theme="aurora"] body, :root[data-theme="snowglobe"] body { background: var(--page-bg); background-color: var(--floor); }
+
+/* The coloured band behind the top bar: white words on it, and the week switch keeps its own colours. */
+:root[data-theme="aurora"] .top, :root[data-theme="iceberry"] .top { background: var(--top-band); color: #fff; border-radius: 0 0 28px 28px; padding-bottom: 18px; margin-bottom: 4px; }
+:root[data-theme="aurora"] .top :is(.top-eyebrow, .top-sub), :root[data-theme="iceberry"] .top :is(.top-eyebrow, .top-sub) { color: #fff; }
+:root[data-theme="aurora"] .top a:not(.top-btn):not(.you-btn), :root[data-theme="iceberry"] .top a:not(.top-btn):not(.you-btn) { color: #fff; }
+:root[data-theme="aurora"] .top .top-btn, :root[data-theme="iceberry"] .top .top-btn { background: rgba(255, 255, 255, 0.2); color: #fff; }
+:root[data-theme="aurora"] .top .seg, :root[data-theme="iceberry"] .top .seg { color: var(--navy); }
+:root[data-theme="aurora"] .top .range, :root[data-theme="iceberry"] .top .range { color: #fff; }
+:root[data-theme="aurora"] .top-acts .bell-dot, :root[data-theme="iceberry"] .top-acts .bell-dot { box-shadow: 0 0 0 2px #fff; }
+
+/* A dark bottom bar: the page you're on in its bright colour, so it reads on the dark glass. */
+:root[data-theme="aurora"] .tab[aria-current="page"], :root[data-theme="evergreen"] .tab[aria-current="page"], :root[data-theme="bold"] .tab[aria-current="page"] { color: var(--c1); }
+:root[data-theme="aurora"] .tab-all.is-on, :root[data-theme="evergreen"] .tab-all.is-on, :root[data-theme="bold"] .tab-all.is-on { color: #fff; }
+:root[data-theme="aurora"] .tab-all.is-on .ic, :root[data-theme="evergreen"] .tab-all.is-on .ic, :root[data-theme="bold"] .tab-all.is-on .ic { fill: rgba(255, 255, 255, 0.25); }
+
 /* ---------- The top bar: the date, the page name, the bell and You ---------- */
 .top { padding: calc(16px + env(safe-area-inset-top)) 16px 4px; }
 .top-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -204,3 +271,21 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
   dialog.all-sheet { margin: auto; }
   .all-in { border-radius: 30px; }
 }
+
+/* ---------- The Look picker on You: one tile per theme, a swatch of its page, accent and partner colour ---------- */
+.look-grid { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.look-grid legend { padding: 0; margin-bottom: 10px; }
+.look-opt { position: relative; display: grid; justify-items: center; gap: 6px; padding: 10px 6px; border-radius: 16px; background: var(--chip); font-weight: 700; font-size: 0.9rem; text-align: center; cursor: pointer; }
+.look-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.look-opt:has(input:checked) { background: var(--blue-soft); box-shadow: inset 0 0 0 3px var(--blue); }
+.look-opt:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.look-sw { width: 64px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(var(--a), var(--a)) 8px 9px / 26px 8px no-repeat, linear-gradient(var(--b), var(--b)) 8px 25px / 48px 8px no-repeat, var(--f); }
+.look-opt:has(input[value="aurora"]) .look-sw { --a: #13807a; --b: #6544b8; --f: linear-gradient(180deg, #e6f5f2, #efeafb); }
+.look-opt:has(input[value="frost"]) .look-sw { --a: #2f7fe0; --b: #c6d6e8; --f: #f3f7fb; }
+.look-opt:has(input[value="cabin"]) .look-sw { --a: #c2473a; --b: #2e5d48; --f: #f8f1e6; }
+.look-opt:has(input[value="sunrise"]) .look-sw { --a: #c43f2a; --b: #f2a23a; --f: #fff3ec; }
+.look-opt:has(input[value="snowglobe"]) .look-sw { --a: #5050c8; --b: #c94478; --f: #eeecfa; }
+.look-opt:has(input[value="evergreen"]) .look-sw { --a: #b9520c; --b: #1f6b4d; --f: #eef4ee; }
+.look-opt:has(input[value="bold"]) .look-sw { --a: #2456e6; --b: #ffd84d; --f: #f7f8fb; }
+.look-opt:has(input[value="iceberry"]) .look-sw { --a: #c42f62; --b: #0f3b57; --f: #f2f6f8; }

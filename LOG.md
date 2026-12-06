@@ -3353,3 +3353,25 @@ Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 includ
 **Drawn:** `design/default-themes.html` and its picture `design/default-themes.png`. Six themes, each on Home and Practice with today's layout, so only the theme changes: 1 Aurora (mint-to-lilac page, a northern-lights band on top, teal and violet), 2 Sunrise (peach page, plum ink, coral and gold), 3 Snow globe (lavender page with snowflakes behind, periwinkle and pink), 4 Evergreen (sage page, pine green, tangerine), 5 Bold blocks (white page, each part its own strong colour: cobalt, mint, coral, sunshine), 6 Ice & berry (a deep teal header the cards rise over, berry pink). Frost, Cabin and Night ice would stay as choices. Names and numbers are made up.
 
 **Not decided:** the owner picks one, a mix, or none. The ten layouts (`design/layouts.html`) wait: the owner may judge them again in the new theme. Contrast of text on the coloured blocks is not checked yet; it gets checked before any theme is built.
+
+## 2026-12-05: built, six new themes and the Look picker; Aurora is the default
+
+**The owner:** "I like them all, can we add all of them and make aurora the defualt?" Recorded in `ROADMAP.md` under Decided.
+
+**What a stranger could do with this:** nothing new. The theme is a name kept on the phone (`skatelodge.look.v1`, as before); nothing is sent anywhere, and only a name from the list is ever stored or used, so a made-up value does nothing.
+
+**Built:**
+- Six themes in `css/frame.css` (colours, the page behind, the bottom bar) and `css/home.css` (the village and the two doors): Aurora, Sunrise, Snow globe, Evergreen, Bold blocks, and Ice & berry. Aurora and Ice & berry put a coloured band behind the top bar, with white words on it. Aurora's village has northern lights. Bold blocks makes your next ice cobalt and the counts yellow. Aurora, Evergreen and Bold blocks have a dark bottom bar, where the page you're on shows in its bright colour.
+- `js/look.js`: eight themes, Aurora the default (Frost before), and the browser's own bar colour follows the theme.
+- A Look section on You (`account.html`, `js/account/look.js`): eight tiles, each with a swatch. A tap changes the page at once and is kept on this phone. It works without an account. No inline styles, as the site's rules block them.
+- Every text colour in the new themes was checked for contrast, 4.5 to 1 or more, on what it sits on. Three were below and were changed before building: softer words on Aurora's band (now white), and the Ice tab on Evergreen's bar (the bar is darker).
+- Night ice is drawn but still not built, as before.
+
+**Verified:**
+- `npm test`: 482 pass, 0 fail. New `tests/look.test.js` checks: Aurora is the default; every theme has its colours, village, tile and bar colour; the picker refuses unknown names; the You page has no inline style. `npm run sw` run.
+- In the local browser at phone size: Home in Aurora (default, with nothing stored), Bold blocks and Snow globe; Ice in Aurora and Ice & berry (the week dates were too dim on the band, fixed); Practice in Evergreen; the picker on You switching to Sunrise at once, stored, with the browser bar colour changed; the All sheet over Aurora. No console errors.
+
+**Not verified:**
+- On an iPhone, and on the Home Screen app.
+- Every page in every theme. Pages with their own fixed colours (Jump Lab, the passport, the celebration) were not looked at in the new themes.
+- Contrast of chips, gold target text and the All sheet's groups on the tinted pages, beyond the pairs listed.

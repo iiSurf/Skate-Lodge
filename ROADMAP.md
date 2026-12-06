@@ -351,6 +351,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - `design/icons-2.html`: the icons.
 
   The default icon is still to choose. The default theme is the chosen redesign's own look (the owner, 2026-12-03: "the one we chose just before is the default"); the agent reads that as Frost, which every screen was drawn in first.
+- [ ] A new default theme, and six new themes (the owner, 2026-12-05: "I like them all, can we add all of them and make aurora the defualt?", after saying Frost is "too plain or empty"). From `design/default-themes.html`: Aurora (the new default), Sunrise, Snow globe, Evergreen, Bold blocks, and Ice & berry. Frost and Cabin stay as choices. A skater picks one on the You page; it's kept on the phone only.
 - [ ] Five more themes a skater can choose, from `design/ten-looks.html` (the owner, 2026-12-03: "we have to have them in there"): 2 the skater's journal, 4 the pixel game, 5 rink lines, 8 candy pastel and 10 neon night.
 - [ ] The journal theme is the owner's favourite: a school notebook or scrapbook with goals taped in. Faint class notes and a couple of doodles sit in the background, with words of encouragement in ink pen.
 - [ ] Words of encouragement for skaters, in our own words (the owner, 2026-12-03), so skating doesn't feel like work. They appear in three places (the owner, 2026-12-03: "All three places", as drawn in `design/journal.html`):
