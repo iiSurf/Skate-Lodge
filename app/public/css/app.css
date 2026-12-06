@@ -116,6 +116,8 @@ body[data-ice-view="mine"] .sess { padding-top: 10px; padding-bottom: 10px; }
 .mi-rink .btn { margin-top: 6px; }
 .mi-cal { justify-self: start; display: inline-block; font-size: 0.72rem; font-weight: 800; background: #e3f4e6; color: #1d6b34; border-radius: 6px; padding: 1px 6px; vertical-align: 1px; }
 .mi-row { display: grid; gap: 6px; border: 1.5px solid var(--line); border-left: 6px solid var(--rk, var(--blue)); border-radius: 14px; padding: 8px 10px; }
+#myice [data-act="mi-kind"][aria-pressed="true"]::before { content: "✓ "; }
+#myice [data-act="mi-done"] { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 0 0 10px var(--card), 0 -10px 18px 6px var(--card); }
 .mi-name { font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
 .filters { display: grid; gap: 12px; }
@@ -417,7 +419,8 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sess .ask .was { text-decoration: line-through; color: var(--mute); }
 dialog.sg-dlg { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92dvh; overflow: auto; background: transparent; color: var(--navy); }
 dialog.sg-dlg::backdrop { background: rgba(14, 35, 71, 0.45); }
-dialog.sg-dlg[open] .sg { animation: sg-rise 0.3s var(--spring) both; }
+/* The whole sheet rises, not what is inside it: moving the inside made the browser scroll the sheet to find the first button. */
+dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 .sg { background: var(--card); border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
 .sg h2 { margin: 0; font-size: 1.2rem; }
 .sg-sub { margin: -6px 0 0; color: var(--mute); font-size: 0.94rem; }
@@ -431,7 +434,7 @@ dialog.sg-dlg[open] .sg { animation: sg-rise 0.3s var(--spring) both; }
 .sg-times select { min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 10px; font: inherit; font-weight: 800; color: var(--navy); background: var(--card); }
 .sg .rule { background: var(--blue-soft); color: var(--navy); border-radius: 12px; padding: 9px 10px; font-size: 0.9rem; margin: 0; }
 @keyframes sg-rise { 0% { transform: translateY(40%); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { dialog.sg-dlg[open] .sg { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { dialog.sg-dlg[open] { animation: none !important; } }
 .acc-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
 .acc-switch > span { display: grid; gap: 2px; }
 .acc-switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; margin: 0; transition: background 0.2s; }
@@ -448,9 +451,9 @@ dialog.sg-dlg[open] .sg { animation: sg-rise 0.3s var(--spring) both; }
 :root[data-theme="journal"] .cheer::before { content: ""; position: absolute; top: -10px; left: 18px; width: 70px; height: 20px; background: rgba(150, 190, 230, 0.75); transform: rotate(-3deg); }
 /* Star ratings: five stars, each a button, lit up to the one tapped. Each is 44 points wide so a thumb finds it. */
 .stars { display: flex; gap: 2px; }
-.star { width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 2rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--mute); cursor: pointer; touch-action: manipulation; transition: transform 0.15s var(--spring), color 0.15s; }
-.star.on { color: var(--gold-fill); -webkit-text-stroke: 1.5px #c9962b; }
-.star:active { transform: scale(0.88); }
-.star:focus-visible { outline: 3px solid var(--blue); outline-offset: -2px; border-radius: 10px; }
+.stars .star { width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 2rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--mute); cursor: pointer; touch-action: manipulation; transition: transform 0.15s var(--spring), color 0.15s; }
+.stars .star.on { color: var(--gold-fill); -webkit-text-stroke: 1.5px #c9962b; }
+.stars .star:active { transform: scale(0.88); }
+.stars .star:focus-visible { outline: 3px solid var(--blue); outline-offset: -2px; border-radius: 10px; }
 .stars--small .star { width: 40px; height: 40px; font-size: 1.5rem; }
-@media (prefers-reduced-motion: reduce) { .star { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .stars .star { transition: none; } }

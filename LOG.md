@@ -3669,3 +3669,20 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** 498 tests pass (new `tests/myice.test.js`). In the built-in browser at phone size, with made-up sessions written into the local test file (`app/.data/store.json`, ignored by Git; the old made-up ones were from November): the first-time card, the sheet, choices kept, the strip's dots and counts, Today and Tomorrow, "In 39 min", a finished session faded, a rink's button opening All ice filtered to it; in Aurora and in Night ice.
 
 **Not verified:** the iPhone simulator; migration 0025 on Supabase; sessions skaters keep shown in My ice (none in the local file).
+
+## 2026-12-06: My ice, on the iPhone simulator
+
+**The owner asked:** "test it on the iPhone simulator" (iPhone 18 Pro Max, Safari, against the local server with made-up sessions).
+
+**Worked as built:** the first-time card; the sheet with calendar rinks first; ticking kinds; choices kept after a reload; dots on the day strip; "In 35 min" and a finished session faded; "See its ice" opening All ice filtered to that rink; the view remembered after a reload; Collegiate in All ice's filter.
+
+**Found and fixed:**
+- The pick star on Ice was invisible: the rating stars' style (from the practice journal) reached every `.star`. It now applies only inside `.stars`.
+- In a long sheet, Done scrolled out of reach. It is now pinned to the bottom of the sheet, and a ticked kind shows a ✓ as well as its colour.
+- Bremerton's "Collegiate Ice" showed as "Collegiate Ice · Collegiate". The title tidier now drops "collegiate ice / skate / session" like the other kinds.
+- The rink row's buttons were cut off; they now read "See its ice" and "Its schedule".
+- Choose my ice opened scrolled halfway down the list. The sheet's slide-up moved what was inside the sheet, so the first button sat about 780px below where it would end up, and the browser scrolled the sheet to reach it. The whole sheet now slides up instead, which also applies to the suggest-a-change sheet, and a fresh sheet is made each time it opens. Reduce motion still turns the slide off.
+
+**Verified:** 498 tests pass. On the simulator: the sheet opens at the top, with Done pinned and ✓ marks. In the built-in browser at phone size, it opened twice in a row at the top (scroll position 0, where it had been 587).
+
+**Not verified:** the suggest-a-change sheet after the animation moved to the whole sheet (same rule, not opened); a real iPhone; migration 0025 on Supabase.

@@ -217,7 +217,7 @@ function sessionCard(s, ctx) {
   const what = `${kindName(s.kind)} at ${rink.name}, ${fmtDate(s.date, { weekday: "long" })} ${fmtRange(s.start, s.end)}`;
   const clash = ctx.clashes.get(key);
   /* A title that only repeats the kind ("Freestyle Session", "Public Skating") says nothing new. */
-  const plainTitle = /^(free ?style( figure skating)?( session)?|public (skating|session|skate)|stick (n|and|&) puck|learn to skate)$/i;
+  const plainTitle = /^(free ?style( figure skating)?( session)?|public (skating|session|skate)|stick (n|and|&) puck|learn to skate|collegiate( ice| skate| session)?)$/i;
   const showTitle = s.title && !plainTitle.test(s.title.trim());
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
@@ -488,8 +488,8 @@ function renderMine(d, today, now) {
       <div class="mi-rinks">${rinks.map((r) => html`<article class="mi-rink" data-rk="${r.color || ""}">
         <b>${r.name}</b><span class="note">${r.city}</span>
         ${r.calendar ? html`<span class="mi-cal">Calendar</span>` : ""}
-        ${r.calendar ? html`<button class="btn btn--plain btn--small" type="button" data-act="rink-all" data-id="${r.id}">This week's ice</button>`
-          : r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer">Rink's schedule</a>` : ""}
+        ${r.calendar ? html`<button class="btn btn--plain btn--small" type="button" data-act="rink-all" data-id="${r.id}">See its ice</button>`
+          : r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer">Its schedule</a>` : ""}
       </article>`)}</div>
     </section>
   `);
@@ -698,8 +698,13 @@ document.addEventListener("click", (e) => {
   if (act === "retry") return load();
   if (act === "choose") {
     if (!state.chosen) state.chosen = new Set();
+    /* A new sheet each time, so it never keeps where it was scrolled last time. */
+    const old = document.getElementById("myice");
+    if (old) old.remove();
     renderChooser();
-    return chooserEl().showModal();
+    const dl = chooserEl();
+    dl.showModal();
+    return;
   }
   if (act === "day") {
     state.day = b.dataset.id;
