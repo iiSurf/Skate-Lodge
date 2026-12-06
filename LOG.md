@@ -3389,3 +3389,5 @@ Recorded in `ROADMAP.md`: under Decided, anyone with an account (13 to 17 includ
 Recorded in `ROADMAP.md`. Still open: what's on the card and whether a sent card can be stopped (Suggested), and 13 to 17 skaters on a club podium.
 
 **Answered the same day:** skaters of 13 to 17 on a club podium. The owner: "Yes, if they switch it on." Recorded under Decided; the switch starts off for everyone. Still open: what's on the player card and whether a sent card can be stopped (Suggested).
+
+**Answered the same day:** the player card rules. The owner: "Yes, use them." Recorded under Decided: username, level, XP, streak, trophies, hours and Jump Lab bests with the skater's own character; never a rink, a time or where the skater is; and a sent card can be stopped. Unlockables, the player card and the podiums now have no open questions. Each needs a drawing before it's built.
