@@ -254,7 +254,7 @@ export function nearest(path, x, y) {
     const a = path[i - 1], b = path[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, l = Math.sqrt(l2);
     const t = l2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
     const px = a[0] + t * dx, py = a[1] + t * dy, d = Math.hypot(x - px, y - py);
-    if (!best || d < best.d) best = { x: px, y: py, d, along: (run + t * l) / total };
+    if (!best || d < best.d) best = { x: px, y: py, d, along: (run + t * l) / total, i };
     run += l;
   }
   return best;
@@ -392,6 +392,49 @@ export function placeElement(p, id, x, y) {
   const n = p.path.length >= 2 ? nearest(p.path, x, y) : null;
   const at = n && n.d <= 10 ? [n.x, n.y] : [x, y];
   return updateElement(p, id, { x: at[0], y: at[1] });
+}
+
+/* How close a stroke must start to the path to change it, on the 200 by 100 rink. */
+export const NEAR = 8;
+
+/* A stroke drawn on the rink changes the path without throwing it away (the owner, 2026-12-06: drawing again must not
+   delete what was drawn, because nobody knows a program exactly before planning it). Where the stroke starts decides:
+   - no path yet: it becomes the path ("new");
+   - at the path's end: it carries the path on ("extend");
+   - on the path and back onto it: it redraws just that part ("part");
+   - on the path near its start and off it: a new beginning ("start");
+   - on the path elsewhere and off it: a new ending from there ("ending");
+   - away from the path: nothing changes ("away"), so a stray tap never loses work.
+   Returns { path, how }. */
+export function editPath(path, stroke) {
+  const pts = simplify(stroke.map(cleanPoint).filter(Boolean));
+  if (pts.length < 2) return { path, how: "none" };
+  const fit = (list) => {
+    let out = list, tol = 0.8;
+    while (out.length > LIMITS.path && tol < 20) out = simplify(list, (tol *= 1.6));
+    return out.slice(0, LIMITS.path);
+  };
+  if (path.length < 2) return { path: fit(pts), how: "new" };
+  const first = pts[0], lastP = pts[pts.length - 1], end = path[path.length - 1];
+  if (dist(first, end) <= NEAR) return { path: fit([...path, ...pts.slice(1)]), how: "extend" };
+  if (dist(lastP, path[0]) <= NEAR && nearest(path, first[0], first[1]).d > NEAR) return { path: fit([...pts.slice(0, -1), ...path]), how: "start" };
+  const a = nearest(path, first[0], first[1]);
+  if (a.d > NEAR) return { path, how: "away" };
+  const b = nearest(path, lastP[0], lastP[1]);
+  const pt = (n) => [r1(n.x), r1(n.y)];
+  if (b.d <= NEAR && Math.abs(b.along - a.along) > 0.01) {
+    const [lo, hi, mid] = a.along < b.along ? [a, b, pts] : [b, a, [...pts].reverse()];
+    return { path: fit([...path.slice(0, lo.i), pt(lo), ...mid.slice(1, -1), pt(hi), ...path.slice(hi.i)]), how: "part" };
+  }
+  if (a.along < 0.08) return { path: fit([...[...pts].reverse(), ...path.slice(a.i)]), how: "start" };
+  return { path: fit([...path.slice(0, a.i), pt(a), ...pts.slice(1)]), how: "ending" };
+}
+
+/* Bend the path by moving one of its points. */
+export function movePoint(path, i, x, y) {
+  const q = cleanPoint([x, y]);
+  if (!q || i < 0 || i >= path.length) return path;
+  return path.map((p, k) => (k === i ? q : p));
 }
 
 export function setPath(p, points) {

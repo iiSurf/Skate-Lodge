@@ -3868,3 +3868,18 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - Jump Lab already picks a clip with the phone's file chooser, which on an iPhone opens Photos and Files, and Files includes iCloud Drive and Google Drive when that app is installed. So a clip can already be read from the skater's cloud storage without signing in to it.
 
 **Not changed yet.** Moving the records needs new tables, rules so only the skater reads their own, a migration for the owner to paste, and a separate review (it touches what each account can read).
+
+## 2026-12-06: The path on the rink can be changed bit by bit
+
+**The owner:** drawing again wiped the path and allowed only one line, which assumes a skater knows the whole program before planning it.
+
+**Changed** (`js/program/plan.js` `editPath` and `movePoint`, `js/programs.js`): a new stroke now changes the path instead of replacing it, decided by where it starts:
+- from the ring at the path's end: carries it on;
+- from one place on the path to another: redraws just that part (either direction);
+- ending at the path's start: a new beginning; from the path and off it: a new ending from there;
+- away from the path: nothing changes, and the hint says how to change it.
+The old path stays in sight while drawing (the stroke is dashed). Move now also bends the path: small dots show its points, and the closest element or point within a finger's reach is picked up, not only an exact hit. "Clear path and start again" is its own button; Undo brings it back. A note under the rink says what each stroke did.
+
+**Checked:** 510 tests pass (two new). In the browser at iPhone size with real mouse drags: carry on from the end, a stray stroke away from the path (nothing changed), bending the first point; with test pointer events: redrawing a middle part; Clear path then Undo.
+
+**Not checked:** with a finger on a real iPhone.

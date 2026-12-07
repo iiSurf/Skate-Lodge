@@ -118,3 +118,45 @@ test("the music's shape is loudness in pieces from 0 to 1", () => {
   assert.deepEqual(peaks, [0.2, 0.2, 1, 1]);
   assert.deepEqual(P.peaksOf(null), []);
 });
+
+test("drawing again changes the path instead of throwing it away", () => {
+  const path = [[20, 50], [100, 50], [180, 50]];
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5;
+  // from the end: carried on
+  let r = P.editPath(path, [[182, 50], [190, 70], [150, 90]]);
+  assert.equal(r.how, "extend");
+  assert.deepEqual(r.path.slice(0, 3), path);
+  assert.ok(near(r.path[r.path.length - 1], [150, 90]));
+  // from the path back onto it: only that part changes
+  r = P.editPath(path, [[60, 51], [80, 20], [120, 20], [140, 49]]);
+  assert.equal(r.how, "part");
+  assert.deepEqual(r.path[0], [20, 50]);
+  assert.deepEqual(r.path[r.path.length - 1], [180, 50]);
+  assert.ok(r.path.some((q) => q[1] === 20));
+  // drawn the other way round, the part still goes in skating order
+  const back = P.editPath(path, [[140, 49], [120, 20], [80, 20], [60, 51]]);
+  assert.equal(back.how, "part");
+  assert.deepEqual(back.path[1], [60, 50]);
+  // from the middle and off the path: a new ending from there
+  r = P.editPath(path, [[100, 52], [120, 90], [160, 95]]);
+  assert.equal(r.how, "ending");
+  assert.deepEqual(r.path[0], [20, 50]);
+  assert.ok(near(r.path[r.path.length - 1], [160, 95]));
+  // ending at the start: a new beginning
+  r = P.editPath(path, [[10, 90], [15, 60], [21, 50]]);
+  assert.equal(r.how, "start");
+  assert.deepEqual(r.path[r.path.length - 1], [180, 50]);
+  assert.ok(near(r.path[0], [10, 90]));
+  // away from the path: nothing is lost
+  r = P.editPath(path, [[60, 90], [120, 95]]);
+  assert.equal(r.how, "away");
+  assert.equal(r.path, path);
+  // no path yet: a new one
+  assert.equal(P.editPath([], [[10, 10], [50, 50]]).how, "new");
+});
+
+test("a path point can be dragged to bend the path", () => {
+  const path = [[20, 50], [100, 50], [180, 50]];
+  assert.deepEqual(P.movePoint(path, 1, 100, 20)[1], [100, 20]);
+  assert.equal(P.movePoint(path, 7, 1, 1), path);
+});

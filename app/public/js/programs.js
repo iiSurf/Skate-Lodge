@@ -30,6 +30,7 @@ const state = {
   practice: new Map(),
   pick: { type: "jump", q: "" },
   msg: "",
+  note: "", // what the last stroke did, shown under the rink
 };
 
 /* ---------- storage ---------- */
@@ -102,7 +103,7 @@ function readHash() {
 }
 function go(id, view = "rink") {
   stop();
-  state.placing = null, state.sel = null, state.undo = [], state.full = false, state.sec = 0;
+  state.placing = null, state.sel = null, state.undo = [], state.full = false, state.sec = 0, state.note = "";
   const h = id ? `#p=${encodeURIComponent(id)}${view !== "rink" ? `&v=${view}` : ""}` : "";
   if (location.hash !== h) history.pushState(null, "", h || location.pathname);
   readHash();
@@ -123,6 +124,9 @@ function rinkSvg(p, { cls = "pg-rink", watch = false, mini = false, label = "" }
     return `<path class="pg-arrow" d="M-2.6,-2.2 L2.6,0 L-2.6,2.2 z" transform="translate(${a.x.toFixed(1)},${a.y.toFixed(1)}) rotate(${deg.toFixed(0)})"/>`;
   }).join("");
   const start = p.path.length && !mini ? `<circle class="pg-start" cx="${p.path[0][0]}" cy="${p.path[0][1]}" r="2.6"/>` : "";
+  const editing = !mini && !watch && state.tool === "move" && !state.placing;
+  const handles = editing ? p.path.map((q, i) => `<circle class="pg-handle" data-pt="${i}" cx="${q[0]}" cy="${q[1]}" r="2.4"/>`).join("") : "";
+  const endRing = !mini && !watch && state.tool === "draw" && p.path.length ? `<circle class="pg-endring" cx="${p.path[p.path.length - 1][0]}" cy="${p.path[p.path.length - 1][1]}" r="${P.NEAR}"/>` : "";
   const dots = mini || watch ? "" : els.filter((e) => e.x !== null).map((e) =>
     `<g class="pg-dot${state.sel === e.id ? " pg-sel" : ""}" data-el="${e.id}"><circle class="${tClass(e)}" cx="${e.x}" cy="${e.y}" r="5.5"/><text x="${e.x}" y="${e.y + 2.2}">${nums.get(e.id)}</text></g>`).join("");
   const name = label || (p.path.length ? `The rink with ${p.name}'s path and ${els.filter((e) => e.x !== null).length} elements placed` : "The rink, with no path drawn yet");
@@ -133,7 +137,7 @@ function rinkSvg(p, { cls = "pg-rink", watch = false, mini = false, label = "" }
     ${mini ? "" : `<text class="pg-judges" x="100" y="94" text-anchor="middle">JUDGES</text>`}
     ${d ? `<path class="pg-path${watch ? " pg-faint" : ""}" d="${d}"/>` : ""}
     ${watch ? `<path class="pg-trail" id="pg-trail" d=""/>` : ""}
-    ${marks}${start}${dots}
+    ${marks}${start}${endRing}${handles}${dots}
     ${watch ? `<g class="pg-skater" id="pg-skater"><circle class="pg-ring" r="6"/><path class="pg-body" d="M-3,4.2 L0,-0.6 L3,4.2 z"/><circle class="pg-head" cy="-2.2" r="2.2"/></g>` : ""}
   </svg>`);
 }
@@ -240,8 +244,9 @@ function hint(p) {
     const e = p.elements.find((x) => x.id === state.placing);
     return e ? `Tap the rink where the ${e.name} goes.${p.path.length ? " It snaps to your path." : ""}` : "";
   }
-  if (state.tool === "draw") return p.path.length ? "Drawing again replaces your path. Start where you start skating." : "Draw your path with a finger, from where you start skating.";
-  if (state.tool === "move") return "Drag an element to move it.";
+  if (state.note) return state.note;
+  if (state.tool === "draw") return p.path.length ? "Carry on from the ring at the end of your path, or draw from one place on your path to another to redraw just that part. Undo takes a change back." : "Draw your path with a finger, from where you start skating.";
+  if (state.tool === "move") return p.path.length ? "Drag an element to move it, or a small dot on your path to bend it." : "Drag an element to move it.";
   return "";
 }
 
@@ -255,6 +260,7 @@ function renderRink(p) {
     </div>
     ${tools()}
     <p class="pg-hint" id="pg-hint" aria-live="polite">${hint(p)}</p>
+    ${p.path.length && state.tool === "draw" && !state.placing ? html`<div class="cluster"><button type="button" class="btn btn--plain btn--small" data-act="clear-path">Clear path and start again</button></div>` : ""}
     ${elementRows(p)}
     ${totalCard(p)}
     <div class="cluster"><button type="button" class="btn btn--plain btn--small" data-act="details">Name, kind, length and event</button></div>`);
@@ -274,7 +280,7 @@ function tools() {
 /* Drawing, placing and moving on the rink. */
 function wireRink(svg) {
   if (!svg) return;
-  let drawing = null, moving = null;
+  let drawing = null, moving = null, bending = null;
   svg.addEventListener("pointerdown", (ev) => {
     const p = cur();
     const at = toRink(svg, ev);
@@ -287,25 +293,35 @@ function wireRink(svg) {
       return;
     }
     if (state.tool === "move") {
-      const g = ev.target.closest("[data-el]");
-      if (!g) return;
-      moving = { id: g.dataset.el, g };
-      state.sel = moving.id;
+      /* A finger is wide: take the closest element, else the closest point of the path, within reach. */
+      const reach = 12;
+      const el = p.elements.filter((e) => e.x !== null).map((e) => ({ e, d: Math.hypot(e.x - at[0], e.y - at[1]) })).sort((a, b) => a.d - b.d)[0];
+      if (el && el.d <= reach) {
+        const g = svg.querySelector(`[data-el="${el.e.id}"]`);
+        if (!g) return;
+        moving = { id: el.e.id, g };
+        state.sel = moving.id;
+      } else {
+        const pt = p.path.map((q, i) => ({ i, d: Math.hypot(q[0] - at[0], q[1] - at[1]) })).sort((a, b) => a.d - b.d)[0];
+        if (!pt || pt.d > reach) return;
+        bending = { i: pt.i, line: svg.querySelector(".pg-path"), dot: svg.querySelector(`[data-pt="${pt.i}"]`) };
+        svg.querySelectorAll(".pg-arrow").forEach((n) => n.remove());
+      }
       capture(svg, ev);
       ev.preventDefault();
       return;
     }
     if (state.tool === "draw") {
       drawing = { pts: [at], line: document.createElementNS("http://www.w3.org/2000/svg", "polyline") };
-      drawing.line.setAttribute("class", "pg-path");
-      svg.querySelectorAll(".pg-path, .pg-arrow, .pg-start").forEach((n) => n.remove());
+      /* The old path stays in sight while drawing: a stroke changes it, never wipes it. */
+      drawing.line.setAttribute("class", "pg-stroke");
       svg.append(drawing.line);
       capture(svg, ev);
       ev.preventDefault();
     }
   });
   svg.addEventListener("pointermove", (ev) => {
-    const at = drawing || moving ? toRink(svg, ev) : null;
+    const at = drawing || moving || bending ? toRink(svg, ev) : null;
     if (!at) return;
     if (drawing) {
       const last = drawing.pts[drawing.pts.length - 1];
@@ -316,17 +332,37 @@ function wireRink(svg) {
       moving.g.querySelector("circle").setAttribute("cx", at[0]), moving.g.querySelector("circle").setAttribute("cy", at[1]);
       moving.g.querySelector("text").setAttribute("x", at[0]), moving.g.querySelector("text").setAttribute("y", at[1] + 2.2);
       moving.at = at;
+    } else if (bending) {
+      bending.at = at;
+      const p = cur();
+      if (bending.line) bending.line.setAttribute("d", P.smoothD(P.movePoint(p.path, bending.i, at[0], at[1])));
+      if (bending.dot) (bending.dot.setAttribute("cx", at[0]), bending.dot.setAttribute("cy", at[1]));
     }
   });
   const end = () => {
     const p = cur();
     if (drawing && p) {
-      if (drawing.pts.length >= 3) change(P.setPath(p, drawing.pts));
+      if (drawing.pts.length >= 3) {
+        const r = P.editPath(p.path, drawing.pts);
+        if (r.path !== p.path) change({ ...p, path: r.path });
+        state.note = {
+          new: "",
+          extend: "Added to the end of your path.",
+          part: "Redrew that part of your path. The rest stayed as it was.",
+          start: "Gave your path a new beginning.",
+          ending: "Gave your path a new ending from there.",
+          away: "Nothing changed: start on your path, or at the ring at its end, to change it.",
+        }[r.how] || "";
+      }
       drawing = null;
       render();
     } else if (moving && p) {
       if (moving.at) change(P.placeElement(p, moving.id, moving.at[0], moving.at[1]));
       moving = null;
+      render();
+    } else if (bending && p) {
+      if (bending.at) change({ ...p, path: P.movePoint(p.path, bending.i, bending.at[0], bending.at[1]) });
+      bending = null;
       render();
     }
   };
@@ -744,12 +780,13 @@ function onClick(ev) {
       state.tool = "draw";
       return go(np.id);
     }
-    case "tool": state.tool = id, (state.placing = null); return render();
+    case "tool": state.tool = id, (state.placing = null), (state.note = ""); return render();
+    case "clear-path": change({ ...p, path: [] }); state.note = "Path cleared. Undo brings it back."; return render();
     case "add": if (state.placing) return (state.placing = null, render()); return openAdd();
     case "undo": {
       const prev = state.undo.pop();
       if (prev && p) (state.list = state.list.map((x) => (x.id === p.id ? prev : x)), save());
-      state.placing = null;
+      state.placing = null, (state.note = "");
       return render();
     }
     case "full": state.full = true; return renderFull();

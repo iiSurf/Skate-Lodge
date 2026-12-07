@@ -121,3 +121,6 @@
 .pg-src { font-size: 0.8rem; color: var(--mute); margin: 0; }
 .pg-del { color: #8c2a24; }
 .field input:not([type]), #main.pg .field input[type="date"], dialog .field input:not([type]), dialog .field input[type="date"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); width: 100%; min-width: 0; }
+.pg-stroke { fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3 2; }
+.pg-handle { fill: #fff; stroke: var(--solid); stroke-width: 1; }
+.pg-endring { fill: none; stroke: var(--solid); stroke-width: 1; stroke-dasharray: 2 1.5; opacity: 0.8; }
