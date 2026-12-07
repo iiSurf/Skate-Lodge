@@ -185,7 +185,7 @@ At home, off the ice:
 - [ ] Jump cards (the owner's idea). They have their own section below.
 - [ ] The off-ice studio. The phone's camera checks an exercise at home with the same body tracking as Jump Lab: how long a spiral position is held, balance on one foot, air turns on the floor. Holds and balance only; nothing about body size or weight.
 - [ ] The dress studio. Design the dress or outfit your skater wears: the cut, the colors, where the sparkle goes. Levels unlock new pieces. Dresses are a big part of the sport, and a club could have its own jacket.
-- [ ] Watch your program. MySkate's planner already lays a program out on a rink. Here your skater skates that path from above, in time with the music, with each element popping up as it comes.
+- [ ] Watch your program. MySkate's planner already lays a program out on a rink. Here your skater skates that path from above, in time with the music, with each element popping up as it comes. Built 2026-12-06 inside the program planner (Watch); it skates silently until the music room plays the music.
 
 In Jump Lab:
 
@@ -271,7 +271,7 @@ Planning:
 
 - [ ] Plan my week. Give it your free time, your budget, and your goals, and it picks the sessions for the week, favouring the ones skaters report as quiet.
 - [ ] The trip finder. Going somewhere? See the rinks near where you will be, with their sessions on your dates, and the stamps you could earn.
-- [ ] The program builder's score. As you lay a program out, see what its elements add up to in base value, so you can weigh one layout against another.
+- [ ] The program builder's score. As you lay a program out, see what its elements add up to in base value, so you can weigh one layout against another. Built 2026-12-06 in the program planner: the BASE column of ISU Communication 2786 (2026-27), only for elements that match it plainly.
 - [ ] The competition and test board. Local competitions and test sessions with their entry deadlines, a reminder before each, and a packing list.
 
 Looking after yourself and your skates:
@@ -374,7 +374,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - Shared rewards: a club banner, a sculpture or quilt that stays in every member's village, and a team colour for costumes.
 - [ ] The program planner, from MySkate's competition planner (the owner, 2026-12-05: "I like the idea of a timeline to plan and ice rink on screen to plan"). Two views of one program: a rink on screen to draw the program's path and place each jump, spin and step sequence; and a timeline of the music where each element sits at its time. For every kind of program: short program, free skate, exhibition, rhythm dance, free dance, and others. Like MySkate, it never claims an event's rules and plays no music itself (the music room does that).
   - The rink (the owner, 2026-12-05: "Yes, both"): it sits inside the page, and a button opens it over the whole screen, best held sideways.
-  - Drawn 2026-12-06 (the owner: "Yes, draw it"): `design/program-planner.html`, waiting for a yes. It also draws two other Decided items, Watch your program and the base value total.
+  - Drawn 2026-12-06 (the owner: "Yes, draw it"): `design/program-planner.html`. Approved the same day ("Approve, build it") and built: `/programs`, linked from Practice. Times come from typed times and dragging until the music room exists.
 - [ ] Five more themes a skater can choose, from `design/ten-looks.html` (the owner, 2026-12-03: "we have to have them in there"): 2 the skater's journal, 4 the pixel game, 5 rink lines, 8 candy pastel and 10 neon night.
 - [ ] The journal theme is the owner's favourite: a school notebook or scrapbook with goals taped in. Faint class notes and a couple of doodles sit in the background, with words of encouragement in ink pen. Built 2026-12-06 from `design/journal.html` (the owner: "The subtle little things and sketches in that is what makes those themes well loved"): lined cream paper with a red margin, handwritten page names, the village taped in like a photo, Today's note on a pinned sticky note in ink, Your next ice in a dashed box, tilted pastel doors, a dark brown bar, and faint class notes and doodles behind Home and Practice; the rink screens keep plain paper. Not yet built from that drawing: the taped goal card with tick boxes, and the taped-in note after saving.
 - [ ] Words of encouragement for skaters, in our own words (the owner, 2026-12-03), so skating doesn't feel like work. They appear in three places (the owner, 2026-12-03: "All three places", as drawn in `design/journal.html`):

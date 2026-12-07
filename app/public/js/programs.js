@@ -1,0 +1,857 @@
+/* The program planner page (design/program-planner.html, approved by the owner 2026-12-06): your programs, and for each
+   one the rink (draw the path, place elements), the timeline (each element at its time in the music), full screen held
+   sideways, and Watch your program. Kept in this browser (localStorage), cleaned every time it is read
+   (program/plan.js). Nothing is sent anywhere, and the planner plays no music. A music file chosen to draw the music's
+   shape is read on this phone and let go: only its shape (200 numbers) and length are kept. */
+
+import { html, raw, uid, todayISO, daysBetween } from "./util.js";
+import * as P from "./program/plan.js";
+import { loadSkills } from "./practice/skills.js";
+import { cleanLog, totalTries } from "./practice/log.js";
+
+const KEY = "skatelodge.programs.v1", PRACTICE = "skatelodge.practice.v1";
+const $ = (id) => document.getElementById(id);
+const main = $("main");
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const state = {
+  list: [],
+  cur: null, // the open program's id
+  view: "rink",
+  tool: "draw",
+  placing: null, // an element waiting for its tap on the rink
+  sel: null,
+  undo: [],
+  full: false,
+  sec: 0,
+  playing: false,
+  draft: { kind: "free", name: "", length: "1:40" },
+  skills: null,
+  practice: new Map(),
+  pick: { type: "jump", q: "" },
+  msg: "",
+};
+
+/* ---------- storage ---------- */
+
+function load() {
+  try {
+    const t = localStorage.getItem(KEY);
+    return P.cleanPrograms(t ? JSON.parse(t)?.programs : []);
+  } catch {
+    return [];
+  }
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ schema: 1, programs: state.list }));
+    state.msg = "";
+  } catch {
+    state.msg = "This phone is out of room, so the last change wasn't kept.";
+  }
+}
+const cur = () => state.list.find((p) => p.id === state.cur) || null;
+function change(next, { keepUndo = true } = {}) {
+  const p = cur();
+  if (!p || next === p) return;
+  if (keepUndo) (state.undo.push(p), state.undo.length > 30 && state.undo.shift());
+  next = P.cleanProgram({ ...next, updated: new Date().toISOString() });
+  state.list = state.list.map((x) => (x.id === p.id ? next : x));
+  save();
+}
+
+/* How each skill has gone in the last two weeks of the practice log. */
+function readPractice() {
+  const by = new Map();
+  let log;
+  try {
+    log = cleanLog(JSON.parse(localStorage.getItem(PRACTICE) || "null"));
+  } catch {
+    return by;
+  }
+  const today = todayISO();
+  for (const s of log.sessions) {
+    if (daysBetween(s.date, today) > 14) continue;
+    for (const e of s.entries) {
+      const st = by.get(e.skillId) || { landed: 0, tries: 0, stars: 0 };
+      if (e.tries) (st.landed += e.tries.landed, st.tries += totalTries(e.tries));
+      if (e.stars) st.stars = e.stars;
+      by.set(e.skillId, st);
+    }
+  }
+  return by;
+}
+function practiceLine(skillId) {
+  const st = skillId && state.practice.get(skillId);
+  if (!st) return null;
+  if (st.tries) {
+    const share = st.landed / st.tries;
+    return { dot: share >= 0.7 ? "good" : share >= 0.4 ? "mid" : "", words: `Landed ${st.landed} of ${st.tries} in two weeks` };
+  }
+  return { dot: st.stars >= 4 ? "good" : st.stars >= 2 ? "mid" : "", words: st.stars ? `Rated ${st.stars} of 5 stars lately` : "Practised lately" };
+}
+
+/* ---------- the address: #p=<id>&v=<view> ---------- */
+
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const id = q.get("p");
+  state.cur = id && state.list.some((p) => p.id === id) ? id : null;
+  const v = q.get("v");
+  state.view = ["rink", "timeline", "watch"].includes(v) ? v : "rink";
+}
+function go(id, view = "rink") {
+  stop();
+  state.placing = null, state.sel = null, state.undo = [], state.full = false, state.sec = 0;
+  const h = id ? `#p=${encodeURIComponent(id)}${view !== "rink" ? `&v=${view}` : ""}` : "";
+  if (location.hash !== h) history.pushState(null, "", h || location.pathname);
+  readHash();
+  render();
+  scrollTo(0, 0);
+}
+
+/* ---------- drawing the rink ---------- */
+
+const NUMS = (els) => new Map(els.map((e, i) => [e.id, i + 1]));
+const tClass = (e) => `t-${P.typeOf(e.type).id}`;
+
+function rinkSvg(p, { cls = "pg-rink", watch = false, mini = false, label = "" } = {}) {
+  const els = P.ordered(p), nums = NUMS(els);
+  const d = P.smoothD(p.path);
+  const marks = mini ? "" : P.arrows(p.path).map((a) => {
+    const deg = (a.angle * 180) / Math.PI;
+    return `<path class="pg-arrow" d="M-2.6,-2.2 L2.6,0 L-2.6,2.2 z" transform="translate(${a.x.toFixed(1)},${a.y.toFixed(1)}) rotate(${deg.toFixed(0)})"/>`;
+  }).join("");
+  const start = p.path.length && !mini ? `<circle class="pg-start" cx="${p.path[0][0]}" cy="${p.path[0][1]}" r="2.6"/>` : "";
+  const dots = mini || watch ? "" : els.filter((e) => e.x !== null).map((e) =>
+    `<g class="pg-dot${state.sel === e.id ? " pg-sel" : ""}" data-el="${e.id}"><circle class="${tClass(e)}" cx="${e.x}" cy="${e.y}" r="5.5"/><text x="${e.x}" y="${e.y + 2.2}">${nums.get(e.id)}</text></g>`).join("");
+  const name = label || (p.path.length ? `The rink with ${p.name}'s path and ${els.filter((e) => e.x !== null).length} elements placed` : "The rink, with no path drawn yet");
+  return raw(`<svg class="${cls}" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="${String(html`${name}`)}">
+    <rect class="pg-ice" x="2" y="2" width="196" height="96" rx="26"/>
+    <line class="pg-red" x1="100" y1="3" x2="100" y2="97"/><line class="pg-blue" x1="68" y1="3" x2="68" y2="97"/><line class="pg-blue" x1="132" y1="3" x2="132" y2="97"/>
+    <circle class="pg-blue" cx="100" cy="50" r="11"/>
+    ${mini ? "" : `<text class="pg-judges" x="100" y="94" text-anchor="middle">JUDGES</text>`}
+    ${d ? `<path class="pg-path${watch ? " pg-faint" : ""}" d="${d}"/>` : ""}
+    ${watch ? `<path class="pg-trail" id="pg-trail" d=""/>` : ""}
+    ${marks}${start}${dots}
+    ${watch ? `<g class="pg-skater" id="pg-skater"><circle class="pg-ring" r="6"/><path class="pg-body" d="M-3,4.2 L0,-0.6 L3,4.2 z"/><circle class="pg-head" cy="-2.2" r="2.2"/></g>` : ""}
+  </svg>`);
+}
+
+/* Keep a drag going when the finger leaves the rink. */
+function capture(svg, ev) {
+  try {
+    svg.setPointerCapture(ev.pointerId);
+  } catch {
+    /* no such pointer: nothing to hold */
+  }
+}
+
+function toRink(svg, ev) {
+  const pt = svg.createSVGPoint();
+  pt.x = ev.clientX, pt.y = ev.clientY;
+  const m = svg.getScreenCTM();
+  if (!m) return null;
+  const r = pt.matrixTransform(m.inverse());
+  return [Math.max(0, Math.min(P.W, r.x)), Math.max(0, Math.min(P.H, r.y))];
+}
+
+/* ---------- pages ---------- */
+
+function setHeader(p) {
+  $("pg-title").textContent = p ? p.name : "Programs";
+  $("pg-sub").textContent = p ? `${P.kindName(p.kind)} · ${P.fmtTime(p.lengthSec)}` : "Draw your path on the rink, place each element, and set when it happens in your music.";
+  $("pg-views").hidden = !p;
+  document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+  document.title = p ? `Skate Lodge: ${p.name}` : "Skate Lodge: programs";
+}
+
+function render() {
+  const p = cur();
+  setHeader(p);
+  main.className = "pg";
+  if (!p) return renderList();
+  if (state.view === "timeline") renderTimeline(p);
+  else if (state.view === "watch") renderWatch(p);
+  else renderRink(p);
+  renderFull();
+}
+
+function eventLine(p) {
+  if (!p.eventDate) return p.event ? p.event : "";
+  const days = daysBetween(todayISO(), p.eventDate);
+  if (days < 0) return "";
+  const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+  return `${p.event || "Event"} ${when}`;
+}
+
+function renderList() {
+  const progs = [...state.list].sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
+  const card = (p) => {
+    const s = P.status(p), ev = eventLine(p);
+    return html`<button type="button" class="card pg-prog" data-act="open" data-id="${p.id}">
+      <b>${p.name}</b><span class="pg-len">${P.fmtTime(p.lengthSec)}</span>
+      <span class="pg-kind">${P.kindName(p.kind)}</span>
+      ${rinkSvg(p, { cls: "pg-mini", mini: true, label: `${p.name}'s path` })}
+      <span class="pg-st">${s.path ? "✓ Path" : "No path yet"} · ${s.elements} ${s.elements === 1 ? "element" : "elements"}${s.elements ? ` · ${s.timed} timed` : ""}</span>
+      ${ev ? html`<span class="pg-ev">${ev}</span>` : ""}
+    </button>`;
+  };
+  const d = state.draft;
+  main.innerHTML = String(html`
+    ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
+    ${progs.length ? progs.map(card) : html`<p class="note">No programs yet. Start one below: pick its kind, then draw it on the rink.</p>`}
+    <section class="card stack" aria-labelledby="h-new">
+      <h2 id="h-new">New program</h2>
+      <div class="pg-kinds" role="group" aria-label="What kind of program">${P.KINDS.map((k) => html`<button type="button" class="chip" data-act="kind" data-id="${k.id}" aria-pressed="${d.kind === k.id}">${k.name}</button>`)}</div>
+      <div class="pg-row2">
+        <label class="field"><span>Name</span><input id="new-name" maxlength="${P.LIMITS.name}" placeholder="${P.kindName(d.kind)}" value="${d.name}" autocomplete="off"></label>
+        <label class="field"><span>Length</span><input id="new-len" inputmode="numeric" value="${d.length}" aria-describedby="new-len-note" autocomplete="off"></label>
+      </div>
+      <p class="note" id="new-len-note">Minutes and seconds, as your event or coach asks. We never guess an event's rules.</p>
+      <p class="note warn" id="new-err" hidden></p>
+      <button type="button" class="btn" data-act="create">Start drawing</button>
+    </section>
+    ${state.list.length >= P.LIMITS.programs ? html`<p class="note">That's ${P.LIMITS.programs} programs, as many as this phone keeps. Delete one to start another.</p>` : ""}`);
+}
+
+function elementRows(p, { withBase = true } = {}) {
+  const els = P.ordered(p);
+  if (!els.length) return html`<p class="note">No elements yet. Tap Add element, pick a jump, spin or step sequence, then tap the rink where it goes.</p>`;
+  return html`<div class="card pg-els">${els.map((e, i) => {
+    const pl = practiceLine(e.skillId);
+    const where = e.x === null ? "Not on the rink yet" : "";
+    return html`<button type="button" class="pg-el" data-act="edit" data-id="${e.id}">
+      <span class="pg-num ${tClass(e)}">${i + 1}</span>
+      <span><b>${e.name}</b><small>${pl ? html`<span class="pg-rd ${pl.dot}"></span>${pl.words}` : where || P.typeOf(e.type).name}${pl && where ? ` · ${where}` : ""}</small></span>
+      ${withBase ? html`<span class="pg-bv">${P.fmtBase(P.baseOf(e))}</span>` : ""}
+    </button>`;
+  })}</div>`;
+}
+
+function totalCard(p) {
+  const t = P.baseTotal(p);
+  if (!t.count) return "";
+  return html`<div class="pg-total"><span>Base value<small>${t.matched === t.count ? "Every element has one" : `${t.matched} of ${t.count} elements have one`} · ISU ${P.SOV_SOURCE.season}</small></span><big>${t.total.toFixed(2)}</big></div>`;
+}
+
+function hint(p) {
+  if (state.placing) {
+    const e = p.elements.find((x) => x.id === state.placing);
+    return e ? `Tap the rink where the ${e.name} goes.${p.path.length ? " It snaps to your path." : ""}` : "";
+  }
+  if (state.tool === "draw") return p.path.length ? "Drawing again replaces your path. Start where you start skating." : "Draw your path with a finger, from where you start skating.";
+  if (state.tool === "move") return "Drag an element to move it.";
+  return "";
+}
+
+function renderRink(p) {
+  main.innerHTML = String(html`
+    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+    ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
+    <div class="pg-rinkwrap">
+      ${rinkSvg(p, { cls: `pg-rink${state.tool === "draw" || state.tool === "move" || state.placing ? " pg-touch" : ""}` })}
+      <button type="button" class="btn btn--small pg-full" data-act="full">⤢ Full screen</button>
+    </div>
+    ${tools()}
+    <p class="pg-hint" id="pg-hint" aria-live="polite">${hint(p)}</p>
+    ${elementRows(p)}
+    ${totalCard(p)}
+    <div class="cluster"><button type="button" class="btn btn--plain btn--small" data-act="details">Name, kind, length and event</button></div>`);
+  wireRink(main.querySelector(".pg-rink"));
+}
+
+function tools() {
+  const t = (id, icon, words) => html`<button type="button" class="pg-tool" data-act="tool" data-id="${id}" aria-pressed="${state.tool === id && !state.placing}"><span aria-hidden="true">${icon}</span>${words}</button>`;
+  return html`<div class="pg-tools">
+    ${t("draw", "✎", "Draw path")}
+    <button type="button" class="pg-tool" data-act="add"${cur().elements.length >= P.LIMITS.elements ? " disabled" : ""} aria-pressed="${Boolean(state.placing)}"><span aria-hidden="true">＋</span>Add element</button>
+    ${t("move", "✥", "Move")}
+    <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}><span aria-hidden="true">↶</span>Undo</button>
+  </div>`;
+}
+
+/* Drawing, placing and moving on the rink. */
+function wireRink(svg) {
+  if (!svg) return;
+  let drawing = null, moving = null;
+  svg.addEventListener("pointerdown", (ev) => {
+    const p = cur();
+    const at = toRink(svg, ev);
+    if (!p || !at) return;
+    if (state.placing) {
+      const id = state.placing;
+      state.placing = null, state.tool = "move", state.sel = id;
+      change(P.placeElement(p, id, at[0], at[1]));
+      render();
+      return;
+    }
+    if (state.tool === "move") {
+      const g = ev.target.closest("[data-el]");
+      if (!g) return;
+      moving = { id: g.dataset.el, g };
+      state.sel = moving.id;
+      capture(svg, ev);
+      ev.preventDefault();
+      return;
+    }
+    if (state.tool === "draw") {
+      drawing = { pts: [at], line: document.createElementNS("http://www.w3.org/2000/svg", "polyline") };
+      drawing.line.setAttribute("class", "pg-path");
+      svg.querySelectorAll(".pg-path, .pg-arrow, .pg-start").forEach((n) => n.remove());
+      svg.append(drawing.line);
+      capture(svg, ev);
+      ev.preventDefault();
+    }
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    const at = drawing || moving ? toRink(svg, ev) : null;
+    if (!at) return;
+    if (drawing) {
+      const last = drawing.pts[drawing.pts.length - 1];
+      if (Math.hypot(at[0] - last[0], at[1] - last[1]) < 1.2 || drawing.pts.length > 2000) return;
+      drawing.pts.push(at);
+      drawing.line.setAttribute("points", drawing.pts.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" "));
+    } else if (moving) {
+      moving.g.querySelector("circle").setAttribute("cx", at[0]), moving.g.querySelector("circle").setAttribute("cy", at[1]);
+      moving.g.querySelector("text").setAttribute("x", at[0]), moving.g.querySelector("text").setAttribute("y", at[1] + 2.2);
+      moving.at = at;
+    }
+  });
+  const end = () => {
+    const p = cur();
+    if (drawing && p) {
+      if (drawing.pts.length >= 3) change(P.setPath(p, drawing.pts));
+      drawing = null;
+      render();
+    } else if (moving && p) {
+      if (moving.at) change(P.placeElement(p, moving.id, moving.at[0], moving.at[1]));
+      moving = null;
+      render();
+    }
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+}
+
+/* ---------- full screen ---------- */
+
+function renderFull() {
+  let fs = $("pg-fs");
+  const p = cur();
+  if (!state.full || !p || state.view !== "rink") {
+    if (fs) fs.remove();
+    document.documentElement.style.overflow = "";
+    return;
+  }
+  if (!fs) {
+    fs = document.createElement("div");
+    fs.id = "pg-fs";
+    fs.className = "pg-fs";
+    fs.setAttribute("role", "dialog");
+    fs.setAttribute("aria-modal", "true");
+    fs.setAttribute("aria-label", `${p.name}, full screen`);
+    fs.addEventListener("click", onClick);
+    document.body.append(fs);
+  }
+  document.documentElement.style.overflow = "hidden";
+  const els = P.ordered(p);
+  fs.innerHTML = String(html`<div class="pg-fs-bar">
+      <span class="grow">${p.name}</span>
+      <button type="button" class="pg-tool" data-act="tool" data-id="draw" aria-pressed="${state.tool === "draw" && !state.placing}">✎ Draw</button>
+      <button type="button" class="pg-tool" data-act="add" aria-pressed="${Boolean(state.placing)}">＋ Element</button>
+      <button type="button" class="pg-tool" data-act="tool" data-id="move" aria-pressed="${state.tool === "move" && !state.placing}">✥ Move</button>
+      <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}>↶ Undo</button>
+      <button type="button" class="btn btn--small" data-act="unfull">Done</button>
+    </div>
+    <div class="pg-fs-main">
+      <div class="pg-fs-list">${els.map((e, i) => html`<div><span class="pg-num ${tClass(e)}">${i + 1}</span>${e.name}</div>`)}</div>
+      ${rinkSvg(p, { cls: "pg-rink pg-touch" })}
+    </div>
+    <p class="pg-turn">${hint(p) || "Turn your phone sideways for the biggest rink."}</p>`);
+  wireRink(fs.querySelector(".pg-rink"));
+  fs.querySelector("[data-act=unfull]").focus({ preventScroll: true });
+}
+
+/* ---------- the timeline ---------- */
+
+const TL = { w: 340, left: 10, right: 330, wave: [22, 62], jumps: 84, others: 120, h: 160 };
+const xOf = (p, sec) => TL.left + (sec / p.lengthSec) * (TL.right - TL.left);
+
+function timelineSvg(p) {
+  const nums = NUMS(P.ordered(p));
+  const warn = new Set(P.overlaps(p).flatMap((o) => [o.first.id, o.second.id]).concat(P.pastEnd(p).map((e) => e.id)));
+  const step = p.lengthSec > 240 ? 60 : 30;
+  let ruler = "";
+  for (let s = 0; s <= p.lengthSec; s += step) ruler += `<text class="pg-ruler" x="${xOf(p, s).toFixed(1)}" y="14" text-anchor="${s === 0 ? "start" : "middle"}">${P.fmtTime(s)}</text>`;
+  const n = p.peaks.length, bw = n ? (TL.right - TL.left) / n : 0, mid = (TL.wave[0] + TL.wave[1]) / 2, half = (TL.wave[1] - TL.wave[0]) / 2;
+  const wave = n ? p.peaks.map((v, i) => { const h = Math.max(1, v * half * 2); return `<rect class="pg-wave" x="${(TL.left + i * bw).toFixed(2)}" y="${(mid - h / 2).toFixed(1)}" width="${Math.max(0.6, bw - 0.4).toFixed(2)}" height="${h.toFixed(1)}" rx="0.6"/>`; }).join("")
+    : `<text class="pg-lane" x="${(TL.left + TL.right) / 2}" y="${mid + 3}" text-anchor="middle">Your music's shape shows here</text>`;
+  const moms = p.moments.map((m) => `<g class="pg-mom"><line x1="${xOf(p, m.at).toFixed(1)}" x2="${xOf(p, m.at).toFixed(1)}" y1="18" y2="${TL.h - 4}"/><text x="${(xOf(p, m.at) + 3).toFixed(1)}" y="${TL.h - 6}">${String(html`${m.text}`)}</text></g>`).join("");
+  const blocks = p.elements.map((e) => {
+    const t = P.timeOf(p, e);
+    if (t.at === null) return "";
+    const x = xOf(p, t.at), w = Math.max(14, xOf(p, t.at + e.dur) - x), y = e.type === "jump" ? TL.jumps : TL.others;
+    const label = w > 46 && e.type === "steps" ? `${nums.get(e.id)} Steps` : String(nums.get(e.id));
+    return `<g class="pg-blk${t.suggested ? " pg-sug" : ""}${warn.has(e.id) ? " pg-warn" : ""}" data-blk="${e.id}" role="button" tabindex="-1" aria-label="${String(html`${e.name}`)} at ${P.fmtTime(t.at)}"><rect class="${tClass(e)}" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="24" rx="6"/><text x="${(x + w / 2).toFixed(1)}" y="${y + 15.5}">${label}</text></g>`;
+  }).join("");
+  return raw(`<svg class="pg-tl" id="pg-tl" viewBox="0 0 ${TL.w} ${TL.h}" role="img" aria-label="Timeline of ${String(html`${p.name}`)}, ${P.fmtTime(p.lengthSec)} long">
+    ${ruler}${wave}
+    <text class="pg-lane" x="${TL.left}" y="${TL.jumps - 4}">JUMPS</text>
+    <text class="pg-lane" x="${TL.left}" y="${TL.others - 4}">SPINS, STEPS AND MOVES</text>
+    ${moms}${blocks}
+  </svg>`);
+}
+
+function renderTimeline(p) {
+  const ov = P.overlaps(p), past = P.pastEnd(p);
+  const els = P.ordered(p);
+  main.innerHTML = String(html`
+    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+    ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
+    ${timelineSvg(p)}
+    <p class="note">Drag an element along the timeline, or type its time below. Faint ones are suggested from where they sit on your path.</p>
+    ${ov.map((o) => html`<div class="pg-warnbox">${o.first.name} runs ${o.by} ${o.by === 1 ? "second" : "seconds"} into the ${o.second.name}.<button type="button" class="btn btn--small" data-act="fix" data-id="${o.second.id}" data-at="${o.freeAt}">Move the ${o.second.name} to ${P.fmtTime(o.freeAt)}</button></div>`)}
+    ${past.map((e) => html`<div class="pg-warnbox">The ${e.name} ends after the music does (${P.fmtTime(p.lengthSec)}).</div>`)}
+    <section class="card stack" aria-labelledby="h-times">
+      <h2 id="h-times">Times</h2>
+      ${els.length ? els.map((e, i) => { const t = P.timeOf(p, e); return html`<label class="pg-trow"><span class="pg-num ${tClass(e)}">${i + 1}</span><span>${e.name}</span><input class="pg-time" data-time="${e.id}" inputmode="numeric" value="${e.at === null ? "" : P.fmtTime(e.at)}" placeholder="${t.at === null ? "m:ss" : `~${P.fmtTime(t.at)}`}" aria-label="${e.name} starts at (minutes:seconds)"></label>`; }) : html`<p class="note">Add elements on the rink first.</p>`}
+    </section>
+    <section class="card stack" aria-labelledby="h-music">
+      <h2 id="h-music">Your music</h2>
+      <p class="note">Pick your program's music file to draw its shape here. It is read on this phone and let go: only its shape and length are kept, and nothing is played or sent. The music room, coming next, will play it and let you tap each element's time as it comes.</p>
+      <label class="btn btn--plain btn--small"><input type="file" id="pg-music" accept="audio/*" hidden>${p.peaks.length ? "Draw from another file" : "Draw my music's shape"}</label>
+      <p class="note" id="pg-music-msg" aria-live="polite"></p>
+    </section>
+    <section class="card stack" aria-labelledby="h-moments">
+      <h2 id="h-moments">Music moments</h2>
+      <p class="note">Mark places in the music to plan around, like where the drums come in.</p>
+      ${p.moments.map((m) => html`<div class="pg-mrow"><b>${P.fmtTime(m.at)}</b><span>${m.text}</span><button type="button" class="btn btn--plain btn--small" data-act="unmoment" data-id="${m.id}" aria-label="Remove ${m.text}">Remove</button></div>`)}
+      <div class="pg-add2"><input id="mom-at" inputmode="numeric" placeholder="0:45" aria-label="Moment time (minutes:seconds)"><input id="mom-text" maxlength="30" placeholder="Drums come in" aria-label="What happens there"><button type="button" class="btn btn--small" data-act="moment">Add</button></div>
+      <p class="note warn" id="mom-err" hidden></p>
+    </section>`);
+  wireTimeline($("pg-tl"));
+}
+
+function wireTimeline(svg) {
+  if (!svg) return;
+  let drag = null;
+  svg.addEventListener("pointerdown", (ev) => {
+    const g = ev.target.closest("[data-blk]");
+    const p = cur();
+    if (!g || !p) return;
+    const at = toTl(svg, ev);
+    const e = p.elements.find((x) => x.id === g.dataset.blk);
+    drag = { g, e, x0: at, at0: P.timeOf(p, e).at, at: null };
+    capture(svg, ev);
+    ev.preventDefault();
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    const p = cur(), x = toTl(svg, ev);
+    const sec = Math.max(0, Math.min(p.lengthSec - 1, Math.round(drag.at0 + ((x - drag.x0) / (TL.right - TL.left)) * p.lengthSec)));
+    drag.at = sec;
+    drag.g.setAttribute("transform", `translate(${(xOf(p, sec) - xOf(p, drag.at0)).toFixed(1)},0)`);
+  });
+  const end = () => {
+    if (!drag) return;
+    const p = cur();
+    if (drag.at !== null && drag.at !== drag.at0) change(P.updateElement(p, drag.e.id, { at: drag.at }));
+    else if (drag.at === null) {
+      const id = drag.e.id;
+      drag = null;
+      return openEdit(id);
+    }
+    drag = null;
+    render();
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+}
+const toTl = (svg, ev) => {
+  const pt = svg.createSVGPoint();
+  pt.x = ev.clientX, pt.y = ev.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+};
+
+async function drawMusic(file) {
+  const out = $("pg-music-msg");
+  const p = cur();
+  if (!file || !p) return;
+  if (file.size > 60 * 1024 * 1024) return (out.textContent = "That file is too big to read here (over 60 MB).");
+  out.textContent = "Reading your music…";
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+    const peaks = P.peaksOf(buf.getChannelData(0));
+    const len = Math.round(buf.duration);
+    ctx.close?.();
+    const next = { ...p, peaks };
+    if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - p.lengthSec) > 1) next.lengthSec = len;
+    change(next);
+    render();
+    const msg = $("pg-music-msg");
+    if (msg) msg.textContent = next.lengthSec !== p.lengthSec ? `Drawn. Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "Drawn.";
+  } catch {
+    out.textContent = "This phone couldn't read that file as music. Try an MP3, M4A or WAV.";
+  }
+}
+
+/* ---------- watch ---------- */
+
+let timer = null, last = 0;
+function stop() {
+  state.playing = false;
+  if (timer) cancelAnimationFrame(timer), (timer = null);
+}
+function renderWatch(p) {
+  if (p.path.length < 2) {
+    main.innerHTML = String(html`<button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+      <p class="note">Draw your path on the rink first, then come back to watch your skater skate it.</p>
+      <button type="button" class="btn" data-act="view" data-id="rink">Go to the rink</button>`);
+    return;
+  }
+  main.innerHTML = String(html`
+    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+    <div class="pg-rinkwrap">${rinkSvg(p, { watch: true, label: `Your skater skating ${p.name}` })}</div>
+    <p class="pg-pop" id="pg-pop" aria-live="polite"></p>
+    <div class="pg-scrub">
+      <button type="button" class="btn pg-play" data-act="play" aria-label="${state.playing ? "Pause" : "Play"}">${state.playing ? "❚❚" : "▶"}</button>
+      <input type="range" id="pg-scrub" min="0" max="${p.lengthSec}" step="1" value="${Math.round(state.sec)}" aria-label="Where in the program">
+      <span id="pg-clock">${P.fmtTime(state.sec)} / ${P.fmtTime(p.lengthSec)}</span>
+    </div>
+    <div class="card pg-els" id="pg-ups"></div>
+    <p class="note">${still() ? "Your phone asks for less motion, so your skater steps from element to element instead of gliding." : "Your skater skates the path in time, and each element shows as it comes."} With the music room, coming next, it will skate along with your music.</p>`);
+  paintWatch();
+}
+
+function paintWatch() {
+  const p = cur();
+  if (!p || state.view !== "watch" || p.path.length < 2) return;
+  let w = P.watchAt(p, state.sec);
+  /* With less motion asked for, the skater waits at each element's place instead of gliding between them. */
+  if (still()) {
+    const done = P.ordered(p).filter((e) => e.x !== null && P.timeOf(p, e).at !== null && P.timeOf(p, e).at <= state.sec);
+    const lastEl = done[done.length - 1];
+    const a = lastEl ? P.alongOf(p, lastEl) : 0;
+    const at = P.pointAt(p.path, a ?? 0);
+    w = { ...w, ...at, share: a ?? 0 };
+  }
+  const sk = $("pg-skater");
+  if (sk && w) sk.setAttribute("transform", `translate(${w.x.toFixed(2)},${w.y.toFixed(2)})`);
+  const trail = $("pg-trail");
+  if (trail && w) {
+    const pts = [];
+    for (let s = 0; s <= w.share; s += 0.01) { const q = P.pointAt(p.path, s); pts.push([q.x, q.y]); }
+    pts.push([w.x, w.y]);
+    trail.setAttribute("d", P.smoothD(pts));
+  }
+  const nums = NUMS(P.ordered(p));
+  const pop = $("pg-pop");
+  const words = w && w.now ? `${nums.get(w.now.id)} · ${w.now.name}` : "";
+  if (pop && pop.textContent !== words) pop.textContent = words;
+  const clock = $("pg-clock");
+  if (clock) clock.textContent = `${P.fmtTime(state.sec)} / ${P.fmtTime(p.lengthSec)}`;
+  const scrub = $("pg-scrub");
+  if (scrub && document.activeElement !== scrub) scrub.value = String(Math.round(state.sec));
+  const ups = $("pg-ups");
+  if (ups) {
+    const timed = P.ordered(p).map((e) => ({ e, at: P.timeOf(p, e).at })).filter((x) => x.at !== null);
+    let i = timed.findIndex((x) => x.at + x.e.dur > state.sec);
+    if (i < 0) i = timed.length - 1;
+    const show = timed.slice(Math.max(0, i - 1), Math.max(0, i - 1) + 3);
+    const key = show.map((x) => x.e.id).join() + (w?.now?.id || "");
+    if (ups.dataset.key !== key) {
+      ups.dataset.key = key;
+      ups.innerHTML = show.length ? String(html`${show.map((x) => html`<div class="pg-up${w?.now?.id === x.e.id ? " pg-now" : ""}"><span class="pg-num ${tClass(x.e)}">${nums.get(x.e.id)}</span><span>${x.e.name}${w?.now?.id === x.e.id ? " · now" : ""}</span><span class="pg-when">${P.fmtTime(x.at)}</span></div>`)}`)
+        : String(html`<p class="note">Place elements on your path, or give them times, and they show here as they come.</p>`);
+    }
+  }
+}
+
+function play() {
+  const p = cur();
+  if (!p) return;
+  if (state.playing) return stop(), render();
+  if (state.sec >= p.lengthSec) state.sec = 0;
+  state.playing = true;
+  last = performance.now();
+  const tick = (now) => {
+    if (!state.playing) return;
+    state.sec = Math.min(p.lengthSec, state.sec + (now - last) / 1000);
+    last = now;
+    paintWatch();
+    if (state.sec >= p.lengthSec) return stop(), render();
+    timer = requestAnimationFrame(tick);
+  };
+  timer = requestAnimationFrame(tick);
+  const b = main.querySelector("[data-act=play]");
+  if (b) (b.textContent = "❚❚", b.setAttribute("aria-label", "Pause"));
+}
+
+/* ---------- sheets ---------- */
+
+/* The three sheets this page makes, each the first time it opens. */
+export const SHEETS = [{ id: "pg-add" }, { id: "pg-edit" }, { id: "pg-det" }];
+
+function sheet(id, label) {
+  let d = $(id);
+  if (!d) {
+    d = document.createElement("dialog");
+    d.id = id;
+    d.className = "sg-dlg";
+    d.setAttribute("aria-labelledby", label);
+    d.addEventListener("click", onClick);
+    d.addEventListener("click", (e) => e.target === d && d.close());
+    document.body.append(d);
+  }
+  return d;
+}
+
+async function openAdd() {
+  if (!state.skills) {
+    try {
+      state.skills = await loadSkills();
+    } catch {
+      state.skills = { skills: new Map(), levels: [] };
+    }
+  }
+  renderAdd();
+  const d = sheet("pg-add", "pg-add-h");
+  if (!d.open) d.showModal();
+  $("pg-q")?.focus({ preventScroll: true });
+}
+
+function renderAdd() {
+  const d = sheet("pg-add", "pg-add-h");
+  const { type, q } = state.pick;
+  const words = q.trim().toLowerCase();
+  const match = (name) => !words || name.toLowerCase().includes(words);
+  const mine = [...(state.skills?.skills.values() || [])]
+    .filter((s) => P.typeForCat(s.cat) === type && (s.cat === "jumps" || s.cat === "spins") && match(s.name))
+    .sort((a, b) => Number(state.practice.has(b.id)) - Number(state.practice.has(a.id)) || a.order - b.order);
+  const isu = Object.entries(P.SOV).filter(([, v]) => v.type === type && match(v.name));
+  const pickSkill = (s) => {
+    const codes = P.SKILL_CODES[s.id] || [];
+    const pl = practiceLine(s.id);
+    return html`<button type="button" class="pg-pick" data-act="pick-skill" data-id="${s.id}"><b>${s.name}</b><small>${pl ? html`<span class="pg-rd ${pl.dot}"></span>${pl.words}` : s.level}</small><span class="pg-bv">${P.fmtBase(codes.length ? P.baseOf({ codes }) : null)}</span></button>`;
+  };
+  d.innerHTML = String(html`<div class="sg">
+    <h2 id="pg-add-h">Add an element</h2>
+    <p class="sg-sub">From your skills first. Then tap the rink where it goes.</p>
+    <input class="pg-search" id="pg-q" type="search" placeholder="Search any jump, spin or step" value="${q}" aria-label="Search elements" autocomplete="off">
+    <div class="pg-chips" role="group" aria-label="Kind of element">${P.TYPES.map((t) => html`<button type="button" class="chip" data-act="pick-type" data-id="${t.id}" aria-pressed="${type === t.id}">${t.id === "jump" ? "Jumps" : t.id === "spin" ? "Spins" : t.id === "steps" ? "Steps" : "Moves and poses"}</button>`)}</div>
+    ${mine.length ? html`<h3 class="label">Your skills</h3><div class="pg-list">${mine.slice(0, 12).map(pickSkill)}</div>` : ""}
+    ${isu.length ? html`<h3 class="label">ISU elements</h3><div class="pg-list">${isu.map(([c, v]) => html`<button type="button" class="pg-pick" data-act="pick-code" data-id="${c}"><b>${v.name}</b><small>${c}</small><span class="pg-bv">${P.fmtBase(v.base)}</span></button>`)}</div>` : ""}
+    <h3 class="label">Or your own</h3>
+    <div class="pg-own"><input id="pg-own" maxlength="${P.LIMITS.text}" placeholder="${type === "move" ? "Spiral, then a bow" : "Name it"}" aria-label="Your own element" autocomplete="off"><button type="button" class="btn btn--small" data-act="pick-own">Add</button></div>
+    <p class="pg-src">Base values: the BASE column of ${P.SOV_SOURCE.label}. Anything without a plain match shows –, never a guess.</p>
+    <button type="button" class="btn btn--plain" data-act="close">Cancel</button>
+  </div>`);
+  const qIn = $("pg-q");
+  qIn?.addEventListener("input", () => {
+    state.pick.q = qIn.value;
+    const pos = qIn.selectionStart;
+    renderAdd();
+    const again = $("pg-q");
+    again?.focus({ preventScroll: true });
+    again?.setSelectionRange(pos, pos);
+  });
+}
+
+function added(fields) {
+  const p = cur();
+  const next = P.addElement(p, fields, uid);
+  if (next === p) return;
+  change(next);
+  state.placing = next.elements[next.elements.length - 1].id;
+  $("pg-add")?.close();
+  render();
+}
+
+function openEdit(id) {
+  const p = cur();
+  const e = p?.elements.find((x) => x.id === id);
+  if (!e) return;
+  state.sel = id;
+  const d = sheet("pg-edit", "pg-edit-h");
+  const canCombo = e.type === "jump" && e.codes.length && e.codes.length < P.LIMITS.codes && e.codes.every(P.isJumpCode);
+  const singles = ["1T", "1S", "1Lo", "1F", "1Lz", "1A", "1Eu"];
+  const pl = practiceLine(e.skillId);
+  d.innerHTML = String(html`<div class="sg">
+    <h2 id="pg-edit-h">${e.name}</h2>
+    <p class="sg-sub">${P.typeOf(e.type).name}${e.codes.length ? ` · ${e.codes.join("+")} · base value ${P.fmtBase(P.baseOf(e))}` : " · no ISU base value"}</p>
+    ${pl ? html`<p class="note"><span class="pg-rd ${pl.dot}"></span>${pl.words}</p>` : ""}
+    <label class="field"><span>Name</span><input id="ed-name" maxlength="${P.LIMITS.text}" value="${e.name}" autocomplete="off"></label>
+    <div class="pg-row2">
+      <label class="field"><span>Starts at</span><input id="ed-at" inputmode="numeric" value="${e.at === null ? "" : P.fmtTime(e.at)}" placeholder="m:ss"></label>
+      <label class="field"><span>Seconds long</span><input id="ed-dur" inputmode="numeric" value="${e.dur}"></label>
+    </div>
+    ${canCombo ? html`<h3 class="label">Make it a combination: add a jump after it</h3><div class="pg-chips">${singles.map((c) => html`<button type="button" class="chip" data-act="combo" data-id="${c}">+ ${P.SOV[c].name.replace(" (in a combination)", "")}</button>`)}</div>` : ""}
+    <p class="note warn" id="ed-err" hidden></p>
+    <button type="button" class="btn" data-act="ed-save" data-id="${e.id}">Save</button>
+    <div class="cluster">
+      <button type="button" class="btn btn--plain btn--small" data-act="ed-place" data-id="${e.id}">${e.x === null ? "Place it on the rink" : "Place it again on the rink"}</button>
+      <button type="button" class="btn btn--plain btn--small pg-del" data-act="ed-del" data-id="${e.id}">Delete</button>
+    </div>
+  </div>`);
+  if (!d.open) d.showModal();
+}
+
+function openDetails() {
+  const p = cur();
+  const d = sheet("pg-det", "pg-det-h");
+  d.innerHTML = String(html`<div class="sg">
+    <h2 id="pg-det-h">${p.name}</h2>
+    <label class="field"><span>Name</span><input id="dt-name" maxlength="${P.LIMITS.name}" value="${p.name}" autocomplete="off"></label>
+    <label class="field"><span>Kind</span><select id="dt-kind">${P.KINDS.map((k) => html`<option value="${k.id}"${k.id === p.kind ? raw(" selected") : ""}>${k.name}</option>`)}</select></label>
+    <label class="field"><span>Length (minutes:seconds)</span><input id="dt-len" inputmode="numeric" value="${P.fmtTime(p.lengthSec)}"></label>
+    <div class="pg-row2">
+      <label class="field"><span>Event, if any</span><input id="dt-ev" maxlength="${P.LIMITS.name}" value="${p.event}" placeholder="Holiday showcase" autocomplete="off"></label>
+      <label class="field"><span>Date</span><input id="dt-date" type="date" value="${p.eventDate}"></label>
+    </div>
+    <p class="note warn" id="dt-err" hidden></p>
+    <button type="button" class="btn" data-act="dt-save">Save</button>
+    <button type="button" class="btn btn--plain btn--small pg-del" data-act="dt-del">Delete this program</button>
+  </div>`);
+  if (!d.open) d.showModal();
+}
+
+const showErr = (id, words) => { const n = $(id); if (n) (n.textContent = words, (n.hidden = !words)); };
+
+/* ---------- taps ---------- */
+
+function onClick(ev) {
+  const b = ev.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  const p = cur();
+  switch (act) {
+    case "open": return go(id);
+    case "home": return go(null);
+    case "view": return go(state.cur, id);
+    case "kind": state.draft.kind = id; return renderList();
+    case "create": {
+      const len = P.parseTime($("new-len").value);
+      if (len === null || len < P.LIMITS.lengthMin) return showErr("new-err", `The length needs minutes and seconds, like 1:40, between 0:${P.LIMITS.lengthMin} and ${P.fmtTime(P.LIMITS.lengthMax)}.`);
+      if (state.list.length >= P.LIMITS.programs) return;
+      const np = P.newProgram({ name: $("new-name").value, kind: state.draft.kind, lengthSec: len }, uid);
+      np.updated = new Date().toISOString();
+      state.list = [...state.list, np];
+      state.draft = { kind: "free", name: "", length: "1:40" };
+      save();
+      state.tool = "draw";
+      return go(np.id);
+    }
+    case "tool": state.tool = id, (state.placing = null); return render();
+    case "add": if (state.placing) return (state.placing = null, render()); return openAdd();
+    case "undo": {
+      const prev = state.undo.pop();
+      if (prev && p) (state.list = state.list.map((x) => (x.id === p.id ? prev : x)), save());
+      state.placing = null;
+      return render();
+    }
+    case "full": state.full = true; return renderFull();
+    case "unfull": state.full = false; return render();
+    case "details": return openDetails();
+    case "edit": return openEdit(id);
+    case "close": return b.closest("dialog")?.close();
+    case "pick-type": state.pick.type = id; return renderAdd();
+    case "pick-skill": {
+      const s = state.skills.skills.get(id);
+      if (!s) return;
+      return added({ name: s.name, type: P.typeForCat(s.cat), codes: P.SKILL_CODES[id] || [], skillId: s.id });
+    }
+    case "pick-code": return added({ type: P.SOV[id].type, codes: [id] });
+    case "pick-own": {
+      const name = $("pg-own").value.trim();
+      if (!name) return $("pg-own").focus();
+      return added({ name, type: state.pick.type });
+    }
+    case "combo": {
+      const e = p.elements.find((x) => x.id === state.sel);
+      if (!e) return;
+      const codes = [...e.codes, id];
+      change(P.updateElement(p, e.id, { codes, name: P.codesName(codes) }));
+      openEdit(e.id);
+      return render();
+    }
+    case "ed-save": {
+      const at = $("ed-at").value.trim() ? P.parseTime($("ed-at").value) : null;
+      if ($("ed-at").value.trim() && (at === null || at >= p.lengthSec)) return showErr("ed-err", `The time needs minutes and seconds, like 0:45, before the end at ${P.fmtTime(p.lengthSec)}.`);
+      const dur = Number($("ed-dur").value);
+      change(P.updateElement(p, id, { name: $("ed-name").value, at, dur: Number.isFinite(dur) && dur > 0 ? dur : undefined }));
+      $("pg-edit").close();
+      return render();
+    }
+    case "ed-place": $("pg-edit").close(); state.placing = id; if (state.view !== "rink") return go(state.cur, "rink"); return render();
+    case "ed-del": change(P.removeElement(p, id)); $("pg-edit").close(); state.sel = null; return render();
+    case "dt-save": {
+      const len = P.parseTime($("dt-len").value);
+      if (len === null || len < P.LIMITS.lengthMin) return showErr("dt-err", `The length needs minutes and seconds, like 1:40, between 0:${P.LIMITS.lengthMin} and ${P.fmtTime(P.LIMITS.lengthMax)}.`);
+      change({ ...p, name: $("dt-name").value, kind: $("dt-kind").value, lengthSec: len, event: $("dt-ev").value, eventDate: $("dt-date").value });
+      $("pg-det").close();
+      return render();
+    }
+    case "dt-del": {
+      if (!confirm(`Delete ${p.name}? This can't be undone.`)) return;
+      state.list = state.list.filter((x) => x.id !== p.id);
+      save();
+      $("pg-det").close();
+      return go(null);
+    }
+    case "fix": change(P.updateElement(p, id, { at: Number(b.dataset.at) })); return render();
+    case "moment": {
+      const at = P.parseTime($("mom-at").value), words = $("mom-text").value.trim();
+      if (at === null || at > p.lengthSec) return showErr("mom-err", "The time needs minutes and seconds, like 0:45, within the music.");
+      if (!words) return showErr("mom-err", "Say what happens there, like Drums come in.");
+      change(P.addMoment(p, at, words, uid));
+      return render();
+    }
+    case "unmoment": change(P.removeMoment(p, id)); return render();
+    case "play": return play();
+  }
+}
+
+main.addEventListener("click", (ev) => {
+  /* A tap on a dot in Move mode is a drag; anywhere else on the rink, the dot opens its element. */
+  const dot = ev.target.closest?.("[data-el]");
+  if (dot && state.tool !== "move" && !state.placing) return openEdit(dot.dataset.el);
+  onClick(ev);
+});
+main.addEventListener("change", (ev) => {
+  const t = ev.target;
+  const p = cur();
+  if (t.id === "pg-music") return drawMusic(t.files?.[0]);
+  if (t.dataset.time && p) {
+    const v = t.value.trim();
+    const at = v ? P.parseTime(v) : null;
+    if (v && (at === null || at >= p.lengthSec)) return (t.value = "", t.setAttribute("aria-invalid", "true"));
+    change(P.updateElement(p, t.dataset.time, { at }));
+    return render();
+  }
+});
+main.addEventListener("input", (ev) => {
+  if (ev.target.id === "new-name") state.draft.name = ev.target.value;
+  if (ev.target.id === "new-len") state.draft.length = ev.target.value;
+  if (ev.target.id === "pg-scrub") (state.sec = Number(ev.target.value)), paintWatch();
+});
+document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => go(state.cur, b.dataset.view)));
+addEventListener("popstate", () => (stop(), readHash(), render()));
+addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && state.full) (state.full = false, render());
+});
+/* Another tab changed the programs: read them again, unless a drag or draw is under way here. */
+addEventListener("storage", (ev) => {
+  if (ev.key !== KEY) return;
+  state.list = load();
+  readHash();
+  render();
+});
+document.addEventListener("visibilitychange", () => document.hidden && state.playing && (stop(), render()));
+
+state.list = load();
+state.practice = readPractice();
+readHash();
+render();

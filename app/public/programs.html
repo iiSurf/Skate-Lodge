@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: programs</title>
+  <meta name="description" content="Plan a program: draw its path on the rink, place each element, and set when it happens in your music.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/programs.css">
+  <script type="module" src="/js/programs.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" data-today></p>
+        <h1 id="pg-title">Programs</h1>
+        <p class="top-sub" id="pg-sub">Draw your path on the rink, place each element, and set when it happens in your music.</p>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+    <div class="top-extra" id="pg-views" hidden>
+      <div class="seg pg-seg" role="group" aria-label="Show">
+        <button type="button" data-view="rink" aria-pressed="true">Rink</button>
+        <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
+        <button type="button" data-view="watch" aria-pressed="false">Watch</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" aria-live="polite">
+    <p class="note">Loading your programs…</p>
+  </main>
+  <footer>
+    <p>Your programs stay on this phone, and "Sign out and clear this phone" removes them. The planner never claims an event's rules: the length and the elements are whatever you enter. Base values are the BASE column of the ISU's Scale of Values for 2026-27 (ISU Communication 2786), only for elements we can match to it plainly. Your coach and your event's own rules come first.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>

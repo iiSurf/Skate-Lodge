@@ -3829,3 +3829,23 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Not checked:** base values are made up in the drawing; the real ones need this season's table and its source before building.
 
 **Not built:** waits for the owner's yes.
+
+## 2026-12-06: The program planner, built
+
+**The owner:** "Approve, build it" (the drawing `design/program-planner.html`).
+
+**Built:** a new page, `/programs` (`app/public/programs.html`, `js/programs.js`, `css/programs.css`), linked from a card on Practice and lit as Practice in the bar. Its logic is `js/program/plan.js`, with 9 tests in `tests/program.test.js`.
+- Programs: a list with each path in small, what's done and the event's countdown; a new program picks one of eight kinds (singles, pairs and dance) and a length the skater types.
+- The rink: draw the path with a finger (simplified to a few points and drawn smooth, with direction arrows and a start dot), Add element, Move (drag), Undo (30 steps, this visit only), and a Full screen view whose list sits at the side when the phone is sideways. Elements snap to the path when tapped close, are numbered in skating order (by time, else by place on the path), and tapping one opens it: name, start time, length, place again, delete, and "make it a combination".
+- Add element: the skater's own jumps and spins from the skill list first, with how each went in the practice log in the last two weeks; then ISU elements; then their own words.
+- The timeline: the music's shape, element blocks to drag, faint suggested times from the path, music moments, plain warnings for overlaps (with a one-tap fix) and for anything running past the end, and a time box for each element.
+- The music's shape: the skater picks their music file; it is decoded on the phone, 200 loudness numbers and its length are kept, and the file is let go. Nothing is played (the music room does that).
+- Watch: the skater's figure glides along the path in time, with a trail, the element being done, and the ones either side. With less motion asked for, it steps from element to element.
+- Base values: the BASE column of ISU Communication 2786, Scale of Values 2026-27, read from the PDF U.S. Figure Skating posts (2026-06-03) on 2026-12-06: single jumps, 1A, doubles T to Lz, Euler, USp/LSp/CSp/SSp/CoSp at level B, StSqB and ChSq1. Our skills get a value only when they match one element plainly (toe loop, Salchow, loop, flip, Lutz, loop-loop, upright, sit, camel, camel-sit). A waltz jump, half jumps, beginning backspins and "or" skills show –, never a guess.
+- Kept on the phone under `skatelodge.programs.v1`, cleaned on every read; "Sign out and clear this phone" now removes it (added to `clear.js`), and the page's footer says so.
+
+**What could a stranger do with this?** Nothing reaches a server. The music file is read only on the phone. Names typed by the skater are cleaned and always shown as text.
+
+**Checked:** 508 tests pass. In the browser at iPhone size: made a program, drew a path (test pointer events and a real mouse drag), added five elements from the sheet and placed them, typed times, dragged a block, used the overlap fix, added two music moments, drew a made-up 100-second music file's shape, played Watch, opened full screen at 812 by 375, Undo. No errors except one from a test pointer event (now guarded).
+
+**Not checked:** drawing with a finger on a real iPhone; Safari reading an MP3 or M4A for the shape; how the timeline feels with many elements. Base values were read from a PDF by the agent, not checked against a second copy. Watch shows a simple drawn skater, not the skater's own avatar yet.
