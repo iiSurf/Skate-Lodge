@@ -3765,3 +3765,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** CI run 47731628654 passed. `main` merged and pushed; Vercel's deploy is live (`sw.js` version `ae2481809905`). The agent ran the job once by hand (only counts printed): `sprinker-lights` read 39 events, kept 36, skipped 3 (not looked into); `sprinker-ice` (142) still empty; the other three calendars as before. Next week shows 12 Sprinker sessions, 10:30 am to 1:00 pm and 6:00 to 9:00 pm, as public skating; their titles are only the times, so the cards don't repeat them.
 
 **Not verified:** the three skipped Ice Lights events; Sprinker on the Ice page in a phone (seen only through `/api/week`).
+
+## 2026-12-06: the live site on the iPhone simulator, with real sessions
+
+**The owner:** "test it on the iPhone simulator". iPhone 18 Pro Max, Safari, https://skate-lodge.vercel.app, around 6 pm.
+
+**Worked:** the first-time card; Sprinker now among the calendar rinks; Choose my ice opening at the top, with only the kinds each rink really has (Bremerton: freestyle, public skate, stick and puck, learn to skate; Kent: freestyle, public skate; Sprinker: public skate); ✓ marks and "Done · 3 kinds of ice". My ice with Bremerton freestyle, Kent freestyle and Sprinker public skate: a dot on every day; Monday in time order (Sprinker 10:30 am to 1 pm, Bremerton freestyle 3:30 to 5:30 pm, Sprinker 6 to 9 pm) with no times repeated as a title; today, Kent's 6:45 to 8:15 am freestyle as three 30-minute slots, finished, and Sprinker's 6 to 9 pm marked "Now". All ice shows today's real sessions with Add to calendar and Directions.
+
+**Seen once, not reproduced:** the very first load after the deploy showed the page without the My ice / All ice switch; a reload showed it, and it stayed. Likely the phone's saved copy from before, while the new version was being fetched. Not looked into.
+
+**Not verified:** a real iPhone; the 3 skipped Ice Lights events.
