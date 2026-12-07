@@ -3975,3 +3975,15 @@ This touches what each account can read, so it gets a separate review before it 
 **Found:** the first time the planner opened after the deploy, the page stopped with "auto.js does not provide forgetProgram": a new file met an old one while the phone's offline helper was switching versions. A reload fixed it. This can happen to any page after any deploy, not only this one.
 
 **Not checked:** whether `ready.sql` row 29 says ready in the real project (the owner runs it). Nothing has synced with a real account yet.
+
+## 2026-12-06: A page caught between two versions loads again by itself
+
+**The owner:** "Yes, fix it" (the broken first load found when the records sync went live).
+
+**What could a stranger do with this?** Nothing new: it only reloads the page the skater is on, at most once a minute in a tab, and sends nothing anywhere.
+
+**Changed:** `js/fresh.js`, a plain script that loads before each page's own scripts on every page (all but `probe.html`, which has none of the app's scripts). When a page stops because its files come from two versions ("does not provide an export named" in Chrome, "binding name" or "Importing a module script failed" in Safari), it waits for the new version to take over and loads the page again. If the new version has already taken over, it reloads at once. It asks the phone to look for the new version if it hasn't yet. It does nothing for any other error, and it reloads at most once a minute per tab, so a real mistake in the code can't make a page reload over and over. The time it last reloaded is kept for the tab only (`skatelodge.fresh.v1`, in the sign-out test's list of keys that aren't the skater's).
+
+**Checked:** 529 tests pass (a new one checks that every page loads `fresh.js` before its own modules). In the browser on the local server, the planner page with this error and a new version taking over reloaded once. The same error straight after did not reload it again, an unrelated error did nothing, and there were no console errors.
+
+**Not checked:** a real deploy switching versions on an iPhone (it can only be seen at the next deploy). Safari's exact wording for this error comes from memory, not from a test on Safari.
