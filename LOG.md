@@ -3757,3 +3757,11 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - Readiness check row 28. ROADMAP: under Decided.
 
 **Verified:** 498 tests pass. **Not verified:** the 173 feed's contents (the county refuses this Mac; it answers Vercel); 0027 in either project; CI on 0027.
+
+## 2026-12-06: Sprinker's Ice Lights times live
+
+**The owner** pasted 0027 into both projects ("Success. No rows returned") and asked to push and merge.
+
+**Verified:** CI run 47731628654 passed. `main` merged and pushed; Vercel's deploy is live (`sw.js` version `ae2481809905`). The agent ran the job once by hand (only counts printed): `sprinker-lights` read 39 events, kept 36, skipped 3 (not looked into); `sprinker-ice` (142) still empty; the other three calendars as before. Next week shows 12 Sprinker sessions, 10:30 am to 1:00 pm and 6:00 to 9:00 pm, as public skating; their titles are only the times, so the cards don't repeat them.
+
+**Not verified:** the three skipped Ice Lights events; Sprinker on the Ice page in a phone (seen only through `/api/week`).
