@@ -3789,3 +3789,19 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Suggested** (ROADMAP, Rink schedules): an optional "Help me choose" inside Choose my ice, with a few tap-only questions that tick the chips for you and add a "times I can skate" setting. Waits for the owner's answer and a drawing.
 
 **Not verified:** the card's new line on a screen (the local test data has no such title); the third skipped event's exact entry (the county's page lists only to Dec 31).
+
+## 2026-12-06: Help me choose, drawn
+
+**The owner:** "Optional, draw it". ROADMAP: moved from Suggested to Decided (Rink schedules), to be built after the drawing's yes.
+
+**Drawn:** `design/help-me-choose.html` (picture: `design/help-me-choose.png`), in Aurora, six phone screens:
+1. Choose my ice with a "Not sure? Help me choose" card above the rinks.
+2. What do you skate? Big choices with a few plain words each; Skip.
+3. When can you skate? Early, midday, after school or work, evening, for weekdays and weekends; "Any time works" turns the time filter off.
+4. Which rinks? Calendar rinks first; "Closest to me", worked out on the phone and never sent.
+5. Ticked for you: the answers become ticked chips (only kinds each rink really has), with Times I can skate and Change at the top.
+6. My ice at your times: only sessions at those times, plus "2 more of your ice tomorrow, at other times. Show them".
+
+**What could a stranger do with this?** Nothing new reaches the server: answers and times stay on the phone with the choices, and "Closest to me" uses the phone's place only on the phone (the rinks' places are already in the page). Signing out clears them.
+
+**Not built:** waits for the owner's yes on the drawing.
