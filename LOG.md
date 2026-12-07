@@ -3805,3 +3805,7 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **What could a stranger do with this?** Nothing new reaches the server: answers and times stay on the phone with the choices, and "Closest to me" uses the phone's place only on the phone (the rinks' places are already in the page). Signing out clears them.
 
 **Not built:** waits for the owner's yes on the drawing.
+
+## 2026-12-06: Help me choose, set aside for now
+
+**The owner:** "we only have three rinks calendars so we can think about adding this when more calendars from rinks become available". ROADMAP: moved from Decided to Set aside, with that as the reason and the time to look again. The drawing stays in `design/` for then. Nothing was built.
