@@ -3987,3 +3987,9 @@ This touches what each account can read, so it gets a separate review before it 
 **Checked:** 529 tests pass (a new one checks that every page loads `fresh.js` before its own modules). In the browser on the local server, the planner page with this error and a new version taking over reloaded once. The same error straight after did not reload it again, an unrelated error did nothing, and there were no console errors.
 
 **Not checked:** a real deploy switching versions on an iPhone (it can only be seen at the next deploy). Safari's exact wording for this error comes from memory, not from a test on Safari.
+
+## 2026-12-06: The real project is ready for the records sync
+
+**Checked (the owner):** `ready.sql` in the real Supabase project: all 29 rows true, including row 29 (0028: programs, picks, Choose my ice, drills and settings kept in the account).
+
+**Not checked:** a sync with a real account on two devices. That's for tomorrow, before the demo video.
