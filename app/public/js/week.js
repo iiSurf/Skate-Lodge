@@ -14,7 +14,7 @@ import { getClient } from "./account/client.js";
 import { gameCall } from "./account/auto.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
-import { MY_ICE, choiceKey, cleanChoices, rinksByCalendar, kindsAt, iceOn, dayStrip, soonWords } from "./myice.js";
+import { MY_ICE, choiceKey, cleanChoices, rinksByCalendar, kindsAt, iceOn, dayStrip, soonWords, titleTimes } from "./myice.js";
 
 /* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
 function reportBlock(r) {
@@ -218,15 +218,16 @@ function sessionCard(s, ctx) {
   const clash = ctx.clashes.get(key);
   /* A title that only repeats the kind ("Freestyle Session", "Public Skating") says nothing new. */
   const plainTitle = /^(free ?style( figure skating)?( session)?|public (skating|session|skate)|stick (n|and|&) puck|learn to skate|collegiate( ice| skate| session)?)$/i;
-  /* A title that is only the times again ("10:30 AM -1:00 PM", Sprinker's Ice Lights) says nothing the card doesn't. */
-  const onlyTimes = /^[\d\s:.,apm\u2013\u2014-]+$/i;
-  const showTitle = s.title && !plainTitle.test(s.title.trim()) && !onlyTimes.test(s.title.trim());
+  /* A title that is only the times again ("10:30 AM -1:00 PM", Sprinker's Ice Lights) says nothing the card doesn't. If it
+     names other times, the rink's calendar disagrees with itself, and the card says so. */
+  const times = titleTimes(s.title, s.start, s.end);
+  const showTitle = s.title && !plainTitle.test(s.title.trim()) && times !== "same";
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
       <span class="time">${fmtRange(s.start, s.end)}${soonTag(s, ctx)}</span>
       <span class="kind">${kindName(s.kind)}</span>
       <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
-      ${showTitle ? html`<span class="title">${s.title}</span>` : ""}
+      ${showTitle ? html`<span class="title">${times === "differs" ? `The rink's calendar also says ${s.title.trim()}. Check its page.` : s.title}</span>` : ""}
       ${slotWords(s.parts) ? html`<span class="slots">${slotWords(s.parts)}</span>` : ""}
       <span class="from ${stale ? "is-stale" : ""}">From ${rink.schedule_page ? html`<a href="${rink.schedule_page}" target="_blank" rel="noopener noreferrer">${src ? src.label : "the rink's calendar"}</a>` : src ? src.label : "the rink's calendar"}${check.lastOk ? html`, checked ${ago(check.lastOk)}` : ""}${stale ? ". It may be out of date." : ""}</span>
       ${over ? html`<span class="from">Finished for today</span>` : ""}

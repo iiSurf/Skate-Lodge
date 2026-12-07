@@ -60,3 +60,16 @@ test("how soon: in minutes, now, or nothing once it's over or far off", () => {
   assert.equal(soonWords(s, "2026-12-06", 8 * 60), null);
   assert.equal(soonWords(s, "2026-12-07", 12 * 60), null);
 });
+
+test("a title of only times is hidden when it repeats the session, shown when it names other times", async () => {
+  const { titleTimes } = await import("../public/js/myice.js");
+  assert.equal(titleTimes("10:30 AM -1:00 PM", "10:30", "13:00"), "same");
+  assert.equal(titleTimes("6:00 - 9:00 PM", "18:00", "21:00"), "same");
+  assert.equal(titleTimes("6:00-10:00 PM", "18:00", "22:00"), "same");
+  assert.equal(titleTimes("11:30 AM -10:00 PM", "11:30", "22:00"), "same");
+  assert.equal(titleTimes("11:30 AM - 9:00 PM", "18:00", "21:00"), "differs");
+  assert.equal(titleTimes("9:00 AM - 2:00 PM Sprinker Closes at 2:00 PM", "09:00", "14:00"), "");
+  assert.equal(titleTimes("Public Skating", "10:00", "12:00"), "");
+  assert.equal(titleTimes("", "10:00", "12:00"), "");
+  assert.equal(titleTimes("12 - 2 pm", "12:00", "14:00"), "same");
+});

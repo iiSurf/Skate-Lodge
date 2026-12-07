@@ -3775,3 +3775,17 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Seen once, not reproduced:** the very first load after the deploy showed the page without the My ice / All ice switch; a reload showed it, and it stayed. Likely the phone's saved copy from before, while the new version was being fetched. Not looked into.
 
 **Not verified:** a real iPhone; the 3 skipped Ice Lights events.
+
+## 2026-12-06: the three skipped Ice Lights events; a calendar that disagrees with itself
+
+**The owner** asked to look into the 3 skipped Ice Lights events, and whether a few questions should pick a skater's schedule.
+
+**Found:** comparing the county's own Ice Lights list (in the built-in browser) with the 36 sessions kept, day by day, they match. The gaps are Dec 25 ("Sprinker Closed on Dec. 25", an all-day entry) and Jan 1 (no times), and the third is presumably another all-day entry. The reader skips all-day entries on purpose: they are notices, not sessions. Right as it is.
+
+**Also found:** on Dec 6 and Dec 13 (Sundays), the county's event is 6 to 9 pm but its title says "11:30 AM - 9:00 PM"; the county's page shows the same. The day's change hid titles that are only times, so the card showed 6 to 9 pm with no hint.
+
+**Changed:** `titleTimes` in `js/myice.js` says whether a times-only title repeats the session ("same", hidden) or names other times ("differs"). Then the card says "The rink's calendar also says 11:30 AM - 9:00 PM. Check its page." Tests added (499 pass).
+
+**Suggested** (ROADMAP, Rink schedules): an optional "Help me choose" inside Choose my ice, with a few tap-only questions that tick the chips for you and add a "times I can skate" setting. Waits for the owner's answer and a drawing.
+
+**Not verified:** the card's new line on a screen (the local test data has no such title); the third skipped event's exact entry (the county's page lists only to Dec 31).

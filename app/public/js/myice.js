@@ -80,3 +80,30 @@ export function soonWords(s, today, nowMin) {
   if (wait < 180) return `In ${Math.floor(wait / 60)} h ${wait % 60 ? `${wait % 60} min` : ""}`.trim();
   return null;
 }
+
+/* Some calendars title a session with nothing but its times ("10:30 AM -1:00 PM", Pierce County's Ice Lights). Returns
+   "same" when the title only repeats the session's own start and end (nothing to show), "differs" when it is only times
+   but other ones (Sprinker's Sundays, 2026-12-06: titled "11:30 AM - 9:00 PM" with the event at 6 to 9 pm; worth showing,
+   since the rink's own calendar disagrees with itself), and "" for any other title. start and end are "HH:MM". */
+export function titleTimes(title, start, end) {
+  const t = String(title || "").trim();
+  if (!t || !/^[\d\s:.,apm–—-]+$/i.test(t) || !/\d/.test(t)) return "";
+  const parts = [...t.matchAll(/(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?\s*m?\.?/gi)];
+  if (parts.length !== 2) return "differs";
+  const later = (parts[1][3] || parts[0][3] || "").toLowerCase();
+  const toMin = (p, fallback) => {
+    let h = Number(p[1]);
+    const m = Number(p[2] || 0);
+    const ap = (p[3] || fallback).toLowerCase();
+    if (h > 12 || m > 59) return -1;
+    if (ap === "p" && h < 12) h += 12;
+    if (ap === "a" && h === 12) h = 0;
+    return h * 60 + m;
+  };
+  const hm = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+  /* "6:00 - 9:00 PM": the first time takes the second's am or pm, unless that would put it after the end. */
+  let a = toMin(parts[0], later);
+  const b = toMin(parts[1], later);
+  if (!parts[0][3] && a > b && later === "p") a -= 12 * 60;
+  return a === hm(start) && b === hm(end) ? "same" : "differs";
+}
