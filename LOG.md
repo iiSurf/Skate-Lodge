@@ -3694,3 +3694,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** CI run 47707673620 passed: the Node tests, every migration on a fresh Postgres (0023 to 0025 included), the readiness check (row 26 included), and the access check.
 
 **Left for the owner:** paste 0023, 0024 and 0025 into the testing project, then the real one, and run the readiness check in each; the Google key into Doppler (`prd`, `stg`); GitHub's `refresh` environment and the `gh-refresh` sync of `JOB_SECRET`; then the merge.
+
+## 2026-12-06: the owner's steps done, `redesign` merged
+
+**The owner did:** pasted 0023, 0024 and 0025 into the testing project and the real one, with the readiness check after each (results not reported to the agent); made the Google key (Google Calendar API only, no application restriction) and put it in Doppler `prd` and `stg` as `GOOGLE_API_KEY`; made GitHub's `refresh` environment (deployment branches: `main` only); made the `gh-refresh` Doppler environment with `JOB_SECRET` and synced it to the `refresh` environment's secrets (not as variables).
+
+**The agent checked** (names and a hash comparison only, no value shown): `GOOGLE_API_KEY` is in `prd` and `stg` and not empty; `gh-refresh` holds `JOB_SECRET` and Doppler's three own labels (`DOPPLER_CONFIG`, `DOPPLER_ENVIRONMENT`, `DOPPLER_PROJECT`), nothing else, and its `JOB_SECRET` matches `prd`'s.
+
+**The owner:** "step 8 is next with merge". The agent fast-forwarded `main` to `redesign` (`c0bc65b`) and pushed. Vercel's deploy is live (`sw.js` version `b68455a4ac70`); the home page answers 200; `/api/week` lists 4 sources and no sessions yet, since the job hasn't run.
+
+**Not verified:** the first calendar run (the agent has no GitHub CLI or token to start the workflow by hand); real sessions on the live site; that the `JOB_SECRET` sync reached GitHub (the job will tell).
