@@ -3718,3 +3718,13 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - Readiness check row 27.
 
 **Verified:** 498 Node tests pass. **Not verified:** the SQL (no Postgres on this Mac; CI runs it once pushed); 0026 in either project; a successful run.
+
+## 2026-12-06: the first calendar run that worked
+
+**The owner** pasted 0026 into both projects (before CI had checked it; it only grants rights) and ran `refresh-schedules` again (run 47727889760): success.
+
+**Verified on the live site** (`/api/week`, and the Ice page in the built-in browser): every source's last check is ok. Kent Valley's public calendar gave 97 events, Bremerton's 121, Kent's freestyle 47. Today shows Kent's freestyle (3 back-to-back slots) and public skating, "checked 5 minutes ago". Next week has 39 sessions: Kent public 14, Kent freestyle 8, Bremerton freestyle 7, learn to skate 4, stick and puck 3, public 3. Bremerton's show only the kind's name, never an event's own title.
+
+**Found:** Sprinker's feed counted as read, with 0 sessions. Either the county now lets the reader in and category 142 holds no skating sessions in the five weeks, or the answer wasn't a calendar. Not looked into yet.
+
+**Not verified:** CI on 0026 and `job.sql` (commit `8018932` isn't pushed); the scheduled runs (next about 9:10 pm); readiness row 27 results (not reported).
