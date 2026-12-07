@@ -3965,3 +3965,13 @@ This touches what each account can read, so it gets a separate review before it 
 **Checked:** 528 tests pass (3 new: the shared phone, putting old records together, the fast clock).
 
 **Not checked:** the SQL still hasn't run anywhere (CI runs it on a push). Migration 0028 isn't in either Supabase project yet. Nothing has synced with a real account yet.
+
+## 2026-12-06: Records sync is live
+
+**Done:** the owner pasted 0028 into the testing project and then the real one. CI passed on `redesign` once the access job was re-run (it had failed only because the testing project didn't have the tables yet), and `redesign` was merged into `main` (fast-forward to 10804af) with the owner's OK.
+
+**Checked:** in the testing project, all 8 access tests pass, run from this computer with the testing settings from Doppler. In the real project, a visitor who isn't signed in is refused all five new tables ("permission denied", so the tables are there). The live site serves the new version, and the planner loads with no errors.
+
+**Found:** the first time the planner opened after the deploy, the page stopped with "auto.js does not provide forgetProgram": a new file met an old one while the phone's offline helper was switching versions. A reload fixed it. This can happen to any page after any deploy, not only this one.
+
+**Not checked:** whether `ready.sql` row 29 says ready in the real project (the owner runs it). Nothing has synced with a real account yet.
