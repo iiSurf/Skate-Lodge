@@ -446,6 +446,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 ## Suggested (waiting for a yes or no)
 
 - A "Join this club?" step before a club invite link joins (the separate review, 2026-12-04; the question is under Open questions, "From the bug hunt").
+- How the phone-only records move into Supabase (the plan in `LOG.md`, 2026-12-06), three choices in it waiting for a yes or no:
+  - A program's music shape (the 200 loudness bars drawn under the timeline) stays on the phone, like the music it comes from; it is drawn again when the skater loads the music on a new phone.
+  - The last rink picked stays on the phone: it is only a starting choice in a list, and the account then holds one less fact about where a skater goes.
+  - When the same program is changed on two phones before either syncs, the later change wins whole; the two are not merged.
 
 ### Foundations
 

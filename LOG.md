@@ -3904,3 +3904,30 @@ All worked.
 **Checked:** 510 tests pass.
 
 **Not checked:** a real iPhone with a real finger. Whether a lost first tap still happens on a real phone (the log points at the simulator, but that is not certain).
+
+## 2026-12-06: Plan: keep a skater's phone-only records in Supabase
+
+**The owner:** "Yes, plan it" (moving the records listed in the entry before last into Supabase). Planned only; nothing built.
+
+**What moves, and where.** Each record gets its own table in a new migration (`0028_phone_records.sql`), shaped like the practice log's: `user_id` from the signed-in account, `on delete cascade` from the account, rules switched on, and the same three rules as `practice_sessions`: "own rows" for everything, "ready" (two-step sign-in passed and the account not paused) as a restrictive rule.
+- `programs`: one row per program. Plain columns for the name (60), kind (one of the 8), length (20 to 600 seconds), event (60), event date, updated time; JSON for the path (at most 400 points of two numbers inside the rink), the elements (at most 30) and the moments (at most 20). A check in the database (a plain function, no extra powers) refuses any shape the page's own `cleanProgram` wouldn't make, and the whole row is capped in size (64 KB). At most 40 programs an account, as on the phone.
+- `ice_picks`: one row per starred calendar session (its key, at most 120 characters, and its day). Only today and later are sent; past ones are dropped, as the phone already does.
+- `my_ice`: one row per account, the Choose my ice choices as a list of at most 100 `rink|kind` keys.
+- `skill_drills`: one row per skill page, the ticked drill numbers (at most 40, each 0 to 39).
+- `phone_settings`: one row per account: colour theme (one of the themes), menu order (at most 12 page names from the app's own list), My ice or All ice.
+
+**Stays on the phone, on purpose:** Jump Lab's videos (the owner said so, and the skater is told), the music file (SECURITY.md section 7), the half-written practice log, the under-13 marker (it must never reach a server), and the sync's own bookkeeping. Suggested, waiting for a yes or no: the music shape and the last rink stay too, and a program changed on two phones keeps the later change whole (ROADMAP: Suggested).
+
+**How it syncs.** The same sync as the practice log (`account/sync.js`), so the same protections come with it: nothing goes until this phone has synced with this same account or the skater says yes to moving it in (so one person's programs never pour into another's account), one sync at a time, a deletion made on the phone waits and goes first and is never brought back down, and a sign-out during a sync stops it writing to the phone. Each record is cleaned with the page's own cleaning both before it is sent and after it is brought down: what comes from the account is treated as text from outside. The "move it into your account?" question counts the new records too. "Download everything" lists the new tables. Deleting an account removes them with it (the cascade). "Sign out and clear this phone" still clears the phone copies.
+
+**What could a stranger do with this?**
+- Read or change another skater's programs, picks or settings: the rules allow a row only to its own account, with two-step sign-in passed. Access tests try it as a stranger, another skater and a signed-out visitor for each new table, and each must be refused.
+- Learn where a skater goes: starred sessions say which rinks and days a skater means to skate. Only the skater's own account can read them; no coach, friend, club or admin view is added, and nothing about them is shown to anyone else. They are not check-ins and never feed the rink map. Past picks are not kept.
+- Fill the database: every field has a length limit and a shape checked by the database, rows per account are capped (40 programs, 1 row each for my_ice and settings, picks only from today on and at most 200, drills one row per skill), and each row has a size cap.
+- Put something harmful in a name or event: these are typed text, so they are only ever shown through the `html` tag, as now, and the database limits their length.
+- Use a shared phone to pour one person's data into another account: the existing "ask first" rule covers the new records.
+This touches what each account can read, so it gets a separate review before it is called done.
+
+**Steps, each ending checked:** 1. the migration and its access tests, for the owner to paste into the testing project and then the real one; 2. programs in the sync, with tests; 3. picks, Choose my ice and drills; 4. settings; 5. the move-in question, download and the planner's footer words ("saved to your account" when signed in); 6. the separate review; 7. on the iPhone simulator with an account, then on a second phone to see everything come back.
+
+**Not checked:** how long a full sync of 40 programs takes on a slow signal.
