@@ -3728,3 +3728,11 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Found:** Sprinker's feed counted as read, with 0 sessions. Either the county now lets the reader in and category 142 holds no skating sessions in the five weeks, or the answer wasn't a calendar. Not looked into yet.
 
 **Not verified:** CI on 0026 and `job.sql` (commit `8018932` isn't pushed); the scheduled runs (next about 9:10 pm); readiness row 27 results (not reported).
+
+## 2026-12-06: 0026 checked by CI and merged
+
+**The owner:** ran the readiness check after 0026: all 27 rows true (taken to be the real project; the testing project's "Sign-ups closed" row was false there on purpose before). Then "push and merge".
+
+**Verified:** CI run 47729105464 passed (Node tests, every migration on a fresh Postgres where `service_role` has no table rights of its own, `job.sql`, the readiness check, the access check). `main` fast-forwarded to `15e8cd5` and pushed; Vercel's deploy succeeded; the live home page answers 200 and next week still shows 39 real sessions.
+
+**Not verified:** the scheduled runs (the next is about 9:10 pm); Sprinker's empty read.
