@@ -126,6 +126,7 @@ const forget = (what) => {
 export const forgetSession = (id) => forget({ session: id == null ? null : String(id) });
 export const forgetJump = (syncId) => forget({ jump: syncId == null ? null : String(syncId) });
 export const forgetPlan = () => forget({ plan: true });
+export const forgetProgram = (id) => forget({ program: id == null ? null : String(id) });
 
 /* Whether this phone is signed in with two-step sign-in, so a "delete everything" button can say what it will delete. */
 export async function inAccount() {

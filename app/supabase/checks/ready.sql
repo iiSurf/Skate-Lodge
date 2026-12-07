@@ -134,6 +134,13 @@ select what, coalesce(ok, false) as ok from (values
       and has_column_privilege('service_role', 'public.schedule_sources', 'approved', 'update')
       and not has_table_privilege('anon', 'public.kill_switches', 'select')$q$) = 1),
   (28, 'Sprinker reads its Ice Lights calendar too (0027)',
-    pg_temp.n($q$select count(*) from public.schedule_sources where id = 'sprinker-lights' and approved and terms_checked is not null and url like '%catID=173%'$q$) = 1)
+    pg_temp.n($q$select count(*) from public.schedule_sources where id = 'sprinker-lights' and approved and terms_checked is not null and url like '%catID=173%'$q$) = 1),
+  (29, 'A skater''s programs, picks, Choose my ice, drills and settings are kept in the account (0028)',
+    to_regclass('public.programs') is not null and to_regclass('public.ice_picks') is not null and to_regclass('public.my_ice_choices') is not null
+    and to_regclass('public.skill_drills') is not null and to_regclass('public.phone_settings') is not null
+    and pg_temp.n($q$select count(*) where not public.program_path_ok('[[1,2]]') and public.program_path_ok('[[1,2],[3,4]]')
+      and has_table_privilege('authenticated', 'public.programs', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.programs', 'select')
+      and not has_table_privilege('anon', 'public.ice_picks', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

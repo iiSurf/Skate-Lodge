@@ -4,7 +4,8 @@
 
    Like MySkate it never claims an event's rules: the length and the elements are whatever the skater enters. Base values
    are read from the ISU's table for this season and only for elements we can match to it plainly; anything else shows
-   no value rather than a guess. Programs are kept on this phone, cleaned every time they are read. */
+   no value rather than a guess. Programs are kept on this phone, cleaned every time they are read, and in the skater's account when signed in
+   (account/records.js). */
 
 /* The rink is drawn on a 200 by 100 grid, the shape of a rink of about 200 by 100 feet. */
 export const W = 200, H = 100;
@@ -79,7 +80,9 @@ export const SKILL_CODES = {
 export const typeForCat = (cat) => (cat === "jumps" ? "jump" : cat === "spins" ? "spin" : "move");
 
 const num = (v, lo, hi) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null);
-const text = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+/* Every control character (the account refuses them too, 0028) and line or paragraph separators become spaces, and the
+   length is counted in whole characters, so an emoji is never cut in half. */
+const text = (v, max) => (typeof v === "string" ? [...v.replace(/[\p{Cc}\u2028\u2029]/gu, " ").replace(/\s+/g, " ").trim()].slice(0, max).join("").trim() : "");
 const idOk = (v) => typeof v === "string" && /^[A-Za-z0-9-]{1,64}$/.test(v);
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -141,6 +144,9 @@ export function cleanProgram(p) {
     moments: once(p.moments, cleanMoment, LIMITS.moments),
     peaks,
     updated: typeof p.updated === "string" ? p.updated.slice(0, 30) : "",
+    /* The account this program was last saved to, so a program deleted on another phone isn't sent back
+       (account/records.js). Empty until it is. */
+    acct: typeof p.acct === "string" && /^[A-Za-z0-9-]{1,80}$/.test(p.acct) ? p.acct : "",
   };
 }
 
@@ -372,7 +378,7 @@ export function peaksOf(samples, n = LIMITS.peaks) {
 /* ---------- changes ---------- */
 
 export function newProgram({ name = "", kind = "free", lengthSec = 90 } = {}, makeId) {
-  return cleanProgram({ id: makeId(), name: name || kindName(kind), kind, lengthSec, path: [], elements: [], moments: [] });
+  return cleanProgram({ id: makeId(), name: name || kindName(kind), kind, lengthSec, path: [], elements: [], moments: [], updated: new Date().toISOString() });
 }
 
 export function addElement(p, fields, makeId) {

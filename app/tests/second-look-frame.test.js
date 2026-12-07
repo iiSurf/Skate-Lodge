@@ -199,7 +199,7 @@ const THREE_FILE = `${PUB}vendor/three-0.160.0/three.module.min.js`;
 const url = (s) => `data:text/javascript,${encodeURIComponent(s)}`;
 const SHIM = `export * from ${JSON.stringify(THREE_FILE)};
 export class WebGLRenderer { setPixelRatio() {} setSize() {} render() {} }`;
-const AUTO = "export async function gameCall(name) { const g = globalThis.__secondLookGame || {}; return name in g ? g[name] : null; }";
+const AUTO = "export async function gameCall(name) { const g = globalThis.__secondLookGame || {}; return name in g ? g[name] : null; } export async function autoSync() { return null; } export async function syncSoon() { return false; }";
 register(url(`
 const SHIM = ${JSON.stringify(url(SHIM))}, AUTO = ${JSON.stringify(url(AUTO))}, PUB = ${JSON.stringify(PUB)};
 export async function resolve(spec, ctx, next) {

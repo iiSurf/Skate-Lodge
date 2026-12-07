@@ -1,0 +1,52 @@
+/* When each small record on this phone was last changed here: the starred calendar sessions ("picks"), Choose my ice
+   ("myice"), each skill page's ticked drills ("drills:<skill id>") and the settings ("settings"). The sync compares this
+   time with the account's copy: the later one wins whole (account/records.js). Only names and times, never the record.
+
+   The times belong to the account this phone last synced them with (user). For any other account they mean nothing:
+   on a shared phone, one person's recent change must never win over another person's records (the separate review,
+   2026-12-06). No imports and no network, so any page can note a change for the cost of one write. "Sign out and clear
+   this phone" removes it (account/clear.js). */
+
+export const STAMPS_KEY = "skatelodge.stamps.v1";
+const NAME = /^(picks|myice|settings|drills:[a-z0-9.-]{1,120})$/;
+const MAX = 600;
+
+function read(storage) {
+  try {
+    const o = JSON.parse(storage.getItem(STAMPS_KEY) || "null");
+    const at = o && typeof o === "object" && o.at && typeof o.at === "object" && !Array.isArray(o.at) ? o.at : {};
+    const times = {};
+    for (const [k, v] of Object.entries(at).slice(-MAX)) if (NAME.test(k) && typeof v === "string" && Number.isFinite(Date.parse(v))) times[k] = v;
+    return { user: typeof o?.user === "string" && o.user.length <= 80 ? o.user : null, at: times };
+  } catch {
+    return { user: null, at: {} };
+  }
+}
+function write(s, storage) {
+  try {
+    storage.setItem(STAMPS_KEY, JSON.stringify(s));
+  } catch {
+    /* no storage: the record isn't kept either */
+  }
+}
+
+/* The times, for the account given: none when they belong to another account (or to none). Without an account, the
+   phone's own. */
+export function readStamps(storage = globalThis.localStorage, user = undefined) {
+  const s = read(storage);
+  return user === undefined || s.user === user ? s.at : {};
+}
+
+/* Sets one record's time: now (a change made here), or the account's time (a copy brought down or sent). */
+export function stamp(name, at = new Date().toISOString(), storage = globalThis.localStorage) {
+  if (!NAME.test(name)) return;
+  const s = read(storage);
+  write({ user: s.user, at: { ...s.at, [name]: at } }, storage);
+}
+
+/* The sync with this account begins: times kept for another account are forgotten, so this account's records are
+   never overwritten by them. */
+export function claimStamps(user, storage = globalThis.localStorage) {
+  const s = read(storage);
+  if (s.user !== user) write({ user, at: {} }, storage);
+}

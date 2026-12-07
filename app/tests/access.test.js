@@ -87,3 +87,21 @@ test("every table has its rules switched on", { skip }, async () => {
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), [], "these tables have no rules");
 });
+
+/* A skater's records moved off the phone (0028): a visitor who isn't signed in can't read or write any of them. The
+   rules against other signed-in skaters are tried in supabase/tests/records.sql. */
+test("a stranger can't read or write a skater's programs, picks, drills or settings", { skip }, async () => {
+  const tries = [
+    ["programs", { id: "p-evil", name: "Evil", kind: "free", length_sec: 100, updated_at: "2026-12-06T00:00:00Z" }],
+    ["ice_picks", { keys: [], updated_at: "2026-12-06T00:00:00Z" }],
+    ["my_ice_choices", { choices: [], updated_at: "2026-12-06T00:00:00Z" }],
+    ["skill_drills", { skill_id: "free-skate-1.toe-loop", done: [], updated_at: "2026-12-06T00:00:00Z" }],
+    ["phone_settings", { look: "cabin", updated_at: "2026-12-06T00:00:00Z" }],
+  ];
+  for (const [table, row] of tries) {
+    const read = await rest(`/${table}?select=*`, ANON);
+    assert.ok([401, 403].includes(read.status) || (read.status === 200 && (await read.json()).length === 0), `${table} read answered ${read.status}`);
+    const r = await rest(`/${table}`, ANON, { method: "POST", body: JSON.stringify(row) });
+    assert.ok([401, 403].includes(r.status), `${table} insert answered ${r.status}`);
+  }
+});

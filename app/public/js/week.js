@@ -11,7 +11,8 @@ import { KINDS, kindName, fmtRange, fmtTime, toMin, buildIcs } from "./ice.js";
 import { joinBlocks, todayIn } from "./schedule.js";
 import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
 import { getClient } from "./account/client.js";
-import { gameCall } from "./account/auto.js";
+import { gameCall, autoSync, syncSoon } from "./account/auto.js";
+import { stamp } from "./account/stamps.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
 import { MY_ICE, choiceKey, cleanChoices, rinksByCalendar, kindsAt, iceOn, dayStrip, soonWords, titleTimes } from "./myice.js";
@@ -41,6 +42,8 @@ try {
 function keepChoices() {
   try {
     localStorage.setItem(MY_ICE, JSON.stringify([...state.chosen]));
+    stamp("myice");
+    syncSoon();
   } catch {
     /* no storage: the choices last until the page is closed */
   }
@@ -48,6 +51,8 @@ function keepChoices() {
 function keepView() {
   try {
     localStorage.setItem(VIEW, state.view);
+    stamp("settings");
+    syncSoon();
   } catch {
     /* ignore */
   }
@@ -57,22 +62,28 @@ const PICKS = "skatelodge.picks.v1";
    early on a Monday, and was refused (bug hunt, 2026-12-04). */
 const ZONE = "America/Los_Angeles";
 
-/* My picks live in this browser only. Storage can be missing or full (private browsing), so every use is guarded. */
+/* My picks are kept in this browser, and in the account when signed in (account/records.js). Storage can be missing or
+   full (private browsing), so every use is guarded. */
 const picks = (() => {
   let set = new Set();
-  try {
-    set = new Set(keptPicks(JSON.parse(localStorage.getItem(PICKS) || "[]"), todayIn(ZONE)));
-  } catch {
-    /* no storage: picks last until the page is closed */
-  }
+  const read = () => {
+    try {
+      set = new Set(keptPicks(JSON.parse(localStorage.getItem(PICKS) || "[]"), todayIn(ZONE)));
+    } catch {
+      /* no storage: picks last until the page is closed */
+    }
+  };
+  read();
   const save = () => {
     try {
       localStorage.setItem(PICKS, JSON.stringify(keptPicks([...set], todayIn(ZONE))));
+      stamp("picks");
+      syncSoon();
     } catch {
       /* ignore */
     }
   };
-  return { has: (k) => set.has(k), toggle: (k) => (set.has(k) ? set.delete(k) : set.add(k), save()), keys: () => [...set], remove: (k) => (set.delete(k), save()) };
+  return { has: (k) => set.has(k), toggle: (k) => (set.has(k) ? set.delete(k) : set.add(k), save()), keys: () => [...set], remove: (k) => (set.delete(k), save()), read };
 })();
 
 const keyOf = (s) => (s.shared ? sharedKey(s.shared) : [s.rinkId, s.date, s.start, s.end, s.kind].join("|"));
@@ -759,3 +770,16 @@ document.addEventListener("click", (e) => {
 });
 
 load();
+/* Picks, choices and the view changed on another phone come down, and the page is drawn again with them. */
+autoSync({
+  onChanged: () => {
+    picks.read();
+    state.chosen = null;
+    try {
+      state.view = localStorage.getItem(VIEW) === "all" ? "all" : "mine";
+    } catch {
+      /* no storage */
+    }
+    if (state.data || state.error) render();
+  },
+});

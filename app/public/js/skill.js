@@ -8,7 +8,8 @@ import { skater, pose } from "./skill/skater.js";
 import { myOutfit, localOutfit, DEFAULT } from "./skill/outfit.js";
 import { poseOf } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
-import { gameCall } from "./account/auto.js";
+import { gameCall, autoSync, syncSoon } from "./account/auto.js";
+import { stamp } from "./account/stamps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -372,6 +373,8 @@ function drills() {
       done = box.checked ? [...new Set([...done, i])] : done.filter((x) => x !== i);
       try {
         localStorage.setItem(KEY, JSON.stringify(done));
+        stamp(`drills:${id}`);
+        syncSoon();
       } catch {}
     });
     const words = el("span", null, title);
@@ -383,3 +386,5 @@ function drills() {
 
 addEventListener("hashchange", () => location.reload());
 start();
+/* Drills ticked on another phone come down (account/records.js), and the list is drawn again. */
+autoSync({ onChanged: () => card?.drills && document.getElementById("drills") && drills() });

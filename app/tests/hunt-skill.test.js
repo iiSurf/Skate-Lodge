@@ -12,7 +12,7 @@ const THREE_FILE = `${PUB}vendor/three-0.160.0/three.module.min.js`;
 const SHIM = `export * from ${JSON.stringify(THREE_FILE)};
 export class WebGLRenderer { constructor(o = {}) { this.canvas = o.canvas; } setPixelRatio() {} setSize() {}
   render(scene, camera) { (globalThis.__skillRenders ||= new Map()).set(this.canvas, { scene, camera }); } }`;
-const AUTO = "export async function gameCall(name) { const g = globalThis.__skillGame || {}; return name in g ? g[name] : null; }";
+const AUTO = "export async function gameCall(name) { const g = globalThis.__skillGame || {}; return name in g ? g[name] : null; } export async function autoSync() { return null; } export async function syncSoon() { return false; }";
 const url = (src) => `data:text/javascript,${encodeURIComponent(src)}`;
 register(url(`
 const PUB = ${JSON.stringify(PUB)}, SHIM = ${JSON.stringify(url(SHIM))}, AUTO = ${JSON.stringify(url(AUTO))};

@@ -1,0 +1,326 @@
+/* The records that used to stay on the phone only, synced with the skater's account (the owner, 2026-12-06: "Any
+   important details in the entire application can not be stored in the phone browser, it has to be stored safely in
+   supabase"; the plan in LOG.md, approved the same day). Called by the practice log's sync (sync.js) after the log and
+   Jump Lab, so the same protections hold: nothing goes until this phone has synced with this account or the skater
+   said yes, one sync at a time, deletions go first, and a sign-out during the sync stops it writing to the phone.
+
+   - Planned programs: one row each. When one is changed on two phones before either syncs, the later change wins whole
+     (the owner, 2026-12-06). A program deleted here waits as a deletion (waiting.js) and is deleted from the account
+     first; one deleted on another phone (gone from the account, saved there before, and not changed here since) is
+     removed here too. The music's shape stays on the phone, like the music (the owner, 2026-12-06).
+   - Starred calendar sessions, Choose my ice, each skill page's ticked drills and the settings (colour theme, My ice or
+     All ice): one small record each, the later one wins whole, by the times in stamps.js.
+   Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
+
+import * as P from "../program/plan.js";
+import { readStamps, stamp, claimStamps } from "./stamps.js";
+import { keptPicks, isSharedKey } from "../shared.js";
+import { todayIn } from "../schedule.js";
+
+export const PROGRAMS_KEY = "skatelodge.programs.v1";
+export const PICKS_KEY = "skatelodge.picks.v1";
+export const MY_ICE_KEY = "skatelodge.myice.v1";
+export const LOOK_KEY = "skatelodge.look.v1";
+export const VIEW_KEY = "skatelodge.iceview.v1";
+export const DRILLS_PREFIX = "skatelodge.drills.v1.";
+
+const ZONE = "America/Los_Angeles";
+export const LOOKS = ["aurora", "cabin", "sunrise", "snowglobe", "evergreen", "bold", "iceberry", "purplegold", "seattle", "nightice", "journal"];
+const ICE_KINDS = "freestyle|public|collegiate|stick|learn|adult|other";
+const PICK = new RegExp(`^[a-z0-9-]{2,40}\\|\\d{4}-\\d{2}-\\d{2}\\|([01]\\d|2[0-3]):[0-5]\\d\\|([01]\\d|2[0-3]):[0-5]\\d\\|(${ICE_KINDS})$`);
+const CHOICE = new RegExp(`^[a-z0-9-]{2,40}\\|(${ICE_KINDS})$`);
+const SKILL = /^[a-z0-9.-]{1,120}$/;
+
+/* A time as milliseconds, 0 when there is none. */
+export const ms = (iso) => {
+  const t = Date.parse(iso || "");
+  return Number.isFinite(t) ? t : 0;
+};
+/* The account takes times from 2000 to 2100 only. */
+const inRange = (t) => t >= Date.UTC(2000, 0, 1) && t <= Date.UTC(2100, 0, 1);
+const safeTime = (iso) => (inRange(ms(iso)) ? new Date(ms(iso)).toISOString() : "2000-01-02T00:00:00.000Z");
+
+/* ---------- pure: programs ---------- */
+
+export function programRow(p) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(p.eventDate) && p.eventDate >= "2000-01-01" && p.eventDate <= "2100-01-01" ? p.eventDate : null;
+  return {
+    id: p.id, name: p.name, kind: p.kind, length_sec: p.lengthSec, event: p.event, event_date: day,
+    path: p.path, elements: p.elements, moments: p.moments, updated_at: safeTime(p.updated),
+  };
+}
+
+/* A row as a program, cleaned as every program on the phone is. peaks: the music shape this phone already has. */
+export function programFromRow(r, user, peaks = []) {
+  return P.cleanProgram({
+    id: r.id, name: r.name, kind: r.kind, lengthSec: r.length_sec, event: r.event || "", eventDate: r.event_date || "",
+    path: r.path, elements: r.elements, moments: r.moments, peaks, updated: new Date(ms(r.updated_at)).toISOString(), acct: user,
+  });
+}
+
+/* What to do with each program. local: the phone's programs; remote: Map of id to the account's time (ms); since: when
+   the last sync with this account began (ms, 0 when everything goes); gone: ids deleted here, waiting. */
+export function programPlan({ local, remote, user, since = 0, firstTime = false, gone = new Set() }) {
+  const push = [], pull = [], drop = [];
+  const here = new Set();
+  for (const p of local) {
+    here.add(p.id);
+    if (gone.has(p.id)) continue;
+    const lm = ms(p.updated), r = remote.get(p.id);
+    if (r === undefined) {
+      /* Saved to this account before and not changed here since: deleted on another phone. */
+      if (!firstTime && since > 0 && p.acct === user && lm <= since) drop.push(p.id);
+      else push.push(p.id);
+    } else if (lm > r) push.push(p.id);
+    else if (r > lm) pull.push(p.id);
+  }
+  for (const id of remote.keys()) if (!here.has(id) && !gone.has(id)) pull.push(id);
+  return { push, pull, drop };
+}
+
+/* The phone's programs once the sync is done, merged into the list as it is now (fresh), not as it was when the sync
+   began: a program changed or deleted here meanwhile keeps that change. seen: Map of id to its time when the sync began
+   (ms). pulled: programs brought down; pushed: ids the account took; stored: Map of id to the time the account stored
+   for it (an ISO time); drop: ids deleted on another phone; deletedNow:
+   ids deleted here since. */
+export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = new Map(), drop = [], deletedNow = new Set(), user }) {
+  const unchanged = (p) => seen.has(p.id) && ms(p.updated) === seen.get(p.id);
+  const byId = new Map(pulled.map((p) => [p.id, p]));
+  const out = [];
+  let down = 0;
+  for (const p of fresh) {
+    if (drop.includes(p.id) && unchanged(p)) continue;
+    const r = byId.get(p.id);
+    if (r && (unchanged(p) || ms(r.updated) > ms(p.updated))) {
+      out.push({ ...r, peaks: p.peaks });
+      down++;
+    } else if (pushed.includes(p.id) && unchanged(p)) out.push({ ...p, acct: user, updated: stored.get(p.id) || p.updated });
+    else out.push(p);
+    byId.delete(p.id);
+  }
+  for (const r of byId.values()) {
+    /* New from the account: not one deleted here, and not one this phone had when the sync began (deleted since). */
+    if (deletedNow.has(r.id) || seen.has(r.id)) continue;
+    out.push(r);
+    down++;
+  }
+  return { list: P.cleanPrograms(out), down };
+}
+
+/* ---------- pure: the small records ---------- */
+
+/* push, pull, merge or none, for one small record: the later one wins whole. local: this phone's time with this account
+   (ms, 0 when it has none: never changed here, or changed before this phone knew the account); remote: the account's
+   (ms), or null when the account has none; has: whether this phone holds anything worth sending. With no time here and
+   something on both sides, neither copy is known to be the later one, so the two are put together and nothing is lost
+   (the separate review, 2026-12-06): an empty phone never empties the account. */
+export function docAction(local, remote, has) {
+  if (remote === null || remote === undefined) return has ? "push" : "none";
+  if (!local) return has ? "merge" : "pull";
+  if (local > remote) return "push";
+  if (remote > local) return "pull";
+  return "none";
+}
+
+export const cleanPickKeys = (list, today) => keptPicks((Array.isArray(list) ? list : []).filter((k) => typeof k === "string" && PICK.test(k)), today);
+export const cleanChoiceKeys = (list) => [...new Set((Array.isArray(list) ? list : []).filter((k) => typeof k === "string" && CHOICE.test(k)))].slice(0, 200);
+export const cleanDrills = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => Number.isInteger(n) && n >= 0 && n <= 39))].slice(0, 40).sort((a, b) => a - b);
+export const cleanSettings = (o) => ({
+  look: LOOKS.includes(o?.look) ? o.look : null,
+  iceView: o?.iceView === "all" || o?.iceView === "mine" ? o.iceView : null,
+});
+
+/* ---------- reading and writing the phone ---------- */
+
+function readJSON(storage, key, fallback) {
+  try {
+    const v = JSON.parse(storage.getItem(key) || "null");
+    return v ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+const put = (storage, key, value) => storage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+
+export function readPrograms(storage = globalThis.localStorage) {
+  return P.cleanPrograms(readJSON(storage, PROGRAMS_KEY, {})?.programs || []);
+}
+function writePrograms(list, storage) {
+  put(storage, PROGRAMS_KEY, { schema: 1, programs: list });
+}
+
+/* The small records, each read, sent, brought down and written back the same way. Picks: only calendar picks go (stars
+   on shared sessions are already the account's, 0017), and the phone's stars on shared sessions stay as they are. */
+function docs(storage, today) {
+  const allPicks = () => readJSON(storage, PICKS_KEY, []);
+  const one = (name, table, read, toRow, fromRow, write, has, merge) => ({ name, table, read, toRow, fromRow, write, has, merge });
+  return [
+    one("picks", "ice_picks",
+      () => cleanPickKeys(allPicks(), today),
+      (v) => ({ keys: v }),
+      (r) => cleanPickKeys(r.keys, today),
+      (v) => put(storage, PICKS_KEY, keptPicks([...(Array.isArray(allPicks()) ? allPicks() : []).filter(isSharedKey), ...v], today)),
+      (v) => v.length > 0,
+      (mine, theirs) => cleanPickKeys([...theirs, ...mine], today)),
+    one("myice", "my_ice_choices",
+      () => cleanChoiceKeys(readJSON(storage, MY_ICE_KEY, [])),
+      (v) => ({ choices: v }),
+      (r) => cleanChoiceKeys(r.choices),
+      (v) => put(storage, MY_ICE_KEY, v),
+      (v) => v.length > 0,
+      (mine, theirs) => cleanChoiceKeys([...theirs, ...mine])),
+    one("settings", "phone_settings",
+      () => cleanSettings({ look: storage.getItem(LOOK_KEY), iceView: storage.getItem(VIEW_KEY) }),
+      (v) => ({ look: v.look, ice_view: v.iceView }),
+      (r) => cleanSettings({ look: r.look, iceView: r.ice_view }),
+      (v) => {
+        if (v.look) put(storage, LOOK_KEY, v.look);
+        if (v.iceView) put(storage, VIEW_KEY, v.iceView);
+      },
+      (v) => Boolean(v.look || v.iceView),
+      /* Settings can't be put together: the account's wins where it has one. */
+      (mine, theirs) => ({ look: theirs.look || mine.look, iceView: theirs.iceView || mine.iceView })),
+  ];
+}
+
+function drillSkills(storage) {
+  const out = [];
+  for (let i = 0; i < (Number(storage.length) || 0); i++) {
+    const k = storage.key(i);
+    if (typeof k === "string" && k.startsWith(DRILLS_PREFIX) && SKILL.test(k.slice(DRILLS_PREFIX.length))) out.push(k.slice(DRILLS_PREFIX.length));
+  }
+  return out;
+}
+
+/* How much of this phone's own the "move it into your account?" question counts: programs, and the small records that
+   hold something. */
+export function recordCounts(storage = globalThis.localStorage, today = todayIn(ZONE)) {
+  const small = docs(storage, today).filter((d) => d.has(d.read())).length + drillSkills(storage).filter((s) => cleanDrills(readJSON(storage, DRILLS_PREFIX + s, [])).length).length;
+  return { programs: readPrograms(storage).length, choices: small };
+}
+
+/* ---------- the sync ---------- */
+
+const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+const rowRefused = (r) => Boolean(r.error) && /^2[23]/.test(String(r.error.code || ""));
+/* The time the account stored, which may be earlier than the one sent (0028 never takes one more than five minutes
+   ahead of its own clock): this phone keeps that one, so a phone with a fast clock doesn't send the same again. */
+const storedTime = (answer, sent) => {
+  const t = ms((Array.isArray(answer.data) ? answer.data[0] : answer.data)?.updated_at);
+  return new Date(t && inRange(t) ? t : ms(sent)).toISOString();
+};
+
+/* sb: the Supabase client; user: the account's id; since: when the last sync with this account began (an ISO time, ""
+   when everything goes); gone: program ids deleted here and waiting; deletedNow(): the ids deleted here by now;
+   stillHere(): throws if this phone signed out meanwhile. Resolves to { up, down, skipped, sentPrograms }. */
+export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
+  const out = { up: 0, down: 0, skipped: 0, sentPrograms: [] };
+  /* Times this phone kept for another account mean nothing for this one (stamps.js). */
+  claimStamps(user, storage);
+  const check = (r) => {
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  };
+
+  /* Programs. */
+  onStep?.("Saving your programs to your account…");
+  for (const part of chunks([...gone], 100)) {
+    if (!(await sb.from("programs").delete().eq("user_id", user).in("id", part)).error) out.sentPrograms.push(...part);
+  }
+  const remote = new Map(check(await sb.from("programs").select("id, updated_at").range(0, 999)).map((r) => [r.id, ms(r.updated_at)]));
+  const local = readPrograms(storage);
+  const seen = new Map(local.map((p) => [p.id, ms(p.updated)]));
+  const plan = programPlan({ local, remote, user, since: ms(since), firstTime, gone });
+  const pushed = [];
+  const stored = new Map();
+  for (const id of plan.push) {
+    const p = local.find((x) => x.id === id);
+    const row = programRow(p);
+    const answer = await sb.from("programs").upsert({ user_id: user, ...row }, { onConflict: "user_id,id" }).select("updated_at");
+    if (rowRefused(answer) || answer.error?.code === "54000") {
+      out.skipped++;
+      continue;
+    }
+    check(answer);
+    pushed.push(id);
+    stored.set(id, storedTime(answer, row.updated_at));
+    out.up++;
+  }
+  const pulled = [];
+  for (const part of chunks(plan.pull, 25)) {
+    for (const r of check(await sb.from("programs").select("*").in("id", part))) {
+      const p = programFromRow(r, user, local.find((x) => x.id === r.id)?.peaks || []);
+      if (p) pulled.push(p);
+    }
+  }
+  if (pushed.length || pulled.length || plan.drop.length) {
+    const merged = mergePrograms({ fresh: readPrograms(storage), seen, pulled, pushed, stored, drop: plan.drop, deletedNow: deletedNow(), user });
+    stillHere();
+    writePrograms(merged.list, storage);
+    out.down += merged.down;
+  }
+
+  /* The small records. */
+  onStep?.("Saving your choices to your account…");
+  const stamps = readStamps(storage, user);
+  const small = [];
+  for (const d of docs(storage, today)) {
+    const row = check(await sb.from(d.table).select("*").maybeSingle());
+    small.push({ d, name: d.name, row, value: d.read() });
+  }
+  const drillRows = check(await sb.from("skill_drills").select("skill_id, done, updated_at").range(0, 999));
+  const drillIds = new Set([...drillSkills(storage), ...drillRows.map((r) => r.skill_id).filter((s) => SKILL.test(s))]);
+  for (const s of drillIds) {
+    const key = DRILLS_PREFIX + s;
+    small.push({
+      name: `drills:${s}`,
+      row: drillRows.find((r) => r.skill_id === s) || null,
+      value: cleanDrills(readJSON(storage, key, [])),
+      d: {
+        table: "skill_drills",
+        toRow: (v) => ({ skill_id: s, done: v }),
+        fromRow: (r) => cleanDrills(r.done),
+        write: (v) => put(storage, key, v),
+        has: (v) => v.length > 0,
+        merge: (mine, theirs) => cleanDrills([...theirs, ...mine]),
+        conflict: "user_id,skill_id",
+      },
+    });
+  }
+  const sameStamp = (name, local) => ms(readStamps(storage, user)[name]) === local;
+  for (const { d, name, row, value } of small) {
+    const local = ms(stamps[name]);
+    let act = docAction(local, row ? ms(row.updated_at) : null, d.has(value));
+    let send = value;
+    if (act === "merge") {
+      send = d.merge(value, d.fromRow(row));
+      /* Nothing here the account lacks: the account's copy is this phone's now. */
+      if (JSON.stringify(send) === JSON.stringify(d.fromRow(row))) act = "pull";
+    }
+    if (act === "push" || act === "merge") {
+      const at = local ? new Date(local).toISOString() : new Date().toISOString();
+      const answer = await sb.from(d.table).upsert({ user_id: user, ...d.toRow(send), updated_at: safeTime(at) }, { onConflict: d.conflict || "user_id" }).select("updated_at");
+      if (rowRefused(answer) || answer.error?.code === "54000") {
+        out.skipped++;
+        continue;
+      }
+      check(answer);
+      out.up++;
+      /* Changed here while this sync ran: the change here stays, and goes next time. */
+      if (!sameStamp(name, local)) continue;
+      stillHere();
+      if (act === "merge") {
+        d.write(send);
+        out.down++;
+      }
+      stamp(name, storedTime(answer, safeTime(at)), storage);
+    } else if (act === "pull") {
+      if (!sameStamp(name, local)) continue;
+      stillHere();
+      d.write(d.fromRow(row));
+      stamp(name, new Date(ms(row.updated_at)).toISOString(), storage);
+      out.down++;
+    }
+  }
+  return out;
+}

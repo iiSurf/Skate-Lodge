@@ -3931,3 +3931,37 @@ This touches what each account can read, so it gets a separate review before it 
 **Steps, each ending checked:** 1. the migration and its access tests, for the owner to paste into the testing project and then the real one; 2. programs in the sync, with tests; 3. picks, Choose my ice and drills; 4. settings; 5. the move-in question, download and the planner's footer words ("saved to your account" when signed in); 6. the separate review; 7. on the iPhone simulator with an account, then on a second phone to see everything come back.
 
 **Not checked:** how long a full sync of 40 programs takes on a slow signal.
+
+## 2026-12-06: A skater's phone-only records are kept in their account
+
+**The owner:** "Yes, build it" (the plan two entries up, with its three choices). ROADMAP: Decided, Foundations.
+
+**Changed:**
+- `0028_phone_records.sql`: five tables, each readable and writable only by its own account with two-step sign-in passed and the account not paused: `programs` (one row each, at most 40), `ice_picks` (starred calendar sessions, one row an account), `my_ice_choices` (named so it isn't confused with the Ice page's `my_ice` call), `skill_drills` (one row a skill page, at most 500) and `phone_settings` (colour theme, My ice or All ice). The database checks every field's shape: a path of 2 to 400 points on the rink, elements and moments exactly as the planner keeps them, picks and choices in the Ice page's own key shapes, drill numbers 0 to 39 once each, themes from our list. Rows go with the account when it is deleted. `ready.sql` has a row for it, and `supabase/tests/records.sql` (now in CI) tries to break it.
+- `account/records.js`: the sync for them, run by the practice log's sync, so its protections come along (nothing goes until this phone synced with this account or the skater said yes; one sync at a time; deletions first; a sign-out mid-sync stops writing to the phone). Programs: the later change wins whole; a program deleted here waits as a deletion and goes first (`waiting.js` now has `programs`); one deleted on another phone is removed here unless it was changed here since. The small records: the later one wins whole, by the times kept in `account/stamps.js`. Everything brought down is cleaned as the page cleans it.
+- The pages: the planner, the Ice page (picks, choices, view), each skill page (drills) and the Look picker note each change and sync a moment later; the planner, Ice and skill pages bring down changes from another phone when opened. Undo in the planner counts as a new change, or an older copy in the account would win it back.
+- The "move it into your account?" question counts programs and the small records too; "Download everything" includes the five tables; the planner's footer says programs are kept in the account when signed in.
+- Stays on the phone, as decided: the music and its shape, the last rink, Jump Lab's videos. The menu order isn't synced: nothing on the page saves a change to it yet.
+
+**Changed from the plan:** starred sessions are one row an account (the whole list), not one row a star: simpler, and a deletion is just a shorter list.
+
+**Checked:** 525 tests pass (15 new in `records.test.js`: what each program does on a sync, a phone's records coming back on a new phone, a deletion reaching the other phone and staying deleted, two phones changing one program, a sign-out mid-sync, the move-in count). The changed pages load in the browser with no errors, and picking a theme notes it for the sync.
+
+**Not checked:** the SQL has not run anywhere yet: there is no Postgres on this computer, and CI runs it only on a push. The migration isn't in the testing or the real Supabase project yet (the owner pastes it). Nothing has synced with a real account yet.
+
+## 2026-12-06: The separate review of the records sync, and its fixes
+
+**What could a stranger do with this?** Another skater on a shared phone, a phone with a wrong clock, or a crafted row in the account were the cases the review tried. Six findings:
+
+1. **On a shared phone, one skater's recent change could overwrite another's records.** The times in `stamps.js` now belong to one account; when another account syncs on the phone, they are forgotten for it. Fixed, tested.
+2. **Records on the phone from before this change were replaced by the account's copy.** With no time on the phone and something on both sides, the two are now put together (starred sessions, Choose my ice and ticked drills: everything from both; settings: the account's wins where it has one). An empty phone never empties the account. Fixed, tested.
+3. **The phone's clock decided every conflict.** The database now never stores a time more than five minutes ahead of its own clock (`updated_not_ahead` in 0028), and the phone keeps the time the account stored, so a phone with a fast clock doesn't send the same again. Fixed, tested (the clock part only in the fake; the SQL hasn't run).
+4. **Empty (null) entries in a list got past the database's shape checks.** Refused now, with tests in `records.sql`.
+5. **Control characters, and names cut in the middle of an emoji.** The planner's text cleaning now removes them and cuts by whole characters.
+6. **A program deleted while signed out comes back at the next sync.** Left as it is: a deletion made with no account isn't one the account asked for. Delete it again once signed in.
+
+**Known and left as it is:** a phone whose clock is far behind loses its own changes to an older copy in the account (the later time wins). Putting records together brings back a star or a ticked drill that was removed on one side before either phone knew the other's time.
+
+**Checked:** 528 tests pass (3 new: the shared phone, putting old records together, the fast clock).
+
+**Not checked:** the SQL still hasn't run anywhere (CI runs it on a push). Migration 0028 isn't in either Supabase project yet. Nothing has synced with a real account yet.

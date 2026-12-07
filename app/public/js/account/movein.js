@@ -81,19 +81,22 @@ export function signedInAgain(user, storage = globalThis.localStorage) {
    - "quiet": this account said "Not now", and the skater didn't ask with Sync now (asked);
    - "ask": show the question, with warn when the log may be another account's. */
 export function moveInStep({ user, lastUser = null, counts, asked = false }, storage = globalThis.localStorage) {
-  if (!counts?.sessions && !counts?.jumps && !counts?.plan) return { step: "sync" };
+  if (!counts?.sessions && !counts?.jumps && !counts?.plan && !counts?.programs && !counts?.choices) return { step: "sync" };
   if (!asked && saidNotNow(user, storage)) return { step: "quiet" };
   return { step: "ask", warn: Boolean(lastUser && lastUser !== user) || otherAccountsHere(user, storage) };
 }
 
-/* "3 practice sessions, 1 Jump Lab result and a plan for tonight", counting only what's there. */
-export function moveInWhat({ sessions = 0, jumps = 0, plan = 0 } = {}) {
+/* "3 practice sessions, 1 Jump Lab result, 2 planned programs and your starred sessions, drills and settings", counting
+   only what's there. choices: how many of the small records (records.js) hold something. */
+export function moveInWhat({ sessions = 0, jumps = 0, plan = 0, programs = 0, choices = 0 } = {}) {
   const parts = [];
   if (sessions) parts.push(`${sessions} practice session${sessions === 1 ? "" : "s"}`);
   if (jumps) parts.push(`${jumps} Jump Lab result${jumps === 1 ? "" : "s"}`);
   if (plan) parts.push("a plan for tonight");
+  if (programs) parts.push(`${programs} planned program${programs === 1 ? "" : "s"}`);
+  if (choices) parts.push("your starred sessions, drills and settings");
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] || "";
-  return { what, them: sessions + jumps + (plan ? 1 : 0) === 1 ? "it" : "them" };
+  return { what, them: sessions + jumps + (plan ? 1 : 0) + programs + (choices ? 2 : 0) === 1 ? "it" : "them" };
 }
 
 export const QUIET_WORDS = "Sync is off for your account on this phone. Tap Sync now when you want to move its log in.";

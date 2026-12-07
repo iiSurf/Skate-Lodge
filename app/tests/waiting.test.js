@@ -46,7 +46,7 @@ const read = () => W.readWaiting();
 
 test("a save marks something waiting, and nothing else", () => {
   W.noteChange({ now: "2026-12-03T10:00:00.000Z" });
-  assert.deepEqual(read(), { at: "2026-12-03T10:00:00.000Z", user: null, sessions: [], jumps: [], plan: false, why: null });
+  assert.deepEqual(read(), { at: "2026-12-03T10:00:00.000Z", user: null, sessions: [], jumps: [], programs: [], plan: false, why: null });
   assert.equal(W.somethingWaiting(), true);
 });
 
@@ -54,7 +54,7 @@ test("a deletion is noted for the account this phone last synced with; with none
   W.noteChange({ session: "s1", user: "u1", now: "2026-12-03T10:00:00.000Z" });
   W.noteChange({ jump: "j1", user: "u1", now: "2026-12-03T10:01:00.000Z" });
   W.noteChange({ plan: true, user: "u1", now: "2026-12-03T10:02:00.000Z" });
-  assert.deepEqual(read(), { at: "2026-12-03T10:02:00.000Z", user: "u1", sessions: ["s1"], jumps: ["j1"], plan: true, why: null });
+  assert.deepEqual(read(), { at: "2026-12-03T10:02:00.000Z", user: "u1", sessions: ["s1"], jumps: ["j1"], programs: [], plan: true, why: null });
 
   globalThis.localStorage = storage();
   W.noteChange({ session: "s1", user: null });
@@ -73,7 +73,7 @@ test("after a sync: what it sent is forgotten, and what changed while it ran kee
   const sent = read();
   W.noteChange({ session: "s2", user: "u1", now: "2026-12-03T10:05:00.000Z" });
   W.settle({ sent, startedAt: "2026-12-03T10:03:00.000Z", user: "u1" });
-  assert.deepEqual(read(), { at: "2026-12-03T10:05:00.000Z", user: "u1", sessions: ["s2"], jumps: [], plan: false, why: null });
+  assert.deepEqual(read(), { at: "2026-12-03T10:05:00.000Z", user: "u1", sessions: ["s2"], jumps: [], programs: [], plan: false, why: null });
   W.settle({ sent: read(), startedAt: "2026-12-03T10:06:00.000Z", user: "u1" });
   assert.equal(localStorage.getItem(W.WAITING_KEY), null, "nothing left, so nothing stored");
 });
@@ -81,7 +81,7 @@ test("after a sync: what it sent is forgotten, and what changed while it ran kee
 test("a sync for another account sends none of these deletions, and keeps them for theirs", () => {
   W.noteChange({ session: "s1", user: "u1", now: "2026-12-03T10:00:00.000Z" });
   W.settle({ sent: { sessions: [], jumps: [], plan: false }, startedAt: "2026-12-03T10:03:00.000Z", user: "u2" });
-  assert.deepEqual(read(), { at: null, user: "u1", sessions: ["s1"], jumps: [], plan: false, why: null });
+  assert.deepEqual(read(), { at: null, user: "u1", sessions: ["s1"], jumps: [], programs: [], plan: false, why: null });
 });
 
 test("a change dated ahead of this phone's clock (moved back since) counts as sent once a sync succeeds", () => {
@@ -95,7 +95,7 @@ test("a sync the account refused part of keeps waiting, and says the account did
   W.noteChange({ session: "s1", user: "u1", now: "2026-12-03T10:00:00.000Z" });
   W.noteTry("signal");
   W.settle({ sent: { sessions: [], jumps: [], plan: false }, startedAt: "2026-12-03T10:03:00.000Z", user: "u1", refused: true });
-  assert.deepEqual(read(), { at: "2026-12-03T10:00:00.000Z", user: "u1", sessions: ["s1"], jumps: [], plan: false, why: "account" });
+  assert.deepEqual(read(), { at: "2026-12-03T10:00:00.000Z", user: "u1", sessions: ["s1"], jumps: [], programs: [], plan: false, why: "account" });
   W.settle({ sent: { sessions: ["s1"], jumps: [], plan: false }, startedAt: "2026-12-03T10:04:00.000Z", user: "u1" });
   assert.equal(localStorage.getItem(W.WAITING_KEY), null, "taken the next time: nothing left");
 });
@@ -121,7 +121,7 @@ test("with no account here, pages stop trying, and deletions stay for their acco
 
 test("a damaged or edited list reads as a clean one: ids only, short, and at most 500", () => {
   localStorage.setItem(W.WAITING_KEY, JSON.stringify({ at: 5, user: {}, sessions: ["ok", 3, "x".repeat(81), "ok"], jumps: "no", plan: "yes", why: "made up", extra: "dropped" }));
-  assert.deepEqual(read(), { at: null, user: null, sessions: ["ok"], jumps: [], plan: false, why: null });
+  assert.deepEqual(read(), { at: null, user: null, sessions: ["ok"], jumps: [], programs: [], plan: false, why: null });
   localStorage.setItem(W.WAITING_KEY, "{not json");
   assert.deepEqual(read(), W.clean(null));
   for (let i = 0; i < 600; i++) W.noteChange({ session: `s${i}`, user: "u1" });
@@ -447,7 +447,7 @@ test("a deletion on the phone is noted for the account signed in when it was mad
   auto.forgetSession("s1");
   auto.forgetJump("j1");
   auto.forgetPlan();
-  assert.deepEqual(read(), { ...read(), user: "u9", sessions: ["s1"], jumps: ["j1"], plan: true, why: null });
+  assert.deepEqual(read(), { ...read(), user: "u9", sessions: ["s1"], jumps: ["j1"], programs: [], plan: true, why: null });
   assert.ok(read().at);
 });
 

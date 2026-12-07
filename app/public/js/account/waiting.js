@@ -5,7 +5,7 @@
    - user: the account this phone last synced with, when a deletion was made here. Deletions are sent only while signed
      in to that same account, and kept until then, so on a shared phone one person's deletions never reach another
      person's account.
-   - sessions, jumps: ids deleted here, sent before anything is brought down, so a deletion made with no signal is never
+   - sessions, jumps, programs: ids deleted here, sent before anything is brought down, so a deletion made with no signal is never
      undone by the next sync. A cleared plan (plan: true) is the same.
    Only ids and times: never what was logged. "Sign out and clear this phone" removes it. */
 
@@ -24,6 +24,7 @@ export function clean(w) {
     user: typeof o.user === "string" ? o.user : null,
     sessions: ids(o.sessions),
     jumps: ids(o.jumps),
+    programs: ids(o.programs),
     plan: o.plan === true,
     /* Why the last try didn't send it: "signal" (the account couldn't be reached) or "account" (it was reached, and
        didn't take it). The cloud's words say which (frame/cloud.js), so a refusal is never blamed on signal. */
@@ -39,7 +40,7 @@ export function readWaiting(storage = globalThis.localStorage) {
   }
 }
 
-const empty = (w) => !w.at && !w.sessions.length && !w.jumps.length && !w.plan;
+const empty = (w) => !w.at && !w.sessions.length && !w.jumps.length && !w.programs.length && !w.plan;
 
 /* A time to compare with: a change dated after this phone's clock (the clock was moved back since) counts as sent once
    a sync succeeds, or it would wait, and be tried, until the clock caught up (the separate review, 2026-12-03). */
@@ -62,13 +63,14 @@ export const somethingWaiting = (storage = globalThis.localStorage) => Boolean(r
 /* A change was saved on this phone. A deletion also notes what was deleted, and for which account (`user`: the account
    this phone last synced with). With no such account, nothing of it is in an account, so only the time is noted. A
    deletion for another account than the one already noted replaces those. */
-export function noteChange({ session, jump, plan = false, user = null, now = new Date().toISOString() } = {}, storage = globalThis.localStorage) {
+export function noteChange({ session, jump, program, plan = false, user = null, now = new Date().toISOString() } = {}, storage = globalThis.localStorage) {
   let w = readWaiting(storage);
-  const deleting = Boolean(user && (session || jump || plan));
-  if (deleting && w.user !== user) w = { ...w, user, sessions: [], jumps: [], plan: false };
+  const deleting = Boolean(user && (session || jump || program || plan));
+  if (deleting && w.user !== user) w = { ...w, user, sessions: [], jumps: [], programs: [], plan: false };
   w.at = now;
   if (deleting && session) w.sessions = ids([...w.sessions, session]);
   if (deleting && jump) w.jumps = ids([...w.jumps, jump]);
+  if (deleting && program) w.programs = ids([...w.programs, program]);
   if (deleting && plan) w.plan = true;
   write(w, storage);
 }
@@ -102,6 +104,7 @@ export function settle({ sent, startedAt, user, refused = false }, storage = glo
     user: now.user,
     sessions: gone(now.sessions, sent.sessions),
     jumps: gone(now.jumps, sent.jumps),
+    programs: gone(now.programs, sent.programs || []),
     plan: now.plan && !sent.plan,
     why,
   }, storage);

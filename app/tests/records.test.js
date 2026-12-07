@@ -1,0 +1,332 @@
+/* A skater's records that used to stay on the phone, kept in their account too (the owner, 2026-12-06): programs,
+   starred calendar sessions, Choose my ice, ticked drills and the settings. A lost phone loses none of them; a program
+   changed on two phones keeps the later change whole; one deleted anywhere stays deleted; the music's shape and the
+   last rink stay on the phone. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as R from "../public/js/account/records.js";
+import { readStamps, stamp, claimStamps, STAMPS_KEY } from "../public/js/account/stamps.js";
+import * as P from "../public/js/program/plan.js";
+import { PHONE_KEYS } from "../public/js/account/clear.js";
+
+class Store {
+  constructor() {
+    this.m = new Map();
+  }
+  getItem(k) {
+    return this.m.has(k) ? this.m.get(k) : null;
+  }
+  setItem(k, v) {
+    this.m.set(k, String(v));
+  }
+  removeItem(k) {
+    this.m.delete(k);
+  }
+  key(i) {
+    return [...this.m.keys()][i] ?? null;
+  }
+  get length() {
+    return this.m.size;
+  }
+}
+
+/* Enough of Supabase's client: tables of rows for one signed-in user, who sees only their own rows. */
+function account(tables = {}, user = "u1", cap = null) {
+  const from = (t) => {
+    const q = { op: "select", filters: [], range: null, one: false, payload: null, opts: null };
+    const rows = () => (tables[t] ||= []);
+    const match = (r) => (r.user_id === undefined || r.user_id === user) && q.filters.every((f) => f(r));
+    const run = () => {
+      if (q.op === "delete") {
+        tables[t] = rows().filter((r) => !match(r));
+        return { data: null, error: null };
+      }
+      if (q.op === "upsert") {
+        const keys = (q.opts?.onConflict || "user_id").split(",");
+        const row = { ...q.payload };
+        /* 0028: never a time more than five minutes ahead of the account's clock. */
+        if (cap && Date.parse(row.updated_at) > Date.parse(cap)) row.updated_at = cap;
+        const i = rows().findIndex((r) => keys.every((k) => r[k] === row[k]));
+        if (i >= 0) rows()[i] = { ...rows()[i], ...row };
+        else rows().push(row);
+        return { data: [row], error: null };
+      }
+      let out = rows().filter(match);
+      if (q.range) out = out.slice(q.range[0], q.range[1] + 1);
+      return { data: q.one ? out[0] ?? null : out, error: null };
+    };
+    const b = {
+      select: () => b,
+      order: () => b,
+      range: (a, z) => ((q.range = [a, z]), b),
+      eq: (c, v) => (q.filters.push((r) => r[c] === v), b),
+      in: (c, list) => (q.filters.push((r) => list.includes(r[c])), b),
+      maybeSingle: () => ((q.one = true), b),
+      delete: () => ((q.op = "delete"), b),
+      upsert: (p, o) => ((q.op = "upsert"), (q.payload = p), (q.opts = o), b),
+      then: (res, rej) => Promise.resolve().then(run).then(res, rej),
+    };
+    return b;
+  };
+  return { from, tables };
+}
+
+const TODAY = "2026-12-06";
+const prog = (id, updated, more = {}) =>
+  P.cleanProgram({ id, name: `Program ${id}`, kind: "free", lengthSec: 100, path: [[10, 10], [50, 40]], elements: [{ id: "e1", name: "Toe loop", type: "jump", codes: ["1T"], x: 50, y: 40, at: 12 }], moments: [], peaks: [0.2, 0.9], updated, ...more });
+const putPrograms = (s, list) => s.setItem(R.PROGRAMS_KEY, JSON.stringify({ schema: 1, programs: list }));
+const sync = (sb, s, opts = {}) => R.syncRecords(sb, { user: "u1", storage: s, today: TODAY, ...opts });
+
+/* ---------- what to do with each program ---------- */
+
+test("a program only here goes up; only in the account comes down; the later change wins whole", () => {
+  const t = (iso) => Date.parse(iso);
+  const local = [prog("new", "2026-12-06T10:00:00Z"), prog("mine-newer", "2026-12-06T12:00:00Z"), prog("theirs-newer", "2026-12-06T09:00:00Z"), prog("same", "2026-12-06T08:00:00Z")];
+  const remote = new Map([["mine-newer", t("2026-12-06T11:00:00Z")], ["theirs-newer", t("2026-12-06T10:00:00Z")], ["same", t("2026-12-06T08:00:00Z")], ["other-phone", t("2026-12-05T08:00:00Z")]]);
+  const plan = R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T07:00:00Z") });
+  assert.deepEqual(plan, { push: ["new", "mine-newer"], pull: ["theirs-newer", "other-phone"], drop: [] });
+});
+
+test("a program deleted on another phone is removed here, unless it was changed here since", () => {
+  const t = (iso) => Date.parse(iso);
+  const since = t("2026-12-06T10:00:00Z");
+  const local = [prog("gone-there", "2026-12-06T09:00:00Z", { acct: "u1" }), prog("changed-here", "2026-12-06T11:00:00Z", { acct: "u1" }), prog("never-sent", "2026-12-06T09:00:00Z")];
+  assert.deepEqual(R.programPlan({ local, remote: new Map(), user: "u1", since }), { push: ["changed-here", "never-sent"], pull: [], drop: ["gone-there"] });
+  /* Saved to another account before: this one never had it, so it goes up rather than being removed. */
+  assert.deepEqual(R.programPlan({ local: [prog("x", "2026-12-06T09:00:00Z", { acct: "u2" })], remote: new Map(), user: "u1", since }).drop, []);
+  /* Moving a phone's programs in (the skater said yes), or after the clock moved back: nothing is removed. */
+  assert.deepEqual(R.programPlan({ local, remote: new Map(), user: "u1", since, firstTime: true }).drop, []);
+  assert.deepEqual(R.programPlan({ local, remote: new Map(), user: "u1", since: 0 }).drop, []);
+});
+
+test("a program deleted here and waiting is neither sent nor brought back", () => {
+  const plan = R.programPlan({ local: [prog("a", "2026-12-06T09:00:00Z")], remote: new Map([["b", 1]]), user: "u1", gone: new Set(["a", "b"]) });
+  assert.deepEqual(plan, { push: [], pull: [], drop: [] });
+});
+
+test("merging keeps a change made while the sync ran, and the music's shape on this phone", () => {
+  const t = (iso) => Date.parse(iso);
+  const seen = new Map([["a", t("2026-12-06T09:00:00Z")], ["b", t("2026-12-06T09:00:00Z")], ["c", t("2026-12-06T09:00:00Z")]]);
+  const fresh = [prog("a", "2026-12-06T09:00:00Z", { peaks: [0.5] }), prog("b", "2026-12-06T12:30:00Z"), prog("c", "2026-12-06T09:00:00Z")];
+  const pulled = [prog("a", "2026-12-06T10:00:00Z", { name: "From the other phone", peaks: [], acct: "u1" }), prog("b", "2026-12-06T10:00:00Z", { name: "Older" }), prog("d", "2026-12-06T10:00:00Z"), prog("e", "2026-12-06T10:00:00Z")];
+  const { list, down } = R.mergePrograms({ fresh, seen, pulled, pushed: ["c"], deletedNow: new Set(["e"]), user: "u1" });
+  const by = Object.fromEntries(list.map((p) => [p.id, p]));
+  assert.equal(by.a.name, "From the other phone");
+  assert.deepEqual(by.a.peaks, [0.5], "the music shape stays this phone's own");
+  assert.equal(by.b.name, "Program b", "changed here during the sync: kept");
+  assert.equal(by.c.acct, "u1", "sent and unchanged: marked as in the account");
+  assert.ok(by.d, "new from the account: added");
+  assert.ok(!by.e, "deleted here meanwhile: not brought back");
+  assert.equal(down, 2);
+});
+
+test("a program's row holds the plan and never the music's shape or the phone's bookkeeping", () => {
+  const row = R.programRow(prog("a", "2026-12-06T09:00:00Z", { acct: "u1", eventDate: "2027-03-14", event: "Spring show" }));
+  assert.deepEqual(Object.keys(row).sort(), ["elements", "event", "event_date", "id", "kind", "length_sec", "moments", "name", "path", "updated_at"]);
+  assert.equal(row.event_date, "2027-03-14");
+  assert.equal(R.programRow(prog("b", "")).updated_at, "2000-01-02T00:00:00.000Z", "no time: the oldest the account takes, so any real copy wins");
+  assert.equal(R.programRow(prog("c", "2026-12-06T09:00:00Z", { eventDate: "1899-01-01" })).event_date, null);
+  /* Elements carry only the keys the database allows (0028, program_elements_ok). */
+  for (const e of row.elements) for (const k of Object.keys(e)) assert.ok(["id", "name", "type", "codes", "skillId", "x", "y", "at", "dur"].includes(k), k);
+  /* A row from the account is cleaned as the phone cleans every program. */
+  const back = R.programFromRow({ ...row, name: "x".repeat(500), elements: [{ id: "bad id!", name: "<b>" }], path: [[999, 999], [1, 1]] }, "u1");
+  assert.equal(back.name.length, P.LIMITS.name);
+  assert.deepEqual(back.elements, []);
+  assert.equal(back.acct, "u1");
+});
+
+/* ---------- the small records ---------- */
+
+test("each small record: the later one wins whole, and an empty phone takes the account's", () => {
+  assert.equal(R.docAction(0, null, false), "none");
+  assert.equal(R.docAction(0, null, true), "push", "the account has none: this phone's goes up");
+  assert.equal(R.docAction(0, 5, false), "pull", "nothing here: the account's comes down (a new phone)");
+  assert.equal(R.docAction(0, 5, true), "merge", "no time here and something on both sides: put together, nothing lost");
+  assert.equal(R.docAction(9, 5, false), "push", "emptied here, later: the empty one goes up");
+  assert.equal(R.docAction(5, 9, true), "pull");
+  assert.equal(R.docAction(5, 5, true), "none");
+});
+
+test("only what the account takes is sent: calendar picks of today on, known kinds of ice, drill numbers, our themes", () => {
+  assert.deepEqual(R.cleanPickKeys(["kent|2026-12-08|06:00|07:00|freestyle", "kent|2026-12-01|06:00|07:00|freestyle", "kent|2026-12-08|25:00|07:00|freestyle", "<script>", 5], TODAY), ["kent|2026-12-08|06:00|07:00|freestyle"]);
+  assert.deepEqual(R.cleanChoiceKeys(["kent|freestyle", "kent|hockey", "kent|freestyle", "Kent|public"]), ["kent|freestyle"]);
+  assert.deepEqual(R.cleanDrills([3, 1, 1, 40, -1, 2.5, "2"]), [1, 3]);
+  assert.deepEqual(R.cleanSettings({ look: "hotpink", iceView: "all" }), { look: null, iceView: "all" });
+});
+
+/* ---------- a lost phone loses nothing ---------- */
+
+test("everything saved on one phone comes back on a new one", async () => {
+  const sb = account();
+  const a = new Store();
+  putPrograms(a, [prog("p1", "2026-12-06T09:00:00Z")]);
+  a.setItem(R.PICKS_KEY, JSON.stringify(["kent|2026-12-08|06:00|07:00|freestyle", "shared:11111111-2222-3333-4444-555555555555"]));
+  a.setItem(R.MY_ICE_KEY, JSON.stringify(["kent|freestyle"]));
+  a.setItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`, JSON.stringify([0, 2]));
+  a.setItem(R.LOOK_KEY, "cabin");
+  a.setItem(R.VIEW_KEY, "all");
+  stamp("picks", "2026-12-06T09:00:00.000Z", a);
+  const up = await sync(sb, a, { firstTime: true });
+  assert.equal(up.up, 5, "a program, picks, choices, settings and a skill's drills");
+  assert.deepEqual(sb.tables.ice_picks[0].keys, ["kent|2026-12-08|06:00|07:00|freestyle"], "only calendar picks: stars on shared sessions are the account's already");
+  assert.equal(sb.tables.programs[0].peaks, undefined, "the music's shape stays on the phone");
+
+  const b = new Store();
+  b.setItem(R.PICKS_KEY, JSON.stringify(["shared:99999999-2222-3333-4444-555555555555"]));
+  const down = await sync(sb, b, { firstTime: true });
+  assert.equal(down.down, 5);
+  assert.equal(R.readPrograms(b)[0].name, "Program p1");
+  assert.deepEqual(R.readPrograms(b)[0].peaks, [], "the shape comes back when the music is loaded again");
+  assert.deepEqual(JSON.parse(b.getItem(R.PICKS_KEY)).sort(), ["kent|2026-12-08|06:00|07:00|freestyle", "shared:99999999-2222-3333-4444-555555555555"], "this phone's stars on shared sessions stay");
+  assert.deepEqual(JSON.parse(b.getItem(R.MY_ICE_KEY)), ["kent|freestyle"]);
+  assert.deepEqual(JSON.parse(b.getItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`)), [0, 2]);
+  assert.equal(b.getItem(R.LOOK_KEY), "cabin");
+  assert.equal(b.getItem(R.VIEW_KEY), "all");
+  const again = await sync(sb, b);
+  assert.deepEqual([again.up, again.down], [0, 0], "a second sync changes nothing");
+});
+
+test("a change on one phone reaches the other, and an emptied list stays empty", async () => {
+  const sb = account();
+  const a = new Store(), b = new Store();
+  a.setItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`, JSON.stringify([0, 2]));
+  stamp("drills:free-skate-1.toe-loop", "2026-12-06T09:00:00.000Z", a);
+  await sync(sb, a, { firstTime: true });
+  await sync(sb, b);
+  b.setItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`, "[]");
+  stamp("drills:free-skate-1.toe-loop", new Date(Date.now() + 1000).toISOString(), b);
+  await sync(sb, b);
+  await sync(sb, a);
+  assert.deepEqual(JSON.parse(a.getItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`)), [], "unticked on the other phone");
+});
+
+test("a program deleted on one phone is deleted on the other, and never comes back", async () => {
+  const sb = account();
+  const a = new Store(), b = new Store();
+  putPrograms(a, [prog("p1", "2026-12-06T09:00:00Z")]);
+  await sync(sb, a, { firstTime: true });
+  await sync(sb, b);
+  assert.equal(R.readPrograms(b).length, 1);
+  /* Deleted on b: it waits as a deletion and goes first. */
+  putPrograms(b, []);
+  const r = await sync(sb, b, { gone: new Set(["p1"]), since: "2026-12-06T10:00:00Z" });
+  assert.deepEqual(r.sentPrograms, ["p1"]);
+  assert.equal(sb.tables.programs.length, 0);
+  /* a had it from before the last sync, and didn't change it: it goes there too, and isn't sent back. */
+  await sync(sb, a, { since: "2026-12-06T10:00:00Z" });
+  assert.equal(R.readPrograms(a).length, 0);
+  assert.equal(sb.tables.programs.length, 0);
+});
+
+test("a program changed on two phones keeps the later change whole", async () => {
+  const sb = account();
+  const a = new Store(), b = new Store();
+  putPrograms(a, [prog("p1", "2026-12-06T09:00:00Z")]);
+  await sync(sb, a, { firstTime: true });
+  await sync(sb, b);
+  putPrograms(a, [prog("p1", "2026-12-06T11:00:00Z", { name: "From a", acct: "u1" })]);
+  putPrograms(b, [prog("p1", "2026-12-06T12:00:00Z", { name: "From b", acct: "u1" })]);
+  await sync(sb, a);
+  await sync(sb, b);
+  await sync(sb, a);
+  assert.equal(R.readPrograms(a)[0].name, "From b");
+  assert.equal(R.readPrograms(b)[0].name, "From b");
+});
+
+test("on a shared phone, one skater's recent change never overwrites another's records", async () => {
+  const ana = account({}, "u1"), ben = account({}, "u2");
+  const s = new Store();
+  /* Ana syncs, then changes her drills: the time is hers. */
+  s.setItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`, JSON.stringify([0]));
+  await sync(ana, s, { firstTime: true });
+  s.setItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`, "[]");
+  stamp("drills:free-skate-1.toe-loop", new Date(Date.now() + 1000).toISOString(), s);
+  /* Ben signs in on the same phone; his account has drills ticked. */
+  ben.tables.skill_drills = [{ user_id: "u2", skill_id: "free-skate-1.toe-loop", done: [1, 2], updated_at: "2026-12-01T09:00:00.000Z" }];
+  await R.syncRecords(ben, { user: "u2", storage: s, today: TODAY });
+  assert.deepEqual(ben.tables.skill_drills[0].done, [1, 2], "Ana's emptied list did not empty Ben's");
+  assert.deepEqual(JSON.parse(s.getItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`)), [1, 2]);
+});
+
+test("records kept on the phone before this sync existed are put together with the account's, not thrown away", async () => {
+  const sb = account({
+    ice_picks: [{ user_id: "u1", keys: ["kent|2026-12-08|06:00|07:00|freestyle"], updated_at: "2026-12-05T09:00:00.000Z" }],
+    my_ice_choices: [{ user_id: "u1", choices: ["kent|freestyle"], updated_at: "2026-12-05T09:00:00.000Z" }],
+    phone_settings: [{ user_id: "u1", look: "cabin", ice_view: null, updated_at: "2026-12-05T09:00:00.000Z" }],
+  });
+  const s = new Store();
+  s.setItem(R.PICKS_KEY, JSON.stringify(["kent|2026-12-09|06:00|07:00|public"]));
+  s.setItem(R.MY_ICE_KEY, JSON.stringify(["kent|freestyle"]));
+  s.setItem(R.LOOK_KEY, "aurora");
+  s.setItem(R.VIEW_KEY, "all");
+  await sync(sb, s);
+  assert.deepEqual(sb.tables.ice_picks[0].keys.sort(), ["kent|2026-12-08|06:00|07:00|freestyle", "kent|2026-12-09|06:00|07:00|public"]);
+  assert.deepEqual(JSON.parse(s.getItem(R.PICKS_KEY)).sort(), ["kent|2026-12-08|06:00|07:00|freestyle", "kent|2026-12-09|06:00|07:00|public"]);
+  assert.equal(sb.tables.my_ice_choices[0].updated_at, "2026-12-05T09:00:00.000Z", "nothing new here: the account's copy isn't sent again");
+  assert.equal(s.getItem(R.LOOK_KEY), "cabin", "settings: the account's wins where it has one");
+  assert.equal(sb.tables.phone_settings[0].ice_view, "all", "and this phone's fills what the account lacks");
+  const again = await sync(sb, s);
+  assert.deepEqual([again.up, again.down], [0, 0], "a second sync changes nothing");
+});
+
+test("a phone with a fast clock keeps the time the account stored, and doesn't send the same again", async () => {
+  const cap = "2026-12-06T12:05:00.000Z";
+  const sb = account({}, "u1", cap);
+  const s = new Store();
+  putPrograms(s, [prog("p1", "2027-06-01T00:00:00.000Z")]);
+  s.setItem(R.MY_ICE_KEY, JSON.stringify(["kent|freestyle"]));
+  stamp("myice", "2027-06-01T00:00:00.000Z", s);
+  await sync(sb, s, { firstTime: true });
+  assert.equal(sb.tables.programs[0].updated_at, cap);
+  assert.equal(R.readPrograms(s)[0].updated, cap);
+  const again = await sync(sb, s);
+  assert.deepEqual([again.up, again.down], [0, 0]);
+});
+
+test("signed out during a sync: nothing more is written to the phone", async () => {
+  const sb = account({ programs: [{ user_id: "u1", ...R.programRow(prog("p1", "2026-12-06T09:00:00Z")) }] });
+  const s = new Store();
+  await assert.rejects(sync(sb, s, { stillHere: () => { throw new Error("Signed out while syncing."); } }));
+  assert.equal(s.getItem(R.PROGRAMS_KEY), null);
+});
+
+test("the move-in question counts programs and the small records that hold something", () => {
+  const s = new Store();
+  assert.deepEqual(R.recordCounts(s, TODAY), { programs: 0, choices: 0 });
+  putPrograms(s, [prog("p1", "2026-12-06T09:00:00Z"), prog("p2", "2026-12-06T09:00:00Z")]);
+  s.setItem(R.MY_ICE_KEY, JSON.stringify(["kent|freestyle"]));
+  s.setItem(`${R.DRILLS_PREFIX}free-skate-1.toe-loop`, "[]");
+  assert.deepEqual(R.recordCounts(s, TODAY), { programs: 2, choices: 1 });
+});
+
+/* ---------- the phone's bookkeeping ---------- */
+
+test("stamps keep only known names and real times, and clearing the phone removes them", () => {
+  const s = new Store();
+  stamp("picks", "2026-12-06T09:00:00.000Z", s);
+  stamp("drills:free-skate-1.toe-loop", undefined, s);
+  stamp("evil", "2026-12-06T09:00:00.000Z", s);
+  assert.deepEqual(Object.keys(readStamps(s)).sort(), ["drills:free-skate-1.toe-loop", "picks"]);
+  s.setItem(STAMPS_KEY, JSON.stringify({ user: "u1", at: { picks: "not a time", myice: "2026-12-06T09:00:00.000Z" } }));
+  assert.deepEqual(readStamps(s), { myice: "2026-12-06T09:00:00.000Z" });
+  assert.deepEqual(readStamps(s, "u1"), { myice: "2026-12-06T09:00:00.000Z" });
+  assert.deepEqual(readStamps(s, "u2"), {}, "another account's times mean nothing");
+  claimStamps("u2", s);
+  assert.deepEqual(readStamps(s), {});
+  stamp("picks", "2026-12-06T09:00:00.000Z", s);
+  assert.deepEqual(readStamps(s, "u2"), { picks: "2026-12-06T09:00:00.000Z" }, "a change here belongs to the account that claimed the times");
+  assert.ok(PHONE_KEYS.includes(STAMPS_KEY));
+});
+
+test("the pages note each change and bring down the account's when opened", () => {
+  const src = (f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), "utf8");
+  assert.match(src("programs.js"), /forgetProgram\(p\.id\)/, "deleting a program deletes it from the account");
+  assert.match(src("programs.js"), /function save\(\)[\s\S]*?syncSoon\(\)/);
+  for (const name of ['stamp("picks")', 'stamp("myice")', 'stamp("settings")']) assert.ok(src("week.js").includes(name), name);
+  assert.match(src("skill.js"), /stamp\(`drills:\$\{id\}`\)/);
+  assert.match(src("account/look.js"), /stamp\("settings"/);
+  for (const f of ["programs.js", "week.js", "skill.js"]) assert.match(src(f), /autoSync\(\{\s*onChanged/, f);
+  /* The last rink picked stays on the phone (the owner, 2026-12-06). */
+  assert.ok(!src("account/records.js").includes("lastRink"));
+});

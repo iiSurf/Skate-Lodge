@@ -8,6 +8,7 @@ import { html, raw, uid, todayISO, daysBetween } from "./util.js";
 import * as P from "./program/plan.js";
 import { loadSkills } from "./practice/skills.js";
 import { cleanLog, totalTries } from "./practice/log.js";
+import { autoSync, syncSoon, forgetProgram } from "./account/auto.js";
 
 const KEY = "skatelodge.programs.v1", PRACTICE = "skatelodge.practice.v1";
 const $ = (id) => document.getElementById(id);
@@ -47,6 +48,8 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify({ schema: 1, programs: state.list }));
     state.msg = "";
+    /* Signed in, the account gets it a moment later (account/records.js); signed out, it stays on this phone. */
+    syncSoon();
   } catch {
     state.msg = "This phone is out of room, so the last change wasn't kept.";
   }
@@ -802,7 +805,8 @@ function onClick(ev) {
     case "add": if (state.placing) return (state.placing = null, render()); return openAdd();
     case "undo": {
       const prev = state.undo.pop();
-      if (prev && p) (state.list = state.list.map((x) => (x.id === p.id ? prev : x)), save());
+      /* Undoing is a change too: it gets this moment's time, or the account's newer copy would win it back. */
+      if (prev && p) (state.list = state.list.map((x) => (x.id === p.id ? { ...prev, updated: new Date().toISOString() } : x)), save());
       state.placing = null, (state.note = "");
       return render();
     }
@@ -852,6 +856,7 @@ function onClick(ev) {
       if (!confirm(`Delete ${p.name}? This can't be undone.`)) return;
       state.list = state.list.filter((x) => x.id !== p.id);
       save();
+      forgetProgram(p.id);
       $("pg-det").close();
       return go(null);
     }
@@ -909,3 +914,11 @@ state.list = load();
 state.practice = readPractice();
 readHash();
 render();
+/* Anything changed on another phone comes down; the page is drawn again only if something did, and not mid-stroke. */
+autoSync({
+  onChanged: () => {
+    state.list = load();
+    readHash();
+    if (!document.querySelector(".pg-stroke")) render();
+  },
+});
