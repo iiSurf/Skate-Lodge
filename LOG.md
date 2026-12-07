@@ -3736,3 +3736,11 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Verified:** CI run 47729105464 passed (Node tests, every migration on a fresh Postgres where `service_role` has no table rights of its own, `job.sql`, the readiness check, the access check). `main` fast-forwarded to `15e8cd5` and pushed; Vercel's deploy succeeded; the live home page answers 200 and next week still shows 39 real sessions.
 
 **Not verified:** the scheduled runs (the next is about 9:10 pm); Sprinker's empty read.
+
+## 2026-12-06: why Sprinker came back empty
+
+**Found:**
+- The agent ran the job once by hand (`/api/refresh` with `JOB_SECRET` from Doppler `prd`, only the counts printed). Sprinker's answer from the county held no events at all (0 events, 0 ended). The reader counts an answer with no events as read, so "ok" didn't show this. From this Mac the county still answers the reader 403; from Vercel it answers.
+- On the county's iCalendar page (viewed in the built-in browser), category 142, the one in our source, is "Sprinker - Public Skate Schedule", so it was the right-sounding choice. But the county's calendar page shows nothing in it for December. Sprinker's sessions are under category 173, "Parks & Recreation - Ice Lights", at Sprinker Recreation Center: 10:30 am to 1:00 pm and 6:00 to 9:00 pm most days (Dec 6, 11:30 am to 9:00 pm).
+
+**Not changed:** which feed we read is the owner's choice. Ask: switch the source to 173 (and what "Ice Lights" is, if it's not plain public skating).
