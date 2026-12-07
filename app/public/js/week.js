@@ -218,7 +218,9 @@ function sessionCard(s, ctx) {
   const clash = ctx.clashes.get(key);
   /* A title that only repeats the kind ("Freestyle Session", "Public Skating") says nothing new. */
   const plainTitle = /^(free ?style( figure skating)?( session)?|public (skating|session|skate)|stick (n|and|&) puck|learn to skate|collegiate( ice| skate| session)?)$/i;
-  const showTitle = s.title && !plainTitle.test(s.title.trim());
+  /* A title that is only the times again ("10:30 AM -1:00 PM", Sprinker's Ice Lights) says nothing the card doesn't. */
+  const onlyTimes = /^[\d\s:.,apm\u2013\u2014-]+$/i;
+  const showTitle = s.title && !plainTitle.test(s.title.trim()) && !onlyTimes.test(s.title.trim());
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
       <span class="time">${fmtRange(s.start, s.end)}${soonTag(s, ctx)}</span>

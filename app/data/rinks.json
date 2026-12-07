@@ -211,11 +211,22 @@
       "id": "sprinker-ice",
       "rinkId": "sprinker",
       "kind": "public",
-      "label": "Sprinker's ice rink calendar",
+      "label": "Sprinker's public skate calendar",
       "url": "https://www.piercecountywa.gov/common/modules/iCalendar/iCalendar.aspx?catID=142&feed=calendar",
       "approved": true,
       "termsChecked": "2026-12-06",
-      "termsNote": "Pierce County said its calendar is public and free to read (to the owner, 2026-12-06). The feed address is the one the owner copied from the county's \"Subscribe to iCalendar\" link. On 2026-12-06 the county's server refused a plain download from a program (403), so until the county lets the reader in, this source fails quietly and Sprinker stays a link. The reader never pretends to be a browser to get past that.",
+      "termsNote": "Pierce County said its calendar is public and free to read (to the owner, 2026-12-06). Category 142, \"Sprinker - Public Skate Schedule\" on the county's iCalendar page, the feed the owner copied. It was empty on 2026-12-06; kept so its times show by themselves if the county fills it. The county answers the reader from Vercel; it refused this Mac (403). The reader never pretends to be a browser.",
+      "via": "ics"
+    },
+    {
+      "id": "sprinker-lights",
+      "rinkId": "sprinker",
+      "kind": "public",
+      "label": "Sprinker's Ice Lights calendar",
+      "url": "https://www.piercecountywa.gov/common/modules/iCalendar/iCalendar.aspx?catID=173&feed=calendar",
+      "approved": true,
+      "termsChecked": "2026-12-06",
+      "termsNote": "Pierce County said its calendar is public and free to read (to the owner, 2026-12-06). Category 173, \"Parks & Recreation - Ice Lights\": Sprinker Recreation Center's skating times for the Ice Lights holiday event (until 2027-01-02), seen on the county's calendar page 2026-12-06. Shown as public skating (the owner, 2026-12-06: read both 142 and 173).",
       "via": "ics"
     }
   ],

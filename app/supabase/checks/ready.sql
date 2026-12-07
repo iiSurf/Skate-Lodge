@@ -132,6 +132,8 @@ select what, coalesce(ok, false) as ok from (values
       and has_table_privilege('service_role', 'public.source_checks', 'insert, update, delete')
       and has_table_privilege('service_role', 'public.sessions', 'insert, delete')
       and has_column_privilege('service_role', 'public.schedule_sources', 'approved', 'update')
-      and not has_table_privilege('anon', 'public.kill_switches', 'select')$q$) = 1)
+      and not has_table_privilege('anon', 'public.kill_switches', 'select')$q$) = 1),
+  (28, 'Sprinker reads its Ice Lights calendar too (0027)',
+    pg_temp.n($q$select count(*) from public.schedule_sources where id = 'sprinker-lights' and approved and terms_checked is not null and url like '%catID=173%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

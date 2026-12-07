@@ -3744,3 +3744,16 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 - On the county's iCalendar page (viewed in the built-in browser), category 142, the one in our source, is "Sprinker - Public Skate Schedule", so it was the right-sounding choice. But the county's calendar page shows nothing in it for December. Sprinker's sessions are under category 173, "Parks & Recreation - Ice Lights", at Sprinker Recreation Center: 10:30 am to 1:00 pm and 6:00 to 9:00 pm most days (Dec 6, 11:30 am to 9:00 pm).
 
 **Not changed:** which feed we read is the owner's choice. Ask: switch the source to 173 (and what "Ice Lights" is, if it's not plain public skating).
+
+## 2026-12-06: Sprinker reads both county feeds
+
+**The owner** asked about category 25 and the county's RSS feed, then: "Yes, read both".
+
+**Looked at:** category 25 ("Parks & Recreation") is every county parks event (Fantasy Lights at Spanaway Park, a 5K, and so on). Sprinker is in it once, as an all-day "ICE Lights" entry until 2027-01-02, with no session times. That also shows Ice Lights is a holiday event, so 173 will likely go quiet after January 2. RSS is a news-style list of the same calendar items, with no proper start and end times; not used.
+
+**Changed:**
+- `data/rinks.json` and `supabase/migrations/0027_sprinker_lights.sql`: a second Sprinker source, `sprinker-lights` (category 173, public skating, "Sprinker's Ice Lights calendar"). `sprinker-ice` (142) is relabeled "Sprinker's public skate calendar" and its note says why it stays.
+- A session whose title is only its times again ("10:30 AM -1:00 PM", as the county's events are titled) no longer repeats them under the time.
+- Readiness check row 28. ROADMAP: under Decided.
+
+**Verified:** 498 tests pass. **Not verified:** the 173 feed's contents (the county refuses this Mac; it answers Vercel); 0027 in either project; CI on 0027.

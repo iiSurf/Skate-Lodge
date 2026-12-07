@@ -220,6 +220,7 @@ The owner's idea, with the agent's list of how the cards work, which the owner a
 - [ ] The same kind of card for spins, turns, and the Learn to Skate skills, after the jumps.
 - [ ] **The skill viewer is 3-D** (the owner, 2026-11-29, after skating friends found instruction videos with a 3-D model very valuable). A low-poly character with enough detail to see where each part of the body should be, instead of the simple skeleton figure, which is hard to relate to your own body. The skater moves the camera anywhere around it, slides forward and back through the skill, and plays and pauses. For jumps, spins and basic skills, whatever the skill. This replaces "our skater drawn with the skeleton" above for the cards' animation.
 - [ ] The 3-D character is our own, in a low-poly style (`CLAUDE.md`: other apps are inspiration for a feeling only). A rendered picture of it is approved before it is built.
+- [x] Sprinker reads both of the county's feeds (the owner, 2026-12-06: "Yes, read both"): category 142, "Sprinker - Public Skate Schedule" (empty that day, kept in case the county fills it), and category 173, "Parks & Recreation - Ice Lights" (Sprinker's skating times for its holiday event, until 2027-01-02). Both shown as public skating. Category 25 (all county parks events) was looked at and left out: Sprinker is one all-day entry there, with no times.
 
 ### Friends and the rink map
 
