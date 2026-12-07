@@ -3849,3 +3849,9 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **Checked:** 508 tests pass. In the browser at iPhone size: made a program, drew a path (test pointer events and a real mouse drag), added five elements from the sheet and placed them, typed times, dragged a block, used the overlap fix, added two music moments, drew a made-up 100-second music file's shape, played Watch, opened full screen at 812 by 375, Undo. No errors except one from a test pointer event (now guarded).
 
 **Not checked:** drawing with a finger on a real iPhone; Safari reading an MP3 or M4A for the shape; how the timeline feels with many elements. Base values were read from a PDF by the agent, not checked against a second copy. Watch shows a simple drawn skater, not the skater's own avatar yet.
+
+## 2026-12-06: Run-through videos set aside; a program journal instead
+
+**The owner** asked whether a skater could attach a video of skating a planned program. The agent suggested keeping it on the phone (Supabase's free plan has 1 GB of file storage and a 50 MB file limit, per its pricing page, read 2026-12-06). The owner: "storing in browser storage is not a good idea as that is temporary and may disappear. So may be better to have a journal to ask the skater how it went and could be a diary entry". ROADMAP: the video under Set aside, the journal under Decided (Rink schedules section, under the program planner), to be drawn first.
+
+**Found while answering:** the same worry applies to the programs themselves. They are in the browser's storage (localStorage), which Safari can also clear after seven days without a visit. Raised with the owner; nothing changed yet.
