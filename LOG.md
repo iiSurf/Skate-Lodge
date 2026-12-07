@@ -3855,3 +3855,16 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **The owner** asked whether a skater could attach a video of skating a planned program. The agent suggested keeping it on the phone (Supabase's free plan has 1 GB of file storage and a 50 MB file limit, per its pricing page, read 2026-12-06). The owner: "storing in browser storage is not a good idea as that is temporary and may disappear. So may be better to have a journal to ask the skater how it went and could be a diary entry". ROADMAP: the video under Set aside, the journal under Decided (Rink schedules section, under the program planner), to be drawn first.
 
 **Found while answering:** the same worry applies to the programs themselves. They are in the browser's storage (localStorage), which Safari can also clear after seven days without a visit. Raised with the owner; nothing changed yet.
+
+## 2026-12-06: What the app keeps on the phone, and the decision to keep a skater's records in Supabase
+
+**The owner:** everything a skater records must be in Supabase, so a lost phone doesn't lose their history; only Jump Lab's videos stay on the phone, and the skater is told so. A second idea: read a video from the skater's own cloud storage (Google Drive, iCloud and the like). ROADMAP: Decided, Foundations.
+
+**Found (read from the code, 2026-12-06):**
+- Already in Supabase when signed in: the practice log (sessions, entries, plans), Jump Lab's results (numbers, not videos), the outfit, passport stamps, off-ice work, weekly goal, XP and trophies, friends, clubs, reports, picks of skaters' shared sessions.
+- On the phone only, the skater's own records: planned programs (`skatelodge.programs.v1`), starred calendar sessions (`picks.v1`), Choose my ice choices (`myice.v1`), ticked drills on each skill page (`drills.v1.<skill>`).
+- On the phone only, settings: colour theme (`look.v1`), menu order (`menu.v1`), My ice or All ice (`iceview.v1`), last rink (`lastRink.v1`).
+- On the phone on purpose: Jump Lab's videos (IndexedDB), the half-written practice log (`practice.v1.draft`), the under-13 marker (`young.v1`, which must never go to a server), copies of public rink lists, and the sync's own bookkeeping.
+- Jump Lab already picks a clip with the phone's file chooser, which on an iPhone opens Photos and Files, and Files includes iCloud Drive and Google Drive when that app is installed. So a clip can already be read from the skater's cloud storage without signing in to it.
+
+**Not changed yet.** Moving the records needs new tables, rules so only the skater reads their own, a migration for the owner to paste, and a separate review (it touches what each account can read).
