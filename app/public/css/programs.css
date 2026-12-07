@@ -37,7 +37,8 @@
 .t-spin { fill: var(--pg-spin); background: var(--pg-spin); }
 .t-steps { fill: var(--pg-steps); background: var(--pg-steps); }
 .t-move { fill: var(--pg-move); background: var(--pg-move); }
-.pg-full { position: absolute; right: 8px; top: 8px; min-height: 32px; padding: 4px 10px; font-size: 0.82rem; }
+/* Full screen sits beside the way back, off the rink, so it never hides the end of a path. */
+.pg-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .pg-hint { margin: 0; font-weight: 700; color: var(--blue-deep); background: var(--blue-soft); border-radius: 10px; padding: 8px 10px; font-size: 0.92rem; }
 .pg-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pg-tool { min-height: 52px; border: 1.5px solid var(--line); background: var(--card); color: var(--navy-2); border-radius: 12px; padding: 4px 2px; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; display: grid; place-items: center; line-height: 1.15; }

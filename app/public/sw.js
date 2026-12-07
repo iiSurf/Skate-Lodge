@@ -19,7 +19,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "031010abddcf";
+const VERSION = "25a05d3b4594";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",

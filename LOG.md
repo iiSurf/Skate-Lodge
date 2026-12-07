@@ -3883,3 +3883,24 @@ The old path stays in sight while drawing (the stroke is dashed). Move now also 
 **Checked:** 510 tests pass (two new). In the browser at iPhone size with real mouse drags: carry on from the end, a stray stroke away from the path (nothing changed), bending the first point; with test pointer events: redrawing a middle part; Clear path then Undo.
 
 **Not checked:** with a finger on a real iPhone.
+
+## 2026-12-06: The program planner tried on the iPhone simulator
+
+**Tried** on the iPhone 18 Pro Max simulator, in Safari, against the local server, with simulated finger drags and taps:
+- drawing a path with a finger, without the page scrolling;
+- carrying on from the end ring;
+- redrawing a middle part;
+- a stroke ending at the start, which gives a new beginning;
+- bending the path with Move;
+- picking Toe loop, tapping the rink (it snapped onto the path), and dragging it along;
+- Full screen with the phone sideways, drawing and redrawing a part there.
+All worked.
+
+**Found and fixed:**
+- The Full screen button sat on the rink's top right corner, over the path's end ring and in the way of a finger there. It now sits beside "‹ Programs", above the rink.
+- The tap that came right after a drag on the rink was sometimes lost (Move and Add element didn't respond the first time). A temporary event log on the page showed that, at least some of the time, the simulator held a tap's lift-off until the next touch, so part of it was the simulator. The page now also lets go of the finger and redraws the rink just after the touch ends rather than during it, the safer order on Safari. After that, a stroke followed straight away by a tap on Move worked, with the log showing the tap arriving. The temporary log was removed.
+- With the phone sideways, the Dynamic Island covered the left edge of every page (on this page, "‹ Programs"). The page header and content now keep clear of the phone's safe edges (`main` in `app.css`, `.top` in `frame.css`). Portrait is unchanged.
+
+**Checked:** 510 tests pass.
+
+**Not checked:** a real iPhone with a real finger. Whether a lost first tap still happens on a real phone (the log points at the simulator, but that is not certain).

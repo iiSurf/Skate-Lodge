@@ -151,6 +151,18 @@ function capture(svg, ev) {
   }
 }
 
+/* Let go of the finger before the rink is drawn again, and draw it just after the touch ends.
+   Safari on iPhone drops the next tap anywhere on the page if the element holding the finger
+   is replaced while it still holds it. */
+function letGo(svg, ev) {
+  try {
+    if (svg.hasPointerCapture?.(ev.pointerId)) svg.releasePointerCapture(ev.pointerId);
+  } catch {
+    /* already let go */
+  }
+}
+const renderSoon = () => setTimeout(render, 0);
+
 function toRink(svg, ev) {
   const pt = svg.createSVGPoint();
   pt.x = ev.clientX, pt.y = ev.clientY;
@@ -252,11 +264,13 @@ function hint(p) {
 
 function renderRink(p) {
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+    <div class="pg-bar">
+      <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+      <button type="button" class="btn btn--small pg-full" data-act="full">⤢ Full screen</button>
+    </div>
     ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
     <div class="pg-rinkwrap">
       ${rinkSvg(p, { cls: `pg-rink${state.tool === "draw" || state.tool === "move" || state.placing ? " pg-touch" : ""}` })}
-      <button type="button" class="btn btn--small pg-full" data-act="full">⤢ Full screen</button>
     </div>
     ${tools()}
     <p class="pg-hint" id="pg-hint" aria-live="polite">${hint(p)}</p>
@@ -289,7 +303,8 @@ function wireRink(svg) {
       const id = state.placing;
       state.placing = null, state.tool = "move", state.sel = id;
       change(P.placeElement(p, id, at[0], at[1]));
-      render();
+      ev.preventDefault();
+      renderSoon();
       return;
     }
     if (state.tool === "move") {
@@ -339,7 +354,8 @@ function wireRink(svg) {
       if (bending.dot) (bending.dot.setAttribute("cx", at[0]), bending.dot.setAttribute("cy", at[1]));
     }
   });
-  const end = () => {
+  const end = (ev) => {
+    letGo(svg, ev);
     const p = cur();
     if (drawing && p) {
       if (drawing.pts.length >= 3) {
@@ -355,15 +371,15 @@ function wireRink(svg) {
         }[r.how] || "";
       }
       drawing = null;
-      render();
+      renderSoon();
     } else if (moving && p) {
       if (moving.at) change(P.placeElement(p, moving.id, moving.at[0], moving.at[1]));
       moving = null;
-      render();
+      renderSoon();
     } else if (bending && p) {
       if (bending.at) change({ ...p, path: P.movePoint(p.path, bending.i, bending.at[0], bending.at[1]) });
       bending = null;
-      render();
+      renderSoon();
     }
   };
   svg.addEventListener("pointerup", end);
@@ -489,17 +505,18 @@ function wireTimeline(svg) {
     drag.at = sec;
     drag.g.setAttribute("transform", `translate(${(xOf(p, sec) - xOf(p, drag.at0)).toFixed(1)},0)`);
   });
-  const end = () => {
+  const end = (ev) => {
     if (!drag) return;
+    letGo(svg, ev);
     const p = cur();
     if (drag.at !== null && drag.at !== drag.at0) change(P.updateElement(p, drag.e.id, { at: drag.at }));
     else if (drag.at === null) {
       const id = drag.e.id;
       drag = null;
-      return openEdit(id);
+      return setTimeout(() => openEdit(id), 0);
     }
     drag = null;
-    render();
+    renderSoon();
   };
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
