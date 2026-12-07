@@ -3809,3 +3809,23 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 ## 2026-12-06: Help me choose, set aside for now
 
 **The owner:** "we only have three rinks calendars so we can think about adding this when more calendars from rinks become available". ROADMAP: moved from Decided to Set aside, with that as the reason and the time to look again. The drawing stays in `design/` for then. Nothing was built.
+
+## 2026-12-06: The program planner, drawn
+
+**The owner:** asked whether Skate Lodge has MySkate's program planner and timing tools yet ("better this time around"). It doesn't: the planner was decided 2026-12-05 and the music room is planned, but neither is built. Then: "Yes, draw it".
+
+**Drawn:** `design/program-planner.html` (picture: `design/program-planner.png`), in Aurora, six screens:
+1. Programs, in Practice: each with its path in small, what's done, and the event it's for; a new program picks its kind (free skate, short, showcase, exhibition, rhythm dance, free dance, pairs, other) and a length the skater enters.
+2. The rink: draw the path with a finger, arrows for direction, numbered elements in jump, spin and step colours, each showing how it's going in practice, and a base value total.
+3. Add an element: from the skater's own skills first, or typed (no base value); then tap the rink.
+4. The timeline: the shape of the music drawn from the file on the phone, elements at their times, music moments, and a plain warning when two overlap. Times come from marks tapped in the music room.
+5. Full screen, held sideways.
+6. Watch your program: the skater's character skates the path; with less motion it steps from element to element.
+
+**Better than MySkate's:** a drawn path instead of joined dots, elements tied to practice, the music's shape and marks instead of typed times, base value, sideways, Watch, dance and pairs.
+
+**What could a stranger do with this?** Nothing new: programs stay with the skater's own data, the music file never leaves the phone, and nothing is shared. Sending a program to a coach is not in this drawing.
+
+**Not checked:** base values are made up in the drawing; the real ones need this season's table and its source before building.
+
+**Not built:** waits for the owner's yes.
