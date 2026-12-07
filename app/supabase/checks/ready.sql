@@ -125,6 +125,13 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from public.schedule_sources
       where id in ('kent-public', 'kent-freestyle', 'bremerton-all', 'sprinker-ice') and terms_checked is not null$q$) = 4
     and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint
-      where conname = 'sessions_kind_check' and pg_get_constraintdef(oid) like '%collegiate%'$q$) = 1)
+      where conname = 'sessions_kind_check' and pg_get_constraintdef(oid) like '%collegiate%'$q$) = 1),
+  (27, 'The calendar job may read and write its own tables (0026)',
+    pg_temp.n($q$select count(*) where has_table_privilege('service_role', 'public.kill_switches', 'select')
+      and has_table_privilege('service_role', 'public.job_runs', 'insert, update')
+      and has_table_privilege('service_role', 'public.source_checks', 'insert, update, delete')
+      and has_table_privilege('service_role', 'public.sessions', 'insert, delete')
+      and has_column_privilege('service_role', 'public.schedule_sources', 'approved', 'update')
+      and not has_table_privilege('anon', 'public.kill_switches', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

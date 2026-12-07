@@ -3704,3 +3704,17 @@ The skating dresses are a flared skirt added to the skater in the drawing only. 
 **The owner:** "step 8 is next with merge". The agent fast-forwarded `main` to `redesign` (`c0bc65b`) and pushed. Vercel's deploy is live (`sw.js` version `b68455a4ac70`); the home page answers 200; `/api/week` lists 4 sources and no sessions yet, since the job hasn't run.
 
 **Not verified:** the first calendar run (the agent has no GitHub CLI or token to start the workflow by hand); real sessions on the live site; that the `JOB_SECRET` sync reached GitHub (the job will tell).
+
+## 2026-12-06: the calendar job's first run failed; migration 0026
+
+**The owner** started `refresh-schedules` by hand (run 47727277687). It failed in 4 seconds: the site answered 500, "The job failed."
+
+**Found:** the secret did reach the site (no 401). Running the job against the testing project from this Mac (`doppler run --config stg`, nothing printed but the error) stopped at its first step: "The database answered 403 for GET /kill_switches". The secret key itself is fine (`sb_secret_`, the right length), but Supabase answered "permission denied for table rinks" for every table, in both projects. Our Supabase projects give the secret key's role (`service_role`) no rights on tables our migrations made. The job reads and writes `kill_switches`, `job_runs`, `schedule_sources` and `source_checks` directly, and `replace_source_sessions` and `forget_source` run with the caller's rights. Nothing had tried before today: the job had never run against a real database, and everything else the server does with that key goes through functions that run with their own rights. CI didn't catch it because its stand-in database gave every role every right.
+
+**Changed:**
+- `supabase/migrations/0026_job_rights.sql`: exactly the rights the job uses, to `service_role` only (select on `kill_switches`; select, insert, update on `job_runs`; select, and update of `approved` and `terms_checked`, on `schedule_sources`; select, insert, update, delete on `source_checks`; select, insert, delete on `sessions`).
+- CI's stand-in database no longer gives `service_role` rights on tables, as the real projects don't.
+- `supabase/tests/job.sql` (run by CI): as `service_role`, does everything the job does, and fails if the job gained rights it doesn't need.
+- Readiness check row 27.
+
+**Verified:** 498 Node tests pass. **Not verified:** the SQL (no Postgres on this Mac; CI runs it once pushed); 0026 in either project; a successful run.
