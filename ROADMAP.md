@@ -443,6 +443,14 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - Payment stays out of the app (the owner, 2026-12-05). A booking holds a time; the skater and coach settle payment themselves.
   - Who sees a booking (the owner, 2026-12-05): only the coach and the skater. Nobody else sees who booked, where or when; others see only that a time is taken. Past lessons stay between the two as well and are shown to no one else, not even as a count. The owner: "Just keep that information between the coach and the skater." The agent's choice: as nobody needs past dates, the app keeps only how many lessons the two have had, which only they see. Their rink's coach page is linked, not copied: the Kraken rink's terms of use (read 2026-12-05) forbid copying its pages, by hand or by program, without written permission.
 
+### Asked for on 2026-12-09 (the owner)
+
+- [ ] Blade time on Home. A picture of a blade that is also the progress bar: it fills like a loading bar as the skater logs time on the ice, with the hours and minutes since the last sharpening beside it. It fills up to the skater's own limit (most skaters sharpen every 20 to 35 hours, and the skater sets theirs). When it's full, the app says it's time to get the blades sharpened and points to the skate shops page. The look waits for the owner's pick from ten drafts: `design/blade-time.html` (pictures `design/blade-time-1.png` to `-3.png`).
+- [ ] A new ice session can be started from Home: a big button there.
+- [ ] A page for your skates, from MySkate's setup (the owner loved its questions, not its look): the boots and the blades you have, the hours and minutes on the blades since they were sharpened, your sharpening limit, and "I got them sharpened". This begins the skate bench (More tools, above).
+- [ ] A history of every pair of boots you've worn, each with the hours and minutes spent in it. There is no limit to set for boots, because nobody keeps track of that; the history is for fun.
+- [ ] The skate shops page (asked for 2026-12-03 and again 2026-12-05, above) is needed for the alert to point to.
+
 ## Suggested (waiting for a yes or no)
 
 - A "Join this club?" step before a club invite link joins (the separate review, 2026-12-04; the question is under Open questions, "From the bug hunt").
@@ -632,6 +640,10 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ## Open questions
 
+
+- Blade time (2026-12-09), for the owner's pick of a drawing:
+  - What does the New ice session button on Home do: open tonight's log in Practice (what Log today does now), or start a clock when you step on the ice and stop it when you step off, so the minutes are exact?
+  - One pair of skates counted at a time, or several (a spare pair, or a dance pair), each with its own blades?
 
 - From the bug hunt (2026-12-04), each to settle before the part it touches changes again:
   - Coach homework never reaches the skater's plan for tonight; it shows on Practice under "From your coach". Should a coach's homework also add itself to the plan? The coach's page now says where it shows instead of "Added to their plan".

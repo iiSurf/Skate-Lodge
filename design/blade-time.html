@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sneak peek: Blade time on Home, your skates, and skate shops</title>
+<!-- Ten drafts for the owner to choose from (2026-12-09): blade time on Home, a new ice session from Home, a page for your
+     skates with every pair of boots you have worn, the alert to get the blades sharpened, and skate shops.
+     Not the app: every name, brand, shop, distance, date and number here is made up. -->
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  /* Aurora, the default look: the same values as :root[data-theme="aurora"] in app/public/css/frame.css. */
+  :root { --navy:#1d2342; --navy-2:#3a4266; --mute:#4f5878; --line:#cdd8e4; --blue:#13807a; --blue-deep:#0e6560; --blue-soft:#d6f0ec;
+    --gold:#d99a1e; --gold-soft:#fdf1d6; --coral:#e0675a; --coral-deep:#a8392d; --coral-soft:#fde3df; --violet:#6544b8;
+    --page-bg: linear-gradient(180deg, #e6f5f2 0%, #efeafb 100%); --top-band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6edf4; color: var(--navy); font: 400 16px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .intro { padding: 24px 22px 4px; max-width: 1940px; }
+  .intro h1 { margin: 0 0 6px; font-size: 25px; }
+  .intro p { margin: 0 0 4px; color: var(--navy-2); font-size: 15px; max-width: 150ch; }
+  .row { display: flex; gap: 24px; padding: 16px 22px 26px; align-items: flex-start; }
+  .shot { width: 360px; flex: none; }
+  .lbl { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; line-height: 1.4; }
+  .caption b { color: var(--navy); }
+  [data-sheet] { display: none; } body[data-show="3"] .intro.main { display: none; } body[data-show="1"] [data-sheet="1"], body[data-show="2"] [data-sheet="2"], body[data-show="3"] [data-sheet="3"], body:not([data-show]) [data-sheet] { display: block; }
+
+  /* The phone */
+  .phone { width: 360px; height: 780px; border-radius: 40px; background: var(--page-bg); border: 10px solid #1b2433; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .sb { display: flex; justify-content: space-between; padding: 8px 22px 0; font-size: 13px; font-weight: 800; color: #fff; position: absolute; left: 0; right: 0; top: 0; z-index: 3; }
+  .sb.dark { color: var(--navy); }
+  .tp { background: var(--top-band); color: #fff; padding: 34px 18px 16px; border-radius: 0 0 28px 28px; flex: none; }
+  .tp small { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+  .tp h2 { margin: 2px 0 0; font-size: 24px; }
+  .tp .back { font-size: 14px; font-weight: 800; color: #d6f0ec; display: block; margin-bottom: 4px; }
+  .pad { padding: 12px 12px 84px; display: grid; gap: 10px; align-content: start; flex: 1; overflow: hidden; }
+  .card { background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(29,35,66,.06); }
+  .eb { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 0; }
+  .sh { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 4px 4px -2px; }
+  .tabbar { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 60px; border-radius: 20px; background: rgba(29,35,66,.94); display: flex; justify-content: space-around; align-items: center; font-size: 11.5px; font-weight: 800; color: #b4bbd8; z-index: 4; }
+  .tabbar span { display: grid; justify-items: center; gap: 3px; }
+  .tabbar i { width: 20px; height: 20px; border: 2.5px solid currentColor; border-radius: 6px; display: block; }
+  .tabbar .on { color: #7fe0d6; }
+
+  /* Pieces used on Home */
+  .next { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; }
+  .next b { font-size: 19px; } .next span { font-size: 14px; color: var(--mute); grid-column: 1; }
+  .next em { grid-column: 2; grid-row: 2 / span 2; font-style: normal; font-weight: 800; font-size: 14px; color: var(--blue-deep); border: 1.5px solid var(--blue); border-radius: 99px; padding: 6px 12px; }
+  .go { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--blue); color: #fff; font-weight: 800; font-size: 18px; border-radius: 18px; padding: 15px; box-shadow: 0 6px 16px rgba(19,128,122,.3); }
+  .go i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; font-style: normal; font-size: 20px; line-height: 1; }
+  .go small { display: block; font-size: 13px; font-weight: 700; opacity: .85; }
+  .go.alt { background: var(--violet); box-shadow: 0 6px 16px rgba(101,68,184,.3); }
+  .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .door { border-radius: 18px; padding: 12px; min-height: 82px; display: grid; align-content: end; color: #fff; font-weight: 800; }
+  .door span { font-size: 13px; font-weight: 600; opacity: .85; }
+  .door.log { background: var(--blue); } .door.jl { background: var(--violet); }
+  .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .counts div { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; text-align: center; padding: 8px 4px; font-size: 12px; color: var(--mute); font-weight: 700; }
+  .counts b { display: block; font-size: 19px; color: var(--navy); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; border-radius: 99px; padding: 4px 10px; }
+  .chip.sharp { background: var(--blue-soft); color: var(--blue-deep); }
+  .chip.dull { background: var(--gold-soft); color: #7a5208; }
+  .chip.due { background: var(--coral-soft); color: var(--coral-deep); }
+  .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .num { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .num small { font-size: 15px; font-weight: 700; margin: 0 4px 0 1px; color: var(--mute); }
+  .dim { color: var(--mute); font-size: 14px; }
+  .split { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .blade { display: block; width: 100%; height: auto; }
+  .btn { display: block; text-align: center; font-weight: 800; border-radius: 14px; padding: 11px; font-size: 15px; }
+  .btn.solid { background: var(--blue); color: #fff; } .btn.line { border: 1.5px solid var(--blue); color: var(--blue-deep); background: #fff; }
+  .btn.coral { background: var(--coral); color: #fff; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* 2: the big blade */
+  .hero2 { background: linear-gradient(180deg, #0f1f3d, #1d3a66); color: #fff; border-radius: 22px; padding: 16px 14px 12px; position: relative; overflow: hidden; }
+  .hero2 .clock { font-size: 46px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero2 .clock small { font-size: 18px; color: #9fb4d8; margin: 0 6px 0 2px; }
+  .hero2 .of { color: #9fb4d8; font-size: 14px; font-weight: 700; }
+  .hero2 .ice { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(190,230,255,.18)); }
+
+  /* 3: the whole skate */
+  .skate3 { display: grid; grid-template-columns: 150px 1fr; gap: 6px; align-items: center; }
+
+  /* 4: ruler */
+  .ticks { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--mute); margin: 0 6px 0 10px; }
+
+  /* 6: odometer */
+  .odo { display: flex; gap: 4px; justify-content: center; align-items: flex-end; }
+  .odo b { background: #1d2342; color: #fff; font-size: 30px; font-weight: 800; width: 32px; height: 46px; border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 -16px 0 rgba(255,255,255,.08); font-variant-numeric: tabular-nums; }
+  .odo span { font-weight: 800; color: var(--mute); margin: 0 4px 6px 2px; font-size: 15px; }
+
+  /* 7: in the top band */
+  .tp .bladebar { margin-top: 12px; background: rgba(255,255,255,.14); border-radius: 16px; padding: 8px 10px 6px; }
+  .tp .bladebar .split span { font-weight: 800; font-size: 14px; }
+  .fab { position: absolute; right: 18px; bottom: 84px; background: var(--blue); color: #fff; font-weight: 800; border-radius: 99px; padding: 14px 18px; box-shadow: 0 8px 22px rgba(19,128,122,.45); z-index: 5; font-size: 16px; }
+
+  /* 8: due */
+  .due8 { border: 2px solid var(--coral); background: linear-gradient(180deg, #fff, #fff5f3); }
+  .pulse { box-shadow: 0 0 0 6px rgba(224,103,90,.16), 0 0 0 12px rgba(224,103,90,.07); }
+
+  /* 9: the village */
+  .village { position: relative; border-radius: 22px; overflow: hidden; height: 214px; background: linear-gradient(180deg, #1c2b5a, #3b4f8f 60%, #7d8fc4); }
+  .village .sign { position: absolute; left: 50%; transform: translateX(-50%); top: 12px; background: #7a4a2a; color: #fff6e6; border: 3px solid #5a341c; border-radius: 10px; padding: 4px 12px 5px; text-align: center; box-shadow: 0 4px 0 #3e2312; }
+  .village .sign b { font-size: 22px; display: block; line-height: 1.1; }
+  .village .sign span { font-size: 12px; font-weight: 700; color: #f5d9b4; }
+
+  /* 10: two tiles */
+  .tiles { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+  .tile { background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
+  .tile .num { font-size: 24px; } .tile .num small { font-size: 13px; }
+
+  /* Pages */
+  .field { display: grid; gap: 4px; font-size: 13.5px; font-weight: 800; color: var(--navy-2); }
+  .input { border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 15px; font-weight: 600; color: var(--navy); background: #fff; }
+  .input.ph { color: #8a93ad; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .c { border: 1.5px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 14px; font-weight: 800; background: #fff; color: var(--navy-2); }
+  .c.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .hm { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 6px; align-items: center; font-weight: 800; color: var(--mute); font-size: 14px; }
+  .list { display: grid; gap: 0; }
+  .li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1.5px solid #e6edf4; }
+  .li:first-child { border-top: 0; }
+  .li b { display: block; font-size: 15px; } .li span { font-size: 13px; color: var(--mute); }
+  .li .r { text-align: right; font-weight: 800; font-size: 14px; }
+  .dot { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; background: var(--blue-soft); color: var(--blue-deep); font-weight: 800; }
+  .shelf { display: grid; gap: 8px; }
+  .pair { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; }
+  .pair.now { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .pair b { font-size: 15px; display: block; } .pair span { font-size: 12.5px; color: var(--mute); display: block; }
+  .pair .t { font-size: 17px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .pair .t small { font-size: 12px; color: var(--mute); margin: 0 3px 0 1px; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; background: var(--navy); color: #fff; border-radius: 16px; padding: 10px 14px; }
+  .total b { font-size: 22px; } .total span { font-size: 13px; color: #b4bbd8; font-weight: 700; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 26px 26px 0 0; padding: 10px 16px 26px; box-shadow: 0 -10px 30px rgba(29,35,66,.25); z-index: 6; display: grid; gap: 10px; }
+  .grab { width: 40px; height: 5px; border-radius: 99px; background: #cdd8e4; margin: 0 auto 4px; }
+  .scrim { position: absolute; inset: 0; background: rgba(15,20,40,.42); z-index: 5; }
+  .lock { position: absolute; inset: 0; background: linear-gradient(180deg, #24346b, #5b3f8f 60%, #c47a8f); z-index: 1; }
+  .lock .time { color: #fff; text-align: center; font-size: 64px; font-weight: 700; margin-top: 70px; letter-spacing: -.02em; }
+  .lock .date { color: #fff; text-align: center; font-weight: 700; font-size: 16px; opacity: .9; }
+  .notif { margin: 18px 12px 0; background: rgba(255,255,255,.82); border-radius: 20px; padding: 10px 12px; display: grid; grid-template-columns: 36px 1fr; gap: 10px; font-size: 14px; }
+  .notif .ic { width: 36px; height: 36px; border-radius: 9px; background: var(--top-band); }
+  .notif b { font-size: 14px; }
+  .shop { display: grid; gap: 6px; }
+  .shop .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .shop b { font-size: 16px; } .shop .km { font-weight: 800; font-size: 13.5px; color: var(--mute); white-space: nowrap; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tags span { font-size: 12px; font-weight: 800; border-radius: 99px; padding: 3px 8px; background: #eef2f7; color: var(--navy-2); }
+  .tags span.y { background: var(--blue-soft); color: var(--blue-deep); }
+  .small { font-size: 12.5px; color: var(--mute); }
+  .link { color: var(--blue-deep); font-weight: 800; }
+</style>
+</head>
+<body>
+
+<!-- One blade, drawn once: a figure skate blade from the side, toe pick on the right. The runner is the bar that fills.
+     And one boot of our own, for the whole skate and the shelf of boots. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".55" stop-color="#d9e1ec"/><stop offset="1" stop-color="#b9c5d6"/></linearGradient>
+    <linearGradient id="post" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#bcc7d6"/></linearGradient>
+    <!-- The fill warms as it goes: teal while sharp, gold as it dulls, coral at the limit. Set across the whole blade, so a short fill stays teal. -->
+    <linearGradient id="warm" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="292" y2="0"><stop offset="0" stop-color="#13a39a"/><stop offset=".5" stop-color="#2bb5a5"/><stop offset=".68" stop-color="#f0b43c"/><stop offset=".88" stop-color="#ef8a4a"/><stop offset="1" stop-color="#e0574a"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="runner"><path d="M18 40H262C271 40 279 36 284 29L293 33L285 38L293 43L284 46L290 52L279 53C270 60 250 63 220 64C170 66.5 110 66.5 70 64.5C44 63 26 60 18 54C13 50 13 44 18 40Z"/></clipPath>
+    <symbol id="frame" viewBox="0 0 300 72">
+      <!-- sole and heel plates, and the stanchions down to the runner -->
+      <path d="M24 5H90V11H24Z" fill="#c9d3e1" stroke="#7d8aa3" stroke-width="1.4"/>
+      <path d="M150 5H276V11H150Z" fill="#c9d3e1" stroke="#7d8aa3" stroke-width="1.4"/>
+      <path fill-rule="evenodd" d="M30 11H86C84 22 80 32 73 41H43C36 32 32 22 30 11Z M47 17H69C68 24 66 29 63 34H53C50 29 48 24 47 17Z" fill="url(#post)" stroke="#7d8aa3" stroke-width="1.4" stroke-linejoin="round"/>
+      <path fill-rule="evenodd" d="M154 11H272C272 24 266 34 256 41H172C164 33 158 23 154 11Z M176 17H250C249 25 245 30 240 35H186C181 30 178 25 176 17Z" fill="url(#post)" stroke="#7d8aa3" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="outline" viewBox="0 0 300 72">
+      <path d="M18 40H262C271 40 279 36 284 29L293 33L285 38L293 43L284 46L290 52L279 53C270 60 250 63 220 64C170 66.5 110 66.5 70 64.5C44 63 26 60 18 54C13 50 13 44 18 40Z" fill="none" stroke="#5f6f8c" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M24 56C60 60 110 61 160 60.6C200 60.2 240 58.6 272 53" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/>
+    </symbol>
+    <!-- A figure skate boot of our own: tall shaft, padded collar, tongue, laces down to the toe, heel block. Colour from --boot and --lace. -->
+    <symbol id="boot" viewBox="0 0 300 172">
+      <path d="M44 12C42 60 38 116 32 146C30 156 32 164 40 164L270 164C284 164 290 154 286 142C280 128 256 120 228 112C198 104 176 92 166 72L156 12Z" style="fill:var(--boot,#fff)" stroke="#4f5c78" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M148 16C150 5 160 2 171 5C173 13 169 21 163 27Z" style="fill:var(--boot,#fff)" stroke="#4f5c78" stroke-width="2"/>
+      <path d="M41 14C70 4 130 4 158 12L158 26C128 18 72 18 43 28Z" fill="#fff" fill-opacity=".45" stroke="#4f5c78" stroke-width="1.6"/>
+      <path d="M46 74C62 80 72 104 74 150" fill="none" stroke="#4f5c78" stroke-width="1.4" stroke-dasharray="4 4" opacity=".7"/>
+      <path d="M200 160C214 140 244 130 270 140" fill="none" stroke="#4f5c78" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
+      <g style="stroke:var(--lace,#13807a)" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M153 24L141 42M139 26L155 40M155 40L144 58M141 42L158 56M158 56L151 76M144 58L162 70M162 70L169 98M151 76L176 86M176 86L187 110M169 98L194 98"/>
+      </g>
+      <g fill="#f4c04e" stroke="#9a6a10" stroke-width="1"><circle cx="153" cy="24" r="3"/><circle cx="139" cy="26" r="3"/><circle cx="155" cy="40" r="3"/><circle cx="141" cy="42" r="3"/></g>
+      <path d="M30 158H96V172H36C32 172 30 168 30 164Z" fill="#3a4266"/>
+      <path d="M150 161H281C283 165 282 168 278 168H150Z" fill="#3a4266"/>
+    </symbol>
+    <!-- The whole skate, for small pictures. -->
+    <symbol id="skate" viewBox="0 0 300 238">
+      <use href="#boot" width="300" height="172"/>
+      <g transform="translate(0 166)"><use href="#frame" width="300" height="72"/><path d="M18 40H262C271 40 279 36 284 29L293 33L285 38L293 43L284 46L290 52L279 53C270 60 250 63 220 64C170 66.5 110 66.5 70 64.5C44 63 26 60 18 54C13 50 13 44 18 40Z" fill="url(#steel)"/><use href="#outline" width="300" height="72"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<template id="blade-tpl">
+  <svg class="blade" viewBox="0 0 300 72" role="img"><g class="bl">
+    <use href="#frame" width="300" height="72"/>
+    <path d="M18 40H262C271 40 279 36 284 29L293 33L285 38L293 43L284 46L290 52L279 53C270 60 250 63 220 64C170 66.5 110 66.5 70 64.5C44 63 26 60 18 54C13 50 13 44 18 40Z" fill="url(#steel)"/>
+    <g clip-path="url(#runner)"><rect class="fill" x="14" y="26" height="44" fill="url(#warm)"/><rect x="14" y="40" width="280" height="12" fill="url(#shine)"/><line class="edge" y1="26" y2="70" stroke="#fff" stroke-width="2"/></g>
+    <use href="#outline" width="300" height="72"/>
+  </g></svg>
+</template>
+
+<div class="intro main">
+  <h1>Blade time on Home: ten drafts</h1>
+  <p>Each draft is the same Home page in Aurora with a different take on the blade. The blade is the progress bar: it fills from heel to toe as you skate, in teal while it's sharp, gold as it gets dull, and coral at your limit. Next to it is the hours and minutes on the blades since the last sharpening. Every draft has a big <b>New ice session</b> button. The drafts also show different moments, so you can see each state: sharp, getting dull, and time to sharpen.</p>
+  <p>Hours come from the sessions you log: each session's minutes are added to the blades and to the boots you wore. Names, brands, shops and numbers are made up.</p>
+</div>
+
+<!-- ============ Sheet 1: drafts 1 to 5 ============ -->
+<section data-sheet="1"><div class="row">
+
+  <!-- 1 -->
+  <div class="shot"><p class="lbl">1 · The blade card</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="go"><i>+</i><span>New ice session</span></div>
+        <div class="card">
+          <div class="split"><p class="eb">Blade time</p><span class="chip sharp">Sharp</span></div>
+          <div data-blade="46"></div>
+          <div class="split"><span class="num">11<small>h</small>32<small>m</small></span><span class="dim">of 25 h before sharpening</span></div>
+          <p class="dim" style="margin:6px 0 0">13 h 28 m left · Glacier Pro blades</p>
+        </div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Freestyle · 7:15 pm</b><span>Northgate Ice Arena</span><em>Go</em></div>
+        <div class="counts"><div><b>4</b>days in a row</div><div><b>9.5h</b>this month</div><div><b>3</b>this week</div></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>The simplest one.</b> The button first, then a card with the blade, the time on it and what's left. Tap the card to open your skates.</p>
+  </div>
+
+  <!-- 2 -->
+  <div class="shot"><p class="lbl">2 · The big blade</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="hero2">
+          <p class="eb" style="color:#9fb4d8">On your blades</p>
+          <div class="clock">19<small>h</small>48<small>m</small></div>
+          <p class="of" style="margin:2px 0 6px">of 25 h · sharpen in about 5 h</p>
+          <div data-blade="79"></div>
+          <div class="split" style="margin-top:4px"><span class="chip dull">Getting dull</span><span class="of">Heel → toe</span></div>
+          <div class="ice"></div>
+        </div>
+        <div class="go"><i>+</i><span>New ice session</span></div>
+        <div class="doors"><div class="door log">My skates<span>Boots, blades, history</span></div><div class="door jl">Jump Lab<span>Measure a jump</span></div></div>
+        <div class="counts"><div><b>4</b>days in a row</div><div><b>9.5h</b>this month</div><div><b>3</b>this week</div></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>The blade is the star.</b> A dark hero like the rink at night, the counter large like a stopwatch, and the blade across the full width. Shown at 79%: gold has crept in.</p>
+  </div>
+
+  <!-- 3 -->
+  <div class="shot"><p class="lbl">3 · The whole skate</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="card">
+          <p class="eb">Your skates</p>
+          <svg viewBox="0 0 300 238" style="width:100%;display:block;--boot:#fff;--lace:#13807a;margin-top:4px" aria-hidden="true">
+            <use href="#boot" width="300" height="172"/>
+            <g transform="translate(0 166)" data-blade="32"></g>
+          </svg>
+          <div class="split" style="margin-top:4px"><span class="num">8<small>h</small>05<small>m</small></span><span class="chip sharp">Sharp</span></div>
+          <p class="dim" style="margin:4px 0 0">on the blades, of 25 h · boots: 212 h 40 m in all</p>
+        </div>
+        <div class="go"><i>+</i><span>New ice session</span></div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Public skate · 4:00 pm</b><span>Kent Valley Ice Centre</span><em>Go</em></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Boot and blade together.</b> Only the blade fills. Under it, the time on the blades and the boots' total, so both counts are on Home.</p>
+  </div>
+
+  <!-- 4 -->
+  <div class="shot"><p class="lbl">4 · The ruler</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="card">
+          <div class="split"><p class="eb">Hours on the blades</p><span class="dim">limit 30 h</span></div>
+          <div class="split" style="margin:6px 0 2px"><span class="num">16<small>h</small>20<small>m</small></span><span class="chip sharp">Sharp</span></div>
+          <div data-blade="54"></div>
+          <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 ⚑</span></div>
+          <p class="dim" style="margin:8px 0 0">At your pace (3 sessions a week) you'll reach 30 h around <b style="color:var(--navy)">December 29</b>.</p>
+        </div>
+        <div class="go"><i>+</i><span>New ice session<small>Adds its time to your blades</small></span></div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Freestyle · 7:15 pm</b><span>Northgate Ice Arena</span><em>Go</em></div>
+        <div class="counts"><div><b>4</b>days in a row</div><div><b>9.5h</b>this month</div><div><b>3</b>this week</div></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Marked every 5 hours</b> like a ruler, with a flag at your limit, and a guess at the date you'll reach it from how often you skate.</p>
+  </div>
+
+  <!-- 5 -->
+  <div class="shot"><p class="lbl">5 · On the ice</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="card" style="background:linear-gradient(180deg,#ffffff 0%,#eaf6fb 58%,#d7ecf6 100%);padding-bottom:6px">
+          <div class="split"><p class="eb">Blade time</p><span class="chip dull">Getting dull</span></div>
+          <div class="split" style="align-items:flex-end;margin-top:4px"><span class="num">22<small>h</small>10<small>m</small></span><span class="dim">2 h 50 m left of 25 h</span></div>
+          <div style="position:relative;margin-top:2px">
+            <div data-blade="89"></div>
+            <!-- the reflection on the ice -->
+            <div style="height:20px;overflow:hidden;opacity:.22;margin-top:-6px;filter:blur(.5px)"><div data-blade="89" style="transform:scaleY(-1)"></div></div>
+          </div>
+        </div>
+        <div class="go alt"><i>+</i><span>New ice session</span></div>
+        <div class="doors"><div class="door log">Log today<span>After you skate</span></div><div class="door jl">Jump Lab<span>Measure a jump</span></div></div>
+        <div class="counts"><div><b>4</b>days in a row</div><div><b>9.5h</b>this month</div><div><b>3</b>this week</div></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Standing on fresh ice</b> with its reflection, like MySkate's skate. At 89% the toe end has turned orange.</p>
+  </div>
+
+</div></section>
+
+<!-- ============ Sheet 2: drafts 6 to 10 ============ -->
+<section data-sheet="2"><div class="row">
+
+  <!-- 6 -->
+  <div class="shot"><p class="lbl">6 · The odometer</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="card" style="text-align:center">
+          <p class="eb">Since your last sharpening</p>
+          <div class="odo" style="margin:8px 0 6px"><b>1</b><b>4</b><span>h</span><b>3</b><b>7</b><span>m</span></div>
+          <div data-blade="58"></div>
+          <div class="split"><span class="chip sharp">Sharp</span><span class="dim">limit 25 h · 10 h 23 m to go</span></div>
+        </div>
+        <div class="go"><i>+</i><span>New ice session</span></div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Freestyle · 7:15 pm</b><span>Northgate Ice Arena</span><em>Go</em></div>
+        <div class="counts"><div><b>4</b>days in a row</div><div><b>9.5h</b>this month</div><div><b>3</b>this week</div></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Digits that roll</b> like a car's mileage when a session is saved (still, with Reduce Motion). The blade sits under it.</p>
+  </div>
+
+  <!-- 7 -->
+  <div class="shot"><p class="lbl">7 · In the top band</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2>
+        <div class="bladebar">
+          <div class="split"><span>Blades 12 h 06 m / 25 h</span><span style="color:#bff3e9">Sharp</span></div>
+          <div data-blade="48" data-light></div>
+        </div>
+      </div>
+      <div class="pad">
+        <div class="village" style="height:150px;background:linear-gradient(180deg,#bfe3f0,#e6f5f2)"><svg viewBox="0 0 340 150" style="width:100%;height:100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 90C70 60 120 86 180 72S290 80 340 64V150H0Z" fill="#fff"/><path d="M40 92 54 58 68 92Z M280 84 294 50 308 84Z" fill="#2f6b5c"/><rect x="130" y="64" width="80" height="40" rx="3" fill="#c98c5a"/><path d="M120 68 170 34 220 68Z" fill="#7a4a2a"/><rect x="142" y="76" width="14" height="12" rx="2" fill="#ffd77a"/><rect x="184" y="76" width="14" height="12" rx="2" fill="#ffd77a"/><ellipse cx="176" cy="126" rx="96" ry="16" fill="#cfe9f5"/></svg></div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Freestyle · 7:15 pm</b><span>Northgate Ice Arena</span><em>Go</em></div>
+        <div class="counts"><div><b>4</b>days in a row</div><div><b>9.5h</b>this month</div><div><b>3</b>this week</div></div>
+      </div>
+      <div class="fab">+ New ice session</div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Always at the top.</b> A slim blade in the coloured band, so it's the first thing you see, and the button floats over the page wherever you scroll.</p>
+  </div>
+
+  <!-- 8 -->
+  <div class="shot"><p class="lbl">8 · Time to sharpen</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="card due8 pulse">
+          <div class="split"><p class="eb" style="color:var(--coral-deep)">Time to sharpen</p><span class="chip due">25 h reached</span></div>
+          <div data-blade="100"></div>
+          <div class="split"><span class="num">25<small>h</small>40<small>m</small></span><span class="dim">40 m over your 25 h</span></div>
+          <div class="row2" style="margin-top:10px"><span class="btn coral">Find a skate shop</span><span class="btn line">I got them sharpened</span></div>
+        </div>
+        <div class="go"><i>+</i><span>New ice session</span></div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Freestyle · 7:15 pm</b><span>Northgate Ice Arena</span><em>Go</em></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>The full blade.</b> Any of the drafts turns into this at your limit: coral, a soft glow, and the two things to do next. Find a skate shop opens the shops page.</p>
+  </div>
+
+  <!-- 9 -->
+  <div class="shot"><p class="lbl">9 · The lodge sign</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="village">
+          <svg viewBox="0 0 340 214" style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path d="M0 40C60 10 120 60 180 26S300 30 340 12" stroke="#5ff2c9" stroke-width="10" opacity=".4" fill="none"/>
+            <path d="M0 120C70 96 120 116 180 104S290 112 340 98V214H0Z" fill="#e9f1fb"/>
+            <path d="M14 122 30 80 46 122Z M296 112 312 70 328 112Z M270 116 282 86 294 116Z" fill="#2f6b5c"/>
+            <ellipse cx="170" cy="182" rx="150" ry="26" fill="#bfe0f2"/>
+            <path d="M60 184q60 -12 120 -2t100 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>
+            <path d="M150 50V78" stroke="#5a341c" stroke-width="4"/><path d="M190 50V78" stroke="#5a341c" stroke-width="4"/>
+          </svg>
+          <div class="sign"><b>17 h 15 m</b><span>on the blades · of 25 h</span></div>
+          <div style="position:absolute;left:18px;right:18px;top:112px" data-blade="69"></div>
+        </div>
+        <div class="go"><i>+</i><span>New ice session</span></div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Freestyle · 7:15 pm</b><span>Northgate Ice Arena</span><em>Go</em></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Cozy.</b> Your lodge on Home, with the blade resting above the pond and the time on a wooden sign. Home isn't a rink screen, so the village look fits here.</p>
+  </div>
+
+  <!-- 10 -->
+  <div class="shot"><p class="lbl">10 · Blades and boots</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><small>Tuesday, December 8</small><h2>Good evening, Mira</h2></div>
+      <div class="pad">
+        <div class="go"><i>+</i><span>New ice session</span></div>
+        <div class="tiles">
+          <div class="tile"><p class="eb">Blades</p><span class="num">21<small>h</small>02<small>m</small></span><div data-blade="84"></div><span class="chip dull" style="justify-self:start">Getting dull</span></div>
+          <div class="tile"><p class="eb">Boots</p><span class="num">212<small>h</small>40<small>m</small></span><span class="dim">since Oct 2024</span>
+            <svg viewBox="0 0 300 238" style="width:100%;--boot:#fff;--lace:#13807a" aria-hidden="true"><use href="#skate" width="300" height="238"/></svg>
+            <span class="small">Your 3rd pair · no limit</span></div>
+        </div>
+        <div class="card next"><p class="eb" style="grid-column:1/-1">Your next ice</p><b>Freestyle · 7:15 pm</b><span>Northgate Ice Arena</span><em>Go</em></div>
+        <div class="counts"><div><b>4</b>days in a row</div><div><b>9.5h</b>this month</div><div><b>3</b>this week</div></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Two tiles side by side.</b> The blades with their bar and your boots' running total, which never has a limit. Tap either for the skates page.</p>
+  </div>
+
+</div></section>
+
+<!-- ============ Sheet 3: the pages behind it ============ -->
+<section data-sheet="3">
+<div class="intro"><h1>The pages behind it</h1><p>These go with whichever Home draft you pick. Setup asks what MySkate asked, the skates page keeps every pair of boots you've worn, the alert comes when the blade is full, and the shops page helps you find a sharpener.</p></div>
+<div class="row">
+
+  <!-- A setup -->
+  <div class="shot"><p class="lbl">A · Set up your skates</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><span class="back">‹ My skates</span><h2>Your skates</h2></div>
+      <div class="pad" style="gap:12px">
+        <label class="field">Boots<span class="input">Northline Aria</span></label>
+        <label class="field">Blades<span class="input">Glacier Pro</span></label>
+        <div class="field">Time on these blades since they were sharpened
+          <div class="hm"><span class="input" style="text-align:center">8</span><span>h</span><span class="input" style="text-align:center">05</span><span>m</span></div></div>
+        <div class="field">Time in these boots so far (a guess is fine)
+          <div class="hm"><span class="input" style="text-align:center">204</span><span>h</span><span class="input" style="text-align:center">35</span><span>m</span></div></div>
+        <div class="field">Sharpen every
+          <div class="chips"><span class="c">20 h</span><span class="c on">25 h</span><span class="c">30 h</span><span class="c">35 h</span><span class="c">Other</span></div>
+          <span class="small" style="font-weight:600">Most skaters sharpen every 20 to 35 hours. Use what your sharpener or coach says.</span></div>
+        <span class="btn solid">Save my skates</span>
+      </div>
+      <div class="tabbar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>MySkate's questions,</b> in the app's look: boots, blades, hours and minutes on each, and your own sharpening limit. Asked once, changeable any time.</p>
+  </div>
+
+  <!-- B my skates -->
+  <div class="shot"><p class="lbl">B · My skates</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><span class="back">‹ Home</span><h2>My skates</h2></div>
+      <div class="pad">
+        <div class="card">
+          <div class="split"><p class="eb">Glacier Pro blades</p><span class="chip dull">Getting dull</span></div>
+          <div data-blade="79"></div>
+          <div class="split"><span class="num">19<small>h</small>48<small>m</small></span><span class="dim">of 25 h · <span class="link">change</span></span></div>
+          <span class="btn line" style="margin-top:8px">I got them sharpened</span>
+        </div>
+        <p class="sh">Sharpenings</p>
+        <div class="card list">
+          <div class="li"><span class="dot">✦</span><span><b>November 3</b><span>at 24 h 50 m · Edgewise Skate Works</span></span><span class="r">5/8″</span></div>
+          <div class="li"><span class="dot">✦</span><span><b>September 21</b><span>at 26 h 10 m · Edgewise Skate Works</span></span><span class="r">5/8″</span></div>
+          <div class="li"><span class="dot">✦</span><span><b>August 2</b><span>at 23 h 35 m · North Rink Pro Shop</span></span><span class="r">1/2″</span></div>
+        </div>
+        <span class="small" style="padding:0 4px">Every 25 h on average. The shop and the hollow are optional.</span>
+      </div>
+      <div class="tabbar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Your blades,</b> with the same bar as Home, the button for a fresh sharpening, and a history of every one: when, at how many hours, where, and the hollow if you know it.</p>
+  </div>
+
+  <!-- C boot history -->
+  <div class="shot"><p class="lbl">C · Every pair of boots</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><span class="back">‹ My skates</span><h2>Boots I've worn</h2></div>
+      <div class="pad">
+        <div class="total"><span>All my time in skates</span><b>298 h 15 m</b></div>
+        <div class="shelf">
+          <div class="pair now"><svg viewBox="0 0 300 238" style="--boot:#fff;--lace:#13807a" aria-hidden="true"><use href="#skate" width="300" height="238"/></svg>
+            <div><b>Northline Aria · now</b><span>October 2024 to today</span><div class="t">212<small>h</small>40<small>m</small></div></div></div>
+          <div class="pair"><svg viewBox="0 0 300 238" style="--boot:#f2e6d6;--lace:#b9520c" aria-hidden="true"><use href="#skate" width="300" height="238"/></svg>
+            <div><b>Larkspur Debut</b><span>March 2024 to October 2024</span><div class="t">54<small>h</small>30<small>m</small></div></div></div>
+          <div class="pair"><svg viewBox="0 0 300 238" style="--boot:#3a4266;--lace:#ffffff" aria-hidden="true"><use href="#skate" width="300" height="238"/></svg>
+            <div><b>Rental skates</b><span>Summer 2023</span><div class="t">31<small>h</small>05<small>m</small></div></div></div>
+        </div>
+        <span class="btn line">+ New boots</span>
+        <span class="small" style="padding:0 4px">New boots start at 0 and this pair moves down the shelf. There's no limit on boots: the hours are just for fun.</span>
+      </div>
+      <div class="tabbar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>A shelf of every pair,</b> each with its own hours and minutes and when you wore it. The colour of each boot is picked from a few, so the shelf looks like yours.</p>
+  </div>
+
+  <!-- D alert -->
+  <div class="shot"><p class="lbl">D · The alert</p>
+    <div class="phone"><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="lock"><div class="time">9:41</div><div class="date">Wednesday, December 9</div>
+        <div class="notif"><span class="ic"></span><span><b>Skate Lodge</b> · now<br><b>Time to sharpen your blades</b><br>You've skated 25 h 10 m on them. Find a skate shop near your rinks?</span></div>
+      </div>
+      <div class="scrim" style="background:rgba(15,20,40,.25)"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <p class="eb" style="color:var(--coral-deep)">Your blades are full</p>
+        <div data-blade="100"></div>
+        <p style="margin:0;font-size:15px">25 h 10 m since November 3. Dull blades slip on edges and landings, so it's a good time to book a sharpening.</p>
+        <span class="btn coral">Find a skate shop</span>
+        <div class="row2"><span class="btn line">I got them sharpened</span><span class="btn line">Remind me later</span></div>
+      </div>
+    </div>
+    <p class="caption"><b>Once, when the blade fills.</b> A lock-screen alert (with alerts on) and the same card when you open the app. "Remind me later" asks again after 3 more hours on the ice.</p>
+  </div>
+
+  <!-- E shops -->
+  <div class="shot"><p class="lbl">E · Skate shops</p>
+    <div class="phone"><div class="sb"><span>6:12</span><span>●●● ▮</span></div>
+      <div class="tp"><span class="back">‹ My skates</span><h2>Skate shops</h2>
+        <div class="chips" style="margin-top:10px"><span class="c on">Near my rinks</span><span class="c">Sharpening</span><span class="c">Fitting</span></div></div>
+      <div class="pad">
+        <div class="card shop"><div class="top"><b>Edgewise Skate Works</b><span class="km">2.1 mi</span></div>
+          <div class="tags"><span class="y">Sharpening</span><span class="y">Fitting</span><span>Heat moulding</span></div>
+          <span class="small">Inside Northgate Ice Arena · you sharpened here last</span><span class="link" style="font-size:14px">Their site and hours ›</span></div>
+        <div class="card shop"><div class="top"><b>North Rink Pro Shop</b><span class="km">4.8 mi</span></div>
+          <div class="tags"><span class="y">Sharpening</span><span>While you skate</span></div>
+          <span class="small">At Kent Valley Ice Centre</span><span class="link" style="font-size:14px">Their site and hours ›</span></div>
+        <div class="card shop"><div class="top"><b>Glide &amp; Grind</b><span class="km">7.3 mi</span></div>
+          <div class="tags"><span class="y">Sharpening</span><span class="y">Fitting</span><span>Blade mounting</span></div>
+          <span class="small">A shop on its own, not at a rink</span><span class="link" style="font-size:14px">Their site and hours ›</span></div>
+        <span class="btn line">Suggest a shop</span>
+      </div>
+      <div class="tabbar"><span><i></i>Home</span><span><i></i>Ice</span><span><i></i>Practice</span><span><i></i>Jump Lab</span><span class="on"><i></i>All</span></div>
+    </div>
+    <p class="caption"><b>Shops near the rinks you skate at,</b> so the phone's location isn't needed. Each says what it does and links to its own site. Skaters can suggest a shop, and it shows once someone else confirms it.</p>
+  </div>
+
+</div></section>
+
+<script>
+  /* Draw each blade at its fill. data-blade is how full it is, from 0 to 100. */
+  const tpl = document.getElementById("blade-tpl");
+  for (const box of document.querySelectorAll("[data-blade]")) {
+    const pct = Number(box.dataset.blade);
+    const inSvg = box instanceof SVGElement;
+    const svg = inSvg ? tpl.content.querySelector(".bl").cloneNode(true) : tpl.content.firstElementChild.cloneNode(true);
+    const w = 278 * pct / 100;
+    svg.querySelector(".fill").setAttribute("width", w);
+    const edge = svg.querySelector(".edge");
+    if (pct >= 100) edge.remove(); else { edge.setAttribute("x1", 14 + w); edge.setAttribute("x2", 14 + w); }
+    if (!inSvg) svg.setAttribute("aria-label", `Blade ${pct}% of the way to sharpening`);
+    box.append(svg);
+  }
+  const m = location.search.match(/sheet=(\d)/);
+  if (m) document.body.dataset.show = m[1];
+</script>
+</body>
+</html>

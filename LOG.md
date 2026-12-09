@@ -3993,3 +3993,29 @@ This touches what each account can read, so it gets a separate review before it 
 **Checked (the owner):** `ready.sql` in the real Supabase project: all 29 rows true, including row 29 (0028: programs, picks, Choose my ice, drills and settings kept in the account).
 
 **Not checked:** a sync with a real account on two devices. That's for tomorrow, before the demo video.
+
+# Week of Monday 2026-12-07 to Sunday 2026-12-13
+
+## 2026-12-09: Blade time on Home, ten drafts
+
+**The owner:** asked for a picture of a blade on Home with an hours and minutes counter beside it, where the blade itself is the progress bar: it fills like a loading bar as the hours go on, up to the limit the skater sets (skaters sharpen about every 20 to 35 hours of ice time), and when it's full the app says to contact a shop. Also: MySkate's setup questions (what boots, what blades, how much time already on the blades) with a better look; a page for the boots and blades, which MySkate never had; a history of every pair of boots with the hours and minutes worn in each, with no limit to set, "for fun"; a new ice session on Home; and the page of local skate shops. "Can you please provide 10 digital drafts on how this may look?"
+
+**Drawn:** `design/blade-time.html` (pictures: `design/blade-time-1.png`, `-2.png` and `-3.png`), in Aurora. The blade is our own: a figure skate blade from the side, toe pick at the front, with stanchions and plates. Its runner fills from heel to toe in a colour that warms as it goes: teal while sharp, gold from about two thirds, coral at the limit. The ten Home drafts each show a different state:
+1. The blade card: the New ice session button first, then a card with the blade, the time on it and what's left.
+2. The big blade: a dark hero with a stopwatch-sized counter and the blade across the full width.
+3. The whole skate: a boot of our own on the blade, only the blade filling, and the boots' total under it.
+4. The ruler: marks every 5 hours, a flag at the limit, and a guess at the date you'll reach it from how often you skate.
+5. On the ice: the blade on fresh ice with a faint reflection.
+6. The odometer: digits that roll like a car's mileage when a session is saved (still, with Reduce Motion).
+7. In the top band: a slim blade in the coloured band, and the New ice session button floating over the page.
+8. Time to sharpen: the full blade in coral with a soft glow, Find a skate shop, and I got them sharpened.
+9. The lodge sign: the blade above the pond in the village, with the time on a wooden sign.
+10. Blades and boots: two tiles, the blades with their bar and the boots' running total.
+
+And the pages behind them: A, set up your skates (boots, blades, hours and minutes on each, the limit as 20, 25, 30, 35 or other); B, My skates (the blades, I got them sharpened, and a history of sharpenings with where and the hollow, both optional); C, every pair of boots on a shelf with its hours and minutes and a total for all; D, the alert, once, when the blade fills, on the lock screen and as a card in the app, with Remind me later; E, skate shops near the rinks you skate at.
+
+**What could a stranger do with this?** Little. Skates, blades, sharpenings and boots are the skater's own records, kept like the rest of the practice log and shared with nobody. The shops page sorts by the rinks the skater already picked, so it never asks for the phone's location. The lock-screen alert says only that it's time to sharpen, with no rink or time in it. The one part others can touch is a suggested shop, which (decided 2026-12-05) is made of choices and short fields the server checks and shows only once someone else confirms it.
+
+**Not checked:** the hollow sizes in the drawing (1/2″ and 5/8″) are common ones, from memory. The drawing was rendered in headless Chrome on the Mac, not on the iPhone. Every name, brand, shop, distance and number in it is made up.
+
+**Not built:** waits for the owner's pick, and two open questions in `ROADMAP.md`: what New ice session on Home does (open tonight's log, or start a clock), and whether there is one pair of skates at a time or several.
