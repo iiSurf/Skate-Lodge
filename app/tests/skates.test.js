@@ -1,0 +1,200 @@
+/* Your skates and New ice session (the owner, 2026-12-09): blade time counted from the practice log, sharpenings, boots,
+   the full-blade alert, and the clock. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as S from "../public/js/skates/model.js";
+import * as C from "../public/js/skates/clock.js";
+import { cleanLog } from "../public/js/practice/log.js";
+import { EDGES } from "../public/js/skates/edges.js";
+
+const T = (iso) => Date.parse(iso);
+/* Times here are written in UTC and the days are the phone's own, so tests run at noon UTC, the same day everywhere
+   from UTC-11 to UTC+11. */
+const sess = (id, date, minutes, skates = "p1", savedAt = `${date}T12:00:00.000Z`) => ({ id, date, minutes, skates, savedAt, entries: [] });
+
+function setUp() {
+  return S.addPair(S.emptySkates(), { id: "p1", bootId: "b1", kind: "classic", blades: "My blades", bladeMin: 390, limitHours: 25, boots: "My boots", bootMin: 6000 }, T("2026-12-01T12:00:00Z"));
+}
+
+test("set-up makes the pair you skate in, with its boots, and the time already on them", () => {
+  const s = setUp();
+  assert.equal(s.current, "p1");
+  assert.equal(S.currentPair(s).limitMin, 1500);
+  assert.equal(S.bootsOn(s, "p1").name, "My boots");
+  assert.equal(S.bladeMinutes(s, S.currentPair(s), []), 390, "6 h 30 m on them at set-up");
+});
+
+test("blade time is the time at set-up plus every session on that pair since, and nothing else", () => {
+  const s = setUp(), p = S.currentPair(s);
+  const sessions = [
+    sess("before", "2026-11-30", 60), // skated before set-up: the 6 h 30 m covers it
+    sess("same-day-before", "2026-12-01", 45, "p1", "2026-12-01T11:00:00.000Z"),
+    sess("same-day-after", "2026-12-01", 50, "p1", "2026-12-01T13:00:00.000Z"),
+    sess("later", "2026-12-03", 70),
+    sess("other-pair", "2026-12-03", 90, "p2"),
+    sess("no-pair", "2026-12-03", 90, ""),
+    sess("logged-late", "2026-11-28", 30, "p1", "2026-12-04T12:00:00.000Z"), // skated before set-up, saved after
+  ];
+  assert.equal(S.bladeMinutes(s, p, sessions), 390 + 50 + 70);
+  /* Deleting a session corrects the count by itself. */
+  assert.equal(S.bladeMinutes(s, p, sessions.filter((x) => x.id !== "later")), 390 + 50);
+});
+
+test("I got them sharpened starts the count at 0 and keeps the time that was on them; taking it back undoes it", () => {
+  let s = setUp();
+  const sessions = [sess("a", "2026-12-02", 600), sess("b", "2026-12-05", 60)];
+  s = S.sharpen(s, "p1", { id: "sh1", min: S.bladeMinutes(s, S.currentPair(s), sessions.slice(0, 1)), shop: "Edge Works", hollow: "1/2" }, T("2026-12-04T12:00:00Z"));
+  assert.equal(s.sharpenings[0].min, 990);
+  assert.equal(s.sharpenings[0].hollow, "1/2");
+  assert.equal(S.bladeMinutes(s, S.currentPair(s), sessions), 60, "only what was skated since");
+  assert.equal(S.averageAtSharpening(s), 990);
+  s = S.removeSharpening(s, "sh1");
+  assert.equal(S.bladeMinutes(s, S.currentPair(s), sessions), 390 + 660);
+});
+
+test("the states: sharp, getting dull from 70%, time to sharpen at the limit; the fill is whole percents up to 100", () => {
+  assert.equal(S.bladeState(0, 1500), "sharp");
+  assert.equal(S.bladeState(1049, 1500), "sharp");
+  assert.equal(S.bladeState(1050, 1500), "dull");
+  assert.equal(S.bladeState(1500, 1500), "due");
+  assert.equal(S.fillPercent(692, 1500), 46);
+  assert.equal(S.fillPercent(4000, 1500), 100);
+  assert.equal(S.fillPercent(-5, 1500), 0);
+  assert.equal(S.hm(692), "11 h 32 m");
+  assert.equal(S.hm(45), "45 m");
+  assert.equal(S.hm(0), "0 h 00 m");
+  assert.deepEqual(S.hmParts(1540), { h: 25, m: 40 });
+});
+
+test("the full-blade alert shows once per sharpening, again after Remind me later's 3 more hours, and after the next one", () => {
+  let s = setUp();
+  const full = [sess("a", "2026-12-02", 600), sess("b", "2026-12-03", 600)]; // 390 + 1200 = 1590, over 1500
+  let v = S.pairView(s, S.currentPair(s), full);
+  assert.equal(v.state, "due");
+  assert.equal(v.alert, true);
+  s = S.alertSeen(s, "p1");
+  assert.equal(S.pairView(s, S.currentPair(s), full).alert, false, "seen: not again");
+  s = S.alertSeen(s, "p1", { later: true, min: 1590 });
+  assert.equal(S.pairView(s, S.currentPair(s), [...full, sess("c", "2026-12-04", 120)]).alert, false, "2 more hours: not yet");
+  assert.equal(S.pairView(s, S.currentPair(s), [...full, sess("c", "2026-12-04", 180)]).alert, true, "3 more hours: again");
+  s = S.sharpen(s, "p1", { id: "sh1", min: 1590 }, T("2026-12-05T12:00:00Z"));
+  v = S.pairView(s, S.currentPair(s), [...full, sess("d", "2026-12-06", 1500)]);
+  assert.equal(v.alert, true, "the next time they fill, it shows again");
+});
+
+test("several pairs: each counts only its own sessions, and the pair you skate in can change", () => {
+  let s = setUp();
+  s = S.addPair(s, { id: "p2", bootId: "b2", kind: "frame", limitHours: 30, boots: "Dance boots" }, T("2026-12-01T12:00:00Z"));
+  assert.equal(s.current, "p1", "a second pair doesn't take over unless asked");
+  const sessions = [sess("a", "2026-12-02", 60, "p1"), sess("b", "2026-12-02", 40, "p2")];
+  assert.equal(S.bladeMinutes(s, s.pairs[1], sessions), 40);
+  s = S.setCurrent(s, "p2");
+  assert.equal(S.currentPair(s).kind, "frame");
+  s = S.removePair(s, "p2", T("2026-12-03T12:00:00Z"));
+  assert.equal(s.current, "p1", "the pair you skate in falls back to one that's left");
+  assert.equal(s.boots.length, 2, "its boots stay on the shelf");
+  assert.ok(s.boots.find((b) => b.id === "b2").until);
+});
+
+test("new boots: the old pair moves down the shelf with its time, the new ones start at 0, and the blades keep counting", () => {
+  let s = setUp();
+  const sessions = [sess("a", "2026-12-02", 100), sess("b", "2026-12-06", 30)];
+  s = S.newBoots(s, "p1", { id: "b9", name: "New boots", color: "navy" }, T("2026-12-04T12:00:00Z"));
+  const shelf = S.bootShelf(s, sessions);
+  assert.equal(shelf.rows[0].boot.id, "b9");
+  assert.equal(shelf.rows[0].min, 30);
+  assert.equal(shelf.rows[1].min, 6000 + 100);
+  assert.equal(shelf.total, 6130);
+  assert.equal(S.bladeMinutes(s, S.currentPair(s), sessions), 390 + 130, "the blades moved over with their time");
+});
+
+test("new blades start from the time given and leave the old sharpenings in the history", () => {
+  let s = S.sharpen(setUp(), "p1", { id: "sh1", min: 1400 }, T("2026-12-02T12:00:00Z"));
+  s = S.newBlades(s, "p1", { kind: "frame", bladeMin: 0 }, T("2026-12-03T12:00:00Z"));
+  assert.equal(S.currentPair(s).kind, "frame");
+  assert.equal(S.bladeMinutes(s, S.currentPair(s), [sess("a", "2026-12-04", 45)]), 45);
+  assert.equal(s.sharpenings.length, 1);
+});
+
+test("what's read back is cleaned: bad kinds, limits, colours, hollows and names can't get through", () => {
+  const s = S.cleanSkates({
+    schema: 1, current: "nope",
+    pairs: [
+      { id: "p1", kind: "classic", blades: "x".repeat(99) + "\u0007", limitMin: 99999, since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" }, startMin: -4 },
+      { id: "p2", kind: "gold-plated", since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" } },
+      { id: "<script>", kind: "classic", since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" } },
+      { id: "p3", kind: "frame", since: { at: "nonsense", day: "2026-02-31" } },
+    ],
+    boots: [
+      { id: "b1", pairId: "p1", color: "plaid", since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" } },
+      { id: "b2", pairId: "p1", since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" } },
+    ],
+    sharpenings: [{ id: "s1", pairId: "p1", at: "2026-12-02T12:00:00Z", day: "2026-12-02", min: 1500, hollow: "2 inches", shop: "A shop" }],
+    extra: "dropped",
+  });
+  assert.equal(s.pairs.length, 1);
+  assert.equal(s.pairs[0].blades.length, 40);
+  assert.equal(s.pairs[0].limitMin, 3600, "60 hours at most");
+  assert.equal(s.pairs[0].startMin, 0);
+  assert.equal(s.current, "p1");
+  assert.equal(s.boots[0].color, "white");
+  assert.ok(s.boots[1].until, "one pair of boots on a pair at a time");
+  assert.equal(s.sharpenings[0].hollow, "");
+  assert.ok(!("extra" in s));
+  assert.deepEqual(S.cleanSkates(null), S.emptySkates());
+  assert.deepEqual(S.cleanSkates({ schema: 2, pairs: [] }), S.emptySkates());
+});
+
+test("the practice log keeps the pair a session was skated in and whether it was timed, and nothing odd", () => {
+  const log = cleanLog({ schema: 1, sessions: [
+    { id: "a", date: "2026-12-02", minutes: 60, skates: "p1", timed: true, entries: [] },
+    { id: "b", date: "2026-12-02", minutes: 60, skates: "../../x", timed: "yes", entries: [] },
+  ] });
+  assert.equal(log.sessions[0].skates, "p1");
+  assert.equal(log.sessions[0].timed, true);
+  assert.equal(log.sessions[1].skates, "");
+  assert.equal(log.sessions[1].timed, false);
+});
+
+test("New ice session counts from the tap, and End session offers the minutes counted", () => {
+  const clock = C.startClock("p1", T("2026-12-09T19:15:00Z"));
+  assert.equal(C.elapsedMin(clock, T("2026-12-09T20:20:20Z")), 65);
+  const end = C.ending(clock, 60, T("2026-12-09T20:20:00Z"));
+  assert.equal(end.min, 65);
+  assert.equal(end.forgot, false);
+  assert.equal(C.nudge(65, -C.STEP_MIN), 60);
+  assert.equal(C.nudge(3, -C.STEP_MIN), 0, "never below 0");
+  assert.equal(C.nudge(598, C.STEP_MIN), 600, "never above the log's 600");
+});
+
+test("a clock left on past 4 hours, or overnight, offers tonight's booked minutes instead and says so", () => {
+  const clock = C.startClock("p1", T("2026-12-09T12:00:00Z"));
+  const long = C.ending(clock, 75, T("2026-12-09T16:30:00Z"));
+  assert.equal(long.forgot, true);
+  assert.equal(long.min, 75);
+  assert.equal(long.counted, 270);
+  const nextDay = C.ending(clock, 75, T("2026-12-10T12:30:00Z"));
+  assert.equal(nextDay.forgot, true);
+  assert.equal(nextDay.overnight, true);
+  assert.equal(nextDay.day, "2026-12-09", "the session is on the day it started");
+});
+
+test("a kept clock is cleaned: none from the future or more than 2 days ago, and only the start and the pair", () => {
+  const now = T("2026-12-09T12:00:00Z");
+  assert.equal(C.cleanClock({ startedAt: "2026-12-09T13:00:00Z" }, now), null);
+  assert.equal(C.cleanClock({ startedAt: "2026-12-06T12:00:00Z" }, now), null);
+  assert.equal(C.cleanClock({ startedAt: "junk" }, now), null);
+  assert.deepEqual(C.cleanClock({ startedAt: "2026-12-09T11:00:00Z", pairId: "p1", rink: "kent" }, now), { startedAt: "2026-12-09T11:00:00.000Z", pairId: "p1" });
+});
+
+test("the fill's edge on the blade pictures moves from heel to toe, for both blades, at every percent", () => {
+  for (const kind of S.KINDS) {
+    const e = EDGES[kind];
+    assert.equal(e.length, 101);
+    for (let p = 1; p <= 100; p++) {
+      assert.ok(e[p][2] > e[p - 1][2], `${kind} ${p}%: the bottom of the edge moves toward the toe`);
+      for (const v of e[p]) assert.ok(v > 0 && v < 1, `${kind} ${p}%: inside the picture`);
+      assert.ok(e[p][1] < e[p][3], "the top is above the bottom");
+    }
+  }
+});

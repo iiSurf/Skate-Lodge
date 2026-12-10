@@ -26,6 +26,7 @@ export function sessionRow(s, accountMadeAt) {
     id: text(s.id, 80), date: s.date, minutes: s.minutes, note: text(s.note, 1000), saved_at: s.savedAt,
     rink_id: s.rink ? text(s.rink.id, 40) : null, rink_name: s.rink ? text(s.rink.name, 80) : null,
     before_account: !!accountMadeAt && s.savedAt < accountMadeAt,
+    skates_id: s.skates || null, timed: s.timed === true,
   };
 }
 
@@ -97,6 +98,7 @@ export function jumpRow(j, accountMadeAt) {
 export function sessionFromRows(row, entries) {
   return {
     id: row.id, date: row.date, minutes: row.minutes, note: row.note, savedAt: row.saved_at,
+    skates: row.skates_id || "", timed: row.timed === true,
     rink: row.rink_id || row.rink_name ? { id: row.rink_id || "other", name: row.rink_name || "" } : null,
     entries: entries.sort((a, b) => a.position - b.position).map((e) => {
       const hasTries = OUTCOMES.some((k) => e[COL[k]] !== null && e[COL[k]] !== undefined);

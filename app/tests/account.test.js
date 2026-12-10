@@ -87,7 +87,7 @@ test("the page is given the project's address and publishable key only, and noth
 import { readFileSync } from "node:fs";
 import { sessionRow, entryRows, jumpRow, sessionFromRows, jumpFromRow } from "../public/js/account/sync.js";
 
-const SESSION_COLS = ["id", "date", "minutes", "note", "saved_at", "rink_id", "rink_name", "before_account"].sort();
+const SESSION_COLS = ["id", "date", "minutes", "note", "saved_at", "rink_id", "rink_name", "before_account", "skates_id", "timed"].sort();
 const ENTRY_COLS = ["session_id", "position", "skill_id", "stars", "note", "landed", "two_footed", "stepped_out", "under_rotated", "popped", "fell", "target_landed", "target_of", "target_stars"].sort();
 const JUMP_COLS = ["id", "jump", "level", "tried", "outcome", "note", "filmed_at", "rink_id", "rink_name", "fps", "rough", "turns", "turns_low", "turns_high", "clear", "share", "ms_per_frame", "points", "saved_at", "before_account"].sort();
 
@@ -107,7 +107,12 @@ test("sync sends only the allowed fields for the practice log, and a session com
   const rows = entryRows(session);
   for (const r of rows) assert.deepEqual(Object.keys(r).sort(), ENTRY_COLS);
   const back = sessionFromRows(row, rows.map((r) => ({ ...r })));
-  assert.deepEqual(back, { id: session.id, date: session.date, minutes: 60, note: "good night", savedAt: session.savedAt, rink: session.rink, entries: session.entries });
+  assert.deepEqual(back, { id: session.id, date: session.date, minutes: 60, note: "good night", savedAt: session.savedAt, skates: "", timed: false, rink: session.rink, entries: session.entries });
+  /* The pair it was skated in, and whether New ice session timed it, go and come back (the owner, 2026-12-09). */
+  const timed = sessionRow({ ...session, skates: "pair-1", timed: true }, "2026-11-01T00:00:00Z");
+  assert.equal(timed.skates_id, "pair-1");
+  assert.equal(timed.timed, true);
+  assert.equal(sessionFromRows(timed, []).skates, "pair-1");
 });
 
 test("sync sends a Jump Lab result as words and numbers, with the skeleton points, and never the clip", () => {

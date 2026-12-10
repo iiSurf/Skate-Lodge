@@ -68,6 +68,10 @@ function cleanSession(s) {
     entries: (Array.isArray(s.entries) ? s.entries : []).map(cleanEntry).filter(Boolean).slice(0, LIMIT.entries),
     note: str(s.note, LIMIT.sessionNote),
     rink: cleanPlace(s.rink),
+    /* Which pair of skates it was skated in (skates/model.js), and whether New ice session counted its minutes (the owner,
+       2026-12-09). Empty and false for sessions from before. */
+    skates: typeof s.skates === "string" && /^[A-Za-z0-9-]{1,64}$/.test(s.skates) ? s.skates : "",
+    timed: s.timed === true,
   };
 }
 
@@ -124,7 +128,7 @@ export const targetText = (t) => (!t ? "" : "of" in t ? `land ${t.landed} of ${t
 /* A new session from tonight's plan: one empty line per planned skill, carrying its target. */
 export function sessionFromPlan(plan, isJump, { id, date, now = new Date() }) {
   return {
-    id, date, savedAt: now.toISOString(), minutes: plan.bookedMin, note: "",
+    id, date, savedAt: now.toISOString(), minutes: plan.bookedMin, note: "", skates: "", timed: false,
     entries: plan.items.map((it) => ({ skillId: it.skillId, tries: isJump(it.skillId) ? Object.fromEntries(OUTCOMES.map((k) => [k, 0])) : null, stars: 0, target: it.target, note: "" })),
   };
 }
