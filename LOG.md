@@ -4207,3 +4207,15 @@ From memory, not checked: Safari can clear a website's stored data after about 7
 - **The lock-screen alert** on a real phone.
 - **Picture size** on a phone's data plan.
 - **A known gap:** editing a timed session after a sharpening saves it again with a new save time, so it can count on the fresh blades.
+
+## 2026-12-09: The skates branch pushed; CI's database tests pass
+
+**Done:** pushed `skates` (the owner: "Yes, push it").
+
+**CI (run 48478429567):**
+- **Passed:** the Node tests and the SQL job, which runs every migration and the SQL tests. So `skates.sql`, `sharpen.sql` and `shops.sql` pass for the first time, and so does the "paste as one piece" check.
+- **Failed:** the access job, only because the testing project doesn't have 0029 to 0031 yet. Run from this computer with the testing settings, 7 of its 8 tests pass. The 8th fails with "skates read answered 404": the table isn't there. This is the same as 0028 on 2026-12-06.
+
+**Added:** an access test that a visitor can't read the alert and shop tables or call their functions. It can call only the live shop list, which carries a shop's own facts and nothing about who. This test fails too until the migrations are pasted in, so it is committed but not pushed yet.
+
+**Left for the owner:** paste 0029, 0030 and 0031 into the testing project, then run the readiness check; then the same in the real project.

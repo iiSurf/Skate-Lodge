@@ -107,3 +107,21 @@ test("a stranger can't read or write a skater's programs, picks, drills or setti
     assert.ok([401, 403].includes(r.status), `${table} insert answered ${r.status}`);
   }
 });
+
+/* The lock-screen alert (0030) and shop suggestions (0031): a visitor reads none of their tables and calls only the
+   live list, which says nothing about who. The rules against signed-in skaters are tried in sharpen.sql and shops.sql. */
+test("a stranger can't reach the blade alerts or shop suggestions, only the live shop list", { skip }, async () => {
+  for (const table of ["sharpen_alerts", "shop_suggestions", "shop_reports", "listed_shops"]) {
+    const read = await rest(`/${table}?select=*`, ANON);
+    assert.ok([401, 403].includes(read.status), `${table} read answered ${read.status}`);
+  }
+  for (const fn of ["push_due_sharpen", "suggest_shop", "confirm_shop", "report_shop", "shops_waiting", "sharpen_check"]) {
+    const r = await rest(`/rpc/${fn}`, ANON, { method: "POST", body: "{}" });
+    assert.ok([401, 403, 404].includes(r.status), `${fn} answered ${r.status}`);
+  }
+  const live = await rest("/rpc/shops_live", ANON, { method: "POST", body: "{}" });
+  assert.equal(live.status, 200, `shops_live answered ${live.status}`);
+  const body = await live.json();
+  assert.deepEqual(Object.keys(body).sort(), ["hidden", "shops"]);
+  for (const s of body.shops) assert.deepEqual(Object.keys(s).sort(), ["atRink", "id", "name", "rink", "services", "site"]);
+});
