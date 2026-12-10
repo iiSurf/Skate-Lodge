@@ -10,6 +10,7 @@ import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebra
 import { listJumps, keepStorage } from "./jump/history.js";
 import { autoSync, syncSoon, forgetSession, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
+import { readSkates, withPair } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
@@ -115,17 +116,26 @@ const skill = (id) => skills?.skills.get(id);
 const isJump = (id) => skill(id)?.cat === "jumps";
 
 /* A draft that is already a saved session (saved in another tab) is done: a new one starts, as after a save
-   (bug hunt, 2026-12-04). */
-const notSaved = (d) => (d && log.sessions.some((s) => s.id === d.id) ? null : d);
+   (bug hunt, 2026-12-04). Except a session New ice session saved (the owner, 2026-12-09): Log today carries on with it,
+   so what you practiced is added to it and its minutes are never counted twice. Only on its day or the day after. */
+const yesterday = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const timedDraft = (d) => Boolean(d?.timed) && d.date >= yesterday() && log.sessions.some((s) => s.id === d.id && s.timed);
+const notSaved = (d) => (d && log.sessions.some((s) => s.id === d.id) && !timedDraft(d) ? null : d);
 
 /* Tonight's draft log follows the plan: lines for skills still in it are kept, new ones are added, removed ones go. */
 function syncDraft() {
   draft = notSaved(draft);
   const stored = draft || notSaved(cleanLog({ schema: 1, sessions: [read(DRAFT)] }).sessions[0]);
-  const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: nextDraftDate(draft, stored, today()) });
+  const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: stored?.timed ? stored.date : nextDraftDate(draft, stored, today()) });
   if (stored) {
     fresh.minutes = stored.minutes;
     fresh.note = stored.note;
+    fresh.skates = stored.skates;
+    fresh.timed = stored.timed;
     fresh.entries = fresh.entries.map((e) => {
       const old = stored.entries.find((o) => o.skillId === e.skillId);
       /* Without the skill lists a line can't tell whether it is a jump, so it keeps the tries it had rather than lose
@@ -278,9 +288,12 @@ function renderLog() {
   $("log-minutes").value = String(draft.minutes);
   $("log-note").value = draft.note;
   const list = $("log-list");
+  $("log-timed").hidden = !draft.timed;
+  $("log-date").disabled = draft.timed;
   if (!draft.entries.length) {
     list.replaceChildren(el("p", "note", "Add skills to tonight's plan first, then log them here after you skate."));
-    $("log-save").disabled = true;
+    /* A timed session is saved already: its note and minutes can still be changed. */
+    $("log-save").disabled = !draft.timed;
     return;
   }
   $("log-save").disabled = false;
@@ -350,18 +363,22 @@ $("log-save").addEventListener("click", async () => {
   if (draft.date < FIRST_DAY) return ($("log-msg").textContent = "The date is before 2000. Check the year.");
   /* A full log said "Saved." and then dropped tonight's session. Nothing is deleted to make room: the skater chooses
      (bug hunt, 2026-12-04). */
-  if (log.sessions.length >= MAX_SESSIONS) return ($("log-msg").textContent = `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session to make room for this one.`);
-  const session = keepFilled({ ...draft, savedAt: new Date().toISOString(), rink: chosenPlace($("log-rink"), $("log-rink-other")) });
-  if (!session.entries.length) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
+  const again = draft.timed && log.sessions.some((s) => s.id === draft.id);
+  if (!again && log.sessions.length >= MAX_SESSIONS) return ($("log-msg").textContent = `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session to make room for this one.`);
+  /* The pair you skate in, unless the session already says (a timed one keeps the pair chosen at End session). */
+  const session = withPair(keepFilled({ ...draft, savedAt: new Date().toISOString(), rink: chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
+  if (!session.entries.length && !again) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
   saving = true;
   let jumps = [];
   try {
     jumps = await listJumps();
   } catch {}
   saving = false;
-  const firsts = firstsIn(session, log.sessions, jumps);
-  const cheer = cheerFor(session, log.sessions, firsts);
-  log = cleanLog({ ...log, sessions: [...log.sessions, session] });
+  const others = log.sessions.filter((s) => s.id !== session.id);
+  const firsts = firstsIn(session, others, jumps);
+  const cheer = cheerFor(session, others, firsts);
+  /* A timed session saved again replaces itself. */
+  log = cleanLog({ ...log, sessions: [...others, session] });
   draft = null;
   try {
     localStorage.removeItem(DRAFT);

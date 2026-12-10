@@ -58,6 +58,8 @@ async function once() {
     /* The skater hasn't said yes to moving this phone's data into this account: only the You page can ask. */
     if (r?.ask) stopTrying();
     else if (r?.down > 0) listener?.(r);
+    /* A session in a pair of skates went up: if it filled the blades, the lock-screen alert goes now (0030). */
+    if (r?.skated) import("../push.js").then((m) => m.ringPush()).catch(() => {});
     return r;
   } catch {
     return null;

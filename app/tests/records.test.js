@@ -326,7 +326,9 @@ test("the pages note each change and bring down the account's when opened", () =
   for (const name of ['stamp("picks")', 'stamp("myice")', 'stamp("settings")']) assert.ok(src("week.js").includes(name), name);
   assert.match(src("skill.js"), /stamp\(`drills:\$\{id\}`\)/);
   assert.match(src("account/look.js"), /stamp\("settings"/);
-  for (const f of ["programs.js", "week.js", "skill.js"]) assert.match(src(f), /autoSync\(\{\s*onChanged/, f);
+  for (const f of ["programs.js", "week.js", "skill.js", "home.js"]) assert.match(src(f), /autoSync\(\{\s*onChanged/, f);
+  /* Your skates (0029): every change on the phone is noted for the account. */
+  assert.match(src("skates/store.js"), /function writeSkates[\s\S]*?stamp\("skates"\)[\s\S]*?syncSoon\(\)/);
   /* The last rink picked stays on the phone (the owner, 2026-12-06). */
   assert.ok(!src("account/records.js").includes("lastRink"));
 });

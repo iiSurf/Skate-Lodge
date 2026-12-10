@@ -201,5 +201,6 @@ test("a log on screen keeps the date the skater picked when the plan changes, ev
 
 test("the Practice page uses the log on screen when it rebuilds tonight's log", () => {
   const src = readFileSync(new URL("../public/js/practice.js", import.meta.url), "utf8");
-  assert.match(src, /function syncDraft\(\) \{[\s\S]{0,300}?date: nextDraftDate\(draft, stored, today\(\)\)/);
+  /* A session New ice session saved keeps its own day (the owner, 2026-12-09). */
+  assert.match(src, /function syncDraft\(\) \{[\s\S]{0,300}?date: stored\?\.timed \? stored\.date : nextDraftDate\(draft, stored, today\(\)\)/);
 });

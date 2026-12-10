@@ -7,7 +7,7 @@
 
 import { send } from "../server/http.js";
 import { checkKey } from "../server/store.js";
-import { vapidKeys, sendPush } from "../server/webpush.js";
+import { vapidKeys, sendPush, sharpenMessage } from "../server/webpush.js";
 
 /* Asked with the caller's own sign-in: only a ready account (two-step sign-in, a profile, not closed) may ring, and the
    database lets a flush through at most once every 5 seconds, whoever rings (public.push_ring, 0020). */
@@ -39,12 +39,15 @@ async function rpc(env, name, body) {
 export async function flush(env = process.env, opts = {}) {
   const keys = vapidKeys(env);
   if (!keys) return { sent: 0, off: true };
-  const phones = await rpc(env, "push_due");
-  if (!Array.isArray(phones) || !phones.length) return { sent: 0 };
+  /* Session changes (0020), then full blades with their minutes (0030). Each claimed once by the database. */
+  const ice = await rpc(env, "push_due");
+  const sharpen = await rpc(env, "push_due_sharpen").catch(() => []);
+  const phones = [...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : [])];
+  if (!phones.length) return { sent: 0 };
   let sent = 0, gone = 0, failed = 0;
   /* Ten at a time, so a slow push service can't hold up the rest for long. */
   for (let i = 0; i < phones.length; i += 10) {
-    const results = await Promise.all(phones.slice(i, i + 10).map((p) => sendPush(p, keys, opts)));
+    const results = await Promise.all(phones.slice(i, i + 10).map((p) => sendPush(p, keys, p.message ? { ...opts, message: p.message } : opts)));
     for (const [j, r] of results.entries()) {
       if (r === "sent") sent++;
       else if (r === "gone") {

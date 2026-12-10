@@ -1,0 +1,92 @@
+/* Skate shops (page E, the owner's pick, 2026-12-09): which shops to show and in what order. Pure, with no page code,
+   so it can be tested. Shops are sorted by the rinks you skate at, never by where the phone is: the phone's location is
+   never asked for. */
+
+export const SERVICES = {
+  sharpening: "Sharpening",
+  fitting: "Fitting",
+  heat_moulding: "Heat moulding",
+  blade_mounting: "Blade mounting",
+  while_you_skate: "While you skate",
+};
+const SERVICE_IDS = Object.keys(SERVICES);
+
+/* How far counts as near one of your rinks. */
+export const NEAR_MI = 15;
+
+/* A link to a shop's own site: https, a plain host and path, nothing else (the same rule the database keeps, 0031). */
+export const siteOk = (v) => typeof v === "string" && v.length <= 200 && /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/[A-Za-z0-9._~\/-]*)?$/.test(v);
+const nameOk = (v) => typeof v === "string" && v.trim().length >= 2 && v.length <= 60 && !/[\u0000-\u001f\u007f]/.test(v);
+
+/* A shop as the page shows it, from the app's list or the database. Anything unexpected is dropped. */
+export function cleanShop(raw, rinkIds) {
+  if (!raw || typeof raw !== "object") return null;
+  const id = typeof raw.id === "string" && /^(s-[0-9]{1,18}|l-[a-z0-9-]{1,40})$/.test(raw.id) ? raw.id : null;
+  if (!id || !nameOk(raw.name) || !rinkIds.has(raw.rink)) return null;
+  const services = Array.isArray(raw.services) ? SERVICE_IDS.filter((s) => raw.services.includes(s)) : [];
+  if (!services.length) return null;
+  const listed = id.startsWith("l-");
+  const num = (v, lo, hi) => (typeof v === "number" && v >= lo && v <= hi ? v : null);
+  return {
+    id, name: raw.name.trim(), rink: raw.rink, atRink: raw.atRink !== false, services,
+    site: siteOk(raw.site) ? raw.site : null, listed,
+    /* Only shops the app lists itself have a town, and a place of their own: never a skater's suggestion. */
+    city: listed && typeof raw.city === "string" ? raw.city.slice(0, 40) : "",
+    lat: listed ? num(raw.lat, 45, 50) : null, lng: listed ? num(raw.lng, -125, -116) : null,
+  };
+}
+
+/* Miles between two points on the earth. */
+export function miles(a, b) {
+  const r = (d) => (d * Math.PI) / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+const placed = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
+
+/* Where a shop is: its own place if the app lists one, or its rink's. */
+const whereIs = (shop, rinks) => (placed(shop) ? shop : rinks.get(shop.rink) || null);
+
+/* The rinks you skate at: the ones you chose in Ice, and the ones in your recent sessions and the last one you picked. */
+export function myRinks({ myIce = null, sessions = [], last = null } = {}, rinks) {
+  const ids = new Set();
+  for (const id of Array.isArray(myIce?.rinkIds) ? myIce.rinkIds : []) ids.add(id);
+  for (const s of [...sessions].slice(-60)) if (s?.rink?.id) ids.add(s.rink.id);
+  if (last?.id) ids.add(last.id);
+  return [...ids].filter((id) => rinks.has(id));
+}
+
+/* Each shop with how far it is from the nearest of your rinks, and which; nearest first, then by name. With no rinks
+   of yours, by name. */
+export function sortShops(shops, rinks, mine) {
+  const yours = mine.map((id) => rinks.get(id)).filter(placed);
+  const out = shops.map((shop) => {
+    const at = whereIs(shop, rinks);
+    let best = null;
+    if (mine.includes(shop.rink) && shop.atRink) best = { mi: 0, rink: shop.rink };
+    else if (placed(at)) for (const r of yours) {
+      const mi = miles(at, r);
+      if (!best || mi < best.mi) best = { mi, rink: r.id };
+    }
+    return { ...shop, mi: best ? best.mi : null, nearRink: best?.rink || null, near: Boolean(best && (best.mi <= NEAR_MI || mine.includes(shop.rink))) };
+  });
+  return out.sort((a, b) => (a.mi === null) - (b.mi === null) || (a.mi ?? 0) - (b.mi ?? 0) || a.name.localeCompare(b.name));
+}
+
+/* "2.1 mi", or nothing when it's at your rink or there's nothing to measure from. */
+export const milesWords = (mi) => (mi === null || mi < 0.3 ? "" : mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`);
+
+/* Which shops a filter shows: near your rinks (all of them, when you have none yet), all, or one service. */
+export function filterShops(sorted, filter, haveRinks) {
+  if (filter === "near") return haveRinks ? sorted.filter((s) => s.near) : sorted;
+  if (SERVICES[filter]) return sorted.filter((s) => s.services.includes(filter));
+  return sorted;
+}
+
+/* "You sharpened here last": the shop typed on your last sharpening, read loosely. */
+export function sharpenedHere(shop, lastShop) {
+  const a = String(lastShop || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const b = shop.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return a.length >= 3 && (a.includes(b) || b.includes(a));
+}

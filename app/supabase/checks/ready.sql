@@ -148,6 +148,18 @@ select what, coalesce(ok, false) as ok from (values
       where table_schema = 'public' and table_name = 'practice_sessions' and column_name in ('skates_id', 'timed')$q$) = 2
     and pg_temp.n($q$select count(*) where not public.skates_pairs_ok('[{}]') and public.skates_pairs_ok('[]')
       and has_table_privilege('authenticated', 'public.skates', 'select, insert, update, delete')
-      and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1)
+      and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1),
+  (31, 'Full blades ring the account''s own phones, worked out by the database, and nobody reads the alerts (0030)',
+    to_regclass('public.sharpen_alerts') is not null
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.sharpen_alerts', 'select')
+      and not has_function_privilege('authenticated', 'public.push_due_sharpen()', 'execute')
+      and has_function_privilege('service_role', 'public.push_due_sharpen()', 'execute')
+      and exists (select 1 from pg_catalog.pg_trigger where tgname = 'sharpen_after_session')$q$) = 1),
+  (32, 'Shop suggestions go live only when someone else confirms them, and nobody reads who (0031)',
+    to_regclass('public.shop_suggestions') is not null and to_regclass('public.shop_reports') is not null
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.shop_suggestions', 'select')
+      and not has_table_privilege('anon', 'public.shop_suggestions', 'select')
+      and has_function_privilege('anon', 'public.shops_live()', 'execute')
+      and not has_function_privilege('anon', 'public.suggest_shop(text, text, boolean, text[], text)', 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

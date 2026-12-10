@@ -52,7 +52,7 @@ function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = C
     return res;
   };
   vm.runInNewContext(code, { self, caches: caches.api, fetch, URL, Set, Map, Promise, Error, Boolean, JSON });
-  return { origin, handlers, calls, caches };
+  return { origin, handlers, calls, caches, self };
 }
 
 /* The event is passed as it is, so a trap on what a push carries is never set off by the test itself. */
@@ -241,6 +241,30 @@ test("an alert still shows only the fixed words, whatever the push carries", asy
   };
   await until(sw, "push", e);
   assert.equal(sw.calls.shown.opts.body, "A session you picked changed. Open Skate Lodge to see it.");
+});
+
+test("full blades show their own fixed words and the minutes, and nothing else the push says", async () => {
+  const push = (said) => ({ data: { json: () => said } });
+  let sw = load();
+  await until(sw, "push", push({ kind: "sharpen", minutes: 1510, rink: "Somewhere", at: "7:15 pm" }));
+  assert.equal(sw.calls.shown.title, "Time to sharpen your blades");
+  assert.equal(sw.calls.shown.opts.body, "You've skated 25 h 10 m on them. Find a skate shop near your rinks?");
+  assert.equal(sw.calls.shown.opts.tag, "sharpen");
+  assert.ok(!JSON.stringify(sw.calls.shown).includes("Somewhere"));
+  for (const said of [{ kind: "sharpen", minutes: "25 h" }, { kind: "sharpen", minutes: 1.5 }, { kind: "sharpen", minutes: -1 }, { kind: "sharpen" }, { kind: "other", minutes: 60 }, null, "sharpen"]) {
+    sw = load();
+    await until(sw, "push", push(said));
+    assert.equal(sw.calls.shown.title, "Skate Lodge", JSON.stringify(said));
+    assert.equal(sw.calls.shown.opts.body, "A session you picked changed. Open Skate Lodge to see it.");
+  }
+  /* Tapping it opens My skates; any other alert opens the week. */
+  for (const [tag, to] of [["sharpen", "/skates"], ["ice", "/"], ["/evil", "/"]]) {
+    sw = load();
+    let opened = null;
+    sw.self.clients.openWindow = async (url) => void (opened = url);
+    await until(sw, "notificationclick", { notification: { tag, close() {} } });
+    assert.equal(opened, to, tag);
+  }
 });
 
 test("every page signs up for the worker through the frame, after the page has loaded", () => {

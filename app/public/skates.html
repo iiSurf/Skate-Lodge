@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: my skates</title>
+  <meta name="description" content="Your blades and boots: the time on them, when to sharpen, and every pair you've worn.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/skates.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/skates.js"></script>
+</head>
+<body>
+  <!-- One skate of our own, drawn once, for the shelf of boots. Its colours come from --boot and --lace. -->
+  <svg width="0" height="0" class="sk-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sk-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".55" stop-color="#d9e1ec"/><stop offset="1" stop-color="#b9c5d6"/></linearGradient>
+      <linearGradient id="sk-post" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#bcc7d6"/></linearGradient>
+      <symbol id="sk-boot" viewBox="0 0 300 172">
+        <path class="sk-boot-fill" d="M44 12C42 60 38 116 32 146C30 156 32 164 40 164L270 164C284 164 290 154 286 142C280 128 256 120 228 112C198 104 176 92 166 72L156 12Z" stroke="#4f5c78" stroke-width="2.2" stroke-linejoin="round"/>
+        <path class="sk-boot-fill" d="M148 16C150 5 160 2 171 5C173 13 169 21 163 27Z" stroke="#4f5c78" stroke-width="2"/>
+        <path d="M41 14C70 4 130 4 158 12L158 26C128 18 72 18 43 28Z" fill="#fff" fill-opacity=".45" stroke="#4f5c78" stroke-width="1.6"/>
+        <path d="M46 74C62 80 72 104 74 150" fill="none" stroke="#4f5c78" stroke-width="1.4" stroke-dasharray="4 4" opacity=".7"/>
+        <path d="M200 160C214 140 244 130 270 140" fill="none" stroke="#4f5c78" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
+        <g class="sk-lace" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M153 24L141 42M139 26L155 40M155 40L144 58M141 42L158 56M158 56L151 76M144 58L162 70M162 70L169 98M151 76L176 86M176 86L187 110M169 98L194 98"/>
+        </g>
+        <g fill="#f4c04e" stroke="#9a6a10" stroke-width="1"><circle cx="153" cy="24" r="3"/><circle cx="139" cy="26" r="3"/><circle cx="155" cy="40" r="3"/><circle cx="141" cy="42" r="3"/></g>
+        <path d="M30 158H96V172H36C32 172 30 168 30 164Z" fill="#3a4266"/>
+        <path d="M150 161H281C283 165 282 168 278 168H150Z" fill="#3a4266"/>
+      </symbol>
+      <symbol id="sk-frame" viewBox="0 0 300 72">
+        <path d="M24 5H90V11H24Z" fill="#c9d3e1" stroke="#7d8aa3" stroke-width="1.4"/>
+        <path d="M150 5H276V11H150Z" fill="#c9d3e1" stroke="#7d8aa3" stroke-width="1.4"/>
+        <path fill-rule="evenodd" d="M30 11H86C84 22 80 32 73 41H43C36 32 32 22 30 11Z M47 17H69C68 24 66 29 63 34H53C50 29 48 24 47 17Z" fill="url(#sk-post)" stroke="#7d8aa3" stroke-width="1.4" stroke-linejoin="round"/>
+        <path fill-rule="evenodd" d="M154 11H272C272 24 266 34 256 41H172C164 33 158 23 154 11Z M176 17H250C249 25 245 30 240 35H186C181 30 178 25 176 17Z" fill="url(#sk-post)" stroke="#7d8aa3" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M18 40H262C271 40 279 36 284 29L293 33L285 38L293 43L284 46L290 52L279 53C270 60 250 63 220 64C170 66.5 110 66.5 70 64.5C44 63 26 60 18 54C13 50 13 44 18 40Z" fill="url(#sk-steel)" stroke="#5f6f8c" stroke-width="1.6" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="sk-skate" viewBox="0 0 300 238">
+        <use href="#sk-boot" width="300" height="172"/>
+        <use href="#sk-frame" y="166" width="300" height="72"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow"><a class="sk-back" href="/home">‹ Home</a></p>
+        <h1 id="sk-title">My skates</h1>
+        <p class="top-sub" id="sk-sub">The time on your blades and boots, counted from your ice sessions.</p>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Set up your skates (draft 11 and page A, the owner's pick, 2026-12-09). Also for another pair. -->
+    <form class="card stack sk-setup" id="setup" hidden novalidate>
+      <h2 id="setup-h">Set up your skates</h2>
+      <p class="sk-q" id="kind-l">Which blades are on your skates?</p>
+      <div class="sk-opts" role="radiogroup" aria-labelledby="kind-l" id="kinds"></div>
+      <p class="note">Pick the one that looks like yours. You can change it any time.</p>
+      <label class="field"><span>Blades <span class="sk-opt-word">(optional)</span></span><input id="su-blades" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>
+      <label class="field"><span>Boots <span class="sk-opt-word">(optional)</span></span><input id="su-boots" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>
+      <p class="sk-q" id="color-l">Boot colour, for your shelf</p>
+      <div class="cluster" role="radiogroup" aria-labelledby="color-l" id="su-colors"></div>
+      <fieldset class="sk-hm">
+        <legend>Time on these blades since they were sharpened</legend>
+        <label><input id="su-bh" type="number" inputmode="numeric" min="0" max="100" value="0" aria-label="Hours on the blades"><span>h</span></label>
+        <label><input id="su-bm" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Minutes on the blades"><span>m</span></label>
+      </fieldset>
+      <fieldset class="sk-hm">
+        <legend>Time in these boots so far (a guess is fine)</legend>
+        <label><input id="su-oh" type="number" inputmode="numeric" min="0" max="5000" value="0" aria-label="Hours in the boots"><span>h</span></label>
+        <label><input id="su-om" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Minutes in the boots"><span>m</span></label>
+      </fieldset>
+      <p class="sk-q" id="limit-l">Sharpen every</p>
+      <div class="cluster" role="radiogroup" aria-labelledby="limit-l" id="su-limits"></div>
+      <p class="note">Most skaters sharpen every 20 to 35 hours. Use what your sharpener or coach says.</p>
+      <p class="sk-msg" id="su-msg" role="alert"></p>
+      <div class="sk-row2">
+        <button type="button" class="btn btn--plain" id="su-cancel">Cancel</button>
+        <button type="submit" class="btn" id="su-save">Save my skates</button>
+      </div>
+    </form>
+
+    <!-- My skates (page B): each pair, its blade, and its sharpenings. -->
+    <section class="stack" id="pairs" aria-label="Your pairs" hidden></section>
+
+    <section class="stack" id="sharps-box" aria-labelledby="sharps-h" hidden>
+      <h2 class="sk-sh" id="sharps-h">Sharpenings</h2>
+      <div class="card sk-list" id="sharps"></div>
+      <p class="note" id="sharps-avg"></p>
+    </section>
+
+    <div class="sk-row2" id="more" hidden>
+      <button type="button" class="btn btn--plain" id="add-pair">+ Another pair</button>
+      <a class="btn btn--plain" href="/shops">Skate shops</a>
+    </div>
+
+    <!-- Boots I've worn (page C): a shelf of every pair, each with its hours and minutes. -->
+    <section class="stack" id="boots" aria-labelledby="boots-h" hidden>
+      <h2 class="sk-sh" id="boots-h">Boots I've worn</h2>
+      <div class="sk-total"><span>All my time in skates</span><b id="boots-total"></b></div>
+      <div class="sk-shelf" id="shelf"></div>
+      <button type="button" class="btn sk-line" id="new-boots">+ New boots</button>
+      <p class="note">New boots start at 0 and the old pair moves down the shelf. There's no limit on boots: the hours are just for fun.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Your skates are kept on this phone, and in your account if you have one. Only you see them.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>

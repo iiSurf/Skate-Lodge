@@ -18,6 +18,7 @@ export const PAGES = [
   { id: "practice", name: "Practice", path: "/practice", icon: "book", group: "training" },
   { id: "jumplab", name: "Jump Lab", path: "/jumplab", icon: "clip", group: "training" },
   { id: "coach", name: "Coach", path: "/coach", icon: "whistle", group: "training" },
+  { id: "skates", name: "My skates", path: "/skates", icon: "skate", group: "training" },
   { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
   { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
   { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
@@ -48,7 +49,7 @@ export function readFavs(raw) {
 }
 
 /* Pages without a place of their own in the menu count as the page they belong to. */
-const BELONGS = { "/skill": "practice", "/programs": "practice", "/profile": "account", "/review": "account" };
+const BELONGS = { "/skill": "practice", "/programs": "practice", "/profile": "account", "/review": "account", "/shops": "skates" };
 
 /* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. A
    friend's or clubmate's profile ("/profile#u=name") belongs to Friends, your own to You: a friend's lit You, as if

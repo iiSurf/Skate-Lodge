@@ -98,13 +98,16 @@ export function httpsPost(url, { headers, body, signal }) {
 /* The fixed message. The service worker shows its own fixed words whatever arrives; this only says what kind of alert. */
 export const MESSAGE = JSON.stringify({ kind: "ice" });
 
+/* Full blades (0030_sharpen_push.sql): the kind, and the minutes on them as a whole number. Nothing else. */
+export const sharpenMessage = (minutes) => JSON.stringify({ kind: "sharpen", minutes: Math.max(0, Math.min(100000, Math.round(Number(minutes) || 0))) });
+
 /* Sends one push. Returns "sent", "gone" (the push service says this address is over: forget it) or "failed". */
-export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs = 5000 } = {}) {
+export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs = 5000, message = MESSAGE } = {}) {
   if (!pushAddressOk(phone.endpoint)) return "gone";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const body = encrypt(MESSAGE, phone.p256dh, phone.auth);
+    const body = encrypt(message, phone.p256dh, phone.auth);
     const res = await transport(phone.endpoint, {
       headers: {
         authorization: `vapid t=${vapidToken(phone.endpoint, keys)}, k=${keys.publicKey}`,

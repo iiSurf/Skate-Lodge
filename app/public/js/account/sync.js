@@ -287,6 +287,8 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
       continue;
     }
     check(answer);
+    /* A session skated in a pair may have filled its blades: the account works that out (0030), and the page rings. */
+    if (s.skates) out.skated = true;
     /* Entries are updated in place, and only extra ones removed, so sending a session again unchanged changes nothing
        (a change after a session's window would cost it its XP). */
     const rows = entryRows(s).map((r) => ({ user_id: user.id, ...r }));

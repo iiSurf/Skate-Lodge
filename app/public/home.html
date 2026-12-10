@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: home</title>
-  <meta name="description" content="Your next ice, today's note, and a quick way to log or measure a jump.">
+  <meta name="description" content="Blade time, a new ice session, your next ice, today's note, and a quick way to log or measure a jump.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/skates.css">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/home.js"></script>
@@ -39,6 +40,15 @@
   </header>
 
   <main id="main" class="home">
+    <!-- Blade time (draft 12, "The studio", the owner's pick, 2026-12-09) and New ice session, filled in by js/home/skates.js. -->
+    <section class="sk-card sk-studio" id="hm-blade" aria-label="Blade time"></section>
+    <div id="hm-ice" class="sk-ice"></div>
+
+    <section class="hm-next" id="hm-next" aria-live="polite">
+      <p class="hm-eyebrow">Your next ice</p>
+      <p class="hm-what">Looking at your picks…</p>
+    </section>
+
     <a class="village" href="/passport" aria-label="Your lodge: open your rink passport">
       <svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g class="v-aurora"><path d="M0 40 C60 10 120 60 180 26 S300 30 340 12" stroke="#5ff2c9" stroke-width="10" opacity=".45"/><path d="M0 58 C80 30 140 70 210 40 S300 50 340 30" stroke="#b58cff" stroke-width="8" opacity=".4"/></g>
@@ -81,11 +91,6 @@
       <figcaption>Today's note</figcaption>
       <blockquote id="hm-note-words"></blockquote>
     </figure>
-
-    <section class="hm-next" id="hm-next" aria-live="polite">
-      <p class="hm-eyebrow">Your next ice</p>
-      <p class="hm-what">Looking at your picks…</p>
-    </section>
 
     <div class="hm-doors">
       <a class="hm-door hm-door--log" href="/practice#log">

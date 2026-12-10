@@ -1,8 +1,10 @@
 /* Skate Lodge's service worker. Two jobs.
 
-   1. Lock-screen alerts (the owner, 2026-12-02). Whatever a push carries, it shows the same fixed words: the lock screen
-      never says which rink, when, or who (the owner chose fixed words). Tapping the alert opens the week, where the
-      details are behind the bell.
+   1. Lock-screen alerts (the owner, 2026-12-02). It shows only its own fixed words: the lock screen never says which
+      rink, when, or who (the owner chose fixed words). Tapping the alert opens the week, where the details are behind
+      the bell. Since 2026-12-09 there is a second kind, time to sharpen (the owner's page D: "Time to sharpen your
+      blades" and the hours). Of what a push carries, only its kind and a whole number of minutes are read; the words
+      around them are the worker's own, and anything else, or nothing readable, shows the session words.
 
    2. Keeping the app's own files on the phone (the owner, 2026-12-03), so a tap on the bottom bar opens the next page at
       once and the app opens with no signal. It keeps only the files in the list below: every file the site publishes,
@@ -19,7 +21,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "e2e83ea531c9";
+const VERSION = "32f8de9a4b6a";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -34,6 +36,7 @@ const FILES = [
   "/css/passport.css",
   "/css/profile.css",
   "/css/programs.css",
+  "/css/skates.css",
   "/css/skill.css",
   "/data/skills/index.json",
   "/data/skills/lts-adult.json",
@@ -94,6 +97,7 @@ const FILES = [
   "/js/game/xp.js",
   "/js/home.js",
   "/js/home/logic.js",
+  "/js/home/skates.js",
   "/js/ice.js",
   "/js/jump/best.js",
   "/js/jump/clip.js",
@@ -126,9 +130,16 @@ const FILES = [
   "/js/safety/menu.js",
   "/js/schedule.js",
   "/js/shared.js",
+  "/js/shops.js",
+  "/js/shops/list.js",
+  "/js/shops/logic.js",
+  "/js/skates.js",
+  "/js/skates/blade.js",
   "/js/skates/clock.js",
   "/js/skates/edges.js",
   "/js/skates/model.js",
+  "/js/skates/store.js",
+  "/js/skates/ui.js",
   "/js/skill.js",
   "/js/skill/cards-free.js",
   "/js/skill/cards-more.js",
@@ -150,6 +161,8 @@ const FILES = [
   "/profile",
   "/programs",
   "/review",
+  "/shops",
+  "/skates",
   "/skill",
   "/trophies",
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs",
@@ -231,8 +244,24 @@ async function fromLibs(path, req, e) {
   return res;
 }
 
+/* Full blades (0030_sharpen_push.sql): { kind: "sharpen", minutes }. Nothing else from the push is ever shown. */
+function sharpenMinutes(e) {
+  try {
+    const said = e.data ? e.data.json() : null;
+    const min = said && said.kind === "sharpen" ? said.minutes : null;
+    return Number.isInteger(min) && min >= 0 && min <= 100000 ? min : null;
+  } catch {
+    return null;
+  }
+}
 self.addEventListener("push", (e) => {
-  e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));
+  const min = sharpenMinutes(e);
+  if (min === null) {
+    e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));
+    return;
+  }
+  const body = `You've skated ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} m on them. Find a skate shop near your rinks?`;
+  e.waitUntil(self.registration.showNotification("Time to sharpen your blades", { body, icon: "/icon-192.png", tag: "sharpen", renotify: true }));
 });
 
 /* The browser renewed this phone's push address (the old one stops working). The worker can't sign in, so it never sends
@@ -262,17 +291,19 @@ self.addEventListener("pushsubscriptionchange", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  /* The week, or My skates for full blades: only one of these two, whatever the alert says. */
+  const to = e.notification.tag === "sharpen" ? "/skates" : "/";
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find((c) => new URL(c.url).origin === self.location.origin);
     if (open) {
       try {
         await open.focus();
         /* navigate() works only on a window this worker controls; otherwise open the week in a new one. */
-        if ("navigate" in open && (await open.navigate("/"))) return;
+        if ("navigate" in open && (await open.navigate(to))) return;
       } catch {
         /* fall through */
       }
     }
-    await self.clients.openWindow("/");
+    await self.clients.openWindow(to);
   })());
 });

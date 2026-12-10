@@ -1,5 +1,6 @@
-/* Home (the redesign, approved by the owner 2026-12-03, design/looks.html): the village, the note of the day, your next
-   picked ice, two big doors (Log today and Jump Lab), and three small counts from your practice log. Everything shown
+/* Home (the redesign, approved by the owner 2026-12-03, design/looks.html): blade time and New ice session (draft 12, the
+   owner's pick, 2026-12-09, home/skates.js), your next picked ice, three small counts from your practice log, the village,
+   the note of the day, and two big doors (Log today and Jump Lab). Everything shown
    is read from this phone (picks, the practice log) or from the same public week the Ice page shows; signed in, also
    your username and your picks of sessions skaters keep. Nothing new is sent anywhere. Built with text, never HTML. */
 
@@ -9,9 +10,10 @@ import { joinBlocks } from "./schedule.js";
 import { fromShared } from "./shared.js";
 import { cleanLog } from "./practice/log.js";
 import { getClient } from "./account/client.js";
-import { gameCall, myName } from "./account/auto.js";
+import { gameCall, myName, autoSync } from "./account/auto.js";
 import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
+import { refresh as showSkates, iceIs } from "./home/skates.js";
 import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
@@ -138,6 +140,7 @@ async function start() {
   $("hm-hello").textContent = greeting(now.getHours());
   const skatedToday = cleanLog(readJSON("skatelodge.practice.v1", null)).sessions.some((s) => s.date === today);
   $("hm-note-words").textContent = noteOfDay(today, notesForToday(WORDS.any.lines, skatedToday));
+  showSkates();
   showTarget(today);
   showCounts(today);
   myName().then((me) => {
@@ -145,6 +148,7 @@ async function start() {
   }).catch(() => {});
   try {
     const { rinks, sessions, isPick } = await loadIce(today);
+    iceIs({ rinks, sessions, isPick });
     showNext(nextPicked(sessions, isPick, today, now.getHours() * 60 + now.getMinutes()), rinks, today);
   } catch {
     const box = $("hm-next");
@@ -156,6 +160,18 @@ async function start() {
 }
 
 start();
+/* Your skates and sessions saved on another phone come down when Home opens, and the card follows. */
+autoSync({ onChanged: () => {
+  showSkates();
+  showCounts(todayISO(new Date()));
+} }).catch(() => {});
 /* Back from a page where a session was saved brought Home back from the browser's cache with the old counts and next ice
    (bug hunt, 2026-12-04). */
 addEventListener("pageshow", (e) => e.persisted && start());
+/* Skates, the clock or the log changed in another tab (or brought down from the account): the card follows. */
+addEventListener("storage", (e) => {
+  if (e.key === null || /^skatelodge\.(skates|clock|practice)\.v1$/.test(e.key)) {
+    showSkates();
+    showCounts(todayISO(new Date()));
+  }
+});

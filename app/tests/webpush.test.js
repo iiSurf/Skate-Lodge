@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
-import { encrypt, pushAddressOk, vapidKeys, newVapidKeys, vapidToken, sendPush, fromB64u } from "../server/webpush.js";
+import { encrypt, pushAddressOk, vapidKeys, newVapidKeys, vapidToken, sendPush, fromB64u, sharpenMessage, MESSAGE } from "../server/webpush.js";
 import handler, { flush, ringGap } from "../api/push.js";
 import { accountsConfig } from "../api/config.js";
 
@@ -131,10 +131,41 @@ test("sending what's due forgets a phone the push service says is gone", async (
   assert.deepEqual(await flush({}), { sent: 0, off: true });
 });
 
+test("full blades ring the account's own phones, with only a kind and the minutes", async () => {
+  assert.equal(sharpenMessage(1510), '{"kind":"sharpen","minutes":1510}');
+  assert.equal(sharpenMessage("lots"), '{"kind":"sharpen","minutes":0}');
+  assert.equal(sharpenMessage(1e9), '{"kind":"sharpen","minutes":100000}');
+  const env = { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test", VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey };
+  const ice = phone(), full = { ...phone(), endpoint: APPLE + "full", minutes: 1510, name: "never sent" };
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => new Response(String(url).endsWith("/push_due") ? JSON.stringify([ice]) : String(url).endsWith("/push_due_sharpen") ? JSON.stringify([full]) : "", { status: 200 });
+  const sent = [];
+  try {
+    const r = await flush(env, { transport: async (url, o) => (sent.push({ url, length: o.body.length }), { status: 201 }) });
+    assert.equal(r.sent, 2);
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.deepEqual(sent.map((x) => x.url).sort(), [ice.endpoint, full.endpoint].sort());
+  /* The sharpen message is longer than the session one: each phone got its own kind. */
+  const len = (u) => sent.find((x) => x.url === u).length;
+  assert.equal(len(full.endpoint) - len(ice.endpoint), sharpenMessage(1510).length - MESSAGE.length);
+  /* A database without 0030 yet still sends the session alerts. */
+  globalThis.fetch = async (url) => (String(url).endsWith("/push_due_sharpen") ? new Response("", { status: 404 }) : new Response(JSON.stringify([ice]), { status: 200 }));
+  try {
+    assert.equal((await flush(env, { transport: async () => ({ status: 201 }) })).sent, 1);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 test("the phone only ever shows the fixed words", () => {
   const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
   assert.match(sw, /A session you picked changed\. Open Skate Lodge to see it\./);
-  assert.ok(!/\.data\b/.test(sw), "the service worker never reads what a push carries");
+  /* Of what a push carries, only a kind and a whole number of minutes are read (full blades, the owner's page D,
+     2026-12-09); the words are the worker's own. */
+  assert.equal([...sw.matchAll(/\.data\b/g)].length, 2, "read in one place only");
+  assert.match(sw, /said\.kind === "sharpen" \? said\.minutes : null;\s*return Number\.isInteger\(min\) && min >= 0 && min <= 100000 \? min : null;/);
   /* Since 2026-12-03 it also keeps the app's own files (the owner's yes); what it keeps is tested in sw.test.js. */
 });
 

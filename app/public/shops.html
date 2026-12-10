@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: skate shops</title>
+  <meta name="description" content="Places to get your skates sharpened and fitted, near the rinks you skate at.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/skates.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/shops.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow"><a class="sk-back" href="/skates">‹ My skates</a></p>
+        <h1>Skate shops</h1>
+        <p class="top-sub">Sharpening and fitting near the rinks you skate at. Your phone's location is never asked for.</p>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="cluster" role="radiogroup" aria-label="Show" id="sh-filters"></div>
+    <p class="note" id="sh-rinks"></p>
+    <p class="note" id="loading">Loading…</p>
+    <section class="stack" id="sh-list" aria-label="Shops"></section>
+
+    <section class="stack" id="sh-waiting-box" aria-labelledby="sh-waiting-h" hidden>
+      <h2 class="sk-sh" id="sh-waiting-h">Waiting for a second skater</h2>
+      <p class="note">Suggested by a skater at your rink. It shows to everyone once someone else says it's right.</p>
+      <div class="stack" id="sh-waiting"></div>
+    </section>
+
+    <button type="button" class="btn sk-line" id="sh-suggest">Suggest a shop</button>
+    <p class="note">Each shop says what it does on its own site, where you'll find its hours and prices. Shops suggested by skaters show once a second skater at that rink says they're right.</p>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Skate Lodge isn't paid by any shop, and lists them in order of how near they are to your rinks.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>
