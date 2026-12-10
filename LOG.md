@@ -4219,3 +4219,13 @@ From memory, not checked: Safari can clear a website's stored data after about 7
 **Added:** an access test that a visitor can't read the alert and shop tables or call their functions. It can call only the live shop list, which carries a shop's own facts and nothing about who. This test fails too until the migrations are pasted in, so it is committed but not pushed yet.
 
 **Left for the owner:** paste 0029, 0030 and 0031 into the testing project, then run the readiness check; then the same in the real project.
+
+## 2026-12-09: 0029 to 0031 in the testing project; CI green on skates
+
+**The owner did:** pasted 0029, 0030 and 0031 into the testing project, then ran the readiness check: "Done, all true".
+
+**Checked:**
+- **From this computer, with the testing settings:** all 9 access tests pass against the testing project, including the new one. A visitor can't read the alert or shop tables or call their functions, and the live shop list carries only a shop's own facts.
+- **CI** (run 48482972466 on 559249a): the Node tests, the SQL job and the access job all pass.
+
+**Left:** the same three pastes and the readiness check in the real project, before `skates` is merged into `main`.
