@@ -4229,3 +4229,13 @@ From memory, not checked: Safari can clear a website's stored data after about 7
 - **CI** (run 48482972466 on 559249a): the Node tests, the SQL job and the access job all pass.
 
 **Left:** the same three pastes and the readiness check in the real project, before `skates` is merged into `main`.
+
+## 2026-12-09: 0029 to 0031 in the real project
+
+**The owner did:** pasted 0029, 0030 and 0031 into the real project, then ran the readiness check: "Done, all true".
+
+**Checked from this computer, as a visitor only (the publishable key, reads):**
+- `skates`, `sharpen_alerts`, `shop_suggestions`, `shop_reports` and `listed_shops` all answer "permission denied", so the tables are there and a visitor is refused.
+- The live shop list answers with no suggestions and nothing hidden.
+
+**Left:** merging `skates` into `main`, which puts it live, on the owner's word.
