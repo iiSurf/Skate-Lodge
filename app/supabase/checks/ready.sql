@@ -155,11 +155,15 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', 'public.push_due_sharpen()', 'execute')
       and has_function_privilege('service_role', 'public.push_due_sharpen()', 'execute')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'sharpen_after_session')$q$) = 1),
-  (32, 'Shop suggestions go live only when someone else confirms them, and nobody reads who (0031)',
+  (32, 'Shop suggestions go live only when someone else confirms them, nobody reads who, and they have an off switch (0031)',
     to_regclass('public.shop_suggestions') is not null and to_regclass('public.shop_reports') is not null
     and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.shop_suggestions', 'select')
       and not has_table_privilege('anon', 'public.shop_suggestions', 'select')
       and has_function_privilege('anon', 'public.shops_live()', 'execute')
-      and not has_function_privilege('anon', 'public.suggest_shop(text, text, boolean, text[], text)', 'execute')$q$) = 1)
+      and not has_function_privilege('anon', 'public.suggest_shop(text, text, boolean, text[], text)', 'execute')
+      and to_regprocedure('public.report_shop(text)') is not null
+      and not has_table_privilege('authenticated', 'public.listed_shops', 'select')
+      and exists (select 1 from public.listed_shops)
+      and exists (select 1 from public.kill_switches k where k.name = 'shop_suggestions')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

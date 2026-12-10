@@ -21,6 +21,9 @@ create table public.sharpen_alerts (
   unique (user_id, pair_id, cut_at)
 );
 create index sharpen_alerts_unpushed on public.sharpen_alerts (id) where pushed_at is null;
+-- The sum for one pair reads only that pair's sessions, so even a save of many sessions at once stays quick
+-- (the review of 2026-12-09).
+create index practice_sessions_pair on public.practice_sessions (user_id, skates_id) where skates_id is not null;
 alter table public.sharpen_alerts enable row level security;
 revoke all on public.sharpen_alerts from public, anon, authenticated;
 
@@ -60,7 +63,8 @@ as $$
 $$;
 
 -- Notes an alert for each pair (or just the one named) at or past its limit, once for each sharpening. Never refuses a
--- save: if anything here goes wrong, the session or the record is kept and no alert is noted.
+-- save: if anything here goes wrong, the session or the record is kept and no alert is noted, and the database's log
+-- gets a warning with the error's code only (nothing of the skater's), so a fault that stops every alert is seen.
 create function public.sharpen_check(u uuid, only_pair text default null)
 returns void
 language plpgsql
@@ -89,6 +93,7 @@ begin
   delete from public.sharpen_alerts a where a.user_id = u and a.id not in (
     select b.id from public.sharpen_alerts b where b.user_id = u order by b.id desc limit 30);
 exception when others then
+  raise warning 'sharpen_check skipped: %', sqlstate;
   return;
 end;
 $$;

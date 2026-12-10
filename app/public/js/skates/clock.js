@@ -3,8 +3,9 @@
 
    Tapping New ice session keeps one thing on this phone: when it was tapped. Nothing runs while you skate, and the time
    is worked out from that moment when you tap End session, so a locked phone or a closed app changes nothing. The
-   moment never leaves the phone: the session saved keeps only its day and its minutes, as every session does, because
-   when someone is at a rink is what the rink map's rules protect. */
+   moment itself never leaves the phone: the session saved keeps its day and minutes, as every session does. Like every
+   session it also keeps when it was saved, which, less the minutes, is near when it started; only the skater reads their
+   own sessions (a coach sees days and totals), so that is accepted (the review of 2026-12-09, LOG.md). */
 
 export const CLOCK_KEY = "skatelodge.clock.v1";
 /* Past 4 hours, the clock was probably left on. */

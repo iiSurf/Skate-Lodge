@@ -7,6 +7,8 @@
 .sk-ember { background: radial-gradient(110% 90% at 50% 70%, #fff3ef 0%, #fde3df 70%, #f8cfc8 100%); border-color: #f1b3a9; padding-bottom: 14px; gap: 6px; }
 .sk-cardlink { display: grid; gap: 4px; color: inherit; text-decoration: none; border-radius: 12px; }
 .sk-cardlink:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+/* A sheet's heading takes the focus as it opens (so the keyboard stays shut); it isn't something to press, so no ring. */
+.sg-dlg h2[tabindex="-1"]:focus { outline: none; }
 .sk-split { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .sk-end { align-items: flex-end; margin-top: 4px; }
 .sk-eb { margin: 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5c7090; }

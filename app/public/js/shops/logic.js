@@ -14,9 +14,15 @@ const SERVICE_IDS = Object.keys(SERVICES);
 /* How far counts as near one of your rinks. */
 export const NEAR_MI = 15;
 
-/* A link to a shop's own site: https, a plain host and path, nothing else (the same rule the database keeps, 0031). */
-export const siteOk = (v) => typeof v === "string" && v.length <= 200 && /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/[A-Za-z0-9._~\/-]*)?$/.test(v);
-const nameOk = (v) => typeof v === "string" && v.trim().length >= 2 && v.length <= 60 && !/[\u0000-\u001f\u007f]/.test(v);
+/* A link to a shop's own site: https, a host that ends in a name (not an address made of numbers) and a path, nothing
+   else (the same rule the database keeps, 0031). */
+export const siteOk = (v) => typeof v === "string" && v.length <= 200 && /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,24}(\/[A-Za-z0-9._~\/-]*)?$/.test(v);
+
+/* A shop's name: short, with no hidden or text-flipping characters, and not a street address (0031 keeps the same rules,
+   and more). */
+const STREET = /\d+[a-z]?\s+([a-z.]+\s+){0,3}(st|street|ave|avenue|rd|road|blvd|boulevard|way|dr|drive|ln|lane|ct|court|pl|place|hwy|highway|pkwy|parkway|cir|circle|ter|terrace)\b/i;
+export const nameOk = (v) => typeof v === "string" && v.trim().length >= 2 && v.length <= 60
+  && !/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(v) && !STREET.test(v);
 
 /* A shop as the page shows it, from the app's list or the database. Anything unexpected is dropped. */
 export function cleanShop(raw, rinkIds) {

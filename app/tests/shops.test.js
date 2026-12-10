@@ -1,0 +1,155 @@
+/* Skate shops and the timed session's save (the owner, 2026-12-09): shops sorted by your rinks and never the phone's
+   location, nothing from a suggestion beyond its own facts, and a timed session that Log today carries on with so its
+   minutes count once. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { cleanShop, sortShops, filterShops, myRinks, milesWords, sharpenedHere, siteOk, nameOk, NEAR_MI } from "../public/js/shops/logic.js";
+import { SHOPS } from "../public/js/shops/list.js";
+import { clipAt } from "../public/js/skates/blade.js";
+
+const RINKS = new Map([
+  ["kent", { id: "kent", name: "Kent Valley Ice Centre", lat: 47.39, lng: -122.26 }],
+  ["kraken", { id: "kraken", name: "Kraken Community Iceplex", lat: 47.706, lng: -122.323 }],
+  ["bremerton", { id: "bremerton", name: "Bremerton Ice Center", lat: 47.593, lng: -122.69 }],
+]);
+const IDS = new Set(RINKS.keys());
+
+test("a shop from the database keeps only its own facts, and a suggestion never has a place of its own", () => {
+  const s = cleanShop({ id: "s-12", name: " Edge Test ", rink: "kent", atRink: false, services: ["sharpening", "tattoos", "fitting"], site: "https://edge.example.com/sharp",
+    city: "My street", lat: 47.4, lng: -122.2, by: "someone" }, IDS);
+  assert.deepEqual(s, { id: "s-12", name: "Edge Test", rink: "kent", atRink: false, services: ["sharpening", "fitting"], site: "https://edge.example.com/sharp", listed: false, city: "", lat: null, lng: null });
+  for (const bad of [
+    { id: "s-1", name: "x", rink: "kent", services: ["sharpening"] },
+    { id: "s-1", name: "Fine", rink: "nowhere", services: ["sharpening"] },
+    { id: "s-1", name: "Fine", rink: "kent", services: ["tattoos"] },
+    { id: "1", name: "Fine", rink: "kent", services: ["sharpening"] },
+    { id: "s-1", name: "Bad\u0007name", rink: "kent", services: ["sharpening"] },
+    null, "shop",
+  ]) assert.equal(cleanShop(bad, IDS), null, JSON.stringify(bad));
+  for (const link of ["http://edge.example.com", "javascript:alert(1)", "https://edge.example.com/?a=b", "https://user@edge.example.com", "https://EDGE.example.com", "//edge.example.com"]) {
+    assert.equal(siteOk(link), false, link);
+    assert.equal(cleanShop({ id: "s-2", name: "Fine", rink: "kent", services: ["sharpening"], site: link }, IDS).site, null, link);
+  }
+});
+
+test("shops are sorted by the rinks you skate at, nearest first; with none of yours, by name", () => {
+  const shops = [
+    cleanShop({ id: "l-far", name: "Bremerton Shop", rink: "bremerton", atRink: true, services: ["sharpening"] }, IDS),
+    cleanShop({ id: "l-in", name: "Zed At Kent", rink: "kent", atRink: true, services: ["fitting"] }, IDS),
+    cleanShop({ id: "l-own", name: "Own Place", rink: "kent", atRink: false, city: "Kent", lat: 47.42, lng: -122.25, services: ["sharpening"] }, IDS),
+  ];
+  const sorted = sortShops(shops, RINKS, ["kent"]);
+  assert.deepEqual(sorted.map((s) => s.id), ["l-in", "l-own", "l-far"]);
+  assert.equal(sorted[0].mi, 0, "inside your rink");
+  assert.ok(sorted[1].mi > 1 && sorted[1].mi < 3, `${sorted[1].mi}`);
+  assert.ok(sorted[2].mi > NEAR_MI && !sorted[2].near, "Bremerton is across the water");
+  assert.deepEqual(filterShops(sorted, "near", true).map((s) => s.id), ["l-in", "l-own"]);
+  assert.deepEqual(filterShops(sorted, "fitting", true).map((s) => s.id), ["l-in"]);
+  assert.deepEqual(filterShops(sorted, "all", true).length, 3);
+  assert.deepEqual(sortShops(shops, RINKS, []).map((s) => s.name), ["Bremerton Shop", "Own Place", "Zed At Kent"]);
+  assert.equal(filterShops(sortShops(shops, RINKS, []), "near", false).length, 3, "with no rinks yet, near shows them all");
+  assert.equal(milesWords(0), "");
+  assert.equal(milesWords(2.14), "2.1 mi");
+  assert.equal(milesWords(23.6), "24 mi");
+});
+
+test("your rinks come from Ice, your sessions and the last rink picked; nothing asks where the phone is", () => {
+  assert.deepEqual(myRinks({ myIce: { rinkIds: ["kraken", "nowhere"] }, sessions: [{ rink: { id: "kent" } }, { rink: null }], last: { id: "kent" } }, RINKS), ["kraken", "kent"]);
+  assert.deepEqual(myRinks({}, RINKS), []);
+  for (const f of ["js/shops.js", "js/shops/logic.js"]) {
+    const src = readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /geolocation|getCurrentPosition|watchPosition/, f);
+  }
+});
+
+test("you sharpened here last, read loosely from what you typed", () => {
+  const shop = { name: "Edgewise Skate Works" };
+  assert.ok(sharpenedHere(shop, "edgewise skate works"));
+  assert.ok(sharpenedHere(shop, "Edgewise"));
+  assert.ok(!sharpenedHere(shop, "Ed"));
+  assert.ok(!sharpenedHere(shop, ""));
+  assert.ok(!sharpenedHere(shop, "North Rink Pro Shop"));
+});
+
+test("the app's own list: each shop cleans to itself, is a business with its own site, and has no address of a person", () => {
+  const ids = new Set();
+  for (const s of SHOPS) {
+    const rinks = new Set([s.rink]);
+    const clean = cleanShop(s, rinks);
+    assert.ok(clean, s.name);
+    assert.ok(clean.listed && !ids.has(s.id), s.id);
+    ids.add(s.id);
+    assert.ok(siteOk(s.site), `${s.name}: its own site`);
+    assert.match(s.checked, /^2026-\d\d-\d\d$/, `${s.name}: when its site and terms were read`);
+    assert.ok(siteOk(s.terms) || s.terms === "none", `${s.name}: its terms, or "none" when it has none`);
+    assert.ok(!("address" in s) && !("phone" in s) && !("email" in s), `${s.name}: no address, phone or email kept`);
+    if (s.atRink) assert.equal(s.lat ?? null, null, `${s.name}: a shop inside a rink is where the rink is`);
+  }
+});
+
+test("the database keeps the same list of the app's own shops, each at the same rink, so a report is checked against it", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/0031_shop_suggestions.sql", import.meta.url), "utf8");
+  const seed = sql.match(/insert into public\.listed_shops \(id, rink_id\) values([\s\S]*?);/);
+  assert.ok(seed, "0031 seeds listed_shops");
+  const rows = [...seed[1].matchAll(/\('(l-[a-z0-9-]+)', '([a-z0-9-]+)'\)/g)].map((m) => `${m[1]} ${m[2]}`).sort();
+  assert.deepEqual(rows, SHOPS.map((s) => `${s.id} ${s.rink}`).sort());
+});
+
+test("a shop's link must end in a name, and a shop's name can't be a street address or hide characters", () => {
+  for (const ok of ["https://kentvalleyicecentre.net/pro-shop/", "https://edge.example.co.uk", "https://a-b.example.com/Services"]) assert.ok(siteOk(ok), ok);
+  for (const bad of ["https://10.0.0.1/sharp", "https://127.0.0.1", "https://example.c0m", "https://localhost"]) assert.equal(siteOk(bad), false, bad);
+  for (const ok of ["Kent Valley pro shop", "Rink 2 Pro Shop", "Breakaway Hockey Company", "Edges & Co."]) assert.ok(nameOk(ok), ok);
+  for (const bad of ["Kims garage 12 Elm St", "Edges 400 Main Street", "Shop at 16929 Highway 99", "Good \u202eemaN", "Good\u200bName", "x", "A".repeat(61)]) {
+    assert.equal(nameOk(bad), false, JSON.stringify(bad));
+  }
+});
+
+test("the page names a listed shop's id only when reporting it: the rink comes from the database, and every link shows its host", () => {
+  const src = readFileSync(new URL("../public/js/shops.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /p_rink:\s*shop\.rink/, "the page doesn't choose the rink a report is checked against");
+  assert.match(src, /el\("a", "sh-site", `\$\{new URL\(shop\.site\)\.hostname/, "the link's text is its host");
+});
+
+test("the blade's fill is clipped along the slanted edge, from heel to toe", () => {
+  const at = (pct) => clipAt("classic", pct).match(/[\d.]+%/g).map(parseFloat);
+  const [top10, bottom10] = at(10), [top90, bottom90] = at(90);
+  assert.ok(top10 < top90 && bottom10 < bottom90, "it moves toward the toe");
+  assert.match(clipAt("frame", 50), /^polygon\(0 0, [\d.]+% 0, [\d.]+% 100%, 0 100%\)$/);
+  assert.equal(clipAt("classic", -5), clipAt("classic", 0));
+  assert.equal(clipAt("classic", 140), clipAt("classic", 100));
+});
+
+/* A phone's storage, for the save below. */
+function phone(start = {}) {
+  const m = new Map(Object.entries(start).map(([k, v]) => [k, JSON.stringify(v)]));
+  globalThis.localStorage = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  return (k) => JSON.parse(m.get(k) ?? "null");
+}
+
+test("End session saves one timed session, and Log today carries on with it instead of counting its minutes again", async () => {
+  const { saveTimed, withPair } = await import("../public/js/skates/store.js");
+  const draft = { id: "tonight", date: "2026-12-09", minutes: 0, note: "edges", savedAt: "", entries: [{ skillId: "waltz-jump", tries: { landed: 2, fell: 1, twoFooted: 0 }, stars: 0, note: "", target: null }] };
+  const get = phone({ "skatelodge.practice.v1": { schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [] }, "skatelodge.practice.v1.draft": draft });
+  const r = saveTimed({ day: "2026-12-09", minutes: 62, pairId: "p1", rink: { id: "kent", name: "Kent Valley Ice Centre" } }, new Date("2026-12-09T20:00:00Z"));
+  assert.ok(r.session, JSON.stringify(r));
+  const log = get("skatelodge.practice.v1");
+  assert.equal(log.sessions.length, 1);
+  const s = log.sessions[0];
+  assert.equal(s.id, "tonight", "tonight's half-written log became this session");
+  assert.equal(s.minutes, 62);
+  assert.equal(s.skates, "p1");
+  assert.equal(s.timed, true);
+  assert.equal(s.note, "edges");
+  assert.equal(s.entries.length, 1, "what was already logged came along");
+  assert.equal(get("skatelodge.practice.v1.draft").id, "tonight", "Log today carries on with the same session");
+  /* A second End session the same day is a session of its own (two ice times in a day). */
+  const again = saveTimed({ day: "2026-12-09", minutes: 900, pairId: "p1" }, new Date("2026-12-09T23:00:00Z"));
+  assert.notEqual(again.session.id, "tonight");
+  assert.equal(again.session.minutes, 600, "never more than 600 minutes");
+  assert.equal(get("skatelodge.practice.v1").sessions.length, 2);
+  /* A session saved in Log today takes the pair you skate in, unless it says. */
+  assert.equal(withPair({ skates: "" }, { current: "p2" }).skates, "p2");
+  assert.equal(withPair({ skates: "p1" }, { current: "p2" }).skates, "p1");
+  delete globalThis.localStorage;
+});

@@ -4,7 +4,7 @@
    Built with DOM calls, never HTML strings. A shop's link opens its own site, and nothing from it comes back here. */
 
 import { SHOPS } from "./shops/list.js";
-import { SERVICES, cleanShop, sortShops, filterShops, myRinks, milesWords, sharpenedHere, siteOk } from "./shops/logic.js";
+import { SERVICES, cleanShop, sortShops, filterShops, myRinks, milesWords, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
 import { el, btn, sheet, choices } from "./skates/ui.js";
 import { readSkates, readLog } from "./skates/store.js";
 import { getClient } from "./account/client.js";
@@ -64,12 +64,13 @@ function tags(shop) {
   for (const s of shop.services) t.append(el("span", null, SERVICES[s]));
   return t;
 }
+/* The link says where it goes: the site's own name, shown, before anyone taps it. */
 function siteLink(shop) {
-  const a = el("a", "sh-site", "Their site and hours ›");
+  const a = el("a", "sh-site", `${new URL(shop.site).hostname.replace(/^www\./, "")} ›`);
   a.href = shop.site;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.setAttribute("aria-label", `${shop.name}'s own site (${new URL(shop.site).hostname}), in a new tab`);
+  a.setAttribute("aria-label", `${shop.name}'s own site, ${new URL(shop.site).hostname}, for its hours and prices, in a new tab`);
   return a;
 }
 function whereWords(shop) {
@@ -123,17 +124,19 @@ function drawWaiting() {
     card.append(top, tags(w), el("p", "note sh-where", whereWords(w)));
     const acts = el("div", "sk-row2");
     if (w.mine) acts.append(btn("Take it back", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, "Taken back.")));
-    else acts.append(btn("This is wrong", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, "Turned down.")), btn("That's right", "btn", () => answer("confirm_shop", { p_id: w.id }, "Thanks: it's on the list now.")));
+    else acts.append(btn("This is wrong", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, { declined: "Turned down.", counted: "Counted. It's turned down once another skater says so too." })), btn("That's right", "btn", () => answer("confirm_shop", { p_id: w.id }, "Thanks: it's on the list now.")));
     card.append(acts);
     if (w.site) card.append(siteLink(w));
     return card;
   }));
 }
 
-/* Sends a choice to the server, says what happened, and draws the page again. */
+/* Sends a choice to the server, says what happened (by what the server did, when it can do more than one thing), and
+   draws the page again. */
 async function answer(name, args, done) {
   const r = await gameCall(name, args);
-  say(r && r.ok ? done : r?.why || "That didn't go through. Try again in a minute.");
+  const words = typeof done === "string" ? done : done[r?.done] || "Thanks.";
+  say(r && r.ok ? words : r?.why || "That didn't go through. Try again in a minute.");
   await Promise.all([loadLive(), loadWaiting()]);
   draw();
 }
@@ -150,7 +153,7 @@ function reportSheet(shop) {
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("It's wrong", "btn btn--warn", () => {
     d.close();
-    answer("report_shop", shop.listed ? { p_id: shop.id, p_rink: shop.rink } : { p_id: shop.id }, "Thanks. It's counted.");
+    answer("report_shop", { p_id: shop.id }, { counted: "Thanks. It's counted.", hidden: "Thanks. It's hidden now." });
   }));
   in_.append(acts);
   d.showModal();
@@ -212,6 +215,7 @@ $("sh-suggest").addEventListener("click", () => {
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Suggest it", "btn", async () => {
     const link = site.value.trim();
     if (name.value.trim().length < 2) return (msg.textContent = "Give the shop's name.");
+    if (!nameOk(name.value.trim())) return (msg.textContent = "Just the shop's name: no street address.");
     if (!picked.size) return (msg.textContent = "Pick at least one thing they do.");
     if (link && !siteOk(link)) return (msg.textContent = "The link must start with https:// and be the shop's own page, with nothing after a ?.");
     const r = await gameCall("suggest_shop", { p_name: name.value.trim().slice(0, 60), p_rink: rink.value, p_at_rink: atRink, p_services: [...picked], p_site: link || null });

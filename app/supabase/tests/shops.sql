@@ -44,6 +44,11 @@ begin
   perform pg_temp.say(public.suggest_shop('Call 253 555 0199', 'kent', true, array['sharpening']), false, 'a phone number in the name');
   perform pg_temp.say(public.suggest_shop('me@example.com', 'kent', true, array['sharpening']), false, 'an email in the name');
   perform pg_temp.say(public.suggest_shop('www.example.com', 'kent', true, array['sharpening']), false, 'a link in the name');
+  perform pg_temp.say(public.suggest_shop('Kims garage 12 Elm St', 'kent', false, array['sharpening']), false, 'a street address in the name');
+  perform pg_temp.say(public.suggest_shop('Edges 400 Main Street', 'kent', false, array['sharpening']), false, 'a street address, spelled out');
+  perform pg_temp.say(public.suggest_shop(E'Good \u202eemaN', 'kent', true, array['sharpening']), false, 'a character that flips the text');
+  perform pg_temp.say(public.suggest_shop(E'Good\u200bName', 'kent', true, array['sharpening']), false, 'a hidden character');
+  perform pg_temp.say(public.suggest_shop('Good Name', 'kent', true, array['sharpening'], 'https://10.0.0.1/sharp'), false, 'a link to an address made of numbers');
   perform pg_temp.say(public.suggest_shop('Good Name', 'kent', true, array['tattoos']), false, 'a service not on the list');
   perform pg_temp.say(public.suggest_shop('Good Name', 'kent', true, '{}'), false, 'no service');
   perform pg_temp.say(public.suggest_shop('Good Name', 'kent', true, array['sharpening'], 'http://example.com'), false, 'a link that isn''t https');
@@ -151,9 +156,10 @@ declare
 begin
   if (public.report_shop(id) ->> 'done') <> 'counted' then raise exception 'TEST FAILED: one report hid a live shop'; end if;
   perform pg_temp.say(public.report_shop(id), true, 'reporting twice is fine and still one');
-  perform pg_temp.say(public.report_shop('l-not-a-rink', 'nowhere'), false, 'a listed shop at a rink not on the list');
-  perform pg_temp.say(public.report_shop('l-some-shop', 'bremerton'), false, 'a listed shop at a rink without the stamp');
-  perform pg_temp.say(public.report_shop('l-some-shop', 'kent'), true, 'a listed shop at your rink');
+  -- A listed shop is checked against its own rink, kept in the database, never one the caller names.
+  perform pg_temp.say(public.report_shop('l-not-on-the-list'), false, 'a listed shop that isn''t on the list');
+  perform pg_temp.say(public.report_shop('l-play-it-again-lynnwood'), false, 'a listed shop near a rink without the stamp');
+  perform pg_temp.say(public.report_shop('l-kent-pro-shop'), true, 'a listed shop at your rink');
 end;
 $$;
 reset role;
@@ -170,13 +176,13 @@ begin
   if (public.report_shop(id) ->> 'done') <> 'hidden' then raise exception 'TEST FAILED: a coach''s report didn''t hide it'; end if;
   if jsonb_array_length(public.shops_live() -> 'shops') <> 0 then raise exception 'TEST FAILED: a hidden shop stayed live'; end if;
   -- A coach's report hides one the app lists, too.
-  perform pg_temp.say(public.report_shop('l-coach-hides', 'kent'), true, 'a coach reporting a listed shop');
-  if not (public.shops_live() -> 'hidden') ? 'l-coach-hides' then raise exception 'TEST FAILED: a coach''s report didn''t hide a listed shop'; end if;
-  if (public.shops_live() -> 'hidden') ? 'l-some-shop' then raise exception 'TEST FAILED: one skater''s report hid a listed shop'; end if;
+  perform pg_temp.say(public.report_shop('l-breakaway'), true, 'a coach reporting a listed shop');
+  if not (public.shops_live() -> 'hidden') ? 'l-breakaway' then raise exception 'TEST FAILED: a coach''s report didn''t hide a listed shop'; end if;
+  if (public.shops_live() -> 'hidden') ? 'l-kent-pro-shop' then raise exception 'TEST FAILED: one skater''s report hid a listed shop'; end if;
 end;
 $$;
 
--- A waiting suggestion turned down by a skater with the stamp; and your own, taken back.
+-- A waiting suggestion turned down by two skaters with the stamp; and your own, taken back.
 reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000db1');
 select pg_temp.say(public.suggest_shop('Second Test Shop', 'kent', false, array['sharpening', 'while_you_skate']), true, 'B suggests one');
@@ -187,8 +193,15 @@ declare
   w jsonb := public.shops_waiting();
   second text := (select x ->> 'id' from jsonb_array_elements(w) x where x ->> 'name' = 'Second Test Shop');
 begin
-  if (public.report_shop(second) ->> 'done') <> 'declined' then raise exception 'TEST FAILED: a waiting suggestion wasn''t turned down'; end if;
-  perform pg_temp.say(public.confirm_shop(second), false, 'confirming one turned down');
+  if (public.report_shop(second) ->> 'done') <> 'counted' then raise exception 'TEST FAILED: one skater turned a waiting suggestion down alone'; end if;
+  perform set_config('test.second', second, false);
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000dc1');
+do $$
+begin
+  if (public.report_shop(current_setting('test.second')) ->> 'done') <> 'declined' then raise exception 'TEST FAILED: two skaters didn''t turn a waiting suggestion down'; end if;
+  perform pg_temp.say(public.confirm_shop(current_setting('test.second')), false, 'confirming one turned down');
 end;
 $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000db1');
@@ -204,6 +217,36 @@ begin
   perform pg_temp.say(public.suggest_shop('Shop Seven', 'kent', true, array['sharpening']), false, 'the sixth today');
 end;
 $$;
+
+-- A suggestion nobody answered in 60 days drops off, and its name can be suggested again.
+reset role;
+insert into public.shop_suggestions (name, rink_id, at_rink, services, by_user, created_at)
+  values ('Old Waiting Shop', 'kent', true, array['sharpening'], '00000000-0000-0000-0000-000000000db1', now() - interval '61 days');
+select pg_temp.act_as('00000000-0000-0000-0000-000000000da1');
+select pg_temp.say(public.suggest_shop('Old Waiting Shop', 'kent', true, array['sharpening']), true, 'a name held only by an old suggestion');
+reset role;
+do $$
+begin
+  if (select count(*) from public.shop_suggestions where name = 'Old Waiting Shop' and status = 'declined') <> 1 then
+    raise exception 'TEST FAILED: a 61-day-old suggestion was still waiting';
+  end if;
+end;
+$$;
+
+-- The off switch: nothing suggested shows, no report hides anything, and nothing new can be suggested.
+update public.kill_switches set enabled = false where name = 'shop_suggestions';
+set role anon;
+do $$
+begin
+  if public.shops_live() <> '{"shops": [], "hidden": []}'::jsonb then raise exception 'TEST FAILED: suggested shops showed with the switch off'; end if;
+end;
+$$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000da1');
+select pg_temp.say(public.suggest_shop('Switch Off Shop', 'kent', true, array['sharpening']), false, 'suggesting with the switch off');
+select pg_temp.say(public.report_shop('l-kent-pro-shop'), false, 'reporting with the switch off');
+reset role;
+update public.kill_switches set enabled = true where name = 'shop_suggestions';
 
 -- Not before two-step sign-in.
 reset role;

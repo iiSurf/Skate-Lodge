@@ -4150,3 +4150,60 @@ Built on a branch of its own, `skates`, from `redesign`, in seven steps. Each st
 
 From memory, not checked: Safari can clear a website's stored data after about 7 days without use, unless the site is on the Home Screen. A running clock lives only on the phone, so a clock left that long could be lost. Everything else is also in the account.
 
+
+## 2026-12-09: Blade time, New ice session, My skates, the alert and skate shops, built
+
+**Planned:** the seven steps above, on the branch `skates`.
+
+**What changed:**
+- **Pictures:** the two blades from the drawings, cut for the app, with the fill clipped along the blade's slanted edge.
+- **Counting:** blade time is worked out from the practice log (the cut-off is the last sharpening), on the phone and, for the lock-screen alert, again in the database from the account's own rows.
+- **New ice session (Home):** tap it going on the ice; End session shows the time with − and +, and Save adds it to your blades. Log today then carries on with that same session, so its minutes count once. Cancel saves nothing. Past 4 hours or overnight it offers the booked minutes instead.
+- **Home:** draft 12's blade card on top, turning coral at the limit, then New ice session, your next ice and the counts; the village, the note and the doors stay below.
+- **My skates:** set-up with the two blade pictures, each pair with its bar, I got them sharpened, every sharpening and the average, another pair, the limit, and Boots I've worn with the shelf.
+- **The alert:** "Your blades are full" once on Home and after saving, with Remind me later (3 more hours). With alerts on, one lock-screen alert per sharpening: "Time to sharpen your blades" and the hours, nothing else.
+- **Skate shops:** the page, sorted by your rinks, with Suggest a shop and This is wrong.
+- **In the account:** `0029_skates.sql` (your skates), `0030_sharpen_push.sql` (the lock-screen alert), `0031_shop_suggestions.sql` (suggestions), with SQL tests for each in CI.
+
+**The shop list (4 shops):** each read from the business's own site on 2026-12-09, after its terms, never from Skates US or any other list. Only what the site says it does for figure skates is listed.
+- **Kent Valley pro shop**, at Kent Valley Ice Centre: figure skate sharpening (its heat moulding is for hockey skates, so it's left out). No terms page.
+- **Kraken Iceplex sharpening**, at Kraken Community Iceplex: the rink says it sharpens figure and hockey skates. Its terms forbid reading the site with "any robot, spider or other automatic device", so the app only links to it. The research helper read four of its pages with a fetcher before it reached the terms, then stopped. Nothing from those pages is kept beyond the facts above.
+- **Breakaway Hockey Company**, at Olympicview Arena: the arena's own home page links its pro shop to Breakaway, which says it sharpens hockey and figure skates. No terms page.
+- **Play It Again Sports Lynnwood**, a shop of its own in Lynnwood: hockey and figure skates sharpened while you wait. Its terms allow linking; its words aren't copied. Its skate baking doesn't say figure boots, so it's left out.
+- **No street addresses are kept**, not even a business's. With no place of its own given, the Lynnwood shop is measured from Lynnwood Ice Center.
+
+**Looked at and left out, for the owner to check:**
+- **Elevate Sporting**, the pro shops at the three Sno-King rinks: its site turned the helper away ("too many requests"), and its terms forbid crawling, so nothing confirms it sharpens figure skates. One look in a browser at its skate-sharpening page would settle three rinks.
+- **Sprinker:** Pierce County's sharpening page refused automated reading.
+- **Lynnwood Ice Center's own pro shop:** its link goes to a site that now lists a shop in Montana.
+- **Nothing found** with its own site for Bremerton, Tacoma Twin Rinks or Everett. Bellevue's rink says it doesn't sharpen personal skates.
+
+**The separate review (2026-12-09), and what was done:** a reviewer that hadn't seen my reasoning read the branch. It found nothing serious.
+- **Fixed, medium:** a report on one of the app's own shops was checked against a rink the page named, so a coach anywhere, or three stamped skaters at any rink, could hide any listed shop. The list is now kept in the database too (`listed_shops`, with a test that it matches the page's list), and a report is checked against the shop's own rink.
+- **Fixed, low to medium:** one skater could turn down every waiting suggestion, with no limit. It now takes two skaters (or a coach), and every answer counts toward the 10 a day.
+- **Fixed, low:**
+  - suggestions left waiting 60 days now drop off instead of filling the rink;
+  - each shop's link now shows its site's name before you tap it, and a link to an address made of numbers is refused;
+  - a shop's name can't hold a street address, hidden characters, characters that flip the text, or a blocked word;
+  - shop suggestions have an off switch (`shop_suggestions`).
+- **Fixed, notes:** an index so the alert's count stays quick on a big save, and a warning in the database's log (the error's code only) if the alert check ever fails, instead of failing silently.
+- **Accepted:** the tap that starts New ice session stays on the phone, but like every session a timed one keeps when it was saved, so the save time less the minutes is near when it started, at the rink it names. Only the skater reads their own sessions (a coach sees days and totals), so it stays; the comments that said otherwise are corrected.
+- **Checked and fine** (the reviewer's words, shortened): no other account can read or change a skater's skates, sessions or alerts or ring their phone; the lock screen shows only the fixed words and hours; nothing typed is put into the page as HTML; nobody can see who suggested or confirmed a shop.
+
+**What could a stranger do with this?** The answer in the plan stands, with one correction from the review: the start time of a session is not sent, but the save time less the minutes is close to it, and only the skater can read that.
+
+**Verified:**
+- `npm test`: 557 pass, 8 skipped (they need the testing project's settings), 0 fail.
+- **In the browser at iPhone size (375×812):** Home empty, filling and full; New ice session, End session with − and +, Save, with no double count; Log today's timed note, and a re-save replacing the session; the alert; My skates set-up, sharpening, the shelf, new boots, another pair and the limit; the shops page.
+- **In the Simulator (iPhone 18 Pro Max):**
+  - set-up at 18 h showing Getting dull;
+  - New ice session, End session with + to 10 m, and Save, taking the count from 18 h 00 m to 18 h 10 m;
+  - the sharpening sheet;
+  - the shop list sorted from Kent.
+  - It found one fix: a sheet's heading showed a focus ring as it opened. It no longer does.
+
+**Not checked:**
+- **The SQL tests and the ready check** for 0029 to 0031 run only in CI, which needs the branch pushed. None of the three changes has been run in the testing or the real project.
+- **The lock-screen alert** on a real phone.
+- **Picture size** on a phone's data plan.
+- **A known gap:** editing a timed session after a sharpening saves it again with a new save time, so it can count on the fresh blades.
