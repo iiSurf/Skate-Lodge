@@ -4267,3 +4267,21 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 - **Every table** has its rules switched on.
 
 **Not reachable from outside:** the triggers, indexes, row rules, the four listed shops and the off switch. The readiness check (all true in both) covers the alert trigger, the listed shops and the switch. The rest is covered because each file runs in order and stops at its first error, and each file's last lines took effect.
+
+## 2026-12-09: The skates branch on the simulated iPhone, against the testing project
+
+**Asked:** the owner: "check in simulator phone if it worked before merging".
+
+**How:** the app from this computer with the testing project's settings (the `skate-lodge-testing` launch), opened in Safari on the iPhone 18 Pro Max simulator. Safari there was still signed in as the made-up test account sim_ana (18 and over, two-step on), so nothing was typed to sign in.
+
+**Worked:**
+- **Home:** the blade card read 18 h 10 m, "Getting dull". New ice session started the clock ("On the ice since 10:02 pm"). End session, + three times to 15 m, then Save showed "Saved: 15 m on the ice, added to your blades", and the card went to 18 h 25 m.
+- **My skates:** the blade, the sharpenings list, and Boots I've worn with the boots card.
+- **In the account:** the You page said "Last synced Dec 9 at 10:02 PM", the minute of the save. Sync now went through "Saving your choices to your account…" to "Synced: 0 saved to your account, 0 brought down": the session and the skates record were already there. The sync stops with an error if a table or column is missing, so the skates table, a session's pair and its "timed" mark all took the writes.
+- **Skate shops:** sorted by sim_ana's rink (Kent). Suggest a shop with the made-up name "Test Edge Sharpening" came back with the database's own refusal: "Check in at this rink first…". sim_ana doesn't pass the stamp rule at Kent, so the signed-in call reached `suggest_shop` and its rule ran. The refusal comes before anything is written, so nothing was saved.
+- The page's calls use the same names the database has: `p_id`, `p_name`, `p_rink`, `p_at_rink`, `p_services`, `p_site`.
+
+**Not checked:**
+- the full-blade alert on the lock screen: this simulator can't make a push subscription (2026-12-05);
+- a suggestion going live with a second skater: covered by `shops.sql` in CI;
+- reading what's in sim_ana's account directly: the secret key has no rights on skaters' tables, on purpose (0026).
