@@ -4019,3 +4019,23 @@ And the pages behind them: A, set up your skates (boots, blades, hours and minut
 **Not checked:** the hollow sizes in the drawing (1/2″ and 5/8″) are common ones, from memory. The drawing was rendered in headless Chrome on the Mac, not on the iPhone. Every name, brand, shop, distance and number in it is made up.
 
 **Not built:** waits for the owner's pick, and two open questions in `ROADMAP.md`: what New ice session on Home does (open tonight's log, or start a clock), and whether there is one pair of skates at a time or several.
+
+## 2026-12-09: Two real blades, drafts 11 to 20
+
+**The owner:** "lets keep designing with 10 new digital drafts. ... Please make the blade realistic in both shape and by visuals, if needed include ambient occlusion, normal maps, really make the blade beautiful to view." Then, part way through, sent the two blades to copy: the regular one (johnwilsonskates.com/gold-seal) and the Revolution (johnwilsonskates.com/gold-seal-revolution). "Please have the blade look like these. There is not any copyright for blade shape, only logos and names which we will not include. Let the user select what blade type they see." Recorded under Decided in `ROADMAP.md`.
+
+**How the shapes were taken:** there was no blade picture in `clips/` (its two pictures are a Safari warning and an Instagram screenshot). On each blade's page, the side photo was opened in the browser, straightened and scaled to a size 9 blade, and a measuring grid drawn over it; the points of each outline were read off the grid. Nothing was downloaded or saved: the photos were only looked at. Where the two photos disagreed (they were taken at different angles), the plates were set at the same heights on both and the frame blade's parts were placed against them.
+
+**Drawn:** `design/blade-3d.js` builds both blades in 3-D with the app's own copy of three.js, and `design/blade-real.html` draws them into pictures (`design/blade-real-1.jpg` to `-3.jpg`).
+- The classic: one piece of steel, a tail past the heel, a narrow heel neck, a deep runner on an 8 foot rocker with a sharper curve near the toe, one big rounded window under the sole plate, and a cross-cut toe pick.
+- The carbon frame: a slimmer steel runner in a grey frame, with an open heel (a post with a slit, a long strut, and a slot through the steel under them), a long window over the runner, a small rounded triangle at the toe, and rivets.
+- How it looks real: polished steel in a lit room (an environment map), brushed streaks (a normal map), shading where parts meet and a soft falloff toward the bottom edge (an ambient occlusion map), rounded edges, a hollow along the bottom, a satin clear-coated frame, and a soft shadow. Only the steel fills; the frame stays grey.
+- Sheet 1 shows both blades labelled, in the Aurora light, close up at the toe, and filling at 5, 12½, 19½ and 25 hours. Drafts 11 to 20: 11 is picking your blades in setup (classic or carbon frame, with the time on them and the sharpening limit); 12 to 20 are Home in different light and moments (the studio, three quarters, on the ice, a night rink, dulling to satin, the pair, liquid glass, time to sharpen, fresh edges), half with each blade.
+- Gone from the first try this round: our own made-up blade shape and our etched mark, and the gold and black finishes.
+
+**What could a stranger do with this?** Nothing new. These are pictures. Which blade a skater picks is one more of their own skate records, kept like the rest and shared with nobody.
+
+**Not checked:** the sizes are from the photos and from memory, not a spec sheet: about 23 cm for a size 9, an 8 foot rocker (both pages say 8 ft), a runner about 4 mm thick. The frame blade's heights were matched to the classic's because its photo was taken from higher up. Rendered in headless Chrome on the Mac (software graphics), not on an iPhone.
+
+**Not built:** waits for the owner's pick, and the open questions in `ROADMAP.md` (what New ice session on Home does, one pair of skates or several, and which blade kinds to offer).
+

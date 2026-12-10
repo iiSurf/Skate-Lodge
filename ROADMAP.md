@@ -450,6 +450,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A page for your skates, from MySkate's setup (the owner loved its questions, not its look): the boots and the blades you have, the hours and minutes on the blades since they were sharpened, your sharpening limit, and "I got them sharpened". This begins the skate bench (More tools, above).
 - [ ] A history of every pair of boots you've worn, each with the hours and minutes spent in it. There is no limit to set for boots, because nobody keeps track of that; the history is for fun.
 - [ ] The skate shops page (asked for 2026-12-03 and again 2026-12-05, above) is needed for the alert to point to.
+- [ ] The blade drawn on Home looks like a real blade, in shape and in finish (light, shading, brushed steel). Two kinds, after the two blades the owner linked as the reference: a one-piece steel blade (the owner's link: johnwilsonskates.com/gold-seal) and a steel runner held in a carbon frame (johnwilsonskates.com/gold-seal-revolution). The skater picks which one they see. No blade maker's names or logos anywhere on it ("There is not any copyright for blade shape, only logos and names which we will not include"). Round two of drafts: `design/blade-real.html` (pictures `design/blade-real-1.jpg` to `-3.jpg`).
 
 ## Suggested (waiting for a yes or no)
 
@@ -644,6 +645,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Blade time (2026-12-09), for the owner's pick of a drawing:
   - What does the New ice session button on Home do: open tonight's log in Practice (what Log today does now), or start a clock when you step on the ice and stop it when you step off, so the minutes are exact?
   - One pair of skates counted at a time, or several (a spare pair, or a dance pair), each with its own blades?
+  - The blade kinds to offer: only the two the owner linked (classic steel and carbon frame), or more shapes later for other blades skaters use?
 
 - From the bug hunt (2026-12-04), each to settle before the part it touches changes again:
   - Coach homework never reaches the skater's plan for tonight; it shows on Practice under "From your coach". Should a coach's homework also add itself to the plan? The coach's page now says where it shows instead of "Added to their plan".
