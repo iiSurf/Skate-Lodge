@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blade pictures for the app</title>
+<!-- Not a drawing: app/tools/blades.mjs opens this page in Chrome to turn the two 3-D blades (blade-3d.js) into the
+     finished pictures the app shows (app/public/img/blades/), and to work out where the fill's edge falls at each percent.
+     The app never loads 3-D. Draft 12 ("The studio", the owner's pick, 2026-12-09) for Home, draft 11 for picking a blade,
+     and draft 19 for time to sharpen. -->
+</head>
+<body>
+<script type="module">
+  const { renderBlade, ybot } = await import("./blade-3d.js");
+  // Home's blade (draft 12): 1080 by 336, the high view in the studio light.
+  const HOME = { w: 1080, h: 336, view: "high", env: "studio", margin: 0.94 };
+  // The edge of the runner the fill covers, as the shader has it (blade-3d.js, topAt), on the near face of the steel.
+  // For the carbon frame, the top of the steel you can see below the frame (blade-3d.js, frameSteel), so the bright line
+  // at the fill's edge stops at the steel and doesn't cross the frame.
+  const frameTop = (x) => (x < 146 ? 15.6 : x < 227.4 ? 15.4 + ((x - 146) / 81.4) * 5.2 : 20.6 + Math.min(1, (x - 227.4) / 30) * 2.4);
+  const topAt = (kind, x) => (kind === "classic" ? Math.min(28.5, Math.max(21.6, 21.6 + (x - 250) * 0.9)) : frameTop(x));
+  const fillX = (pct) => 3 + (pct / 100) * 268;
+  const webp = (url) => new Promise((done) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      c.getContext("2d").drawImage(img, 0, 0);
+      done(c.toDataURL("image/webp", 0.9));
+    };
+    img.src = url;
+  });
+  const files = {}, edges = {};
+  for (const type of ["classic", "frame"]) {
+    const points = {};
+    for (let p = 0; p <= 100; p++) {
+      const x = fillX(p);
+      points[`b${p}`] = [x, Math.max(0, ybot(Math.min(x, 247))), 2.4];
+      points[`t${p}`] = [x, topAt(type, x), 2.4];
+    }
+    // The bare blade with its shadow, and where each percent's edge falls on it.
+    const bare = renderBlade({ ...HOME, type, pct: 0, points });
+    files[`${type}-bare.webp`] = await webp(bare.url);
+    const r4 = (v) => Math.round(v * 10000) / 10000;
+    edges[type] = Array.from({ length: 101 }, (_, p) => [...bare.at[`t${p}`], ...bare.at[`b${p}`]].map(r4));
+    // The same blade filled all the way (teal, then gold, then coral along it), with no floor, so it can sit over the bare
+    // one and be shown only up to the edge.
+    files[`${type}-full.webp`] = await webp(renderBlade({ ...HOME, type, pct: 100, tint: 0.9, ground: "none" }));
+    // Time to sharpen (draft 19): coral, a little dull, with a warm glow on the edge, in the ember light.
+    files[`${type}-due.webp`] = await webp(renderBlade({
+      ...HOME, type, env: "ember", pct: 100, tint: 0.7, dull: 0.3, solid: "#d8604f", glow: 0.35, glowLo: -1, glowHi: 1.5,
+      bloom: [[4, 0.7], [14, 0.5]],
+    }));
+    // Picking your blade (draft 11): side on, smaller.
+    files[`${type}-side.webp`] = await webp(renderBlade({ w: 600, h: 200, view: "side", type, env: "studio", pct: 0, margin: 0.97, dir: [0, 0.16, 1] }));
+  }
+  window.OUT = { files, edges };
+  document.title = "done";
+</script>
+</body>
+</html>

@@ -19,7 +19,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "5b27bec2f770";
+const VERSION = "6688ccac8f35";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -47,6 +47,14 @@ const FILES = [
   "/icon-512.png",
   "/icon-maskable-512.png",
   "/icon.svg",
+  "/img/blades/classic-bare.webp",
+  "/img/blades/classic-due.webp",
+  "/img/blades/classic-full.webp",
+  "/img/blades/classic-side.webp",
+  "/img/blades/frame-bare.webp",
+  "/img/blades/frame-due.webp",
+  "/img/blades/frame-full.webp",
+  "/img/blades/frame-side.webp",
   "/img/journal-doodles.svg",
   "/",
   "/js/account.js",
@@ -118,6 +126,7 @@ const FILES = [
   "/js/safety/menu.js",
   "/js/schedule.js",
   "/js/shared.js",
+  "/js/skates/edges.js",
   "/js/skill.js",
   "/js/skill/cards-free.js",
   "/js/skill/cards-more.js",
