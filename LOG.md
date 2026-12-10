@@ -4239,3 +4239,31 @@ From memory, not checked: Safari can clear a website's stored data after about 7
 - The live shop list answers with no suggestions and nothing hidden.
 
 **Left:** merging `skates` into `main`, which puts it live, on the owner's word.
+
+## 2026-12-09: Everything from 0029 to 0031 checked in both projects
+
+**Asked:** the owner: "test first if everything is there to see if i did that correctly".
+
+**How:** from this computer, against the testing and the real project, without changing anything:
+- visitor requests (the publishable key) that are refused or read-only, with functions called through GET, which runs read-only;
+- one read-only call with the secret key, `tables_without_rules`.
+
+The checks first proved they can tell "missing" from "refused": a made-up table, column and function each answered "not found" or "does not exist".
+
+**Result, the same in both projects (all ok):**
+- **0029:**
+  - `skates` is there and refused to visitors;
+  - practice sessions have `skates_id` and `timed` (the file's last lines);
+  - all 9 shape functions are there.
+- **0030:**
+  - `sharpen_alerts` is there and refused;
+  - `blade_cut`, `blade_minutes` and `sharpen_check` are there and refused;
+  - `push_due_sharpen` is there and refused to visitors (the file's last lines).
+- **0031:**
+  - `listed_shops`, `shop_suggestions` and `shop_reports` are there and refused;
+  - `shops_on`, `shops_waiting`, `suggest_shop`, `confirm_shop` and `report_shop` are there and refused;
+  - `report_shop` no longer takes a rink from the caller (the review's fix);
+  - anyone can read the live shop list (the file's last lines).
+- **Every table** has its rules switched on.
+
+**Not reachable from outside:** the triggers, indexes, row rules, the four listed shops and the off switch. The readiness check (all true in both) covers the alert trigger, the listed shops and the switch. The rest is covered because each file runs in order and stops at its first error, and each file's last lines took effect.
