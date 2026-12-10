@@ -4045,3 +4045,108 @@ And the pages behind them: A, set up your skates (boots, blades, hours and minut
 
 **Not built yet:** the open questions in `ROADMAP.md` come first (what New ice session does, one pair of skates or several, which blade kinds to offer).
 
+## 2026-12-09: The owner's three answers, and the plan for blade time, skates and shops
+
+**The owner:**
+- New ice session: "We should have it so the ice blade time is recorded and added at the end of each ice session. With the option to subtract or add minutes at the end of the ice session so the count is accurate. THis way the skater does not need to worry about inputting their time themselves."
+- Several pairs of skates, each with its own blades.
+- Only the two blade kinds, classic and carbon frame.
+
+All three are recorded under Decided in `ROADMAP.md`, and the open questions are marked answered.
+
+### The plan (waiting for the owner's yes)
+
+Built on a branch of its own, `skates`, from `redesign`, in seven steps. Each step ends tested and committed. Nothing is merged to `main` without the owner's OK.
+
+1. **The blade pictures.** A tool in `app/tools/` draws each blade with `design/blade-3d.js` in Chrome on the Mac and saves finished pictures in `app/public/img/blades/`. Each kind gets three: the bare blade, the same blade filled all the way (teal, then gold, then coral along its length), and the "time to sharpen" blade from draft 19. The tool also saves where the fill's edge falls at each percent. The page shows the filled picture only up to that edge, slanted to match the view, so the fill looks the same as in the drawing. The phone never loads 3-D for this.
+2. **Your skates, on the phone and in the account.**
+   - A pair has:
+     - the blade kind (classic or carbon frame) and the sharpening limit (20, 25, 30 or 35 hours, or another number from 10 to 60);
+     - when the blades were last sharpened, and the time already on them then;
+     - the time already in the boots;
+     - names for the boots and the blades, both optional. Only the skater sees them.
+   - One pair is marked as the one you skate in.
+   - A sharpening keeps:
+     - the date, and the time on the blades then;
+     - the shop, optional and typed, seen only by you;
+     - the hollow, optional, picked from a list.
+   - Retired boots stay on a shelf with their dates, their time and a colour picked from a few.
+   - **Time is counted from the practice log, not kept as a running number.** Blade time is the time on the blades at set-up or at the last sharpening, plus every session on that pair since. So editing or deleting a session corrects the count, and two phones can't count the same session twice. Each practice session gets one new field: which pair it was skated in.
+   - In the account: a new database change (0029) adds tables for pairs and sharpenings, and the pair field on practice sessions.
+     - Every field has a shape and a length the database checks.
+     - Only the account's owner can read or write its rows. Coaches, friends and clubs can't.
+     - Each account has a limit on rows.
+     - It syncs the way programs do: the later change wins whole.
+     - `ready.sql` gets a row for it, and sign-out and "clear this phone" forget the new key.
+3. **New ice session (the owner's answer).**
+   - **Starting:** tap the big button on Home as you go on the ice. The app notes the time, and Home shows "On the ice since 7:15 pm" with End session. The phone goes in your bag and does nothing while you skate. The time is worked out from when you tapped, so a locked phone or a closed app doesn't matter.
+   - **Ending:** End session shows the time counted, with − and + to take away or add minutes, and the pair you skate in already picked. Save adds today's session with those minutes, and the blade fills.
+   - **Adding what you practiced:** that button opens Log today on the same session, so its minutes are never counted twice. Log today still works for a session you didn't time.
+   - **Forgot to end it:** past 4 hours, End session says so and starts from tonight's booked minutes instead; you can still change them. A clock left on past midnight asks about it the next time the app opens.
+   - **Started by mistake:** Cancel saves nothing.
+   - **The rink:** if one of your picked sessions is on at that time, the session takes its rink.
+4. **Home: the blade card (draft 12).**
+   - **The card:**
+     - Blade time;
+     - the chip: Sharp, then Getting dull from 70%, then Time to sharpen at the limit;
+     - the hours and minutes, with "of 25 h · 13 h 28 m left";
+     - the blade picture filling, with the bright line where the fill ends.
+   - **What comes under it:** New ice session, your next ice and the counts, as drawn.
+   - **What stays:** the village, today's note and the Log today and Jump Lab doors, under the counts, so nothing on Home disappears.
+   - **Tapping it:** the card opens My skates. Before set-up, it shows the bare blade and "Set up your skates".
+   - **At the limit:** draft 19's look: the coral blade, Find a skate shop and I got them sharpened.
+   - **Reduce Motion:** the fill appears at once instead of sliding.
+   - **Without an account:** it works the same, kept on the phone.
+5. **Set up, My skates and boots (draft 11, and pages A, B and C from the first round).**
+   - **Set up your skates:**
+     - the two blade pictures to pick from;
+     - the time on the blades now;
+     - Sharpen every;
+     - the boot and blade names;
+     - the time in the boots so far ("a guess is fine").
+   - **My skates:**
+     - each pair with its bar;
+     - I got them sharpened;
+     - every sharpening, with the average;
+     - changing the limit, adding a pair, and choosing the pair you skate in.
+   - **Boots I've worn:** the shelf, with every pair's hours and minutes and the total. New boots start at 0, and the old pair moves down the shelf.
+   - **Getting there:** from the blade card, and from All.
+6. **The alert (page D).**
+   - **On Home:** when a save fills the blade, "Your blades are full" shows once, on Home and after saving, with:
+     - Find a skate shop;
+     - I got them sharpened;
+     - Remind me later, which asks again after 3 more hours on the ice.
+   - **On the lock screen:** with alerts on and an account, also one lock-screen alert per sharpening. It says only "Time to sharpen your blades" and the hours.
+   - **How the server knows:** it works out the hours from the account's own rows, never from what the page says.
+7. **Skate shops (page E).**
+   - **What's listed:** shops and skate techs near the rinks you skate at, sorted by those rinks, never by the phone's location.
+   - **Where the list comes from:** entered by hand, one at a time, from what each shop says about itself on its own site, after reading that site's terms of use. Never copied from a list such as Skates US's.
+   - **What each shop shows:** what it does (sharpening, fitting, heat moulding, blade mounting, while you skate), where it is, and a link to its own site. "You sharpened here last" comes from your own sharpenings, on the phone.
+   - **Suggest a shop:** choices and short fields the server checks. A suggestion goes live once someone else confirms it, like rink guides.
+
+**Tests:**
+- **Counting:** blade time from the log, the sharpening cut-off, two phones, an edited or deleted session.
+- **The clock:** forgotten, over midnight, cancelled, and the 0 to 600 minute limits.
+- **The fill edge**, and cleaning what's stored.
+- **Access tests** for the new tables: another account can't read or write them, and bad shapes are refused.
+- **Screens:** the screens at iPhone size in the browser and in the Simulator.
+
+**What could a stranger do with this?**
+- **Skates, sharpenings and boots:** the skater's own records, like the practice log. The database refuses any other account's reads and writes, and refuses bad shapes. Typed names (boots, blades, shop) are seen only by their owner.
+- **The clock:** only this phone knows when you tapped. The start time is never sent anywhere: the saved session keeps only its date and minutes, as sessions do now. When someone is at a rink is the part most open to misuse (the rink map's rules), so it stays on the phone.
+- **The lock-screen alert:** it says nothing about where or when, and goes only to the account's own phones.
+- **Shop suggestions:** the only part other people see. They are built from choices and checked fields, shown only after someone else confirms them, and each has a report button.
+  - **No home addresses, ever.** Some skate techs work from home, so a tech without a shop of their own is listed only by the rink where they take skates, never by an address.
+- **XP:** a timed session earns the same as a logged one, and minutes stay capped at 600 a session. Leaving a clock running earns nothing extra.
+
+**Separate review before it's called done:**
+- the new tables;
+- the lock-screen alert;
+- shop suggestions.
+
+**Not checked yet:**
+- the size of the pictures on a phone;
+- how many shops near the owner's rinks have their own sites with terms that allow this.
+
+From memory, not checked: Safari can clear a website's stored data after about 7 days without use, unless the site is on the Home Screen. A running clock lives only on the phone, so a clock left that long could be lost. Everything else is also in the account.
+

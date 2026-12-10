@@ -447,13 +447,16 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 - [ ] Blade time on Home. A picture of a blade that is also the progress bar: it fills like a loading bar as the skater logs time on the ice, with the hours and minutes since the last sharpening beside it. It fills up to the skater's own limit (most skaters sharpen every 20 to 35 hours, and the skater sets theirs). When it's full, the app says it's time to get the blades sharpened and points to the skate shops page. The look: draft 12, "The studio", picked by the owner on 2026-12-09 (`design/blade-real.html`, picture `design/blade-real-2.jpg`): a white studio card with Blade time, a Sharp / Getting dull / Time to sharpen chip, the hours and minutes and what's left, and the real blade under it with the runner filling in colour and a bright line where it ends; then the New ice session button, the next ice and the counts. It draws whichever blade the skater picked (draft 11), and turns into draft 19's look at the limit. The first round of drafts is `design/blade-time.html`.
 - [ ] A new ice session can be started from Home: a big button there.
+  - What it does (the owner, 2026-12-09): the time is counted for you. Tap New ice session when you go on the ice; at the end, the session's time is recorded and added to your blades (and your boots). Before it's saved you can add or take away minutes, so the count is right. "This way the skater does not need to worry about inputting their time themselves." The phone stays off the ice in between, as always: the clock runs from the time you tapped, not from anything the phone does while you skate.
 - [ ] A page for your skates, from MySkate's setup (the owner loved its questions, not its look): the boots and the blades you have, the hours and minutes on the blades since they were sharpened, your sharpening limit, and "I got them sharpened". This begins the skate bench (More tools, above).
+- [ ] Several pairs of skates (the owner, 2026-12-09), for a spare or a dance pair. Each pair has its own blades, its own hours and its own sharpening limit, and one is marked as the pair you skate in, so a session is added to that pair without an extra tap.
 - [ ] A history of every pair of boots you've worn, each with the hours and minutes spent in it. There is no limit to set for boots, because nobody keeps track of that; the history is for fun.
 - [ ] The skate shops page (asked for 2026-12-03 and again 2026-12-05, above) is needed for the alert to point to.
-- [ ] The blade drawn on Home looks like a real blade, in shape and in finish (light, shading, brushed steel). Two kinds, after the two blades the owner linked as the reference: a one-piece steel blade (the owner's link: johnwilsonskates.com/gold-seal) and a steel runner held in a carbon frame (johnwilsonskates.com/gold-seal-revolution). The skater picks which one they see. No blade maker's names or logos anywhere on it ("There is not any copyright for blade shape, only logos and names which we will not include"). Round two of drafts: `design/blade-real.html` (pictures `design/blade-real-1.jpg` to `-3.jpg`).
+- [ ] The blade drawn on Home looks like a real blade, in shape and in finish (light, shading, brushed steel). Two kinds, after the two blades the owner linked as the reference: a one-piece steel blade (the owner's link: johnwilsonskates.com/gold-seal) and a steel runner held in a carbon frame (johnwilsonskates.com/gold-seal-revolution). The skater picks which one they see, and these two are the only kinds offered (the owner, 2026-12-09): a skater with another blade picks whichever looks closest. No blade maker's names or logos anywhere on it ("There is not any copyright for blade shape, only logos and names which we will not include"). Round two of drafts: `design/blade-real.html` (pictures `design/blade-real-1.jpg` to `-3.jpg`).
 
 ## Suggested (waiting for a yes or no)
 
+- The build plan for blade time, your skates, New ice session, the alert and skate shops (the agent, 2026-12-09): seven steps, in `LOG.md` under 2026-12-09. Its own choices: time counted from the practice log rather than kept as a running number, a clock past 4 hours starting from the booked minutes, the start time never sent anywhere, no home addresses for skate techs, and the village and doors kept on Home under the blade card.
 - A "Join this club?" step before a club invite link joins (the separate review, 2026-12-04; the question is under Open questions, "From the bug hunt").
 
 ### Foundations
@@ -642,10 +645,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 ## Open questions
 
 
-- Blade time (2026-12-09), for the owner's pick of a drawing:
-  - What does the New ice session button on Home do: open tonight's log in Practice (what Log today does now), or start a clock when you step on the ice and stop it when you step off, so the minutes are exact?
-  - One pair of skates counted at a time, or several (a spare pair, or a dance pair), each with its own blades?
-  - The blade kinds to offer: only the two the owner linked (classic steel and carbon frame), or more shapes later for other blades skaters use?
+- Answered 2026-12-09 (see Decided, Asked for on 2026-12-09): blade time. New ice session counts the time for you and adds it at the end, with minutes to add or take away before saving; several pairs of skates, each with its own blades; and only the two blade kinds, classic and carbon frame.
 
 - From the bug hunt (2026-12-04), each to settle before the part it touches changes again:
   - Coach homework never reaches the skater's plan for tonight; it shows on Practice under "From your coach". Should a coach's homework also add itself to the plan? The coach's page now says where it shows instead of "Added to their plan".
