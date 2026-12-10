@@ -4285,3 +4285,23 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 - the full-blade alert on the lock screen: this simulator can't make a push subscription (2026-12-05);
 - a suggestion going live with a second skater: covered by `shops.sql` in CI;
 - reading what's in sim_ana's account directly: the secret key has no rights on skaters' tables, on purpose (0026).
+
+## 2026-12-09: Blade time, New ice session, My skates, the alert and skate shops are live
+
+**The owner said:** "Yes, merge it".
+
+**Done:**
+- All 557 tests passed here, and the phone's file list was current.
+- `main` moved straight forward to `skates` (4bcb126), the way earlier phases were merged, with no merge commit, and was pushed.
+
+**Checked:**
+- **CI** on `main` (run 48484668393) and on `skates` (48484665492): passed. Vercel reported success.
+- **The live site** serves the same version as the branch (`sw.js` 94bc9af0733e). `/`, `/home`, `/skates`, `/shops` and the new scripts answer 200.
+- **On the simulated iPhone, signed out, at https://skate-lodge.vercel.app:**
+  - The first open showed the phone's saved old Home. The second showed the new one: the blade card with "Set up your skates", and New ice session. That is how updates have always reached phones.
+  - `/shops` lists the four shops with their hosts and says "Choose your rinks in Ice and these are sorted by them."
+
+**Not checked yet:**
+- the full-blade alert on a real iPhone's lock screen;
+- how big the blade pictures are to download on a phone's data plan;
+- the known gap where editing a timed session after a sharpening can count it on the fresh blades.
