@@ -141,6 +141,13 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) where not public.program_path_ok('[[1,2]]') and public.program_path_ok('[[1,2],[3,4]]')
       and has_table_privilege('authenticated', 'public.programs', 'select, insert, update, delete')
       and not has_table_privilege('anon', 'public.programs', 'select')
-      and not has_table_privilege('anon', 'public.ice_picks', 'select')$q$) = 1)
+      and not has_table_privilege('anon', 'public.ice_picks', 'select')$q$) = 1),
+  (30, 'A skater''s skates (pairs, boots, sharpenings) are kept in the account, and sessions keep their pair (0029)',
+    to_regclass('public.skates') is not null
+    and pg_temp.n($q$select count(*) from information_schema.columns
+      where table_schema = 'public' and table_name = 'practice_sessions' and column_name in ('skates_id', 'timed')$q$) = 2
+    and pg_temp.n($q$select count(*) where not public.skates_pairs_ok('[{}]') and public.skates_pairs_ok('[]')
+      and has_table_privilege('authenticated', 'public.skates', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

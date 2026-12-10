@@ -8,14 +8,16 @@
      (the owner, 2026-12-06). A program deleted here waits as a deletion (waiting.js) and is deleted from the account
      first; one deleted on another phone (gone from the account, saved there before, and not changed here since) is
      removed here too. The music's shape stays on the phone, like the music (the owner, 2026-12-06).
-   - Starred calendar sessions, Choose my ice, each skill page's ticked drills and the settings (colour theme, My ice or
-     All ice): one small record each, the later one wins whole, by the times in stamps.js.
+   - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
+     All ice) and your skates (pairs, boots and sharpenings, 0029): one small record each, the later one wins whole, by
+     the times in stamps.js.
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
 import * as P from "../program/plan.js";
 import { readStamps, stamp, claimStamps } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
+import { SKATES_KEY, cleanSkates } from "../skates/model.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
 export const PICKS_KEY = "skatelodge.picks.v1";
@@ -130,6 +132,18 @@ export const cleanSettings = (o) => ({
   iceView: o?.iceView === "all" || o?.iceView === "mine" ? o.iceView : null,
 });
 
+/* Two copies of your skates with neither known to be the later one (a phone used before it knew the account): every
+   pair, pair of boots and sharpening from both, the phone's own where both have one, so nothing is lost. */
+export function mergeSkates(mine, theirs) {
+  const byId = (a, b) => [...new Map([...b, ...a].map((x) => [x.id, x])).values()];
+  return cleanSkates({
+    schema: 1, current: mine.current || theirs.current,
+    pairs: byId(mine.pairs, theirs.pairs), boots: byId(mine.boots, theirs.boots), sharpenings: byId(mine.sharpenings, theirs.sharpenings),
+  });
+}
+export const skatesRow = (v) => ({ current_pair: v.current, pairs: v.pairs, boots: v.boots, sharpenings: v.sharpenings });
+export const skatesFromRow = (r) => cleanSkates({ schema: 1, current: r.current_pair, pairs: r.pairs, boots: r.boots, sharpenings: r.sharpenings });
+
 /* ---------- reading and writing the phone ---------- */
 
 function readJSON(storage, key, fallback) {
@@ -180,6 +194,13 @@ function docs(storage, today) {
       (v) => Boolean(v.look || v.iceView),
       /* Settings can't be put together: the account's wins where it has one. */
       (mine, theirs) => ({ look: theirs.look || mine.look, iceView: theirs.iceView || mine.iceView })),
+    one("skates", "skates",
+      () => cleanSkates(readJSON(storage, SKATES_KEY, null)),
+      skatesRow,
+      skatesFromRow,
+      (v) => put(storage, SKATES_KEY, v),
+      (v) => Boolean(v.pairs.length || v.boots.length || v.sharpenings.length),
+      mergeSkates),
   ];
 }
 

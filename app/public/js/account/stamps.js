@@ -1,5 +1,5 @@
 /* When each small record on this phone was last changed here: the starred calendar sessions ("picks"), Choose my ice
-   ("myice"), each skill page's ticked drills ("drills:<skill id>") and the settings ("settings"). The sync compares this
+   ("myice"), each skill page's ticked drills ("drills:<skill id>"), the settings ("settings") and your skates ("skates"). The sync compares this
    time with the account's copy: the later one wins whole (account/records.js). Only names and times, never the record.
 
    The times belong to the account this phone last synced them with (user). For any other account they mean nothing:
@@ -8,7 +8,7 @@
    this phone" removes it (account/clear.js). */
 
 export const STAMPS_KEY = "skatelodge.stamps.v1";
-const NAME = /^(picks|myice|settings|drills:[a-z0-9.-]{1,120})$/;
+const NAME = /^(picks|myice|settings|skates|drills:[a-z0-9.-]{1,120})$/;
 const MAX = 600;
 
 function read(storage) {

@@ -97,6 +97,8 @@ test("a stranger can't read or write a skater's programs, picks, drills or setti
     ["my_ice_choices", { choices: [], updated_at: "2026-12-06T00:00:00Z" }],
     ["skill_drills", { skill_id: "free-skate-1.toe-loop", done: [], updated_at: "2026-12-06T00:00:00Z" }],
     ["phone_settings", { look: "cabin", updated_at: "2026-12-06T00:00:00Z" }],
+    /* Your skates (0029), tried against other skaters in supabase/tests/skates.sql. */
+    ["skates", { pairs: [], updated_at: "2026-12-09T00:00:00Z" }],
   ];
   for (const [table, row] of tries) {
     const read = await rest(`/${table}?select=*`, ANON);

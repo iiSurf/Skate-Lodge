@@ -330,3 +330,37 @@ test("the pages note each change and bring down the account's when opened", () =
   /* The last rink picked stays on the phone (the owner, 2026-12-06). */
   assert.ok(!src("account/records.js").includes("lastRink"));
 });
+
+/* Your skates (0029, the owner, 2026-12-09): kept in the account like the settings, the later change winning whole. */
+test("your skates go to the account, come back on a new phone, and two phones' first copies are put together", async () => {
+  const S = await import("../public/js/skates/model.js");
+  const sb = account();
+  const a = new Store();
+  let mine = S.addPair(S.emptySkates(), { id: "p1", bootId: "b1", kind: "frame", blades: "Mine", bladeMin: 390, limitHours: 30, boots: "Boots" }, Date.parse("2026-12-06T12:00:00Z"));
+  mine = S.sharpen(mine, "p1", { id: "s1", min: 1700, shop: "A shop", hollow: "5/8" }, Date.parse("2026-12-06T13:00:00Z"));
+  a.setItem(S.SKATES_KEY, JSON.stringify(mine));
+  stamp("skates", "2026-12-06T13:00:00.000Z", a);
+  await sync(sb, a, { firstTime: true });
+  const row = sb.tables.skates[0];
+  assert.deepEqual(Object.keys(row).filter((k) => k !== "user_id").sort(), ["boots", "current_pair", "pairs", "sharpenings", "updated_at"], "only the record, nothing about the phone");
+  assert.equal(row.current_pair, "p1");
+
+  const b = new Store();
+  await sync(sb, b, { firstTime: true });
+  const back = S.cleanSkates(JSON.parse(b.getItem(S.SKATES_KEY)));
+  assert.deepEqual(back, mine, "the same skates on the new phone");
+
+  /* A third phone set up its own pair before it knew the account: both pairs are kept. */
+  const c = new Store();
+  c.setItem(S.SKATES_KEY, JSON.stringify(S.addPair(S.emptySkates(), { id: "p9", bootId: "b9", kind: "classic" }, Date.parse("2026-12-07T12:00:00Z"))));
+  await sync(sb, c, { firstTime: true });
+  const both = S.cleanSkates(JSON.parse(c.getItem(S.SKATES_KEY)));
+  assert.deepEqual(both.pairs.map((p) => p.id).sort(), ["p1", "p9"]);
+  assert.equal(both.sharpenings.length, 1);
+  assert.deepEqual(R.skatesFromRow(sb.tables.skates[0]).pairs.map((p) => p.id).sort(), ["p1", "p9"], "and the account has both");
+});
+
+test("skates from the account are cleaned like the phone's: odd kinds and extra fields don't come down", () => {
+  const s = R.skatesFromRow({ current_pair: "x", pairs: [{ id: "p1", kind: "laser", since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" } }], boots: "junk", sharpenings: null });
+  assert.deepEqual(s, { schema: 1, current: "", pairs: [], boots: [], sharpenings: [] });
+});
