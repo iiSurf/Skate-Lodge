@@ -4039,3 +4039,9 @@ And the pages behind them: A, set up your skates (boots, blades, hours and minut
 
 **Not built:** waits for the owner's pick, and the open questions in `ROADMAP.md` (what New ice session on Home does, one pair of skates or several, and which blade kinds to offer).
 
+## 2026-12-09: The owner picked draft 12 for Home
+
+**The owner:** "Draft 12, the studio." Recorded in `ROADMAP.md` (Blade time on Home, under Decided): the white studio card with the real blade filling under the time, the New ice session button under it, drawing whichever blade the skater picked in setup (draft 11, which the owner asked for), and draft 19's coral look at the limit.
+
+**Not built yet:** the open questions in `ROADMAP.md` come first (what New ice session does, one pair of skates or several, which blade kinds to offer).
+
