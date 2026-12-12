@@ -4742,3 +4742,26 @@ On a branch, `music-room`, in this order:
 
 **Not checked:** how the faces read at a glance on a real phone, and whether 2,000 characters is the right size for a page (my choice, not measured against anything).
 
+
+## 2026-12-12: The program journal approved; the plan
+
+**The owner:** "Approve it". The drawing and everything it adds are recorded under Decided. The coach question stays under Open questions: until it's answered, the journal is the skater's alone.
+
+**The plan,** on a branch (`program-journal`):
+1. **The account:** `0033_program_journal.sql`, a table of journal pages, one row per program per day: the face (0 to 5, 0 for none), each element's mark (good, shaky or not today, for at most 30 elements), the words (up to 2,000 characters, line breaks allowed), the note to next time (up to 120, one line), and the times. A page belongs to one of the skater's own programs (a foreign key on the account and the program), so deleting a program deletes its pages, and deleting the account deletes everything. At most 3,000 pages an account. The same rules as programs: only its own account reads or changes a page, with two-step sign-in passed and the account not paused. Tests in `supabase/tests/journal.sql`, and a row in the readiness check.
+2. **The phone:** pages are kept in the browser's own database (IndexedDB, like the music file), not in the small store the programs use, because a journal grows for years and Safari gives each site about 5 MB of the small store (from memory, not checked). A page is saved as the skater taps and types, so nothing is lost if iPhone closes the tab.
+3. **Sync:** like programs, after them: the later change to a page wins whole. A page deleted here waits (`waiting.js`) and is deleted from the account first; one deleted on another phone is removed here; pages whose program is gone are removed here.
+4. **Screens:** a journal page (`/journal`: how it went, the diary page, saved, one element over time), the planner's Journal tab, the note to next time at the top of the music room and the Rink tab, the line under the music room's question, a link on Practice, and the Journal look.
+5. **Leaving:** "Sign out and clear this phone" removes the pages from the phone, the account download includes them, and the privacy page and footers say what is kept.
+
+**What could a stranger do with this?**
+- Read or change someone's journal: no. Rows are readable and writable only by their own account, under the programs' rules, and no function with extra powers touches them. The SQL tests try as another skater.
+- Hang a page on someone else's program: no. The foreign key includes the account, so a page can only belong to one of the writer's own programs.
+- Fill the database: at most 3,000 pages an account, each a few kilobytes at most.
+- Put markup or a script on a page: everything shown goes through the `html` tag, and pages from the account are cleaned as the page cleans them.
+- Learn where or when someone skated: a page keeps the day, never the time or the rink.
+- On a shared phone: "Sign out and clear this phone" removes the pages, and a page saved for one account is never sent to another.
+
+A page is typed words, the most personal thing the account holds, so the journal gets a separate review before it's called done.
+
+**Found while planning:** the account download (`account.js`) leaves out your skates, sharpening alerts and shop suggestions (0029 to 0031). Not fixed here; to raise with the owner.
