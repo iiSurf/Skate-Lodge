@@ -4695,4 +4695,4 @@ On a branch, `music-room`, in this order:
 - **What:** the `sql` job failed at `supabase/tests/reports.sql` line 127, "the summary was (,,,,,,,,,)". The `test` and `access` jobs passed. No SQL had changed since 51a7b20, which passed.
 - **Why:** `rink_reports()` counts "today" as of 4 hours ago, so a late-evening report never shows while its check-in may still be live. The test dated its reports "yesterday" by the plain clock. CI ran at about 12:15 a.m. Pacific, when "4 hours ago" is still yesterday, so the reports weren't before "today" and nothing showed. It fails whenever the SQL tests run between midnight and 4 a.m. Pacific. The app itself is right.
 - **Fixed in the test only:** "yesterday" is now counted from `rink_reports`' own today.
-- **Not verified:** whether it passes. There's no Postgres on this Mac, so CI checks it on the next push.
+- **Verified:** CI run 48952249212 on 346d31c passed every job (sql, test, access). The SQL job started at 12:26 a.m. Pacific, inside the window where the old test failed, so the fix is shown to work.
