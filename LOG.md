@@ -4598,3 +4598,10 @@ On a branch, `music-room`, in this order:
 - **Not on the owner's iPhone from the Home Screen.** The lock and countdown results above are the simulator's Safari, not a real phone or a Home Screen app.
 - **Reduce Motion** was checked by reading the rules (the ring has no sweep, the tap has no shrink, the sheet doesn't rise), not by turning it on.
 - **From memory, not checked:** Safari can clear a website's files after about 7 days without a visit unless it's on the Home Screen. The file-gone screen's wording rests on it.
+- **The separate review isn't done.** It started on the diff and stopped partway when the account hit its weekly usage limit, which resets at 11pm Pacific. Until then, the agent checked these itself:
+  - every value put into the page goes through the escaping `html` tag;
+  - `clean.js` and the 0032 checks accept the same values;
+  - the countdown, section-repeat, stop and page-leave paths all clear their timers;
+  - sign-out-and-clear removes the music.
+  
+  It found nothing blocking. The music room isn't called done until the separate review finishes.
