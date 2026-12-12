@@ -10,6 +10,8 @@ import * as C from "./music/clean.js";
 import * as M from "./music/model.js";
 import { getMusic, putMusic, dropMusic, dropAllMusic, pruneMusic, musicIds, lengthOf } from "./music/store.js";
 import { autoSync, syncSoon } from "./account/auto.js";
+import { lastNotes } from "./journal/model.js";
+import { noteCard } from "./journal/look.js";
 
 const KEY = "skatelodge.programs.v1";
 const $ = (id) => document.getElementById(id);
@@ -28,6 +30,7 @@ const state = {
   fresh: null, // "Start with just the music": { file, sec, name }
   mode: null, // "countdown", "run" or "mark" while something plays
   removed: null, // a program whose music was just removed from this phone here
+  notes: new Map(), // each program's last note to next time, from its journal (journal.js)
 };
 
 /* ---------- storage ---------- */
@@ -44,6 +47,17 @@ function load() {
     return [];
   }
 }
+/* Each program's last note to next time, shown before it's skated again. */
+async function readNotes() {
+  try {
+    const { journalStore } = await import("./journal/store.js");
+    state.notes = lastNotes(await journalStore.all());
+  } catch {
+    state.notes = new Map();
+  }
+}
+const journalLink = (id, day) => `/journal#p=${encodeURIComponent(id)}${day && day !== todayISO() ? `&d=${day}` : ""}&from=music`;
+
 /* Music left with no program on this phone is removed; never when the programs couldn't be read. */
 async function tidy() {
   if (!readOk) return;
@@ -288,6 +302,7 @@ function renderRoom(p) {
   main.innerHTML = String(html`
     <button type="button" class="btn btn--plain btn--small mr-back" data-act="list">‹ Music room</button>
     ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
+    ${noteCard(state.notes.get(p.id), state.notes.get(p.id) ? journalLink(p.id, state.notes.get(p.id).day) : "")}
     ${f ? html`<div class="card mr-file"><span class="mr-ic" aria-hidden="true">♪</span><b>${f.name}</b><small>${P.fmtTime(f.sec || lengthNow(p))} · on this phone · ${fileInput(p.id, "Choose another", "mr-link")} · <button type="button" class="mr-link" data-act="drop-music" aria-label="Remove this music from this phone">Remove</button></small></div>`
       : p.music.file ? html`<div class="mr-gone" role="status"><b>Your music isn't on this phone anymore</b>
           <p>${state.removed === p.id ? "You removed it from this phone." : "Safari can clear a website's files after a week without a visit, or you may be on a new phone."}</p>
@@ -586,6 +601,7 @@ function askAfter(p, stoppedAt) {
     <button type="button" class="mr-ans" data-run="mostly">Mostly <small>a fall or a pop</small></button>
     <button type="button" class="mr-ans" data-run="stopped">Stopped partway ${stoppedAt !== null ? html`<small>at ${P.fmtTime(stoppedAt)}</small>` : ""}</button>
     <div class="mr-tally"><span>This week<br><small>Clean run-throughs</small></span><big>${t.clean} of ${t.all}</big></div>
+    <a class="jn-write" href="${journalLink(p.id)}"><span>✎ Write in today's journal<small>When you're off the ice</small></span><span aria-hidden="true">›</span></a>
     <button type="button" class="btn btn--plain" data-act="after-no">Not now</button>
   </div>`);
   render();
@@ -821,6 +837,7 @@ readHash();
 state.has = await musicIds();
 await tidy();
 await openFile(state.cur);
+await readNotes();
 render();
 autoSync({
   onChanged: async () => {
@@ -828,6 +845,9 @@ autoSync({
     state.list = load();
     readHash();
     await tidy();
+    await readNotes();
     render();
   },
 });
+/* Back from writing in the journal (Safari keeps the page as it was): the note to next time may be new. */
+addEventListener("pageshow", (ev) => ev.persisted && !state.mode && readNotes().then(render));

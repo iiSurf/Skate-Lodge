@@ -36,7 +36,7 @@ const storage = () => new Proxy(new Store(), { ownKeys: (t) => [...t.m.keys()], 
 
 /* Jump Lab's store (jump/history.js), as much of IndexedDB as it uses. */
 function fakeIndexedDB() {
-  const stores = { jumps: new Map(), clips: new Map() };
+  const stores = { jumps: new Map(), clips: new Map(), pages: new Map() };
   let next = 1;
   const req = (work) => {
     const r = {};

@@ -476,8 +476,8 @@ $("signout-clear").addEventListener("click", async () => {
   /* "They stay in your account" only when this phone's log was moved in; otherwise they're gone for good. */
   const movedIn = pushAllowed(lastSync(), me?.user?.id);
   if (!confirm(movedIn
-    ? "Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone, and your program music, are deleted too."
-    : "Sign out, and remove the practice log and Jump Lab results on this phone? They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.")) return;
+    ? "Sign out, and remove your practice log, Jump Lab results and journal from this phone? They stay in your account. Clips kept only on this phone, and your program music, are deleted too."
+    : "Sign out, and remove the practice log, Jump Lab results and journal on this phone? They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.")) return;
   /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). Saves still on their
      way to the account go first; if they can't, nothing is removed. */
   const result = await signOutAndClear({
@@ -506,6 +506,7 @@ $("signout-clear").addEventListener("click", async () => {
     })(),
     deleteJumps: async () => (await import("./jump/history.js")).deleteAll(),
     deleteMusic: async () => (await import("./music/store.js")).dropAllMusic(),
+    deleteJournal: async () => (await import("./journal/store.js")).dropAllPages(),
   });
   await render();
   say(result.signedOut ? "in-msg" : "leave-msg", clearWords(result));
@@ -516,7 +517,7 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings"];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings"];
 const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"]];
 
 async function download() {

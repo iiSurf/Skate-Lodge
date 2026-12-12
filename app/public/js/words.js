@@ -1,7 +1,8 @@
 /* Words of encouragement, written for Skate Lodge (the owner kept all 42 on 2026-12-03: "Yes, keep them"; listed in
    design/journal.html). Seven groups, each with when it shows. Nothing about weight or looks, no medical claims, and no
    technique tips that could clash with a coach. Examples the owner found online set the feeling only; none of their words
-   are here. Only "any" is used so far (the note of the day on Home); the others arrive with their places. */
+   are here. "any" is the note of the day on Home; "any", "tough" and "win" are also the line after saving a journal page
+   (journal.js, 2026-12-12). The others arrive with their places. */
 
 export const WORDS = {
   any: {

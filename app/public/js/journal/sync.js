@@ -1,0 +1,148 @@
+/* Journal pages, synced with the skater's account (0033), after the programs (account/records.js), from the practice
+   log's sync (account/sync.js), so the same protections hold: nothing goes until this phone has synced with this
+   account or the skater said yes, one sync at a time, deletions go first, and a sign-out during the sync stops it
+   writing to the phone.
+
+   Like a program, a page changed on two phones before either syncs is replaced whole by the later change. A page deleted
+   here waits as a deletion (waiting.js) and is deleted from the account first; one deleted on another phone (gone from
+   the account, saved there before, and not changed here since) is removed here too. A page whose program isn't on this
+   phone anymore goes with it: the account deletes such pages itself when the program goes. Only the fields below are
+   ever sent, and everything brought down is cleaned as the page would clean it. */
+
+import { cleanPage, pageId, splitId } from "./model.js";
+
+const ms = (iso) => {
+  const t = Date.parse(iso || "");
+  return Number.isFinite(t) ? t : 0;
+};
+const inRange = (t) => t >= Date.UTC(2000, 0, 1) && t <= Date.UTC(2100, 0, 1);
+const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+/* A refusal of the row itself (a rule of the table, a program the account doesn't have, the limit of pages), as
+   opposed to no signal or no permission, which stop the sync. */
+const rowRefused = (r) => Boolean(r.error) && (/^2[23]/.test(String(r.error.code || "")) || r.error.code === "54000");
+
+/* ---------- pure ---------- */
+
+export const pageRow = (p) => ({ program_id: p.program, day: p.day, feel: p.feel, marks: p.marks, words: p.words, next: p.next, updated_at: p.updated });
+export const pageFromRow = (r, user) => cleanPage({ program: r.program_id, day: r.day, feel: r.feel, marks: r.marks, words: r.words, next: r.next, updated: r.updated_at, acct: user });
+
+/* What to do with each page. local: this phone's pages; remote: Map of id to the account's time (ms); programs: the ids
+   of the programs on this phone; since: when the last sync with this account began (ms, 0 when everything goes); gone:
+   ids deleted here, waiting. */
+export function journalPlan({ local, remote, user, programs, since = 0, firstTime = false, gone = new Set() }) {
+  const push = [], pull = [], drop = [];
+  const here = new Set();
+  for (const p of local) {
+    here.add(p.id);
+    if (gone.has(p.id) || !programs.has(p.program)) continue;
+    const lm = ms(p.updated), r = remote.get(p.id);
+    if (r === undefined) {
+      /* Saved to this account before and not changed here since: deleted on another phone. */
+      if (!firstTime && since > 0 && p.acct === user && lm <= since) drop.push(p.id);
+      else push.push(p.id);
+    } else if (lm > r) push.push(p.id);
+    else if (r > lm) pull.push(p.id);
+  }
+  for (const id of remote.keys()) {
+    const s = splitId(id);
+    if (!here.has(id) && !gone.has(id) && s && programs.has(s.program)) pull.push(id);
+  }
+  return { push, pull, drop };
+}
+
+/* What to write for one page once the sync is done, given what this phone holds now (cur, or null) and when the sync
+   began (was: its time then, in ms, or undefined when it wasn't here). Answers the page to keep, null to delete it, or
+   undefined to leave it as it is: a page changed or deleted here meanwhile keeps that change. */
+export function settlePage({ cur, was, pulled = null, pushedAt = null, drop = false, deletedNow = false, user }) {
+  const unchanged = cur && was !== undefined && ms(cur.updated) === was;
+  if (drop) return unchanged ? null : undefined;
+  if (pulled) {
+    if (deletedNow) return undefined;
+    if (!cur) return was === undefined ? pulled : undefined;
+    return unchanged || ms(pulled.updated) > ms(cur.updated) ? pulled : undefined;
+  }
+  if (pushedAt) return unchanged ? { ...cur, acct: user, updated: pushedAt } : undefined;
+  return undefined;
+}
+
+/* ---------- the sync ---------- */
+
+/* sb: the Supabase client; store: the pages on this phone (journal/store.js, or a stand-in); programs: the ids of the
+   programs on this phone, after their own sync; the rest as for syncRecords. Resolves to { up, down, skipped,
+   sentPages }. */
+export async function syncJournal(sb, { user, store, programs, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, onStep }) {
+  const out = { up: 0, down: 0, skipped: 0, sentPages: [] };
+  const check = (r) => {
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  };
+  onStep?.("Saving your journal to your account…");
+
+  for (const id of gone) {
+    const s = splitId(id);
+    if (!s) {
+      out.sentPages.push(id);
+      continue;
+    }
+    if (!(await sb.from("journal_pages").delete().eq("user_id", user).eq("program_id", s.program).eq("day", s.day)).error) out.sentPages.push(id);
+  }
+
+  /* Pages of programs gone from this phone go with them. */
+  stillHere();
+  await store.prune(programs);
+
+  const listed = [];
+  for (let from = 0; ; from += 1000) {
+    const part = check(await sb.from("journal_pages").select("program_id, day, updated_at").order("program_id").order("day").range(from, from + 999));
+    listed.push(...part);
+    if (part.length < 1000) break;
+  }
+  const remote = new Map(listed.map((r) => [pageId(r.program_id, r.day), ms(r.updated_at)]));
+  const local = await store.all();
+  const seen = new Map(local.map((p) => [p.id, ms(p.updated)]));
+  const plan = journalPlan({ local, remote, user, programs, since: ms(since), firstTime, gone });
+
+  const pushed = new Map();
+  for (const id of plan.push) {
+    const p = local.find((x) => x.id === id);
+    const row = pageRow(p);
+    const answer = await sb.from("journal_pages").upsert({ user_id: user, ...row }, { onConflict: "user_id,program_id,day" }).select("updated_at");
+    if (rowRefused(answer)) {
+      out.skipped++;
+      continue;
+    }
+    check(answer);
+    /* The time the account stored, which may be earlier than the one sent (0033 never takes one far ahead of its clock). */
+    const t = ms((Array.isArray(answer.data) ? answer.data[0] : answer.data)?.updated_at);
+    pushed.set(id, new Date(t && inRange(t) ? t : ms(row.updated_at)).toISOString());
+    out.up++;
+  }
+
+  const pulled = new Map();
+  const byProgram = new Map();
+  for (const id of plan.pull) {
+    const s = splitId(id);
+    (byProgram.get(s.program) || byProgram.set(s.program, []).get(s.program)).push(s.day);
+  }
+  for (const [program, days] of byProgram) {
+    for (const part of chunks(days, 100)) {
+      for (const r of check(await sb.from("journal_pages").select("*").eq("program_id", program).in("day", part))) {
+        const p = pageFromRow(r, user);
+        if (p) pulled.set(p.id, p);
+      }
+    }
+  }
+
+  const ids = new Set([...pushed.keys(), ...pulled.keys(), ...plan.drop]);
+  if (ids.size) {
+    const deleted = deletedNow();
+    for (const id of ids) {
+      stillHere();
+      const next = await store.update(id, (cur) => settlePage({
+        cur, was: seen.get(id), pulled: pulled.get(id) || null, pushedAt: pushed.get(id) || null, drop: plan.drop.includes(id), deletedNow: deleted.has(id), user,
+      }));
+      if (next !== undefined && (pulled.has(id) || plan.drop.includes(id))) out.down++;
+    }
+  }
+  return out;
+}

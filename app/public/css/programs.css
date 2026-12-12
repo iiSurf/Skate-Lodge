@@ -1,7 +1,8 @@
 /* The program planner (design/program-planner.html, approved by the owner 2026-12-06). */
 
 :root { --pg-jump: #e0675a; --pg-spin: #7a5cd6; --pg-steps: #13807a; --pg-move: #d99a1e; }
-.pg-seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.pg-seg { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+.pg-seg button { padding-left: 4px; padding-right: 4px; }
 #main.pg { display: grid; gap: 12px; }
 .pg-back { justify-self: start; }
 

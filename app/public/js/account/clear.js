@@ -11,7 +11,8 @@
    2026-12-03). Kept on purpose: the colour theme, the app icon chosen for this phone's Home Screen (icon.v1, 2026-12-11),
    the menu's order, the rink list (the same for everyone), and the
    under-13 marker (young.v1), which must stay. Program music chosen in the music room (music/store.js) is removed too:
-   it's the skater's own file, and their programs leave with them. */
+   it's the skater's own file, and their programs leave with them. So is each program's journal (journal/store.js), the
+   skater's own words. */
 export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.programs.refreshed.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1"];
 /* One key per skill (skill.js): every key that starts with one of these. */
 export const PHONE_PREFIXES = ["skatelodge.drills.v1."];
@@ -31,9 +32,10 @@ function prefixed(storage) {
 /* signOut() signs this phone out; signedIn() says whether it still is; storage is localStorage; deleteJumps() removes
    Jump Lab's jumps and clips; sendFirst() sends anything not yet in the account and says whether all of it got there.
    Resolves to { signedOut, left, waiting }, where left lists what couldn't be removed, so may still be on the phone:
-   any of "log", "jumps" and "music", or nothing. deleteMusic() removes the music room's files. If something couldn't be sent (waiting), or the phone is still signed in, nothing is
+   any of "log", "jumps", "music" and "journal", or nothing. deleteMusic() removes the music room's files, and
+   deleteJournal() the journal's pages. If something couldn't be sent (waiting), or the phone is still signed in, nothing is
    removed: saves that haven't reached the account would otherwise be lost (the separate review, 2026-12-03). */
-export async function signOutAndClear({ signOut, signedIn, storage, tab = null, deleteJumps, deleteMusic = async () => {}, sendFirst = async () => true }) {
+export async function signOutAndClear({ signOut, signedIn, storage, tab = null, deleteJumps, deleteMusic = async () => {}, deleteJournal = async () => {}, sendFirst = async () => true }) {
   let sent = false;
   try {
     sent = await sendFirst();
@@ -77,17 +79,27 @@ export async function signOutAndClear({ signOut, signedIn, storage, tab = null, 
   } catch {
     left.push("music");
   }
+  try {
+    await deleteJournal();
+  } catch {
+    left.push("journal");
+  }
   return { signedOut: true, left };
 }
 
 const LOG_STEP = 'open Practice and tap "Delete everything in the practice log"';
 const JUMPS_STEP = 'open Jump Lab and tap "Delete everything Jump Lab keeps on this phone"';
 const MUSIC_WORDS = ' Your program music may also still be on this phone: to remove it, open the Music room and tap "Remove all music from this phone".';
+const JOURNAL_WORDS = ' Your journal pages may also still be on this phone: to remove them, sign in again and tap "Sign out and clear this phone" once more.';
 
 /* The words for the result. They name what's left and the button that removes it from this phone only. */
 export function clearWords({ signedOut, left, waiting = false }) {
   if (waiting) return "Some of your saves haven't reached your account yet, so you're still signed in and nothing was removed. Try again when you have signal.";
   if (!signedOut) return "That didn't sign you out, so nothing was removed from this phone. Try again in a minute.";
+  if (left.includes("journal")) {
+    const rest = clearWords({ signedOut, left: left.filter((x) => x !== "journal") });
+    return (rest === "Signed out, and this phone is cleared." ? "Signed out." : rest) + JOURNAL_WORDS;
+  }
   if (left.includes("music")) {
     const rest = clearWords({ signedOut, left: left.filter((x) => x !== "music") });
     return (rest === "Signed out, and this phone is cleared." ? "Signed out." : rest) + MUSIC_WORDS;

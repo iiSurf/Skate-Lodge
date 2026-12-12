@@ -3,7 +3,8 @@
    sideways, and Watch your program. Kept in this browser (localStorage), cleaned every time it is read
    (program/plan.js), and in the account when signed in. A music file chosen here is kept on this phone for the music
    room (music/store.js, the owner, 2026-12-11) and never sent: its shape (200 numbers) and length are drawn from it, and
-   Watch plays it so the skater skates along. */
+   Watch plays it so the skater skates along. The Journal tab lists the program's journal pages (journal.js, the owner,
+   2026-12-12), newest first, and the Rink tab shows the last note to next time. */
 
 import { html, raw, uid, todayISO, daysBetween } from "./util.js";
 import * as P from "./program/plan.js";
@@ -13,6 +14,9 @@ import { autoSync, syncSoon, forgetProgram } from "./account/auto.js";
 import { getMusic, putMusic, dropMusic } from "./music/store.js";
 import { fileProblem } from "./music/model.js";
 import { fileName } from "./music/clean.js";
+import * as J from "./journal/model.js";
+import { journalStore } from "./journal/store.js";
+import { noteCard, pageCard } from "./journal/look.js";
 
 const KEY = "skatelodge.programs.v1", PRACTICE = "skatelodge.practice.v1";
 const $ = (id) => document.getElementById(id);
@@ -36,6 +40,8 @@ const state = {
   pick: { type: "jump", q: "" },
   msg: "",
   note: "", // what the last stroke did, shown under the rink
+  pages: [], // journal pages on this phone (journal/store.js)
+  pagesOk: true,
 };
 
 /* ---------- storage ---------- */
@@ -106,7 +112,7 @@ function readHash() {
   const id = q.get("p");
   state.cur = id && state.list.some((p) => p.id === id) ? id : null;
   const v = q.get("v");
-  state.view = ["rink", "timeline", "watch"].includes(v) ? v : "rink";
+  state.view = ["rink", "timeline", "watch", "journal"].includes(v) ? v : "rink";
 }
 function go(id, view = "rink") {
   stop();
@@ -196,6 +202,7 @@ function render() {
   if (!p) return renderList();
   if (state.view === "timeline") renderTimeline(p);
   else if (state.view === "watch") renderWatch(p);
+  else if (state.view === "journal") renderJournal(p);
   else renderRink(p);
   renderFull();
 }
@@ -276,6 +283,7 @@ function renderRink(p) {
       <button type="button" class="btn btn--small pg-full" data-act="full">⤢ Full screen</button>
     </div>
     ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
+    ${noteCard(J.lastNote(state.pages, p.id), pageLink(p.id, J.lastNote(state.pages, p.id)?.day))}
     <div class="pg-rinkwrap">
       ${rinkSvg(p, { cls: `pg-rink${state.tool === "draw" || state.tool === "move" || state.placing ? " pg-touch" : ""}` })}
     </div>
@@ -286,6 +294,42 @@ function renderRink(p) {
     ${totalCard(p)}
     <div class="cluster"><button type="button" class="btn btn--plain btn--small" data-act="details">Name, kind, length and event</button></div>`);
   wireRink(main.querySelector(".pg-rink"));
+}
+
+/* ---------- the journal (journal.js) ---------- */
+
+const pageLink = (id, day) => (day ? `/journal#p=${encodeURIComponent(id)}${day !== todayISO() ? `&d=${day}` : ""}&from=programs` : "");
+
+async function loadPages() {
+  try {
+    state.pages = await journalStore.all();
+    state.pagesOk = true;
+  } catch {
+    state.pages = [];
+    state.pagesOk = false;
+  }
+}
+
+function renderJournal(p) {
+  const pages = J.pagesOf(state.pages, p.id), note = J.lastNote(state.pages, p.id), els = P.ordered(p);
+  const today = pages.some((x) => x.day === todayISO());
+  main.innerHTML = String(html`
+    <div class="pg-bar"><button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button></div>
+    ${state.pagesOk ? "" : html`<p class="note warn">This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.</p>`}
+    ${noteCard(note, pageLink(p.id, note?.day))}
+    <a class="btn jn-go" href="${pageLink(p.id, todayISO())}">✎ ${today ? "Open today's page" : "Write today's page"}</a>
+    ${pages.length ? html`
+      <div class="jn-key" aria-hidden="true"><span><i class="k-good"></i>Good</span><span><i class="k-shaky"></i>Shaky</span><span><i class="k-not"></i>Not today</span></div>
+      <div class="jn-list">${pages.map((x) => pageCard(p, x, pageLink(p.id, x.day)))}</div>
+      ${els.length ? html`<p class="jn-sh">How each element has gone</p>
+        <section class="card jn-card" aria-label="How each element has gone">${els.map((e, i) => {
+          const h = J.history(state.pages, p.id, e.id, 5);
+          return html`<a class="jn-elrow" href="/journal#p=${encodeURIComponent(p.id)}&el=${encodeURIComponent(e.id)}&from=programs">
+            <span class="pg-num ${tClass(e)}">${i + 1}</span><b>${e.name}</b>
+            <span class="jn-dots" aria-label="${h.days.length ? `Good on ${h.good} of the last ${h.days.length}` : "Not marked yet"}">${h.days.map((d) => html`<span class="jn-dot jn-${d.mark}"></span>`)}</span><span aria-hidden="true">›</span></a>`;
+        })}</section>` : ""}`
+    : html`<section class="card jn-empty"><h2 class="jn-h">No pages yet</h2>
+      <p class="note">After you skate ${p.name}, write how it went: a face for the day, how each element went, and a few words of your own. Only you read it.</p></section>`}`);
 }
 
 function tools() {
@@ -909,6 +953,9 @@ function onClick(ev) {
       save();
       forgetProgram(p.id);
       dropMusic(p.id).catch(() => {});
+      /* Its journal goes with it, here and (when the deletion reaches it) in the account. */
+      journalStore.removeProgram(p.id).catch(() => {});
+      state.pages = state.pages.filter((x) => x.program !== p.id);
       $("pg-det").close();
       return go(null);
     }
@@ -970,10 +1017,15 @@ state.list = load();
 state.practice = readPractice();
 readHash();
 render();
+/* The journal's pages are in the browser's own database, read a moment later. */
+loadPages().then(() => !document.querySelector(".pg-stroke") && render());
+/* Back from writing in the journal (Safari keeps the page as it was): read the pages again. */
+addEventListener("pageshow", (ev) => ev.persisted && loadPages().then(() => !document.querySelector(".pg-stroke") && render()));
 /* Anything changed on another phone comes down; the page is drawn again only if something did, and not mid-stroke. */
 autoSync({
-  onChanged: () => {
+  onChanged: async () => {
     state.list = load();
+    await loadPages();
     readHash();
     if (!document.querySelector(".pg-stroke")) render();
   },

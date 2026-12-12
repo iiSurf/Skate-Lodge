@@ -1,5 +1,5 @@
 /* Sync: the practice log and Jump Lab's results (and, through records.js, programs, starred sessions, Choose my ice,
-   drills and settings), both ways, between this phone and the account, so a new phone or a
+   drills and settings, and through journal/sync.js, each program's journal), both ways, between this phone and the account, so a new phone or a
    cleared browser loses nothing (the owner, 2026-11-29).
 
    An allowlist (SECURITY.md, BUILD.md phase 3): only the fields named in the row builders below are ever sent, the
@@ -10,7 +10,7 @@
 import { cleanLog, OUTCOMES, FIRST_DAY } from "../practice/log.js";
 import { readWaiting, settle } from "./waiting.js";
 import { storedSession } from "../frame/cloud.js";
-import { syncRecords, recordCounts } from "./records.js";
+import { syncRecords, recordCounts, readPrograms } from "./records.js";
 
 const PRACTICE = "skatelodge.practice.v1";
 const SYNC = "skatelodge.sync.v1";
@@ -149,7 +149,11 @@ export async function localCounts() {
   try {
     records = recordCounts();
   } catch {}
-  return { sessions: log.sessions.length, jumps, plan: log.plan.items.length, ...records };
+  let pages = 0;
+  try {
+    if (globalThis.indexedDB) pages = await (await import("../journal/store.js")).journalStore.count();
+  } catch {}
+  return { sessions: log.sessions.length, jumps, plan: log.plan.items.length, ...records, pages };
 }
 
 /* Every row of a query, a page at a time (Supabase answers at most 1,000 rows a request). */
@@ -196,7 +200,7 @@ export const syncIdle = () => whenIdle(() => {});
    opposed to no signal or no permission, which stop the sync. */
 const rowRefused = (r) => Boolean(r.error) && /^2[23]/.test(String(r.error.code || ""));
 
-async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {}) {
+async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, journalStore = null } = {}) {
   const { data: auth } = await sb.auth.getUser();
   const user = auth.user;
   if (!user) throw new Error("Not signed in.");
@@ -238,8 +242,8 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
      the next sync, and doesn't stop this one (the separate review, 2026-12-03). */
   const waiting = readWaiting();
   const mine = waiting.user === user.id;
-  const gone = { sessions: new Set(mine ? waiting.sessions : []), jumps: new Set(mine ? waiting.jumps : []), programs: new Set(mine ? waiting.programs : []) };
-  const sent = { sessions: [], jumps: [], programs: [], plan: false };
+  const gone = { sessions: new Set(mine ? waiting.sessions : []), jumps: new Set(mine ? waiting.jumps : []), programs: new Set(mine ? waiting.programs : []), pages: new Set(mine ? waiting.pages : []) };
+  const sent = { sessions: [], jumps: [], programs: [], pages: [], plan: false };
   for (const part of chunks([...gone.sessions], 100)) {
     if (!(await sb.from("practice_sessions").delete().eq("user_id", user.id).in("id", part)).error) sent.sessions.push(...part);
   }
@@ -374,12 +378,24 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null } = {
   skipped += rec.skipped;
   sent.programs = rec.sentPrograms;
 
+  /* Each program's journal (journal/sync.js), after the programs, since a page belongs to one. In the browser's own
+     database (IndexedDB); where a page has none at all (tests), there are no pages to send. */
+  const pages = journalStore || (globalThis.indexedDB ? (await import("../journal/store.js")).journalStore : null);
+  if (pages) {
+    const { syncJournal } = await import("../journal/sync.js");
+    const jr = await syncJournal(sb, { user: user.id, store: pages, programs: new Set(readPrograms().map((p) => p.id)), since, firstTime, gone: gone.pages, deletedNow: () => deletedNow("pages"), stillHere, onStep });
+    out.up += jr.up;
+    out.down += jr.down;
+    skipped += jr.skipped;
+    sent.pages = jr.sentPages;
+  } else sent.pages = [...gone.pages];
+
   stillHere();
   try {
     localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString(), from: startedAt }));
   } catch {}
   /* What was waiting when this began is in the account now; anything changed since stays waiting. */
-  const refused = sent.sessions.length < gone.sessions.size || sent.jumps.length < gone.jumps.size || sent.programs.length < gone.programs.size || (planCleared && !sent.plan);
+  const refused = sent.sessions.length < gone.sessions.size || sent.jumps.length < gone.jumps.size || sent.programs.length < gone.programs.size || sent.pages.length < gone.pages.size || (planCleared && !sent.plan);
   settle({ sent, startedAt, user: user.id, refused });
   /* How many the account wouldn't take, kept on this phone (only when there were some). */
   if (skipped) out.skipped = skipped;

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: journal</title>
+  <meta name="description" content="A journal for each program: how it went, each element, a diary page, and a note to next time.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/programs.css">
+  <link rel="stylesheet" href="/css/journal.css">
+  <script type="module" src="/js/journal.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" data-today></p>
+        <h1 id="jn-title">Journal</h1>
+        <p class="top-sub" id="jn-sub">How it went, after you skate a program</p>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+  <main id="main" aria-live="polite">
+    <p class="note">Opening your journal…</p>
+  </main>
+  <footer>
+    <p>Only you read your journal: no friend, club or coach sees it. Signed in, each page is kept in your account with its program, so a new phone loses none of it; signed out, it stays on this phone only. A page keeps the day, never the time or the rink, and words only, no pictures or video. Deleting a page deletes it, and deleting a program deletes its journal.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>
