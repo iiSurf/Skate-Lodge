@@ -4379,3 +4379,34 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 **Not checked:**
 - adding to the Home Screen from the live site (it was done from the testing copy, same code);
 - a real iPhone, and Android.
+
+## 2026-12-11: The Home Screen steps fit newer Safari
+
+**Asked:** the owner said "Yes, update it" to changing "tap the Share button, then Add to Home Screen". On the simulated iPhone (iOS 27.2), Safari has no Share button in sight. Share is in the menu at the left of the address bar, and Add to Home Screen is under View More.
+
+**Plan:**
+- Write the steps so they work whichever Safari a skater has, with the fallback inside each step.
+- Keep one copy of the steps, in the Home Screen card. The alerts note points to it, since both show together on an iPhone in Safari.
+
+**What could a stranger do with this?** Nothing new. Only words on You changed.
+
+**Changed (branch `share-steps`):**
+- **The Home Screen card on You** now has three numbered steps:
+  1. Tap Share. If you don't see it, tap the button with three lines at the left of the address bar, then Share.
+  2. Tap Add to Home Screen. If it isn't in the list, tap View More to find it.
+  3. Tap Add.
+- **The alerts note** now says the steps are just below, under "Put Skate Lodge on your Home Screen". It still names the chosen icon.
+- **A test** checks that the steps cover both cases, that the alerts note points to the card by its exact name, and that no older one-line steps are left.
+
+**Checked:**
+- All tests: 576, with 567 passing, none failing and 9 skipped.
+- **On the simulated iPhone, against the testing project, signed in as the made-up sim_ana:** both texts show as written. Then I followed the steps exactly:
+  - The three-lines button opens a menu with Share at the top.
+  - Add to Home Screen was under View More.
+  - The last sheet's button is Add.
+  - I cancelled with ✕, so nothing was added.
+
+**Not checked:**
+- older Safari, where Share is a button of its own: from memory, not seen here. The steps start with "Tap Share" for that case;
+- iOS 26, an iPad, and a real iPhone;
+- the live site: the branch isn't pushed.
