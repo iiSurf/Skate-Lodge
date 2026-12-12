@@ -4457,3 +4457,61 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 - whether music keeps playing when the screen locks.
 
 All three are to be tried on the simulator, and on a real iPhone, before building.
+
+## 2026-12-11: The music room approved; the controls idea set aside; the plan
+
+**The owner:**
+- On the drawing: "I like it". Then they asked whether to add music controls that work across the app, "Or if not to do this and just go with what we have and approve the music room drawing?"
+- The agent suggested two things: the phone's lock-screen and Control Center controls, and a small player floating over a program's views. A player across the whole app would mean the app stops loading separate pages.
+- The owner: "okay lets ignore my suggestion in the last message".
+- So the drawing is approved as drawn, with its three additions, recorded under Decided. The controls are under Set aside.
+
+**The three Safari points, checked** against MDN's support data (the `browser-compat-data` files on GitHub, read 2026-12-11):
+- **Slowed music keeps its pitch.** `preservesPitch` has been in Safari, and so on iPhone, since 17.2, and it defaults to on (prefixed `webkitPreservesPitch` since 4).
+- **Keeping the screen on (Screen Wake Lock)** came in iOS 16.4, but it didn't work in Home Screen web apps until iOS 18.4 (WebKit bug 254545). The owner's phones run iOS 27, so it works from the Home Screen too.
+- **Music after the screen locks:** no documentation found. With the screen kept on, the phone won't lock by itself during a run-through. Only pressing the side button would. Tested in step 1 below.
+
+### The plan: the music room (waiting for the owner's yes)
+
+On a branch, `music-room`, in this order:
+1. **The probe page** (`/probe`) gets a music section:
+   - is pitch kept when slowed;
+   - can the screen be kept on;
+   - does a made-up tone keep playing after the screen is locked (it compares the time played with the clock).
+   - Tried on the simulator, then on the owner's iPhone from the Home Screen. If the music stops on lock, the music room says so plainly ("Keep the screen on: locking stops the music").
+2. **Keeping the file on the phone:**
+   - The file goes into the browser's own database on this phone (IndexedDB), one per program, and the browser is asked to keep it (`navigator.storage.persist()`).
+   - The music room checks the file is there each time it opens, and shows screen 8 if not.
+   - Audio files only, up to 50 MB. The file is never sent anywhere.
+   - The planner's "Your music" uses the same file, so it's chosen once.
+3. **The page `/music`** (`music.html`, `js/music.js`, `js/music/*`, `css/music.css`): screens 1 to 8 as drawn.
+   - The countdown starts from the tap on Start, with ticks in the last three seconds.
+   - The screen is kept on while a countdown or the music is running.
+   - Speeds are full, 90, 80 and 75%, pitch kept.
+   - Sections run from one element or music moment to another, with a lead-in and repeats.
+   - Marking is one big button for the next element in order, with undo and back 5 seconds. The times go into the program's elements (`at`, which programs already have) when saved.
+   - "Start with just the music" makes a program from the file's length (20 seconds to 10 minutes, as programs allow).
+   - With Reduce Motion: no ring sweep and no fade.
+4. **Ways in:**
+   - Practice, and the All sheet, get "Music room".
+   - The planner's Timeline ("Times from the music room") and Watch ("With your music") open it. Watch then plays the music from the same file, and the skater skates along, which ROADMAP has been waiting for.
+5. **In the account** (`0032_music_room.sql`, with SQL tests in CI):
+   - Programs get a `music` column: the countdown, speed, sections, and the file's name and length (for "Choose winter-lights-cut.m4a again" and the length check). Every value is checked, and the name is checked like a program's name.
+   - A new table, `run_throughs`: one row per run-through, with the program, the day (a date only, never a time and never a rink), Clean, Mostly or Stopped, where it stopped, and the speed.
+     - Only the skater's own rows (row-level security), 5,000 an account and 100 a day.
+     - Rows are inserted and deleted, never changed, so two phones can't overwrite each other.
+   - Signed out, all of it stays on the phone, like programs today.
+6. **Tests:**
+   - unit tests for marking, sections, the week's count and the file checks;
+   - `npm run sw`;
+   - the browser at iPhone size, then the simulator against the testing project;
+   - then a separate review, because it adds to what the account keeps.
+
+**What could a stranger do with this?**
+- **Upload nothing:** the music file never leaves the phone, so there's nothing of ours to fill with someone's file, and no one else's music is ever played.
+- **A strange file** is only ever opened by Safari's own audio code. It's capped at 50 MB, and its name is only ever shown as text.
+- **The account:** a stranger can't read or change another skater's music settings or run-throughs (row-level security). A script on their own account is held to the limits above, and every value is checked by the database, not only by the page.
+- **Where someone is:** a run-through keeps a day, not a time or a rink. The sync time every record has is only readable by the skater.
+- **Nothing is shared:** not with coaches, clubs or other skaters. Showing run-throughs to a coach would be a separate decision.
+
+**Not decided by this plan:** whether a coach ever sees run-throughs. They don't, unless the owner says so.
