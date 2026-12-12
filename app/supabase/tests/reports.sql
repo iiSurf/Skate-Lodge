@@ -105,10 +105,12 @@ begin
   end loop;
 end;
 $$;
--- The next day: all 7 show, as counts (6 quiet, 1 packed; 1 fresh, 3 fine, 3 rough), from 1 report up.
+-- The next day: all 7 show, as counts (6 quiet, 1 packed; 1 fresh, 3 fine, 3 rough), from 1 report up. "The day before"
+-- is counted from rink_reports' own today (as of 4 hours ago): by the plain clock, this failed whenever the tests ran
+-- between midnight and 4 a.m. Pacific (CI, 2026-12-12).
 reset role;
-update public.session_reports set week = date_trunc('week', (now() at time zone 'America/Los_Angeles')::date - 1)::date,
-  dow = extract(isodow from (now() at time zone 'America/Los_Angeles')::date - 1)::smallint;
+update public.session_reports set week = date_trunc('week', ((now() - interval '4 hours') at time zone 'America/Los_Angeles')::date - 1)::date,
+  dow = extract(isodow from ((now() - interval '4 hours') at time zone 'America/Los_Angeles')::date - 1)::smallint;
 select pg_temp.act_as(null);
 do $$
 declare r record;

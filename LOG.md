@@ -4683,3 +4683,16 @@ On a branch, `music-room`, in this order:
 - **`navigator.audioSession`'s effect on the ticks** (from memory, not checked).
 - **0032 in the real project:** not yet. It comes before merging.
 
+
+## 2026-12-12: 0032 in the real project, and a test that failed at night
+
+**0032 in the real project:**
+- The owner pasted `0032_music_room.sql` into the real Supabase project ("Done, 0032 is in the real project").
+- Their first run of `ready.sql` there said "Success. No rows returned", so its final query didn't run. Most likely only part of it was run: from memory, not checked, Supabase's editor runs only the highlighted text when something is selected.
+- The agent then gave a one-query check, the same as `ready.sql` row 33: the `music` and `runs` columns, not null, and 0032's two checking functions taking `{}` and `[]` and refusing a file's bytes and a time of day. The owner: "yes all true now". It isn't certain whether that was the one query or the whole of `ready.sql`. Either way, row 33 is true in the real project.
+
+**CI failed on the push (59d7727), in a test this push didn't touch:**
+- **What:** the `sql` job failed at `supabase/tests/reports.sql` line 127, "the summary was (,,,,,,,,,)". The `test` and `access` jobs passed. No SQL had changed since 51a7b20, which passed.
+- **Why:** `rink_reports()` counts "today" as of 4 hours ago, so a late-evening report never shows while its check-in may still be live. The test dated its reports "yesterday" by the plain clock. CI ran at about 12:15 a.m. Pacific, when "4 hours ago" is still yesterday, so the reports weren't before "today" and nothing showed. It fails whenever the SQL tests run between midnight and 4 a.m. Pacific. The app itself is right.
+- **Fixed in the test only:** "yesterday" is now counted from `rink_reports`' own today.
+- **Not verified:** whether it passes. There's no Postgres on this Mac, so CI checks it on the next push.
