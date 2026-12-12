@@ -318,7 +318,7 @@ From the study of 44 figure skating apps (2026-11-20). The owner left the call t
 
 The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spotify's rules (details in `LOG.md`).
 
-- [ ] The music room plays only the skater's own file: the program cut they or their coach already have, loaded from their phone. No Apple Music and no Spotify.
+- [ ] The music room plays only the skater's own file: the program cut they or their coach already have, loaded from their phone. No Apple Music and no Spotify. Drawn 2026-12-11 (the owner: "Draw the music room"): `design/music-room.html`, waiting for the owner's yes.
 - [ ] The file stays on that phone. It is never uploaded to our server, never passed to another skater, and never hosted by us.
 - [ ] The countdown, element marks, section repeats, and run-through counts all work on that file.
 - [ ] The music room asks the browser to keep its storage (Safari can delete a site's stored files after seven days without a tap), shows when a file is missing, and makes loading it again one tap.
@@ -466,6 +466,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ## Suggested (waiting for a yes or no)
 
+- The music room, three things beyond the decided list (the agent, 2026-12-11, in `design/music-room.html`): a big "now and next" screen while the music plays, for whoever is at the boards; "Start with just the music", for a program marked before its path is planned; and "Mostly" and "Stopped partway" beside "Clean" after a run-through.
 - The app icon choice is kept on this phone only, not in the account like the colour theme (the agent, 2026-12-11): each Home Screen icon belongs to one phone, and the choice matters only at the moment Skate Lodge is added there. It also stays when a skater signs out and clears the phone, like the theme. Inside the Home Screen copy, Look shows only how to change the icon, since a choice made there can't change it.
 - The build plan for blade time, your skates, New ice session, the alert and skate shops (the agent, 2026-12-09): seven steps, in `LOG.md` under 2026-12-09. Its own choices: time counted from the practice log rather than kept as a running number, a clock past 4 hours starting from the booked minutes, the start time never sent anywhere, no home addresses for skate techs, and the village and doors kept on Home under the blade card.
 - How shop suggestions are checked, after the separate review (the agent, 2026-12-09): a waiting suggestion is turned down by two skaters with the rink's stamp (or a coach), every answer counts toward 10 a day, suggestions nobody answers in 60 days drop off, a shop's name can't hold a street address, each link shows its site's name, and shop suggestions have their own off switch. Details in `LOG.md`, 2026-12-09.

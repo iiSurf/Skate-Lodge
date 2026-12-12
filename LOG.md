@@ -4425,3 +4425,35 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 - **The live You page** has the three steps ("three lines at the left of the address bar", "View More", "Tap Add") and no "Share button" left. The live `js/account.js` has the alerts note that points to them.
 
 **Not checked:** the steps on the live site on the simulated iPhone. The card shows only when signed in, and the made-up test account is in the testing project, where every step was followed this afternoon with the same code.
+
+## 2026-12-11: The music room, drawn
+
+**Asked:** the owner chose the music room next ("Draw the music room").
+
+**Drawn:** `design/music-room.html` (with a picture, `design/music-room.png`), in Aurora, from the music room's decided rules in `ROADMAP.md` (2026-11-20) and the program planner's drawing, which already sends its times to the music room. Eight screens:
+1. **The music room:** each program, whether its music is on this phone, how much is marked, and the week's clean run-throughs.
+2. **Ready to play:** the file, one big Start, then the countdown (off, 5, 10 or 15 s), speed (full, 90, 80 or 75%), practise a section, and mark my elements.
+3. **The countdown:** dark and plain like the rink screens, a big number in a ring, "Phone on the boards".
+4. **Playing, on the boards:** the time, the element now and the next, and big Pause and Stop buttons.
+5. **Marking, off the ice:** one big button marks the next element as the music plays, and the times go to the planner.
+6. **Practise a section:** from one element to another, a few seconds' lead-in, a number of repeats, and a speed.
+7. **After a run-through:** Clean, Mostly, or Stopped partway, and the week's count.
+8. **When the file is gone:** one tap to choose it again, and a list of what is safe in the account.
+
+**Already decided, so not asked:** I said I'd ask whether the music file should also be kept in the account. `ROADMAP.md` already answers it (2026-11-20): the file "is never uploaded to our server, never passed to another skater, and never hosted by us." The marks, sections, choices and run-throughs are kept in the account, under the owner's rule of 2026-12-06.
+
+**New beyond the decided list,** under Suggested: the "now and next" screen, "Start with just the music", and "Mostly" and "Stopped partway".
+
+**What could a stranger do with this?** (to be answered in full in the build plan)
+- The music file never leaves the phone.
+- What goes to the account is the skater's own times and counts, under the same rules as programs, and no one else reads them.
+- Nothing in the music room is shared.
+
+**Checked:** headless Chrome at 1300 px wide. All eight screens and the notes render.
+
+**Not checked, from memory:**
+- that Safari keeps a song's pitch when it's slowed (`preservesPitch`);
+- that Safari lets a page keep the screen on (Screen Wake Lock);
+- whether music keeps playing when the screen locks.
+
+All three are to be tried on the simulator, and on a real iPhone, before building.

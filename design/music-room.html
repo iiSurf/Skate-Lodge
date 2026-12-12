@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sneak peek: The music room</title>
+<!-- A drawing for the owner's yes (2026-12-11): the music room, where a skater plays their own program music, counts down, marks each element, practises a section slowly and counts clean run-throughs. Not the app: every program, file, time and count here is made up. -->
+<link rel="stylesheet" href="../app/public/css/fonts.css">
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  /* Aurora, the default look: the same values as :root[data-theme="aurora"] in app/public/css/frame.css. */
+  :root { --navy:#1d2342; --navy-2:#3a4266; --mute:#4f5878; --line:#cdd8e4; --blue:#13807a; --blue-deep:#0e6560; --blue-soft:#d6f0ec; --solid:#13807a; --gold-fill:#f4c04e;
+    --page-bg: linear-gradient(180deg, #e6f5f2 0%, #efeafb 100%); --top-band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%); --bar-glass: rgba(29,35,66,.94); --bar-mute:#b4bbd8;
+    --jump:#e0675a; --spin:#7a5cd6; --steps:#13807a; --move:#d99a1e; --night:#141a33; }
+  body { margin:0; background: #e6edf4; color: var(--navy); font: 400 1rem/1.45 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .phone, .phone * { box-sizing: border-box; }
+  .intro { max-width: 1260px; margin: 0 auto; padding: 26px 20px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; }
+  .intro p { margin: 0 0 6px; color: var(--navy-2); font-size: 15px; max-width: 98ch; }
+  .row { max-width: 1260px; margin: 0 auto; padding: 18px 20px 20px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .shot { width: 360px; }
+  .lbl { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; line-height: 1.4; }
+  .phone { width: 360px; height: 780px; border-radius: 40px; background: var(--page-bg); border: 10px solid #1b2433; overflow: hidden; position: relative; font-size: 16px; }
+  .tp { background: var(--top-band); color: #fff; padding: 20px 16px 14px; border-radius: 0 0 28px 28px; }
+  .tp h2 { margin: 4px 0 2px; font-size: 22px; color: #fff; }
+  .tp p { margin: 0; font-size: .86rem; color: #e3ecff; }
+  .tp .back { font-size: .9rem; font-weight: 800; color: #d6f0ec; }
+  .pad { padding: 10px 12px; display: grid; gap: 9px; }
+  .sh { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 4px 2px -2px; }
+  .card { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 9px 12px; }
+  .btn2 { background: var(--solid); color: #fff; font-weight: 800; text-align: center; border-radius: 14px; padding: 12px; }
+  .btn2.big { font-size: 1.25rem; padding: 15px; border-radius: 18px; }
+  .btn3 { border: 1.5px solid var(--solid); color: var(--blue-deep); font-weight: 800; text-align: center; border-radius: 14px; padding: 10px; background: #fff; }
+  .tabbar { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 58px; border-radius: 20px; background: var(--bar-glass); box-shadow: 0 6px 18px rgba(29,35,66,.3); display: flex; justify-content: space-around; align-items: center; font-size: .72rem; font-weight: 800; color: var(--bar-mute); }
+  .tabbar .on { color: #7fe0d6; }
+  .c { border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 11px; font-size: .86rem; font-weight: 700; background: #fff; display: inline-block; }
+  .c.on { background: var(--solid); border-color: var(--solid); color: #fff; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .note { font-size: .8rem; color: var(--mute); margin: 0; }
+  .num { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 800; font-size: .8rem; display: grid; place-items: center; flex: none; }
+  .j { background: var(--jump); } .s { background: var(--spin); } .q { background: var(--steps); } .m { background: var(--move); }
+
+  /* 1 · the list */
+  .prog { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: center; }
+  .prog b { font-size: 1.06rem; }
+  .prog .len { font-weight: 800; color: var(--navy-2); }
+  .prog .st { font-size: .84rem; color: var(--mute); grid-column: 1 / -1; }
+  .ok { color: var(--blue-deep); font-weight: 800; }
+  .miss { color: #8a4b00; font-weight: 800; }
+  .prog .go { background: var(--solid); color: #fff; font-weight: 800; border-radius: 12px; padding: 7px 12px; font-size: .86rem; }
+  .prog .go.alt { background: #fff; color: var(--blue-deep); border: 1.5px solid var(--solid); }
+  .week { display: flex; gap: 5px; align-items: flex-end; height: 34px; margin-top: 2px; }
+  .week i { width: 14px; border-radius: 4px 4px 2px 2px; background: var(--blue-soft); }
+  .week i.c1 { background: var(--solid); }
+
+  /* 2 · ready */
+  .file { display: grid; grid-template-columns: 38px 1fr; gap: 0 10px; align-items: center; }
+  .file .ic { grid-row: 1 / span 2; width: 38px; height: 38px; border-radius: 12px; background: var(--blue-soft); color: var(--blue-deep); display: grid; place-items: center; font-size: 1.2rem; font-weight: 800; }
+  .file b { font-size: .95rem; } .file small { color: var(--mute); font-size: .8rem; }
+  .set { display: grid; gap: 6px; }
+  .set .k { font-weight: 800; font-size: .92rem; }
+  .sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+  .sw b { font-size: .95rem; } .sw small { color: var(--mute); font-size: .8rem; grid-column: 1; }
+  .tog { grid-row: 1 / span 2; grid-column: 2; width: 46px; height: 28px; border-radius: 99px; background: var(--solid); position: relative; }
+  .tog::after { content: ""; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+  .tog.off { background: #c9d1dd; } .tog.off::after { right: auto; left: 3px; }
+  .rowlink { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .rowlink span:last-child { color: var(--blue-deep); }
+
+  /* 3 and 4 · on the boards (rink screens stay plain and easy to read) */
+  .dark { background: var(--night); color: #fff; }
+  .dark .top { padding: 22px 18px 0; display: flex; justify-content: space-between; font-size: .86rem; font-weight: 800; color: #b4bbd8; }
+  .count { position: absolute; left: 0; right: 0; top: 150px; display: grid; place-items: center; }
+  .ring { width: 230px; height: 230px; }
+  .count b { position: absolute; font-size: 7.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .say { position: absolute; left: 18px; right: 18px; top: 410px; text-align: center; }
+  .say h3 { margin: 0 0 6px; font-size: 1.55rem; }
+  .say p { margin: 0; color: #c9cfe6; font-size: 1.02rem; }
+  .stopall { position: absolute; left: 18px; right: 18px; bottom: 30px; border: 2px solid #59627f; color: #fff; border-radius: 18px; padding: 15px; text-align: center; font-weight: 800; font-size: 1.1rem; }
+  .bigtime { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font-size: 5.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .bigtime small { display: block; font-size: 1.1rem; color: #b4bbd8; margin-top: 8px; font-weight: 700; }
+  .prog-bar { position: absolute; left: 22px; right: 22px; top: 262px; height: 12px; border-radius: 99px; background: #2c3456; }
+  .prog-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; border-radius: 99px; background: #7fe0d6; }
+  .prog-bar u { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; }
+  .nextup { position: absolute; left: 18px; right: 18px; top: 318px; background: #232b4d; border-radius: 20px; padding: 16px; display: grid; gap: 6px; }
+  .nextup .k { font-size: .82rem; font-weight: 800; letter-spacing: .1em; color: #b4bbd8; text-transform: uppercase; }
+  .nextup .e { display: flex; gap: 10px; align-items: center; font-size: 1.45rem; font-weight: 800; }
+  .nextup .e .num { width: 34px; height: 34px; font-size: 1rem; }
+  .nextup .w { color: #c9cfe6; font-size: 1rem; }
+  .pausebig { position: absolute; left: 18px; right: 18px; bottom: 110px; background: #fff; color: var(--night); border-radius: 18px; padding: 16px; text-align: center; font-weight: 800; font-size: 1.2rem; }
+
+  /* the music's shape */
+  .wave { position: relative; height: 70px; display: flex; align-items: center; gap: 1px; }
+  .wave i { flex: 1; background: #b9d7e6; border-radius: 2px; }
+  .wave i.in { background: #7fb8d4; }
+  .wave .head { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--navy); }
+  .wave .mk { position: absolute; top: -12px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; color: #fff; font-size: .6rem; font-weight: 800; display: grid; place-items: center; }
+  .wave .sec { position: absolute; top: -6px; bottom: -6px; background: rgba(19,128,122,.14); border-left: 2px solid var(--solid); border-right: 2px solid var(--solid); }
+  .clock { display: flex; justify-content: space-between; font-size: .76rem; font-weight: 800; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+  /* 5 · marking */
+  .now { text-align: center; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .now small { display: block; font-size: .86rem; color: var(--mute); font-weight: 700; }
+  .markbtn { border-radius: 22px; padding: 16px 14px; color: #fff; background: var(--steps); display: grid; gap: 2px; text-align: center; box-shadow: 0 8px 18px rgba(19,128,122,.35); }
+  .markbtn b { font-size: 1.35rem; } .markbtn small { font-size: .9rem; color: #e2f6f3; }
+  .done { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; font-size: .9rem; padding: 3px 0; border-bottom: 1px solid #e4ebf2; }
+  .done:last-child { border-bottom: 0; }
+  .tm { border: 1.5px solid var(--line); border-radius: 9px; padding: 2px 8px; font-weight: 800; font-variant-numeric: tabular-nums; font-size: .86rem; }
+  .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .ctrl span { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 2px; text-align: center; font-size: .82rem; font-weight: 800; color: var(--navy-2); }
+
+  /* 6 · a section */
+  .pickrow { display: grid; grid-template-columns: 46px 1fr auto; gap: 8px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 7px 10px; background: #fff; }
+  .pickrow .k { font-size: .76rem; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+  .pickrow b { font-size: .95rem; display: flex; gap: 8px; align-items: center; }
+  .pickrow .num { width: 20px; height: 20px; font-size: .68rem; }
+
+  /* 7 · after */
+  .dim { position: absolute; inset: 0; background: rgba(29,35,66,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 210px; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 14px 18px; display: grid; gap: 9px; align-content: start; }
+  .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 2px; }
+  .sheet h3 { margin: 0; font-size: 1.25rem; }
+  .sheet .sub { margin: -4px 0 0; color: var(--mute); font-size: .88rem; }
+  .ans { border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; font-weight: 800; font-size: 1.08rem; display: flex; justify-content: space-between; align-items: center; }
+  .ans small { font-weight: 600; color: var(--mute); font-size: .82rem; }
+  .ans.clean { border-color: var(--solid); background: var(--blue-soft); color: var(--blue-deep); }
+  .tally { display: flex; justify-content: space-between; align-items: center; background: #f4f7fb; border-radius: 12px; padding: 8px 12px; font-weight: 800; }
+  .tally small { display: block; color: var(--mute); font-weight: 600; font-size: .78rem; }
+
+  /* 8 · the file is gone */
+  .gone { background: #fff6e6; border: 1.5px solid #f0c987; border-radius: 16px; padding: 12px; display: grid; gap: 8px; }
+  .gone b { font-size: 1.02rem; color: #6d3b00; }
+  .gone p { margin: 0; font-size: .86rem; color: #6d3b00; }
+  .safe { display: grid; gap: 4px; font-size: .86rem; }
+  .safe span::before { content: "✓ "; color: var(--blue-deep); font-weight: 800; }
+
+  .better { max-width: 1260px; margin: 0 auto; padding: 4px 20px 30px; }
+  .better h2 { font-size: 18px; margin: 14px 0 6px; }
+  .better ul { margin: 0; padding-left: 20px; color: var(--navy-2); font-size: 15px; max-width: 98ch; }
+  .better li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Sneak peek: The music room</h1>
+  <p>A drawing for your yes, not the app, in Aurora (the default look). Every program, file, time and count here is made up. The music room plays <b>your own program cut</b> from your phone: a countdown to get into your starting pose, a big clock while you skate, marks for each element (made off the ice, and they become the planner's times), a section played slower and on repeat, and a count of clean run-throughs.</p>
+  <p>It opens from Practice and from each program in the planner. The two screens used on the boards are plain and dark, like the rink screens: big numbers, one big button, nothing to read closely.</p>
+</div>
+
+<div class="row">
+
+<div class="shot"><p class="lbl">1 · The music room</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Practice</span><h2>Music room</h2><p>Your program music, on this phone</p></div>
+  <div class="pad">
+    <div class="card prog"><b>Winter Lights</b><span class="len">1:40</span>
+      <span class="st"><span class="ok">♪ Music on this phone</span> · 7 of 7 elements marked</span>
+      <div class="week" title="Clean run-throughs this week"><i style="height:30%"></i><i class="c1" style="height:60%"></i><i class="c1" style="height:90%"></i><i style="height:20%"></i><i class="c1" style="height:30%"></i><i style="height:10%"></i><i style="height:10%"></i></div>
+      <span class="go">Open</span>
+      <span class="st">4 clean run-throughs this week</span>
+    </div>
+    <div class="card prog"><b>Lantern Waltz</b><span class="len">2:00</span>
+      <span class="st"><span class="miss">No music on this phone yet</span> · 2 of 4 elements marked</span>
+      <span class="note" style="grid-column:1">Choose the file your coach sent you.</span>
+      <span class="go alt">Choose file</span>
+    </div>
+    <p class="sh">A program without a plan?</p>
+    <div class="card"><div class="rowlink"><span>Start with just the music</span><span>New ›</span></div>
+      <p class="note">Gives it a name and a kind, so you can mark it now and plan the path later.</p></div>
+    <p class="note">Your music file never leaves this phone. Its marks, sections and run-throughs are kept in your account with the program.</p>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">Each program shows whether its music is on this phone, how much is marked, and the week's clean run-throughs (the dark bars). A program can start from the music alone.</p>
+</div>
+
+<div class="shot"><p class="lbl">2 · Ready to play</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Music room</span><h2>Winter Lights</h2><p>Free skate · 1:40</p></div>
+  <div class="pad">
+    <div class="card file"><span class="ic">♪</span><b>winter-lights-cut.m4a</b><small>1:40 · on this phone · <u>Choose another</u></small></div>
+    <div class="btn2 big">▶ Start run-through</div>
+    <div class="card set"><span class="k">Countdown</span>
+      <div class="chips"><span class="c">Off</span><span class="c">5 s</span><span class="c on">10 s</span><span class="c">15 s</span></div>
+      <p class="note">Time to set the phone on the boards and get into your starting pose.</p></div>
+    <div class="card set"><span class="k">Speed</span>
+      <div class="chips"><span class="c on">Full</span><span class="c">90%</span><span class="c">80%</span><span class="c">75%</span></div>
+      <p class="note">Slower keeps the same pitch.</p></div>
+    <div class="card"><div class="rowlink"><span>Practise a section</span><span>Choose ›</span></div></div>
+    <div class="card sw"><b>Mark my elements</b><span class="tog off"></span><small>Off the ice: listen, and tap as each one starts.</small></div>
+    <p class="note">You're responsible for your music being cleared where you skate it.</p>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">One big Start. iPhones only play sound after a tap, so the countdown starts from it. Your choices here are kept for next time.</p>
+</div>
+
+<div class="shot"><p class="lbl">3 · The countdown</p>
+<div class="phone dark">
+  <div class="top"><span>Winter Lights</span><span>Full speed</span></div>
+  <div class="count">
+    <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#2c3456" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="#7fe0d6" stroke-width="6" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="83" transform="rotate(-90 50 50)"/></svg>
+    <b>7</b>
+  </div>
+  <div class="say"><h3>Phone on the boards</h3><p>Then into your starting pose.<br>The music starts at 0.</p></div>
+  <div class="stopall">Tap anywhere to stop</div>
+</div>
+<p class="caption">Big enough to read from the ice. A short tick in the last three seconds. The screen stays on while the music room is open. If your phone asks for less motion, the ring doesn't sweep: only the number changes.</p>
+</div>
+
+<div class="shot"><p class="lbl">4 · Playing, on the boards</p>
+<div class="phone dark">
+  <div class="top"><span>Winter Lights</span><span>Run-through</span></div>
+  <div class="bigtime">0:46<small>of 1:40</small></div>
+  <div class="prog-bar"><i></i><u class="j" style="left:8%"></u><u class="j" style="left:19%"></u><u class="s" style="left:33%"></u><u class="q" style="left:46%"></u><u class="j" style="left:64%"></u><u class="s" style="left:78%"></u><u class="m" style="left:93%"></u></div>
+  <div class="nextup"><span class="k">Now</span><span class="e"><span class="num q">4</span>Step sequence</span><span class="k" style="margin-top:6px">Next, at 1:04</span><span class="e" style="font-size:1.15rem"><span class="num j" style="width:28px;height:28px;font-size:.85rem">5</span>Salchow</span></div>
+  <div class="pausebig">Pause</div>
+  <div class="stopall">Stop</div>
+</div>
+<p class="caption">For a coach or a friend at the boards, not for you mid-program: the time, the element now and the next one, and two big buttons. Coloured ticks show where each element falls.</p>
+</div>
+
+<div class="shot"><p class="lbl">5 · Marking, off the ice</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Winter Lights</span><h2>Mark my elements</h2><p>Tap as each one starts. Listening at 80%.</p></div>
+  <div class="pad">
+    <div class="now">0:46<small>of 1:40</small></div>
+    <div class="card" style="padding:16px 10px 8px">
+      <div class="wave" id="w5"></div>
+      <div class="clock"><span>0:00</span><span>0:50</span><span>1:40</span></div>
+    </div>
+    <div class="markbtn"><b>Tap: 4 · Step sequence</b><small>starts now</small></div>
+    <div class="card">
+      <div class="done"><span class="num j">1</span><span>Waltz jump</span><span class="tm">0:08</span></div>
+      <div class="done"><span class="num j">2</span><span>Toe loop</span><span class="tm">0:19</span></div>
+      <div class="done"><span class="num s">3</span><span>Upright spin</span><span class="tm">0:33</span></div>
+    </div>
+    <div class="ctrl"><span>↶ Undo mark</span><span>❚❚ Pause</span><span>↺ Back 5 s</span></div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">The elements come from the planner, in order. One big button marks the next one; the times land on the planner's timeline when you save. Slower speed makes tapping on time easier, and the times are still the music's own.</p>
+</div>
+
+<div class="shot"><p class="lbl">6 · Practise a section</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Winter Lights</span><h2>A section</h2><p>Over and over, as slow as you like</p></div>
+  <div class="pad">
+    <div class="card" style="padding:16px 10px 8px">
+      <div class="wave" id="w6"></div>
+      <div class="clock"><span>0:00</span><span>0:43 → 1:10</span><span>1:40</span></div>
+    </div>
+    <div class="pickrow"><span class="k">From</span><b><span class="num q">4</span>Step sequence · 0:46</b><span>›</span></div>
+    <div class="pickrow"><span class="k">To</span><b><span class="num j">5</span>Salchow · 1:04</b><span>›</span></div>
+    <div class="card set"><span class="k">Start a little before</span>
+      <div class="chips"><span class="c">0 s</span><span class="c on">3 s</span><span class="c">5 s</span></div></div>
+    <div class="card set"><span class="k">Repeat</span>
+      <div class="chips"><span class="c">Once</span><span class="c on">3 times</span><span class="c">Until I stop</span></div></div>
+    <div class="card set"><span class="k">Speed</span>
+      <div class="chips"><span class="c">Full</span><span class="c">90%</span><span class="c on">80%</span><span class="c">75%</span></div></div>
+    <div class="btn2 big">▶ Start the section</div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">Pick from one element (or music moment) to another, or drag the edges on the music's shape. It runs to the end of the second element, with a short gap between repeats.</p>
+</div>
+
+<div class="shot"><p class="lbl">7 · After a run-through</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Music room</span><h2>Winter Lights</h2><p>Free skate · 1:40</p></div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>How was that run-through?</h3>
+    <p class="sub">Only you see this. It counts toward your week.</p>
+    <div class="ans clean">✓ Clean <small>every element, no stops</small></div>
+    <div class="ans">Mostly <small>a fall or a pop</small></div>
+    <div class="ans">Stopped partway <small>at 0:58</small></div>
+    <div class="tally"><span>This week<small>Clean run-throughs</small></span><span style="font-size:1.4rem">4 of 6</span></div>
+    <div class="btn3">Not now</div>
+  </div>
+</div>
+<p class="caption">When the music ends (or you stop it), one question with three big answers. "Stopped partway" keeps where. The journal for each program, still to be drawn, will open from here.</p>
+</div>
+
+<div class="shot"><p class="lbl">8 · When the file is gone</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Music room</span><h2>Winter Lights</h2><p>Free skate · 1:40</p></div>
+  <div class="pad">
+    <div class="gone"><b>Your music isn't on this phone anymore</b>
+      <p>Safari can clear a website's files after a week without a visit, or you may be on a new phone.</p>
+      <div class="btn2">Choose winter-lights-cut.m4a again</div>
+      <p>Look in Files, or in the email or message it came in.</p></div>
+    <div class="card safe"><b>Nothing else is lost</b>
+      <span>7 elements and their times</span><span>2 sections</span><span>Your run-throughs: 31 clean since October</span></div>
+    <p class="note">Your music is never uploaded, so only you can put it back. Skate Lodge asks Safari to keep it, and checks it's still here each time you open the music room.</p>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">One tap to put it back. If you pick a different file, the music room checks its length against the old one and says so before the marks are used.</p>
+</div>
+
+</div>
+
+<div class="better">
+  <h2>Where things are kept</h2>
+  <ul>
+    <li><b>The music file</b> stays on this phone only. It is never uploaded, never sent to anyone and never hosted by Skate Lodge (decided 2026-11-20). So is the music's shape, drawn from it (decided 2026-12-06).</li>
+    <li><b>Everything you make with it</b> is kept in your account with the program, so a lost phone loses none of it: the element times, sections, your countdown and speed choices, and every run-through (decided 2026-12-06).</li>
+    <li><b>No Apple Music or Spotify</b>, only your own cut (decided 2026-11-20).</li>
+  </ul>
+  <h2>What's new beyond the decided list</h2>
+  <ul>
+    <li><b>The big "now and next" screen</b> while the music plays, for whoever is at the boards.</li>
+    <li><b>"Start with just the music"</b>, for a program you want to mark before planning its path.</li>
+    <li><b>Mostly and stopped partway</b> beside clean, so a hard week still shows what you did.</li>
+  </ul>
+</div>
+
+<script>
+  // The music's shape, made up: a quiet start, a build, drums, a soft middle and a big finish.
+  function wave(id, opts) {
+    var el = document.getElementById(id), n = 96, html = "";
+    for (var i = 0; i < n; i++) {
+      var t = i / n;
+      var h = 18 + 30 * Math.abs(Math.sin(i * 1.7)) * (t < .12 ? .45 : t < .45 ? .8 : t < .62 ? .55 : 1) + 22 * t;
+      var inSec = opts.sec && t >= opts.sec[0] && t <= opts.sec[1];
+      html += '<i' + (inSec || (opts.played && t <= opts.played) ? ' class="in"' : '') + ' style="height:' + Math.min(100, h).toFixed(0) + '%"></i>';
+    }
+    if (opts.sec) html += '<span class="sec" style="left:' + (opts.sec[0] * 100) + '%;width:' + ((opts.sec[1] - opts.sec[0]) * 100) + '%"></span>';
+    (opts.marks || []).forEach(function (m) { html += '<span class="mk ' + m[1] + '" style="left:' + m[0] + '%">' + m[2] + '</span>'; });
+    if (opts.head) html += '<span class="head" style="left:' + opts.head + '%"></span>';
+    el.innerHTML = html;
+  }
+  wave("w5", { played: .46, head: 46, marks: [[8, "j", 1], [19, "j", 2], [33, "s", 3]] });
+  wave("w6", { sec: [.43, .7], marks: [[46, "q", 4], [64, "j", 5]] });
+</script>
+</body>
+</html>
