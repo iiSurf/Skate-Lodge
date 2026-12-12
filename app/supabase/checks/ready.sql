@@ -169,6 +169,14 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from information_schema.columns
       where table_schema = 'public' and table_name = 'programs' and column_name in ('music', 'runs') and is_nullable = 'NO'$q$) = 2
     and pg_temp.n($q$select count(*) where public.program_music_ok('{}') and not public.program_music_ok('{"bytes":"AAAA"}')
-      and public.program_runs_ok('[]') and not public.program_runs_ok('[["2026-12-11T06:00",1,0,0]]')$q$) = 1)
+      and public.program_runs_ok('[]') and not public.program_runs_ok('[["2026-12-11T06:00",1,0,0]]')$q$) = 1),
+  (34, 'A journal for each program: pages the skater alone reads, only on their own programs, gone with the program (0033)',
+    to_regclass('public.journal_pages') is not null
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_class where oid = 'public.journal_pages'::regclass and relrowsecurity$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint
+      where conrelid = 'public.journal_pages'::regclass and contype = 'f' and confrelid = 'public.programs'::regclass and confdeltype = 'c'$q$) = 1
+    and pg_temp.n($q$select count(*) where public.journal_marks_ok('{"e-1":"good"}') and not public.journal_marks_ok('{"e-1":"great"}')
+      and has_table_privilege('authenticated', 'public.journal_pages', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.journal_pages', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
