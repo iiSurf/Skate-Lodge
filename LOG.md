@@ -4605,3 +4605,25 @@ On a branch, `music-room`, in this order:
   - sign-out-and-clear removes the music.
   
   It found nothing blocking. The music room isn't called done until the separate review finishes.
+
+## 2026-12-11: The music room against the testing project
+
+**Done first:**
+- CI passed on the pushed `music-room` branch (run 48949321974): the node tests, the SQL job (every migration including 0032, then `supabase/tests/music.sql` and the readiness check with row 33), and the access job.
+- The owner pasted 0032 into the testing project's SQL Editor ("Done, it's in").
+
+**How:** the site from this computer with the testing project's settings (the `skate-lodge-testing` launch), on the iPhone 18 Pro Max simulator. Safari there (at 127.0.0.1) was still signed in as the made-up test account sim_skater (18 and over, two-step on), so nothing was typed to sign in.
+
+**Worked:**
+- **Sync now before any change:** "Synced: 0 saved to your account, 0 brought down", with no error.
+- **The program:** a new program, made in the planner. The Timeline's "Open the music room" opened its room in Safari, drawn as in the browser: "Choose your music", Start greyed out with no file, and the Countdown and Speed choices.
+- **The choices:** 15 s and 80% were chosen, and Sync now on the You page finished without an error.
+- **0032 is in the testing project:** the sync stops with an error when a column is missing, and it didn't stop.
+- **The shape is accepted:** CI saved the same shape (countdown 15 is one of the offered values; no sections, no file, no run-throughs) through 0032's checks.
+
+**Not verified:**
+- **That the row was taken, seen directly.** When the database refuses a program row, the sync skips it without a message: the count only says what was saved. This was already so before the music room. The secret key can't read skaters' tables (0026). So "saved" here rests on there being no error, plus CI's tests of the same shape, not on reading the row. The owner could look at sim_skater's program in the testing project's Table Editor to see the `music` column.
+- **Run-throughs with counts, and sections, from a real phone.** The simulator has no music file to choose, so they couldn't be made there. CI's `music.sql` tests both.
+- **0032 in the real project:** not yet. This must come before merging.
+
+**Found:** a refused program, log entry or jump is counted as skipped but never shown. A skater whose record the database refuses would never know. Suggested: say "1 couldn't be saved" in the sync message.
