@@ -4350,3 +4350,32 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 - the live site: the branch isn't pushed.
 
 **Noticed, not changed:** in Safari on iOS 27.2, Share is inside the menu button at the left of the address bar, and Add to Home Screen is under View More. The app still says "tap the Share button, then Add to Home Screen".
+
+## 2026-12-11: The app icon choices are live
+
+**The owner said:** "Yes, push and merge".
+
+**Done:**
+- `icons` was pushed. Its CI passed (run 48919086548).
+- `main` moved straight forward to `icons` (b236d58), with no merge commit, and was pushed.
+
+**Checked:**
+- **CI** on `main` (run 48919213595): passed. Vercel reported success.
+- **The live site** serves the branch's version (`sw.js` 2a3bb2b31338).
+  - All 161 kept files answer 200 with no redirect.
+  - The nine icons, their install files and `js/account/icon.js` answer. The old `icon-maskable-512.png` is gone (404).
+  - `apple-touch-icon.png` and `icons/uwfs-180.png` match the repository byte for byte.
+  - The page rules allow our own install files and pictures (`manifest-src 'self'`, `img-src 'self'`).
+- **In a headless Chrome on this Mac,** opening the live You page installed the new version, and it took over the page.
+- **On the simulated iPhone, in Safari, signed out:**
+  - The first open showed the phone's saved old You. After that the new version was running: the removed maskable picture now gives "This page doesn't exist".
+  - You shows App icon in the Cabin colours, with the default ticked and the note under it.
+  - I chose Roof on the S (Seattle), and Safari's share sheet showed that icon for the page. I closed the sheet without adding anything.
+
+**Learned while checking:**
+- Opening an address that ends in `#app-icon` didn't scroll Safari down to that part. So for a few minutes I wrongly thought the phone hadn't updated. WebKit's own log on the simulator said the phone's version matched the live one, and the removed picture settled it.
+- The browser pane in the Claude app can't start the site's service worker ("An unknown error occurred when fetching the script"). Real Chrome can, so this is a limit of the pane, not the site.
+
+**Not checked:**
+- adding to the Home Screen from the live site (it was done from the testing copy, same code);
+- a real iPhone, and Android.
