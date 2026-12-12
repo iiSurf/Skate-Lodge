@@ -4410,3 +4410,18 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 - older Safari, where Share is a button of its own: from memory, not seen here. The steps start with "Tap Share" for that case;
 - iOS 26, an iPad, and a real iPhone;
 - the live site: the branch isn't pushed.
+
+## 2026-12-11: The Home Screen steps are live
+
+**The owner said:** "Yes, push and merge".
+
+**Done:**
+- `share-steps` was pushed. Its CI passed (run 48920765808).
+- `main` moved straight forward to it (04fdc47), with no merge commit, and was pushed.
+
+**Checked:**
+- **CI** on `main` (run 48920890884): passed. Vercel reported success.
+- **The live site** serves the branch's version (`sw.js` 72c712cecd47), and all 161 kept files answer 200.
+- **The live You page** has the three steps ("three lines at the left of the address bar", "View More", "Tap Add") and no "Share button" left. The live `js/account.js` has the alerts note that points to them.
+
+**Not checked:** the steps on the live site on the simulated iPhone. The card shows only when signed in, and the made-up test account is in the testing project, where every step was followed this afternoon with the same code.
