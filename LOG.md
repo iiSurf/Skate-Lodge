@@ -4516,7 +4516,7 @@ On a branch, `music-room`, in this order:
 
 **Not decided by this plan:** whether a coach ever sees run-throughs. They don't, unless the owner says so.
 
-## 2026-12-11: The music room, built (branch `music-room`, not pushed)
+## 2026-12-11: The music room, built (branch `music-room`, pushed later the same night)
 
 **Planned:** the plan above, built in its order on `music-room`. Commit dc298de.
 
@@ -4627,3 +4627,59 @@ On a branch, `music-room`, in this order:
 - **0032 in the real project:** not yet. This must come before merging.
 
 **Found:** a refused program, log entry or jump is counted as skipped but never shown. A skater whose record the database refuses would never know. Suggested: say "1 couldn't be saved" in the sync message.
+
+## 2026-12-12: The music room's separate review, and its fixes (branch `music-room`, not pushed)
+
+**The review:** after the usage limit reset, the review that stopped on 12-11 finished, reading `git diff 815379d dc298de`. Its answer to "What could a stranger do with this?": almost nothing. No text from storage, the account or a file name becomes markup. The music file is sent nowhere. The new columns sit under the programs table's own-rows rules, and 0032's checks take exactly what the page makes and nothing else (it checked every list of values, the patterns and the sizes). The rest of what it found, and what changed for each:
+
+1. **Sync stops for every signed-in skater if the page goes live before 0032 is in that database** (the row has columns the database doesn't know). Kept as a rule: 0032 goes into the real project, and `supabase/checks/ready.sql` row 33 is run there, before `music-room` is merged. Also, a row without the music room's columns now keeps the phone's choices and run-throughs instead of emptying them (`programFromRow`).
+2. **The screen was never kept on again after the page had been hidden once** (the browser lets go when the page is hidden, and the page still thought it held it). Fixed: it asks again on coming back. A request that answers after Stop lets go at once. A section's end is also checked when the music reports where it is, and again on coming back, because the screen's own loop stops while the page is hidden. The countdown now counts from the clock, so a phone that slows the page's timers still starts on time.
+3. **Run-throughs rode "the later change wins whole", which lost more than the LOG said.** Counts made at the rink with no signal were wiped by a newer plan from the laptop. And counting a run made the phone's older plan win over the newer one. Fixed, with a change of design: counting a run-through no longer changes the program's time. Each sync puts the phone's counts and the account's together: for each day, the larger count of each kind (`mergeRuns`). It sends the counts on their own when only they changed (an update of `runs`, leaving the program's time alone). Counts only grow, so nothing is lost, and the only cost is the one the LOG named before: two phones counting on the same day keep the larger of the two. **This changes a decided rule for run-throughs only** ("a program changed on two phones keeps the later change whole", the owner, 2026-12-06), so it's in ROADMAP under Suggested, waiting for a yes. The rest of a program still follows that rule.
+4. **Music files were left behind with no way to see or remove them.** Fixed:
+   - On opening and after each sync, a file whose program isn't on this phone anymore is removed. Never when the programs couldn't be read, and never a file saved in the last ten minutes (its program may still be saving in another tab).
+   - A program that couldn't be saved removes its file.
+   - The room has "Remove" beside "Choose another", and the list has "Remove all music from this phone". Both ask first, and say the program, marks, sections and run-throughs stay.
+   - After a deliberate removal, the room says "You removed it from this phone" instead of the line about Safari clearing files.
+5. **Sign out and clear:**
+   - The question before it now says the program music is deleted too.
+   - When the music couldn't be removed, the words now point at the music room's new button instead of Safari's settings, which may not reach a Home Screen app's own storage (from memory, not checked).
+   - The comment now names "music".
+6. **"How was that run-through?" went dead after a back swipe.** Fixed: the sheet keeps the program it's for, and counts to it.
+7. **Pause in the two seconds between a section's rounds started the music.** Fixed: Pause holds there, and Resume starts the next round from the section's start.
+8. **Marking froze with no message if the music didn't start.** Fixed: it goes back to the room with "The music didn't start". And a Stop or Cancel before the music started no longer shows that message by mistake (the play request is turned down when it's stopped).
+9. **A program without music here could show the last program's length.** Fixed: the player is emptied (`load()`), and its length is used only when this program's file is open.
+10. **iPhone details:**
+    - A place in the music is set again once an iPhone has read the file.
+    - The speed is also set as the player's default speed.
+    - The countdown's ticks use Safari's audio session as "playback", so the ring/silent switch doesn't mute them while the music plays (from memory, not checked on a phone).
+    - Pause's words now follow the music when the lock screen or headphones pause it.
+11. **A time of day reached the account when a run was counted.** It no longer does: counting leaves the program's time alone. The file's name and length, and run-throughs by day, are now named on the music page's footer and on the privacy page. The privacy page had listed none of the records added on 12-06 (programs, starred sessions, My ice, drills, skates, the two display settings), so a new "Also kept" paragraph lists them.
+12. **A phone still on the page from before the music room** dropped the music room's choices when it brought a program down, and with the same time as the account's, it would never bring them back. Fixed: once per phone, every program not changed here comes down again (`skatelodge.programs.refreshed.v1`, which "Sign out and clear" removes).
+
+**What could a stranger do with this?** Nothing new. The counts-only update goes through the same own-rows and two-step rules as every program change, and 0032 checks it the same way. The new buttons only remove files on this phone, after asking.
+
+**Verified:**
+- `npm test`: 598 tests, 589 pass, 0 fail, 9 skipped.
+  - New tests cover: counts from two phones put together, with the program's time unchanged; a newer plan from elsewhere keeping the counts made here with no signal; a plan sent from here keeping another phone's counts; the one-time refresh, and that it happens once; a row without the new columns; `mergeRuns` itself (the larger of each, the same copy twice, the 400-day limit); and the new sign-out words with the button they name.
+  - The fake database in `records.test.js` learned `update`.
+- `npm run sw`: 167 files.
+- In the in-app browser (signed out, the made-up test program and tone file from 12-11):
+  - opening the room removed a file with no program saved 11 days before, and kept one saved that minute;
+  - a run-through of 6 s, Stop, a back swipe to the list, then Clean: it counted on the right program, "Clean! That's 2 this week.", and the program's time didn't change;
+  - "Remove" (its question named the file and the program) left the room on "You removed it from this phone";
+  - "Remove all music from this phone" removed the rest;
+  - a section repeated 3 times: Pause in the gap held at 0:08 for 3 s showing "Resume", and Resume started round 2 from 0:05;
+  - no console errors.
+  The test file was put back afterwards.
+- On the simulator against the testing project (sim_skater, already signed in), on the new code:
+  - Sync now finished without an error, so the new listing (`id, updated_at, runs`) works against the real database;
+  - the program's countdown 15 s and speed 80% were still there after it;
+  - the privacy page and the music page's footer show the new words.
+
+**Not verified:**
+- **The counts-only update against the real database.** The simulator has no music file, so no run could be counted there. The fake database covers it, and it uses the same rules as an upsert.
+- **Whether the one-time refresh brought the program down on the simulator.** The You page syncs by itself when it opens, which most likely ran it before Sync now was tapped (that tap said "0 brought down"). What was seen is that the choices are intact.
+- **The wake lock on a real iPhone,** after hiding and coming back, and from the Home Screen. The owner's probe test is still to do. Wake lock in Home Screen apps before iOS 18.4 was broken (from memory, not checked).
+- **`navigator.audioSession`'s effect on the ticks** (from memory, not checked).
+- **0032 in the real project:** not yet. It comes before merging.
+
