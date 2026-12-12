@@ -411,7 +411,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   Part 1 changes the service worker, which used to cache nothing, so it gets its own security review.
   Built 2026-12-03 on `redesign`. The review was done and its findings fixed, including an off switch in `sw.js` and a deploy that refuses an out-of-date list. Not live yet.
 - [ ] A short "set up your menu" step offered the first time a skater signs in, which they can skip and redo later in settings.
-- [ ] A new app logo for the Home Screen, and a choice of app icons in settings.
+- [ ] A new app logo for the Home Screen, and a choice of app icons in settings. Built 2026-12-11 on the branch `icons`, not live yet (LOG.md, 2026-12-11).
 - [ ] Colour themes the skater chooses, which change the look of the whole app. The owner loved all three drawn looks (Frost, Cabin, Night ice, `design/looks.html`, 2026-12-03); each becomes a theme. Night ice, the one dark theme, was built 2026-12-06; Frost was later taken out (above). Night ice has a quiet starry sky behind everything (the owner, 2026-12-06).
 - [ ] Rink themes (the owner, 2026-12-03): a theme in the colours of a rink the skater loves, five rinks to start: Kent Valley Ice Centre, Kraken Community Iceplex, Sno-King Ice Arena Renton, Everett Community Ice Rink and Tacoma Twin Rinks (the owner's pick, 2026-12-03). Colours only, never a rink's logo (our own look rule).
 - [ ] A theme for the University of Washington figure skating team (the owner, 2026-12-03): purple and gold, with a little sparkle where it fits. Made more purple and gold (the owner, 2026-12-06: "even more purple and gold colors. Most of our themes have different colored accents but the same white background"): a purple band with gold specks, a page from lavender to soft gold, cream cards with gold edges. Built 2026-12-06 as Purple & Gold, from `design/themes.html`, with twinkling gold sparkles over the village (still for Reduce Motion).
@@ -419,6 +419,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] The app icon (the owner, 2026-12-03): the lodge and the S traced on the ice combined into one mark, keeping the dot beside the S. The roof-and-trace and plain-skate ideas are dropped.
 - [ ] App icon choices (the owner, 2026-12-03, from `design/icons.html`): keep working on 1 (the roof is the S's top), 6 (with the circle made the shape of an ice rink), 7 (chimney smoke curls into the S: homey and cozy) and 8 (a bold S with snow on top). Each comes in the Night ice and Seattle colourways (purple and cream belong to the UWFS icon only, the owner, 2026-12-03).
 - [ ] The UW Figure Skating (UWFS) logo is one of the app icon choices. The owner says they have full rights to use it (2026-12-03). The original is `design/uwfs-logo.jpeg`, from the owner's `resources/` folder. It is used as the vector redrawing `design/uwfs-logo.svg`, so it stays sharp (the owner asked, 2026-12-03, and approved the redrawing the same day).
+- [ ] The app icon choices are built (the owner, 2026-12-11: "yes", after asking what happened to them: approved 2026-12-03 as the redesign's last slice, never built). The default is icon 7, the chimney smoke curling into the S, in Night ice (the owner's pick, 2026-12-11). Built 2026-12-11 on the branch `icons`, not live yet: the choice is in Look on You (LOG.md, 2026-12-11).
+- [ ] Where the app first tells a skater to add Skate Lodge to the Home Screen, it also says which icon they'll get and what to do to change it later (the owner, 2026-12-11: "mention this to the user when first telling them about adding the app to the homescreen and what to do to change the icon"). Built 2026-12-11 on the branch `icons`, not live yet: the alerts note and the Home Screen card on You both say it, and so does Look (LOG.md, 2026-12-11).
 - [ ] Animation wherever it helps, including the small things.
 - [ ] The passport moves slightly as the phone tilts.
 - [ ] A stamp is animated being added to the passport. It does not just appear.
@@ -463,6 +465,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ## Suggested (waiting for a yes or no)
 
+- The app icon choice is kept on this phone only, not in the account like the colour theme (the agent, 2026-12-11): each Home Screen icon belongs to one phone, and the choice matters only at the moment Skate Lodge is added there. It also stays when a skater signs out and clears the phone, like the theme. Inside the Home Screen copy, Look shows only how to change the icon, since a choice made there can't change it.
 - The build plan for blade time, your skates, New ice session, the alert and skate shops (the agent, 2026-12-09): seven steps, in `LOG.md` under 2026-12-09. Its own choices: time counted from the practice log rather than kept as a running number, a clock past 4 hours starting from the booked minutes, the start time never sent anywhere, no home addresses for skate techs, and the village and doors kept on Home under the blade card.
 - How shop suggestions are checked, after the separate review (the agent, 2026-12-09): a waiting suggestion is turned down by two skaters with the rink's stamp (or a coach), every answer counts toward 10 a day, suggestions nobody answers in 60 days drop off, a shop's name can't hold a street address, each link shows its site's name, and shop suggestions have their own off switch. Details in `LOG.md`, 2026-12-09.
 - A "Join this club?" step before a club invite link joins (the separate review, 2026-12-04; the question is under Open questions, "From the bug hunt").
@@ -677,7 +680,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 - The UW team theme (2026-12-03): the owner says they have full rights to the UWFS logo, which answers it for the logo. Still to settle: the theme's name, and whether it is called official.
 
-- Choosing the app icon (2026-12-03), from memory and not checked: an iPhone takes a website's icon when it is added to the Home Screen and doesn't change it afterward. So a choice in settings would likely apply only when Skate Lodge is added (or removed and added again). To check on a real iPhone before promising more.
+- Answered 2026-12-11 on the simulated iPhone (iOS 27.2), not yet on a real one: choosing the app icon (2026-12-03). The iPhone takes the icon the page names at the moment Skate Lodge is added to the Home Screen, and doesn't change it afterward. The Home Screen copy keeps its own data, apart from Safari, and deleting it deletes that data (iOS says so when you delete it). So the icon changes only by deleting Skate Lodge from the Home Screen and adding it again, and the app says so (LOG.md, 2026-12-11).
 
 
 

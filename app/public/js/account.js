@@ -16,6 +16,7 @@ import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone, renewAlerts } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
 import { needWhy, showNeed } from "./account/need.js";
+import { iconOf, iconWords } from "./account/icon.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -604,7 +605,7 @@ async function drawAlerts() {
   if (support === "no") return show("alerts", false);
   if (support === "home-screen") {
     $("push-on").disabled = true;
-    say("alerts-msg", "On an iPhone, add Skate Lodge to the Home Screen (Share, then Add to Home Screen) and open it from there to turn these on.");
+    say("alerts-msg", `On an iPhone, add Skate Lodge to the Home Screen (Share, then Add to Home Screen) and open it from there to turn these on. It gets the icon chosen in Look (now ${iconWords(iconOf())}): choose first, since changing it later means deleting it from the Home Screen and adding it again.`);
     return show("alerts");
   }
   /* A push address the phone renewed is saved again first, so the switch shows the truth (second look, 2026-12-05). */

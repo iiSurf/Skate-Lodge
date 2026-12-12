@@ -13,4 +13,23 @@
   document.documentElement.setAttribute("data-theme", theme);
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", BAR[theme]);
+
+  /* The app icon chosen on this phone (the owner, 2026-12-11; the picker is in Look, js/account/icon.js). A phone takes
+     the icon these links name at the moment Skate Lodge is added to its Home Screen, so every page names the chosen one.
+     Only a name from this list is used, and the default (icon 7 in Night ice) is already what the page names. */
+  var ICONS = ["smoke-night", "smoke-seattle", "roof-night", "roof-seattle", "rink-night", "rink-seattle", "snow-night", "snow-seattle", "uwfs"];
+  var icon = null;
+  try {
+    var picked = localStorage.getItem("skatelodge.icon.v1");
+    if (ICONS.indexOf(picked) > 0) icon = picked;
+  } catch (e) {}
+  if (icon) {
+    var point = function (rel, href) {
+      var link = document.querySelector('link[rel="' + rel + '"]');
+      if (link) link.setAttribute("href", href);
+    };
+    point("apple-touch-icon", "/icons/" + icon + "-180.png");
+    point("manifest", "/icons/" + icon + ".webmanifest");
+    point("icon", "/icons/" + icon + ".svg");
+  }
 })();

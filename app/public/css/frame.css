@@ -370,6 +370,12 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .look-opt:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
 .look-sw { width: 64px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
   background: linear-gradient(var(--a), var(--a)) 8px 9px / 26px 8px no-repeat, linear-gradient(var(--b), var(--b)) 8px 25px / 48px 8px no-repeat, var(--f); }
+/* The app icon picker (the owner, 2026-12-11): each icon drawn with an iPhone's rounded corners, as on a Home Screen. */
+.look-h { margin-top: 8px; font-size: 1.05rem; }
+.icon-opt img, .install-icon img { width: 56px; height: 56px; border-radius: 23%; box-shadow: 0 3px 8px rgba(20, 36, 61, 0.25); }
+.icon-opt small { font-weight: 600; color: var(--mute); }
+.install-icon { display: flex; gap: 12px; align-items: center; }
+.install-icon img { flex: none; }
 .look-opt:has(input[value="aurora"]) .look-sw { --a: #13807a; --b: #6544b8; --f: linear-gradient(180deg, #e6f5f2, #efeafb); }
 .look-opt:has(input[value="cabin"]) .look-sw { --a: #c2473a; --b: #2e5d48; --f: #f8f1e6; }
 .look-opt:has(input[value="sunrise"]) .look-sw { --a: #c43f2a; --b: #f2a23a; --f: #fff3ec; }

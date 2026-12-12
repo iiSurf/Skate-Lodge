@@ -27,6 +27,7 @@
   <script type="module" src="/js/account.js"></script>
   <script type="module" src="/js/account/coaches.js"></script>
   <script type="module" src="/js/account/look.js"></script>
+  <script type="module" src="/js/account/icon.js"></script>
 </head>
 <body>
   <header class="top">
@@ -217,6 +218,11 @@
     <section class="card stack" id="install" hidden>
       <h2>Put Skate Lodge on your Home Screen</h2>
       <p>It opens like an app, full screen, and it's the way your phone can tell you about a new stamp later. In Safari, tap the Share button, then <strong>Add to Home Screen</strong>.</p>
+      <div class="install-icon">
+        <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
+        <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Look</a> first.</p>
+      </div>
+      <p class="note">To change it later: choose another icon in Look, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from here. The Home Screen copy keeps its own data, apart from Safari, so deleting it also deletes what only it keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
     </section>
 
     <section class="card stack" id="leave" hidden>
@@ -258,6 +264,22 @@
         <label class="look-opt"><input type="radio" name="look" value="nightice"><span class="look-sw" aria-hidden="true"></span><span>Night ice</span></label>
         <label class="look-opt"><input type="radio" name="look" value="journal"><span class="look-sw" aria-hidden="true"></span><span>Journal</span></label>
       </fieldset>
+      <!-- The app icon (the owner, 2026-12-11), kept on this phone only: js/account/icon.js. -->
+      <h3 class="look-h" id="app-icon">App icon</h3>
+      <fieldset class="look-grid icon-grid" id="icon-pick">
+        <legend class="note">The icon Skate Lodge gets on this phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</legend>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-night"><img src="/icons/smoke-night.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Night ice</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-seattle"><img src="/icons/smoke-seattle.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Seattle</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="roof-night"><img src="/icons/roof-night.svg" alt="" width="56" height="56"><span>Roof on the S</span><small>Night ice</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="roof-seattle"><img src="/icons/roof-seattle.svg" alt="" width="56" height="56"><span>Roof on the S</span><small>Seattle</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="rink-night"><img src="/icons/rink-night.svg" alt="" width="56" height="56"><span>S on a rink</span><small>Night ice</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="rink-seattle"><img src="/icons/rink-seattle.svg" alt="" width="56" height="56"><span>S on a rink</span><small>Seattle</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="snow-night"><img src="/icons/snow-night.svg" alt="" width="56" height="56"><span>Snowy S</span><small>Night ice</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="snow-seattle"><img src="/icons/snow-seattle.svg" alt="" width="56" height="56"><span>Snowy S</span><small>Seattle</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="uwfs"><img src="/icons/uwfs.svg" alt="" width="56" height="56"><span>UW Figure Skating</span></label>
+      </fieldset>
+      <p class="note" id="icon-change">Already on your Home Screen? It keeps the icon it was added with. To change it, choose a new one here, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only the Home Screen copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
+      <p class="note" id="icon-here" hidden>This Home Screen copy of Skate Lodge keeps the icon it was added with, and choosing one here can't change it. To change it, open Skate Lodge in Safari and choose the icon in Look there. Then press and hold this one on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only this copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
     </section>
   </main>
 

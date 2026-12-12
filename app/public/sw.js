@@ -21,7 +21,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "94bc9af0733e";
+const VERSION = "2a3bb2b31338";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -48,8 +48,25 @@ const FILES = [
   "/home",
   "/icon-192.png",
   "/icon-512.png",
-  "/icon-maskable-512.png",
   "/icon.svg",
+  "/icons/rink-night.svg",
+  "/icons/rink-night.webmanifest",
+  "/icons/rink-seattle.svg",
+  "/icons/rink-seattle.webmanifest",
+  "/icons/roof-night.svg",
+  "/icons/roof-night.webmanifest",
+  "/icons/roof-seattle.svg",
+  "/icons/roof-seattle.webmanifest",
+  "/icons/smoke-night.svg",
+  "/icons/smoke-night.webmanifest",
+  "/icons/smoke-seattle.svg",
+  "/icons/smoke-seattle.webmanifest",
+  "/icons/snow-night.svg",
+  "/icons/snow-night.webmanifest",
+  "/icons/snow-seattle.svg",
+  "/icons/snow-seattle.webmanifest",
+  "/icons/uwfs.svg",
+  "/icons/uwfs.webmanifest",
   "/img/blades/classic-bare.webp",
   "/img/blades/classic-due.webp",
   "/img/blades/classic-full.webp",
@@ -67,6 +84,7 @@ const FILES = [
   "/js/account/clear.js",
   "/js/account/client.js",
   "/js/account/coaches.js",
+  "/js/account/icon.js",
   "/js/account/look.js",
   "/js/account/movein.js",
   "/js/account/need.js",

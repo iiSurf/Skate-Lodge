@@ -4305,3 +4305,48 @@ The checks first proved they can tell "missing" from "refused": a made-up table,
 - the full-blade alert on a real iPhone's lock screen;
 - how big the blade pictures are to download on a phone's data plan;
 - the known gap where editing a timed session after a sharpening can count it on the fresh blades.
+
+## 2026-12-11: The app icon choices, and what the app says about changing the icon
+
+**Asked:** the owner asked what happened to the app icons approved on 2026-12-03 (`design/icons-2.html`). They were never built: the redesign merged without them, and nothing said so. Then: "yes and mention this to the user when first telling them about adding the app to the homescreen and what to do to change the icon." The default is icon 7, the chimney smoke curling into the S, in Night ice (the owner's pick).
+
+**Plan:**
+- Make each approved icon into the files a phone needs.
+- Put a picker in Look on You, kept on this phone only.
+- Test on the simulated iPhone what an iPhone actually does with a site's icon, then write the words from what it showed.
+
+**What could a stranger do with this?** Nothing new.
+- The choice is a name kept on the phone. It is never sent anywhere, and nothing reads it from a link.
+- `look.js` and the picker use a name only if it is one of the nine on the fixed list. A made-up value in storage falls back to the default and can't point the page at any other file.
+- The icon files are plain pictures and fixed install files, all from our own drawings.
+- Nothing about signing in, permissions, uploads, where people are, or fetching from the internet changed, so there is no separate review.
+
+**Changed (branch `icons`):**
+- **`app/public/icons/`:** the nine icons. Eight come from `icons-2.html` and the UWFS one from `design/uwfs-logo.svg`. Each has a drawing, pictures at 180, 192 and 512, and its own install file (web manifest).
+- **`app/tools/icons.mjs`:** draws those pictures with Chrome on this Mac and writes the install files. It also copies the default into the site's own icon names (`icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`). So a phone that never chose, and the alerts' small picture, show icon 7 in Night ice. The old plain-house icon and its maskable picture are gone.
+- **`js/look.js`:** runs first on every page and points the page's three icon links at the chosen icon.
+- **`js/account/icon.js`, and Look on You:** the nine choices, each with its name. Inside the Home Screen copy, Look hides the picker and shows only how to change the icon, since a choice made there can't change it.
+- **What You says in Safari:**
+  - The alerts note is the first place You tells an iPhone skater to add Skate Lodge to the Home Screen. It now names the chosen icon and says to choose first.
+  - The Home Screen card shows the icon and its name, with a link to Look and how to change it later.
+  - Look says the same under the picker.
+- **The phone's kept files:** the 27 pictures in `icons/` (1.2 MB) are not kept, because a phone asks for one only while adding Skate Lodge. The drawings and install files are kept.
+- **Sign out and clear this phone:** the icon choice stays, like the theme (`clear.js`, and the test that lists every stored key).
+- **Tests:** `tests/icons.test.js`, 9 tests.
+
+**Checked on the simulated iPhone** (iOS 27.2), against the testing project, with Safari signed in as the made-up sim_ana:
+1. I chose UW Figure Skating in Look, and the Home Screen card showed it. Share, View More, Add to Home Screen offered the UW icon and `/home`, and the Home Screen got the UW icon.
+2. Opened from there, it was signed out and had no skates. The Home Screen copy keeps its own data, apart from Safari.
+3. I chose S on a rink inside the Home Screen copy. The icon on the Home Screen stayed UW.
+4. Pressing and holding it offers **Delete Bookmark**, and iOS warns: "Deleting this bookmark will also delete its data."
+5. I chose Snowy S (Seattle) in Safari and added Skate Lodge again without reloading the page. The Home Screen got Snowy S, and the new copy started fresh: its Look showed the default, not S on a rink.
+6. With the words written: Safari showed them in the alerts note, the Home Screen card and Look. The Home Screen copy's Look showed only the how-to, with no picker.
+7. All tests: 575, with 566 passing, none failing and 9 skipped. I also saw the picker in the browser here.
+
+**Not checked:**
+- a real iPhone (only the simulator);
+- Android: Chrome reads the install file, so each icon's own file should work there too, but no Android was tried;
+- whether alerts must be turned on again in a re-added Home Screen copy. This is likely, since its data is deleted, but from memory, and the app doesn't claim it;
+- the live site: the branch isn't pushed.
+
+**Noticed, not changed:** in Safari on iOS 27.2, Share is inside the menu button at the left of the address bar, and Add to Home Screen is under View More. The app still says "tap the Share button, then Add to Home Screen".

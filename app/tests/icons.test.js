@@ -1,0 +1,162 @@
+/* The app icon choices (the owner, 2026-12-11: build the icons approved 2026-12-03; the default is icon 7 in Night ice),
+   picked in Look on You and kept on this phone only. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import vm from "node:vm";
+import { ICONS, DEFAULT_ICON, ICON_KEY, pickIcon, pointLinks, iconOf, iconWords, fromHomeScreen } from "../public/js/account/icon.js";
+import { DEFAULT_ICON as TOOL_DEFAULT, SIZES, manifestFor, SITE_ICONS, iconIds } from "../tools/icons.mjs";
+import { swList } from "../tools/sw-files.mjs";
+
+const pub = (p) => new URL(`../public/${p}`, import.meta.url);
+const read = (p) => readFileSync(pub(p), "utf8");
+const ids = ICONS.map((i) => i.id);
+const lookList = JSON.parse(read("js/look.js").match(/var ICONS = (\[[^\]]+\])/)[1]);
+
+/* A PNG's width and height, from its header. */
+const pngSize = (p) => {
+  const b = readFileSync(pub(p));
+  assert.equal(b.toString("ascii", 1, 4), "PNG", `${p} is a PNG`);
+  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+};
+
+const fakeStore = (start = {}) => {
+  const m = new Map(Object.entries(start));
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+};
+const fakeDoc = () => {
+  const links = { "apple-touch-icon": "/apple-touch-icon.png", manifest: "/manifest.webmanifest", icon: "/icon.svg" };
+  return {
+    links,
+    documentElement: { setAttribute() {} },
+    querySelector(sel) {
+      const rel = sel.match(/^link\[rel="([^"]+)"\]$/)?.[1];
+      if (!rel || !(rel in links)) return null;
+      return { setAttribute: (k, v) => { if (k === "href") links[rel] = v; } };
+    },
+  };
+};
+
+test("the nine approved icons, the default first: icon 7 in Night ice (the owner's pick)", () => {
+  assert.equal(ids.length, 9);
+  assert.equal(DEFAULT_ICON, "smoke-night");
+  assert.equal(ids[0], DEFAULT_ICON);
+  assert.equal(TOOL_DEFAULT, DEFAULT_ICON, "the tool and the picker agree on the default");
+  assert.deepEqual(lookList, ids, "look.js, which runs before every page, has the same list in the same order");
+  assert.deepEqual(iconIds(), [...ids].sort(), "every drawing in public/icons is a choice, and every choice has its drawing");
+});
+
+test("every icon has its drawing, its three pictures at the right sizes, and its own install file", () => {
+  for (const id of ids) {
+    assert.match(read(`icons/${id}.svg`), /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, `${id}.svg`);
+    for (const s of SIZES) assert.deepEqual(pngSize(`icons/${id}-${s}.png`), [s, s], `${id}-${s}.png`);
+    assert.deepEqual(JSON.parse(read(`icons/${id}.webmanifest`)), manifestFor(id), `${id}.webmanifest is in step with the site's`);
+  }
+  const files = readdirSync(pub("icons")).sort();
+  const expected = ids.flatMap((id) => [`${id}.svg`, `${id}.webmanifest`, ...SIZES.map((s) => `${id}-${s}.png`)]).sort();
+  assert.deepEqual(files, expected, "nothing else in public/icons");
+});
+
+test("the site's own icon is the default, under the names every page and the alerts already use", () => {
+  assert.equal(read("icon.svg"), read(`icons/${DEFAULT_ICON}.svg`));
+  const same = (a, b) => assert.ok(readFileSync(pub(a)).equals(readFileSync(pub(b))), `${a} is ${b}`);
+  same("apple-touch-icon.png", `icons/${DEFAULT_ICON}-180.png`);
+  same("icon-192.png", `icons/${DEFAULT_ICON}-192.png`);
+  same("icon-512.png", `icons/${DEFAULT_ICON}-512.png`);
+  assert.deepEqual(JSON.parse(read("manifest.webmanifest")).icons, SITE_ICONS);
+  assert.match(read("sw.js"), /icon: "\/icon-192\.png"/, "the alerts show the default icon");
+});
+
+test("a phone keeps the drawings and the install files, but fetches the big pictures only when it needs them", () => {
+  const kept = new Set(swList().files);
+  for (const id of ids) {
+    assert.ok(kept.has(`/icons/${id}.svg`), `${id}.svg is kept (the picker shows it)`);
+    assert.ok(kept.has(`/icons/${id}.webmanifest`), `${id}.webmanifest is kept`);
+    for (const s of SIZES) assert.ok(!kept.has(`/icons/${id}-${s}.png`), `${id}-${s}.png comes from the site when asked for`);
+  }
+  for (const f of ["/apple-touch-icon.png", "/icon-192.png", "/icon-512.png", "/icon.svg"]) assert.ok(kept.has(f), `${f} is kept`);
+});
+
+test("picking: only a listed icon is stored, the default stores nothing, and the page's links follow", () => {
+  const store = fakeStore(), doc = fakeDoc();
+  for (const bad of ["../sw", "javascript:alert(1)", "rink-seattle.svg", "", null, "frost"]) {
+    assert.equal(pickIcon(bad, doc, store), false, `${bad} refused`);
+  }
+  assert.equal(store.m.size, 0);
+  assert.equal(pickIcon("rink-seattle", doc, store), true);
+  assert.equal(store.getItem(ICON_KEY), "rink-seattle");
+  assert.deepEqual(doc.links, { "apple-touch-icon": "/icons/rink-seattle-180.png", manifest: "/icons/rink-seattle.webmanifest", icon: "/icons/rink-seattle.svg" });
+  assert.equal(iconOf(store), "rink-seattle");
+  assert.equal(pickIcon(DEFAULT_ICON, doc, store), true);
+  assert.equal(store.getItem(ICON_KEY), null, "back to the default: nothing kept");
+  assert.deepEqual(doc.links, { "apple-touch-icon": "/apple-touch-icon.png", manifest: "/manifest.webmanifest", icon: "/icon.svg" });
+  assert.equal(iconOf(fakeStore({ [ICON_KEY]: "../../evil" })), DEFAULT_ICON);
+  assert.equal(iconWords("snow-seattle"), "Snowy S, in Seattle");
+  assert.equal(iconWords("uwfs"), "UW Figure Skating");
+  pointLinks("uwfs", doc);
+  assert.equal(doc.links["apple-touch-icon"], "/icons/uwfs-180.png");
+});
+
+test("before a page is drawn, look.js points its icon links at the chosen icon, and at nothing else", () => {
+  const run = (saved) => {
+    const doc = fakeDoc();
+    const store = fakeStore(saved === undefined ? {} : { [ICON_KEY]: saved });
+    vm.runInNewContext(read("js/look.js"), { document: doc, localStorage: store, window: {} });
+    return doc.links;
+  };
+  const plain = { "apple-touch-icon": "/apple-touch-icon.png", manifest: "/manifest.webmanifest", icon: "/icon.svg" };
+  assert.deepEqual(run(undefined), plain);
+  assert.deepEqual(run(DEFAULT_ICON), plain);
+  assert.deepEqual(run("../../sw.js"), plain);
+  assert.deepEqual(run('uwfs" onload="x'), plain);
+  assert.deepEqual(run("uwfs"), { "apple-touch-icon": "/icons/uwfs-180.png", manifest: "/icons/uwfs.webmanifest", icon: "/icons/uwfs.svg" });
+});
+
+test("on every page, the icon links it has come before look.js, so it can point them", () => {
+  let pages = 0;
+  for (const f of readdirSync(pub(".")).filter((f) => f.endsWith(".html"))) {
+    const html = read(f);
+    const look = html.indexOf('<script src="/js/look.js">');
+    if (html.includes('<link rel="apple-touch-icon"')) {
+      assert.ok(look >= 0, `${f}: a page that can be added to the Home Screen runs look.js`);
+      pages++;
+    }
+    if (look < 0) continue;
+    for (const rel of ["icon", "manifest", "apple-touch-icon"]) {
+      const at = html.indexOf(`<link rel="${rel}"`);
+      assert.ok(at < look, `${f}: the ${rel} link comes before look.js`);
+    }
+  }
+  assert.ok(pages >= 15, "the pages a skater can add to the Home Screen");
+});
+
+test("You: a tile for each icon in Look, and the Home Screen card says which icon and how to change it", () => {
+  const you = read("account.html");
+  assert.equal((you.match(/name="icon"/g) || []).length, ids.length);
+  for (const id of ids) assert.ok(you.includes(`name="icon" value="${id}"><img src="/icons/${id}.svg"`), `${id}: a tile`);
+  const card = you.slice(you.indexOf('id="install"'), you.indexOf("</section>", you.indexOf('id="install"')));
+  assert.match(card, /data-chosen-icon /);
+  assert.match(card, /data-chosen-icon-name/);
+  assert.match(card, /href="#app-icon"/);
+  assert.doesNotMatch(you, /CHANGE-LATER/, "the words on changing the icon are written");
+  assert.match(you, /<script type="module" src="\/js\/account\/icon\.js"><\/script>/);
+});
+
+test("the Home Screen copy keeps its own icon and data, so it hides the picker and says how to change it (seen on the simulated iPhone)", () => {
+  const mm = (on) => () => ({ matches: on });
+  assert.equal(fromHomeScreen({ standalone: true }, mm(false)), true);
+  assert.equal(fromHomeScreen({}, mm(true)), true);
+  assert.equal(fromHomeScreen({}, mm(false)), false);
+  const you = read("account.html");
+  assert.match(you, /<fieldset class="look-grid icon-grid" id="icon-pick">/);
+  assert.match(you, /<p class="note" id="icon-here" hidden>/);
+  for (const id of ["install", "icon-change", "icon-here"]) {
+    const at = you.indexOf(`id="${id}"`);
+    const words = you.slice(at, you.indexOf("</p>", you.indexOf("Delete Bookmark", at)));
+    assert.match(words, /Delete Bookmark/, `${id}: says how to remove it`);
+    assert.match(words, /Jump Lab clips and pictures/, `${id}: says what deleting it loses`);
+    assert.match(words, /Sign in again/, `${id}: says to sign in again`);
+  }
+  const alerts = read("js/account.js");
+  assert.match(alerts, /It gets the icon chosen in Look \(now \$\{iconWords\(iconOf\(\)\)\}\)/, "the alerts note names the icon too");
+});

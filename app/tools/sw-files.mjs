@@ -6,7 +6,10 @@
 // The list is every file the site publishes, except:
 //   - sw.js itself, hidden files, and licence or notice text files, which the app never asks for;
 //   - the big libraries in ON_DEMAND (Jump Lab's body tracking, the 3D library), which the phone keeps only the first time
-//     they're used.
+//     they're used;
+//   - the app icon pictures in NOT_KEPT (public/icons, made by tools/icons.mjs): 27 pictures, over a megabyte, that a phone
+//     asks for only when Skate Lodge is added to its Home Screen, so they come from the site then. The default icon's
+//     own copies (apple-touch-icon.png, icon-192.png, icon-512.png) are still kept: the alerts use icon-192.png.
 // VERSION is made from the listed files' paths and contents and from vercel.json, because a kept page keeps the headers
 // it was served with (the content security policy among them): a change to either reaches phones as a new version.
 // LIBS_VERSION is made from the big libraries' paths and contents, so a library changed in place is fetched again, and an
@@ -19,6 +22,7 @@ import { fileURLToPath } from "node:url";
 export const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//];
 const SKIP = [/^sw\.js$/, /(^|\/)\./, /\.(txt|md|map)$/i];
+const NOT_KEPT = [/^icons\/[^/]+\.png$/];
 
 function walk(dir, base = "") {
   const out = [];
@@ -42,7 +46,7 @@ const digest = (pub, files, extra = []) => {
 
 export function swList(pub = PUBLIC, config = join(pub, "../vercel.json")) {
   const all = walk(pub)
-    .filter((f) => !SKIP.some((r) => r.test(f)))
+    .filter((f) => !SKIP.some((r) => r.test(f)) && !NOT_KEPT.some((r) => r.test(f)))
     .sort();
   const onDemand = (f) => ON_DEMAND.some((r) => r.test(f));
   const libDirs = [...new Set(all.map((f) => ON_DEMAND.map((r) => f.match(r)?.[0]).find(Boolean)).filter(Boolean))].map((d) => `/${d}`).sort();

@@ -8,7 +8,8 @@
    the switch to be asked again (movein.js). Also the sessions starred on the Ice page, the avatar's outfit, the bell's
    last count, the planned programs (programs.js; a signed-in skater's are in the account too), when each small record last changed
    here (stamps.js), and each skill's ticked drills, which it used to leave behind while saying "cleared" (bug hunt,
-   2026-12-03). Kept on purpose: the colour theme, the menu's order, the rink list (the same for everyone), and the
+   2026-12-03). Kept on purpose: the colour theme, the app icon chosen for this phone's Home Screen (icon.v1, 2026-12-11),
+   the menu's order, the rink list (the same for everyone), and the
    under-13 marker (young.v1), which must stay. */
 export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1"];
 /* One key per skill (skill.js): every key that starts with one of these. */
