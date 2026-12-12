@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sneak peek: A journal for each program</title>
+<!-- A drawing for the owner's yes (2026-12-12): a journal for each program (decided 2026-12-06, "a journal to ask the skater how it went and could be a diary entry"). Not the app: every program, element, date, count and word here is made up. -->
+<link rel="stylesheet" href="../app/public/css/fonts.css">
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  /* Aurora, the default look: the same values as :root[data-theme="aurora"] in app/public/css/frame.css. */
+  :root { --navy:#1d2342; --navy-2:#3a4266; --mute:#4f5878; --line:#cdd8e4; --blue:#13807a; --blue-deep:#0e6560; --blue-soft:#d6f0ec; --solid:#13807a;
+    --page-bg: linear-gradient(180deg, #e6f5f2 0%, #efeafb 100%); --top-band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%); --bar-glass: rgba(29,35,66,.94); --bar-mute:#b4bbd8;
+    --jump:#e0675a; --spin:#7a5cd6; --steps:#13807a; --move:#d99a1e;
+    --good:#13807a; --shaky:#d99a1e; --not:#9aa3bd;
+    --hand: Noteworthy, "Bradley Hand", "Marker Felt", cursive; }
+  body { margin:0; background: #e6edf4; color: var(--navy); font: 400 1rem/1.45 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .phone, .phone * { box-sizing: border-box; }
+  .intro { max-width: 1260px; margin: 0 auto; padding: 26px 20px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 24px; }
+  .intro p { margin: 0 0 6px; color: var(--navy-2); font-size: 15px; max-width: 98ch; }
+  .row { max-width: 1260px; margin: 0 auto; padding: 18px 20px 20px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .shot { width: 360px; }
+  .lbl { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--mute); margin: 0 0 8px; text-transform: uppercase; }
+  .caption { font-size: 14px; color: var(--navy-2); margin: 10px 2px 0; line-height: 1.4; }
+  .phone { width: 360px; height: 780px; border-radius: 40px; background: var(--page-bg); border: 10px solid #1b2433; overflow: hidden; position: relative; font-size: 16px; }
+  .tp { background: var(--top-band); color: #fff; padding: 20px 16px 14px; border-radius: 0 0 28px 28px; }
+  .tp h2 { margin: 4px 0 2px; font-size: 22px; color: #fff; }
+  .tp p { margin: 0; font-size: .86rem; color: #e3ecff; }
+  .tp .back { font-size: .9rem; font-weight: 800; color: #d6f0ec; }
+  .pad { padding: 10px 12px; display: grid; gap: 9px; }
+  .sh { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 4px 2px -2px; }
+  .card { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 9px 12px; }
+  .btn2 { background: var(--solid); color: #fff; font-weight: 800; text-align: center; border-radius: 14px; padding: 12px; }
+  .btn2.big { font-size: 1.15rem; padding: 14px; border-radius: 18px; }
+  .btn3 { border: 1.5px solid var(--solid); color: var(--blue-deep); font-weight: 800; text-align: center; border-radius: 14px; padding: 10px; background: #fff; }
+  .tabbar { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 58px; border-radius: 20px; background: var(--bar-glass); box-shadow: 0 6px 18px rgba(29,35,66,.3); display: flex; justify-content: space-around; align-items: center; font-size: .72rem; font-weight: 800; color: var(--bar-mute); }
+  .tabbar .on { color: #7fe0d6; }
+  .c { border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 11px; font-size: .84rem; font-weight: 700; background: #fff; display: inline-block; }
+  .c.on { background: var(--solid); border-color: var(--solid); color: #fff; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .note { font-size: .8rem; color: var(--mute); margin: 0; }
+  .num { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 800; font-size: .8rem; display: grid; place-items: center; flex: none; }
+  .j { background: var(--jump); } .s { background: var(--spin); } .q { background: var(--steps); } .m { background: var(--move); }
+  .k { font-weight: 800; font-size: .92rem; }
+
+  /* the planner's tabs */
+  .seg { display: flex; background: rgba(255,255,255,.18); border-radius: 14px; padding: 3px; margin-top: 10px; }
+  .seg span { flex: 1; text-align: center; padding: 6px 0; border-radius: 11px; font-weight: 800; font-size: .84rem; color: #e3ecff; }
+  .seg .on { background: #fff; color: var(--navy); }
+
+  /* faces: five, drawn for Skate Lodge */
+  .faces { display: flex; justify-content: space-between; }
+  .face { display: grid; justify-items: center; gap: 2px; font-size: .7rem; font-weight: 800; color: var(--mute); width: 58px; }
+  .face svg { width: 46px; height: 46px; }
+  .face.on { color: var(--blue-deep); }
+  .face.on svg circle.bg { stroke: var(--solid); stroke-width: 3.5; fill: var(--blue-soft); }
+
+  /* each element: good, shaky, not today */
+  .el { display: grid; grid-template-columns: 24px 1fr; gap: 4px 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #e4ebf2; }
+  .el:last-child { border-bottom: 0; }
+  .el b { font-size: .92rem; }
+  .three { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+  .three span { border: 1.5px solid var(--line); border-radius: 10px; padding: 4px 0; text-align: center; font-size: .78rem; font-weight: 800; color: var(--navy-2); background: #fff; }
+  .three .g { background: var(--good); border-color: var(--good); color: #fff; }
+  .three .h { background: #fbe9c4; border-color: var(--shaky); color: #6d4a00; }
+  .three .n { background: #e8ebf3; border-color: var(--not); color: var(--navy-2); }
+  .today { display: flex; gap: 10px; align-items: center; background: #f4f7fb; border-radius: 12px; padding: 8px 10px; font-size: .84rem; }
+  .today .ic { width: 30px; height: 30px; border-radius: 10px; background: var(--blue-soft); color: var(--blue-deep); display: grid; place-items: center; font-weight: 800; flex: none; }
+  .today b { display: block; font-size: .9rem; }
+
+  /* the diary */
+  .lined { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 12px; min-height: 196px;
+    background-image: repeating-linear-gradient(180deg, transparent 0 25px, #e4ebf2 25px 26px); background-position: 0 6px; line-height: 26px; font-size: .95rem; }
+  .lined .cue { color: var(--blue-deep); font-weight: 800; }
+  .caret { display: inline-block; width: 2px; height: 18px; background: var(--navy); vertical-align: -3px; }
+  .nextnote { display: grid; gap: 4px; }
+  .nextnote .box { background: #fff7d1; border: 1.5px solid #f0d77a; border-radius: 12px; padding: 8px 10px; font-size: .92rem; }
+  .count { font-size: .74rem; color: var(--mute); text-align: right; }
+
+  /* saved */
+  .dim { position: absolute; inset: 0; background: rgba(29,35,66,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 210px; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 14px 18px; display: grid; gap: 9px; align-content: start; }
+  .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 2px; }
+  .sheet h3 { margin: 0; font-size: 1.25rem; }
+  .sheet .sub { margin: -4px 0 0; color: var(--mute); font-size: .88rem; }
+  .ans { border: 2px solid var(--line); border-radius: 16px; padding: 11px 14px; font-weight: 800; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
+  .ans small { font-weight: 600; color: var(--mute); font-size: .82rem; }
+  .ans.clean { border-color: var(--solid); background: var(--blue-soft); color: var(--blue-deep); }
+  .tally { display: flex; justify-content: space-between; align-items: center; background: #f4f7fb; border-radius: 12px; padding: 8px 12px; font-weight: 800; }
+  .tally small { display: block; color: var(--mute); font-weight: 600; font-size: .78rem; }
+  .write { display: flex; justify-content: space-between; align-items: center; border: 2px dashed var(--solid); border-radius: 16px; padding: 11px 14px; font-weight: 800; color: var(--blue-deep); background: #f2fbf9; }
+  .write small { display: block; font-weight: 600; color: var(--mute); font-size: .8rem; }
+  .cheer { background: #fff7d1; border-radius: 4px; padding: 16px 14px 14px; box-shadow: 0 6px 14px rgba(60,40,20,.14); transform: rotate(-1.2deg); position: relative; margin: 6px 4px 2px; }
+  .cheer::before { content: ""; position: absolute; left: 50%; top: -9px; margin-left: -34px; width: 68px; height: 20px; background: rgba(127,224,214,.7); transform: rotate(3deg); }
+  .cheer p { margin: 0; font-family: var(--hand); color: #2f4fa8; font-size: 1.2rem; line-height: 1.3; }
+  .sum { display: grid; gap: 6px; font-size: .88rem; }
+  .sum .line { display: flex; gap: 8px; align-items: center; }
+
+  /* the journal list */
+  .entry { display: grid; gap: 6px; }
+  .entry .top { display: flex; justify-content: space-between; align-items: center; }
+  .entry .top b { font-size: .98rem; }
+  .entry .top small { color: var(--mute); font-size: .8rem; font-weight: 700; }
+  .entry .face svg { width: 30px; height: 30px; }
+  .dots { display: flex; gap: 4px; align-items: center; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .66rem; font-weight: 800; color: #fff; }
+  .dot.g { background: var(--good); } .dot.h { background: var(--shaky); } .dot.n { background: var(--not); }
+  .entry p { margin: 0; font-size: .88rem; color: var(--navy-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .entry .runs { font-size: .78rem; color: var(--mute); font-weight: 700; }
+  .key { display: flex; gap: 10px; font-size: .74rem; color: var(--mute); font-weight: 700; align-items: center; }
+  .key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 3px; vertical-align: -1px; }
+
+  /* one element */
+  .strip { display: flex; gap: 6px; justify-content: space-between; }
+  .strip div { display: grid; justify-items: center; gap: 3px; font-size: .68rem; font-weight: 800; color: var(--mute); text-align: center; line-height: 1.15; }
+  .strip .dot { width: 30px; height: 30px; font-size: .9rem; }
+  .big { font-size: 1.5rem; font-weight: 800; }
+  .said { display: grid; grid-template-columns: 52px 1fr; gap: 8px; font-size: .86rem; padding: 6px 0; border-bottom: 1px solid #e4ebf2; }
+  .said:last-child { border-bottom: 0; }
+  .said small { color: var(--mute); font-weight: 800; }
+
+  /* before you skate it again */
+  .file { display: grid; grid-template-columns: 38px 1fr; gap: 0 10px; align-items: center; }
+  .file .ic { grid-row: 1 / span 2; width: 38px; height: 38px; border-radius: 12px; background: var(--blue-soft); color: var(--blue-deep); display: grid; place-items: center; font-size: 1.2rem; font-weight: 800; }
+  .file b { font-size: .95rem; } .file small { color: var(--mute); font-size: .8rem; }
+  .last { background: #fff7d1; border: 1.5px solid #f0d77a; border-radius: 16px; padding: 10px 12px; display: grid; gap: 3px; }
+  .last small { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a6a00; }
+  .last b { font-size: 1.05rem; }
+  .last span { font-size: .8rem; color: #6d5600; }
+
+  /* 8 · the same journal in the Journal look (design/journal.html, built 2026-12-06) */
+  .jt { background: #fbf6ea; color: #33291f; background-image: linear-gradient(90deg, transparent 38px, rgba(210,85,60,.35) 38px 40px, transparent 40px), repeating-linear-gradient(0deg, transparent 0 25px, #e3d8bf 25px 26px); }
+  .jt .jtop { padding: 22px 18px 4px 50px; }
+  .jt .jtop small { font-size: .8rem; font-weight: 700; color: #8a7558; }
+  .jt .jtop h2 { margin: 0; font-family: var(--hand); font-size: 30px; color: #22324f; }
+  .jt .jseg { display: flex; background: #efe5cf; border-radius: 99px; padding: 4px; margin: 6px 14px 0 14px; }
+  .jt .jseg span { flex: 1; text-align: center; padding: 5px; border-radius: 99px; font-weight: 800; font-size: .8rem; color: #8a7558; }
+  .jt .jseg .on { background: #fff; color: #33291f; }
+  .jt .jpad { padding: 12px 16px; display: grid; gap: 14px; }
+  .jt .pg { background: #fff; padding: 12px 14px 10px; box-shadow: 0 6px 14px rgba(60,40,20,.14); position: relative; }
+  .jt .pg.a { transform: rotate(-1deg); } .jt .pg.b { transform: rotate(.8deg); }
+  .jt .pg .tape { position: absolute; top: -10px; width: 70px; height: 20px; }
+  .jt .pg.a .tape { left: 18px; background: rgba(240,170,170,.75); transform: rotate(-5deg); }
+  .jt .pg.b .tape { right: 20px; background: rgba(150,200,230,.75); transform: rotate(4deg); }
+  .jt .pg .d { font-family: var(--hand); color: #22324f; font-size: 1.2rem; }
+  .jt .pg p { margin: 4px 0 0; font-family: var(--hand); color: #2f4fa8; font-size: 1.05rem; line-height: 1.3; }
+  .jt .pg .dots { margin-top: 6px; }
+  .jt .pg .face svg { width: 30px; height: 30px; }
+  .jt .sticky { background: #fff3a8; padding: 12px 14px; font-family: var(--hand); color: #2f4fa8; font-size: 1.1rem; line-height: 1.3; box-shadow: 0 6px 12px rgba(60,40,20,.15); transform: rotate(1.6deg); position: relative; }
+  .jt .sticky .pin { position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: #d2553c; }
+  .jt .jbtn { background: #d2553c; color: #fff; font-weight: 800; text-align: center; padding: 12px; border-radius: 14px; }
+  .jt .tabbar { background: #33291f; color: #e9dcc0; } .jt .tabbar .on { color: #f6d9a8; }
+
+  .better { max-width: 1260px; margin: 0 auto; padding: 4px 20px 30px; }
+  .better h2 { font-size: 18px; margin: 14px 0 6px; }
+  .better ul { margin: 0; padding-left: 20px; color: var(--navy-2); font-size: 15px; max-width: 98ch; }
+  .better li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Sneak peek: A journal for each program</h1>
+  <p>A drawing for your yes, not the app, in Aurora (the default look), with one screen in your Journal look. Every program, element, date and word here is made up. After you skate a program, the journal asks <b>how it went</b> (a face for the day, and each element: good, shaky or not today) and gives you a page for <b>a diary entry</b>. It takes the place of keeping videos of run-throughs (your call, 2026-12-06).</p>
+  <p>It opens from the music room after a run-through, from a new Journal tab on each program in the planner, and from Practice. It's written after you skate, never on the ice.</p>
+</div>
+
+<div class="row">
+
+<div class="shot"><p class="lbl">1 · After a run-through</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Music room</span><h2>Winter Lights</h2><p>Free skate · 1:40</p></div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>How was that run-through?</h3>
+    <p class="sub">Only you see this. It counts toward your week.</p>
+    <div class="ans clean">✓ Clean <small>every element, no stops</small></div>
+    <div class="ans">Mostly <small>a fall or a pop</small></div>
+    <div class="ans">Stopped partway <small>at 0:58</small></div>
+    <div class="tally"><span>This week<small>Clean run-throughs</small></span><span style="font-size:1.4rem">4 of 6</span></div>
+    <div class="write"><span>✎ Write in today's journal<small>When you're off the ice</small></span><span>›</span></div>
+    <div class="btn3">Not now</div>
+  </div>
+</div>
+<p class="caption">The music room's question stays as it is, with one new line under it. Most days you'd tap Clean, Mostly or Stopped at the boards, and write later, off the ice.</p>
+</div>
+
+<div class="shot"><p class="lbl">2 · How it went</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Winter Lights</span><h2>Today's journal</h2><p>Saturday, December 12</p></div>
+  <div class="pad">
+    <div class="today"><span class="ic">♪</span><span><b>3 run-throughs today</b>1 clean, 1 mostly, 1 stopped at 0:58</span></div>
+    <div class="card" style="display:grid;gap:6px"><span class="k">How did it feel?</span>
+      <div class="faces" id="f2"></div></div>
+    <div class="card"><span class="k">Each element</span>
+      <div class="el"><span class="num j">1</span><b>Waltz jump</b><div class="three"><span class="g">Good</span><span>Shaky</span><span>Not today</span></div></div>
+      <div class="el"><span class="num j">2</span><b>Toe loop</b><div class="three"><span class="g">Good</span><span>Shaky</span><span>Not today</span></div></div>
+      <div class="el"><span class="num s">3</span><b>Upright spin</b><div class="three"><span>Good</span><span class="h">Shaky</span><span>Not today</span></div></div>
+      <p class="note" style="padding-top:6px">4 more: Step sequence, Salchow, Sit spin, Spiral ▾</p>
+    </div>
+    <div class="btn2">Next: write about it ›</div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">A few taps. Today's run-throughs come in from the music room by themselves. The elements come from the planner, in order (four more below). You can skip any of it.</p>
+</div>
+
+<div class="shot"><p class="lbl">3 · The diary page</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ How it went</span><h2>Today's journal</h2><p>Winter Lights · Saturday, December 12</p></div>
+  <div class="pad">
+    <div class="chips"><span class="c on">What went well</span><span class="c">What felt off</span><span class="c">What I'll try next</span><span class="c">What my coach said</span></div>
+    <div class="lined"><span class="cue">What went well:</span> the first half felt calm and the toe loop was right on the music. <span class="cue">What felt off:</span> I rushed into the salchow again and two-footed it. My coach said to keep my free leg back longer.<span class="caret"></span></div>
+    <p class="count">198 of 2,000</p>
+    <div class="nextnote"><span class="k">A note to next time</span>
+      <div class="box">Wait for the cello before the salchow.</div>
+      <p class="note">Shown to you before you skate Winter Lights again.</p></div>
+    <div class="btn2 big">Save today's page</div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">Write as much or as little as you like. The chips only start a line for you when you don't know what to write. The note to next time is one short line.</p>
+</div>
+
+<div class="shot"><p class="lbl">4 · Saved</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Winter Lights</span><h2>Today's journal</h2><p>Saturday, December 12</p></div>
+  <div class="dim"></div>
+  <div class="sheet" style="top:170px">
+    <div class="grab"></div>
+    <h3>Saved to your journal</h3>
+    <div class="cheer"><p>Today's wobble is next month's clean landing.</p></div>
+    <div class="sum">
+      <div class="line"><span id="f4"></span><b>Felt good</b></div>
+      <div class="line"><span class="dots"><span class="dot g">1</span><span class="dot g">2</span><span class="dot h">3</span><span class="dot g">4</span><span class="dot h">5</span><span class="dot g">6</span><span class="dot g">7</span></span></div>
+      <div class="line" style="color:var(--mute)">5 good, 2 shaky · 3 run-throughs</div>
+    </div>
+    <div class="tally"><span>This program's journal<small>Since October</small></span><span style="font-size:1.4rem;white-space:nowrap">14 pages</span></div>
+    <div class="btn2">See your journal</div>
+    <div class="btn3">Done</div>
+  </div>
+</div>
+<p class="caption">A line of encouragement from the ones you already chose (here, an "any day" line), and a short summary. Nothing to share: the journal is yours.</p>
+</div>
+
+<div class="shot"><p class="lbl">5 · The program's journal</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Programs</span><h2>Winter Lights</h2><p>Free skate · 1:40</p>
+    <div class="seg"><span>Rink</span><span>Timeline</span><span>Watch</span><span class="on">Journal</span></div></div>
+  <div class="pad">
+    <div class="btn2">✎ Write today's page</div>
+    <div class="key"><span><i style="background:var(--good)"></i>Good</span><span><i style="background:var(--shaky)"></i>Shaky</span><span><i style="background:var(--not)"></i>Not today</span></div>
+    <div class="card entry"><div class="top"><b>Saturday, Dec 12</b><span id="e1"></span></div>
+      <div class="dots"><span class="dot g">1</span><span class="dot g">2</span><span class="dot h">3</span><span class="dot g">4</span><span class="dot h">5</span><span class="dot g">6</span><span class="dot g">7</span></div>
+      <p>What went well: the first half felt calm and the toe loop was right on the music. What felt off: I rushed into the salchow again…</p>
+      <span class="runs">3 run-throughs · 1 clean</span></div>
+    <div class="card entry"><div class="top"><b>Wednesday, Dec 9</b><span id="e2"></span></div>
+      <div class="dots"><span class="dot g">1</span><span class="dot g">2</span><span class="dot h">3</span><span class="dot g">4</span><span class="dot h">5</span><span class="dot h">6</span><span class="dot n">7</span></div>
+      <p>Tired after school. Spins travelled. Still did two full run-throughs.</p>
+      <span class="runs">2 run-throughs · 0 clean</span></div>
+    <div class="card entry"><div class="top"><b>Saturday, Dec 5</b><span id="e3"></span></div>
+      <div class="dots"><span class="dot g">1</span><span class="dot g">2</span><span class="dot g">3</span><span class="dot g">4</span><span class="dot g">5</span><span class="dot g">6</span><span class="dot g">7</span></div>
+      <p>First clean salchow in the program!! Free leg back, like my coach said.</p>
+      <span class="runs">4 run-throughs · 2 clean</span></div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">A fourth tab on each program in the planner. Newest first: the day, the face, a dot for each element in program order, the start of what you wrote, and that day's run-throughs. Tap a page to read or change it.</p>
+</div>
+
+<div class="shot"><p class="lbl">6 · One element over time</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Journal</span><h2>5 · Salchow</h2><p>Winter Lights · your last 8 pages</p></div>
+  <div class="pad">
+    <div class="card" style="display:grid;gap:8px">
+      <div class="strip">
+        <div><span class="dot h">~</span>Nov<br>18</div><div><span class="dot n">–</span>Nov<br>21</div><div><span class="dot h">~</span>Nov<br>25</div><div><span class="dot g">✓</span>Nov<br>28</div>
+        <div><span class="dot g">✓</span>Dec<br>2</div><div><span class="dot g">✓</span>Dec<br>5</div><div><span class="dot h">~</span>Dec<br>9</div><div><span class="dot h">~</span>Dec<br>12</div>
+      </div>
+      <p class="note">Oldest on the left. Good on 3 of your last 8 pages.</p>
+    </div>
+    <p class="sh">What you wrote about it</p>
+    <div class="card">
+      <div class="said"><small>Dec 12</small><span>Rushed into the salchow again and two-footed it.</span></div>
+      <div class="said"><small>Dec 5</small><span>First clean salchow in the program!! Free leg back, like my coach said.</span></div>
+      <div class="said"><small>Nov 25</small><span>Salchow felt late. Started the three turn too early?</span></div>
+    </div>
+    <p class="sh">Your notes to next time</p>
+    <div class="card">
+      <div class="said"><small>Dec 12</small><span>Wait for the cello before the salchow.</span></div>
+      <div class="said"><small>Nov 28</small><span>Free leg back on the salchow.</span></div>
+    </div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">Tap any element to see how it has gone, page by page, and the lines you wrote that name it. Just your own words back to you: no score and no grade.</p>
+</div>
+
+<div class="shot"><p class="lbl">7 · Before you skate it again</p>
+<div class="phone">
+  <div class="tp"><span class="back">‹ Music room</span><h2>Winter Lights</h2><p>Free skate · 1:40</p></div>
+  <div class="pad">
+    <div class="last"><small>Your note from last time</small><b>Wait for the cello before the salchow.</b><span>Saturday, Dec 12 · <u>Open that page</u></span></div>
+    <div class="card file"><span class="ic">♪</span><b>winter-lights-cut.m4a</b><small>1:40 · on this phone · <u>Choose another</u></small></div>
+    <div class="btn2 big">▶ Start run-through</div>
+    <div class="card" style="display:grid;gap:6px"><span class="k">Countdown</span>
+      <div class="chips"><span class="c">Off</span><span class="c">5 s</span><span class="c on">10 s</span><span class="c">15 s</span></div></div>
+    <div class="card" style="display:grid;gap:6px"><span class="k">Speed</span>
+      <div class="chips"><span class="c on">Full</span><span class="c">90%</span><span class="c">80%</span><span class="c">75%</span></div></div>
+    <div class="card" style="display:flex;justify-content:space-between;font-weight:800"><span>Practise a section</span><span style="color:var(--blue-deep)">Choose ›</span></div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">The music room as it is now, with your last note to next time at the top: the one thing you told yourself to remember, right before you skate it. It shows on the planner's Rink tab too.</p>
+</div>
+
+<div class="shot"><p class="lbl">8 · In your Journal look</p>
+<div class="phone jt">
+  <div class="jtop"><small>Free skate · 1:40</small><h2>Winter Lights</h2></div>
+  <div class="jseg"><span>Rink</span><span>Timeline</span><span>Watch</span><span class="on">Journal</span></div>
+  <div class="jpad">
+    <div class="sticky"><span class="pin"></span>Next time: wait for the cello before the salchow.</div>
+    <div class="pg a"><span class="tape"></span>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="d">Sat, Dec 12</span><span id="e4"></span></div>
+      <div class="dots"><span class="dot g">1</span><span class="dot g">2</span><span class="dot h">3</span><span class="dot g">4</span><span class="dot h">5</span><span class="dot g">6</span><span class="dot g">7</span></div>
+      <p>First half felt calm, toe loop right on the music. Rushed the salchow again.</p></div>
+    <div class="pg b"><span class="tape"></span>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="d">Sat, Dec 5</span><span id="e5"></span></div>
+      <div class="dots"><span class="dot g">1</span><span class="dot g">2</span><span class="dot g">3</span><span class="dot g">4</span><span class="dot g">5</span><span class="dot g">6</span><span class="dot g">7</span></div>
+      <p>First clean salchow in the program!! Free leg back, like my coach said.</p></div>
+    <div class="jbtn">✎ Write today's page</div>
+  </div>
+  <div class="tabbar"><span>Home</span><span>Ice</span><span class="on">Practice</span><span>Jump Lab</span><span>All</span></div>
+</div>
+<p class="caption">The same journal in your favourite look: each page taped in, your words in handwriting, and the note to next time pinned on top. The dots, tabs and buttons keep the plain font so they stay easy to read.</p>
+</div>
+
+</div>
+
+<div class="better">
+  <h2>Where things are kept</h2>
+  <ul>
+    <li><b>In your account, with the program</b>, so a lost phone loses none of it (decided 2026-12-06: programs "and their journal" are kept in Supabase). With no signal, a page waits on the phone and is sent when it can be.</li>
+    <li><b>Only you read it.</b> No friend, club or coach sees a journal. Deleting a page deletes it, and deleting a program deletes its journal.</li>
+    <li><b>The day, never the time or the rink</b>, like the music room's run-throughs. One page per program per day: writing again the same day adds to that page.</li>
+    <li><b>Words only.</b> No pictures or video in a page (videos were set aside for the journal, 2026-12-06). Up to 2,000 characters a page, and one line to next time.</li>
+  </ul>
+  <h2>What's new beyond the decided list</h2>
+  <ul>
+    <li><b>A face for the day</b>, five of our own, and <b>each element marked good, shaky or not today</b>: the "how it went" half, quick to answer.</li>
+    <li><b>Today's run-throughs</b> from the music room, filled in by themselves.</li>
+    <li><b>Starting lines</b> (what went well, what felt off, what I'll try next, what my coach said) for the days you don't know what to write.</li>
+    <li><b>A note to next time</b>, shown at the top of the music room and the planner before you skate the program again.</li>
+    <li><b>One element over time:</b> its good, shaky and not-today days, and the lines you wrote that name it.</li>
+    <li><b>A Journal tab</b> on each program in the planner, beside Rink, Timeline and Watch.</li>
+  </ul>
+  <h2>One question for you, not drawn</h2>
+  <ul>
+    <li><b>Should your linked coach be able to read a page you choose to show them?</b> It would follow the rule already decided for coaches: a coach sees only what you turn on for them, page by page, and unlinking ends it at once. Until you say yes, the journal is yours alone.</li>
+  </ul>
+</div>
+
+<script>
+  // Five faces of our own: a round face with two eyes and a mouth that goes from down to a big smile.
+  var WORDS = ["Hard", "Meh", "Okay", "Good", "Great"];
+  var MOUTH = ["M15 33 Q24 26 33 33", "M15 31 Q24 28 33 31", "M15 30 L33 30", "M15 29 Q24 35 33 29", "M13 27 Q24 40 35 27 Z"];
+  var FILL = ["#e8ebf3", "#eef0f6", "#f4f7fb", "#e2f4f1", "#d6f0ec"];
+  function face(i, on, small) {
+    var m = MOUTH[i], filled = i === 4;
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle class="bg" cx="24" cy="24" r="21" fill="' + FILL[i] + '" stroke="#9aa3bd" stroke-width="2.5"/>' +
+      '<circle cx="17" cy="19" r="2.6" fill="#1d2342"/><circle cx="31" cy="19" r="2.6" fill="#1d2342"/>' +
+      (i === 4 ? '<path d="M10 14 l3 -3 M38 14 l-3 -3" stroke="#13807a" stroke-width="2.4" stroke-linecap="round"/>' : '') +
+      '<path d="' + m + '" fill="' + (filled ? '#fff' : 'none') + '" stroke="#1d2342" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  document.getElementById("f2").innerHTML = WORDS.map(function (w, i) {
+    return '<span class="face' + (i === 3 ? ' on' : '') + '">' + face(i) + w + '</span>';
+  }).join("");
+  [["f4", 3], ["e1", 3], ["e2", 1], ["e3", 4], ["e4", 3], ["e5", 4]].forEach(function (x) {
+    var el = document.getElementById(x[0]);
+    el.className = "face" + (x[0] === "f4" ? " on" : "");
+    el.style.width = "auto";
+    el.innerHTML = face(x[1]);
+  });
+</script>
+</body>
+</html>

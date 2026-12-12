@@ -4711,3 +4711,34 @@ On a branch, `music-room`, in this order:
 - Signed-in use of the live music room with a real account.
 - The probe's lock test and 5-second countdown on the owner's iPhone from the Home Screen (the owner's to do).
 - The wake-lock fix on a real phone.
+
+## 2026-12-12: A journal for each program, drawn
+
+**Asked:** the owner chose the journal next ("Draw the journal"), over the Portfolio card I had suggested first.
+
+**Drawn:** `design/program-journal.html` (with a picture, `design/program-journal.png`), in Aurora with one screen in the Journal look, from the decided rule in `ROADMAP.md` (2026-12-06: after skating a program, the skater answers how it went and can write a diary entry, in place of keeping videos of run-throughs). It reuses the music room's drawing so the two sit together. Eight screens:
+1. **After a run-through:** the music room's question as it is now, with one new line: "Write in today's journal, when you're off the ice".
+2. **How it went:** today's run-throughs (from the music room), a face for the day, and each element marked Good, Shaky or Not today.
+3. **The diary page:** four starting lines to tap, a lined page, and a one-line note to next time.
+4. **Saved:** a line from the encouragement already chosen (an "any day" line), and a short summary.
+5. **The program's journal:** a fourth tab on each program in the planner (beside Rink, Timeline and Watch, checked in `programs.html`), newest page first.
+6. **One element over time:** the Salchow's last eight pages and the lines that name it.
+7. **Before you skate it again:** the music room with the last note to next time at the top.
+8. **In the Journal look:** pages taped in, the note to next time pinned on top. Handwriting only for headings and the skater's words, following the journal theme's rule of 2026-12-03.
+
+**Already decided, so not asked:** the journal is kept in Supabase with the program (2026-12-06), and it takes the place of videos (Set aside, 2026-12-06). Pictures and video of people between skaters are not in the plan, so a page is words only.
+
+**New beyond the decided rule,** under Suggested: the faces, Good/Shaky/Not today, the run-throughs filled in, the starting lines, the note to next time, one page per day, the Journal tab, the line after saving, and one element over time.
+
+**One question for the owner,** under Open questions: should a linked coach be able to read a page the skater chooses to show them? Not drawn; until answered, the journal is the skater's alone.
+
+**What could a stranger do with this?** (to be answered in full in the build plan)
+- Nothing is shared: no friend, club or coach reads a journal, and no page has a link.
+- What is kept is the skater's own words and taps, under the same rules as their programs: their own rows only, the server checking every write, a cap on length.
+- The day is kept, never the time or the rink, so a journal can't say where someone was.
+- A page is typed text, so it is the most personal thing the account holds. It needs the same care as the practice log's notes: never in a log, never in an error report, gone when the program or the account is deleted.
+
+**Checked:** headless Chrome at 1300 px wide. All eight screens and the notes render; the made-up pages agree with each other (the same day shows the same marks on screens 4, 5 and 8). The planner's tab names were checked in `app/public/programs.html`.
+
+**Not checked:** how the faces read at a glance on a real phone, and whether 2,000 characters is the right size for a page (my choice, not measured against anything).
+
