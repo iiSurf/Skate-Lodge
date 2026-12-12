@@ -7,6 +7,8 @@
    no value rather than a guess. Programs are kept on this phone, cleaned every time they are read, and in the skater's account when signed in
    (account/records.js). */
 
+import { cleanMusic, cleanRuns } from "../music/clean.js";
+
 /* The rink is drawn on a 200 by 100 grid, the shape of a rink of about 200 by 100 feet. */
 export const W = 200, H = 100;
 
@@ -143,6 +145,9 @@ export function cleanProgram(p) {
     elements: once(p.elements, cleanElement, LIMITS.elements),
     moments: once(p.moments, cleanMoment, LIMITS.moments),
     peaks,
+    /* The music room's settings and run-throughs (music/clean.js); the music file itself stays on the phone. */
+    music: cleanMusic(p.music),
+    runs: cleanRuns(p.runs),
     updated: typeof p.updated === "string" ? p.updated.slice(0, 30) : "",
     /* The account this program was last saved to, so a program deleted on another phone isn't sent back
        (account/records.js). Empty until it is. */

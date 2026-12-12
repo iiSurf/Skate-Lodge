@@ -1,14 +1,18 @@
 /* The program planner page (design/program-planner.html, approved by the owner 2026-12-06): your programs, and for each
    one the rink (draw the path, place elements), the timeline (each element at its time in the music), full screen held
    sideways, and Watch your program. Kept in this browser (localStorage), cleaned every time it is read
-   (program/plan.js). Nothing is sent anywhere, and the planner plays no music. A music file chosen to draw the music's
-   shape is read on this phone and let go: only its shape (200 numbers) and length are kept. */
+   (program/plan.js), and in the account when signed in. A music file chosen here is kept on this phone for the music
+   room (music/store.js, the owner, 2026-12-11) and never sent: its shape (200 numbers) and length are drawn from it, and
+   Watch plays it so the skater skates along. */
 
 import { html, raw, uid, todayISO, daysBetween } from "./util.js";
 import * as P from "./program/plan.js";
 import { loadSkills } from "./practice/skills.js";
 import { cleanLog, totalTries } from "./practice/log.js";
 import { autoSync, syncSoon, forgetProgram } from "./account/auto.js";
+import { getMusic, putMusic, dropMusic } from "./music/store.js";
+import { fileProblem } from "./music/model.js";
+import { fileName } from "./music/clean.js";
 
 const KEY = "skatelodge.programs.v1", PRACTICE = "skatelodge.practice.v1";
 const $ = (id) => document.getElementById(id);
@@ -472,10 +476,15 @@ function renderTimeline(p) {
       <h2 id="h-times">Times</h2>
       ${els.length ? els.map((e, i) => { const t = P.timeOf(p, e); return html`<label class="pg-trow"><span class="pg-num ${tClass(e)}">${i + 1}</span><span>${e.name}</span><input class="pg-time" data-time="${e.id}" inputmode="numeric" value="${e.at === null ? "" : P.fmtTime(e.at)}" placeholder="${t.at === null ? "m:ss" : `~${P.fmtTime(t.at)}`}" aria-label="${e.name} starts at (minutes:seconds)"></label>`; }) : html`<p class="note">Add elements on the rink first.</p>`}
     </section>
+    <section class="card stack" aria-labelledby="h-fromroom">
+      <h2 id="h-fromroom">Times from the music room</h2>
+      <p class="note">Mark each element while your music plays, and the marks land here.</p>
+      <a class="btn btn--small" href="/music#p=${encodeURIComponent(p.id)}">Open the music room</a>
+    </section>
     <section class="card stack" aria-labelledby="h-music">
       <h2 id="h-music">Your music</h2>
-      <p class="note">Pick your program's music file to draw its shape here. It is read on this phone and let go: only its shape and length are kept, and nothing is played or sent. The music room, coming next, will play it and let you tap each element's time as it comes.</p>
-      <label class="btn btn--plain btn--small"><input type="file" id="pg-music" accept="audio/*" hidden>${p.peaks.length ? "Draw from another file" : "Draw my music's shape"}</label>
+      <p class="note">${p.music.file ? `${p.music.file.name} draws the shape above and plays in the music room.` : "Pick your program's music file to draw its shape here."} It stays on this phone, for the music room, and is never sent.</p>
+      <label class="btn btn--plain btn--small"><input type="file" id="pg-music" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac" hidden>${p.peaks.length ? "Use another file" : "Choose my music"}</label>
       <p class="note" id="pg-music-msg" aria-live="polite"></p>
     </section>
     <section class="card stack" aria-labelledby="h-moments">
@@ -534,7 +543,8 @@ async function drawMusic(file) {
   const out = $("pg-music-msg");
   const p = cur();
   if (!file || !p) return;
-  if (file.size > 60 * 1024 * 1024) return (out.textContent = "That file is too big to read here (over 60 MB).");
+  const problem = fileProblem(file);
+  if (problem) return (out.textContent = problem);
   out.textContent = "Reading your music…";
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -543,7 +553,13 @@ async function drawMusic(file) {
     const peaks = P.peaksOf(buf.getChannelData(0));
     const len = Math.round(buf.duration);
     ctx.close?.();
-    const next = { ...p, peaks };
+    try {
+      await putMusic(p.id, file, buf.duration);
+      dropSong();
+    } catch {
+      return (out.textContent = "This phone is out of room for that file. Free some space and try again.");
+    }
+    const next = { ...p, peaks, music: { ...p.music, file: { name: fileName(file.name), sec: len } } };
     if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - p.lengthSec) > 1) next.lengthSec = len;
     change(next);
     render();
@@ -560,6 +576,30 @@ let timer = null, last = 0;
 function stop() {
   state.playing = false;
   if (timer) cancelAnimationFrame(timer), (timer = null);
+  song.audio?.pause();
+}
+
+/* The program's music from the music room, so the skater skates along with it. Kept on this phone only. */
+const song = { id: null, audio: null, url: "" };
+async function prepSong(p) {
+  if (song.id === p.id) return song.audio;
+  dropSong();
+  song.id = p.id;
+  try {
+    const rec = await getMusic(p.id);
+    if (!rec || song.id !== p.id) return null;
+    song.url = URL.createObjectURL(rec.blob);
+    song.audio = new Audio(song.url);
+    song.audio.preload = "auto";
+  } catch {
+    song.audio = null;
+  }
+  return song.audio;
+}
+function dropSong() {
+  song.audio?.pause();
+  if (song.url) URL.revokeObjectURL(song.url);
+  Object.assign(song, { id: null, audio: null, url: "" });
 }
 function renderWatch(p) {
   if (p.path.length < 2) {
@@ -578,8 +618,13 @@ function renderWatch(p) {
       <span id="pg-clock">${P.fmtTime(state.sec)} / ${P.fmtTime(p.lengthSec)}</span>
     </div>
     <div class="card pg-els" id="pg-ups"></div>
-    <p class="note">${still() ? "Your phone asks for less motion, so your skater steps from element to element instead of gliding." : "Your skater skates the path in time, and each element shows as it comes."} With the music room, coming next, it will skate along with your music.</p>`);
+    <p class="note">${still() ? "Your phone asks for less motion, so your skater steps from element to element instead of gliding." : "Your skater skates the path in time, and each element shows as it comes."} <span id="pg-song">${song.id === p.id && song.audio ? "It plays your music from the music room." : ""}</span></p>`);
   paintWatch();
+  prepSong(p).then((a) => {
+    const n = $("pg-song");
+    if (!n || state.cur !== p.id) return;
+    n.innerHTML = String(a ? html`It plays your music from the music room.` : html`Add your music in <a href="/music#p=${encodeURIComponent(p.id)}">the music room</a> and it skates along with it.`);
+  });
 }
 
 function paintWatch() {
@@ -633,9 +678,15 @@ function play() {
   if (state.sec >= p.lengthSec) state.sec = 0;
   state.playing = true;
   last = performance.now();
+  /* With music, the music keeps the time; it starts from this tap, as iPhones ask. */
+  const a = song.id === p.id ? song.audio : null;
+  if (a) {
+    a.currentTime = state.sec;
+    a.play().catch(() => {});
+  }
   const tick = (now) => {
     if (!state.playing) return;
-    state.sec = Math.min(p.lengthSec, state.sec + (now - last) / 1000);
+    state.sec = Math.min(p.lengthSec, a && !a.paused ? a.currentTime : state.sec + (now - last) / 1000);
     last = now;
     paintWatch();
     if (state.sec >= p.lengthSec) return stop(), render();
@@ -857,6 +908,7 @@ function onClick(ev) {
       state.list = state.list.filter((x) => x.id !== p.id);
       save();
       forgetProgram(p.id);
+      dropMusic(p.id).catch(() => {});
       $("pg-det").close();
       return go(null);
     }
@@ -894,7 +946,11 @@ main.addEventListener("change", (ev) => {
 main.addEventListener("input", (ev) => {
   if (ev.target.id === "new-name") state.draft.name = ev.target.value;
   if (ev.target.id === "new-len") state.draft.length = ev.target.value;
-  if (ev.target.id === "pg-scrub") (state.sec = Number(ev.target.value)), paintWatch();
+  if (ev.target.id === "pg-scrub") {
+    state.sec = Number(ev.target.value);
+    if (song.audio && song.id === state.cur) song.audio.currentTime = state.sec;
+    paintWatch();
+  }
 });
 document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => go(state.cur, b.dataset.view)));
 addEventListener("popstate", () => (stop(), readHash(), render()));

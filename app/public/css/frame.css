@@ -349,6 +349,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 :is(.all-tile, .tab)[data-page="account"] { --c1: #55d6a8; --c2: #1c9e72; --c-sh: rgba(28, 158, 114, 0.34); --c-ink: #157656; }
 :is(.all-tile, .tab)[data-page="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; --c-sh: rgba(29, 143, 153, 0.34); --c-ink: #17727a; }
 :is(.all-tile, .tab)[data-page="skates"] { --c1: #9ab7e0; --c2: #4f72ad; --c-sh: rgba(79, 114, 173, 0.34); --c-ink: #3f5f94; }
+:is(.all-tile, .tab)[data-page="music"] { --c1: #b693ff; --c2: #7a4fd6; --c-sh: rgba(122, 79, 214, 0.34); --c-ink: #6a42bf; }
 
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {

@@ -51,6 +51,82 @@ $("persist").addEventListener("click", async () => {
   say("persist-r", ok ? "Stored files will be kept." : "The browser said no: stored files may be cleared after a while.", ok);
 });
 
+/* Program music, for the music room (the plan in LOG.md, 2026-12-11): is a slowed song kept at its pitch, can the
+   screen be kept on, and does music keep playing once the phone is locked with the side button. The tone is made here. */
+const pitchKept = "preservesPitch" in HTMLMediaElement.prototype || "webkitPreservesPitch" in HTMLMediaElement.prototype;
+say("pitch", pitchKept ? "Slowed music keeps its pitch." : "Slowed music would sound lower: this browser can't keep the pitch.", pitchKept);
+
+$("wake").addEventListener("click", async () => {
+  if (!navigator.wakeLock) return say("wake-r", "This browser can't keep the screen on.", false);
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    await lock.release();
+    say("wake-r", "The screen can be kept on.", true);
+  } catch (e) {
+    say("wake-r", `The browser said no to keeping the screen on (${e && e.name ? e.name : "no reason given"}).`, false);
+  }
+});
+
+/* A quiet 440 Hz tone, 60 seconds, as a WAV file made on the phone. */
+function toneWav(seconds = 60, rate = 8000) {
+  const n = seconds * rate, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const text = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF"), v.setUint32(4, 36 + n * 2, true), text(8, "WAVEfmt "), v.setUint32(16, 16, true), v.setUint16(20, 1, true), v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true), v.setUint32(28, rate * 2, true), v.setUint16(32, 2, true), v.setUint16(34, 16, true), text(36, "data"), v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 1200), true);
+  return new Blob([buf], { type: "audio/wav" });
+}
+let lockTest = null;
+$("locktest").addEventListener("click", async () => {
+  const audio = new Audio(URL.createObjectURL(toneWav()));
+  try {
+    await audio.play();
+  } catch {
+    return say("lock-r", "This browser wouldn't play the tone.", false);
+  }
+  lockTest = { audio, start: performance.now(), hidden: false };
+  say("lock-r", "Playing. Lock the phone now, wait about 15 seconds, then come back.");
+});
+/* The music room's countdown: the tap starts the tone silently and pauses it (as js/music.js does), and five seconds
+   later, with no tap, it is played for real. */
+$("cdtest").addEventListener("click", () => {
+  const audio = new Audio(URL.createObjectURL(toneWav(20)));
+  audio.muted = true;
+  Promise.resolve(audio.play()).catch(() => {}).then(() => {
+    audio.pause();
+    audio.muted = false;
+  });
+  let left = 5;
+  say("cd-r", `Starting in ${left}…`);
+  const t = setInterval(async () => {
+    left -= 1;
+    if (left > 0) return say("cd-r", `Starting in ${left}…`);
+    clearInterval(t);
+    audio.currentTime = 0;
+    try {
+      await audio.play();
+    } catch {
+      return say("cd-r", "The phone wouldn't start the music after the countdown.", false);
+    }
+    const from = audio.currentTime;
+    setTimeout(() => {
+      const ok = !audio.paused && audio.currentTime > from + 1;
+      audio.pause();
+      say("cd-r", ok ? "The music started by itself after the countdown." : "The music didn't play after the countdown.", ok);
+    }, 2000);
+  }, 1000);
+});
+document.addEventListener("visibilitychange", () => {
+  if (!lockTest) return;
+  if (document.hidden) return void (lockTest.hidden = true);
+  if (!lockTest.hidden) return;
+  const wall = (performance.now() - lockTest.start) / 1000, played = lockTest.audio.currentTime;
+  lockTest.audio.pause();
+  const kept = played >= Math.min(wall, 60) - 2;
+  say("lock-r", kept ? `The music kept playing while the phone was locked (${Math.round(played)} of ${Math.round(wall)} seconds).` : `The music stopped when the phone was locked: it played ${Math.round(played)} of ${Math.round(wall)} seconds.`, kept);
+  lockTest = null;
+});
+
 $("motion").addEventListener("click", async () => {
   try {
     if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {

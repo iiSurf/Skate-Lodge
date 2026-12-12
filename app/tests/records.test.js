@@ -123,7 +123,8 @@ test("merging keeps a change made while the sync ran, and the music's shape on t
 
 test("a program's row holds the plan and never the music's shape or the phone's bookkeeping", () => {
   const row = R.programRow(prog("a", "2026-12-06T09:00:00Z", { acct: "u1", eventDate: "2027-03-14", event: "Spring show" }));
-  assert.deepEqual(Object.keys(row).sort(), ["elements", "event", "event_date", "id", "kind", "length_sec", "moments", "name", "path", "updated_at"]);
+  /* "music" is the music room's choices and the file's name and length, never the file (0032); "runs" counts by day. */
+  assert.deepEqual(Object.keys(row).sort(), ["elements", "event", "event_date", "id", "kind", "length_sec", "moments", "music", "name", "path", "runs", "updated_at"]);
   assert.equal(row.event_date, "2027-03-14");
   assert.equal(R.programRow(prog("b", "")).updated_at, "2000-01-02T00:00:00.000Z", "no time: the oldest the account takes, so any real copy wins");
   assert.equal(R.programRow(prog("c", "2026-12-06T09:00:00Z", { eventDate: "1899-01-01" })).event_date, null);

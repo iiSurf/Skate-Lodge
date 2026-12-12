@@ -1,0 +1,106 @@
+/* The music room (design/music-room.html, approved by the owner 2026-12-11). The countdown and playing screens are
+   plain and dark like the rink screens, with big numbers and big buttons, in every theme. */
+
+#main.mr { display: grid; gap: 12px; }
+.mr-back { justify-self: start; }
+.mr-h { margin: 0; font-size: 1.05rem; }
+.mr-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mr-ok { color: var(--blue-deep, #0e6560); font-weight: 800; }
+.mr-miss { color: #8a4b00; font-weight: 800; }
+.mr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* 1 · the list */
+.mr-prog { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.mr-prog b { font-size: 1.08rem; }
+.mr-prog .mr-len { font-weight: 800; color: var(--navy-2); justify-self: end; }
+.mr-prog .mr-st { grid-column: 1 / -1; font-size: 0.9rem; color: var(--mute); }
+.mr-week { display: flex; gap: 5px; align-items: flex-end; height: 34px; }
+.mr-week i { width: 14px; border-radius: 4px 4px 2px 2px; background: var(--chip); height: 4px; }
+.mr-week i.mr-clean { background: var(--solid); }
+.mr-week i.h1 { height: 9px; } .mr-week i.h2 { height: 15px; } .mr-week i.h3 { height: 21px; } .mr-week i.h4 { height: 27px; } .mr-week i.h5 { height: 33px; }
+.mr-file-in { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* 2 · ready */
+.mr-file { display: grid; grid-template-columns: 42px 1fr; gap: 0 10px; align-items: center; }
+.mr-file .mr-ic { grid-row: 1 / span 2; width: 42px; height: 42px; border-radius: 12px; background: var(--chip); display: grid; place-items: center; font-size: 1.3rem; font-weight: 800; }
+.mr-file b { overflow-wrap: anywhere; }
+.mr-file small { color: var(--mute); }
+.mr-start { width: 100%; min-height: 58px; font-size: 1.2rem; border-radius: 18px; }
+.mr-set { display: grid; gap: 8px; }
+.mr-gone { background: #fff6e6; border: 1.5px solid #f0c987; border-radius: 16px; padding: 14px; display: grid; gap: 8px; color: #6d3b00; }
+.mr-gone b { font-size: 1.05rem; }
+.mr-gone p { margin: 0; }
+.mr-safe { display: grid; gap: 4px; padding: 0; margin: 0; list-style: none; }
+.mr-safe li::before { content: "✓ "; color: var(--solid); font-weight: 800; }
+
+/* the music's shape */
+.mr-wave { position: relative; height: 64px; display: flex; align-items: center; gap: 1px; margin-top: 12px; }
+.mr-wave i { flex: 1; min-width: 1px; background: #b9d7e6; border-radius: 2px; }
+.mr-wave i.mr-in { background: #6aa9c9; }
+.mr-wave .mr-head { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--navy); }
+.mr-wave .mr-mk { position: absolute; top: -14px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; color: #fff; font-size: 0.62rem; font-weight: 800; display: grid; place-items: center; }
+.mr-wave .mr-sec { position: absolute; top: -8px; bottom: -8px; background: rgba(19, 128, 122, 0.14); border-left: 2px solid var(--solid); border-right: 2px solid var(--solid); }
+.mr-flat { height: 6px; border-radius: 99px; background: #b9d7e6; flex: 1; }
+.mr-clock { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+/* 5 · marking */
+.mr-now { text-align: center; font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; margin: 0; }
+.mr-now small { display: block; font-size: 0.9rem; color: var(--mute); font-weight: 700; }
+.mr-mark { width: 100%; min-height: 84px; border-radius: 22px; display: grid; gap: 2px; padding: 14px; border: 0; color: #fff; font: inherit; cursor: pointer; box-shadow: 0 8px 18px rgba(19, 40, 74, 0.25); }
+.mr-mark b { font-size: 1.35rem; }
+.mr-mark small { font-size: 0.95rem; opacity: 0.9; }
+.mr-mark:active { transform: scale(0.98); }
+.mr-done { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line-soft, #e4ebf2); }
+.mr-done:last-child { border-bottom: 0; }
+.mr-tm { border: 1.5px solid var(--line); border-radius: 9px; padding: 2px 8px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mr-ctrl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+/* 6 · a section */
+.mr-pick { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; }
+.mr-pick span { font-size: 0.78rem; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: 0.06em; }
+.mr-pick select { min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); padding: 6px 10px; font: inherit; background: var(--card); color: var(--navy); }
+.mr-saved { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 4px 0; }
+
+/* 3 and 4 · the stage, over everything */
+.mr-stage { position: fixed; inset: 0; z-index: 60; background: #141a33; color: #fff; display: grid; grid-template-rows: auto 1fr auto; padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom)); }
+.mr-stage[hidden] { display: none; }
+.mr-stage .mr-top { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 800; color: #b4bbd8; }
+.mr-stage .mr-mid { display: grid; align-content: center; justify-items: center; gap: 18px; text-align: center; }
+.mr-ringwrap { position: relative; width: min(64vw, 260px); aspect-ratio: 1; display: grid; place-items: center; }
+.mr-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.mr-ring circle { fill: none; stroke-width: 6; }
+.mr-ring .mr-track { stroke: #2c3456; }
+.mr-ring .mr-sweep { stroke: #7fe0d6; stroke-linecap: round; stroke-dasharray: 276.5; transition: stroke-dashoffset 1s linear; }
+.mr-big { font-size: clamp(5rem, 30vw, 8rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.mr-say h2 { margin: 0 0 6px; font-size: 1.6rem; color: #fff; }
+.mr-say p { margin: 0; color: #c9cfe6; font-size: 1.05rem; }
+.mr-time { font-size: clamp(4rem, 22vw, 6rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.mr-time small { display: block; font-size: 1.1rem; color: #b4bbd8; margin-top: 8px; font-weight: 700; }
+.mr-bar { position: relative; width: 100%; height: 12px; border-radius: 99px; background: #2c3456; }
+.mr-bar .mr-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px; background: #7fe0d6; }
+.mr-bar .mr-tick { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; margin-left: -2px; }
+.mr-nextup { width: 100%; background: #232b4d; border-radius: 20px; padding: 16px; display: grid; gap: 6px; text-align: left; }
+.mr-nextup .mr-k { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.1em; color: #b4bbd8; text-transform: uppercase; }
+.mr-nextup .mr-e { display: flex; gap: 10px; align-items: center; font-size: 1.45rem; font-weight: 800; }
+.mr-nextup .mr-e.mr-small { font-size: 1.15rem; }
+.mr-nextup .pg-num { width: 32px; height: 32px; flex: none; }
+.mr-acts { display: grid; gap: 12px; }
+.mr-acts button { min-height: 58px; border-radius: 18px; font: inherit; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.mr-pause { background: #fff; color: #141a33; border: 0; }
+.mr-stop { background: transparent; color: #fff; border: 2px solid #59627f; }
+
+/* 7 · after a run-through */
+.mr-ans { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--navy); font: inherit; font-size: 1.08rem; font-weight: 800; cursor: pointer; text-align: left; }
+.mr-ans small { font-weight: 600; color: var(--mute); font-size: 0.85rem; }
+.mr-ans.mr-clean { border-color: var(--solid); }
+.mr-tally { display: flex; justify-content: space-between; align-items: center; background: var(--chip); border-radius: 12px; padding: 8px 12px; font-weight: 800; }
+.mr-tally big { font-size: 1.4rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-ring .mr-sweep { transition: none; }
+  .mr-mark:active { transform: none; }
+}
+.mr-link { color: var(--blue-deep, #0e6560); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.mr-linkcard { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.mr-sh { margin: 6px 2px -4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.sg-dlg h2[tabindex="-1"]:focus { outline: none; }

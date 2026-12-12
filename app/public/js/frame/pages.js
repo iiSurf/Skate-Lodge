@@ -16,6 +16,7 @@ export const PAGES = [
   { id: "ice", name: "Ice", path: "/", icon: "cal", group: "rink" },
   { id: "passport", name: "Passport", path: "/passport", icon: "pass", group: "rink" },
   { id: "practice", name: "Practice", path: "/practice", icon: "book", group: "training" },
+  { id: "music", name: "Music room", path: "/music", icon: "note", group: "training" },
   { id: "jumplab", name: "Jump Lab", path: "/jumplab", icon: "clip", group: "training" },
   { id: "coach", name: "Coach", path: "/coach", icon: "whistle", group: "training" },
   { id: "skates", name: "My skates", path: "/skates", icon: "skate", group: "training" },

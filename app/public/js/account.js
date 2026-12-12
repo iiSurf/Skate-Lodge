@@ -505,6 +505,7 @@ $("signout-clear").addEventListener("click", async () => {
       }
     })(),
     deleteJumps: async () => (await import("./jump/history.js")).deleteAll(),
+    deleteMusic: async () => (await import("./music/store.js")).dropAllMusic(),
   });
   await render();
   say(result.signedOut ? "in-msg" : "leave-msg", clearWords(result));

@@ -7,7 +7,8 @@
    - Planned programs: one row each. When one is changed on two phones before either syncs, the later change wins whole
      (the owner, 2026-12-06). A program deleted here waits as a deletion (waiting.js) and is deleted from the account
      first; one deleted on another phone (gone from the account, saved there before, and not changed here since) is
-     removed here too. The music's shape stays on the phone, like the music (the owner, 2026-12-06).
+     removed here too. The music's shape stays on the phone, like the music (the owner, 2026-12-06); the music room's
+     settings and run-throughs by day go with the program (0032), and the music file never does.
    - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
      All ice) and your skates (pairs, boots and sharpenings, 0029): one small record each, the later one wins whole, by
      the times in stamps.js.
@@ -48,7 +49,7 @@ export function programRow(p) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(p.eventDate) && p.eventDate >= "2000-01-01" && p.eventDate <= "2100-01-01" ? p.eventDate : null;
   return {
     id: p.id, name: p.name, kind: p.kind, length_sec: p.lengthSec, event: p.event, event_date: day,
-    path: p.path, elements: p.elements, moments: p.moments, updated_at: safeTime(p.updated),
+    path: p.path, elements: p.elements, moments: p.moments, music: p.music, runs: p.runs, updated_at: safeTime(p.updated),
   };
 }
 
@@ -56,7 +57,7 @@ export function programRow(p) {
 export function programFromRow(r, user, peaks = []) {
   return P.cleanProgram({
     id: r.id, name: r.name, kind: r.kind, lengthSec: r.length_sec, event: r.event || "", eventDate: r.event_date || "",
-    path: r.path, elements: r.elements, moments: r.moments, peaks, updated: new Date(ms(r.updated_at)).toISOString(), acct: user,
+    path: r.path, elements: r.elements, moments: r.moments, music: r.music, runs: r.runs, peaks, updated: new Date(ms(r.updated_at)).toISOString(), acct: user,
   });
 }
 

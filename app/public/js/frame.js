@@ -27,6 +27,8 @@ const ICONS = {
   shield: ["M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"],
   /* A skate: the boot and its blade (2026-12-09). */
   skate: ["M6 3h5l1 6c3.5.8 6.5 2.2 7.5 4.5V16H5.5z", "M4 20h16.5", "M8 16v4M17 16v4"],
+  /* A music note, for the music room (2026-12-11). */
+  note: [{ c: [8, 17.5, 3] }, "M11 17.5V4l8 2.5v4L11 8"],
   close: ["M6 6l12 12M18 6 6 18"],
   phone: [{ r: [7, 2.5, 10, 19, 2.6] }, "M10.6 18h2.8"],
   /* The cloud with one snowflake inside it (the owner, 2026-12-03, design/save-cloud.html). */

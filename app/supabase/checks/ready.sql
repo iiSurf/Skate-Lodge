@@ -164,6 +164,11 @@ select what, coalesce(ok, false) as ok from (values
       and to_regprocedure('public.report_shop(text)') is not null
       and not has_table_privilege('authenticated', 'public.listed_shops', 'select')
       and exists (select 1 from public.listed_shops)
-      and exists (select 1 from public.kill_switches k where k.name = 'shop_suggestions')$q$) = 1)
+      and exists (select 1 from public.kill_switches k where k.name = 'shop_suggestions')$q$) = 1),
+  (33, 'A program keeps its music room (settings, sections, run-throughs by day) but never the music itself (0032)',
+    pg_temp.n($q$select count(*) from information_schema.columns
+      where table_schema = 'public' and table_name = 'programs' and column_name in ('music', 'runs') and is_nullable = 'NO'$q$) = 2
+    and pg_temp.n($q$select count(*) where public.program_music_ok('{}') and not public.program_music_ok('{"bytes":"AAAA"}')
+      and public.program_runs_ok('[]') and not public.program_runs_ok('[["2026-12-11T06:00",1,0,0]]')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

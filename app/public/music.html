@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: music room</title>
+  <meta name="description" content="Play your own program music: a countdown, marks for each element, a section slowed down, and clean run-throughs counted.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/programs.css">
+  <link rel="stylesheet" href="/css/music.css">
+  <script type="module" src="/js/music.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" data-today></p>
+        <h1 id="mr-title">Music room</h1>
+        <p class="top-sub" id="mr-sub">Your program music, on this phone</p>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+  <main id="main" aria-live="polite">
+    <p class="note">Loading your programs…</p>
+  </main>
+  <!-- The countdown and the music playing, over the whole screen: plain and dark like the rink screens, read from the ice. -->
+  <div class="mr-stage" id="mr-stage" hidden></div>
+  <footer>
+    <p>Your music file stays on this phone: it is never uploaded, never sent to anyone and never kept by Skate Lodge. Signed in, the times you mark, your sections, your choices here and your run-throughs are kept in your account with the program. Only your own music plays here, not Apple Music or Spotify, and you're responsible for your music being cleared where you skate it.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>
