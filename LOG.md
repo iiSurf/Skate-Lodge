@@ -4515,3 +4515,86 @@ On a branch, `music-room`, in this order:
 - **Nothing is shared:** not with coaches, clubs or other skaters. Showing run-throughs to a coach would be a separate decision.
 
 **Not decided by this plan:** whether a coach ever sees run-throughs. They don't, unless the owner says so.
+
+## 2026-12-11: The music room, built (branch `music-room`, not pushed)
+
+**Planned:** the plan above, built in its order on `music-room`. Commit dc298de.
+
+**What changed:**
+- **The page `/music`** (`music.html`, `js/music.js`, `js/music/clean.js`, `model.js`, `store.js`, `css/music.css`) has the eight drawn screens:
+  - the list;
+  - the ready screen;
+  - the countdown (ring, big number, "Phone on the boards");
+  - playing (big clock, element ticks, Now and Next, Pause and Stop);
+  - marking (one big button for the next element, Undo, Pause, Back 5 s, Save);
+  - a section (From, To, a lead-in, repeats, speed, saved sections);
+  - "How was that run-through?" (Clean, Mostly, Stopped partway, Not now, the week's count);
+  - the file-gone screen with "Nothing else is lost".
+- "Start with just the music" makes a program from a file's length and kind.
+- Choosing a file of another length says "check your marks", and the program's length follows the music.
+- **The file:**
+  - It is kept in the browser's own database on this phone (IndexedDB, `skatelodge-music`), one per program, and the browser is asked to keep it.
+  - It is never sent: the page makes no network requests of its own (a test checks for `fetch` and the like).
+  - Music files only, up to 50 MB.
+- **Playing:**
+  - one audio element, pitch kept when slowed;
+  - the screen kept on while the countdown or the music runs;
+  - a short tick in the last three seconds of the countdown.
+  - On the Start tap, the music is started silently and paused, so it can start again by itself when the countdown ends (iPhones only play sound after a tap).
+- **The planner:**
+  - Timeline has "Times from the music room" with a link to the music room. Its "Your music" now keeps the file for the music room, instead of reading it and letting it go.
+  - Watch plays the program's music from the same file, and the skater skates along. With no music, it links to the music room. The "coming next" wording is gone.
+  - Deleting a program removes its music from the phone.
+- **Ways in:**
+  - Practice has a "Music room" card.
+  - The All sheet has Music room in Training, with a music-note icon in its own line style and a purple tile.
+- **Sign out and clear this phone** also removes all music files. If that fails, it says "Signed out." plus how to clear the rest, never "cleared".
+- **The probe page** has a music section:
+  - is pitch kept when slowed;
+  - can the screen be kept on;
+  - does the tone keep playing after the phone is locked;
+  - does music start by itself after a 5-second countdown.
+- **The account** (`0032_music_room.sql`):
+  - `programs` gets `music` (countdown, speed, up to 10 sections, the file's name and length) and `runs` (up to 400 days of [day, clean, mostly, stopped]).
+  - Both are checked by the database (`program_music_ok`, `program_runs_ok`) and kept within a size limit. They come under the programs table's existing rules: the skater's own only.
+  - SQL tests are in `supabase/tests/music.sql`, added to CI. `ready.sql` row 33 checks it.
+
+**Changed from the plan, and why:**
+- **No `run_throughs` table.** Run-throughs are day tallies inside the program (`runs`), and settings are a `music` field, both synced with the program as programs already are.
+  - That reuses the program sync that already works and is tested, and keeps even less: a count a day, not one row per run.
+  - **The cost:** as with everything in a program, the later change wins whole. Run-throughs counted on two phones in the same minute could lose one count. A skater uses one phone at the rink, so this was judged rare.
+- **Music room is its own page in the All sheet** (the plan said so). It lights "All" in the bar unless a skater makes it one of their four, as Coach and My skates do.
+- **Mark mode isn't remembered.** The "Mark my elements" switch starts off each visit, so a run-through is never started as marking by surprise.
+
+**What could a stranger do with this?** As the plan said, nothing is uploaded and nothing is shared. A file's name is only ever shown as escaped text and is cleaned before it's kept. The database refuses any value the page wouldn't make: a time of day, a rink, a link, the file's bytes, counts over 100, or more than 400 days (tested in `music.sql`).
+
+**Verified:**
+- `npm test`: 592 tests, 583 pass, 0 fail, 9 skipped (16 new in `tests/music.test.js`).
+- `npm run sw`: 167 files.
+- **In the in-app browser at 375×812**, against the local store, with a tone made in the page as the music:
+  - every screen drawn;
+  - a 5-second countdown, then the music playing with Now and Next;
+  - Stop, then the sheet, then Clean counted ("Clean! That's 1 this week.");
+  - two marks saved into the timeline (0:05, 0:08);
+  - a section played 3 times, then saved;
+  - the file kept after a reload;
+  - the file-gone screen, then choosing again with the length note;
+  - "Start with just the music";
+  - the planner's Timeline cards; Watch playing the music from 0:02 and pausing;
+  - deleting a program removing its music;
+  - the All sheet tile.
+- **On the simulated iPhone** (Safari, iOS 18.7), the probe page:
+  - "Slowed music keeps its pitch."
+  - "The screen can be kept on."
+  - "The music kept playing while the phone was locked (19 of 20 seconds)." The lock screen showed it as playing.
+  - "The music started by itself after the countdown."
+- The "Transition was aborted" error in the console also shows locally between Practice and Jump Lab, which this change doesn't touch, and not on the live site. So it comes from the local setup, not this change.
+
+**Not verified:**
+- **The SQL** (0032, `music.sql`, ready row 33) hasn't run anywhere. There's no Postgres on this Mac, so it runs in CI on push.
+- **0032 is not applied to the testing or the real Supabase project.** Until it is, a signed-in sync of programs would fail on the unknown columns, so this must not merge before 0032 is in both.
+- **Signed-in sync** of `music` and `runs` hasn't been tried against the testing project, for the same reason.
+- **The music room itself** hasn't run on the simulator, which has no music file to choose. Its iPhone parts were checked through the probe page, which uses the same steps.
+- **Not on the owner's iPhone from the Home Screen.** The lock and countdown results above are the simulator's Safari, not a real phone or a Home Screen app.
+- **Reduce Motion** was checked by reading the rules (the ring has no sweep, the tap has no shrink, the sheet doesn't rise), not by turning it on.
+- **From memory, not checked:** Safari can clear a website's files after about 7 days without a visit unless it's on the Home Screen. The file-gone screen's wording rests on it.
