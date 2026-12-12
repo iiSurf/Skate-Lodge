@@ -476,8 +476,8 @@ $("signout-clear").addEventListener("click", async () => {
   /* "They stay in your account" only when this phone's log was moved in; otherwise they're gone for good. */
   const movedIn = pushAllowed(lastSync(), me?.user?.id);
   if (!confirm(movedIn
-    ? "Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone are deleted too."
-    : "Sign out, and remove the practice log and Jump Lab results on this phone? They haven't been moved into your account, so they'll be gone for good. Clips are deleted too.")) return;
+    ? "Sign out, and remove your practice log and Jump Lab results from this phone? They stay in your account. Clips kept only on this phone, and your program music, are deleted too."
+    : "Sign out, and remove the practice log and Jump Lab results on this phone? They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.")) return;
   /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). Saves still on their
      way to the account go first; if they can't, nothing is removed. */
   const result = await signOutAndClear({

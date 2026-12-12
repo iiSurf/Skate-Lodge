@@ -61,6 +61,26 @@ export async function musicIds() {
   }
 }
 
+/* Music whose program isn't on this phone anymore (deleted on another phone and removed here by a sync, or one that
+   couldn't be saved) is removed, as deleting a program removes its music (the separate review, 2026-12-12). keep: the
+   ids of the programs on this phone. A file saved in the last ten minutes stays, in case its program is still being
+   saved in another tab. Resolves to how many were removed. */
+export async function pruneMusic(keep, now = Date.now()) {
+  if (!globalThis.indexedDB) return 0;
+  let n = 0;
+  await run("readwrite", (s) => {
+    const req = s.openCursor();
+    req.onsuccess = () => {
+      const c = req.result;
+      if (!c) return;
+      const t = Date.parse(c.value?.saved);
+      if (!keep.has(String(c.key)) && !(t > now - 600000)) c.delete(), n++;
+      c.continue();
+    };
+  });
+  return n;
+}
+
 /* Every program's music on this phone, for "Sign out and clear this phone" (account/clear.js). */
 export async function dropAllMusic() {
   if (!globalThis.indexedDB) return;

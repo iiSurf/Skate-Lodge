@@ -66,6 +66,21 @@ export function cleanRuns(list) {
   return [...by.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, LIMITS.runDays).map(([d, c]) => [d, ...c]);
 }
 
+/* Two copies of the same run-throughs, put together: for each day, the larger count of each kind. Counts only grow (a
+   run-through is never taken back), so the larger one already holds the smaller, and counting the same copy twice adds
+   nothing. Two phones counting on the same day keep the larger of their two counts (the separate review, 2026-12-12). */
+export function mergeRuns(a, b) {
+  const by = new Map();
+  for (const list of [cleanRuns(a), cleanRuns(b)]) {
+    for (const [d, ...c] of list) {
+      const had = by.get(d);
+      by.set(d, had ? had.map((n, i) => Math.max(n, c[i])) : c);
+    }
+  }
+  return cleanRuns([...by.entries()].map(([d, c]) => [d, ...c]));
+}
+export const sameRuns = (a, b) => JSON.stringify(cleanRuns(a)) === JSON.stringify(cleanRuns(b));
+
 export const RESULTS = ["clean", "mostly", "stopped"];
 
 /* One more run-through on a day. A day already at the limit stays as it is. */

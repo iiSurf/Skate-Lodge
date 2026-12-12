@@ -9,6 +9,7 @@ import * as R from "../public/js/account/records.js";
 import { readStamps, stamp, claimStamps, STAMPS_KEY } from "../public/js/account/stamps.js";
 import * as P from "../public/js/program/plan.js";
 import { PHONE_KEYS } from "../public/js/account/clear.js";
+import * as C from "../public/js/music/clean.js";
 
 class Store {
   constructor() {
@@ -42,6 +43,10 @@ function account(tables = {}, user = "u1", cap = null) {
         tables[t] = rows().filter((r) => !match(r));
         return { data: null, error: null };
       }
+      if (q.op === "update") {
+        for (const r of rows()) if (match(r)) Object.assign(r, q.payload);
+        return { data: null, error: null };
+      }
       if (q.op === "upsert") {
         const keys = (q.opts?.onConflict || "user_id").split(",");
         const row = { ...q.payload };
@@ -65,6 +70,7 @@ function account(tables = {}, user = "u1", cap = null) {
       maybeSingle: () => ((q.one = true), b),
       delete: () => ((q.op = "delete"), b),
       upsert: (p, o) => ((q.op = "upsert"), (q.payload = p), (q.opts = o), b),
+      update: (p) => ((q.op = "update"), (q.payload = p), b),
       then: (res, rej) => Promise.resolve().then(run).then(res, rej),
     };
     return b;
@@ -233,6 +239,87 @@ test("a program changed on two phones keeps the later change whole", async () =>
   await sync(sb, a);
   assert.equal(R.readPrograms(a)[0].name, "From b");
   assert.equal(R.readPrograms(b)[0].name, "From b");
+});
+
+/* ---------- run-throughs (the separate review, 2026-12-12) ---------- */
+
+const twoPhones = async () => {
+  const sb = account();
+  const a = new Store(), b = new Store();
+  putPrograms(a, [prog("p1", "2026-12-06T09:00:00Z")]);
+  await sync(sb, a, { firstTime: true });
+  await sync(sb, b);
+  return { sb, a, b };
+};
+const only = (s) => R.readPrograms(s)[0];
+
+test("run-throughs counted on two phones are put together, and counting never changes the program's time", async () => {
+  const { sb, a, b } = await twoPhones();
+  putPrograms(a, [{ ...only(a), runs: [["2026-12-06", 2, 0, 0]] }]);
+  putPrograms(b, [{ ...only(b), runs: [["2026-12-06", 1, 1, 0], ["2026-12-05", 0, 0, 1]] }]);
+  await sync(sb, a);
+  await sync(sb, b);
+  await sync(sb, a);
+  const want = [["2026-12-06", 2, 1, 0], ["2026-12-05", 0, 0, 1]];
+  assert.deepEqual(only(a).runs, want);
+  assert.deepEqual(only(b).runs, want);
+  assert.deepEqual(sb.tables.programs[0].runs, want);
+  assert.equal(Date.parse(sb.tables.programs[0].updated_at), Date.parse("2026-12-06T09:00:00Z"), "the program's time is still the plan's");
+  assert.equal(Date.parse(only(a).updated), Date.parse("2026-12-06T09:00:00Z"));
+});
+
+test("a newer plan from elsewhere keeps the run-throughs counted here with no signal, and they never make this phone's older plan win", async () => {
+  const { sb, a, b } = await twoPhones();
+  /* At the rink with no signal, a counts one; then the planner on b changes the plan. */
+  putPrograms(a, [{ ...only(a), runs: [["2026-12-06", 1, 0, 0]] }]);
+  putPrograms(b, [{ ...only(b), name: "New plan", updated: "2026-12-06T11:00:00Z" }]);
+  await sync(sb, b);
+  await sync(sb, a);
+  await sync(sb, b);
+  for (const s of [a, b]) {
+    assert.equal(only(s).name, "New plan");
+    assert.deepEqual(only(s).runs, [["2026-12-06", 1, 0, 0]]);
+  }
+});
+
+test("a plan sent from here keeps the run-throughs another phone already sent", async () => {
+  const { sb, a, b } = await twoPhones();
+  putPrograms(b, [{ ...only(b), runs: [["2026-12-05", 1, 0, 0]] }]);
+  await sync(sb, b);
+  putPrograms(a, [{ ...only(a), name: "Changed here", updated: "2026-12-06T11:00:00Z", runs: [["2026-12-06", 0, 1, 0]] }]);
+  await sync(sb, a);
+  const want = [["2026-12-06", 0, 1, 0], ["2026-12-05", 1, 0, 0]];
+  assert.equal(sb.tables.programs[0].name, "Changed here");
+  assert.deepEqual(sb.tables.programs[0].runs, want);
+  assert.deepEqual(only(a).runs, want);
+});
+
+test("once, every program comes down again, so one whose music room choices an older page dropped gets them back", async () => {
+  const sb = account();
+  const a = new Store(), b = new Store();
+  putPrograms(a, [prog("p1", "2026-12-06T09:00:00Z", { music: { countdown: 15, speed: 80 } })]);
+  await sync(sb, a, { firstTime: true });
+  assert.equal(a.getItem(R.REFRESH_KEY), "1");
+  /* b brought it down on the page from before the music room: same time as the account's, the choices gone. */
+  putPrograms(b, [{ ...only(a), music: undefined }]);
+  assert.equal(only(b).music.countdown, C.DEFAULT_MUSIC.countdown);
+  await sync(sb, b);
+  assert.equal(only(b).music.countdown, 15);
+  assert.equal(only(b).music.speed, 80);
+  assert.equal(b.getItem(R.REFRESH_KEY), "1");
+  /* Only once: after that, a program with the account's time stays as it is. */
+  putPrograms(b, [{ ...only(b), name: "Same time" }]);
+  await sync(sb, b);
+  assert.equal(only(b).name, "Same time");
+});
+
+test("a row without the music room's columns keeps this phone's choices and run-throughs", () => {
+  const here = prog("a", "2026-12-06T09:00:00Z", { music: { countdown: 5 }, runs: [["2026-12-06", 1, 0, 0]] });
+  const { music, runs, ...old } = R.programRow(here);
+  const back = R.programFromRow(old, "u1", [], here);
+  assert.equal(back.music.countdown, 5);
+  assert.deepEqual(back.runs, [["2026-12-06", 1, 0, 0]]);
+  assert.ok(music && runs);
 });
 
 test("on a shared phone, one skater's recent change never overwrites another's records", async () => {

@@ -8,7 +8,10 @@
      (the owner, 2026-12-06). A program deleted here waits as a deletion (waiting.js) and is deleted from the account
      first; one deleted on another phone (gone from the account, saved there before, and not changed here since) is
      removed here too. The music's shape stays on the phone, like the music (the owner, 2026-12-06); the music room's
-     settings and run-throughs by day go with the program (0032), and the music file never does.
+     settings go with the program (0032), and the music file never does. Run-throughs by day go their own way: counting
+     one doesn't change the program's time, and each sync puts the phone's counts and the account's together (runsPlan),
+     so neither a plan made elsewhere nor a count made at the rink with no signal takes away the other (the separate
+     review, 2026-12-12).
    - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
      All ice) and your skates (pairs, boots and sharpenings, 0029): one small record each, the later one wins whole, by
      the times in stamps.js.
@@ -19,6 +22,7 @@ import { readStamps, stamp, claimStamps } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
+import { mergeRuns, sameRuns, cleanRuns } from "../music/clean.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
 export const PICKS_KEY = "skatelodge.picks.v1";
@@ -26,6 +30,8 @@ export const MY_ICE_KEY = "skatelodge.myice.v1";
 export const LOOK_KEY = "skatelodge.look.v1";
 export const VIEW_KEY = "skatelodge.iceview.v1";
 export const DRILLS_PREFIX = "skatelodge.drills.v1.";
+/* Set once this phone has brought every program down again since the music room came (refresh in programPlan). */
+export const REFRESH_KEY = "skatelodge.programs.refreshed.v1";
 
 const ZONE = "America/Los_Angeles";
 export const LOOKS = ["aurora", "cabin", "sunrise", "snowglobe", "evergreen", "bold", "iceberry", "purplegold", "seattle", "nightice", "journal"];
@@ -53,17 +59,22 @@ export function programRow(p) {
   };
 }
 
-/* A row as a program, cleaned as every program on the phone is. peaks: the music shape this phone already has. */
-export function programFromRow(r, user, peaks = []) {
+/* A row as a program, cleaned as every program on the phone is. peaks: the music shape this phone already has; here:
+   this phone's copy, whose music settings and run-throughs stay when the row has none (a database without 0032). */
+export function programFromRow(r, user, peaks = [], here = null) {
   return P.cleanProgram({
     id: r.id, name: r.name, kind: r.kind, lengthSec: r.length_sec, event: r.event || "", eventDate: r.event_date || "",
-    path: r.path, elements: r.elements, moments: r.moments, music: r.music, runs: r.runs, peaks, updated: new Date(ms(r.updated_at)).toISOString(), acct: user,
+    path: r.path, elements: r.elements, moments: r.moments, music: r.music ?? here?.music, runs: mergeRuns(r.runs, here?.runs), peaks,
+    updated: new Date(ms(r.updated_at)).toISOString(), acct: user,
   });
 }
 
 /* What to do with each program. local: the phone's programs; remote: Map of id to the account's time (ms); since: when
-   the last sync with this account began (ms, 0 when everything goes); gone: ids deleted here, waiting. */
-export function programPlan({ local, remote, user, since = 0, firstTime = false, gone = new Set() }) {
+   the last sync with this account began (ms, 0 when everything goes); gone: ids deleted here, waiting; refresh: bring
+   down every program not changed here, once (the separate review, 2026-12-12: a phone still on the page from before the
+   music room dropped its settings when it brought a program down, and with the same time as the account's, it would
+   never bring them back). */
+export function programPlan({ local, remote, user, since = 0, firstTime = false, gone = new Set(), refresh = false }) {
   const push = [], pull = [], drop = [];
   const here = new Set();
   for (const p of local) {
@@ -75,7 +86,7 @@ export function programPlan({ local, remote, user, since = 0, firstTime = false,
       if (!firstTime && since > 0 && p.acct === user && lm <= since) drop.push(p.id);
       else push.push(p.id);
     } else if (lm > r) push.push(p.id);
-    else if (r > lm) pull.push(p.id);
+    else if (r > lm || (refresh && r === lm)) pull.push(p.id);
   }
   for (const id of remote.keys()) if (!here.has(id) && !gone.has(id)) pull.push(id);
   return { push, pull, drop };
@@ -85,8 +96,9 @@ export function programPlan({ local, remote, user, since = 0, firstTime = false,
    began: a program changed or deleted here meanwhile keeps that change. seen: Map of id to its time when the sync began
    (ms). pulled: programs brought down; pushed: ids the account took; stored: Map of id to the time the account stored
    for it (an ISO time); drop: ids deleted on another phone; deletedNow:
-   ids deleted here since. */
-export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = new Map(), drop = [], deletedNow = new Set(), user }) {
+   ids deleted here since; runs: Map of id to run-throughs this phone lacks (runsPlan). Run-throughs are always put
+   together, never replaced, so one counted here during the sync stays. */
+export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = new Map(), drop = [], deletedNow = new Set(), user, runs = new Map() }) {
   const unchanged = (p) => seen.has(p.id) && ms(p.updated) === seen.get(p.id);
   const byId = new Map(pulled.map((p) => [p.id, p]));
   const out = [];
@@ -94,11 +106,13 @@ export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = 
   for (const p of fresh) {
     if (drop.includes(p.id) && unchanged(p)) continue;
     const r = byId.get(p.id);
+    let o;
     if (r && (unchanged(p) || ms(r.updated) > ms(p.updated))) {
-      out.push({ ...r, peaks: p.peaks });
+      o = { ...r, peaks: p.peaks };
       down++;
-    } else if (pushed.includes(p.id) && unchanged(p)) out.push({ ...p, acct: user, updated: stored.get(p.id) || p.updated });
-    else out.push(p);
+    } else if (pushed.includes(p.id) && unchanged(p)) o = { ...p, acct: user, updated: stored.get(p.id) || p.updated };
+    else o = p;
+    out.push({ ...o, runs: mergeRuns(mergeRuns(o.runs, p.runs), runs.get(p.id)) });
     byId.delete(p.id);
   }
   for (const r of byId.values()) {
@@ -108,6 +122,20 @@ export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = 
     down++;
   }
   return { list: P.cleanPrograms(out), down };
+}
+
+/* Run-throughs, put together with the account's at each sync. local: the phone's programs; remoteRuns: Map of id to the
+   account's run-throughs; plan: programPlan's answer. send: id to run-throughs the account lacks (a program being sent
+   carries its own); keep: id to run-throughs this phone lacks. */
+export function runsPlan({ local, remoteRuns, plan, gone = new Set() }) {
+  const send = new Map(), keep = new Map();
+  for (const p of local) {
+    if (gone.has(p.id) || plan.drop.includes(p.id) || !remoteRuns.has(p.id)) continue;
+    const theirs = remoteRuns.get(p.id), both = mergeRuns(p.runs, theirs);
+    if (!plan.push.includes(p.id) && !sameRuns(both, theirs)) send.set(p.id, both);
+    if (!sameRuns(both, p.runs)) keep.set(p.id, both);
+  }
+  return { send, keep };
 }
 
 /* ---------- pure: the small records ---------- */
@@ -249,15 +277,24 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   for (const part of chunks([...gone], 100)) {
     if (!(await sb.from("programs").delete().eq("user_id", user).in("id", part)).error) out.sentPrograms.push(...part);
   }
-  const remote = new Map(check(await sb.from("programs").select("id, updated_at").range(0, 999)).map((r) => [r.id, ms(r.updated_at)]));
+  const listed = check(await sb.from("programs").select("id, updated_at, runs").range(0, 999));
+  const remote = new Map(listed.map((r) => [r.id, ms(r.updated_at)]));
+  const remoteRuns = new Map(listed.map((r) => [r.id, cleanRuns(r.runs)]));
   const local = readPrograms(storage);
   const seen = new Map(local.map((p) => [p.id, ms(p.updated)]));
-  const plan = programPlan({ local, remote, user, since: ms(since), firstTime, gone });
+  let refresh = false;
+  try {
+    refresh = storage.getItem(REFRESH_KEY) !== "1";
+  } catch {
+    /* no storage */
+  }
+  const plan = programPlan({ local, remote, user, since: ms(since), firstTime, gone, refresh });
+  const runs = runsPlan({ local, remoteRuns, plan, gone });
   const pushed = [];
   const stored = new Map();
   for (const id of plan.push) {
     const p = local.find((x) => x.id === id);
-    const row = programRow(p);
+    const row = programRow({ ...p, runs: mergeRuns(p.runs, remoteRuns.get(id)) });
     const answer = await sb.from("programs").upsert({ user_id: user, ...row }, { onConflict: "user_id,id" }).select("updated_at");
     if (rowRefused(answer) || answer.error?.code === "54000") {
       out.skipped++;
@@ -268,18 +305,36 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
     stored.set(id, storedTime(answer, row.updated_at));
     out.up++;
   }
+  /* Run-throughs counted here, sent alone: the program's time stays as it is. */
+  for (const [id, list] of runs.send) {
+    const answer = await sb.from("programs").update({ runs: list }).eq("user_id", user).eq("id", id);
+    if (rowRefused(answer)) {
+      out.skipped++;
+      continue;
+    }
+    check(answer);
+    out.up++;
+  }
   const pulled = [];
   for (const part of chunks(plan.pull, 25)) {
     for (const r of check(await sb.from("programs").select("*").in("id", part))) {
-      const p = programFromRow(r, user, local.find((x) => x.id === r.id)?.peaks || []);
+      const here = local.find((x) => x.id === r.id);
+      const p = programFromRow(r, user, here?.peaks || [], here);
       if (p) pulled.push(p);
     }
   }
-  if (pushed.length || pulled.length || plan.drop.length) {
-    const merged = mergePrograms({ fresh: readPrograms(storage), seen, pulled, pushed, stored, drop: plan.drop, deletedNow: deletedNow(), user });
+  if (pushed.length || pulled.length || plan.drop.length || runs.keep.size) {
+    const merged = mergePrograms({ fresh: readPrograms(storage), seen, pulled, pushed, stored, drop: plan.drop, deletedNow: deletedNow(), user, runs: runs.keep });
     stillHere();
     writePrograms(merged.list, storage);
     out.down += merged.down;
+  }
+  if (refresh) {
+    try {
+      storage.setItem(REFRESH_KEY, "1");
+    } catch {
+      /* tried again next time */
+    }
   }
 
   /* The small records. */

@@ -8,7 +8,7 @@ import { html, uid, todayISO } from "./util.js";
 import * as P from "./program/plan.js";
 import * as C from "./music/clean.js";
 import * as M from "./music/model.js";
-import { getMusic, putMusic, musicIds, lengthOf } from "./music/store.js";
+import { getMusic, putMusic, dropMusic, dropAllMusic, pruneMusic, musicIds, lengthOf } from "./music/store.js";
 import { autoSync, syncSoon } from "./account/auto.js";
 
 const KEY = "skatelodge.programs.v1";
@@ -27,16 +27,30 @@ const state = {
   draft: null, // a section being set up
   fresh: null, // "Start with just the music": { file, sec, name }
   mode: null, // "countdown", "run" or "mark" while something plays
+  removed: null, // a program whose music was just removed from this phone here
 };
 
 /* ---------- storage ---------- */
 
+let readOk = false; // whether the last load read this phone's programs (an empty list included)
 function load() {
   try {
     const t = localStorage.getItem(KEY);
-    return P.cleanPrograms(t ? JSON.parse(t)?.programs : []);
+    const list = P.cleanPrograms(t ? JSON.parse(t)?.programs : []);
+    readOk = true;
+    return list;
   } catch {
+    readOk = false;
     return [];
+  }
+}
+/* Music left with no program on this phone is removed; never when the programs couldn't be read. */
+async function tidy() {
+  if (!readOk) return;
+  try {
+    if (await pruneMusic(new Set(state.list.map((p) => p.id)))) state.has = await musicIds();
+  } catch {
+    /* tried again next time */
   }
 }
 function save() {
@@ -67,7 +81,9 @@ function pitchKept() {
 }
 async function openFile(id) {
   if (url) URL.revokeObjectURL(url), (url = "");
+  /* Without load(), the last file stays loaded and its length would show for a program with no music here. */
   audio.removeAttribute("src");
+  audio.load();
   state.file = null;
   if (!id) return;
   try {
@@ -82,7 +98,7 @@ async function openFile(id) {
     state.file = null;
   }
 }
-const lengthNow = (p) => (Number.isFinite(audio.duration) && audio.duration > 0 ? Math.round(audio.duration) : state.file?.sec || p.lengthSec);
+const lengthNow = (p) => (state.file && Number.isFinite(audio.duration) && audio.duration > 0 ? Math.round(audio.duration) : state.file?.sec || p.lengthSec);
 
 /* iPhones play sound only after a tap. The countdown starts from the tap on Start, so the music is started and paused
    silently in that tap, which lets it start again on its own when the countdown ends. */
@@ -98,6 +114,12 @@ function unlock() {
 /* A short tick in the last three seconds of the countdown. */
 let ctx = null;
 function tickReady() {
+  /* The ticks follow the music, not the ring/silent switch (Safari's audio session; from memory, not checked on a phone). */
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+  } catch {
+    /* the ticks may be silent with the switch on */
+  }
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     ctx = ctx || new Ctx();
@@ -120,18 +142,26 @@ function tick(high) {
   }
 }
 
-/* The screen stays on while the countdown or the music runs, so the phone on the boards doesn't lock. */
-let lock = null;
+/* The screen stays on while the countdown or the music runs, so the phone on the boards doesn't lock. The browser lets
+   go whenever the page is hidden, so it's asked again on coming back (the separate review, 2026-12-12). */
+let lock = null, wanted = false;
 async function wake() {
+  wanted = true;
+  if (lock && !lock.released) return;
   try {
-    lock = (await navigator.wakeLock?.request("screen")) || null;
+    const got = (await navigator.wakeLock?.request("screen")) || null;
+    /* Stopped while the phone was answering: let go at once. */
+    if (!wanted) return void Promise.resolve(got?.release?.()).catch(() => {});
+    lock = got;
+    got?.addEventListener?.("release", () => lock === got && (lock = null));
   } catch {
     lock = null;
   }
 }
 function sleep() {
+  wanted = false;
   try {
-    lock?.release?.();
+    Promise.resolve(lock?.release?.()).catch(() => {});
   } catch {
     /* already let go */
   }
@@ -248,6 +278,7 @@ function renderList() {
         <div class="mr-row"><h2 class="mr-h" id="h-fresh">Start with just the music</h2>${fileInput("new", "New ›", "btn btn--plain btn--small")}</div>
         <p class="note">Gives it a name and a kind, so you can mark it now and plan the path later.</p>`}
     </section>
+    ${state.has.size ? html`<button type="button" class="btn btn--plain btn--small mr-back" data-act="drop-all">Remove all music from this phone</button>` : ""}
 `);
 }
 
@@ -257,9 +288,9 @@ function renderRoom(p) {
   main.innerHTML = String(html`
     <button type="button" class="btn btn--plain btn--small mr-back" data-act="list">‹ Music room</button>
     ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
-    ${f ? html`<div class="card mr-file"><span class="mr-ic" aria-hidden="true">♪</span><b>${f.name}</b><small>${P.fmtTime(f.sec || lengthNow(p))} · on this phone · ${fileInput(p.id, "Choose another", "mr-link")}</small></div>`
+    ${f ? html`<div class="card mr-file"><span class="mr-ic" aria-hidden="true">♪</span><b>${f.name}</b><small>${P.fmtTime(f.sec || lengthNow(p))} · on this phone · ${fileInput(p.id, "Choose another", "mr-link")} · <button type="button" class="mr-link" data-act="drop-music" aria-label="Remove this music from this phone">Remove</button></small></div>`
       : p.music.file ? html`<div class="mr-gone" role="status"><b>Your music isn't on this phone anymore</b>
-          <p>Safari can clear a website's files after a week without a visit, or you may be on a new phone.</p>
+          <p>${state.removed === p.id ? "You removed it from this phone." : "Safari can clear a website's files after a week without a visit, or you may be on a new phone."}</p>
           ${fileInput(p.id, `Choose ${p.music.file.name} again`)}
           <p>Look in Files, or in the email or message it came in.</p></div>
         <section class="card stack" aria-labelledby="h-safe"><h2 class="mr-h" id="h-safe">Nothing else is lost</h2>
@@ -349,9 +380,10 @@ function hideStage() {
   stage.innerHTML = "";
 }
 
+/* Counted from the clock, not from the ticks, so a phone that slows the page's timers still starts on time. */
 function countdown(p) {
-  let left = plan.countdown;
-  const total = left;
+  const total = plan.countdown, end = Date.now() + total * 1000;
+  let left = total;
   const draw = () => {
     showStage(html`<div class="mr-top"><span>${p.name}</span><span>${plan.speed === 100 ? "Full speed" : `${plan.speed}% speed`}</span></div>
       <div class="mr-mid" data-act="cancel">
@@ -364,13 +396,15 @@ function countdown(p) {
   state.mode = "countdown";
   draw();
   timer = setInterval(() => {
-    left -= 1;
-    if (left <= 0) return clearInterval(timer), (timer = null), begin(p);
+    const now = Math.ceil((end - Date.now()) / 1000);
+    if (now <= 0) return clearInterval(timer), (timer = null), begin(p);
+    if (now === left) return;
+    left = now;
     const n = $("mr-count");
     if (n) n.textContent = String(left);
     sweep(left, total);
     if (left <= 3) tick(false);
-  }, 1000);
+  }, 200);
 }
 function sweep(left, total) {
   const s = $("mr-sweep");
@@ -410,17 +444,39 @@ function paintPlay(p, nums = NUMS(p)) {
 }
 
 function begin(p) {
+  const mine = plan;
   state.mode = plan.kind === "mark" ? "mark" : "run";
-  audio.playbackRate = plan.speed / 100;
+  audio.defaultPlaybackRate = audio.playbackRate = plan.speed / 100;
   pitchKept();
-  audio.currentTime = plan.from;
+  seek(plan.from);
   audio.play().catch(() => {
+    /* Stopped before it started (Stop, Cancel, or leaving): nothing to say. */
+    if (plan !== mine) return;
+    const marking = state.view === "mark";
     halt();
     state.msg = "The music didn't start. Tap Start again.";
+    if (marking && state.cur) {
+      state.view = "room";
+      state.marks = [];
+      history.replaceState(null, "", `#p=${encodeURIComponent(state.cur)}`);
+    }
     render();
   });
   if (plan.kind !== "mark") playScreen(p);
   follow(p);
+}
+
+/* A place in the music. Before an iPhone has read the file, it may not take one, so it's set again once it has. */
+function seek(sec) {
+  const mine = plan;
+  audio.currentTime = sec;
+  if (audio.readyState < 1) audio.addEventListener("loadedmetadata", () => plan === mine && (audio.currentTime = sec), { once: true });
+}
+
+/* A section's end, also checked when the music says where it is: the screen's own loop stops while it's hidden. */
+function atEnd() {
+  const p = cur();
+  if (plan?.kind === "section" && p && !plan.gap && !audio.paused && audio.currentTime >= plan.to) roundDone(p);
 }
 
 /* Keeps the screen in step with the music, and ends each round of a section at its end. */
@@ -428,7 +484,7 @@ function follow(p) {
   const nums = NUMS(p);
   const step = () => {
     if (!plan) return;
-    if (plan.kind === "section" && audio.currentTime >= plan.to && !audio.paused) return roundDone(p);
+    if (plan.kind === "section" && !plan.gap && audio.currentTime >= plan.to && !audio.paused) return roundDone(p);
     if (plan.kind === "mark") paintMark(p);
     else paintPlay(p, nums);
     loop = requestAnimationFrame(step);
@@ -439,19 +495,34 @@ function follow(p) {
 
 /* A section played to its end: again after a two-second gap, or done. */
 function roundDone(p) {
+  if (!plan || plan.gap) return;
   if (loop) cancelAnimationFrame(loop), (loop = null);
+  plan.gap = true;
   audio.pause();
   if (plan.repeat !== 0 && plan.round >= plan.repeat) return finish(p, true);
   plan.round += 1;
   const w = $("mr-what");
   if (w) w.textContent = `Section · ${plan.round}${plan.repeat ? ` of ${plan.repeat}` : ""}`;
-  timer = setTimeout(() => {
-    timer = null;
-    if (!plan) return;
-    audio.currentTime = plan.from;
-    audio.play().catch(() => {});
-    follow(p);
-  }, 2000);
+  timer = setTimeout(() => nextRound(p), 2000);
+}
+function nextRound(p) {
+  timer = null;
+  if (!plan) return;
+  plan.gap = false;
+  plan.held = false;
+  seek(plan.from);
+  audio.play().catch(() => {});
+  follow(p);
+  paintPause();
+}
+
+/* Pause's own words follow the music, which the lock screen or headphones can also pause. Between a section's rounds,
+   Pause holds there until Resume. */
+function paintPause() {
+  const b = $("mr-pp");
+  if (!b) return;
+  const still = plan?.gap ? plan.held : audio.paused;
+  b.textContent = state.view === "mark" ? (still ? "▶ Play" : "❚❚ Pause") : still ? "Resume" : "Pause";
 }
 
 function paintMark(p) {
@@ -506,6 +577,8 @@ function askAfter(p, stoppedAt) {
     document.body.append(d);
   }
   const t = M.tally(p.runs, todayISO());
+  /* The program it was for: going back meanwhile mustn't count it on another one, or on none. */
+  d.dataset.p = p.id;
   d.innerHTML = String(html`<div class="sg">
     <h2 id="h-after" tabindex="-1">How was that run-through?</h2>
     <p class="sg-sub">Only you see this. It counts toward your week.</p>
@@ -520,15 +593,20 @@ function askAfter(p, stoppedAt) {
   d.querySelector("h2")?.focus();
 }
 
+/* Counting a run-through leaves the program's time as it is: the account puts run-throughs together on their own
+   (account/records.js), so a count made at the rink never makes this phone's plan win over a newer one. */
 function countRun(result) {
-  const p = cur();
-  if (!p) return;
-  const next = { ...p, runs: C.addRun(p.runs, todayISO(), result) };
-  if (change(next)) {
-    const t = M.tally(cur().runs, todayISO());
-    state.msg = result === "clean" ? `Clean! That's ${t.clean} this week.` : "Counted. Keep going.";
+  const d = $("mr-after");
+  const p = state.list.find((x) => x.id === d?.dataset.p);
+  if (p) {
+    const next = P.cleanProgram({ ...p, runs: C.addRun(p.runs, todayISO(), result) });
+    state.list = state.list.map((x) => (x.id === p.id ? next : x));
+    if (save()) {
+      const t = M.tally(next.runs, todayISO());
+      state.msg = result === "clean" ? `Clean! That's ${t.clean} this week.` : "Counted. Keep going.";
+    }
   }
-  $("mr-after")?.close();
+  d?.close();
 }
 
 /* ---------- choosing music ---------- */
@@ -593,7 +671,11 @@ async function makeFresh() {
     return (state.msg = "This phone is out of room for that file. Free some space and try again."), render();
   }
   state.fresh = null;
-  if (!change({ ...p, peaks: f.peaks, music: { ...p.music, file: { name: C.fileName(f.file.name), sec: f.sec } } })) return render();
+  if (!change({ ...p, peaks: f.peaks, music: { ...p.music, file: { name: C.fileName(f.file.name), sec: f.sec } } })) {
+    /* The program wasn't kept, so neither is its music. */
+    await dropMusic(p.id).catch(() => {});
+    return render();
+  }
   state.has = await musicIds();
   go(p.id);
 }
@@ -638,10 +720,13 @@ function onClick(ev) {
     case "cancel": return halt(), render();
     case "stop": return p && finish(p, false);
     case "pause":
-      if (audio.paused) audio.play().catch(() => {});
+      if (plan?.gap) {
+        if (plan.held) return nextRound(p);
+        if (timer) clearTimeout(timer), (timer = null);
+        plan.held = true;
+      } else if (audio.paused) audio.play().catch(() => {});
       else audio.pause();
-      b.textContent = state.view === "mark" ? (audio.paused ? "▶ Play" : "❚❚ Pause") : audio.paused ? "Resume" : "Pause";
-      return;
+      return paintPause();
     case "back5": audio.currentTime = Math.max(0, audio.currentTime - 5); return;
     case "mark": {
       const next = M.markOrder(p).find((e) => !state.marks.some(([id]) => id === e.id));
@@ -673,6 +758,22 @@ function onClick(ev) {
     case "fresh": return makeFresh();
     case "fresh-no": state.fresh = null; return render();
     case "after-no": $("mr-after")?.close(); return;
+    case "drop-music":
+      if (!p || !confirm(`Remove ${state.file?.name || "this music"} from this phone? ${p.name}, its marks, sections and run-throughs stay. You can choose the file again any time.`)) return;
+      return dropMusic(p.id).then(async () => {
+        state.has = await musicIds();
+        state.removed = p.id;
+        await openFile(p.id);
+        state.msg = "";
+        render();
+      }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
+    case "drop-all":
+      if (!confirm("Remove the music of every program from this phone? Your programs, their marks, sections and run-throughs stay.")) return;
+      return dropAllMusic().then(async () => {
+        state.has = await musicIds();
+        state.msg = state.has.size ? "Some music couldn't be removed. Try again in a minute." : "All program music is removed from this phone.";
+        render();
+      }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
   }
 }
 
@@ -687,6 +788,9 @@ main.addEventListener("change", (ev) => {
   if (t.id === "mr-markmode") return (state.markMode = t.checked), render();
   if ((t.id === "sec-a" || t.id === "sec-b") && state.draft) return (state.draft = { ...state.draft, [t.id === "sec-a" ? "a" : "b"]: t.value }), render();
 });
+audio.addEventListener("timeupdate", atEnd);
+audio.addEventListener("play", paintPause);
+audio.addEventListener("pause", paintPause);
 audio.addEventListener("ended", () => {
   const p = cur();
   if (!plan || !p) return;
@@ -699,7 +803,11 @@ addEventListener("popstate", () => {
   readHash();
   openFile(state.cur).then(render);
 });
-document.addEventListener("visibilitychange", () => !document.hidden && state.mode && !lock && wake());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !state.mode) return;
+  wake();
+  atEnd();
+});
 addEventListener("pagehide", () => halt());
 addEventListener("storage", (ev) => {
   if (ev.key !== KEY || state.mode) return;
@@ -711,13 +819,15 @@ addEventListener("storage", (ev) => {
 state.list = load();
 readHash();
 state.has = await musicIds();
+await tidy();
 await openFile(state.cur);
 render();
 autoSync({
-  onChanged: () => {
+  onChanged: async () => {
     if (state.mode) return;
     state.list = load();
     readHash();
+    await tidy();
     render();
   },
 });

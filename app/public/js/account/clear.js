@@ -12,7 +12,7 @@
    the menu's order, the rink list (the same for everyone), and the
    under-13 marker (young.v1), which must stay. Program music chosen in the music room (music/store.js) is removed too:
    it's the skater's own file, and their programs leave with them. */
-export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1"];
+export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.programs.refreshed.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1"];
 /* One key per skill (skill.js): every key that starts with one of these. */
 export const PHONE_PREFIXES = ["skatelodge.drills.v1."];
 /* In this tab only (sessionStorage): the bell's inbox, and a friend's or club's code waiting for a sign-in, which the next
@@ -31,7 +31,7 @@ function prefixed(storage) {
 /* signOut() signs this phone out; signedIn() says whether it still is; storage is localStorage; deleteJumps() removes
    Jump Lab's jumps and clips; sendFirst() sends anything not yet in the account and says whether all of it got there.
    Resolves to { signedOut, left, waiting }, where left lists what couldn't be removed, so may still be on the phone:
-   "log", "jumps", both, or nothing. If something couldn't be sent (waiting), or the phone is still signed in, nothing is
+   any of "log", "jumps" and "music", or nothing. deleteMusic() removes the music room's files. If something couldn't be sent (waiting), or the phone is still signed in, nothing is
    removed: saves that haven't reached the account would otherwise be lost (the separate review, 2026-12-03). */
 export async function signOutAndClear({ signOut, signedIn, storage, tab = null, deleteJumps, deleteMusic = async () => {}, sendFirst = async () => true }) {
   let sent = false;
@@ -82,7 +82,7 @@ export async function signOutAndClear({ signOut, signedIn, storage, tab = null, 
 
 const LOG_STEP = 'open Practice and tap "Delete everything in the practice log"';
 const JUMPS_STEP = 'open Jump Lab and tap "Delete everything Jump Lab keeps on this phone"';
-const MUSIC_WORDS = " Your program music may also still be on this phone: to remove it, clear Skate Lodge's website data in Safari's settings.";
+const MUSIC_WORDS = ' Your program music may also still be on this phone: to remove it, open the Music room and tap "Remove all music from this phone".';
 
 /* The words for the result. They name what's left and the button that removes it from this phone only. */
 export function clearWords({ signedOut, left, waiting = false }) {

@@ -81,6 +81,21 @@ test("counting a run-through adds one to today, and a day at its limit stays as 
   assert.deepEqual(C.addRun(full, "2026-12-11", "clean"), full);
 });
 
+test("two copies of run-throughs are put together by the larger count of each kind, each day", () => {
+  assert.deepEqual(C.mergeRuns([["2026-12-06", 2, 0, 0]], [["2026-12-06", 1, 1, 0], ["2026-12-05", 0, 0, 1]]), [["2026-12-06", 2, 1, 0], ["2026-12-05", 0, 0, 1]]);
+  const x = [["2026-12-06", 3, 1, 0]];
+  assert.deepEqual(C.mergeRuns(x, x), x, "the same copy twice adds nothing");
+  assert.deepEqual(C.mergeRuns(x, undefined), x);
+  assert.deepEqual(C.mergeRuns("junk", null), []);
+  assert.ok(C.sameRuns(x, [["2026-12-06", 3, 1, 0]]) && !C.sameRuns(x, []));
+  const day = (start, i) => new Date(start + i * 864e5).toISOString().slice(0, 10);
+  const many = Array.from({ length: 400 }, (_, i) => [day(Date.UTC(2025, 0, 1), i), 1, 0, 0]);
+  const more = Array.from({ length: 10 }, (_, i) => [day(Date.UTC(2026, 1, 10), i), 1, 0, 0]);
+  const both = C.mergeRuns(many, more);
+  assert.equal(both.length, C.LIMITS.runDays, "never more days than the account takes");
+  assert.equal(both[0][0], more[9][0], "the newest days stay");
+});
+
 test("a program carries its music room through cleaning and through the account, and never the file", () => {
   const p = P.cleanProgram({ ...prog(), music: { countdown: 5, speed: 90, sections: [], file: { name: "cut.m4a", sec: 151 } }, runs: [["2026-12-11", 1, 0, 0]] });
   assert.equal(p.music.countdown, 5);
@@ -183,6 +198,12 @@ test("signing out and clearing removes the music too, and says so when it couldn
   assert.deepEqual(bad.left, ["music"]);
   assert.match(clearWords(bad), /^Signed out\. Your program music may also still be on this phone/);
   assert.doesNotMatch(clearWords(bad), /is cleared/);
+  /* The words name the button that removes it, and the music room has that button. */
+  assert.match(clearWords(bad), /open the Music room and tap "Remove all music from this phone"/);
+  assert.match(read("public/js/music.js"), /data-act="drop-all">Remove all music from this phone</);
+  /* Asking first says the music goes too. */
+  const ask = read("public/js/account.js").match(/confirm\(movedIn[\s\S]*?\)\) return;/)[0];
+  assert.equal((ask.match(/program music/g) || []).length, 2);
   assert.match(read("public/js/account.js"), /deleteMusic: async \(\) => \(await import\("\.\/music\/store\.js"\)\)\.dropAllMusic\(\)/);
 });
 

@@ -101,6 +101,7 @@
   .mr-mark:active { transform: none; }
 }
 .mr-link { color: var(--blue-deep, #0e6560); font-weight: 700; text-decoration: underline; cursor: pointer; }
+button.mr-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; }
 .mr-linkcard { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .mr-sh { margin: 6px 2px -4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
 .sg-dlg h2[tabindex="-1"]:focus { outline: none; }
