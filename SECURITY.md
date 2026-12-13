@@ -150,10 +150,12 @@ Set once, as headers on every page:
 - [ ] A skater can download everything held about them.
 - [ ] Deleting an account really deletes it, and it is gone from the backups after a stated number of days.
 - [ ] Logs hold no names, emails, or message contents, and are cleared after 30 days.
+  - Built 2026-12-13 (branch `gate`, migration 0043, not yet applied): `tidy_logs()`, run by the calendar job four times a day, clears the daily-limit counts, the map's counts, friend codes, old check-ins and "I am here", invites used or run out over 30 days ago, and the spike alerts' claims. Not ticked: it hasn't run on a real project, the owner's record (`owner_actions`) keeps usernames for its stated 2 years, and Supabase's and Vercel's own request logs keep to their own periods (not checked).
 
 ## 13. Watching for trouble, and what to do when it comes
 
 - [ ] Alerts for sudden jumps in sign-ups, failed sign-ins, proposals, and AI spending.
+  - Built 2026-12-13 (branch `gate`, 0043, `server/spikes.js`): the owner's phones get the kind and a number when new accounts, reports, under-13 reports, blocks, proposals, failed calendar reads, "I am here" starts or friend/code/share asks pass a threshold, at most once per kind per 6 hours, behind the `spike_alerts` switch. Not ticked: failed sign-ins are in Supabase's sign-in service, which our database can't count (not covered), there is no AI to spend on yet, and no alert has reached a real phone.
 - [ ] A way to report a security problem in private: GitHub's private reporting, turned on for this repository.
 - [ ] A one-page plan for a bad day, written before launch: switch the part off, replace the keys, restore if needed, find out what was reached, and tell the people affected plainly and soon. The owner decides.
   - It must include the files kept on phones (2026-12-03). To switch them off, set `KEEP_FILES` to false in `app/public/sw.js`, run `npm run sw`, and deploy. Each phone then deletes its kept files on its next page, and lock-screen alerts keep working. Deleting `sw.js` or no longer registering it does not work: phones keep the worker they have.

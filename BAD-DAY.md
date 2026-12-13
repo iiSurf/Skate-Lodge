@@ -21,6 +21,7 @@ update public.kill_switches set enabled = false where name = '<name>';
 | `shop_suggestions` | Shop suggestions |
 | `push` | Lock-screen alerts |
 | `schedule_job` | Reading rink calendars |
+| `spike_alerts` | The owner's alerts when sign-ups, reports, blocks and the like jump (on) |
 
 - **Files kept on phones:** set `KEEP_FILES` to `false` in `app/public/sw.js`, run `npm run sw` in `app/`, and deploy. Each phone deletes its kept files on its next page. Deleting `sw.js` does not work.
 - **The whole site:** in Vercel, roll back to the last good deployment, or pause the project.

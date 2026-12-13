@@ -5416,3 +5416,37 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 - Make the owner's phone buzz all day by signing up or reporting a lot: at most one alert per kind per 6 hours, eight kinds, and sign-ups are invite-only.
 - Hide an attack under the thresholds: possible; they are guesses for an invite-only trial, written as constants to change.
 - Lose data they wanted: the clean-up only deletes rows past each table's own stated period, never a record kept with an account.
+
+## 2026-12-13: The gate's two code items, built (branch `gate`, not pushed, not merged)
+
+**Changed:**
+- Migration `0043_tidy.sql`: `tidy_logs()`, `spike_counts(since)` and `owner_phones()`, each `security definer` with an empty `search_path`, run only by the job's key (revoked from public, anon and authenticated; granted to service_role). The `spike_alerts` switch, on. `spike_counts` gives numbers only and won't count further back than 7 days.
+- `server/housekeeping.js` runs the clean-up and then `server/spikes.js`, from `/api/refresh` after the calendars, at most once an hour (its own claim in `job_runs`), even if the calendars fail or their switch is off. The answer adds only `housekeeping: {ran, tidied}`; the public GitHub log still prints only `ran` and each calendar's `ok`.
+- `server/spikes.js`: the thresholds (constants with a note), the last 6 hours for most kinds and the Pacific day for map starts and asks, once per kind per 6 hours (claimed as `spike:<kind>` in `job_runs`), sent to the phones of the account(s) in `staff` as owner. The existing owner list made an `OWNER_IDS` setting unnecessary: **no new Doppler setting.** A phone the push service calls gone is forgotten.
+- `public/sw.js`: a third push kind, `spike`. Only a known kind and a whole number are read; the words are the worker's own. The push data is now read in one function for all three kinds. `npm run sw` run (the file list's version didn't change: `sw.js` isn't in its own list).
+- `server/store.js`: the four calls (the local file keeps no logs or phones, so they do nothing there).
+- `supabase/tests/tidy.sql` (in CI's list), `checks/ready.sql` row 45, `tests/spikes.test.js`.
+- BAD-DAY.md's switch table gains `spike_alerts`. SECURITY.md sections 12 and 13 get notes; **no box ticked**: neither has run on a real project, failed sign-ins can't be counted from our database, and the owner's record keeps usernames for 2 years. `privacy.html` unchanged: what's kept doesn't grow, and the page already promises the shorter periods this now enforces ("today's count", 4 hours, 10 minutes).
+
+**Verified:**
+- `npm test`: 778 tests, 769 pass, 0 fail, 9 skipped (need the testing project). The new tests: every threshold at and under its number; unknown kinds, non-whole numbers and inherited keys ignored (a first run caught `{__proto__: ...}` counting; fixed with `Object.hasOwn`); once per kind per window with both the database claim and the fallback; a new kind inside another's window still alerts; switches, keys or phones missing send and claim nothing; each housekeeping part runs if the other fails; at most once an hour.
+- The migrations, `tidy.sql` and `ready.sql` in PGlite (scratchpad only): `tidy.sql` passes alone and after `job.sql`, `page_reader.sql` and `map.sql`; row 45 true; with `tidy_logs` replaced by one that does nothing, `tidy.sql` fails ("old safety_tries stayed"), so the test bites.
+- The worker's push handler run in a Node sandbox: a spike shows "12 new accounts in 6 hours."; a made-up kind (`toString`) or a fraction shows the session words; sharpen and plain pushes unchanged.
+
+**Not verified:**
+- CI's real Postgres 17 and the paste-as-one-piece check (not pushed).
+- 0043 isn't applied to either project. Until it is, the job's clean-up and counts fail quietly (logged as "tidy stopped" or "spikes stopped") and the calendars run as before.
+- No alert has reached a real phone. It needs: 0043 applied, the owner's account listed in `staff` in the real project (done by hand in phase 3, from memory, not checked), and lock-screen alerts turned on on the owner's phone while signed in as the owner.
+- The thresholds are guesses for an invite-only trial.
+- Failed sign-ins: Supabase's sign-in service keeps them, not our tables; not covered. Supabase's and Vercel's own request logs keep to their plans' own periods (from memory, not checked).
+- An alert claims its kind before the push is sent: if every send fails, that kind waits 6 hours.
+
+**For the separate review (permissions, a push to the owner), check:**
+1. 0043: the three functions' grants (`revoke ... from public, anon, authenticated`; Supabase's default privileges on new functions), `search_path = ''`, that `owner_phones` can only ever return `staff` owners' phones, that `spike_counts` returns numbers only and clamps `p_since`.
+2. `tidy_logs`: each delete's period against what the privacy page and the table's own comment promise, that nothing kept with an account is touched, that deleting an invite can't let a used invite work again (the check needs a matching unused row), and the `job_runs` delete only touching `spike:%`.
+3. `api/refresh.js` and `server/housekeeping.js`: still 401 before anything without the secret; the answer and logs carry no counts or phone addresses; the hourly claim.
+4. `server/spikes.js`: the once-per-kind claim, a gone phone forgotten through `forget_dead_phone`, `Object.hasOwn` on the counts.
+5. `public/sw.js`: only a known kind and a whole number reach the notification; nothing from the push becomes markup.
+6. That the kinds and thresholds are the right warning signs (SECURITY.md section 13 also names failed sign-ins and AI spending).
+
+**Next, by the owner:** the separate review; apply 0043 to the testing project, then the real one (then `ready.sql`: row 45 true); turn on lock-screen alerts on your phone signed in as the owner; then push and merge.
