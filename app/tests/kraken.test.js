@@ -13,7 +13,7 @@ import { Readable } from "node:stream";
 import {
   SEASON, patternDay, krakenName, KRAKEN_NAMES, lineRanges, freestylePattern, readFreestyleWeek, readPublicSpecials,
   KRAKEN_SOURCES, krakenSource, readPageSource, checkCalendarRows, checkPost, saveCalendarPost, calendarWanted, PROBLEMS,
-  KRAKEN_LIMITS, POST_LIMITS, MIN_GAP_MS, YIELD_HOURS,
+  KRAKEN_LIMITS, POST_LIMITS, MIN_GAP_MS, coveredDays,
 } from "../server/kraken.js";
 import { fileStore } from "../server/store.js";
 import { runRefresh, MIN_GAP_MS as REFRESH_GAP } from "../server/refresh.js";
@@ -27,6 +27,7 @@ const ROWS = JSON.parse(fixture("kraken-calendar-rows.json"));
 const TODAY = "2026-12-13"; // a Sunday, inside the show (a special-event week)
 const NOW = () => new Date("2026-12-13T20:00:00Z"); // noon in Seattle
 const OUR_TITLES = new Set(Object.values(KRAKEN_NAMES).flat().map((n) => n.title));
+const WK = { from: "2026-12-13", weeks: 4 }; // the Sunday the browser's first week began, and its weeks
 const brief = (rows) => rows.map((r) => `${r.date} ${r.start}-${r.end} ${r.kind} ${r.title}`);
 
 const sourceRow = (id, over = {}) => ({
@@ -101,12 +102,16 @@ test("titles become our own fixed names, and everything else is left out", () =>
     ["Sensory-Friendly Skate", "public", "public", "Sensory-friendly skate"],
     ["Sensory Public Skate", "public", "public", "Sensory-friendly skate"],
     ["Public Skate Matinee (M-F only)", "public", "public", "Public skate"],
+    ["Public Skate (18 and over)", "public", "public", "Public skate"],
+    ["Adult Skate 21+", "public", "adult", "Adult skate (21+)"],
+    ["Adult Public Skate", "public", "public", "Public skate"],
+    ["Kraken Skate & Watch 12/20 vs. Made-Up Team", "public", "public", "Skate and watch party"],
     ["Adult Skate (21+)", "public", "adult", "Adult skate (21+)"],
   ];
   for (const [text, cal, kind, title] of cases) assert.deepEqual(krakenName(text, cal), { kind, title }, text);
   for (const [text, cal] of [
     ["Tot Play Hour", "public"], ["Novice Drop-In Skater", "public"], ["Goalie Development Series", "public"],
-    ["Public Skate CANCELLED", "public"], ["Stick & Puck (Female only)", "public"], ["Family Stick & Puck (14 and under)", "public"], ["Private Rental", "public"], ["Hockey Public Skate", "public"],
+    ["Public Skate CANCELLED", "public"], ["Public Skate - Closed", "public"], ["Stick & Puck (girls only)", "public"], ["Stick & Puck (Female only)", "public"], ["Family Stick & Puck (14 and under)", "public"], ["Private Rental", "public"], ["Hockey Public Skate", "public"],
     ["Public Skate", "freestyle"], ["Open Freestyle", "public"], ["Synchro Team Practice", "freestyle"],
     ["", "public"], [null, "public"], ["Open Freestyle", "__proto__"], ["Open Freestyle", "constructor"],
   ]) assert.equal(krakenName(text, cal), null, String(text));
@@ -274,46 +279,83 @@ test("a page that changed keeps the last good sessions, and a row pointing elsew
   moved.done();
 });
 
-test("the page sources step aside while the dated calendar for the same sessions is fresh", async () => {
+test("the page sources fill only the days the dated calendar did not show, and stand aside at once when it is saved", async () => {
+  const src = sourceRow("kraken-freestyle-week");
+  const dates = (rows) => [...new Set(rows.map((r) => r.date))];
+
+  /* No calendar saved yet: the whole pattern. */
   const { store, done } = tempStore();
-  await store.recordCheck("kraken-freestyle-calendar", { lastTried: NOW().toISOString(), lastOk: new Date(NOW() - 3600000).toISOString(), ok: true, found: 80, message: "" });
   const net = pagesNet();
-  const r = await runRefresh({ store, fetch: neverFetch, pageFetch: net.fetch, now: NOW });
-  assert.deepEqual(net.calls.map((c) => c.url), [KRAKEN_SOURCES["kraken-public-specials"].url], "the freestyle page isn't even opened");
-  assert.equal(r.results.find((x) => x.source === "kraken-freestyle-week").yielded, true);
-  const week = await store.week("2026-12-13", "2027-01-16");
-  assert.ok(!week.sessions.some((s) => s.sourceId === "kraken-freestyle-week"));
+  await runRefresh({ store, fetch: neverFetch, pageFetch: net.fetch, now: NOW });
+  const before = (await store.week("2026-12-13", "2027-01-16")).sessions.filter((s) => s.sourceId === "kraken-freestyle-week");
+  assert.deepEqual([dates(before)[0], dates(before).at(-1)], ["2027-01-03", "2027-01-15"]);
+
+  /* The browser saves four weeks from Sunday December 13: covered to January 9. The pattern's days in that span go at
+     once, without waiting for the next calendar job, and the days after it stay, so the fifth week has no gap. */
+  const saved = await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", ...WK, rows: ROWS.freestyle }] }, now: NOW });
+  assert.equal(saved.results[0].ok, true);
+  const check = await store.checkOf("kraken-freestyle-calendar");
+  assert.deepEqual([check.coveredFrom, check.coveredTo], ["2026-12-13", "2027-01-09"]);
+  let week = (await store.week("2026-12-13", "2027-01-16")).sessions;
+  const pattern = week.filter((s) => s.sourceId === "kraken-freestyle-week");
+  assert.ok(pattern.length > 0 && pattern.every((s) => s.date >= "2027-01-10"), "only days after the calendar's weeks");
+  assert.ok(week.some((s) => s.sourceId === "kraken-freestyle-calendar"));
+
+  /* The next calendar job gives the same, and a failed browser run later doesn't bring the covered days back. */
+  const later = () => new Date(NOW().getTime() + MIN_GAP_MS + REFRESH_GAP + 1000);
+  await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", problem: "blocked" }] }, now: later });
+  const r = await runRefresh({ store, fetch: neverFetch, pageFetch: pagesNet().fetch, now: later });
+  assert.ok(r.results.find((x) => x.source === "kraken-freestyle-week").yielded > 0);
+  week = (await store.week("2026-12-13", "2027-01-16")).sessions;
+  assert.deepEqual(week.filter((s) => s.sourceId === "kraken-freestyle-week").map((s) => s.date), pattern.map((s) => s.date));
   done();
 
-  /* A stale or failed calendar doesn't count. */
-  const stale = tempStore([sourceRow("kraken-freestyle-week")]);
-  await stale.store.recordCheck("kraken-freestyle-calendar", { lastTried: NOW().toISOString(), lastOk: new Date(NOW() - (YIELD_HOURS + 1) * 3600000).toISOString(), ok: true });
-  const r2 = await readPageSource(sourceRow("kraken-freestyle-week"), { store: stale.store, today: TODAY, now: NOW(), fetch: pagesNet().fetch });
-  assert.ok(r2.rows.length > 0);
-  await stale.store.recordCheck("kraken-freestyle-calendar", { lastTried: NOW().toISOString(), lastOk: NOW().toISOString(), ok: false });
-  const r3 = await readPageSource(sourceRow("kraken-freestyle-week"), { store: stale.store, today: TODAY, now: NOW(), fetch: pagesNet().fetch });
-  assert.ok(r3.rows.length > 0);
-  stale.done();
+  /* A calendar that covered every day kept: the page isn't even opened. */
+  const full = tempStore([src]);
+  await full.store.recordCheck("kraken-freestyle-calendar", { lastTried: NOW().toISOString(), ok: true, coveredFrom: "2026-12-13", coveredTo: "2027-01-16" });
+  let opened = 0;
+  const r2 = await readPageSource(src, { store: full.store, today: TODAY, now: NOW(), fetch: async () => (opened++, { text: FREESTYLE }) });
+  assert.deepEqual(r2.rows, []);
+  assert.equal(opened, 0);
+  full.done();
+});
+
+test("the days a calendar covered: its first week must be this week, and they end with the days kept", () => {
+  assert.deepEqual(coveredDays({ from: "2026-12-13", weeks: 4 }, TODAY), { from: TODAY, to: "2027-01-09" });
+  assert.deepEqual(coveredDays({ from: "2026-12-13", weeks: 6 }, TODAY), { from: TODAY, to: "2027-01-16" }, "cut to the five weeks kept");
+  assert.deepEqual(coveredDays({ from: "2026-12-06", weeks: 2 }, TODAY), { from: TODAY, to: "2026-12-19" }, "begun just before midnight on Saturday");
+  for (const from of ["2026-12-14", "2026-12-20", "2026-11-29"]) assert.throws(() => coveredDays({ from, weeks: 4 }, TODAY), /this week/, from);
+  assert.throws(() => coveredDays({ from: "2026-12-06", weeks: 1 }, TODAY), /this week/, "a week that has already ended");
+  const src = sourceRow("kraken-public-calendar");
+  return saveCalendarPost({ store: { switchOn: async () => true, lastRun: async () => null, setLastRun: async () => {}, sources: async () => [src], recordCheck: async () => {}, replaceSessions: async () => assert.fail("saved") },
+    body: { calendars: [{ name: "public", from: "2026-12-13", weeks: 1, rows: [{ date: "2026-12-21", time: "1:00pm - 2:00pm", title: "Public Skate" }, { date: "2026-12-14", time: "1:00pm - 2:00pm", title: "Public Skate" }] }] }, now: NOW })
+    .then((r) => assert.match(r.results[0].message, /outside the weeks/));
 });
 
 /* ---------- Part A: what the browser sends ---------- */
 
 test("a post must be exactly the expected shape", () => {
-  assert.deepEqual(checkPost({ calendars: [{ name: "public", rows: [] }, { name: "freestyle", problem: "blocked" }] }), [
-    { name: "public", rows: [] }, { name: "freestyle", problem: "blocked" },
+  assert.deepEqual(checkPost({ calendars: [{ name: "public", ...WK, rows: [] }, { name: "freestyle", problem: "blocked" }] }), [
+    { name: "public", ...WK, rows: [] }, { name: "freestyle", problem: "blocked" },
   ]);
   for (const bad of [
     null, [], "x", {}, { calendars: {} }, { calendars: [] },
-    { calendars: [{ name: "public", rows: [] }], extra: 1 },
-    { calendars: [{ name: "public", rows: [] }, { name: "public", rows: [] }] },
-    { calendars: [{ name: "public", rows: [] }, { name: "freestyle", rows: [] }, { name: "public", rows: [] }] },
+    { calendars: [{ name: "public", ...WK, rows: [] }], extra: 1 },
+    { calendars: [{ name: "public", ...WK, rows: [] }, { name: "public", ...WK, rows: [] }] },
+    { calendars: [{ name: "public", ...WK, rows: [] }, { name: "freestyle", ...WK, rows: [] }, { name: "public", ...WK, rows: [] }] },
     { calendars: [{ name: "hockey", rows: [] }] },
-    { calendars: [{ name: "public", rows: {} }] },
-    { calendars: [{ name: "public", rows: [], problem: "blocked" }] },
+    { calendars: [{ name: "public", ...WK, rows: {} }] },
+    { calendars: [{ name: "public", ...WK, rows: [], problem: "blocked" }] },
     { calendars: [{ name: "public", problem: "something we never wrote" }] },
     { calendars: [{ name: "public", problem: "__proto__" }] },
-    { calendars: [{ name: "public", rows: [], sourceId: "kent-public" }] },
+    { calendars: [{ name: "public", ...WK, rows: [], sourceId: "kent-public" }] },
     { calendars: [null] },
+    { calendars: [{ name: "public", rows: [] }] },
+    { calendars: [{ name: "public", from: "2026-12-13", rows: [] }] },
+    { calendars: [{ name: "public", from: "2026-02-30", weeks: 4, rows: [] }] },
+    { calendars: [{ name: "public", from: "2026-12-13", weeks: 7, rows: [] }] },
+    { calendars: [{ name: "public", from: "2026-12-13", weeks: 1.5, rows: [] }] },
+    { calendars: [{ name: "public", from: "2026-12-13", weeks: "4", rows: [] }] },
   ]) assert.throws(() => checkPost(bad), /Not a calendar post/, JSON.stringify(bad));
 });
 
@@ -364,7 +406,7 @@ test("rows not in the exact shape, far-off dates, floods and an empty calendar a
 });
 
 test("saving a post: the switch, the ten-minute gap, approved sources only, and a problem keeps the last sessions", async () => {
-  const post = { calendars: [{ name: "public", rows: ROWS.public }, { name: "freestyle", rows: ROWS.freestyle }] };
+  const post = { calendars: [{ name: "public", ...WK, rows: ROWS.public }, { name: "freestyle", ...WK, rows: ROWS.freestyle }] };
 
   const off = tempStore(ALL_SOURCES(), { pageReader: false });
   assert.deepEqual(await saveCalendarPost({ store: off.store, body: post, now: NOW }), { saved: false, reason: "The page reader is switched off." });
@@ -387,7 +429,7 @@ test("saving a post: the switch, the ten-minute gap, approved sources only, and 
   assert.match(again.reason, /ten minutes/);
 
   const later = () => new Date(NOW().getTime() + MIN_GAP_MS + 1000);
-  const blocked = await saveCalendarPost({ store, body: { calendars: [{ name: "public", problem: "blocked" }, { name: "freestyle", rows: [{ date: "2026-12-14", time: "1:00pm - 2:00pm", title: "Hockey" }] }] }, now: later });
+  const blocked = await saveCalendarPost({ store, body: { calendars: [{ name: "public", problem: "blocked" }, { name: "freestyle", ...WK, rows: [{ date: "2026-12-14", time: "1:00pm - 2:00pm", title: "Hockey" }] }] }, now: later });
   assert.deepEqual(blocked.results.map((x) => x.ok), [false, false]);
   week = await store.week("2026-12-13", "2026-12-19");
   assert.equal(week.sessions.filter((s) => s.sourceId === "kraken-public-calendar").length, 5, "a block keeps the last sessions");
@@ -431,7 +473,7 @@ test("the endpoint: the job's secret, GET says whether to visit, POST checks and
       await handler(req, res, { store });
       return { status: res.statusCode, body: JSON.parse(res.body), headers: res.headers };
     };
-    assert.equal((await run("POST", { body: { calendars: [{ name: "public", rows: ROWS.public }] } })).status, 401);
+    assert.equal((await run("POST", { body: { calendars: [{ name: "public", ...WK, rows: ROWS.public }] } })).status, 401);
     assert.equal((await run("POST", { secret: "wrong-secret-0123456789", body: {} })).status, 401);
     assert.equal((await run("DELETE", { secret: SECRET })).status, 405);
     const get = await run("GET", { secret: SECRET });
@@ -441,7 +483,7 @@ test("the endpoint: the job's secret, GET says whether to visit, POST checks and
     assert.equal((await run("POST", { secret: SECRET, body: {}, type: "text/plain" })).status, 400);
     assert.equal((await run("POST", { secret: SECRET, raw: "x".repeat(POST_LIMITS.bytes + 1) })).status, 400);
     assert.equal((await run("POST", { secret: SECRET, body: { calendars: [{ name: "hockey", rows: [] }] } })).status, 400);
-    const ok = await run("POST", { secret: SECRET, body: { calendars: [{ name: "public", rows: ROWS.public }] } });
+    const ok = await run("POST", { secret: SECRET, body: { calendars: [{ name: "public", ...WK, rows: ROWS.public }] } });
     assert.equal(ok.status, 200);
     assert.equal(ok.body.results[0].ok, true);
     assert.ok(!JSON.stringify(ok.body).includes("Sundays"), "the answer never repeats the rows");
@@ -463,16 +505,29 @@ const browseScript = () => {
 
 test("the workflow follows refresh.yml's rules", () => {
   assert.match(WORKFLOW, /^permissions: \{\}$/m);
-  assert.match(WORKFLOW, /^\s+environment: refresh$/m);
   assert.match(WORKFLOW, /workflow_dispatch:/);
   assert.doesNotMatch(WORKFLOW, /actions\/checkout/, "no code from the repository");
   assert.doesNotMatch(WORKFLOW, /pull_request|push:/, "only on a schedule or by hand");
   /* The secret appears only in the two steps that talk to our site, as an environment variable. */
-  const uses = WORKFLOW.split("\n").filter((l) => l.includes("secrets."));
-  assert.deepEqual(uses.map((l) => l.trim()), ["JOB_SECRET: ${{ secrets.JOB_SECRET }}", "JOB_SECRET: ${{ secrets.JOB_SECRET }}"]);
-  const browse = WORKFLOW.slice(WORKFLOW.indexOf("- name: Read the calendars"), WORKFLOW.indexOf("- name: Send what was read"));
-  assert.ok(browse.length > 100);
-  assert.doesNotMatch(browse, /JOB_SECRET|secrets\./, "the browsing step holds no secret");
+  const secretLines = WORKFLOW.split("\n").filter((l) => l.includes("secrets."));
+  assert.deepEqual(secretLines.map((l) => l.trim()), ["JOB_SECRET: ${{ secrets.JOB_SECRET }}", "JOB_SECRET: ${{ secrets.JOB_SECRET }}"]);
+  /* Three jobs: only "ask" and "send" have the environment and the secret; only "browse" installs anything or opens a page. */
+  const job = (name, next) => WORKFLOW.slice(WORKFLOW.indexOf(`\n  ${name}:\n`), next ? WORKFLOW.indexOf(`\n  ${next}:\n`) : undefined);
+  const [ask, browse, send] = [job("ask", "browse"), job("browse", "send"), job("send")];
+  for (const j of [ask, browse, send]) assert.ok(j.length > 100);
+  assert.doesNotMatch(browse, /JOB_SECRET|secrets\.|environment:/, "the browsing job holds no secret and no environment");
+  for (const j of [ask, send]) {
+    assert.match(j, /^    environment: refresh$/m);
+    assert.match(j, /JOB_SECRET: \$\{\{ secrets\.JOB_SECRET \}\}/);
+    assert.doesNotMatch(j, /npm|npx|playwright|pip |apt/i, "no install where the secret is");
+  }
+  assert.match(browse, /needs: ask/);
+  assert.match(send, /needs: \[ask, browse\]/);
+  /* Every action is pinned to a full commit, and the only ones are GitHub's own artifact pair. */
+  const uses = [...WORKFLOW.matchAll(/uses: ([^\s]+)/g)].map((m) => m[1]);
+  assert.deepEqual(uses.map((u) => u.split("@")[0]), ["actions/upload-artifact", "actions/download-artifact"]);
+  for (const u of uses) assert.match(u, /@[0-9a-f]{40}$/);
+  assert.match(browse, /retention-days: 1/);
   /* Playwright at one pinned version, only here. */
   const versions = [...WORKFLOW.matchAll(/playwright@([\w.-]+)/g)].map((m) => m[1]);
   assert.ok(versions.length >= 1 && versions.every((v) => /^\d+\.\d+\.\d+$/.test(v) && v === versions[0]), "an exact version");
@@ -506,6 +561,7 @@ test("the browsing script: a visitor's view only, no direct requests, and it sto
   assert.match(script, /blocked/);
   assert.match(script, /captcha/i);
   assert.match(script, /WEEKS = [2-5]\b/, "a few weeks only");
+  assert.match(script, /from, weeks, rows/, "it says which weeks it showed");
 });
 
 /* ---------- The migration ---------- */
@@ -518,10 +574,15 @@ test("migration 0042: the switch off, the four sources, the new ways in, and the
     assert.ok(sql.includes(`'${KRAKEN_SOURCES[id].url}'`), `${id}'s address matches the code`);
   }
   assert.match(sql, /via in \('ics', 'google', 'page', 'browser'\)/);
+  assert.match(sql, /on conflict \(id\) do nothing;/, "a re-run never turns a forgotten source back on");
+  assert.doesNotMatch(sql, /do update/);
+  assert.match(sql, /add column covered_from date, add column covered_to date/);
   const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
   assert.ok(ci.includes("supabase/tests/page_reader.sql"));
   const ready = readFileSync(new URL("../supabase/checks/ready.sql", import.meta.url), "utf8");
   assert.match(ready, /page_reader/);
+  assert.match(ready, /not has_table_privilege\('authenticated', 'public.kill_switches'/);
+  assert.match(ready, /not has_column_privilege\('authenticated', 'public.schedule_sources', 'url'/);
   const seed = JSON.parse(readFileSync(new URL("../data/rinks.json", import.meta.url), "utf8"));
   for (const id of Object.keys(KRAKEN_SOURCES)) {
     const s = seed.sources.find((x) => x.id === id);
