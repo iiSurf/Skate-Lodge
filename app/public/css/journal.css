@@ -52,6 +52,9 @@
 .jn-nextnote input[type="text"] { background: #fff7d1; border-color: #e9cf6c; color: #33291f; }
 
 /* saved */
+/* The heading takes focus so a screen reader reads the sheet from the top; it is no control, so no ring (Safari carries
+   one over from the note box the skater was just typing in). */
+#jn-saved h2:focus-visible { outline: none; }
 .jn-cheer { background: #fff7d1; border-radius: 4px; padding: 16px 14px 14px; margin: 8px 4px 4px; box-shadow: 0 6px 14px rgba(60, 40, 20, 0.14); transform: rotate(-1.2deg); position: relative; }
 .jn-cheer::before { content: ""; position: absolute; left: 50%; top: -9px; margin-left: -34px; width: 68px; height: 20px; background: rgba(127, 224, 214, 0.7); transform: rotate(3deg); }
 .jn-cheer p { margin: 0; font-family: var(--hand, Noteworthy, "Bradley Hand", "Marker Felt", cursive); color: #2f4fa8; font-size: 1.22rem; line-height: 1.3; }

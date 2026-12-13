@@ -4794,3 +4794,24 @@ A page is typed words, the most personal thing the account holds, so the journal
 - ~~The SQL tests~~ Checked after the push (the owner: "Yes, push it"): CI on `9bc7eb0` passed every job (run 49043346462), including all the migrations and SQL tests in a real Postgres, so `journal.sql` passed, the stricter paused-account and two-step tests with it.
 - Signed in: the sync against the testing project waits for `0033` to be pasted there.
 - On a real iPhone: the faces at a glance, the lined paper while typing, and keeping a page when Safari closes the tab.
+
+
+## 2026-12-12: The program journal against the testing project
+
+**Done first:** the owner pasted `0033` into the testing project and ran the readiness check ("Done, it's in").
+
+**How:** as for the music room. The site ran from this computer with the testing project's settings (the `skate-lodge-testing` launch), on the iPhone 18 Pro Max simulator. Safari there (at 127.0.0.1) was still signed in as the made-up test account sim_skater, so nothing was typed to sign in.
+
+**Worked:**
+- The phone took the new version: Practice showed the Program journal card.
+- A page for sim_skater's program "Free skate": the Good face, "What went well: waltz jump felt light", and the note "Arms out on the landing". The saved sheet showed a line in handwriting on the taped note, the face, and "1 page, Since December".
+- A sync ran while the diary box had the cursor, and the words stayed (one of the review's fixes).
+- **Sync now:** "Synced: 0 saved to your account, 0 brought down", with no error. So `0033` is in the testing project: without the table, the journal would have waited (or, before the review's fix, the sync would have stopped).
+- The note to next time shows on the Rink tab, and the Journal tab lists the page, in iPhone Safari as in the drawing.
+
+**Found and fixed:** after Save, Safari drew a focus ring around the saved sheet's heading. The heading takes focus so a screen reader starts at the top, and Safari carries the ring over from the note box the skater was typing in. The heading isn't a control, so `journal.css` hides the ring on it.
+
+**Not verified:**
+- **That the account took the page.** The page saves itself and syncs 1.5 seconds later, and again when the You page opens, so "Sync now" found nothing left to send. A page the account refused would also read "0 saved": refused rows are counted but never shown (the open Suggested "Say when something couldn't be saved"). CI's `journal.sql` saves the same shape. The owner is asked to look at `journal_pages` in the testing project's Table Editor.
+- **A page coming down to a second phone,** and **a deletion reaching the account,** on the real service: only one phone is signed in. Both are covered by the unit tests, and the deletion uses the same query as the programs' deletions, which are live.
+- **Typing in the simulator** was slow and once landed in the wrong box when the keyboard scrolled the page. That was the simulator's typing; the page itself was not at fault.
