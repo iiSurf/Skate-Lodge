@@ -5482,3 +5482,5 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 **Fixes on `layout` (2026-12-13):** the After skating sheet's Save now ends with Practice's kiss and cry (same code and numbers; `game.css` added to Home; the full-blade alert waits for it), once: in headless Chrome one scoreboard after Save ("65 min, 3 skills, 5 of 5 landed, targets 1 of 2"), none after Back, Done back to Home with the focus on "Saved". The week sheet's "Built on branch `week-sheet`" note had been cut off its own ROADMAP entry and left on the layout entry when that entry was added; moved back. `npm test`: 782 pass, 0 fail, 9 skipped.
 
 **CI on `layout` (2026-12-13):** the owner said "Yes, push it". All jobs passed on the first push: run 49168680599. No migration. Next: the merge, with the owner's OK.
+
+**Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to layout (2fd0330) and pushed; CI passed on both runs and the live `sw.js` version matches (6cd429b617c9). Not yet tried signed in, on a real iPhone, or with VoiceOver.
