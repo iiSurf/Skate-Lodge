@@ -5010,8 +5010,6 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 
 **Merged and live (2026-12-12):** the owner said "Yes, merge it". main was fast-forwarded to b45552b and pushed. CI passed on both runs, the live `sw.js` version matches (33ff20b080e5), and https://skate-lodge.vercel.app/map answers 200. The map is off on the real project: the owner did not run the switch line there, as asked. Still owed before anyone but the owner uses it: a real phone at a real rink, two real accounts sharing with each other, and the owner turning the switch on.
 
-# Week of Monday 2026-12-07 to Sunday 2026-12-13 (continued)
-
-## 2026-12-13: A draft of the bad-day plan
+## 2026-12-12: A draft of the bad-day plan
 
 `BAD-DAY.md`: the one-page plan `SECURITY.md` section 13 asks for, as a draft for the owner to read and change. It covers switching each part off (the seven `kill_switches` names found in the migrations, `KEEP_FILES`, a Vercel rollback, pausing one account), replacing each key by name through Doppler, restoring, finding out what was reached, and telling people plainly (with a line for skaters of 13 to 17 and for someone in danger). No secrets in it, only setting names. **From memory, not checked:** which backups the Supabase plan keeps and for how long, and Washington's data-breach notice law. The section 13 box stays unticked until the owner has read it.

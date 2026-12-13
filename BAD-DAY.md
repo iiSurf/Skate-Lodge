@@ -1,6 +1,6 @@
 # A bad day: what to do
 
-One page, for the day something goes wrong: a leaked key, someone misusing the rink map, data reached that shouldn't be, or the site broken. **The owner decides each step.** A draft written 2026-12-13 for `SECURITY.md` section 13; the owner reads it and changes it before it counts.
+One page, for the day something goes wrong: a leaked key, someone misusing the rink map, data reached that shouldn't be, or the site broken. **The owner decides each step.** A draft written 2026-12-12 for `SECURITY.md` section 13; the owner reads it and changes it before it counts.
 
 Work in this order. Don't wait to know everything before step 1.
 
