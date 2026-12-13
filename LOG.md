@@ -5204,3 +5204,5 @@ Because it touches "sharing where someone is" (times at a rink), it needs a sepa
 **CI on `season-sheet` (2026-12-13):** the owner said "Yes, push it". All three jobs (sql, test, access) passed on the first push: run 49096036464. Next: the owner applies 0041 to both projects, then the merge.
 
 **Both projects (2026-12-13):** the owner applied 0041 to the testing and real projects. From outside, `phone_settings.season_month` and `my_season(p_from, p_to)` refuse a visitor (401/42501) while a made-up column (400/42703) and function (404/PGRST202) are missing: present and closed in both.
+
+**Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to season-sheet (c492aa1) and pushed; CI passed on both runs and the live `sw.js` version matches (368810d3fe64). Not yet tried signed in or on a real iPhone.
