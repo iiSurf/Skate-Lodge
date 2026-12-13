@@ -6,12 +6,13 @@
 
 import * as S from "../skates/model.js";
 import * as C from "../skates/clock.js";
-import { readSkates, writeSkates, readClock, writeClock, clearClock, readLog, saveTimed } from "../skates/store.js";
+import { readSkates, writeSkates, readClock, writeClock, clearClock, readLog } from "../skates/store.js";
 import { bladePicture } from "../skates/blade.js";
 import { el, btn, link, counter, longDay, sheet } from "../skates/ui.js";
 import { keyOf } from "./logic.js";
 import { toMin } from "../ice.js";
-import { offerPunch } from "../practice/punchcard.js";
+import { openAfter } from "./after.js";
+import { icon } from "../frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -81,25 +82,27 @@ function showIce(saved = null) {
     const words = el("div", "sk-onice-words");
     words.append(el("b", null, `On the ice since ${C.sinceWords(clock)}`), el("span", null, "Phone in your bag. End it when you step off."));
     const acts = el("div", "sk-onice-acts");
-    acts.append(btn("End session", "btn", () => openEnd(clock)), btn("Cancel", "btn btn--plain", () => openCancel()));
+    const endBtn = btn("End session", "btn", () => openEnd(clock, endBtn));
+    acts.append(endBtn, btn("Cancel", "btn btn--plain", () => openCancel()));
     box.append(words, acts);
     return;
   }
   box.className = "sk-ice";
+  /* Warm up sits beside New ice session: it's the step right before it (the owner, 2026-12-13). */
+  const row = el("div", "sk-gorow");
+  const warm = link("", "sk-warm", "/warmup");
+  warm.append(icon("warm"), el("span", null, "Warm up"));
   const go = btn("", "sk-go", startSession);
   go.append(el("i", null, "+"), el("span", null, "New ice session"));
-  box.append(go);
+  row.append(warm, go);
+  box.append(row);
   if (saved) {
     const done = el("p", "sk-saved");
     done.setAttribute("role", "status");
-    done.append(`Saved: ${S.hm(saved.minutes)} on the ice${saved.skates ? ", added to your blades" : ""}. `, link("Add what you practiced", null, "/practice#log"));
+    done.tabIndex = -1;
+    done.append(`Saved: ${S.hm(saved.minutes)} on the ice${saved.skates ? ", added to your blades" : ""}.`);
     box.append(done);
-    /* Skated at a rink where you have a punch card: one tap to use a punch (punchcard.js), never on its own. */
-    const ask = el("div", "stack");
-    ask.hidden = true;
-    box.append(ask);
-    offerPunch(ask, saved.rink);
-  } else box.append(el("p", "sk-hint", "Tap it as you go on the ice. The time is counted for you."));
+  } else box.append(el("p", "sk-hint", "Warm up off the ice first, then tap New ice session as you step on."));
 }
 
 function startSession() {
@@ -123,56 +126,18 @@ function openCancel() {
   d.showModal();
 }
 
-function openEnd(clock) {
-  const skates = readSkates();
-  const booked = readLog().plan.bookedMin;
-  const end = C.ending(clock, booked);
-  let min = end.min;
-  const { d, in_ } = sheet("End session", end.forgot
-    ? end.overnight
-      ? `It was started ${longDay(end.day)} at ${C.sinceWords(clock)}. Did you forget to end it? Here are the ${booked} minutes you planned instead.`
-      : `That's ${S.hm(end.counted)}. Did you forget to end it? Here are the ${booked} minutes you planned instead.`
-    : `On the ice since ${C.sinceWords(clock)}.`);
-  const out = el("output", "sk-big");
-  const show = () => (out.textContent = S.hm(min));
-  show();
-  const step = el("div", "sk-step");
-  step.append(
-    btn("−", "sk-round", () => ((min = C.nudge(min, -C.STEP_MIN)), show())),
-    out,
-    btn("+", "sk-round", () => ((min = C.nudge(min, C.STEP_MIN)), show())),
-  );
-  step.firstChild.setAttribute("aria-label", "5 minutes less");
-  step.lastChild.setAttribute("aria-label", "5 minutes more");
-  out.setAttribute("aria-live", "polite");
-  in_.append(step, el("p", "sk-hint sk-c", "Take away or add minutes so it's right."));
-
-  let pairId = skates.pairs.some((p) => p.id === clock.pairId) ? clock.pairId : skates.current;
-  if (skates.pairs.length > 1) {
-    const lab = el("label", "field");
-    const sel = el("select");
-    for (const p of skates.pairs) {
-      const o = el("option", null, `${p.blades || S.KIND_NAMES[p.kind]}${S.bootsOn(skates, p.id)?.name ? ` · ${S.bootsOn(skates, p.id).name}` : ""}`);
-      o.value = p.id;
-      sel.append(o);
-    }
-    sel.value = pairId;
-    sel.addEventListener("change", () => (pairId = sel.value));
-    lab.append(el("span", null, "Skates"), sel);
-    in_.append(lab);
-  }
-  const msg = el("p", "sk-msg");
-  msg.setAttribute("role", "alert");
-  const acts = el("div", "sk-row2");
-  acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    const r = saveTimed({ day: end.day, minutes: min, pairId: skates.pairs.length ? pairId : "", rink: rinkFor(clock), times: end.times });
-    if (r.error) return (msg.textContent = r.error);
-    clearClock();
-    d.close();
-    refresh(r.session);
-  }));
-  in_.append(msg, acts);
-  d.showModal();
+/* End session opens the After skating sheet (home/after.js, the owner, 2026-12-13). Once it's saved, the card and the
+   button are drawn again with a line saying so; the sheet asked the sore spot and the punch, so they aren't offered
+   again here. The focus comes back to the button that opened it, or to the line saying it's saved. */
+function openEnd(clock, opener) {
+  openAfter(clock, {
+    rink: rinkFor(clock),
+    done: (saved) => {
+      if (!saved) return opener?.isConnected && opener.focus();
+      refresh(saved);
+      $("hm-ice").querySelector(".sk-saved")?.focus();
+    },
+  });
 }
 
 /* ---------- the full-blade alert (page D of the first drawing) ---------- */

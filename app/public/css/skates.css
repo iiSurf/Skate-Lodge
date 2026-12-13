@@ -59,9 +59,37 @@
 .sk-msg { margin: 0; color: var(--coral); font-weight: 700; }
 .sk-msg:empty { display: none; }
 
+/* Warm up beside New ice session (the owner, 2026-12-13, design/layout-before-after.html). */
+.sk-gorow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+.sk-warm { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border-radius: 18px; border: 2px solid #13807a; background: var(--card); color: #0b5d57; font-weight: 800; font-size: 1.05rem; text-decoration: none; touch-action: manipulation; transition: transform 0.18s var(--spring); }
+.sk-warm .ic { width: 24px; height: 24px; stroke-width: 2.3; flex: none; }
+.sk-warm:active { transform: scale(0.98); }
+.sk-warm:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.sk-saved:focus { outline: none; }
+
+/* The After skating sheet (home/after.js): the app's own pieces (sheet, field, chips, stars, tryline), laid out as drawn. */
+.af-skills { display: grid; gap: 8px; }
+.af-skills:empty { display: none; }
+.af-list { display: grid; }
+.af-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 0; border-top: 1.5px solid var(--line-soft); }
+.af-row > b { font-size: 1rem; }
+.af-try { grid-template-columns: auto 44px 3ch 44px; }
+.af-try .count { text-align: center; font-weight: 800; font-size: 1.1rem; }
+.af-more { justify-self: start; font-weight: 800; color: #0b5d57; }
+.af-punchbox .note { margin: 0; }
+.af-punch { width: 100%; }
+.af-punch[aria-pressed="true"] { background: var(--navy); }
+.af-punch[aria-pressed="true"]::before { content: "✓ "; }
+.af-journal { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--chip); color: var(--navy); text-decoration: none; }
+.af-journal > span:last-child { display: grid; gap: 1px; }
+.af-journal > span:last-child > span { color: var(--navy-2); font-size: 0.92rem; }
+.af-journal:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.af-ic { flex: none; width: 46px; height: 46px; border-radius: 15px; --c1: #ff8cc4; --c2: #d4478f; --c-sh: rgba(212, 71, 143, 0.34); }
+.af-ic .ic { width: 22px; height: 22px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .sk-go, .sk-round { transition: none; }
-  .sk-go:active, .sk-round:active { transform: none; }
+  .sk-go, .sk-round, .sk-warm { transition: none; }
+  .sk-go:active, .sk-round:active, .sk-warm:active { transform: none; }
 }
 
 /* ---------- My skates (draft 11 and pages A, B and C) ---------- */

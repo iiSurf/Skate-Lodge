@@ -175,7 +175,9 @@ test("the pages: built with DOM calls, Reduce Motion stops the bar gliding, ever
   assert.match(src("practice.html"), /<a class="all-tile" href="\/warmup" data-page="warmup">/);
   assert.match(src("practice.html"), /<h2 id="h-punch">Punch cards and passes<\/h2>/);
   assert.match(src("js/practice.js"), /offerPunch\(\$\("punch-ask"\), session\.rink/);
-  assert.match(src("js/home/skates.js"), /offerPunch\(ask, saved\.rink\)/);
+  /* Home asks it inside the After skating sheet (2026-12-13), kept until Save, and not again on Home afterwards. */
+  assert.match(src("js/home/after.js"), /punchChoice\(punchBox, placeIn\(place, other\)\)/);
+  assert.ok(!/offerPunch/.test(src("js/home/skates.js")), "no second offer on Home after the sheet");
   assert.match(src("warmup.html"), /<input type="text" id="mk-name" maxlength="40"/);
   assert.equal((src("warmup.html").match(/<input type="text"/g) || []).length, 1, "the routine's name is the only typed text");
 });

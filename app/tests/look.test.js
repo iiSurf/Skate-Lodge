@@ -40,8 +40,9 @@ test("Frost is no longer offered: a phone that kept it gets the default", () => 
 });
 
 test("practice ratings are five stars, each its own button", () => {
-  const js = read("js/practice.js");
-  assert.match(js, /const starRow = /);
+  const js = read("js/practice.js") + read("js/practice/stars.js");
+  assert.match(js, /export const starRow = /);
+  assert.match(read("js/practice.js"), /import \{ starRow \} from "\.\/practice\/stars\.js";/);
   assert.doesNotMatch(js, /"★"\.repeat\(n\)/, "no more buttons of one to five stars");
   assert.doesNotMatch(js, /new Option\(`\$\{"★"/, "the target is stars too, not a list");
   assert.match(read("css/app.css"), /\.star \{[^}]*width: 44px/);

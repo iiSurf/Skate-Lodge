@@ -84,6 +84,38 @@ export async function offerPunch(box, rink, onPunched) {
   box.hidden = false;
 }
 
+/* The same offer in Home's After skating sheet (the owner, 2026-12-13): "Used one punch" is a choice there, kept until
+   Save, so Back uses nothing. Into box, for the rink chosen; returns how to use the punches chosen, once. */
+export async function punchChoice(box, rink) {
+  const picked = new Set();
+  box.replaceChildren();
+  box.hidden = true;
+  const use = () => {
+    let data = readPunch();
+    for (const id of picked) data = punch(data, id, 1);
+    return picked.size ? writePunch(data) : true;
+  };
+  if (!rink?.id) return use;
+  const cards = punchable(readPunch(), rink.id, today());
+  if (!cards.length) return use;
+  if (!names.size) await loadRinks();
+  const where = names.get(rink.id) || rink.name || rinkName(rink.id);
+  box.append(el("p", "note", `You have a punch card at ${where}.`));
+  for (const c of cards) {
+    const s = status(c, today());
+    const b = button(`Used one punch (${s.left} left)`, "btn af-punch", () => {
+      const on = !picked.has(c.id);
+      if (on) picked.add(c.id);
+      else picked.delete(c.id);
+      b.setAttribute("aria-pressed", String(on));
+    }, `Used one punch from your card at ${where}, ${s.left} left`);
+    b.setAttribute("aria-pressed", "false");
+    box.append(b);
+  }
+  box.hidden = false;
+  return use;
+}
+
 /* ---------- the card on Practice ---------- */
 
 export function mountPunch() {

@@ -4,6 +4,7 @@
 import { cheerFor } from "./practice/cheer.js";
 import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, nextDraftDate, skillStats, landedPercent, totalTries, toCSV, MAX_SESSIONS, FIRST_DAY } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
+import { starRow } from "./practice/stars.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
@@ -30,24 +31,6 @@ const button = (text, cls, onClick, label) => {
   if (label) b.setAttribute("aria-label", label);
   b.addEventListener("click", onClick);
   return b;
-};
-/* A row of five stars, each its own button (the owner, 2026-12-06): tapping the third lights the first three, and
-   tapping the lit star you're on clears it. A screen reader hears it as five choices with their names. */
-const starRow = (value, onPick, label, small = false) => {
-  const row = el("div", small ? "stars stars--small" : "stars");
-  row.setAttribute("role", "radiogroup");
-  row.setAttribute("aria-label", label);
-  const show = (v) => row.querySelectorAll("button").forEach((b, i) => {
-    b.classList.toggle("on", i < v);
-    b.setAttribute("aria-checked", String(i + 1 === v));
-  });
-  for (let n = 1; n <= 5; n++) {
-    const b = button("★", "star", () => { const v = value === n ? 0 : n; value = v; show(v); onPick(v); }, `${n} ${n === 1 ? "star" : "stars"}: ${STAR_NAMES[n]}`);
-    b.setAttribute("role", "radio");
-    row.append(b);
-  }
-  show(value);
-  return row;
 };
 const today = () => {
   const d = new Date();
