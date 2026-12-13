@@ -185,7 +185,7 @@ begin
   perform pg_temp.refused(format(rout, replace(r, 'Before freestyle', ' Before freestyle')), 'a name with a space at the start');
   perform pg_temp.refused(format(rout, jsonb_build_array(jsonb_set(pg_temp.routines() -> 0, '{steps}', '[]'))::text), 'a routine with no steps');
   perform pg_temp.refused(format(rout, replace(r, '"move": "jog"}', '"move": "jog", "how": "fast"}')), 'typed text on a step');
-  perform pg_temp.refused(format(rout, jsonb_build_array(jsonb_set(pg_temp.routines() -> 0, '{steps}', (select jsonb_agg('{"move":"jog","sec":15}'::jsonb) from generate_series(1, 21)))))::text), '21 steps');
+  perform pg_temp.refused(format(rout, jsonb_build_array(jsonb_set(pg_temp.routines() -> 0, '{steps}', (select jsonb_agg('{"move":"jog","sec":15}'::jsonb) from generate_series(1, 21))))::text), '21 steps');
   perform pg_temp.refused(format(rout, (select jsonb_agg(jsonb_set(pg_temp.routines() -> 0, '{id}', to_jsonb('r' || g))) from generate_series(1, 21) g)::text), '21 routines');
   perform pg_temp.refused(format(done, replace(d, '"sec": 300', '"sec": 3601')), 'a routine finished in over an hour');
   perform pg_temp.refused(format(done, replace(d, '"sec": 300', '"sec": 0')), 'a routine finished in no time');
