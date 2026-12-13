@@ -426,8 +426,9 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 :is(.all-tile, .tab)[data-page="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; --c-sh: rgba(29, 143, 153, 0.34); --c-ink: #17727a; }
 :is(.all-tile, .tab)[data-page="skates"] { --c1: #9ab7e0; --c2: #4f72ad; --c-sh: rgba(79, 114, 173, 0.34); --c-ink: #3f5f94; }
 :is(.all-tile, .tab)[data-page="music"] { --c1: #b693ff; --c2: #7a4fd6; --c-sh: rgba(122, 79, 214, 0.34); --c-ink: #6a42bf; }
-/* Sessions and Warm-up in Training's warm colours; Programs and Journal for Practice's row of tiles (2026-12-13). */
-:is(.all-tile, .tab)[data-page="sessions"] { --c1: #ff9a85; --c2: #de5a4a; --c-sh: rgba(222, 90, 74, 0.34); --c-ink: #b4402f; }
+/* Sessions in cyan, apart from Practice's red (the owner, 2026-12-13, option C of design/sessions-icon.html); Warm-up in
+   Training's warm colours; Programs and Journal for Practice's row of tiles (2026-12-13). */
+:is(.all-tile, .tab)[data-page="sessions"] { --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba(22, 137, 168, 0.34); --c-ink: #146f88; }
 :is(.all-tile, .tab)[data-page="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; --c-sh: rgba(236, 127, 31, 0.34); --c-ink: #9f5410; }
 :is(.all-tile, .tab)[data-page="programs"] { --c1: #5cb8ff; --c2: #2378d4; --c-sh: rgba(35, 120, 212, 0.34); --c-ink: #1d64b0; }
 :is(.all-tile, .tab)[data-page="journal"] { --c1: #ff8cc4; --c2: #d4478f; --c-sh: rgba(212, 71, 143, 0.34); --c-ink: #ad3473; }

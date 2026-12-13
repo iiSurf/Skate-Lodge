@@ -5512,3 +5512,5 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 - The lost tap: New ice session is drawn with its handler already attached, so the early-tap fix covers buttons in the page's own HTML (Ice, Practice, You, Jump Lab...), not that one. What swallowed the owner's tap isn't known; not reproduced.
 - The preloads' gain over HTTP/2 (the live site) isn't measured; the local server is HTTP/1.1.
 - Not on a real iPhone, signed in, or with VoiceOver.
+
+**The Sessions icon, built (2026-12-13, branch `polish`):** the owner chose option C; the cyan clock with a list is now Sessions' icon in the All sheet, the bar and Practice's tiles (`frame/icons.js`, `frame.css`, `practice.html`), Practice unchanged. `npm test`: 791 pass, 0 fail, 9 skipped; `npm run sw` run; headless Chrome pictures of the All sheet and the bar match the drawing. Not yet seen on a real iPhone.

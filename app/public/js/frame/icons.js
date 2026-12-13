@@ -24,8 +24,9 @@ export const ICONS = {
   note: [{ c: [8, 17.5, 3] }, "M11 17.5V4l8 2.5v4L11 8"],
   /* The rink map: a rink seen from above, on a ring (2026-12-12). */
   rinkmap: [{ c: [12, 12, 9.5] }, { r: [7, 9, 10, 6, 3] }, "M12 9v6"],
-  /* Sessions: a page with three lines; Warm-up: a stopwatch (the owner, 2026-12-13, design/layout-before-after.html). */
-  sessions: [{ r: [5, 3, 14, 18, 3] }, "M9 8h6M9 12h6M9 16h4"],
+  /* Sessions: a clock with a list, so it no longer looks like Practice's page (the owner, 2026-12-13, option C of
+     design/sessions-icon.html); Warm-up: a stopwatch (the owner, 2026-12-13, design/layout-before-after.html). */
+  sessions: [{ c: [9, 12, 6.5] }, "M9 8.5V12l2.3 1.6", "M18 8h3.5M18 12h3.5M18 16h3.5"],
   warm: [{ c: [12, 14, 7] }, "M12 14v-3.5M10 3h4M12 3v4M18 8l1.5-1.5"],
   /* Programs: a path drawn on a rink; Journal: a page with a folded corner (the five tiles on Practice, same drawing). */
   path: [{ r: [3, 6, 18, 12, 6] }, "M7.5 14.5c1.5-3 3.5-1 5-2.5s2-3 4-3"],
