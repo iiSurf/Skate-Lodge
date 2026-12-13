@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session history: drawing</title>
+<style>
+  /* A drawing, not the app. Every name and number here is made up. The colours are the app's default theme
+     (app/public/css/app.css :root), the type is the app's own font. */
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --navy: #13284a; --navy-2: #34496b; --mute: #5c7090; --floor: #f3f7fb; --card: #ffffff; --chip: #e5eef8;
+    --line: #c6d6e8; --line-soft: #e3ebf4; --blue: #2f7fe0; --blue-deep: #1b4f94; --blue-soft: #dceafc;
+    --gold-fill: #f4c04e; --gold-text: #8a5a00; --gold-soft: #fbf0d6; --coral: #c8402f; --coral-soft: #fbe5e1;
+    --green: #1d6b34; --green-soft: #e3f4e6; --violet: #5b3fa6; --violet-soft: #ece6fa;
+    --shadow: 0 6px 18px rgba(30, 70, 120, 0.08); --r: 18px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6ebf1; color: var(--navy); font: 16px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p { margin: 0; }
+  .intro { padding: 26px 28px 6px; max-width: 1300px; }
+  .intro h1 { font-size: 27px; margin-bottom: 6px; }
+  .intro p { color: var(--navy-2); font-size: 15px; max-width: 120ch; }
+  .cols { display: grid; grid-template-columns: repeat(3, 390px); gap: 34px; padding: 18px 28px 34px; align-items: start; }
+  .cap h2 { font-size: 19px; margin-bottom: 4px; }
+  .cap p { font-size: 14px; color: var(--navy-2); margin-bottom: 14px; min-height: 84px; }
+
+  /* The phone */
+  .phone { width: 390px; min-height: 844px; border-radius: 48px; border: 11px solid #151b26; overflow: hidden; position: relative;
+           background: var(--floor); box-shadow: 0 18px 40px rgba(20, 36, 61, .18); padding-bottom: 96px; }
+  .status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 800; }
+  .top { padding: 4px 18px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .top .eb { font-size: 14px; font-weight: 700; color: var(--mute); }
+  .top h3 { font-size: 31px; font-weight: 800; letter-spacing: -.01em; line-height: 1.08; }
+  .back { font-size: 15px; font-weight: 800; color: var(--blue-deep); margin-bottom: 4px; display: block; }
+  .tbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; flex: none; margin-top: 4px; }
+  .tbtn svg { width: 22px; height: 22px; }
+  .main { padding: 6px 14px 0; display: grid; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 13px 15px; box-shadow: var(--shadow); }
+  .lab { font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--mute); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+  .seg b { text-align: center; padding: 9px 0; font-size: 15px; }
+  .seg b.on { background: var(--navy); color: #fff; }
+
+  /* Summary strip */
+  .sum { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px 0; padding: 12px 6px; }
+  .sum .wide { grid-column: 1 / -1; border-left: 0 !important; border-top: 1px solid var(--line-soft); padding-top: 9px; display: flex !important; justify-content: space-between; align-items: baseline; }
+  .sum > div { padding: 0 10px; display: grid; gap: 1px; }
+  .sum > div + div { border-left: 1px solid var(--line-soft); }
+  .sum b { font-size: 24px; line-height: 1.1; letter-spacing: -.01em; }
+  .sum b.sm { font-size: 16px; line-height: 1.25; padding-top: 3px; }
+  .sum span { font-size: 13px; color: var(--mute); font-weight: 700; }
+  .rk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--blue)); margin-right: 6px; vertical-align: 1px; }
+
+  /* Session rows */
+  .wk { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 4px -4px; }
+  .wk h4 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  .wk span { font-size: 13px; color: var(--mute); font-weight: 700; }
+  .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line-soft);
+         border-left: 6px solid var(--c, var(--blue)); border-radius: 16px; padding: 11px 12px 11px 10px; box-shadow: var(--shadow); }
+  .day { display: grid; justify-items: center; line-height: 1.05; }
+  .day small { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+  .day b { font-size: 24px; }
+  .what { display: grid; gap: 3px; min-width: 0; }
+  .what .t { font-weight: 800; font-size: 16px; }
+  .what .w { font-size: 13.5px; line-height: 1.3; color: var(--navy-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .marks { display: flex; gap: 5px; margin-top: 2px; }
+  .m { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; border-radius: 99px; padding: 1px 8px 1px 6px; }
+  .m svg { width: 13px; height: 13px; }
+  .m.sk { background: var(--blue-soft); color: var(--blue-deep); }
+  .m.jn { background: var(--gold-soft); color: var(--gold-text); }
+  .m.mu { background: var(--violet-soft); color: var(--violet); }
+  .m.ac { background: var(--coral-soft); color: var(--coral); }
+  .min { text-align: right; font-weight: 800; font-size: 18px; line-height: 1.1; }
+  .min small { display: block; font-size: 12px; color: var(--mute); font-weight: 700; }
+  .older { text-align: center; font-weight: 800; color: var(--blue-deep); font-size: 15px; padding: 4px 0 2px; }
+
+  /* One session */
+  .hero { background: var(--navy); color: #fff; border-radius: 22px; padding: 15px 17px; display: grid; gap: 10px; box-shadow: var(--shadow); }
+  .hero .when { font-size: 14px; color: #c8d6e6; font-weight: 700; }
+  .hero .big { display: flex; align-items: baseline; gap: 8px; }
+  .hero .big b { font-size: 44px; line-height: 1; letter-spacing: -.02em; }
+  .hero .big span { color: #c8d6e6; font-weight: 700; }
+  .hero .tm { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: rgba(255,255,255,.08); border-radius: 14px; padding: 8px 12px; }
+  .hero .tm div { display: grid; }
+  .hero .tm div:last-child { text-align: right; }
+  .hero .tm small { font-size: 12px; color: #c8d6e6; font-weight: 700; }
+  .hero .tm b { font-size: 18px; }
+  .hero .tm i { font-style: normal; color: #c8d6e6; }
+  .hero .lock { font-size: 12.5px; color: #c8d6e6; display: flex; gap: 6px; align-items: center; }
+  .hero .lock svg { width: 13px; height: 13px; }
+  .facts { display: grid; gap: 0; padding: 4px 15px; }
+  .fact { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; font-size: 15px; align-items: baseline; }
+  .fact + .fact { border-top: 1px solid var(--line-soft); }
+  .fact span { color: var(--mute); font-weight: 700; }
+  .fact b { text-align: right; }
+  .fact b small { display: block; font-size: 12.5px; color: var(--green); font-weight: 800; }
+  .sec { display: grid; gap: 8px; }
+  .sec-h { display: flex; justify-content: space-between; align-items: center; }
+  .sec-h h5 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .sec-h h5 i { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; }
+  .sec-h h5 i svg { width: 15px; height: 15px; }
+  .sec-h span { font-size: 13px; color: var(--mute); font-weight: 700; }
+  .sk { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 0; }
+  .sk + .sk { border-top: 1px solid var(--line-soft); }
+  .sk b { font-size: 15px; }
+  .sk .st { color: var(--gold-fill); letter-spacing: 1px; font-size: 14px; text-align: right; }
+  .sk .st em { color: var(--line); font-style: normal; }
+  .sk small { grid-column: 1 / -1; color: var(--navy-2); font-size: 13px; }
+  .tries { display: flex; height: 7px; border-radius: 99px; overflow: hidden; grid-column: 1 / -1; margin-top: 3px; background: var(--line-soft); }
+  .tries i { display: block; }
+  .page { background: #fffaf0; border: 1px solid #f0e2c2; border-radius: 12px; padding: 9px 11px; display: grid; gap: 4px; }
+  .page .h { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--gold-text); }
+  .page p { font-size: 14px; color: var(--navy); }
+  .page .nx { font-size: 13px; color: var(--navy-2); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pills span { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: var(--chip); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 14px; font-weight: 800; font-size: 16px; }
+  .btn.solid { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(30,70,120,.14); }
+  .btn.plain { background: var(--chip); color: var(--navy); }
+  .note { font-size: 13px; color: var(--mute); }
+
+  /* Stats */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .tile { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px 11px; box-shadow: var(--shadow); display: grid; }
+  .tile b { font-size: 22px; line-height: 1.15; }
+  .tile span { font-size: 12.5px; color: var(--mute); font-weight: 700; line-height: 1.25; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .hb { display: grid; grid-template-columns: 118px 1fr 52px; gap: 8px; align-items: center; padding: 5px 0; font-size: 14px; }
+  .hb .n { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hb .bar { height: 12px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
+  .hb .bar i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--blue)); }
+  .hb .v { text-align: right; font-weight: 800; }
+  .len { display: flex; align-items: flex-end; gap: 6px; padding-top: 4px; }
+  .len div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 76px; }
+  .len i { width: 100%; border-radius: 6px 6px 3px 3px; background: var(--blue-soft); display: block; }
+  .len i.on { background: var(--blue); }
+  .len small { font-size: 11px; color: var(--mute); font-weight: 700; }
+
+  /* Tab bar */
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; padding: 8px 4px; border-radius: 28px; background: rgba(255,255,255,.92);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 8px 22px rgba(30,70,120,.14); }
+  .tab { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 11.5px; font-weight: 800; color: var(--mute); }
+  .tab svg { width: 23px; height: 23px; }
+  .tab.on { color: var(--blue-deep); }
+  .tab.on svg { fill: var(--blue-soft); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-sk" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-jn" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z M8 10h8 M8 14h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mu" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="7" cy="18" r="2.6" fill="currentColor"/><circle cx="17" cy="16" r="2.6" fill="currentColor"/></symbol>
+    <symbol id="i-ac" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11 M12 20V5 M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="t-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="t-ice" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" stroke="currentColor" stroke-width="2"/><path d="M4 10h16" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="t-prac" viewBox="0 0 24 24"><path d="M5 20V11 M12 20V5 M19 20v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="t-lodge" viewBox="0 0 24 24"><path d="M3 20l9-15 9 15z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="t-you" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke="currentColor" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<div class="intro">
+  <h1>Session history</h1>
+  <p>A drawing for the owner's decision of 2026-12-12: a finished session keeps everything recorded in it, and a page lists them with all their stats. Practice, default theme. Start and end times are seen only by the skater. Every name and number is made up.</p>
+</div>
+
+<div class="cols">
+
+<!-- 1. History -->
+<div>
+  <div class="cap"><h2>1. Session history</h2><p>Newest first, grouped by week. Each row: day, start to end, minutes, rink, pair, and a mark for each kind of thing recorded. The strip on top switches week, month, year. Marks: ✓ skills, page journal, note run-throughs, ! aches.</p></div>
+  <div class="phone">
+    <div class="status"><span>7:42</span><span>●●● 82%</span></div>
+    <div class="top">
+      <div><p class="eb">Practice</p><h3>Sessions</h3></div>
+      <a class="tbtn" aria-label="Stats"><svg><use href="#i-chart"/></svg></a>
+    </div>
+    <div class="main">
+      <div class="seg"><b>Week</b><b class="on">Month</b><b>Year</b></div>
+      <div class="card sum">
+        <div><b>11</b><span>sessions</span></div>
+        <div><b>13h 40m</b><span>on the ice</span></div>
+        <div class="wide"><b class="sm"><i class="rk" style="--c:#2f7fe0"></i>Cedar Hollow Ice</b><span>most skated · 6 of 11</span></div>
+      </div>
+
+      <div class="wk"><h4>This week</h4><span>3 sessions · 3h 55m</span></div>
+      <div class="row" style="--c:#2f7fe0">
+        <div class="day"><small>Sat</small><b>12</b></div>
+        <div class="what">
+          <span class="t">7:15 – 8:40 pm</span>
+          <span class="w">Cedar Hollow Ice<br>Blue carbons</span>
+          <span class="marks"><span class="m sk"><svg><use href="#i-sk"/></svg>5</span><span class="m jn"><svg><use href="#i-jn"/></svg>1</span><span class="m mu"><svg><use href="#i-mu"/></svg>4</span></span>
+        </div>
+        <div class="min">1h 25m<small>timed</small></div>
+      </div>
+      <div class="row" style="--c:#e08a2f">
+        <div class="day"><small>Thu</small><b>10</b></div>
+        <div class="what">
+          <span class="t">6:00 – 7:30 am</span>
+          <span class="w">Lakeline Arena<br>Blue carbons</span>
+          <span class="marks"><span class="m sk"><svg><use href="#i-sk"/></svg>3</span><span class="m ac"><svg><use href="#i-ac"/></svg>1</span></span>
+        </div>
+        <div class="min">1h 30m<small>timed</small></div>
+      </div>
+      <div class="row" style="--c:#2f7fe0">
+        <div class="day"><small>Mon</small><b>7</b></div>
+        <div class="what">
+          <span class="t">8:00 – 9:00 pm</span>
+          <span class="w">Cedar Hollow Ice<br>Old whites</span>
+          <span class="marks"><span class="m sk"><svg><use href="#i-sk"/></svg>2</span></span>
+        </div>
+        <div class="min">1h 00m<small>timed</small></div>
+      </div>
+
+      <div class="wk"><h4>Last week</h4><span>3 sessions · 3h 50m</span></div>
+      <div class="row" style="--c:#2f7fe0">
+        <div class="day"><small>Sun</small><b>6</b></div>
+        <div class="what">
+          <span class="t">12:30 – 1:45 pm</span>
+          <span class="w">Cedar Hollow Ice<br>Blue carbons</span>
+          <span class="marks"><span class="m sk"><svg><use href="#i-sk"/></svg>4</span><span class="m jn"><svg><use href="#i-jn"/></svg>2</span><span class="m mu"><svg><use href="#i-mu"/></svg>6</span></span>
+        </div>
+        <div class="min">1h 15m<small>timed</small></div>
+      </div>
+      <div class="row" style="--c:#3aa55b">
+        <div class="day"><small>Fri</small><b>4</b></div>
+        <div class="what">
+          <span class="t">Logged, no times</span>
+          <span class="w">Pinecrest Rink<br>Blue carbons</span>
+          <span class="marks"><span class="m sk"><svg><use href="#i-sk"/></svg>3</span></span>
+        </div>
+        <div class="min">1h 30m<small>typed</small></div>
+      </div>
+      <p class="older">Show older sessions</p>
+    </div>
+    <div class="tabbar">
+      <span class="tab"><svg fill="none"><use href="#t-home"/></svg>Home</span>
+      <span class="tab"><svg fill="none"><use href="#t-ice"/></svg>Ice</span>
+      <span class="tab on"><svg><use href="#t-prac"/></svg>Practice</span>
+      <span class="tab"><svg fill="none"><use href="#t-lodge"/></svg>Lodge</span>
+      <span class="tab"><svg fill="none"><use href="#t-you"/></svg>You</span>
+    </div>
+  </div>
+</div>
+
+<!-- 2. One session -->
+<div>
+  <div class="cap"><h2>2. One session, opened</h2><p>Everything recorded in it, in one place: times, minutes, rink, pair and the blade time it added, skills and ratings, the journal page written that day, run-throughs, aches. Edit changes any of it; the blade time follows.</p></div>
+  <div class="phone">
+    <div class="status"><span>7:43</span><span>●●● 82%</span></div>
+    <div class="top">
+      <div><a class="back">‹ Sessions</a><h3>Saturday, Dec 12</h3></div>
+    </div>
+    <div class="main">
+      <div class="hero">
+        <p class="when">Cedar Hollow Ice · counted by New ice session</p>
+        <div class="big"><b>1h 25m</b><span>on the ice</span></div>
+        <div class="tm"><div><small>Started</small><b>7:15 pm</b></div><i>→</i><div><small>Ended</small><b>8:40 pm</b></div></div>
+        <p class="lock"><svg><use href="#i-lock"/></svg>Only you see these times.</p>
+      </div>
+
+      <div class="card facts">
+        <div class="fact"><span>Skates</span><b>Blue carbons</b></div>
+        <div class="fact"><span>Blade time</span><b>+1h 25m<small>now 14h 05m of 25 h</small></b></div>
+        <div class="fact"><span>Session note</span><b style="font-weight:600">Ice was soft late on.</b></div>
+      </div>
+
+      <div class="card sec">
+        <div class="sec-h"><h5><i style="background:var(--blue-soft);color:var(--blue-deep)"><svg><use href="#i-sk"/></svg></i>Skills</h5><span>5 worked</span></div>
+        <div>
+          <div class="sk"><b>Waltz jump</b><span class="st">★★★★<em>★</em></span><small>7 of 10 landed · target land 6 of 10, met</small>
+            <div class="tries"><i style="width:70%;background:#2f7fe0"></i><i style="width:20%;background:#f4c04e"></i><i style="width:10%;background:#c8402f"></i></div></div>
+          <div class="sk"><b>Two-foot spin</b><span class="st">★★★<em>★★</em></span><small>Getting there</small></div>
+          <div class="sk"><b>Back crossovers</b><span class="st">★★★★★</span><small>Consistent</small></div>
+          <p class="note">+ 2 more</p>
+        </div>
+      </div>
+
+      <div class="card sec">
+        <div class="sec-h"><h5><i style="background:var(--gold-soft);color:var(--gold-text)"><svg><use href="#i-jn"/></svg></i>Journal</h5><span>1 page</span></div>
+        <div class="page">
+          <div class="h"><span>Snowfall program</span><span>Feeling: good</span></div>
+          <p>Spiral held all the way to the corner for the first time.</p>
+          <p class="nx">Next time: start the spin a count earlier.</p>
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="card sec">
+          <div class="sec-h"><h5><i style="background:var(--violet-soft);color:var(--violet)"><svg><use href="#i-mu"/></svg></i>Run-throughs</h5></div>
+          <p style="font-size:15px"><b>4</b> run, <b>2</b> clean</p>
+        </div>
+        <div class="card sec">
+          <div class="sec-h"><h5><i style="background:var(--coral-soft);color:var(--coral)"><svg><use href="#i-ac"/></svg></i>Aches</h5></div>
+          <p style="font-size:15px" class="note">None noted</p>
+        </div>
+      </div>
+
+      <div class="two"><span class="btn plain">Delete</span><span class="btn solid">Edit</span></div>
+    </div>
+    <div class="tabbar">
+      <span class="tab"><svg fill="none"><use href="#t-home"/></svg>Home</span>
+      <span class="tab"><svg fill="none"><use href="#t-ice"/></svg>Ice</span>
+      <span class="tab on"><svg><use href="#t-prac"/></svg>Practice</span>
+      <span class="tab"><svg fill="none"><use href="#t-lodge"/></svg>Lodge</span>
+      <span class="tab"><svg fill="none"><use href="#t-you"/></svg>You</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Stats -->
+<div>
+  <div class="cap"><h2>3. Stats</h2><p>From the chart button on Sessions. Hours each week for the last 12 weeks, then where, in which skates, and how long a session usually lasts. Numbers beside every bar, so the chart is never the only way to read it.</p></div>
+  <div class="phone">
+    <div class="status"><span>7:44</span><span>●●● 82%</span></div>
+    <div class="top">
+      <div><a class="back">‹ Sessions</a><h3>Your ice time</h3></div>
+    </div>
+    <div class="main">
+      <div class="tiles">
+        <div class="tile"><b>48h</b><span>since Sept 21</span></div>
+        <div class="tile"><b>39</b><span>sessions</span></div>
+        <div class="tile"><b>1h 15m</b><span>usual length</span></div>
+      </div>
+
+      <div class="card chart sec">
+        <div class="sec-h"><h5>Hours a week</h5><span>last 12 weeks</span></div>
+        <svg viewBox="0 0 330 150" role="img" aria-label="Hours on the ice each week, last 12 weeks">
+          <g stroke="#e3ebf4" stroke-width="1"><line x1="22" y1="20" x2="330" y2="20"/><line x1="22" y1="60" x2="330" y2="60"/><line x1="22" y1="100" x2="330" y2="100"/></g>
+          <line x1="22" y1="130" x2="330" y2="130" stroke="#c6d6e8" stroke-width="1.5"/>
+          <g font-size="11" fill="#5c7090" font-weight="700" font-family="Atkinson Hyperlegible Next, system-ui"><text x="0" y="24">6h</text><text x="0" y="64">4h</text><text x="0" y="104">2h</text></g>
+          <!-- 2h=40px. values: 2.5 3 1.5 3.5 4 2 3 4.5 3.75 5 3.8 3.9 -->
+          <g fill="#2f7fe0">
+            <rect x="28" y="80" width="18" height="50" rx="4" opacity=".45"/>
+            <rect x="53" y="70" width="18" height="60" rx="4" opacity=".45"/>
+            <rect x="78" y="100" width="18" height="30" rx="4" opacity=".45"/>
+            <rect x="103" y="60" width="18" height="70" rx="4" opacity=".45"/>
+            <rect x="128" y="50" width="18" height="80" rx="4" opacity=".45"/>
+            <rect x="153" y="90" width="18" height="40" rx="4" opacity=".45"/>
+            <rect x="178" y="70" width="18" height="60" rx="4" opacity=".45"/>
+            <rect x="203" y="40" width="18" height="90" rx="4" opacity=".45"/>
+            <rect x="228" y="55" width="18" height="75" rx="4" opacity=".45"/>
+            <rect x="253" y="30" width="18" height="100" rx="4" opacity=".45"/>
+            <rect x="278" y="54" width="18" height="76" rx="4" opacity=".45"/>
+            <rect x="303" y="52" width="18" height="78" rx="4"/>
+          </g>
+          <text x="324" y="45" text-anchor="end" font-size="12" font-weight="800" fill="#13284a" font-family="Atkinson Hyperlegible Next, system-ui">3h 55m</text>
+          <g font-size="11" fill="#5c7090" font-weight="700" font-family="Atkinson Hyperlegible Next, system-ui" text-anchor="middle"><text x="37" y="146">Sep 21</text><text x="187" y="146">Nov 2</text><text x="324" y="146" text-anchor="end">This week</text></g>
+        </svg>
+      </div>
+
+      <div class="card sec">
+        <div class="sec-h"><h5>By rink</h5><span>hours</span></div>
+        <div>
+          <div class="hb" style="--c:#2f7fe0"><span class="n"><i class="rk"></i>Cedar Hollow</span><span class="bar"><i style="width:100%"></i></span><span class="v">26h</span></div>
+          <div class="hb" style="--c:#e08a2f"><span class="n"><i class="rk" style="--c:#e08a2f"></i>Lakeline</span><span class="bar"><i style="width:58%"></i></span><span class="v">15h</span></div>
+          <div class="hb" style="--c:#3aa55b"><span class="n"><i class="rk" style="--c:#3aa55b"></i>Pinecrest</span><span class="bar"><i style="width:27%"></i></span><span class="v">7h</span></div>
+        </div>
+      </div>
+
+      <div class="card sec">
+        <div class="sec-h"><h5>By skates</h5><span>hours</span></div>
+        <div>
+          <div class="hb"><span class="n">Blue carbons</span><span class="bar"><i style="width:100%"></i></span><span class="v">34h</span></div>
+          <div class="hb"><span class="n">Old whites</span><span class="bar"><i style="width:41%"></i></span><span class="v">14h</span></div>
+        </div>
+      </div>
+
+      <div class="card sec">
+        <div class="sec-h"><h5>Session length</h5><span>usually 1h–1h 30m</span></div>
+        <div class="len">
+          <div><i style="height:6px"></i><small>&lt;45m</small></div>
+          <div><i style="height:20px"></i><small>1h</small></div>
+          <div><i class="on" style="height:58px"></i><small>1h 15</small></div>
+          <div><i class="on" style="height:44px"></i><small>1h 30</small></div>
+          <div><i style="height:15px"></i><small>2h</small></div>
+          <div><i style="height:5px"></i><small>2h+</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <span class="tab"><svg fill="none"><use href="#t-home"/></svg>Home</span>
+      <span class="tab"><svg fill="none"><use href="#t-ice"/></svg>Ice</span>
+      <span class="tab on"><svg><use href="#t-prac"/></svg>Practice</span>
+      <span class="tab"><svg fill="none"><use href="#t-lodge"/></svg>Lodge</span>
+      <span class="tab"><svg fill="none"><use href="#t-you"/></svg>You</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
