@@ -5520,3 +5520,77 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 **Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to polish (4d05307) and pushed; CI passed on both runs and the live `sw.js` version matches (d9b839d47ee8). Not yet tried on a real iPhone: whether the slow white start is gone on the live site.
 
 **The live site after polish, on the iPhone simulator (2026-12-13):** Home, opened right after the new version went live, drew within about 4 seconds (it was about 20 before); Practice drew within about 2 seconds, the same as a plain picture file from the same site, so what is left is the simulator's own start-up, not the app. The All sheet shows Sessions as the cyan clock beside Practice's red page. Not tried: a real iPhone.
+
+## 2026-12-13: Send a jump to your coach, and a first day for new skaters: drawings and the plan (branch `drawings-coach-setup`, not pushed)
+
+**Asked for:** two features the owner wants built today. Drawing and planning only, no app code.
+
+**Drawn:**
+- `design/coach-clip.html` (picture `design/coach-clip.png`), Aurora, five 390x844 screens: (1) Send to your coach, a sheet after Jump Lab has measured: the linked coach, Video and skeleton or Skeleton only, what the coach will see and will never see, and the warning about others in the background, 30 days, deleting, and that a screen can always be filmed; (2) Your jumps saying which clips were sent, to whom, and the day each is deleted, with Delete from coach; (3) the coach's view: the same replay as Jump Lab and what Jump Lab measured (today that is turns, frame rate and body found; air time and height are honestly "not measured yet"), with the skater's own word for how it went; (4) the coach's answer: a marker on one paused frame and up to three cues; (5) the skater seeing the note, with Got it and Add to tonight's plan, and ⋯ for Report and Delete.
+- `design/first-day.html` (picture `design/first-day.png`), Aurora, six 390x844 screens: the age question (as sign-up asks it now, month and year, nothing hinting at the answer), then step 1 your rinks (My ice: rinks and kinds of ice, calendar-read rinks first), step 2 your skates (blade kind, time since sharpening, sharpen every), step 3 tonight's skills (level, skills, optional targets), each with Skip; the filled Home; and Home with the skates step skipped.
+
+### Plan A: send a Jump Lab clip to your own linked coach
+
+Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds on `coach_links` and `coach_view` (0015, 0022) and the cue cards (0015).
+
+**Storage.**
+- One Supabase Storage bucket, `coach-clips`, private (not public), with the bucket's own size limit (50 MB) and allowed types (`video/mp4`, `video/quicktime`). No storage policy lets anyone read or write it directly: every upload and every read goes through our server functions with the secret key, which check the link first. Fewer rules to get wrong than a storage policy with joins.
+- A table `coach_clips`: id, student, coach, the jump's id in the skater's history, `kind` (video or skeleton), status (uploading, ready, gone), size, seconds, frame rate, the measurements copied at sending (jump, single/double, how it went, turns low and high, frame rate, body found), sent_at, deletes_at (sent_at + 30 days). Row rules on, nobody reads it directly; functions only. Skeleton points come from the jump already saved in the account, read through the same check.
+- Path: `<student id>/<clip id>.mp4`, never a name, a rink or a date.
+
+**Sending.**
+1. The skater taps Send to your coach on a measured jump, picks a linked coach (only coaches in `coach_links` are offered), video or skeleton only, and taps Send. Nothing is sent by itself.
+2. Before the upload, the phone blanks the location the iPhone writes into a clip (the `©xyz` box and any location keys in its `meta`): the box is renamed `free` and its bytes zeroed, same length, so nothing else in the file moves. No re-encoding. Jump Lab's own reader (`js/jump/container.js`) already walks these boxes.
+3. `POST /api/coach-clip/start`: the server checks two-step sign-in (aal2), that the coach is linked to this skater and neither has blocked the other, the limits (at most 5 sends a day, at most 20 clips kept at once, 50 MB, 20 seconds, 60 frames a second as Jump Lab measured), writes the row as `uploading`, and answers with a signed upload link for that one path, good for a few minutes.
+4. The phone sends the file straight to our Supabase storage address (already allowed by the page's security policy; no other address is).
+5. `POST /api/coach-clip/done`: the server reads the stored file's first and last bytes, checks it is really an MP4/QuickTime file (its `ftyp`), its length and frame rate from the file itself, the size, and that no location box is left. Any failure deletes the file and the row. Only then is it `ready`, and the coach sees it.
+- Skeleton only uploads nothing: the row points at the jump's saved skeleton points.
+- Length: up to 20 seconds as filmed. A longer clip is refused with a line saying to trim it in Photos first. (Trimming on the phone without re-encoding is possible later, cutting at key frames; not in the first build.)
+
+**Watching.** `POST /api/coach-clip/view` checks again (linked, not blocked, aal2, not gone) and answers with a signed link that works for 120 seconds. The coach's page plays it in a plain video element with no download button and no picture-in-picture; the skeleton is drawn from the saved points, so nothing is tracked on the coach's phone. A coach can always film their screen, and the sheet says so; that is the honest limit.
+
+**Who can read it:** the skater and that coach, nobody else: not the club, its admins, clubmates, friends, another coach of the same skater, or the owner through the app. The skater can watch what they sent.
+
+**Ending.**
+- After 30 days, the four-times-a-day calendar job (`tidy_logs()`'s run) deletes the file through the Storage API and marks the row gone.
+- Delete from coach, unlinking, a block either way, leaving the club, or deleting either account: the row is marked gone in the same database step (so no new link can be made from that moment) and the server deletes the file at once; the job sweeps anything missed. A link already handed out dies within 2 minutes.
+- The coach's note and drawing stay with the skater (like cue cards after an unlink); the video does not.
+- Clips are not in the database backups' tables (they live in Storage); whether Supabase backs up Storage objects on our plan is to be checked.
+
+**No faces processed.** The server never decodes a frame. No face finding, blurring, recognising, or AI: the tracking that made the skeleton ran on the skater's phone before sending, and clips are never sent to the AI or used to test anything.
+
+**The coach's answer: choices or typed?** The rules say typed messages between skaters are out, and a coach's cue cards are the coach's own words (at most 3 cues, 80 characters, blocked-word check, kept in the club's history, reportable), with picks from a list (decided 2026-11-30). "Send a jump to your coach" (2026-11-20) says the coach "draws on it and sends it back". So the answer is a cue card tied to the clip: a marker drawing on one paused frame (strokes saved as points in three pens, never as a new picture) and up to three cues, picks or own words, under exactly the cue-card rules. The skater answers only with choices: Got it, or Add to tonight's plan. No typed reply from the skater (that would be a new kind of message; asked below).
+
+**What could a stranger do with this?**
+- Watch someone's clip: no public link, no storage rule that lets anyone read, a signed link only after the server checks the link and two-step sign-in, links dead in 2 minutes, paths with no meaning. A leaked link is the risk; it lasts at most 2 minutes.
+- Become someone's coach to get their clips: only through a club admin's invite to that club and the skater accepting; the skater picks each clip. A club admin who goes bad can invite a fake coach, but the skater still has to choose to send. Every clip is the skater's own tap.
+- Learn where a skater skates: the location in the file is removed on the phone and checked on the server; the row holds no rink or time; the coach sees "sent today", never when it was filmed. The rink itself may show in the background, which the sheet's warning covers.
+- Film other people through it: the warning before sending; the coach can hide a clip; it goes to one coach only.
+- Upload something that isn't a jump clip (a different video, a script dressed as video, a huge file): type checked from the file's own bytes, size and length capped in the bucket and by the server, a few a day, and it reaches only one linked coach, who can report it.
+- Use the coach's note to harass a skater: the cue-card rules (80 characters, blocked words, reportable, kept in club history), and the skater can unlink at once.
+- Run up the storage bill: 5 a day, 20 kept, 50 MB each, 30 days.
+
+**What the separate security review must check:**
+1. The bucket is private, has no read or write policy, and its size and type limits are set; a direct request with the publishable key, signed in as a stranger, a clubmate, a friend, another club's coach and a second coach of the same skater, is refused (added to the section 3 access tests).
+2. Every function checks aal2, the link, blocks and `status = ready` on each call, not once; signed links expire in 120 seconds (view) and a few minutes (upload, one path).
+3. Unlink, block, leave club, account deletion and Delete from coach all end access in the same transaction and delete the file; the sweep catches any miss; nothing is left in Storage after 30 days (checked with a made-up clip and a moved clock).
+4. The location is really gone: an iPhone clip with location, sent through the page, has no location box afterwards; the server refuses one sent around the page.
+5. The type check reads the bytes, not the name or the header the page sent; a renamed HTML or image file is refused and deleted.
+6. Limits hold when the page is skipped (5 a day, 20 kept, 50 MB, 20 seconds).
+7. No log holds a path, a signed link or a username next to a clip.
+8. The coach's page has no download, no full-screen save, and the security policy's media source allows only our storage address.
+9. Cues and drawings: blocked-word check, lengths, at most 3, the drawing's points bounded in number and range; report works.
+10. The age of each side: a coach of any age (decided 2026-11-30) and a skater of 13 to 17 both reach this; check that nothing here shows an under-18 skater to anyone but their linked coach.
+
+### Plan B: a first day for a new skater
+
+- The age question stays first, worded as now. Today it is asked only at sign-up; here it is asked at first open too, so a signed-out skater answers it before the steps (an under-13 answer is remembered on the phone, as now, and that phone never offers an account). Sign-up then reuses the answer instead of asking twice.
+- Three steps, each with Skip, each the short form of what exists: My ice's choices (`js/myice.js`), Set up your skates (`skates.html`), Tonight's plan (Practice). Nothing new is stored: each step writes what its own page writes.
+- Signed out: kept on the phone, with "Kept on this phone until you sign in." Signed in, or after signing in: saved to the account through the same move-in as the practice log (the records-in-database rule). My ice's choices are kept on the phone only today (`js/myice.js`), so they need an account copy for this to hold.
+- Reachable later: each Home card keeps its own button (Find ice, Set up your skates), a "One step left" card while something was skipped (until done or Not now), and First-day setup on You.
+- Home gets a small Tonight's plan card (three lines, opens Practice). That is new on Home, so it waits for the owner's yes with the drawing.
+- What could a stranger do with this? Nothing new reaches anyone else: rinks, skates and skills are the skater's own records, under the rules they already have. The one thing to watch is the age answer at first open: it must stay neutral and be remembered on the phone, as `SECURITY.md` section 1 says.
+
+**Verified:** both drawings rendered with headless Chrome from the files themselves; every screen fits 390x844. The current pages were looked at on the local server (`tools/dev.mjs`, stopped after) at 390x844 to match the look.
+
+**Not verified, and from memory (not checked):** Supabase's free plan per-file limit (50 MB) and total storage (1 GB); that storage objects are deleted only through the Storage API, not by deleting their rows; whether Storage is in our plan's backups; that iPhone clips carry their location in a `©xyz` box (and sometimes in `meta` keys). Each is checked before building.
