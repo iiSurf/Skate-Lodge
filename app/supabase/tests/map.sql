@@ -584,7 +584,13 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
 do $$
 begin
-  if public.end_presence() <> '{"ok": true}' or public.my_rink_sharing() -> 'presence' <> 'null' then raise exception 'TEST FAILED: End now'; end if;
+  -- Separate statements: a stable function in the same statement as End now would still read the row before it.
+  if public.end_presence() <> '{"ok": true}' then raise exception 'TEST FAILED: End now'; end if;
+end;
+$$;
+do $$
+begin
+  if public.my_rink_sharing() -> 'presence' <> 'null' then raise exception 'TEST FAILED: End now kept the presence'; end if;
   if public.rink_map() -> 'people' <> '[]' then raise exception 'TEST FAILED: mia still saw people after End now'; end if;
 end;
 $$;
