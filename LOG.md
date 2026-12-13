@@ -5053,3 +5053,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 - No separate review yet. This touches nothing about signing in, permissions, uploads, location or fetching, only two more of the skater's own fields, so the plan didn't call for one; the owner may want one for the notes since they can hold health details.
 
 **CI on `bench-extras` (2026-12-12):** the first run failed because `bench.sql` used the made-up username ned_nosy, which `records.sql` already uses; renamed to ned_bench. The second run passed all three jobs: run 49076663804. Next: the owner applies 0037 to the testing and real projects, then the merge.
+
+**Both projects (2026-12-12):** the owner applied 0037 to the testing and real projects ("Done, both are in"). From outside, asking for `skates.boot_work` and `skates.fit_notes` as a visitor is refused (401/42501), while a made-up column answers 400/42703 (no such column): so both fields are there and closed.
