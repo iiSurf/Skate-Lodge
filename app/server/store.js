@@ -31,6 +31,9 @@ export function checkKey(key, kind) {
 
 /* ---------- The local file ---------- */
 
+/* Switches the local file treats as off unless its file says true. */
+const OFF_UNLESS_SET = new Set(["page_reader"]);
+
 export function fileStore(fileUrl) {
   const load = () => {
     if (!existsSync(fileUrl)) return { sessions: [], checks: {}, runs: {}, switches: { schedule_job: true } };
@@ -54,6 +57,9 @@ export function fileStore(fileUrl) {
       return SEED.sources.filter((s) => s.approved);
     },
     async switchOn(name) {
+      /* A switch that is off until someone turns it on: missing means off here too, as it does in Supabase (the page
+         reader's review, 2026-12-13). The older switches keep their local default of on. */
+      if (OFF_UNLESS_SET.has(name)) return (load().switches || {})[name] === true;
       return load().switches[name] !== false;
     },
     async lastRun(name) {

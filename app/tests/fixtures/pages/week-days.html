@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Made up for the page reader's tests. "Fernwood Ice Centre" and its rinks are not real; the shape follows the survey's
+     description of a week view of sessions with a filter for the rink and the kind of session. -->
+<html lang="en"><head><meta charset="utf-8"><title>Fernwood Ice Centre: This week on the ice</title>
+<link rel="stylesheet" href="/css/site.css"></head>
+<body>
+<nav><a href="/">Home</a> | <a href="/schedule?week=next">Next week</a> | <a href="https://booking.example/fernwood">Book</a></nav>
+<h1>This week on the ice</h1>
+<form><label>Rink <select name="rink"><option>All rinks</option><option>Rink A</option><option>Rink B</option></select></label></form>
+<section class="day">
+  <h3>Sunday, December 13, 2026</h3>
+  <div class="session"><span class="time">6:00 AM - 7:15 AM</span> <span class="what">Freestyle</span> <span class="where">Rink A</span></div>
+  <div class="session"><span class="time">1:00 PM - 2:30 PM</span> <span class="what">Public Skate</span> <span class="where">Rink B</span></div>
+  <div class="session"><span class="time">3:00 PM - 4:00 PM</span> <span class="what">Private Rental</span> <span class="where">Rink A</span></div>
+</section>
+<section class="day">
+  <h3>Monday, December 14, 2026</h3>
+  <div class="session">6:00 AM - 6:30 AM Freestyle (Rink A)</div>
+  <div class="session">6:30 AM - 7:00 AM Freestyle (Rink A)</div>
+  <div class="session">11:00 - 12:30 PM Stick &amp; Puck (Rink A)</div>
+  <div class="session">5:00 PM - 6:00 PM U10 Team Practice (Rink A)</div>
+  <div class="session">7:00 PM - 8:30 PM Adult Hockey League (Rink B)</div>
+</section>
+<section class="day">
+  <h3>Tuesday, December 15, 2026</h3>
+  <p>No public sessions today.</p>
+</section>
+<section class="day">
+  <h3>Wednesday, December 16, 2026</h3>
+  <ul>
+    <li>9:30am-11am Adult Skate - Rink A</li>
+    <li>4pm-5pm Learn to Skate Class - Rink A</li>
+    <li>4pm-5pm Learn to Skate Class - Rink A</li>
+  </ul>
+</section>
+<section class="day">
+  <h3>Saturday, December 19, 2026</h3>
+  <div class="session">12:00 PM &ndash; 2:00 PM Public Skate &middot; Rink A</div>
+  <div class="session">2:15 PM &ndash; 3:00 PM Ice Resurfacing &middot; Rink A</div>
+</section>
+<footer><p>Sessions can change. Fernwood Ice Centre, 100 Example Way.</p></footer>
+<script>document.querySelectorAll('.session').forEach(function(s){ s.dataset.ready = 1; });</script>
+</body></html>

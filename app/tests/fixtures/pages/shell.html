@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!-- Made up for the page reader's tests: a schedule page that fills itself from a booking system's data service when a
+     browser runs its scripts. "Wrenfield Arena" is not real. The reader runs no script, so it finds nothing here. -->
+<html><head><meta charset="utf-8"><title>Wrenfield Arena schedule</title>
+<script src="https://booking.example/widget.js" data-api-key="pk_live_made_up_not_real"></script>
+</head><body>
+<h1>Schedule</h1>
+<div id="schedule-app" data-endpoint="https://booking.example/api/v2/events?company=wrenfield">Loading the schedule…</div>
+<script>
+  BookingWidget.mount("#schedule-app", { company: "wrenfield", from: "2026-12-14", sessions: [
+    { date: "2026-12-14", time: "6:00 AM - 7:00 AM", name: "Freestyle" } ] });
+</script>
+<noscript>Please turn on JavaScript to see the schedule.</noscript>
+</body></html>
