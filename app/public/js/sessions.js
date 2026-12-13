@@ -131,6 +131,8 @@ function drawList() {
     const b = btn(t, null, () => {
       state.period = v;
       drawList();
+      /* Drawn again: the focus stays on the period just chosen (the screen-reader pass, 2026-12-13). */
+      main.querySelector('.ss-seg [aria-pressed="true"]')?.focus();
     });
     b.setAttribute("aria-pressed", String(state.period === v));
     seg.append(b);
@@ -163,8 +165,11 @@ function drawList() {
   }
   if (log.sessions.length > state.shown) {
     out.push(btn("Show older sessions", "ss-older", () => {
+      const was = main.querySelectorAll("a.ss-row").length;
       state.shown += 40;
       drawList();
+      /* The focus goes to the first of the older sessions, where reading carries on. */
+      main.querySelectorAll("a.ss-row")[was]?.focus();
     }));
   }
   main.replaceChildren(...out);
@@ -601,6 +606,10 @@ addEventListener("hashchange", () => {
   state.more = false;
   draw();
   scrollTo(0, 0);
+  /* A session opened or closed: the focus goes to the page's title, so a screen reader reads where it is. */
+  const title = $("ss-title");
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
 });
 /* Changed in another tab, or brought down from the account: the page follows. */
 addEventListener("storage", (e) => {
