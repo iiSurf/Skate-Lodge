@@ -5478,3 +5478,5 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 - Signed in (Your level, From your coach and Off the ice weren't drawn in the built picture), on a real iPhone, or with VoiceOver.
 - The sheet doesn't show Practice's kiss and cry, first-landed celebrations or the "for other skaters" report; those still come with Practice's Save.
 - The rink list in the sheet came from the local store; "Your next ice" was empty locally.
+
+**Fixes on `layout` (2026-12-13):** the After skating sheet's Save now ends with Practice's kiss and cry (same code and numbers; `game.css` added to Home; the full-blade alert waits for it), once: in headless Chrome one scoreboard after Save ("65 min, 3 skills, 5 of 5 landed, targets 1 of 2"), none after Back, Done back to Home with the focus on "Saved". The week sheet's "Built on branch `week-sheet`" note had been cut off its own ROADMAP entry and left on the layout entry when that entry was added; moved back. `npm test`: 782 pass, 0 fail, 9 skipped.

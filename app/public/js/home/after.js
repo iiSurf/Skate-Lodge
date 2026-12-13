@@ -64,6 +64,24 @@ function chipRow(label, pairs, onPick) {
   return g;
 }
 
+/* The kiss and cry after Save, as Practice shows it (a decided rule: saving a session ends with the scoreboard), with
+   the same numbers: this session against the rest of the log, its personal best by name, and its XP from the account.
+   Resolves when it closes. */
+export async function showScoreboard(session) {
+  const [{ showKissAndCry }, { sessionNumbers }, auto] = await Promise.all([import("../game/kisscry.js"), import("../game/xp.js"), import("../account/auto.js")]);
+  const numbers = sessionNumbers(session, readLog().sessions.filter((x) => x.id !== session.id));
+  let pbName = null;
+  if (numbers.pb) {
+    try {
+      pbName = ((await loadSkills()).skills.get(numbers.pb.skillId)?.name || numbers.pb.skillId).split(" (")[0];
+    } catch {
+      pbName = numbers.pb.skillId.split(" (")[0];
+    }
+  }
+  const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who: auto.myName(), pbName, progress: auto.myProgress(session.id) });
+}
+
 /* Opens the sheet for the running clock. rink: the picked session's rink, if the clock ran during one. done(session)
    runs once the session is saved and the sheet is closed. */
 export function openAfter(clock, { rink = null, done = () => {} } = {}) {

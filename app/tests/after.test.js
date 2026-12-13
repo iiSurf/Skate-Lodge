@@ -90,3 +90,19 @@ test("the sheet saves once, through the existing steps, and asks nothing new", (
   /* Practice skips its own offers for a session the sheet asked about. */
   assert.match(src("js/practice.js"), /const asked = again && afterAsked\(session\.id\);\s*if \(storageOk && !asked\) askSore[\s\S]{0,80}if \(storageOk && !asked\) offerPunch/);
 });
+
+test("Save in the sheet ends with Practice's kiss and cry, once, with the same numbers; Back shows none", () => {
+  const js = src("js/home/after.js"), home = src("js/home/skates.js"), practice = src("js/practice.js");
+  /* The same scoreboard code and the same numbers as Practice's Save. */
+  assert.match(js, /import\("\.\.\/game\/kisscry\.js"\)/);
+  assert.match(js, /const numbers = sessionNumbers\(session, readLog\(\)\.sessions\.filter\(\(x\) => x\.id !== session\.id\)\);/);
+  assert.match(practice, /const numbers = sessionNumbers\(session, log\.sessions\.filter\(\(x\) => x\.id !== session\.id\)\);/);
+  assert.match(js, /await showKissAndCry\(\{ numbers, when: \[day, session\.rink\?\.name\]\.filter\(Boolean\)\.join\(" · "\), who: auto\.myName\(\), pbName, progress: auto\.myProgress\(session\.id\) \}\);/);
+  /* Once: only on the saved path of the sheet's close, which runs once per sheet; Back (nothing saved) returns first. */
+  assert.equal((home.match(/showScoreboard\(/g) || []).length, 1);
+  assert.match(home, /done: \(saved\) => \{\s*if \(!saved\) return opener\?\.isConnected && opener\.focus\(\);[\s\S]{0,300}showScoreboard\(saved\)/);
+  assert.match(js, /d\.addEventListener\("close", \(\) => done\(saved\)\);/);
+  /* Its styles are on Home now, and the full-blade alert waits for it to close. */
+  assert.match(src("home.html"), /<link rel="stylesheet" href="\/css\/game\.css">/);
+  assert.match(home, /if \(v\?\.alert && !saved && typeof HTMLDialogElement/);
+});

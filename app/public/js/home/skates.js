@@ -11,7 +11,7 @@ import { bladePicture } from "../skates/blade.js";
 import { el, btn, link, counter, longDay, sheet } from "../skates/ui.js";
 import { keyOf } from "./logic.js";
 import { toMin } from "../ice.js";
-import { openAfter } from "./after.js";
+import { openAfter, showScoreboard } from "./after.js";
 import { icon } from "../frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
@@ -134,8 +134,14 @@ function openEnd(clock, opener) {
     rink: rinkFor(clock),
     done: (saved) => {
       if (!saved) return opener?.isConnected && opener.focus();
-      refresh(saved);
+      const v = refresh(saved);
       $("hm-ice").querySelector(".sk-saved")?.focus();
+      /* Then the kiss and cry, once, as after Practice's Save; closing it comes back to Home (and the full-blade alert,
+         if the blades just filled). */
+      showScoreboard(saved).catch(() => {}).finally(() => {
+        $("hm-ice").querySelector(".sk-saved")?.focus();
+        if (v?.alert && !document.querySelector("dialog[open]")) openAlert(v);
+      });
     },
   });
 }
@@ -165,5 +171,7 @@ export function refresh(saved = null) {
   const v = showCard();
   showIce(saved);
   /* A moment after Home opens, so it doesn't arrive in the middle of the page's change. */
-  if (v?.alert && typeof HTMLDialogElement === "function") setTimeout(() => !document.querySelector("dialog[open]") && openAlert(v), saved ? 0 : 700);
+  /* After a save it waits for the kiss and cry to close (openEnd). */
+  if (v?.alert && !saved && typeof HTMLDialogElement === "function") setTimeout(() => !document.querySelector("dialog[open]") && openAlert(v), 700);
+  return v;
 }
