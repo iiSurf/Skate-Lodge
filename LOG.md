@@ -5175,3 +5175,20 @@ Because it touches "sharing where someone is" (times at a rink), it needs a sepa
 **Both projects (2026-12-13):** the owner applied 0039 to the testing and real projects. From outside, `practice_sessions.started_at`, `ended_at` and `journal_pages.session_id` refuse a visitor (401/42501) while a made-up column answers 400/42703: present and closed in both.
 
 **Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to cf08aab and pushed; CI passed on both runs, the live `sw.js` version matches (0513a45dbfe7) and /sessions answers 200. Not yet tried signed in or on a real iPhone.
+
+## 2026-12-13: The page reader, the plan (branch `page-reader`)
+
+**Planned:** BUILD.md phase 6, "The page reader built and tested on made-up pages shaped like the real ones. It reads no live site until that site's terms are read." Server-only code in `app/server/`, shaped like `refresh.js` and `google.js`: one fetch of a rink's open schedule page, then a plain-code reader for the shape of that page, giving the same session rows the calendar job writes (`sourceId, rinkId, date, start, end, kind, title`). No AI: plain code reads the page (BUILD.md's default, no AI before 12-13). Three shapes, from the rink survey in `ROADMAP.md`:
+- **month:** a month calendar drawn as a table, a day number in each cell and lines of hours under it (Bellevue's month of opening hours; the Kraken's monthly freestyle calendar).
+- **days:** a list with a heading for each day and a line for each session under it (Sno-King's week view).
+- **table:** a list table with a header row (Date, Time, Session, Rink), which may hold more than one rink (RecTimes' one page for Lynnwood and Olympicview).
+No real site is fetched, not even to look at it: the fixtures are made up from the survey's descriptions, with made-up rinks. Nothing is wired into a scheduled job.
+
+**What could a stranger do with this?**
+- *Point our server at an address of their choosing?* No. The reader opens only hosts on a list written in the code (`PAGE_HOSTS`), exact names with no wildcards, each with the date its terms were read and a note. The list is empty, so today the reader opens nothing. Every fetch goes through `safeFetch` (https only, public addresses only, checked again on the address the name resolves to), and every redirect must stay on the same allowed host.
+- *Use our server to reach a booking system's data service, or use a key?* No. The reader asks only for `text/html`, sends no cookies, no sign-in and no extra headers, and refuses an address carrying anything that looks like a key or token. It never follows a link found in a page: it reads text only and throws away every tag's attributes.
+- *Plant something on a rink's page that runs on our server?* No script is run: a small tokenizer reads the text and drops `<script>`, `<style>`, `<iframe>`, `<svg>` and the like whole. Nothing is evaluated, and no DOM is built.
+- *Plant words that reach skaters?* No. A session's title is always our own name for its kind (from the fixed list), never the page's words. Times, dates and kinds are checked by plain code: times must be real clock times with the end after the start, at most 14 hours; dates must be real and inside the five weeks shown; anything that sounds like a booking (practice, rental, hockey, party) is hidden. A page claiming more than 30 sessions on a day, or more than 500 in all, is refused whole.
+- *Make it hang or eat memory?* A size cap (2 MB), a time limit, a cap on tokens, tables, rows and cells, and every loop bounded by the input.
+- *Read the page's contents in our logs?* No. Errors are fixed sentences that never include the page's text.
+- *Wipe a rink's sessions with a broken page?* Not wired yet. The roadmap says the reader's output goes in as a proposal and is approved like anyone else's; that wiring, a `page_reader` kill switch row and the "a few visits a day" limit come with the first site whose terms allow it, with its own review.
