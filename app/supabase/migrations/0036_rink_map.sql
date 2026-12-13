@@ -137,6 +137,29 @@ begin
 end;
 $$;
 
+-- Looking at the map: at most 60 looks in 10 minutes per skater (the page looks once a minute while open), so nobody
+-- can poll it fast enough to piece together who comes and goes. One statement, so two looks at once can't both slip by.
+create function public.map_look_ok(me uuid)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  ok boolean;
+begin
+  insert into public.rink_map_limits (user_id, day) values (me, (now() at time zone 'America/Los_Angeles')::date)
+    on conflict (user_id) do nothing;
+  update public.rink_map_limits l
+    set window_start = case when l.window_start <= now() - interval '10 minutes' then now() else l.window_start end,
+        looks = case when l.window_start <= now() - interval '10 minutes' then 1 else l.looks + 1 end
+    where l.user_id = me and (l.window_start <= now() - interval '10 minutes' or l.looks < 60)
+    returning true into ok;
+  return coalesce(ok, false);
+end;
+$$;
+
 create function public.rink_sharing(x uuid, y uuid)
 returns boolean
 language sql
@@ -502,6 +525,9 @@ begin
   if not public.rink_map_on() then
     return jsonb_build_object('on', false);
   end if;
+  if not public.map_look_ok(me) then
+    return jsonb_build_object('on', true, 'why', 'limit');
+  end if;
   perform public.forget_old_presence();
   select p.rink_id, p.audience, p.status, p.until into v_rink, v_audience, v_status, v_until
     from public.rink_presence p where p.user_id = me and p.until > now();
@@ -536,6 +562,9 @@ begin
   if not public.rink_map_on() then
     return '[]'::jsonb;
   end if;
+  if not public.map_look_ok(me) then
+    return jsonb_build_object('why', 'limit');
+  end if;
   perform public.forget_old_presence();
   return coalesce((
     select jsonb_agg(jsonb_build_object('username', x.username, 'colour', x.colour, 'status', x.status, 'friend', x.friend)
@@ -549,7 +578,7 @@ $$;
 
 -- ---------- who may call what ----------
 
-revoke execute on function public.rink_map_on(), public.map_status_ok(text), public.map_limits(uuid), public.rink_sharing(uuid, uuid),
+revoke execute on function public.rink_map_on(), public.map_status_ok(text), public.map_limits(uuid), public.map_look_ok(uuid), public.rink_sharing(uuid, uuid),
   public.forget_old_presence(), public.on_friends_gone(), public.on_rink_map_switch(), public.map_visible(uuid) from public, anon, authenticated;
 revoke execute on function public.ask_rink_share(text), public.answer_rink_share(text, boolean), public.end_rink_share(text),
   public.start_presence(text, text, text, integer, double precision, double precision, double precision), public.end_presence(), public.set_map_status(text),

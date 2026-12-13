@@ -353,6 +353,21 @@ begin
   if pg_temp.names(public.rink_map() -> 'people') ~ 'tia_map' then raise exception 'TEST FAILED: a skater under 18 was shown to everyone'; end if;
 end;
 $$;
+-- And that skater, with "everyone" forced on their own row, still sees no strangers: only mia, a friend who shares.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013d1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') <> 'mia_map' then
+    raise exception 'TEST FAILED: an under-18 with "everyone" forced saw %', pg_temp.names(public.rink_map() -> 'people');
+  end if;
+  if public.who_is_here('kraken') <> '[]' then
+    raise exception 'TEST FAILED: an under-18 with "everyone" forced saw strangers at a rink: %', public.who_is_here('kraken');
+  end if;
+  if pg_temp.names(public.who_is_here('kent')) ~ 'max_map|kit_map|noa_map|pip_map' then
+    raise exception 'TEST FAILED: an under-18 saw someone not sharing with them: %', public.who_is_here('kent');
+  end if;
+end;
+$$;
 reset role;
 update public.rink_presence set audience = 'friends' where user_id = '00000000-0000-0000-0000-0000000013d1';
 
@@ -560,6 +575,30 @@ begin
   end if;
 end;
 $$;
+
+-- ---------- looking at the map: at most 60 looks in 10 minutes ----------
+reset role;
+update public.rink_map_limits set looks = 58, window_start = now() where user_id = '00000000-0000-0000-0000-0000000013e1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013e1');
+do $$
+begin
+  if public.rink_map() ? 'why' then raise exception 'TEST FAILED: the 59th look was refused'; end if;
+  if public.who_is_here('kent') ? 'why' then raise exception 'TEST FAILED: the 60th look was refused'; end if;
+  if public.rink_map() ->> 'why' is distinct from 'limit' or public.who_is_here('kent') ->> 'why' is distinct from 'limit' then
+    raise exception 'TEST FAILED: a 61st look in 10 minutes';
+  end if;
+  if public.rink_map() ? 'people' then raise exception 'TEST FAILED: a refused look still showed people'; end if;
+end;
+$$;
+reset role;
+update public.rink_map_limits set window_start = now() - interval '11 minutes' where user_id = '00000000-0000-0000-0000-0000000013e1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013e1');
+do $$
+begin
+  if public.rink_map() ? 'why' then raise exception 'TEST FAILED: looks didn''t come back after 10 minutes'; end if;
+end;
+$$;
+reset role;
 
 -- ---------- a deleted account takes everything with it ----------
 reset role;

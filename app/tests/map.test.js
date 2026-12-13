@@ -149,18 +149,26 @@ test("the page builds everything with text, never markup, and has no style attri
   assert.doesNotMatch(PAGE, /style="|<style|<script>/);
 });
 
-test("location is read only when Check in is tapped, and only the rink's id is sent", () => {
+test("location is read only when Check in is tapped, and the one reading is sent only to start sharing", () => {
   assert.equal(JS.match(/whereAmI\(\)/g).length, 1);
   const tap = JS.slice(JS.indexOf('$("rm-check").addEventListener("click"'), JS.indexOf("function checkInSheet"));
   assert.match(tap, /reading = await whereAmI\(\);/);
   assert.match(tap, /reading = null;/);
   assert.match(JS, /gameCall\("check_in", \{ p_rink: String\(rink\.id\)\.slice\(0, 40\) \}\)/);
   /* The reading's three numbers go once, to start_presence only, and are dropped after. */
-  assert.equal(JS.match(/latitude/g).length, 1);
+  assert.equal(JS.match(/reading\.latitude/g).length, 1);
   assert.equal(JS.match(/p_lat:/g).length, 1);
   assert.match(JS, /p_lat: fix\?\.lat, p_lng: fix\?\.lng, p_accuracy: fix\?\.accuracy \}\);/);
   assert.match(JS, /fix = null;\s+dialog\.remove\(\);/);
   assert.doesNotMatch(JS, /watchPosition|localStorage\.setItem\([^)]*fix|sessionStorage\.setItem\([^)]*fix/);
+});
+
+test("the map is looked at no more than once a minute while it's open, coming back to the tab included", () => {
+  assert.match(JS, /const EVERY = 60000;/);
+  assert.match(JS, /const due = \(\) => document\.visibilityState === "visible" && map && Date\.now\(\) - lastLoad >= EVERY;/);
+  assert.match(JS, /addEventListener\("visibilitychange", \(\) => \{\s+if \(due\(\)\) load\(\);/);
+  assert.match(JS, /async function load\(\) \{\s+lastLoad = Date\.now\(\);/);
+  assert.equal(JS.match(/gameCall\("rink_map"\)/g).length, 1, "one place looks at the map");
 });
 
 test("the check-in sheet starts on approved friends, has Just me one tap away, and offers everyone only to 18 and over", () => {
@@ -294,6 +302,15 @@ test("0036: \"I am here\" needs a check-in at that rink in 45 minutes, everyone 
   assert.match(start, /if 240 - lim\.everyone_minutes < 15 then/);
   assert.match(start, /mins := least\(mins, 240 - lim\.everyone_minutes\);/);
   assert.match(start, /pg_advisory_xact_lock\(hashtextextended\('presence:'/);
+  /* Looking is limited: 60 looks in 10 minutes, in one statement. */
+  const look = SQL.slice(SQL.indexOf("create function public.map_look_ok("), SQL.indexOf("$$;", SQL.indexOf("create function public.map_look_ok(")));
+  assert.match(look, /or l\.looks < 60\)/);
+  assert.match(look, /interval '10 minutes'/);
+  for (const fn of ["rink_map", "who_is_here"]) {
+    const body = SQL.slice(SQL.indexOf(`create function public.${fn}(`), SQL.indexOf("$$;", SQL.indexOf(`create function public.${fn}(`)));
+    assert.match(body, /if not public\.map_look_ok\(me\) then/, `${fn} counts looks`);
+    assert.ok(body.indexOf("map_look_ok") < body.indexOf("map_visible"), `${fn} checks before it looks`);
+  }
   assert.match(start, /p_audience = 'everyone' and not exists \(select 1 from public\.profiles p where p\.id = me and p\.age_band = '18\+'\)/);
   assert.match(start, /mins integer := least\(greatest\(coalesce\(p_minutes, 180\), 15\), 180\);/);
   assert.match(start, /v_until := least\(now\(\) \+ make_interval\(mins => mins\), checked \+ interval '3 hours'\);/);

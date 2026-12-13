@@ -1,8 +1,9 @@
 /* The rink map page (the owner approved the drawing 2026-12-12, design/rink-map-final.html, style D in Night ice; the rules
    are SECURITY.md section 1; the plan is in LOG.md, 2026-12-12). Everything about people comes from the database's
    rink_map() and who_is_here(), which decide what this skater may see (0036_rink_map.sql). The page lays it out and
-   never decides who is shown. Location is read only when the skater taps Check in, and never leaves the phone: the only
-   thing sent is the rink's id. */
+   never decides who is shown. Location is read only when the skater taps Check in. If they then share, that one reading
+   (latitude, longitude, accuracy) goes to start_presence once, so the server can answer "at this rink?" yes or no; it
+   keeps none of it. The map is looked at no more than once a minute (the server also limits looks). */
 
 import { gameCall, myProfile } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
@@ -18,6 +19,8 @@ const VIEW = "skatelodge.mapView.v1"; // "map" or "list", this tab only
 const ZONE = "America/Los_Angeles";
 
 let rinks = [], sessions = [], map = null, sharing = null, me = null;
+let lastLoad = 0;
+const EVERY = 60000;
 
 /* ---------- loading ---------- */
 
@@ -44,8 +47,18 @@ const nowHere = () => {
 };
 
 async function load() {
+  lastLoad = Date.now();
   const [m, sh] = await Promise.all([gameCall("rink_map"), gameCall("my_rink_sharing")]);
   $("loading").hidden = true;
+  /* Looked too often: keep what's showing and say so. */
+  if (m?.why === "limit") {
+    if (map) {
+      $("rm-msg").textContent = "The map has been looked at a lot in the last few minutes. It will catch up shortly.";
+      return;
+    }
+    $("page").hidden = true;
+    return explainNeed({ failed: true });
+  }
   if (!m || m.error) {
     $("page").hidden = true;
     return explainNeed({ failed: Boolean(m?.error) });
@@ -325,7 +338,7 @@ async function openRink(id, name, opener) {
   body.append(el("p", "note", "Looking…"));
   const list = await gameCall("who_is_here", { p_rink: id });
   const people = Array.isArray(list) ? peopleByRink(list.map((p) => ({ ...p, rink: id }))).get(id) || [] : null;
-  if (!people) return body.replaceChildren(el("p", "note", "That didn't load. Try again in a minute."));
+  if (!people) return body.replaceChildren(el("p", "note", list?.why === "limit" ? "That's a lot of looking in a few minutes. Try again shortly." : "That didn't load. Try again in a minute."));
   h.textContent = `${name} · ${people.length} here`;
   if (!people.length) {
     body.replaceChildren(el("p", "note", mode === "friends" ? "None of the friends you share with are here now." : "Nobody you can see is here now."));
@@ -371,11 +384,13 @@ async function start() {
 
 /* Fresh when the phone comes back to the page, and once a minute while it's on screen (the data, not anything that
    moves). */
+/* Fresh while it's open: at most once a minute, coming back to the tab included. */
+const due = () => document.visibilityState === "visible" && map && Date.now() - lastLoad >= EVERY;
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && map) load();
+  if (due()) load();
 });
 setInterval(() => {
-  if (document.visibilityState === "visible" && map && !document.querySelector("dialog[open]")) load();
-}, 60000);
+  if (due() && !document.querySelector("dialog[open]")) load();
+}, 15000);
 
 start();
