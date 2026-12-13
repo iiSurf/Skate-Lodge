@@ -19,6 +19,14 @@ const mark = (text) => {
   m.setAttribute("aria-hidden", "true");
   return m;
 };
+/* The form closes after Save or Cancel, and Another pair opens it: the focus goes to the heading of what is on screen
+   now, so VoiceOver doesn't start again from the top. */
+const focusHeading = (id) => {
+  const h = $(id);
+  if (!h) return;
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+};
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const num = (input, max) => Math.max(0, Math.min(max, Math.round(Number(input.value)) || 0));
 const limitWords = (pair) => `${Math.round(pair.limitMin / 60)} h`;
@@ -54,7 +62,11 @@ let kind = "classic", color = "white", limit = 25;
 function kindCards(box, value, onPick) {
   box.replaceChildren();
   for (const k of S.KINDS) {
-    const b = btn("", "sk-kind", () => onPick(k));
+    /* Drawn again on a tap: the focus stays on the kind just chosen (the screen-reader pass, 2026-12-13). */
+    const b = btn("", "sk-kind", () => {
+      onPick(k);
+      box.querySelector('[aria-checked="true"]')?.focus();
+    });
     b.setAttribute("role", "radio");
     b.setAttribute("aria-checked", k === value ? "true" : "false");
     b.tabIndex = k === value ? 0 : -1;
@@ -141,15 +153,18 @@ $("setup").addEventListener("submit", (e) => {
   if (location.hash) history.replaceState(null, "", location.pathname);
   save(next);
   scrollTo({ top: 0 });
+  focusHeading("sk-title");
 });
 $("su-cancel").addEventListener("click", () => {
   if (location.hash) history.replaceState(null, "", location.pathname);
   draw();
+  focusHeading("sk-title");
 });
 $("add-pair").addEventListener("click", () => {
   history.replaceState(null, "", "#setup");
   draw();
   $("setup").scrollIntoView({ block: "start" });
+  focusHeading("setup-h");
 });
 
 /* ---------- each pair (page B) ---------- */
