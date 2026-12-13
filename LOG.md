@@ -5518,3 +5518,5 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 **CI on `polish` (2026-12-13):** the owner said "Yes, push it". All jobs passed on the first push: run 49173293200. No migration. Next: the merge, with the owner's OK.
 
 **Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to polish (4d05307) and pushed; CI passed on both runs and the live `sw.js` version matches (d9b839d47ee8). Not yet tried on a real iPhone: whether the slow white start is gone on the live site.
+
+**The live site after polish, on the iPhone simulator (2026-12-13):** Home, opened right after the new version went live, drew within about 4 seconds (it was about 20 before); Practice drew within about 2 seconds, the same as a plain picture file from the same site, so what is left is the simulator's own start-up, not the app. The All sheet shows Sessions as the cyan clock beside Practice's red page. Not tried: a real iPhone.
