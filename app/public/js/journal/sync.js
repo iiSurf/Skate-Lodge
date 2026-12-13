@@ -21,8 +21,8 @@ const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (
    opposed to no signal or no permission, which stop the sync. */
 const rowRefused = (r) => Boolean(r.error) && (/^2[23]/.test(String(r.error.code || "")) || r.error.code === "54000");
 /* The account has no journal yet: the site went live before 0033 reached it. The journal waits; the rest of the sync
-   goes on (the separate review, 2026-12-12). PGRST205 and 42P01 are PostgREST's and Postgres's "no such table" (from
-   memory, not checked), and 404 is what PostgREST answers with them. */
+   goes on (the separate review, 2026-12-12). The real project answers a missing table with 404 and PGRST205 (checked
+   2026-12-12); 42P01 is Postgres's own "no such table" (from memory, not checked). */
 const noTable = (r) => Boolean(r.error) && (r.error.code === "PGRST205" || r.error.code === "42P01" || r.status === 404);
 
 /* ---------- pure ---------- */

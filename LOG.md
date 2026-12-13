@@ -4815,3 +4815,14 @@ A page is typed words, the most personal thing the account holds, so the journal
 - ~~That the account took the page.~~ Checked by the owner in the testing project's Table Editor ("Yes, its there", with a picture of the row): `journal_pages` has the page, day 2026-12-12, feel 4, marks `{}` (the program has no elements yet), the words "What went well: waltz jump felt light" and the note "Arms out on the landing". (Why it couldn't be seen from the phone: the page syncs itself 1.5 seconds after saving and again when the You page opens, so "Sync now" found nothing left to send, and a refused page would also read "0 saved".)
 - **A page coming down to a second phone,** and **a deletion reaching the account,** on the real service: only one phone is signed in. Both are covered by the unit tests, and the deletion uses the same query as the programs' deletions, which are live.
 - **Typing in the simulator** was slow and once landed in the wrong box when the keyboard scrolled the page. That was the simulator's typing; the page itself was not at fault.
+
+
+## 2026-12-12: 0033 in the real project
+
+**The owner:** "Done, 0033 is in" (pasted `0033_program_journal.sql` into the real Supabase project).
+
+**Checked from outside,** with the site's public settings (the same ones every visitor's browser gets from `/api/config`; no key printed or kept): asking the real project for `journal_pages` as a visitor who isn't signed in answers `401`, `42501` "permission denied for table journal_pages". So the table is there, and a visitor gets nothing. A table that doesn't exist answers `404`, `PGRST205`, which settles the code the journal's sync looks for (it was from memory); the comment in `journal/sync.js` now says so.
+
+**Not checked:** `ready.sql` row 34 in the real project, unless the owner ran it with the paste (not said).
+
+**Next:** merge `program-journal` into `main` (a fast-forward, which also carries the drawing, `e21a7bb`), which puts the journal live, with the owner's OK.
