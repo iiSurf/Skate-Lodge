@@ -75,10 +75,18 @@ async function loadIce(today) {
   return { rinks, sessions, isPick };
 }
 
+/* "Your next ice" is a heading to a screen reader (its rotor jumps by headings), drawn as the small line it is. */
+function nextEyebrow() {
+  const p = el("p", "hm-eyebrow", "Your next ice");
+  p.setAttribute("role", "heading");
+  p.setAttribute("aria-level", "2");
+  return p;
+}
+
 function showNext(next, rinks, today) {
   const box = $("hm-next");
   box.replaceChildren();
-  box.append(el("p", "hm-eyebrow", "Your next ice"));
+  box.append(nextEyebrow());
   if (!next) {
     box.append(el("p", "hm-when hm-when--none", "No ice picked yet"));
     box.append(el("p", "hm-what", "Tap the star on a session in Ice, and your next one shows here."));
@@ -93,6 +101,7 @@ function showNext(next, rinks, today) {
   box.append(when, el("p", "hm-what", `${kindName(next.kind)} · ${rink.name}`));
   if (rink.address) {
     const a = el("a", "btn btn--small hm-go", "Directions");
+    a.setAttribute("aria-label", `Directions to ${rink.name}, in Maps`);
     a.href = "https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address);
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -153,7 +162,7 @@ async function start() {
     showNext(nextPicked(sessions, isPick, today, now.getHours() * 60 + now.getMinutes()), rinks, today);
   } catch {
     const box = $("hm-next");
-    box.replaceChildren(el("p", "hm-eyebrow", "Your next ice"), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this phone."));
+    box.replaceChildren(nextEyebrow(), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this phone."));
     const a = el("a", "btn btn--small btn--plain hm-go", "Try Ice");
     a.href = "/";
     box.append(a);
