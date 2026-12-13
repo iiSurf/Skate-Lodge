@@ -236,6 +236,10 @@ const WORDS = "A session you picked changed. Open Skate Lodge to see it.";
 
 const KEEP_FILES = true;
 
+/* How a new version is fetched: this many files at a time, after this pause (see install). */
+const AT_ONCE = 4;
+const UPDATE_PAUSE_MS = 4000;
+
 const APP = `skate-lodge-${VERSION}`;
 const LIBS = `skate-lodge-libs-${LIBS_VERSION}`;
 const KEEP = new Set(FILES);
@@ -249,13 +253,21 @@ self.addEventListener("install", (e) => {
     (async () => {
       if (!KEEP_FILES) return self.skipWaiting();
       const cache = await caches.open(APP);
-      await Promise.all(
-        FILES.map(async (path) => {
-          const res = await fetch(path, { cache: "reload", redirect: "error" });
+      /* Out of the way of the page being opened (the owner's iPhone simulator check, 2026-12-13: a white page for
+         seconds on the first visit after a new version). A new version is noticed while a page is loading, and that page
+         still reads its files from the kept set through this phone's one store of kept files: so an update first waits a
+         few seconds, then fetches a few files at a time at low priority, instead of all of them at once. The very first
+         install starts only after the page has loaded (frame.js), so it doesn't wait. */
+      if (self.registration && self.registration.active) await new Promise((r) => setTimeout(r, UPDATE_PAUSE_MS));
+      const queue = FILES.slice();
+      const one = async () => {
+        for (let path = queue.shift(); path; path = queue.shift()) {
+          const res = await fetch(path, { cache: "reload", redirect: "error", priority: "low" });
           if (!keepable(res)) throw new Error(`not kept: ${path}`);
           await cache.put(path, res);
-        }),
-      );
+        }
+      };
+      await Promise.all(Array.from({ length: AT_ONCE }, one));
       /* Only once every file is in: if any failed, this version is dropped and the phone keeps the one it has. */
       await self.skipWaiting();
     })(),
