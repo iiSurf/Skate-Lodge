@@ -1,0 +1,34 @@
+/* A tap that comes before the page's own scripts have run is kept and done once they have (the owner's iPhone simulator
+   check, 2026-12-13: the first tap right after a page appeared did nothing). The page's buttons are drawn before its
+   modules have attached what they do; a tap in that moment used to do nothing, or, on a button in a form, send the form
+   the browser's own way. Now the tap is held, and once the page's scripts have all run (DOMContentLoaded, which waits for
+   the module scripts) the same button is pressed again, if it's still on the page.
+
+   A plain script, loaded before the page's modules on every page, so it's listening before anything can be tapped.
+   Only buttons, only the last tap, only real taps (never one made by a script), and only before the page is ready;
+   links work on their own and are left alone. */
+(function () {
+  var ready = false;
+  var held = null;
+  document.addEventListener(
+    "click",
+    function (e) {
+      if (ready || !e.isTrusted) return;
+      var b = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!b || b.disabled) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      held = b;
+    },
+    true,
+  );
+  document.addEventListener("DOMContentLoaded", function () {
+    /* After every other DOMContentLoaded listener, so a page that attaches its buttons there is ready too. */
+    setTimeout(function () {
+      ready = true;
+      var b = held;
+      held = null;
+      if (b && b.isConnected && !b.disabled) b.click();
+    }, 0);
+  });
+})();
