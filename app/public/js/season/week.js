@@ -38,7 +38,7 @@ export function weekLabel(week, today) {
   if (week.start === addDays(now, -7)) return "Last week";
   const mon = (d) => part(d, { month: "short" });
   const d = (x) => Number(x.slice(8));
-  const yr = week.end.slice(0, 4) === today.slice(0, 4) ? "" : ` ${week.end.slice(0, 4)}`;
+  const yr = week.end.slice(0, 4) === today.slice(0, 4) && week.start.slice(0, 4) === week.end.slice(0, 4) ? "" : ` ${week.end.slice(0, 4)}`;
   return mon(week.start) === mon(week.end) ? `${d(week.start)}–${d(week.end)} ${mon(week.end)}${yr}` : `${d(week.start)} ${mon(week.start)} – ${d(week.end)} ${mon(week.end)}${yr}`;
 }
 
