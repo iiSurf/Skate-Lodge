@@ -12,7 +12,7 @@
    the menu's order, the rink list (the same for everyone), and the
    under-13 marker (young.v1), which must stay. Program music chosen in the music room (music/store.js) is removed too:
    it's the skater's own file, and their programs leave with them. So is each program's journal (journal/store.js), the
-   skater's own words. Sore spots and planned rest days (practice/aches.js, aches.v1) are on this phone only, and go too. */
+   skater's own words. Sore spots and planned rest days (practice/aches.js, aches.v1; a signed-in skater's are in the account too, 0038) go too. */
 export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.programs.refreshed.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1", "skatelodge.aches.v1"];
 /* One key per skill (skill.js): every key that starts with one of these. */
 export const PHONE_PREFIXES = ["skatelodge.drills.v1."];

@@ -13,7 +13,8 @@
      so neither a plan made elsewhere nor a count made at the rink with no signal takes away the other (the separate
      review, 2026-12-12).
    - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
-     All ice) and your skates (pairs, boots and sharpenings, 0029): one small record each, the later one wins whole, by
+     All ice), your skates (pairs, boots and sharpenings, 0029) and aches and rest (sore spots and planned rest days,
+     0038, health details only the skater reads): one small record each, the later one wins whole, by
      the times in stamps.js.
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
@@ -23,6 +24,7 @@ import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
 import { mergeRuns, sameRuns, cleanRuns } from "../music/clean.js";
+import { ACHES_KEY, cleanAches } from "../practice/aches.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
 export const PICKS_KEY = "skatelodge.picks.v1";
@@ -178,6 +180,16 @@ export function mergeSkates(mine, theirs) {
 export const skatesRow = (v) => ({ current_pair: v.current, pairs: v.pairs, boots: v.boots, sharpenings: v.sharpenings, boot_work: v.work, fit_notes: v.notes });
 export const skatesFromRow = (r) => cleanSkates({ schema: 1, current: r.current_pair, pairs: r.pairs, boots: r.boots, sharpenings: r.sharpenings, work: r.boot_work, notes: r.fit_notes });
 
+/* Aches and rest (0038): two copies with neither known to be the later one. Every rest day from both, and every note
+   from this phone plus each of the account's this phone doesn't have, so nothing is lost. */
+export function mergeAches(mine, theirs) {
+  const key = (a) => `${a.date}|${a.spot}|${a.side}`;
+  const here = new Set(mine.aches.map(key));
+  return cleanAches({ aches: [...mine.aches, ...theirs.aches.filter((a) => !here.has(key(a)))], rest: [...new Set([...mine.rest, ...theirs.rest])] });
+}
+export const achesRow = (v) => ({ aches: v.aches, rest: v.rest });
+export const achesFromRow = (r) => cleanAches({ aches: r.aches, rest: r.rest });
+
 /* ---------- reading and writing the phone ---------- */
 
 function readJSON(storage, key, fallback) {
@@ -235,6 +247,13 @@ function docs(storage, today) {
       (v) => put(storage, SKATES_KEY, v),
       (v) => Boolean(v.pairs.length || v.boots.length || v.sharpenings.length || v.work.length || v.notes.length),
       mergeSkates),
+    one("aches", "aches",
+      () => cleanAches(readJSON(storage, ACHES_KEY, null)),
+      achesRow,
+      achesFromRow,
+      (v) => put(storage, ACHES_KEY, v),
+      (v) => Boolean(v.aches.length || v.rest.length),
+      mergeAches),
   ];
 }
 

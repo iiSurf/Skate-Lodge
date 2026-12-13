@@ -1,4 +1,4 @@
-/* Aches and rest (practice/aches.js): fixed choices only, cleaned on every read, kept on this phone only. */
+/* Aches and rest (practice/aches.js): fixed choices only, cleaned on every read, saved to the account by the sync (records.js), a copy on this phone. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -63,9 +63,13 @@ test("the spreadsheet has every note and rest day by date", () => {
 test("sign out and clear removes it; the page says it stays on the phone and never builds markup from it", () => {
   assert.equal(ACHES_KEY, "skatelodge.aches.v1");
   assert.ok(PHONE_KEYS.includes(ACHES_KEY));
-  assert.match(src("practice.html"), /Kept on this phone\. It isn't sent anywhere, not even to your account\./);
+  assert.match(src("practice.html"), /Saved to your account when you're signed in, with a copy on this phone for when there's no signal\. Only you see it: never your coach, your friends or your club\./);
+  assert.ok(!/not even to your account|Kept on this phone\./.test(src("practice.html") + src("js/practice.js")), "no line still says it stays on the phone");
+  /* Every change is noted for the account and sent soon after (records.js, 0038). */
+  assert.match(src("js/practice.js"), /function saveAches[\s\S]*?stamp\("aches"\)[\s\S]*?syncSoon\(/);
+  assert.match(src("js/practice.js"), /aches-wipe[\s\S]*?saveAches\(cleanAches\(null\)\)/, "Delete empties the account's copy too");
   assert.match(src("practice.html"), /<legend>Anything sore\? \(optional\)<\/legend>/);
   const js = src("js/practice/aches.js") + src("js/practice.js");
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(js));
-  assert.ok(!/fetch\(|gameCall\([^)]*ache/i.test(src("js/practice/aches.js")), "nothing leaves the phone");
+  assert.ok(!/fetch\(|gameCall\([^)]*ache/i.test(src("js/practice/aches.js")), "the model itself sends nothing: the account sync does (records.js)");
 });

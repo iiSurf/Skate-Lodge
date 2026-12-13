@@ -485,3 +485,47 @@ test("boot work and notes on fit go to the account with your skates and come bac
   const only = { ...S.emptySkates(), notes: mine.notes };
   assert.equal(R.mergeSkates(only, S.emptySkates()).notes.length, 1);
 });
+
+/* Aches and rest (0038, the owner, 2026-12-12): saved to the account, back on a new phone, a removal reaches the other
+   phone, and two phones' first copies are put together. Only the record goes, nothing about the phone. */
+test("aches and rest go to the account, come back on a new phone, and a removal reaches the other phone", async () => {
+  const A = await import("../public/js/practice/aches.js");
+  const sb = account();
+  const a = new Store();
+  let mine = A.addAche(A.emptyAches(), { date: "2026-12-05", spot: "ankle", side: "left" });
+  mine = A.toggleRest(mine, "2026-12-07");
+  a.setItem(A.ACHES_KEY, JSON.stringify(mine));
+  stamp("aches", "2026-12-06T13:00:00.000Z", a);
+  await sync(sb, a, { firstTime: true });
+  const row = sb.tables.aches[0];
+  assert.deepEqual(Object.keys(row).filter((k) => k !== "user_id").sort(), ["aches", "rest", "updated_at"], "only the record");
+  assert.deepEqual(row.aches, mine.aches);
+
+  const b = new Store();
+  await sync(sb, b, { firstTime: true });
+  assert.deepEqual(A.cleanAches(JSON.parse(b.getItem(A.ACHES_KEY))), mine, "the same notes and rest days on the new phone");
+
+  /* Removed on the new phone (Delete, or ×): the later change wins whole, and the first phone empties too. */
+  b.setItem(A.ACHES_KEY, JSON.stringify(A.emptyAches()));
+  stamp("aches", new Date(Date.parse(sb.tables.aches[0].updated_at) + 1000).toISOString(), b);
+  await sync(sb, b);
+  assert.deepEqual(R.achesFromRow(sb.tables.aches[0]), A.emptyAches(), "the account's copy is emptied");
+  await sync(sb, a);
+  assert.deepEqual(A.cleanAches(JSON.parse(a.getItem(A.ACHES_KEY))), A.emptyAches(), "and the first phone's");
+
+  /* A phone that noted a spot before it knew the account, while the account has another: both are kept. */
+  sb.tables.aches[0] = { ...sb.tables.aches[0], aches: [{ date: "2026-12-04", spot: "hip", side: "right" }], rest: ["2026-12-08"], updated_at: new Date(Date.parse(sb.tables.aches[0].updated_at) + 1000).toISOString() };
+  const c = new Store();
+  c.setItem(A.ACHES_KEY, JSON.stringify(A.addAche(A.emptyAches(), { date: "2026-12-05", spot: "knee", side: "both" })));
+  await sync(sb, c, { firstTime: true });
+  const both = A.cleanAches(JSON.parse(c.getItem(A.ACHES_KEY)));
+  assert.deepEqual(both.aches.map((x) => x.spot), ["hip", "knee"]);
+  assert.deepEqual(both.rest, ["2026-12-08"]);
+  assert.deepEqual(R.achesFromRow(sb.tables.aches[0]).aches.length, 2, "and the account has both");
+});
+
+test("aches from the account are cleaned like the phone's, and sign-out clears the phone's copy", () => {
+  assert.deepEqual(R.achesFromRow({ aches: [{ date: "2026-12-05", spot: "elbow", side: "left" }, { date: "x", spot: "hip", side: "both" }], rest: "junk" }), { schema: 1, aches: [], rest: [] });
+  assert.ok(PHONE_KEYS.includes("skatelodge.aches.v1"));
+  assert.ok(PHONE_KEYS.includes(STAMPS_KEY));
+});

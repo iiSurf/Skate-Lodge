@@ -12,6 +12,7 @@ import { autoSync, syncSoon, forgetSession, forgetPlan, deleteRemoteAll, inAccou
 import { showKissAndCry } from "./game/kisscry.js";
 import { readSkates, withPair } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
+import { stamp } from "./account/stamps.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
@@ -638,13 +639,16 @@ function renderSkills() {
   }));
 }
 
-/* ---------- aches and rest: kept on this phone only (practice/aches.js) ---------- */
+/* ---------- aches and rest: saved to the account when signed in, a copy on this phone (practice/aches.js, 0038) ---------- */
 
 let aches = cleanAches(read(ACHES_KEY)), soreDay = null, soreSpot = null;
 function saveAches(next) {
   aches = next;
   try {
     localStorage.setItem(ACHES_KEY, JSON.stringify(aches));
+    /* Noted for the account (stamps.js), and sent a moment later; a removal goes the same way. */
+    stamp("aches");
+    syncSoon({ onChanged: reloadFromStore });
   } catch {
     $("aches-msg").textContent = "This browser isn't letting this be kept (a private window does this).";
   }
@@ -665,7 +669,7 @@ chips($("sore-side"), SIDES, (side) => {
   const a = { date: soreDay, spot: soreSpot, side };
   saveAches(addAche(aches, a));
   $("sore").hidden = true;
-  $("aches-msg").textContent = `Noted: ${acheWords(a)}. Kept on this phone.`;
+  $("aches-msg").textContent = `Noted: ${acheWords(a)}.`;
 });
 function askSore(day) {
   soreDay = day;
@@ -711,12 +715,9 @@ $("aches-csv").addEventListener("click", () => {
   $("aches-msg").textContent = "Downloaded.";
 });
 $("aches-wipe").addEventListener("click", () => {
-  if (!confirm("Delete every sore spot and rest day kept on this phone? This can't be undone.")) return;
-  try {
-    localStorage.removeItem(ACHES_KEY);
-  } catch {}
-  aches = cleanAches(null);
-  renderAches();
+  if (!confirm("Delete every sore spot and rest day, here and in your account? This can't be undone.")) return;
+  /* An empty record, noted as the latest change, so the account's copy is emptied at the next sync too. */
+  saveAches(cleanAches(null));
   $("aches-msg").textContent = "Deleted.";
 });
 renderAches();
@@ -810,10 +811,17 @@ function planChanged(full = true) {
 function reloadFromStore() {
   log = load();
   changed();
+  /* Aches and rest brought down by a sync (records.js). */
+  aches = cleanAches(read(ACHES_KEY));
+  renderAches();
 }
 autoSync({ onChanged: reloadFromStore });
 
 /* Practice open in another tab: what it saves or deletes shows here at once (bug hunt, 2026-12-04). */
 addEventListener("storage", (e) => {
   if ((e.key === KEY || e.key === null) && e.newValue !== known) reloadFromStore();
+  else if (e.key === ACHES_KEY) {
+    aches = cleanAches(read(ACHES_KEY));
+    renderAches();
+  }
 });

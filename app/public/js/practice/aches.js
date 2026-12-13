@@ -1,6 +1,8 @@
 /* Aches and rest (ROADMAP, decided): a sore spot noted after a session with two taps, a word when the same spot keeps
-   coming up, and rest days planned ahead. Kept on this phone only (localStorage), never sent anywhere, not even to the
-   account: these are health details. Fixed choices only, cleaned every time they are read. Pure, so it can be tested. */
+   coming up, and rest days planned ahead. Saved to the skater's account when signed in (0038, account/records.js; the
+   owner, 2026-12-12), with this phone's copy (localStorage) for when there is no signal. Health details: only the
+   skater reads them, never a coach, friend or club. Fixed choices only, cleaned every time they are read. Pure, so it
+   can be tested. */
 
 export const ACHES_KEY = "skatelodge.aches.v1";
 export const SPOTS = [["ankle", "Ankle"], ["foot", "Foot or heel"], ["shin", "Shin"], ["knee", "Knee"], ["hip", "Hip"], ["back", "Lower back"], ["other", "Somewhere else"]];
