@@ -261,6 +261,13 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) where exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.phone_settings'::regclass and conname = 'phone_settings_season_month')
       and to_regprocedure('public.my_season(date, date)') is not null
       and has_function_privilege('authenticated', 'public.my_season(date, date)', 'execute')
-      and not has_function_privilege('anon', 'public.my_season(date, date)', 'execute')$q$) = 1)
+      and not has_function_privilege('anon', 'public.my_season(date, date)', 'execute')$q$) = 1),
+  -- True whether the switch is on or off: it only has to exist. The owner turns it on when ready.
+  (44, 'The Kraken schedule: the page_reader switch and the rink''s four sources, read only by the job (0042)',
+    pg_temp.n('select count(*) from public.kill_switches where name = ''page_reader''') = 1
+    and pg_temp.n($q$select count(*) from public.schedule_sources where rink_id = 'kraken' and via in ('page', 'browser')
+      and approved and terms_checked is not null and url ~ '^https://www\.krakencommunityiceplex\.com/'$q$) = 4
+    and pg_temp.n($q$select count(*) where not has_table_privilege('anon', 'public.kill_switches', 'select')
+      and not has_column_privilege('anon', 'public.schedule_sources', 'url', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
