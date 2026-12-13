@@ -4985,3 +4985,19 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 - Still not verified: none of the new SQL has run (CI only, on push); the distance check has never seen a real phone's reading at a real rink (an iPhone indoors may report worse than 500 m and be refused); whether Supabase or PostgREST logs the arguments of a call (our code writes none of them; the platform's request logs were not checked); the 60-looks limit was set by reasoning, not from use; the review's fixes have not been reviewed again.
 
 **The second look at the fixes (2026-12-12):** the reviewer re-read the fix commits and found no new hole. Readiness row 37 now also checks that `map_limits` and `map_look_ok` are closed to skaters. One finding is only partly closed and needs the owner: every rink's coordinates are public, so a changed browser can send a rink's own location. What limits a faker is the caps (3 starts and 4 hours of "everyone" a day, reset at midnight Pacific, so about 8 hours across one midnight; 60 looks per 10 minutes, about 120 in a burst across a block's edge). Asked the owner whether to accept this risk under Decided.
+
+## 2026-12-12: The rink map, friends only for now (branch `rink-map`, not pushed, not merged)
+
+**Planned:** the owner decided "Friends only for now" (ROADMAP, Decided): turn off sharing with everyone until there is a stronger location check, keeping its code behind a switch.
+
+**What changed:**
+- `0036_rink_map.sql`: a second switch, `kill_switches` 'rink_map_everyone', off in the migration. While it is off, `start_presence` refuses "everyone" ("switched off for now"), `map_visible` shows nobody through "everyone" (only approved friends), and turning it off deletes every "I am here" shared with everyone (friends-only ones stay). `rink_map()` says whether "everyone" is offered.
+- The page: the check-in sheet shows "Everyone sharing" only when that switch is on and the skater is 18 or over (hidden, not greyed); the map shows no counts and no strangers' faces unless the switch is on. The code for "everyone" is unchanged behind it.
+- `privacy.html`: says friends only for now, and that the one reading at check-in is compared and dropped (and that today's counts are kept, with no rinks).
+- `ready.sql` row 37 also checks that 'rink_map_everyone' exists and is off.
+- `supabase/tests/map.sql`: with the switch off, an 18+ can't choose everyone and sees approved friends only (even with their own row and others' forced to "everyone"), strangers at a rink are hidden, and switching off deletes the "everyone" rows; the existing "everyone" tests switch it on first; the file leaves it off.
+- The demo opens on friends; `?mode=everyone` still draws the switched-off view and says so on the page.
+
+**Verified:** `npm test` (654 tests: 645 pass, 0 fail, 9 skipped), `npm run sw`, the demo drawn at 390x844 in both views.
+
+**Not verified:** the SQL has not run (CI only, on push); nothing applied to any Supabase project; not used signed in.
