@@ -267,7 +267,12 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n('select count(*) from public.kill_switches where name = ''page_reader''') = 1
     and pg_temp.n($q$select count(*) from public.schedule_sources where rink_id = 'kraken' and via in ('page', 'browser')
       and approved and terms_checked is not null and url ~ '^https://www\.krakencommunityiceplex\.com/'$q$) = 4
-    and pg_temp.n($q$select count(*) where not has_table_privilege('anon', 'public.kill_switches', 'select')
-      and not has_column_privilege('anon', 'public.schedule_sources', 'url', 'select')$q$) = 1)
+    and pg_temp.n($q$select count(*) where not has_table_privilege('anon', 'public.kill_switches', 'select, insert, update, delete')
+      and not has_table_privilege('authenticated', 'public.kill_switches', 'select, insert, update, delete')
+      and not has_column_privilege('anon', 'public.schedule_sources', 'url', 'select')
+      and not has_column_privilege('authenticated', 'public.schedule_sources', 'url', 'select')
+      and not has_table_privilege('service_role', 'public.kill_switches', 'update')
+      and to_regclass('public.source_checks') is not null
+      and has_column_privilege('service_role', 'public.source_checks', 'covered_to', 'update')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
