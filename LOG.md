@@ -4929,3 +4929,23 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **The owner approved `design/rink-map-final.html`** ("Approve it", 2026-12-12). Recorded under Decided in ROADMAP. Not yet checked: contrast on the new ice backgrounds (to re-check before building). One mismatch is left for the owner: the drawing starts check-in on "Just me", but the decided rule starts it on approved friends with one tap for "just me this time". Building still needs the map's own security review before anyone but the owner sees it.
 
 **The owner, on the check-in default:** "Approved friends". Check-in starts on approved friends with one tap for "just me this time", as decided on 2026-11-16. The drawing shows "Just me" first; the build follows the decision.
+
+## 2026-12-12: Plan for building the rink map (branch `rink-map`)
+
+**What:** the approved drawing (`design/rink-map-final.html`, style D in Night ice) on top of the rules in `SECURITY.md` section 1, behind a switch that is off on the real project until the separate review is done and the owner says so (BUILD.md, phase 6: "the rink map on the testing project").
+
+**The parts:**
+- Sharing rinks with a friend: a second yes after being friends, asked and approved both ways, ended by either skater at any moment without the other being told. Only rinks, never anything else.
+- "I am here": started only right after a real check-in at that rink (the existing check-in, which asks for location once and keeps no coordinates). It says who sees it: approved friends (the default, with one tap for "just me this time"), or everyone sharing (18 and over only, never remembered). It ends by itself (when the session ends or after 3 hours at most), or with End now. One row per skater, deleted when it ends: there is no list of visits to keep or leak.
+- The map: rinks only when you are not sharing. While sharing, approved friends who are there; and, for an 18-and-over skater sharing with everyone, the counts, faces and statuses of the others sharing with everyone at every rink. Blocked skaters never appear to each other. Statuses are choices from a menu.
+- Tap a rink: avatars and usernames only, each with Block and Report. The plain big-type list for use at the rink.
+
+**What could a stranger do with this?**
+- Follow someone to a rink. Answered by: nothing without an account; "everyone" only for 18 and over and only seen by others who are sharing at that moment; rink only, never finer; ends by itself; no past visits; block hides you both ways at once; report on every avatar.
+- Fake being at a rink to watch who is there. Answered by: "I am here" needs a check-in that passed the location check, the check-in limits (3 rinks in 4 hours, no impossible travel) still apply, and the server, not the page, decides what each skater sees.
+- Learn a routine over time by checking often. Answered by: nothing is kept after it ends, and nothing lists when someone was there; the map shows only right now.
+- Reach a skater of 13 to 17. Answered by: they can't choose "everyone", don't see those who do, and only share person by person with approved friends.
+- Be told that someone ended sharing or blocked them: never told.
+- Read the map's data directly: tables closed to the API; only functions that check the caller, with two-step sign-in and a ready account.
+
+**Review:** a separate security review before it is called done, and before anyone but the owner sees it.
