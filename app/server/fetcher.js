@@ -6,6 +6,7 @@
    - At most three redirects, each one checked again the same way.
    - A time limit for the whole fetch, a size limit counted as the bytes arrive, and only the content types asked for.
    - No cookies, no sign-in, and a plain client name.
+   - onlyHosts (optional): exact host names the first address and every redirect must stay on (the page reader).
 
    The network part (transport) is passed in so the tests can check the rules without the internet. */
 
@@ -59,6 +60,8 @@ export async function safeFetch(rawUrl, opts = {}) {
     let url = checkUrl(rawUrl);
     const origin = url.origin;
     for (let hop = 0; ; hop++) {
+      /* The page reader passes the one host it may visit: the first address and every redirect must stay on it. */
+      if (o.onlyHosts && !o.onlyHosts.includes(url.hostname.toLowerCase())) throw new Error("That address is not on the list of sites that may be read.");
       /* The extra headers (the Google key) go only to the address first asked for: a redirect to another scheme, host or port
          gets none, so a redirect can never carry the key somewhere else (second look, 2026-12-05). */
       const extra = url.origin === origin ? o.headers || {} : {};
