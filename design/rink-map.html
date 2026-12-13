@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rink map: a full drawing</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9edf2; color: #1a2b4a; font: 16px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .intro { max-width: 1200px; margin: 0 auto; padding: 26px 22px 4px; }
+  .intro h1 { margin: 0 0 6px; font-size: 26px; }
+  .intro p { margin: 0 0 6px; color: #3b4d66; font-size: 15px; max-width: 100ch; }
+  section { max-width: 1200px; margin: 0 auto; padding: 18px 22px 10px; }
+  section h2 { margin: 0 0 12px; font-size: 20px; }
+  .row { display: grid; grid-template-columns: repeat(3, 360px); gap: 30px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 10px; font-size: 13.5px; color: #3b4d66; line-height: 1.4; }
+  figcaption b { display: block; font-size: 16px; color: #1a2b4a; }
+
+  /* The phone, in the Rink lines colours (the map is drawn inside the boards). */
+  .phone { --navy: #1a2b4a; --mute: #4c5d77; --card: #fff; --chip: #e6eef6; --line: #cfdbe6; --soft: #e1e9f1;
+           --blue: #2457ad; --blueSoft: #dde9fb; --red: #d4372c; --redSoft: #fbe3e0; --glow: #ffd98a;
+           width: 360px; height: 760px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative;
+           display: flex; flex-direction: column; background: #f4f8fb; color: var(--navy); box-shadow: 0 18px 40px rgba(20,36,61,.18); }
+  .status { height: 34px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 800; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 2px 16px 8px; flex: none; }
+  .top h3 { margin: 0; font-size: 26px; letter-spacing: -.02em; flex: 1; line-height: 1.1; }
+  .top h3 small { display: block; font-size: 13px; color: var(--mute); font-weight: 700; letter-spacing: 0; }
+  .btn-s { padding: 8px 12px; border-radius: 99px; background: var(--chip); font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .btn-s.red { background: var(--redSoft); color: #a3241c; }
+  .board { padding: 0 10px; flex: none; }
+  .board svg { display: block; width: 100%; height: auto; }
+  .bar { margin: auto 12px 12px; background: rgba(255,255,255,.94); border-radius: 28px; padding: 8px 6px; display: flex;
+         box-shadow: 0 8px 24px rgba(26,43,74,.14); border: 1px solid var(--soft); flex: none; }
+  .bar a { flex: 1; display: grid; justify-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #6b7c95; }
+  .bar a i { width: 22px; height: 22px; border-radius: 7px; border: 2.5px solid currentColor; display: block; }
+  .bar a.on { color: var(--navy); } .bar a.on i { background: var(--blueSoft); }
+
+  .card { background: var(--card); border-radius: 22px; padding: 14px 16px; border: 2px solid var(--soft); box-shadow: 0 4px 12px rgba(26,43,74,.07); }
+  .eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .big { display: flex; align-items: center; justify-content: center; background: var(--blue); color: #fff; font-weight: 800; font-size: 16px; border-radius: 18px; padding: 13px; }
+  .ghost { display: flex; align-items: center; justify-content: center; background: var(--chip); color: var(--navy); font-weight: 800; font-size: 15px; border-radius: 18px; padding: 12px; }
+  .ghost.red { background: var(--redSoft); color: #a3241c; }
+  .muted { color: var(--mute); font-size: 13.5px; }
+
+  /* The "you're sharing" strip across the top of the map. */
+  .live { margin: 0 12px 8px; display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--soft); border-left: 6px solid var(--red);
+          border-radius: 16px; padding: 8px 10px 8px 12px; flex: none; }
+  .live .t { flex: 1; white-space: nowrap; font-size: 13px; line-height: 1.3; } .live .t b { display: block; font-size: 14.5px; }
+  .calm { margin: 10px 12px 0; flex: none; }
+
+  /* Sheets slide up over a dimmed map (drawn still: no animation). */
+  .scrim { position: absolute; inset: 0; background: rgba(26,43,74,.45); z-index: 2; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: #fff; border-radius: 26px 26px 0 0; padding: 10px 16px 18px; display: grid; gap: 10px; }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 2px; }
+  .sheet h4 { margin: 0; font-size: 20px; line-height: 1.2; } .sheet h4 small { display: block; font-size: 13px; color: var(--mute); font-weight: 700; }
+  .opt { display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; align-items: start; border: 2px solid var(--soft); border-radius: 16px; padding: 10px 12px; }
+  .opt .r { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--line); margin-top: 1px; grid-row: span 2; }
+  .opt.on { border-color: var(--blue); background: #f2f7ff; } .opt.on .r { border: 6px solid var(--blue); }
+  .opt b { font-size: 15px; } .opt span { font-size: 12.5px; color: var(--mute); line-height: 1.3; }
+  .who { display: flex; gap: 4px; align-items: center; margin-top: 4px; font-size: 12.5px; color: var(--mute); font-weight: 700; }
+  .facts { display: grid; gap: 6px; font-size: 12.5px; color: var(--mute); line-height: 1.3; }
+  .facts div { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
+  .facts i { font-style: normal; font-weight: 800; color: var(--blue); text-align: center; }
+  .note18 { background: var(--chip); border-radius: 14px; padding: 9px 12px; font-size: 12.5px; line-height: 1.35; }
+
+  .av { display: inline-block; vertical-align: middle; }
+  .people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+  .person { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 800; text-align: center; }
+  .person.sel svg { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 50%; }
+  .pop { position: absolute; left: 14px; right: 14px; bottom: 16px; z-index: 5; background: #fff; border-radius: 24px; padding: 16px; box-shadow: 0 16px 40px rgba(26,43,74,.35); display: grid; gap: 10px; border: 2px solid var(--soft); }
+  .pop .who2 { display: flex; align-items: center; gap: 12px; } .pop .who2 b { font-size: 19px; display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* The plain version, for the screens used at the rink (draft 1). */
+  .plain { background: #fff; }
+  .plain .board svg { border-radius: 18px; }
+  .prow { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 11px 14px; border-top: 1px solid var(--soft); }
+  .prow:first-child { border-top: 0; }
+  .prow .n { width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+  .prow .n.z { background: #9fb3c8; }
+  .prow b { font-size: 17px; display: block; line-height: 1.2; } .prow small { color: var(--mute); font-size: 13px; font-weight: 700; }
+  .list { background: #fff; border: 2px solid var(--soft); border-radius: 20px; overflow: hidden; margin: 0 12px; }
+
+  .frow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--soft); }
+  .frow:first-child { border-top: 0; }
+  .frow .g { flex: 1; } .frow .g b { display: block; font-size: 15px; } .frow .g small { color: var(--mute); font-size: 12.5px; font-weight: 700; }
+  .stack { padding: 0 12px; display: grid; gap: 10px; flex: none; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>The rink map: a full drawing</h1>
+  <p>A mix of quick drafts 1, 2 and 4: the village's little lodges, each with its pond, sit inside the rink boards (the blue lines, red centre line and centre circle of Rink lines), joined by a snowy path. The plain map of draft 1 is the clean version for the screens used at the rink. Every rink, username and number here is made up.</p>
+  <p>The rules drawn: sharing is off until you check in, and chosen each time. It only ever says "I am here" at a rink, and ends by itself. Only skaters sharing with everyone see the others who do, and that is 18 and over only. Approved sharing goes both ways. Nobody's past visits are listed. Every avatar opens with Block and Report. Nothing here moves, so there is nothing to turn off for Reduce Motion.</p>
+</div>
+
+<section id="part1">
+  <h2>Checking in</h2>
+  <div class="row">
+    <figure><div class="phone" data-screen="off"></div>
+      <figcaption><b>1. The map, sharing off (the default)</b>Rinks and their names only: no counts, no avatars. A calm card says why and how to see who's here. "Nobody can see you" sits under the title. Rinks not on the drawing are in the list.</figcaption></figure>
+    <figure><div class="phone" data-screen="sheet"></div>
+      <figcaption><b>2. Check in (18 and over)</b>"I am here" at one rink, chosen each time. Your approved friends are the starting choice, with one tap for just you. Everyone is never already ticked. It says when it ends, and that no list of visits is kept.</figcaption></figure>
+    <figure><div class="phone" data-screen="teen"></div>
+      <figcaption><b>3. Check in (13 to 17)</b>The same sheet with two choices. "Everyone sharing" is not offered at all, not greyed out; a plain line says it starts at 18, and that skaters who use it aren't shown to you either.</figcaption></figure>
+  </div>
+</section>
+
+<section id="part2">
+  <h2>While you're sharing</h2>
+  <div class="row">
+    <figure><div class="phone" data-screen="on"></div>
+      <figcaption><b>4. The map while sharing with everyone</b>A count on each lodge, your own avatar at your rink, approved friends beside theirs. The strip on top says who sees you, when it ends, and has End now.</figcaption></figure>
+    <figure><div class="phone" data-screen="here"></div>
+      <figcaption><b>5. Tap a rink: who's here now</b>Avatars and usernames, never more: no times, no status of how long, no past visits. Tapping one opens its card with Block and Report.</figcaption></figure>
+    <figure><div class="phone plain" data-screen="plain"></div>
+      <figcaption><b>6. The plain version, for the rink</b>Draft 1: a flat map with a dot and count per rink, and a big list below. No village, no doodles, large type, the End button always in reach.</figcaption></figure>
+  </div>
+</section>
+
+<section id="part3">
+  <h2>Ending it, and sharing person by person</h2>
+  <div class="row">
+    <figure><div class="phone" data-screen="end"></div>
+      <figcaption><b>7. End sharing early</b>One tap from the strip. Your passport stamp stays yours. Nobody is told you stopped; you simply leave the map. It would also end by itself at 8:45 pm, or when you save the session.</figcaption></figure>
+    <figure><div class="phone" data-screen="friends"></div>
+      <figcaption><b>8. Share rinks with a friend</b>A second yes on top of being friends, asked and approved both ways. Each row can be ended at any moment, and the other person isn't told. Friends you don't share with show online or away only.</figcaption></figure>
+    <figure><div class="phone" data-screen="teenmap"></div>
+      <figcaption><b>9. The map for a skater of 13 to 17</b>Sharing with friends only: no counts of everyone sharing, just the approved friends at their rinks, and your own avatar.</figcaption></figure>
+  </div>
+</section>
+
+<script>
+/* Drawing helpers. Everything is drawn still. */
+const RINKS = [
+  { id: "cedar", name: "Cedar Hollow", x: 82, y: 92, roof: "#d4372c" },
+  { id: "ridge", name: "Ridgeback Ice", x: 244, y: 100, roof: "#2457ad" },
+  { id: "harbor", name: "Harbor Point", x: 246, y: 226, roof: "#d4372c" },
+  { id: "fern", name: "Fern Lake", x: 76, y: 282, roof: "#2457ad" },
+  { id: "tide", name: "Tidewater", x: 232, y: 340, roof: "#d4372c" },
+];
+const COLORS = { pine_spin: ["#b49cff", "#4a3590"], frost_loop: ["#5ee0c1", "#14594b"], glide_otter: ["#ffb86b", "#7a4210"],
+  lutz_lane: ["#ff8fa3", "#7a1f33"], mitten_axel: ["#8fd0ff", "#18507a"], snowbird_k: ["#c7e86b", "#45600d"],
+  quiet_edge: ["#ffd98a", "#7a5600"], toe_loop_tam: ["#a6c8ff", "#233f7a"], nova_spiral: ["#f7b2e6", "#6a1f58"] };
+
+function av(name, size, ring) {
+  const [bg, ink] = COLORS[name] || ["#cfdbe6", "#1a2b4a"];
+  const s = size || 28;
+  return `<svg class="av" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="19" fill="${bg}" stroke="${ring || '#fff'}" stroke-width="${ring ? 3 : 2}"/>
+    <clipPath id="c${name}${s}"><circle cx="20" cy="20" r="17.5"/></clipPath>
+    <g clip-path="url(#c${name}${s})"><circle cx="20" cy="16" r="7" fill="${ink}"/><path d="M6 40 C6 27 34 27 34 40Z" fill="${ink}"/></g></svg>`;
+}
+function svgAv(name, x, y, r, ring) {
+  const [bg, ink] = COLORS[name];
+  return `<g transform="translate(${x - r} ${y - r}) scale(${r / 20})">
+    <circle cx="20" cy="20" r="19" fill="${bg}" stroke="${ring || '#fff'}" stroke-width="${ring ? 4 : 3}"/>
+    <circle cx="20" cy="16" r="6.5" fill="${ink}"/><path d="M8.5 33 C9 25 31 25 31.5 33 A17 17 0 0 1 8.5 33Z" fill="${ink}"/></g>`;
+}
+
+function lodge(r) {
+  const t = `translate(${r.x - 27} ${r.y - 30})`;
+  return `<g transform="${t}">
+    <ellipse cx="27" cy="40" rx="27" ry="7.5" fill="#eaf4fc" stroke="#2f6fd0" stroke-width="1.6"/>
+    <path d="M14 41 q8 -3 16 -1" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <rect x="10" y="14" width="34" height="20" rx="2" fill="#fff" stroke="#d6e0ea"/>
+    <path d="M5 16 L27 0 L49 16Z" fill="${r.roof}"/>
+    <path d="M12 11 L27 0 L42 11 L35 10 L27 5 L19 10Z" fill="#fff"/>
+    <rect x="15" y="19" width="8" height="7" rx="1.2" fill="#ffd98a"/>
+    <rect x="30" y="21" width="7" height="13" rx="1.2" fill="${r.roof}"/></g>`;
+}
+function label(r, dim) {
+  const w = r.name.length * 6.4 + 16;
+  return `<g transform="translate(${r.x} ${r.y + 26})"><rect x="${-w / 2}" y="-10" width="${w}" height="19" rx="9.5" fill="#fff" stroke="#e1e9f1"/>
+    <text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${dim ? '#4c5d77' : '#1a2b4a'}">${r.name}</text></g>`;
+}
+function badge(r, n) {
+  const z = n === 0;
+  return `<g transform="translate(${r.x + 26} ${r.y - 30})"><circle r="12.5" fill="${z ? '#9fb3c8' : '#2457ad'}" stroke="#fff" stroke-width="2.5"/>
+    <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${n}</text></g>`;
+}
+
+/* The region inside the boards: the Sound is a made-up channel down the middle. */
+function rinkMap(o) {
+  o = o || {};
+  let s = `<svg viewBox="0 0 320 400" role="img" aria-label="Map of rinks">
+    <defs><clipPath id="boards${o.k}"><rect x="5" y="5" width="310" height="390" rx="84"/></clipPath></defs>
+    <g clip-path="url(#boards${o.k})">
+      <rect width="320" height="400" fill="#fbfdff"/>
+      <path d="M0 150 C50 135 90 160 140 150 V400 H0Z M320 180 C280 170 240 190 196 176 V400 H320Z" fill="#eef4fa"/>
+      <path d="M146 0 C134 60 168 96 148 146 C128 196 124 214 142 258 C160 302 150 340 120 372 C108 386 110 400 110 400 H176 C178 372 202 336 192 296 C182 252 176 212 192 162 C206 116 190 58 204 0Z" fill="#d9ebfa"/>
+      <path d="M146 0 C134 60 168 96 148 146 C128 196 124 214 142 258 C160 302 150 340 120 372 C108 386 110 400 110 400" stroke="#b8d6f1" stroke-width="2" fill="none"/>
+      <path d="M204 0 C190 58 206 116 192 162 C176 212 182 252 192 296 C202 336 178 372 176 400" stroke="#b8d6f1" stroke-width="2" fill="none"/>
+      <line x1="0" y1="140" x2="320" y2="140" stroke="#2a63c0" stroke-width="5" opacity=".28"/>
+      <line x1="0" y1="262" x2="320" y2="262" stroke="#2a63c0" stroke-width="5" opacity=".28"/>
+      <line x1="0" y1="201" x2="320" y2="201" stroke="#d4372c" stroke-width="5" opacity=".3"/>
+      <circle cx="166" cy="201" r="34" fill="none" stroke="#2a63c0" stroke-width="3" opacity=".3"/>
+      <circle cx="166" cy="201" r="3.5" fill="#2a63c0" opacity=".35"/>
+      <g fill="#d4372c" opacity=".25"><circle cx="70" cy="190" r="4"/><circle cx="262" cy="212" r="4"/></g>
+      <path d="M82 104 C78 170 70 220 76 268 M82 104 C120 112 136 200 158 206 C190 212 210 214 246 230 M244 114 C250 150 250 190 246 214 M246 240 C244 280 236 300 232 326"
+            stroke="#c9d8e4" stroke-width="4" fill="none" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <g fill="#8fb3d6"><path d="M24 54 l8-20 8 20z"/><path d="M36 58 l6-15 6 15z"/><path d="M276 50 l8-20 8 20z"/><path d="M290 160 l7-17 7 17z"/><path d="M30 218 l7-17 7 17z"/><path d="M276 296 l7-18 7 18z"/><path d="M40 350 l8-20 8 20z"/></g>
+      <g fill="#2f5d8a"><path d="M116 70 l7-18 7 18z"/><path d="M286 252 l6-15 6 15z"/><path d="M110 300 l7-17 7 17z"/></g>
+      <g fill="#fff" opacity=".9"><circle cx="60" cy="140" r="1.6"/><circle cx="270" cy="150" r="1.4"/><circle cx="120" cy="320" r="1.5"/><circle cx="210" cy="48" r="1.3"/></g>`;
+  if (o.bridge !== false) s += `<path d="M150 204 h46" stroke="#a88a6a" stroke-width="5"/><path d="M150 204 h46" stroke="#e8d7c0" stroke-width="2" stroke-dasharray="3 3"/>`;
+  for (const r of RINKS) s += lodge(r);
+  for (const r of RINKS) s += label(r, o.dim);
+  if (o.counts) for (const r of RINKS) if (o.counts[r.id] !== undefined) s += badge(r, o.counts[r.id]);
+  if (o.people) for (const p of o.people) {
+    const r = RINKS.find(q => q.id === p.rink);
+    s += svgAv(p.name, r.x - 34 - (p.i || 0) * 16, r.y - 8, 12, p.me ? "#d4372c" : null);
+    if (p.me) s += `<g transform="translate(${r.x - 34 - (p.i || 0) * 16} ${r.y - 27})"><rect x="-14" y="-8" width="28" height="14" rx="7" fill="#d4372c"/><text y="3" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">You</text></g>`;
+  }
+  if (o.selected) {
+    const r = RINKS.find(q => q.id === o.selected);
+    s += `<circle cx="${r.x}" cy="${r.y}" r="40" fill="none" stroke="#2457ad" stroke-width="3" stroke-dasharray="6 5"/>`;
+  }
+  s += `</g><rect x="5" y="5" width="310" height="390" rx="84" fill="none" stroke="#c9d8e4" stroke-width="6"/>
+    <rect x="9" y="9" width="302" height="382" rx="80" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
+  return s;
+}
+
+/* Draft 1: the plain flat map. */
+function plainMap(counts) {
+  let s = `<svg viewBox="0 0 320 232" role="img" aria-label="Plain map of rinks"><rect width="320" height="232" fill="#eef3f8"/>
+    <path d="M146 0 C134 40 160 60 150 90 C138 120 136 140 148 170 C156 190 150 200 146 210 V232 H186 V210 C188 196 196 186 192 166 C186 136 184 116 196 86 C206 56 194 30 204 0Z" fill="#cfe3f5"/>`;
+  const P = { cedar: [72, 34], ridge: [252, 30], harbor: [254, 106], fern: [70, 128], tide: [246, 180] };
+  for (const r of RINKS) {
+    const [x, y] = P[r.id], n = counts[r.id];
+    s += `<circle cx="${x}" cy="${y}" r="15" fill="${n ? '#2457ad' : '#9fb3c8'}"/><text x="${x}" y="${y + 5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${n}</text>`;
+    s += `<text x="${x}" y="${y + 33}" text-anchor="middle" font-size="13" font-weight="800" fill="#1a2b4a">${r.name}</text>`;
+    if (r.id === "harbor") s += `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#d4372c" stroke-width="3"/>`;
+  }
+  return s + `</svg>`;
+}
+
+const STATUS = `<div class="status"><span>6:12</span><span>●●● ▮</span></div>`;
+const BAR = `<nav class="bar"><a><i></i>Home</a><a><i></i>Ice</a><a><i></i>Practice</a><a><i></i>Jump Lab</a><a class="on"><i></i>All</a></nav>`;
+const TOP = (sub, right) => `<div class="top"><h3><small>${sub}</small>Rink map</h3>${right || ''}</div>`;
+const LIVE = (who) => `<div class="live">${av("quiet_edge", 30, "#d4372c")}<div class="t"><b>Here · Harbor Point</b>${who} · until 8:45 pm</div><span class="btn-s red">End now</span></div>`;
+const COUNTS = { cedar: 3, ridge: 1, harbor: 5, fern: 0, tide: 2 };
+
+const SCREENS = {
+  off: () => STATUS + TOP("Nobody can see you", `<span class="btn-s">List</span>`) +
+    `<div class="board">${rinkMap({ k: "a", dim: true })}</div>
+     <div class="card calm"><b style="font-size:17px">Check in to see who's here</b>
+       <div class="muted" style="margin:3px 0 10px">You're not sharing, so the map shows rinks only. When you check in, you see the others who are sharing too.</div>
+       <div class="big">Check in at a rink</div></div>` + BAR,
+
+  sheet: () => STATUS + TOP("Nobody can see you") + `<div class="board">${rinkMap({ k: "b", dim: true })}</div>` + BAR +
+    `<div class="scrim"></div><div class="sheet"><div class="grab"></div>
+      <h4><small>Check in</small>I am here at Harbor Point</h4>
+      <div class="eyebrow">Who sees it, this time</div>
+      <div class="opt"><i class="r"></i><b>Just me</b><span>Stamp my passport. Nobody sees I'm here.</span></div>
+      <div class="opt on"><i class="r"></i><b>Friends I share rinks with</b><span><span class="who">${av("pine_spin", 20)}${av("frost_loop", 20)} pine_spin and frost_loop</span></span></div>
+      <div class="opt"><i class="r"></i><b>Everyone sharing</b><span>Skaters 18 and over who are checked in too. Never stays on: choose it each time.</span></div>
+      <div class="facts">
+        <div><i>⏱</i>Ends by itself at 8:45 pm, when your session ends, or when you save it.</div>
+        <div><i>⌖</i>Your phone checks once, now, that you're at this rink. We keep the yes, never where you are.</div>
+        <div><i>✕</i>No list of your visits is kept for anyone to see.</div></div>
+      <div class="big">Check in</div></div>`,
+
+  teen: () => STATUS + TOP("Nobody can see you") + `<div class="board">${rinkMap({ k: "c", dim: true })}</div>` + BAR +
+    `<div class="scrim"></div><div class="sheet"><div class="grab"></div>
+      <h4><small>Check in</small>I am here at Fern Lake</h4>
+      <div class="eyebrow">Who sees it, this time</div>
+      <div class="opt"><i class="r"></i><b>Just me</b><span>Stamp my passport. Nobody sees I'm here.</span></div>
+      <div class="opt on"><i class="r"></i><b>Friends I share rinks with</b><span><span class="who">${av("toe_loop_tam", 20)}${av("nova_spiral", 20)} toe_loop_tam and nova_spiral</span></span></div>
+      <div class="note18">Sharing with everyone starts at 18. Skaters who share with everyone aren't shown to you, and you aren't shown to them.</div>
+      <div class="facts">
+        <div><i>⏱</i>Ends by itself at 7:30 pm, when your session ends, or when you save it.</div>
+        <div><i>⌖</i>Your phone checks once, now, that you're at this rink. We keep the yes, never where you are.</div>
+        <div><i>✕</i>No list of your visits is kept for anyone to see.</div></div>
+      <div class="big">Check in</div></div>`,
+
+  on: () => STATUS + TOP("11 skaters sharing now", `<span class="btn-s">List</span>`) + LIVE("Everyone") +
+    `<div class="board">${rinkMap({ k: "d", counts: COUNTS, people: [{ rink: "harbor", name: "quiet_edge", me: true }, { rink: "cedar", name: "pine_spin" }] })}</div>
+     <div class="muted" style="padding:6px 18px 0; flex:none">Tap a lodge to see who's there. Counts are skaters sharing with everyone, 18 and over.</div>` + BAR,
+
+  here: () => STATUS + TOP("11 skaters sharing now") + LIVE("Everyone") +
+    `<div class="board">${rinkMap({ k: "e", counts: COUNTS, selected: "cedar", people: [{ rink: "harbor", name: "quiet_edge", me: true }] })}</div>` + BAR +
+    `<div class="scrim"></div><div class="sheet" style="padding-bottom:300px"><div class="grab"></div>
+      <h4><small>Here now</small>Cedar Hollow · 3 sharing</h4>
+      <div class="people">
+        <div class="person">${av("pine_spin", 52)}pine_spin</div>
+        <div class="person sel">${av("lutz_lane", 52)}lutz_lane</div>
+        <div class="person">${av("mitten_axel", 52)}mitten_axel</div></div></div>
+     <div class="pop"><div class="who2">${av("lutz_lane", 56)}<div><b>lutz_lane</b><span class="muted">Here now at Cedar Hollow</span></div></div>
+       <div class="ghost">Ask to be friends</div>
+       <div class="two"><div class="ghost">Block</div><div class="ghost red">Report</div></div>
+       <div class="muted" style="font-size:12px">Block hides you from each other everywhere, and they aren't told.</div></div>`,
+
+  plain: () => STATUS + `<div class="top"><h3><small>Sharing · ends 8:45 pm</small>Rinks now</h3><span class="btn-s red">End now</span></div>` +
+    `<div class="board" style="margin-bottom:10px">${plainMap(COUNTS)}</div>
+     <div class="list">
+       <div class="prow"><span class="n">5</span><div><b>Harbor Point</b><small>You're here</small></div><span class="btn-s">See</span></div>
+       <div class="prow"><span class="n">3</span><div><b>Cedar Hollow</b><small>pine_spin is here</small></div><span class="btn-s">See</span></div>
+       <div class="prow"><span class="n">2</span><div><b>Tidewater</b><small>Sharing now</small></div><span class="btn-s">See</span></div>
+       <div class="prow"><span class="n">1</span><div><b>Ridgeback Ice</b><small>Sharing now</small></div><span class="btn-s">See</span></div>
+       <div class="prow"><span class="n z">0</span><div><b>Fern Lake</b><small>Nobody sharing</small></div></div></div>` + BAR,
+
+  end: () => STATUS + TOP("11 skaters sharing now") + LIVE("Everyone") +
+    `<div class="board">${rinkMap({ k: "f", counts: COUNTS, people: [{ rink: "harbor", name: "quiet_edge", me: true }] })}</div>` + BAR +
+    `<div class="scrim"></div><div class="sheet"><div class="grab"></div>
+      <h4><small>Harbor Point</small>Stop sharing now?</h4>
+      <div class="facts" style="font-size:14px">
+        <div><i>✓</i>Your passport stamp for today stays yours.</div>
+        <div><i>✓</i>You leave the map at once. Nobody is told.</div>
+        <div><i>✓</i>You stop seeing the others who share, until you check in again.</div></div>
+      <div class="big" style="background:#d4372c">Stop sharing</div>
+      <div class="ghost">Keep sharing until 8:45 pm</div></div>`,
+
+  friends: () => STATUS + `<div class="top"><h3><small>Friends</small>Sharing rinks</h3></div>
+    <div class="stack">
+      <div class="card"><div class="eyebrow">Asked you</div>
+        <div class="frow">${av("snowbird_k", 40)}<div class="g"><b>snowbird_k</b><small>wants to share rink visits, both ways</small></div></div>
+        <div class="two"><div class="big" style="padding:10px;font-size:15px">Yes, both ways</div><div class="ghost">Not now</div></div>
+        <div class="muted" style="font-size:12px;margin-top:8px">You'd each see when the other is at a rink. Only rinks, never anywhere else.</div></div>
+      <div class="card" style="padding-top:8px"><div class="eyebrow" style="margin:6px 0 2px">You share rinks with</div>
+        <div class="frow">${av("pine_spin", 36)}<div class="g"><b>pine_spin</b><small>both ways</small></div><span class="btn-s">End</span></div>
+        <div class="frow">${av("frost_loop", 36)}<div class="g"><b>frost_loop</b><small>both ways</small></div><span class="btn-s">End</span></div>
+        <div class="muted" style="font-size:12px">Ending is at once, and they aren't told.</div></div>
+      <div class="card" style="padding-top:8px"><div class="eyebrow" style="margin:6px 0 2px">Other friends</div>
+        <div class="frow">${av("lutz_lane", 36)}<div class="g"><b>lutz_lane</b><small>Online</small></div><span class="btn-s">Ask to share</span></div>
+</div>
+    </div>` + BAR,
+
+  teenmap: () => STATUS + TOP("2 friends can see you") +
+    `<div class="live">${av("quiet_edge", 30, "#d4372c")}<div class="t"><b>Here · Fern Lake</b>2 friends · until 7:30 pm</div><span class="btn-s red">End now</span></div>
+     <div class="board">${rinkMap({ k: "g", people: [{ rink: "fern", name: "quiet_edge", me: true }, { rink: "harbor", name: "toe_loop_tam" }] })}</div>
+     <div class="muted" style="padding:6px 18px 0; flex:none">You see the friends you share rinks with. toe_loop_tam is at Harbor Point.</div>` + BAR,
+};
+document.querySelectorAll("[data-screen]").forEach(el => { el.innerHTML = SCREENS[el.dataset.screen](); });
+
+/* For the pictures: #p1 shows the first two rows, #p2 the last. */
+const part = location.hash.slice(1);
+if (part === "p1") document.getElementById("part3").classList.add("hide");
+if (part === "p2") { document.querySelector(".intro").classList.add("hide"); ["part1", "part2"].forEach(id => document.getElementById(id).classList.add("hide")); }
+</script>
+</body>
+</html>
