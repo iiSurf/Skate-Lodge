@@ -5109,3 +5109,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **CI on `aches` (2026-12-12):** passed all three jobs (sql, test, access) on the first push: run 49078855707. Next: the owner applies 0038 to the testing and real projects, then the merge.
 
 **Both projects (2026-12-12):** the owner applied 0038 to the testing and real projects. From outside, the `aches` table refuses a visitor (401/42501) while a made-up table is missing (404/PGRST205): present and closed in both.
+
+**Merged and live (2026-12-12):** the owner said "Yes, merge it". main fast-forwarded to 80e26e2 and pushed; CI passed on both runs and the live `sw.js` version matches (1bfd318c2f05). Not yet tried signed in or on a real iPhone.
