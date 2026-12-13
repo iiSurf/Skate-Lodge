@@ -53,6 +53,7 @@ if (!sb) {
   if (needWhy() === "away") away();
   else show("off");
   show("look");
+  show("season-card");
 } else {
   /* The library's advice: don't call it again from inside this callback; hand the work on instead. */
   sb.auth.onAuthStateChange((event) => {
@@ -69,7 +70,10 @@ if (!sb) {
   });
   /* The Look card waits for the first account card, so the page settles once instead of moving down under a finger: a
      tap meant for a look landed in the password box (simulator test, 2026-12-05). */
-  render().finally(() => show("look"));
+  render().finally(() => {
+    show("look");
+    show("season-card");
+  });
 }
 
 /* One screen at a time, drawn one after another (sign-in events can arrive close together). */

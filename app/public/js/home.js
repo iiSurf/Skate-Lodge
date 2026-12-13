@@ -182,3 +182,6 @@ addEventListener("storage", (e) => {
     showCounts(todayISO(new Date()));
   }
 });
+
+/* The season just finished: its sheet, once (season/open.js). */
+import("./season/open.js").then((m) => m.maybeShowSeason()).catch(() => {});

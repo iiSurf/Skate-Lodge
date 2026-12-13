@@ -838,3 +838,6 @@ addEventListener("storage", (e) => {
     renderAches();
   }
 });
+
+/* The season just finished: its sheet, once (season/open.js). */
+import("./season/open.js").then((m) => m.maybeShowSeason()).catch(() => {});

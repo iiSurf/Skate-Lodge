@@ -199,6 +199,19 @@ export async function setWeeklyGoal(n) {
   return error ? null : data;
 }
 
+/* The signed-in skater's own XP for a season (0041's my_season): { before, gained, rings }, or null signed out, offline
+   or on a database without it. Days as "YYYY-MM-DD". */
+export async function mySeason(from, to) {
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  if (!day.test(from) || !day.test(to)) return null;
+  const sb = await readyClient();
+  if (!sb) return null;
+  const { data, error } = await sb.rpc("my_season", { p_from: from, p_to: to });
+  if (error || !data) return null;
+  const n = (v) => (Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : 0);
+  return { before: n(data.before), gained: n(data.gained), rings: (Array.isArray(data.rings) ? data.rings : []).filter((w) => typeof w === "string" && day.test(w)) };
+}
+
 /* The signed-in skater's username, for the kiss and cry, or null. */
 export async function myName() {
   const sb = await readyClient();
