@@ -5107,3 +5107,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **Not verified:** `supabase/tests/aches.sql` and the ready.sql row were not run here (no Postgres on this Mac); CI runs them on push. 0038 is not applied to either Supabase project yet: it must be applied to both (testing and live) before `aches` is merged, or the small records' sync (settings, skates, picks and the rest) stops at the missing table with an error. Not tried signed in, in a browser, or on a real iPhone.
 
 **CI on `aches` (2026-12-12):** passed all three jobs (sql, test, access) on the first push: run 49078855707. Next: the owner applies 0038 to the testing and real projects, then the merge.
+
+**Both projects (2026-12-12):** the owner applied 0038 to the testing and real projects. From outside, the `aches` table refuses a visitor (401/42501) while a made-up table is missing (404/PGRST205): present and closed in both.
