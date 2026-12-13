@@ -4,7 +4,7 @@
    list of programs when none is chosen. Pages are saved on this phone as the skater taps and types
    (journal/store.js), and in the account when signed in (journal/sync.js). Written after skating, never on the ice. */
 
-import { html, todayISO } from "./util.js";
+import { html, todayISO, keepFocus } from "./util.js";
 import * as P from "./program/plan.js";
 import * as J from "./journal/model.js";
 import { journalStore as store } from "./journal/store.js";
@@ -393,6 +393,7 @@ function typed() {
   readFields();
 }
 
+keepFocus(main, $("jn-title"));
 main.addEventListener("click", onClick);
 main.addEventListener("input", (ev) => {
   if (ev.target.id === "jn-words") typed();

@@ -51,6 +51,8 @@ button { font: inherit; color: inherit; }
 /* A bigger place to tap where the drawn control is under 44 points (the screen-reader pass, 2026-12-13): an invisible
    area around it, so nothing looks different. Only up and down for the 40-point buttons and chips, which sit in rows. */
 :where(button.btn--small, a.btn--small, button.chip, button.linkish, .sk-back, .wu-back, .sh-site) { position: relative; }
+/* A page heading takes the focus after a tap redraws the page (util.js keepFocus); it is no control, so no ring. */
+h1[tabindex="-1"]:focus { outline: none; }
 :where(button.btn--small, a.btn--small, button.chip, button.linkish)::after { content: ""; position: absolute; inset: -3px 0; }
 :where(.sk-back, .wu-back, .sh-site)::after { content: ""; position: absolute; inset: -13px -4px; }
 

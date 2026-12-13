@@ -6,7 +6,7 @@
    Watch plays it so the skater skates along. The Journal tab lists the program's journal pages (journal.js, the owner,
    2026-12-12), newest first, and the Rink tab shows the last note to next time. */
 
-import { html, raw, uid, todayISO, daysBetween } from "./util.js";
+import { html, raw, uid, todayISO, daysBetween, keepFocus } from "./util.js";
 import * as P from "./program/plan.js";
 import { loadSkills } from "./practice/skills.js";
 import { cleanLog, totalTries } from "./practice/log.js";
@@ -980,6 +980,7 @@ function onClick(ev) {
   }
 }
 
+keepFocus(main, $("pg-title"));
 main.addEventListener("click", (ev) => {
   /* A tap on a dot in Move mode is a drag; anywhere else on the rink, the dot opens its element. */
   const dot = ev.target.closest?.("[data-el]");

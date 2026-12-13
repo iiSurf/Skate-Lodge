@@ -199,6 +199,8 @@ function dressUp(signedIn, away = false) {
       b.addEventListener("click", () => {
         piece = k;
         show();
+        /* Drawn again: the focus stays on the piece just chosen (the screen-reader pass, 2026-12-13). */
+        $("os-tabs").querySelector(`[aria-pressed="true"]`)?.focus();
       });
       return b;
     }));

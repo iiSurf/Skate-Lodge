@@ -4,7 +4,7 @@
    repeated, and run-throughs counted by day. The file stays on this phone (music/store.js); the program, with its
    music settings and run-throughs, is kept like every program (localStorage, and the account when signed in). */
 
-import { html, uid, todayISO } from "./util.js";
+import { html, uid, todayISO, keepFocus } from "./util.js";
 import * as P from "./program/plan.js";
 import * as C from "./music/clean.js";
 import * as M from "./music/model.js";
@@ -794,6 +794,7 @@ function onClick(ev) {
   }
 }
 
+keepFocus(main, $("mr-title"));
 main.addEventListener("click", onClick);
 stage.addEventListener("click", (ev) => {
   if (state.mode === "countdown") return halt(), render();

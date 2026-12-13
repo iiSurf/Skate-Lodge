@@ -121,3 +121,25 @@ export function clamp(n, lo, hi) {
 export function fmtDate(iso, opts = { weekday: "short", month: "short", day: "numeric" }) {
   return parseISODate(iso).toLocaleDateString(undefined, opts);
 }
+
+/* Pages that draw themselves again after a tap (Programs, Music room, Journal) dropped the focus to the top of the page,
+   where VoiceOver starts reading again (the screen-reader pass, 2026-12-13). After a tap inside root, if the focus was
+   lost, the same control (the same data-act, data-id and data-key) gets it back; if that control is gone, the page's
+   heading does, so a screen reader reads where the tap led. A control the page focused itself, or a sheet that opened,
+   is left alone. */
+export function keepFocus(root, heading) {
+  const same = (a, b) => ["act", "id", "key"].every((k) => a.dataset[k] === b.dataset[k]);
+  root.addEventListener("click", (ev) => {
+    const b = ev.target.closest?.("[data-act]");
+    if (!b || !root.contains(b)) return;
+    setTimeout(() => {
+      const now = document.activeElement;
+      if (now && now !== document.body && now.isConnected) return;
+      const again = [...document.querySelectorAll("[data-act]")].find((x) => same(x, b) && !x.disabled && !x.closest("[hidden], [inert]"));
+      if (again) return again.focus({ preventScroll: true });
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }, 60);
+  }, true);
+}
