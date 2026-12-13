@@ -5001,3 +5001,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **Verified:** `npm test` (654 tests: 645 pass, 0 fail, 9 skipped), `npm run sw`, the demo drawn at 390x844 in both views.
 
 **Not verified:** the SQL has not run (CI only, on push); nothing applied to any Supabase project; not used signed in.
+
+**CI on `rink-map` (2026-12-12):** the first push failed one SQL test, "End now": the test called End now and read the result back in one statement, and a stable function in the same statement still sees the row from before. The test was split into two statements (the map itself was right). Second run passed all three jobs (sql, test, access): run 49074042696. Next: the owner applies 0036 to the testing project and turns the map's switch on there, then a signed-in check on the simulator.
