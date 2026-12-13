@@ -91,3 +91,54 @@ test("an answer other than 200 is an error, and a slow server is cut off", async
   const slow = async (url, { signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted"))));
   await assert.rejects(safeFetch("https://a.example.com/x", { transport: slow, timeoutMs: 50 }), /took too long/);
 });
+
+/* The page reader's review (2026-12-13): every way out closes the body, and the site's own words never reach an error. */
+function trackedBody(text, { stall = false } = {}) {
+  const body = {
+    destroyed: false,
+    destroy() { this.destroyed = true; },
+    async *[Symbol.asyncIterator]() {
+      yield Buffer.from(text);
+      if (stall) await new Promise(() => {});
+    },
+  };
+  return body;
+}
+
+test("a body is destroyed on a redirect, a refusal, an error answer and a timeout, and a stalled body is not waited on", async () => {
+  const url = "https://cal.example.com/a.ics";
+  for (const res of [
+    { status: 302, headers: { location: "https://cal.example.com/b.ics" } },
+    { status: 500, headers: {} },
+    { status: 200, headers: { "content-type": "text/html" } },
+    { status: 200, headers: { "content-type": "text/calendar", "content-length": String(100 * 1024 * 1024) } },
+  ]) {
+    const body = trackedBody("x");
+    const transport = async (u) => (u === url ? { ...res, body } : { status: 500, headers: {}, body: trackedBody("") });
+    await assert.rejects(safeFetch(url, { transport, maxRedirects: 0 }));
+    assert.equal(body.destroyed, true, JSON.stringify(res));
+  }
+  const body = trackedBody("BEGIN:VCALENDAR", { stall: true });
+  const t0 = Date.now();
+  await assert.rejects(safeFetch(url, { transport: async () => ({ status: 200, headers: { "content-type": "text/calendar" }, body }), timeoutMs: 50 }), /too long/);
+  assert.equal(body.destroyed, true);
+  assert.ok(Date.now() - t0 < 2000);
+});
+
+test("a site's own words in its content type or status never reach an error", async () => {
+  const url = "https://cal.example.com/a.ics";
+  const send = (headers, status = 200) => async () => ({ status, headers, body: trackedBody("") });
+  for (const type of ["text/html; SECRET-WORDS", "SECRET-WORDS here", "x/" + "SECRET".repeat(10), "text/<script>SECRET"]) {
+    await assert.rejects(safeFetch(url, { transport: send({ "content-type": type }) }), (e) => !e.message.includes("SECRET") && !e.message.includes("<"));
+  }
+  await assert.rejects(safeFetch(url, { transport: send({ "content-type": "application/json" }) }), /application\/json/);
+  await assert.rejects(safeFetch(url, { transport: send({}, "SECRET") }), (e) => !e.message.includes("SECRET"));
+});
+
+test("onlyHosts must be a list", async () => {
+  const transport = async () => ({ status: 200, headers: { "content-type": "text/calendar" }, body: trackedBody("") });
+  for (const bad of ["cal.example.com", { includes: () => true }, null]) {
+    await assert.rejects(safeFetch("https://cal.example.com/a.ics", { transport, onlyHosts: bad }), /not a list/);
+  }
+  await safeFetch("https://cal.example.com/a.ics", { transport, onlyHosts: ["cal.example.com"] });
+});
