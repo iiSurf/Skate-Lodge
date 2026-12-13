@@ -5545,3 +5545,5 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 - Not seen signed in on the simulator or a real iPhone after the fix; the contrast pictures are the parts rendered alone, not the real signed-in pages.
 - The contrast test reads plain colours only; it skips gradients, glows and pictures behind words, and control edges other than Warm up's (the app's chips and plain buttons have faint edges in the light looks by design, their words identify them).
 - A how-to or move name longer than the built-in ones (none can be typed: custom routines pick from the same moves) would need more room at 320 wide.
+
+**Signed-in fixes merged and live (2026-12-13):** the owner said "Yes, push it" then "Yes, merge it". CI passed on the branch (run 49181511439) and on main; the live `sw.js` version matches (88bf8f14ab0a). Not yet seen on the real signed-in pages in Neon.
