@@ -53,7 +53,8 @@ test("0034 reads only the caller's own rows, stops before two-step sign-in, and 
   assert.match(sql, /where a\.user_id = me\)/);
   assert.match(sql, /where s\.by_user = me or s\.confirmed_by = me\)/);
   assert.match(sql, /where r\.user_id = me\)/);
-  assert.doesNotMatch(sql, /'by_user'|'confirmed_by'|'user_id'/, "no one's id in what it returns");
+  assert.doesNotMatch(sql, /'by_user'|'confirmed_by'|'user_id'|'created_at'/, "no one's id, and no time of another skater's suggestion");
+  assert.match(sql, /'live_on', s\.live_at::date, 'ended_on', s\.ended_at::date/, "what others did is a day only");
   assert.match(sql, /revoke execute on function public\.my_skate_extras\(\) from public, anon;/);
   assert.match(read("supabase/checks/ready.sql"), /\(35, '"Download everything" includes/);
   assert.match(read("../.github/workflows/ci.yml"), /supabase\/tests\/download\.sql/);

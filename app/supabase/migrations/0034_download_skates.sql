@@ -21,11 +21,16 @@ begin
     -- When each pair was found due for sharpening, and when the phone was told.
     'sharpen_alerts', (select coalesce(jsonb_agg(jsonb_build_object('pair', a.pair_id, 'cut_at', a.cut_at, 'minutes', a.minutes, 'at', a.at, 'pushed_at', a.pushed_at) order by a.at), '[]'::jsonb)
       from public.sharpen_alerts a where a.user_id = me),
-    -- Shops this skater suggested, or confirmed for someone else: the shop, never who.
-    'shop_suggestions', (select coalesce(jsonb_agg(jsonb_build_object(
-        'you', case when s.by_user = me then 'suggested' else 'confirmed' end,
-        'name', s.name, 'rink', s.rink_id, 'at_rink', s.at_rink, 'services', to_jsonb(s.services), 'site', s.site,
-        'status', s.status, 'created_at', s.created_at, 'live_at', s.live_at, 'ended_at', s.ended_at) order by s.created_at), '[]'::jsonb)
+    -- Shops this skater suggested, or confirmed for someone else: the shop, never who. The exact time is given only
+    -- for the skater's own action (suggesting, or confirming, which makes it live); what someone else did is a day
+    -- only, so the times can't point at another skater at a quiet rink (the review of 2026-12-12).
+    'shop_suggestions', (select coalesce(jsonb_agg(case when s.by_user = me then jsonb_build_object(
+        'you', 'suggested', 'name', s.name, 'rink', s.rink_id, 'at_rink', s.at_rink, 'services', to_jsonb(s.services),
+        'site', s.site, 'status', s.status, 'suggested_at', s.created_at, 'live_on', s.live_at::date, 'ended_on', s.ended_at::date)
+      else jsonb_build_object(
+        'you', 'confirmed', 'name', s.name, 'rink', s.rink_id, 'at_rink', s.at_rink, 'services', to_jsonb(s.services),
+        'site', s.site, 'status', s.status, 'confirmed_at', s.live_at, 'ended_on', s.ended_at::date) end
+      order by s.created_at), '[]'::jsonb)
       from public.shop_suggestions s where s.by_user = me or s.confirmed_by = me),
     -- "This is wrong" on a shop.
     'shop_reports', (select coalesce(jsonb_agg(jsonb_build_object('shop', r.shop, 'at', r.at) order by r.at), '[]'::jsonb)

@@ -4856,4 +4856,11 @@ A page is typed words, the most personal thing the account holds, so the journal
 
 **2. The Home Screen card on You** said adding Skate Lodge to the Home Screen was the way the phone could "tell you about a new stamp later". Now: "the only way your iPhone can alert you when a session you picked changes, or when your blades are due for sharpening" (both alerts are live: `api/push.js`).
 
-**Checked:** `npm test`, 615 pass. **Not checked:** the SQL test (CI, when pushed); the download signed in; a separate review of 0034 is running.
+**The separate review of 0034** (an agent given the code, not my conclusions) found:
+- The SQL test reused the made-up username `bo_bystander` from `sharpen.sql`, which never deletes it, so CI would have stopped there. Renamed.
+- The download gave exact times of what *another* skater did (when they suggested a shop this skater confirmed, when someone confirmed or reported this skater's own suggestion). At a quiet rink a time can point at a person. Now the exact time is only for the skater's own action; anyone else's is a day.
+- The visitor test still carried an account's claims, so it couldn't tell a missing grant from the sign-in check. The claims are cleared now. Added a test for a paused account.
+- The deploy order (above).
+It found nothing that lets a skater read another skater's rows, and checked every test insert against its table's rules.
+
+**Checked:** `npm test`, 615 pass. **Not checked:** the SQL test (CI, when pushed); the download signed in, against an account.

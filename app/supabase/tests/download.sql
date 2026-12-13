@@ -17,7 +17,7 @@ insert into auth.users (id, email) values
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000012a1', 'dee_download', '18+', now() - interval '2 days'),
-  ('00000000-0000-0000-0000-0000000012b1', 'bo_bystander', '18+', now() - interval '2 days');
+  ('00000000-0000-0000-0000-0000000012b1', 'bex_downloadless', '18+', now() - interval '2 days');
 
 -- Written as the database owner, as the app's own functions would write them.
 insert into public.sharpen_alerts (user_id, pair_id, cut_at, minutes) values
@@ -50,6 +50,11 @@ begin
   if position('00000000-0000-0000-0000-0000000012b1' in r::text) > 0 or position('Bo Other Shop' in r::text) > 0 then
     raise exception 'TEST FAILED: the download named another skater or their shop';
   end if;
+  -- Another skater's action is a day, never a time: no suggested_at on a shop I only confirmed.
+  if (select count(*) from jsonb_array_elements(r -> 'shop_suggestions') x where x ->> 'you' = 'confirmed' and x ? 'suggested_at') <> 0
+     or (select count(*) from jsonb_array_elements(r -> 'shop_suggestions') x where x ->> 'you' = 'suggested' and x ->> 'live_on' !~ '^\d{4}-\d{2}-\d{2}$') <> 0 then
+    raise exception 'TEST FAILED: the download gave the time of another skater''s action: %', r -> 'shop_suggestions';
+  end if;
 end;
 $$;
 
@@ -63,7 +68,20 @@ begin
 exception when insufficient_privilege then null;
 end;
 $$;
+-- Paused (closed, waiting to be deleted): nothing either.
 reset role;
+update public.profiles set closed_at = now() where id = '00000000-0000-0000-0000-0000000012a1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000012a1');
+do $$
+begin
+  perform public.my_skate_extras();
+  raise exception 'TEST FAILED: a paused account read its download';
+exception when insufficient_privilege then null;
+end;
+$$;
+-- A visitor, with no account's claims left over, so only the missing grant can stop it.
+reset role;
+select set_config('request.jwt.claims', '', false);
 set role anon;
 do $$
 begin
