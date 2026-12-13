@@ -446,7 +446,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 ### Asked for on 2026-12-03 (the owner)
 
 - [ ] Quiet hours for lock-screen alerts, which was a suggestion: alerts are held overnight and sent in the morning. The bell still has them at once.
-- [ ] The Safari card that asks to add Skate Lodge to the Home Screen says what it's for now: alerts when a session you picked changes.
+- [ ] The Safari card that asks to add Skate Lodge to the Home Screen says what it's for now: alerts when a session you picked changes. Built 2026-12-12 on the branch `small-fixes` (LOG.md, 2026-12-12): it also names the sharpening alert, which is live.
 - [ ] Show each new skater how to add Skate Lodge to the Home Screen, so lock-screen alerts can work: on first use, or the first time they sign in.
 - [ ] Get sending a Jump Lab clip to your own linked coach, and a coach's own demonstration for their linked students (both decided 2026-12-01), working and tested with the owner's clips in `clips/`.
 - [ ] Find skate shops and skate techs nearby, for sharpening and fitting. Look through the many skate shops in the area, not just the nearest one (asked again 2026-12-05).
