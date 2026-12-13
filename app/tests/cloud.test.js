@@ -292,7 +292,7 @@ test("the frame puts the cloud beside You, hidden until needed, and looks again 
   assert.match(frame, /import \{[^}]*\bdecide\b[^}]*\} from "\.\/frame\/cloud\.js";/);
   assert.match(frame, /cloudBtn = el\("button", "top-btn wait-btn"\);[\s\S]{0,80}cloudBtn\.hidden = true;[\s\S]{0,300}acts\.append\(cloudBtn\);\s*const you = /, "before You");
   assert.match(frame, /addEventListener\("storage"/, "another tab's changes too");
-  assert.match(frame, /snowcloud: \[[\s\S]{0,200}\{ p: "M12\.4 14\.2V11\.1[^"]*", fine: true \}/, "one snowflake, drawn thin, inside the cloud");
+  assert.match(src("js/frame/icons.js"), /snowcloud: \[[\s\S]{0,200}\{ p: "M12\.4 14\.2V11\.1[^"]*", fine: true \}/, "one snowflake, drawn thin, inside the cloud (the frame's icons, frame/icons.js)");
   assert.match(frame, /const onYouPage = isYouPage\(location\.pathname\);.*\s*let now = decide\(\{ \.\.\.facts, onYouPage \}\);/, "the You page asks the question itself");
   assert.match(frame, /recheck = setTimeout\(refreshCloud, recheckDelay\(now\.recheckAt\)\)/, "never a long timer");
   assert.match(frame, /if \(facts\.user && facts\.lastUser !== facts\.user && !facts\.hasLog && document\.readyState === "complete"\) \{\s*if \(jumpsHere === null\)/, "Jump Lab's store is opened only once the page has loaded, and only when it's the one thing left to know (after \"Not now\" too: jumps alone still say the log may be someone else's)");

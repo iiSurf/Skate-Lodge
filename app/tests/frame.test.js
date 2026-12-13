@@ -100,8 +100,42 @@ test("the frame builds the page with text, never HTML", () => {
 const G = (id, n) => ({ id, pages: Array.from({ length: n }, (_, i) => ({ id: `${id}${i}` })) });
 const ids = (rows) => rows.map((r) => r.map((g) => g.id).join("+"));
 
-test("the sheet's two small groups share a row, as the owner picked, and the big ones get a row each", () => {
-  assert.deepEqual(ids(sheetRows(grouped())), ["rink+you", "training", "lodge"]);
+test("the sheet's groups and their order, as the owner approved (2026-12-13, design/layout-before-after.html)", () => {
+  const names = grouped().map((g) => [g.name, g.pages.map((p) => p.name)]);
+  assert.deepEqual(names, [
+    ["At the rink", ["Ice", "Rink map", "Passport"]],
+    ["Training", ["Practice", "Sessions", "Warm-up", "Jump Lab", "Music room", "Coach", "My skates"]],
+    ["The lodge", ["Home", "Friends", "Club", "Trophies"]],
+    ["You", ["You", "Privacy"]],
+  ]);
+  /* At the rink is three pages now, so it no longer pairs with You: every group gets its own row. */
+  assert.deepEqual(ids(sheetRows(grouped())), ["rink", "training", "lodge", "you"]);
+});
+
+test("Sessions and Warm-up are menu pages of their own, with icons from the set and a colour each", () => {
+  assert.equal(pageForPath("/sessions"), "sessions");
+  assert.equal(pageForPath("/sessions#s=abc"), "sessions");
+  assert.equal(pageForPath("/warmup.html"), "warmup");
+  assert.equal(pageForPath("/journal"), "practice", "the journal and programs still belong to Practice");
+  assert.equal(pageForPath("/programs"), "practice");
+  const icons = readFileSync(new URL("js/frame/icons.js", PUBLIC), "utf8"), css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
+  for (const p of PAGES) {
+    assert.match(icons, new RegExp(`\\n  ${p.icon}: \\[`), `${p.id}: its icon "${p.icon}" is drawn`);
+    assert.ok(css.includes(`:is(.all-tile, .tab)[data-page="${p.id}"]`), `${p.id}: its colour`);
+  }
+  /* They can be one of the four in the bar too, like any page. */
+  assert.deepEqual(readFavs(JSON.stringify(["home", "sessions", "warmup", "practice"])), ["home", "sessions", "warmup", "practice"]);
+  assert.equal(activeTab("/warmup", DEFAULT_FAVS), "all");
+  assert.equal(activeTab("/sessions", ["sessions", "ice", "practice", "jumplab"]), "sessions");
+});
+
+test("favourites stored on phones before the regrouping still read as they were", () => {
+  /* Every page that could be picked before (2026-12-12) is still known by the same id, so no phone loses its four. */
+  const before = ["home", "ice", "passport", "practice", "music", "jumplab", "coach", "skates", "trophies", "friends", "map", "club", "account", "privacy"];
+  for (const id of before) assert.ok(page(id), id);
+  assert.deepEqual(readFavs(JSON.stringify(["map", "club", "music", "privacy"])), ["map", "club", "music", "privacy"]);
+  assert.deepEqual(readFavs(JSON.stringify(["home", "ice", "practice", "jumplab"])), DEFAULT_FAVS);
+  assert.deepEqual(DEFAULT_FAVS, ["home", "ice", "practice", "jumplab"], "the bar's default stays");
 });
 
 test("the rows follow how many pages each group has", () => {
@@ -194,7 +228,7 @@ test("every page asks for the bar's code up front, runs it before the Supabase l
     if (!html.includes('<header class="top">')) continue;
     const frame = html.indexOf('<script type="module" src="/js/frame.js"></script>');
     assert.ok(frame > 0, `${f}: the frame`);
-    for (const part of ["/js/frame/pages.js", "/js/frame/bar.js", "/js/frame/cloud.js"]) assert.ok(html.includes(`<link rel="modulepreload" href="${part}">`), `${f}: ${part} up front`);
+    for (const part of ["/js/frame/pages.js", "/js/frame/bar.js", "/js/frame/cloud.js", "/js/frame/icons.js"]) assert.ok(html.includes(`<link rel="modulepreload" href="${part}">`), `${f}: ${part} up front`);
     const lib = html.indexOf("/vendor/supabase-js-");
     assert.ok(lib === -1 || frame < lib, `${f}: the frame runs before the Supabase library`);
     assert.ok(html.includes('<nav class="tabbar" aria-label="Pages"></nav>\n</body>'), `${f}: the bar is in the page`);

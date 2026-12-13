@@ -1,0 +1,65 @@
+/* Our own line icons, for the frame (bottom bar, All sheet) and the few page buttons drawn with them (Home's Warm up).
+   Pure data and one builder that makes SVG with DOM calls, never HTML strings. */
+
+const NS = "http://www.w3.org/2000/svg";
+
+/* Our own line icons, drawn on a 24 grid: a string is a path, { r } a rounded box, { c } a circle, { p, fine } a path
+   drawn with a thinner line. */
+export const ICONS = {
+  home: ["M4 11 12 4l8 7v9H4z", "M10 20v-5h4v5"],
+  cal: [{ r: [3, 5, 18, 16, 3] }, "M3 10h18M8 3v4M16 3v4"],
+  book: ["M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z", "M9 9h6M9 13h6"],
+  clip: [{ r: [3, 5, 14, 14, 3] }, "m17 10 4-2v8l-4-2", "M8 9.5v5l4-2.5z"],
+  grid: [{ r: [4, 4, 6, 6, 1.5] }, { r: [14, 4, 6, 6, 1.5] }, { r: [4, 14, 6, 6, 1.5] }, { r: [14, 14, 6, 6, 1.5] }],
+  pass: [{ r: [5, 3, 14, 18, 2] }, { c: [12, 10, 3] }, "M9 16h6"],
+  whistle: [{ c: [9, 14, 5] }, "M12 10h9v4h-5M5 6l2 3"],
+  trophy: ["M8 4h8v5a4 4 0 0 1-8 0z", "M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"],
+  people: [{ c: [9, 8, 3] }, "M3 19a6 6 0 0 1 12 0", { c: [17, 9, 2.5] }, "M16 14a5 5 0 0 1 5 5"],
+  flag: ["M5 21V4M5 4h11l-2 4 2 4H5"],
+  user: [{ c: [12, 8, 4] }, "M4 21a8 8 0 0 1 16 0"],
+  shield: ["M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"],
+  /* A skate: the boot and its blade (2026-12-09). */
+  skate: ["M6 3h5l1 6c3.5.8 6.5 2.2 7.5 4.5V16H5.5z", "M4 20h16.5", "M8 16v4M17 16v4"],
+  /* A music note, for the music room (2026-12-11). */
+  note: [{ c: [8, 17.5, 3] }, "M11 17.5V4l8 2.5v4L11 8"],
+  /* The rink map: a rink seen from above, on a ring (2026-12-12). */
+  rinkmap: [{ c: [12, 12, 9.5] }, { r: [7, 9, 10, 6, 3] }, "M12 9v6"],
+  /* Sessions: a page with three lines; Warm-up: a stopwatch (the owner, 2026-12-13, design/layout-before-after.html). */
+  sessions: [{ r: [5, 3, 14, 18, 3] }, "M9 8h6M9 12h6M9 16h4"],
+  warm: [{ c: [12, 14, 7] }, "M12 14v-3.5M10 3h4M12 3v4M18 8l1.5-1.5"],
+  /* Programs: a path drawn on a rink; Journal: a page with a folded corner (the five tiles on Practice, same drawing). */
+  path: [{ r: [3, 6, 18, 12, 6] }, "M7.5 14.5c1.5-3 3.5-1 5-2.5s2-3 4-3"],
+  page: ["M7 3h7l4 4v14H7z", "M14 3v4h4M10 12h5M10 16h5"],
+  close: ["M6 6l12 12M18 6 6 18"],
+  phone: [{ r: [7, 2.5, 10, 19, 2.6] }, "M10.6 18h2.8"],
+  /* The cloud with one snowflake inside it (the owner, 2026-12-03, design/save-cloud.html). */
+  snowcloud: [
+    "M6.95 18.95h10.12a4.4 4.4 0 0 0 .44-8.78 6.16 6.16 0 0 0-11.88 1.54A3.74 3.74 0 0 0 6.95 18.95z",
+    { p: "M12.4 14.2V11.1M12.4 12.34l-.81-.63M12.4 12.34l.81-.63M12.4 14.2 9.72 12.65M10.79 13.27l-.95.38M10.79 13.27l-.14-1.01M12.4 14.2 9.72 15.75M10.79 15.13l-.14 1.01M10.79 15.13l-.95-.38M12.4 14.2v3.1M12.4 16.06l.81.63M12.4 16.06l-.81.63M12.4 14.2l2.68 1.55M14.01 15.13l.95-.38M14.01 15.13l.14 1.01M12.4 14.2l2.68-1.55M14.01 13.27l.14-1.01M14.01 13.27l.95.38", fine: true },
+  ],
+};
+
+export function icon(name) {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("aria-hidden", "true");
+  s.setAttribute("class", "ic");
+  for (const part of ICONS[name] || []) {
+    let n;
+    if (typeof part === "string" || part.p) {
+      n = document.createElementNS(NS, "path");
+      n.setAttribute("d", part.p || part);
+      if (part.fine) n.setAttribute("class", "ic-fine");
+    } else if (part.r) {
+      const [x, y, w, h, rx] = part.r;
+      n = document.createElementNS(NS, "rect");
+      for (const [k, v] of Object.entries({ x, y, width: w, height: h, rx })) n.setAttribute(k, v);
+    } else {
+      const [cx, cy, r] = part.c;
+      n = document.createElementNS(NS, "circle");
+      for (const [k, v] of Object.entries({ cx, cy, r })) n.setAttribute(k, v);
+    }
+    s.append(n);
+  }
+  return s;
+}

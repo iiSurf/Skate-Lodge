@@ -12,19 +12,23 @@ export const GROUPS = [
 ];
 
 export const PAGES = [
-  { id: "home", name: "Home", path: "/home", icon: "home", group: "lodge" },
+  /* In the order the All sheet shows them, group by group (the owner, 2026-12-13, design/layout-before-after.html). */
   { id: "ice", name: "Ice", path: "/", icon: "cal", group: "rink" },
+  /* Beside Ice: it's about rinks, and you look for it when you're going to one. */
+  { id: "map", name: "Rink map", path: "/map", icon: "rinkmap", group: "rink" },
   { id: "passport", name: "Passport", path: "/passport", icon: "pass", group: "rink" },
   { id: "practice", name: "Practice", path: "/practice", icon: "book", group: "training" },
-  { id: "music", name: "Music room", path: "/music", icon: "note", group: "training" },
+  /* The two daily pages that had no place of their own in the sheet, right after Practice. */
+  { id: "sessions", name: "Sessions", path: "/sessions", icon: "sessions", group: "training" },
+  { id: "warmup", name: "Warm-up", path: "/warmup", icon: "warm", group: "training" },
   { id: "jumplab", name: "Jump Lab", path: "/jumplab", icon: "clip", group: "training" },
+  { id: "music", name: "Music room", path: "/music", icon: "note", group: "training" },
   { id: "coach", name: "Coach", path: "/coach", icon: "whistle", group: "training" },
   { id: "skates", name: "My skates", path: "/skates", icon: "skate", group: "training" },
-  { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
+  { id: "home", name: "Home", path: "/home", icon: "home", group: "lodge" },
   { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
-  /* In the lodge beside Friends, so the sheet keeps the two small groups the owner picked side by side. */
-  { id: "map", name: "Rink map", path: "/map", icon: "rinkmap", group: "lodge" },
   { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
+  { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
   { id: "account", name: "You", path: "/account", icon: "user", group: "you" },
   { id: "privacy", name: "Privacy", path: "/privacy", icon: "shield", group: "you" },
 ];
@@ -52,7 +56,7 @@ export function readFavs(raw) {
 }
 
 /* Pages without a place of their own in the menu count as the page they belong to. */
-const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/sessions": "practice", "/warmup": "practice", "/profile": "account", "/review": "account", "/shops": "skates" };
+const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/profile": "account", "/review": "account", "/shops": "skates" };
 
 /* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. A
    friend's or clubmate's profile ("/profile#u=name") belongs to Friends, your own to You: a friend's lit You, as if

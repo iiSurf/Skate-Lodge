@@ -232,7 +232,7 @@ test("Practice, the All sheet and the planner all lead to the music room", async
   const F = await import("../public/js/frame/pages.js");
   assert.equal(F.pageForPath("/music"), "music");
   assert.equal(F.page("music").group, "training");
-  assert.match(read("public/js/frame.js"), /note: \[/, "its icon is drawn");
+  assert.match(read("public/js/frame/icons.js"), /note: \[/, "its icon is drawn");
   const prog = read("public/js/programs.js");
   assert.match(prog, /\/music#p=/);
   assert.doesNotMatch(prog, /coming next/, "the music room is here now");
