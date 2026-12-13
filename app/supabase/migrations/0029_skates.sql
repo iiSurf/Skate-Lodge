@@ -9,10 +9,10 @@
 -- boots, blades and shops are seen by their owner only.
 --
 -- Practice sessions get two fields: the pair a session was skated in, and whether New ice session timed it. A timed
--- session keeps its day and minutes, like every session; the tap that started it stays on the phone. Like every session
--- it also keeps when it was saved, and that moment less the minutes is near when it started, at the rink it names. Only
--- the skater reads their own sessions (a coach sees days and totals, 0022), so this is accepted (the review of
--- 2026-12-09, LOG.md).
+-- session keeps its day and minutes, like every session. (When this was written the tap that started it stayed on the
+-- phone. The owner chose on 2026-12-12 to keep a timed session's start and end too: 0039 adds them. They say when a
+-- skater was at the rink the session names, so they are the skater's own: only the skater reads their own sessions,
+-- and a coach sees days and totals only (0022), never the times. This comment changed on 2026-12-13; the SQL did not.)
 
 -- ---------- shapes ----------
 

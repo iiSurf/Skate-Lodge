@@ -27,6 +27,8 @@ export function sessionRow(s, accountMadeAt) {
     rink_id: s.rink ? text(s.rink.id, 40) : null, rink_name: s.rink ? text(s.rink.name, 80) : null,
     before_account: !!accountMadeAt && s.savedAt < accountMadeAt,
     skates_id: s.skates || null, timed: s.timed === true,
+    /* Sent only when the session has them, so a session without times never clears them (0039). */
+    ...(s.startedAt && s.endedAt ? { started_at: s.startedAt, ended_at: s.endedAt } : {}),
   };
 }
 
@@ -99,6 +101,7 @@ export function sessionFromRows(row, entries) {
   return {
     id: row.id, date: row.date, minutes: row.minutes, note: row.note, savedAt: row.saved_at,
     skates: row.skates_id || "", timed: row.timed === true,
+    ...(row.started_at && row.ended_at ? { startedAt: row.started_at, endedAt: row.ended_at } : {}),
     rink: row.rink_id || row.rink_name ? { id: row.rink_id || "other", name: row.rink_name || "" } : null,
     entries: entries.sort((a, b) => a.position - b.position).map((e) => {
       const hasTries = OUTCOMES.some((k) => e[COL[k]] !== null && e[COL[k]] !== undefined);

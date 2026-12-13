@@ -159,7 +159,7 @@ function openEnd(clock) {
   msg.setAttribute("role", "alert");
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    const r = saveTimed({ day: end.day, minutes: min, pairId: skates.pairs.length ? pairId : "", rink: rinkFor(clock) });
+    const r = saveTimed({ day: end.day, minutes: min, pairId: skates.pairs.length ? pairId : "", rink: rinkFor(clock), times: end.times });
     if (r.error) return (msg.textContent = r.error);
     clearClock();
     d.close();

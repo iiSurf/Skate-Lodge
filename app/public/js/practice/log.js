@@ -72,7 +72,20 @@ function cleanSession(s) {
        2026-12-09). Empty and false for sessions from before. */
     skates: typeof s.skates === "string" && /^[A-Za-z0-9-]{1,64}$/.test(s.skates) ? s.skates : "",
     timed: s.timed === true,
+    /* When a timed session started and ended (the owner, 2026-12-12: "Yes, save them"). The skater's own: shown on
+       their own Sessions page only, never to a coach, friend or club (0039). Both or neither. */
+    ...cleanTimes(s.startedAt, s.endedAt),
   };
+}
+
+/* A session's start and end, as the account takes them (0039): two real times from 2000 to 2100, the end after the
+   start and at most 600 minutes later. Anything else is no times at all. */
+export const MAX_SPAN_MIN = 600;
+export function cleanTimes(start, end) {
+  if (!isStamp(start) || !isStamp(end)) return {};
+  const a = Date.parse(start), b = Date.parse(end);
+  if (!(a >= Date.UTC(2000, 0, 1) && b <= Date.UTC(2100, 0, 1) && b > a && b - a <= MAX_SPAN_MIN * 60000)) return {};
+  return { startedAt: new Date(a).toISOString(), endedAt: new Date(b).toISOString() };
 }
 
 /* Everything read back from the phone goes through here first, every time, so a damaged or edited store can't put

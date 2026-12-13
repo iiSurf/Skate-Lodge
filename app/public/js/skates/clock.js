@@ -1,11 +1,13 @@
 /* New ice session (the owner, 2026-12-09: "the ice blade time is recorded and added at the end of each ice session. With
    the option to subtract or add minutes at the end"). Pure, so it can be tested.
 
-   Tapping New ice session keeps one thing on this phone: when it was tapped. Nothing runs while you skate, and the time
-   is worked out from that moment when you tap End session, so a locked phone or a closed app changes nothing. The
-   moment itself never leaves the phone: the session saved keeps its day and minutes, as every session does. Like every
-   session it also keeps when it was saved, which, less the minutes, is near when it started; only the skater reads their
-   own sessions (a coach sees days and totals), so that is accepted (the review of 2026-12-09, LOG.md). */
+   Tapping New ice session keeps one thing on this phone while you skate: when it was tapped. Nothing runs while you
+   skate, and the time is worked out from that moment when you tap End session, so a locked phone or a closed app
+   changes nothing. The session saved keeps its day and minutes, and also when it started and ended (the owner,
+   2026-12-12: "Yes, save them"; 0039). Those times say when you were at a rink, so they are yours alone: in your
+   practice log and your account, shown on your own Sessions page, and never to a coach, friend or club (the coach's
+   view reads days and totals only). A clock left on (past 4 hours, or overnight) keeps no times: they wouldn't be
+   true. */
 
 export const CLOCK_KEY = "skatelodge.clock.v1";
 /* Past 4 hours, the clock was probably left on. */
@@ -41,7 +43,9 @@ export function ending(clock, bookedMin, now = Date.now()) {
   const overnight = day !== localDay(now);
   const forgot = counted > FORGOT_AFTER_MIN || overnight;
   const booked = Math.max(5, Math.min(MAX_MIN, Math.round(bookedMin) || 60));
-  return { day, counted, forgot, overnight, min: forgot ? booked : Math.min(MAX_MIN, counted) };
+  /* The start and the end, when they are true: not for a clock left on, and not under a minute. */
+  const times = !forgot && counted >= 1 ? { startedAt: clock.startedAt, endedAt: new Date(now).toISOString() } : null;
+  return { day, counted, forgot, overnight, min: forgot ? booked : Math.min(MAX_MIN, counted), times };
 }
 
 /* The − and + buttons: 5 minutes a tap, never below 0 or above 600. */
