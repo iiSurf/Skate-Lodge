@@ -113,8 +113,15 @@ test("not sharing shows rinks only; friends shows faces; everyone (18 and over) 
   assert.equal(L.mapMode({ on: false }), "off");
   assert.equal(L.mapMode({ on: true, me: null, adult: true }), "none");
   assert.equal(L.mapMode({ on: true, me: { rink: "harbor", audience: "friends" }, adult: true }), "friends");
-  assert.equal(L.mapMode({ on: true, me: { rink: "harbor", audience: "everyone" }, adult: true }), "everyone");
-  assert.equal(L.mapMode({ on: true, me: { rink: "harbor", audience: "everyone" }, adult: false }), "friends", "never counts for under 18");
+  assert.equal(L.mapMode({ on: true, me: { rink: "harbor", audience: "everyone" }, adult: true, everyone: true }), "everyone");
+  assert.equal(L.mapMode({ on: true, me: { rink: "harbor", audience: "everyone" }, adult: false, everyone: true }), "friends", "never counts for under 18");
+  /* "Friends only for now" (the owner, 2026-12-12): with "everyone" switched off, no counts and no strangers' faces. */
+  assert.equal(L.mapMode({ on: true, me: { rink: "harbor", audience: "everyone" }, adult: true, everyone: false }), "friends");
+  assert.equal(L.mapMode({ on: true, me: { rink: "harbor", audience: "everyone" }, adult: true }), "friends", "missing means off");
+  assert.equal(L.offersEveryone({ on: true, adult: true, everyone: false }), false);
+  assert.equal(L.offersEveryone({ on: true, adult: true }), false);
+  assert.equal(L.offersEveryone({ on: true, adult: false, everyone: true }), false);
+  assert.equal(L.offersEveryone({ on: true, adult: true, everyone: true }), true);
 });
 
 test("people are kept only when shaped right: a username, a colour, a status from the menu", () => {
@@ -175,7 +182,8 @@ test("the check-in sheet starts on approved friends, has Just me one tap away, a
   const sheet = JS.slice(JS.indexOf("function checkInSheet"), JS.indexOf("/* ---------- tap a rink"));
   assert.ok(sheet.indexOf('["friends", "Friends I share with"') < sheet.indexOf('["me", "Just me"'), "approved friends first");
   assert.match(sheet, /r\.checked = value === "friends";/);
-  assert.match(sheet, /if \(map\?\.adult === true\) options\.push\(\["everyone", "Everyone sharing"/);
+  assert.match(sheet, /if \(offersEveryone\(map\)\) options\.push\(\["everyone", "Everyone sharing"/, "hidden, not greyed, while switched off");
+  assert.doesNotMatch(sheet, /disabled[^;]*everyone|everyone[^;]*disabled/);
   assert.match(sheet, /if \(map\?\.me\) await gameCall\("end_presence"\);\s+if \(who === "me"\)/, "an older \"I am here\" ends first, never stretched");
   assert.match(sheet, /gameCall\("start_presence", \{ p_rink: rink\.id, p_audience: who, p_status: stSel\.value, p_minutes: mins, p_lat/);
 });
@@ -268,7 +276,7 @@ test("0036: the tables are closed to the API; every function checks the caller a
 test("0036: who may be seen is decided in one place, by SECURITY.md section 1", () => {
   const vis = SQL.slice(SQL.indexOf("create function public.map_visible("), SQL.indexOf("$$;", SQL.indexOf("create function public.map_visible(")));
   assert.match(vis, /cross join mine m/, "nobody at all unless the caller is sharing");
-  assert.match(vis, /m\.audience = 'everyone' and m\.adult and o\.audience = 'everyone' and op\.age_band = '18\+'/, "everyone: 18 and over on both sides");
+  assert.match(vis, /m\.audience = 'everyone' and m\.adult and o\.audience = 'everyone' and op\.age_band = '18\+'\s+and public\.rink_map_everyone_on\(\)\) as everyone/, "everyone: 18 and over on both sides, and only while switched on");
   assert.match(vis, /public\.rink_sharing\(me, o\.user_id\) as friend/, "or an approved friend");
   assert.match(vis, /not public\.is_blocked_between\(me, o\.user_id\)/, "never blocked either way");
   assert.match(vis, /op\.closed_at is null/, "never a paused account");
@@ -333,6 +341,17 @@ test("0036: sharing is friends only, ends silently, and goes with the friendship
     const body = SQL.match(new RegExp(`create table public\\.${t} \\(([\\s\\S]*?)\\n\\);`))[1];
     for (const line of body.split("\n").filter((l) => / uuid /.test(l))) assert.match(line, /references auth\.users on delete cascade/, `${t}: ${line.trim()}`);
   }
+});
+
+test("0036: \"everyone\" has its own switch, off: friends only for now", () => {
+  assert.match(SQL, /values \('rink_map_everyone', false,/);
+  assert.doesNotMatch(SQL, /update public\.kill_switches/, "the migration never turns a switch on");
+  assert.match(SQL, /select coalesce\(\(select k\.enabled from public\.kill_switches k where k\.name = 'rink_map_everyone'\), false\)/);
+  assert.match(SQL, /if p_audience = 'everyone' and not public\.rink_map_everyone_on\(\) then\s+return jsonb_build_object\('ok', false, 'why', 'everyone_off'\);/);
+  assert.match(SQL, /if new\.name = 'rink_map_everyone' and not new\.enabled then\s+delete from public\.rink_presence p where p\.audience = 'everyone';/);
+  assert.match(SQL, /'everyone', public\.rink_map_everyone_on\(\),/);
+  assert.match(read("supabase/checks/ready.sql"), /k\.name = 'rink_map_everyone' and not k\.enabled/);
+  assert.match(read("public/js/map.js"), /everyone_off: "/);
 });
 
 test("0036: the switch is off unless the owner turns it on; ending works with it off", () => {

@@ -94,6 +94,26 @@ end;
 $$;
 reset role;
 update public.kill_switches set enabled = true where name = 'rink_map';
+-- "Everyone" has its own switch, off unless turned on ("Friends only for now", the owner, 2026-12-12).
+do $$
+begin
+  if exists (select 1 from public.kill_switches where name = 'rink_map_everyone' and enabled) then
+    raise exception 'TEST FAILED: sharing with everyone starts switched on';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if (public.rink_map() -> 'everyone')::boolean is not false then raise exception 'TEST FAILED: the map offered everyone with its switch off'; end if;
+  if pg_temp.here('kent', 'everyone', 'skating', 60) ->> 'why' is distinct from 'everyone_off' then
+    raise exception 'TEST FAILED: an 18+ chose everyone with its switch off';
+  end if;
+end;
+$$;
+reset role;
+-- The tests of "everyone" below switch it on first.
+update public.kill_switches set enabled = true where name = 'rink_map_everyone';
 
 -- ---------- the tables are closed; only the functions reach them ----------
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
@@ -305,6 +325,46 @@ begin
   if public.rink_map() -> 'people' <> '[]' then raise exception 'TEST FAILED: a friend who never approved sharing saw someone'; end if;
 end;
 $$;
+
+-- ---------- "everyone" switched off: friends only ----------
+-- Switching it off ends every "I am here" shared with everyone, and nobody is seen through "everyone", even a row forced
+-- to it. Approved friends still see each other.
+reset role;
+create temp table saved_everyone as select * from public.rink_presence where audience = 'everyone';
+update public.kill_switches set enabled = false where name = 'rink_map_everyone';
+do $$
+begin
+  if (select count(*) from saved_everyone) < 2 then raise exception 'TEST FAILED: nobody was sharing with everyone to begin with'; end if;
+  if exists (select 1 from public.rink_presence where audience = 'everyone') then
+    raise exception 'TEST FAILED: "everyone" outlived its switch going off';
+  end if;
+  if not exists (select 1 from public.rink_presence where user_id = '00000000-0000-0000-0000-0000000013a1' and audience = 'friends') then
+    raise exception 'TEST FAILED: switching off everyone ended sharing with friends';
+  end if;
+end;
+$$;
+insert into public.rink_presence select * from saved_everyone;
+update public.rink_presence set audience = 'everyone' where user_id = '00000000-0000-0000-0000-0000000013a1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+declare v jsonb := public.rink_map();
+begin
+  if (v -> 'everyone')::boolean is not false then raise exception 'TEST FAILED: everyone offered while off'; end if;
+  if pg_temp.names(v -> 'people') <> 'max_map,tia_map' then
+    raise exception 'TEST FAILED: with everyone off, an 18+ saw % (approved friends only)', pg_temp.names(v -> 'people');
+  end if;
+  if public.who_is_here('kraken') <> '[]' then raise exception 'TEST FAILED: strangers at a rink with everyone off'; end if;
+  if pg_temp.here('kent', 'everyone', 'jumps', 60) ->> 'why' is distinct from 'everyone_off' then
+    raise exception 'TEST FAILED: everyone chosen with its switch off';
+  end if;
+end;
+$$;
+reset role;
+update public.rink_presence set audience = 'friends' where user_id = '00000000-0000-0000-0000-0000000013a1';
+update public.kill_switches set enabled = true where name = 'rink_map_everyone';
+delete from public.rink_presence where user_id in (select user_id from saved_everyone);
+insert into public.rink_presence select * from saved_everyone;
+drop table saved_everyone;
 
 -- ---------- sharing with everyone, 18 and over: every rink ----------
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
@@ -630,6 +690,8 @@ end;
 $$;
 reset role;
 update public.kill_switches set enabled = false where name = 'rink_map';
+-- Back to how the project ships: "everyone" off.
+update public.kill_switches set enabled = false where name = 'rink_map_everyone';
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
 do $$
 begin

@@ -18,6 +18,12 @@
 insert into public.kill_switches (name, enabled, note)
 values ('rink_map', false, 'On: the rink map and sharing rinks with friends. Off on the real project until its review is done and the owner says so.');
 
+-- A second switch for sharing with everyone (the owner, 2026-12-12: "Friends only for now", until there is a stronger
+-- location check). While it is off: nobody can choose "everyone", nobody is seen through it, and the page doesn't offer
+-- it. The code for it stays, so it can come back by turning this on.
+insert into public.kill_switches (name, enabled, note)
+values ('rink_map_everyone', false, 'On: skaters of 18 and over may share with everyone sharing. Off until there is a stronger location check and the owner says so.');
+
 create function public.rink_map_on()
 returns boolean
 language sql
@@ -26,6 +32,16 @@ security definer
 set search_path = ''
 as $$
   select coalesce((select k.enabled from public.kill_switches k where k.name = 'rink_map'), false);
+$$;
+
+create function public.rink_map_everyone_on()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select k.enabled from public.kill_switches k where k.name = 'rink_map_everyone'), false);
 $$;
 
 -- Switching the map off ends every "I am here" at once, so turning it back on within 3 hours brings nobody back (the
@@ -39,6 +55,10 @@ as $$
 begin
   if new.name = 'rink_map' and not new.enabled then
     delete from public.rink_presence;
+  end if;
+  -- And switching "everyone" off ends every "I am here" shared with everyone (friends-only ones stay).
+  if new.name = 'rink_map_everyone' and not new.enabled then
+    delete from public.rink_presence p where p.audience = 'everyone';
   end if;
   return null;
 end;
@@ -231,7 +251,8 @@ as $$
   )
   select v.user_id, v.rink_id, v.status, v.friend from (
     select o.user_id, o.rink_id, o.status, public.rink_sharing(me, o.user_id) as friend,
-           (m.audience = 'everyone' and m.adult and o.audience = 'everyone' and op.age_band = '18+') as everyone
+           (m.audience = 'everyone' and m.adult and o.audience = 'everyone' and op.age_band = '18+'
+            and public.rink_map_everyone_on()) as everyone
     from public.rink_presence o
     join public.profiles op on op.id = o.user_id
     cross join mine m
@@ -414,6 +435,9 @@ begin
   if coalesce(p_audience, '') not in ('friends', 'everyone') then
     return jsonb_build_object('ok', false, 'why', 'audience');
   end if;
+  if p_audience = 'everyone' and not public.rink_map_everyone_on() then
+    return jsonb_build_object('ok', false, 'why', 'everyone_off');
+  end if;
   if p_audience = 'everyone' and not exists (select 1 from public.profiles p where p.id = me and p.age_band = '18+') then
     return jsonb_build_object('ok', false, 'why', 'adult');
   end if;
@@ -534,6 +558,8 @@ begin
   return jsonb_build_object(
     'on', true,
     'adult', (select p.age_band = '18+' from public.profiles p where p.id = me),
+    -- Whether "everyone" is offered at all (its own switch).
+    'everyone', public.rink_map_everyone_on(),
     'me', case when v_rink is null then null
                else jsonb_build_object('rink', v_rink, 'audience', v_audience, 'status', v_status, 'until', v_until) end,
     'friends_sharing', (select count(*) from public.rink_shares s join public.profiles p on p.id = case when s.a = me then s.b else s.a end
@@ -578,7 +604,7 @@ $$;
 
 -- ---------- who may call what ----------
 
-revoke execute on function public.rink_map_on(), public.map_status_ok(text), public.map_limits(uuid), public.map_look_ok(uuid), public.rink_sharing(uuid, uuid),
+revoke execute on function public.rink_map_on(), public.rink_map_everyone_on(), public.map_status_ok(text), public.map_limits(uuid), public.map_look_ok(uuid), public.rink_sharing(uuid, uuid),
   public.forget_old_presence(), public.on_friends_gone(), public.on_rink_map_switch(), public.map_visible(uuid) from public, anon, authenticated;
 revoke execute on function public.ask_rink_share(text), public.answer_rink_share(text, boolean), public.end_rink_share(text),
   public.start_presence(text, text, text, integer, double precision, double precision, double precision), public.end_presence(), public.set_map_status(text),

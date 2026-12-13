@@ -188,6 +188,7 @@ select what, coalesce(ok, false) as ok from (values
     exists (select 1 from pg_constraint where conrelid = 'public.phone_settings'::regclass and conname = 'phone_settings_look_check'
       and pg_get_constraintdef(oid) like '%''pixel''%' and pg_get_constraintdef(oid) like '%''rinklines''%'
       and pg_get_constraintdef(oid) like '%''candy''%' and pg_get_constraintdef(oid) like '%''neon''%')),
+  -- "Everyone" has its own switch, which must be off ("Friends only for now", the owner, 2026-12-12).
   -- The switch must exist; it is on in the testing project only (the owner turns it on by hand), off in the real one
   -- until the map's separate review is done and the owner says so.
   (37, 'The rink map: sharing, "I am here" and its daily limits closed to the API, functions only, with an off switch (0036)',
@@ -209,7 +210,8 @@ select what, coalesce(ok, false) as ok from (values
       and has_function_privilege('authenticated', 'public.start_presence(text, text, text, integer, double precision, double precision, double precision)', 'execute')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_rink_map_switch')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.rink_shares'::regclass and confrelid = 'public.friends'::regclass)
-      and exists (select 1 from public.kill_switches k where k.name = 'rink_map')$q$) = 1),
+      and exists (select 1 from public.kill_switches k where k.name = 'rink_map')
+      and exists (select 1 from public.kill_switches k where k.name = 'rink_map_everyone' and not k.enabled)$q$) = 1),
   (38, 'Scheduled: ended "I am here" cleared every 5 minutes',
     pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-presence'' and active') = 1)
 ) as t(n, what, ok)
