@@ -442,8 +442,15 @@ function wireRink(svg) {
 function renderFull() {
   let fs = $("pg-fs");
   const p = cur();
+  /* While it's open everything behind it is inert, so VoiceOver and the Tab key stay in it; on Done or Escape the focus
+     goes back to Full screen (the screen-reader pass, 2026-12-13). */
+  const behind = () => [...document.body.children].filter((n) => n.id !== "pg-fs" && !["SCRIPT", "DIALOG"].includes(n.tagName));
   if (!state.full || !p || state.view !== "rink") {
-    if (fs) fs.remove();
+    if (fs) {
+      fs.remove();
+      behind().forEach((n) => (n.inert = false));
+      document.querySelector("[data-act=full]")?.focus({ preventScroll: true });
+    }
     document.documentElement.style.overflow = "";
     return;
   }
@@ -456,6 +463,7 @@ function renderFull() {
     fs.setAttribute("aria-label", `${p.name}, full screen`);
     fs.addEventListener("click", onClick);
     document.body.append(fs);
+    behind().forEach((n) => (n.inert = true));
   }
   document.documentElement.style.overflow = "hidden";
   const els = P.ordered(p);
