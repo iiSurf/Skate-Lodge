@@ -10,7 +10,7 @@
 import * as S from "./skates/model.js";
 import { readSkates, writeSkates, readLog, addIceTime } from "./skates/store.js";
 import { bladePicture } from "./skates/blade.js";
-import { el, btn, link, counter, longDay, sheet, choices, BOOT_INK } from "./skates/ui.js";
+import { el, btn, link, counter, longDay, sheet, choices, kindCards, BOOT_INK } from "./skates/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -44,29 +44,6 @@ function alertBox(text) {
 /* ---------- Set up your skates (draft 11 and page A) ---------- */
 
 let kind = "classic", color = "white", limit = 25;
-
-function kindCards(box, value, onPick) {
-  box.replaceChildren();
-  for (const k of S.KINDS) {
-    const b = btn("", "sk-kind", () => onPick(k));
-    b.setAttribute("role", "radio");
-    b.setAttribute("aria-checked", k === value ? "true" : "false");
-    b.tabIndex = k === value ? 0 : -1;
-    const pic = el("img", "sk-kind-pic");
-    pic.src = `/img/blades/${k}-side.webp`;
-    pic.alt = "";
-    pic.decoding = "async";
-    b.append(el("span", "sk-tick", k === value ? "✓" : ""), pic, el("b", null, S.KIND_NAMES[k]), el("span", null, S.KIND_WORDS[k]));
-    box.append(b);
-  }
-  box.onkeydown = (e) => {
-    if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
-    e.preventDefault();
-    const next = S.KINDS[(S.KINDS.indexOf(value) + 1) % S.KINDS.length];
-    onPick(next);
-    box.querySelector('[aria-checked="true"]')?.focus();
-  };
-}
 
 function setupForm() {
   const first = !skates.pairs.length;

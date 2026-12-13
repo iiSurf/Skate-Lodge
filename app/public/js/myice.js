@@ -1,8 +1,11 @@
 /* My ice (design/my-ice.html, the owner's yes 2026-12-06): the ice a skater chose to follow, per rink and per kind of ice,
-   shown a day at a time. Plain functions, so the tests can check them without a page. The choices stay on this phone. */
+   shown a day at a time. Plain functions, so the tests can check them without a page. The choices are kept on this
+   phone and, signed in, in the account (my_ice_choices, 0028, through account/records.js). The Ice page's Choose my ice
+   and the first-day setup's step 1 both read and keep them here. */
 
 import { KINDS } from "./ice.js";
 import { addDays } from "./util.js";
+import { stamp } from "./account/stamps.js";
 
 export const MY_ICE = "skatelodge.myice.v1";
 /* Kinds offered at a rink nobody has listed anything for yet: the ones a figure skater is likely to follow. */
@@ -10,6 +13,25 @@ const USUAL = ["freestyle", "public", "collegiate", "adult"];
 const KIND_ORDER = KINDS.map((k) => k.id);
 
 export const choiceKey = (rinkId, kind) => `${rinkId}|${kind}`;
+
+/* The choices kept on this phone, cleaned against the rinks there are. Nothing kept, or something unreadable: none. */
+export function readChoices(rinkIds, storage = globalThis.localStorage) {
+  let kept = [];
+  try {
+    kept = JSON.parse(storage.getItem(MY_ICE) || "[]");
+  } catch {
+    /* start with nothing chosen */
+  }
+  return cleanChoices(kept, rinkIds);
+}
+
+/* Keeps the choices on this phone, notes the change for the account (stamps.js), and syncs a moment later. Throws when
+   the phone can't keep anything (a private window), so the page can say so. */
+export function saveChoices(chosen, storage = globalThis.localStorage) {
+  storage.setItem(MY_ICE, JSON.stringify([...chosen]));
+  stamp("myice", undefined, storage);
+  import("./account/auto.js").then((m) => m.syncSoon()).catch(() => {});
+}
 
 /* Only well-formed choices for rinks and kinds that exist, at most 200, no repeats. */
 export function cleanChoices(list, rinkIds) {

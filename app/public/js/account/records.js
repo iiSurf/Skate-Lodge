@@ -15,8 +15,8 @@
    - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
      All ice, the month a season starts), your skates (pairs, boots and sharpenings, 0029) and aches and rest (sore spots and planned rest days,
      0038, health details only the skater reads), punch cards and passes, and warm-up routines and the ones finished
-     (0040): one small record each, the later one wins whole, by
-     the times in stamps.js.
+     (0040), and the first-day setup's own record (0045): one small record each, the later one wins whole, by the times
+     in stamps.js.
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
 import * as P from "../program/plan.js";
@@ -29,6 +29,7 @@ import { ACHES_KEY, cleanAches } from "../practice/aches.js";
 import { PUNCH_KEY, cleanPunch } from "../practice/punch.js";
 import { WARMUP_KEY, cleanWarmup } from "../warmup/model.js";
 import { SEASON_KEY, cleanMonth } from "../season/model.js";
+import { FIRST_DAY_KEY, cleanFirstDay, firstDayRow, firstDayFromRow, firstDayHas, mergeFirstDay } from "../firstday/model.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
 export const PICKS_KEY = "skatelodge.picks.v1";
@@ -299,6 +300,16 @@ function docs(storage, today) {
       (v) => put(storage, WARMUP_KEY, v),
       (v) => Boolean(v.routines.length || v.done.length),
       mergeWarmup),
+    /* The first-day setup (0045): whether it was shown, Not now, the level last picked. Not counted in "move it into
+       your account?" (it goes along with whatever does), and skipped quietly by a database without 0045 yet, so the
+       rest still syncs. */
+    { ...one("firstday", "first_day",
+      () => cleanFirstDay(readJSON(storage, FIRST_DAY_KEY, null)),
+      firstDayRow,
+      firstDayFromRow,
+      (v) => put(storage, FIRST_DAY_KEY, v),
+      firstDayHas,
+      mergeFirstDay), count: false, optional: true },
   ];
 }
 
@@ -314,13 +325,15 @@ function drillSkills(storage) {
 /* How much of this phone's own the "move it into your account?" question counts: programs, and the small records that
    hold something. */
 export function recordCounts(storage = globalThis.localStorage, today = todayIn(ZONE)) {
-  const small = docs(storage, today).filter((d) => d.has(d.read())).length + drillSkills(storage).filter((s) => cleanDrills(readJSON(storage, DRILLS_PREFIX + s, [])).length).length;
+  const small = docs(storage, today).filter((d) => d.count !== false && d.has(d.read())).length + drillSkills(storage).filter((s) => cleanDrills(readJSON(storage, DRILLS_PREFIX + s, [])).length).length;
   return { programs: readPrograms(storage).length, choices: small };
 }
 
 /* ---------- the sync ---------- */
 
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+/* A table the database doesn't have yet (PostgREST's PGRST205, or Postgres's 42P01). */
+const tableMissing = (e) => Boolean(e) && (e.code === "PGRST205" || e.code === "42P01");
 const rowRefused = (r) => Boolean(r.error) && /^2[23]/.test(String(r.error.code || ""));
 /* The time the account stored, which may be earlier than the one sent (0028 never takes one more than five minutes
    ahead of its own clock): this phone keeps that one, so a phone with a fast clock doesn't send the same again. */
@@ -411,7 +424,9 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   const stamps = readStamps(storage, user);
   const small = [];
   for (const d of docs(storage, today)) {
-    const row = check(await sb.from(d.table).select("*").maybeSingle());
+    const answer = await sb.from(d.table).select("*").maybeSingle();
+    if (d.optional && tableMissing(answer.error)) continue;
+    const row = check(answer);
     small.push({ d, name: d.name, row, value: d.read() });
   }
   const drillRows = check(await sb.from("skill_drills").select("skill_id, done, updated_at").range(0, 999));

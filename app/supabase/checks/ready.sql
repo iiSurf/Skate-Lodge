@@ -292,6 +292,14 @@ select what, coalesce(ok, false) as ok from (values
     -- Each runs with the owner's rights and an empty search_path.
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
       where p.oid in ('public.tidy_logs()'::regprocedure, 'public.spike_counts(timestamptz)'::regprocedure, 'public.owner_phones()'::regprocedure)
-        and p.prosecdef and p.proconfig @> array['search_path=""']$q$) = 3)
+        and p.prosecdef and p.proconfig @> array['search_path=""']$q$) = 3),
+  (47, 'The first-day setup: whether it was shown, Not now, and the level last picked, own row only (0045)',
+    to_regclass('public.first_day') is not null
+    and pg_temp.n($q$select count(*) where (select relrowsecurity from pg_catalog.pg_class where oid = 'public.first_day'::regclass)
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.first_day'::regclass and conname = 'first_day_level')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.first_day'::regclass and contype = 'f' and confdeltype = 'c')
+      and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.first_day'::regclass and polname = 'ready: first day' and not polpermissive)
+      and has_table_privilege('authenticated', 'public.first_day', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.first_day', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
