@@ -48,6 +48,11 @@ a { color: var(--blue-deep); text-underline-offset: 3px; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* A bigger place to tap where the drawn control is under 44 points (the screen-reader pass, 2026-12-13): an invisible
+   area around it, so nothing looks different. Only up and down for the 40-point buttons and chips, which sit in rows. */
+:where(button.btn--small, a.btn--small, button.chip, button.linkish, .sk-back, .wu-back, .sh-site) { position: relative; }
+:where(button.btn--small, a.btn--small, button.chip, button.linkish)::after { content: ""; position: absolute; inset: -3px 0; }
+:where(.sk-back, .wu-back, .sh-site)::after { content: ""; position: absolute; inset: -13px -4px; }
 
 /* The navy band at the top of the page. */
 .band { background: var(--band); color: #fff; padding: 20px 16px 18px; }
