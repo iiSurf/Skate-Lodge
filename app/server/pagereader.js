@@ -60,8 +60,19 @@ export function allowedHosts(list = PAGE_HOSTS, now = new Date()) {
     .map((e) => e.host);
 }
 
-/* Words in an address that mean a key, a token or a sign-in. The reader never sends one, even one left in plain view. */
-const KEYISH = /key|token|secret|auth|sig|session|passw|credential|bearer/i;
+/* Parameter names that mean a key, a token or a sign-in. The reader never sends one, even one left in plain view. Whole
+   names only (lower case, without "-", "_" or "."), so "design" or "session" are fine (the page reader's review, 2026-12-13). */
+const KEY_NAMES = new Set([
+  "key", "apikey", "xapikey", "accesskey", "subscriptionkey", "token", "accesstoken", "authtoken", "idtoken", "refreshtoken",
+  "auth", "authorization", "sig", "signature", "secret", "clientsecret", "password", "passwd", "pwd", "pass", "sessionid",
+  "jsessionid", "phpsessid", "sid", "credential", "credentials", "bearer",
+]);
+const isKeyName = (name) => KEY_NAMES.has(String(name).toLowerCase().replace(/[-_.\s]/g, ""));
+
+/* Path parts that mean a data service or a handler, not a page a visitor sees. */
+const DATA_PARTS = new Set(["api", "apis", "graphql", "rest", "service", "services", "wp-json", "ajax", "odata", "feed", "feeds", "rss", "atom"]);
+const FILE_ENDINGS = /\.(json|xml|ics|pdf|csv|js|aspx|ashx|asmx|svc|rss|atom)$/i;
+const notAPage = () => new Error("The reader only opens a page a visitor sees, never a data service or a file.");
 
 /* Checks an address against the list before anything is sent. Returns the parsed URL or throws a plain reason. */
 export function checkPageUrl(raw, list = PAGE_HOSTS, now = new Date()) {
@@ -69,9 +80,21 @@ export function checkPageUrl(raw, list = PAGE_HOSTS, now = new Date()) {
   if (!hosts.length) throw new Error("The page reader is off: no site is on its list.");
   const u = checkUrl(raw);
   if (!hosts.includes(u.hostname.toLowerCase())) throw new Error("That address is not on the list of sites that may be read.");
-  for (const name of u.searchParams.keys()) if (KEYISH.test(name)) throw new Error("The reader never sends a key or a sign-in.");
-  if (/(^|\/)(api|graphql|rest|services?)(\/|$)/i.test(u.pathname) || /\.(json|xml|ics|pdf|csv|js)$/i.test(u.pathname)) {
-    throw new Error("The reader only opens a page a visitor sees, never a data service or a file.");
+  for (const name of u.searchParams.keys()) if (isKeyName(name)) throw new Error("The reader never sends a key or a sign-in.");
+  /* Each part of the path is read as the site will read it: percent-decoded (an address that will not decode is refused),
+     with any ";name=value" parameters checked like the query's. */
+  for (const rawPart of u.pathname.split("/")) {
+    let part;
+    try {
+      part = decodeURIComponent(rawPart);
+    } catch {
+      throw new Error("That address could not be read.");
+    }
+    if (/[%/\\]/.test(part)) throw new Error("That address could not be read.");
+    const [name, ...params] = part.split(";");
+    for (const p of params) if (isKeyName(p.split("=")[0])) throw new Error("The reader never sends a key or a sign-in.");
+    const base = name.trim().toLowerCase();
+    if (DATA_PARTS.has(base) || DATA_PARTS.has(base.replace(/\.[a-z0-9]+$/, "")) || /ajax/.test(base) || FILE_ENDINGS.test(base)) throw notAPage();
   }
   return u;
 }

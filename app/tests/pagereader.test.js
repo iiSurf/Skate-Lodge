@@ -354,3 +354,33 @@ test("the local store treats a missing page_reader switch as off, and keeps the 
   writeFileSync(f, JSON.stringify({ sessions: [], checks: {}, runs: {}, switches: { page_reader: true } }));
   assert.equal(await fileStore(pathToFileURL(f)).switchOn("page_reader"), true);
 });
+
+/* ---------- The separate review's fixes (2026-12-13) ---------- */
+
+test("the path is read as the site reads it: decoded, with ;parameters, and data services and handlers refused", () => {
+  for (const p of [
+    "/x;jsessionid=1", "/hours;Token=abc", "/%61pi/x", "/x.json%3b", "/x.json;v=1", "/wp-json/x", "/WP-JSON/wp/v2/events",
+    "/wp-admin/admin-ajax.php", "/ajax/schedule", "/odata/Sessions", "/feed", "/events/feed/", "/schedule.aspx", "/Handler.ashx",
+    "/x.svc", "/bad%E0%A4%A", "/a%252Fb", "/a%2Fapi", "/%2e%2e/api",
+  ]) assert.throws(() => checkPageUrl(`https://${HOST}${p}`, LIST), Error, p);
+  for (const p of ["/hours", "/skating/public-skate", "/schedule/december-2026", "/hours;view=month", "/design", "/session-times", "/rest-and-recovery-skate"]) {
+    assert.equal(checkPageUrl(`https://${HOST}${p}`, LIST).hostname, HOST, p);
+  }
+});
+
+test("key words are matched as whole parameter names", () => {
+  for (const q of ["design=1", "session=evening", "keyword=skate", "month=12", "signup=no", "authors=x", "tokens_left=3"]) {
+    assert.equal(checkPageUrl(`https://${HOST}/hours?${q}`, LIST).hostname, HOST, q);
+  }
+  for (const q of ["sig=x", "key=x", "KEY=x", "token=x", "apikey=x", "api_key=x", "api-key=x", "X-Api-Key=x", "access_token=x", "signature=x", "password=x", "sid=x", "jsessionid=x", "PHPSESSID=x", "auth=x"]) {
+    assert.throws(() => checkPageUrl(`https://${HOST}/hours?${q}`, LIST), /key or a sign-in/, q);
+  }
+});
+
+test("a hostile content type never reaches the job's message", async () => {
+  const net = fakeNet({ [URL1]: { headers: { "content-type": "SECRET-SITE-WORDS <img onerror=x>" }, body: "<p></p>" } });
+  const source = src({ shape: "days", url: URL1, termsChecked: "2026-12-01" });
+  const r = await runPageReader({ store: { switchOn: async () => true }, sources: [source], allowlist: LIST, transport: net.transport, now: () => new Date("2026-12-13T20:00:00Z") });
+  assert.equal(r.results[0].ok, false);
+  assert.equal(r.results[0].message, "Not the kind of file expected.");
+});
