@@ -1,0 +1,202 @@
+# Reads the Kraken Community Iceplex's two calendar pages in a real browser a few times a day, and sends the rows they
+# showed to the live site's /api/kraken-calendar (ROADMAP.md, the Kraken terms note, 2026-12-13; LOG.md, the plan the same
+# day). The rink gave full read permission in writing, covering the calendars DaySmart fills in on its own pages.
+# - The pages are opened as a visitor on a phone would: Chromium from Playwright at one pinned version, installed here only
+#   (never an app dependency), a fresh profile each run (no cookies kept), no sign-in, no key, the browser's own name.
+#   Our code asks no data address for anything: the page loads its own calendar. The script only taps the calendar's own
+#   Week and next buttons and reads the words shown. It never follows a link, fills a form or downloads a file.
+# - A robot check, a refusal or a calendar that doesn't fill in stops the job; it is reported, never got around.
+# - At most two pages a run, four weeks each, with a pause between steps. Three runs a day at uneven minutes, never at
+#   midnight in Seattle (08:00 UTC): about 6:17 am, 12:43 pm and 6:29 pm.
+# - JOB_SECRET as in refresh.yml: from Doppler's gh-refresh config, in the "refresh" environment, which only main may use.
+#   Only the two steps that talk to our site hold it, in an environment variable, never in an address or the log. The
+#   browsing step holds no secret. No checkout, no code from the repo, and the workflow's own token can do nothing.
+# - The site decides whether to read: with the page_reader switch off, the first step says so and nothing is opened.
+# - The log is public: only whether it ran and whether each calendar was saved, never rows, counts or messages.
+name: kraken-calendar
+on:
+  schedule:
+    - cron: "17 14 * * *"
+    - cron: "43 20 * * *"
+    - cron: "29 2 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: kraken-calendar
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    environment: refresh
+    timeout-minutes: 15
+    steps:
+      - name: Ask the site whether to read
+        id: ask
+        env:
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          if [ -z "$JOB_SECRET" ]; then echo "JOB_SECRET is not set for this repository yet; nothing to do."; echo "on=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          code=$(curl -sS -o ask.json -w '%{http_code}' --max-time 30 -H "Authorization: Bearer $JOB_SECRET" https://skate-lodge.vercel.app/api/kraken-calendar)
+          echo "The site answered $code."
+          on=$(jq -r 'if .on == true then "true" else "false" end' ask.json 2>/dev/null || echo false)
+          [ "$code" = "200" ] || on=false
+          rm -f ask.json
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+          if [ "$on" = true ]; then echo "Reading is on."; else echo "Reading is off; nothing is opened."; fi
+      - name: Set up the browser
+        if: steps.ask.outputs.on == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/browse" && cd "$RUNNER_TEMP/browse"
+          npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+      - name: Read the calendars
+        id: browse
+        if: steps.ask.outputs.on == 'true'
+        run: |
+          cd "$RUNNER_TEMP/browse"
+          cat > browse.mjs <<'SCRIPT'
+          import { chromium } from "playwright";
+          import { writeFileSync, appendFileSync } from "node:fs";
+
+          const CALENDARS = [
+            { name: "public", url: "https://www.krakencommunityiceplex.com/public-drop-in-calendar/" },
+            { name: "freestyle", url: "https://www.krakencommunityiceplex.com/freestyle-calendar/" },
+          ];
+          const WEEKS = 4; // this week and the next three
+          const PAUSE_MS = 3000; // between steps, to go gently
+          const WAIT_MS = 60000; // the page says it may take 10 to 15 seconds to fill in
+          const ROBOT = /captcha|are you a robot|verify you are human|unusual traffic|access denied|attention required|just a moment|request blocked|bot detection/i;
+          const CHALLENGE_FRAME = /captcha|challenges\.cloudflare|turnstile|perimeterx|datadome/i;
+          const NOT_THE_SCHEDULE = /googletagmanager\.com|google-analytics\.com|doubleclick\.net|facebook\.(com|net)|hotjar|clarity\.ms/i;
+
+          /* A robot check or a refusal, judged from the page's title, its words and its frames. */
+          async function looksBlocked(page) {
+            const title = await page.title().catch(() => "");
+            const words = await page.locator("body").innerText({ timeout: 5000 }).catch(() => "");
+            const frames = page.frames().map((f) => f.url()).join(" ");
+            return ROBOT.test(title) || ROBOT.test(words.slice(0, 5000)) || CHALLENGE_FRAME.test(frames);
+          }
+
+          /* The week's list is drawn and the page's own loading mark has gone, and the count of rows has stopped changing. */
+          async function settled(page) {
+            await page.waitForTimeout(500);
+            try {
+              await page.locator(".loading-mask").waitFor({ state: "detached", timeout: WAIT_MS });
+              await page.locator(".fc-list-table, .fc-list-empty").first().waitFor({ state: "attached", timeout: WAIT_MS });
+            } catch {
+              return false;
+            }
+            let last = -1;
+            for (let i = 0; i < 10; i++) {
+              const n = await page.locator(".fc-list-event").count();
+              if (n === last) return true;
+              last = n;
+              await page.waitForTimeout(1500);
+            }
+            return true;
+          }
+
+          /* The words shown for each session: its day (from the day row's date), its time and its title. Never a link. */
+          function readRows(page) {
+            return page.$$eval(".fc-list-table tr", (trs) => {
+              const out = [];
+              let date = null;
+              const text = (el, n) => ((el && el.textContent) || "").replace(/\s+/g, " ").trim().slice(0, n);
+              for (const tr of trs) {
+                if (tr.classList.contains("fc-list-day")) {
+                  const d = tr.getAttribute("data-date") || "";
+                  date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+                } else if (tr.classList.contains("fc-list-event") && date) {
+                  out.push({ date, time: text(tr.querySelector(".fc-list-event-time"), 40), title: text(tr.querySelector(".fc-list-event-title"), 150) });
+                }
+              }
+              return out;
+            });
+          }
+
+          async function readCalendar(browser, cal) {
+            const context = await browser.newContext({
+              viewport: { width: 390, height: 844 }, locale: "en-US", timezoneId: "America/Los_Angeles",
+              acceptDownloads: false, serviceWorkers: "block",
+            });
+            /* Analytics are not the schedule, and a robot's visit shouldn't count in the rink's numbers. */
+            await context.route(NOT_THE_SCHEDULE, (route) => route.abort());
+            const page = await context.newPage();
+            try {
+              const res = await page.goto(cal.url, { waitUntil: "domcontentloaded", timeout: WAIT_MS });
+              if (!res) return { name: cal.name, problem: "refused" };
+              if ([401, 403, 429, 503].includes(res.status())) return { name: cal.name, problem: "blocked" };
+              if (res.status() >= 400) return { name: cal.name, problem: "refused" };
+              if (await looksBlocked(page)) return { name: cal.name, problem: "blocked" };
+              /* On a phone-sized screen the calendar offers a Week button, its list of the week's sessions. */
+              const week = page.locator(".fc-listWeek-button");
+              try {
+                await week.waitFor({ state: "visible", timeout: WAIT_MS });
+              } catch {
+                return { name: cal.name, problem: (await looksBlocked(page)) ? "blocked" : "no-calendar" };
+              }
+              await week.click();
+              const rows = [];
+              for (let i = 0; i < WEEKS; i++) {
+                if (i > 0) {
+                  await page.waitForTimeout(PAUSE_MS);
+                  const before = await page.locator(".fc-toolbar-title").textContent().catch(() => "");
+                  const next = page.locator(".fc-next-button");
+                  if (!(await next.isVisible())) return { name: cal.name, problem: "changed" };
+                  await next.click();
+                  await page.waitForFunction((t) => {
+                    const h = document.querySelector(".fc-toolbar-title");
+                    return h && h.textContent !== t;
+                  }, before, { timeout: WAIT_MS });
+                }
+                if (!(await settled(page))) return { name: cal.name, problem: (await looksBlocked(page)) ? "blocked" : "no-calendar" };
+                if (await looksBlocked(page)) return { name: cal.name, problem: "blocked" };
+                rows.push(...(await readRows(page)));
+                if (rows.length >= 1400) break;
+              }
+              return { name: cal.name, rows: rows.slice(0, 1500) };
+            } catch {
+              return { name: cal.name, problem: (await looksBlocked(page).catch(() => false)) ? "blocked" : "no-calendar" };
+            } finally {
+              await context.close();
+            }
+          }
+
+          const out = { calendars: [] };
+          let stopped = false;
+          const browser = await chromium.launch();
+          try {
+            for (const cal of CALENDARS) {
+              const result = await readCalendar(browser, cal);
+              out.calendars.push(result);
+              console.log(`${cal.name}: ${result.problem ? `stopped (${result.problem})` : "read"}`);
+              if (result.problem) stopped = true;
+              /* After a robot check or a refusal, nothing more is opened this run. */
+              if (result.problem === "blocked" || result.problem === "refused") break;
+            }
+          } finally {
+            await browser.close();
+          }
+          writeFileSync("rows.json", JSON.stringify(out));
+          if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `stopped=${stopped}\n`);
+          SCRIPT
+          node browse.mjs
+      - name: Send what was read
+        if: steps.ask.outputs.on == 'true'
+        env:
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          cd "$RUNNER_TEMP/browse"
+          if [ ! -s rows.json ]; then echo "Nothing was read."; exit 1; fi
+          code=$(curl -sS -o result.json -w '%{http_code}' --max-time 60 -X POST \
+            -H "Authorization: Bearer $JOB_SECRET" -H "content-type: application/json" \
+            --data-binary @rows.json https://skate-lodge.vercel.app/api/kraken-calendar)
+          echo "The site answered $code."
+          # Only whether it ran and whether each calendar was saved: never rows, counts or messages.
+          jq -c '{saved, read: [.results[]? | {source, ok}]}' result.json 2>/dev/null || echo "The answer wasn't readable."
+          [ "$code" = "200" ]
+      - name: Stop here if a page stopped the reading
+        if: steps.browse.outputs.stopped == 'true'
+        run: |
+          echo "::error title=Kraken calendar::A calendar page showed a robot check, refused the visit, or did not fill in. The job stopped there and did not try to get past it."
+          exit 1
