@@ -1,0 +1,24 @@
+{
+  "note": "Made up for tests, shaped like the rows the browser job reads from the Kraken rink's calendar pages in their Week (list) view, as seen 2026-12-13. Our own titles and times.",
+  "public": [
+    { "date": "2026-12-13", "time": "12:00pm - 1:45pm", "title": "Public Skate Sundays" },
+    { "date": "2026-12-13", "time": "2:05pm - 3:05pm", "title": "Goalie Development Made-Up Series" },
+    { "date": "2026-12-14", "time": "6:00am - 7:00am", "title": "Stick & Puck" },
+    { "date": "2026-12-14", "time": "9:30am - 10:30am", "title": "Tot Play Hour" },
+    { "date": "2026-12-14", "time": "11:30am - 12:45pm", "title": "Public Skate Matinee (M-F only)" },
+    { "date": "2026-12-14", "time": "12:30pm - 1:45pm", "title": "Novice Drop-In Skater" },
+    { "date": "2026-12-15", "time": "3:00pm - 4:45pm", "title": "Snowflake Sweater Public Skate 12/15" },
+    { "date": "2026-12-19", "time": "10:00am - 11:30am", "title": "Holiday Public Skates Sat 12/19" },
+    { "date": "2026-12-19", "time": "all-day", "title": "Public Skate" },
+    { "date": "2026-12-12", "time": "1:00pm - 2:00pm", "title": "Public Skate Saturdays" }
+  ],
+  "freestyle": [
+    { "date": "2026-12-13", "time": "6:00am - 6:30am", "title": "Ice Dance & Testing | Ice Dance Drop-in" },
+    { "date": "2026-12-14", "time": "6:00am - 6:30am", "title": "Aspire Freestyle | Drop-in" },
+    { "date": "2026-12-14", "time": "6:30am - 7:00am", "title": "Aspire Freestyle | Drop-in" },
+    { "date": "2026-12-15", "time": "3:00pm - 3:30pm", "title": "Open Freestyle | Drop-in" },
+    { "date": "2026-12-16", "time": "2:00pm - 3:00pm", "title": "Competitive Freestyle | Drop-in" },
+    { "date": "2026-12-18", "time": "1:45pm - 2:45pm", "title": "Collegiate/Adult Freestyle | Drop-in" },
+    { "date": "2026-12-18", "time": "5:00pm - 6:00pm", "title": "Synchro Team Practice" }
+  ]
+}

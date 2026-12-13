@@ -4,11 +4,15 @@
    - Only sources that are approved AND whose site terms have been read (termsChecked set) are fetched.
    - Everything goes through safeFetch. Reading has a size limit, an event limit and a time limit.
    - The job has an off switch, and runs at most once every ten minutes however often it is called.
-   - A source that fails keeps its last good sessions; the failure is recorded with a short message, never the body. */
+   - A source that fails keeps its last good sessions; the failure is recorded with a short message, never the body.
+   - A rink's plain page (via = 'page', only the Kraken rink's, server/kraken.js) is read only while the page_reader switch
+     is on. A source read by the browser job on GitHub (via = 'browser') is never fetched here: it arrives through
+     /api/kraken-calendar. */
 
 import { safeFetch } from "./fetcher.js";
 import { readGoogleCalendar } from "./google.js";
 import { readCalendar, todayIn } from "../public/js/schedule.js";
+import { readPageSource, SWITCH as PAGE_SWITCH } from "./kraken.js";
 
 export const JOB = "schedule_job";
 export const MIN_GAP_MS = 10 * 60 * 1000;
@@ -33,7 +37,7 @@ async function claim(store, now) {
   return "";
 }
 
-export async function runRefresh({ store, fetch = safeFetch, now = () => new Date(), env = process.env }) {
+export async function runRefresh({ store, fetch = safeFetch, pageFetch, now = () => new Date(), env = process.env }) {
   const mine = claims.then(() => claim(store, now));
   claims = mine.catch(() => {});
   const refused = await mine;
@@ -41,12 +45,24 @@ export async function runRefresh({ store, fetch = safeFetch, now = () => new Dat
 
   const rinks = new Map((await store.rinks()).map((r) => [r.id, r]));
   const results = [];
+  let pagesOn = null;
   for (const src of await store.sources()) {
     const rink = rinks.get(src.rinkId);
     const at = now().toISOString();
     if (!src.approved || !src.termsChecked || !rink) {
       results.push({ source: src.id, ok: false, skipped: true, message: "Not approved, or its site's terms have not been read." });
       continue;
+    }
+    if (src.via === "browser") {
+      results.push({ source: src.id, ok: true, skipped: true, message: "Read by the calendar job on GitHub." });
+      continue;
+    }
+    if (src.via === "page") {
+      if (pagesOn === null) pagesOn = await store.switchOn(PAGE_SWITCH).catch(() => false);
+      if (!pagesOn) {
+        results.push({ source: src.id, ok: false, skipped: true, message: "The page reader is switched off." });
+        continue;
+      }
     }
     try {
       const zone = rink.time_zone || rink.zone || "America/Los_Angeles";
@@ -55,6 +71,9 @@ export async function runRefresh({ store, fetch = safeFetch, now = () => new Dat
       if (src.via === "google") {
         /* A public Google Calendar: through Google's Calendar API with our key (never the calendar's public address). */
         ({ rows, counts } = await readGoogleCalendar(src, { key: env.GOOGLE_API_KEY, today, zone, now: now(), fetch }));
+      } else if (src.via === "page") {
+        /* A rink's own page, read with its written yes: only the Kraken pages written in server/kraken.js. */
+        ({ rows, counts } = await readPageSource(src, { store, today, now: now(), fetch: pageFetch }));
       } else {
         const { text } = await fetch(src.url);
         ({ rows, counts } = readCalendar(text, { id: src.id, rinkId: src.rinkId, kind: src.kind, zone }, { today, maxEvents: 5000, deadline: Date.now() + 10000 }));

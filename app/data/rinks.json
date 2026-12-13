@@ -228,6 +228,50 @@
       "termsChecked": "2026-12-06",
       "termsNote": "Pierce County said its calendar is public and free to read (to the owner, 2026-12-06). Category 173, \"Parks & Recreation - Ice Lights\": Sprinker Recreation Center's skating times for the Ice Lights holiday event (until 2027-01-02), seen on the county's calendar page 2026-12-06. Shown as public skating (the owner, 2026-12-06: read both 142 and 173).",
       "via": "ics"
+    },
+    {
+      "id": "kraken-freestyle-week",
+      "rinkId": "kraken",
+      "kind": "mixed",
+      "label": "Kraken's weekly freestyle times",
+      "url": "https://www.krakencommunityiceplex.com/skating/figure-skating/freestyle-classes/",
+      "approved": true,
+      "termsChecked": "2026-12-13",
+      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). The weekly freestyle times on its Freestyle & Classes page, laid out on the season's days (server/kraken.js). Read only while the page_reader switch is on.",
+      "via": "page"
+    },
+    {
+      "id": "kraken-public-specials",
+      "rinkId": "kraken",
+      "kind": "mixed",
+      "label": "Kraken's special skates",
+      "url": "https://www.krakencommunityiceplex.com/skating/public-skating/",
+      "approved": true,
+      "termsChecked": "2026-12-13",
+      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). The dated special skates on its Public Skating page. Read only while the page_reader switch is on.",
+      "via": "page"
+    },
+    {
+      "id": "kraken-public-calendar",
+      "rinkId": "kraken",
+      "kind": "mixed",
+      "label": "Kraken's public and drop-in calendar",
+      "url": "https://www.krakencommunityiceplex.com/public-drop-in-calendar/",
+      "approved": true,
+      "termsChecked": "2026-12-13",
+      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). It covers the calendars DaySmart fills in on the rink's own pages. Read in a real browser by the GitHub workflow kraken-calendar.yml.",
+      "via": "browser"
+    },
+    {
+      "id": "kraken-freestyle-calendar",
+      "rinkId": "kraken",
+      "kind": "mixed",
+      "label": "Kraken's freestyle calendar",
+      "url": "https://www.krakencommunityiceplex.com/freestyle-calendar/",
+      "approved": true,
+      "termsChecked": "2026-12-13",
+      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). It covers the calendars DaySmart fills in on the rink's own pages. Read in a real browser by the GitHub workflow kraken-calendar.yml.",
+      "via": "browser"
     }
   ],
   "places": "Each rink's lat and lng: the arena building in OpenStreetMap (© OpenStreetMap contributors, ODbL), looked up 2026-11-29 by name (by address for lynnwood and everett) and checked against the US Census geocoder. Used only on the phone, to work out \"you're at this rink\"."

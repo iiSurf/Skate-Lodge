@@ -30,15 +30,19 @@ function assertClean(rows) {
 
 /* ---------- The host list ---------- */
 
-test("the host list is empty, frozen, and the reader opens nothing", async () => {
-  assert.deepEqual(PAGE_HOSTS, []);
-  assert.ok(Object.isFrozen(PAGE_HOSTS));
-  assert.deepEqual(allowedHosts(), []);
-  assert.throws(() => checkPageUrl("https://schedule.cedar-hollow.example/hours"), /off/);
+test("the host list holds only the Kraken rink, frozen, and the reader opens nothing else", async () => {
+  assert.deepEqual(PAGE_HOSTS.map((e) => e.host), ["www.krakencommunityiceplex.com"]);
+  assert.ok(Object.isFrozen(PAGE_HOSTS) && PAGE_HOSTS.every((e) => Object.isFrozen(e)));
+  assert.equal(PAGE_HOSTS[0].termsChecked, "2026-12-13", "the day of the rink's written yes");
+  assert.match(PAGE_HOSTS[0].note, /in writing/);
+  assert.deepEqual(allowedHosts(PAGE_HOSTS, new Date("2026-12-13T20:00:00Z")), ["www.krakencommunityiceplex.com"]);
+  assert.deepEqual(allowedHosts(PAGE_HOSTS, new Date("2026-12-12T20:00:00Z")), [], "not before the day of the yes");
+  assert.throws(() => checkPageUrl("https://schedule.cedar-hollow.example/hours"), /not on the list/);
+  assert.throws(() => checkPageUrl("https://krakencommunityiceplex.com/x/"), /not on the list/, "the exact host only");
   let called = false;
-  await assert.rejects(fetchPage("https://schedule.cedar-hollow.example/hours", { fetch: async () => { called = true; } }), /off/);
-  const r = await runPageReader({ store: { switchOn: async () => true }, sources: [src({ url: "https://schedule.cedar-hollow.example/" })] });
-  assert.equal(r.ran, false);
+  await assert.rejects(fetchPage("https://schedule.cedar-hollow.example/hours", { fetch: async () => { called = true; } }), /not on the list/);
+  const r = await runPageReader({ store: { switchOn: async () => true }, sources: [src({ url: "https://schedule.cedar-hollow.example/", termsChecked: "2026-12-01" })] });
+  assert.equal(r.results[0].ok, false);
   assert.equal(called, false);
 });
 
@@ -330,10 +334,11 @@ test("the job needs a listed host, its switch on, and a source whose terms were 
   assert.ok(!bad.results[0].message.includes("SECRET"), "the error is our own sentence");
 });
 
-test("the reader is not wired into any scheduled job or endpoint", () => {
-  for (const f of ["../server/refresh.js", "../vercel.json"]) {
-    assert.ok(!readFileSync(new URL(f, import.meta.url), "utf8").includes("pagereader"), f);
+test("the general reader (runPageReader) is not wired into any job: only the Kraken readers are, through kraken.js", () => {
+  for (const f of ["../server/refresh.js", "../server/kraken.js", "../vercel.json"]) {
+    assert.ok(!readFileSync(new URL(f, import.meta.url), "utf8").includes("runPageReader"), f);
   }
+  assert.ok(!readFileSync(new URL("../server/refresh.js", import.meta.url), "utf8").includes("pagereader"), "refresh.js reaches pages only through kraken.js");
 });
 
 test("the local store treats a missing page_reader switch as off, and keeps the schedule job's default", async () => {

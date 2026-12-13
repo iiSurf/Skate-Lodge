@@ -3,15 +3,15 @@
 
    The owner's rules (CLAUDE.md, ROADMAP.md "The page reader's rules") and SECURITY.md section 5:
    - It opens only hosts on PAGE_HOSTS, a list written here in the code, each with the day its site's terms were read.
-     The list is empty: until a site's terms allow it, the reader opens nothing.
+     Until a site's terms allow it, the reader opens nothing there. The Kraken rink is the first (server/kraken.js).
    - It only opens the page a visitor sees: https, text/html only, no cookies, no sign-in, no key, never a booking system's
      data service, and never a link found in the page. Redirects must stay on the same allowed host.
    - Plain code reads the page (no AI, no script run, no DOM): `htmltext.js` keeps only the words.
    - What comes out is checked strictly: real clock times, real dates inside the five weeks shown, kinds from the fixed list,
      and a title that is always our own name for the kind, never the page's words.
    - Errors are fixed sentences. The page's contents never reach an error or a log.
-   - Its drafts are returned, never written: the roadmap sends them in as proposals, approved like anyone else's. That
-     wiring comes with the first site whose terms allow reading, with its own review. */
+   - runPageReader's drafts are returned, never written. The Kraken pages, whose rink said yes in writing, are read by
+     their own readers in server/kraken.js and saved by the calendar job like a calendar's sessions. */
 
 import { safeFetch } from "./fetcher.js";
 import { checkUrl } from "./net.js";
@@ -23,9 +23,15 @@ import { isPublicSession, finishRows, todayIn, DAYS_AHEAD } from "../public/js/s
 /* The sites the reader may open. Only ever edited here, in the code, and reviewed. Each entry:
      { host: "exact.host.name", termsChecked: "YYYY-MM-DD", note: "whose terms, where they were read, and what they allow" }
    No wildcards: the host must match exactly. A rink that asks to be left out is taken off this list.
-   None yet. The rinks surveyed in ROADMAP.md show their schedules through booking systems whose terms forbid automatic
-   tools (or, at the Kraken rink, through its own terms), and Bellevue's hours are entered by hand. */
-export const PAGE_HOSTS = Object.freeze([]);
+   One so far: the Kraken rink, after its written yes. The other rinks surveyed in ROADMAP.md show their schedules through
+   booking systems whose terms forbid automatic tools, and Bellevue's hours are entered by hand. */
+export const PAGE_HOSTS = Object.freeze([
+  Object.freeze({
+    host: "www.krakencommunityiceplex.com",
+    termsChecked: "2026-12-13",
+    note: "Kraken Community Iceplex gave the app full permission to read its schedule, in writing, by email to the owner (ROADMAP.md, the Kraken terms note, 2026-12-13). Its terms of use (read 2026-12-05) forbid automatic access without written permission; this is that permission. Only the pages named in server/kraken.js are read.",
+  }),
+]);
 
 export const SWITCH = "page_reader";
 export const SHAPES = ["month", "days", "table"];

@@ -84,6 +84,9 @@ export function fileStore(fileUrl) {
       save(d);
       return before - d.sessions.length;
     },
+    async checkOf(sourceId) {
+      return load().checks[sourceId] || null;
+    },
     async recordCheck(sourceId, check) {
       const d = load();
       d.checks[sourceId] = { ...(d.checks[sourceId] || {}), ...check };
@@ -175,6 +178,11 @@ export function supabaseStore(env) {
     },
     async forgetSource(sourceId) {
       return write("/rpc/forget_source", { method: "POST", body: { p_source: sourceId } });
+    },
+    /* One source's last check, for the Kraken page sources that step aside when the dated calendar was read lately. */
+    async checkOf(sourceId) {
+      const rows = await write(`/source_checks?select=last_ok,ok&source_id=eq.${encodeURIComponent(sourceId)}`);
+      return rows.length ? { lastOk: rows[0].last_ok, ok: rows[0].ok } : null;
     },
     async recordCheck(sourceId, c) {
       await write("/source_checks", {
