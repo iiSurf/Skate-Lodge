@@ -279,7 +279,7 @@ Planning:
 
 Looking after yourself and your skates:
 
-- [ ] The skate bench. A record for each pair: sharpenings and who did them, the hollow you asked for, when the boots were heat-moulded or punched out, and notes on fit.
+- [ ] The skate bench. A record for each pair: sharpenings and who did them, the hollow you asked for, when the boots were heat-moulded or punched out, and notes on fit. Sharpenings, who did them and the hollow built 2026-12-09 in My skates. Boot work (heat-moulded or punched out, which boot, the day, who did it) and notes on fit built 2026-12-12 on the branch `bench-extras`, not merged: it needs `0037_bench_extras.sql` in both projects first.
 - [ ] Aches and rest. Note a sore spot after a session with two taps. If the same one keeps coming up, the app says so and suggests showing your coach, and a planned rest keeps your week whole.
 
 People:

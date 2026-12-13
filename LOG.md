@@ -5027,3 +5027,27 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 - **Typed text** (who did it, a note) is drawn as text only, never as HTML, so a note can't run anything on the page.
 - **A note might hold something personal** (a foot problem, a doctor's name). It stays the skater's own: in the account, in their download, gone with the account, and never shown to anyone else or sent anywhere else.
 - **Who did it** names a shop or a person the skater typed, seen only by them, as with sharpenings.
+
+## 2026-12-12: Boot work and notes on fit, built (branch `bench-extras`, not pushed, not merged)
+
+**Planned:** the plan above.
+
+**What changed:**
+- **My skates:** two new lists under Boots I've worn, in the sharpenings' look (the same rows, dots, × and outline buttons; no new look).
+  - **Boot work:** "+ Heat-moulded or punched out" opens a sheet: what was done, which boot (both, left or right), when (today or earlier), and who did it (optional, 60 characters, with the shops already typed for sharpenings or boot work offered as choices). Listed newest first, with the year when it isn't this one; × removes one.
+  - **Notes on fit:** "+ A note on fit" opens a sheet with a box of up to 280 characters and a count. Tapping a note opens it to change; it keeps its day. × deletes it. A line break becomes a space, so a note is one line, as the account keeps it. Shown only as text.
+  - With several pairs, a sheet asks which skates, and each row says which. Work and notes are kept on the boots on the pair then, so after new boots a row says "on the shelf"; a removed pair's rows stay and say so.
+- **The model** (`js/skates/model.js`): `work` and `notes` lists, cleaned on every read (shapes, kinds, sides, real days, 60 and 280 characters counted as the account counts them, never cutting an emoji in half), with limits: boot work 20 a pair and 60 in all, notes 30 a pair and 100 in all. Two phones' first copies are put together like the rest.
+- **The account:** `0037_bench_extras.sql` adds `boot_work` and `fit_notes` to the `skates` row, each checked item by item by the database with the same limits, and a size limit. Nothing else: no new table, function with extra powers, policy or grant, so the row's 0029 rules (own row only, two-step sign-in, not paused, deleted with the account) cover them. "Download everything" reads the whole row already. `supabase/tests/bench.sql` (in CI): kept and read back, a change that leaves the lists out (an older page) keeps them, another skater can't read or change them, not before two-step sign-in or while paused, 19 bad shapes and over-limits refused, the limits themselves accepted, deleted with the account. `ready.sql` row 39.
+- **Privacy page:** says these are kept, and that only you read your notes on fit.
+
+**Verified:**
+- `npm test`: 664 tests, 655 pass, 0 fail, 9 skipped (they need the testing project's settings). New: the model's add, change, delete, order, limits and cleaning; the sync carrying both lists up and back down; the migration's shape; and the page's own code on a fake page (adding, refusing a later day, who-did-it choices, newest first, removing; a note added, changed keeping its day, deleted; typed markup shown as words; nothing put on the page as markup).
+- `npm run sw`.
+- In headless Chrome at 390×844 with local data (`node app/tools/dev.mjs`): both lists, the boot work sheet and a note's sheet drawn as the rest of the bench, no console errors, nothing wider than the screen. The server and Chrome were stopped after.
+
+**Not verified:**
+- **The SQL** (0037, `bench.sql`, readiness row 39) has not run: there is no Postgres on this computer, so it runs first in CI on push.
+- **Deploy order:** 0037 must be pasted into the testing and the real project (then the readiness check) before this branch is merged. Until then a phone with the new page would have its whole skates sync refused, because the account doesn't know the two new fields.
+- Not used signed in, on the Simulator or on a real iPhone; the date field and the who-did-it choices were not tried on iOS Safari.
+- No separate review yet. This touches nothing about signing in, permissions, uploads, location or fetching, only two more of the skater's own fields, so the plan didn't call for one; the owner may want one for the notes since they can hold health details.
