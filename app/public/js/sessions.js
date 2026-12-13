@@ -97,7 +97,13 @@ document.querySelector(".top-acts")?.prepend(statsBtn);
 function header(view, title) {
   const eb = $("ss-eb");
   if (view === "list") eb.replaceChildren("Practice");
-  else eb.replaceChildren(link("‹ Sessions", "ss-back", "/sessions"));
+  else {
+    /* The arrow is drawn only: a screen reader hears "Sessions, link". */
+    const back = link("", "ss-back", "/sessions"), arrow = el("span", null, "‹");
+    arrow.setAttribute("aria-hidden", "true");
+    back.append(arrow, " Sessions");
+    eb.replaceChildren(back);
+  }
   $("ss-title").textContent = title;
   statsBtn.hidden = view !== "list";
   document.title = `Skate Lodge: ${title}`;

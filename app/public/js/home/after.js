@@ -180,7 +180,11 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
     e.preventDefault();
     if (save()) location.href = a.href;
   });
-  const more = link("More detail (falls, notes) on Practice ›", "af-more", "/practice#log");
+  const more = link("More detail (falls, notes) on Practice ", "af-more", "/practice#log");
+  const arrow = document.createElement("span");
+  arrow.textContent = "›";
+  arrow.setAttribute("aria-hidden", "true");
+  more.append(arrow);
   goAfterSave(more);
   in_.append(more);
 

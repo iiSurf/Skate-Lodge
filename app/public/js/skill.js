@@ -213,10 +213,15 @@ function controls() {
     return b;
   }));
   const scrub = $("scrub"), play = $("play"), speed = $("speed");
-  const SPEEDS = [["1×", 1], ["½×", 0.5], ["¼×", 0.25]];
+  const SPEEDS = [["1×", 1, "full"], ["½×", 0.5, "half"], ["¼×", 0.25, "quarter"]];
   let sp = 1, playing = false, last = 0;
-  speed.textContent = SPEEDS[sp][0];
-  speed.addEventListener("click", () => { sp = (sp + 1) % SPEEDS.length; speed.textContent = SPEEDS[sp][0]; });
+  /* A screen reader hears the speed in words ("Speed: half"), not "one half times". */
+  const showSpeed = () => {
+    speed.textContent = SPEEDS[sp][0];
+    speed.setAttribute("aria-label", `Speed: ${SPEEDS[sp][2]}`);
+  };
+  showSpeed();
+  speed.addEventListener("click", () => { sp = (sp + 1) % SPEEDS.length; showSpeed(); });
   scrub.addEventListener("input", () => go(scrub.value / 1000, true));
   const stop = () => { playing = false; play.textContent = "▶"; play.setAttribute("aria-label", "Play"); };
   play.addEventListener("click", () => {
@@ -263,7 +268,12 @@ function mistakes() {
       c.height = 360;
       c.setAttribute("role", "img");
       c.setAttribute("aria-label", label);
-      f.append(c, el("figcaption", null, `${mark} ${label}`));
+      /* The mark says right or wrong in words to a screen reader, which would read "✕" as "multiplication". */
+      const cap = el("figcaption");
+      const m = el("span", null, `${mark} `);
+      m.setAttribute("aria-hidden", "true");
+      cap.append(m, el("span", "sr", cls === "sk-ok" ? "Right: " : "Wrong: "), label);
+      f.append(c, cap);
       why.append(f);
       still(c, change, view);
     }

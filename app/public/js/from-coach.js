@@ -13,6 +13,12 @@ const el = (tag, cls, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
+/* A mark that is seen and not read aloud: the words beside it say the same. */
+const drawnOnly = (text, cls = null) => {
+  const m = el("span", cls, text);
+  m.setAttribute("aria-hidden", "true");
+  return m;
+};
 const wday = (d) => new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { weekday: "long" });
 
 async function start() {
@@ -40,11 +46,11 @@ async function start() {
   ]));
   $("fc-homework").replaceChildren(...(v.homework || []).map((h) => {
     const row = el("div", "cl-hw");
-    const tick = el("span", `cl-tick${h.done ? " is-done" : ""}`, h.done ? "✓" : "");
-    tick.setAttribute("aria-hidden", "true");
+    const tick = drawnOnly(h.done ? "✓" : "", `cl-tick${h.done ? " is-done" : ""}`);
     const t = h.target_landed ? ` · land ${h.target_landed} of ${h.target_of}` : h.target_stars ? ` · ${h.target_stars} stars` : "";
     /* A skill with a card opens it: the skater doing it, the path on the ice, and drills. */
-    const words = Object.hasOwn(CARDS, h.skill) ? el("a", "fr-link", `${name(h.skill)}${t} ›`) : el("span", null, `${name(h.skill)}${t}`);
+    const words = Object.hasOwn(CARDS, h.skill) ? el("a", "fr-link", `${name(h.skill)}${t} `) : el("span", null, `${name(h.skill)}${t}`);
+    if (words.tagName === "A") words.append(drawnOnly("›"));
     if (words.tagName === "A") words.href = `/skill#id=${encodeURIComponent(h.skill)}`;
     words.append(el("small", null, `Homework from ${h.coach} · ${h.done ? `done ${wday(h.done)}` : `week of ${new Date(`${h.week}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}`));
     row.append(tick, words, el("span", "cl-xp", h.done ? "+15 XP" : "+15"));

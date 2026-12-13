@@ -13,6 +13,12 @@ import { bladePicture } from "./skates/blade.js";
 import { el, btn, link, counter, longDay, sheet, choices, BOOT_INK } from "./skates/ui.js";
 
 const $ = (id) => document.getElementById(id);
+/* A drawn mark beside a list row: seen, not read aloud (the row's words say it). */
+const mark = (text) => {
+  const m = el("span", "sk-dot", text);
+  m.setAttribute("aria-hidden", "true");
+  return m;
+};
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const num = (input, max) => Math.max(0, Math.min(max, Math.round(Number(input.value)) || 0));
 const limitWords = (pair) => `${Math.round(pair.limitMin / 60)} h`;
@@ -56,7 +62,9 @@ function kindCards(box, value, onPick) {
     pic.src = `/img/blades/${k}-side.webp`;
     pic.alt = "";
     pic.decoding = "async";
-    b.append(el("span", "sk-tick", k === value ? "✓" : ""), pic, el("b", null, S.KIND_NAMES[k]), el("span", null, S.KIND_WORDS[k]));
+    const tick = el("span", "sk-tick", k === value ? "✓" : "");
+    tick.setAttribute("aria-hidden", "true"); // the radio itself says it's chosen
+    b.append(tick, pic, el("b", null, S.KIND_NAMES[k]), el("span", null, S.KIND_WORDS[k]));
     box.append(b);
   }
   box.onkeydown = (e) => {
@@ -371,7 +379,7 @@ function drawSharpenings() {
     const right = el("span", "sk-li-r", s.hollow ? `${s.hollow}″` : "");
     const x = btn("×", "sk-x", () => confirmSheet("Remove this sharpening?", `${longDay(s.day)}. The time since the one before it counts again.`, "Remove it", () => save(S.removeSharpening(skates, s.id))));
     x.setAttribute("aria-label", `Remove the sharpening on ${longDay(s.day)}`);
-    row.append(el("span", "sk-dot", "✦"), words, right, x);
+    row.append(mark("✦"), words, right, x);
     list.append(row);
   }
   const avg = S.averageAtSharpening(skates);
@@ -511,7 +519,7 @@ function drawWork() {
     words.append(el("b", null, dayWords(w.day)), el("span", null, what));
     const x = btn("×", "sk-x", () => confirmSheet("Remove this?", `${S.WORK_NAMES[w.kind]}, ${dayWords(w.day)}.`, "Remove it", () => save(S.removeWork(skates, w.id))));
     x.setAttribute("aria-label", `Remove ${S.WORK_NAMES[w.kind].toLowerCase()} on ${dayWords(w.day)}`);
-    row.append(el("span", "sk-dot", w.kind === "heat" ? "≋" : "◎"), words, el("span", "sk-li-r"), x);
+    row.append(mark(w.kind === "heat" ? "≋" : "◎"), words, el("span", "sk-li-r"), x);
     list.append(row);
   }
 }
@@ -580,7 +588,7 @@ function drawNotes() {
     open.setAttribute("aria-label", `Note from ${dayWords(n.day)}: ${n.text}. Change it.`);
     const x = btn("×", "sk-x", () => confirmSheet("Delete this note?", `From ${dayWords(n.day)}. It can't be brought back.`, "Delete it", () => save(S.removeNote(skates, n.id))));
     x.setAttribute("aria-label", `Delete the note from ${dayWords(n.day)}`);
-    row.append(el("span", "sk-dot", "✎"), open, el("span", "sk-li-r"), x);
+    row.append(mark("✎"), open, el("span", "sk-li-r"), x);
     list.append(row);
   }
 }

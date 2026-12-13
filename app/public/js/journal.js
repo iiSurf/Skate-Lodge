@@ -109,9 +109,9 @@ function go(opts) {
 }
 /* Back where the skater came from. */
 function backTo(p) {
-  if (state.from === "music") return { href: `/music#p=${enc(p.id)}`, words: "‹ Music room" };
-  if (state.from === "programs") return { href: `/programs#p=${enc(p.id)}&v=journal`, words: `‹ ${p.name}` };
-  return { href: "/journal", words: "‹ Journal" };
+  if (state.from === "music") return { href: `/music#p=${enc(p.id)}`, words: "Music room" };
+  if (state.from === "programs") return { href: `/programs#p=${enc(p.id)}&v=journal`, words: p.name };
+  return { href: "/journal", words: "Journal" };
 }
 const journalOf = (p) => `/programs#p=${enc(p.id)}&v=journal`;
 
@@ -220,7 +220,7 @@ function renderHow(p) {
   const shown = fold ? els.slice(0, 3) : els;
   const hidden = els.slice(shown.length);
   main.innerHTML = String(html`
-    <a class="btn btn--plain btn--small jn-back" href="${back.href}">${back.words}</a>
+    <a class="btn btn--plain btn--small jn-back" href="${back.href}"><span aria-hidden="true">‹</span> ${back.words}</a>
     ${msg()}
     ${r ? html`<div class="jn-today"><span class="jn-ic" aria-hidden="true">♪</span><span><b>${r.all} ${r.all === 1 ? "run-through" : "run-throughs"} ${state.day === todayISO() ? "today" : "that day"}</b>${J.runsDetail(r)}</span></div>` : ""}
     <section class="card jn-card" aria-labelledby="h-feel">
@@ -237,9 +237,9 @@ function renderHow(p) {
           ${J.MARKS.map((m) => html`<button type="button" class="jn-m jn-m-${m.id}" data-act="mark" data-id="${e.id}" data-m="${m.id}" aria-pressed="${page.marks[e.id] === m.id}">${m.word}</button>`)}
         </div>
       </div>`) : html`<p class="note">No elements planned yet. Add them in <a href="/programs#p=${enc(p.id)}">Programs</a> and they'll show here.</p>`}
-      ${hidden.length ? html`<button type="button" class="jn-more" data-act="more">${hidden.length} more: ${hidden.map((e) => e.name).join(", ")} ▾</button>` : ""}
+      ${hidden.length ? html`<button type="button" class="jn-more" data-act="more">${hidden.length} more: ${hidden.map((e) => e.name).join(", ")} <span aria-hidden="true">▾</span></button>` : ""}
     </section>
-    <button type="button" class="btn jn-go" data-act="write">Next: write about it ›</button>
+    <button type="button" class="btn jn-go" data-act="write">Next: write about it <span aria-hidden="true">›</span></button>
     <p class="note jn-saved-note">Saved on this phone as you tap. ${state.day === todayISO() ? "Skip anything you like." : ""}</p>
     ${stored() ? html`<button type="button" class="btn btn--plain btn--small jn-back" data-act="delete">Delete this page</button>` : ""}`);
 }
@@ -250,7 +250,7 @@ function renderWrite(p) {
   const page = state.page;
   const used = (s) => page.words.includes(`${s}:`);
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small jn-back" data-act="how">‹ How it went</button>
+    <button type="button" class="btn btn--plain btn--small jn-back" data-act="how"><span aria-hidden="true">‹</span> How it went</button>
     ${msg()}
     <div class="jn-starts" role="group" aria-label="Start a line">
       ${J.STARTS.map((s, i) => html`<button type="button" class="chip jn-start" data-act="start" data-i="${i}" aria-pressed="${used(s)}">${s}</button>`)}
@@ -274,7 +274,7 @@ function renderElement(p, e) {
   const WORD = { good: "good", shaky: "shaky", not: "not today" };
   const row = (x) => html`<a class="jn-said" href="${hashFor({ p: p.id, d: x.day, el: "", from: "programs" })}"><small>${J.monthDay(x.day)}</small><span>${x.line}</span></a>`;
   main.innerHTML = String(html`
-    <a class="btn btn--plain btn--small jn-back" href="${journalOf(p)}">‹ Journal</a>
+    <a class="btn btn--plain btn--small jn-back" href="${journalOf(p)}"><span aria-hidden="true">‹</span> Journal</a>
     <section class="card jn-card" aria-label="${e.name}, page by page">
       ${h.days.length ? html`<ol class="jn-strip">${h.days.map((d) => html`<li><span class="jn-dot jn-${d.mark}" aria-hidden="true">${SIGN[d.mark]}</span><span>${J.monthDay(d.day).replace(" ", "\n")}</span><span class="sr-only">: ${WORD[d.mark]}</span></li>`)}</ol>
         <p class="note">Oldest on the left. Good on ${h.good} of your last ${h.days.length} ${h.days.length === 1 ? "page" : "pages"}.</p>`

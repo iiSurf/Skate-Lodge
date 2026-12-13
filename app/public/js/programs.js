@@ -223,7 +223,7 @@ function renderList() {
       <b>${p.name}</b><span class="pg-len">${P.fmtTime(p.lengthSec)}</span>
       <span class="pg-kind">${P.kindName(p.kind)}</span>
       ${rinkSvg(p, { cls: "pg-mini", mini: true, label: `${p.name}'s path` })}
-      <span class="pg-st">${s.path ? "✓ Path" : "No path yet"} · ${s.elements} ${s.elements === 1 ? "element" : "elements"}${s.elements ? ` · ${s.timed} timed` : ""}</span>
+      <span class="pg-st">${s.path ? html`<span aria-hidden="true">✓</span> Path` : "No path yet"} · ${s.elements} ${s.elements === 1 ? "element" : "elements"}${s.elements ? ` · ${s.timed} timed` : ""}</span>
       ${ev ? html`<span class="pg-ev">${ev}</span>` : ""}
     </button>`;
   };
@@ -279,8 +279,8 @@ function hint(p) {
 function renderRink(p) {
   main.innerHTML = String(html`
     <div class="pg-bar">
-      <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
-      <button type="button" class="btn btn--small pg-full" data-act="full">⤢ Full screen</button>
+      <button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
+      <button type="button" class="btn btn--small pg-full" data-act="full"><span aria-hidden="true">⤢</span> Full screen</button>
     </div>
     ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
     ${noteCard(J.lastNote(state.pages, p.id), pageLink(p.id, J.lastNote(state.pages, p.id)?.day))}
@@ -314,10 +314,10 @@ function renderJournal(p) {
   const pages = J.pagesOf(state.pages, p.id), note = J.lastNote(state.pages, p.id), els = P.ordered(p);
   const today = pages.some((x) => x.day === todayISO());
   main.innerHTML = String(html`
-    <div class="pg-bar"><button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button></div>
+    <div class="pg-bar"><button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button></div>
     ${state.pagesOk ? "" : html`<p class="note warn">This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.</p>`}
     ${noteCard(note, pageLink(p.id, note?.day))}
-    <a class="btn jn-go" href="${pageLink(p.id, todayISO())}">✎ ${today ? "Open today's page" : "Write today's page"}</a>
+    <a class="btn jn-go" href="${pageLink(p.id, todayISO())}"><span aria-hidden="true">✎</span> ${today ? "Open today's page" : "Write today's page"}</a>
     ${pages.length ? html`
       <div class="jn-key" aria-hidden="true"><span><i class="k-good"></i>Good</span><span><i class="k-shaky"></i>Shaky</span><span><i class="k-not"></i>Not today</span></div>
       <div class="jn-list">${pages.map((x) => pageCard(p, x, pageLink(p.id, x.day)))}</div>
@@ -461,10 +461,10 @@ function renderFull() {
   const els = P.ordered(p);
   fs.innerHTML = String(html`<div class="pg-fs-bar">
       <span class="grow">${p.name}</span>
-      <button type="button" class="pg-tool" data-act="tool" data-id="draw" aria-pressed="${state.tool === "draw" && !state.placing}">✎ Draw</button>
-      <button type="button" class="pg-tool" data-act="add" aria-pressed="${Boolean(state.placing)}">＋ Element</button>
-      <button type="button" class="pg-tool" data-act="tool" data-id="move" aria-pressed="${state.tool === "move" && !state.placing}">✥ Move</button>
-      <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}>↶ Undo</button>
+      <button type="button" class="pg-tool" data-act="tool" data-id="draw" aria-pressed="${state.tool === "draw" && !state.placing}"><span aria-hidden="true">✎</span> Draw</button>
+      <button type="button" class="pg-tool" data-act="add" aria-pressed="${Boolean(state.placing)}"><span aria-hidden="true">＋</span> Element</button>
+      <button type="button" class="pg-tool" data-act="tool" data-id="move" aria-pressed="${state.tool === "move" && !state.placing}"><span aria-hidden="true">✥</span> Move</button>
+      <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}><span aria-hidden="true">↶</span> Undo</button>
       <button type="button" class="btn btn--small" data-act="unfull">Done</button>
     </div>
     <div class="pg-fs-main">
@@ -510,7 +510,7 @@ function renderTimeline(p) {
   const ov = P.overlaps(p), past = P.pastEnd(p);
   const els = P.ordered(p);
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
     ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
     ${timelineSvg(p)}
     <p class="note">Drag an element along the timeline, or type its time below. Faint ones are suggested from where they sit on your path.</p>
@@ -647,13 +647,13 @@ function dropSong() {
 }
 function renderWatch(p) {
   if (p.path.length < 2) {
-    main.innerHTML = String(html`<button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+    main.innerHTML = String(html`<button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
       <p class="note">Draw your path on the rink first, then come back to watch your skater skate it.</p>
       <button type="button" class="btn" data-act="view" data-id="rink">Go to the rink</button>`);
     return;
   }
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home">‹ Programs</button>
+    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
     <div class="pg-rinkwrap">${rinkSvg(p, { watch: true, label: `Your skater skating ${p.name}` })}</div>
     <p class="pg-pop" id="pg-pop" aria-live="polite"></p>
     <div class="pg-scrub">

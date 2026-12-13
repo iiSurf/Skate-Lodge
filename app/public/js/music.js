@@ -239,7 +239,8 @@ function weekBars(t) {
 
 const chips = (name, list, value, label) => html`<div class="mr-chips" role="group" aria-label="${name}">${list.map((v) => html`<button type="button" class="chip" data-set="${name}" data-v="${v}" aria-pressed="${String(v === value)}">${label(v)}</button>`)}</div>`;
 const speedWord = (v) => (v === 100 ? "Full" : `${v}%`);
-const fileInput = (id, words, cls = "btn") => html`<label class="${cls}">${words}<input type="file" class="mr-file-in" data-file="${id}" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac"></label>`;
+/* name: what a screen reader hears, starting with the words shown ("Open" alone wouldn't say which program). */
+const fileInput = (id, words, cls = "btn", name = "", more = false) => html`<label class="${cls}">${words}${more ? html` <span aria-hidden="true">›</span>` : ""}<input type="file" class="mr-file-in" data-file="${id}" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac"${name ? html` aria-label="${name}"` : ""}></label>`;
 
 /* ---------- pages ---------- */
 
@@ -274,9 +275,9 @@ function renderList() {
       const t = M.tally(p.runs, today), has = state.has.has(p.id);
       return html`<section class="card mr-prog" aria-label="${p.name}">
         <b>${p.name}</b><span class="mr-len">${P.fmtTime(p.lengthSec)}</span>
-        <span class="mr-st">${has ? html`<span class="mr-ok">♪ Music on this phone</span>` : html`<span class="mr-miss">No music on this phone yet</span>`} · ${p.elements.length ? `${marked(p)} of ${p.elements.length} elements marked` : "no elements planned yet"}</span>
+        <span class="mr-st">${has ? html`<span class="mr-ok"><span aria-hidden="true">♪</span> Music on this phone</span>` : html`<span class="mr-miss">No music on this phone yet</span>`} · ${p.elements.length ? `${marked(p)} of ${p.elements.length} elements marked` : "no elements planned yet"}</span>
         ${has ? weekBars(t) : html`<span class="note">${p.music.file ? `Choose ${p.music.file.name} again.` : "Choose the file your coach sent you."}</span>`}
-        ${has ? html`<a class="btn btn--small" href="#p=${encodeURIComponent(p.id)}">Open</a>` : fileInput(p.id, "Choose file", "btn btn--plain btn--small")}
+        ${has ? html`<a class="btn btn--small" href="#p=${encodeURIComponent(p.id)}" aria-label="Open ${p.name}">Open</a>` : fileInput(p.id, "Choose file", "btn btn--plain btn--small", `Choose file for ${p.name}`)}
         ${has ? html`<span class="mr-st">${t.clean} clean ${t.clean === 1 ? "run-through" : "run-throughs"} this week</span>` : ""}
       </section>`;
     })}
@@ -289,7 +290,7 @@ function renderList() {
         <label class="field"><span>Kind</span><select id="fresh-kind">${P.KINDS.map((k) => html`<option value="${k.id}">${k.name}</option>`)}</select></label>
         <div class="cluster"><button type="button" class="btn" data-act="fresh">Make the program</button><button type="button" class="btn btn--plain" data-act="fresh-no">Cancel</button></div>`
       : html`
-        <div class="mr-row"><h2 class="mr-h" id="h-fresh">Start with just the music</h2>${fileInput("new", "New ›", "btn btn--plain btn--small")}</div>
+        <div class="mr-row"><h2 class="mr-h" id="h-fresh">Start with just the music</h2>${fileInput("new", "New", "btn btn--plain btn--small", "New program from a music file", true)}</div>
         <p class="note">Gives it a name and a kind, so you can mark it now and plan the path later.</p>`}
     </section>
     ${state.has.size ? html`<button type="button" class="btn btn--plain btn--small mr-back" data-act="drop-all">Remove all music from this phone</button>` : ""}
@@ -300,7 +301,7 @@ function renderRoom(p) {
   const t = M.tally(p.runs, todayISO());
   const f = state.file;
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small mr-back" data-act="list">‹ Music room</button>
+    <button type="button" class="btn btn--plain btn--small mr-back" data-act="list"><span aria-hidden="true">‹</span> Music room</button>
     ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
     ${noteCard(state.notes.get(p.id), state.notes.get(p.id) ? journalLink(p.id, state.notes.get(p.id).day) : "")}
     ${f ? html`<div class="card mr-file"><span class="mr-ic" aria-hidden="true">♪</span><b>${f.name}</b><small>${P.fmtTime(f.sec || lengthNow(p))} · on this phone · ${fileInput(p.id, "Choose another", "mr-link")} · <button type="button" class="mr-link" data-act="drop-music" aria-label="Remove this music from this phone">Remove</button></small></div>`
@@ -319,11 +320,11 @@ function renderRoom(p) {
     <section class="card mr-set" aria-labelledby="h-sp"><h2 class="mr-h" id="h-sp">Speed</h2>
       ${chips("speed", C.SPEEDS, p.music.speed, speedWord)}
       <p class="note">Slower keeps the same pitch.</p></section>
-    <button type="button" class="card mr-row mr-linkcard" data-act="section"><b>Practise a section</b><span class="mr-ok">Choose ›</span></button>
+    <button type="button" class="card mr-row mr-linkcard" data-act="section"><b>Practise a section</b><span class="mr-ok">Choose <span aria-hidden="true">›</span></span></button>
     <label class="card acc-switch"><span><b>Mark my elements</b><span class="note">Off the ice: listen, and tap as each one starts.</span></span><input type="checkbox" role="switch" id="mr-markmode" ${state.markMode ? "checked" : ""}></label>
     <section class="card stack" aria-labelledby="h-runs"><div class="mr-row"><h2 class="mr-h" id="h-runs">Run-throughs</h2>${weekBars(t)}</div>
       <p class="note">This week: ${t.clean} clean of ${t.all}.${t.ever ? ` ${t.ever} clean since ${M.sinceWords(t.first, todayISO())}.` : ""}</p></section>
-    <a class="btn btn--plain btn--small mr-back" href="/programs#p=${encodeURIComponent(p.id)}">Plan this program ›</a>`);
+    <a class="btn btn--plain btn--small mr-back" href="/programs#p=${encodeURIComponent(p.id)}">Plan this program <span aria-hidden="true">›</span></a>`);
 }
 
 function renderMark(p) {
@@ -339,7 +340,7 @@ function renderMark(p) {
       : html`<p class="note" role="status">All ${order.length} elements are marked.</p>`}
     ${state.marks.length ? html`<div class="card">${[...state.marks].reverse().slice(0, 4).reverse().map(([id, at]) => { const e = p.elements.find((x) => x.id === id); return html`<div class="mr-done"><span class="pg-num ${tClass(e?.type)}">${nums.get(id)}</span><span>${e?.name || ""}</span><span class="mr-tm">${P.fmtTime(at)}</span></div>`; })}</div>` : ""}
     <div class="mr-ctrl">
-      <button type="button" class="btn btn--plain btn--small" data-act="unmark" ${state.marks.length ? "" : "disabled"}>↶ Undo</button>
+      <button type="button" class="btn btn--plain btn--small" data-act="unmark" ${state.marks.length ? "" : "disabled"}><span aria-hidden="true">↶</span> Undo</button>
       <button type="button" class="btn btn--plain btn--small" data-act="pause" id="mr-pp">${audio.paused ? "▶ Play" : "❚❚ Pause"}</button>
       <button type="button" class="btn btn--plain btn--small" data-act="back5">↺ Back 5 s</button>
     </div>
@@ -361,7 +362,7 @@ function renderSection(p) {
   const span = M.sectionSpan(p, d);
   const opt = (sel) => list.map((x) => html`<option value="${x.ref}" ${x.ref === sel ? "selected" : ""}>${x.name} · ${P.fmtTime(x.at)}</option>`);
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small mr-back" data-act="room">‹ ${p.name}</button>
+    <button type="button" class="btn btn--plain btn--small mr-back" data-act="room"><span aria-hidden="true">‹</span> ${p.name}</button>
     ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
     ${list.length < 2 ? html`<p class="note">A section runs from one element or music moment to another, so it needs two with times. Mark your elements first, or add music moments in Programs.</p>` : html`
     <div class="card">${wave(p, { section: span })}</div>
@@ -597,7 +598,7 @@ function askAfter(p, stoppedAt) {
   d.innerHTML = String(html`<div class="sg">
     <h2 id="h-after" tabindex="-1">How was that run-through?</h2>
     <p class="sg-sub">Only you see this. It counts toward your week.</p>
-    <button type="button" class="mr-ans mr-clean" data-run="clean">✓ Clean <small>every element, no stops</small></button>
+    <button type="button" class="mr-ans mr-clean" data-run="clean"><span aria-hidden="true">✓</span> Clean <small>every element, no stops</small></button>
     <button type="button" class="mr-ans" data-run="mostly">Mostly <small>a fall or a pop</small></button>
     <button type="button" class="mr-ans" data-run="stopped">Stopped partway ${stoppedAt !== null ? html`<small>at ${P.fmtTime(stoppedAt)}</small>` : ""}</button>
     <div class="mr-tally"><span>This week<br><small>Clean run-throughs</small></span><big>${t.clean} of ${t.all}</big></div>
