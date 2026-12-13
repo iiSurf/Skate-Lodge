@@ -5202,3 +5202,5 @@ Because it touches "sharing where someone is" (times at a rink), it needs a sepa
 **Not verified:** the SQL (0041, `season.sql`, row 43) has not run: no Postgres on this Mac; CI runs it on push. **Deploy order:** 0041 must be applied to the testing and real projects before this branch is merged; until then a phone with a month picked can't sync its settings, and the sheet shows no XP. The XP lines and the goal-ring streak weren't seen signed in. Not tried on the Simulator or a real iPhone.
 
 **CI on `season-sheet` (2026-12-13):** the owner said "Yes, push it". All three jobs (sql, test, access) passed on the first push: run 49096036464. Next: the owner applies 0041 to both projects, then the merge.
+
+**Both projects (2026-12-13):** the owner applied 0041 to the testing and real projects. From outside, `phone_settings.season_month` and `my_season(p_from, p_to)` refuse a visitor (401/42501) while a made-up column (400/42703) and function (404/PGRST202) are missing: present and closed in both.
