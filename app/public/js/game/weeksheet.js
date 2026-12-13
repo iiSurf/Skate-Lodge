@@ -661,7 +661,8 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
       const n = Number(stampsEl?.dataset.slams || 0), t0 = Number(stampsEl?.dataset.slamAt || 0);
       for (let i = 0; i < n; i++)
         timers.push(setTimeout(() => {
-          if (!finished && !still() && typeof navigator.vibrate === "function") navigator.vibrate(18);
+          /* Only where the browser allows it: a phone that buzzes, after a tap on the page. */
+          if (!finished && !still() && typeof navigator.vibrate === "function" && navigator.userActivation?.hasBeenActive) navigator.vibrate(18);
         }, (t0 + i * 0.3 + 0.3) * 1000));
     }
     sheet.addEventListener("click", (e) => {

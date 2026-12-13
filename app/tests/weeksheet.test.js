@@ -185,7 +185,7 @@ test("Reduce Motion: the finished scene, still, with no roll, no thump and no bu
   const src = read("public/js/game/weeksheet.js");
   assert.match(src, /let finished = still\(\);/, "with Reduce Motion the sheet starts finished");
   assert.match(src, /if \(!finished && rolls\.length\)/, "and the board doesn't roll");
-  assert.match(src, /!finished && !still\(\) && typeof navigator\.vibrate === "function"/, "the buzz only where the browser allows, never with Reduce Motion");
+  assert.match(src, /!finished && !still\(\) && typeof navigator\.vibrate === "function" && navigator\.userActivation\?\.hasBeenActive\) navigator\.vibrate/, "the buzz only where the browser allows, never with Reduce Motion");
   const css = read("public/css/week.css");
   assert.match(css, /prefers-reduced-motion: reduce\) \{\n  \.wk \*, \.wk \*::before, \.wk \*::after \{ animation: none !important; transition: none !important; \}/);
   assert.match(css, /\.wk-now \.wk-e[^{]*\{ animation: none !important; \}/, "a tap skips to the finished scene");
