@@ -22,6 +22,8 @@ import { feelWord } from "./journal/model.js";
 import { fillPlacesFor, placeIn } from "./place.js";
 import * as Z from "./season/model.js";
 import { readMonth, openSeason } from "./season/open.js";
+import * as W from "./season/week.js";
+import { openWeek } from "./season/weekopen.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -142,7 +144,7 @@ function drawList() {
     wide.append(b, el("span", null, `most skated · ${sum.rink.count} of ${sum.count}`));
   } else wide.append(el("b", "ss-sm", sum.count ? "No rink named" : `Nothing yet this ${state.period}`), el("span"));
   box.append(wide);
-  out.push(seg, box, seasonCard());
+  out.push(seg, box, weekCard(), seasonCard());
 
   let left = state.shown;
   for (const w of M.byWeek(log.sessions, today())) {
@@ -160,6 +162,19 @@ function drawList() {
     }));
   }
   main.replaceChildren(...out);
+}
+
+/* The week sheet (season/weekopen.js): this week so far, and each past week with a session in it, the last eight. */
+function weekCard() {
+  const now = W.weekFrom(today());
+  const card = el("div", "card stack ss-season ss-week");
+  const head = el("div", "ss-season-h");
+  head.append(el("h2", null, "Your week"), el("span", null, now.span));
+  const acts = el("div", "cluster");
+  const open = (w) => btn(W.weekLabel(w, today()), w.start === now.start ? "btn" : "btn btn--plain", () => openWeek(w, today()).catch(() => {}));
+  acts.append(open(now), ...W.weeksWithSessions(log.sessions, today()).filter((w) => w.start !== now.start).slice(0, 8).map(open));
+  card.append(head, acts);
+  return card;
 }
 
 /* The season sheet (season/open.js): this season so far, and each past season with a session in it. */

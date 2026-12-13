@@ -183,5 +183,5 @@ addEventListener("storage", (e) => {
   }
 });
 
-/* The season just finished: its sheet, once (season/open.js). */
-import("./season/open.js").then((m) => m.maybeShowSeason()).catch(() => {});
+/* The season just finished, or else the week just finished: its sheet, once (season/open.js, season/weekopen.js). */
+import("./season/open.js").then((m) => m.maybeShowSeason() || import("./season/weekopen.js").then((w) => w.maybeShowWeek())).catch(() => {});

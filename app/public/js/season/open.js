@@ -47,19 +47,22 @@ export async function openSeason(season, today = todayISO()) {
   });
 }
 
-/* Home and Practice: the season just finished, once, if it had sessions and nothing else is open. */
+/* Home and Practice: the season just finished, once, if it had sessions and nothing else is open. True when it's due,
+   so the week sheet waits for the next visit. */
 export function maybeShowSeason(storage = globalThis.localStorage) {
   try {
     const today = todayISO();
     const season = Z.dueSeason(readLog().sessions, readMonth(storage), today, storage.getItem(Z.SEEN_KEY));
-    if (!season) return;
+    if (!season) return false;
     setTimeout(() => {
       if (document.querySelector("dialog[open]") || document.hidden) return;
       storage.setItem(Z.SEEN_KEY, season.start);
       openSeason(season, today).catch(() => {});
     }, 1200);
+    return true;
   } catch {
     /* no storage: no sheet */
+    return false;
   }
 }
 

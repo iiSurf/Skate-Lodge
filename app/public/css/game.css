@@ -76,10 +76,45 @@
 @keyframes kc-spin { to { transform: rotate(360deg); } }
 @keyframes kc-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 
+/* ---------- the week sheet (approved 2026-11-29, design/kiss-and-cry.html part 3): its own light card ---------- */
+.wk { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0;
+      color: var(--navy); background: var(--floor); overflow-y: auto; }
+.wk::backdrop { background: var(--scrim); }
+.wk-sheet { box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+            padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
+.wk-head h2 { margin: 0; font-size: 22px; }
+.wk-head p { margin: 2px 0 0; color: var(--mute); font-size: 15px; }
+.wk-ring-row { display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; }
+.wk-ring { width: 78px; height: 78px; flex: none; font-family: var(--font); }
+.wk-ring circle + circle { transition: stroke-dasharray 0.9s ease-out; }
+.wk-ring-row b { font-size: 18px; display: block; }
+.wk-ring-row span { color: var(--mute); font-size: 15px; }
+.wk-flame { width: 22px; height: 22px; vertical-align: -4px; margin-right: 4px; }
+.wk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wk-tile { background: #fff; border: 2px solid var(--line-soft); border-radius: 14px; padding: 10px; text-align: center; }
+.wk-tile b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk-tile span { font-size: 13px; color: var(--mute); font-weight: 700; }
+.wk-best { background: var(--gold-soft); border: 2px solid var(--gold-fill); border-radius: 16px; padding: 12px 14px; }
+.wk-best b { display: block; }
+.wk-more { list-style: none; margin: 0; padding: 4px 14px; background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; }
+.wk-more li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1.5px solid var(--line-soft); font-size: 15px; }
+.wk-more li:last-child { border-bottom: 0; }
+.wk-more b { font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
+.wk-more small { font-size: 13px; font-weight: 700; color: var(--mute); }
+.wk-acts { display: flex; gap: 10px; }
+.wk-acts .btn { flex: 1; }
+.wk-quiet { background: #fff; color: var(--navy); border: 2px solid var(--line); box-shadow: none; }
+.wk-done { background: var(--navy); color: #fff; box-shadow: 4px 4px 0 var(--red); }
+.wk-part { opacity: 0; transform: translateY(10px); transition: opacity 0.35s ease, transform 0.45s var(--spring); }
+.wk-part.in { opacity: 1; transform: none; }
+
 /* Reduce Motion: no rise, fade, count-up, fill, spin or pop. Everything is simply there. */
 @media (prefers-reduced-motion: reduce) {
   .kc-rows li, .kc-xp, .kc-lvl, .kc-lvl .bar i, .lv-bar i { transition: none !important; }
   .kc-levelup .rays, .kc-levelup .medal { animation: none !important; }
+  /* The week sheet: no rise, fade or ring fill. */
+  .wk-part, .wk-ring circle + circle { transition: none !important; }
+  .wk-part { opacity: 1; transform: none; }
 }
 
 /* ---------- the Trophies page (approved 2026-11-30, design/trophies.html) ---------- */

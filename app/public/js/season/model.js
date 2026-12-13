@@ -179,3 +179,15 @@ export function hours(min) {
 }
 /* "Tuesday 14 October". */
 export const longDay = (day) => utc(day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+/* The best moment in words: "First landed Salchow" and "Tuesday 14 October at Frosty Pond, after 9 sessions trying
+   it." The week sheet names only the weekday ("Tuesday at Frosty Pond"), as drawn. */
+const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+export const weekday = (day) => utc(day).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+export function momentWords(m, skillName = (id) => id, dayName = longDay) {
+  if (!m) return null;
+  const where = [dayName(m.date), m.rink ? `at ${m.rink}` : ""].filter(Boolean).join(" ");
+  if (m.kind === "first") return { title: `First landed ${skillName(m.skillId)}`, sub: m.after > 1 ? `${where}, after ${many(m.after, "session")} trying it.` : `${where}.` };
+  if (m.kind === "rated") return { title: `${skillName(m.skillId)} rated ${"★".repeat(m.stars)}`, sub: `${where}.` };
+  return { title: `Your longest session: ${hours(m.minutes)}`, sub: `${where}.` };
+}

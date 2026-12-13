@@ -5,7 +5,10 @@
 
 import { levelFrom } from "./xp.js";
 import { inkFor } from "./rewards.js";
-import { hours, longDay, longestRun } from "../season/model.js";
+import { hours, longestRun, momentWords } from "../season/model.js";
+
+/* The best moment in words lives with the totals (season/model.js), shared with the week sheet. */
+export { momentWords };
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -15,7 +18,6 @@ const el = (tag, cls, text) => {
 };
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STEP = 550;
-const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 
 function row(label, value, small, cls) {
   const li = el("li", cls);
@@ -24,15 +26,6 @@ function row(label, value, small, cls) {
   if (small) v.append(" ", el("small", null, small));
   li.append(v);
   return li;
-}
-
-/* The best moment in words: "First landed Salchow" and "Tuesday 14 October at Frosty Pond, after 9 sessions". */
-export function momentWords(m, skillName = (id) => id) {
-  if (!m) return null;
-  const where = [longDay(m.date), m.rink ? `at ${m.rink}` : ""].filter(Boolean).join(" ");
-  if (m.kind === "first") return { title: `First landed ${skillName(m.skillId)}`, sub: m.after > 1 ? `${where}, after ${many(m.after, "session")} trying it.` : `${where}.` };
-  if (m.kind === "rated") return { title: `${skillName(m.skillId)} rated ${"★".repeat(m.stars)}`, sub: `${where}.` };
-  return { title: `Your longest session: ${hours(m.minutes)}`, sub: `${where}.` };
 }
 
 /* The scoreboard's styles, for pages that don't already have them (Home, Sessions). */
