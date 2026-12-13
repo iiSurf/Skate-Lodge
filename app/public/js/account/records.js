@@ -14,7 +14,8 @@
      review, 2026-12-12).
    - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
      All ice), your skates (pairs, boots and sharpenings, 0029) and aches and rest (sore spots and planned rest days,
-     0038, health details only the skater reads): one small record each, the later one wins whole, by
+     0038, health details only the skater reads), punch cards and passes, and warm-up routines and the ones finished
+     (0040): one small record each, the later one wins whole, by
      the times in stamps.js.
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
@@ -25,6 +26,8 @@ import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
 import { mergeRuns, sameRuns, cleanRuns } from "../music/clean.js";
 import { ACHES_KEY, cleanAches } from "../practice/aches.js";
+import { PUNCH_KEY, cleanPunch } from "../practice/punch.js";
+import { WARMUP_KEY, cleanWarmup } from "../warmup/model.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
 export const PICKS_KEY = "skatelodge.picks.v1";
@@ -190,6 +193,29 @@ export function mergeAches(mine, theirs) {
 export const achesRow = (v) => ({ aches: v.aches, rest: v.rest });
 export const achesFromRow = (r) => cleanAches({ aches: r.aches, rest: r.rest });
 
+/* Punch cards (0040): two copies with neither known to be the later one. Every card from both; a card on both keeps the
+   more punches used, so a punch made at the rink with no signal is never taken back. */
+export function mergePunch(mine, theirs) {
+  const byId = new Map(theirs.cards.map((c) => [c.id, c]));
+  for (const c of mine.cards) {
+    const t = byId.get(c.id);
+    byId.set(c.id, t && t.kind === c.kind && t.punches === c.punches && t.used > c.used ? t : c);
+  }
+  return cleanPunch({ cards: [...byId.values()] });
+}
+export const punchRow = (v) => ({ cards: v.cards });
+export const punchFromRow = (r) => cleanPunch({ cards: r.cards });
+
+/* Warm-ups (0040): every routine from both (this phone's where both have one), and every finished routine from both. */
+export function mergeWarmup(mine, theirs) {
+  const here = new Set(mine.routines.map((r) => r.id));
+  const key = (d) => `${d.date}|${d.kind}|${d.routine}|${d.sec}`;
+  const done = new Set(mine.done.map(key));
+  return cleanWarmup({ routines: [...mine.routines, ...theirs.routines.filter((r) => !here.has(r.id))], done: [...mine.done, ...theirs.done.filter((d) => !done.has(key(d)))] });
+}
+export const warmupRow = (v) => ({ routines: v.routines, done: v.done });
+export const warmupFromRow = (r) => cleanWarmup({ routines: r.routines, done: r.done });
+
 /* ---------- reading and writing the phone ---------- */
 
 function readJSON(storage, key, fallback) {
@@ -254,6 +280,20 @@ function docs(storage, today) {
       (v) => put(storage, ACHES_KEY, v),
       (v) => Boolean(v.aches.length || v.rest.length),
       mergeAches),
+    one("punch", "punch_cards",
+      () => cleanPunch(readJSON(storage, PUNCH_KEY, null)),
+      punchRow,
+      punchFromRow,
+      (v) => put(storage, PUNCH_KEY, v),
+      (v) => v.cards.length > 0,
+      mergePunch),
+    one("warmup", "warmups",
+      () => cleanWarmup(readJSON(storage, WARMUP_KEY, null)),
+      warmupRow,
+      warmupFromRow,
+      (v) => put(storage, WARMUP_KEY, v),
+      (v) => Boolean(v.routines.length || v.done.length),
+      mergeWarmup),
   ];
 }
 

@@ -1,0 +1,183 @@
+/* The punch card on the page: the "Punch cards and passes" card on Practice, and the one-tap "Used one punch" offered
+   after a session at a rink with a card (Practice's Save, and Home's End session). Reading and writing the phone's copy,
+   each change noted for the account (stamps.js) and synced a moment later (records.js, 0040). DOM calls only, never
+   HTML strings: the rink names come from the rink list, text from outside. */
+
+import { PUNCH_KEY, KINDS, MAX_CARDS, MAX_PUNCHES, cleanPunch, addCard, removeCard, punch, status, statusWords, warnings, punchable, money, parsePrice, longDay, realDay, punchCSV } from "./punch.js";
+import { rinkList } from "../place.js";
+import { stamp } from "../account/stamps.js";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const button = (text, cls, onClick, label) => {
+  const b = el("button", cls, text);
+  b.type = "button";
+  if (label) b.setAttribute("aria-label", label);
+  b.addEventListener("click", onClick);
+  return b;
+};
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+/* ---------- the phone's copy ---------- */
+
+export function readPunch() {
+  try {
+    return cleanPunch(JSON.parse(localStorage.getItem(PUNCH_KEY) || "null"));
+  } catch {
+    return cleanPunch(null);
+  }
+}
+/* Keeps it, notes the change for the account, and syncs a moment later. False when the browser keeps nothing. */
+export function writePunch(next, onChanged) {
+  try {
+    localStorage.setItem(PUNCH_KEY, JSON.stringify(cleanPunch(next)));
+  } catch {
+    return false;
+  }
+  stamp("punch");
+  import("../account/auto.js").then((m) => m.syncSoon(onChanged ? { onChanged } : undefined)).catch(() => {});
+  return true;
+}
+
+let names = new Map();
+export const rinkName = (id) => names.get(id) || "a rink no longer listed";
+async function loadRinks() {
+  try {
+    names = new Map((await rinkList()).map((r) => [r.id, r.name]));
+  } catch {}
+  return names;
+}
+
+/* ---------- "Used one punch" after a session ---------- */
+
+/* Into box: one button for each card at this rink that can take a punch, or nothing. After the tap, a line with what's left. */
+export async function offerPunch(box, rink, onPunched) {
+  box.replaceChildren();
+  box.hidden = true;
+  if (!rink?.id) return;
+  const cards = punchable(readPunch(), rink.id, today());
+  if (!cards.length) return;
+  if (!names.size) await loadRinks();
+  const where = names.get(rink.id) || rink.name || rinkName(rink.id);
+  for (const c of cards) {
+    const s = status(c, today());
+    box.append(button(`Used one punch (${s.left} left)`, "btn btn--small", () => {
+      const next = punch(readPunch(), c.id, 1);
+      if (!writePunch(next)) return;
+      const after = next.cards.find((x) => x.id === c.id);
+      const line = el("p", "note", `Punched: your card at ${where}. ${after ? statusWords(after, today()) : ""}`.trim());
+      line.setAttribute("role", "status");
+      box.replaceChildren(line);
+      onPunched?.();
+    }, `Used one punch from your card at ${where}, ${s.left} left`));
+  }
+  box.prepend(el("p", "note", `You have a punch card at ${where}.`));
+  box.hidden = false;
+}
+
+/* ---------- the card on Practice ---------- */
+
+export function mountPunch() {
+  let data = readPunch();
+  let kind = "punch";
+  const save = (next) => {
+    if (!writePunch(next, reload)) return ($("punch-msg").textContent = "This browser isn't letting this be kept (a private window does this).");
+    data = readPunch();
+    draw();
+  };
+  function draw() {
+    const now = today();
+    const warn = warnings(data, now, rinkName);
+    $("punch-warn").replaceChildren(...warn.map((w) => el("p", "note warn", w)));
+    $("punch-list").replaceChildren(...(data.cards.length ? [...data.cards].reverse().map((c) => {
+      const s = status(c, now);
+      const row = el("div", "skillrow");
+      const kindName = c.kind === "pass" ? "Pass" : `Punch card, ${c.punches}`;
+      row.append(el("strong", null, `${rinkName(c.rink).replace(/^./, (x) => x.toUpperCase())} · ${kindName}`));
+      row.append(el("span", s.warn ? "note warn" : "note", statusWords(c, now)));
+      row.append(el("span", "note", `Bought ${longDay(c.bought)}${c.price != null ? ` · ${money(c.price)}` : ""}`));
+      const acts = el("div", "cluster");
+      if (c.kind === "punch" && !s.done) acts.append(button("Used one", "btn btn--small", () => save(punch(data, c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
+      if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(button("Undo a punch", "btn btn--plain btn--small", () => save(punch(data, c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`));
+      acts.append(button("Remove", "btn btn--plain btn--small", () => {
+        if (!confirm(`Remove this ${c.kind === "pass" ? "pass" : "punch card"} at ${rinkName(c.rink)}, here and in your account?`)) return;
+        save(removeCard(data, c.id));
+        $("punch-msg").textContent = "Removed.";
+      }, `Remove the card at ${rinkName(c.rink)}`));
+      row.append(acts);
+      return row;
+    }) : [el("p", "note", "No punch cards or passes yet.")]));
+  }
+  function reload() {
+    data = readPunch();
+    draw();
+  }
+
+  /* The form to add one. */
+  const showKind = () => {
+    for (const b of $("pc-kinds").children) b.setAttribute("aria-pressed", String(b.dataset.k === kind));
+    $("pc-punches-l").hidden = kind !== "punch";
+    $("pc-until-word").textContent = kind === "pass" ? "Good until" : "Good until (optional)";
+  };
+  $("pc-kinds").replaceChildren(...KINDS.map(([k, t]) => {
+    const b = button(t, "chip", () => ((kind = k), showKind()));
+    b.dataset.k = k;
+    return b;
+  }));
+  showKind();
+  $("pc-bought").value = today();
+  $("pc-bought").max = today();
+  const fillRinks = () => {
+    const keep = $("pc-rink").value;
+    $("pc-rink").replaceChildren(new Option("Choose a rink", ""), ...[...names].map(([id, name]) => new Option(name, id)));
+    if (names.has(keep)) $("pc-rink").value = keep;
+  };
+  $("pc-save").addEventListener("click", () => {
+    const msg = (t) => ($("pc-msg").textContent = t);
+    const rink = $("pc-rink").value;
+    if (!names.has(rink)) return msg("Choose the rink.");
+    const bought = $("pc-bought").value;
+    if (!realDay(bought) || bought > today()) return msg("Check the day you bought it.");
+    const until = $("pc-until").value;
+    if (until && !realDay(until)) return msg("Check the last day.");
+    if (kind === "pass" && !until) return msg("A pass needs its last day.");
+    if (until && until < bought) return msg("The last day is before the day you bought it.");
+    const punches = Math.round(Number($("pc-punches").value));
+    if (kind === "punch" && !(punches >= 1 && punches <= MAX_PUNCHES)) return msg(`A punch card has 1 to ${MAX_PUNCHES} punches.`);
+    const price = parsePrice($("pc-price").value);
+    if (price === undefined) return msg("Write the price as a number, like 120 or 12.50, up to $10,000.");
+    if (data.cards.length >= MAX_CARDS) return msg(`You can keep ${MAX_CARDS} cards. Remove an old one first.`);
+    const card = { id: uid(), rink, kind, punches: kind === "punch" ? punches : 0, used: 0, until, bought, price };
+    save(addCard(data, card));
+    msg("");
+    $("punch-msg").textContent = "Added.";
+    $("pc-until").value = "";
+    $("pc-price").value = "";
+    $("pc-add").open = false;
+  });
+  $("punch-csv").addEventListener("click", () => {
+    if (!data.cards.length) return ($("punch-msg").textContent = "Nothing to download yet.");
+    const url = URL.createObjectURL(new Blob([punchCSV(data, rinkName)], { type: "text/csv" })), a = el("a");
+    a.href = url;
+    a.download = `skate-lodge-punch-cards-${today()}.csv`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    $("punch-msg").textContent = "Downloaded.";
+  });
+  addEventListener("storage", (e) => e.key === PUNCH_KEY && reload());
+
+  draw();
+  loadRinks().then(() => (fillRinks(), draw()));
+  return { reload };
+}

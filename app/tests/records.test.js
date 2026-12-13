@@ -529,3 +529,58 @@ test("aches from the account are cleaned like the phone's, and sign-out clears t
   assert.ok(PHONE_KEYS.includes("skatelodge.aches.v1"));
   assert.ok(PHONE_KEYS.includes(STAMPS_KEY));
 });
+
+/* Punch cards and warm-ups (0040): saved to the account, back on a new phone, a removal reaches the other phone, and two
+   phones' first copies are put together without taking back a punch. */
+test("punch cards go to the account, come back on a new phone, a removal reaches the other phone, and a punch is never taken back", async () => {
+  const K = await import("../public/js/practice/punch.js");
+  const sb = account();
+  const a = new Store();
+  const card = { id: "card-1", rink: "kent", kind: "punch", punches: 10, used: 3, until: "", bought: "2026-12-01", price: 12000 };
+  const mine = K.addCard(K.emptyPunch(), card);
+  a.setItem(K.PUNCH_KEY, JSON.stringify(mine));
+  stamp("punch", "2026-12-06T13:00:00.000Z", a);
+  await sync(sb, a, { firstTime: true });
+  const row = sb.tables.punch_cards[0];
+  assert.deepEqual(Object.keys(row).filter((k) => k !== "user_id").sort(), ["cards", "updated_at"], "only the record");
+  assert.deepEqual(row.cards, mine.cards);
+
+  const b = new Store();
+  await sync(sb, b, { firstTime: true });
+  assert.deepEqual(K.cleanPunch(JSON.parse(b.getItem(K.PUNCH_KEY))), mine, "the same cards on the new phone");
+
+  b.setItem(K.PUNCH_KEY, JSON.stringify(K.removeCard(mine, "card-1")));
+  stamp("punch", new Date(Date.parse(sb.tables.punch_cards[0].updated_at) + 1000).toISOString(), b);
+  await sync(sb, b);
+  assert.deepEqual(R.punchFromRow(sb.tables.punch_cards[0]), K.emptyPunch(), "the account's copy is emptied");
+  await sync(sb, a);
+  assert.deepEqual(K.cleanPunch(JSON.parse(a.getItem(K.PUNCH_KEY))), K.emptyPunch(), "and the first phone's");
+
+  /* Two first copies: every card from both, and the one with more punches used wins for a card on both. */
+  const theirs = { schema: 1, cards: [{ ...card, used: 5 }, { ...card, id: "card-2", kind: "pass", punches: 0, used: 0, until: "2026-12-31" }] };
+  assert.deepEqual(R.mergePunch(K.addCard(K.emptyPunch(), { ...card, used: 4 }), theirs).cards.map((c) => [c.id, c.used]), [["card-1", 5], ["card-2", 0]]);
+  assert.equal(R.mergePunch(K.addCard(K.emptyPunch(), { ...card, used: 6 }), theirs).cards[0].used, 6);
+  assert.deepEqual(R.punchFromRow({ cards: [{ ...card, used: 11 }, { ...card, id: "x", rink: "<b>" }] }), K.emptyPunch(), "rows from the account are cleaned");
+});
+
+test("warm-up routines and finished ones go to the account and back, and two first copies keep both", async () => {
+  const W = await import("../public/js/warmup/model.js");
+  const sb = account();
+  const a = new Store();
+  let mine = W.saveRoutine(W.emptyWarmup(), { id: "r-1", name: "Before freestyle", kind: "warm", steps: [{ move: "jog", sec: 60 }] });
+  mine = W.markDone(mine, { date: "2026-12-12", kind: "warm", routine: "r-1", sec: 60 });
+  a.setItem(W.WARMUP_KEY, JSON.stringify(mine));
+  stamp("warmup", "2026-12-12T13:00:00.000Z", a);
+  await sync(sb, a, { firstTime: true });
+  const row = sb.tables.warmups[0];
+  assert.deepEqual(Object.keys(row).filter((k) => k !== "user_id").sort(), ["done", "routines", "updated_at"], "only the record");
+  const b = new Store();
+  await sync(sb, b, { firstTime: true });
+  assert.deepEqual(W.cleanWarmup(JSON.parse(b.getItem(W.WARMUP_KEY))), mine);
+  const other = W.markDone(W.saveRoutine(W.emptyWarmup(), { id: "r-2", name: "", kind: "cool", steps: [{ move: "calf", sec: 30 }] }), { date: "2026-12-11", kind: "cool", routine: "r-2", sec: 30 });
+  const both = R.mergeWarmup(mine, other);
+  assert.deepEqual(both.routines.map((r) => r.id), ["r-1", "r-2"]);
+  assert.deepEqual(both.done.map((d) => d.date), ["2026-12-11", "2026-12-12"]);
+  assert.deepEqual(R.warmupFromRow({ routines: [{ id: "b-warm-quick", name: "", kind: "warm", steps: [{ move: "jog", sec: 60 }] }], done: "junk" }), W.emptyWarmup(), "a built-in id from the account is refused");
+  for (const k of ["skatelodge.punch.v1", "skatelodge.warmup.v1", "skatelodge.warmup.run.v1"]) assert.ok(PHONE_KEYS.includes(k), k);
+});
