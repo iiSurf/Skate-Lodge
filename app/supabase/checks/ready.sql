@@ -203,6 +203,8 @@ select what, coalesce(ok, false) as ok from (values
       and has_function_privilege('authenticated', 'public.my_rink_sharing()', 'execute')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_friends_gone')
       and not has_table_privilege('authenticated', 'public.rink_map_limits', 'select')
+      and not has_function_privilege('authenticated', 'public.map_limits(uuid)', 'execute')
+      and not has_function_privilege('authenticated', 'public.map_look_ok(uuid)', 'execute')
       and not has_table_privilege('anon', 'public.rink_map_limits', 'select')
       and has_function_privilege('authenticated', 'public.start_presence(text, text, text, integer, double precision, double precision, double precision)', 'execute')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_rink_map_switch')
