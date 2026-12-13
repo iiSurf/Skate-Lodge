@@ -4841,3 +4841,19 @@ A page is typed words, the most personal thing the account holds, so the journal
 **Not checked on the live site:** signed in (the testing project was checked instead, with the owner's look at the row), and on a real iPhone.
 
 **Still open for the owner:** whether a linked coach may read a page the skater chooses to show them (Open questions); "Download everything" leaves out skates, sharpening alerts and shop suggestions (found while planning, not fixed); the Portfolio card, due Sunday 2026-12-13 at 11:59pm.
+
+
+## 2026-12-12: Small fixes after the journal (branch `small-fixes`, not pushed)
+
+**The owner:** "please work on the other tasks, and only stop when you need something from me". A read of ROADMAP's Decided items listed what can be built with no answer from the owner; these are the first.
+
+**1. "Download everything" leaves nothing behind** (found while planning the journal). 0029 to 0031 added skates, sharpening alerts and shop suggestions and reports, and the download never read them.
+- Skates come from their own table (the skater can read their own rows).
+- The other three are closed to skaters on purpose (they hold other skaters' rows), so `0034_download_skates.sql` adds `my_skate_extras()`, shaped like `my_reports()`: read only, `security definer` with an empty search path, stops unless the account is ready (two-step passed, not paused), and returns only the caller's own rows. For a shop they suggested or confirmed, it says which, never who else.
+- Tests: `supabase/tests/download.sql` (CI only), readiness row 35 (answers false, not an error, when the function is missing), and `tests/download.test.js`, which fails whenever a table from 0028 on that holds a skater's id is left out of the download. Taking skates out again made it fail, as it should.
+- **What could a stranger do with this?** Nothing new: a skater reads only their own rows, as the download already does for everything else. Nothing before two-step sign-in, nothing for a visitor.
+- **Deploy order:** the download makes no file at all when one part can't be read (on purpose, `hunt-accounts.test.js`), so `0034` must be in the real project before this branch is merged.
+
+**2. The Home Screen card on You** said adding Skate Lodge to the Home Screen was the way the phone could "tell you about a new stamp later". Now: "the only way your iPhone can alert you when a session you picked changes, or when your blades are due for sharpening" (both alerts are live: `api/push.js`).
+
+**Checked:** `npm test`, 615 pass. **Not checked:** the SQL test (CI, when pushed); the download signed in; a separate review of 0034 is running.
