@@ -95,6 +95,17 @@ export function fileStore(fileUrl) {
       d.checks[sourceId] = { ...(d.checks[sourceId] || {}), ...check };
       save(d);
     },
+    /* The gate's housekeeping (server/housekeeping.js): the local file keeps no logs, no accounts and no phones. */
+    async tidyLogs() {
+      return {};
+    },
+    async spikeCounts() {
+      return {};
+    },
+    async ownerPhones() {
+      return [];
+    },
+    async forgetDeadPhone() {},
     async week(start, end) {
       const d = load();
       return {
@@ -198,6 +209,21 @@ export function supabaseStore(env) {
         body: { source_id: sourceId, last_tried: c.lastTried, ...(c.lastOk ? { last_ok: c.lastOk } : {}), ...(c.coveredFrom ? { covered_from: c.coveredFrom, covered_to: c.coveredTo } : {}), ok: c.ok, sessions_found: c.found ?? null, message: (c.message || "").slice(0, 300) },
         prefer: "resolution=merge-duplicates,return=minimal",
       });
+    },
+    /* The gate (0043): old logs cleared, the spike counts (numbers only), and the owner's phones. The job's key only. */
+    async tidyLogs() {
+      return write("/rpc/tidy_logs", { method: "POST", body: {} });
+    },
+    async spikeCounts(sinceIso) {
+      const got = await write("/rpc/spike_counts", { method: "POST", body: { p_since: sinceIso } });
+      return got && typeof got === "object" && !Array.isArray(got) ? got : {};
+    },
+    async ownerPhones() {
+      const rows = await write("/rpc/owner_phones", { method: "POST", body: {} });
+      return (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.endpoint === "string").map((r) => ({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }));
+    },
+    async forgetDeadPhone(endpoint) {
+      await write("/rpc/forget_dead_phone", { method: "POST", body: { p_endpoint: endpoint } });
     },
     async week(start, end) {
       const sessions = await read(`/sessions?select=source_id,rink_id,date,start_time,end_time,kind,title&date=gte.${start}&date=lte.${end}&order=date,start_time`);

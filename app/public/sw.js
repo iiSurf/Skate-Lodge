@@ -4,7 +4,8 @@
       rink, when, or who (the owner chose fixed words). Tapping the alert opens the week, where the details are behind
       the bell. Since 2026-12-09 there is a second kind, time to sharpen (the owner's page D: "Time to sharpen your
       blades" and the hours). Of what a push carries, only its kind and a whole number of minutes are read; the words
-      around them are the worker's own, and anything else, or nothing readable, shows the session words.
+      around them are the worker's own, and anything else, or nothing readable, shows the session words. Since
+      2026-12-13 a third kind goes to the owner's phones only: a spike (server/spikes.js), its kind and a number.
 
    2. Keeping the app's own files on the phone (the owner, 2026-12-03), so a tap on the bottom bar opens the next page at
       once and the app opens with no signal. It keeps only the files in the list below: every file the site publishes,
@@ -301,18 +302,43 @@ async function fromLibs(path, req, e) {
   return res;
 }
 
-/* Full blades (0030_sharpen_push.sql): { kind: "sharpen", minutes }. Nothing else from the push is ever shown. */
-function sharpenMinutes(e) {
+/* What a push carries, read in this one place: its JSON, or null. */
+function pushSaid(e) {
   try {
-    const said = e.data ? e.data.json() : null;
-    const min = said && said.kind === "sharpen" ? said.minutes : null;
-    return Number.isInteger(min) && min >= 0 && min <= 100000 ? min : null;
+    return e.data ? e.data.json() : null;
   } catch {
     return null;
   }
 }
+/* Full blades (0030_sharpen_push.sql): { kind: "sharpen", minutes }. Nothing else from the push is ever shown. */
+function sharpenMinutes(said) {
+  const min = said && said.kind === "sharpen" ? said.minutes : null;
+  return Number.isInteger(min) && min >= 0 && min <= 100000 ? min : null;
+}
+/* Spike alerts, to the owner's phones only (server/spikes.js, 0043): { kind: "spike", what, n }. Only a known kind and a
+   whole number are read; the words are the worker's own, and never say who. */
+const SPIKE_WORDS = {
+  signups: "new accounts in 6 hours",
+  reports: "reports filed in 6 hours",
+  under13: "reports of an account under 13 in 6 hours",
+  blocks: "blocks in 6 hours",
+  proposals: "schedule and shop suggestions in 6 hours",
+  failed_reads: "rink calendars failed to read in 6 hours",
+  map_starts: "\"I am here\" starts today",
+  asks: "friend, code and share asks today",
+};
+function spike(said) {
+  if (!said || said.kind !== "spike" || typeof said.what !== "string" || !Object.hasOwn(SPIKE_WORDS, said.what)) return null;
+  return Number.isInteger(said.n) && said.n >= 0 && said.n <= 1000000 ? { what: said.what, n: said.n } : null;
+}
 self.addEventListener("push", (e) => {
-  const min = sharpenMinutes(e);
+  const said = pushSaid(e);
+  const s = spike(said);
+  if (s) {
+    e.waitUntil(self.registration.showNotification("Skate Lodge: worth a look", { body: `${s.n} ${SPIKE_WORDS[s.what]}.`, icon: "/icon-192.png", tag: `spike-${s.what}`, renotify: true }));
+    return;
+  }
+  const min = sharpenMinutes(said);
   if (min === null) {
     e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));
     return;
