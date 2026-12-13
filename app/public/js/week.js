@@ -247,8 +247,8 @@ function sessionCard(s, ctx) {
     <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
     ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
     <div class="acts">
-      <button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}">Add to calendar</button>
-      ${rink.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address)}" target="_blank" rel="noopener noreferrer">Directions</a>` : ""}
+      <button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}" aria-label="Add to calendar: ${what}">Add to calendar</button>
+      ${rink.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address)}" target="_blank" rel="noopener noreferrer" aria-label="Directions to ${rink.name}, in Maps">Directions</a>` : ""}
     </div>
   </article>`;
 }
@@ -299,8 +299,8 @@ function sharedCard(s, ctx) {
     ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
     ${askBlock(w)}
     <div class="acts">
-      ${s.cancelled ? "" : html`<button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}">Add to calendar</button>`}
-      ${rink.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address)}" target="_blank" rel="noopener noreferrer">Directions</a>` : ""}
+      ${s.cancelled ? "" : html`<button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}" aria-label="Add to calendar: ${what}">Add to calendar</button>`}
+      ${rink.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address)}" target="_blank" rel="noopener noreferrer" aria-label="Directions to ${rink.name}, in Maps">Directions</a>` : ""}
       ${may && !s.waiting ? html`<button class="btn btn--plain btn--small" type="button" data-act="suggest" data-key="${key}">Suggest a change</button>` : ""}
       ${recent && !recent.mine && !s.waiting && state.ice.on ? (state.ice.trusted
         ? html`<button class="btn btn--plain btn--small" type="button" data-act="undo" data-id="${recent.id}">Put it back</button>`
@@ -418,8 +418,8 @@ function render() {
         <span class="note">${r.city}${r.note ? html` · ${r.note}` : ""}${r.read ? " · Nothing on its calendar this week" : ""}</span>
         ${linesForRink(d.reports, r.id).map((line) => html`<span class="said">Skaters say: ${line}</span>`)}
         <div class="cluster">
-          ${r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer">Schedule on ${new URL(r.schedule_page).hostname.replace(/^www\./, "")}</a>` : ""}
-          ${r.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(r.address)}" target="_blank" rel="noopener noreferrer">Directions</a>` : ""}
+          ${r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer" aria-label="Schedule on ${new URL(r.schedule_page).hostname.replace(/^www\./, "")}, for ${r.name}">Schedule on ${new URL(r.schedule_page).hostname.replace(/^www\./, "")}</a>` : ""}
+          ${r.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(r.address)}" target="_blank" rel="noopener noreferrer" aria-label="Directions to ${r.name}, in Maps">Directions</a>` : ""}
         </div>
       </article>`)}</div>
     </section>` : ""}
@@ -502,8 +502,8 @@ function renderMine(d, today, now) {
       <div class="mi-rinks">${rinks.map((r) => html`<article class="mi-rink" data-rk="${r.color || ""}">
         <b>${r.name}</b><span class="note">${r.city}</span>
         ${r.calendar ? html`<span class="mi-cal">Calendar</span>` : ""}
-        ${r.calendar ? html`<button class="btn btn--plain btn--small" type="button" data-act="rink-all" data-id="${r.id}">See its ice</button>`
-          : r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer">Its schedule</a>` : ""}
+        ${r.calendar ? html`<button class="btn btn--plain btn--small" type="button" data-act="rink-all" data-id="${r.id}" aria-label="See its ice: ${r.name}">See its ice</button>`
+          : r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer" aria-label="Its schedule: ${r.name}, on the rink's own site">Its schedule</a>` : ""}
       </article>`)}</div>
     </section>
   `);
