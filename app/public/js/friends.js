@@ -121,6 +121,40 @@ function draw() {
   $("who-note").textContent = data.adult
     ? "Your QR code works whatever you choose here: showing it is your yes."
     : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it is your yes.";
+  drawSharing();
+}
+
+/* ---------- sharing rinks (0036): a second yes, both ways, ended by either without the other being told ---------- */
+
+async function drawSharing() {
+  const sh = await gameCall("my_rink_sharing");
+  /* Only while the rink map is switched on, and only for friends: everything else is decided by the database. */
+  if (!sh || sh.error || sh.on !== true || !data?.friends?.length) return ($("share").hidden = true);
+  $("share").hidden = false;
+  const names = (k) => new Set((sh[k] || []).map((p) => p.username));
+  const sharing = names("sharing"), askedMe = names("asked_me"), iAsked = names("i_asked");
+  $("share-n").textContent = sharing.size ? `· ${sharing.size}` : "";
+  const act = (fn, args, said) => async (e) => {
+    e.currentTarget.disabled = true;
+    const r = await gameCall(fn, args);
+    $("share-msg").textContent = r?.ok ? said : r?.why === "limit" ? "That's the most asks for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
+    drawSharing();
+  };
+  $("share-list").replaceChildren(...data.friends.map((p) => {
+    const row = el("div", "sf-person");
+    const n = p.username;
+    const state = sharing.has(n) ? "Sharing rinks" : askedMe.has(n) ? "Asks to share rinks" : iAsked.has(n) ? "Waiting for their yes" : "Not sharing";
+    const who = el("span", "sf-who", n);
+    who.append(el("span", null, state));
+    row.append(avatar(p), who);
+    if (sharing.has(n)) row.append(button("End", "btn btn--plain btn--small", act("end_rink_share", { p_username: n }, `You no longer share rinks with ${n}. They aren't told.`), `End sharing rinks with ${n}`));
+    else if (askedMe.has(n)) {
+      row.append(button("Share", "btn btn--small", act("answer_rink_share", { p_username: n, p_yes: true }, `You and ${n} share rinks now.`), `Share rinks with ${n}`),
+        button("No", "btn btn--plain btn--small", act("answer_rink_share", { p_username: n, p_yes: false }, `You said no to ${n}. They aren't told.`), `Don't share rinks with ${n}`));
+    } else if (iAsked.has(n)) row.append(button("Cancel", "btn btn--plain btn--small", act("end_rink_share", { p_username: n }, `Your ask to ${n} is cancelled.`), `Cancel asking ${n} to share rinks`));
+    else row.append(button("Ask", "btn btn--plain btn--small", act("ask_rink_share", { p_username: n }, `${n} will see your ask. Sharing starts when they say yes.`), `Ask ${n} to share rinks`));
+    return row;
+  }));
 }
 
 function list(id, people, actions, sub, always = false) {
