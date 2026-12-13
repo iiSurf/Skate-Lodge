@@ -1,10 +1,11 @@
 /* Your skates and the session clock on this phone (the owner, 2026-12-09). Reading and writing only, every read cleaned
-   (model.js, clock.js). Skates go to the account like the settings (account/records.js); the clock never leaves the
-   phone. Saving a timed session writes it into the practice log the way Practice does, so it syncs like any session. */
+   (model.js, clock.js). Skates go to the account like the settings (account/records.js); the running clock stays on
+   the phone. Saving a timed session writes it into the practice log the way Practice does, with when it started and
+   ended (the skater's own, 0039), so it syncs like any session. */
 
 import { SKATES_KEY, cleanSkates } from "./model.js";
 import { CLOCK_KEY, cleanClock, MAX_MIN } from "./clock.js";
-import { cleanLog, keepFilled, MAX_SESSIONS } from "../practice/log.js";
+import { cleanLog, keepFilled, MAX_SESSIONS, cleanTimes } from "../practice/log.js";
 import { rememberPlace } from "../place.js";
 import { stamp } from "../account/stamps.js";
 
@@ -53,7 +54,7 @@ export const readLog = () => cleanLog(read(PRACTICE_KEY));
    timed. Tonight's half-written log, if it's for that day, becomes this session (anything already logged comes along),
    so Log today adds to it instead of making a second one and counting the minutes twice. Returns the session, or a
    reason it couldn't be saved. */
-export function saveTimed({ day, minutes, pairId = "", rink = null }, now = new Date()) {
+export function saveTimed({ day, minutes, pairId = "", rink = null, times = null }, now = new Date()) {
   const log = readLog();
   if (log.sessions.length >= MAX_SESSIONS) return { error: `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session in Practice to make room.` };
   const draft = cleanLog({ schema: 1, sessions: [read(DRAFT_KEY)] }).sessions[0];
@@ -62,6 +63,7 @@ export function saveTimed({ day, minutes, pairId = "", rink = null }, now = new 
   const session = {
     ...base, id: useDraft ? draft.id : uid(), date: day, minutes: Math.max(0, Math.min(MAX_MIN, Math.round(minutes))),
     savedAt: now.toISOString(), skates: pairId, timed: true, rink: rink || base.rink || null,
+    ...(times ? cleanTimes(times.startedAt, times.endedAt) : {}),
   };
   const next = cleanLog({ ...log, sessions: [...log.sessions, keepFilled(session)] });
   if (!next.sessions.some((s) => s.id === session.id)) return { error: "This session couldn't be kept." };
@@ -71,6 +73,24 @@ export function saveTimed({ day, minutes, pairId = "", rink = null }, now = new 
   if (session.rink) rememberPlace(session.rink);
   syncSoon();
   return { session };
+}
+
+/* "+ Add ice time" on My skates (the owner, 2026-12-12: the skater can still add ice time on a blade by hand): a session
+   with the minutes, on the pair, for the day given, not timed and with nothing else in it. It counts on the blade like
+   any session (model.js) and shows in Sessions. Returns the session, or a reason it couldn't be saved. */
+export function addIceTime({ day, minutes, pairId }, now = new Date()) {
+  const min = Math.round(Number(minutes));
+  if (!Number.isFinite(min) || min < 1 || min > MAX_MIN) return { error: `Add between 1 minute and ${MAX_MIN / 60} hours.` };
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today || day < "2000-01-02") return { error: "Pick a day up to today." };
+  const log = readLog();
+  if (log.sessions.length >= MAX_SESSIONS) return { error: `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session in Practice to make room.` };
+  const session = { id: uid(), date: day, minutes: min, savedAt: now.toISOString(), entries: [], note: "", rink: null, skates: pairId || "", timed: false };
+  const next = cleanLog({ ...log, sessions: [...log.sessions, session] });
+  if (!next.sessions.some((s) => s.id === session.id)) return { error: "This couldn't be kept." };
+  if (!write(PRACTICE_KEY, next)) return { error: "This browser isn't letting the log be kept (a private window does this)." };
+  syncSoon();
+  return { session: next.sessions.find((s) => s.id === session.id) };
 }
 
 /* Log today, saved: the pair you skate in, when the session doesn't say. */

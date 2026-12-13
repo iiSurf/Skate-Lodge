@@ -105,6 +105,12 @@
     <!-- My skates (page B): each pair, its blade, and its sharpenings. -->
     <section class="stack" id="pairs" aria-label="Your pairs" hidden></section>
 
+    <!-- Ice time by hand (the owner, 2026-12-12), for time New ice session didn't count. Saved as a session. -->
+    <div class="stack" id="time-box" hidden>
+      <button type="button" class="btn sk-line" id="add-time">+ Add ice time</button>
+      <p class="note" id="time-msg" aria-live="polite">For time on the ice New ice session didn't count. It's added to the blades and kept in Sessions.</p>
+    </div>
+
     <section class="stack" id="sharps-box" aria-labelledby="sharps-h" hidden>
       <h2 class="sk-sh" id="sharps-h">Sharpenings</h2>
       <div class="card sk-list" id="sharps"></div>

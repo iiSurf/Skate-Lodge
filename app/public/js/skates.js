@@ -8,7 +8,7 @@
    /skates#setup opens set up, #sharpened opens I got them sharpened for the pair you skate in, #boots goes to the shelf. */
 
 import * as S from "./skates/model.js";
-import { readSkates, writeSkates, readLog } from "./skates/store.js";
+import { readSkates, writeSkates, readLog, addIceTime } from "./skates/store.js";
 import { bladePicture } from "./skates/blade.js";
 import { el, btn, link, counter, longDay, sheet, choices, BOOT_INK } from "./skates/ui.js";
 
@@ -313,6 +313,36 @@ function hmInputs(legend, maxH) {
   return [f, make(maxH, "h", "Hours"), make(59, "m", "Minutes")];
 }
 
+/* + Add ice time: the minutes, which skates, and the day (today unless changed). Saved as a session of its own. */
+function openIceTime() {
+  let id = skates.current || skates.pairs[0]?.id;
+  if (!id) return;
+  const { d, in_ } = sheet("Add ice time", "Time on the ice that New ice session didn't count. It's added to these blades.");
+  pairPicker(in_, id, (v) => (id = v));
+  const [f, h, m] = hmInputs("Time on the ice", 10);
+  const today = S.dayOf();
+  const date = el("input");
+  date.type = "date";
+  date.min = "2000-01-02";
+  date.max = today;
+  date.value = today;
+  const dl = el("label", "field");
+  dl.append(el("span", null, "Which day"), date);
+  const msg = el("p", "sk-msg");
+  msg.setAttribute("role", "alert");
+  const acts = el("div", "sk-row2");
+  acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Add it", "btn", () => {
+    const r = addIceTime({ day: date.value, minutes: num(h, 10) * 60 + num(m, 59), pairId: id });
+    if (r.error) return (msg.textContent = r.error);
+    d.close();
+    draw();
+    $("time-msg").textContent = `Added ${S.hm(r.session.minutes)} on ${dayWords(r.session.date)}. It's in Sessions too.`;
+  }));
+  in_.append(f, dl, msg, acts);
+  d.showModal();
+}
+$("add-time").addEventListener("click", openIceTime);
+
 function confirmSheet(title, sub, yes, onYes) {
   const { d, in_ } = sheet(title, sub);
   const acts = el("div", "sk-row2");
@@ -600,6 +630,7 @@ function draw() {
   if (setup) setupForm();
   $("pairs").hidden = !any;
   $("more").hidden = !any || setup;
+  $("time-box").hidden = !any || setup;
   $("sk-sub").textContent = any ? "The time on your blades and boots, counted from your ice sessions." : "Count the time on your blades, and know when to sharpen.";
   const order = [...skates.pairs].sort((a, b) => (a.id === skates.current ? -1 : b.id === skates.current ? 1 : 0));
   $("pairs").replaceChildren(...order.map(pairCard));
