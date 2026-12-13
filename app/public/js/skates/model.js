@@ -183,11 +183,12 @@ export const STATE_WORDS = { sharp: "Sharp", dull: "Getting dull", due: "Time to
 /* How full the blade is drawn: 0 to 100, whole percents. */
 export const fillPercent = (min, limitMin) => Math.max(0, Math.min(100, Math.floor((100 * min) / Math.max(1, limitMin))));
 
-/* "11 h 32 m", "45 m", "0 h 00 m" for zero. */
+/* Always hours and two-digit minutes, so the number keeps its shape as it changes (the After skating sheet's − and +
+   showed "0 h 00 m" and then "10 m", found on the iPhone simulator, 2026-12-13): "11 h 32 m", "1 h 05 m", "0 h 45 m",
+   "0 h 00 m". The one helper for Home, the After skating sheet and My skates. */
 export function hm(min) {
   const m = Math.max(0, Math.round(min || 0));
-  const h = Math.floor(m / 60);
-  return h ? `${h} h ${String(m % 60).padStart(2, "0")} m` : m ? `${m} m` : "0 h 00 m";
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} m`;
 }
 /* The hours and minutes as two numbers, for the big counter. */
 export const hmParts = (min) => ({ h: Math.floor(Math.max(0, Math.round(min || 0)) / 60), m: Math.max(0, Math.round(min || 0)) % 60 });

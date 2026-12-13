@@ -106,3 +106,11 @@ test("Save in the sheet ends with Practice's kiss and cry, once, with the same n
   assert.match(src("home.html"), /<link rel="stylesheet" href="\/css\/game\.css">/);
   assert.match(home, /if \(v\?\.alert && !saved && typeof HTMLDialogElement/);
 });
+
+test("the sheet's minutes and Home's saved line use the one helper, so the number keeps one shape (simulator check, 2026-12-13)", async () => {
+  const js = src("js/home/after.js"), home = src("js/home/skates.js");
+  assert.match(js, /const show = \(\) => \(out\.textContent = S\.hm\(min\)\);/);
+  assert.match(home, /`Saved: \$\{S\.hm\(saved\.minutes\)\} on the ice/);
+  const S = await import("../public/js/skates/model.js?shape");
+  assert.deepEqual([0, 10, 65].map(S.hm), ["0 h 00 m", "0 h 10 m", "1 h 05 m"]);
+});

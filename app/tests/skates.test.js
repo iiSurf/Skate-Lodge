@@ -61,7 +61,10 @@ test("the states: sharp, getting dull from 70%, time to sharpen at the limit; th
   assert.equal(S.fillPercent(4000, 1500), 100);
   assert.equal(S.fillPercent(-5, 1500), 0);
   assert.equal(S.hm(692), "11 h 32 m");
-  assert.equal(S.hm(45), "45 m");
+  assert.equal(S.hm(45), "0 h 45 m");
+  assert.equal(S.hm(65), "1 h 05 m");
+  assert.equal(S.hm(10), "0 h 10 m", "under an hour keeps the same shape as zero (the After skating sheet)");
+  assert.equal(S.hm(-3), "0 h 00 m");
   assert.equal(S.hm(0), "0 h 00 m");
   assert.deepEqual(S.hmParts(1540), { h: 25, m: 40 });
 });
