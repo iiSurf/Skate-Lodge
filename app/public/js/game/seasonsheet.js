@@ -92,7 +92,8 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp }) {
     if (t.ratedUp.length) rows.append(row("Skills rated up", String(t.ratedUp.length)));
     if (t.firsts.length) rows.append(row("First landed jumps", String(t.firsts.length)));
     if (t.runs.all) rows.append(row("Program run-throughs", String(t.runs.all), `${t.runs.clean} clean`));
-    const streak = row("Longest weekly streak", many(t.weeks, "week"), "with a session");
+    /* The longest weekly streak: weeks in a row with a session, or, signed in, with the goal ring closed. */
+    const streak = row("Longest weekly streak", String(t.weeks), t.weeks === 1 ? "week" : "weeks");
     rows.append(streak);
     if (best) {
       const li = el("li", "pb kc-best");
@@ -191,7 +192,8 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp }) {
     Promise.resolve(xp).then((x) => {
       if (!x) return;
       if (x.rings.length) {
-        streak.querySelector(".v").replaceChildren(many(longestRun(x.rings), "week"), " ", el("small", null, "goal ring closed"));
+        const n = longestRun(x.rings);
+        streak.querySelector(".v").replaceChildren(String(n), " ", el("small", null, n === 1 ? "week, ring closed" : "weeks, ring closed"));
       }
       if (!(x.gained > 0)) return;
       target = x.gained;
