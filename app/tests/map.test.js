@@ -283,6 +283,9 @@ test("0036: \"I am here\" needs a check-in at that rink in 45 minutes, everyone 
 
 test("0036: sharing is friends only, ends silently, and goes with the friendship (a block ends that too)", () => {
   assert.match(SQL, /create trigger on_friends_gone after delete on public\.friends for each row execute function public\.on_friends_gone\(\);/);
+  assert.match(SQL, /foreign key \(a, b\) references public\.friends \(a, b\) on delete cascade/, "sharing hangs on the friendship row itself (no race)");
+  assert.match(SQL, /create trigger on_friends_new after insert on public\.friends/, "a new friendship starts with no old asks");
+  assert.equal(SQL.match(/exception when foreign_key_violation then/g).length, 2, "a friendship removed mid-ask is no error to the skater");
   assert.match(SQL, /public\.are_friends\(me, target\) and not public\.is_blocked_between\(me, target\)/);
   const end = SQL.slice(SQL.indexOf("create function public.end_rink_share("), SQL.indexOf("$$;", SQL.indexOf("create function public.end_rink_share(")));
   assert.doesNotMatch(end, /insert|inbox|notify/i, "the other isn't told");

@@ -426,6 +426,29 @@ begin
   end if;
 end;
 $$;
+-- Becoming friends again doesn't bring sharing back: it is a new yes, both ways.
+select public.make_friends('00000000-0000-0000-0000-0000000013a1', '00000000-0000-0000-0000-0000000013e1');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+declare v jsonb := public.my_rink_sharing();
+begin
+  if pg_temp.names(v -> 'sharing') ~ 'kit_map' or pg_temp.names(v -> 'asked_me') ~ 'kit_map' or pg_temp.names(v -> 'i_asked') ~ 'kit_map' then
+    raise exception 'TEST FAILED: becoming friends again brought sharing back: %', v;
+  end if;
+end;
+$$;
+-- And sharing can't be written for two skaters who aren't friends, even by the database owner.
+reset role;
+do $$
+begin
+  begin
+    insert into public.rink_shares (a, b) values ('00000000-0000-0000-0000-0000000013a1', '00000000-0000-0000-0000-0000000013c1');
+    raise exception 'TEST FAILED: sharing without a friendship';
+  exception when foreign_key_violation then null;
+  end;
+end;
+$$;
+reset role;
 
 -- ---------- "I am here" ends by itself, and with End now ----------
 reset role;

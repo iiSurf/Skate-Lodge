@@ -42,13 +42,16 @@ create table public.rink_share_asks (
 );
 create index rink_share_asks_to on public.rink_share_asks (to_id);
 
--- One row per pair, the smaller id first, like friends.
+-- One row per pair, the smaller id first, like friends. It hangs on the friendship itself (the separate review,
+-- 2026-12-12): when the friends row goes, for any reason and at any moment, this goes with it in the same step, so no
+-- sharing can outlive a friendship and come back when they are friends again.
 create table public.rink_shares (
   a uuid not null references auth.users on delete cascade,
   b uuid not null references auth.users on delete cascade,
   since timestamptz not null default now(),
   primary key (a, b),
-  check (a < b)
+  check (a < b),
+  foreign key (a, b) references public.friends (a, b) on delete cascade
 );
 create index rink_shares_b on public.rink_shares (b);
 
@@ -110,21 +113,26 @@ begin
 end;
 $$;
 
--- No longer friends (removed, blocked, or an account deleted): the sharing and any asks between them go too.
+-- No longer friends (removed, blocked, or an account deleted): any asks between them go too (the sharing goes by its
+-- foreign key). And on becoming friends (again): any ask left over from before, by two calls racing, is cleared, so
+-- nothing from an old friendship carries into a new one.
 create function public.on_friends_gone()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  x uuid := case when tg_op = 'DELETE' then old.a else new.a end;
+  y uuid := case when tg_op = 'DELETE' then old.b else new.b end;
 begin
-  delete from public.rink_shares s where s.a = old.a and s.b = old.b;
   delete from public.rink_share_asks k
-    where (k.from_id = old.a and k.to_id = old.b) or (k.from_id = old.b and k.to_id = old.a);
-  return old;
+    where (k.from_id = x and k.to_id = y) or (k.from_id = y and k.to_id = x);
+  return null;
 end;
 $$;
 create trigger on_friends_gone after delete on public.friends for each row execute function public.on_friends_gone();
+create trigger on_friends_new after insert on public.friends for each row execute function public.on_friends_gone();
 
 -- Who the skater "me" may see on the map right now, and nobody else (SECURITY.md section 1):
 --   - nobody at all unless me is sharing ("I am here" now);
@@ -186,7 +194,11 @@ begin
      and exists (select 1 from public.profiles p where p.id = target and p.closed_at is null) then
     if exists (select 1 from public.rink_share_asks k where k.from_id = target and k.to_id = me) then
       -- Both asked: that is both yeses.
-      insert into public.rink_shares (a, b) values (least(me, target), greatest(me, target)) on conflict do nothing;
+      begin
+        insert into public.rink_shares (a, b) values (least(me, target), greatest(me, target)) on conflict do nothing;
+      exception when foreign_key_violation then
+        null; -- no longer friends, a moment ago: nothing to share
+      end;
       delete from public.rink_share_asks k where (k.from_id = me and k.to_id = target) or (k.from_id = target and k.to_id = me);
     else
       insert into public.rink_share_asks (from_id, to_id) values (me, target) on conflict do nothing;
@@ -217,7 +229,11 @@ begin
       return jsonb_build_object('ok', false, 'why', 'off');
     end if;
     if public.are_friends(me, asker) and not public.is_blocked_between(me, asker) then
-      insert into public.rink_shares (a, b) values (least(me, asker), greatest(me, asker)) on conflict do nothing;
+      begin
+        insert into public.rink_shares (a, b) values (least(me, asker), greatest(me, asker)) on conflict do nothing;
+      exception when foreign_key_violation then
+        null; -- no longer friends, a moment ago: nothing to share
+      end;
     end if;
   end if;
   delete from public.rink_share_asks k where (k.from_id = asker and k.to_id = me) or (k.from_id = me and k.to_id = asker);
