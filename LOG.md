@@ -5516,3 +5516,5 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 **The Sessions icon, built (2026-12-13, branch `polish`):** the owner chose option C; the cyan clock with a list is now Sessions' icon in the All sheet, the bar and Practice's tiles (`frame/icons.js`, `frame.css`, `practice.html`), Practice unchanged. `npm test`: 791 pass, 0 fail, 9 skipped; `npm run sw` run; headless Chrome pictures of the All sheet and the bar match the drawing. Not yet seen on a real iPhone.
 
 **CI on `polish` (2026-12-13):** the owner said "Yes, push it". All jobs passed on the first push: run 49173293200. No migration. Next: the merge, with the owner's OK.
+
+**Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to polish (4d05307) and pushed; CI passed on both runs and the live `sw.js` version matches (d9b839d47ee8). Not yet tried on a real iPhone: whether the slow white start is gone on the live site.
