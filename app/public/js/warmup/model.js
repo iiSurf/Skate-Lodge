@@ -7,7 +7,10 @@
 export const WARMUP_KEY = "skatelodge.warmup.v1";
 export const KINDS = [["warm", "Warm-up"], ["cool", "Cool-down"]];
 export const SECONDS = [15, 20, 30, 45, 60, 90, 120];
-export const MAX_ROUTINES = 20, MAX_STEPS = 20, MAX_DONE = 1000, MAX_NAME = 40;
+export const MAX_ROUTINES = 20;
+export const MAX_STEPS = 20;
+export const MAX_DONE = 1000;
+export const MAX_NAME = 40;
 
 /* [id, name, how, one side at a time]. Our own plain words. The ids are checked by the database too (0040). */
 export const MOVES = [

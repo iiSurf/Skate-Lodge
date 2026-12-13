@@ -6,7 +6,11 @@
 
 export const PUNCH_KEY = "skatelodge.punch.v1";
 export const KINDS = [["punch", "Punch card"], ["pass", "Pass"]];
-export const MAX_CARDS = 30, MAX_PUNCHES = 100, MAX_PRICE = 1000000, LOW = 2, SOON_DAYS = 7;
+export const MAX_CARDS = 30;
+export const MAX_PUNCHES = 100;
+export const MAX_PRICE = 1000000;
+export const LOW = 2;
+export const SOON_DAYS = 7;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[A-Za-z0-9-]{1,64}$/;
 const RINK = /^[a-z0-9-]{2,40}$/;
