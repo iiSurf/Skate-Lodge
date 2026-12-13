@@ -101,8 +101,7 @@
 .wk-more li:last-child { border-bottom: 0; }
 .wk-more b { font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
 .wk-more small { font-size: 13px; font-weight: 700; color: var(--mute); }
-.wk-acts { display: flex; gap: 10px; }
-.wk-acts > button { flex: 1; }
+.wk-acts { display: grid; gap: 10px; }
 .wk-quiet { background: #fff; color: var(--navy); border: 2px solid var(--line); box-shadow: none; }
 .wk-done { background: var(--navy); color: #fff; box-shadow: 4px 4px 0 var(--red); }
 .wk-part { opacity: 0; transform: translateY(10px); transition: opacity 0.35s ease, transform 0.45s var(--spring); }
