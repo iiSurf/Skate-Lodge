@@ -4912,3 +4912,16 @@ It found nothing that lets a skater read another skater's rows, and checked ever
 ## 2026-12-12: Ten quick rink map drafts
 
 `design/rink-map-drafts.html`: ten small drafts, made-up names, drawn fast at the end of the day's usage and not checked in a browser. **The owner:** "I like 1, 2, and 4" (a plain map with counts, rinks as lodges in a snowy village, and the region drawn inside rink boards). Next: a full drawing that mixes those three, with the check-in sheet and block and report, for the owner to approve before anything is built. Nothing is approved to build yet.
+
+## 2026-12-12: The rink map drawing, round by round
+
+The owner judged each round from pictures in `design/`:
+- `rink-map.html` (nine screens, lodges in rink boards): "visually it looks too busy".
+- `rink-map-clean.html`: didn't understand the roofs, so the next round dropped house shapes.
+- `rink-map-roughs-2.html`, six roughs: the owner picked A (little rinks on a soft map), B (rings around you) and F (your rink, big).
+- `rink-map-v3.html`: A, B and F as one design. Not the owner's favourite theme, so `rink-map-v3-themes.html` shows Cabin, Night ice, Aurora and Neon; "a bit dull still".
+- `rink-map-v3-rich.html`: four richer takes. **The owner: "D, all together"**: Night ice, ice texture, small faces beside each count while sharing with everyone, session tags, a gradient card, pines, a mountain line and still snowflakes.
+
+Told to the owner before the pick: B and D show other skaters' faces on the map itself, not only after a tap. Only skaters sharing with everyone (18 and over) see that view.
+
+Next: all five screens in style D (`rink-map-final.html`), then the owner's approval before anything is built. The map still needs its own security review before anyone but the owner sees it.
