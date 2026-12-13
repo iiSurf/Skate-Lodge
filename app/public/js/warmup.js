@@ -211,6 +211,7 @@ function start(r) {
   wake();
   loop();
   scrollTo(0, 0);
+  $("run-pause").focus({ preventScroll: true });
 }
 
 function loop() {
@@ -219,23 +220,37 @@ function loop() {
   drawRun();
 }
 
+/* Written only when it changes: drawRun runs four times a second, and a status line written again with the same words
+   can be read out again by a screen reader (the screen-reader pass, 2026-12-13). */
+const put = (id, text) => {
+  const n = $(id);
+  if (n.textContent !== text) n.textContent = text;
+};
+
+/* The focus goes where the eye goes: Pause when a routine starts, the routine's Start when it ends, so VoiceOver doesn't
+   fall back to the top of the page when the button that had the focus is hidden. */
+function focusStart(r) {
+  const b = r && [...document.querySelectorAll("#pick button")].find((x) => x.getAttribute("aria-label") === `Start ${W.routineName(r)}`);
+  b?.focus({ preventScroll: true });
+}
+
 function drawRun() {
   if (!run) return;
   const now = Date.now();
   run = W.tick(run, now);
   if (W.finished(run)) return finish();
   const s = run.steps[run.i], m = W.move(s.move);
-  $("run-count").textContent = `${routineNow.kind === "warm" ? "Warm-up" : "Cool-down"} · move ${run.i + 1} of ${run.steps.length}`;
-  $("run-move").textContent = m.name;
-  $("run-how").textContent = m.how;
+  put("run-count", `${routineNow.kind === "warm" ? "Warm-up" : "Cool-down"} · move ${run.i + 1} of ${run.steps.length}`);
+  put("run-move", m.name);
+  put("run-how", m.how);
   const left = W.secLeft(run, now);
   $("run-secs").textContent = String(left);
   $("run-secs").classList.toggle("wu-paused", run.paused);
   $("run-bar").style.width = `${Math.round(W.fraction(run, now) * 1000) / 10}%`;
-  $("run-switch").textContent = run.paused ? "Paused" : W.switchNow(run, now) ? "Switch sides" : "";
+  put("run-switch", run.paused ? "Paused" : W.switchNow(run, now) ? "Switch sides" : "");
   const after = run.steps[run.i + 1];
-  $("run-next").textContent = after ? `Next: ${W.move(after.move).name}, ${W.length(after.sec)}` : "Last move";
-  $("run-pause").textContent = run.paused ? "Go on" : "Pause";
+  put("run-next", after ? `Next: ${W.move(after.move).name}, ${W.length(after.sec)}` : "Last move");
+  put("run-pause", run.paused ? "Go on" : "Pause");
   $("run-back").disabled = run.i === 0 && W.secLeft(run, now) >= s.sec - 2;
   if (run.i !== lastI) {
     lastI = run.i;
@@ -266,6 +281,7 @@ $("finish-ok").addEventListener("click", () => {
   $("pick").hidden = false;
   $("wu-top").hidden = false;
   drawPick();
+  focusStart(routineNow);
 });
 $("run-pause").addEventListener("click", () => {
   const now = Date.now();
@@ -292,6 +308,7 @@ $("run-stop").addEventListener("click", () => {
   sleep();
   show(false);
   drawPick();
+  focusStart(routineNow);
 });
 
 /* ---------- start ---------- */
