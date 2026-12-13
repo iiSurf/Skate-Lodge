@@ -335,3 +335,22 @@ test("the reader is not wired into any scheduled job or endpoint", () => {
     assert.ok(!readFileSync(new URL(f, import.meta.url), "utf8").includes("pagereader"), f);
   }
 });
+
+test("the local store treats a missing page_reader switch as off, and keeps the schedule job's default", async () => {
+  const { fileStore } = await import("../server/store.js");
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { pathToFileURL } = await import("node:url");
+  const dir = mkdtempSync(join(tmpdir(), "pagereader-"));
+  const missing = fileStore(pathToFileURL(join(dir, "none.json")));
+  assert.equal(await missing.switchOn("page_reader"), false);
+  assert.equal(await missing.switchOn("schedule_job"), true);
+  const f = join(dir, "store.json");
+  writeFileSync(f, JSON.stringify({ sessions: [], checks: {}, runs: {}, switches: {} }));
+  assert.equal(await fileStore(pathToFileURL(f)).switchOn("page_reader"), false);
+  writeFileSync(f, JSON.stringify({ sessions: [], checks: {}, runs: {}, switches: { page_reader: "yes" } }));
+  assert.equal(await fileStore(pathToFileURL(f)).switchOn("page_reader"), false);
+  writeFileSync(f, JSON.stringify({ sessions: [], checks: {}, runs: {}, switches: { page_reader: true } }));
+  assert.equal(await fileStore(pathToFileURL(f)).switchOn("page_reader"), true);
+});
