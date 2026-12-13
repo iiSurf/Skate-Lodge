@@ -16,10 +16,11 @@ const el = (tag, cls, text) => {
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STEP = 550;
 
-function row(label, value, small, cls) {
+function row(label, value, small, cls, said) {
   const li = el("li", cls);
   li.append(el("span", "k", label));
   const v = el("span", "v", value);
+  if (said) v.setAttribute("aria-label", said); // "3 stars", not "black star black star black star"
   if (small) v.append(" ", el("small", null, small));
   li.append(v);
   return li;
@@ -48,6 +49,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
 
     const whoRow = el("div", "kc-who");
     const av = el("span", "kc-av", "★");
+    av.setAttribute("aria-hidden", "true");
     const whoText = el("div");
     const whoName = el("b", null, "Your session");
     whoText.append(whoName, el("span", "sub", when));
@@ -69,7 +71,13 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     rows.append(row("Skills practiced", String(numbers.practiced)));
     if (numbers.tries > 0) rows.append(row("Jumps landed", String(numbers.landed), `of ${numbers.tries}`));
     if (numbers.targets > 0) rows.append(row("Targets met", String(numbers.met), `of ${numbers.targets}`));
-    if (numbers.pb) rows.append(row(`Personal best · ${pbName || "a skill"}`, "★".repeat(numbers.pb.stars), null, "pb"));
+    if (numbers.pb) rows.append(row(`Personal best · ${pbName || "a skill"}`, "★".repeat(numbers.pb.stars), null, "pb", `${numbers.pb.stars} stars`));
+    /* The scoreboard said once as it opens, as words (the screen-reader pass, 2026-12-13); the XP follows in its own line. */
+    const board1 = el("p", "sr-only");
+    board1.setAttribute("role", "status");
+    const boardWords = [`${numbers.minutes} minutes on the ice`, `${numbers.practiced} ${numbers.practiced === 1 ? "skill" : "skills"} practiced`,
+      numbers.tries > 0 ? `${numbers.landed} of ${numbers.tries} jumps landed` : "", numbers.targets > 0 ? `${numbers.met} of ${numbers.targets} targets met` : "",
+      numbers.pb ? `a personal best on ${pbName || "a skill"}, ${numbers.pb.stars} stars` : ""].filter(Boolean).join(", ") + ".";
 
     const xp = el("div", "kc-xp");
     /* Screen readers hear the final number once, not every step of the count. */
@@ -99,7 +107,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     done.type = "button";
     foot.append(hint, done);
 
-    board.append(head, whoRow, rows, xp, lvl, foot, said);
+    board.append(head, whoRow, rows, xp, lvl, foot, board1, said);
     dialog.append(board);
     document.body.append(dialog);
     document.documentElement.classList.add("celebrating");
@@ -215,6 +223,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       h.id = "kc-title";
       title.removeAttribute("id");
       const next = el("p", null, `Level ${after.level + 1} is ${after.need - after.into} XP away.`);
+      next.id = "kc-next";
       /* What the new level (or levels) unlocked, from the same list as the level road. */
       const got = REWARDS.filter((r) => r.level > before.level && r.level <= after.level);
       const gift = got.length ? el("p", "kc-gift", `Unlocked: ${got.map((r) => r.name).join(", ")}.${got.some((r) => r.kind === "colour" || r.kind === "title") ? " Choose it on the Trophies page." : ""}`) : null;
@@ -223,6 +232,8 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       keep.addEventListener("click", () => dialog.close());
       up.append(rays, medal, h, ...(gift ? [gift] : []), next, keep);
       board.replaceWith(up);
+      /* The focus moves to Keep going, which carries the news, so a screen reader hears it. */
+      keep.setAttribute("aria-describedby", "kc-title kc-next");
       keep.focus();
     };
     done.addEventListener("click", () => {
@@ -238,5 +249,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     });
     dialog.showModal();
     done.focus();
+    const sayAt = setTimeout(() => (board1.textContent = boardWords), 300);
+    dialog.addEventListener("close", () => clearTimeout(sayAt));
   });
 }

@@ -63,6 +63,7 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp }) {
 
     const whoRow = el("div", "kc-who");
     const av = el("span", "kc-av", "★");
+    av.setAttribute("aria-hidden", "true");
     const whoText = el("div");
     const whoName = el("b", null, t.over ? "Your season" : "Your season so far");
     whoText.append(whoName, el("span", "sub", season.span));

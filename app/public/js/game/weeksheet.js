@@ -36,6 +36,8 @@ const vars = (n, o) => {
 };
 const at = (n, delay) => vars(n, { d: `${delay.toFixed(2)}s` });
 const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+/* "2 hours 15 minutes", for a screen reader, where the screen shows "2h 15m". */
+const spokenTime = (min) => [Math.floor(min / 60) && many(Math.floor(min / 60), "hour"), min % 60 && many(min % 60, "minute")].filter(Boolean).join(" ") || "0 minutes";
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
   "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 const word = (n) => (n >= 0 && n <= 20 ? WORDS[n] : String(n));
@@ -644,7 +646,18 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
     done.type = "button";
     acts.append(whole, done);
     body.append(more, acts);
-    sheet.append(sc, top, body);
+    /* Said once to a screen reader as the sheet opens, with the final numbers: the scene is hidden from it, and the board's
+       numbers count up on screen only (the screen-reader pass, 2026-12-13). */
+    const said = el("p", "sr-only");
+    said.setAttribute("role", "status");
+    const sayWords = [
+      `${head.replace(/\n/g, " ")}.`,
+      weekLine(f, look),
+      `${t.sessions} ${t.sessions === 1 ? "session" : "sessions"}, ${spokenTime(t.minutes)} on the ice${xp != null ? `, ${xp} XP` : `, ${t.skills} ${t.skills === 1 ? "skill" : "skills"}`}.`,
+      f.streak ? `${many(f.streak, "week")} in a row.` : "",
+      best ? `Best moment: ${best.title[0].toLowerCase()}${best.title.slice(1)}, ${best.sub}.` : "",
+    ].filter(Boolean).join(" ").replace(/\.(\s*\.)+/g, ".");
+    sheet.append(sc, top, body, said);
     dialog.append(sheet);
     document.body.append(dialog);
 
@@ -698,5 +711,7 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
     });
     dialog.showModal();
     done.focus({ preventScroll: true });
+    const sayAt = setTimeout(() => (said.textContent = sayWords), 400); // not in timers: a tap to finish keeps it
+    dialog.addEventListener("close", () => clearTimeout(sayAt));
   });
 }
