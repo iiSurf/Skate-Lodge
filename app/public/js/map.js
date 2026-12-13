@@ -184,7 +184,7 @@ const say = (t) => ($("rm-msg").textContent = t);
 $("rm-check").addEventListener("click", async () => {
   const b = $("rm-check");
   b.disabled = true;
-  say("Finding where you are. Your location stays on this phone.");
+  say("Finding where you are. It's checked once against the rink and never kept.");
   let reading;
   try {
     reading = await whereAmI();

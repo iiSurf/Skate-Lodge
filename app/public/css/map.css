@@ -123,7 +123,10 @@ body.rm-page dialog.bell-sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 .rm-opts legend { padding: 0; margin-bottom: 6px; }
 .rm-opt { display: flex; align-items: center; gap: 12px; border: 2px solid var(--line-soft); border-radius: 16px; padding: 13px 14px; cursor: pointer; }
 .rm-opt:has(input:checked) { border-color: var(--rm-accent); }
-.rm-opt input { width: 22px; height: 22px; accent-color: var(--rm-accent); flex: none; margin: 0; }
+.rm-opt input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; flex: none; margin: 0; border-radius: 50%;
+  border: 2px solid var(--rm-mute); background: transparent; display: grid; place-content: center; }
+.rm-opt input:checked { border-color: var(--rm-accent); background: var(--rm-accent); box-shadow: inset 0 0 0 4px var(--rm-on-accent); }
+.rm-opt input:focus-visible { outline: 2px solid var(--rm-accent); outline-offset: 2px; }
 .rm-opt-words { display: grid; }
 .rm-opt-words b { font-size: 1rem; }
 .rm-opt-words span { font-size: 0.85rem; color: var(--rm-mute); }
