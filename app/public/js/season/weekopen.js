@@ -46,10 +46,13 @@ export async function openWeek(week, today = todayISO()) {
   }
   const totals = W.weekTotals(week, { sessions: log.sessions, programs, today });
   const [{ showWeekSheet }, skillName, account] = await Promise.all([import("../game/weeksheet.js"), names(), fromAccount(week)]);
+  const moment = W.bestMoment(totals);
+  /* The week names the weekday, as drawn; an older week, the day and month too. */
+  const words = momentWords(moment, skillName, totals.thisWeek || week.start === W.weekBefore(today).start ? weekday : longDay);
   await showWeekSheet({
     week, totals,
-    /* The week names the weekday, as drawn; an older week, the day and month too. */
-    best: momentWords(W.bestMoment(totals), skillName, totals.thisWeek || week.start === W.weekBefore(today).start ? weekday : longDay),
+    /* The kind and, for a first landing, the skill's name: the scoreboard look's stamp. */
+    best: words && { ...words, kind: moment.kind, skill: moment.kind === "first" ? skillName(moment.skillId) : null },
     ring: account?.ring || null,
     xp: account ? account.xp : null,
   });
