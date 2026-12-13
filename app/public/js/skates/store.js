@@ -54,14 +54,14 @@ export const readLog = () => cleanLog(read(PRACTICE_KEY));
    timed. Tonight's half-written log, if it's for that day, becomes this session (anything already logged comes along),
    so Log today adds to it instead of making a second one and counting the minutes twice. Returns the session, or a
    reason it couldn't be saved. */
-export function saveTimed({ day, minutes, pairId = "", rink = null, times = null }, now = new Date()) {
+export function saveTimed({ day, minutes, pairId = "", rink = null, times = null, entries = null }, now = new Date()) {
   const log = readLog();
   if (log.sessions.length >= MAX_SESSIONS) return { error: `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session in Practice to make room.` };
-  const draft = cleanLog({ schema: 1, sessions: [read(DRAFT_KEY)] }).sessions[0];
-  const useDraft = draft && draft.date === day && !log.sessions.some((s) => s.id === draft.id);
-  const base = useDraft ? draft : { entries: [], note: "" };
+  const draft = tonightsDraft(day, log);
+  const base = draft || { entries: [], note: "" };
   const session = {
-    ...base, id: useDraft ? draft.id : uid(), date: day, minutes: Math.max(0, Math.min(MAX_MIN, Math.round(minutes))),
+    /* The After skating sheet's skills, when it gives them (the owner, 2026-12-13): tonight's lines as the sheet left them. */
+    ...base, ...(Array.isArray(entries) ? { entries } : {}), id: draft ? draft.id : uid(), date: day, minutes: Math.max(0, Math.min(MAX_MIN, Math.round(minutes))),
     savedAt: now.toISOString(), skates: pairId, timed: true, rink: rink || base.rink || null,
     ...(times ? cleanTimes(times.startedAt, times.endedAt) : {}),
   };
@@ -74,6 +74,18 @@ export function saveTimed({ day, minutes, pairId = "", rink = null, times = null
   syncSoon();
   return { session };
 }
+
+/* Tonight's half-written log, when it's for that day and not saved yet: what End session turns into the timed session. */
+export function tonightsDraft(day, log = readLog()) {
+  const draft = cleanLog({ schema: 1, sessions: [read(DRAFT_KEY)] }).sessions[0];
+  return draft && draft.date === day && !log.sessions.some((s) => s.id === draft.id) ? draft : null;
+}
+
+/* The session Home's After skating sheet asked about (sore spot, punch card), so Practice doesn't ask again when the
+   skater adds more to it there. Only the newest one is kept: one id, on this phone. */
+export const AFTER_KEY = "skatelodge.after.v1";
+export const markAfter = (id) => write(AFTER_KEY, String(id));
+export const afterAsked = (id) => Boolean(id) && read(AFTER_KEY) === id;
 
 /* "+ Add ice time" on My skates (the owner, 2026-12-12: the skater can still add ice time on a blade by hand): a session
    with the minutes, on the pair, for the day given, not timed and with nothing else in it. It counts on the blade like

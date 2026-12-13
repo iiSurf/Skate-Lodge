@@ -172,7 +172,7 @@ test("the pages: built with DOM calls, Reduce Motion stops the bar gliding, ever
   assert.ok(!/animation/.test(css));
   assert.match(src("js/warmup.js"), /function save[\s\S]*?stamp\("warmup"\)[\s\S]*?syncSoon\(/);
   assert.match(src("js/practice/punchcard.js"), /function writePunch[\s\S]*?stamp\("punch"\)[\s\S]*?syncSoon/);
-  assert.match(src("practice.html"), /<a class="card pg-link" href="\/warmup">/);
+  assert.match(src("practice.html"), /<a class="all-tile" href="\/warmup" data-page="warmup">/);
   assert.match(src("practice.html"), /<h2 id="h-punch">Punch cards and passes<\/h2>/);
   assert.match(src("js/practice.js"), /offerPunch\(\$\("punch-ask"\), session\.rink/);
   assert.match(src("js/home/skates.js"), /offerPunch\(ask, saved\.rink\)/);

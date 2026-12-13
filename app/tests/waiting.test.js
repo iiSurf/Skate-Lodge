@@ -492,7 +492,9 @@ test("Practice and Jump Lab delete through the waiting list, and Practice asks t
   assert.match(practice, /log\.plan\.items\.splice\(k, 1\);\s*planChanged\(\);[\s\S]{0,120}if \(!log\.plan\.items\.length\) forgetPlan\(\);/, "removing the last one clears it too");
   assert.match(practice, /function planChanged\(full = true\) \{\s*changed\(full\);\s*syncSoon\(\{ onChanged: reloadFromStore \}\);/, "plan edits go up soon after");
   assert.ok(!/\n\s*changed\(false\);/.test(practice), "every target edit goes through planChanged");
-  assert.match(practice, /forgetSession\(s\.id\);/);
+  /* A session is deleted on the Sessions page now (the owner, 2026-12-13), through the same waiting list. */
+  assert.match(src("sessions.js"), /\.forgetSession\(s\.id\);/);
+  assert.ok(!/forgetSession/.test(practice), "Practice no longer lists sessions to delete");
   assert.match(practice, /syncDraft\(\);\s*changed\(\);[\s\S]{0,300}syncSoon\(\{ onChanged: reloadFromStore \}\);[\s\S]*await showKissAndCry/, "a save is marked waiting before the kiss and cry, not after");
   assert.match(practice, /await showKissAndCry[\s\S]{0,300}keepStorage\(\);/);
   assert.match(src("jumplab.js"), /forgetJump\(j\.syncId\);/);

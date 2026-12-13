@@ -225,13 +225,13 @@ test("Your ice time: total, usual length, 12 weeks, by rink, by skates, and sess
   assert.equal(M.chartTop(st.week), 4);
 });
 
-test("the Sessions page: its own look, as text only, nothing moving, reached from Practice", () => {
+test("the Sessions page: its own look, as text only, nothing moving, reached from Practice and the All sheet", () => {
   const js = read("public/js/sessions.js"), html = read("public/sessions.html"), css = read("public/css/sessions.css");
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|html`/, "nothing put on the page as markup");
   assert.doesNotMatch(html, /\sstyle="/, "no style written into the page (style-src 'self')");
   assert.doesNotMatch(css, /animation|transition/, "nothing moves");
   assert.match(js, /Only you see these times\./);
-  assert.match(read("public/practice.html"), /<a class="card pg-link" href="\/sessions">/);
-  assert.match(read("public/js/frame/pages.js"), /"\/sessions": "practice"/);
+  assert.match(read("public/practice.html"), /<a class="all-tile" href="\/sessions" data-page="sessions">/);
+  assert.match(read("public/js/frame/pages.js"), /\{ id: "sessions", name: "Sessions", path: "\/sessions", icon: "sessions", group: "training" \}/);
   assert.match(read("public/privacy.html"), /when it started and ended, which only you see/);
 });

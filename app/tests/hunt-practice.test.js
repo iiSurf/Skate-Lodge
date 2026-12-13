@@ -298,7 +298,7 @@ test("PR-15: after the phone turns, the button goes back to \"Save the animation
 
 /* ---------- PR-7: the skill lists can't load ---------- */
 
-test("PR-7: when the skill lists can't load, the log still works: sessions listed, Save says so, and tonight's tries are kept", async () => {
+test("PR-7: when the skill lists can't load, the log still works: sessions counted, Save says so, and tonight's tries are kept", async () => {
   const store = new Map([
     [KEY, logWith([{ ...session("a1", "2026-12-01", "2026-12-01T20:00:00.000Z"), note: "Good night" }], [{ skillId: JUMP, target: null }])],
     [DRAFT, JSON.stringify({ id: "d1", date: "2026-12-01", savedAt: "2026-12-01T20:00:00.000Z", minutes: 60, note: "", entries: [{ skillId: JUMP, tries: tries({ landed: 2, fell: 1 }), stars: 0, target: null, note: "" }] })],
@@ -306,7 +306,8 @@ test("PR-7: when the skill lists can't load, the log still works: sessions liste
   const p = page({ store, lists: false });
   await openPractice(p);
   assert.match(p.$("adder").textContent, /couldn't be loaded/);
-  assert.match(p.$("sessions").textContent, /Good night/, "the stored session is listed");
+  /* The list of sessions is on the Sessions page now (2026-12-13); Your skills still counts the stored one. */
+  assert.match(p.$("skills").textContent, /1 session/, "the stored session is counted");
   assert.deepEqual(JSON.parse(store.get(DRAFT)).entries[0].tries, tries({ landed: 2, fell: 1 }), "tonight's tries on a jump are not wiped");
   p.$("log-save").click();
   await wait(20);
@@ -394,8 +395,11 @@ test("PR-10: a tap in the older tab never wipes a session saved in the other, ev
   const { store, b, saved } = await twoTabs();
   await starsOn(b).children[1].click();
   assert.deepEqual(stored(store).sessions.map((s) => s.id).sort(), ["mon", saved.id].sort(), "the session saved in tab A is still kept");
-  /* Monday's session, deleted in tab B, stays deleted; tab A's stays. */
-  await find(b.$("sessions"), (n) => n.tagName === "BUTTON" && n.textContent === "Delete").click();
+  /* Monday's session, deleted on the Sessions page (where sessions are deleted now, 2026-12-13), stays deleted once
+     tab B hears of it; tab A's stays. */
+  const log = stored(store);
+  store.set(KEY, JSON.stringify({ ...log, sessions: log.sessions.filter((s) => s.id !== "mon") }));
+  b.fireWindow("storage", { key: KEY, newValue: store.get(KEY) });
   await starsOn(b).children[2].click();
   assert.deepEqual(stored(store).sessions.map((s) => s.id), [saved.id]);
 });
@@ -403,7 +407,7 @@ test("PR-10: a tap in the older tab never wipes a session saved in the other, ev
 test("PR-10: the other tab shows the saved session at once, and its log starts fresh rather than offer it again", async () => {
   const { store, b, saved } = await twoTabs();
   b.fireWindow("storage", { key: KEY, newValue: store.get(KEY) });
-  assert.match(b.$("sessions").textContent, /Getting there/, "tab B lists the session saved in tab A");
+  assert.match(b.$("skills").textContent, /2 sessions · last: getting there/, "tab B counts the session saved in tab A");
   await starsOn(b).children[3].click();
   const draft = JSON.parse(store.get(DRAFT));
   assert.notEqual(draft.id, saved.id, "tab B's log is a new session, not the one already saved");
@@ -463,34 +467,27 @@ test("PR-12: sessions are in the order skated: the list, the last rating, and th
   assert.deepEqual(day.sessions.map((s) => s.id), ["early", "late"]);
   /* Sorting never changes which sessions are kept. */
   assert.equal(cleanLog({ schema: 1, sessions: [...log.sessions].reverse() }).sessions.length, 3);
-  /* The page lists the newest day first. */
+  /* The page's last rating is Wednesday's too (the list, newest first, is on the Sessions page now: sessions.test.js). */
   const store = new Map([[KEY, JSON.stringify(log)]]);
   const p = await openPractice(page({ store }));
-  const days = findAll(p.$("sessions"), (n) => n.tagName === "H3").map((h) => h.textContent);
-  assert.deepEqual(days, ["2026-12-03", "2026-12-02", "2026-12-01"].map((d) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })));
+  assert.match(p.$("skills").textContent, /3 sessions · last: solid/);
 });
 
 /* ---------- PR-14: more than 60 sessions ---------- */
 
-test("PR-14: \"Show older sessions\" lists the ones past the newest 60, so each can be deleted on its own", async () => {
+/* The list moved from Practice to the Sessions page (the owner, 2026-12-13, design/layout-before-after.html). The fix
+   holds there: the newest are listed, "Show older sessions" adds more, and each session has its own Delete. */
+test("PR-14: every session can be seen and deleted on its own, on the Sessions page; Practice no longer lists them", async () => {
+  assert.ok(!IDS.has("sessions") && !IDS.has("h-sessions"), "no list on Practice");
+  const js = readFileSync(new URL("js/sessions.js", PUB), "utf8");
+  assert.match(js, /btn\("Show older sessions", "ss-older"/);
+  assert.match(js, /btn\("Delete", "btn btn--plain ss-btn", \(\) => removeSession\(s\)\)/);
+  /* Practice still opens with a log of 61 sessions and counts them all. */
   const many = [];
   for (let i = 0; i < 61; i++) {
     const d = new Date(Date.UTC(2026, 0, 1) + i * 86400000).toISOString();
     many.push({ ...session("s" + i, d.slice(0, 10), d), note: `session ${i}` });
   }
-  const store = new Map([[KEY, logWith(many)]]);
-  const p = await openPractice(page({ store }));
-  const rows = () => findAll(p.$("sessions"), (n) => n.tagName === "ARTICLE");
-  assert.equal(rows().length, 60);
-  assert.doesNotMatch(p.$("sessions").textContent, /session 0Delete/);
-  const more = find(p.$("sessions"), (n) => n.tagName === "BUTTON" && n.textContent === "Show older sessions");
-  assert.ok(more, "there's a way to see older sessions");
-  await more.click();
-  assert.equal(rows().length, 61);
-  assert.equal(find(p.$("sessions"), (n) => n.tagName === "BUTTON" && n.textContent === "Show older sessions"), null, "nothing more to show");
-  const oldest = rows().at(-1);
-  assert.match(oldest.textContent, /session 0Delete/);
-  await find(oldest, (n) => n.tagName === "BUTTON" && n.textContent === "Delete").click();
-  assert.equal(stored(store).sessions.length, 60);
-  assert.ok(!stored(store).sessions.some((s) => s.id === "s0"), "the oldest session is deleted on its own");
+  const p = await openPractice(page({ store: new Map([[KEY, logWith(many)]]) }));
+  assert.match(p.$("skills").textContent, /61 sessions/);
 });

@@ -1,4 +1,4 @@
-/* The practice log page: tonight's plan before skating, the log after, the history, and the spreadsheet download. Everything
+/* The practice log page: tonight's plan before skating, the log after, your skills, and the spreadsheet download. Everything
    is kept in this browser (localStorage) and cleaned every time it is read (practice/log.js). Nothing is sent anywhere. */
 
 import { cheerFor } from "./practice/cheer.js";
@@ -8,9 +8,9 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumps, keepStorage } from "./jump/history.js";
-import { autoSync, syncSoon, forgetSession, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
+import { autoSync, syncSoon, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
-import { readSkates, withPair } from "./skates/store.js";
+import { readSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
@@ -97,9 +97,8 @@ function save() {
 
 /* Practice open in two tabs: each kept its own copy of the log and wrote it over the other's on every tap, so one tap
    in the older tab wiped a session saved in the newer one. Before writing, sessions saved elsewhere since this page last
-   read the log are taken in; a session deleted here stays deleted (bug hunt, 2026-12-04). The other tab is also told at
-   once, by the "storage" event below. */
-const deletedHere = new Set();
+   read the log are taken in (bug hunt, 2026-12-04). The other tab is also told at once, by the "storage" event below.
+   Sessions are deleted on the Sessions page now (the owner, 2026-12-13), which that event brings here too. */
 function takeOthers() {
   let theirs;
   try {
@@ -110,7 +109,7 @@ function takeOthers() {
     return;
   }
   const have = new Set(log.sessions.map((s) => s.id));
-  const extra = theirs.sessions.filter((s) => !have.has(s.id) && !deletedHere.has(s.id));
+  const extra = theirs.sessions.filter((s) => !have.has(s.id));
   if (extra.length) log = cleanLog({ ...log, sessions: [...log.sessions, ...extra] });
 }
 
@@ -401,10 +400,11 @@ $("log-save").addEventListener("click", async () => {
     $("log-cheer").textContent = cheer.line;
     $("log-cheer").hidden = false;
   }
-  /* Anything sore? Two taps, optional, about this session's day (aches.js). */
-  if (storageOk) askSore(session.date, session.id);
-  /* A punch card at this rink: one tap to use a punch (punchcard.js), never on its own. */
-  if (storageOk) offerPunch($("punch-ask"), session.rink, () => punchCard.reload());
+  /* Anything sore? Two taps, optional, about this session's day (aches.js). A punch card at this rink: one tap to use a
+     punch (punchcard.js), never on its own. Not again for a session Home's After skating sheet already asked about. */
+  const asked = again && afterAsked(session.id);
+  if (storageOk && !asked) askSore(session.date, session.id);
+  if (storageOk && !asked) offerPunch($("punch-ask"), session.rink, () => punchCard.reload());
   /* "Saved to your account" once the account has it (the owner, 2026-12-03). */
   sent.then((ok) => {
     if (ok && storageOk && $("log-msg").textContent === said) $("log-msg").textContent = said.replace(/^Saved\./, "Saved to your account.");
@@ -586,48 +586,6 @@ async function celebrateFirst({ kind, entry }, session, jumps) {
   });
 }
 
-/* ---------- history ---------- */
-
-/* The newest 60 are listed, and "Show older sessions" adds 60 more, so every session can be seen and deleted on its own.
-   Older ones could only go with "Delete everything" (bug hunt, 2026-12-04). */
-let listed = 60;
-function renderSessions() {
-  const box = $("sessions");
-  if (!log.sessions.length) return box.replaceChildren(el("p", "note", "No sessions logged yet."));
-  const rows = [...log.sessions].reverse().slice(0, listed).map((s) => {
-    const row = el("article", "jumprow");
-    const day = new Date(s.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-    row.append(el("h3", null, day), el("p", "dim", `${s.minutes} minutes on the ice`));
-    const ul = el("ul", "plain");
-    for (const e of s.entries) {
-      const k = skill(e.skillId);
-      ul.append(el("li", null, `${k ? k.name : e.skillId}: ${summary(e)}${e.note ? ` "${e.note}"` : ""}`));
-    }
-    row.append(ul);
-    if (s.note) row.append(el("p", null, s.note));
-    row.append(button("Delete", "btn btn--plain btn--small", () => {
-      if (!confirm("Delete this session from the log?")) return;
-      /* "Saved." from an earlier save stayed on screen after the session was gone (simulator test, 2026-12-05). */
-      $("log-msg").textContent = "";
-      $("log-cheer").hidden = true;
-      deletedHere.add(s.id);
-      log.sessions = log.sessions.filter((x) => x.id !== s.id);
-      forgetSession(s.id);
-      changed();
-    }));
-    return row;
-  });
-  if (log.sessions.length > listed) {
-    const more = el("div", "cluster");
-    more.append(button("Show older sessions", "btn btn--plain btn--small", () => {
-      listed += 60;
-      renderSessions();
-    }));
-    rows.push(more);
-  }
-  box.replaceChildren(...rows);
-}
-
 function renderSkills() {
   const box = $("skills"), stats = skillStats(log.sessions);
   if (!stats.length) return box.replaceChildren(el("p", "note", "Your skills appear here once you log a session."));
@@ -776,7 +734,6 @@ function changed(full = true) {
   if (full) renderPlan();
   renderLog();
   renderAdder();
-  renderSessions();
   renderSkills();
   renderAches();
 }

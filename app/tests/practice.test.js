@@ -204,3 +204,20 @@ test("the Practice page uses the log on screen when it rebuilds tonight's log", 
   /* A session New ice session saved keeps its own day (the owner, 2026-12-09). */
   assert.match(src, /function syncDraft\(\) \{[\s\S]{0,300}?date: stored\?\.timed \? stored\.date : nextDraftDate\(draft, stored, today\(\)\)/);
 });
+
+/* Where things sit (the owner approved the drawing, 2026-12-13, design/layout-before-after.html). */
+test("Practice follows the skating day: tonight's plan, the log, the five tiles, then the rest; no sessions list", async () => {
+  const html = readFileSync(new URL("../public/practice.html", import.meta.url), "utf8");
+  const heads = [...html.matchAll(/<h2 id="([^"]+)">/g)].map((m) => m[1]);
+  assert.deepEqual(heads, ["h-plan", "h-log", "h-progress", "h-from-coach", "h-office", "h-aches", "h-punch", "h-skills", "h-data"]);
+  const tiles = html.indexOf('class="card pr-tiles"');
+  assert.ok(html.indexOf('id="h-log"') < tiles && tiles < html.indexOf('id="h-progress"'), "the tiles sit between the log and Your level");
+  const row = [...html.matchAll(/<a class="all-tile" href="([^"]+)" data-page="([^"]+)"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">(.*?)<\/svg><\/span><span class="all-name">([^<]+)<\/span><\/a>/g)];
+  assert.deepEqual(row.map((m) => [m[1], m[4]]), [["/sessions", "Sessions"], ["/warmup", "Warm-up"], ["/programs", "Programs"], ["/music", "Music"], ["/journal", "Journal"]]);
+  /* Each tile's icon is the same drawing as in the icon set (frame/icons.js), written out as SVG. */
+  const { ICONS } = await import("../public/js/frame/icons.js");
+  const svg = (parts) => parts.map((p) => (typeof p === "string" ? `<path d="${p}"/>` : p.r ? `<rect x="${p.r[0]}" y="${p.r[1]}" width="${p.r[2]}" height="${p.r[3]}" rx="${p.r[4]}"/>` : `<circle cx="${p.c[0]}" cy="${p.c[1]}" r="${p.c[2]}"/>`)).join("");
+  assert.deepEqual(row.map((m) => m[3]), ["sessions", "warm", "path", "note", "page"].map((k) => svg(ICONS[k])));
+  assert.ok(!html.includes('id="sessions"') && !html.includes("pg-link"), "the long list and the big link cards are gone");
+  assert.doesNotMatch(html, /\sstyle="/, "no style written into the page (style-src 'self')");
+});

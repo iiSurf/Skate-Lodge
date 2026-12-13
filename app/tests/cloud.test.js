@@ -310,8 +310,9 @@ test("the frame puts the cloud beside You, hidden until needed, and looks again 
   assert.ok(!/@keyframes[^{]*(cloud|wait|snow)/i.test(css) && !/\.(wait-btn|save-line|cloud-[a-z]+)[^{]*\{[^}]*animation/.test(css), "it stays still");
 });
 
-test("the same words go above Your sessions and Your jumps", () => {
-  assert.match(src("practice.html"), /<h2 id="h-sessions">Your sessions<\/h2>\s*<div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log\." hidden><\/div>/);
+test("the same words go above Your skills (Practice's list of sessions moved to Sessions, 2026-12-13) and Your jumps", () => {
+  assert.match(src("practice.html"), /<h2 id="h-skills">Your skills<\/h2>\s*<div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log\." hidden><\/div>/);
+  assert.ok(src("practice.html").indexOf('id="h-skills"') < src("practice.html").indexOf('id="h-data"'), "Your practice log is still under it");
   assert.match(src("practice.html"), /Once you're signed in and it's moved into your account, it's kept there too\./, "true after a No as well");
   assert.match(src("jumplab.html"), /<h2 id="h-history">Your jumps<\/h2>\s*<div class="save-line" data-save-line hidden><\/div>/);
   assert.ok(!src("practice.html").includes("Everything stays on this phone"), "not true for a signed-in skater");

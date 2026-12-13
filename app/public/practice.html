@@ -42,76 +42,8 @@
   </header>
 
   <main id="main">
-    <!-- Your level and this week (signed in only; worked out by the database). -->
-    <section class="card stack" id="progress" hidden aria-labelledby="h-progress">
-      <h2 id="h-progress">Your level</h2>
-      <div class="lv-top">
-        <div class="lv-medal"><div><small>LEVEL</small><b id="lv-level">1</b></div></div>
-        <div class="grow"><div class="nums"><span id="lv-xp"></span><span id="lv-today"></span></div><div class="lv-bar"><i id="lv-fill"></i></div></div>
-      </div>
-      <div class="lv-week">
-        <svg class="lv-ring" viewBox="0 0 80 80" role="img" aria-labelledby="lv-ring-text"><circle cx="40" cy="40" r="32" fill="none" stroke="#dbe7f0" stroke-width="10"/><circle id="lv-ring" cx="40" cy="40" r="32" fill="none" stroke="#f4c04e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 201" transform="rotate(-90 40 40)"/><text id="lv-ring-text" x="40" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="#0e2347" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">0/3</text></svg>
-        <div><b id="lv-week-title">This week</b><span id="lv-streak"></span></div>
-      </div>
-      <div class="lv-tiles"><div><b id="lv-sessions">0</b><span>sessions</span></div><div><b id="lv-minutes">0m</b><span>on the ice</span></div><div><b id="lv-week-xp">0</b><span>XP</span></div></div>
-      <p class="note" id="lv-last"></p>
-      <label class="field"><span>Your weekly goal (sessions a week)</span>
-        <select id="lv-goal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select>
-      </label>
-    </section>
-
-    <!-- Off the ice (signed in only; kept on the server like XP). -->
-    <section class="card stack" id="from-coach" hidden aria-labelledby="h-from-coach">
-      <h2 id="h-from-coach">From your coach</h2>
-      <div class="stack" id="fc-cues"></div>
-      <div id="fc-homework"></div>
-      <p class="note" id="fc-msg" aria-live="polite"></p>
-    </section>
-
-    <section class="card stack" id="office" hidden aria-labelledby="h-office">
-      <h2 id="h-office">Off the ice</h2>
-      <div class="of-kinds" role="group" aria-label="What kind of work" id="of-kinds">
-        <button type="button" class="of-kind" data-k="stretching" aria-pressed="true">Stretching</button>
-        <button type="button" class="of-kind" data-k="strength" aria-pressed="false">Strength</button>
-        <button type="button" class="of-kind" data-k="jumps" aria-pressed="false">Off-ice jumps</button>
-        <button type="button" class="of-kind" data-k="balance" aria-pressed="false">Balance</button>
-        <button type="button" class="of-kind" data-k="cardio" aria-pressed="false">Cardio</button>
-        <button type="button" class="of-kind" data-k="rest" aria-pressed="false">Rest day</button>
-      </div>
-      <div class="cluster">
-        <label class="field of-mins"><span>Minutes</span><input type="number" id="of-min" min="1" max="300" value="20" inputmode="numeric"></label>
-        <label class="field of-day"><span>Day</span><select id="of-day"></select></label>
-      </div>
-      <div class="cluster"><button type="button" class="btn" id="of-save">Save off-ice work</button></div>
-      <p class="note" id="of-msg" aria-live="polite">Counts toward your weekly goal ring, one a day. A planned rest day counts too (two a week), so a sore skater isn't pushed onto the ice.</p>
-      <div class="stack" id="of-challenges"></div>
-    </section>
-
-    <a class="card pg-link" href="/sessions">
-      <b>Sessions</b>
-      <span class="note">Every session you've skated, newest first, with everything you recorded in it, and your ice time by week, rink and skates.</span>
-    </a>
-
-    <a class="card pg-link" href="/warmup">
-      <b>Warm-up and cool-down</b>
-      <span class="note">A short timed routine off the ice: before you step on, and after you step off. Make your own from a list of moves.</span>
-    </a>
-
-    <a class="card pg-link" href="/programs">
-      <b>Your programs</b>
-      <span class="note">Draw your program on the rink, place each element, and set when it happens in your music.</span>
-    </a>
-
-    <a class="card pg-link" href="/music">
-      <b>Music room</b>
-      <span class="note">Play your program music with a countdown, mark each element, slow a section down, and count clean run-throughs.</span>
-    </a>
-
-    <a class="card pg-link" href="/journal">
-      <b>Program journal</b>
-      <span class="note">After you skate a program, write how it went: a face for the day, each element, a few words, and a note to next time. Only you read it.</span>
-    </a>
-
+    <!-- In the order of a skating day (the owner, 2026-12-13, design/layout-before-after.html): tonight's plan, the log
+         after, the five rooms, then the rest. -->
     <section class="card stack" aria-labelledby="h-plan">
       <h2 id="h-plan">Tonight's plan</h2>
       <label class="field"><span>Ice time</span>
@@ -170,6 +102,63 @@
       <div class="cluster"><button type="button" class="btn" id="log-save">Save tonight's session</button></div>
     </section>
 
+    <!-- The five rooms as one row of small tiles (the owner, 2026-12-13, design/layout-before-after.html). Their icons are
+         frame/icons.js's sessions, warm, path, note and page, drawn here so the row is there before any script. -->
+    <nav class="card pr-tiles" aria-label="More for practice">
+      <ul>
+        <li><a class="all-tile" href="/sessions" data-page="sessions"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="all-name">Sessions</span></a></li>
+        <li><a class="all-tile" href="/warmup" data-page="warmup"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14v-3.5M10 3h4M12 3v4M18 8l1.5-1.5"/></svg></span><span class="all-name">Warm-up</span></a></li>
+        <li><a class="all-tile" href="/programs" data-page="programs"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="6"/><path d="M7.5 14.5c1.5-3 3.5-1 5-2.5s2-3 4-3"/></svg></span><span class="all-name">Programs</span></a></li>
+        <li><a class="all-tile" href="/music" data-page="music"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="17.5" r="3"/><path d="M11 17.5V4l8 2.5v4L11 8"/></svg></span><span class="all-name">Music</span></a></li>
+        <li><a class="all-tile" href="/journal" data-page="journal"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="all-name">Journal</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Your level and this week (signed in only; worked out by the database). -->
+    <section class="card stack" id="progress" hidden aria-labelledby="h-progress">
+      <h2 id="h-progress">Your level</h2>
+      <div class="lv-top">
+        <div class="lv-medal"><div><small>LEVEL</small><b id="lv-level">1</b></div></div>
+        <div class="grow"><div class="nums"><span id="lv-xp"></span><span id="lv-today"></span></div><div class="lv-bar"><i id="lv-fill"></i></div></div>
+      </div>
+      <div class="lv-week">
+        <svg class="lv-ring" viewBox="0 0 80 80" role="img" aria-labelledby="lv-ring-text"><circle cx="40" cy="40" r="32" fill="none" stroke="#dbe7f0" stroke-width="10"/><circle id="lv-ring" cx="40" cy="40" r="32" fill="none" stroke="#f4c04e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 201" transform="rotate(-90 40 40)"/><text id="lv-ring-text" x="40" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="#0e2347" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">0/3</text></svg>
+        <div><b id="lv-week-title">This week</b><span id="lv-streak"></span></div>
+      </div>
+      <div class="lv-tiles"><div><b id="lv-sessions">0</b><span>sessions</span></div><div><b id="lv-minutes">0m</b><span>on the ice</span></div><div><b id="lv-week-xp">0</b><span>XP</span></div></div>
+      <p class="note" id="lv-last"></p>
+      <label class="field"><span>Your weekly goal (sessions a week)</span>
+        <select id="lv-goal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select>
+      </label>
+    </section>
+
+    <section class="card stack" id="from-coach" hidden aria-labelledby="h-from-coach">
+      <h2 id="h-from-coach">From your coach</h2>
+      <div class="stack" id="fc-cues"></div>
+      <div id="fc-homework"></div>
+      <p class="note" id="fc-msg" aria-live="polite"></p>
+    </section>
+
+    <!-- Off the ice (signed in only; kept on the server like XP). -->
+    <section class="card stack" id="office" hidden aria-labelledby="h-office">
+      <h2 id="h-office">Off the ice</h2>
+      <div class="of-kinds" role="group" aria-label="What kind of work" id="of-kinds">
+        <button type="button" class="of-kind" data-k="stretching" aria-pressed="true">Stretching</button>
+        <button type="button" class="of-kind" data-k="strength" aria-pressed="false">Strength</button>
+        <button type="button" class="of-kind" data-k="jumps" aria-pressed="false">Off-ice jumps</button>
+        <button type="button" class="of-kind" data-k="balance" aria-pressed="false">Balance</button>
+        <button type="button" class="of-kind" data-k="cardio" aria-pressed="false">Cardio</button>
+        <button type="button" class="of-kind" data-k="rest" aria-pressed="false">Rest day</button>
+      </div>
+      <div class="cluster">
+        <label class="field of-mins"><span>Minutes</span><input type="number" id="of-min" min="1" max="300" value="20" inputmode="numeric"></label>
+        <label class="field of-day"><span>Day</span><select id="of-day"></select></label>
+      </div>
+      <div class="cluster"><button type="button" class="btn" id="of-save">Save off-ice work</button></div>
+      <p class="note" id="of-msg" aria-live="polite">Counts toward your weekly goal ring, one a day. A planned rest day counts too (two a week), so a sore skater isn't pushed onto the ice.</p>
+      <div class="stack" id="of-challenges"></div>
+    </section>
+
     <section class="card stack" aria-labelledby="h-aches">
       <h2 id="h-aches">Aches and rest</h2>
       <p class="note">Saved to your account when you're signed in, with a copy on this phone for when there's no signal. Only you see it: never your coach, your friends or your club.</p>
@@ -211,14 +200,9 @@
       <p class="note" id="punch-msg" aria-live="polite"></p>
     </section>
 
-    <section class="stack" aria-labelledby="h-sessions">
-      <h2 id="h-sessions">Your sessions</h2>
-      <div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log." hidden></div>
-      <div id="sessions" class="stack"></div>
-    </section>
-
     <section class="stack" aria-labelledby="h-skills">
       <h2 id="h-skills">Your skills</h2>
+      <div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log." hidden></div>
       <div id="skills" class="stack"></div>
     </section>
 
