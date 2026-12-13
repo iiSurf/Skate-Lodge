@@ -4826,3 +4826,18 @@ A page is typed words, the most personal thing the account holds, so the journal
 **Not checked:** `ready.sql` row 34 in the real project, unless the owner ran it with the paste (not said).
 
 **Next:** merge `program-journal` into `main` (a fast-forward, which also carries the drawing, `e21a7bb`), which puts the journal live, with the owner's OK.
+
+
+## 2026-12-12: The program journal is live
+
+**The owner:** "Yes, merge it". `program-journal` was merged into `main` as a fast-forward to `571171e`, which also carried the drawing (`e21a7bb`). Both were pushed.
+
+**Checked:**
+- CI on `571171e` passed (runs 49044631515 and 49044630715).
+- The live site serves the new version (`sw.js` version `68ef57fa0565`, the one in the last commit). `/journal` answers 200.
+- In the browser pane, signed out, at phone size, on https://skate-lodge.vercel.app with a made-up program kept only in the pane: the journal page; a face, a mark and a note, saved, with the saved sheet ("You showed up…", "1 page, Since December"); the planner's Journal tab with the note, the page card and how each element has gone. The made-up program and page were removed afterwards.
+- The pane again couldn't start the service worker ("An unknown error occurred when fetching the script"), the pane's known limit (LOG, twice before). The live `sw.js` answers 200 as JavaScript.
+
+**Not checked on the live site:** signed in (the testing project was checked instead, with the owner's look at the row), and on a real iPhone.
+
+**Still open for the owner:** whether a linked coach may read a page the skater chooses to show them (Open questions); "Download everything" leaves out skates, sharpening alerts and shop suggestions (found while planning, not fixed); the Portfolio card, due Sunday 2026-12-13 at 11:59pm.
