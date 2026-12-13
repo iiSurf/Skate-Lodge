@@ -187,6 +187,23 @@ select what, coalesce(ok, false) as ok from (values
   (36, 'The account keeps the four newer themes: Pixel, Rink lines, Candy and Neon (0035)',
     exists (select 1 from pg_constraint where conrelid = 'public.phone_settings'::regclass and conname = 'phone_settings_look_check'
       and pg_get_constraintdef(oid) like '%''pixel''%' and pg_get_constraintdef(oid) like '%''rinklines''%'
-      and pg_get_constraintdef(oid) like '%''candy''%' and pg_get_constraintdef(oid) like '%''neon''%'))
+      and pg_get_constraintdef(oid) like '%''candy''%' and pg_get_constraintdef(oid) like '%''neon''%')),
+  -- The switch must exist; it is on in the testing project only (the owner turns it on by hand), off in the real one
+  -- until the map's separate review is done and the owner says so.
+  (37, 'The rink map: sharing and "I am here" closed to the API, functions only, with an off switch (0036)',
+    to_regclass('public.rink_shares') is not null and to_regclass('public.rink_share_asks') is not null and to_regclass('public.rink_presence') is not null
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.rink_presence', 'select')
+      and not has_table_privilege('authenticated', 'public.rink_shares', 'select')
+      and not has_table_privilege('authenticated', 'public.rink_share_asks', 'select')
+      and not has_table_privilege('anon', 'public.rink_presence', 'select')
+      and has_function_privilege('authenticated', 'public.rink_map()', 'execute')
+      and not has_function_privilege('anon', 'public.rink_map()', 'execute')
+      and not has_function_privilege('anon', 'public.who_is_here(text)', 'execute')
+      and not has_function_privilege('authenticated', 'public.map_visible(uuid)', 'execute')
+      and has_function_privilege('authenticated', 'public.my_rink_sharing()', 'execute')
+      and exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_friends_gone')
+      and exists (select 1 from public.kill_switches k where k.name = 'rink_map')$q$) = 1),
+  (38, 'Scheduled: ended "I am here" cleared every 5 minutes',
+    pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-presence'' and active') = 1)
 ) as t(n, what, ok)
 order by n;

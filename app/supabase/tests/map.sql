@@ -1,0 +1,499 @@
+-- Tries to break the rink map (0036) in a real Postgres (CI runs it after the other checks): each rule of SECURITY.md
+-- section 1 that the map's functions enforce. Made-up emails and names only.
+\set ON_ERROR_STOP 1
+
+create function pg_temp.act_as(uid uuid, aal text default 'aal2') returns void language plpgsql as $$
+begin
+  if uid is null then
+    perform set_config('role', 'anon', false);
+    perform set_config('request.jwt.claims', '{"role":"anon"}', false);
+  else
+    perform set_config('role', 'authenticated', false);
+    perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text, false);
+  end if;
+end;
+$$;
+-- The usernames in a list of people, sorted, for short checks.
+create function pg_temp.names(v jsonb) returns text language sql as $$
+  select coalesce(string_agg(x ->> 'username', ',' order by x ->> 'username'), '') from jsonb_array_elements(coalesce(v, '[]'::jsonb)) x;
+$$;
+
+reset role;
+update public.kill_switches set enabled = true where name = 'signups';
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000013a1', 'map.a@example.com'), ('00000000-0000-0000-0000-0000000013b1', 'map.b@example.com'),
+  ('00000000-0000-0000-0000-0000000013c1', 'map.c@example.com'), ('00000000-0000-0000-0000-0000000013d1', 'map.d@example.com'),
+  ('00000000-0000-0000-0000-0000000013e1', 'map.e@example.com'), ('00000000-0000-0000-0000-0000000013f1', 'map.f@example.com');
+update public.kill_switches set enabled = false where name = 'signups';
+-- mia and max: adults who will share with each other. noa: an adult stranger who shares with everyone. tia: 13 to 17,
+-- mia's friend. kit: mia's friend who never approves sharing. pip: an adult whose account gets paused.
+insert into public.profiles (id, username, age_band) values
+  ('00000000-0000-0000-0000-0000000013a1', 'mia_map', '18+'), ('00000000-0000-0000-0000-0000000013b1', 'max_map', '18+'),
+  ('00000000-0000-0000-0000-0000000013c1', 'noa_map', '18+'), ('00000000-0000-0000-0000-0000000013d1', 'tia_map', '13-17'),
+  ('00000000-0000-0000-0000-0000000013e1', 'kit_map', '18+'), ('00000000-0000-0000-0000-0000000013f1', 'pip_map', '18+');
+select public.make_friends('00000000-0000-0000-0000-0000000013a1', '00000000-0000-0000-0000-0000000013b1');
+select public.make_friends('00000000-0000-0000-0000-0000000013a1', '00000000-0000-0000-0000-0000000013d1');
+select public.make_friends('00000000-0000-0000-0000-0000000013a1', '00000000-0000-0000-0000-0000000013e1');
+
+-- ---------- a visitor, and a session without two-step sign-in, can do nothing ----------
+select pg_temp.act_as(null);
+do $$
+begin
+  begin
+    perform public.rink_map();
+    raise exception 'TEST FAILED: a visitor saw the map';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.who_is_here('kent');
+    raise exception 'TEST FAILED: a visitor asked who is at a rink';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.start_presence('kent', 'everyone', 'skating', 60);
+    raise exception 'TEST FAILED: a visitor said "I am here"';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ask_rink_share('mia_map');
+    raise exception 'TEST FAILED: a visitor asked to share';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1', 'aal1');
+do $$
+begin
+  begin
+    perform public.rink_map();
+    raise exception 'TEST FAILED: the map opened without two-step sign-in';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.my_rink_sharing();
+    raise exception 'TEST FAILED: sharing opened without two-step sign-in';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- ---------- the switch: off unless the owner turns it on ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if public.rink_map() <> '{"on": false}' then raise exception 'TEST FAILED: the map answered with its switch off'; end if;
+  if public.ask_rink_share('max_map') ->> 'why' is distinct from 'off' then raise exception 'TEST FAILED: asked to share with the map off'; end if;
+  if public.start_presence('kent', 'friends', 'skating', 60) ->> 'why' is distinct from 'off' then raise exception 'TEST FAILED: "I am here" with the map off'; end if;
+  if public.who_is_here('kent') <> '[]' then raise exception 'TEST FAILED: who is here answered with the map off'; end if;
+end;
+$$;
+reset role;
+update public.kill_switches set enabled = true where name = 'rink_map';
+
+-- ---------- the tables are closed; only the functions reach them ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  begin
+    perform 1 from public.rink_presence;
+    raise exception 'TEST FAILED: a skater read the presence table';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.rink_presence (user_id, rink_id, audience, until) values (auth.uid(), 'kent', 'everyone', now() + interval '1 hour');
+    raise exception 'TEST FAILED: a skater wrote "I am here" without a check-in';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.rink_shares;
+    raise exception 'TEST FAILED: a skater read who shares with whom';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.rink_shares (a, b) values ('00000000-0000-0000-0000-0000000013a1', '00000000-0000-0000-0000-0000000013c1');
+    raise exception 'TEST FAILED: a skater approved sharing for a stranger';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.map_visible(auth.uid());
+    raise exception 'TEST FAILED: a skater called the map''s inner rule';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- ---------- sharing is a second yes, both ways, friends only ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if public.ask_rink_share('max_map') <> '{"ok": true}' or public.ask_rink_share('noa_map') <> '{"ok": true}'
+     or public.ask_rink_share('no_such_skater') <> '{"ok": true}' or public.ask_rink_share('tia_map') <> '{"ok": true}' then
+    raise exception 'TEST FAILED: asking to share answered differently for different names';
+  end if;
+  if pg_temp.names(public.my_rink_sharing() -> 'i_asked') <> 'max_map,tia_map' then
+    raise exception 'TEST FAILED: mia''s asks were %', public.my_rink_sharing() -> 'i_asked';
+  end if;
+end;
+$$;
+reset role;
+do $$
+begin
+  if exists (select 1 from public.rink_share_asks where to_id = '00000000-0000-0000-0000-0000000013c1') then
+    raise exception 'TEST FAILED: asked a skater who isn''t a friend to share';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
+do $$
+declare v jsonb := public.my_rink_sharing();
+begin
+  if pg_temp.names(v -> 'asked_me') <> 'mia_map' then raise exception 'TEST FAILED: max''s asks were %', v -> 'asked_me'; end if;
+  if v::text ~ '13a1|map\.a@' then raise exception 'TEST FAILED: the sharing list showed an id or an email'; end if;
+  perform public.answer_rink_share('mia_map', true);
+  if pg_temp.names(public.my_rink_sharing() -> 'sharing') <> 'mia_map' then raise exception 'TEST FAILED: saying yes didn''t start sharing'; end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013d1');
+select public.answer_rink_share('mia_map', true);
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if pg_temp.names(public.my_rink_sharing() -> 'sharing') <> 'max_map,tia_map' then
+    raise exception 'TEST FAILED: mia shares with %', public.my_rink_sharing() -> 'sharing';
+  end if;
+  if public.my_rink_sharing() -> 'presence' <> 'null' then raise exception 'TEST FAILED: presence without "I am here"'; end if;
+end;
+$$;
+
+-- ---------- "I am here" needs a check-in at that rink in the last 45 minutes ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+declare r jsonb;
+begin
+  if public.start_presence('kent', 'friends', 'jumps', 90) ->> 'why' is distinct from 'checkin' then
+    raise exception 'TEST FAILED: "I am here" without a check-in';
+  end if;
+  if (public.check_in('kent') ->> 'ok')::boolean is not true then raise exception 'TEST FAILED: the check-in itself failed'; end if;
+  if public.start_presence('bremerton', 'friends', 'jumps', 90) ->> 'why' is distinct from 'checkin' then
+    raise exception 'TEST FAILED: "I am here" at a rink other than the one checked in at';
+  end if;
+  if public.start_presence('kent', 'friends', 'typed words', 90) ->> 'why' is distinct from 'status' then
+    raise exception 'TEST FAILED: a status not on the menu';
+  end if;
+  if public.start_presence('kent', 'the whole town', 'jumps', 90) ->> 'why' is distinct from 'audience' then
+    raise exception 'TEST FAILED: an audience not on the list';
+  end if;
+  r := public.start_presence('kent', 'friends', 'jumps', 90);
+  if (r ->> 'ok')::boolean is not true then raise exception 'TEST FAILED: "I am here" after a check-in: %', r; end if;
+  if (r ->> 'until')::timestamptz > now() + interval '91 minutes' then raise exception 'TEST FAILED: it lasts longer than asked'; end if;
+  r := public.start_presence('kent', 'friends', 'jumps', 100000);
+  if (r ->> 'until')::timestamptz > now() + interval '3 hours 1 minute' then raise exception 'TEST FAILED: it lasts more than 3 hours'; end if;
+end;
+$$;
+reset role;
+-- A check-in 50 minutes ago is too old; 10 minutes ago is fine. A check-in 2.5 hours ago can't give 3 more hours.
+insert into public.checkins (user_id, rink_id, at) values ('00000000-0000-0000-0000-0000000013b1', 'kent', now() - interval '50 minutes');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
+do $$
+begin
+  if public.start_presence('kent', 'friends', 'spins', 60) ->> 'why' is distinct from 'checkin' then
+    raise exception 'TEST FAILED: "I am here" from a check-in 50 minutes old';
+  end if;
+end;
+$$;
+reset role;
+update public.checkins set at = now() - interval '10 minutes' where user_id = '00000000-0000-0000-0000-0000000013b1';
+
+-- ---------- not sharing sees no one ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
+do $$
+declare v jsonb := public.rink_map();
+begin
+  if v -> 'me' <> 'null' or v -> 'people' <> '[]' then raise exception 'TEST FAILED: max saw people without sharing: %', v; end if;
+  if public.who_is_here('kent') <> '[]' then raise exception 'TEST FAILED: max saw who is here without sharing'; end if;
+  if (v ->> 'friends_sharing')::int <> 1 then raise exception 'TEST FAILED: max shares with % friends, not 1', v ->> 'friends_sharing'; end if;
+end;
+$$;
+
+-- ---------- the others start sharing ----------
+reset role;
+insert into public.checkins (user_id, rink_id, at) values
+  ('00000000-0000-0000-0000-0000000013c1', 'kraken', now() - interval '5 minutes'),
+  ('00000000-0000-0000-0000-0000000013d1', 'kent', now() - interval '5 minutes'),
+  ('00000000-0000-0000-0000-0000000013e1', 'kent', now() - interval '5 minutes'),
+  ('00000000-0000-0000-0000-0000000013f1', 'kraken', now() - interval '5 minutes');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
+select public.start_presence('kent', 'friends', 'spins', 60);
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013c1');
+select public.start_presence('kraken', 'everyone', 'together', 60);
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013e1');
+select public.start_presence('kent', 'friends', 'skating', 60);
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013f1');
+select public.start_presence('kraken', 'everyone', 'skating', 60);
+
+-- ---------- under 18: no "everyone", and never sees those who use it ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013d1');
+do $$
+begin
+  if public.start_presence('kent', 'everyone', 'skating', 60) ->> 'why' is distinct from 'adult' then
+    raise exception 'TEST FAILED: a skater under 18 shared with everyone';
+  end if;
+  if (public.start_presence('kent', 'friends', 'skating', 60) ->> 'ok')::boolean is not true then
+    raise exception 'TEST FAILED: a skater under 18 couldn''t share with approved friends';
+  end if;
+end;
+$$;
+
+-- ---------- sharing with friends: approved friends only ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+declare v jsonb := public.rink_map();
+begin
+  if pg_temp.names(v -> 'people') <> 'max_map,tia_map' then
+    raise exception 'TEST FAILED: sharing with friends, mia saw %', pg_temp.names(v -> 'people');
+  end if;
+  if exists (select 1 from jsonb_array_elements(v -> 'people') x where not (x ->> 'friend')::boolean) then
+    raise exception 'TEST FAILED: someone not an approved friend was shown';
+  end if;
+  if exists (select 1 from jsonb_array_elements(v -> 'people') x
+             where (select array_agg(k order by k) from jsonb_object_keys(x) k) <> array['colour', 'friend', 'rink', 'status', 'username']) then
+    raise exception 'TEST FAILED: a person carried more than rink, username, colour, status and friend: %', v -> 'people';
+  end if;
+  if v::text ~ '0000-0000|@example|until.*until' then raise exception 'TEST FAILED: the map showed an id, an email or someone else''s end time'; end if;
+  if v -> 'me' ->> 'rink' <> 'kent' or v -> 'me' ->> 'audience' <> 'friends' then raise exception 'TEST FAILED: mia''s own presence was %', v -> 'me'; end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013e1');
+do $$
+begin
+  if public.rink_map() -> 'people' <> '[]' then raise exception 'TEST FAILED: a friend who never approved sharing saw someone'; end if;
+end;
+$$;
+
+-- ---------- sharing with everyone, 18 and over: every rink ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+select public.start_presence('kent', 'everyone', 'jumps', 60);
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') <> 'max_map,noa_map,pip_map,tia_map' then
+    raise exception 'TEST FAILED: sharing with everyone, mia saw %', pg_temp.names(public.rink_map() -> 'people');
+  end if;
+  if pg_temp.names(public.who_is_here('kraken')) <> 'noa_map,pip_map' then
+    raise exception 'TEST FAILED: who is at kraken for mia: %', public.who_is_here('kraken');
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013c1');
+do $$
+begin
+  -- noa sees the others sharing with everyone, never max (friends only), kit (friends only) or tia (under 18).
+  if pg_temp.names(public.rink_map() -> 'people') <> 'mia_map,pip_map' then
+    raise exception 'TEST FAILED: noa saw %', pg_temp.names(public.rink_map() -> 'people');
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013d1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') <> 'mia_map' or public.who_is_here('kraken') <> '[]' then
+    raise exception 'TEST FAILED: the skater under 18 saw %', pg_temp.names(public.rink_map() -> 'people');
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
+do $$
+begin
+  if public.who_is_here('kraken') <> '[]' then raise exception 'TEST FAILED: sharing with friends showed strangers at another rink'; end if;
+end;
+$$;
+-- Someone of 18 and over sharing with everyone, and a skater under 18 who somehow had "everyone" kept (it can't be made
+-- through the functions), is still never shown.
+reset role;
+update public.rink_presence set audience = 'everyone' where user_id = '00000000-0000-0000-0000-0000000013d1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013c1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') ~ 'tia_map' then raise exception 'TEST FAILED: a skater under 18 was shown to everyone'; end if;
+end;
+$$;
+reset role;
+update public.rink_presence set audience = 'friends' where user_id = '00000000-0000-0000-0000-0000000013d1';
+
+-- ---------- a status from the menu ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013c1');
+do $$
+begin
+  if public.set_map_status('anything I like') ->> 'why' is distinct from 'status' then raise exception 'TEST FAILED: a typed status'; end if;
+  if (public.set_map_status('coach') ->> 'ok')::boolean is not true then raise exception 'TEST FAILED: a status from the menu'; end if;
+end;
+$$;
+
+-- ---------- a paused account is refused, and never shown ----------
+reset role;
+update public.profiles set closed_at = now() where id = '00000000-0000-0000-0000-0000000013f1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013f1');
+do $$
+begin
+  begin
+    perform public.rink_map();
+    raise exception 'TEST FAILED: a paused account saw the map';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.start_presence('kraken', 'everyone', 'skating', 60);
+    raise exception 'TEST FAILED: a paused account said "I am here"';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') ~ 'pip_map' then raise exception 'TEST FAILED: a paused account was shown'; end if;
+end;
+$$;
+
+-- ---------- blocked, either way, is never seen ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013c1');
+select public.block_user('mia_map');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') ~ 'mia_map' then raise exception 'TEST FAILED: noa still saw mia after blocking her'; end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') ~ 'noa_map' or pg_temp.names(public.who_is_here('kraken')) ~ 'noa_map' then
+    raise exception 'TEST FAILED: mia still saw noa, who blocked her';
+  end if;
+end;
+$$;
+-- A block between approved friends ends the friendship, and the sharing with it.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
+select public.block_user('mia_map');
+reset role;
+do $$
+begin
+  if exists (select 1 from public.rink_shares where a = '00000000-0000-0000-0000-0000000013a1' and b = '00000000-0000-0000-0000-0000000013b1') then
+    raise exception 'TEST FAILED: sharing outlived a block';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') ~ 'max_map' then raise exception 'TEST FAILED: mia still saw max, who blocked her'; end if;
+end;
+$$;
+
+-- ---------- ending sharing: at once, and silently ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013d1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') <> 'mia_map' then raise exception 'TEST FAILED: tia should still see mia here'; end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if public.end_rink_share('tia_map') <> '{"ok": true}' then raise exception 'TEST FAILED: ending sharing'; end if;
+  if pg_temp.names(public.rink_map() -> 'people') ~ 'tia_map' then raise exception 'TEST FAILED: mia still saw tia after ending'; end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013d1');
+do $$
+declare v jsonb := public.my_rink_sharing();
+begin
+  if v -> 'sharing' <> '[]' or v -> 'asked_me' <> '[]' or v -> 'i_asked' <> '[]' then
+    raise exception 'TEST FAILED: tia''s sharing after mia ended it: %', v;
+  end if;
+  if public.rink_map() -> 'people' <> '[]' then raise exception 'TEST FAILED: tia still saw mia after mia ended sharing'; end if;
+end;
+$$;
+-- Removing a friend ends sharing too.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013e1');
+select public.ask_rink_share('mia_map');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+select public.ask_rink_share('kit_map');
+select public.remove_friend('kit_map');
+reset role;
+do $$
+begin
+  if exists (select 1 from public.rink_shares where b = '00000000-0000-0000-0000-0000000013e1' or a = '00000000-0000-0000-0000-0000000013e1')
+     or exists (select 1 from public.rink_share_asks where from_id = '00000000-0000-0000-0000-0000000013e1' or to_id = '00000000-0000-0000-0000-0000000013e1') then
+    raise exception 'TEST FAILED: sharing outlived a friendship';
+  end if;
+end;
+$$;
+
+-- ---------- "I am here" ends by itself, and with End now ----------
+reset role;
+update public.profiles set closed_at = null where id = '00000000-0000-0000-0000-0000000013f1';
+delete from public.blocks where blocked = '00000000-0000-0000-0000-0000000013a1';
+update public.rink_presence set until = now() - interval '1 second' where user_id = '00000000-0000-0000-0000-0000000013f1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if pg_temp.names(public.rink_map() -> 'people') ~ 'pip_map' then raise exception 'TEST FAILED: an ended "I am here" was shown'; end if;
+end;
+$$;
+reset role;
+do $$
+begin
+  if exists (select 1 from public.rink_presence where user_id = '00000000-0000-0000-0000-0000000013f1') then
+    raise exception 'TEST FAILED: an ended "I am here" was kept';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if public.end_presence() <> '{"ok": true}' or public.my_rink_sharing() -> 'presence' <> 'null' then raise exception 'TEST FAILED: End now'; end if;
+  if public.rink_map() -> 'people' <> '[]' then raise exception 'TEST FAILED: mia still saw people after End now'; end if;
+end;
+$$;
+reset role;
+do $$
+begin
+  if exists (select 1 from public.rink_presence where user_id = '00000000-0000-0000-0000-0000000013a1') then
+    raise exception 'TEST FAILED: End now kept the row';
+  end if;
+end;
+$$;
+-- And from a check-in 2.5 hours old, never more than 3 hours after it (a fresh one doesn't count again within 45 minutes,
+-- so this is the longest anyone can stay on the map from one check-in).
+update public.checkins set at = now() - interval '40 minutes' where user_id = '00000000-0000-0000-0000-0000000013a1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+declare r jsonb := public.start_presence('kent', 'friends', 'skating', 180);
+begin
+  if (r ->> 'until')::timestamptz > now() + interval '2 hours 21 minutes' then raise exception 'TEST FAILED: it ran past 3 hours from the check-in: %', r; end if;
+end;
+$$;
+
+-- ---------- a deleted account takes everything with it ----------
+reset role;
+delete from auth.users where id = '00000000-0000-0000-0000-0000000013c1';
+do $$
+begin
+  if exists (select 1 from public.rink_presence where user_id = '00000000-0000-0000-0000-0000000013c1')
+     or exists (select 1 from public.rink_share_asks where from_id = '00000000-0000-0000-0000-0000000013c1' or to_id = '00000000-0000-0000-0000-0000000013c1')
+     or exists (select 1 from public.rink_shares where a = '00000000-0000-0000-0000-0000000013c1' or b = '00000000-0000-0000-0000-0000000013c1') then
+    raise exception 'TEST FAILED: a deleted account left something on the map';
+  end if;
+end;
+$$;
+
+-- ---------- with the switch off again, ending still works ----------
+update public.kill_switches set enabled = false where name = 'rink_map';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if public.rink_map() <> '{"on": false}' then raise exception 'TEST FAILED: the map answered after being switched off'; end if;
+  if public.end_presence() <> '{"ok": true}' or public.end_rink_share('tia_map') <> '{"ok": true}' then
+    raise exception 'TEST FAILED: ending didn''t work with the switch off';
+  end if;
+end;
+$$;
+reset role;

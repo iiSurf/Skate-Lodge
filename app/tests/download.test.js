@@ -16,6 +16,10 @@ const THROUGH = {
   sharpen_alerts: "my_skate_extras",
   shop_suggestions: "my_skate_extras",
   shop_reports: "my_skate_extras",
+  /* The rink map (0036): whom you share rinks with, asks both ways, and your own "I am here" while it lasts. */
+  rink_share_asks: "my_rink_sharing",
+  rink_shares: "my_rink_sharing",
+  rink_presence: "my_rink_sharing",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {};
