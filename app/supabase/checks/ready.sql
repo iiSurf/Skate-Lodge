@@ -221,6 +221,15 @@ select what, coalesce(ok, false) as ok from (values
       and public.skates_notes_ok('[]') and not public.skates_notes_ok('[{}]')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.skates'::regclass and conname = 'skates_bench_size')
       and has_table_privilege('authenticated', 'public.skates', 'select, insert, update, delete')
-      and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1)
+      and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1),
+  (40, 'Aches and rest: sore spots and planned rest days kept in the account, own rows only, checked by the database (0038)',
+    to_regclass('public.aches') is not null
+    and pg_temp.n($q$select count(*) where public.aches_list_ok('[]') and not public.aches_list_ok('[{}]')
+      and public.aches_rest_ok('[]') and not public.aches_rest_ok('["2026-12-13", "2026-12-13"]')
+      and (select relrowsecurity from pg_catalog.pg_class where oid = 'public.aches'::regclass)
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and conname = 'aches_size')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and contype = 'f' and confdeltype = 'c')
+      and has_table_privilege('authenticated', 'public.aches', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.aches', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
