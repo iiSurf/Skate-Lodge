@@ -268,9 +268,9 @@ At the rink:
 
 - [ ] Say it, don't type it. Step off the ice and say "waltz jump, eight out of ten, sit spin three stars". The AI fills in the session log for you to confirm.
 - [ ] The music room. Keep your program music, mark where each element falls, slow it down to practise a section, and count clean run-throughs.
-- [ ] The punch card. Track the passes and punch cards you have bought at each rink, and be told when one is nearly used up or about to run out.
+- [ ] The punch card. Track the passes and punch cards you have bought at each rink, and be told when one is nearly used up or about to run out. Built 2026-12-13 on branch `punch-warmup` (not merged yet): a Punch cards and passes card on Practice, with a note at 1 or 2 punches left or within 7 days of the last day, and "Used one punch" offered after a session at that rink; saved to the account (0040). Notes are in the app only, no lock-screen alert.
 - [ ] Rink guides. A page for each rink: parking, rental skates, the pro shop, lockers, and the rules for freestyle and music. Kept up to date the same way as schedules, by a suggestion that someone else confirms.
-- [ ] Warm-up and cool-down. A short timed routine to follow off the ice before stepping on and after stepping off.
+- [ ] Warm-up and cool-down. A short timed routine to follow off the ice before stepping on and after stepping off. Built 2026-12-13 on branch `punch-warmup` (not merged yet): its own page linked from Practice, four built-in routines (5 to 8 minutes), a step timer, routines of your own from a fixed list of moves and seconds, and the routines finished saved to the account by day (0040).
 
 Planning:
 
