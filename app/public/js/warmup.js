@@ -62,7 +62,7 @@ function drawPick() {
       const own = !r.id.startsWith("b-");
       box.append(el("strong", null, W.routineName(r)));
       box.append(el("span", "note", `${W.length(W.totalSec(r))} · ${r.steps.length} ${r.steps.length === 1 ? "move" : "moves"}`));
-      box.append(el("span", "note", r.steps.map((s) => W.move(s.move).name).join(", ")));
+      box.append(el("span", "note", r.steps.map((s) => W.move(s.move).name).join(" · ")));
       const acts = el("div", "cluster");
       acts.append(button("Start", "btn btn--small", () => start(r), `Start ${W.routineName(r)}`));
       if (own) {
