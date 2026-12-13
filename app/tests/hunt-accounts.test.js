@@ -806,12 +806,14 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
       my_fresh_ice: { held: 1, this_week: 0, days: [], kept: 2 },
       my_inbox: [{ key: "alert:1", kind: "alert" }],
       my_reports: { accounts: [{ username: "not_nice", reason: "unkind", note: null, at: "2026-11-20T00:00:00Z" }], schedule_changes: [] },
+      my_skate_extras: { sharpen_alerts: [{ pair: "pair-1", minutes: 900 }], shop_suggestions: [], shop_reports: [] },
     };
     const fake = account({ tables: { profiles: [profileRow("u1")], rink_stamps: [{ user_id: "u1", rink_id: "kent", visits: 2 }] }, rpc });
     const els = await openYouPage(fake);
     await els.download.fire("click");
     const file = JSON.parse(await blobs[0].text());
-    for (const k of ["profiles", "practice_sessions", "jump_results", "rink_stamps", "friends", "clubs", "coaching", "students", "blocks", "picks", "fresh_ice", "inbox", "reports"]) assert.ok(k in file, k);
+    for (const k of ["profiles", "practice_sessions", "jump_results", "rink_stamps", "friends", "clubs", "coaching", "students", "blocks", "picks", "fresh_ice", "inbox", "reports", "programs", "journal_pages", "skates", "skate_extras"]) assert.ok(k in file, k);
+    assert.deepEqual(file.skate_extras, rpc.my_skate_extras, "the sharpening alerts and shops (0034)");
     assert.deepEqual(file.reports, rpc.my_reports, "the reports this skater sent (privacy.html: \"blocks and reports included\")");
     assert.deepEqual(file.friends.friends, [{ username: "pal", since: "2026-11-01" }]);
     assert.deepEqual(file.blocks, rpc.my_blocks);

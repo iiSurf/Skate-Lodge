@@ -180,6 +180,9 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) where public.journal_marks_ok('{"e-1":"good"}') and not public.journal_marks_ok('{"e-1":"great"}')
       and has_table_privilege('authenticated', 'public.journal_pages', 'select') and has_table_privilege('authenticated', 'public.journal_pages', 'insert')
       and has_table_privilege('authenticated', 'public.journal_pages', 'update') and has_table_privilege('authenticated', 'public.journal_pages', 'delete')
-      and not has_table_privilege('anon', 'public.journal_pages', 'select, insert, update, delete')$q$) = 1)
+      and not has_table_privilege('anon', 'public.journal_pages', 'select, insert, update, delete')$q$) = 1),
+  (35, '"Download everything" includes your sharpening alerts and the shops you suggested, confirmed or reported (0034)',
+    coalesce(has_function_privilege('authenticated', to_regprocedure('public.my_skate_extras()'), 'execute')
+      and not has_function_privilege('anon', to_regprocedure('public.my_skate_extras()'), 'execute'), false))
 ) as t(n, what, ok)
 order by n;

@@ -1,0 +1,60 @@
+/* "Download everything" (account.js) leaves nothing a skater keeps behind. Found 2026-12-12: 0029 to 0031 added skates,
+   sharpening alerts and shop suggestions, and the download never read them. This test reads every migration from 0028 on
+   (the phone's records and everything after) and fails when a table holding a person's id is in none of: the download's
+   own tables, a my_* function the download calls, or the list below of tables left out on purpose, with why. Tables
+   before 0028 were checked by hand when the download was built and are not read here. */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+
+const root = new URL("../", import.meta.url);
+const read = (f) => readFileSync(new URL(f, root), "utf8");
+
+/* Read through a my_* function the download calls: the table, and the function that reads it for the skater. */
+const THROUGH = {
+  sharpen_alerts: "my_skate_extras",
+  shop_suggestions: "my_skate_extras",
+  shop_reports: "my_skate_extras",
+};
+/* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
+const LEFT_OUT = {};
+
+test("every table from 0028 on that holds a skater's id is in the download", () => {
+  const acc = read("public/js/account.js");
+  const tables = JSON.parse(`[${acc.match(/DOWNLOAD_TABLES = \[(.*?)\]/)[1]}]`);
+  const calls = JSON.parse(`[${acc.match(/DOWNLOAD_CALLS = \[(.*?)\];/)[1]}]`).map(([, fn]) => fn);
+  const files = readdirSync(new URL("supabase/migrations/", root)).filter((f) => /^\d{4}_/.test(f) && Number(f.slice(0, 4)) >= 28).sort();
+  assert.ok(files.length >= 7, "the migrations from 0028 on were found");
+  const found = [];
+  for (const f of files) {
+    const sql = read(`supabase/migrations/${f}`);
+    for (const m of sql.matchAll(/create table (?:if not exists )?public\.(\w+) \(([\s\S]*?)\n\);/g)) {
+      if (/^\s+\w+ uuid\b/m.test(m[2])) found.push([m[1], f]);
+    }
+  }
+  assert.ok(found.some(([t]) => t === "journal_pages"), "the reader finds the tables");
+  for (const [t, f] of found) {
+    const ok = tables.includes(t) || (THROUGH[t] && calls.includes(THROUGH[t])) || t in LEFT_OUT;
+    assert.ok(ok, `${t} (${f}) holds a skater's id but isn't in "Download everything"`);
+  }
+  /* And each function it relies on exists in a migration, for the skater to call. */
+  for (const fn of new Set(Object.values(THROUGH))) {
+    const sql = files.map((f) => read(`supabase/migrations/${f}`)).join("\n");
+    assert.match(sql, new RegExp(`create function public\\.${fn}\\(\\)`));
+    assert.match(sql, new RegExp(`grant execute on function public\\.${fn}\\(\\) to authenticated`));
+  }
+});
+
+test("0034 reads only the caller's own rows, stops before two-step sign-in, and never returns who else", () => {
+  const sql = read("supabase/migrations/0034_download_skates.sql");
+  assert.match(sql, /security definer\s+set search_path = ''/);
+  assert.match(sql, /perform public\.ready_or_stop\(\);/);
+  assert.match(sql, /where a\.user_id = me\)/);
+  assert.match(sql, /where s\.by_user = me or s\.confirmed_by = me\)/);
+  assert.match(sql, /where r\.user_id = me\)/);
+  assert.doesNotMatch(sql, /'by_user'|'confirmed_by'|'user_id'/, "no one's id in what it returns");
+  assert.match(sql, /revoke execute on function public\.my_skate_extras\(\) from public, anon;/);
+  assert.match(read("supabase/checks/ready.sql"), /\(35, '"Download everything" includes/);
+  assert.match(read("../.github/workflows/ci.yml"), /supabase\/tests\/download\.sql/);
+});
