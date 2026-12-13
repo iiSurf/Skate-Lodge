@@ -254,6 +254,13 @@ select what, coalesce(ok, false) as ok from (values
       and has_table_privilege('authenticated', 'public.punch_cards', 'select, insert, update, delete')
       and has_table_privilege('authenticated', 'public.warmups', 'select, insert, update, delete')
       and not has_table_privilege('anon', 'public.punch_cards', 'select')
-      and not has_table_privilege('anon', 'public.warmups', 'select')$q$) = 1)
+      and not has_table_privilege('anon', 'public.warmups', 'select')$q$) = 1),
+  (43, 'The season sheet: the month your season starts, kept with your settings, and your own XP for a season (0041)',
+    pg_temp.n($q$select count(*) from information_schema.columns
+      where table_schema = 'public' and table_name = 'phone_settings' and column_name = 'season_month'$q$) = 1
+    and pg_temp.n($q$select count(*) where exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.phone_settings'::regclass and conname = 'phone_settings_season_month')
+      and to_regprocedure('public.my_season(date, date)') is not null
+      and has_function_privilege('authenticated', 'public.my_season(date, date)', 'execute')
+      and not has_function_privilege('anon', 'public.my_season(date, date)', 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

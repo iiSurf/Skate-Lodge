@@ -167,7 +167,9 @@ test("only what the account takes is sent: calendar picks of today on, known kin
   assert.deepEqual(R.cleanPickKeys(["kent|2026-12-08|06:00|07:00|freestyle", "kent|2026-12-01|06:00|07:00|freestyle", "kent|2026-12-08|25:00|07:00|freestyle", "<script>", 5], TODAY), ["kent|2026-12-08|06:00|07:00|freestyle"]);
   assert.deepEqual(R.cleanChoiceKeys(["kent|freestyle", "kent|hockey", "kent|freestyle", "Kent|public"]), ["kent|freestyle"]);
   assert.deepEqual(R.cleanDrills([3, 1, 1, 40, -1, 2.5, "2"]), [1, 3]);
-  assert.deepEqual(R.cleanSettings({ look: "hotpink", iceView: "all" }), { look: null, iceView: "all" });
+  assert.deepEqual(R.cleanSettings({ look: "hotpink", iceView: "all" }), { look: null, iceView: "all", seasonMonth: null });
+  assert.deepEqual(R.cleanSettings({ seasonMonth: "13" }).seasonMonth, null);
+  assert.deepEqual(R.cleanSettings({ seasonMonth: "9" }).seasonMonth, 9);
 });
 
 /* ---------- a lost phone loses nothing ---------- */
@@ -583,4 +585,26 @@ test("warm-up routines and finished ones go to the account and back, and two fir
   assert.deepEqual(both.done.map((d) => d.date), ["2026-12-11", "2026-12-12"]);
   assert.deepEqual(R.warmupFromRow({ routines: [{ id: "b-warm-quick", name: "", kind: "warm", steps: [{ move: "jog", sec: 60 }] }], done: "junk" }), W.emptyWarmup(), "a built-in id from the account is refused");
   for (const k of ["skatelodge.punch.v1", "skatelodge.warmup.v1", "skatelodge.warmup.run.v1"]) assert.ok(PHONE_KEYS.includes(k), k);
+});
+
+test("the month a season starts goes to the account like the look, and only once it's picked (0041)", async () => {
+  const sb = account({});
+  const s = new Store();
+  s.setItem(R.LOOK_KEY, "cabin");
+  await sync(sb, s, { firstTime: true });
+  assert.equal("season_month" in sb.tables.phone_settings[0], false, "none picked: the row doesn't name it, so a database without 0041 still takes it");
+  s.setItem("skatelodge.season.v1", "9");
+  stamp("settings", new Date(Date.now() + 1000).toISOString(), s);
+  await sync(sb, s);
+  assert.equal(sb.tables.phone_settings[0].season_month, 9);
+  /* A new phone gets it back. */
+  const fresh = new Store();
+  await sync(sb, fresh, { firstTime: true });
+  assert.equal(fresh.getItem("skatelodge.season.v1"), "9");
+  /* Anything but 1 to 12 from the account is never kept. */
+  sb.tables.phone_settings[0].season_month = 40;
+  sb.tables.phone_settings[0].updated_at = new Date(Date.now() + 60000).toISOString();
+  const other = new Store();
+  await sync(sb, other, { firstTime: true });
+  assert.equal(other.getItem("skatelodge.season.v1"), null);
 });
