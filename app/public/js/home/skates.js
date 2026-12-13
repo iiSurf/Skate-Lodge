@@ -11,6 +11,7 @@ import { bladePicture } from "../skates/blade.js";
 import { el, btn, link, counter, longDay, sheet } from "../skates/ui.js";
 import { keyOf } from "./logic.js";
 import { toMin } from "../ice.js";
+import { offerPunch } from "../practice/punchcard.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -93,6 +94,11 @@ function showIce(saved = null) {
     done.setAttribute("role", "status");
     done.append(`Saved: ${S.hm(saved.minutes)} on the ice${saved.skates ? ", added to your blades" : ""}. `, link("Add what you practiced", null, "/practice#log"));
     box.append(done);
+    /* Skated at a rink where you have a punch card: one tap to use a punch (punchcard.js), never on its own. */
+    const ask = el("div", "stack");
+    ask.hidden = true;
+    box.append(ask);
+    offerPunch(ask, saved.rink);
   } else box.append(el("p", "sk-hint", "Tap it as you go on the ice. The time is counted for you."));
 }
 

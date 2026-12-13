@@ -91,6 +91,11 @@
       <span class="note">Every session you've skated, newest first, with everything you recorded in it, and your ice time by week, rink and skates.</span>
     </a>
 
+    <a class="card pg-link" href="/warmup">
+      <b>Warm-up and cool-down</b>
+      <span class="note">A short timed routine off the ice: before you step on, and after you step off. Make your own from a list of moves.</span>
+    </a>
+
     <a class="card pg-link" href="/programs">
       <b>Your programs</b>
       <span class="note">Draw your program on the rink, place each element, and set when it happens in your music.</span>
@@ -159,6 +164,8 @@
         <div class="cluster" role="group" aria-label="Which side" id="sore-side" hidden></div>
         <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="sore-skip">Nothing sore</button></div>
       </fieldset>
+      <!-- After a save at a rink where you have a punch card: one tap to use a punch (punchcard.js). Never automatic. -->
+      <div class="stack" id="punch-ask" hidden></div>
       <div class="cluster"><button type="button" class="btn" id="log-save">Save tonight's session</button></div>
     </section>
 
@@ -175,6 +182,32 @@
         <button type="button" class="btn btn--plain btn--small" id="aches-wipe">Delete aches and rest days</button>
       </div>
       <p class="note" id="aches-msg" aria-live="polite"></p>
+    </section>
+
+    <section class="card stack" aria-labelledby="h-punch">
+      <h2 id="h-punch">Punch cards and passes</h2>
+      <p class="note">The ice you've paid for at each rink. Saved to your account when you're signed in, with a copy on this phone. Only you see it, prices included.</p>
+      <div class="stack" id="punch-warn" aria-live="polite"></div>
+      <div id="punch-list" class="stack"></div>
+      <details class="adder" id="pc-add">
+        <summary class="btn btn--plain btn--small">Add a punch card or pass</summary>
+        <div class="stack">
+          <label class="field"><span>Rink</span><select id="pc-rink"><option value="">Choose a rink</option></select></label>
+          <span class="label" id="pc-kind-l">What kind</span>
+          <div class="cluster" role="group" aria-labelledby="pc-kind-l" id="pc-kinds"></div>
+          <label class="field" id="pc-punches-l"><span>Punches on it</span><input type="number" id="pc-punches" min="1" max="100" value="10" inputmode="numeric"></label>
+          <div class="field-row">
+            <label class="field"><span>Bought</span><input type="date" id="pc-bought" min="2000-01-02"></label>
+            <label class="field"><span id="pc-until-word">Good until (optional)</span><input type="date" id="pc-until" min="2000-01-02"></label>
+          </div>
+          <label class="field"><span>Price (optional)</span><input type="text" id="pc-price" maxlength="10" inputmode="decimal" autocomplete="off" placeholder="$"></label>
+          <p class="note" id="pc-msg" role="alert"></p>
+          <div class="cluster"><button type="button" class="btn" id="pc-save">Add it</button></div>
+        </div>
+      </details>
+      <p class="note">You'll see a note here when a card has 1 or 2 punches left, or runs out within 7 days.</p>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="punch-csv">Download as a spreadsheet</button></div>
+      <p class="note" id="punch-msg" aria-live="polite"></p>
     </section>
 
     <section class="stack" aria-labelledby="h-sessions">

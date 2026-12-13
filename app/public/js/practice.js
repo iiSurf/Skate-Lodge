@@ -13,6 +13,7 @@ import { showKissAndCry } from "./game/kisscry.js";
 import { readSkates, withPair } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp } from "./account/stamps.js";
+import { mountPunch, offerPunch } from "./practice/punchcard.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
@@ -402,6 +403,8 @@ $("log-save").addEventListener("click", async () => {
   }
   /* Anything sore? Two taps, optional, about this session's day (aches.js). */
   if (storageOk) askSore(session.date, session.id);
+  /* A punch card at this rink: one tap to use a punch (punchcard.js), never on its own. */
+  if (storageOk) offerPunch($("punch-ask"), session.rink, () => punchCard.reload());
   /* "Saved to your account" once the account has it (the owner, 2026-12-03). */
   sent.then((ok) => {
     if (ok && storageOk && $("log-msg").textContent === said) $("log-msg").textContent = said.replace(/^Saved\./, "Saved to your account.");
@@ -726,6 +729,10 @@ $("aches-wipe").addEventListener("click", () => {
 });
 renderAches();
 
+/* ---------- punch cards and passes: saved to the account when signed in, a copy on this phone (practice/punch.js, 0040) ---------- */
+
+const punchCard = mountPunch();
+
 /* ---------- your data ---------- */
 
 $("csv").addEventListener("click", () => {
@@ -818,6 +825,8 @@ function reloadFromStore() {
   /* Aches and rest brought down by a sync (records.js). */
   aches = cleanAches(read(ACHES_KEY));
   renderAches();
+  /* And punch cards. */
+  punchCard.reload();
 }
 autoSync({ onChanged: reloadFromStore });
 

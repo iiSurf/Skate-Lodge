@@ -21,7 +21,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "3d1ddfbbc71d";
+const VERSION = "0513a45dbfe7";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -42,6 +42,7 @@ const FILES = [
   "/css/sessions.css",
   "/css/skates.css",
   "/css/skill.css",
+  "/css/warmup.css",
   "/data/skills/index.json",
   "/data/skills/lts-adult.json",
   "/data/skills/lts-basic.json",
@@ -156,6 +157,8 @@ const FILES = [
   "/js/practice/aches.js",
   "/js/practice/cheer.js",
   "/js/practice/log.js",
+  "/js/practice/punch.js",
+  "/js/practice/punchcard.js",
   "/js/practice/skills.js",
   "/js/probe.js",
   "/js/profile.js",
@@ -190,6 +193,8 @@ const FILES = [
   "/js/skill/view.js",
   "/js/trophies.js",
   "/js/util.js",
+  "/js/warmup.js",
+  "/js/warmup/model.js",
   "/js/week.js",
   "/js/words.js",
   "/jumplab",
@@ -209,7 +214,8 @@ const FILES = [
   "/skill",
   "/trophies",
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs",
-  "/vendor/supabase-js-2.119.0/supabase.js"
+  "/vendor/supabase-js-2.119.0/supabase.js",
+  "/warmup"
 ];
 const LIB_DIRS = ["/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 // END FILES
