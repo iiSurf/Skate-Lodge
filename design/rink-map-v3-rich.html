@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rink map v3, with more life</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9edf2; color: #1a2b4a; font: 16px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .intro { padding: 26px 22px 4px; }
+  .intro h1 { margin: 0 0 6px; font-size: 26px; }
+  .intro p { margin: 0; color: #3b4d66; font-size: 15px; max-width: 110ch; }
+  .cols { display: grid; grid-template-columns: repeat(4, 360px); gap: 26px; padding: 16px 22px 24px; }
+  .col h2 { margin: 0 0 10px; font-size: 20px; }
+  .col { display: grid; gap: 22px; align-content: start; }
+  .col h2 small { font-size: 14px; color: #3b4d66; font-weight: 700; margin-left: 6px; }
+
+  /* Every colour comes from the theme's variables, set on each phone. */
+  .phone { width: 360px; height: 760px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative;
+           display: flex; flex-direction: column; background: var(--floor); color: var(--ink); box-shadow: 0 18px 40px rgba(20,36,61,.18); }
+  .status { height: 34px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 800; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 6px 20px 12px; flex: none; }
+  .top h3 { margin: 0; font-size: 28px; letter-spacing: -.02em; flex: 1; line-height: 1.1; }
+  .top h3 small { display: block; font-size: 13.5px; color: var(--mute); font-weight: 700; letter-spacing: 0; margin-bottom: 2px; }
+  .pill { padding: 8px 14px; border-radius: 99px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .pill.red, .ghost.red { background: var(--redSoft); color: var(--red); }
+  .bar { margin: auto 12px 12px; background: var(--barBg); border-radius: 28px; padding: 8px 6px; display: flex; box-shadow: 0 6px 20px rgba(0,0,0,.12); border: 1px solid var(--lineSoft); flex: none; }
+  .bar a { flex: 1; display: grid; justify-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: var(--barMute); }
+  .bar a i { width: 22px; height: 22px; border-radius: 7px; border: 2.5px solid currentColor; display: block; }
+  .bar a.on { color: var(--barOn); } .bar a.on i { background: var(--soft); border-color: var(--barOn); }
+
+  .hero { margin: 0 16px; border-radius: 24px; background: var(--soft); padding: 16px 18px; flex: none; }
+  .hero .k { display: flex; align-items: center; gap: 12px; }
+  .hero .k .g { flex: 1; } .hero .k small { display: block; color: var(--softMute); font-size: 13.5px; font-weight: 700; }
+  .hero .k b { font-size: 22px; letter-spacing: -.01em; line-height: 1.15; color: var(--softInk); }
+  .hero .num { white-space: nowrap; font-size: 44px; font-weight: 800; color: var(--accText); line-height: 1; letter-spacing: -.03em; }
+  .hero .num small { display: inline; font-size: 16px; color: var(--softInk); letter-spacing: 0; margin-left: 6px; }
+  .rings { padding: 6px 16px 0; flex: none; }
+  .rings svg { display: block; width: 100%; height: auto; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 4px 20px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+  .chips span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 99px; border: 2px solid var(--lineSoft); background: var(--card); font-weight: 800; font-size: 14.5px; }
+  .chips i { font-style: normal; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 99px; background: var(--soft); color: var(--accText); font-size: 13.5px; }
+  .chips i.z { background: var(--chip); color: var(--mute); }
+
+  .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 2; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--card); border-radius: 26px 26px 0 0; padding: 12px 20px 22px; display: grid; gap: 12px; }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto; }
+  .sheet h4 { margin: 2px 0 4px; font-size: 22px; line-height: 1.2; }
+  .people { display: flex; gap: 18px; padding: 4px 0; }
+  .person { display: grid; justify-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+  .person.sel svg { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 50%; }
+  .chosen { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--lineSoft); padding-top: 14px; }
+  .chosen b { flex: 1; font-size: 18px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ghost { display: flex; align-items: center; justify-content: center; background: var(--chip); color: var(--ink); font-weight: 800; font-size: 15px; border-radius: 16px; padding: 12px; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>The rink map v3, with more life</h1>
+  <p>Screen 3 (sharing with everyone) four ways, in Night ice and Aurora. Every rink, name and number is made up. These are still pictures; if any of it moved in the app (a sheen, falling snow), it would stand still for Reduce Motion.</p>
+</div>
+
+<div class="cols" id="cols"></div>
+
+<script>
+const NIGHT = { floor: "#0d1530", card: "#18234a", chip: "#1e2b58", ink: "#eef2ff", mute: "#a3b0d6", line: "#33427a", lineSoft: "#25336a",
+  accent: "#5ee0c1", soft: "#1d4b52", accText: "#8ff0d8", softInk: "#eef2ff", softMute: "#b9e6dc",
+  red: "#ff8a7e", redSoft: "#4a2230", barBg: "#18234a", barMute: "#8f9cc8", barOn: "#eef2ff",
+  ring: "#25336a", rink: "#18234a", rinkLine: "#3d4d8a", rinkMine: "#5ee0c1", rinkRed: "#ff7a6e",
+  ice1: "#1c2d63", ice2: "#0d1530", frost: "#b9c8ff", scratch: "#c9d6ff", glow: "#5ee0c1", heroGrad: "linear-gradient(135deg, #1d4b52 0%, #263a78 100%)",
+  heroShadow: "0 12px 26px rgba(0,0,0,.45)", tint1: "rgba(94,224,193,.10)", tint2: "rgba(180,156,255,.07)", pine: "#1f2d66", mtn: "#1a2758", flake: "#dfe7ff" };
+const AURORA = { floor: "#eaf1f6", card: "#ffffff", chip: "#e4ecf3", ink: "#1d2342", mute: "#4f5878", line: "#cdd8e4", lineSoft: "#e5ebf2",
+  accent: "#13807a", soft: "#d6f0ec", accText: "#0e6560", softInk: "#1d2342", softMute: "#3f5a62",
+  red: "#b52a22", redSoft: "#fbe3e0", barBg: "rgba(29,35,66,.94)", barMute: "#b4bbd8", barOn: "#ffffff",
+  ring: "#d3dde8", rink: "#ffffff", rinkLine: "#b6c4d4", rinkMine: "#13807a", rinkRed: "#c8322a",
+  ice1: "#ffffff", ice2: "#dcebf3", frost: "#ffffff", scratch: "#9fb8cc", glow: "#6fd3c2", heroGrad: "linear-gradient(135deg, #d6f0ec 0%, #e4defa 100%)",
+  heroShadow: "0 12px 26px rgba(40,50,110,.16)", tint1: "rgba(19,128,122,.08)", tint2: "rgba(101,68,184,.06)", pine: "#9fc3cf", mtn: "#d7e2ee", flake: "#ffffff" };
+
+const COLORS = { pine_spin: ["#b49cff", "#4a3590"], lutz_lane: ["#ff8fa3", "#7a1f33"], mitten_axel: ["#8fd0ff", "#18507a"], glide_otter: ["#ffb86b", "#7a4210"],
+  snowbird_k: ["#c7e86b", "#45600d"], me: ["#ffd98a", "#7a5600"] };
+function av(name, s) {
+  const [bg, ink] = COLORS[name];
+  return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" style="display:block;flex:none"><circle cx="20" cy="20" r="20" fill="${bg}"/>
+    <circle cx="20" cy="16" r="7" fill="${ink}"/><path d="M7.5 33.5 C9 25 31 25 32.5 33.5 A20 20 0 0 1 7.5 33.5Z" fill="${ink}"/></svg>`;
+}
+const face = (name, x, y, ring) => { const [bg, ink] = COLORS[name];
+  return `<g transform="translate(${x} ${y})"><circle r="9" fill="${bg}" stroke="${ring}" stroke-width="2"/><circle cy="-2" r="3.2" fill="${ink}"/><path d="M-6 6 C-5 2 5 2 6 6 A9 9 0 0 1 -6 6Z" fill="${ink}"/></g>`; };
+
+const C = { x: 164, y: 152 };
+const NEAR = [
+  { name: "Cedar Hollow", x: 114, y: 122, n: 3, up: true, sess: "Freestyle till 9", faces: ["pine_spin", "lutz_lane", "mitten_axel"] },
+  { name: "Tidewater", x: 230, y: 56, n: 2, up: true, sess: "Public till 8:30", faces: ["glide_otter", "snowbird_k"] },
+  { name: "Ridgeback", x: 254, y: 220, n: 1, sess: "Hockey now", faces: ["glide_otter"] },
+  { name: "Fern Lake", x: 70, y: 210, n: 0, sess: "Closed" },
+];
+
+function rings(v, o) {
+  let s = `<svg viewBox="0 0 328 300" role="img" aria-label="Rinks near Harbor Point"><defs>
+    <radialGradient id="ice${o.k}" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="${v.ice1}"/><stop offset="1" stop-color="${v.ice2}"/></radialGradient>
+    <radialGradient id="glow${o.k}"><stop offset="0" stop-color="${v.glow}" stop-opacity=".45"/><stop offset="1" stop-color="${v.glow}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tint${o.k}" cx="50%" cy="50%" r="50%"><stop offset=".45" stop-color="${v.tint1}"/><stop offset="1" stop-color="${v.tint2}"/></radialGradient>
+    <linearGradient id="mtn${o.k}" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="${v.mtn}"/><stop offset="1" stop-color="${v.mtn}" stop-opacity="0"/></linearGradient><filter id="soft${o.k}"><feGaussianBlur stdDeviation="3"/></filter>
+    <clipPath id="clip${o.k}"><circle cx="${C.x}" cy="${C.y}" r="118"/></clipPath></defs>`;
+  const a = o.calm ? .6 : 1;
+  if (o.place) {
+    s += `<g opacity="${a}"><path d="M0 70 L40 40 L70 58 L110 22 L150 52 L190 30 L236 60 L276 34 L328 66 V110 H0Z" fill="url(#mtn${o.k})"/></g>`;
+    s += `<g fill="${v.pine}" opacity="${a}"><path d="M8 300 l12 -38 12 38z"/><path d="M26 300 l9 -28 9 28z"/><path d="M300 300 l11 -36 11 36z"/><path d="M286 300 l8 -24 8 24z"/></g>`;
+    s += `<g fill="${v.flake}" opacity="${o.calm ? .5 : .8}"><circle cx="20" cy="110" r="1.6"/><circle cx="300" cy="120" r="1.4"/><circle cx="40" cy="170" r="1.2"/><circle cx="314" cy="200" r="1.5"/><circle cx="12" cy="240" r="1.3"/><circle cx="296" cy="20" r="1.2"/><circle cx="30" cy="18" r="1.5"/></g>`;
+    s += `<circle cx="${C.x}" cy="${C.y}" r="118" fill="url(#tint${o.k})"/>`;
+  }
+  if (o.ice) {
+    s += `<circle cx="${C.x}" cy="${C.y}" r="118" fill="url(#ice${o.k})" opacity="${o.place ? .85 : 1}"/>`;
+    s += `<g clip-path="url(#clip${o.k})" fill="none" stroke="${v.scratch}" stroke-linecap="round" opacity="${o.calm ? .22 : .35}">
+      <path d="M70 120 C110 96 160 100 200 126" stroke-width="1"/><path d="M90 230 C130 200 190 210 240 186" stroke-width="1"/>
+      <path d="M120 70 C150 90 160 120 150 150" stroke-width=".8"/><path d="M210 90 c-20 10 -20 30 0 40 c20 10 20 30 0 40" stroke-width=".9"/>
+      <path d="M60 170 C90 160 100 180 130 176" stroke-width=".8"/><path d="M180 250 c10 -12 30 -12 40 0" stroke-width=".9"/></g>`;
+    s += `<circle cx="${C.x}" cy="${C.y}" r="114" fill="none" stroke="${v.frost}" stroke-width="10" opacity="${o.calm ? .25 : .4}" filter="url(#soft${o.k})"/>`;
+    s += `<ellipse cx="${C.x}" cy="${C.y + 4}" rx="56" ry="38" fill="url(#glow${o.k})"/>`;
+  }
+  s += `<circle cx="${C.x}" cy="${C.y}" r="58" fill="none" stroke="${v.ring}" stroke-width="2"/>
+    <circle cx="${C.x}" cy="${C.y}" r="118" fill="none" stroke="${v.ring}" stroke-width="2"/>
+    <text x="${C.x + 62}" y="${C.y + 4}" font-size="11.5" font-weight="700" fill="${v.mute}">5 km</text>`;
+  const mini = (x, y, w, h, stroke, sw) => `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${v.rink}" stroke="${stroke}" stroke-width="${sw}"/>
+    <line x1="0" y1="${-h / 2 + 2}" x2="0" y2="${h / 2 - 2}" stroke="${v.rinkRed}" stroke-width="1.6" opacity=".6"/>
+    ${o.ice ? `<path d="M${-w / 2 + 6} ${-h / 2 + 4} Q${-w / 4} ${-h / 2 + 1} ${-3} ${-h / 2 + 4}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>` : ""}</g>`;
+  const count = (x, y, n) => `<g transform="translate(${x} ${y})"><rect x="0" y="-12" width="26" height="24" rx="12" fill="${n ? v.soft : v.chip}"/>
+    <text x="13" y="5" text-anchor="middle" font-size="13.5" font-weight="800" fill="${n ? v.accText : v.mute}">${n}</text></g>`;
+  s += mini(C.x, C.y, 54, 32, v.rinkMine, 3) + `<g transform="translate(${C.x - 14} ${C.y - 14})">${av("me", 28)}</g>`;
+  s += `<text x="${C.x}" y="${C.y + 34}" text-anchor="middle" font-size="13" font-weight="800" fill="${v.ink}">Harbor Point</text>`;
+  if (o.life) s += `<text x="${C.x}" y="${C.y + 48}" text-anchor="middle" font-size="11" font-weight="700" fill="${v.mute}">Freestyle till 8:45</text>`;
+  for (const r of NEAR) {
+    s += mini(r.x, r.y, 36, 21, v.rinkLine, 2);
+    const faces = o.life && r.faces ? r.faces : [];
+    const tw = r.name.length * 7.3, fw = faces.length ? faces.length * 11 + 8 : 0, total = tw + 30 + fw, x0 = r.x - total / 2;
+    const ny = r.up ? r.y - (o.life ? 38 : 25) : r.y + 26;
+    s += `<text x="${x0}" y="${ny + 4.5}" font-size="13" font-weight="800" fill="${v.ink}">${r.name}</text>` + count(x0 + tw + 4, ny, r.n);
+    faces.forEach((f, i) => { s += face(f, x0 + tw + 42 + i * 11, ny, v.floor); });
+    if (o.life) s += `<text x="${r.x}" y="${ny + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="${v.mute}">${r.sess}</text>`;
+  }
+  return s + `</svg>`;
+}
+
+const STATUS = `<div class="status"><span>6:12</span><span>●●● ▮</span></div>`;
+const BAR = `<nav class="bar"><a><i></i>Home</a><a><i></i>Ice</a><a><i></i>Practice</a><a><i></i>Jump Lab</a><a class="on"><i></i>All</a></nav>`;
+const CHIPS = `<div class="label">Farther</div><div class="chips"><span>Juniper Ice <i>4</i></span><span>North Shore <i class="z">0</i></span><span>Bayview <i>1</i></span></div>`;
+const ON = (v, o) => STATUS + `<div class="top"><h3><small>Sharing · until 8:45 pm</small>Rink map</h3><span class="pill red">End now</span></div>
+  <div class="hero" ${o.place ? `style="background:${v.heroGrad};box-shadow:${v.heroShadow}"` : ""}><div class="k">${av("me", 44)}<div class="g"><small>You're here</small><b>Harbor Point</b></div><div class="num">5<small>here</small></div></div></div>
+  <div class="rings">${rings(v, o)}</div>` + CHIPS + BAR;
+
+const LIST = [
+  { t: "A. Ice texture", note: "Aurora", v: AURORA, o: { k: "a", ice: true } },
+  { t: "B. Life on the rings", note: "Night ice", v: NIGHT, o: { k: "b", life: true } },
+  { t: "C. Depth and place", note: "Aurora", v: AURORA, o: { k: "c", place: true } },
+  { t: "D. All together, calm", note: "Night ice", v: NIGHT, o: { k: "d", ice: true, life: true, place: true, calm: true } },
+];
+const style = (v) => Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(";");
+document.getElementById("cols").innerHTML = LIST.map(x => `<div class="col"><h2>${x.t}<small>${x.note}</small></h2>
+  <div class="phone" style="${style(x.v)}">${ON(x.v, x.o)}</div></div>`).join("");
+</script>
+</body>
+</html>
