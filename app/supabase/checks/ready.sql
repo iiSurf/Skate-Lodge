@@ -273,6 +273,21 @@ select what, coalesce(ok, false) as ok from (values
       and not has_column_privilege('authenticated', 'public.schedule_sources', 'url', 'select')
       and not has_table_privilege('service_role', 'public.kill_switches', 'update')
       and to_regclass('public.source_checks') is not null
-      and has_column_privilege('service_role', 'public.source_checks', 'covered_to', 'update')$q$) = 1)
+      and has_column_privilege('service_role', 'public.source_checks', 'covered_to', 'update')$q$) = 1),
+  -- True whether the switch is on or off: it only has to exist.
+  (45, 'The gate: old logs cleared and spike alerts to the owner, run only by the job (0043)',
+    pg_temp.n('select count(*) from public.kill_switches where name = ''spike_alerts''') = 1
+    and pg_temp.n($q$select count(*) where to_regprocedure('public.tidy_logs()') is not null
+      and to_regprocedure('public.spike_counts(timestamptz)') is not null
+      and to_regprocedure('public.owner_phones()') is not null
+      and has_function_privilege('service_role', 'public.tidy_logs()', 'execute')
+      and has_function_privilege('service_role', 'public.spike_counts(timestamptz)', 'execute')
+      and has_function_privilege('service_role', 'public.owner_phones()', 'execute')
+      and not has_function_privilege('anon', 'public.tidy_logs()', 'execute')
+      and not has_function_privilege('authenticated', 'public.tidy_logs()', 'execute')
+      and not has_function_privilege('anon', 'public.spike_counts(timestamptz)', 'execute')
+      and not has_function_privilege('authenticated', 'public.spike_counts(timestamptz)', 'execute')
+      and not has_function_privilege('anon', 'public.owner_phones()', 'execute')
+      and not has_function_privilege('authenticated', 'public.owner_phones()', 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
