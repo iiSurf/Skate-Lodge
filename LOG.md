@@ -5289,3 +5289,5 @@ No real site is fetched, not even to look at it: the fixtures are made up from t
 **Not verified:** the same as the entry above: no real page was fetched, and nothing is wired into a job. The review's fixes were not themselves given a second review.
 
 **Second review (2026-12-13), fixed:** the path is refused if, once decoded, it holds a control character or anything but plain ASCII (`/x.json%00`, fullwidth `ａpi`), and trailing dots and spaces are dropped before comparing (`/x.json.`, `/API.`, `/api..`); `safeFetch` makes its time-limit promise before anything is awaited and races the transport's answer too, so a transport or body that ignores the abort cannot hold it past the limit, and an answer arriving late is closed unread. `npm test`: 726 tests, 712 pass, 0 fail, 14 skipped.
+
+**Merged and live (2026-12-13):** the owner said "Yes, merge both". week-sheet fast-forwarded main; page-reader merged on top (LOG conflict kept both sides); tests 739 pass, 0 fail; CI passed and the live `sw.js` version matches (c6ed34b5a5a0). The page reader is on main with an empty host list, so it opens no site. Not yet tried: the week sheets signed in or on a real iPhone.
