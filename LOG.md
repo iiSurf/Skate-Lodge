@@ -5135,3 +5135,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **Not verified:** `supabase/tests/punch_warmup.sql` and the ready.sql row were not run here (no Postgres on this Mac); CI runs them on push. 0040 is not applied to either Supabase project: it must be applied to both (testing and live) before `punch-warmup` is merged, or the small records' sync stops at the missing tables. The Home offer after End session was not seen on screen (it needs a starred session at that rink); its code path is the same as Practice's. Not tried signed in, or on a real iPhone (wake lock, vibration).
 
 **CI on `punch-warmup` (2026-12-13):** the first run failed on a bracket too many in `punch_warmup.sql` (line 188); fixed. The second run passed all three jobs (sql, test, access): run 49093305675. Next: the owner applies 0040 to both projects, then the merge.
+
+**Both projects (2026-12-13):** the owner applied 0040 to the testing and real projects. From outside, `punch_cards` and `warmups` refuse a visitor (401/42501) while a made-up table is missing (404/PGRST205): present and closed in both.
