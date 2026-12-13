@@ -4925,3 +4925,5 @@ The owner judged each round from pictures in `design/`:
 Told to the owner before the pick: B and D show other skaters' faces on the map itself, not only after a tap. Only skaters sharing with everyone (18 and over) see that view.
 
 Next: all five screens in style D (`rink-map-final.html`), then the owner's approval before anything is built. The map still needs its own security review before anyone but the owner sees it.
+
+**The owner approved `design/rink-map-final.html`** ("Approve it", 2026-12-12). Recorded under Decided in ROADMAP. Not yet checked: contrast on the new ice backgrounds (to re-check before building). One mismatch is left for the owner: the drawing starts check-in on "Just me", but the decided rule starts it on approved friends with one tap for "just me this time". Building still needs the map's own security review before anyone but the owner sees it.
