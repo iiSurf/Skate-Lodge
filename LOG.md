@@ -5486,3 +5486,29 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 **Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to layout (2fd0330) and pushed; CI passed on both runs and the live `sw.js` version matches (6cd429b617c9). Not yet tried signed in, on a real iPhone, or with VoiceOver.
 
 **The new layout on the iPhone simulator (2026-12-13):** at the owner's ask, the live site in Safari on the iPhone 18 Pro Max simulator, signed out. Home shows Warm up beside New ice session; the All sheet has the approved groups; Practice opens on Tonight's plan with the log next. A whole session ran: New ice session, End session opened the After skating sheet (clock time, planned skill, sore spots, journal), +10 minutes and four stars, Save showed the kiss and cry (10 min, 1 skill), Done went back to Home with "Saved: 10 m on the ice". Found: the Practice and Sessions icons look almost the same; the first tap on New ice session right after the page appeared did nothing (the page was still loading); the minutes read "0 h 00 m" at first and "10 m" after a tap. Not tried: signed in, a real iPhone, VoiceOver.
+
+## 2026-12-13: The simulator check's three findings (branch `polish`, not pushed, not merged)
+
+**Planned:** the owner said "Yes, fix them" to the three findings above. 1) One format for minutes. 2) Find why Safari on the iPhone 18 Pro Max simulator showed a white page for seconds (about 20 s on the first visit after a new version) and why the first tap on New ice session did nothing; fix what's real. 3) Don't change the Sessions icon yet: draw three options.
+
+**What could a stranger do with this?** Nothing new. No new request, table, setting or stored value. `early.js` only presses again a button the skater tapped, on the same page, once; the module preloads name our own files; the worker still keeps only the listed files, all or nothing.
+
+**Changed:**
+- Minutes: `skates/model.js` `hm` always gives hours and two-digit minutes ("0 h 00 m", "0 h 10 m", "1 h 05 m", as the drawing had "1 h 05 m"). It's the one helper for the After skating sheet, Home's "Saved:" line and My skates, so "45 m" there now reads "0 h 45 m". Sessions keeps its own shorter style ("1h 25m"), not part of this finding.
+- Module preloads: a page found its modules one level at a time (up to 5 levels: Home 41 modules, Practice 48). New `tools/preload.mjs` writes each page's `<link rel="modulepreload">` lines for every module its scripts import statically, after the stylesheets. `npm run sw` runs it first; Vercel's build runs it with `--check`; `tests/preload.test.js`. CLAUDE.md's `npm run sw` line says so.
+- The service worker fetches a new version 4 files at a time at `priority: "low"` instead of all ~205 at once, still all or nothing. A 4-second pause before starting was tried and left out: in headless Chrome it only moved the overlap onto the next page.
+- `js/early.js`, a plain script on every page (after `fresh.js`, before the modules): a real tap on a button before DOMContentLoaded (which waits for the module scripts) is held and the same button pressed once after, if it's still there and not disabled. Links are left alone. `tests/early.test.js`.
+- `design/sessions-icon.html` and `.png`: the All sheet's Training group and the bar (Sessions as a favourite, on Home and on Sessions), drawn in the app itself with only the Sessions icon and colour swapped: now, A cards (green), B calendar with a check (indigo), C clock with a list (cyan). ROADMAP: under Suggested.
+
+**Verified:**
+- `npm test`: 790 pass, 0 fail, 9 skipped. `npm run sw` run.
+- Timings, Home, signed out (ms from the start of the page: first paint / New ice session drawn with its handler):
+  - Headless Chrome, CPU 6x slower, 150 ms round trips, local copy (3 runs each, medians): first visit 688 / 1,774 before, 628 / 1,853 after; with the worker in charge 60 / 113 before, 80-108 / 108 after. No real change: over this local server (HTTP/1.1, 6 connections) the waterfall isn't the limit, and the worker's install never slowed a page here.
+  - Safari on the iPhone 18 Pro Max simulator, local copy with 60 ms per request and the worker as on the live site (made-up data; a timing script only in the copy): first visit 286 / 703 before, 178 / 633 after; worker in charge 27-45 / 53-71 before, 26-39 / 35-51 after; first visit after a new version 29 / 55 before, 26 / 35 after. The third visit in a row took about 1 s to get its page in both, every run (not explained).
+- An early tap, headless Chrome, 500 ms per request: "Next week" on Ice tapped at about 1.07 s, before the scripts ran: before, nothing happened; after, Next week was pressed once the page was ready.
+
+**Not verified:**
+- The 20-second white page never happened here: not in Safari on the simulator against a local copy (even with 200 ms per request and a new version installing), not in throttled Chrome against the live site (first visit 0.8 s paint, 1.4 s buttons). Its cause is not found. A guess, not checked: Safari keeps one store of kept files per site and the old worker's answers waited behind the new version's ~205 writes over the real network; the 4-at-a-time install makes that queue short if so. Check on the simulator once this is live.
+- The lost tap: New ice session is drawn with its handler already attached, so the early-tap fix covers buttons in the page's own HTML (Ice, Practice, You, Jump Lab...), not that one. What swallowed the owner's tap isn't known; not reproduced.
+- The preloads' gain over HTTP/2 (the live site) isn't measured; the local server is HTTP/1.1.
+- Not on a real iPhone, signed in, or with VoiceOver.
