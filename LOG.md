@@ -4887,3 +4887,9 @@ It found nothing that lets a skater read another skater's rows, and checked ever
 - **What could a stranger do with this?** Nothing: it reads nothing, sends nothing, and keeps one word on the phone.
 - **Checked:** `npm test` passes (621), with a new `tests/hsguide.test.js`. In the pane at phone size (the pane passes itself off as Android, so the sheet was opened with "in an iPhone's Safari" turned on), it matched the drawing. Got it closed it, it didn't come back on its own, it showed once more after a sign-in, and never after that. The test value was removed afterwards.
 - **Not checked:** on a real iPhone in Safari (the check uses the user agent and `navigator.standalone`, as push.js already does).
+
+**The separate review of items 3 and 4** (0035, the sign-in hook, the guide) found nothing blocking. What it raised:
+- 0035 drops the check on `phone_settings` whose rule mentions "look". Today that is exactly the one from 0028, not ice_view or updated_at. A migration runs once, so later rules can't be caught by it.
+- The guide's mark is set only after the code is accepted, in both places, and can't throw. The password alone opens nothing (`account.js:100`), so there's no third place.
+- The guide goes by the user agent, so Chrome or another browser on an iPhone sees it too. Add to Home Screen is there as well (from memory, not checked). iPads that call themselves a Mac don't see it.
+- **Deploy order, in detail:** on a project without 0035, a phone set to one of the four themes has its settings row refused (23514). The sync skips that row and carries on with everything else, so nothing breaks. But the row is tried again on every sync, and the Ice page's My ice or All ice, which travels in the same row, isn't sent either. Pulling is safe: an unknown theme comes down as none. So 0035 goes in first.
