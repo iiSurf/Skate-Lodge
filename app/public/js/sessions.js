@@ -20,6 +20,8 @@ import { readPrograms } from "./account/records.js";
 import { journalStore } from "./journal/store.js";
 import { feelWord } from "./journal/model.js";
 import { fillPlacesFor, placeIn } from "./place.js";
+import * as Z from "./season/model.js";
+import { readMonth, openSeason } from "./season/open.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -140,7 +142,7 @@ function drawList() {
     wide.append(b, el("span", null, `most skated · ${sum.rink.count} of ${sum.count}`));
   } else wide.append(el("b", "ss-sm", sum.count ? "No rink named" : `Nothing yet this ${state.period}`), el("span"));
   box.append(wide);
-  out.push(seg, box);
+  out.push(seg, box, seasonCard());
 
   let left = state.shown;
   for (const w of M.byWeek(log.sessions, today())) {
@@ -158,6 +160,21 @@ function drawList() {
     }));
   }
   main.replaceChildren(...out);
+}
+
+/* The season sheet (season/open.js): this season so far, and each past season with a session in it. */
+function seasonCard() {
+  const month = readMonth();
+  const seasons = Z.seasonsWithSessions(log.sessions, month, today());
+  const now = Z.seasonOf(today(), month);
+  const card = el("div", "card stack ss-season");
+  const head = el("div", "ss-season-h");
+  head.append(el("h2", null, "Your season"), el("span", null, now.span));
+  const acts = el("div", "cluster");
+  const open = (se) => btn(se.start === now.start ? "Season so far" : `${se.name} season`, se.start === now.start ? "btn" : "btn btn--plain", () => openSeason(se, today()).catch(() => {}));
+  acts.append(open(now), ...seasons.filter((se) => se.start !== now.start).slice(0, 10).map(open));
+  card.append(head, acts);
+  return card;
 }
 
 const dot = (color) => {

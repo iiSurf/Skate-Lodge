@@ -158,7 +158,9 @@ test("every key the app keeps about a skater is either cleared or kept on purpos
     "skatelodge.hsguide.v1",
     /* Whether the rink map shows as the map or the plain list, in this tab only (js/map.js): a choice of view, nothing
        about the skater. */
-    "skatelodge.mapView.v1"];
+    "skatelodge.mapView.v1",
+    /* The month a season starts (js/season/model.js): a setting like the look, kept in the account too. */
+    "skatelodge.season.v1"];
   const all = new Set();
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {

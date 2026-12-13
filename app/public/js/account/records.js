@@ -13,7 +13,7 @@
      so neither a plan made elsewhere nor a count made at the rink with no signal takes away the other (the separate
      review, 2026-12-12).
    - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
-     All ice), your skates (pairs, boots and sharpenings, 0029) and aches and rest (sore spots and planned rest days,
+     All ice, the month a season starts), your skates (pairs, boots and sharpenings, 0029) and aches and rest (sore spots and planned rest days,
      0038, health details only the skater reads), punch cards and passes, and warm-up routines and the ones finished
      (0040): one small record each, the later one wins whole, by
      the times in stamps.js.
@@ -28,6 +28,7 @@ import { mergeRuns, sameRuns, cleanRuns } from "../music/clean.js";
 import { ACHES_KEY, cleanAches } from "../practice/aches.js";
 import { PUNCH_KEY, cleanPunch } from "../practice/punch.js";
 import { WARMUP_KEY, cleanWarmup } from "../warmup/model.js";
+import { SEASON_KEY, cleanMonth } from "../season/model.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
 export const PICKS_KEY = "skatelodge.picks.v1";
@@ -167,6 +168,7 @@ export const cleanDrills = (list) => [...new Set((Array.isArray(list) ? list : [
 export const cleanSettings = (o) => ({
   look: LOOKS.includes(o?.look) ? o.look : null,
   iceView: o?.iceView === "all" || o?.iceView === "mine" ? o.iceView : null,
+  seasonMonth: cleanMonth(o?.seasonMonth),
 });
 
 /* Two copies of your skates with neither known to be the later one (a phone used before it knew the account): every
@@ -256,16 +258,19 @@ function docs(storage, today) {
       (v) => v.length > 0,
       (mine, theirs) => cleanChoiceKeys([...theirs, ...mine])),
     one("settings", "phone_settings",
-      () => cleanSettings({ look: storage.getItem(LOOK_KEY), iceView: storage.getItem(VIEW_KEY) }),
-      (v) => ({ look: v.look, ice_view: v.iceView }),
-      (r) => cleanSettings({ look: r.look, iceView: r.ice_view }),
+      () => cleanSettings({ look: storage.getItem(LOOK_KEY), iceView: storage.getItem(VIEW_KEY), seasonMonth: storage.getItem(SEASON_KEY) }),
+      /* The season's start month (0041) goes only once the skater has picked one, so the settings still sync with a
+         database that doesn't know it yet. */
+      (v) => ({ look: v.look, ice_view: v.iceView, ...(v.seasonMonth ? { season_month: v.seasonMonth } : {}) }),
+      (r) => cleanSettings({ look: r.look, iceView: r.ice_view, seasonMonth: r.season_month }),
       (v) => {
         if (v.look) put(storage, LOOK_KEY, v.look);
         if (v.iceView) put(storage, VIEW_KEY, v.iceView);
+        if (v.seasonMonth) put(storage, SEASON_KEY, String(v.seasonMonth));
       },
-      (v) => Boolean(v.look || v.iceView),
+      (v) => Boolean(v.look || v.iceView || v.seasonMonth),
       /* Settings can't be put together: the account's wins where it has one. */
-      (mine, theirs) => ({ look: theirs.look || mine.look, iceView: theirs.iceView || mine.iceView })),
+      (mine, theirs) => ({ look: theirs.look || mine.look, iceView: theirs.iceView || mine.iceView, seasonMonth: theirs.seasonMonth || mine.seasonMonth })),
     one("skates", "skates",
       () => cleanSkates(readJSON(storage, SKATES_KEY, null)),
       skatesRow,

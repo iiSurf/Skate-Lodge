@@ -125,3 +125,8 @@ main.ss { gap: 12px; padding-top: 6px; }
 .ss-len i.on { background: var(--blue); }
 .ss-len small { font-size: 0.7rem; color: var(--mute); font-weight: 700; white-space: nowrap; }
 .ss-len-n { font-size: 0.7rem; font-weight: 800; color: var(--navy-2); }
+
+/* The season sheet's way in: this season so far and the past ones. */
+.ss-season-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ss-season-h h2 { margin: 0; font-size: 1.1rem; }
+.ss-season-h span { font-size: 0.82rem; color: var(--mute); font-weight: 700; }

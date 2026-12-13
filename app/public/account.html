@@ -27,6 +27,7 @@
   <script type="module" src="/js/account.js"></script>
   <script type="module" src="/js/account/coaches.js"></script>
   <script type="module" src="/js/account/look.js"></script>
+  <script type="module" src="/js/account/season.js"></script>
   <script type="module" src="/js/account/icon.js"></script>
 </head>
 <body>
@@ -290,6 +291,19 @@
       </fieldset>
       <p class="note" id="icon-change">Already on your Home Screen? It keeps the icon it was added with. To change it, choose a new one here, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only the Home Screen copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
       <p class="note" id="icon-here" hidden>This Home Screen copy of Skate Lodge keeps the icon it was added with, and choosing one here can't change it. To change it, open Skate Lodge in Safari and choose the icon in Look there. Then press and hold this one on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only this copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
+    </section>
+    <!-- The month your season starts (the owner, 2026-12-13: "Each skater picks"), for the season sheet: on this phone,
+         and in the account when signed in (phone_settings, 0041). Shown with the Look card. -->
+    <section class="card stack" id="season-card" hidden>
+      <h2>Your season</h2>
+      <label class="field"><span>Your season starts in</span>
+        <select id="season-month">
+          <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option>
+          <option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option>
+          <option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+        </select>
+      </label>
+      <p class="note" id="season-note">When a season ends, Home or Practice shows its sheet once: your sessions, hours on the ice, rinks, first landings and best moment. Sessions has it any time. July is the default.</p>
     </section>
   </main>
 
