@@ -286,15 +286,4 @@ test("installing fetches a few files at a time at low priority, so a page open a
   assert.equal(first.calls.fetch.length, LIST.files.length, "every file still fetched");
   assert.ok(first.calls.fetch.every((c) => c.opts.priority === "low"));
   assert.equal(first.calls.skip, 1);
-
-});
-  const done = until(update, "install");
-  await new Promise((r) => setImmediate(r));
-  assert.equal(update.calls.fetch.length, 0);
-  assert.equal(pauses.length, 1);
-  assert.ok(pauses[0].ms >= 2000 && pauses[0].ms <= 10000, `${pauses[0].ms} ms`);
-  pauses[0].fn();
-  await done;
-  assert.equal(update.calls.fetch.length, LIST.files.length);
-  assert.equal(update.calls.skip, 1);
 });
