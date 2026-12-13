@@ -5111,3 +5111,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **Both projects (2026-12-12):** the owner applied 0038 to the testing and real projects. From outside, the `aches` table refuses a visitor (401/42501) while a made-up table is missing (404/PGRST205): present and closed in both.
 
 **Merged and live (2026-12-12):** the owner said "Yes, merge it". main fast-forwarded to 80e26e2 and pushed; CI passed on both runs and the live `sw.js` version matches (1bfd318c2f05). Not yet tried signed in or on a real iPhone.
+
+**The owner, on the session history:** a session keeps not only its start and end times but everything recorded in it, journal entries included; ending a session updates what depends on it, such as adding the timer's minutes to the blade time of the pair worn, with manual entry still possible. Recorded under Decided. To check before building: the clock session already carries the pair (`skates` on the session), so blade time may already count it; how journal pages link to a session today.
