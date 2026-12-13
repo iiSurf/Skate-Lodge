@@ -4908,3 +4908,7 @@ It found nothing that lets a skater read another skater's rows, and checked ever
 **0034 and 0035 in the real project** (the owner: "Done, both are in"). From outside, with the public key: `my_skate_extras` answers 401/42501, the same as `my_reports`, so it is there and refuses visitors; a made-up name answers 404/PGRST202. 0035 can't be seen by a visitor (the settings table is closed to them), so it rests on the owner's paste and on the same file working in the testing project. Not checked: readiness rows 35 and 36 in the real project.
 
 **Live** (the owner: "Yes, merge it"). main fast-forwarded to e5ebb9f and pushed; CI runs 49048101333 and 49048100296 passed. The live site's sw.js version (1e61460d1687) matches main, `/js/home/hsguide.js` answers 200, and You offers the Neon tile. Not checked on the live site: signed in, or on a real iPhone.
+
+## 2026-12-12: Ten quick rink map drafts
+
+`design/rink-map-drafts.html`: ten small drafts, made-up names, drawn fast at the end of the day's usage and not checked in a browser. **The owner:** "I like 1, 2, and 4" (a plain map with counts, rinks as lodges in a snowy village, and the region drawn inside rink boards). Next: a full drawing that mixes those three, with the check-in sheet and block and report, for the owner to approve before anything is built. Nothing is approved to build yet.
