@@ -53,20 +53,18 @@ export function preloadsOf(html, pub = PUBLIC) {
 
 const LINE = /^[ \t]*<link rel="modulepreload" href="[^"]+">\n/gm;
 
-/* The page with its modulepreload lines replaced: where the old ones were, or else after its last module script. */
+/* The page with its modulepreload lines replaced: after its last stylesheet, so the styles the first paint waits for are
+   asked for first, or else after its last module script. */
 export function withPreloads(html, pub = PUBLIC) {
   const want = preloadsOf(html, pub);
-  const first = html.search(LINE);
-  let rest = html.replace(LINE, "");
+  const rest = html.replace(LINE, "");
   const block = want.map((p) => `  <link rel="modulepreload" href="${p}">\n`).join("");
   if (!want.length) return rest;
-  let at = first >= 0 ? first : -1;
-  if (at < 0) {
-    const scripts = [...rest.matchAll(/^[ \t]*<script type="module" src="[^"]+"><\/script>\n/gm)];
-    if (!scripts.length) return rest;
-    const last = scripts.at(-1);
-    at = last.index + last[0].length;
-  }
+  const after = [...rest.matchAll(/^[ \t]*<link rel="stylesheet" href="[^"]+">\n/gm)];
+  const scripts = [...rest.matchAll(/^[ \t]*<script type="module" src="[^"]+"><\/script>\n/gm)];
+  const last = (after.length ? after : scripts).at(-1);
+  if (!last) return rest;
+  const at = last.index + last[0].length;
   return rest.slice(0, at) + block + rest.slice(at);
 }
 

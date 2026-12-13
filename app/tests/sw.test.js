@@ -32,7 +32,7 @@ function fakeCaches(origin) {
 }
 
 /* Load sw.js as the phone would, with a pretend server answering `answer(path, options)`. */
-function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = CODE, active = null, setTimeout = undefined } = {}) {
+function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = CODE } = {}) {
   const origin = `https://${host}`;
   const handlers = {};
   const calls = { fetch: [], skip: 0, claim: 0 };
@@ -42,7 +42,7 @@ function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = C
     addEventListener: (type, fn) => (handlers[type] = fn),
     skipWaiting: async () => void calls.skip++,
     clients: { claim: async () => void calls.claim++, matchAll: async () => [], openWindow: async () => {} },
-    registration: { active, showNotification: async (title, opts) => (calls.shown = { title, opts }) },
+    registration: { showNotification: async (title, opts) => (calls.shown = { title, opts }) },
   };
   const fetch = async (what, opts) => {
     const path = typeof what === "string" ? what : new URL(what.url).pathname;
@@ -51,7 +51,7 @@ function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = C
     if (res instanceof Error) throw res;
     return res;
   };
-  vm.runInNewContext(code, { self, caches: caches.api, fetch, URL, Set, Map, Promise, Error, Boolean, JSON, Array, setTimeout });
+  vm.runInNewContext(code, { self, caches: caches.api, fetch, URL, Set, Map, Promise, Error, Boolean, JSON, Array });
   return { origin, handlers, calls, caches, self };
 }
 
@@ -273,7 +273,7 @@ test("every page signs up for the worker through the frame, after the page has l
   assert.match(js, /addEventListener\("load", go, \{ once: true \}\)/);
 });
 
-test("installing fetches a few files at a time at low priority, and an update first waits, so the page being opened goes first", async () => {
+test("installing fetches a few files at a time at low priority, so a page open at the same time isn't crowded out", async () => {
   let now = 0, most = 0;
   const answer = (p) => new Promise((r) => {
     now++;
@@ -287,9 +287,7 @@ test("installing fetches a few files at a time at low priority, and an update fi
   assert.ok(first.calls.fetch.every((c) => c.opts.priority === "low"));
   assert.equal(first.calls.skip, 1);
 
-  /* An update (a version already active): nothing is fetched until the pause is over. */
-  const pauses = [];
-  const update = load({ active: {}, setTimeout: (fn, ms) => pauses.push({ fn, ms }) });
+});
   const done = until(update, "install");
   await new Promise((r) => setImmediate(r));
   assert.equal(update.calls.fetch.length, 0);

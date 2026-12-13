@@ -22,7 +22,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "720fa1cc6ae7";
+const VERSION = "10a5cd9a67a5";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -237,9 +237,8 @@ const WORDS = "A session you picked changed. Open Skate Lodge to see it.";
 
 const KEEP_FILES = true;
 
-/* How a new version is fetched: this many files at a time, after this pause (see install). */
+/* How a new version is fetched: this many files at a time (see install). */
 const AT_ONCE = 4;
-const UPDATE_PAUSE_MS = 4000;
 
 const APP = `skate-lodge-${VERSION}`;
 const LIBS = `skate-lodge-libs-${LIBS_VERSION}`;
@@ -255,11 +254,11 @@ self.addEventListener("install", (e) => {
       if (!KEEP_FILES) return self.skipWaiting();
       const cache = await caches.open(APP);
       /* Out of the way of the page being opened (the owner's iPhone simulator check, 2026-12-13: a white page for
-         seconds on the first visit after a new version). A new version is noticed while a page is loading, and that page
-         still reads its files from the kept set through this phone's one store of kept files: so an update first waits a
-         few seconds, then fetches a few files at a time at low priority, instead of all of them at once. The very first
-         install starts only after the page has loaded (frame.js), so it doesn't wait. */
-      if (self.registration && self.registration.active) await new Promise((r) => setTimeout(r, UPDATE_PAUSE_MS));
+         seconds on the first visit after a new version). A new version is noticed while a page is open, and that page
+         still reads its files from the kept set through this phone's one store of kept files: so a few files at a time,
+         at low priority, instead of all of them at once. (A pause before starting was tried and left out: in headless
+         Chrome it only moved the overlap onto the next page.) The very first install starts after the page has loaded
+         (frame.js). */
       const queue = FILES.slice();
       const one = async () => {
         for (let path = queue.shift(); path; path = queue.shift()) {
