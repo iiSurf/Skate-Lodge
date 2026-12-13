@@ -5137,3 +5137,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **CI on `punch-warmup` (2026-12-13):** the first run failed on a bracket too many in `punch_warmup.sql` (line 188); fixed. The second run passed all three jobs (sql, test, access): run 49093305675. Next: the owner applies 0040 to both projects, then the merge.
 
 **Both projects (2026-12-13):** the owner applied 0040 to the testing and real projects. From outside, `punch_cards` and `warmups` refuse a visitor (401/42501) while a made-up table is missing (404/PGRST205): present and closed in both.
+
+**Merged and live (2026-12-13):** the owner said "Yes, merge it". punch-warmup was merged into main (a merge commit, since main had moved on; tests 669 pass, 0 fail) and pushed; CI passed and the live `sw.js` version matches (4199b6d309a6). Not yet tried signed in or on a real iPhone.
