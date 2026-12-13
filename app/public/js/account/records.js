@@ -165,16 +165,18 @@ export const cleanSettings = (o) => ({
 });
 
 /* Two copies of your skates with neither known to be the later one (a phone used before it knew the account): every
-   pair, pair of boots and sharpening from both, the phone's own where both have one, so nothing is lost. */
+   pair, pair of boots, sharpening, boot work and note on fit from both, the phone's own where both have one, so nothing is lost. */
 export function mergeSkates(mine, theirs) {
   const byId = (a, b) => [...new Map([...b, ...a].map((x) => [x.id, x])).values()];
   return cleanSkates({
     schema: 1, current: mine.current || theirs.current,
     pairs: byId(mine.pairs, theirs.pairs), boots: byId(mine.boots, theirs.boots), sharpenings: byId(mine.sharpenings, theirs.sharpenings),
+    work: byId(mine.work, theirs.work), notes: byId(mine.notes, theirs.notes),
   });
 }
-export const skatesRow = (v) => ({ current_pair: v.current, pairs: v.pairs, boots: v.boots, sharpenings: v.sharpenings });
-export const skatesFromRow = (r) => cleanSkates({ schema: 1, current: r.current_pair, pairs: r.pairs, boots: r.boots, sharpenings: r.sharpenings });
+/* Boot work and notes on fit (0037) go in the same row, as two more lists the database checks. */
+export const skatesRow = (v) => ({ current_pair: v.current, pairs: v.pairs, boots: v.boots, sharpenings: v.sharpenings, boot_work: v.work, fit_notes: v.notes });
+export const skatesFromRow = (r) => cleanSkates({ schema: 1, current: r.current_pair, pairs: r.pairs, boots: r.boots, sharpenings: r.sharpenings, work: r.boot_work, notes: r.fit_notes });
 
 /* ---------- reading and writing the phone ---------- */
 
@@ -231,7 +233,7 @@ function docs(storage, today) {
       skatesRow,
       skatesFromRow,
       (v) => put(storage, SKATES_KEY, v),
-      (v) => Boolean(v.pairs.length || v.boots.length || v.sharpenings.length),
+      (v) => Boolean(v.pairs.length || v.boots.length || v.sharpenings.length || v.work.length || v.notes.length),
       mergeSkates),
   ];
 }

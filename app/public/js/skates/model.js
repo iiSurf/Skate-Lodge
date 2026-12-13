@@ -16,7 +16,16 @@ export const COLORS = ["white", "black", "tan", "navy", "lilac", "teal"];
 export const COLOR_NAMES = { white: "White", black: "Black", tan: "Tan", navy: "Navy", lilac: "Lilac", teal: "Teal" };
 /* Most skaters sharpen every 20 to 35 hours (the owner); any whole hour from 10 to 60 can be set. */
 export const LIMIT_HOURS = [20, 25, 30, 35];
-export const MAX = { pairs: 10, boots: 60, sharpenings: 300, name: 40, shop: 60, bladeMin: 100 * 60, bootMin: 5000 * 60 };
+export const MAX = {
+  pairs: 10, boots: 60, sharpenings: 300, name: 40, shop: 60, bladeMin: 100 * 60, bootMin: 5000 * 60,
+  /* Boot work and notes on fit (0037): each list has a limit a pair and in all, and a note a length. */
+  work: 60, workPerPair: 20, notes: 100, notesPerPair: 30, note: 280,
+};
+/* Boot work: what was done, and to which boot. */
+export const WORK_KINDS = ["heat", "punch"];
+export const WORK_NAMES = { heat: "Heat-moulded", punch: "Punched out" };
+export const SIDES = ["both", "left", "right"];
+export const SIDE_NAMES = { both: "Both boots", left: "Left boot", right: "Right boot" };
 /* "Getting dull" from 70% of the limit. */
 export const DULL_AT = 0.7;
 /* Remind me later asks again after 3 more hours on the ice. */
@@ -33,7 +42,16 @@ const isDay = (v) => {
 const isStamp = (v) => typeof v === "string" && v.length <= 40 && Number.isFinite(Date.parse(v)) && Date.parse(v) >= Date.UTC(2000, 0, 1) && Date.parse(v) <= Date.UTC(2100, 0, 1);
 const stamp = (v) => new Date(Date.parse(v)).toISOString();
 
-export const emptySkates = () => ({ schema: 1, current: "", pairs: [], boots: [], sharpenings: [] });
+export const emptySkates = () => ({ schema: 1, current: "", pairs: [], boots: [], sharpenings: [], work: [], notes: [] });
+
+/* Typed text cut to a number of characters as the account counts them (code points), never cutting an emoji in half.
+   Line breaks and tabs become one space; other control characters are dropped. */
+export function shortText(v, max) {
+  if (typeof v !== "string") return "";
+  const one = v.replace(/[\t\n\r\u2028\u2029]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").replace(/ {2,}/g, " ").trim();
+  return Array.from(one).slice(0, max).join("").trim();
+}
+
 
 /* A moment the count starts from: when (an ISO time) and the day it was on this phone (YYYY-MM-DD). */
 export function cut(at, day) {
@@ -72,6 +90,31 @@ function cleanSharpening(s) {
   return { id: s.id, pairId: s.pairId, at: at.at, day: at.day, min: int(s.min, 0, MAX.bladeMin, 0), shop: str(s.shop, MAX.shop), hollow: HOLLOWS.includes(s.hollow) ? s.hollow : "" };
 }
 
+/* Heat-moulded or punched out, on a pair and the boots on it then ("" for none), on a day, by someone (optional). */
+function cleanWork(w) {
+  if (!w || typeof w !== "object" || !isId(w.id) || !isId(w.pairId) || !(w.bootId === "" || isId(w.bootId))) return null;
+  if (!WORK_KINDS.includes(w.kind) || !SIDES.includes(w.side) || !isDay(w.day) || !isStamp(w.at)) return null;
+  return { id: w.id, pairId: w.pairId, bootId: w.bootId, kind: w.kind, side: w.side, day: w.day, who: shortText(w.who, MAX.shop), at: stamp(w.at) };
+}
+
+/* A note on fit: never empty, at most 280 characters; the day it was written and when it was last changed. */
+function cleanNote(n) {
+  if (!n || typeof n !== "object" || !isId(n.id) || !isId(n.pairId) || !(n.bootId === "" || isId(n.bootId))) return null;
+  const text = shortText(n.text, MAX.note);
+  if (!text || !isDay(n.day) || !isStamp(n.at)) return null;
+  return { id: n.id, pairId: n.pairId, bootId: n.bootId, day: n.day, text, at: stamp(n.at) };
+}
+
+/* Keeps at most per items of each pair, the first ones met. */
+const perPair = (list, per) => {
+  const seen = new Map();
+  return list.filter((x) => {
+    const n = (seen.get(x.pairId) || 0) + 1;
+    seen.set(x.pairId, n);
+    return n <= per;
+  });
+};
+
 /* Everything read back, from the phone or the account, goes through here first. Unknown fields are dropped. Boots and
    sharpenings of a pair that is gone are kept (they are history); each pair keeps one pair of boots on it. */
 export function cleanSkates(raw) {
@@ -97,6 +140,8 @@ export function cleanSkates(raw) {
     return b;
   });
   out.sharpenings = take(raw.sharpenings, cleanSharpening, MAX.sharpenings).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  out.work = perPair(take(raw.work, cleanWork, MAX.work), MAX.workPerPair);
+  out.notes = perPair(take(raw.notes, cleanNote, MAX.notes), MAX.notesPerPair);
   out.current = out.pairs.some((p) => p.id === raw.current) ? raw.current : out.pairs[0]?.id || "";
   return out;
 }
@@ -190,6 +235,8 @@ const day = (now) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const nowCut = (now) => ({ at: new Date(now).toISOString(), day: day(now) });
+/* Today on this phone, YYYY-MM-DD. */
+export const dayOf = (now = Date.now()) => day(now);
 const make = (s) => cleanSkates(s);
 
 /* A new pair: the blades (kind, name, minutes on them now, the limit) and the boots (name, colour, minutes in them so far).
@@ -252,3 +299,39 @@ export function alertSeen(skates, pairId, { later = false, min = 0 } = {}) {
     pairs: skates.pairs.map((p) => (p.id === pairId ? { ...p, alerted: bladeCut(skates, p).at, remindAt: later ? min + REMIND_AFTER_MIN : 0 } : p)),
   });
 }
+
+/* ---------- boot work and notes on fit (the skate bench, 0037) ---------- */
+
+/* Newest first: the later day, then the later change. */
+const newest = (a, b) => (a.day !== b.day ? (a.day < b.day ? 1 : -1) : a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
+export const workNewest = (skates, pairId = null) => skates.work.filter((w) => !pairId || w.pairId === pairId).sort(newest);
+export const notesNewest = (skates, pairId = null) => skates.notes.filter((n) => !pairId || n.pairId === pairId).sort(newest);
+
+/* Heat-moulded or punched out, on a day up to today, for the boots on that pair now. Unchanged when the pair is gone,
+   the day is odd or later than today, or the pair's or the whole list is full. */
+export function addWork(skates, pairId, { id, kind, side = "both", day, who = "" }, now = Date.now()) {
+  if (!skates.pairs.some((p) => p.id === pairId) || !isDay(day) || day > dayOf(now)) return skates;
+  if (skates.work.length >= MAX.work || skates.work.filter((w) => w.pairId === pairId).length >= MAX.workPerPair) return skates;
+  const w = { id, pairId, bootId: bootsOn(skates, pairId)?.id || "", kind, side, day, who: shortText(who, MAX.shop), at: new Date(now).toISOString() };
+  return make({ ...skates, work: [...skates.work, w] });
+}
+export const removeWork = (skates, id) => make({ ...skates, work: skates.work.filter((w) => w.id !== id) });
+
+/* A note on fit for a pair (and the boots on it now), dated today. Unchanged when empty or full. */
+export function addNote(skates, pairId, { id, text }, now = Date.now()) {
+  const t = shortText(text, MAX.note);
+  if (!t || !skates.pairs.some((p) => p.id === pairId)) return skates;
+  if (skates.notes.length >= MAX.notes || skates.notes.filter((n) => n.pairId === pairId).length >= MAX.notesPerPair) return skates;
+  return make({ ...skates, notes: [...skates.notes, { id, pairId, bootId: bootsOn(skates, pairId)?.id || "", day: dayOf(now), text: t, at: new Date(now).toISOString() }] });
+}
+/* A note changed keeps its day; emptied, it is left as it was (delete is its own button). */
+export function editNote(skates, id, text, now = Date.now()) {
+  const t = shortText(text, MAX.note);
+  if (!t) return skates;
+  return make({ ...skates, notes: skates.notes.map((n) => (n.id === id ? { ...n, text: t, at: new Date(now).toISOString() } : n)) });
+}
+export const removeNote = (skates, id) => make({ ...skates, notes: skates.notes.filter((n) => n.id !== id) });
+
+/* Whether a pair has room for one more of each. */
+export const workRoom = (skates, pairId) => skates.work.length < MAX.work && skates.work.filter((w) => w.pairId === pairId).length < MAX.workPerPair;
+export const noteRoom = (skates, pairId) => skates.notes.length < MAX.notes && skates.notes.filter((n) => n.pairId === pairId).length < MAX.notesPerPair;

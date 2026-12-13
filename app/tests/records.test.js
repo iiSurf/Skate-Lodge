@@ -440,7 +440,7 @@ test("your skates go to the account, come back on a new phone, and two phones' f
   stamp("skates", "2026-12-06T13:00:00.000Z", a);
   await sync(sb, a, { firstTime: true });
   const row = sb.tables.skates[0];
-  assert.deepEqual(Object.keys(row).filter((k) => k !== "user_id").sort(), ["boots", "current_pair", "pairs", "sharpenings", "updated_at"], "only the record, nothing about the phone");
+  assert.deepEqual(Object.keys(row).filter((k) => k !== "user_id").sort(), ["boot_work", "boots", "current_pair", "fit_notes", "pairs", "sharpenings", "updated_at"], "only the record, nothing about the phone");
   assert.equal(row.current_pair, "p1");
 
   const b = new Store();
@@ -460,5 +460,5 @@ test("your skates go to the account, come back on a new phone, and two phones' f
 
 test("skates from the account are cleaned like the phone's: odd kinds and extra fields don't come down", () => {
   const s = R.skatesFromRow({ current_pair: "x", pairs: [{ id: "p1", kind: "laser", since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" } }], boots: "junk", sharpenings: null });
-  assert.deepEqual(s, { schema: 1, current: "", pairs: [], boots: [], sharpenings: [] });
+  assert.deepEqual(s, { schema: 1, current: "", pairs: [], boots: [], sharpenings: [], work: [], notes: [] });
 });

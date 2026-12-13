@@ -198,3 +198,88 @@ test("the fill's edge on the blade pictures moves from heel to toe, for both bla
     }
   }
 });
+
+/* ---------- the skate bench: boot work and notes on fit (0037) ---------- */
+
+test("boot work: heat-moulded or punched out, which boot and who, newest first, on the boots on the pair then", () => {
+  let s = setUp();
+  const now = T("2026-12-10T12:00:00Z");
+  s = S.addWork(s, "p1", { id: "w1", kind: "heat", side: "both", day: "2026-11-02", who: "  Edge   shop " }, now);
+  s = S.addWork(s, "p1", { id: "w2", kind: "punch", side: "left", day: "2026-12-05" }, now);
+  assert.deepEqual(S.workNewest(s).map((w) => w.id), ["w2", "w1"]);
+  assert.equal(s.work[0].who, "Edge shop");
+  assert.equal(s.work[0].bootId, "b1", "kept on the boots on the pair then");
+  /* A day after today, a gone pair, or an odd kind changes nothing. */
+  assert.equal(S.addWork(s, "p1", { id: "w3", kind: "heat", day: "2026-12-11" }, now), s);
+  assert.equal(S.addWork(s, "nope", { id: "w3", kind: "heat", day: "2026-12-01" }, now), s);
+  assert.equal(S.addWork(s, "p1", { id: "w3", kind: "bake", side: "both", day: "2026-12-01" }, now).work.length, 2);
+  /* New boots: the old boots' work stays on them. */
+  s = S.newBoots(s, "p1", { id: "b2" }, T("2026-12-10T13:00:00Z"));
+  s = S.addWork(s, "p1", { id: "w4", kind: "punch", side: "right", day: "2026-12-10" }, T("2026-12-10T14:00:00Z"));
+  assert.deepEqual(s.work.map((w) => w.bootId), ["b1", "b1", "b2"]);
+  s = S.removeWork(s, "w2");
+  assert.deepEqual(S.workNewest(s).map((w) => w.id), ["w4", "w1"]);
+  /* Removing the pair keeps its work in the history. */
+  assert.equal(S.removePair(s, "p1").work.length, 2);
+});
+
+test("boot work has a limit a pair and in all", () => {
+  let s = setUp();
+  const now = T("2026-12-10T12:00:00Z");
+  for (let i = 0; i < S.MAX.workPerPair + 3; i++) s = S.addWork(s, "p1", { id: `w${i}`, kind: "heat", day: "2026-12-01" }, now);
+  assert.equal(s.work.length, S.MAX.workPerPair);
+  assert.equal(S.workRoom(s, "p1"), false);
+});
+
+test("notes on fit: added with today's day, changed keeping it, deleted, capped at 280 characters and 30 a pair", () => {
+  let s = setUp();
+  s = S.addNote(s, "p1", { id: "n1", text: "Left heel lifts a little.\nLace the top hook looser." }, T("2026-12-08T12:00:00Z"));
+  s = S.addNote(s, "p1", { id: "n2", text: "Better after the punch." }, T("2026-12-10T12:00:00Z"));
+  assert.deepEqual(S.notesNewest(s).map((n) => n.id), ["n2", "n1"]);
+  assert.equal(s.notes[0].text, "Left heel lifts a little. Lace the top hook looser.", "one line, as the account keeps it");
+  assert.equal(s.notes[0].day, "2026-12-08");
+  s = S.editNote(s, "n1", "Heel fine now.", T("2026-12-11T12:00:00Z"));
+  assert.equal(s.notes.find((n) => n.id === "n1").text, "Heel fine now.");
+  assert.equal(s.notes.find((n) => n.id === "n1").day, "2026-12-08", "a changed note keeps its day");
+  assert.equal(S.editNote(s, "n1", "   "), s, "emptied, it stays as it was");
+  assert.equal(S.addNote(s, "p1", { id: "n3", text: " \n " }), s, "an empty note isn't kept");
+  s = S.removeNote(s, "n2");
+  assert.deepEqual(s.notes.map((n) => n.id), ["n1"]);
+  /* 280 characters as the account counts them: an emoji is one, and never cut in half. */
+  const long = S.addNote(s, "p1", { id: "n4", text: "😀".repeat(300) }, T("2026-12-11T12:00:00Z")).notes.at(-1).text;
+  assert.equal(Array.from(long).length, 280);
+  assert.equal(long, "😀".repeat(280));
+  for (let i = 0; i < 40; i++) s = S.addNote(s, "p1", { id: `m${i}`, text: `note ${i}` });
+  assert.equal(s.notes.length, S.MAX.notesPerPair);
+  assert.equal(S.noteRoom(s, "p1"), false);
+});
+
+test("boot work and notes read back are cleaned: odd fields, kinds, sides, days and too much text can't get through", () => {
+  const base = setUp();
+  const at = "2026-12-10T12:00:00.000Z";
+  const raw = {
+    ...base,
+    work: [
+      { id: "w1", pairId: "p1", bootId: "b1", kind: "heat", side: "left", day: "2026-12-01", who: "Shop", at, extra: "<b>x</b>" },
+      { id: "w2", pairId: "p1", bootId: "b1", kind: "melt", side: "left", day: "2026-12-01", who: "", at },
+      { id: "w3", pairId: "p1", bootId: "b1", kind: "punch", side: "middle", day: "2026-12-01", who: "", at },
+      { id: "w4", pairId: "p1", bootId: "", kind: "punch", side: "both", day: "2026-02-30", who: "", at },
+      { id: "w5", pairId: "p1", bootId: "bad id!", kind: "punch", side: "both", day: "2026-12-01", who: "", at },
+      { id: "w6", pairId: "p1", bootId: "", kind: "punch", side: "both", day: "2026-12-01", who: "x".repeat(99), at },
+    ],
+    notes: [
+      { id: "n1", pairId: "p1", bootId: "b1", day: "2026-12-01", text: "<img src=x onerror=alert(1)>", at },
+      { id: "n2", pairId: "p1", bootId: "b1", day: "2026-12-01", text: "", at },
+      { id: "n3", pairId: "p1", bootId: "b1", day: "2026-12-01", text: "a".repeat(400), at },
+      { id: "n1", pairId: "p1", bootId: "b1", day: "2026-12-01", text: "same id twice", at },
+    ],
+  };
+  const s = S.cleanSkates(raw);
+  assert.deepEqual(s.work.map((w) => w.id), ["w1", "w6"]);
+  assert.deepEqual(Object.keys(s.work[0]).sort(), ["at", "bootId", "day", "id", "kind", "pairId", "side", "who"]);
+  assert.equal(s.work[1].who.length, S.MAX.shop);
+  assert.deepEqual(s.notes.map((n) => n.id), ["n1", "n3"]);
+  assert.equal(s.notes[0].text, "<img src=x onerror=alert(1)>", "kept as the words typed; the page only ever shows it as text");
+  assert.equal(s.notes[1].text.length, S.MAX.note);
+  assert.deepEqual(S.cleanSkates({ ...base, work: "junk", notes: null }).work, []);
+});
