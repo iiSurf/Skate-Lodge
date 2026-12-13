@@ -8,9 +8,11 @@
 # - A robot check, a refusal or a calendar that doesn't fill in stops the job; it is reported, never got around.
 # - At most two pages a run, four weeks each, with a pause between steps. Three runs a day at uneven minutes, never at
 #   midnight in Seattle (08:00 UTC): about 6:17 am, 12:43 pm and 6:29 pm.
-# - JOB_SECRET as in refresh.yml: from Doppler's gh-refresh config, in the "refresh" environment, which only main may use.
-#   Only the two steps that talk to our site hold it, in an environment variable, never in an address or the log. The
-#   browsing step holds no secret. No checkout, no code from the repo, and the workflow's own token can do nothing.
+# - Three jobs (the review, 2026-12-13): "ask" and "send" run in the "refresh" environment, which only main may use, and
+#   hold JOB_SECRET (as in refresh.yml: from Doppler's gh-refresh config) in an environment variable, never in an address
+#   or the log; neither installs anything. "browse" has no environment and no secret at all: it alone installs Playwright
+#   and opens the rink's pages, and hands its rows to "send" as a one-day artifact. The server checks those rows as
+#   untrusted. No checkout, no code from the repo, and the workflow's own token can do nothing.
 # - The site decides whether to read: with the page_reader switch off, the first step says so and nothing is opened.
 # - The log is public: only whether it ran and whether each calendar was saved, never rows, counts or messages.
 name: kraken-calendar
@@ -25,10 +27,12 @@ concurrency:
   group: kraken-calendar
   cancel-in-progress: false
 jobs:
-  read:
+  ask:
     runs-on: ubuntu-latest
     environment: refresh
-    timeout-minutes: 15
+    timeout-minutes: 2
+    outputs:
+      on: ${{ steps.ask.outputs.on }}
     steps:
       - name: Ask the site whether to read
         id: ask
@@ -43,15 +47,21 @@ jobs:
           rm -f ask.json
           echo "on=$on" >> "$GITHUB_OUTPUT"
           if [ "$on" = true ]; then echo "Reading is on."; else echo "Reading is off; nothing is opened."; fi
+  browse:
+    needs: ask
+    if: needs.ask.outputs.on == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      stopped: ${{ steps.browse.outputs.stopped }}
+    steps:
       - name: Set up the browser
-        if: steps.ask.outputs.on == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/browse" && cd "$RUNNER_TEMP/browse"
           npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.66.0
           npx --no-install playwright install --with-deps chromium
       - name: Read the calendars
         id: browse
-        if: steps.ask.outputs.on == 'true'
         run: |
           cd "$RUNNER_TEMP/browse"
           cat > browse.mjs <<'SCRIPT'
@@ -114,6 +124,16 @@ jobs:
             });
           }
 
+          /* The Sunday the first week shown began, from the page's own clock in Seattle (the week list starts on Sunday). */
+          function firstSunday(page) {
+            return page.evaluate(() => {
+              const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+              const d = new Date(parts + "T12:00:00Z");
+              d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+              return d.toISOString().slice(0, 10);
+            });
+          }
+
           async function readCalendar(browser, cal) {
             const context = await browser.newContext({
               viewport: { width: 390, height: 844 }, locale: "en-US", timezoneId: "America/Los_Angeles",
@@ -137,6 +157,8 @@ jobs:
               }
               await week.click();
               const rows = [];
+              let from = null;
+              let weeks = 0;
               for (let i = 0; i < WEEKS; i++) {
                 if (i > 0) {
                   await page.waitForTimeout(PAUSE_MS);
@@ -150,11 +172,14 @@ jobs:
                   }, before, { timeout: WAIT_MS });
                 }
                 if (!(await settled(page))) return { name: cal.name, problem: (await looksBlocked(page)) ? "blocked" : "no-calendar" };
+                if (i === 0) from = await firstSunday(page);
+                weeks = i + 1;
                 if (await looksBlocked(page)) return { name: cal.name, problem: "blocked" };
                 rows.push(...(await readRows(page)));
                 if (rows.length >= 1400) break;
               }
-              return { name: cal.name, rows: rows.slice(0, 1500) };
+              if (!from) return { name: cal.name, problem: "changed" };
+              return { name: cal.name, from, weeks, rows: rows.slice(0, 1500) };
             } catch {
               return { name: cal.name, problem: (await looksBlocked(page).catch(() => false)) ? "blocked" : "no-calendar" };
             } finally {
@@ -181,13 +206,32 @@ jobs:
           if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `stopped=${stopped}\n`);
           SCRIPT
           node browse.mjs
+      - name: Hand the rows to the send job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kraken-rows
+          path: ${{ runner.temp }}/browse/rows.json
+          if-no-files-found: error
+          retention-days: 1
+  send:
+    needs: [ask, browse]
+    if: needs.ask.outputs.on == 'true'
+    runs-on: ubuntu-latest
+    environment: refresh
+    timeout-minutes: 3
+    steps:
+      - name: Take the rows from the browse job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kraken-rows
+          path: ${{ runner.temp }}/rows
       - name: Send what was read
-        if: steps.ask.outputs.on == 'true'
         env:
           JOB_SECRET: ${{ secrets.JOB_SECRET }}
         run: |
-          cd "$RUNNER_TEMP/browse"
+          cd "$RUNNER_TEMP/rows"
           if [ ! -s rows.json ]; then echo "Nothing was read."; exit 1; fi
+          if [ "$(wc -c < rows.json)" -gt 524288 ]; then echo "The rows are too big to send."; exit 1; fi
           code=$(curl -sS -o result.json -w '%{http_code}' --max-time 60 -X POST \
             -H "Authorization: Bearer $JOB_SECRET" -H "content-type: application/json" \
             --data-binary @rows.json https://skate-lodge.vercel.app/api/kraken-calendar)
@@ -196,7 +240,7 @@ jobs:
           jq -c '{saved, read: [.results[]? | {source, ok}]}' result.json 2>/dev/null || echo "The answer wasn't readable."
           [ "$code" = "200" ]
       - name: Stop here if a page stopped the reading
-        if: steps.browse.outputs.stopped == 'true'
+        if: needs.browse.outputs.stopped == 'true'
         run: |
           echo "::error title=Kraken calendar::A calendar page showed a robot check, refused the visit, or did not fill in. The job stopped there and did not try to get past it."
           exit 1
