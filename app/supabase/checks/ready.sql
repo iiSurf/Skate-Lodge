@@ -230,6 +230,15 @@ select what, coalesce(ok, false) as ok from (values
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and conname = 'aches_size')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and contype = 'f' and confdeltype = 'c')
       and has_table_privilege('authenticated', 'public.aches', 'select, insert, update, delete')
-      and not has_table_privilege('anon', 'public.aches', 'select')$q$) = 1)
+      and not has_table_privilege('anon', 'public.aches', 'select')$q$) = 1),
+  (41, 'Session history: start and end times on your own sessions, a sore spot''s and a journal page''s session (0039)',
+    pg_temp.n($q$select count(*) from information_schema.columns
+      where table_schema = 'public' and table_name = 'practice_sessions' and column_name in ('started_at', 'ended_at')$q$) = 2
+    and pg_temp.n($q$select count(*) where public.aches_list_ok('[{"date": "2026-12-12", "spot": "knee", "side": "left", "session": "a-1"}]')
+      and not public.aches_list_ok('[{"date": "2026-12-12", "spot": "knee", "side": "left", "session": "<b>"}]')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.practice_sessions'::regclass and conname = 'practice_sessions_times')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.journal_pages'::regclass and conname = 'journal_pages_session' and contype = 'f')
+      and exists (select 1 from pg_catalog.pg_trigger where tgname = 'journal_own_session')
+      and not has_function_privilege('authenticated', 'public.journal_own_session()', 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
