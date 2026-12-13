@@ -5357,3 +5357,35 @@ What it does and doesn't allow (the agent's reading, not a decision): "link the 
 4. `kraken-calendar.yml`: `permissions: {}`, environment, which steps hold the secret, that nothing echoes it (curl `-sS`, no `set -x`), that the public log shows only ran/ok, the pinned Playwright version and `--ignore-scripts`, `--with-deps` running apt as root on the runner, and that the browsing script makes no request of its own (no `fetch`, `page.request`, cookies or links) and stops at a robot check.
 5. Migration 0042: the `via` constraint swap, the switch off, no new rights, `on conflict` updating a source back to approved if the owner had forgotten it (rerunning 0042 after `forget_source` would turn the source back on).
 6. That leaving out restricted sessions and showing "Ice dance and testing" as Other is what the owner wants (Suggested in ROADMAP).
+
+## 2026-12-13: The Kraken reading's separate review, and its fixes (branch `kraken-reader`, not pushed, not merged)
+
+The review found nothing that had to be fixed. Its five asks, done:
+1. **`kraken-calendar.yml` is three jobs.** `ask` and `send` run in the `refresh` environment with `JOB_SECRET` and install nothing; `browse` has no environment and no secret, installs Playwright and opens the pages, and hands `rows.json` to `send` as an artifact kept one day. The artifact actions are GitHub's own (`upload-artifact` v7.0.2, `download-artifact` v8.0.2), pinned to their commits; `permissions: {}` stays, since an artifact of the same run moves with the run's own token. The script now also says which Sunday its first week began and how many weeks it stepped through. `send` refuses a file over 512 KB before posting.
+2. **0042** inserts the Kraken sources with `on conflict (id) do nothing`, so running it again never re-approves a source that `forget_source` turned off. It also adds `covered_from` and `covered_to` to `source_checks` (for 4).
+3. **`ready.sql` row 44** also checks that signed-in skaters can't read or write `kill_switches` or read a source's address, and that the job can't turn its own switch on.
+4. **No fifth-week gap and no double sessions.** A browser save records the days it showed (today to the end of its last week, cut to the five weeks kept) and at once removes the matching page source's sessions on those days. The page sources then fill only the days after (or all days, if no calendar was ever saved); a failed browser run leaves the last good coverage in place, as it leaves the last good sessions. Rows outside the weeks the browser says it showed are refused. With today's pages: the browser covered December 13 to January 9, so the weekly pattern keeps 22 sessions (January 10 to 15) of its 47 and steps aside for 25, and the special skates step aside for all 4 (the calendar shows them).
+5. **Looser refusals.** A title must already match one of our names, so the extra list now only catches cancelled, closed, private, rental, hockey, goalie, birthday, members-only, one-sex-only and "N and under" sessions. "18 and over", "21+" and "adult" pass. Classes, camps, clinics, tot play and parties no longer need refusing by word (no name matches them); "party" stays out only of the special-skate headings. Skate & Watch parties are public skates with a game on the big screen (the rink's Skate & Watch Parties page, read once 2026-12-13), now kept as "Skate and watch party".
+
+**Run again against the real pages (2026-12-13, once each, nothing kept):** the plain readers gave 47 weekly freestyle sessions and 4 special skates; the browser read four weeks of each calendar with no robot check.
+
+What the calendars showed and what was left out, by our kind (dates and times in titles shown as `<date>`):
+
+| Calendar | Kept as | Count | Left out (count) |
+|---|---|---|---|
+| Public | Public skate | 63 | Drop-In Skater (8), Novice Drop-In Skater (7): hockey drop-ins |
+| Public | Skate and watch party | 3 | Drop-in Goalie (8), Novice Drop-In Goalie (7), Goalie Development Series and Goalie Dev (5): hockey |
+| Public | Sensory-friendly skate | 3 | Tot Play Hour (8): toddlers and parents |
+| Public | Stick and puck | 8 | LTP Family Stick & Puck (14 and under) (6), Stick & Puck (Female only) (3): only some skaters may join |
+| Public | | | FIT Skate (2): not known what it is or who may join; left out until the owner says |
+| Freestyle | Aspire freestyle | 162 | Youth and Adult Off-Ice classes: Ballet, Technique (7): off the ice |
+| Freestyle | Open freestyle | 58 | |
+| Freestyle | Competitive freestyle | 33 | |
+| Freestyle | Ice dance and testing (Other) | 20 | |
+| Freestyle | Collegiate/adult freestyle | 2 | |
+
+In all: public 77 kept of 131 (54 left out), freestyle 266 of 282 (7 left out). What now passes that didn't: the 3 skate-and-watch parties. Nothing a skater can join was refused by the age words.
+
+**Verified:** `npm test`: 768 tests, 759 pass, 0 fail, 9 skipped. The workflow parses as YAML (checked with the `yaml` package in the scratchpad) with jobs ask, browse, send. The migrations, `job.sql`, `page_reader.sql` and `ready.sql` ran in PGlite, row 44 true.
+
+**Not verified:** the workflow on GitHub (after the merge only), including that the artifact moves with `permissions: {}` (from memory: an artifact of the same run needs no token permission). The artifact holds the calendar's rows for a day; in a public repository anyone signed in to GitHub could download it in that day (the rink's public schedule, no people). FIT Skate is a guess left out.
