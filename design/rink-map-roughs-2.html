@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rink map: six new roughs</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9edf2; color: #1a2b4a; font: 16px/1.4 "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif; }
+  .intro { max-width: 1200px; margin: 0 auto; padding: 26px 22px 6px; }
+  .intro h1 { margin: 0 0 6px; font-size: 26px; }
+  .intro p { margin: 0; color: #3b4d66; font-size: 15px; max-width: 96ch; }
+  .row { max-width: 1200px; margin: 0 auto; padding: 18px 22px 8px; display: grid; grid-template-columns: repeat(3, 360px); gap: 30px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 10px; font-size: 14px; color: #3b4d66; }
+  figcaption b { color: #1a2b4a; }
+
+  .phone { --navy: #1a2b4a; --mute: #5a6b84; --soft: #e6edf4; --chip: #eef3f8; --blue: #2457ad; --blueSoft: #e3ecfa; --red: #c8322a; --redSoft: #fbe6e3;
+           width: 360px; height: 760px; border-radius: 44px; border: 10px solid #151b26; overflow: hidden; position: relative;
+           display: flex; flex-direction: column; background: #fff; color: var(--navy); box-shadow: 0 18px 40px rgba(20,36,61,.18); }
+  .status { height: 34px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 800; position: relative; z-index: 2; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 6px 20px 14px; flex: none; position: relative; z-index: 2; }
+  .top h3 { margin: 0; font-size: 28px; letter-spacing: -.02em; flex: 1; line-height: 1.1; }
+  .top h3 small { display: block; font-size: 13.5px; color: var(--mute); font-weight: 700; letter-spacing: 0; margin-bottom: 2px; }
+  .end { padding: 8px 14px; border-radius: 99px; background: var(--redSoft); color: var(--red); font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .body { flex: 1; position: relative; padding: 0 16px; }
+  .body svg.full { display: block; width: 100%; height: auto; }
+  .bar { margin: auto 12px 12px; background: #fff; border-radius: 28px; padding: 8px 6px; display: flex; box-shadow: 0 6px 20px rgba(26,43,74,.10); border: 1px solid var(--soft); flex: none; position: relative; z-index: 2; }
+  .bar a { flex: 1; display: grid; justify-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #7b8aa1; }
+  .bar a i { width: 22px; height: 22px; border-radius: 7px; border: 2.5px solid currentColor; display: block; }
+  .bar a.on { color: var(--navy); } .bar a.on i { background: #e3ecfa; }
+  .n { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 9px; border-radius: 99px; background: var(--blueSoft); color: var(--blue); font-weight: 800; font-size: 15px; }
+  .n.z { background: var(--chip); color: #9aa8b8; }
+  .muted { color: var(--mute); font-size: 13.5px; font-weight: 700; }
+
+  /* C: timeline */
+  .tl { position: relative; padding: 6px 4px 0 36px; display: grid; gap: 22px; }
+  .tl::before { content: ""; position: absolute; left: 15px; top: 20px; bottom: 20px; width: 3px; border-radius: 3px; background: var(--soft); }
+  .tl > div { position: relative; display: flex; align-items: center; gap: 12px; }
+  .tl > div::before { content: ""; position: absolute; left: -27px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid #c9d4e0; }
+  .tl > div.me::before { display: none; }
+  .tl .g { flex: 1; } .tl b { display: block; font-size: 18px; }
+  .tl .meav { position: absolute; left: -36px; }
+
+  /* E: frosted cards over a blurred map */
+  .blur { position: absolute; inset: 0; z-index: 0; filter: blur(18px); opacity: .9; }
+  .blur i { position: absolute; border-radius: 50%; }
+  .stack { position: relative; z-index: 1; display: grid; gap: 10px; padding-top: 8px; }
+  .glass { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); border-radius: 20px; padding: 14px 16px;
+           box-shadow: 0 6px 18px rgba(26,43,74,.08); backdrop-filter: blur(8px); }
+  .glass .g { flex: 1; } .glass b { display: block; font-size: 17px; }
+  .glass.mine { background: rgba(255,255,255,.92); border: 2px solid var(--blue); }
+
+  /* F: one big card and chips */
+  .hero { border-radius: 26px; background: var(--blueSoft); padding: 20px; display: grid; gap: 14px; margin-top: 4px; }
+  .hero .k { display: flex; align-items: center; gap: 12px; }
+  .hero b.name { font-size: 26px; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .big { font-size: 64px; font-weight: 800; line-height: 1; color: var(--blue); letter-spacing: -.03em; }
+  .hero .big small { font-size: 17px; color: var(--navy); letter-spacing: 0; margin-left: 6px; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 22px 2px 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { display: inline-flex; align-items: center; gap: 8px; padding: 9px 9px 9px 14px; border-radius: 99px; border: 2px solid var(--soft); font-weight: 800; font-size: 15px; }
+  .chips .n { min-width: 26px; height: 26px; font-size: 13.5px; padding: 0 7px; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>The rink map: six new roughs</h1>
+  <p>Each is the map while you're sharing. Counts show only while you share, your own avatar only at your rink, and End now is always on top. Every rink, name and number is made up. Nothing moves.</p>
+</div>
+
+<div class="row">
+  <figure><div class="phone" data-r="ovals"></div><figcaption><b>A. Little rinks on a soft map.</b> Each rink is a tiny rink seen from above, with its name and count.</figcaption></figure>
+  <figure><div class="phone" data-r="radar"></div><figcaption><b>B. Rings around you.</b> You in the middle; nearer rinks on the inner ring.</figcaption></figure>
+  <figure><div class="phone" data-r="line"></div><figcaption><b>C. A line by distance.</b> Your rink on top, then the others, nearest first.</figcaption></figure>
+</div>
+<div class="row">
+  <figure><div class="phone" data-r="pins"></div><figcaption><b>D. Pins with numbers.</b> A plain map pin per rink holding its count; yours holds your avatar.</figcaption></figure>
+  <figure><div class="phone" data-r="glass"></div><figcaption><b>E. Frosted cards.</b> A soft blurred map behind, a calm stack of rink cards in front.</figcaption></figure>
+  <figure><div class="phone" data-r="hero"></div><figcaption><b>F. Your rink, big.</b> One large card for where you are; other rinks as small chips.</figcaption></figure>
+</div>
+
+<script>
+function av(s) {
+  return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" style="display:block;flex:none"><circle cx="20" cy="20" r="20" fill="#ffd98a"/>
+    <circle cx="20" cy="16" r="7" fill="#7a5600"/><path d="M7.5 33.5 C9 25 31 25 32.5 33.5 A20 20 0 0 1 7.5 33.5Z" fill="#7a5600"/></svg>`;
+}
+const avIn = (x, y, s) => `<g transform="translate(${x} ${y})">${av(s)}</g>`;
+const HEAD = `<div class="status"><span>6:12</span><span>●●● ▮</span></div>
+  <div class="top"><h3><small>Sharing · until 8:45 pm</small>Rink map</h3><span class="end">End now</span></div>`;
+const BAR = `<nav class="bar"><a><i></i>Home</a><a><i></i>Ice</a><a><i></i>Practice</a><a><i></i>Jump Lab</a><a class="on"><i></i>All</a></nav>`;
+const pillSvg = (x, y, n) => `<g transform="translate(${x} ${y})"><rect x="0" y="-13" width="28" height="26" rx="13" fill="${n ? '#e3ecfa' : '#eef3f8'}"/>
+  <text x="14" y="5" text-anchor="middle" font-size="14" font-weight="800" fill="${n ? '#2457ad' : '#9aa8b8'}">${n}</text></g>`;
+const txt = (x, y, t, a, size) => `<text x="${x}" y="${y}" text-anchor="${a || 'start'}" font-size="${size || 13.5}" font-weight="800" fill="#1a2b4a">${t}</text>`;
+
+/* A tiny rink seen from above: a rounded oval with a faint red centre line. */
+const oval = (x, y, mine) => `<g transform="translate(${x} ${y})"><rect x="-30" y="-17" width="60" height="34" rx="17" fill="#fff" stroke="${mine ? '#2457ad' : '#b9c8d8'}" stroke-width="${mine ? 3 : 2}"/>
+  <line x1="0" y1="-15" x2="0" y2="15" stroke="#c8322a" stroke-width="1.6" opacity=".55"/></g>`;
+/* A plain map pin. */
+const pin = (x, y, inner, mine) => `<g transform="translate(${x} ${y})"><path d="M0 0 C-6 -10 -20 -18 -20 -32 A20 20 0 1 1 20 -32 C20 -18 6 -10 0 0Z" fill="${mine ? '#2457ad' : '#fff'}" stroke="#2457ad" stroke-width="2.5"/>${inner}</g>`;
+
+const R = {
+  ovals: () => HEAD + `<div class="body"><svg class="full" viewBox="0 0 328 470">
+      <rect width="328" height="470" rx="26" fill="#f2f6fa"/>
+      <path d="M150 0 C140 80 190 140 170 230 C150 320 200 390 186 470 H236 C246 390 204 320 220 230 C238 140 196 80 206 0Z" fill="#e2edf8"/>
+      ${oval(84, 100)}${txt(84, 142, "Cedar Hollow", "middle")}${pillSvg(70, 166, 3)}
+      ${oval(262, 150)}${txt(262, 192, "Ridgeback", "middle")}${pillSvg(248, 216, 1)}
+      ${oval(84, 300)}${txt(84, 342, "Fern Lake", "middle")}${pillSvg(70, 366, 0)}
+      ${oval(262, 330, true)}${avIn(204, 316, 28)}${txt(262, 372, "Harbor Point", "middle")}${pillSvg(248, 396, 5)}
+    </svg></div>` + BAR,
+
+  radar: () => HEAD + `<div class="body"><svg class="full" viewBox="0 0 328 470">
+      <circle cx="164" cy="230" r="150" fill="none" stroke="#e6edf4" stroke-width="2"/>
+      <circle cx="164" cy="230" r="85" fill="none" stroke="#e6edf4" stroke-width="2"/>
+      <circle cx="164" cy="230" r="34" fill="#e3ecfa"/>
+      ${avIn(146, 212, 36)}${txt(164, 296, "Harbor Point · you", "middle")}${pillSvg(150, 316, 5)}
+      <circle cx="104" cy="170" r="7" fill="#2457ad"/>${txt(100, 146, "Cedar Hollow", "middle")}${pillSvg(116, 170, 3)}
+      <circle cx="258" cy="350" r="7" fill="#2457ad"/>${txt(258, 380, "Ridgeback", "middle")}${pillSvg(270, 350, 1)}
+      <circle cx="40" cy="318" r="7" fill="#b9c8d8"/>${txt(40, 346, "Fern Lake", "start")}${pillSvg(52, 318, 0)}
+      <text x="253" y="226" text-anchor="start" font-size="12" font-weight="700" fill="#8a98ad">5 km</text>
+      <text x="164" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#8a98ad">15 km</text>
+    </svg></div>` + BAR,
+
+  line: () => HEAD + `<div class="body"><div class="tl">
+      <div class="me"><span class="meav">${av(32)}</span><div class="g"><b>Harbor Point</b><span class="muted">You're here</span></div><span class="n">5</span></div>
+      <div><div class="g"><b>Cedar Hollow</b><span class="muted">4 km</span></div><span class="n">3</span></div>
+      <div><div class="g"><b>Ridgeback</b><span class="muted">9 km</span></div><span class="n">1</span></div>
+      <div><div class="g"><b>Tidewater</b><span class="muted">14 km</span></div><span class="n">2</span></div>
+      <div><div class="g"><b>Fern Lake</b><span class="muted">21 km</span></div><span class="n z">0</span></div>
+    </div></div>` + BAR,
+
+  pins: () => HEAD + `<div class="body"><svg class="full" viewBox="0 0 328 470">
+      <rect width="328" height="470" rx="26" fill="#f2f6fa"/>
+      <path d="M0 250 C80 230 120 270 200 250 C260 236 300 250 328 240 V300 C300 310 260 296 200 310 C120 330 80 290 0 310Z" fill="#e2edf8"/>
+      ${pin(84, 150, `<text y="-26" text-anchor="middle" font-size="17" font-weight="800" fill="#2457ad">3</text>`)}${txt(84, 170, "Cedar Hollow", "middle")}
+      ${pin(250, 120, `<text y="-26" text-anchor="middle" font-size="17" font-weight="800" fill="#2457ad">1</text>`)}${txt(250, 140, "Ridgeback", "middle")}
+      ${pin(90, 410, `<text y="-26" text-anchor="middle" font-size="17" font-weight="800" fill="#9aa8b8">0</text>`)}${txt(90, 430, "Fern Lake", "middle")}
+      ${pin(236, 390, `<g transform="translate(-15 -47)">${av(30)}</g>`, true)}${txt(236, 410, "Harbor Point · 5", "middle")}
+    </svg></div>` + BAR,
+
+  glass: () => HEAD + `<div class="body">
+      <div class="blur"><i style="left:-40px;top:20px;width:220px;height:220px;background:#cfe0f5"></i><i style="right:-50px;top:200px;width:240px;height:240px;background:#dbe8f7"></i>
+        <i style="left:40px;bottom:40px;width:200px;height:160px;background:#e8eef6"></i></div>
+      <div class="stack">
+        <div class="glass mine">${av(34)}<div class="g"><b>Harbor Point</b><span class="muted">You're here</span></div><span class="n">5</span></div>
+        <div class="glass"><div class="g"><b>Cedar Hollow</b><span class="muted">4 km</span></div><span class="n">3</span></div>
+        <div class="glass"><div class="g"><b>Tidewater</b><span class="muted">14 km</span></div><span class="n">2</span></div>
+        <div class="glass"><div class="g"><b>Ridgeback</b><span class="muted">9 km</span></div><span class="n">1</span></div>
+      </div></div>` + BAR,
+
+  hero: () => HEAD + `<div class="body">
+      <div class="hero"><div class="k">${av(44)}<div><span class="muted">You're here</span><br><b class="name">Harbor Point</b></div></div>
+        <div class="big">5<small>sharing here</small></div></div>
+      <div class="label">Other rinks</div>
+      <div class="chips"><span>Cedar Hollow <i class="n">3</i></span><span>Tidewater <i class="n">2</i></span><span>Ridgeback <i class="n">1</i></span><span>Fern Lake <i class="n z">0</i></span></div>
+    </div>` + BAR,
+};
+document.querySelectorAll("[data-r]").forEach(el => { el.innerHTML = R[el.dataset.r](); });
+</script>
+</body>
+</html>
