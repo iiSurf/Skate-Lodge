@@ -288,6 +288,10 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('anon', 'public.spike_counts(timestamptz)', 'execute')
       and not has_function_privilege('authenticated', 'public.spike_counts(timestamptz)', 'execute')
       and not has_function_privilege('anon', 'public.owner_phones()', 'execute')
-      and not has_function_privilege('authenticated', 'public.owner_phones()', 'execute')$q$) = 1)
+      and not has_function_privilege('authenticated', 'public.owner_phones()', 'execute')$q$) = 1
+    -- Each runs with the owner's rights and an empty search_path.
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
+      where p.oid in ('public.tidy_logs()'::regprocedure, 'public.spike_counts(timestamptz)'::regprocedure, 'public.owner_phones()'::regprocedure)
+        and p.prosecdef and p.proconfig @> array['search_path=""']$q$) = 3)
 ) as t(n, what, ok)
 order by n;

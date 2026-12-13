@@ -34,13 +34,16 @@ begin
   delete from public.push_sends s where s.day < today - 1;
   get diagnostics n = row_count; out := out || jsonb_build_object('push_sends', n);
   -- The map's counts: "today's count" (the privacy page). A row from an earlier day would tell the last day a skater used it.
-  delete from public.rink_map_limits l where l.day < today;
+  -- Not while its 10-minute window of map looks is still running (a look just after midnight keeps its limit).
+  delete from public.rink_map_limits l where l.day < today and l.window_start < now() - interval '10 minutes';
   get diagnostics n = row_count; out := out || jsonb_build_object('rink_map_limits', n);
   -- Friend codes work for 10 minutes.
   delete from public.friend_codes c where c.expires_at < now();
   get diagnostics n = row_count; out := out || jsonb_build_object('friend_codes', n);
   -- Check-ins after about 4 hours, and ended "I am here": the scheduler clears these too (0005, 0036); this is a second net.
-  delete from public.checkins c where c.at < now() - interval '4 hours';
+  -- Rows a check-in is busy with are skipped, as forget_old_checkins does (0005), so the clean-up never waits on one.
+  delete from public.checkins c
+    where c.ctid in (select o.ctid from public.checkins o where o.at < now() - interval '4 hours' for update skip locked);
   get diagnostics n = row_count; out := out || jsonb_build_object('checkins', n);
   delete from public.rink_presence p where p.until <= now();
   get diagnostics n = row_count; out := out || jsonb_build_object('rink_presence', n);

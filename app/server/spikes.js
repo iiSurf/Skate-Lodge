@@ -55,7 +55,7 @@ async function claimKind(store, kind, now) {
 
 /* Counts, then for each kind over its threshold and not sent in the cooldown, one alert to each of the owner's phones.
    Returns how many kinds were alerted (never the counts). send is sendPush (server/webpush.js), passed in for the tests. */
-export async function runSpikes({ store, keys, send, now = () => new Date() }) {
+export async function runSpikes({ store, keys, send, now = () => new Date(), deadline = Infinity, clock = Date.now }) {
   if (!(await store.switchOn(SWITCH)) || !(await store.switchOn("push"))) return { alerts: 0, off: true };
   if (!keys) return { alerts: 0, off: true };
   const phones = (await store.ownerPhones()) || [];
@@ -63,11 +63,14 @@ export async function runSpikes({ store, keys, send, now = () => new Date() }) {
   const counts = await store.spikeCounts(new Date(now() - WINDOW_MS).toISOString());
   let alerts = 0;
   for (const { kind, n } of overThreshold(counts)) {
+    /* Past the time budget (server/housekeeping.js): no new claim, so the kind is sent on the next run instead. */
+    if (clock() >= deadline) break;
     if (!(await claimKind(store, kind, now))) continue;
     alerts++;
-    for (const phone of phones) {
-      const r = await send(phone, keys, { message: spikeMessage(kind, n) });
-      if (r === "gone") await store.forgetDeadPhone(phone.endpoint).catch(() => {});
+    /* All the owner's phones at once, so one slow push service can't hold up the others. */
+    const results = await Promise.allSettled(phones.map((phone) => send(phone, keys, { message: spikeMessage(kind, n) })));
+    for (const [i, r] of results.entries()) {
+      if (r.status === "fulfilled" && r.value === "gone") await store.forgetDeadPhone(phones[i].endpoint).catch(() => {});
     }
   }
   return { alerts };

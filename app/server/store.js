@@ -120,6 +120,8 @@ export function fileStore(fileUrl) {
 
 /* ---------- Supabase ---------- */
 
+export const DB_TIMEOUT_MS = 8000;
+
 export function supabaseStore(env) {
   const base = env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
   const call = async (path, { key, method = "GET", body, prefer } = {}) => {
@@ -128,6 +130,8 @@ export function supabaseStore(env) {
       method,
       headers: { apikey: key, "content-type": "application/json", ...(prefer ? { prefer } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
+      /* A slow database can't hold the job past its time (the gate's review, 2026-12-13). */
+      signal: AbortSignal.timeout(DB_TIMEOUT_MS),
     });
     /* Never echo the response body: it can carry database details. */
     if (!res.ok) throw new Error(`The database answered ${res.status} for ${method} ${path.split("?")[0]}.`);

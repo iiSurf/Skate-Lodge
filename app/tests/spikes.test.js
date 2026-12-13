@@ -191,3 +191,64 @@ test("0043: the functions are the job's only, the switch is on, ready.sql and CI
     assert.ok(new RegExp(`\\b${kind}: "`).test(sw), `sw.js has words for ${kind}`);
   }
 });
+
+/* The review of `gate` (2026-12-13): time limits, so /api/refresh never passes its maxDuration because of these. */
+test("every database call carries a time limit", async () => {
+  const { supabaseStore, DB_TIMEOUT_MS } = await import("../server/store.js");
+  assert.ok(DB_TIMEOUT_MS > 0 && DB_TIMEOUT_MS <= 10000);
+  const real = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url, opts) => (seen.push(opts.signal), { ok: true, text: async () => "{}" });
+  try {
+    const store = supabaseStore({ SUPABASE_URL: "https://made-up.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_x", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x" });
+    await store.tidyLogs();
+    await store.spikeCounts(new Date().toISOString());
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(seen.length, 2);
+  for (const s of seen) assert.ok(s instanceof AbortSignal);
+});
+
+test("the owner's phones are sent to at once, and a failing one doesn't stop the others", async () => {
+  const phones = [PHONE, { ...PHONE, endpoint: PHONE.endpoint + "b" }, { ...PHONE, endpoint: PHONE.endpoint + "c" }];
+  const store = fakeStore({ counts: { under13: 1 }, phones });
+  let running = 0, most = 0;
+  const send = async (phone) => {
+    running++;
+    most = Math.max(most, running);
+    await new Promise((r) => setTimeout(r, 10));
+    running--;
+    if (phone === phones[1]) throw new Error("push service down");
+    return phone === phones[2] ? "gone" : "sent";
+  };
+  assert.deepEqual(await runSpikes({ store, keys: KEYS, send }), { alerts: 1 });
+  assert.equal(most, 3, "all three at once");
+  assert.deepEqual(store.forgotten, [phones[2].endpoint]);
+});
+
+test("housekeeping keeps to its time budget when the database or a push service hangs", async () => {
+  const k = newVapidKeys();
+  const env = { VAPID_PUBLIC_KEY: k.publicKey, VAPID_PRIVATE_KEY: k.privateKey };
+  const hang = () => new Promise(() => {});
+  const store = fakeStore({ counts: { under13: 1 }, tidy: hang });
+  const t0 = Date.now();
+  const got = await runHousekeeping({ store, env, send: hang, budgetMs: 80 });
+  assert.ok(Date.now() - t0 < 1000, "returned within the budget");
+  assert.deepEqual(got, { ran: true, tidied: false, alerts: 0 });
+});
+
+test("past the budget no new kind is claimed, so it is sent next run", async () => {
+  const store = fakeStore({ counts: { under13: 1, signups: 50 } });
+  const { sent, send } = sender();
+  assert.deepEqual(await runSpikes({ store, keys: KEYS, send, deadline: 0, clock: () => 1 }), { alerts: 0 });
+  assert.equal(store.runs.size, 0);
+  assert.equal(sent.length, 0);
+});
+
+test("0043 skips check-ins a check-in is busy with, and keeps a running map-look window", () => {
+  const sql = read("supabase/migrations/0043_tidy.sql");
+  assert.match(sql, /select o\.ctid from public\.checkins o where o\.at < now\(\) - interval '4 hours' for update skip locked/);
+  assert.match(sql, /l\.day < today and l\.window_start < now\(\) - interval '10 minutes'/);
+  assert.match(read("supabase/checks/ready.sql"), /p\.prosecdef and p\.proconfig @> array\['search_path=""'\]/);
+});

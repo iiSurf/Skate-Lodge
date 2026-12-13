@@ -16,8 +16,8 @@ insert into public.safety_tries (user_id, day, kind, n) values
   ('00000000-0000-0000-0000-0000000043b1', public.la_today(), 'ask', 2);
 insert into public.push_sends (user_id, day, n) values
   ('00000000-0000-0000-0000-0000000043b1', public.la_today() - 5, 1), ('00000000-0000-0000-0000-0000000043b1', public.la_today(), 1);
-insert into public.rink_map_limits (user_id, day, starts) values
-  ('00000000-0000-0000-0000-0000000043a1', public.la_today() - 1, 2), ('00000000-0000-0000-0000-0000000043b1', public.la_today(), 2);
+insert into public.rink_map_limits (user_id, day, starts, window_start) values
+  ('00000000-0000-0000-0000-0000000043a1', public.la_today() - 1, 2, now() - interval '1 hour'), ('00000000-0000-0000-0000-0000000043b1', public.la_today(), 2, now());
 insert into public.friend_codes (code, user_id, expires_at) values
   ('TKDYAAAAAA', '00000000-0000-0000-0000-0000000043a1', now() - interval '1 minute'),
   ('TKDYBBBBBB', '00000000-0000-0000-0000-0000000043b1', now() + interval '5 minutes');
@@ -30,6 +30,19 @@ insert into public.invites (code, email, expires_at, used_at) values
 insert into public.job_runs (name, last_started) values ('spike:tidy-old', now() - interval '31 days'), ('spike:tidy-new', now())
   on conflict (name) do update set last_started = excluded.last_started;
 insert into public.owner_actions (at, action, username) values (now() - interval '3 years', 'paused', 'tidy_old'), (now(), 'paused', 'tidy_new');
+-- A club with an old used invite, an old open one, and a fresh one.
+insert into public.clubs (name, status, asked_by) values ('Tidy Test Club', 'approved', '00000000-0000-0000-0000-0000000043a1');
+insert into public.club_invites (code, club_id, role, made_by, made_at, expires_at, used_at) values
+  ('TKDYCLUB22', (select id from public.clubs where name = 'Tidy Test Club'), 'skater', '00000000-0000-0000-0000-0000000043a1', now() - interval '60 days', now() - interval '53 days', now() - interval '40 days'),
+  ('TKDYCLUB33', (select id from public.clubs where name = 'Tidy Test Club'), 'skater', '00000000-0000-0000-0000-0000000043a1', now() - interval '45 days', now() - interval '38 days', null),
+  ('TKDYCLUB44', (select id from public.clubs where name = 'Tidy Test Club'), 'skater', '00000000-0000-0000-0000-0000000043a1', now(), now() + interval '7 days', null);
+-- "I am here": one ended, one still on.
+insert into public.rink_presence (user_id, rink_id, audience, until) values
+  ('00000000-0000-0000-0000-0000000043a1', 'kent', 'friends', now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000043b1', 'kent', 'friends', now() + interval '1 hour');
+-- An open report, old: the owner hasn't read it yet, so it stays.
+insert into public.account_reports (reporter, reported, reason, at) values
+  ('00000000-0000-0000-0000-0000000043a1', '00000000-0000-0000-0000-0000000043b1', 'other', now() - interval '90 days');
 -- A record kept with an account: must stay whatever its age.
 insert into public.blocks (user_id, blocked, at) values ('00000000-0000-0000-0000-0000000043b1', '00000000-0000-0000-0000-0000000043a1', now() - interval '90 days');
 -- Phones: the owner's and another skater's.
@@ -101,6 +114,11 @@ begin
   if not exists (select 1 from public.invites where code = 'TIDYNEWOPEN1') then raise exception 'TEST FAILED: an open invite went'; end if;
   if exists (select 1 from public.job_runs where name = 'spike:tidy-old') or not exists (select 1 from public.job_runs where name = 'spike:tidy-new') then raise exception 'TEST FAILED: spike claims'; end if;
   if exists (select 1 from public.owner_actions where username = 'tidy_old') or not exists (select 1 from public.owner_actions where username = 'tidy_new') then raise exception 'TEST FAILED: the owner''s record'; end if;
+  if exists (select 1 from public.club_invites where code in ('TKDYCLUB22', 'TKDYCLUB33')) then raise exception 'TEST FAILED: old club invites stayed'; end if;
+  if not exists (select 1 from public.club_invites where code = 'TKDYCLUB44') then raise exception 'TEST FAILED: an open club invite went'; end if;
+  if exists (select 1 from public.rink_presence where user_id = '00000000-0000-0000-0000-0000000043a1') then raise exception 'TEST FAILED: an ended "I am here" stayed'; end if;
+  if not exists (select 1 from public.rink_presence where user_id = '00000000-0000-0000-0000-0000000043b1') then raise exception 'TEST FAILED: a running "I am here" went'; end if;
+  if not exists (select 1 from public.account_reports where reporter = '00000000-0000-0000-0000-0000000043a1') then raise exception 'TEST FAILED: an open report was cleared'; end if;
   if not exists (select 1 from public.blocks where user_id = '00000000-0000-0000-0000-0000000043b1') then raise exception 'TEST FAILED: a block (kept with an account) was cleared'; end if;
   if (o ->> 'invites')::int < 2 then raise exception 'TEST FAILED: tidy_logs didn''t report its counts: %', o; end if;
 end;
@@ -110,4 +128,5 @@ $$;
 delete from public.job_runs where name like 'spike:tidy-%';
 delete from public.owner_actions where username = 'tidy_new';
 delete from public.invites where code like 'TIDY%';
+delete from public.clubs where name = 'Tidy Test Club';
 delete from auth.users where id in ('00000000-0000-0000-0000-0000000043a1', '00000000-0000-0000-0000-0000000043b1');

@@ -13,6 +13,16 @@ import { vapidKeys, sendPush } from "./webpush.js";
 
 export const JOB = "housekeeping";
 export const MIN_GAP_MS = 60 * 60 * 1000;
+/* The most time the clean-up and the alerts together may take, so /api/refresh (maxDuration 60 s, vercel.json) never runs
+   past its limit because of them (the gate's review, 2026-12-13). */
+export const BUDGET_MS = 15 * 1000;
+
+/* The promise's answer, or a "took too long" error once the time left runs out. */
+function within(promise, ms) {
+  let timer;
+  const late = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error("took too long")), Math.max(0, ms))));
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
 
 async function claim(store, now) {
   if (store.claimRun) {
@@ -25,11 +35,12 @@ async function claim(store, now) {
   return true;
 }
 
-export async function runHousekeeping({ store, env = process.env, send = sendPush, now = () => new Date() }) {
-  if (!(await claim(store, now))) return { ran: false };
+export async function runHousekeeping({ store, env = process.env, send = sendPush, now = () => new Date(), budgetMs = BUDGET_MS, clock = Date.now }) {
+  const deadline = clock() + budgetMs;
+  if (!(await within(claim(store, now), deadline - clock()))) return { ran: false };
   let tidied = false;
   try {
-    await store.tidyLogs();
+    await within(store.tidyLogs(), deadline - clock());
     tidied = true;
   } catch (err) {
     console.log(`housekeeping: tidy stopped (${String((err && err.message) || "error").slice(0, 80)})`);
@@ -42,7 +53,7 @@ export async function runHousekeeping({ store, env = process.env, send = sendPus
     } catch {
       keys = null;
     }
-    ({ alerts } = await runSpikes({ store, keys, send, now }));
+    ({ alerts } = await within(runSpikes({ store, keys, send, now, deadline, clock }), deadline - clock()));
   } catch (err) {
     console.log(`housekeeping: spikes stopped (${String((err && err.message) || "error").slice(0, 80)})`);
   }
