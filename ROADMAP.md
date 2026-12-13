@@ -39,6 +39,7 @@ It serves three audiences: the skater, the coach, and the club.
 
 ### Foundations
 
+- [ ] A skater's records are saved to their account in the database, not kept on the phone alone (the owner, 2026-12-12: "things like this need to be in the database so that they are saved ... it cant sit in the phone only because of deletion risk. This is why we have a database"). Phone storage is only a copy for use without signal. This covers aches and rest, and anything else a skater records; settings like a dismissed guide or the last map view may stay on the phone.
 - [ ] Its own new repository, separate from MySkate (Artifact 2 stays as it was submitted).
 - [ ] A log kept from the start, like the other four artifacts, plus a `CLAUDE.md` and a plan in pieces.
 - [ ] Build on what exists: MySkate (Artifact 2, `../MySkate`) and MySkate Coach (Artifact 3, `../MySkate-Coach`).

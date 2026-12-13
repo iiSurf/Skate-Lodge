@@ -5057,3 +5057,11 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **Both projects (2026-12-12):** the owner applied 0037 to the testing and real projects ("Done, both are in"). From outside, asking for `skates.boot_work` and `skates.fit_notes` as a visitor is refused (401/42501), while a made-up column answers 400/42703 (no such column): so both fields are there and closed.
 
 **Merged and live (2026-12-12):** the owner said "Yes, merge it". main was fast-forwarded to 7dfeffe and pushed; CI passed on both runs and the live `sw.js` version matches (a089133b6b71). Not yet tried signed in or on a real iPhone.
+
+## 2026-12-12: Records go to the database, not the phone alone
+
+**The owner**, on the `aches` branch (built phone-only): "things like this need to be in the database so that they are saved ... it cant sit in the phone only because of deletion risk. This is why we have a database." Recorded under Decided (Foundations).
+
+**What was checked against it:** the account sync (`js/account/records.js`, `sync.js`) already saves practice, programs, drills, picks, my ice, the Ice view and the look; skates and the bench extras (0029, 0037), the journal (0033), the music room's marks and runs (0032) and Jump Lab history also reach the account. Phone-only today: **aches and rest** (branch `aches`, not merged), the skate clock (a running timer, not a record), and settings such as the Home Screen guide, the last map view and the menu. The music files themselves stay on the phone by an earlier decision (a skater's own audio file). Not checked in detail: every field inside each synced record.
+
+**Next (after the usage limit resets):** give aches and rest an account table (own rows only, fixed choices, server caps, in Download everything, deleted with the account, a SQL test), sync it like practice, then push and merge `aches`. It is not merged as phone-only.
