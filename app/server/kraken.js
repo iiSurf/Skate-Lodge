@@ -79,12 +79,17 @@ export const KRAKEN_NAMES = Object.freeze({
     { re: /^sensory\b/i, kind: "public", title: "Sensory-friendly skate" },
     { re: /^adult skate\b/i, kind: "adult", title: "Adult skate (21+)" },
     { re: /^stick\s*(&|and|n)\s*puck\b/i, kind: "stick", title: "Stick and puck" },
+    /* A public skate with a Kraken game on the big screen (the rink's Skate & Watch Parties page, read 2026-12-13). */
+    { re: /\bskate\s*(&|and)\s*watch\b/i, kind: "public", title: "Skate and watch party" },
     { re: /\bpublic skat(e|es|ing)\b/i, kind: "public", title: "Public skate" },
   ]),
 });
 /* Never kept, whatever else the title says. */
-/* Sessions only some skaters may join ("Female only", "14 and under") are left out too: the week page has no way to say so. */
-const NEVER = /\b(cancel+ed|closed|private|rental|hockey|goalie|tot play|lesson|class|camp|clinic|birthday|party|members? only|(fe)?male only|wom[ae]n only|girls only|\d+ and (under|over))\b/i;
+/* Kept short on purpose (the review, 2026-12-13): a title must already match one of the names above, so this only catches
+   a known name that says it is called off, private, or for hockey, or that only some skaters may join ("Female only",
+   "14 and under"), which the week page has no way to say. Age floors that every adult meets ("18 and over", "21+") and
+   "adult" pass. */
+const NEVER = /\b(cancel+ed|closed|private|rental|hockey|goalie|birthday|members? only|(fe)?male only|wom[ae]n only|girls only|boys only|\d+ and under|under \d+)\b/i;
 
 /* { kind, title } for a page's title on one of the two calendars, or null when it is not a session we show. */
 export function krakenName(text, calendar) {
@@ -218,7 +223,7 @@ export function readFreestyleWeek(html, source, { today, season = SEASON }) {
    heading above them. */
 function specialName(heading) {
   const t = String(heading);
-  if (NEVER.test(t) || /\b(learn|hockey|stick|freestyle|group|purchas|punch|gift|sharpen)\w*/i.test(t)) return null;
+  if (NEVER.test(t) || /\b(learn|hockey|stick|freestyle|group|purchas|punch|gift|sharpen|tot play|class|lesson|camp|clinic|party|parties)\w*/i.test(t)) return null;
   if (/\bsensory\b/i.test(t)) return { kind: "public", title: "Sensory-friendly skate" };
   if (/\badult skate\b/i.test(t)) return { kind: "adult", title: "Adult skate (21+)" };
   if (/\bskat(e|es|ing)\b/i.test(t)) return { kind: "public", title: "Public skate" };
@@ -256,9 +261,9 @@ export function readPublicSpecials(html, source, { today }) {
 /* ---------- The sources ---------- */
 
 /* The Kraken sources, written here in the code. A database row for one of these ids is read only if its address, rink and
-   way in match exactly. `yieldsTo`: the dated calendar (Part A) for the same sessions; when it was read in the last
-   YIELD_HOURS, the page source gives nothing, so no session shows twice. */
-export const YIELD_HOURS = 36;
+   way in match exactly. `yieldsTo`: the dated calendar (Part A) for the same sessions. Each successful save of that
+   calendar records the days its pages showed (coveredFrom to coveredTo); the page source gives nothing on those days,
+   and fills only the days after them, so no session shows twice and the fifth week has no gap. */
 export const KRAKEN_SOURCES = Object.freeze({
   "kraken-freestyle-week": Object.freeze({ via: "page", url: "https://www.krakencommunityiceplex.com/skating/figure-skating/freestyle-classes/", read: readFreestyleWeek, yieldsTo: "kraken-freestyle-calendar" }),
   "kraken-public-specials": Object.freeze({ via: "page", url: "https://www.krakencommunityiceplex.com/skating/public-skating/", read: readPublicSpecials, yieldsTo: "kraken-public-calendar" }),
@@ -277,14 +282,33 @@ export function krakenSource(src, via) {
 /* Reads one 'page' source for the calendar job. `store` is asked whether the dated calendar was read recently. */
 export async function readPageSource(src, { store, today, now = new Date(), fetch, allowlist = PAGE_HOSTS }) {
   const entry = krakenSource(src, "page");
-  if (entry.yieldsTo && store.checkOf) {
-    const c = await store.checkOf(entry.yieldsTo).catch(() => null);
-    if (c && c.ok && c.lastOk && now - new Date(c.lastOk) < YIELD_HOURS * 3600000) {
-      return { rows: [], counts: { yielded: true, kept: 0 } };
-    }
-  }
+  const covered = entry.yieldsTo ? await coveredBy(store, entry.yieldsTo) : null;
+  const last = addDays(today, DAYS_AHEAD - 1);
+  if (covered && covered.from <= today && covered.to >= last) return { rows: [], counts: { yielded: true, kept: 0 } };
   const html = await fetchPage(entry.url, { allowlist, now, ...(fetch ? { fetch } : {}) });
-  return entry.read(html, src, { today });
+  const { rows, counts } = entry.read(html, src, { today });
+  if (!covered) return { rows, counts };
+  const kept = rows.filter((r) => !isCovered(r.date, covered));
+  return { rows: kept, counts: { ...counts, kept: kept.length, yielded: rows.length - kept.length } };
+}
+
+const isCovered = (date, c) => date >= c.from && date <= c.to;
+
+/* The days the browser calendar's last good save showed, or null. */
+async function coveredBy(store, sourceId) {
+  if (!store.checkOf) return null;
+  const c = await store.checkOf(sourceId).catch(() => null);
+  return c && isRealDate(c.coveredFrom) && isRealDate(c.coveredTo) && c.coveredFrom <= c.coveredTo ? { from: c.coveredFrom, to: c.coveredTo } : null;
+}
+
+/* Right after a browser calendar is saved: the page source's sessions on the days it covered go at once, not at the next
+   calendar job. */
+async function trimPageSource(store, calendarId, covered, today) {
+  const pageId = Object.keys(KRAKEN_SOURCES).find((id) => KRAKEN_SOURCES[id].yieldsTo === calendarId);
+  if (!pageId || !store.sessionsOf) return;
+  const rows = await store.sessionsOf(pageId, today);
+  const kept = rows.filter((r) => !isCovered(r.date, covered));
+  if (kept.length !== rows.length) await store.replaceSessions(pageId, today, kept);
 }
 
 /* ---------- Part A: the rows the browser saw ---------- */
@@ -326,7 +350,8 @@ export function checkCalendarRows(rows, source, calendar, { today }) {
   return c.done("The calendar showed no sessions to keep, so the last ones are kept.");
 }
 
-/* The body of a post: { calendars: [{ name: "public" | "freestyle", rows: [...] } or { name, problem }] }. Returns the
+/* The body of a post: { calendars: [{ name: "public" | "freestyle", from, weeks, rows: [...] } or { name, problem }] },
+   where from is the Sunday the browser's first week began and weeks how many weeks it stepped through. Returns the
    calendars, or throws. */
 export function checkPost(body) {
   if (!body || typeof body !== "object" || Array.isArray(body) || !Array.isArray(body.calendars)) throw new Error("Not a calendar post.");
@@ -341,7 +366,9 @@ export function checkPost(body) {
     if (names.has(cal.name)) throw new Error("Not a calendar post.");
     names.add(cal.name);
     if (keys === "name,problem" && Object.hasOwn(PROBLEMS, cal.problem)) out.push({ name: cal.name, problem: cal.problem });
-    else if (keys === "name,rows" && Array.isArray(cal.rows)) out.push({ name: cal.name, rows: cal.rows });
+    else if (keys === "from,name,rows,weeks" && Array.isArray(cal.rows) && isRealDate(cal.from) && Number.isInteger(cal.weeks) && cal.weeks >= 1 && cal.weeks <= 6) {
+      out.push({ name: cal.name, rows: cal.rows, from: cal.from, weeks: cal.weeks });
+    }
     else throw new Error("Not a calendar post.");
   }
   return out;
@@ -350,6 +377,17 @@ export function checkPost(body) {
 const SOURCE_OF = { public: "kraken-public-calendar", freestyle: "kraken-freestyle-calendar" };
 export const JOB = "kraken_calendar";
 export const MIN_GAP_MS = 10 * 60 * 1000;
+
+/* The days a browser calendar showed: from its first Sunday (this week's, or last week's if the run began just before
+   midnight on Saturday) for its number of weeks, cut to the days the job keeps (today to DAYS_AHEAD). */
+export function coveredDays(cal, today) {
+  const from = cal.from;
+  if (new Date(from + "T12:00:00Z").getUTCDay() !== 0 || from > today || from < addDays(today, -7)) throw new Error("The calendar's first week is not this week.");
+  const to = addDays(from, 7 * cal.weeks - 1);
+  if (to < today) throw new Error("The calendar's first week is not this week.");
+  const last = addDays(today, DAYS_AHEAD - 1);
+  return { from: today, to: to < last ? to : last };
+}
 
 /* Whether the browser should visit at all: the switch is on and at least one calendar source is approved with terms read. */
 export async function calendarWanted(store) {
@@ -390,9 +428,12 @@ export async function saveCalendarPost({ store, body, now = () => new Date() }) 
       }
       krakenSource(src, "browser");
       if (cal.problem) throw new Error(PROBLEMS[cal.problem]);
+      const covered = coveredDays(cal, today);
       const { rows, counts } = checkCalendarRows(cal.rows, src, cal.name, { today });
+      if (rows.some((r) => !isCovered(r.date, covered))) throw new Error("The rows fall outside the weeks the calendar showed.");
       await store.replaceSessions(id, today, rows);
-      await store.recordCheck(id, { lastTried: at, lastOk: at, ok: true, found: rows.length, message: "" });
+      await store.recordCheck(id, { lastTried: at, lastOk: at, ok: true, found: rows.length, message: "", coveredFrom: covered.from, coveredTo: covered.to });
+      await trimPageSource(store, id, covered, today);
       results.push({ source: id, ok: true, ...counts });
     } catch (err) {
       const message = String(err && err.message ? err.message : err).slice(0, 300);

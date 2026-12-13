@@ -87,6 +87,9 @@ export function fileStore(fileUrl) {
     async checkOf(sourceId) {
       return load().checks[sourceId] || null;
     },
+    async sessionsOf(sourceId, fromDate) {
+      return load().sessions.filter((x) => x.sourceId === sourceId && x.date >= fromDate);
+    },
     async recordCheck(sourceId, check) {
       const d = load();
       d.checks[sourceId] = { ...(d.checks[sourceId] || {}), ...check };
@@ -181,13 +184,18 @@ export function supabaseStore(env) {
     },
     /* One source's last check, for the Kraken page sources that step aside when the dated calendar was read lately. */
     async checkOf(sourceId) {
-      const rows = await write(`/source_checks?select=last_ok,ok&source_id=eq.${encodeURIComponent(sourceId)}`);
-      return rows.length ? { lastOk: rows[0].last_ok, ok: rows[0].ok } : null;
+      const rows = await write(`/source_checks?select=last_ok,ok,covered_from,covered_to&source_id=eq.${encodeURIComponent(sourceId)}`);
+      return rows.length ? { lastOk: rows[0].last_ok, ok: rows[0].ok, coveredFrom: rows[0].covered_from, coveredTo: rows[0].covered_to } : null;
+    },
+    /* One source's sessions from a day on, as the job wrote them (to trim a Kraken page source right after its calendar). */
+    async sessionsOf(sourceId, fromDate) {
+      const rows = await write(`/sessions?select=rink_id,date,start_time,end_time,kind,title&source_id=eq.${encodeURIComponent(sourceId)}&date=gte.${fromDate}&order=date,start_time`);
+      return rows.map((r) => ({ sourceId, rinkId: r.rink_id, date: r.date, start: r.start_time.slice(0, 5), end: r.end_time.slice(0, 5), kind: r.kind, title: r.title || "" }));
     },
     async recordCheck(sourceId, c) {
       await write("/source_checks", {
         method: "POST",
-        body: { source_id: sourceId, last_tried: c.lastTried, ...(c.lastOk ? { last_ok: c.lastOk } : {}), ok: c.ok, sessions_found: c.found ?? null, message: (c.message || "").slice(0, 300) },
+        body: { source_id: sourceId, last_tried: c.lastTried, ...(c.lastOk ? { last_ok: c.lastOk } : {}), ...(c.coveredFrom ? { covered_from: c.coveredFrom, covered_to: c.coveredTo } : {}), ok: c.ok, sessions_found: c.found ?? null, message: (c.message || "").slice(0, 300) },
         prefer: "resolution=merge-duplicates,return=minimal",
       });
     },
