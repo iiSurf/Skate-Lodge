@@ -17,6 +17,7 @@ import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, ke
 import { draw as drawCoaches } from "./account/coaches.js";
 import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
+import { afterSignIn } from "./home/hsguide.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -217,6 +218,7 @@ $("form-setup").addEventListener("submit", async (e) => {
   setupFactor = null;
   /* Two-step sign-in set up again on an account that had it: this is its sign-in too. */
   signedInAgain(data?.user?.id);
+  afterSignIn(); /* the Home Screen guide, once more on the next Home */
   say("setup-msg", "");
   render();
 });
@@ -241,6 +243,7 @@ $("form-code").addEventListener("submit", async (e) => {
   say("code-msg", "");
   /* Signed in: with "Ask at every sign-in" on, a "Not now" from before is forgotten, so the log is asked about again.
      The user is the one this code was accepted for, from the answer itself. */
+  afterSignIn(); /* the Home Screen guide, once more on the next Home */
   signedInAgain(data?.user?.id);
   render();
 });

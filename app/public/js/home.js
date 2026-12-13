@@ -14,6 +14,7 @@ import { gameCall, myName, autoSync } from "./account/auto.js";
 import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs } from "./home/skates.js";
+import { maybeGuide } from "./home/hsguide.js";
 import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
@@ -160,6 +161,12 @@ async function start() {
 }
 
 start();
+/* On an iPhone in Safari: how to add Skate Lodge to the Home Screen, on first use and once after the first sign-in. */
+try {
+  maybeGuide();
+} catch {
+  /* The page works without it; the You page has the same steps. */
+}
 /* Your skates and sessions saved on another phone come down when Home opens, and the card follows. */
 autoSync({ onChanged: () => {
   showSkates();

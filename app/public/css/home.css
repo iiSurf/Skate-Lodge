@@ -215,3 +215,13 @@ main.home { max-width: 560px; gap: 14px; }
 .hm-count { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px 6px; text-align: center; display: grid; gap: 0; box-shadow: var(--shadow); }
 .hm-count b { font-size: 1.3rem; }
 .hm-count span { font-size: 0.8rem; color: var(--mute); font-weight: 600; }
+
+/* The Home Screen guide (js/home/hsguide.js, design/screens.html): three numbered steps in a sheet. */
+.hsg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hsg-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; background: var(--chip); border-radius: 14px; padding: 10px 12px; }
+.hsg-n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--on-solid); font-weight: 800; }
+.hsg-words { display: grid; gap: 2px; min-width: 0; }
+.hsg-sub { color: var(--mute); font-size: 0.88rem; }
+.hsg-ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--card); color: var(--blue); }
+.hsg-app { width: 40px; height: 40px; border-radius: 23%; box-shadow: 0 2px 6px rgba(20, 36, 61, 0.25); }
+.hsg-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
