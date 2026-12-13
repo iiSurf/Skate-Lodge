@@ -182,6 +182,9 @@ $("rm-check").addEventListener("click", async () => {
       : "Your location couldn't be found just now. Try again in a moment, near the rink's door.");
   }
   const found = rinkHere(rinks, reading);
+  /* The one reading goes to the server once, if the skater shares, so it can answer yes or no to "at this rink" (it
+     keeps nothing). Only these three numbers, and only until the sheet closes. */
+  const fix = { lat: Number(reading.latitude), lng: Number(reading.longitude), accuracy: Number(reading.accuracy) };
   reading = null;
   b.disabled = false;
   if (!found.ok) {
@@ -190,12 +193,12 @@ $("rm-check").addEventListener("click", async () => {
     return say("The rink list isn't available right now. Try again in a minute.");
   }
   say("");
-  checkInSheet({ id: found.rink.id, name: found.rink.name }, b);
+  checkInSheet({ id: found.rink.id, name: found.rink.name }, fix, b);
 });
 
 /* The sheet: who will see it (approved friends first, "Just me" one tap away, "Everyone sharing" only for 18 and over),
    a status from the menu, then Check in. */
-function checkInSheet(rink, opener) {
+function checkInSheet(rink, fix, opener) {
   const dialog = el("dialog", "bell-sheet rm-sheet");
   dialog.setAttribute("aria-labelledby", "rm-ci-title");
   const sheet = el("form", "bell-in rm-sheet-in");
@@ -241,6 +244,7 @@ function checkInSheet(rink, opener) {
   dialog.append(sheet);
   dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
   dialog.addEventListener("close", () => {
+    fix = null;
     dialog.remove();
     opener?.focus();
   });
@@ -257,16 +261,16 @@ function checkInSheet(rink, opener) {
     /* The practice log fills itself in: its rink is this rink (as on the passport). */
     rememberPlace(rink);
     let said;
+    /* Any older "I am here" ends first: one can't be stretched, only ended and started again (the daily limits count). */
+    if (map?.me) await gameCall("end_presence");
     if (who === "me") {
-      /* Just me this time: any older "I am here" ends too. */
-      if (map?.me) await gameCall("end_presence");
       said = `Checked in at ${rink.name}, just you. Nobody sees you on the map.`;
     } else {
-      const p = await gameCall("start_presence", { p_rink: rink.id, p_audience: who, p_status: stSel.value, p_minutes: mins });
+      const p = await gameCall("start_presence", { p_rink: rink.id, p_audience: who, p_status: stSel.value, p_minutes: mins, p_lat: fix?.lat, p_lng: fix?.lng, p_accuracy: fix?.accuracy });
       said = p?.ok ? `Checked in at ${rink.name}. ${who === "everyone" ? "Skaters 18 and over who share with everyone" : "Friends you share with"} can see you until ${endsWords(p.until)}.`
-        : p?.why === "adult" ? "Sharing with everyone is for 18 and over. You're checked in, just you."
-        : `You're checked in at ${rink.name}, but sharing didn't start. Try again in a minute.`;
+        : `You're checked in at ${rink.name}, just you. ${SHARE_WHY[p?.why] || "Sharing didn't start. Try again in a minute."}`;
     }
+    fix = null;
     dialog.close();
     say(said);
     load();
@@ -275,6 +279,19 @@ function checkInSheet(rink, opener) {
   showStatus();
   dialog.showModal();
 }
+
+/* Why sharing didn't start, in words. */
+const SHARE_WHY = {
+  adult: "Sharing with everyone is for 18 and over.",
+  far: "Your phone's location doesn't put you at this rink, so sharing didn't start.",
+  rough: "Your location was too rough to share from. Try again in a moment.",
+  place: "This rink can't be shared with everyone.",
+  day: "That's 3 times sharing today, the most there can be. Try again tomorrow.",
+  everyone_day: "That's 4 hours of sharing with everyone today, the most there can be. You can still share with friends.",
+  already: "You're already sharing. End it first.",
+  checkin: "The check-in didn't count for sharing. Try again in a minute.",
+  off: "The rink map is switched off right now.",
+};
 
 /* ---------- tap a rink ---------- */
 

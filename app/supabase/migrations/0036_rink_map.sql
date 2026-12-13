@@ -1,12 +1,14 @@
 -- The rink map (the owner approved the drawing 2026-12-12, design/rink-map-final.html; the rules are SECURITY.md section 1;
 -- the plan and "What could a stranger do with this?" are in LOG.md, 2026-12-12, "Plan for building the rink map").
 --
--- Three things are kept, and nothing else:
+-- Four things are kept, and nothing else:
 --   rink_share_asks  "share rinks with me?" from one friend to another, until answered or ended.
 --   rink_shares      two friends who have both said yes to sharing rinks. One row per pair; either can end it, and the
 --                    other isn't told. It goes when they stop being friends, which a block also does.
 --   rink_presence    "I am here": one row per skater (the rink, who may see it, a status from a menu, and when it ends).
 --                    Deleted when it ends, so there is never a list of visits to keep or leak.
+--   rink_map_limits  today's counts per skater (starts, minutes shared with everyone, looks in the last 10 minutes), with
+--                    no rink in them.
 -- Every table is closed to the API; only the functions below reach them, and each checks the caller (two-step sign-in,
 -- a profile, not paused). The map has an off switch (kill_switches 'rink_map'), off unless the owner turns it on: on the
 -- testing project by hand, on the real one only after the separate review and the owner's yes.
@@ -83,10 +85,23 @@ create table public.rink_presence (
 create index rink_presence_until on public.rink_presence (until);
 create index rink_presence_rink on public.rink_presence (rink_id);
 
+-- Per skater, today only (Pacific): how many times "I am here" was started and how many minutes of "everyone" were used,
+-- and how often the map was looked at in the last 10 minutes. No rink, no times of visits: one row per skater, reset
+-- each day, gone with the account.
+create table public.rink_map_limits (
+  user_id uuid primary key references auth.users on delete cascade,
+  day date not null,
+  starts integer not null default 0 check (starts between 0 and 1000),
+  everyone_minutes integer not null default 0 check (everyone_minutes between 0 and 100000),
+  window_start timestamptz not null default now(),
+  looks integer not null default 0 check (looks between 0 and 1000000)
+);
+
 alter table public.rink_share_asks enable row level security;
 alter table public.rink_shares enable row level security;
 alter table public.rink_presence enable row level security;
-revoke all on public.rink_share_asks, public.rink_shares, public.rink_presence from public, anon, authenticated;
+alter table public.rink_map_limits enable row level security;
+revoke all on public.rink_share_asks, public.rink_shares, public.rink_presence, public.rink_map_limits from public, anon, authenticated;
 -- No rules for anon or authenticated: nobody reaches these tables through the API. Only the functions below.
 create trigger on_rink_map_switch after update of enabled on public.kill_switches for each row execute function public.on_rink_map_switch();
 
@@ -99,6 +114,27 @@ immutable
 set search_path = ''
 as $$
   select coalesce(p_status, '') in ('coach', 'jumps', 'spins', 'skills', 'program', 'skating', 'together', 'quiet');
+$$;
+
+-- The skater's row of limits for today, locked for the rest of the call, made or reset to today first.
+create function public.map_limits(me uuid)
+returns public.rink_map_limits
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  today date := (now() at time zone 'America/Los_Angeles')::date;
+  v public.rink_map_limits;
+begin
+  insert into public.rink_map_limits (user_id, day) values (me, today) on conflict (user_id) do nothing;
+  select * into v from public.rink_map_limits l where l.user_id = me for update;
+  if v.day <> today then
+    update public.rink_map_limits l set day = today, starts = 0, everyone_minutes = 0 where l.user_id = me returning * into v;
+  end if;
+  return v;
+end;
 $$;
 
 create function public.rink_sharing(x uuid, y uuid)
@@ -309,16 +345,29 @@ begin
       from public.rink_share_asks k join public.profiles p on p.id = k.to_id
       where k.from_id = me and p.closed_at is null), '[]'::jsonb),
     'presence', (select jsonb_build_object('rink', r.rink_id, 'audience', r.audience, 'status', r.status, 'until', r.until)
-      from public.rink_presence r where r.user_id = me and r.until > now()));
+      from public.rink_presence r where r.user_id = me and r.until > now()),
+    -- Today's limits as counted (no rink in them).
+    'today', (select jsonb_build_object('day', l.day, 'starts', l.starts, 'everyone_minutes', l.everyone_minutes)
+      from public.rink_map_limits l where l.user_id = me));
 end;
 $$;
 
 -- ---------- for skaters: "I am here" ----------
 
--- Only within 45 minutes of a check-in that passed at this same rink (check_in: the location check on the phone, 3 rinks
--- in 4 hours, no impossible travel). "everyone" only for 18 and over, and only when chosen: nothing remembers it. Ends by
--- itself after the minutes asked for (15 to 180), and never more than 3 hours after the check-in.
-create function public.start_presence(p_rink text, p_audience text, p_status text, p_minutes integer default 180)
+-- "I am here", checked by the server (the separate review, 2026-12-12). A web page can't prove where a phone is, so this
+-- is a check and a set of limits, not proof:
+--   - the phone's one reading at the check-in (latitude, longitude, accuracy) must put it at this rink: within 0.5 km of
+--     the rink plus the reading's accuracy, at most 1 km in all; a reading rougher than 500 m is refused. The reading is
+--     only compared here: it is never stored, returned or written anywhere. A rink with no location can't be used for
+--     "everyone";
+--   - a check-in at this same rink in the last 45 minutes (check_in: 3 rinks in 4 hours, no impossible travel);
+--   - "everyone" only for 18 and over, and only when chosen: nothing remembers it;
+--   - it can't be extended: while one is on, another can't start (End now, then start again);
+--   - at most 3 starts a day, and at most 4 hours of "everyone" a day (Pacific days), counted in rink_map_limits, which
+--     holds no rink;
+--   - it ends by itself after the minutes asked for (15 to 180), never more than 3 hours after the check-in.
+create function public.start_presence(p_rink text, p_audience text, p_status text, p_minutes integer,
+  p_lat double precision, p_lng double precision, p_accuracy double precision)
 returns jsonb
 language plpgsql
 volatile
@@ -327,8 +376,13 @@ set search_path = ''
 as $$
 declare
   me uuid := auth.uid();
+  v_rink text := left(coalesce(p_rink, ''), 40);
+  r record;
   checked timestamptz;
+  lim record;
+  mins integer := least(greatest(coalesce(p_minutes, 180), 15), 180);
   v_until timestamptz;
+  used integer;
 begin
   perform public.ready_or_stop();
   if not public.rink_map_on() then
@@ -343,14 +397,51 @@ begin
   if not public.map_status_ok(p_status) then
     return jsonb_build_object('ok', false, 'why', 'status');
   end if;
+  select k.lat, k.lng into r from public.rinks k where k.id = v_rink;
+  if not found then
+    return jsonb_build_object('ok', false, 'why', 'checkin');
+  end if;
+  if r.lat is null or r.lng is null then
+    if p_audience = 'everyone' then
+      return jsonb_build_object('ok', false, 'why', 'place');
+    end if;
+  else
+    -- NaN and infinity fail these ranges too.
+    if p_lat is null or p_lng is null or p_accuracy is null or not (p_lat between -90 and 90) or not (p_lng between -180 and 180)
+       or not (p_accuracy between 0 and 500) then
+      return jsonb_build_object('ok', false, 'why', 'rough');
+    end if;
+    if public.km_between(p_lat, p_lng, r.lat, r.lng) > 0.5 + least(p_accuracy / 1000.0, 0.5) then
+      return jsonb_build_object('ok', false, 'why', 'far');
+    end if;
+  end if;
   select c.at into checked from public.checkins c
-    where c.user_id = me and c.rink_id = left(coalesce(p_rink, ''), 40) and c.at > now() - interval '45 minutes';
+    where c.user_id = me and c.rink_id = v_rink and c.at > now() - interval '45 minutes';
   if checked is null then
     return jsonb_build_object('ok', false, 'why', 'checkin');
   end if;
-  v_until := least(now() + make_interval(mins => least(greatest(coalesce(p_minutes, 180), 15), 180)), checked + interval '3 hours');
+  -- One at a time per skater, so two starts sent together can't both pass the limits below.
+  perform pg_advisory_xact_lock(hashtextextended('presence:' || me::text, 0));
+  if exists (select 1 from public.rink_presence p where p.user_id = me and p.until > now()) then
+    return jsonb_build_object('ok', false, 'why', 'already');
+  end if;
+  select * into lim from public.map_limits(me);
+  if lim.starts >= 3 then
+    return jsonb_build_object('ok', false, 'why', 'day');
+  end if;
+  if p_audience = 'everyone' then
+    if 240 - lim.everyone_minutes < 15 then
+      return jsonb_build_object('ok', false, 'why', 'everyone_day');
+    end if;
+    mins := least(mins, 240 - lim.everyone_minutes);
+  end if;
+  v_until := least(now() + make_interval(mins => mins), checked + interval '3 hours');
+  used := greatest(1, ceil(extract(epoch from v_until - now()) / 60))::integer;
+  update public.rink_map_limits l
+    set starts = l.starts + 1, everyone_minutes = l.everyone_minutes + case when p_audience = 'everyone' then used else 0 end
+    where l.user_id = me;
   insert into public.rink_presence (user_id, rink_id, audience, status, until)
-  values (me, left(p_rink, 40), p_audience, p_status, v_until)
+  values (me, v_rink, p_audience, p_status, v_until)
   on conflict (user_id) do update set rink_id = excluded.rink_id, audience = excluded.audience, status = excluded.status, until = excluded.until;
   return jsonb_build_object('ok', true, 'until', v_until);
 end;
@@ -458,13 +549,13 @@ $$;
 
 -- ---------- who may call what ----------
 
-revoke execute on function public.rink_map_on(), public.map_status_ok(text), public.rink_sharing(uuid, uuid),
+revoke execute on function public.rink_map_on(), public.map_status_ok(text), public.map_limits(uuid), public.rink_sharing(uuid, uuid),
   public.forget_old_presence(), public.on_friends_gone(), public.on_rink_map_switch(), public.map_visible(uuid) from public, anon, authenticated;
 revoke execute on function public.ask_rink_share(text), public.answer_rink_share(text, boolean), public.end_rink_share(text),
-  public.start_presence(text, text, text, integer), public.end_presence(), public.set_map_status(text),
+  public.start_presence(text, text, text, integer, double precision, double precision, double precision), public.end_presence(), public.set_map_status(text),
   public.rink_map(), public.who_is_here(text) from public, anon;
 grant execute on function public.ask_rink_share(text), public.answer_rink_share(text, boolean), public.end_rink_share(text),
-  public.start_presence(text, text, text, integer), public.end_presence(), public.set_map_status(text),
+  public.start_presence(text, text, text, integer, double precision, double precision, double precision), public.end_presence(), public.set_map_status(text),
   public.rink_map(), public.who_is_here(text) to authenticated;
 -- Also read by "Download everything" (account.js), which a test checks by these two lines.
 revoke execute on function public.my_rink_sharing() from public, anon;

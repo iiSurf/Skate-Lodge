@@ -20,6 +20,7 @@ const THROUGH = {
   rink_share_asks: "my_rink_sharing",
   rink_shares: "my_rink_sharing",
   rink_presence: "my_rink_sharing",
+  rink_map_limits: "my_rink_sharing",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {};

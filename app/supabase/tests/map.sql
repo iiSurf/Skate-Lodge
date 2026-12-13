@@ -13,6 +13,11 @@ begin
   end if;
 end;
 $$;
+-- "I am here" with a reading taken at the rink's door (20 m accuracy), as the page sends it at a check-in.
+create function pg_temp.here(p_rink text, p_audience text, p_status text, p_minutes integer default 60) returns jsonb language sql as $$
+  select public.start_presence(p_rink, p_audience, p_status, p_minutes,
+    (select r.lat from public.rinks r where r.id = p_rink), (select r.lng from public.rinks r where r.id = p_rink), 20::double precision);
+$$;
 -- The usernames in a list of people, sorted, for short checks.
 create function pg_temp.names(v jsonb) returns text language sql as $$
   select coalesce(string_agg(x ->> 'username', ',' order by x ->> 'username'), '') from jsonb_array_elements(coalesce(v, '[]'::jsonb)) x;
@@ -50,7 +55,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.start_presence('kent', 'everyone', 'skating', 60);
+    perform pg_temp.here('kent', 'everyone', 'skating', 60);
     raise exception 'TEST FAILED: a visitor said "I am here"';
   exception when insufficient_privilege then null;
   end;
@@ -83,7 +88,7 @@ do $$
 begin
   if public.rink_map() <> '{"on": false}' then raise exception 'TEST FAILED: the map answered with its switch off'; end if;
   if public.ask_rink_share('max_map') ->> 'why' is distinct from 'off' then raise exception 'TEST FAILED: asked to share with the map off'; end if;
-  if public.start_presence('kent', 'friends', 'skating', 60) ->> 'why' is distinct from 'off' then raise exception 'TEST FAILED: "I am here" with the map off'; end if;
+  if pg_temp.here('kent', 'friends', 'skating', 60) ->> 'why' is distinct from 'off' then raise exception 'TEST FAILED: "I am here" with the map off'; end if;
   if public.who_is_here('kent') <> '[]' then raise exception 'TEST FAILED: who is here answered with the map off'; end if;
 end;
 $$;
@@ -170,24 +175,55 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
 do $$
 declare r jsonb;
 begin
-  if public.start_presence('kent', 'friends', 'jumps', 90) ->> 'why' is distinct from 'checkin' then
+  if pg_temp.here('kent', 'friends', 'jumps', 90) ->> 'why' is distinct from 'checkin' then
     raise exception 'TEST FAILED: "I am here" without a check-in';
   end if;
   if (public.check_in('kent') ->> 'ok')::boolean is not true then raise exception 'TEST FAILED: the check-in itself failed'; end if;
-  if public.start_presence('bremerton', 'friends', 'jumps', 90) ->> 'why' is distinct from 'checkin' then
+  if pg_temp.here('bremerton', 'friends', 'jumps', 90) ->> 'why' is distinct from 'checkin' then
     raise exception 'TEST FAILED: "I am here" at a rink other than the one checked in at';
   end if;
-  if public.start_presence('kent', 'friends', 'typed words', 90) ->> 'why' is distinct from 'status' then
+  if pg_temp.here('kent', 'friends', 'typed words', 90) ->> 'why' is distinct from 'status' then
     raise exception 'TEST FAILED: a status not on the menu';
   end if;
-  if public.start_presence('kent', 'the whole town', 'jumps', 90) ->> 'why' is distinct from 'audience' then
+  if pg_temp.here('kent', 'the whole town', 'jumps', 90) ->> 'why' is distinct from 'audience' then
     raise exception 'TEST FAILED: an audience not on the list';
   end if;
-  r := public.start_presence('kent', 'friends', 'jumps', 90);
+  -- The server answers "at this rink?" from the phone's one reading. Kent is at 47.38604, -122.25817; Kraken is 36 km away.
+  if public.start_presence('kent', 'everyone', 'jumps', 90, 47.70626, -122.32523, 20) ->> 'why' is distinct from 'far' then
+    raise exception 'TEST FAILED: a reading at another rink was taken as here';
+  end if;
+  if public.start_presence('kent', 'everyone', 'jumps', 90, 47.39684, -122.25817, 500) ->> 'why' is distinct from 'far' then
+    raise exception 'TEST FAILED: a reading 1.2 km away was taken as here (at most 1 km, however rough)';
+  end if;
+  if public.start_presence('kent', 'everyone', 'jumps', 90, 47.38604, -122.25817, 900) ->> 'why' is distinct from 'rough' then
+    raise exception 'TEST FAILED: a reading rougher than 500 m was used';
+  end if;
+  if public.start_presence('kent', 'everyone', 'jumps', 90, null, null, null) ->> 'why' is distinct from 'rough'
+     or public.start_presence('kent', 'everyone', 'jumps', 90, 'NaN', 'NaN', 'NaN') ->> 'why' is distinct from 'rough' then
+    raise exception 'TEST FAILED: "I am here" with no reading';
+  end if;
+  -- 300 m from the rink with 50 m accuracy is here.
+  r := public.start_presence('kent', 'friends', 'jumps', 90, 47.38874, -122.25817, 50);
   if (r ->> 'ok')::boolean is not true then raise exception 'TEST FAILED: "I am here" after a check-in: %', r; end if;
   if (r ->> 'until')::timestamptz > now() + interval '91 minutes' then raise exception 'TEST FAILED: it lasts longer than asked'; end if;
-  r := public.start_presence('kent', 'friends', 'jumps', 100000);
-  if (r ->> 'until')::timestamptz > now() + interval '3 hours 1 minute' then raise exception 'TEST FAILED: it lasts more than 3 hours'; end if;
+  -- It can't be stretched: while one is on, another can't start.
+  if pg_temp.here('kent', 'friends', 'jumps', 180) ->> 'why' is distinct from 'already' then
+    raise exception 'TEST FAILED: "I am here" was extended';
+  end if;
+end;
+$$;
+reset role;
+-- The reading is kept nowhere: no rink map table has a column that could hold one.
+do $$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public'
+             and table_name in ('rink_presence', 'rink_map_limits', 'rink_shares', 'rink_share_asks', 'checkins')
+             and column_name ~ 'lat|lng|lon|accura|where|place|coord') then
+    raise exception 'TEST FAILED: a rink map table can hold coordinates';
+  end if;
+  if (select starts from public.rink_map_limits where user_id = '00000000-0000-0000-0000-0000000013a1') <> 1 then
+    raise exception 'TEST FAILED: refused starts were counted, or the one that worked wasn''t';
+  end if;
 end;
 $$;
 reset role;
@@ -196,7 +232,7 @@ insert into public.checkins (user_id, rink_id, at) values ('00000000-0000-0000-0
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
 do $$
 begin
-  if public.start_presence('kent', 'friends', 'spins', 60) ->> 'why' is distinct from 'checkin' then
+  if pg_temp.here('kent', 'friends', 'spins', 60) ->> 'why' is distinct from 'checkin' then
     raise exception 'TEST FAILED: "I am here" from a check-in 50 minutes old';
   end if;
 end;
@@ -223,22 +259,22 @@ insert into public.checkins (user_id, rink_id, at) values
   ('00000000-0000-0000-0000-0000000013e1', 'kent', now() - interval '5 minutes'),
   ('00000000-0000-0000-0000-0000000013f1', 'kraken', now() - interval '5 minutes');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
-select public.start_presence('kent', 'friends', 'spins', 60);
+select pg_temp.here('kent', 'friends', 'spins', 60);
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013c1');
-select public.start_presence('kraken', 'everyone', 'together', 60);
+select pg_temp.here('kraken', 'everyone', 'together', 60);
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013e1');
-select public.start_presence('kent', 'friends', 'skating', 60);
+select pg_temp.here('kent', 'friends', 'skating', 60);
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013f1');
-select public.start_presence('kraken', 'everyone', 'skating', 60);
+select pg_temp.here('kraken', 'everyone', 'skating', 60);
 
 -- ---------- under 18: no "everyone", and never sees those who use it ----------
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013d1');
 do $$
 begin
-  if public.start_presence('kent', 'everyone', 'skating', 60) ->> 'why' is distinct from 'adult' then
+  if pg_temp.here('kent', 'everyone', 'skating', 60) ->> 'why' is distinct from 'adult' then
     raise exception 'TEST FAILED: a skater under 18 shared with everyone';
   end if;
-  if (public.start_presence('kent', 'friends', 'skating', 60) ->> 'ok')::boolean is not true then
+  if (pg_temp.here('kent', 'friends', 'skating', 60) ->> 'ok')::boolean is not true then
     raise exception 'TEST FAILED: a skater under 18 couldn''t share with approved friends';
   end if;
 end;
@@ -272,7 +308,8 @@ $$;
 
 -- ---------- sharing with everyone, 18 and over: every rink ----------
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
-select public.start_presence('kent', 'everyone', 'jumps', 60);
+select public.end_presence();
+select pg_temp.here('kent', 'everyone', 'jumps', 60);
 do $$
 begin
   if pg_temp.names(public.rink_map() -> 'people') <> 'max_map,noa_map,pip_map,tia_map' then
@@ -340,7 +377,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.start_presence('kraken', 'everyone', 'skating', 60);
+    perform pg_temp.here('kraken', 'everyone', 'skating', 60);
     raise exception 'TEST FAILED: a paused account said "I am here"';
   exception when insufficient_privilege then null;
   end;
@@ -484,14 +521,43 @@ begin
   end if;
 end;
 $$;
--- And from a check-in 2.5 hours old, never more than 3 hours after it (a fresh one doesn't count again within 45 minutes,
--- so this is the longest anyone can stay on the map from one check-in).
+-- And never more than 3 hours after the check-in: from a check-in 40 minutes old, asking for 3 hours gives 2 hours 20.
 update public.checkins set at = now() - interval '40 minutes' where user_id = '00000000-0000-0000-0000-0000000013a1';
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
 do $$
-declare r jsonb := public.start_presence('kent', 'friends', 'skating', 180);
+declare
+  r jsonb := pg_temp.here('kent', 'friends', 'skating', 180);
+  checked timestamptz;
 begin
-  if (r ->> 'until')::timestamptz > now() + interval '2 hours 21 minutes' then raise exception 'TEST FAILED: it ran past 3 hours from the check-in: %', r; end if;
+  if (r ->> 'ok')::boolean is not true then raise exception 'TEST FAILED: the third start of the day was refused: %', r; end if;
+  checked := now() - interval '40 minutes';
+  if (r ->> 'until')::timestamptz > checked + interval '3 hours' then raise exception 'TEST FAILED: it ran past 3 hours from the check-in: %', r; end if;
+  -- At most 3 starts a day: End now, then a fourth is refused.
+  perform public.end_presence();
+  if pg_temp.here('kent', 'friends', 'skating', 60) ->> 'why' is distinct from 'day' then
+    raise exception 'TEST FAILED: a fourth start in a day';
+  end if;
+end;
+$$;
+
+-- ---------- at most 4 hours of "everyone" a day ----------
+reset role;
+update public.rink_map_limits set everyone_minutes = 200 where user_id = '00000000-0000-0000-0000-0000000013b1';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013b1');
+do $$
+declare r jsonb;
+begin
+  perform public.end_presence();
+  r := pg_temp.here('kent', 'everyone', 'jumps', 180);
+  if (r ->> 'ok')::boolean is not true then raise exception 'TEST FAILED: everyone with 40 minutes left: %', r; end if;
+  if (r ->> 'until')::timestamptz > now() + interval '41 minutes' then raise exception 'TEST FAILED: everyone ran past 4 hours today: %', r; end if;
+  perform public.end_presence();
+  if pg_temp.here('kent', 'everyone', 'jumps', 60) ->> 'why' is distinct from 'everyone_day' then
+    raise exception 'TEST FAILED: a fifth hour of everyone';
+  end if;
+  if (public.my_rink_sharing() -> 'today' ->> 'everyone_minutes')::int < 240 then
+    raise exception 'TEST FAILED: the minutes used weren''t counted: %', public.my_rink_sharing() -> 'today';
+  end if;
 end;
 $$;
 

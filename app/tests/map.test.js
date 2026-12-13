@@ -155,7 +155,12 @@ test("location is read only when Check in is tapped, and only the rink's id is s
   assert.match(tap, /reading = await whereAmI\(\);/);
   assert.match(tap, /reading = null;/);
   assert.match(JS, /gameCall\("check_in", \{ p_rink: String\(rink\.id\)\.slice\(0, 40\) \}\)/);
-  assert.doesNotMatch(JS, /latitude|longitude|watchPosition/);
+  /* The reading's three numbers go once, to start_presence only, and are dropped after. */
+  assert.equal(JS.match(/latitude/g).length, 1);
+  assert.equal(JS.match(/p_lat:/g).length, 1);
+  assert.match(JS, /p_lat: fix\?\.lat, p_lng: fix\?\.lng, p_accuracy: fix\?\.accuracy \}\);/);
+  assert.match(JS, /fix = null;\s+dialog\.remove\(\);/);
+  assert.doesNotMatch(JS, /watchPosition|localStorage\.setItem\([^)]*fix|sessionStorage\.setItem\([^)]*fix/);
 });
 
 test("the check-in sheet starts on approved friends, has Just me one tap away, and offers everyone only to 18 and over", () => {
@@ -163,8 +168,8 @@ test("the check-in sheet starts on approved friends, has Just me one tap away, a
   assert.ok(sheet.indexOf('["friends", "Friends I share with"') < sheet.indexOf('["me", "Just me"'), "approved friends first");
   assert.match(sheet, /r\.checked = value === "friends";/);
   assert.match(sheet, /if \(map\?\.adult === true\) options\.push\(\["everyone", "Everyone sharing"/);
-  assert.match(sheet, /if \(who === "me"\) \{\s+\/\*[^*]*\*\/\s+if \(map\?\.me\) await gameCall\("end_presence"\);/, "Just me ends an older \"I am here\"");
-  assert.match(sheet, /gameCall\("start_presence", \{ p_rink: rink\.id, p_audience: who, p_status: stSel\.value, p_minutes: mins \}\)/);
+  assert.match(sheet, /if \(map\?\.me\) await gameCall\("end_presence"\);\s+if \(who === "me"\)/, "an older \"I am here\" ends first, never stretched");
+  assert.match(sheet, /gameCall\("start_presence", \{ p_rink: rink\.id, p_audience: who, p_status: stSel\.value, p_minutes: mins, p_lat/);
 });
 
 test("tap a rink asks the database who is there, and every person has Block and Report from the existing sheet", () => {
@@ -235,7 +240,7 @@ test("the map is in the menu, the page is reachable, and Friends asks, approves 
 /* ---------- the database's rules, as written (tried for real in supabase/tests/map.sql) ---------- */
 
 test("0036: the tables are closed to the API; every function checks the caller and runs with a fixed search path", () => {
-  assert.match(SQL, /revoke all on public\.rink_share_asks, public\.rink_shares, public\.rink_presence from public, anon, authenticated;/);
+  assert.match(SQL, /revoke all on public\.rink_share_asks, public\.rink_shares, public\.rink_presence, public\.rink_map_limits from public, anon, authenticated;/);
   assert.doesNotMatch(SQL, /create policy|grant (select|insert|update|delete)/);
   const fns = [...SQL.matchAll(/create function public\.(\w+)\(/g)].map((m) => m[1]);
   assert.ok(fns.length >= 14);
@@ -271,9 +276,27 @@ test("0036: who may be seen is decided in one place, by SECURITY.md section 1", 
 
 test("0036: \"I am here\" needs a check-in at that rink in 45 minutes, everyone is 18 and over, at most 3 hours, and it is forgotten", () => {
   const start = SQL.slice(SQL.indexOf("create function public.start_presence("), SQL.indexOf("$$;", SQL.indexOf("create function public.start_presence(")));
-  assert.match(start, /c\.user_id = me and c\.rink_id = left\(coalesce\(p_rink, ''\), 40\) and c\.at > now\(\) - interval '45 minutes'/);
+  assert.match(start, /c\.user_id = me and c\.rink_id = v_rink and c\.at > now\(\) - interval '45 minutes'/);
+  /* The server answers yes or no from the phone's one reading, and keeps nothing of it. */
+  assert.match(start, /not \(p_accuracy between 0 and 500\)/);
+  assert.match(start, /public\.km_between\(p_lat, p_lng, r\.lat, r\.lng\) > 0\.5 \+ least\(p_accuracy \/ 1000\.0, 0\.5\)/);
+  assert.match(start, /if p_audience = 'everyone' then\s+return jsonb_build_object\('ok', false, 'why', 'place'\);/, "no location, no everyone");
+  const startCode = start.split("\n").filter((l) => !/^\s*--/.test(l)).join("\n");
+  assert.equal(startCode.match(/p_lat/g).length, 4, "p_lat only declared, range-checked and compared");
+  assert.doesNotMatch(startCode, /raise[^;]*p_l(at|ng)|insert[^;]*p_l(at|ng)|update[^;]*p_l(at|ng)|'lat'|'lng'/, "never stored, raised or returned");
+  for (const t of ["rink_presence", "rink_map_limits"]) {
+    const body = SQL.match(new RegExp(`create table public\\.${t} \\(([\\s\\S]*?)\\n\\);`))[1];
+    assert.doesNotMatch(body, /lat|lng|accuracy/, `${t} keeps no coordinates`);
+  }
+  /* Limits: one at a time, 3 starts and 4 hours of everyone a day, never extended. */
+  assert.match(start, /'why', 'already'/);
+  assert.match(start, /if lim\.starts >= 3 then/);
+  assert.match(start, /if 240 - lim\.everyone_minutes < 15 then/);
+  assert.match(start, /mins := least\(mins, 240 - lim\.everyone_minutes\);/);
+  assert.match(start, /pg_advisory_xact_lock\(hashtextextended\('presence:'/);
   assert.match(start, /p_audience = 'everyone' and not exists \(select 1 from public\.profiles p where p\.id = me and p\.age_band = '18\+'\)/);
-  assert.match(start, /least\(greatest\(coalesce\(p_minutes, 180\), 15\), 180\)\), checked \+ interval '3 hours'\)/);
+  assert.match(start, /mins integer := least\(greatest\(coalesce\(p_minutes, 180\), 15\), 180\);/);
+  assert.match(start, /v_until := least\(now\(\) \+ make_interval\(mins => mins\), checked \+ interval '3 hours'\);/);
   assert.match(SQL, /user_id uuid primary key references auth\.users on delete cascade,/, "one row per skater, gone with the account");
   assert.match(SQL, /delete from public\.rink_presence p\s+where p\.ctid in \(select o\.ctid from public\.rink_presence o where o\.until <= now\(\) for update skip locked\);/);
   assert.match(SQL, /cron\.schedule\('forget-old-presence', '\*\/5 \* \* \* \*'/);
@@ -289,7 +312,7 @@ test("0036: sharing is friends only, ends silently, and goes with the friendship
   assert.match(SQL, /public\.are_friends\(me, target\) and not public\.is_blocked_between\(me, target\)/);
   const end = SQL.slice(SQL.indexOf("create function public.end_rink_share("), SQL.indexOf("$$;", SQL.indexOf("create function public.end_rink_share(")));
   assert.doesNotMatch(end, /insert|inbox|notify/i, "the other isn't told");
-  for (const t of ["rink_share_asks", "rink_shares", "rink_presence"]) {
+  for (const t of ["rink_share_asks", "rink_shares", "rink_presence", "rink_map_limits"]) {
     const body = SQL.match(new RegExp(`create table public\\.${t} \\(([\\s\\S]*?)\\n\\);`))[1];
     for (const line of body.split("\n").filter((l) => / uuid /.test(l))) assert.match(line, /references auth\.users on delete cascade/, `${t}: ${line.trim()}`);
   }
@@ -305,7 +328,7 @@ test("0036: the switch is off unless the owner turns it on; ending works with it
     const body = SQL.slice(SQL.indexOf(`create function public.${fn}(`), SQL.indexOf("$$;", SQL.indexOf(`create function public.${fn}(`)));
     assert.doesNotMatch(body, /rink_map_on/, `${fn} works with the switch off`);
   }
-  assert.match(read("supabase/checks/ready.sql"), /\(37, 'The rink map: sharing and "I am here" closed to the API/);
+  assert.match(read("supabase/checks/ready.sql"), /\(37, 'The rink map: sharing, "I am here" and its daily limits closed to the API/);
   assert.match(read("../.github/workflows/ci.yml"), /supabase\/tests\/map\.sql/);
   const tests = readdirSync(new URL("../supabase/tests/", import.meta.url));
   assert.ok(tests.includes("map.sql"));
