@@ -70,7 +70,7 @@ const isId = (v) => typeof v === "string" && ID.test(v);
 const isKind = (k) => k === "warm" || k === "cool";
 
 /* A routine name: no control characters, spaces tidied, at most 40 characters. "" is allowed (no name). */
-export const cleanName = (s) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME) : "");
+export const cleanName = (s) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f-\u009f\s]+/g, " ").trim().slice(0, MAX_NAME).trim() : "");
 
 export const emptyWarmup = () => ({ schema: 1, routines: [], done: [] });
 
