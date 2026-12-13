@@ -432,6 +432,13 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 :is(.all-tile, .tab)[data-page="programs"] { --c1: #5cb8ff; --c2: #2378d4; --c-sh: rgba(35, 120, 212, 0.34); --c-ink: #1d64b0; }
 :is(.all-tile, .tab)[data-page="journal"] { --c1: #ff8cc4; --c2: #d4478f; --c-sh: rgba(212, 71, 143, 0.34); --c-ink: #ad3473; }
 
+/* Practice's five rooms as one row of small tiles (the owner, 2026-12-13): the All sheet's candy tiles (frame.css). */
+.pr-tiles { padding: 12px 6px 10px; }
+.pr-tiles ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.pr-tiles .all-tile { font-size: 0.74rem; }
+.pr-tiles .all-ic { width: 48px; height: 48px; border-radius: 16px; }
+.pr-tiles .all-ic .ic { width: 24px; height: 24px; }
+
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   dialog.all-sheet[open] .all-in { animation: none !important; }

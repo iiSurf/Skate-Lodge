@@ -71,10 +71,13 @@
 .af-skills { display: grid; gap: 8px; }
 .af-skills:empty { display: none; }
 .af-list { display: grid; }
-.af-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 0; border-top: 1.5px solid var(--line-soft); }
+.af-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1.5px solid var(--line-soft); }
 .af-row > b { font-size: 1rem; }
 .af-try { grid-template-columns: auto 44px 3ch 44px; }
 .af-try .count { text-align: center; font-weight: 800; font-size: 1.1rem; }
+/* Five smaller stars, so a skill's name and its rating share a line as drawn (each still 32 by 44 points to tap). */
+.af-row .stars .star { width: 32px; height: 44px; font-size: 1.45rem; }
+.af-dlg .chip { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; }
 .af-more { justify-self: start; font-weight: 800; color: #0b5d57; }
 .af-punchbox .note { margin: 0; }
 .af-punch { width: 100%; }
