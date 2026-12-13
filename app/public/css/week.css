@@ -61,18 +61,19 @@
 .wk-b .wk-best b { color: #ffd48a; }
 
 /* ---------- C: You did it! ---------- */
-.wk-c { --wk-bg: #f6a04a; --wk-at: 112cqw; }
+.wk-c { --wk-bg: #f6a04a; --wk-at: 111cqw; }
 .wk-c .wk-sheet { background: linear-gradient(170deg, #3b1554 0%, #8a2c5c 42%, #e8604a 78%, #f6a04a 100%); }
 .wk-c h2 { margin: 6px 0 0; text-align: center; font: 900 58px/0.95 var(--font); letter-spacing: -0.02em; color: #fff; text-shadow: 0 4px 0 #3b1554, 0 0 30px rgba(255, 220, 140, 0.6); }
 .wk-c .wk-kicker { text-align: center; font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 15px; color: #ffe2c4; margin-top: 6px; }
-.wk-c .wk-line { text-align: center; margin: 0 6px 12px; font-weight: 700; font-size: 18px; text-shadow: 0 1px 6px rgba(59, 21, 84, 0.8); }
+.wk-c .wk-line { position: relative; text-align: center; margin: 0 0 8px; padding: 4px 10px; border-radius: 14px; font-weight: 700; font-size: 16.5px;
+                background: rgba(59, 21, 84, 0.72); box-shadow: 0 0 18px 8px rgba(59, 21, 84, 0.45); }
 .wk-c .wk-tiles { display: flex; justify-content: center; gap: 10px; }
 .wk-c .wk-tiles > div { --t: rotate(-5deg); background: #fff; color: #3b1554; border-radius: 16px; padding: 7px 10px 6px; text-align: center; min-width: 96px; transform: var(--t);
                         box-shadow: 0 4px 0 rgba(59, 21, 84, 0.45); border: 3px solid #fff; outline: 2px dashed rgba(59, 21, 84, 0.18); outline-offset: -7px; }
 .wk-c .wk-tiles > div:nth-child(2) { --t: rotate(3deg) translateY(-4px); }
 .wk-c .wk-tiles > div:nth-child(3) { --t: rotate(-2deg); }
 .wk-c .wk-tiles small { color: #8a2c5c; }
-.wk-c .wk-facts { margin: 12px 0 8px; gap: 6px; flex-wrap: nowrap; }
+.wk-c .wk-facts { margin: 10px 0 6px; gap: 6px; flex-wrap: nowrap; }
 .wk-c .wk-facts span { background: rgba(59, 21, 84, 0.55); border-radius: 999px; padding: 5px 10px; font-size: 14px; font-weight: 800; white-space: nowrap; }
 .wk-c .wk-facts .wk-ico + .wk-ico { display: none; }
 .wk-c .wk-best { position: relative; z-index: 0; background: #ffd36b; color: #3b1554; border-radius: 0; padding: 7px 14px; font-size: 15px; text-align: center; margin: 0 14px; }

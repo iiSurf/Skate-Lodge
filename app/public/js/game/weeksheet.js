@@ -74,10 +74,21 @@ export function weekFacts(t, ring) {
     ringText: met && ring && ring.count == null ? "✓" : `${count}/${goal}` };
 }
 
-/* The line under the headline, the same in all four looks (the drawing's "lines for each kind of week"). */
-export function weekLine(f) {
+const NTH = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth",
+  "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"];
+const nth = (n) => NTH[n] || `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
+/* A closed ring's line fits its look's scene: only B has lanterns. */
+const CLOSED = {
+  podium: (n) => `${cap(word(n))} weeks in a row. The flowers are yours.`,
+  lanterns: (n) => `${cap(word(n))} weeks in a row. Every lantern is a week you showed up.`,
+  didit: (n) => `Ring closed for the ${nth(n)} week running. Future you is going to love this.`,
+  scores: (n) => `${cap(word(n))} weeks in a row on the board. Same again next week?`,
+};
+/* The line under the headline (the drawing's "lines for each kind of week"): the same in all four looks, except a
+   closed ring's, which fits each scene. */
+export function weekLine(f, look = "lanterns") {
   switch (f.kind) {
-    case "closed": return `${cap(word(f.streak))} weeks in a row. Every lantern is a week you showed up.`;
+    case "closed": return (CLOSED[look] || CLOSED.lanterns)(f.streak);
     case "first": return "Your first closed ring. This is how streaks start.";
     case "close": return `So close. ${cap(word(f.count))} sessions is a real week of skating.`;
     case "one": return "One session still counts. Next week, two?";
@@ -363,7 +374,7 @@ function lanterns(sc, f, t) {
 
 /* ---------- C: You did it! ---------- */
 const SPARKS = [[98, 250, 26], [270, 248, 30], [286, 388, 20], [86, 392, 18], [186, 234, 16]];
-const GOLD_SPARKS = [[60, 300, 14], [320, 320, 14], [194, 440, 12]];
+const GOLD_SPARKS = [[60, 300, 14], [320, 320, 14], [300, 418, 12]];
 function didit(sc, f) {
   const big = f.met, pop = 1.4;
   const rays = s(sc, "g", { opacity: big ? 0.22 : 0.12 }, "wk-rays");
@@ -374,7 +385,7 @@ function didit(sc, f) {
   if (big) {
     const rb = s(sc, "g", { fill: "none", "stroke-width": 7, "stroke-linecap": "round" });
     [["M120 300 C80 260 60 290 40 250 C24 220 50 200 30 170", "#8fe3d6"], ["M268 296 C310 250 330 290 350 240 C362 210 340 196 360 160", "#ff8aa6"],
-      ["M130 410 C90 450 70 420 40 470", "#ffd36b"], ["M262 412 C300 460 330 430 356 480", "#b8a6ff"]]
+      ["M130 404 C96 428 66 396 34 420", "#ffd36b"], ["M262 404 C296 428 326 396 358 420", "#b8a6ff"]]
       .forEach(([d, stroke], i) => at(s(rb, "path", { d, stroke, pathLength: 1 }, "wk-e wk-unfurl"), pop + i * 0.1));
     const conf = at(s(sc, "g", {}, "wk-e wk-fade"), pop);
     for (const [x, y, c, r] of [[60, 130, "#ffd36b", 30], [320, 120, "#8fe3d6", -20], [90, 380, "#fff", 60], [300, 380, "#ffd36b", -50], [40, 340, "#ff8aa6", 15], [346, 330, "#fff", 75]])
@@ -403,10 +414,13 @@ function didit(sc, f) {
 /* ---------- D: scores are in ---------- */
 function scoresScene(sc) {
   s(sc, "rect", { width: 390, height: 844, fill: "url(#wk-dBg)" });
-  const lamps = s(sc, "g", { fill: "#ffb347", opacity: 0.18 });
-  s(lamps, "circle", { cx: 40, cy: 40, r: 30 });
-  s(lamps, "circle", { cx: 350, cy: 30, r: 40 });
-  s(sc, "path", { d: "M30 0 V44 M360 0 V44", stroke: "#3a3046", "stroke-width": 4 });
+  /* the board's two lights, hung from the roof, shining down on it */
+  for (const x of [34, 356]) {
+    s(sc, "path", { d: `M${x - 26} 64 L${x + 26} 64 L${x + 70} 260 L${x - 70} 260z`, fill: "url(#wk-beam)", opacity: 0.35 }, "wk-beam");
+    s(sc, "path", { d: `M${x} 0 V44`, stroke: "#3a3046", "stroke-width": 4 });
+    s(sc, "path", { d: `M${x - 16} 44 h32 l-6 18 h-20z`, fill: "#2e2836", stroke: "#4a3f55", "stroke-width": 2 });
+    s(sc, "ellipse", { cx: x, cy: 63, rx: 9, ry: 4, fill: "#ffe7a8" });
+  }
   sparks(sc, "#ffcf6b", [[20, 470, 14], [356, 480, 12]]);
 }
 /* The stamps, only for what was earned, at most three: the ring closed (or, on a small week, showed up), the weeks in
@@ -499,7 +513,7 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
       n.classList.add("wk-e", "wk-rise");
       return at(n, delay);
     };
-    const line = el("p", "wk-line", weekLine(f));
+    const line = el("p", "wk-line", weekLine(f, look));
     const tiles = el("div", "wk-tiles");
     const tile = (big, small) => {
       const d = el("div");

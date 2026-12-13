@@ -137,7 +137,20 @@ test("the kind of week and its line, the same in all four looks", () => {
     const f = weekFacts(tt, r);
     return [f.kind, weekLine(f)];
   };
-  assert.deepEqual(line(t(), R()), ["closed", "Five weeks in a row. Every lantern is a week you showed up."]);
+  assert.deepEqual(line(t(), R()), ["closed", "Five weeks in a row. Every lantern is a week you showed up."], "B's own, with its lanterns");
+  const closed = (look, streak = 5) => weekLine(weekFacts(t(), R({ streak })), look);
+  assert.equal(closed("podium"), "Five weeks in a row. The flowers are yours.");
+  assert.equal(closed("didit"), "Ring closed for the fifth week running. Future you is going to love this.");
+  assert.equal(closed("didit", 22), "Ring closed for the 22nd week running. Future you is going to love this.");
+  assert.equal(closed("scores"), "Five weeks in a row on the board. Same again next week?");
+  /* only B has lanterns: no other look's line or headline mentions them, for any kind of week */
+  const kinds = [[t(), R()], [t(), R({ streak: 1 })], [t({ sessions: 2 }), R({ count: 2, met: false, streak: 0 })], [t({ sessions: 1 }), R({ count: 1, met: false })],
+    [t({ sessions: 0 }), R({ count: 0, met: false })], [t({ sessions: 0 }), R({ count: 0, met: false, streak: 0 })], [t({ sessions: 1, thisWeek: true }), R({ count: 1, met: false })]];
+  for (const look of ["podium", "didit", "scores"])
+    for (const [tt, r] of kinds) {
+      const f = weekFacts(tt, r);
+      assert.doesNotMatch(`${weekLine(f, look)} ${headline(look, f.kind)}`, /lantern/i, `${look} ${f.kind}`);
+    }
   assert.deepEqual(line(t(), R({ streak: 1 })), ["first", "Your first closed ring. This is how streaks start."]);
   assert.deepEqual(line(t({ sessions: 2 }), R({ count: 2, met: false, streak: 0 })), ["close", "So close. Two sessions is a real week of skating."]);
   assert.deepEqual(line(t({ sessions: 1 }), R({ count: 1, met: false, streak: 5, freezes: 1 })), ["one", "One session still counts. Next week, two?"], "a freeze held it, as drawn on B's small week");
