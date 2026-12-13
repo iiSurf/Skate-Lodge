@@ -90,3 +90,13 @@ export function rememberPlace(place) {
   if (p) write(LAST, p);
   return p;
 }
+
+/* A session's own place in the box, for changing it later (Sessions, Edit): from the list kept on this phone, without
+   asking the rink page, and without changing the place remembered for next time. */
+export function fillPlacesFor(select, other, place) {
+  put(select, other, keptList(), cleanPlace(place));
+  const sync = () => (other.hidden = select.value !== "other");
+  select.addEventListener("change", sync);
+  sync();
+}
+export const placeIn = (select, other) => current(select, other);
