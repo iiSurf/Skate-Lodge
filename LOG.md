@@ -5013,3 +5013,17 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 ## 2026-12-12: A draft of the bad-day plan
 
 `BAD-DAY.md`: the one-page plan `SECURITY.md` section 13 asks for, as a draft for the owner to read and change. It covers switching each part off (the seven `kill_switches` names found in the migrations, `KEEP_FILES`, a Vercel rollback, pausing one account), replacing each key by name through Doppler, restoring, finding out what was reached, and telling people plainly (with a line for skaters of 13 to 17 and for someone in danger). No secrets in it, only setting names. **From memory, not checked:** which backups the Supabase plan keeps and for how long, and Washington's data-breach notice law. The section 13 box stays unticked until the owner has read it.
+
+## 2026-12-12: Plan: boot work and notes on fit on the skate bench (branch `bench-extras`)
+
+**Planned:** the two parts of the decided skate bench item (ROADMAP, "when the boots were heat-moulded or punched out, and notes on fit") that My skates doesn't have yet, in the bench's approved look (no new look):
+- **Boot work:** a dated list of "Heat-moulded" or "Punched out", with which boot (left, right or both), and who did it (optional, typed like the sharpening's "Where", with the shops already typed offered as choices; 60 characters). Add and delete, newest first. Each is kept on the pair and the boots on it then, so new boots don't take on the old boots' work.
+- **Notes on fit:** short notes, the skater's own (280 characters, 30 a pair, 100 in all), with the day written. Add, edit, delete. Always shown as text.
+- **Kept** in the same record as the rest of the skates: on the phone, and in the account's `skates` row. That row's lists are each checked field by field and refuse any key they don't know, so nothing there can hold these. `0037_bench_extras.sql` adds two lists to the same row (`boot_work`, `fit_notes`), each checked by the database (shapes, lengths, counts a pair and in all, size), under the same rules as the row: own row only, two-step sign-in passed, not paused, deleted with the account. "Download everything" already reads the whole row, so it includes them. A SQL test in CI and a readiness row.
+- **Deploy order:** 0037 must be in the testing and the real project before this branch is merged: a phone with the new page sends the two lists, and an account without the columns would refuse the whole skates sync.
+
+**What could a stranger do with this?**
+- **Nothing they can see:** boot work and fit notes are the skater's own, like sharpenings. No coach, friend, club or admin reads the row; the database refuses any other account's reads and writes (the row's existing rules) and refuses bad shapes, too many items or too much text, whatever the page sends.
+- **Typed text** (who did it, a note) is drawn as text only, never as HTML, so a note can't run anything on the page.
+- **A note might hold something personal** (a foot problem, a doctor's name). It stays the skater's own: in the account, in their download, gone with the account, and never shown to anyone else or sent anywhere else.
+- **Who did it** names a shop or a person the skater typed, seen only by them, as with sharpenings.
