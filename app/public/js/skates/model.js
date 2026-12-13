@@ -48,7 +48,7 @@ export const emptySkates = () => ({ schema: 1, current: "", pairs: [], boots: []
    Line breaks and tabs become one space; other control characters are dropped. */
 export function shortText(v, max) {
   if (typeof v !== "string") return "";
-  const one = v.replace(/[\t\n\r\u2028\u2029]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").replace(/ {2,}/g, " ").trim();
+  const one = v.replace(/[\t\n\r\u2028\u2029]+/g, " ").replace(/[\u0000-\u001f\u007f-\u009f]/g, "").replace(/ {2,}/g, " ").trim();
   return Array.from(one).slice(0, max).join("").trim();
 }
 

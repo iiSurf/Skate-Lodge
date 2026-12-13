@@ -462,3 +462,26 @@ test("skates from the account are cleaned like the phone's: odd kinds and extra 
   const s = R.skatesFromRow({ current_pair: "x", pairs: [{ id: "p1", kind: "laser", since: { at: "2026-12-01T12:00:00Z", day: "2026-12-01" } }], boots: "junk", sharpenings: null });
   assert.deepEqual(s, { schema: 1, current: "", pairs: [], boots: [], sharpenings: [], work: [], notes: [] });
 });
+
+/* The skate bench's boot work and notes on fit (0037): in the same row, and back on a new phone. */
+test("boot work and notes on fit go to the account with your skates and come back on a new phone", async () => {
+  const S = await import("../public/js/skates/model.js");
+  const sb = account();
+  const a = new Store();
+  const t = Date.parse("2026-12-06T12:00:00Z");
+  let mine = S.addPair(S.emptySkates(), { id: "p1", bootId: "b1", kind: "classic" }, t);
+  mine = S.addWork(mine, "p1", { id: "w1", kind: "punch", side: "right", day: "2026-12-05", who: "A shop" }, t);
+  mine = S.addNote(mine, "p1", { id: "n1", text: "Snug at the ankle." }, t);
+  a.setItem(S.SKATES_KEY, JSON.stringify(mine));
+  stamp("skates", "2026-12-06T13:00:00.000Z", a);
+  await sync(sb, a, { firstTime: true });
+  const row = sb.tables.skates[0];
+  assert.deepEqual(row.boot_work, mine.work);
+  assert.deepEqual(row.fit_notes, mine.notes);
+  const b = new Store();
+  await sync(sb, b, { firstTime: true });
+  assert.deepEqual(S.cleanSkates(JSON.parse(b.getItem(S.SKATES_KEY))), mine, "the same work and notes on the new phone");
+  /* A phone with only a note on it still counts as having skates to move in. */
+  const only = { ...S.emptySkates(), notes: mine.notes };
+  assert.equal(R.mergeSkates(only, S.emptySkates()).notes.length, 1);
+});

@@ -213,6 +213,14 @@ select what, coalesce(ok, false) as ok from (values
       and exists (select 1 from public.kill_switches k where k.name = 'rink_map')
       and exists (select 1 from public.kill_switches k where k.name = 'rink_map_everyone' and not k.enabled)$q$) = 1),
   (38, 'Scheduled: ended "I am here" cleared every 5 minutes',
-    pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-presence'' and active') = 1)
+    pg_temp.n('select count(*) from cron.job where jobname = ''forget-old-presence'' and active') = 1),
+  (39, 'The skate bench: boot work and notes on fit kept with your skates, checked by the database (0037)',
+    pg_temp.n($q$select count(*) from information_schema.columns
+      where table_schema = 'public' and table_name = 'skates' and column_name in ('boot_work', 'fit_notes')$q$) = 2
+    and pg_temp.n($q$select count(*) where public.skates_work_ok('[]') and not public.skates_work_ok('[{}]')
+      and public.skates_notes_ok('[]') and not public.skates_notes_ok('[{}]')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.skates'::regclass and conname = 'skates_bench_size')
+      and has_table_privilege('authenticated', 'public.skates', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

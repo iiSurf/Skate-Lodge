@@ -283,3 +283,28 @@ test("boot work and notes read back are cleaned: odd fields, kinds, sides, days 
   assert.equal(s.notes[1].text.length, S.MAX.note);
   assert.deepEqual(S.cleanSkates({ ...base, work: "junk", notes: null }).work, []);
 });
+
+test("0037: boot work and notes on fit are two more checked lists on the skater's own skates row", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  const sql = read("supabase/migrations/0037_bench_extras.sql");
+  assert.match(sql, /alter table public\.skates\s+add column boot_work jsonb not null default '\[\]'::jsonb check \(public\.skates_work_ok\(boot_work\)\)/);
+  assert.match(sql, /add column fit_notes jsonb not null default '\[\]'::jsonb check \(public\.skates_notes_ok\(fit_notes\)\)/);
+  assert.doesNotMatch(sql, /security definer|grant |create policy|create table/i, "no new powers, tables or rules: the row's own rules cover it");
+  /* The limits the database checks are the phone's own. */
+  assert.match(sql, /jsonb_array_length\(w\) > 60/);
+  assert.ok(S.MAX.work === 60 && S.MAX.workPerPair === 20 && S.MAX.notes === 100 && S.MAX.notesPerPair === 30 && S.MAX.note === 280 && S.MAX.shop === 60);
+  assert.match(sql, /\) <= 20;/);
+  assert.match(sql, /jsonb_array_length\(n\) > 100/);
+  assert.match(sql, /\) <= 30;/);
+  assert.match(sql, /skate_text_ok\(x -> 'text', 280\)/);
+  assert.match(sql, /skate_text_ok\(x -> 'who', 60\)/);
+  assert.match(sql, /array\['at', 'bootId', 'day', 'id', 'kind', 'pairId', 'side', 'who'\]/);
+  assert.match(sql, /array\['at', 'bootId', 'day', 'id', 'pairId', 'text'\]/);
+  /* The row is read whole by "Download everything", deleted with the account, and closed to everyone else (0029). */
+  assert.match(read("public/js/account.js"), /DOWNLOAD_TABLES = \[[^\]]*"skates"/);
+  assert.match(read("public/js/account.js"), /sb\.from\(t\)\.select\("\*"\)/);
+  assert.match(read("supabase/migrations/0029_skates.sql"), /user_id uuid primary key default auth\.uid\(\) references auth\.users on delete cascade/);
+  assert.match(read("supabase/checks/ready.sql"), /\(39, 'The skate bench: boot work and notes on fit/);
+  assert.match(read("../.github/workflows/ci.yml"), /supabase\/tests\/bench\.sql/);
+});
