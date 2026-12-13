@@ -297,6 +297,9 @@ test("0036: sharing is friends only, ends silently, and goes with the friendship
 
 test("0036: the switch is off unless the owner turns it on; ending works with it off", () => {
   assert.match(SQL, /values \('rink_map', false,/);
+  assert.match(SQL, /if new\.name = 'rink_map' and not new\.enabled then\s+delete from public\.rink_presence;/, "switching off ends every \"I am here\"");
+  assert.match(SQL, /create trigger on_rink_map_switch after update of enabled on public\.kill_switches/);
+  assert.match(SQL.slice(SQL.indexOf("create function public.map_visible(")), /and public\.rink_map_on\(\)/, "and the map shows nobody while it's off");
   assert.match(SQL, /coalesce\(\(select k\.enabled from public\.kill_switches k where k\.name = 'rink_map'\), false\)/);
   for (const fn of ["end_rink_share", "end_presence"]) {
     const body = SQL.slice(SQL.indexOf(`create function public.${fn}(`), SQL.indexOf("$$;", SQL.indexOf(`create function public.${fn}(`)));

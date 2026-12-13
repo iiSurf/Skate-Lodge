@@ -26,6 +26,22 @@ as $$
   select coalesce((select k.enabled from public.kill_switches k where k.name = 'rink_map'), false);
 $$;
 
+-- Switching the map off ends every "I am here" at once, so turning it back on within 3 hours brings nobody back (the
+-- separate review, 2026-12-12). Sharing between friends stays: it shows nothing by itself.
+create function public.on_rink_map_switch()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.name = 'rink_map' and not new.enabled then
+    delete from public.rink_presence;
+  end if;
+  return null;
+end;
+$$;
+
 -- A daily limit on asking to share (the same table as friend requests).
 alter table public.safety_tries drop constraint safety_tries_kind_check;
 alter table public.safety_tries add constraint safety_tries_kind_check
@@ -72,6 +88,7 @@ alter table public.rink_shares enable row level security;
 alter table public.rink_presence enable row level security;
 revoke all on public.rink_share_asks, public.rink_shares, public.rink_presence from public, anon, authenticated;
 -- No rules for anon or authenticated: nobody reaches these tables through the API. Only the functions below.
+create trigger on_rink_map_switch after update of enabled on public.kill_switches for each row execute function public.on_rink_map_switch();
 
 -- ---------- helpers (server functions only) ----------
 
@@ -161,6 +178,7 @@ as $$
     cross join mine m
     where o.user_id <> me
       and o.until > now()
+      and public.rink_map_on()
       and op.closed_at is null
       and not public.is_blocked_between(me, o.user_id)
   ) v
@@ -441,7 +459,7 @@ $$;
 -- ---------- who may call what ----------
 
 revoke execute on function public.rink_map_on(), public.map_status_ok(text), public.rink_sharing(uuid, uuid),
-  public.forget_old_presence(), public.on_friends_gone(), public.map_visible(uuid) from public, anon, authenticated;
+  public.forget_old_presence(), public.on_friends_gone(), public.on_rink_map_switch(), public.map_visible(uuid) from public, anon, authenticated;
 revoke execute on function public.ask_rink_share(text), public.answer_rink_share(text, boolean), public.end_rink_share(text),
   public.start_presence(text, text, text, integer), public.end_presence(), public.set_map_status(text),
   public.rink_map(), public.who_is_here(text) from public, anon;

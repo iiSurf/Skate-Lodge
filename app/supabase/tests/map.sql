@@ -510,6 +510,21 @@ $$;
 
 -- ---------- with the switch off again, ending still works ----------
 update public.kill_switches set enabled = false where name = 'rink_map';
+-- Switching off ended every "I am here", so switching back on brings nobody back.
+do $$
+begin
+  if exists (select 1 from public.rink_presence) then raise exception 'TEST FAILED: "I am here" outlived the switch going off'; end if;
+end;
+$$;
+update public.kill_switches set enabled = true where name = 'rink_map';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
+do $$
+begin
+  if public.rink_map() -> 'me' <> 'null' then raise exception 'TEST FAILED: "I am here" came back with the switch'; end if;
+end;
+$$;
+reset role;
+update public.kill_switches set enabled = false where name = 'rink_map';
 select pg_temp.act_as('00000000-0000-0000-0000-0000000013a1');
 do $$
 begin
