@@ -230,6 +230,21 @@ select what, coalesce(ok, false) as ok from (values
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and conname = 'aches_size')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and contype = 'f' and confdeltype = 'c')
       and has_table_privilege('authenticated', 'public.aches', 'select, insert, update, delete')
-      and not has_table_privilege('anon', 'public.aches', 'select')$q$) = 1)
+      and not has_table_privilege('anon', 'public.aches', 'select')$q$) = 1),
+  (42, 'Punch cards and warm-ups: passes, punch cards and routines kept in the account, own rows only, checked by the database (0040)',
+    to_regclass('public.punch_cards') is not null and to_regclass('public.warmups') is not null
+    and pg_temp.n($q$select count(*) where public.punch_cards_ok('[]') and not public.punch_cards_ok('[{}]')
+      and public.warmup_routines_ok('[]') and not public.warmup_routines_ok('[{}]')
+      and public.warmup_done_ok('[]') and not public.warmup_done_ok('[{}]')
+      and (select relrowsecurity from pg_catalog.pg_class where oid = 'public.punch_cards'::regclass)
+      and (select relrowsecurity from pg_catalog.pg_class where oid = 'public.warmups'::regclass)
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.punch_cards'::regclass and conname = 'punch_cards_size')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.warmups'::regclass and conname = 'warmups_size')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.punch_cards'::regclass and contype = 'f' and confdeltype = 'c')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.warmups'::regclass and contype = 'f' and confdeltype = 'c')
+      and has_table_privilege('authenticated', 'public.punch_cards', 'select, insert, update, delete')
+      and has_table_privilege('authenticated', 'public.warmups', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.punch_cards', 'select')
+      and not has_table_privilege('anon', 'public.warmups', 'select')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
