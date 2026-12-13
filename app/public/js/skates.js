@@ -3,6 +3,8 @@
    of every pair of boots you've worn. All of it is the skater's own, kept on this phone and in their account if they
    have one; the time is counted from their ice sessions (model.js). Built with DOM calls, never HTML strings.
 
+   Boot work (heat-moulded or punched out) and notes on fit complete the skate bench (ROADMAP; 0037).
+
    /skates#setup opens set up, #sharpened opens I got them sharpened for the pair you skate in, #boots goes to the shelf. */
 
 import * as S from "./skates/model.js";
@@ -432,6 +434,161 @@ $("new-boots").addEventListener("click", () => {
   d.showModal();
 });
 
+/* ---------- boot work and notes on fit (the skate bench's last two parts) ---------- */
+
+/* "December 5", with the year when it isn't this one. */
+const dayWords = (day) => (day.slice(0, 4) === S.dayOf().slice(0, 4) ? longDay(day) : new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
+
+/* Which skates a piece of boot work or a note is on, when it isn't plain: a pair you removed, boots now on the shelf,
+   or the pair's name when there are several. */
+function onWhich(x) {
+  const pair = skates.pairs.find((p) => p.id === x.pairId);
+  if (!pair) return "a pair you removed";
+  const now = S.bootsOn(skates, pair.id);
+  if (x.bootId && now && x.bootId !== now.id) {
+    const was = skates.boots.find((b) => b.id === x.bootId);
+    return was?.name ? `${was.name}, on the shelf` : "boots now on the shelf";
+  }
+  return skates.pairs.length > 1 ? pairName(skates, pair) : "";
+}
+
+/* Which skates, in a sheet, when there are several. */
+function pairPicker(in_, value, onPick) {
+  if (skates.pairs.length < 2) return;
+  const lab = el("label", "field");
+  const sel = el("select");
+  for (const p of skates.pairs) {
+    const o = el("option", null, pairName(skates, p));
+    o.value = p.id;
+    sel.append(o);
+  }
+  sel.value = value;
+  sel.addEventListener("change", () => onPick(sel.value));
+  lab.append(el("span", null, "Which skates"), sel);
+  in_.append(lab);
+}
+
+function drawWork() {
+  const list = $("work");
+  const all = S.workNewest(skates);
+  $("work-box").hidden = !skates.pairs.length;
+  list.replaceChildren();
+  if (!all.length) list.append(el("p", "note sk-none", "None yet. When your boots are heat-moulded or punched out, add it here with the day."));
+  for (const w of all) {
+    const row = el("div", "sk-li");
+    const words = el("span");
+    const what = [S.WORK_NAMES[w.kind], S.SIDE_NAMES[w.side].toLowerCase(), w.who, onWhich(w)].filter(Boolean).join(" · ");
+    words.append(el("b", null, dayWords(w.day)), el("span", null, what));
+    const x = btn("×", "sk-x", () => confirmSheet("Remove this?", `${S.WORK_NAMES[w.kind]}, ${dayWords(w.day)}.`, "Remove it", () => save(S.removeWork(skates, w.id))));
+    x.setAttribute("aria-label", `Remove ${S.WORK_NAMES[w.kind].toLowerCase()} on ${dayWords(w.day)}`);
+    row.append(el("span", "sk-dot", w.kind === "heat" ? "≋" : "◎"), words, el("span", "sk-li-r"), x);
+    list.append(row);
+  }
+}
+
+/* Heat-moulded or punched out: what, which boot, the day (today, or earlier), and who did it (optional). */
+function openWork() {
+  let id = skates.current || skates.pairs[0]?.id, kind = "heat", side = "both";
+  if (!id) return;
+  const { d, in_ } = sheet("Heat-moulded or punched out", "For the boots on your skates now.");
+  pairPicker(in_, id, (v) => (id = v));
+  const kinds = choices("What was done", S.WORK_KINDS.map((k) => [k, S.WORK_NAMES[k]]), kind, (k) => (kind = k));
+  const sides = choices("Which boot", S.SIDES.map((x) => [x, S.SIDE_NAMES[x]]), side, (x) => (side = x));
+  const today = S.dayOf();
+  const date = el("input");
+  date.type = "date";
+  date.min = "2000-01-02";
+  date.max = today;
+  date.value = today;
+  const dl = el("label", "field");
+  dl.append(el("span", null, "When"), date);
+  /* Who did it: typed, or one of the shops already typed here (sharpenings and boot work), newest first. */
+  const who = el("input");
+  who.type = "text";
+  who.maxLength = S.MAX.shop;
+  who.autocomplete = "off";
+  who.placeholder = "The shop or fitter (optional)";
+  const known = el("datalist");
+  known.id = "sk-who-list";
+  const names = [...new Set([...skates.work.slice().sort((a, b) => (a.at < b.at ? 1 : -1)).map((w) => w.who), ...[...skates.sharpenings].reverse().map((s) => s.shop)].filter(Boolean))].slice(0, 12);
+  for (const n of names) {
+    const o = el("option");
+    o.value = n;
+    known.append(o);
+  }
+  who.setAttribute("list", known.id);
+  const wl = el("label", "field");
+  wl.append(el("span", null, "Who did it"), who, known);
+  const msg = el("p", "sk-msg");
+  msg.setAttribute("role", "alert");
+  const acts = el("div", "sk-row2");
+  acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > today || date.value < "2000-01-02") return (msg.textContent = "Pick a day up to today.");
+    if (!S.workRoom(skates, id)) return (msg.textContent = `There's room for ${S.MAX.workPerPair} on a pair. Remove an old one to add this.`);
+    const next = S.addWork(skates, id, { id: uid(), kind, side, day: date.value, who: who.value });
+    if (next === skates) return (msg.textContent = "This couldn't be kept.");
+    save(next);
+    d.close();
+  }));
+  in_.append(el("p", "sk-q", "What was done"), kinds.g, el("p", "sk-q", "Which boot"), sides.g, dl, wl, msg, acts);
+  d.showModal();
+}
+
+function drawNotes() {
+  const list = $("notes");
+  const all = S.notesNewest(skates);
+  $("notes-box").hidden = !skates.pairs.length;
+  list.replaceChildren();
+  if (!all.length) list.append(el("p", "note sk-none", "None yet. Where they rub, pinch or lift, and what helped: a line or two to remember."));
+  for (const n of all) {
+    const row = el("div", "sk-li");
+    const open = btn("", "sk-li-btn", () => openNote(n));
+    const which = onWhich(n);
+    /* Always the words as typed, as text. */
+    open.append(el("b", null, dayWords(n.day)), el("span", "sk-note-words", n.text));
+    if (which) open.append(el("span", null, which));
+    open.setAttribute("aria-label", `Note from ${dayWords(n.day)}: ${n.text}. Change it.`);
+    const x = btn("×", "sk-x", () => confirmSheet("Delete this note?", `From ${dayWords(n.day)}. It can't be brought back.`, "Delete it", () => save(S.removeNote(skates, n.id))));
+    x.setAttribute("aria-label", `Delete the note from ${dayWords(n.day)}`);
+    row.append(el("span", "sk-dot", "✎"), open, el("span", "sk-li-r"), x);
+    list.append(row);
+  }
+}
+
+/* A note on fit: new for a pair, or one already written to change. Up to 280 characters, on one line. */
+function openNote(note = null) {
+  let id = note ? note.pairId : skates.current || skates.pairs[0]?.id;
+  if (!id) return;
+  const { d, in_ } = sheet(note ? "Change this note" : "A note on fit", note ? `From ${dayWords(note.day)}.` : "Only you see it.");
+  if (!note) pairPicker(in_, id, (v) => (id = v));
+  const box = el("textarea", "lognote sk-note-box");
+  box.maxLength = S.MAX.note;
+  box.rows = 4;
+  box.placeholder = "Where they rub, pinch or lift, and what helped";
+  box.setAttribute("aria-label", "Your note");
+  if (note) box.value = note.text;
+  const count = el("p", "sk-count");
+  const paint = () => (count.textContent = `${Array.from(box.value).length} / ${S.MAX.note}`);
+  box.addEventListener("input", paint);
+  paint();
+  const msg = el("p", "sk-msg");
+  msg.setAttribute("role", "alert");
+  const acts = el("div", "sk-row2");
+  acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
+    if (!S.shortText(box.value, S.MAX.note)) return (msg.textContent = "Write a few words first.");
+    if (!note && !S.noteRoom(skates, id)) return (msg.textContent = `There's room for ${S.MAX.notesPerPair} notes on a pair. Delete an old one to add this.`);
+    const next = note ? S.editNote(skates, note.id, box.value) : S.addNote(skates, id, { id: uid(), text: box.value });
+    if (next === skates) return (msg.textContent = "This note couldn't be kept.");
+    save(next);
+    d.close();
+  }));
+  in_.append(box, count, msg, acts);
+  d.showModal();
+}
+
+$("add-work").addEventListener("click", openWork);
+$("add-note").addEventListener("click", () => openNote());
+
 /* ---------- the page ---------- */
 
 function draw() {
@@ -448,6 +605,8 @@ function draw() {
   $("pairs").replaceChildren(...order.map(pairCard));
   drawSharpenings();
   drawShelf();
+  drawWork();
+  drawNotes();
 }
 
 draw();

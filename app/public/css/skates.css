@@ -111,6 +111,14 @@
 .sk-pair-words > span { font-size: 0.85rem; color: var(--mute); }
 .sk-pair .sk-num { font-size: 1.2rem; margin-top: 2px; }
 .sk-pair .sk-num small { font-size: 0.75rem; }
+/* Boot work and notes on fit: rows like the sharpenings'. A note opens to change it; its words wrap. */
+.sk-li-btn { display: grid; gap: 1px; min-width: 0; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sk-li-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+.sk-li-btn > span { font-size: 0.88rem; color: var(--mute); }
+.sk-li-btn > .sk-note-words { color: var(--navy); font-size: 0.95rem; overflow-wrap: anywhere; white-space: normal; }
+.sk-li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.sk-note-box { min-height: 112px; resize: vertical; line-height: 1.4; }
+.sk-count { margin: -4px 0 0; text-align: right; font-size: 0.85rem; color: var(--mute); font-variant-numeric: tabular-nums; }
 .sk-boot-fill { fill: var(--boot, #fff); }
 .sk-lace { stroke: var(--lace, #13807a); }
 
