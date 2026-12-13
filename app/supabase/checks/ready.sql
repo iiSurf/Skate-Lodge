@@ -292,6 +292,24 @@ select what, coalesce(ok, false) as ok from (values
     -- Each runs with the owner's rights and an empty search_path.
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
       where p.oid in ('public.tidy_logs()'::regprocedure, 'public.spike_counts(timestamptz)'::regprocedure, 'public.owner_phones()'::regprocedure)
-        and p.prosecdef and p.proconfig @> array['search_path=""']$q$) = 3)
+        and p.prosecdef and p.proconfig @> array['search_path=""']$q$) = 3),
+  -- Storage's own rules: the bucket is private with its limits, and no policy anywhere names it, so nobody reads or writes
+  -- a clip except through our server's short links.
+  (46, 'Send a jump to your coach: the private coach-clips bucket with no policy, and the clip functions (0044)',
+    pg_temp.n($q$select count(*) from storage.buckets b where b.id = 'coach-clips' and b.public = false and b.file_size_limit = 52428800
+      and b.allowed_mime_types = array['video/mp4', 'video/quicktime']$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_policies p where p.schemaname = 'storage'
+      and (coalesce(p.qual, '') ~ 'coach-clips' or coalesce(p.with_check, '') ~ 'coach-clips'
+        or (coalesce(p.qual, '') !~ 'bucket_id' and coalesce(p.with_check, '') !~ 'bucket_id'))$q$) = 0
+    and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.coach_clips', 'select, insert, update, delete')
+      and not has_table_privilege('authenticated', 'public.coach_clip_replies', 'select, insert, update, delete')
+      and not has_table_privilege('authenticated', 'public.coach_clip_trash', 'select, insert, update, delete')
+      and has_function_privilege('authenticated', 'public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb)', 'execute')
+      and not has_function_privilege('anon', 'public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb)', 'execute')
+      and not has_function_privilege('authenticated', 'public.clip_ready(uuid, integer, numeric, numeric)', 'execute')
+      and has_function_privilege('service_role', 'public.clip_ready(uuid, integer, numeric, numeric)', 'execute')
+      and has_function_privilege('service_role', 'public.clip_trash_due()', 'execute')
+      and not has_function_privilege('authenticated', 'public.clip_trash_due()', 'execute')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname in ('on_clip_gone', 'on_link_gone') and not tgisinternal$q$) = 2)
 ) as t(n, what, ok)
 order by n;
