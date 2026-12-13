@@ -4895,3 +4895,11 @@ It found nothing that lets a skater read another skater's rows, and checked ever
 - **Deploy order, in detail:** on a project without 0035, a phone set to one of the four themes has its settings row refused (23514). The sync skips that row and carries on with everything else, so nothing breaks. But the row is tried again on every sync, and the Ice page's My ice or All ice, which travels in the same row, isn't sent either. Pulling is safe: an unknown theme comes down as none. So 0035 goes in first.
 
 **Pushed** (the owner: "Yes, push it"). CI run 49046978728 on a5554ef passed every job: test, sql ("Run the migrations and the SQL checks", so 0034, 0035 and `download.sql` ran on a fresh Postgres) and access. **Next, by the owner:** paste 0034 and 0035 into the testing project, then the real one, before this branch is merged.
+
+**0034 and 0035 in the testing project** (the owner: "Done, both are in").
+- **From outside**, with the public key: `my_skate_extras` answers 401/42501 to a visitor, the same as `my_reports`, so it exists and refuses visitors. A made-up function name answers 404/PGRST202.
+- **On the iPhone simulator**, in Safari against the testing project, signed in as the made-up sim_skater:
+  - The Home Screen card on You shows its new words.
+  - Picking Neon switched every page. Sync ran with no error ("0 saved, 0 brought down"). That can't tell an accepted theme from a refused one, because picking sends it by itself first, and a refused row isn't counted either, so the owner is asked to look at the row.
+  - The Home Screen guide came up by itself on Home: this time the real iPhone check, nothing forced. Got it closed it, and opening Home again didn't bring it back.
+- **Not checked:** "Download everything" while signed in (it saves a file; left for the owner's own phone after merging); readiness rows 35 and 36 in the project.
