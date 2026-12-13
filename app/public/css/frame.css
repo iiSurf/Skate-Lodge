@@ -414,6 +414,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .all-tile[aria-current="page"] .all-ic { overflow: visible; outline: 3px solid var(--c2); outline-offset: 3px; }
 :is(.all-tile, .tab)[data-page="ice"] { --c1: #4c9bff; --c2: #1d5fd6; --c-sh: rgba(29, 95, 214, 0.34); --c-ink: #1d5fd6; }
 :is(.all-tile, .tab)[data-page="passport"] { --c1: #45c6ff; --c2: #1a86cf; --c-sh: rgba(26, 134, 207, 0.34); --c-ink: #156da8; }
+:is(.all-tile, .tab)[data-page="map"] { --c1: #5ee0c1; --c2: #1c9a86; --c-sh: rgba(28, 154, 134, 0.34); --c-ink: #0f6b5e; }
 :is(.all-tile, .tab)[data-page="practice"] { --c1: #ff8a6e; --c2: #e0443a; --c-sh: rgba(224, 68, 58, 0.34); --c-ink: #bc3931; }
 :is(.all-tile, .tab)[data-page="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; --c-sh: rgba(214, 59, 108, 0.34); --c-ink: #bc345f; }
 :is(.all-tile, .tab)[data-page="coach"] { --c1: #ffa55e; --c2: #e0622a; --c-sh: rgba(224, 98, 42, 0.34); --c-ink: #ac4b20; }

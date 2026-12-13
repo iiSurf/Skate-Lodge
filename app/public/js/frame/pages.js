@@ -22,6 +22,8 @@ export const PAGES = [
   { id: "skates", name: "My skates", path: "/skates", icon: "skate", group: "training" },
   { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
   { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
+  /* In the lodge beside Friends, so the sheet keeps the two small groups the owner picked side by side. */
+  { id: "map", name: "Rink map", path: "/map", icon: "rinkmap", group: "lodge" },
   { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
   { id: "account", name: "You", path: "/account", icon: "user", group: "you" },
   { id: "privacy", name: "Privacy", path: "/privacy", icon: "shield", group: "you" },

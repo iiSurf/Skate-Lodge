@@ -1,0 +1,145 @@
+/* The rink map (the owner approved the drawing 2026-12-12, design/rink-map-final.html): style D in Night ice, whatever look
+   the skater picked, as drawn. Soft ice with faint blade marks, a distant mountain line, a few pines and still snowflakes.
+   Nothing moves. Every colour is here, so a test can measure the contrast of each text colour on what it sits on. */
+
+body.rm-page {
+  color-scheme: dark;
+  /* Night ice (frame.css), set on the page itself so the top bar, the tab bar and the sheets take it too. */
+  --navy: #eef2ff; --navy-2: #c9d2f0; --mute: #a3b0d6; --floor: #0d1530; --card: #18234a; --chip: #1e2b58;
+  --line: #33427a; --line-soft: #25336a; --blue: #5ee0c1; --blue-deep: #8ff0d8; --blue-soft: #1d4b52;
+  --solid: #5ee0c1; --on-solid: #0d1530; --shadow: 0 8px 22px rgba(0, 0, 0, 0.28); --av-dark: #3a4486;
+  --coral: #ff8a78; --coral-soft: #4a2230; --red: #ff7a6e;
+  --bar-glass: rgba(24, 35, 74, 0.94); --bar-glass-2: rgba(24, 35, 74, 0.9); --bar-mute: #8f9cc8; --bar-dark: 1;
+  --glass-shadow: rgba(0, 0, 0, 0.4); --scrim: rgba(0, 0, 0, 0.55);
+  /* The map's own. */
+  --rm-ink: #eef2ff; --rm-mute: #a3b0d6; --rm-accent: #5ee0c1; --rm-on-accent: #0d1530;
+  --rm-soft: #1d4b52; --rm-acc-text: #8ff0d8; --rm-soft-ink: #eef2ff; --rm-soft-mute: #b9e6dc;
+  --rm-red: #ff8a7e; --rm-red-soft: #4a2230;
+  --rm-hero-a: #1d4b52; --rm-hero-b: #263a78;
+  --rm-ring: #25336a; --rm-rink: #18234a; --rm-rink-line: #3d4d8a; --rm-rink-red: #ff7a6e;
+  --rm-ice-a: #1c2d63; --rm-ice-b: #0d1530; --rm-frost: #b9c8ff; --rm-scratch: #c9d6ff; --rm-glow: #5ee0c1;
+  --rm-pine: #1f2d66; --rm-mtn: #1a2758; --rm-flake: #dfe7ff; --rm-halo: #0d1530;
+  background: var(--rm-ice-b) radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.6px) 0 0 / 93px 97px;
+  color: var(--rm-ink);
+}
+body.rm-page :is(.sf-av, .tr-av, .av) { --c: var(--av-dark); }
+body.rm-page dialog.bell-sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
+
+.rm-page-in { gap: 12px; }
+
+/* ---------- the tools row: map or list, End now ---------- */
+.rm-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rm-seg { display: inline-flex; background: var(--chip); border-radius: 99px; padding: 3px; }
+.rm-seg button { font: inherit; font-weight: 800; font-size: 0.95rem; border: 0; border-radius: 99px; min-height: 40px; padding: 6px 16px; background: transparent; color: var(--rm-mute); cursor: pointer; }
+.rm-seg button[aria-pressed="true"] { background: var(--card); color: var(--rm-ink); }
+.rm-end { font: inherit; font-weight: 800; font-size: 0.95rem; border: 0; border-radius: 99px; min-height: 40px; padding: 8px 16px; background: var(--rm-red-soft); color: var(--rm-red); cursor: pointer; }
+.rm-end[hidden] { display: none; }
+
+/* ---------- the big card on top ---------- */
+.rm-hero { border-radius: 24px; padding: 16px 18px; background: linear-gradient(135deg, var(--rm-hero-a) 0%, var(--rm-hero-b) 100%); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45); color: var(--rm-soft-ink); }
+.rm-ask { margin: 0 0 12px; font-size: 1.3rem; font-weight: 800; color: var(--rm-soft-ink); }
+.rm-big { display: flex; width: 100%; align-items: center; justify-content: center; min-height: 48px; border: 0; border-radius: 16px; padding: 13px; background: var(--rm-accent); color: var(--rm-on-accent); font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.rm-big:disabled { opacity: 0.7; cursor: wait; }
+.rm-k { display: flex; align-items: center; gap: 12px; }
+.rm-k[hidden] { display: none; }
+.rm-k .rm-av { flex: none; }
+.rm-g { flex: 1; min-width: 0; display: grid; }
+.rm-g small { color: var(--rm-soft-mute); font-size: 0.85rem; font-weight: 700; }
+.rm-g b { font-size: 1.4rem; line-height: 1.15; letter-spacing: -0.01em; color: var(--rm-soft-ink); overflow-wrap: anywhere; }
+.rm-num { white-space: nowrap; font-size: 2.75rem; font-weight: 800; color: var(--rm-acc-text); line-height: 1; letter-spacing: -0.03em; }
+.rm-num small { font-size: 1rem; color: var(--rm-soft-ink); letter-spacing: 0; margin-left: 6px; }
+.rm-side { font-size: 0.85rem; font-weight: 800; color: var(--rm-soft-mute); text-align: right; line-height: 1.25; max-width: 9em; }
+.rm-msg:empty { display: none; }
+
+/* ---------- your status ---------- */
+.rm-status { display: grid; gap: 6px; }
+.rm-status[hidden] { display: none; }
+.rm-status select, .rm-sheet select { font: inherit; color: var(--rm-ink); min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); width: 100%; }
+
+/* ---------- the rings ---------- */
+.rm-rings { margin: 0 -4px; }
+.rm-svg { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; }
+.rm-mtn { opacity: 0.6; }
+.rm-mtn-a { stop-color: var(--rm-mtn); }
+.rm-mtn-b { stop-color: var(--rm-mtn); stop-opacity: 0; }
+.rm-pines { fill: var(--rm-pine); opacity: 0.6; }
+.rm-flakes { fill: var(--rm-flake); opacity: 0.5; }
+.rm-ice-a { stop-color: var(--rm-ice-a); }
+.rm-ice-b { stop-color: var(--rm-ice-b); }
+.rm-ice { opacity: 0.85; }
+.rm-tint-a { stop-color: rgba(94, 224, 193, 0.1); }
+.rm-tint-b { stop-color: rgba(180, 156, 255, 0.07); }
+.rm-glow-a { stop-color: var(--rm-glow); stop-opacity: 0.45; }
+.rm-glow-b { stop-color: var(--rm-glow); stop-opacity: 0; }
+.rm-scratch { fill: none; stroke: var(--rm-scratch); stroke-linecap: round; stroke-width: 0.9; opacity: 0.22; }
+.rm-frost { fill: none; stroke: var(--rm-frost); stroke-width: 10; opacity: 0.25; }
+.rm-ring { fill: none; stroke: var(--rm-ring); stroke-width: 2; }
+.rm-rink { fill: var(--rm-rink); stroke: var(--rm-rink-line); stroke-width: 2; }
+.rm-rink--mine { stroke: var(--rm-accent); stroke-width: 3; }
+.rm-redline { stroke: var(--rm-rink-red); stroke-width: 1.6; opacity: 0.6; }
+.rm-shine { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: 0.6; }
+/* Names and tags carry a thin halo in the night colour, so they read the same over the frost ring and the ice. */
+.rm-name, .rm-tag, .rm-km { paint-order: stroke; stroke: var(--rm-halo); stroke-width: 3px; stroke-linejoin: round; }
+.rm-name { fill: var(--rm-ink); font-size: 13px; font-weight: 800; }
+.rm-tag, .rm-km { fill: var(--rm-mute); font-size: 11.5px; font-weight: 700; }
+.rm-count-bg { fill: var(--rm-soft); }
+.rm-count-bg.is-zero { fill: var(--chip); }
+.rm-count { fill: var(--rm-acc-text); font-size: 13.5px; font-weight: 800; }
+.rm-count.is-zero { fill: var(--rm-mute); }
+.rm-av-ink { fill: rgba(13, 21, 48, 0.62); }
+.rm-face-edge { stroke: var(--rm-ice-b); stroke-width: 2; }
+.rm-hit { fill: transparent; }
+.rm-tap { cursor: pointer; outline: none; }
+.rm-tap:focus-visible .rm-rink { stroke: var(--rm-accent); stroke-width: 3; }
+.rm-tap:focus-visible .rm-name { text-decoration: underline; }
+
+/* ---------- farther rinks ---------- */
+.rm-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rm-mute); margin: 4px 4px 8px; }
+.rm-label[hidden] { display: none; }
+.rm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rm-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 99px; border: 2px solid var(--line-soft); background: var(--card); color: var(--rm-ink); font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+.rm-chip:has(i) { padding-right: 8px; }
+.rm-n { font-style: normal; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 99px; background: var(--rm-soft); color: var(--rm-acc-text); font-size: 0.85rem; }
+.rm-n.is-zero { background: var(--chip); color: var(--rm-mute); }
+
+/* ---------- the plain list for use at the rink: big type, no decoration ---------- */
+.rm-list { display: grid; }
+.rm-list[hidden] { display: none; }
+.rm-lrow { display: flex; align-items: center; gap: 14px; padding: 15px 4px; border: 0; border-top: 1px solid var(--line-soft); background: transparent; color: var(--rm-ink); font: inherit; text-align: left; cursor: pointer; min-height: 64px; }
+.rm-lrow:first-child { border-top: 0; }
+.rm-ln { width: 44px; height: 44px; border-radius: 50%; background: var(--rm-soft); color: var(--rm-acc-text); display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; flex: none; }
+.rm-ln.is-zero { background: var(--chip); color: var(--rm-mute); }
+.rm-lg { flex: 1; display: grid; min-width: 0; }
+.rm-lg b { font-size: 1.32rem; line-height: 1.2; }
+.rm-lg small { color: var(--rm-mute); font-size: 0.92rem; font-weight: 700; overflow-wrap: anywhere; }
+.rm-foot { margin-top: 4px; }
+
+/* ---------- the sheets: check in, and tap a rink ---------- */
+.rm-sheet .bell-in { background: var(--card); color: var(--rm-ink); gap: 12px; padding-left: 20px; padding-right: 20px; }
+.rm-opts { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.rm-opts legend { padding: 0; margin-bottom: 6px; }
+.rm-opt { display: flex; align-items: center; gap: 12px; border: 2px solid var(--line-soft); border-radius: 16px; padding: 13px 14px; cursor: pointer; }
+.rm-opt:has(input:checked) { border-color: var(--rm-accent); }
+.rm-opt input { width: 22px; height: 22px; accent-color: var(--rm-accent); flex: none; margin: 0; }
+.rm-opt-words { display: grid; }
+.rm-opt-words b { font-size: 1rem; }
+.rm-opt-words span { font-size: 0.85rem; color: var(--rm-mute); }
+.rm-sheet .field[hidden] { display: none; }
+.rm-line { text-align: center; color: var(--rm-mute); font-size: 0.88rem; margin: 0; }
+.rm-people { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 6px; }
+.rm-person { display: grid; justify-items: center; gap: 4px; border: 0; background: transparent; color: var(--rm-ink); font: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; padding: 4px; min-width: 76px; }
+.rm-person .rm-av { border-radius: 50%; }
+.rm-person[aria-pressed="true"] .rm-av { outline: 3px solid var(--rm-accent); outline-offset: 3px; }
+.rm-person-status { font-weight: 700; font-size: 0.75rem; color: var(--rm-mute); text-align: center; max-width: 9em; }
+.rm-chosen { display: grid; gap: 12px; border-top: 1px solid var(--line-soft); padding-top: 14px; }
+.rm-chosen[hidden] { display: none; }
+.rm-who { display: flex; align-items: center; gap: 12px; }
+.rm-who b { flex: 1; font-size: 1.12rem; }
+.rm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rm-ghost { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 0; border-radius: 16px; padding: 12px; background: var(--chip); color: var(--rm-ink); font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+.rm-ghost--red { background: var(--rm-red-soft); color: var(--rm-red); }
+
+/* Nothing on the map moves; the buttons' small press is turned off too for Reduce Motion. */
+@media (prefers-reduced-motion: reduce) {
+  body.rm-page *, body.rm-page *::before, body.rm-page *::after { transition: none !important; animation: none !important; }
+}

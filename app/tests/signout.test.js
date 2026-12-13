@@ -155,7 +155,10 @@ test("every key the app keeps about a skater is either cleared or kept on purpos
     /* When this tab last reloaded a page after a new version took over (js/fresh.js): a time, nothing about the skater. */
     "skatelodge.fresh.v1",
     /* Whether this phone's Safari has shown the Home Screen guide (js/home/hsguide.js): about the phone, not the skater. */
-    "skatelodge.hsguide.v1"];
+    "skatelodge.hsguide.v1",
+    /* Whether the rink map shows as the map or the plain list, in this tab only (js/map.js): a choice of view, nothing
+       about the skater. */
+    "skatelodge.mapView.v1"];
   const all = new Set();
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {

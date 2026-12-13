@@ -28,8 +28,9 @@ const button = (text, cls, onClick) => {
 /* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run }], where run()
    resolves to the words to show when it's done (or null if it didn't go through). onDone(what): called when the sheet
    closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
-   the list with live buttons (bug hunt, 2026-12-04). */
-export function openPersonMenu(username, opener, extras = [], { onDone = null } = {}) {
+   the list with live buttons (bug hunt, 2026-12-04). open: "block" or "report" goes straight to that, for a page that
+   shows its own Block and Report buttons (the rink map's tap-a-rink sheet, drawn that way, 2026-12-12). */
+export function openPersonMenu(username, opener, extras = [], { onDone = null, open = null } = {}) {
   const name = String(username || "").slice(0, 20);
   const dialog = el("dialog", "bell-sheet sf-sheet");
   dialog.setAttribute("aria-labelledby", "sf-title");
@@ -138,7 +139,9 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null } 
   }
 
   document.body.append(dialog);
-  start();
+  if (open === "report") report();
+  else start();
   dialog.showModal();
+  if (open === "block") blockIt();
   return dialog;
 }

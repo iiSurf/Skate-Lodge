@@ -9,7 +9,7 @@ const js = (f) => read(`js/${f}`);
 
 test("block or report from ⋯ tells the page, which redraws", () => {
   const menu = js("safety/menu.js");
-  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null \} = \{\}\)/);
+  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null \} = \{\}\)/);
   assert.match(menu, /if \(changed && onDone\) onDone\(changed\);/);
   assert.match(menu, /changed = "block";\s*done\(`\$\{name\} is blocked\./);
   assert.match(menu, /changed = box\.checked \? "block" : "report";/);

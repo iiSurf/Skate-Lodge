@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: rink map</title>
+  <meta name="description" content="Which friends are at the rinks right now, only while you share where you are.">
+  <meta name="theme-color" content="#0d1530">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/map.css">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/map.js"></script>
+</head>
+<body class="rm-page">
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" id="rm-eyebrow">Not sharing</p>
+        <h1 id="rm-title">Rink map</h1>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+
+  <main id="main" class="rm">
+    <p class="note" id="loading">Loading…</p>
+
+    <section class="card stack" id="need" hidden>
+      <h2>The rink map needs an account</h2>
+      <p>Only signed-in skaters can see the map, and only while they share where they are.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <section class="card stack" id="off" hidden>
+      <h2>The rink map isn't open yet</h2>
+      <p class="note">It opens once its safety review is done. Your friends and passport work as usual.</p>
+    </section>
+
+    <div class="stack rm-page-in" id="page" hidden>
+      <div class="rm-tools">
+        <div class="rm-seg" role="group" aria-label="Show the rinks as">
+          <button type="button" id="rm-as-map" aria-pressed="true">Map</button>
+          <button type="button" id="rm-as-list" aria-pressed="false">List</button>
+        </div>
+        <button type="button" class="rm-end" id="rm-end" hidden>End now</button>
+      </div>
+
+      <section class="rm-hero" id="rm-hero" aria-live="polite">
+        <div id="rm-hero-off">
+          <p class="rm-ask">Check in to see who's here</p>
+          <button type="button" class="rm-big" id="rm-check">Check in</button>
+        </div>
+        <div class="rm-k" id="rm-hero-on" hidden>
+          <span id="rm-me-av"></span>
+          <span class="rm-g"><small>You're here</small><b id="rm-here-name"></b></span>
+          <span class="rm-num" id="rm-here-n" hidden></span>
+          <span class="rm-side" id="rm-here-side" hidden></span>
+        </div>
+      </section>
+      <p class="note rm-msg" id="rm-msg" aria-live="polite"></p>
+
+      <div class="rm-status" id="rm-status-row" hidden>
+        <label class="field" for="rm-status"><span>Your status</span></label>
+        <select id="rm-status"></select>
+      </div>
+
+      <div id="rm-map-view">
+        <div class="rm-rings" id="rm-rings"></div>
+        <p class="rm-label" id="rm-far-label" hidden>Farther</p>
+        <div class="rm-chips" id="rm-chips"></div>
+      </div>
+      <div class="rm-list" id="rm-list" hidden></div>
+
+      <p class="note rm-foot" id="rm-foot"></p>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · The map knows the rink and nothing finer, only while you share, and it keeps no list of visits.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>
