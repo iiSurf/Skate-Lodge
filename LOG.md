@@ -4864,3 +4864,17 @@ A page is typed words, the most personal thing the account holds, so the journal
 It found nothing that lets a skater read another skater's rows, and checked every test insert against its table's rules.
 
 **Checked:** `npm test`, 615 pass. **Not checked:** the SQL test (CI, when pushed); the download signed in, against an account.
+
+**3. Four more themes: Pixel, Rink lines, Candy and Neon** (ROADMAP: "we have to have them in there", the owner, 2026-12-03, from `design/ten-looks.html`; the journal was the fifth, built 2026-12-06).
+- Each has its colours, its village, Home's doors, a tile and swatch on You, and a browser-bar colour, all taken from the drawing:
+  - **Pixel:** square corners, hard black shadows, block letters on page names, and square pixel stars behind. The village is drawn with hard edges.
+  - **Rink lines:** white ice, the village inside rounded boards, faint blue and red lines with the centre circle down the page, and a red line on Your next ice.
+  - **Candy:** mint, butter and lilac bubbles, rounder corners and rounded type on page names.
+  - **Neon:** night purple, a glowing cyan grid at the top that fades, a cyan page name, and pink and cyan edges.
+- All still, so nothing to turn off for Reduce Motion. The rink screens keep plain type: the block letters, rounded type and glow are for page names only.
+- Pixel and Neon are dark, so Night ice's fixes (dark words where white ones would sit on the light ink colour, the passport's paper and the stages keeping their own ink) now cover all three dark themes, through `--on-solid` and `--av-dark` instead of Night ice's own colours.
+- **Contrast:** a script measured every text colour against what it sits on, including the bubbles and lines behind the page. Seven pairs came in between 4.24 and 4.43 to 1, so Rink lines' grey and blue, and Candy's grey, pink and red, were darkened, and the lilac bubble lightened. The lowest pair is now 4.61 (Rink lines), and Pixel's and Neon's lowest are about 5.3.
+- **The account keeps the theme** (0028 allows a fixed list): `0035_more_looks.sql` adds the four, and readiness row 36 checks them. A test checks that the phone's list, the sync's list and 0035's list are the same. **Deploy order:** 0035 goes in before this reaches the live site; until then a phone set to one of the four can't send its settings.
+- **What could a stranger do with this?** Nothing new: a theme is a choice from a fixed list, kept on the phone and in the skater's own settings row.
+- **Checked:** `npm test` passes (616). In the browser pane at phone size, signed out: Home in each of the four, Ice and Practice in Pixel, and the picker on You (picking Candy switched the page, kept the choice, and set the browser bar to `#fff5fb`). The test choice was removed afterwards. Two console errors were page-change animations cut short by my quick jumps between pages (from earlier loads), not the themes.
+- **Not checked:** on an iPhone (the hard-edged village and the rounded type, `ui-rounded`, are from memory, not checked, on Safari); every page in every theme (Home, Ice, Practice and You were looked at; the rest use the same colours); 0035 in CI.

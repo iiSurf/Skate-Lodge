@@ -7,9 +7,9 @@ import { pickLook } from "../public/js/account/look.js";
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), "utf8");
 const list = JSON.parse(read("js/look.js").match(/var THEMES = (\[[^\]]+\])/)[1]);
 
-test("Aurora is the default, Frost is gone, and the list has all eleven themes", () => {
+test("Aurora is the default, Frost is gone, and the list has all fifteen themes", () => {
   assert.match(read("js/look.js"), /var theme = "aurora";/);
-  assert.deepEqual([...list].sort(), ["aurora", "bold", "cabin", "evergreen", "iceberry", "journal", "nightice", "purplegold", "seattle", "snowglobe", "sunrise"]);
+  assert.deepEqual([...list].sort(), ["aurora", "bold", "cabin", "candy", "evergreen", "iceberry", "journal", "neon", "nightice", "pixel", "purplegold", "rinklines", "seattle", "snowglobe", "sunrise"]);
 });
 
 test("every theme has its colours, its village, a picker tile and a browser-bar colour", () => {
@@ -23,6 +23,14 @@ test("every theme has its colours, its village, a picker tile and a browser-bar 
     assert.match(look, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in look.js`);
     assert.match(picker, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in the picker`);
   }
+});
+
+test("the phone, the account sync and the account's own rule list the same themes (0035)", () => {
+  const records = JSON.parse(readFileSync(new URL("../public/js/account/records.js", import.meta.url), "utf8").match(/export const LOOKS = (\[[^\]]+\])/)[1]);
+  assert.deepEqual(records, list);
+  const sql = readFileSync(new URL("../supabase/migrations/0035_more_looks.sql", import.meta.url), "utf8");
+  const rule = sql.match(/check \(look in \(([^)]*)\)\)/)[1].replace(/\s+/g, " ");
+  assert.deepEqual(rule.split(",").map((x) => x.trim().replace(/'/g, "")), list);
 });
 
 test("Frost is no longer offered: a phone that kept it gets the default", () => {
@@ -47,7 +55,7 @@ test("the picker stores and shows only a known theme", () => {
   assert.equal(kept["skatelodge.look.v1"], "sunrise");
   assert.equal(attrs["data-theme"], "sunrise");
   assert.equal(meta.content, "#fff3ec");
-  for (const bad of ["neon", "", "__proto__", "constructor", "aurora\"><script>"]) {
+  for (const bad of ["plaid", "", "__proto__", "constructor", "aurora\"><script>"]) {
     assert.equal(pickLook(bad, doc, store), false, bad);
   }
   assert.equal(kept["skatelodge.look.v1"], "sunrise", "a refused name changes nothing");

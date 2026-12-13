@@ -63,6 +63,27 @@
   --v-wall: #f6d9a8; --v-roof: #b93e27; --v-glow: #ffd66b; --v-ice: #d6ecf2; --v-ice2: #9cc6d6; --v-skater: #33291f;
   --v-tag: rgba(255, 253, 248, 0.92);
 }
+/* The four of 2026-12-12 (design/ten-looks.html). */
+:root[data-theme="pixel"] {
+  --v-sky1: #2b2f6b; --v-sky2: #3a3f8a; --v-snow: #f4f4e8; --v-snow2: #b9bbd8; --v-pine: #3fa56b; --v-pine2: #2a7a4c;
+  --v-wall: #c9583a; --v-roof: #8f3a24; --v-glow: #ffe66b; --v-ice: #6fd6f0; --v-ice2: #3a9fc0; --v-skater: #1c1f3f;
+  --v-tag: rgba(28, 31, 63, 0.92);
+}
+:root[data-theme="rinklines"] {
+  --v-sky1: #cfe2f6; --v-sky2: #f4f9fd; --v-snow: #ffffff; --v-snow2: #e1e9f1; --v-pine: #2f5d8a; --v-pine2: #8fb3d6;
+  --v-wall: #ffffff; --v-roof: #d4372c; --v-glow: #ffd98a; --v-ice: #eaf4fc; --v-ice2: #2f6fd0; --v-skater: #1a2b4a;
+  --v-tag: rgba(255, 255, 255, 0.9);
+}
+:root[data-theme="candy"] {
+  --v-sky1: #ffd1e8; --v-sky2: #fff0b8; --v-snow: #ffffff; --v-snow2: #fbe6f2; --v-pine: #8fd9bf; --v-pine2: #c9f1e4;
+  --v-wall: #e3d6ff; --v-roof: #ff8fc0; --v-glow: #fff0b8; --v-ice: #c9f1e4; --v-ice2: #e3d6ff; --v-skater: #5a3a63;
+  --v-tag: rgba(255, 255, 255, 0.9);
+}
+:root[data-theme="neon"] {
+  --v-sky1: #1a0b33; --v-sky2: #3d0f5c; --v-snow: #3a1a66; --v-snow2: #5a2a8a; --v-pine: #ff4fd8; --v-pine2: #9b2fa0;
+  --v-wall: #2a1450; --v-roof: #4ff0ff; --v-glow: #ffd23f; --v-ice: #4ff0ff; --v-ice2: #ff4fd8; --v-skater: #170a2e;
+  --v-tag: rgba(23, 10, 46, 0.9);
+}
 .v-aurora, .v-sparkle, .v-mtn { display: none; }
 .v-aurora { fill: none; stroke-linecap: round; }
 :root:is([data-theme="aurora"], [data-theme="nightice"]) .v-aurora { display: inline; }
@@ -157,7 +178,29 @@ main.home { max-width: 560px; gap: 14px; }
 .hm-goal-left { font-family: var(--hand); font-size: 1.2rem; color: #24357a; }
 :root[data-theme="journal"] .hm-next { border: 2px dashed #c9b994; border-radius: 12px; transform: rotate(-0.5deg); box-shadow: none; }
 :root[data-theme="nightice"] .hm-door--jump { background: linear-gradient(135deg, #b49cff, #7c6cf0); color: #0d1530; }
-:root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
+:root[data-theme="pixel"] .hm-door--log { background: #3fa56b; color: #12142a; border: 3px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
+:root[data-theme="pixel"] .hm-door--jump { background: #a8432a; color: #f4f4e8; border: 3px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
+:root[data-theme="pixel"] :is(.hm-door b, .village-tag) { font-family: var(--pixel); text-transform: uppercase; }
+:root[data-theme="pixel"] .village { border: 4px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
+/* Hard edges on the village's shapes, like a pixel picture. */
+:root[data-theme="pixel"] .village svg { shape-rendering: crispEdges; }
+:root[data-theme="pixel"] :is(.hm-next, .hm-count) { border: 3px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
+:root[data-theme="rinklines"] .hm-door { background: #fff; color: var(--navy); border: 2px solid var(--line-soft); }
+:root[data-theme="rinklines"] .hm-door--log { border-top: 6px solid #2457ad; }
+:root[data-theme="rinklines"] .hm-door--jump { border-top: 6px solid #d4372c; }
+/* The village inside the boards: round ends, like a rink seen from above. */
+:root[data-theme="rinklines"] .village { border: 3px solid #c9d8e4; border-radius: 48px; }
+:root[data-theme="rinklines"] .hm-next { border-left: 6px solid #d4372c; }
+:root[data-theme="candy"] .hm-door--log { background: #c9f1e4; color: #3f2a47; border-radius: 30px; }
+:root[data-theme="candy"] .hm-door--jump { background: #e3d6ff; color: #3f2a47; border-radius: 30px; }
+:root[data-theme="candy"] :is(.village, .hm-next) { border-radius: 30px; }
+:root[data-theme="candy"] :is(.hm-door b, .hm-what) { font-family: var(--round); }
+:root[data-theme="neon"] .hm-door { background: rgba(255, 255, 255, 0.05); color: var(--navy); }
+:root[data-theme="neon"] .hm-door--log { border: 2px solid #4ff0ff; box-shadow: 0 0 12px rgba(79, 240, 255, 0.35); }
+:root[data-theme="neon"] .hm-door--jump { border: 2px solid #ff4fd8; box-shadow: 0 0 12px rgba(255, 79, 216, 0.4); }
+:root[data-theme="neon"] .village { border: 2px solid #ff4fd8; box-shadow: 0 0 18px rgba(255, 79, 216, 0.5); }
+:root[data-theme="neon"] :is(.hm-next, .hm-count) { border: 2px solid #4ff0ff; box-shadow: 0 0 12px rgba(79, 240, 255, 0.3); }
+:root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
 :root[data-theme="bold"] .hm-door-ic { background: rgba(255, 255, 255, 0.45); }
 /* Bold blocks: your next ice in cobalt, the counts in sunshine. */
 :root[data-theme="bold"] .hm-next { background: #2456e6; border-color: #2456e6; color: #fff; }

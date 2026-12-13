@@ -34,7 +34,7 @@ export const DRILLS_PREFIX = "skatelodge.drills.v1.";
 export const REFRESH_KEY = "skatelodge.programs.refreshed.v1";
 
 const ZONE = "America/Los_Angeles";
-export const LOOKS = ["aurora", "cabin", "sunrise", "snowglobe", "evergreen", "bold", "iceberry", "purplegold", "seattle", "nightice", "journal"];
+export const LOOKS = ["aurora", "cabin", "sunrise", "snowglobe", "evergreen", "bold", "iceberry", "purplegold", "seattle", "nightice", "journal", "pixel", "rinklines", "candy", "neon"];
 const ICE_KINDS = "freestyle|public|collegiate|stick|learn|adult|other";
 const PICK = new RegExp(`^[a-z0-9-]{2,40}\\|\\d{4}-\\d{2}-\\d{2}\\|([01]\\d|2[0-3]):[0-5]\\d\\|([01]\\d|2[0-3]):[0-5]\\d\\|(${ICE_KINDS})$`);
 const CHOICE = new RegExp(`^[a-z0-9-]{2,40}\\|(${ICE_KINDS})$`);

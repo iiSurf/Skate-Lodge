@@ -183,6 +183,10 @@ select what, coalesce(ok, false) as ok from (values
       and not has_table_privilege('anon', 'public.journal_pages', 'select, insert, update, delete')$q$) = 1),
   (35, '"Download everything" includes your sharpening alerts and the shops you suggested, confirmed or reported (0034)',
     coalesce(has_function_privilege('authenticated', to_regprocedure('public.my_skate_extras()'), 'execute')
-      and not has_function_privilege('anon', to_regprocedure('public.my_skate_extras()'), 'execute'), false))
+      and not has_function_privilege('anon', to_regprocedure('public.my_skate_extras()'), 'execute'), false)),
+  (36, 'The account keeps the four newer themes: Pixel, Rink lines, Candy and Neon (0035)',
+    exists (select 1 from pg_constraint where conrelid = 'public.phone_settings'::regclass and conname = 'phone_settings_look_check'
+      and pg_get_constraintdef(oid) like '%''pixel''%' and pg_get_constraintdef(oid) like '%''rinklines''%'
+      and pg_get_constraintdef(oid) like '%''candy''%' and pg_get_constraintdef(oid) like '%''neon''%'))
 ) as t(n, what, ok)
 order by n;
