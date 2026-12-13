@@ -243,7 +243,7 @@ function renderWrite(p) {
     <div class="jn-starts" role="group" aria-label="Start a line">
       ${J.STARTS.map((s, i) => html`<button type="button" class="chip jn-start" data-act="start" data-i="${i}" aria-pressed="${used(s)}">${s}</button>`)}
     </div>
-    <label class="jn-lined"><span class="sr-only">Your diary page</span><textarea id="jn-words" maxlength="${J.LIMITS.words}" rows="9" placeholder="Write as much or as little as you like.">${page.words}</textarea></label>
+    <label class="jn-lined"><span class="sr-only">Your diary page</span><textarea id="jn-words" rows="9" placeholder="Write as much or as little as you like.">${page.words}</textarea></label>
     <p class="jn-count" id="jn-count">${countWords(page.words)}</p>
     <label class="field jn-nextnote"><span>A note to next time</span><input type="text" id="jn-next" maxlength="${J.LIMITS.next}" value="${page.next}" autocomplete="off" placeholder="One thing to remember"></label>
     <p class="note">Shown to you before you skate ${p.name} again.</p>
@@ -374,6 +374,8 @@ function readFields() {
 function typed() {
   const w = $("jn-words");
   if (!w) return;
+  /* At most 2,000 characters as the account counts them (a box's own limit counts an emoji as two). */
+  if (Array.from(w.value).length > J.LIMITS.words) w.value = J.cleanWords(w.value);
   $("jn-count").textContent = countWords(w.value);
   main.querySelectorAll('[data-act="start"]').forEach((x) => x.setAttribute("aria-pressed", String(w.value.includes(`${J.STARTS[Number(x.dataset.i)]}:`))));
   readFields();
@@ -392,10 +394,13 @@ addEventListener("popstate", async () => {
 /* Leaving the page or the app mid-sentence: what's typed is saved first. */
 document.addEventListener("visibilitychange", () => document.hidden && flush());
 addEventListener("pagehide", () => flush());
+/* The skater is typing in one of the two boxes: the page isn't drawn again under their fingers. */
+const writing = () => Boolean(document.activeElement?.matches?.("#jn-words, #jn-next"));
 /* Another tab changed the programs. */
 addEventListener("storage", (ev) => {
   if (ev.key !== KEY) return;
   state.list = load();
+  if (writing()) return;
   readHash();
   render();
 });
@@ -412,12 +417,15 @@ start();
 autoSync({
   onChanged: async () => {
     await flush();
-    const before = state.page && stored();
-    const untouched = before && state.page.updated === before.updated;
+    const before = stored();
     state.list = load();
     await loadPages();
-    if (untouched || !before) state.page = null;
+    /* Read again only when nothing was changed on it here, even while the pages were being read: it is just as this
+       phone saved it, or it was never saved and is still empty (a page that couldn't be saved keeps its taps). */
+    const p = state.page;
+    if (p && !writing() && (before ? p.updated === before.updated : J.isEmpty(p))) state.page = null;
+    if (writing()) return;
     readHash();
-    if (!document.activeElement?.matches?.("textarea, input")) render();
+    render();
   },
 });

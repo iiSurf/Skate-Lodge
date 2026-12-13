@@ -86,7 +86,10 @@ export function programPlan({ local, remote, user, since = 0, firstTime = false,
       if (!firstTime && since > 0 && p.acct === user && lm <= since) drop.push(p.id);
       else push.push(p.id);
     } else if (lm > r) push.push(p.id);
-    else if (r > lm || (refresh && r === lm)) pull.push(p.id);
+    /* Also the same program in the account that this phone never marked as there (a sync sent it and stopped before
+       writing that down): brought down once, so a deletion on another phone is recognised later (the journal's separate
+       review, 2026-12-12). */
+    else if (r > lm || (refresh && r === lm) || p.acct !== user) pull.push(p.id);
   }
   for (const id of remote.keys()) if (!here.has(id) && !gone.has(id)) pull.push(id);
   return { push, pull, drop };

@@ -31,6 +31,9 @@ insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000011a1', 'jo_journal', '18+', now() - interval '2 days'),
   ('00000000-0000-0000-0000-0000000011b1', 'nell_nosy', '13-17', now() - interval '2 days'),
   ('00000000-0000-0000-0000-0000000011c1', 'paz_paused', '18+', now() - interval '2 days');
+-- The paused skater had a program and a page before pausing.
+insert into public.programs (user_id, id, name, kind, length_sec, updated_at) values ('00000000-0000-0000-0000-0000000011c1', 'p-1', 'Paused Program', 'free', 100, now());
+insert into public.journal_pages (user_id, program_id, day, updated_at) values ('00000000-0000-0000-0000-0000000011c1', 'p-1', '2026-12-10', now());
 update public.profiles set closed_at = now() where id = '00000000-0000-0000-0000-0000000011c1';
 
 -- ---------- a skater keeps their own journal ----------
@@ -97,20 +100,39 @@ begin
 end;
 $$;
 
--- Not before two-step sign-in, and not while the account is paused.
+-- Not before two-step sign-in: nothing read, changed, deleted or added.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000011a1', 'aal1');
 do $$
 begin
   if (select count(*) from public.journal_pages) <> 0 then raise exception 'TEST FAILED: a journal read without two-step sign-in'; end if;
+  update public.journal_pages set words = 'Changed without two-step' where program_id = 'p-1';
+  delete from public.journal_pages;
+  begin
+    insert into public.journal_pages (program_id, day, updated_at) values ('p-2', '2026-12-01', now());
+    raise exception 'TEST FAILED: a page saved without two-step sign-in';
+  exception when insufficient_privilege then null;
+  end;
 end;
 $$;
 reset role;
+do $$
+begin
+  if (select words from public.journal_pages where user_id = '00000000-0000-0000-0000-0000000011a1' and day = '2026-12-12') <> 'First clean salchow!'
+     or (select count(*) from public.journal_pages where user_id = '00000000-0000-0000-0000-0000000011a1') <> 2 then
+    raise exception 'TEST FAILED: a journal changed without two-step sign-in';
+  end if;
+end;
+$$;
+-- Not while the account is paused: its own page and its own program, and still nothing.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000011c1');
 do $$
 begin
-  insert into public.journal_pages (program_id, day, updated_at) values ('p-1', '2026-12-12', now());
-  raise exception 'TEST FAILED: a paused account saved a page';
-exception when insufficient_privilege or foreign_key_violation then null;
+  if (select count(*) from public.journal_pages) <> 0 then raise exception 'TEST FAILED: a paused account read its journal'; end if;
+  begin
+    insert into public.journal_pages (program_id, day, updated_at) values ('p-1', '2026-12-12', now());
+    raise exception 'TEST FAILED: a paused account saved a page';
+  exception when insufficient_privilege then null;
+  end;
 end;
 $$;
 

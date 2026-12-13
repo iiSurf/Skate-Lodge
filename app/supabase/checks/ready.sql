@@ -175,8 +175,11 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_class where oid = 'public.journal_pages'::regclass and relrowsecurity$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint
       where conrelid = 'public.journal_pages'::regclass and contype = 'f' and confrelid = 'public.programs'::regclass and confdeltype = 'c'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_policies where schemaname = 'public' and tablename = 'journal_pages'
+      and (policyname, permissive) in (('own journal', 'PERMISSIVE'), ('ready: journal', 'RESTRICTIVE'))$q$) = 2
     and pg_temp.n($q$select count(*) where public.journal_marks_ok('{"e-1":"good"}') and not public.journal_marks_ok('{"e-1":"great"}')
-      and has_table_privilege('authenticated', 'public.journal_pages', 'select, insert, update, delete')
-      and not has_table_privilege('anon', 'public.journal_pages', 'select')$q$) = 1)
+      and has_table_privilege('authenticated', 'public.journal_pages', 'select') and has_table_privilege('authenticated', 'public.journal_pages', 'insert')
+      and has_table_privilege('authenticated', 'public.journal_pages', 'update') and has_table_privilege('authenticated', 'public.journal_pages', 'delete')
+      and not has_table_privilege('anon', 'public.journal_pages', 'select, insert, update, delete')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

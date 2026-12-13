@@ -36,6 +36,9 @@ test("words stop at 2,000 characters as the account counts them, never cutting a
   assert.equal(Array.from(w).length, 2000);
   assert.equal(J.cleanWords("a".repeat(1999) + "⛸⛸"), "a".repeat(1999) + "⛸");
   assert.equal(Array.from(J.cleanNext("x".repeat(200))).length, 120);
+  /* Pasted control characters past ASCII (U+0085, U+009F) would make the account refuse the page forever. */
+  assert.equal(J.cleanNext("Wait\u0085for\u009fthe\u2028cello"), "Wait for the cello");
+  assert.equal(J.cleanWords("a\u0085b"), "a\u0085b", "the words' own rule allows them, as the account does");
   const marks = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`e-${i}`, "good"]));
   assert.equal(Object.keys(J.cleanMarks(marks)).length, 30, "at most 30 marks, a program's most elements");
 });
@@ -111,7 +114,13 @@ test("each page goes up, comes down, or is removed, like a program", () => {
   assert.deepEqual(plan, { push: ["p-1|2026-12-01", "p-1|2026-12-04", "p-1|2026-12-05"], pull: ["p-1|2026-12-02", "p-1|2026-12-08"], drop: ["p-1|2026-12-03"] });
   /* The first sync after "move it into your account?" sends everything, and removes nothing. */
   assert.deepEqual(journalPlan({ local, remote: new Map(), user: "u1", programs, since: 0, firstTime: true }).drop, []);
-  /* A page saved for another account is never treated as deleted from this one. */
+  /* The same page in the account, never marked here as being there (a sync stopped after sending it): brought down
+     once, so a deletion on another phone is recognised later. Marked already: nothing to do. */
+  const same = [page({ day: "2026-12-10", updated: "2026-12-12T09:00:00Z" }), page({ day: "2026-12-11", updated: "2026-12-12T09:00:00Z", acct: "u1" })];
+  const both = new Map([["p-1|2026-12-10", ms("2026-12-12T09:00:00Z")], ["p-1|2026-12-11", ms("2026-12-12T09:00:00Z")]]);
+  assert.deepEqual(journalPlan({ local: same, remote: both, user: "u1", programs, since: ms("2026-12-11T00:00:00Z") }), { push: [], pull: ["p-1|2026-12-10"], drop: [] });
+  /* A page saved for another account is never treated as deleted from this one. (It reaches this account only after the
+     skater says yes to moving this phone's data in, like everything else on the phone.) */
   assert.deepEqual(journalPlan({ local: [page({ day: "2026-12-03", updated: "2026-12-10T08:00:00Z", acct: "u2" })], remote: new Map(), user: "u1", programs, since: ms("2026-12-11T00:00:00Z") }).push, ["p-1|2026-12-03"]);
 });
 
@@ -242,6 +251,30 @@ test("a page the account refuses stays on this phone and the rest still go; a pr
   assert.equal(store.m.get("p-1|2026-12-11").acct, null, "not marked as in the account");
   assert.equal(store.m.has("p-gone|2026-12-12"), false);
   assert.equal(sb.calls.some((c) => c.payload?.program_id === "p-gone"), false, "never sent");
+});
+
+test("a page sent but never marked as in the account is marked next time, and isn't counted as brought down", async () => {
+  const sb = account([row({ day: "2026-12-12", updated_at: "2026-12-12T20:00:00.000Z", words: "Toe loop felt calm." })]);
+  const store = phone([page({ day: "2026-12-12", updated: "2026-12-12T20:00:00.000Z", acct: null })]);
+  const r = await syncJournal(sb, { user: "u1", store, programs: new Set(["p-1"]), since: "2026-12-12T21:00:00.000Z" });
+  assert.equal(store.m.get("p-1|2026-12-12").acct, "u1");
+  assert.deepEqual({ up: r.up, down: r.down }, { up: 0, down: 0 });
+  /* Now a deletion on another phone is recognised. */
+  sb.rows.length = 0;
+  await syncJournal(sb, { user: "u1", store, programs: new Set(["p-1"]), since: "2026-12-12T22:00:00.000Z" });
+  assert.equal(store.m.size, 0);
+});
+
+test("an account without the journal's table yet: the journal waits and the rest of the sync goes on", async () => {
+  const sb = { from: () => {
+    const b = { select: () => b, order: () => b, range: () => b, eq: () => b, delete: () => b,
+      then: (res) => res({ data: null, error: { code: "PGRST205", message: "Could not find the table" }, status: 404 }) };
+    return b;
+  } };
+  const store = phone([page()]);
+  const r = await syncJournal(sb, { user: "u1", store, programs: new Set(["p-1"]), gone: new Set(["p-1|2026-12-01"]) });
+  assert.deepEqual(r, { up: 0, down: 0, skipped: 0, sentPages: [], noTable: true }, "the deletion keeps waiting");
+  assert.equal(store.m.size, 1);
 });
 
 test("no signal or no permission stops the journal's sync instead of being counted as refused", async () => {

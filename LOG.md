@@ -4765,3 +4765,32 @@ On a branch, `music-room`, in this order:
 A page is typed words, the most personal thing the account holds, so the journal gets a separate review before it's called done.
 
 **Found while planning:** the account download (`account.js`) leaves out your skates, sharpening alerts and shop suggestions (0029 to 0031). Not fixed here; to raise with the owner.
+
+
+## 2026-12-12: The program journal, built
+
+**Built** on the branch `program-journal`, as drawn in `design/program-journal.html` (all eight screens, and the Journal look):
+- **The account:** `0033_program_journal.sql`, the table of journal pages as planned. Tests in `supabase/tests/journal.sql` (added to CI) and row 34 of the readiness check.
+- **The phone:** `js/journal/model.js` (what a page may hold, cleaned as the account checks it), `store.js` (IndexedDB), `sync.js` (after the programs; the later change to a page wins whole; deletions go first; a page deleted on another phone is removed here unless it changed here since; pages whose program is gone are removed).
+- **The journal page** (`/journal`): which program; how it went (the day's run-throughs from the music room, five faces, Good / Shaky / Not today for each element, folded after three when there are more than four); the diary page (four starting lines, lined paper, a count to 2,000, the note to next time); saved (a line from the encouragement words: "tough" after the two low faces, "win" for an element's first good, otherwise any day's); one element over time (its last 8 pages as dots, what was written about it, and the notes to next time that name it). Everything is saved on the phone as it's tapped or typed.
+- **Elsewhere:** the planner's fourth tab, Journal (the note, "Write today's page", the pages newest first, how each element has gone); the note to next time at the top of the music room and the Rink tab; "Write in today's journal" under the music room's "How was that run-through?"; a Journal card on Practice. Deleting a program deletes its pages here and, through the account's foreign key, there.
+- **Leaving:** "Sign out and clear this phone" removes the pages (and says so if it couldn't); "Download everything" includes them; the move-in question counts them; the privacy page and the planner's footer say what is kept and that only the skater reads it.
+
+**Checked:**
+- `npm test`: 613 pass (23 new in `tests/journal.test.js`: cleaning, the sync's choices, the sync against a pretend account, deletions waiting, moving in, signing out, the migration's rules read from the file; one new in `tests/records.test.js`).
+- In the browser pane, on this computer, signed out, at phone size, with a made-up program: each screen renders as drawn; taps and words are saved as they're made; the saved sheet shows the right line, dots and tally; the Journal tab, one element over time, the music room's note and its question sheet (after a pretend run-through of silence), the Rink tab's note, the Journal look, deleting a page, and deleting the program taking its pages with it. No console errors.
+
+**The separate review** (a fresh agent, given the code and not my conclusions) found no way for a stranger to read or change someone's journal or hang a page on someone else's program, no markup that escapes the `html` tag, and nothing with extra powers. It found these, all fixed:
+- **A deleted page could come back.** A sync that sent a page and stopped before noting it (lost signal, the tab closed) left the page unmarked for good, so a deletion on another phone looked like a page never sent, and it went back up. Now a page in the account at the same time as here, but not marked, is brought down once and marked. **Programs had the same gap** (`records.js`, live since the planner), fixed the same way.
+- **A note with a pasted control character was refused forever.** The note's cleaner removed only the ASCII ones; the account also refuses U+0080 to U+009F. It now removes every control character, as the planner's names do.
+- **The site live before `0033` would stop every sync** for every signed-in skater, since the journal's table wouldn't be there. Now, with no table, the journal waits and the rest of the sync goes on. The codes for "no such table" are from memory, not checked. The order stays: `0033` into the real project before the merge.
+- **Typing during a sync could be lost**, and a page that couldn't be saved could be cleared when a sync finished. Now the page is read again only when nothing on it changed here, and never while the skater is typing (the other tab's changes wait too, so the cursor stays).
+- **The privacy words said "never the time"**, but a page keeps when it was last changed. Now: "the day and when you last changed it, never the rink."
+- **The counter and the box disagreed:** the box's own limit counted an emoji as two, so it stopped at about 1,000. The box now stops at 2,000 characters as the account counts them.
+- **Weak checks:** the paused-account test would have passed with no "ready" rule (the account had no program, so the page was refused anyway). It now has a program and a page, and the test reads and writes. New tests write without two-step sign-in. Row 34 of the readiness check now checks each permission and both rules.
+- **Corrected:** the plan above says "a page saved for one account is never sent to another". The code does what everything else on the phone does since the review of 2026-11-29: a page from another account's sign-in goes into this one only after the skater says yes to moving this phone's data in. Anyone with the phone could already read it there; "Sign out and clear this phone" removes it.
+
+**Not checked:**
+- The SQL tests: there is no Postgres on this computer, so they run in CI when the branch is pushed. The new paused-account setup writes a program and a page as the database owner before pausing; it should pass, but it hasn't run.
+- Signed in: the sync against the testing project waits for `0033` to be pasted there.
+- On a real iPhone: the faces at a glance, the lined paper while typing, and keeping a page when Safari closes the tab.

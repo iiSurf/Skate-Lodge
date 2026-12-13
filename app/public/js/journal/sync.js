@@ -20,6 +20,10 @@ const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (
 /* A refusal of the row itself (a rule of the table, a program the account doesn't have, the limit of pages), as
    opposed to no signal or no permission, which stop the sync. */
 const rowRefused = (r) => Boolean(r.error) && (/^2[23]/.test(String(r.error.code || "")) || r.error.code === "54000");
+/* The account has no journal yet: the site went live before 0033 reached it. The journal waits; the rest of the sync
+   goes on (the separate review, 2026-12-12). PGRST205 and 42P01 are PostgREST's and Postgres's "no such table" (from
+   memory, not checked), and 404 is what PostgREST answers with them. */
+const noTable = (r) => Boolean(r.error) && (r.error.code === "PGRST205" || r.error.code === "42P01" || r.status === 404);
 
 /* ---------- pure ---------- */
 
@@ -41,7 +45,10 @@ export function journalPlan({ local, remote, user, programs, since = 0, firstTim
       if (!firstTime && since > 0 && p.acct === user && lm <= since) drop.push(p.id);
       else push.push(p.id);
     } else if (lm > r) push.push(p.id);
-    else if (r > lm) pull.push(p.id);
+    /* The same page in the account, but this phone never marked it as there (a sync sent it and stopped before
+       writing that down): brought down once, so a deletion on another phone is recognised later (the separate review,
+       2026-12-12). */
+    else if (r > lm || p.acct !== user) pull.push(p.id);
   }
   for (const id of remote.keys()) {
     const s = splitId(id);
@@ -93,7 +100,9 @@ export async function syncJournal(sb, { user, store, programs, since = "", first
 
   const listed = [];
   for (let from = 0; ; from += 1000) {
-    const part = check(await sb.from("journal_pages").select("program_id, day, updated_at").order("program_id").order("day").range(from, from + 999));
+    const answer = await sb.from("journal_pages").select("program_id, day, updated_at").order("program_id").order("day").range(from, from + 999);
+    if (from === 0 && noTable(answer)) return { ...out, sentPages: [], noTable: true };
+    const part = check(answer);
     listed.push(...part);
     if (part.length < 1000) break;
   }
@@ -141,7 +150,8 @@ export async function syncJournal(sb, { user, store, programs, since = "", first
       const next = await store.update(id, (cur) => settlePage({
         cur, was: seen.get(id), pulled: pulled.get(id) || null, pushedAt: pushed.get(id) || null, drop: plan.drop.includes(id), deletedNow: deleted.has(id), user,
       }));
-      if (next !== undefined && (pulled.has(id) || plan.drop.includes(id))) out.down++;
+      /* Counted only when something here changed: not a page only marked as in the account. */
+      if (next !== undefined && ((pulled.has(id) && seen.get(id) !== ms(pulled.get(id).updated)) || plan.drop.includes(id))) out.down++;
     }
   }
   return out;

@@ -56,10 +56,11 @@ export function cleanWords(v) {
   const s = v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "");
   return upTo(s, LIMITS.words);
 }
-/* The note to next time: one line, at most 120 characters. */
+/* The note to next time: one line, at most 120 characters. Every control character goes, the U+0080 to U+009F ones
+   too, which the account counts as control characters (the separate review, 2026-12-12), as the planner's names do. */
 export function cleanNext(v) {
   if (typeof v !== "string") return "";
-  return upTo(v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim(), LIMITS.next);
+  return upTo(v.replace(/[\p{Cc}\u2028\u2029]+/gu, " ").replace(/\s+/g, " ").trim(), LIMITS.next);
 }
 export function cleanMarks(m) {
   const out = {};

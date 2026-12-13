@@ -88,10 +88,18 @@ const sync = (sb, s, opts = {}) => R.syncRecords(sb, { user: "u1", storage: s, t
 
 test("a program only here goes up; only in the account comes down; the later change wins whole", () => {
   const t = (iso) => Date.parse(iso);
-  const local = [prog("new", "2026-12-06T10:00:00Z"), prog("mine-newer", "2026-12-06T12:00:00Z"), prog("theirs-newer", "2026-12-06T09:00:00Z"), prog("same", "2026-12-06T08:00:00Z")];
+  const local = [prog("new", "2026-12-06T10:00:00Z"), prog("mine-newer", "2026-12-06T12:00:00Z"), prog("theirs-newer", "2026-12-06T09:00:00Z"), prog("same", "2026-12-06T08:00:00Z", { acct: "u1" })];
   const remote = new Map([["mine-newer", t("2026-12-06T11:00:00Z")], ["theirs-newer", t("2026-12-06T10:00:00Z")], ["same", t("2026-12-06T08:00:00Z")], ["other-phone", t("2026-12-05T08:00:00Z")]]);
   const plan = R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T07:00:00Z") });
   assert.deepEqual(plan, { push: ["new", "mine-newer"], pull: ["theirs-newer", "other-phone"], drop: [] });
+});
+
+test("a program sent but never marked as in the account is brought down once, so a deletion elsewhere is recognised later", () => {
+  const t = (iso) => Date.parse(iso);
+  /* A sync sent it and stopped before writing down that the account has it (the journal's separate review, 2026-12-12). */
+  const local = [prog("unmarked", "2026-12-06T08:00:00Z"), prog("marked", "2026-12-06T08:00:00Z", { acct: "u1" })];
+  const remote = new Map([["unmarked", t("2026-12-06T08:00:00Z")], ["marked", t("2026-12-06T08:00:00Z")]]);
+  assert.deepEqual(R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T09:00:00Z") }), { push: [], pull: ["unmarked"], drop: [] });
 });
 
 test("a program deleted on another phone is removed here, unless it was changed here since", () => {
