@@ -59,6 +59,34 @@ end;
 $$;
 reset role;
 
+-- Signed-in skaters: the same.
+set role authenticated;
+do $$
+begin
+  begin
+    perform 1 from public.kill_switches where name = 'page_reader';
+    raise exception 'TEST FAILED: a skater read the switch';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.kill_switches set enabled = true where name = 'page_reader';
+    raise exception 'TEST FAILED: a skater changed the switch';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform url from public.schedule_sources where id = 'kraken-public-calendar';
+    raise exception 'TEST FAILED: a skater read a source''s address';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.source_checks set covered_to = current_date + 400 where source_id = 'kraken-public-calendar';
+    raise exception 'TEST FAILED: a skater wrote a check';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+reset role;
+
 -- The job, as service_role: the switch, the sources, its claim, the sessions, the checks (what kraken.js and store.js do).
 set role service_role;
 select enabled from public.kill_switches where name = 'page_reader';
@@ -67,10 +95,20 @@ select public.claim_job('kraken_calendar', interval '10 minutes');
 select public.replace_source_sessions('kraken-freestyle-calendar', current_date,
   jsonb_build_array(jsonb_build_object('rink_id', 'kraken', 'date', current_date + 1, 'start_time', '06:00', 'end_time', '06:30', 'kind', 'freestyle', 'title', 'Aspire freestyle'),
                     jsonb_build_object('rink_id', 'kraken', 'date', current_date + 1, 'start_time', '06:00', 'end_time', '08:00', 'kind', 'other', 'title', 'Ice dance and testing')));
-insert into public.source_checks (source_id, last_tried, last_ok, ok, sessions_found, message) values ('kraken-freestyle-calendar', now(), now(), true, 2, '')
-  on conflict (source_id) do update set source_id = excluded.source_id, last_tried = excluded.last_tried, last_ok = excluded.last_ok, ok = excluded.ok,
-    sessions_found = excluded.sessions_found, message = excluded.message;
-select last_ok, ok from public.source_checks where source_id = 'kraken-freestyle-calendar';
+insert into public.source_checks (source_id, last_tried, last_ok, covered_from, covered_to, ok, sessions_found, message) values ('kraken-freestyle-calendar', now(), now(), current_date, current_date + 20, true, 2, '')
+  on conflict (source_id) do update set source_id = excluded.source_id, last_tried = excluded.last_tried, last_ok = excluded.last_ok,
+    covered_from = excluded.covered_from, covered_to = excluded.covered_to, ok = excluded.ok, sessions_found = excluded.sessions_found, message = excluded.message;
+select last_ok, ok, covered_from, covered_to from public.source_checks where source_id = 'kraken-freestyle-calendar';
+select rink_id, date, start_time, end_time, kind, title from public.sessions where source_id = 'kraken-freestyle-week' and date >= current_date order by date, start_time;
+do $$
+begin
+  begin
+    update public.source_checks set covered_from = current_date + 5, covered_to = current_date where source_id = 'kraken-freestyle-calendar';
+    raise exception 'TEST FAILED: a backwards covered range was kept';
+  exception when check_violation then null;
+  end;
+end;
+$$;
 do $$
 begin
   begin
