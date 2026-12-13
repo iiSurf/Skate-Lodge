@@ -115,7 +115,7 @@ function draw() {
   $("rm-far-label").hidden = !chips.length;
   $("rm-chips").replaceChildren(...chips);
   $("rm-list").replaceChildren(...drawList(placed, { mode, byRink, here, onRink: openRink }));
-  $("rm-title").textContent = asList() ? "Rinks now" : "Rink map";
+  showAs(asList());
 
   $("rm-foot").textContent = mode === "none"
     ? "While you're not sharing, the map shows rinks only. Nobody sees you."
@@ -141,6 +141,9 @@ function showAs(list) {
   $("rm-as-list").setAttribute("aria-pressed", String(list));
   $("rm-map-view").hidden = list;
   $("rm-list").hidden = !list;
+  /* The list for use at the rink is plain: no stars, and no big card while sharing (its first row says where you are). */
+  document.body.classList.toggle("rm-plain", list);
+  $("rm-hero").hidden = list && mapMode(map) !== "none" && mapMode(map) !== "off";
   $("rm-title").textContent = list ? "Rinks now" : "Rink map";
 }
 $("rm-as-map").addEventListener("click", () => showAs(false));

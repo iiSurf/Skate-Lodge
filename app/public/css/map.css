@@ -31,7 +31,10 @@ body.rm-page dialog.bell-sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 .rm-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rm-seg { display: inline-flex; background: var(--chip); border-radius: 99px; padding: 3px; }
 .rm-seg button { font: inherit; font-weight: 800; font-size: 0.95rem; border: 0; border-radius: 99px; min-height: 40px; padding: 6px 16px; background: transparent; color: var(--rm-mute); cursor: pointer; }
-.rm-seg button[aria-pressed="true"] { background: var(--card); color: var(--rm-ink); }
+.rm-seg button[aria-pressed="true"] { background: var(--rm-accent); color: var(--rm-on-accent); }
+/* The list for use at the rink: the night colour and nothing else. */
+:root body.rm-page.rm-plain { background: var(--rm-ice-b); }
+.rm-hero[hidden] { display: none; }
 .rm-end { font: inherit; font-weight: 800; font-size: 0.95rem; border: 0; border-radius: 99px; min-height: 40px; padding: 8px 16px; background: var(--rm-red-soft); color: var(--rm-red); cursor: pointer; }
 .rm-end[hidden] { display: none; }
 

@@ -23,11 +23,34 @@ export const C = { x: 164, y: 152 };
 export const INNER = 58;
 export const OUTER = 118;
 /* Rinks within NEAR_KM sit on the rings (at most MAX_NEAR of them, nearest first); the inner ring is INNER_KM away. */
-export const NEAR_KM = 25;
-export const INNER_KM = 8;
+export const NEAR_KM = 30;
+export const INNER_KM = 10;
 export const MAX_NEAR = 5;
-/* Two rink outlines closer than this are turned apart so their names don't sit on each other. */
-const APART = 40;
+/* What a rink takes up on the picture, for keeping names off each other: its outline, and its name above it (rinks north of
+   the middle) or below it, at its widest (name, count and three faces, with the session tag). */
+const FIXED = [
+  { x0: C.x - 30, x1: C.x + 30, y0: C.y - 18, y1: C.y + 18 },
+  { x0: C.x - 66, x1: C.x + 66, y0: C.y + 20, y1: C.y + 54 },
+];
+/* The short name on the rings, so more rinks fit: the words every rink has taken out ("Kent Valley Ice Centre" is "Kent
+   Valley"). The full name is in the chips, the list, the sheets and what a screen reader says. */
+const PLAIN = new Set(["ice", "centre", "center", "arena", "community", "iceplex", "rink", "rinks", "recreation", "skating"]);
+export function mapName(name) {
+  const short = String(name || "").split(/\s+/).filter((w) => w && !PLAIN.has(w.toLowerCase())).join(" ");
+  const n = short || String(name || "");
+  return n.length > 20 ? `${n.slice(0, 19)}…` : n;
+}
+
+export function rinkBoxes(name, x, y, up = y < C.y) {
+  const short = mapName(name).length;
+  const w = short * 7.3 + 30 + 43;
+  const lx0 = Math.max(4, Math.min(BOX.w - 4 - w, x - w / 2));
+  return [
+    { x0: x - 20, x1: x + 20, y0: y - 12, y1: y + 12 },
+    { x0: lx0, x1: lx0 + w, y0: up ? y - 52 : y + 13, y1: up ? y - 14 : y + 50 },
+  ];
+}
+const area = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
 
 export function kmBetween(a, b) {
   const rad = (d) => (d * Math.PI) / 180;
@@ -47,7 +70,7 @@ function bearing(a, b) {
 /* How far from the middle a rink d km away is drawn: inside the inner ring up to INNER_KM, then out to the outer ring. */
 export function ringRadius(km) {
   const d = Math.max(0, Number(km) || 0);
-  if (d <= INNER_KM) return 46 + (INNER - 46) * (d / INNER_KM);
+  if (d <= INNER_KM) return 50 + (INNER - 50) * (d / INNER_KM);
   return INNER + (OUTER - 14 - INNER) * Math.min(1, (d - INNER_KM) / (NEAR_KM - INNER_KM));
 }
 
@@ -72,22 +95,38 @@ export function placeRinks(rinks, centre) {
   if (!mid) return { centre: null, near: [], far: list.map((r) => ({ id: r.id, name: r.name, km: null })) };
   const others = list.filter((r) => r.id !== mid.id).map((r) => ({ r, km: kmBetween(mid, r), angle: bearing(mid, r) }))
     .sort((a, b) => a.km - b.km || a.r.name.localeCompare(b.r.name));
-  const nearOnes = others.filter((o) => o.km <= NEAR_KM).slice(0, MAX_NEAR);
   const near = [];
-  for (const o of nearOnes) {
-    const radius = ringRadius(o.km);
-    let angle = o.angle;
-    /* Turn it a little at a time until it is clear of the rinks already placed (at most half a turn). */
-    for (let step = 0; step < 18; step++) {
-      const x = C.x + radius * Math.sin(angle), y = C.y - radius * Math.cos(angle);
-      if (near.every((p) => Math.hypot(p.x - x, p.y - y) >= APART)) break;
-      angle += (step % 2 ? -1 : 1) * (Math.PI / 18) * (step + 1);
+  const taken = [...FIXED];
+  for (const o of others.filter((x) => x.km <= NEAR_KM)) {
+    if (near.length >= MAX_NEAR) break;
+    const base = ringRadius(o.km);
+    /* Its true direction first, with its name above it north of the middle and below it south. If that would sit on
+       something already placed: the name on the other side, a little in or out, then turned a little either way (never
+       more than 50 degrees, so it still points the right way). */
+    let best = null;
+    for (let step = 0; step <= 10 && !(best && best.cost === 0); step++) {
+      const turn = (step % 2 ? -1 : 1) * Math.ceil(step / 2) * (Math.PI / 18);
+      for (const radius of [base, base + 12, base - 12, base + 24, base - 24, base + 36, base + 48]) {
+        if (radius < 50 || radius > OUTER - 6) continue;
+        const x = Math.round(C.x + radius * Math.sin(o.angle + turn)), y = Math.round(C.y - radius * Math.cos(o.angle + turn));
+        for (const up of y < C.y ? [true, false] : [false, true]) {
+          const boxes = rinkBoxes(o.r.name, x, y, up);
+          const out = Math.max(0, -boxes[1].y0) + Math.max(0, boxes[1].y1 - BOX.h);
+          const cost = boxes.reduce((n, bx) => n + taken.reduce((m, t) => m + area(bx, t), 0), 0) + out * 100;
+          if (!best || cost < best.cost) best = { x, y, up, boxes, cost };
+          if (cost === 0) break;
+        }
+        if (best.cost === 0) break;
+      }
     }
-    const x = Math.round(C.x + radius * Math.sin(angle)), y = Math.round(C.y - radius * Math.cos(angle));
-    near.push({ id: o.r.id, name: o.r.name, km: Math.round(o.km * 10) / 10, x, y, up: y < C.y });
+    /* No clear place that still points the right way: it goes with the farther rinks, as a chip, rather than sit on
+       another name. */
+    if (best.cost > 0) continue;
+    taken.push(...best.boxes);
+    near.push({ id: o.r.id, name: o.r.name, km: Math.round(o.km * 10) / 10, x: best.x, y: best.y, up: best.up });
   }
   const nearIds = new Set(near.map((n) => n.id));
-  const far = others.filter((o) => !nearIds.has(o.r.id)).map((o) => ({ id: o.r.id, name: o.r.name, km: Math.round(o.km) }));
+  const far = others.filter((o) => !nearIds.has(o.r.id)).map((o) => ({ id: o.r.id, name: o.r.name, km: Math.round(o.km * 10) / 10 }));
   return { centre: { id: mid.id, name: mid.name }, near, far };
 }
 

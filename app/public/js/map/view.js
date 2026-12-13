@@ -3,7 +3,7 @@
    use at the rink. Text only: names go on the page with textContent, never as markup. Every colour is in css/map.css.
    Nothing moves. */
 
-import { BOX, C, INNER, OUTER, INNER_KM, statusWords, safeColour } from "./layout.js";
+import { BOX, C, INNER, OUTER, INNER_KM, statusWords, safeColour, mapName } from "./layout.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -105,7 +105,7 @@ export function drawRings({ placed, mode, byRink, tags, here, meColour, onRink }
   const mine = here === centre.id;
   const mid = [s("rect", { x: C.x - 40, y: C.y - 22, width: 80, height: 76, class: "rm-hit" }), mini(C.x, C.y, 54, 32, mine)];
   if (mine) mid.push(s("g", { transform: `translate(${C.x - 14} ${C.y - 14})` }, avatar(meColour, 28)));
-  mid.push(text(C.x, C.y + 34, "rm-name", centre.name.length > 22 ? `${centre.name.slice(0, 21)}…` : centre.name));
+  mid.push(text(C.x, C.y + 34, "rm-name", mapName(centre.name)));
   const midTag = sharing ? tags.get(centre.id) : "";
   if (midTag) mid.push(text(C.x, C.y + 48, "rm-tag", midTag));
   v.append(tappable(centre.id, centre.name, mid, byRink.get(centre.id) || []));
@@ -114,7 +114,7 @@ export function drawRings({ placed, mode, byRink, tags, here, meColour, onRink }
   for (const r of placed.near) {
     const people = byRink.get(r.id) || [];
     const faces = sharing ? people.slice(0, 3) : [];
-    const name = r.name.length > 18 ? `${r.name.slice(0, 17)}…` : r.name;
+    const name = mapName(r.name);
     const tw = name.length * 7.3, cw = mode === "everyone" ? 30 : 0, fw = faces.length ? faces.length * 11 + 10 : 0;
     const x0 = Math.max(4, Math.min(BOX.w - 4 - (tw + cw + fw), r.x - (tw + cw + fw) / 2));
     const tag = sharing ? tags.get(r.id) : "";
@@ -159,7 +159,9 @@ export function drawList(placed, { mode, byRink, here, onRink }) {
     const people = byRink.get(r.id) || [];
     const b = el("button", "rm-lrow");
     b.type = "button";
-    if (mode === "everyone" || mode === "friends") b.append(el("span", people.length ? "rm-ln" : "rm-ln is-zero", String(people.length)));
+    /* Your own rink counts you too, as the big card does. */
+    const n = people.length + (r.id === here ? 1 : 0);
+    if (mode === "everyone" || mode === "friends") b.append(el("span", n ? "rm-ln" : "rm-ln is-zero", String(n)));
     const g = el("span", "rm-lg");
     g.append(el("b", null, r.name));
     const sub = r.id === here ? "You're here" : mode === "friends" && people.length ? people.map((p) => p.username).join(", ") : "";

@@ -31,23 +31,42 @@ const RINKS = [
 test("your rink in the middle, nearby rinks on the rings (north up), farther ones as chips, nearest first", () => {
   const p = L.placeRinks(RINKS, RINKS[0]);
   assert.deepEqual(p.centre, { id: "harbor", name: "Harbor Point" });
-  assert.deepEqual(p.near.map((r) => r.id), ["north", "near2", "east", "south"]);
-  assert.deepEqual(p.far.map((r) => r.id), ["far2", "far1"]);
+  assert.deepEqual(p.near.map((r) => r.id), ["north", "east", "south"]);
+  assert.deepEqual(p.far.map((r) => r.id), ["near2", "far2", "far1"], "a rink with no clear place on the rings is a chip, nearest first");
   const north = p.near.find((r) => r.id === "north");
   assert.ok(north.y < L.C.y && Math.abs(north.x - L.C.x) <= 1 && north.up, "due north is straight up");
   const east = p.near.find((r) => r.id === "east");
-  assert.ok(east.x > L.C.x && Math.abs(east.y - L.C.y) <= 2, "due east is to the right");
+  assert.ok(east.x > L.C.x + 50, "due east is to the right (turned a little at most, to keep names apart)");
+  const alone = L.placeRinks([RINKS[0], RINKS[2]], RINKS[0]).near[0];
+  assert.ok(alone.x > L.C.x + 60 && Math.abs(alone.y - L.C.y) <= 15, "with only the middle in the way, due east is nearly straight right");
   for (const r of p.near) {
     const d = Math.hypot(r.x - L.C.x, r.y - L.C.y);
     assert.ok(d >= 40 && d <= L.OUTER, `${r.id} sits on the rings (${d.toFixed(0)})`);
     assert.ok(r.x >= 0 && r.x <= L.BOX.w && r.y >= 0 && r.y <= L.BOX.h);
   }
-  for (const a of p.near) for (const b of p.near) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 39, `${a.id} and ${b.id} are turned apart`);
+  /* No name sits on another rink or another name. */
+  const boxes = p.near.map((r) => L.rinkBoxes(r.name, r.x, r.y, r.up));
+  const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  boxes.forEach((a, i) => boxes.forEach((b, j) => {
+    if (i < j) for (const x of a) for (const y of b) assert.ok(!hit(x, y), `${p.near[i].id} and ${p.near[j].id} overlap`);
+  }));
   assert.ok(!JSON.stringify(p).includes("noplace"), "a rink with no location isn't drawn");
 });
 
+test("the rings use short names: the words every rink has are taken out", () => {
+  assert.equal(L.mapName("Kent Valley Ice Centre"), "Kent Valley");
+  assert.equal(L.mapName("Kraken Community Iceplex"), "Kraken");
+  assert.equal(L.mapName("Sno-King Ice Arena Snoqualmie"), "Sno-King Snoqualmie");
+  assert.equal(L.mapName("Ice Arena"), "Ice Arena", "never empty");
+  assert.equal(L.mapName("A very long rink name that goes on"), "A very long name th…");
+});
+
 test("at most five rinks on the rings; the inner ring is 8 km", () => {
-  const many = [RINKS[0], ...Array.from({ length: 9 }, (_, i) => ({ id: `r${i}`, name: `Rink ${i}`, lat: 47.5 + 0.009 * (i + 1), lng: -122.3 + 0.004 * i }))];
+  /* Nine rinks 6 to 22 km away, all the way round. */
+  const many = [RINKS[0], ...Array.from({ length: 9 }, (_, i) => {
+    const a = (i * 2 * Math.PI) / 9, km = 6 + i * 2;
+    return { id: `r${i}`, name: `Rink ${i}`, lat: 47.5 + 0.009 * km * Math.cos(a), lng: -122.3 + 0.0133 * km * Math.sin(a) };
+  })];
   const p = L.placeRinks(many, many[0]);
   assert.equal(p.near.length, L.MAX_NEAR);
   assert.equal(p.far.length, 4);

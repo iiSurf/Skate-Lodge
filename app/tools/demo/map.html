@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Try the rink map</title>
+  <script src="/js/look.js"></script>
+  <script src="/js/map/night.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/map.css">
+  <script type="module" src="/__demo/map.js"></script>
+</head>
+<body class="rm-page">
+  <header class="top"><div class="top-in"><div class="top-words"><p class="top-eyebrow" id="rm-eyebrow"></p><h1 id="rm-title">Rink map</h1></div></div></header>
+  <main id="main" class="rm">
+    <div class="stack rm-page-in">
+      <div class="rm-tools">
+        <div class="rm-seg" role="group" aria-label="Show the rinks as"><button type="button" id="as-map">Map</button><button type="button" id="as-list">List</button></div>
+        <button type="button" class="rm-end" id="rm-end">End now</button>
+      </div>
+      <section class="rm-hero" id="rm-hero"></section>
+      <div class="rm-rings" id="rm-rings"></div>
+      <p class="rm-label" id="rm-far-label">Farther</p>
+      <div class="rm-chips" id="rm-chips"></div>
+      <div class="rm-list" id="rm-list"></div>
+    </div>
+  </main>
+</body>
+</html>
