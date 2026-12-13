@@ -109,7 +109,7 @@ test("a change to the site's headers alone (vercel.json) is a new version, so ph
 
 test("Vercel's build refuses to deploy a list that's out of date", () => {
   const config = JSON.parse(readFileSync(join(PUBLIC, "../vercel.json"), "utf8"));
-  assert.equal(config.buildCommand, "node tools/sw-files.mjs --check");
+  assert.equal(config.buildCommand, "node tools/preload.mjs --check && node tools/sw-files.mjs --check");
 });
 
 test("installing fetches every file fresh, refuses redirects, and switches over only when all are in", async () => {
