@@ -87,6 +87,8 @@
          after, the five rooms, then the rest. -->
     <section class="card stack" aria-labelledby="h-plan">
       <h2 id="h-plan">Tonight's plan</h2>
+      <!-- What a tap on the plan or the log changed, said once to a screen reader ("Landed: 3"). -->
+      <p class="sr" id="pr-say" aria-live="polite"></p>
       <label class="field"><span>Ice time</span>
         <select id="booked">
           <option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option>
@@ -95,7 +97,7 @@
       </label>
       <div id="plan-list" class="stack"></div>
       <details class="adder" id="adder">
-        <summary class="btn btn--plain btn--small">Add skills</summary>
+        <summary class="btn btn--plain btn--small" data-focus="adder">Add skills</summary>
         <div class="stack">
           <label class="field"><span>Level</span><select id="add-level"></select></label>
           <div id="add-list" class="stack"></div>
@@ -209,7 +211,7 @@
       <div class="cluster" role="group" aria-labelledby="rest-l" id="rest-days"></div>
       <p class="note" id="rest-week"></p>
       <div class="cluster">
-        <button type="button" class="btn btn--small" id="aches-csv">Download as a spreadsheet</button>
+        <button type="button" class="btn btn--small" id="aches-csv" aria-label="Download as a spreadsheet: aches and rest days">Download as a spreadsheet</button>
         <button type="button" class="btn btn--plain btn--small" id="aches-wipe">Delete aches and rest days</button>
       </div>
       <p class="note" id="aches-msg" aria-live="polite"></p>
@@ -237,7 +239,7 @@
         </div>
       </details>
       <p class="note">You'll see a note here when a card has 1 or 2 punches left, or runs out within 7 days.</p>
-      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="punch-csv">Download as a spreadsheet</button></div>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="punch-csv" aria-label="Download as a spreadsheet: punch cards and passes">Download as a spreadsheet</button></div>
       <p class="note" id="punch-msg" aria-live="polite"></p>
     </section>
 
@@ -251,7 +253,7 @@
       <h2 id="h-data">Your practice log</h2>
       <p class="note">It is kept in this browser on this phone. Once you're signed in and it's moved into your account, it's kept there too. Download it as a spreadsheet to keep a copy or show your coach.</p>
       <div class="cluster">
-        <button type="button" class="btn btn--small" id="csv">Download as a spreadsheet</button>
+        <button type="button" class="btn btn--small" id="csv" aria-label="Download as a spreadsheet: the practice log">Download as a spreadsheet</button>
         <button type="button" class="btn btn--plain btn--small" id="wipe">Delete everything in the practice log</button>
       </div>
       <p class="note" id="data-msg" aria-live="polite"></p>

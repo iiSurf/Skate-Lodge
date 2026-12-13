@@ -32,6 +32,23 @@ const button = (text, cls, onClick, label) => {
   b.addEventListener("click", onClick);
   return b;
 };
+/* Drawing a list again drops the focus to the top of the page, where VoiceOver starts reading again (the screen-reader
+   pass, 2026-12-13). Controls drawn again carry data-focus, and the one that had the focus gets it back; focusNext names
+   another when that one is gone or can't be pressed. say() tells a screen reader what a tap changed, once. */
+let focusNext = null;
+const tag = (b, key) => ((b.dataset.focus = key), b);
+function keepFocus(draw) {
+  const key = focusNext || document.activeElement?.dataset?.focus;
+  focusNext = null;
+  draw();
+  if (!key) return;
+  const b = [...document.querySelectorAll("[data-focus]")].find((x) => x.dataset.focus === key);
+  if (b && !b.disabled && !b.closest("[hidden]")) b.focus({ preventScroll: true });
+}
+const say = (text) => {
+  const s = document.getElementById("pr-say");
+  if (s) s.textContent = text;
+};
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -149,15 +166,20 @@ function renderPlan() {
     const name = el("div", "stack0");
     name.append(el("strong", null, s ? s.name : it.skillId), el("span", "note", s ? `${s.level} · ${s.federation}` : "Not in the skill lists"));
     const moves = el("div", "cluster");
+    const what = s ? s.name : it.skillId;
     moves.append(
-      button("↑", "btn btn--plain btn--small", () => move(k, -1), "Move up"),
-      button("↓", "btn btn--plain btn--small", () => move(k, 1), "Move down"),
-      button("Remove", "btn btn--plain btn--small", () => {
+      tag(button("↑", "btn btn--plain btn--small", () => move(k, -1), `Move ${what} up`), `plan|${it.skillId}|up`),
+      tag(button("↓", "btn btn--plain btn--small", () => move(k, 1), `Move ${what} down`), `plan|${it.skillId}|down`),
+      tag(button("Remove", "btn btn--plain btn--small", () => {
+        /* The focus goes to the next skill's Remove, or the one before, or Add skills. */
+        const near = log.plan.items[k + 1] || log.plan.items[k - 1];
+        focusNext = near ? `plan|${near.skillId}|remove` : "adder";
+        say(`Removed ${what} from tonight's plan.`);
         log.plan.items.splice(k, 1);
         planChanged();
         /* The last one removed clears the plan in the account too, as "Clear" does. */
         if (!log.plan.items.length) forgetPlan();
-      }),
+      }, `Remove ${what}`), `plan|${it.skillId}|remove`),
     );
     head.append(name, moves);
     row.append(head, targetEditor(it));
@@ -201,6 +223,7 @@ function move(k, by) {
   const items = log.plan.items, j = k + by;
   if (j < 0 || j >= items.length) return;
   [items[k], items[j]] = [items[j], items[k]];
+  say(`${skill(items[j].skillId)?.name || items[j].skillId}: ${j + 1} of ${items.length}.`);
   planChanged();
 }
 
@@ -235,11 +258,15 @@ function renderAdder() {
     const s = skill(id), row = el("div", "addrow");
     const planned = log.plan.items.some((it) => it.skillId === id);
     row.append(el("span", null, s.name + (s.bonus ? " (optional)" : "")));
-    const b = button(planned ? "Added" : "Add", "btn btn--small" + (planned ? " btn--plain" : ""), () => {
+    const b = tag(button(planned ? "Added" : "Add", "btn btn--small" + (planned ? " btn--plain" : ""), () => {
       if (planned || log.plan.items.length >= 30) return;
       log.plan.items.push({ skillId: id, target: null });
+      /* This button is pressed no more: the focus goes to the next skill's Add, or back to Add skills. */
+      const later = level.skillIds.slice(level.skillIds.indexOf(id) + 1).find((x) => !log.plan.items.some((it) => it.skillId === x));
+      focusNext = later ? `add|${later}` : "adder";
+      say(`Added ${s.name} to tonight's plan.`);
       planChanged();
-    });
+    }, planned ? `${s.name}: added` : `Add ${s.name}`), `add|${id}`);
     b.disabled = planned;
     row.append(b);
     return row;
@@ -286,21 +313,24 @@ function renderLog() {
   $("log-save").disabled = false;
   list.replaceChildren(...draft.entries.map((e) => {
     const s = skill(e.skillId), row = el("article", "logrow");
-    row.append(el("h3", null, s ? s.name : e.skillId));
+    const what = s ? s.name : e.skillId;
+    row.append(el("h3", null, what));
     if (e.tries) {
       const grid = el("div", "tries");
       for (const k of OUTCOMES) {
         const line = el("div", "tryline");
         const count = el("output", "count", String(e.tries[k]));
         line.append(el("span", null, OUTCOME_NAMES[k]),
-          button("−", "btn btn--plain btn--small", () => { e.tries[k] = Math.max(0, e.tries[k] - 1); stepped(); }, `One fewer ${OUTCOME_NAMES[k].toLowerCase()}`),
+          tag(button("−", "btn btn--plain btn--small", () => { e.tries[k] = Math.max(0, e.tries[k] - 1); stepped(`${OUTCOME_NAMES[k]}: ${e.tries[k]}`); }, `One fewer ${OUTCOME_NAMES[k].toLowerCase()}, ${what}`), `log|${e.skillId}|${k}|-`),
           count,
-          button("+", "btn btn--small", () => { e.tries[k] = Math.min(999, e.tries[k] + 1); stepped(); }, `One more ${OUTCOME_NAMES[k].toLowerCase()}`));
+          tag(button("+", "btn btn--small", () => { e.tries[k] = Math.min(999, e.tries[k] + 1); stepped(`${OUTCOME_NAMES[k]}: ${e.tries[k]}`); }, `One more ${OUTCOME_NAMES[k].toLowerCase()}, ${what}`), `log|${e.skillId}|${k}|+`));
         grid.append(line);
       }
       row.append(grid);
     } else {
-      row.append(starRow(e.stars, (v) => { e.stars = v; stepped(); }, "How it went"));
+      const stars = starRow(e.stars, (v) => { e.stars = v; stepped(); }, `How ${what} went`);
+      stars.querySelectorAll("button").forEach((b, i) => tag(b, `log|${e.skillId}|star|${i}`));
+      row.append(stars);
     }
     row.append(el("p", "note", summary(e)));
     const note = el("input");
@@ -329,10 +359,11 @@ function summary(e) {
   return parts.join(" ");
 }
 
-function stepped() {
+function stepped(said) {
   $("log-cheer").hidden = true;
   save();
-  renderLog();
+  keepFocus(renderLog);
+  if (said) say(said);
 }
 
 $("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("log-date").value)) draft.date = $("log-date").value; save(); });
@@ -714,11 +745,13 @@ $("wipe").addEventListener("click", async () => {
 function changed(full = true) {
   syncDraft();
   save();
-  if (full) renderPlan();
-  renderLog();
-  renderAdder();
-  renderSkills();
-  renderAches();
+  keepFocus(() => {
+    if (full) renderPlan();
+    renderLog();
+    renderAdder();
+    renderSkills();
+    renderAches();
+  });
 }
 
 /* The report question waits for the rink list: the checked-in rink is only chosen once the list has loaded. */
