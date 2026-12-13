@@ -5051,3 +5051,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 - **Deploy order:** 0037 must be pasted into the testing and the real project (then the readiness check) before this branch is merged. Until then a phone with the new page would have its whole skates sync refused, because the account doesn't know the two new fields.
 - Not used signed in, on the Simulator or on a real iPhone; the date field and the who-did-it choices were not tried on iOS Safari.
 - No separate review yet. This touches nothing about signing in, permissions, uploads, location or fetching, only two more of the skater's own fields, so the plan didn't call for one; the owner may want one for the notes since they can hold health details.
+
+**CI on `bench-extras` (2026-12-12):** the first run failed because `bench.sql` used the made-up username ned_nosy, which `records.sql` already uses; renamed to ned_bench. The second run passed all three jobs: run 49076663804. Next: the owner applies 0037 to the testing and real projects, then the merge.
