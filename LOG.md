@@ -5055,3 +5055,5 @@ Next: all five screens in style D (`rink-map-final.html`), then the owner's appr
 **CI on `bench-extras` (2026-12-12):** the first run failed because `bench.sql` used the made-up username ned_nosy, which `records.sql` already uses; renamed to ned_bench. The second run passed all three jobs: run 49076663804. Next: the owner applies 0037 to the testing and real projects, then the merge.
 
 **Both projects (2026-12-12):** the owner applied 0037 to the testing and real projects ("Done, both are in"). From outside, asking for `skates.boot_work` and `skates.fit_notes` as a visitor is refused (401/42501), while a made-up column answers 400/42703 (no such column): so both fields are there and closed.
+
+**Merged and live (2026-12-12):** the owner said "Yes, merge it". main was fast-forwarded to 7dfeffe and pushed; CI passed on both runs and the live `sw.js` version matches (a089133b6b71). Not yet tried signed in or on a real iPhone.
