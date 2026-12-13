@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skate Lodge: the week sheet as a party (drawing)</title>
+<style>
+  /* A drawing for the owner: four ways to make the week sheet a celebration that also encourages, plus one small week.
+     Nothing here is built. Every name and number is made up. Our own look and characters. */
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --serif: "Iowan Old Style", "Palatino", Georgia, serif;
+    --navy: #0e2347; --deep: #081733; --mute: #51677f;
+    --gold: #f4c04e; --gold-deep: #c9962b; --gold-soft: #fbf0d6; --ice: #9fd3f5; --coral: #e8604a; --red: #d9382c;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e3e9f1; color: var(--navy); font: 16px/1.4 var(--font); }
+  .intro { padding: 28px 28px 8px; max-width: 1200px; }
+  .intro h1 { margin: 0 0 6px; font-size: 30px; }
+  .intro p { margin: 0; color: #2c4466; font-size: 16px; }
+  .row { display: flex; gap: 28px; padding: 22px 28px 10px; align-items: flex-start; }
+  .col { width: 390px; flex: none; }
+  .tag { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+  .tag b { font-size: 34px; line-height: 1; }
+  .tag span { font-size: 18px; font-weight: 800; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 9px #0d1830, 0 22px 44px rgba(14, 35, 71, 0.35); isolation: isolate; }
+  .scene { position: absolute; inset: 0; width: 390px; height: 844px; z-index: 0; }
+  .ui { position: absolute; inset: 0; z-index: 1; padding: 54px 20px 22px; display: flex; flex-direction: column; }
+  .notes { font-size: 14.5px; color: #1f3556; margin-top: 20px; }
+  .notes h4 { margin: 12px 0 3px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+  .notes p { margin: 0; }
+  .notes q { quotes: none; font-weight: 700; color: var(--navy); }
+  .notes ul { margin: 0; padding-left: 18px; }
+
+  .btns { display: grid; gap: 10px; margin-top: auto; }
+  .btn { font: 800 17px var(--font); border-radius: 16px; padding: 14px 16px; text-align: center; border: 0; }
+  .btn.quiet { background: rgba(255,255,255,0.12); color: #fff; border: 2px solid rgba(255,255,255,0.35); }
+  .btn.main { background: var(--gold); color: var(--deep); box-shadow: 4px 4px 0 var(--red); }
+  .kicker { font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+  .line { font-size: 17px; line-height: 1.35; }
+  svg text { font-family: var(--font); }
+
+  /* ---------- A: the podium ---------- */
+  .a { background: #070d1f; color: #fff; }
+  .a .kicker { color: var(--gold); text-align: center; }
+  .a h2 { margin: 4px 0 0; text-align: center; font: 700 38px/1.05 var(--serif); }
+  .a .line { text-align: center; color: #e6ecf7; margin: 338px 8px 10px; }
+  .a .marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .a .mark { background: linear-gradient(#fdfbf5, #e8e2d2); color: var(--deep); border-radius: 12px; padding: 7px 4px 6px; text-align: center; box-shadow: 0 3px 0 #a39874; }
+  .a .mark b { display: block; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .a .mark small { font-size: 12px; font-weight: 800; color: #5b6476; letter-spacing: 0.06em; text-transform: uppercase; }
+  .a .streak { display: flex; justify-content: center; gap: 14px; margin: 10px 0 8px; font-weight: 700; font-size: 15px; color: #f6e2b0; }
+  .a .streak svg { vertical-align: -4px; }
+  .a .best { background: rgba(244,192,78,0.12); border: 1.5px solid rgba(244,192,78,0.6); border-radius: 14px; padding: 9px 12px; font-size: 15px; color: #f3ead2; }
+  .a .best b { color: var(--gold); }
+
+  /* ---------- B: lantern night on the pond ---------- */
+  .b { background: #120f33; color: #fff; }
+  .b .kicker { color: #ffd48a; }
+  .b h2 { margin: 2px 0 0; font: 700 32px/1.08 var(--serif); color: #fff7e6; text-shadow: 0 2px 12px rgba(255,170,80,0.45); }
+  .b .line { color: #ffe9c7; margin: 6px 0 0; max-width: 300px; }
+  .b .lanterns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 330px; }
+  .b .lan { position: relative; text-align: center; border-radius: 18px 18px 14px 14px; padding: 10px 4px 8px;
+            background: radial-gradient(circle at 50% 40%, #ffe7a8, #f4a840 60%, #c86a24); color: #3a1a06; box-shadow: 0 0 24px rgba(255,170,70,0.55); }
+  .b .lan::before { content: ""; position: absolute; left: 50%; top: -10px; width: 26px; height: 8px; margin-left: -13px; border-radius: 4px 4px 0 0; background: #5a2e14; }
+  .b .lan b { display: block; font-size: 24px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .b .lan small { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+  .b .sign { margin-top: 12px; background: linear-gradient(#7a4a26, #5d351a); border: 2px solid #a8703f; border-radius: 12px; padding: 9px 12px; color: #fff1dc; font-size: 15px; box-shadow: 0 4px 0 #3a1e0c; }
+  .b .sign b { color: #ffd48a; }
+  .b .btns { margin-top: 12px; }
+
+  /* ---------- C: you did it ---------- */
+  .c { background: linear-gradient(170deg, #3b1554 0%, #8a2c5c 42%, #e8604a 78%, #f6a04a 100%); color: #fff; }
+  .c h2 { margin: 6px 0 0; text-align: center; font: 900 58px/0.95 var(--font); letter-spacing: -0.02em; color: #fff; text-shadow: 0 4px 0 #3b1554, 0 0 30px rgba(255,220,140,0.6); }
+  .c .sub { text-align: center; font-weight: 700; color: #ffe2c4; margin-top: 6px; font-size: 15px; }
+  .c .line { text-align: center; margin: 254px 6px 12px; font-weight: 700; font-size: 18px; text-shadow: 0 1px 6px rgba(59,21,84,0.8); }
+  .c .stickers { display: flex; justify-content: center; gap: 10px; }
+  .c .stk { background: #fff; color: #3b1554; border-radius: 16px; padding: 7px 12px 6px; text-align: center; min-width: 96px; box-shadow: 0 4px 0 rgba(59,21,84,0.45); border: 3px solid #fff; outline: 2px dashed rgba(59,21,84,0.18); outline-offset: -7px; }
+  .c .stk:nth-child(1) { transform: rotate(-5deg); } .c .stk:nth-child(2) { transform: rotate(3deg) translateY(-4px); } .c .stk:nth-child(3) { transform: rotate(-2deg); }
+  .c .stk b { display: block; font-size: 25px; line-height: 1.05; }
+  .c .stk small { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #8a2c5c; }
+  .c .chips { display: flex; justify-content: center; gap: 8px; margin: 12px 0 8px; }
+  .c .chip { background: rgba(59,21,84,0.55); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 800; }
+  .c .chip svg { vertical-align: -3px; }
+  .c .banner { position: relative; background: #ffd36b; color: #3b1554; padding: 8px 14px; text-align: center; font-size: 15px; margin: 0 14px; }
+  .c .banner::before, .c .banner::after { content: ""; position: absolute; top: 8px; width: 22px; height: 100%; background: #e4a93a; z-index: -1; }
+  .c .banner::before { left: -16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 35% 50%); }
+  .c .banner::after { right: -16px; clip-path: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%); }
+  .c .btn.quiet { background: rgba(59,21,84,0.35); }
+  .c .btn.main { background: #fff; color: #3b1554; box-shadow: 4px 4px 0 #3b1554; }
+
+  /* ---------- D: the scoreboard ---------- */
+  .d { background: #0b0a12; color: #fff; }
+  .d .kicker { color: #ffb347; text-align: center; }
+  .d .board { flex: none; position: relative; margin-top: 8px; background: #16131c; border: 6px solid #2e2836; border-radius: 16px; padding: 14px 14px 12px;
+              box-shadow: inset 0 0 0 2px #000, 0 10px 30px rgba(0,0,0,0.6), 0 0 0 2px #4a3f55; }
+  .d .board::after { content: ""; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+                     background: radial-gradient(circle, transparent 1.1px, rgba(10,8,14,0.55) 1.5px) 0 0 / 4px 4px; }
+  .d .led { font-family: "SF Mono", Menlo, monospace; color: #ffb347; text-shadow: 0 0 6px rgba(255,160,40,0.9), 0 0 16px rgba(255,120,20,0.5); letter-spacing: 0.06em; }
+  .d .bhead { display: flex; justify-content: space-between; font-size: 13px; color: #ff7a4a; }
+  .d .bhead .led { color: #ff7a4a; text-shadow: 0 0 6px rgba(255,100,60,0.9); }
+  .d .brow { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed rgba(255,179,71,0.18); padding: 3px 0 2px; }
+  .d .brow .k { font-size: 15px; }
+  .d .brow .v { font-size: 24px; font-weight: 700; }
+  .d .total { text-align: center; padding-top: 6px; }
+  .d .total .v { font-size: 46px; font-weight: 800; line-height: 1; color: #ffe27a; text-shadow: 0 0 8px rgba(255,220,100,1), 0 0 26px rgba(255,170,40,0.7); }
+  .d .stamps { position: relative; height: 138px; margin-top: 10px; flex: none; }
+  .d .frz { text-align: center; font-size: 13px; font-weight: 800; color: #bfe6ff; margin: 2px 0 4px; }
+  .d .line { text-align: center; color: #f3e6d4; margin: 4px 4px 10px; }
+  .d .best { background: #1c1824; border: 1.5px solid #3c3348; border-radius: 14px; padding: 9px 12px; font-size: 15px; color: #e9e0f2; }
+  .d .best b { color: #ffcf6b; }
+  .d .btn.main { background: #ffb347; }
+
+  /* ---------- the small week (B at 1 of 3) ---------- */
+  .b.small .lan.dim { background: radial-gradient(circle at 50% 40%, #6a5f8e, #3d3566 70%); color: #e8e2ff; box-shadow: none; }
+
+  /* ---------- motion ---------- */
+  @keyframes twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  @keyframes burst { 0% { transform: scale(0.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes drop { 0% { transform: translateY(-260px) rotate(-90deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes slam { 0% { transform: scale(2.4) rotate(var(--r)); opacity: 0; } 60% { transform: scale(0.94) rotate(var(--r)); opacity: 1; } 100% { transform: scale(1) rotate(var(--r)); opacity: 1; } }
+  @keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .tw { animation: twinkle 2.4s ease-in-out infinite; }
+  .tw2 { animation: twinkle 3.1s ease-in-out 0.6s infinite; }
+  .fw { transform-box: fill-box; transform-origin: center; animation: burst 1.2s ease-out both; }
+  .beam { transform-box: view-box; animation: sway 6s ease-in-out infinite; }
+  .gift { transform-box: fill-box; transform-origin: center; animation: drop 0.9s var(--spring) both; }
+  .stamp { position: absolute; animation: slam 0.5s ease-out both; }
+  .rise { animation: rise 0.6s var(--spring) both; }
+  .rays { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+  .bob { animation: floaty 3s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .stamp { transform: rotate(var(--r)) !important; }
+  }
+  /* #still shows the Reduce Motion picture on any device (used for the exported PNG). */
+  html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; }
+  html.still .stamp { transform: rotate(var(--r)) !important; }
+</style>
+</head>
+<body>
+<script>if (location.hash === "#still") document.documentElement.classList.add("still");</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="flame" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff7a3a"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1.5-2.5.2 1 .8 1.5 1.5 1.5 0-1.5-.5-2.5 0-4z" fill="#ffd36b"/></symbol>
+    <symbol id="flake" viewBox="0 0 24 24"><g stroke="#bfe6ff" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 3 3-3M9 20l3-3 3 3M4 10.5l4 .5-1.5 3.5M20 13.5l-4-.5 1.5-3.5M4 13.5l4-.5-1.5-3.5M20 10.5l-4 .5 1.5 3.5"/></g></symbol>
+    <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0Z"/></symbol>
+    <symbol id="rose" viewBox="0 0 30 40"><path d="M15 40 L13 18" stroke="#3f8a4a" stroke-width="2"/><path d="M14 28 q-7 -2 -8 -7 q6 0 8 5z" fill="#4fa35a"/><path d="M6 14 L15 38 L24 14z" fill="#f2efe6"/><circle cx="10" cy="11" r="5" fill="#e0475a"/><circle cx="20" cy="11" r="5" fill="#f08aa0"/><circle cx="15" cy="7" r="5.5" fill="#d93a4f"/><circle cx="15" cy="7" r="2" fill="#a8233a"/></symbol>
+    <!-- Our own plush: Puddle, a round pond seal -->
+    <symbol id="seal" viewBox="0 0 40 32"><ellipse cx="20" cy="20" rx="17" ry="12" fill="#cfd8e6"/><ellipse cx="20" cy="23" rx="10" ry="6" fill="#eef2f8"/><circle cx="14" cy="16" r="2" fill="#1b2235"/><circle cx="26" cy="16" r="2" fill="#1b2235"/><ellipse cx="20" cy="20" rx="2.4" ry="1.6" fill="#1b2235"/><path d="M4 26 q-3 4 2 5 q3 -2 3 -4z M36 26 q3 4 -2 5 q-3 -2 -3 -4z" fill="#b5c1d3"/><circle cx="11" cy="20" r="2" fill="#f4a3b4" opacity="0.7"/><circle cx="29" cy="20" r="2" fill="#f4a3b4" opacity="0.7"/></symbol>
+    <!-- Our own plush: a little star with a face -->
+    <symbol id="starplush" viewBox="0 0 40 40"><path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14Z" fill="#ffd36b" stroke="#d99a2b" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="19" r="1.8" fill="#3a2410"/><circle cx="24" cy="19" r="1.8" fill="#3a2410"/><path d="M17 23 q3 3 6 0" stroke="#3a2410" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+    <!-- Our skater: round face, bun, scarf -->
+    <symbol id="skater" viewBox="0 0 60 110">
+      <path d="M22 38 L6 10" stroke="#f1c7a0" stroke-width="6" stroke-linecap="round"/><path d="M38 38 L54 10" stroke="#f1c7a0" stroke-width="6" stroke-linecap="round"/>
+      <path d="M20 34 h20 l6 34 h-32z" fill="#1f8f88"/><path d="M14 68 h32 l3 6 h-38z" fill="#26a79e"/>
+      <path d="M20 34 h20 v6 h-20z" fill="#e8604a"/><path d="M36 38 l6 12 l-5 1 l-4 -11z" fill="#e8604a"/>
+      <path d="M25 74 v24 M35 74 v24" stroke="#2b2f45" stroke-width="6" stroke-linecap="round"/>
+      <path d="M19 99 h11 v5 h-11z M31 99 h11 v5 h-11z" fill="#fff"/><path d="M18 106 h13 M30 106 h13" stroke="#c9d3df" stroke-width="2"/>
+      <circle cx="30" cy="22" r="11" fill="#f1c7a0"/><path d="M19 21 q1 -12 11 -12 q10 0 11 12 q-4 -6 -11 -6 q-7 0 -11 6z" fill="#3a2418"/><circle cx="30" cy="8" r="5" fill="#3a2418"/>
+      <circle cx="26" cy="23" r="1.4" fill="#2b1b12"/><circle cx="34" cy="23" r="1.4" fill="#2b1b12"/><path d="M26 27 q4 4 8 0" stroke="#2b1b12" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="23" cy="26" r="2" fill="#f19a8a" opacity="0.6"/><circle cx="37" cy="26" r="2" fill="#f19a8a" opacity="0.6"/>
+    </symbol>
+    <radialGradient id="goldR" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6d0"/><stop offset="0.45" stop-color="#f4c04e"/><stop offset="1" stop-color="#b9862a"/></radialGradient>
+    <linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8dc" stop-opacity="0.55"/><stop offset="1" stop-color="#fff8dc" stop-opacity="0"/></linearGradient>
+  </defs>
+</svg>
+
+<header class="intro">
+  <h1>The week sheet, as a party</h1>
+  <p>A drawing to judge. Four ways to make the end of the week feel like a celebration that also cheers you on, each with the same facts: the goal ring, weeks in a row, freezes left, sessions, time on the ice, XP, the best moment, and the two buttons. The line at the top changes with the week. Below, one of them on a small week, so you can see it stays kind. Nothing here is built. Every name and number is made up.</p>
+</header>
+
+<div class="row">
+<!-- ===================== A: the podium ===================== -->
+<div class="col">
+  <div class="tag"><b>A</b><span>Your own podium</span></div>
+  <div class="phone a">
+    <svg class="scene" viewBox="0 0 390 844" aria-hidden="true">
+      <defs>
+        <radialGradient id="aBg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1d2a5c"/><stop offset="0.5" stop-color="#0d1533"/><stop offset="1" stop-color="#05081a"/></radialGradient>
+        <radialGradient id="aIce" cx="50%" cy="50%"><stop offset="0" stop-color="#e9f5ff" stop-opacity="0.9"/><stop offset="0.6" stop-color="#9fc8ea" stop-opacity="0.45"/><stop offset="1" stop-color="#5d7fb0" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="390" height="844" fill="url(#aBg)"/>
+      <!-- the stands: a crowd of soft dots -->
+      <g fill="#2a3870" opacity="0.8">
+        <g id="crowdrow"><circle cx="10" cy="180" r="7"/><circle cx="30" cy="176" r="7"/><circle cx="50" cy="181" r="7"/><circle cx="70" cy="177" r="7"/><circle cx="90" cy="180" r="7"/><circle cx="110" cy="176" r="7"/><circle cx="130" cy="181" r="7"/><circle cx="150" cy="177" r="7"/><circle cx="170" cy="180" r="7"/><circle cx="190" cy="176" r="7"/><circle cx="210" cy="181" r="7"/><circle cx="230" cy="177" r="7"/><circle cx="250" cy="180" r="7"/><circle cx="270" cy="176" r="7"/><circle cx="290" cy="181" r="7"/><circle cx="310" cy="177" r="7"/><circle cx="330" cy="180" r="7"/><circle cx="350" cy="176" r="7"/><circle cx="370" cy="181" r="7"/><circle cx="390" cy="177" r="7"/></g>
+        <use href="#crowdrow" x="-10" y="-20" opacity="0.8"/><use href="#crowdrow" x="0" y="-40" opacity="0.6"/><use href="#crowdrow" x="-10" y="-60" opacity="0.45"/>
+      </g>
+      <g fill="#fff"><circle cx="44" cy="150" r="2" class="tw"/><circle cx="300" cy="128" r="2" class="tw2"/><circle cx="182" cy="140" r="1.6" class="tw"/><circle cx="350" cy="160" r="2" class="tw2"/><circle cx="96" cy="124" r="1.5" class="tw2"/></g>
+      <rect x="0" y="196" width="390" height="10" fill="#1a2250"/>
+      <!-- spotlights -->
+      <g style="mix-blend-mode:screen">
+        <polygon class="beam" style="transform-origin:60px 0" points="40,0 80,0 230,520 110,520" fill="url(#beamG)" opacity="0.55"/>
+        <polygon class="beam" style="transform-origin:330px 0;animation-delay:-3s" points="310,0 350,0 280,520 160,520" fill="url(#beamG)" opacity="0.55"/>
+        <polygon points="175,0 215,0 260,520 130,520" fill="url(#beamG)" opacity="0.7"/>
+      </g>
+      <g transform="translate(0 -62)">
+      <!-- the ice -->
+      <ellipse cx="195" cy="470" rx="240" ry="90" fill="#24386e"/>
+      <ellipse cx="195" cy="462" rx="200" ry="60" fill="url(#aIce)"/>
+      <!-- the podium, one block: yours -->
+      <path d="M128 372 h134 l10 10 v74 h-154 v-74z" fill="#f4f1ea"/><path d="M128 372 h134 l10 10 h-154z" fill="#fff"/>
+      <rect x="118" y="382" width="154" height="74" fill="url(#goldR)" opacity="0.18"/>
+      <!-- the goal ring is the medal on the block -->
+      <circle cx="195" cy="419" r="30" fill="none" stroke="#e5ddc8" stroke-width="8"/>
+      <circle cx="195" cy="419" r="30" fill="none" stroke="#e0a92e" stroke-width="8" stroke-linecap="round"/>
+      <text x="195" y="426" text-anchor="middle" font-size="20" font-weight="800" fill="#0e2347">3/3</text>
+      <!-- the skater, arms up, a gold medal on -->
+      <use href="#skater" x="160" y="262" width="70" height="128"/>
+      <path d="M187 300 L195 318 L203 300" stroke="#d9382c" stroke-width="3" fill="none"/><circle cx="195" cy="321" r="6" fill="url(#goldR)"/>
+      <!-- flowers and plush thrown onto the ice -->
+      <use class="gift" style="animation-delay:.2s" href="#rose" x="58" y="430" width="30" height="40" transform="rotate(-25 73 450)"/>
+      <use class="gift" style="animation-delay:.35s" href="#seal" x="282" y="452" width="46" height="36"/>
+      <use class="gift" style="animation-delay:.5s" href="#rose" x="312" y="410" width="26" height="36" transform="rotate(30 325 428)"/>
+      <use class="gift" style="animation-delay:.65s" href="#starplush" x="86" y="476" width="34" height="34"/>
+      <use class="gift" style="animation-delay:.8s" href="#rose" x="248" y="480" width="24" height="32" transform="rotate(70 260 496)"/>
+      <use class="gift" style="animation-delay:.95s" href="#rose" x="136" y="488" width="22" height="30" transform="rotate(-60 147 503)"/>
+      <g fill="#f4c04e"><use href="#spark" x="110" y="300" width="14" height="14" class="tw"/><use href="#spark" x="262" y="286" width="18" height="18" class="tw2"/><use href="#spark" x="236" y="350" width="10" height="10" class="tw"/><use href="#spark" x="140" y="342" width="10" height="10" class="tw2"/></g>
+      </g>
+    </svg>
+    <div class="ui">
+      <div class="kicker">Week of 30 Nov to 6 Dec</div>
+      <h2>Take a bow</h2>
+      <p class="line rise">Three out of three. The ice is covered in flowers, and they are all for you.</p>
+      <div class="marks rise" style="animation-delay:.2s">
+        <div class="mark"><b>3</b><small>Sessions</small></div>
+        <div class="mark"><b>2h 55m</b><small>On the ice</small></div>
+        <div class="mark"><b>+512</b><small>XP</small></div>
+      </div>
+      <div class="streak"><span><svg width="20" height="20"><use href="#flame"/></svg> 5 weeks in a row</span><span><svg width="18" height="18"><use href="#flake"/></svg><svg width="18" height="18"><use href="#flake"/></svg> 2 freezes left</span></div>
+      <div class="best"><b>Best moment:</b> your first landed Salchow, Tuesday at Cedar Ice Arena, after 9 sessions trying it.</div>
+      <div class="btns"><div class="btn quiet">See the whole week</div><div class="btn main">Done</div></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p>A figure skating thank you: the arena dims, three spotlights find your skater on a podium of one, and flowers and plush land on the ice. The goal ring is the medal on the block.</p>
+    <h4>How it moves</h4>
+    <p>Lights fade up, the ring fills, the skater lifts their arms, then gifts arc in one by one (more gifts for more sessions). Side spotlights sway slowly; the crowd twinkles.</p>
+    <h4>Reduce Motion</h4>
+    <p>The finished scene, still: lights on, gifts already on the ice, ring full. Nothing sways.</p>
+    <h4>The line changes</h4>
+    <ul><li><q>Three out of three. The ice is covered in flowers, and they are all for you.</q></li><li>Small week: one rose on the ice. <q>One session still counts. Here's a rose for showing up. Next week, two?</q></li></ul>
+  </div>
+</div>
+
+<!-- ===================== B: lantern night on the pond ===================== -->
+<div class="col">
+  <div class="tag"><b>B</b><span>Lantern night on your pond</span></div>
+  <div class="phone b">
+    <svg class="scene" viewBox="0 0 390 844" aria-hidden="true">
+      <defs>
+        <linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0b2e"/><stop offset="0.45" stop-color="#2b1a55"/><stop offset="0.7" stop-color="#7a3a6a"/><stop offset="1" stop-color="#c8664e"/></linearGradient>
+        <radialGradient id="bMoon"><stop offset="0" stop-color="#fff9e6"/><stop offset="0.7" stop-color="#fbe6b0"/><stop offset="1" stop-color="#f4c04e"/></radialGradient>
+        <radialGradient id="bGlow"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.9"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="bPond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d9f0"/><stop offset="1" stop-color="#6e8fc0"/></linearGradient>
+        <g id="burst"><g stroke-width="3" stroke-linecap="round"><path d="M0 -10 V-40 M0 10 V40 M-10 0 H-40 M10 0 H40 M7 -7 L28 -28 M-7 -7 L-28 -28 M7 7 L28 28 M-7 7 L-28 28"/></g><g stroke-width="2" stroke-linecap="round" opacity="0.7"><path d="M4 -16 L13 -38 M-4 16 L-13 38 M16 4 L38 13 M-16 -4 L-38 -13 M-4 -16 L-13 -38 M4 16 L13 38 M16 -4 L38 -13 M-16 4 L-38 13"/></g></g>
+      </defs>
+      <rect width="390" height="844" fill="url(#bSky)"/>
+      <g fill="#fff"><circle cx="30" cy="70" r="1.5" class="tw"/><circle cx="360" cy="60" r="1.8" class="tw2"/><circle cx="250" cy="40" r="1.2" class="tw"/><circle cx="120" cy="200" r="1.3" class="tw2"/><circle cx="370" cy="220" r="1.5" class="tw"/><circle cx="16" cy="250" r="1.2" class="tw2"/></g>
+      <!-- fireworks over the ice -->
+      <use class="fw" href="#burst" x="64" y="290" stroke="#ffcf6b" style="animation-delay:.3s"/>
+      <use class="fw" href="#burst" x="328" y="250" stroke="#ff8aa6" style="animation-delay:.8s"/>
+      <g class="fw" style="animation-delay:1.3s"><use href="#burst" x="0" y="0" stroke="#8fe3d6" transform="translate(330 350) scale(0.6)"/></g>
+      <g fill="#ffe7a8"><use href="#spark" x="40" y="300" width="10" height="10" class="tw"/><use href="#spark" x="300" y="250" width="12" height="12" class="tw2"/><use href="#spark" x="230" y="300" width="8" height="8" class="tw"/></g>
+      <!-- the goal ring is the moon -->
+      <circle cx="195" cy="278" r="66" fill="url(#bGlow)" opacity="0.6"/>
+      <circle cx="195" cy="278" r="44" fill="url(#bMoon)"/>
+      <circle cx="195" cy="278" r="52" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="7"/>
+      <circle cx="195" cy="278" r="52" fill="none" stroke="#ffd36b" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="181" cy="266" r="5" fill="#f2dca0" opacity="0.6"/><circle cx="209" cy="294" r="4" fill="#f2dca0" opacity="0.5"/>
+      <text x="195" y="284" text-anchor="middle" font-size="22" font-weight="800" fill="#4a2a10">3/3</text>
+      <text x="195" y="352" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe2a8" letter-spacing="1.5">RING CLOSED</text>
+      <!-- the lantern string: one lantern per week in a row, freezes as two little snowflake lanterns -->
+      <path d="M-5 392 Q195 450 395 392" stroke="#3a2140" stroke-width="2" fill="none"/>
+      <g>
+        <g class="bob"><circle cx="48" cy="420" r="16" fill="url(#bGlow)"/><rect x="40" y="410" width="16" height="20" rx="6" fill="#ffb24a"/></g>
+        <g class="bob" style="animation-delay:-.5s"><circle cx="102" cy="432" r="16" fill="url(#bGlow)"/><rect x="94" y="422" width="16" height="20" rx="6" fill="#ffb24a"/></g>
+        <g class="bob" style="animation-delay:-1s"><circle cx="156" cy="438" r="16" fill="url(#bGlow)"/><rect x="148" y="428" width="16" height="20" rx="6" fill="#ff8f5a"/></g>
+        <g class="bob" style="animation-delay:-1.5s"><circle cx="210" cy="438" r="16" fill="url(#bGlow)"/><rect x="202" y="428" width="16" height="20" rx="6" fill="#ffb24a"/></g>
+        <g class="bob" style="animation-delay:-2s"><circle cx="264" cy="432" r="18" fill="url(#bGlow)"/><rect x="255" y="421" width="18" height="23" rx="7" fill="#ffd36b"/></g>
+        <use href="#flake" x="306" y="414" width="18" height="18"/><use href="#flake" x="340" y="404" width="18" height="18"/>
+      </g>
+      <text x="156" y="474" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe2a8">5 weeks in a row</text>
+      <text x="324" y="452" text-anchor="middle" font-size="12" font-weight="800" fill="#cfeaff">2 freezes left</text>
+      <!-- the village -->
+      <g>
+        <path d="M0 560 Q100 520 200 548 T390 536 V600 H0z" fill="#2a1a3e"/>
+        <g fill="#1f1530"><path d="M18 560 l14 -40 l14 40z"/><path d="M350 552 l16 -48 l16 48z"/><path d="M332 560 l10 -30 l10 30z"/></g>
+        <g><path d="M60 556 v-34 l26 -22 l26 22 v34z" fill="#4a2c3e"/><path d="M54 524 l32 -28 l32 28 l-4 3 l-28 -24 l-28 24z" fill="#f3f0ff"/><rect x="72" y="530" width="10" height="12" fill="#ffcf6b"/><rect x="90" y="530" width="10" height="12" fill="#ffcf6b"/><circle cx="86" cy="536" r="22" fill="url(#bGlow)" opacity="0.4"/></g>
+        <g><path d="M250 552 v-28 l22 -18 l22 18 v28z" fill="#55304a"/><path d="M245 526 l27 -23 l27 23 l-4 3 l-23 -19 l-23 19z" fill="#f3f0ff"/><rect x="264" y="530" width="16" height="14" rx="7" fill="#ffcf6b"/><circle cx="272" cy="536" r="20" fill="url(#bGlow)" opacity="0.4"/></g>
+        <g><path d="M150 556 v-22 l18 -14 l18 14 v22z" fill="#3e2640"/><path d="M146 536 l22 -18 l22 18 l-3 3 l-19 -15 l-19 15z" fill="#f3f0ff"/><rect x="162" y="540" width="12" height="10" fill="#ffcf6b"/></g>
+      </g>
+      <!-- the pond -->
+      <ellipse cx="195" cy="612" rx="210" ry="56" fill="url(#bPond)"/>
+      <ellipse cx="195" cy="606" rx="170" ry="38" fill="#d9ecfa" opacity="0.35"/>
+      <path d="M120 612 c20 -18 60 -18 75 0 c15 18 55 18 75 0 c-20 -18 -60 -18 -75 0 c-15 18 -55 18 -75 0z" stroke="#fff" stroke-width="1.6" fill="none" opacity="0.7"/>
+      <g fill="#ffcf6b" opacity="0.55"><rect x="78" y="600" width="6" height="22" rx="3"/><rect x="270" y="602" width="7" height="22" rx="3"/><rect x="164" y="604" width="5" height="16" rx="2"/></g>
+      <use href="#skater" x="200" y="560" width="30" height="55"/>
+      <g opacity="0.85"><use href="#seal" x="96" y="600" width="26" height="20"/></g>
+    </svg>
+    <div class="ui">
+      <div class="kicker">Your pond · 30 Nov to 6 Dec</div>
+      <h2>The whole pond<br>came out for you</h2>
+      <p class="line rise">Five weeks in a row. Every lantern on the string is a week you showed up.</p>
+      <div class="lanterns rise" style="animation-delay:.3s">
+        <div class="lan"><b>3</b><small>Sessions</small></div>
+        <div class="lan"><b>2h 55m</b><small>On the ice</small></div>
+        <div class="lan"><b>+512</b><small>XP</small></div>
+      </div>
+      <div class="sign"><b>Best moment:</b> your first landed Salchow, Tuesday at Cedar Ice Arena, after 9 sessions trying it.</div>
+      <div class="btns"><div class="btn quiet">See the whole week</div><div class="btn main">Done</div></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p>Your own village at night. The goal ring is the moon, the lantern string counts your weeks in a row, and the freezes you still have hang at the end as snowflakes.</p>
+    <h4>How it moves</h4>
+    <p>The moon's ring fills, then lanterns light one at a time along the string, then fireworks open over the ice (one per session). Lanterns bob gently; stars twinkle.</p>
+    <h4>Reduce Motion</h4>
+    <p>Fireworks drawn open and still, all lanterns lit, no bobbing.</p>
+    <h4>The line changes</h4>
+    <ul><li><q>Five weeks in a row. Every lantern on the string is a week you showed up.</q></li><li>Small week: see the version at the bottom.</li></ul>
+  </div>
+</div>
+
+<!-- ===================== C: you did it ===================== -->
+<div class="col">
+  <div class="tag"><b>C</b><span>You did it!</span></div>
+  <div class="phone c">
+    <svg class="scene" viewBox="0 0 390 844" aria-hidden="true">
+      <defs>
+        <radialGradient id="cGlow"><stop offset="0" stop-color="#fff2c4" stop-opacity="0.95"/><stop offset="0.5" stop-color="#ffd36b" stop-opacity="0.35"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="cRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset="0.5" stop-color="#ffc94a"/><stop offset="1" stop-color="#ff8a3a"/></linearGradient>
+      </defs>
+      <!-- rays behind the ring -->
+      <g class="rays" opacity="0.22"><g fill="#fff">
+        <path d="M195 340 L180 0 L210 0z"/><path d="M195 340 L180 0 L210 0z" transform="rotate(30 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(60 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(90 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(120 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(150 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(180 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(210 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(240 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(270 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(300 195 340)"/><path d="M195 340 L180 0 L210 0z" transform="rotate(330 195 340)"/>
+      </g></g>
+      <circle cx="195" cy="340" r="150" fill="url(#cGlow)"/>
+      <!-- ribbons curling out of the ring -->
+      <g fill="none" stroke-width="7" stroke-linecap="round">
+        <path d="M120 300 C80 260 60 290 40 250 C24 220 50 200 30 170" stroke="#8fe3d6"/>
+        <path d="M268 296 C310 250 330 290 350 240 C362 210 340 196 360 160" stroke="#ff8aa6"/>
+        <path d="M130 410 C90 450 70 420 40 470" stroke="#ffd36b"/>
+        <path d="M262 412 C300 460 330 430 356 480" stroke="#b8a6ff"/>
+      </g>
+      <!-- confetti -->
+      <g>
+        <rect x="60" y="130" width="10" height="5" fill="#ffd36b" transform="rotate(30 65 132)"/><rect x="320" y="120" width="10" height="5" fill="#8fe3d6" transform="rotate(-20 325 122)"/>
+        <rect x="90" y="380" width="9" height="5" fill="#fff" transform="rotate(60 94 382)"/><rect x="300" y="380" width="9" height="5" fill="#ffd36b" transform="rotate(-50 304 382)"/>
+        <rect x="40" y="340" width="9" height="5" fill="#ff8aa6" transform="rotate(15 44 342)"/><rect x="346" y="330" width="9" height="5" fill="#fff" transform="rotate(75 350 332)"/>
+        <circle cx="160" cy="230" r="4" fill="#fff"/><circle cx="240" cy="236" r="3.5" fill="#8fe3d6"/><circle cx="110" cy="460" r="3.5" fill="#fff"/><circle cx="286" cy="462" r="4" fill="#ff8aa6"/>
+      </g>
+      <!-- the ring, closed -->
+      <circle cx="195" cy="340" r="82" fill="#3b1554" opacity="0.35"/>
+      <circle cx="195" cy="340" r="72" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="20"/>
+      <circle cx="195" cy="340" r="72" fill="none" stroke="url(#cRing)" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="195" cy="340" r="58" fill="#fff8ea"/>
+      <text x="195" y="346" text-anchor="middle" font-size="44" font-weight="900" fill="#3b1554">3/3</text>
+      <text x="195" y="372" text-anchor="middle" font-size="12" font-weight="800" fill="#8a2c5c" letter-spacing="1.5">GOAL RING</text>
+      <!-- sparkles bursting off it -->
+      <g fill="#fff">
+        <use href="#spark" x="98" y="250" width="26" height="26" class="tw"/><use href="#spark" x="270" y="248" width="30" height="30" class="tw2"/>
+        <use href="#spark" x="286" y="388" width="20" height="20" class="tw"/><use href="#spark" x="86" y="392" width="18" height="18" class="tw2"/>
+        <use href="#spark" x="186" y="234" width="16" height="16" class="tw"/>
+      </g>
+      <g fill="#ffe27a"><use href="#spark" x="60" y="300" width="14" height="14" class="tw2"/><use href="#spark" x="320" y="320" width="14" height="14" class="tw"/><use href="#spark" x="194" y="440" width="12" height="12" class="tw2"/></g>
+    </svg>
+    <div class="ui">
+      <h2 class="rise">You did<br>it!</h2>
+      <div class="sub">Your week · 30 Nov to 6 Dec</div>
+      <p class="line rise" style="animation-delay:.4s">Ring closed for the fifth week running. Future you is going to love this.</p>
+      <div class="stickers rise" style="animation-delay:.6s">
+        <div class="stk"><b>3</b><small>Sessions</small></div>
+        <div class="stk"><b>2h 55m</b><small>On ice</small></div>
+        <div class="stk"><b>+512</b><small>XP</small></div>
+      </div>
+      <div class="chips"><span class="chip"><svg width="18" height="18"><use href="#flame"/></svg> 5 weeks in a row</span><span class="chip"><svg width="16" height="16"><use href="#flake"/></svg> 2 freezes left</span></div>
+      <div class="banner"><b>Best moment:</b> first landed Salchow, Tuesday, after 9 tries at it</div>
+      <div class="btns" style="margin-top:14px"><div class="btn quiet">See the whole week</div><div class="btn main">Done</div></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p>Loud and happy. A big bold headline, a warm sunset, and the goal ring in the middle throwing off sparkles and ribbons.</p>
+    <h4>How it moves</h4>
+    <p>The ring fills, holds a beat, then pops: sparkles burst outward and ribbons unfurl. The headline bounces in, stickers drop and land at a slant. The rays turn very slowly.</p>
+    <h4>Reduce Motion</h4>
+    <p>The burst frozen at its fullest, rays still, stickers already in place.</p>
+    <h4>The line changes</h4>
+    <ul><li>Great week: <q>You did it!</q> and <q>Ring closed for the fifth week running.</q></li><li>Small week: the headline becomes <q>You showed up!</q>, the ring sparkles at one third. <q>One session still counts. Next week, two?</q></li></ul>
+  </div>
+</div>
+
+<!-- ===================== D: the scoreboard ===================== -->
+<div class="col">
+  <div class="tag"><b>D</b><span>Scores are in</span></div>
+  <div class="phone d">
+    <svg class="scene" viewBox="0 0 390 844" aria-hidden="true">
+      <defs>
+        <radialGradient id="dBg" cx="50%" cy="25%" r="80%"><stop offset="0" stop-color="#2a1d3a"/><stop offset="0.6" stop-color="#120d1c"/><stop offset="1" stop-color="#07060b"/></radialGradient>
+      </defs>
+      <rect width="390" height="844" fill="url(#dBg)"/>
+      <g fill="#ffb347" opacity="0.18"><circle cx="40" cy="40" r="30"/><circle cx="350" cy="30" r="40"/></g>
+      <path d="M30 0 V44 M360 0 V44" stroke="#3a3046" stroke-width="4"/>
+      <g fill="#ffcf6b"><use href="#spark" x="20" y="470" width="14" height="14" class="tw"/><use href="#spark" x="356" y="480" width="12" height="12" class="tw2"/></g>
+    </svg>
+    <div class="ui" style="padding-top:50px">
+      <div class="kicker">The scores are in</div>
+      <div class="board">
+        <div class="bhead"><span class="led">WEEK 49</span><span class="led">30 NOV - 6 DEC</span></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:4px 0 4px">
+          <svg width="64" height="64" viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,179,71,0.18)" stroke-width="9"/><circle cx="38" cy="38" r="30" fill="none" stroke="#ffb347" stroke-width="9" stroke-linecap="round" style="filter:drop-shadow(0 0 5px #ff9a2a)"/><text x="38" y="45" text-anchor="middle" font-size="20" font-weight="800" fill="#ffe27a" font-family="Menlo, monospace">3/3</text></svg>
+          <div class="led" style="font-size:22px;line-height:1.15">GOAL RING<br><span style="color:#7dffb0;text-shadow:0 0 8px rgba(80,255,150,0.8)">CLOSED</span></div>
+        </div>
+        <div class="brow"><span class="k led">SESSIONS</span><span class="v led">3</span></div>
+        <div class="brow"><span class="k led">ON THE ICE</span><span class="v led">2:55</span></div>
+        <div class="brow"><span class="k led">WEEKS IN A ROW</span><span class="v led">5</span></div>
+        <div class="total"><div class="led" style="font-size:13px">XP THIS WEEK</div><div class="v led">+512</div></div>
+      </div>
+      <div class="stamps">
+        <svg class="stamp" style="--r:-12deg;left:4px;top:6px;animation-delay:.6s" width="124" height="124" viewBox="0 0 124 124"><circle cx="62" cy="62" r="56" fill="none" stroke="#e8463a" stroke-width="5"/><circle cx="62" cy="62" r="46" fill="none" stroke="#e8463a" stroke-width="2"/><text x="62" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#e8463a" letter-spacing="1">RING</text><text x="62" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#e8463a" letter-spacing="1">CLOSED</text><path d="M30 86 h64" stroke="#e8463a" stroke-width="2"/></svg>
+        <svg class="stamp" style="--r:6deg;left:134px;top:0;animation-delay:.9s" width="116" height="136" viewBox="0 0 116 136"><path d="M58 4 L108 22 V70 C108 102 84 122 58 132 C32 122 8 102 8 70 V22z" fill="#2a1d3a" stroke="#ffb347" stroke-width="4"/><use href="#flame" x="36" y="22" width="44" height="44"/><text x="58" y="90" text-anchor="middle" font-size="22" font-weight="900" fill="#ffcf6b">5</text><text x="58" y="108" text-anchor="middle" font-size="11" font-weight="800" fill="#ffcf6b" letter-spacing="0.5">IN A ROW</text></svg>
+        <svg class="stamp" style="--r:-4deg;left:256px;top:10px;animation-delay:1.2s" width="110" height="120" viewBox="0 0 110 120"><path d="M55 4 l12 10 l15 -3 l4 15 l14 7 l-6 14 l6 14 l-14 7 l-4 15 l-15 -3 l-12 10 l-12 -10 l-15 3 l-4 -15 l-14 -7 l6 -14 l-6 -14 l14 -7 l4 -15 l15 3z" fill="#f4c04e"/><circle cx="55" cy="55" r="32" fill="#fff4d0"/><text x="55" y="50" text-anchor="middle" font-size="11" font-weight="800" fill="#7a4a10">FIRST</text><text x="55" y="66" text-anchor="middle" font-size="13" font-weight="900" fill="#3a2410">SALCHOW</text><path d="M30 92 l-8 24 l14 -6 l6 10 l6 -24z M80 92 l8 24 l-14 -6 l-6 10 l-6 -24z" fill="#d9382c"/></svg>
+        </div>
+      <div class="frz"><svg width="16" height="16" style="vertical-align:-3px"><use href="#flake"/></svg><svg width="16" height="16" style="vertical-align:-3px"><use href="#flake"/></svg> 2 freezes left in your pocket</div>
+      <p class="line rise" style="animation-delay:1.4s">Your best week yet. Same again next week?</p>
+      <div class="best"><b>Best moment:</b> your first landed Salchow, Tuesday, after 9 sessions trying it.</div>
+      <div class="btns" style="margin-top:12px"><div class="btn quiet">See the whole week</div><div class="btn main">Done</div></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p>The rink's scoreboard, glowing amber, then the stamps and badges you earned slam down under it. The goal ring sits right on the board.</p>
+    <h4>How it moves</h4>
+    <p>Numbers roll up like a real board, row by row. Then each stamp drops in with a small thump and a tap of the phone's buzz where allowed. Only stamps you earned appear.</p>
+    <h4>Reduce Motion</h4>
+    <p>Numbers already shown, stamps already on, no roll, no thump, no buzz.</p>
+    <h4>The line changes</h4>
+    <ul><li><q>Your best week yet. Same again next week?</q></li><li>Small week: one stamp, <q>Showed up</q>. <q>One session still counts. Next week, two?</q></li></ul>
+  </div>
+</div>
+</div>
+
+<!-- ===================== the small week ===================== -->
+<div class="row" style="padding-top:8px">
+<div class="col">
+  <div class="tag"><b>B</b><span>on a small week</span></div>
+  <div class="phone b small">
+    <svg class="scene" viewBox="0 0 390 844" aria-hidden="true">
+      <defs>
+        <linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0b2e"/><stop offset="0.5" stop-color="#231a4d"/><stop offset="0.75" stop-color="#4b3068"/><stop offset="1" stop-color="#8a5060"/></linearGradient>
+      </defs>
+      <rect width="390" height="844" fill="url(#sSky)"/>
+      <g fill="#fff"><circle cx="30" cy="70" r="1.5" class="tw"/><circle cx="360" cy="60" r="1.8" class="tw2"/><circle cx="250" cy="40" r="1.2" class="tw"/><circle cx="120" cy="200" r="1.3" class="tw2"/><circle cx="370" cy="260" r="1.5" class="tw"/><circle cx="60" cy="280" r="1.4" class="tw"/></g>
+      <!-- one small firework: one session, still celebrated -->
+      <use class="fw" href="#burst" x="70" y="300" stroke="#ffcf6b" style="animation-delay:.4s"/>
+      <!-- the moon ring at one third -->
+      <circle cx="195" cy="278" r="66" fill="url(#bGlow)" opacity="0.35"/>
+      <circle cx="195" cy="278" r="44" fill="url(#bMoon)"/>
+      <circle cx="195" cy="278" r="52" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="7"/>
+      <circle cx="195" cy="278" r="52" fill="none" stroke="#ffd36b" stroke-width="7" stroke-linecap="round" stroke-dasharray="108.9 326.7" transform="rotate(-90 195 278)"/>
+      <text x="195" y="284" text-anchor="middle" font-size="22" font-weight="800" fill="#4a2a10">1/3</text>
+      <text x="195" y="352" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe2a8" letter-spacing="1.5">A THIRD OF THE WAY</text>
+      <!-- lanterns: the streak kept, one freeze used -->
+      <path d="M-5 392 Q195 450 395 392" stroke="#3a2140" stroke-width="2" fill="none"/>
+      <g class="bob"><circle cx="48" cy="420" r="16" fill="url(#bGlow)"/><rect x="40" y="410" width="16" height="20" rx="6" fill="#ffb24a"/></g>
+      <g class="bob" style="animation-delay:-.5s"><circle cx="102" cy="432" r="16" fill="url(#bGlow)"/><rect x="94" y="422" width="16" height="20" rx="6" fill="#ffb24a"/></g>
+      <g class="bob" style="animation-delay:-1s"><circle cx="156" cy="438" r="16" fill="url(#bGlow)"/><rect x="148" y="428" width="16" height="20" rx="6" fill="#ffb24a"/></g>
+      <g class="bob" style="animation-delay:-1.5s"><circle cx="210" cy="438" r="16" fill="url(#bGlow)"/><rect x="202" y="428" width="16" height="20" rx="6" fill="#ffb24a"/></g>
+      <g><circle cx="264" cy="432" r="18" fill="#9fd3f5" opacity="0.25"/><rect x="255" y="421" width="18" height="23" rx="7" fill="#bfe6ff"/><use href="#flake" x="257" y="424" width="14" height="14"/></g>
+      <use href="#flake" x="306" y="414" width="18" height="18"/>
+      <text x="156" y="474" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe2a8">5 weeks in a row, kept</text>
+      <text x="300" y="474" text-anchor="middle" font-size="12" font-weight="800" fill="#cfeaff">a freeze held it</text>
+      <!-- village, a quieter night but the windows are still lit -->
+      <path d="M0 560 Q100 520 200 548 T390 536 V600 H0z" fill="#2a1a3e"/>
+      <g fill="#1f1530"><path d="M18 560 l14 -40 l14 40z"/><path d="M350 552 l16 -48 l16 48z"/></g>
+      <g><path d="M60 556 v-34 l26 -22 l26 22 v34z" fill="#4a2c3e"/><path d="M54 524 l32 -28 l32 28 l-4 3 l-28 -24 l-28 24z" fill="#f3f0ff"/><rect x="72" y="530" width="10" height="12" fill="#ffcf6b"/><rect x="90" y="530" width="10" height="12" fill="#5a4060"/></g>
+      <g><path d="M250 552 v-28 l22 -18 l22 18 v28z" fill="#55304a"/><path d="M245 526 l27 -23 l27 23 l-4 3 l-23 -19 l-23 19z" fill="#f3f0ff"/><rect x="264" y="530" width="16" height="14" rx="7" fill="#ffcf6b"/></g>
+      <ellipse cx="195" cy="612" rx="210" ry="56" fill="url(#bPond)"/>
+      <ellipse cx="195" cy="606" rx="170" ry="38" fill="#d9ecfa" opacity="0.3"/>
+      <path d="M150 616 c15 -14 45 -14 60 0" stroke="#fff" stroke-width="1.6" fill="none" opacity="0.7"/>
+      <use href="#skater" x="200" y="560" width="30" height="55"/>
+      <use href="#seal" x="150" y="600" width="26" height="20"/>
+    </svg>
+    <div class="ui">
+      <div class="kicker">Your pond · 7 Dec to 13 Dec</div>
+      <h2>You still<br>lit a lantern</h2>
+      <p class="line rise">One session still counts. Next week, two?</p>
+      <div class="lanterns rise" style="animation-delay:.3s">
+        <div class="lan"><b>1</b><small>Session</small></div>
+        <div class="lan"><b>50m</b><small>On the ice</small></div>
+        <div class="lan"><b>+140</b><small>XP</small></div>
+      </div>
+      <div class="sign"><b>Best moment:</b> your back crossovers felt smooth on Thursday at Cedar Ice Arena.</div>
+      <div class="btns"><div class="btn quiet">See the whole week</div><div class="btn main">Done</div></div>
+    </div>
+  </div>
+</div>
+<div class="col notes" style="margin-top:46px">
+  <h4>Why this stays kind</h4>
+  <p>A light week is never shown as a failure. The moon fills as far as you got, one firework still goes up for the one session, and the streak is kept by a freeze, shown as a pale snowflake lantern in the string, not as something lost. No red, no crossed-out days, no "you missed".</p>
+  <h4>Lines for each kind of week (shared by all four)</h4>
+  <ul>
+    <li>Ring closed: <q>Five weeks in a row. Every lantern is a week you showed up.</q></li>
+    <li>Ring closed, first time: <q>Your first closed ring. This is how streaks start.</q></li>
+    <li>Two of three: <q>So close. Two sessions is a real week of skating.</q></li>
+    <li>One session: <q>One session still counts. Next week, two?</q></li>
+    <li>A freeze held the streak: <q>Your freeze kept your 5 weeks safe. Back at it Monday?</q></li>
+    <li>No sessions (the sheet only opens if you had a streak to protect): <q>Rest weeks happen. The pond will be here.</q></li>
+  </ul>
+  <h4>All four</h4>
+  <p>The sheet opens once at the start of a new week. Tapping anywhere skips straight to the finished scene. The buttons and words stay big and plain on top of the party.</p>
+</div>
+</div>
+</body>
+</html>
