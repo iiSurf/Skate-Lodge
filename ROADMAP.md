@@ -485,10 +485,15 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - Built 2026-12-09, live the same day (LOG.md, 2026-12-09): the alert's Find a skate shop opens it.
 - [ ] The blade drawn on Home looks like a real blade, in shape and in finish (light, shading, brushed steel). Two kinds, after the two blades the owner linked as the reference: a one-piece steel blade (the owner's link: johnwilsonskates.com/gold-seal) and a steel runner held in a carbon frame (johnwilsonskates.com/gold-seal-revolution). The skater picks which one they see, and these two are the only kinds offered (the owner, 2026-12-09): a skater with another blade picks whichever looks closest. No blade maker's names or logos anywhere on it ("There is not any copyright for blade shape, only logos and names which we will not include"). Round two of drafts: `design/blade-real.html` (pictures `design/blade-real-1.jpg` to `-3.jpg`).
 
-## Suggested (waiting for a yes or no)
-
 - How a Jump Lab clip goes to your own coach, and how the coach answers (the agent, 2026-12-13, drawn in `design/coach-clip.html`, picture `design/coach-clip.png`; plan in `LOG.md` under 2026-12-13): a sheet after measuring, video and skeleton or skeleton only, saying what the coach sees; the coach answers with a marker on one paused frame (kept as points) and up to 3 cues under the cue-card rules (picks or their own words, 80 characters, blocked-word check, reportable); the skater answers only with choices (Got it, Add to tonight's plan); clips capped at 20 seconds and 50 MB, at most 5 sent a day and 20 kept at once, location removed from the file before it leaves the phone.
 - A first-day setup (the agent, 2026-12-13, at the owner's ask; drawn in `design/first-day.html`, picture `design/first-day.png`): the age question first, then three skippable steps (your rinks, your skates, tonight's skills) that fill Home; Home gets a small Tonight's plan card and a "One step left" card while a step is skipped; the whole setup is also on You as First-day setup.
+  - The owner, 2026-12-13: "Approve both" (both drawings, with the Tonight's plan card on Home).
+  - Replies on a coach's clip note: taps and typed replies too (the owner, 2026-12-13: "Typed replies too"). A typed reply goes only from a skater to their own linked coach, about that clip, under the rules of SECURITY.md section 7: length cap, blocked words, report and block, kept with the clip and deleted with it.
+  - The age question stays at sign-up only; a skater who isn't signed in is never asked (the owner, 2026-12-13: "Only at sign-up"). The first-day setup starts at step 1 for them.
+  - Rink picks (My ice) are saved to the account too, like the rest of a skater's records (the owner, 2026-12-13).
+
+## Suggested (waiting for a yes or no)
+
 
 - A Sessions icon that doesn't look like Practice's (the agent, 2026-12-13, at the owner's ask after the simulator check): three options drawn in `design/sessions-icon.html` (picture `design/sessions-icon.png`): A, a stack of dated cards in green; B, a calendar with a check in indigo (close to Ice's calendar); C, a clock with a list in cyan. The app's icon stays as it is until the owner picks.
 - How the app's files reach the phone faster (the agent, 2026-12-13, fixing the owner's simulator findings): every page preloads all the modules it imports, written by `npm run sw` and checked by Vercel's build; a new version is fetched 4 files at a time at low priority; a tap on a button before the page's scripts have run is held and done once they have (`js/early.js`).
