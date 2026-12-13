@@ -12,6 +12,7 @@ import { autoSync, syncSoon, forgetSession, forgetPlan, deleteRemoteAll, inAccou
 import { showKissAndCry } from "./game/kisscry.js";
 import { readSkates, withPair } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
+import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
 const $ = (id) => document.getElementById(id);
@@ -396,6 +397,8 @@ $("log-save").addEventListener("click", async () => {
     $("log-cheer").textContent = cheer.line;
     $("log-cheer").hidden = false;
   }
+  /* Anything sore? Two taps, optional, about this session's day (aches.js). */
+  if (storageOk) askSore(session.date);
   /* "Saved to your account" once the account has it (the owner, 2026-12-03). */
   sent.then((ok) => {
     if (ok && storageOk && $("log-msg").textContent === said) $("log-msg").textContent = said.replace(/^Saved\./, "Saved to your account.");
@@ -635,6 +638,89 @@ function renderSkills() {
   }));
 }
 
+/* ---------- aches and rest: kept on this phone only (practice/aches.js) ---------- */
+
+let aches = cleanAches(read(ACHES_KEY)), soreDay = null, soreSpot = null;
+function saveAches(next) {
+  aches = next;
+  try {
+    localStorage.setItem(ACHES_KEY, JSON.stringify(aches));
+  } catch {
+    $("aches-msg").textContent = "This browser isn't letting this be kept (a private window does this).";
+  }
+  renderAches();
+}
+const chips = (box, pairs, onPick) => box.replaceChildren(...pairs.map(([v, t]) => {
+  const b = button(t, "chip", () => onPick(v, b));
+  b.setAttribute("aria-pressed", "false");
+  return b;
+}));
+chips($("sore-spot"), SPOTS, (v, b) => {
+  soreSpot = v;
+  for (const x of $("sore-spot").children) x.setAttribute("aria-pressed", String(x === b));
+  $("sore-side").hidden = false;
+});
+chips($("sore-side"), SIDES, (side) => {
+  if (!soreDay || !soreSpot) return;
+  const a = { date: soreDay, spot: soreSpot, side };
+  saveAches(addAche(aches, a));
+  $("sore").hidden = true;
+  $("aches-msg").textContent = `Noted: ${acheWords(a)}. Kept on this phone.`;
+});
+function askSore(day) {
+  soreDay = day;
+  soreSpot = null;
+  for (const x of $("sore").querySelectorAll("button[aria-pressed]")) x.setAttribute("aria-pressed", "false");
+  $("sore-side").hidden = true;
+  $("sore").hidden = false;
+}
+$("sore-skip").addEventListener("click", () => ($("sore").hidden = true));
+
+function renderAches() {
+  const now = today();
+  const rep = repeated(aches, now);
+  $("aches-warn").hidden = !rep.length;
+  $("aches-warn").textContent = rep.map(repeatWords).join(" ");
+  /* The last two weeks' notes, newest first, each with × in case of a wrong tap. */
+  const from = addDays(now, -13);
+  const recent = aches.aches.map((a, i) => [a, i]).filter(([a]) => a.date >= from).reverse();
+  $("aches-list").replaceChildren(...(recent.length ? recent.map(([a, i]) => {
+    const row = el("div", "skillrow");
+    const day = new Date(a.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    row.append(el("strong", null, acheWords(a).replace(/^./, (c) => c.toUpperCase())), el("span", "note", day),
+      button("×", "btn btn--plain btn--small", () => saveAches(removeAche(aches, i)), `Remove ${acheWords(a)}, ${day}`));
+    return row;
+  }) : [el("p", "note", "No sore spots noted in the last two weeks.")]));
+  $("rest-days").replaceChildren(...restChoices(now).map((d, k) => {
+    const t = k === 0 ? "Today" : k === 1 ? "Tomorrow" : new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" });
+    const b = button(t, "chip", () => saveAches(toggleRest(aches, d)));
+    b.setAttribute("aria-pressed", String(aches.rest.includes(d)));
+    return b;
+  }));
+  $("rest-week").textContent = weekLine(aches, log.sessions.map((s) => s.date), now);
+}
+$("aches-csv").addEventListener("click", () => {
+  if (!aches.aches.length && !aches.rest.length) return ($("aches-msg").textContent = "Nothing to download yet.");
+  const url = URL.createObjectURL(new Blob([achesCSV(aches)], { type: "text/csv" })), a = el("a");
+  a.href = url;
+  a.download = `skate-lodge-aches-${today()}.csv`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $("aches-msg").textContent = "Downloaded.";
+});
+$("aches-wipe").addEventListener("click", () => {
+  if (!confirm("Delete every sore spot and rest day kept on this phone? This can't be undone.")) return;
+  try {
+    localStorage.removeItem(ACHES_KEY);
+  } catch {}
+  aches = cleanAches(null);
+  renderAches();
+  $("aches-msg").textContent = "Deleted.";
+});
+renderAches();
+
 /* ---------- your data ---------- */
 
 $("csv").addEventListener("click", () => {
@@ -680,6 +766,7 @@ function changed(full = true) {
   renderAdder();
   renderSessions();
   renderSkills();
+  renderAches();
 }
 
 /* The report question waits for the rink list: the checked-in rink is only chosen once the list has loaded. */

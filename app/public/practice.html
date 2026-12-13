@@ -147,7 +147,29 @@
       </fieldset>
       <p class="note" id="log-msg" aria-live="polite"></p>
       <p class="cheer" id="log-cheer" hidden></p>
+      <!-- After a save: an optional sore spot, two taps (aches.js), kept on this phone. -->
+      <fieldset class="field stack" id="sore" hidden>
+        <legend>Anything sore? (optional)</legend>
+        <div class="cluster" role="group" aria-label="Where" id="sore-spot"></div>
+        <div class="cluster" role="group" aria-label="Which side" id="sore-side" hidden></div>
+        <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="sore-skip">Nothing sore</button></div>
+      </fieldset>
       <div class="cluster"><button type="button" class="btn" id="log-save">Save tonight's session</button></div>
+    </section>
+
+    <section class="card stack" aria-labelledby="h-aches">
+      <h2 id="h-aches">Aches and rest</h2>
+      <p class="note">Kept on this phone. It isn't sent anywhere, not even to your account.</p>
+      <p class="cheer" id="aches-warn" hidden></p>
+      <div id="aches-list" class="stack"></div>
+      <span class="label" id="rest-l">Plan a rest day</span>
+      <div class="cluster" role="group" aria-labelledby="rest-l" id="rest-days"></div>
+      <p class="note" id="rest-week"></p>
+      <div class="cluster">
+        <button type="button" class="btn btn--small" id="aches-csv">Download as a spreadsheet</button>
+        <button type="button" class="btn btn--plain btn--small" id="aches-wipe">Delete aches and rest days</button>
+      </div>
+      <p class="note" id="aches-msg" aria-live="polite"></p>
     </section>
 
     <section class="stack" aria-labelledby="h-sessions">

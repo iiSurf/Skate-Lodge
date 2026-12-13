@@ -21,7 +21,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "a089133b6b71";
+const VERSION = "c7452b1b48a3";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -152,6 +152,7 @@ const FILES = [
   "/js/passport/stamps.js",
   "/js/place.js",
   "/js/practice.js",
+  "/js/practice/aches.js",
   "/js/practice/cheer.js",
   "/js/practice/log.js",
   "/js/practice/skills.js",
