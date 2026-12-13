@@ -89,7 +89,20 @@ export function cleanPage(p) {
     next: cleanNext(p.next),
     updated: safeTime(p.updated),
     acct: typeof p.acct === "string" && p.acct ? p.acct : null,
+    /* The practice session it was written for, when one is clearly the one (0039; sessionFor below). */
+    ...(typeof p.session === "string" && SESSION_ID.test(p.session) ? { session: p.session } : {}),
   };
+}
+
+/* Which practice session a page written on a day belongs to: the only session that day, or, with several, the one
+   saved last if that was within the last 6 hours (the session just skated). Otherwise none, and the session's history
+   matches the page by its day. sessions: the practice log's, cleaned. */
+export const SESSION_ID = /^[A-Za-z0-9_.:-]{1,80}$/;
+export function sessionFor(sessions, day, now = Date.now()) {
+  const that = (Array.isArray(sessions) ? sessions : []).filter((s) => s && s.date === day && SESSION_ID.test(String(s.id)));
+  if (that.length === 1) return that[0].id;
+  const last = that.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1))[0];
+  return last && now - Date.parse(last.savedAt) <= 6 * 3600000 && Date.parse(last.savedAt) <= now + 60000 ? last.id : null;
 }
 export const cleanPages = (list) => (Array.isArray(list) ? list.map(cleanPage).filter(Boolean) : []);
 

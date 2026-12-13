@@ -10,6 +10,8 @@ export const SIDES = [["left", "Left"], ["right", "Right"], ["both", "Both"]];
 export const MAX_ACHES = 500, MAX_REST = 200, REPEAT = 3, WINDOW = 14;
 const SPOT = new Map(SPOTS), SIDE = new Map(SIDES);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/* A practice session's id, as the account takes it beside a sore spot or on a journal page (0039). */
+export const SESSION_ID = /^[A-Za-z0-9_.:-]{1,80}$/;
 
 export const emptyAches = () => ({ schema: 1, aches: [], rest: [] });
 
@@ -34,15 +36,16 @@ export function cleanAches(raw) {
   const aches = Array.isArray(raw.aches) ? raw.aches : [];
   out.aches = aches
     .filter((a) => a && realDay(a.date) && SPOT.has(a.spot) && SIDE.has(a.side))
-    .map((a) => ({ date: a.date, spot: a.spot, side: a.side }))
+    /* The session it was noted after, when there is one (0039): the id in the phone's own letters, nothing else. */
+    .map((a) => ({ date: a.date, spot: a.spot, side: a.side, ...(typeof a.session === "string" && SESSION_ID.test(a.session) ? { session: a.session } : {}) }))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .slice(-MAX_ACHES);
   out.rest = [...new Set((Array.isArray(raw.rest) ? raw.rest : []).filter(realDay))].sort().slice(-MAX_REST);
   return out;
 }
 
-export function addAche(data, { date, spot, side }) {
-  return cleanAches({ ...data, aches: [...data.aches, { date, spot, side }] });
+export function addAche(data, { date, spot, side, session }) {
+  return cleanAches({ ...data, aches: [...data.aches, { date, spot, side, session }] });
 }
 export function removeAche(data, i) {
   return cleanAches({ ...data, aches: data.aches.filter((_, k) => k !== i) });

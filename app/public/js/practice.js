@@ -138,6 +138,8 @@ function syncDraft() {
     fresh.note = stored.note;
     fresh.skates = stored.skates;
     fresh.timed = stored.timed;
+    /* A timed session's start and end come along, so saving it again here keeps them. */
+    if (stored.startedAt) Object.assign(fresh, { startedAt: stored.startedAt, endedAt: stored.endedAt });
     fresh.entries = fresh.entries.map((e) => {
       const old = stored.entries.find((o) => o.skillId === e.skillId);
       /* Without the skill lists a line can't tell whether it is a jump, so it keeps the tries it had rather than lose
@@ -399,7 +401,7 @@ $("log-save").addEventListener("click", async () => {
     $("log-cheer").hidden = false;
   }
   /* Anything sore? Two taps, optional, about this session's day (aches.js). */
-  if (storageOk) askSore(session.date);
+  if (storageOk) askSore(session.date, session.id);
   /* "Saved to your account" once the account has it (the owner, 2026-12-03). */
   sent.then((ok) => {
     if (ok && storageOk && $("log-msg").textContent === said) $("log-msg").textContent = said.replace(/^Saved\./, "Saved to your account.");
@@ -641,7 +643,7 @@ function renderSkills() {
 
 /* ---------- aches and rest: saved to the account when signed in, a copy on this phone (practice/aches.js, 0038) ---------- */
 
-let aches = cleanAches(read(ACHES_KEY)), soreDay = null, soreSpot = null;
+let aches = cleanAches(read(ACHES_KEY)), soreDay = null, soreSpot = null, soreSession = null;
 function saveAches(next) {
   aches = next;
   try {
@@ -666,13 +668,15 @@ chips($("sore-spot"), SPOTS, (v, b) => {
 });
 chips($("sore-side"), SIDES, (side) => {
   if (!soreDay || !soreSpot) return;
-  const a = { date: soreDay, spot: soreSpot, side };
+  /* Kept with the session it was noted after, so the session's history shows it (0039). */
+  const a = { date: soreDay, spot: soreSpot, side, session: soreSession };
   saveAches(addAche(aches, a));
   $("sore").hidden = true;
   $("aches-msg").textContent = `Noted: ${acheWords(a)}.`;
 });
-function askSore(day) {
+function askSore(day, session = null) {
   soreDay = day;
+  soreSession = session;
   soreSpot = null;
   for (const x of $("sore").querySelectorAll("button[aria-pressed]")) x.setAttribute("aria-pressed", "false");
   $("sore-side").hidden = true;

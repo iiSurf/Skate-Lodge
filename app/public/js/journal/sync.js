@@ -27,8 +27,9 @@ const noTable = (r) => Boolean(r.error) && (r.error.code === "PGRST205" || r.err
 
 /* ---------- pure ---------- */
 
-export const pageRow = (p) => ({ program_id: p.program, day: p.day, feel: p.feel, marks: p.marks, words: p.words, next: p.next, updated_at: p.updated });
-export const pageFromRow = (r, user) => cleanPage({ program: r.program_id, day: r.day, feel: r.feel, marks: r.marks, words: r.words, next: r.next, updated: r.updated_at, acct: user });
+/* The session goes only when the page has one (0039): the account keeps it only if it is one of the skater's own. */
+export const pageRow = (p) => ({ program_id: p.program, day: p.day, feel: p.feel, marks: p.marks, words: p.words, next: p.next, updated_at: p.updated, ...(p.session ? { session_id: p.session } : {}) });
+export const pageFromRow = (r, user) => cleanPage({ program: r.program_id, day: r.day, feel: r.feel, marks: r.marks, words: r.words, next: r.next, updated: r.updated_at, acct: user, session: r.session_id });
 
 /* What to do with each page. local: this phone's pages; remote: Map of id to the account's time (ms); programs: the ids
    of the programs on this phone; since: when the last sync with this account began (ms, 0 when everything goes); gone:

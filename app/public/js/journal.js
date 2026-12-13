@@ -11,8 +11,17 @@ import { journalStore as store } from "./journal/store.js";
 import { face, dots, pageCard } from "./journal/look.js";
 import { WORDS } from "./words.js";
 import { autoSync, syncSoon, forgetPage } from "./account/auto.js";
+import { cleanLog } from "./practice/log.js";
 
 const KEY = "skatelodge.programs.v1";
+/* The practice log's sessions, to tie a page to the session it was written for (0039). */
+const practiceSessions = () => {
+  try {
+    return cleanLog(JSON.parse(localStorage.getItem("skatelodge.practice.v1") || "null")).sessions;
+  } catch {
+    return [];
+  }
+};
 const $ = (id) => document.getElementById(id);
 const main = $("main");
 const enc = encodeURIComponent;
@@ -139,10 +148,13 @@ function save() {
         state.msg = `Your journals hold ${J.LIMITS.pages.toLocaleString("en-US")} pages, as many as an account keeps. Delete some old pages to write new ones.`;
         return false;
       }
+      /* The session it belongs to, once one is clearly the one (the only one that day, or the one just saved). */
+      const session = page.session || J.sessionFor(practiceSessions(), page.day);
       let kept = null;
-      await store.update(page.id, (c) => (kept = { ...page, acct: c?.acct ?? null }));
+      await store.update(page.id, (c) => (kept = { ...page, acct: c?.acct ?? null, ...(session ? { session } : {}) }));
       kept = J.cleanPage(kept);
       state.pages = [...state.pages.filter((x) => x.id !== page.id), kept];
+      if (kept.session && state.page?.id === kept.id && !state.page.session) state.page = { ...state.page, session: kept.session };
       if (state.msg.startsWith("This phone couldn't")) state.msg = "";
       syncSoon();
       return true;
