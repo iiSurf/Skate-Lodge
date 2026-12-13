@@ -11,7 +11,7 @@ import { openPersonMenu } from "./safety/menu.js";
 import { rinkHere, whereAmI, howFar, rinkPlaces } from "./passport/checkin.js";
 import { rememberPlace, cleanPlace } from "./place.js";
 import { todayIn } from "./schedule.js";
-import { STATUSES, statusWords, centreRink, placeRinks, sessionTag, minutesToStay, mapMode, peopleByRink, endsWords } from "./map/layout.js";
+import { STATUSES, statusWords, centreRink, placeRinks, sessionTag, minutesToStay, mapMode, offersEveryone, peopleByRink, endsWords } from "./map/layout.js";
 import { el, avatar, drawRings, drawChips, drawList, personButton } from "./map/view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -209,7 +209,8 @@ $("rm-check").addEventListener("click", async () => {
   checkInSheet({ id: found.rink.id, name: found.rink.name }, fix, b);
 });
 
-/* The sheet: who will see it (approved friends first, "Just me" one tap away, "Everyone sharing" only for 18 and over),
+/* The sheet: who will see it (approved friends first, "Just me" one tap away, "Everyone sharing" only for 18 and over
+   and only while its switch is on),
    a status from the menu, then Check in. */
 function checkInSheet(rink, fix, opener) {
   const dialog = el("dialog", "bell-sheet rm-sheet");
@@ -223,7 +224,8 @@ function checkInSheet(rink, fix, opener) {
     ["friends", "Friends I share with", friends.length ? friends.slice(0, 4).join(", ") + (friends.length > 4 ? ` and ${friends.length - 4} more` : "") : "No one yet. Ask a friend on the Friends page."],
     ["me", "Just me", "Stamp my passport"],
   ];
-  if (map?.adult === true) options.push(["everyone", "Everyone sharing", "18 and over, this time only"]);
+  /* Only while "everyone" is switched on (off for now: friends only). Hidden, not greyed. */
+  if (offersEveryone(map)) options.push(["everyone", "Everyone sharing", "18 and over, this time only"]);
   const set = el("fieldset", "rm-opts");
   set.append(el("legend", "note", "Who sees it"));
   for (const [value, head, sub] of options) {
@@ -300,6 +302,7 @@ const SHARE_WHY = {
   rough: "Your location was too rough to share from. Try again in a moment.",
   place: "This rink can't be shared with everyone.",
   day: "That's 3 times sharing today, the most there can be. Try again tomorrow.",
+  everyone_off: "Sharing with everyone is switched off for now. You can share with friends.",
   everyone_day: "That's 4 hours of sharing with everyone today, the most there can be. You can still share with friends.",
   already: "You're already sharing. End it first.",
   checkin: "The check-in didn't count for sharing. Try again in a minute.",

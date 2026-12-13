@@ -163,12 +163,16 @@ export function minutesToStay(sessions, rinkId, now) {
 }
 
 /* What the map shows, from rink_map()'s answer. Not sharing: rinks only. Sharing with friends: approved friends' faces,
-   no counts. Sharing with everyone (18 and over): counts, faces and session tags. */
+   no counts. Sharing with everyone (18 and over, and only while its own switch is on; "Friends only for now", the owner,
+   2026-12-12): counts, faces and session tags. */
 export function mapMode(map) {
   if (!map || map.on !== true) return "off";
   if (!map.me || typeof map.me.rink !== "string") return "none";
-  return map.me.audience === "everyone" && map.adult === true ? "everyone" : "friends";
+  return map.me.audience === "everyone" && map.adult === true && map.everyone === true ? "everyone" : "friends";
 }
+
+/* Whether the check-in sheet offers "Everyone sharing" at all: 18 and over, and its switch on. */
+export const offersEveryone = (map) => map?.on === true && map.adult === true && map.everyone === true;
 
 /* The people the database sent, by rink: Map(rinkId -> [{ username, colour, status, friend }]). Anything not shaped right
    is dropped. */

@@ -1,12 +1,14 @@
 /* Test-only (tools/demo, served by tools/dev.mjs --clips on this computer, never deployed): the rink map's real drawing code
    (js/map/view.js and layout.js) with made-up rinks and skaters, for looking at it without an account. Every rink, name and
-   number is made up. /__demo/map?mode=none|friends|everyone, and &list or &tap to see the list or the tap sheet. */
+   number is made up. /__demo/map?mode=none|friends|everyone, and &list or &tap to see the list or the tap sheet. It opens on
+   friends, as the app ships ("Friends only for now", the owner, 2026-12-12); mode=everyone is a drawing of what is
+   switched off, and says so on the page. */
 import { STATUSES, placeRinks, peopleByRink, sessionTag } from "/js/map/layout.js";
 import { el, avatar, drawRings, drawChips, drawList, personButton } from "/js/map/view.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const mode = ["none", "friends", "everyone"].includes(q.get("mode")) ? q.get("mode") : "everyone";
+const mode = ["none", "friends", "everyone"].includes(q.get("mode")) ? q.get("mode") : "friends";
 let RINKS = [
   { id: "harbor", name: "Harbor Point", lat: 47.5, lng: -122.3 },
   { id: "cedar", name: "Cedar Hollow", lat: 47.53, lng: -122.36 },
@@ -49,6 +51,7 @@ const here = mode === "none" ? null : RINKS[0].id;
 const tags = new Map(RINKS.map((r) => [r.id, sessionTag(S, r.id, { date: "2026-12-12", time: "18:40" })]));
 
 $("rm-eyebrow").textContent = mode === "none" ? "Not sharing" : `Sharing with ${mode === "everyone" ? "everyone" : "friends"} · until 8:45 pm`;
+if (mode === "everyone") $("rm-msg").textContent = "Demo only: sharing with everyone is switched off in the app for now.";
 $("rm-end").hidden = mode === "none";
 if (mode === "none") {
   const b = el("button", "rm-big", "Check in");
