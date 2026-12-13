@@ -142,3 +142,19 @@ test("onlyHosts must be a list", async () => {
   }
   await safeFetch("https://cal.example.com/a.ics", { transport, onlyHosts: ["cal.example.com"] });
 });
+
+test("second review: a transport that ignores the abort cannot hold the fetch past the time limit", async () => {
+  const t0 = Date.now();
+  await assert.rejects(safeFetch("https://cal.example.com/a.ics", { transport: () => new Promise(() => {}), timeoutMs: 50 }), /too long/);
+  const late = trackedBody("");
+  await assert.rejects(
+    safeFetch("https://cal.example.com/a.ics", {
+      transport: () => new Promise((resolve) => setTimeout(() => resolve({ status: 200, headers: { "content-type": "text/calendar" }, body: late }), 120)),
+      timeoutMs: 50,
+    }),
+    /too long/,
+  );
+  assert.ok(Date.now() - t0 < 1000);
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(late.destroyed, true, "an answer arriving after the limit is closed unread");
+});

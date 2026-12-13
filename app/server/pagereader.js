@@ -90,10 +90,12 @@ export function checkPageUrl(raw, list = PAGE_HOSTS, now = new Date()) {
     } catch {
       throw new Error("That address could not be read.");
     }
-    if (/[%/\\]/.test(part)) throw new Error("That address could not be read.");
+    /* Plain printable ASCII only after decoding: no control characters (%00), no look-alike letters (fullwidth "ａpi"). */
+    if (/[%/\\]/.test(part) || /[^\x20-\x7e]/.test(part)) throw new Error("That address could not be read.");
     const [name, ...params] = part.split(";");
     for (const p of params) if (isKeyName(p.split("=")[0])) throw new Error("The reader never sends a key or a sign-in.");
-    const base = name.trim().toLowerCase();
+    /* Many servers ignore trailing dots and spaces ("/API.", "/x.json."), so they are dropped before comparing. */
+    const base = name.replace(/[. ]+$/, "").trim().toLowerCase();
     if (DATA_PARTS.has(base) || DATA_PARTS.has(base.replace(/\.[a-z0-9]+$/, "")) || /ajax/.test(base) || FILE_ENDINGS.test(base)) throw notAPage();
   }
   return u;

@@ -384,3 +384,10 @@ test("a hostile content type never reaches the job's message", async () => {
   assert.equal(r.results[0].ok, false);
   assert.equal(r.results[0].message, "Not the kind of file expected.");
 });
+
+test("second review: control characters, non-ASCII and trailing dots or spaces in the path are refused or seen through", () => {
+  for (const p of ["/x.json%00", "/x.json.", "/API.", "/api..", "/%EF%BD%81pi", "/api%20", "/x.json%20.", "/hours%0A", "/caf%C3%A9"]) {
+    assert.throws(() => checkPageUrl(`https://${HOST}${p}`, LIST), Error, p);
+  }
+  assert.equal(checkPageUrl(`https://${HOST}/hours.`, LIST).hostname, HOST, "a trailing dot on an ordinary page is fine");
+});

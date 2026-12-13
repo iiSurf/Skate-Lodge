@@ -63,6 +63,13 @@ export async function safeFetch(rawUrl, opts = {}) {
     controller.abort();
     close(body);
   }, o.timeoutMs);
+  /* Made once, before anything is awaited, so it cannot miss the abort: every wait below races it, and a transport or body
+     that ignores the abort cannot hold the fetch past the time limit (second review, 2026-12-13). */
+  const stopped = new Promise((_, reject) => {
+    if (controller.signal.aborted) reject(new Error("aborted"));
+    else controller.signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+  });
+  stopped.catch(() => {});
   try {
     if (o.onlyHosts !== undefined && !Array.isArray(o.onlyHosts)) throw new Error("The list of sites that may be read is not a list.");
     let url = checkUrl(rawUrl);
@@ -73,11 +80,15 @@ export async function safeFetch(rawUrl, opts = {}) {
       /* The extra headers (the Google key) go only to the address first asked for: a redirect to another scheme, host or port
          gets none, so a redirect can never carry the key somewhere else (second look, 2026-12-05). */
       const extra = url.origin === origin ? o.headers || {} : {};
-      const res = await transport(url.href, {
+      if (controller.signal.aborted) throw new Error("aborted");
+      const asked = Promise.resolve(transport(url.href, {
         /* Extra headers (an API key) go in headers, never in the address, so they cannot end up in a log. */
         headers: { ...extra, "user-agent": o.userAgent, accept: o.accept.join(", "), "accept-encoding": "identity" },
         signal: controller.signal,
-      });
+      }));
+      /* An answer that arrives after the time limit is closed unread. */
+      asked.then((late) => controller.signal.aborted && late && close(late.body), () => {});
+      const res = await Promise.race([stopped, asked]);
       body = res.body;
       if (res.status >= 300 && res.status < 400 && res.headers.location) {
         close(body);
@@ -102,8 +113,6 @@ export async function safeFetch(rawUrl, opts = {}) {
         throw new Error("The file is too big.");
       }
       /* A body that stalls is not waited on past the time limit, whatever kind of body it is. */
-      const stopped = new Promise((_, reject) => controller.signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true }));
-      stopped.catch(() => {});
       const text = await Promise.race([readLimited(body, o.maxBytes), stopped]);
       finished = true;
       return { url: url.href, status: 200, contentType: type, cacheControl: String(res.headers["cache-control"] || ""), text };
