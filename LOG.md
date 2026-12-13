@@ -4791,6 +4791,6 @@ A page is typed words, the most personal thing the account holds, so the journal
 - **Corrected:** the plan above says "a page saved for one account is never sent to another". The code does what everything else on the phone does since the review of 2026-11-29: a page from another account's sign-in goes into this one only after the skater says yes to moving this phone's data in. Anyone with the phone could already read it there; "Sign out and clear this phone" removes it.
 
 **Not checked:**
-- The SQL tests: there is no Postgres on this computer, so they run in CI when the branch is pushed. The new paused-account setup writes a program and a page as the database owner before pausing; it should pass, but it hasn't run.
+- ~~The SQL tests~~ Checked after the push (the owner: "Yes, push it"): CI on `9bc7eb0` passed every job (run 49043346462), including all the migrations and SQL tests in a real Postgres, so `journal.sql` passed, the stricter paused-account and two-step tests with it.
 - Signed in: the sync against the testing project waits for `0033` to be pasted there.
 - On a real iPhone: the faces at a glance, the lined paper while typing, and keeping a page when Safari closes the tab.
