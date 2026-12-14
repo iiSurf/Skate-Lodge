@@ -31,11 +31,13 @@ export function notesForToday(lines, skatedToday) {
 /* A session's key in My picks, the same as the week page's: shared sessions by id, calendar ones by what they are. */
 export const keyOf = (s) => (s.shared ? `shared:${s.shared}` : [s.rinkId, s.date, s.start, s.end, s.kind].join("|"));
 
-/* The first picked session that hasn't ended: later today, or a later day. Cancelled ones never count. */
-export function nextPicked(sessions, isPick, today, nowMin) {
+/* The first picked session that hasn't ended: later today, or a later day. Cancelled ones never count. chosen: My ice's
+   choices ("<rink>|<kind>"), whose sessions count as picked too (the first-day setup fills Your next ice with them). */
+export function nextPicked(sessions, isPick, today, nowMin, chosen = null) {
+  const mine = (s) => isPick(keyOf(s)) || Boolean(chosen && chosen.has(`${s.rinkId}|${s.kind}`));
   const ahead = (sessions || []).filter(
     (s) => s && !s.cancelled && isTime(s.start) && isTime(s.end) && typeof s.date === "string" &&
-      (s.date > today || (s.date === today && toMin(s.end) > nowMin)) && isPick(keyOf(s)),
+      (s.date > today || (s.date === today && toMin(s.end) > nowMin)) && mine(s),
   );
   ahead.sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date < b.date ? -1 : 1));
   return ahead[0] || null;

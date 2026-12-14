@@ -15,6 +15,8 @@ import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs } from "./home/skates.js";
 import { maybeGuide } from "./home/hsguide.js";
+import { showFirstDay, setupIfNew, signedIn } from "./home/firstday.js";
+import { MY_ICE } from "./myice.js";
 import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
@@ -72,7 +74,10 @@ async function loadIce(today) {
   const local = new Set((Array.isArray(stored) ? stored : []).filter((k) => typeof k === "string").slice(0, 500));
   const server = ice && !ice.error && Array.isArray(ice.picks) ? new Set(ice.picks) : null;
   const isPick = (k) => (server && k.startsWith("shared:") ? server.has(k.slice(7)) : local.has(k));
-  return { rinks, sessions, isPick };
+  /* The rinks and kinds of ice chosen in My ice (or the first-day setup) count too (design/first-day.html). */
+  const mine = readJSON(MY_ICE, []);
+  const chosen = new Set((Array.isArray(mine) ? mine : []).filter((k) => typeof k === "string").slice(0, 200));
+  return { rinks, sessions, isPick, chosen };
 }
 
 function showNext(next, rinks, today) {
@@ -142,15 +147,16 @@ async function start() {
   const skatedToday = cleanLog(readJSON("skatelodge.practice.v1", null)).sessions.some((s) => s.date === today);
   $("hm-note-words").textContent = noteOfDay(today, notesForToday(WORDS.any.lines, skatedToday));
   showSkates();
+  showFirstDay();
   showTarget(today);
   showCounts(today);
   myName().then((me) => {
     if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);
   }).catch(() => {});
   try {
-    const { rinks, sessions, isPick } = await loadIce(today);
+    const { rinks, sessions, isPick, chosen } = await loadIce(today);
     iceIs({ rinks, sessions, isPick });
-    showNext(nextPicked(sessions, isPick, today, now.getHours() * 60 + now.getMinutes()), rinks, today);
+    showNext(nextPicked(sessions, isPick, today, now.getHours() * 60 + now.getMinutes(), chosen), rinks, today);
   } catch {
     const box = $("hm-next");
     box.replaceChildren(el("p", "hm-eyebrow", "Your next ice"), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this phone."));
@@ -160,25 +166,34 @@ async function start() {
   }
 }
 
-start();
-/* On an iPhone in Safari: how to add Skate Lodge to the Home Screen, on first use and once after the first sign-in. */
-try {
-  maybeGuide();
-} catch {
-  /* The page works without it; the You page has the same steps. */
+/* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
+   account's records have come down below. */
+const toSetup = !signedIn() && setupIfNew();
+if (!toSetup) {
+  start();
+  /* On an iPhone in Safari: how to add Skate Lodge to the Home Screen, on first use and once after the first sign-in. */
+  try {
+    maybeGuide();
+  } catch {
+    /* The page works without it; the You page has the same steps. */
+  }
 }
 /* Your skates and sessions saved on another phone come down when Home opens, and the card follows. */
 autoSync({ onChanged: () => {
   showSkates();
+  showFirstDay();
   showCounts(todayISO(new Date()));
-} }).catch(() => {});
+} }).then((r) => {
+  if (r && !r.ask && signedIn() && !toSetup) setupIfNew();
+}).catch(() => {});
 /* Back from a page where a session was saved brought Home back from the browser's cache with the old counts and next ice
    (bug hunt, 2026-12-04). */
 addEventListener("pageshow", (e) => e.persisted && start());
 /* Skates, the clock or the log changed in another tab (or brought down from the account): the card follows. */
 addEventListener("storage", (e) => {
-  if (e.key === null || /^skatelodge\.(skates|clock|practice)\.v1$/.test(e.key)) {
+  if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday)\.v1$/.test(e.key)) {
     showSkates();
+    showFirstDay();
     showCounts(todayISO(new Date()));
   }
 });
