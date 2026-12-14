@@ -320,6 +320,20 @@ select what, coalesce(ok, false) as ok from (values
       and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.first_day'::regclass and polname = 'own first day' and polpermissive)
       and has_table_privilege('authenticated', 'public.first_day', 'select') and has_table_privilege('authenticated', 'public.first_day', 'insert')
       and has_table_privilege('authenticated', 'public.first_day', 'update') and has_table_privilege('authenticated', 'public.first_day', 'delete')
-      and not has_table_privilege('anon', 'public.first_day', 'select, insert, update, delete')$q$) = 1)
+      and not has_table_privilege('anon', 'public.first_day', 'select, insert, update, delete')$q$) = 1),
+  -- The word check reads past marks between letters but keeps "Axels/Lutz"; the row limits are checked once a statement.
+  (48, 'The sweep fixes: the word check, the new limits and the three helpers kept to the server (0046)',
+    pg_temp.n($q$select count(*) where public.has_blocked_word('s.l-u.t') and public.has_blocked_word('s l u t')
+      and not public.has_blocked_word('Axels/Lutz') and not public.has_blocked_word('is lutz')
+      and exists (select 1 from pg_catalog.pg_constraint where conname = 'safety_tries_kind_check'
+        and pg_catalog.pg_get_constraintdef(oid) ~ '''name''' and pg_catalog.pg_get_constraintdef(oid) ~ '''look''')
+      and (select provolatile from pg_catalog.pg_proc where oid = 'public.friend_profile(text)'::regprocedure) = 'v'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t
+      where t.tgname in ('sessions_limit', 'entries_limit', 'jumps_limit') and not t.tgisinternal
+        and t.tgfoid = 'public.under_the_limit_all()'::regprocedure and t.tgtype & 1 = 0 and t.tgnewtable = 'new_rows'$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
+      where p.oid in ('public.has_blocked_word(text)'::regprocedure, 'public.back_is_taken(bigint)'::regprocedure, 'public.under_the_limit_all()'::regprocedure)
+        and p.prosecdef and p.proconfig @> array['search_path=""']
+        and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')$q$) = 3)
 ) as t(n, what, ok)
 order by n;
