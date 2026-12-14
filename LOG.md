@@ -5717,3 +5717,26 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Signed-in fixes merged and live (2026-12-13):** the owner said "Yes, push it" then "Yes, merge it". CI passed on the branch (run 49181511439) and on main; the live `sw.js` version matches (88bf8f14ab0a). Not yet seen on the real signed-in pages in Neon.
 
 **Merged and live (2026-12-13):** the owner applied 0044 and 0045 to both projects ("Done, both are in"; the five new tables answer 401 to a visitor in both), then said "Yes, merge all three". `a11y`, `coach-clip`, then `first-day` merged into main. Conflicts kept both sides (ready rows 46 and 47, both SQL tests in CI, the download lists, the blade cards now in `skates/ui.js` with the focus fix). Two tests failed after joining: the coach page's "⋯" button had its name too far from where it is made, and the focus test read the old file; both fixed. `npm test`: 835 pass. Not yet verified: CI on main, the live version, ready rows 46 and 47 in the real projects, the coach-clips bucket settings, a clip sent on the live site.
+
+## 2026-12-13: Sweep fixes, part A: schedules, the server, push, security notes (branch `sweep-a`, not pushed, not merged)
+
+**Planned:** make the failing "BUG:" tests pass in `sweep-02-ice`, `sweep-03-server`, `sweep-12-push`, `sweep-15-security`, `sweep-16-security` and `sweep-19-security` by fixing the app, never the tests. No migrations.
+
+**What could a stranger do with this?** These touch fetching (rink calendars, Google Calendar, push services) and a public endpoint. A rink calendar (or whoever controls one) could before: put a NUL in a title so Postgres refused the whole source's refresh, put direction overrides or a lone CR in a title that reached the page and a downloaded `.ics` (where a CR could start an injected line), crash the reader with a huge EXDATE list, or answer 200 with a block page and wipe the rink's last good sessions. A visitor could add made-up parameters to `/api/week` so every request missed the shared cache and reached the database. After: titles are cleaned like the page reader's text, the `.ics` writer escapes every line break, a non-calendar answer is a failed read, and `/api/week` refuses any parameter but one `start`. Push sends go to the push services the database already allows; nothing new is fetched.
+
+**Changed:**
+- `public/js/ice.js`: `plainTitle` (control, zero-width and direction characters become spaces, the same set as `server/htmltext.js`) on every `.ics` title; EXDATE lists pushed in a loop, not a spread; the `.ics` writer escapes lone CR and LF. `server/google.js` uses `plainTitle` on summaries.
+- `server/refresh.js`: an answer that does not start with `BEGIN:VCALENDAR` is a failed read and keeps the old sessions.
+- `server/spikes.js`: the count window is 9 hours (the longest gap between calendar runs is 8 h 30 min, 05:10 to 13:40 UTC); thresholds' notes say 9 hours. The 6-hour cooldown is unchanged.
+- `tools/dev.mjs`: a path must be `public/` or inside it (a sibling `public-x/` was served).
+- `api/push.js`: one pool of 200 sends with an 18-second budget instead of batches of ten in a row; the two "what's due" calls side by side; gone phones forgotten inside the pool. `server/webpush.js`: a phone whose saved key can't be encrypted to (the database checks only its spelling) is "gone" and forgotten, not a failure on every flush.
+- `public/js/week.js` and `schedule.js` (`minutesIn`): "Finished for today" and "in 40 min" use Pacific time, not the phone's.
+- `api/week.js`: refuses extra or repeated parameters (400).
+- `SECURITY.md` section 10 and the MediaPipe `NOTICE.txt`: the library's built-in usage logging to `odml.pa.googleapis.com` is stopped only by `connect-src`. `npm run sw` run.
+
+**Verified:** `npm test`: no test fails that failed not before; in the six files, all pass but the two below. Full-suite failures left are other areas' sweep tests and `hunt-sql` (a sweep SQL file not yet in CI).
+
+**Not verified / left failing:**
+- `sweep-12` "one flush ... past the function's 30 seconds": its worst case is a fixed sum (100 batches x 5 s = 500 s), not measured from the code, so only `maxDuration` of 500 or more passes it, which I believe (from memory, not checked) is past Vercel Hobby's limit and would hold a function open for minutes. The pool and budget above are the fix.
+- `sweep-14` "a tap on the owner's spike alert opens ... /review" contradicts `sweep-12`'s passing "tapping an alert opens only our own '/' or '/skates'", which taps a `spike-signups` alert. Left as is for the owner to choose.
+- Nothing tried on the live site, a real phone, or a real rink's calendar. Alerts claimed by the database but not started inside the budget are logged as a count and not sent.
