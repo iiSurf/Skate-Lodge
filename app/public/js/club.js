@@ -172,12 +172,13 @@ async function invite(role, myRole, opener) {
 
 /* ---------- joining ---------- */
 
-let joinedName = null;
+/* The club the invite joined, by the id use_club_invite answers: two clubs may share a name (sweep, 2026-12-13). */
+let joinedId = null;
 async function join(code) {
   const r = await gameCall("use_club_invite", { p_code: code });
   $("page").hidden = true;
   $("joined").hidden = false;
-  joinedName = r?.ok ? r.club : null;
+  joinedId = r?.ok ? r.id ?? null : null;
   if (r?.ok) {
     $("joined-title").textContent = `You're in ${r.club}`;
     $("joined-note").textContent = r.coach
@@ -195,7 +196,7 @@ $("joined-ok").addEventListener("click", async () => {
   $("joined").hidden = true;
   const mine = await gameCall("my_clubs");
   if (!mine || mine.error) return explainNeed({ failed: Boolean(mine?.error) });
-  const joined = (mine.clubs || []).find((c) => c.name === joinedName);
+  const joined = (mine.clubs || []).find((c) => joinedId != null && c.id === joinedId);
   if (joined) current = joined.id;
   show(mine);
 });
@@ -209,9 +210,18 @@ $("join").addEventListener("submit", (e) => {
 
 /* ---------- asking for a club, and leaving ---------- */
 
+/* One request per tap: a second tap while the first is on its way sends nothing (as invite() does). */
+let asking = false;
 $("ask").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const r = await gameCall("ask_for_club", { p_name: $("ask-name").value });
+  if (asking) return;
+  asking = true;
+  const sendBtn = $("ask").querySelector('button[type="submit"]');
+  if (sendBtn) sendBtn.disabled = true;
+  const r = await gameCall("ask_for_club", { p_name: $("ask-name").value }).finally(() => {
+    asking = false;
+    if (sendBtn) sendBtn.disabled = false;
+  });
   if (!r?.ok) return ($("ask-msg").textContent = r?.why || "That didn't go through. Try again in a minute.");
   $("ask-name").value = "";
   $("ask-msg").textContent = "Sent. Skate Lodge will look at it soon; it shows here once it's approved.";

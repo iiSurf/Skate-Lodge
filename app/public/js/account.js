@@ -406,10 +406,19 @@ async function askMoveIn({ force = false } = {}) {
   say("sync-msg", "Sync is waiting for your answer below.");
 }
 
+/* What a sync did, in words. A record the account refused (out.skipped: a day it won't take, say) stays on this phone
+   only, so the page says so instead of a plain "Synced" (sweep, 2026-12-13). */
+function syncedWords(r) {
+  const base = `Synced: ${r.up} saved to your account, ${r.down} brought down.`;
+  if (!r.skipped) return base;
+  const n = r.skipped === 1 ? "1 record" : `${r.skipped} records`;
+  return `${base} ${n} couldn't be saved to your account (the account wouldn't take ${r.skipped === 1 ? "it" : "them"}), so ${r.skipped === 1 ? "it stays" : "they stay"} on this phone only.`;
+}
+
 async function firstSync() {
   try {
     const r = await syncNow(sb, { firstTime: true, onStep: (t) => say("sync-msg", t) });
-    say("sync-msg", `Synced: ${r.up} saved to your account, ${r.down} brought down.`);
+    say("sync-msg", syncedWords(r));
     show("movein", false);
     askedByTap = false;
     /* The log here is this account's now: no old "Not now" may hide the question from anyone later. */
@@ -448,7 +457,7 @@ $("sync").addEventListener("click", async () => {
   try {
     const r = await syncNow(sb, { onStep: (t) => say("sync-msg", t) });
     if (r.ask) await askMoveIn({ force: true });
-    else say("sync-msg", `Synced: ${r.up} saved to your account, ${r.down} brought down.`);
+    else say("sync-msg", syncedWords(r));
   } catch (err) {
     say("sync-msg", "Sync stopped: " + err.message);
   }

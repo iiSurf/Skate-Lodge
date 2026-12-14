@@ -607,7 +607,7 @@ async function drawMusic(file) {
     ctx.close?.();
     try {
       await putMusic(p.id, file, buf.duration);
-      dropSong();
+      if (song.id === p.id) dropSong();
     } catch {
       return (out.textContent = "This phone is out of room for that file. Free some space and try again.");
     }

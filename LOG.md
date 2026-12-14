@@ -5766,3 +5766,25 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Left failing, with the reason:**
 - `sweep-05` "the Today option of Off the ice goes stale after midnight": it changes the clock and reads the list in the same instant, with no event, timer or wait between, so no page could pass it. The real bug is fixed (above).
 - `sweep-14` "the back links on the journal go where the page was opened from": the links go to the right places; the test wants the "‹" and "›" inside the words, which the screen-reader pass (commit c1a7a1a) moved into hidden marks on purpose.
+## 2026-12-13: sweep fixes, part C (branch `sweep-c`, from `sweep-fixes`)
+
+**Planned:** fix the app code behind the failing tests in `sweep-01`, `06-pages`, `07`, `08`, `09`, `10`, `11` and `14` (not 14's journal-link tests), without changing what those tests ask. What could a stranger do with this? Nothing new: every change narrows what a page sends or shows (one request per tap, a code kept until answered, a link dropped when the browser can't read it). No migration, nothing new kept.
+
+**Changed:**
+- Programs: music read for one program while another was opened now lands on the program it was chosen for (it overwrote the open one). Music room: "Start with just the music" refuses a 41st program up front, in the planner's words. `util.js keepFocus` no longer assumes `root.contains` exists.
+- Account page: a sync names the records the account refused ("stays on this phone only"), not a plain "Synced". Privacy page: "Last changed 13 December 2026".
+- Trophies: Fresh Ice day chips start at today in Pacific time, as `use_fresh_ice` counts.
+- Friends: a scanned code stays in the tab until `use_friend_code` answers; with no answer the card says "Can't reach your account" and Try again uses it. Profile: after Remove friend, the page goes back to where it was opened from.
+- Club: "See your club" after joining opens the club by the id the join answered (names aren't unique); one club request per tap. Coach: "Sent to" names the student the send went to, captured before the wait. Your coaches: a failed save draws the switches again from the database. Coach page button: "Send homework".
+- Shops: `siteOk` also needs a link `new URL()` can read (`xn--a.com` crashed the list). Aches: days after 2099-12-31 are refused, as `skate_day_ok` does.
+- `tests/pages2.test.js` asked for the old club lookup by name; it now asks for the lookup by id (same strictness).
+
+**Verified:** `npm test`: 939 pass, 37 fail; none of the remaining failures is in this part's fixes. `npm run sw` run.
+
+**Left failing, on purpose:**
+- `sweep-01` "the note of the day stays the same all day": contradicts `home.test.js` (every line once before repeats, and the shown-up notes only after a logged session, from the owner's simulator test, 2026-12-05). Both can't hold.
+- `sweep-01` "choose your four favourites": Decided (ROADMAP Navigation, BUILD slice 3) and not built, but there is no approved drawing of the picker. Needs one first.
+- `sweep-14` "Home's buttons" and "Find a skate shop": the links are right; the tests expect "› " and "‹ " as plain text, but `c1a7a1a` (2026-12-13) put those marks in `aria-hidden` spans so screen readers skip them. The tests' premise is out of date.
+- `sweep-14` spike alert (push), journal links, and `hunt-sql` (CI doesn't list `sweep_07_download_changes.sql`, a server bug needing a migration): other parts.
+
+**Not verified:** none of this was tried in a browser or on a phone; the tests read the code or run it on a fake page.

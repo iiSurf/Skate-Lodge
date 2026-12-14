@@ -131,7 +131,7 @@ export function keepFocus(root, heading) {
   const same = (a, b) => ["act", "id", "key"].every((k) => a.dataset[k] === b.dataset[k]);
   root.addEventListener("click", (ev) => {
     const b = ev.target.closest?.("[data-act]");
-    if (!b || !root.contains?.(b)) return;
+    if (!b || (typeof root.contains === "function" && !root.contains(b))) return;
     setTimeout(() => {
       const now = document.activeElement;
       if (now && now !== document.body && now.isConnected) return;
