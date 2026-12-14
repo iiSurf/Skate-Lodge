@@ -66,7 +66,7 @@ export function historyBits(j, getFile) {
   if (c) {
     const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deleted ${shortDay(c.deletes_at)}`);
     bits.push(pill, button(c.note ? "See the note" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
-  } else if (canSend() && j.points?.frames?.some(Boolean)) {
+  } else if (canSend() && (j.points?.frames?.filter((f) => f?.length).length || 0) >= 10) {
     bits.push(button("Send to your coach", "btn btn--plain btn--small", () => openSendSheet(j, getFile)));
   }
   return bits;
@@ -293,7 +293,7 @@ export async function openClip(id) {
     const acts = el("div", "cc-acts");
     acts.append(watch, del);
     card.append(acts, holder, el("p", "note", `Unlinking ${c.coach} deletes every clip you've sent them.`));
-    kids.push(card, msg, replyBox(c, msg));
+    kids.push(card, msg);
   }
   inn.replaceChildren(...kids);
   stage?.fit();

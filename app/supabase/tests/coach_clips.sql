@@ -30,7 +30,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000044a1', 'clip.admin@example.com'), ('00000000-0000-0000-0000-0000000044b1', 'clip.coach@example.com'),
   ('00000000-0000-0000-0000-0000000044c1', 'clip.skater@example.com'), ('00000000-0000-0000-0000-0000000044d1', 'clip.clubmate@example.com'),
   ('00000000-0000-0000-0000-0000000044e1', 'clip.stranger@example.com'), ('00000000-0000-0000-0000-0000000044f1', 'clip.othercoach@example.com'),
-  ('00000000-0000-0000-0000-0000000044a2', 'clip.secondcoach@example.com'), ('00000000-0000-0000-0000-0000000044b2', 'clip.friend@example.com');
+  ('00000000-0000-0000-0000-0000000044a2', 'clip.secondcoach@example.com'), ('00000000-0000-0000-0000-0000000044b2', 'clip.friend@example.com'),
+  ('00000000-0000-0000-0000-0000000044c2', 'clip.teencoach@example.com');
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000044a1', 'clip_admin', '18+', now() - interval '3 days'),
@@ -40,7 +41,8 @@ insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000044e1', 'sam_stranger', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000044f1', 'other_coach', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000044a2', 'second_coach', '18+', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-0000000044b2', 'fran_friend', '18+', now() - interval '3 days');
+  ('00000000-0000-0000-0000-0000000044b2', 'fran_friend', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-0000000044c2', 'teen_coach', '13-17', now() - interval '3 days');
 -- Two clubs. rowan_edges and second_coach coach glidepenguin in Maplewood; other_coach coaches in another club.
 insert into public.clubs (name, status, asked_by) values ('Maplewood FSC', 'approved', '00000000-0000-0000-0000-0000000044a1'),
   ('Elsewhere FSC', 'approved', '00000000-0000-0000-0000-0000000044f1');
@@ -48,7 +50,15 @@ insert into kept values ('club', (select id::text from public.clubs where name =
 insert into public.club_members (club_id, user_id, role) select c.id, m.u::uuid, m.r from public.clubs c, (values
   ('00000000-0000-0000-0000-0000000044a1', 'admin'), ('00000000-0000-0000-0000-0000000044b1', 'coach'),
   ('00000000-0000-0000-0000-0000000044c1', 'skater'), ('00000000-0000-0000-0000-0000000044d1', 'skater'),
-  ('00000000-0000-0000-0000-0000000044a2', 'coach')) m(u, r) where c.name = 'Maplewood FSC';
+  ('00000000-0000-0000-0000-0000000044a2', 'coach'), ('00000000-0000-0000-0000-0000000044c2', 'coach')) m(u, r) where c.name = 'Maplewood FSC';
+-- A club admin made a skater of 13 to 17 a coach, and linked them: a clip, a note or a reply is never between two skaters.
+insert into public.coach_links (coach, student, club_id) select '00000000-0000-0000-0000-0000000044c2', '00000000-0000-0000-0000-0000000044c1', c.id
+  from public.clubs c where c.name = 'Maplewood FSC';
+do $$
+begin
+  if not public.linked_coach('00000000-0000-0000-0000-0000000044c2', '00000000-0000-0000-0000-0000000044c1') then raise exception 'TEST FAILED: setup: the teen coach link'; end if;
+end;
+$$;
 insert into public.club_members (club_id, user_id, role) select c.id, '00000000-0000-0000-0000-0000000044f1', 'coach' from public.clubs c where c.name = 'Elsewhere FSC';
 insert into public.coach_links (coach, student, club_id) select u::uuid, '00000000-0000-0000-0000-0000000044c1', c.id
   from public.clubs c, (values ('00000000-0000-0000-0000-0000000044b1'), ('00000000-0000-0000-0000-0000000044a2')) x(u) where c.name = 'Maplewood FSC';
@@ -126,13 +136,20 @@ do $$
 declare
   f jsonb := '{"jump":"waltz","level":"1","outcome":"landed","turns_low":"0.4","turns_high":"0.6","clear":true,"rough":false,"body_pct":"96","jump_ref":"j-1"}';
   r jsonb;
+  -- A skeleton with a body in 12 frames, and a field that isn't one of the skeleton's.
+  sk jsonb := jsonb_build_object('w', 1080, 'h', 1920, 'fps', 60, 'from', 0, 'secret', 'meet me after',
+    'frames', (select jsonb_agg('[[0.5,0.5,1],[0.5,0.62,0.9]]'::jsonb) from generate_series(1, 12)));
 begin
   if jsonb_array_length(public.clip_coaches()) <> 2 then raise exception 'TEST FAILED: the linked coaches weren''t both offered'; end if;
-  if public.clip_coaches()::text ~ 'other_coach|sam_stranger|mate_skater' then raise exception 'TEST FAILED: someone not linked was offered'; end if;
+  if public.clip_coaches()::text ~ 'other_coach|sam_stranger|mate_skater|teen_coach' then raise exception 'TEST FAILED: someone not linked was offered'; end if;
   foreach r in array array[
     public.clip_start('other_coach', 'video', 1000, 4, 60, f, null), public.clip_start('sam_stranger', 'video', 1000, 4, 60, f, null),
     public.clip_start('mate_skater', 'video', 1000, 4, 60, f, null), public.clip_start('fran_friend', 'video', 1000, 4, 60, f, null),
-    public.clip_start('glidepenguin', 'video', 1000, 4, 60, f, null), public.clip_start('rowan_edges', 'video', 52428801, 4, 60, f, null),
+    public.clip_start('glidepenguin', 'video', 1000, 4, 60, f, null), public.clip_start('teen_coach', 'video', 1000, 4, 60, f, null),
+    public.clip_start('teen_coach', 'skeleton', null, null, null, f, sk),
+    public.clip_start('second_coach', 'skeleton', null, null, null, f, '{"w":1080,"h":1920,"fps":60,"from":0,"frames":[null]}'),
+    public.clip_start('second_coach', 'skeleton', null, null, null, f, '{"frames":[]}'),
+    public.clip_start('second_coach', 'skeleton', null, null, null, f, '{"frames":[[["hello", 0.5]]]}'), public.clip_start('rowan_edges', 'video', 52428801, 4, 60, f, null),
     public.clip_start('rowan_edges', 'video', 1000, 21, 60, f, null), public.clip_start('rowan_edges', 'video', 1000, 4, 30, f, null),
     public.clip_start('rowan_edges', 'audio', 1000, 4, 60, f, null), public.clip_start('rowan_edges', 'skeleton', null, null, null, f, null),
     public.clip_start('rowan_edges', 'video', 1000, 4, 60, '{"jump":"<b>","level":"1"}', null)] loop
@@ -141,11 +158,20 @@ begin
   r := public.clip_start('rowan_edges', 'video', 4000000, 4.2, 59.94, f, '{"w":1080,"h":1920,"fps":60,"from":0,"frames":[[[0.5,0.5,1]]]}');
   if not (r ->> 'ok')::boolean or r ->> 'path' !~ '^00000000-0000-0000-0000-0000000044c1/[0-9a-f-]{36}\.mp4$' then raise exception 'TEST FAILED: a good send: %', r; end if;
   insert into kept values ('clip', r ->> 'id');
-  r := public.clip_start('second_coach', 'skeleton', null, null, null, f, '{"w":1080,"h":1920,"fps":60,"from":0,"frames":[null]}');
+  r := public.clip_start('second_coach', 'skeleton', null, null, null, f, sk);
   if not (r ->> 'ok')::boolean or r ->> 'path' is not null then raise exception 'TEST FAILED: a skeleton-only send: %', r; end if;
   insert into kept values ('skel', r ->> 'id');
 end;
 $$;
+reset role;
+do $$
+begin
+  if (select points::text from public.coach_clips where id = (select v::uuid from kept where k = 'skel')) ~ 'secret|meet me' then
+    raise exception 'TEST FAILED: something besides the skeleton was kept with it';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000044c1');
 
 -- Waiting for its upload, the coach can't reach it.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000044b1');
@@ -252,6 +278,9 @@ begin
   -- Sending again replaces it.
   r := public.clip_note(id, 35, null, '[{"pen":"coral","pts":[[0.1,0.1],[0.2,0.25]]}]', array['Knees bent on landing', 'Look up', 'Stay over your left hip at takeoff']);
   if not (r ->> 'ok')::boolean then raise exception 'TEST FAILED: a second note: %', r; end if;
+  r := public.clip_note(id, 35, null, '[{"pen":"coral","pts":[[0.1,0.1],[0.2,0.25]]}]', array['Knees bent on landing', 'Look up', 'Stay over your left hip at takeoff']);
+  if not (r ->> 'ok')::boolean then raise exception 'TEST FAILED: a third note (the second change): %', r; end if;
+  if (public.clip_note(id, 35, null, '[]', array['Look up']) ->> 'ok')::boolean then raise exception 'TEST FAILED: a fourth note on one clip'; end if;
 end;
 $$;
 reset role;
@@ -272,6 +301,8 @@ begin
   if c -> 'note' ->> 'id' is null or jsonb_array_length(c -> 'note' -> 'drawing') <> 1 or c ->> 'jump_ref' <> 'j-1' then raise exception 'TEST FAILED: the skater''s note: %', c; end if;
   if not (public.clip_answer((c -> 'note' ->> 'id')::bigint, 'plan') ->> 'ok')::boolean then raise exception 'TEST FAILED: Add to tonight''s plan'; end if;
   if (public.clip_answer((c -> 'note' ->> 'id')::bigint, 'anything') ->> 'ok')::boolean then raise exception 'TEST FAILED: a made-up answer'; end if;
+  -- No note on the skeleton-only send yet: nothing to reply to.
+  if (public.clip_reply((select v::uuid from kept where k = 'skel'), 'hello') ->> 'ok')::boolean then raise exception 'TEST FAILED: a reply before any note'; end if;
   foreach r in array array[public.clip_reply(id, ''), public.clip_reply(id, repeat('a', 281)), public.clip_reply(id, 'you porn'),
       public.clip_reply((select v::uuid from kept where k = 'skel'), repeat('a', 2000))] loop
     if (r ->> 'ok')::boolean then raise exception 'TEST FAILED: a reply that breaks a rule went through: %', r; end if;
@@ -283,6 +314,14 @@ begin
   if (public.clip_reply(id, 'Reply 6') ->> 'ok')::boolean then raise exception 'TEST FAILED: a sixth reply on one clip'; end if;
   if public.clip_detail(id)::text ~ '\\u0007' then raise exception 'TEST FAILED: a control character was kept'; end if;
   if not (public.report_clip_note((c -> 'note' ->> 'id')::bigint) ->> 'ok')::boolean then raise exception 'TEST FAILED: reporting the note'; end if;
+end;
+$$;
+reset role;
+do $$
+begin
+  -- The club's history says a reply was sent, never its words.
+  if not exists (select 1 from public.club_history where actor = 'glidepenguin' and action = 'replied to rowan_edges''s note on a jump clip') then raise exception 'TEST FAILED: a reply isn''t in the club''s history'; end if;
+  if exists (select 1 from public.club_history where action ~ 'Reply|knees') then raise exception 'TEST FAILED: a reply''s words in the club''s history'; end if;
 end;
 $$;
 -- The coach can't reply (no typed words from a coach outside the cues), can read the replies, and can report one.
@@ -359,7 +398,10 @@ update public.coach_clips set status = 'ready' where id in ((select v::uuid from
 -- 2. Unlinking the coach.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000044c1');
 select public.unlink_coach('rowan_edges');
--- 3. A block (by the coach, here).
+-- 3. A block (by the coach, here). It takes the notes between them too.
+reset role;
+insert into public.coach_clip_notes (clip_id, coach, student, jump, level, frame, drawing, cues)
+  values (null, '00000000-0000-0000-0000-0000000044a2', '00000000-0000-0000-0000-0000000044c1', 'loop', 1, 3, '[]', array['Look up']);
 select pg_temp.act_as('00000000-0000-0000-0000-0000000044a2');
 select public.block_user('glidepenguin');
 reset role;
@@ -368,6 +410,7 @@ begin
   if exists (select 1 from public.coach_clips where id in ((select v::uuid from kept where k = 'unlink'), (select v::uuid from kept where k = 'block'))) then
     raise exception 'TEST FAILED: a clip outlived an unlink or a block';
   end if;
+  if exists (select 1 from public.coach_clip_notes where coach = '00000000-0000-0000-0000-0000000044a2') then raise exception 'TEST FAILED: a note outlived a block'; end if;
   if (select count(*) from public.coach_clip_trash where path ~ ((select v from kept where k = 'unlink') || '|' || (select v from kept where k = 'block'))) <> 2 then
     raise exception 'TEST FAILED: an unlinked or blocked clip''s file isn''t on the list';
   end if;

@@ -146,7 +146,7 @@ function tempClips(now = () => Date.now()) {
 }
 const skater = "local:glidepenguin", coach = "local:rowan_edges", stranger = "local:sam_stranger";
 const FACTS = { jump: "waltz", level: 1, outcome: "landed", turnsLow: 0.4, turnsHigh: 0.6, clear: true, rough: false, bodyPct: 96, jumpRef: "j-1" };
-const POINTS = { w: 1080, h: 1920, fps: 60, from: 0, frames: [[[0.5, 0.5, 1]], null] };
+const POINTS = { w: 1080, h: 1920, fps: 60, from: 0, frames: [...Array.from({ length: 12 }, () => [[0.5, 0.5, 1], [0.5, 0.62, 0.9]]), null] };
 const q = (url) => new URL(url, "http://local").searchParams;
 
 async function sendOne(clips, file, token = skater) {
@@ -236,6 +236,10 @@ test("only the send's own skater can ask for its check, and the limits hold when
     }
     for (let k = 0; k < 4; k++) assert.equal((await act(t.clips, skater, { do: "start", coach: "rowan_edges", kind: "skeleton", facts: FACTS, points: POINTS })).ok, true);
     assert.equal((await act(t.clips, skater, { do: "start", coach: "rowan_edges", kind: "skeleton", facts: FACTS, points: POINTS })).why, "today");
+    /* Security review, 2026-12-13: an empty skeleton is no jump (no "clip" to hang replies on), and only numbers are kept. */
+    for (const points of [{ frames: [] }, { frames: [null, null] }, { frames: [[["hi", 0.5]]] }, { ...POINTS, frames: POINTS.frames.slice(0, 9) }]) {
+      assert.equal((await act(t.clips, skater, { do: "start", coach: "rowan_edges", kind: "skeleton", facts: FACTS, points })).why, "points");
+    }
     /* The coach can't send a clip to the skater: only a skater sends, only to a linked coach. */
     assert.equal((await act(t.clips, coach, { do: "start", coach: "glidepenguin", kind: "skeleton", facts: FACTS, points: POINTS })).why, "coach");
   } finally {
@@ -248,6 +252,7 @@ test("the note, the answer and a typed reply: the cue-card rules, only the skate
   try {
     const s = await act(t.clips, skater, { do: "start", coach: "rowan_edges", kind: "skeleton", facts: FACTS, points: POINTS });
     const drawing = [{ pen: "blue", pts: [[0.1, 0.1], [0.2, 0.3]] }];
+    assert.equal((await act(t.clips, skater, { do: "reply", id: s.id, body: "hello?" })).ok, false, "nothing to reply to before a note");
     assert.equal((await act(t.clips, skater, { do: "note", id: s.id, frame: 1, drawing, cues: ["Look up"] })).ok, false, "a skater can't write a note");
     assert.equal((await act(t.clips, coach, { do: "note", id: s.id, frame: 1, drawing: [{ pen: "red", pts: [[0, 0], [1, 1]] }], cues: [] })).ok, false);
     assert.equal((await act(t.clips, coach, { do: "note", id: s.id, frame: 1, drawing: [], cues: ["a", "b", "c", "d"] })).ok, false);
@@ -266,6 +271,10 @@ test("the note, the answer and a typed reply: the cue-card rules, only the skate
     assert.equal((await act(t.clips, coach, { do: "report-reply", reply: c.clip.replies[0].id })).ok, true);
     assert.equal((await act(t.clips, stranger, { do: "report-reply", reply: c.clip.replies[0].id })).ok, false);
     assert.equal((await act(t.clips, skater, { do: "report-note", note: d.clip.note.id })).ok, true);
+    /* A note and two changes, no more: a note isn't a running conversation. */
+    assert.equal((await act(t.clips, coach, { do: "note", id: s.id, frame: 1, drawing, cues: ["Look up"] })).ok, true);
+    assert.equal((await act(t.clips, coach, { do: "note", id: s.id, frame: 1, drawing, cues: ["Arms in fast"] })).ok, true);
+    assert.equal((await act(t.clips, coach, { do: "note", id: s.id, frame: 1, drawing, cues: ["Hold the landing"] })).ok, false);
     /* Deleting the clip takes the replies with it; the note stays with the skater. */
     assert.equal((await act(t.clips, skater, { do: "delete", id: s.id })).ok, true);
     const after = await act(t.clips, skater, { do: "list" });
@@ -306,6 +315,8 @@ test("every ending deletes the file: delete, the coach hiding it, 30 days, an un
 test("local accounts exist only on this computer: a made-up token means nothing to Supabase, and Vercel refuses the local store", async () => {
   const { clipsFor } = await import("../server/clips.js");
   assert.throws(() => clipsFor({ VERCEL: "1" }));
+  assert.throws(() => clipsFor({}), /No database settings/, "a host without Supabase and not started by tools/dev.mjs has no local store");
+  assert.throws(() => clipsFor({ VERCEL: "1", SKATE_LODGE_LOCAL: "1" }));
   const sb = supabaseClips({ SUPABASE_URL: "https://example.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x", SUPABASE_SECRET_KEY: "sb_secret_x" });
   await assert.rejects(() => sb.user("local:glidepenguin").rpc("my_clips", {}), (e) => e instanceof Refused && e.status === 401);
   await assert.rejects(() => act(sb, "", { do: "list" }), (e) => e instanceof Refused && e.status === 401);

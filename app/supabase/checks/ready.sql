@@ -310,6 +310,6 @@ select what, coalesce(ok, false) as ok from (values
       and has_function_privilege('service_role', 'public.clip_ready(uuid, integer, numeric, numeric)', 'execute')
       and has_function_privilege('service_role', 'public.clip_trash_due()', 'execute')
       and not has_function_privilege('authenticated', 'public.clip_trash_due()', 'execute')$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname in ('on_clip_gone', 'on_link_gone') and not tgisinternal$q$) = 2)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname in ('on_clip_gone', 'on_link_gone', 'on_block_clip_notes') and not tgisinternal$q$) = 3)
 ) as t(n, what, ok)
 order by n;

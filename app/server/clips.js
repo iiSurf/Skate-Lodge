@@ -238,6 +238,26 @@ export async function act(clips, token, body) {
 /* ---------- this computer only: made-up accounts, files in app/.data/ ---------- */
 
 /* The made-up people (names from the drawing): a skater of 13 to 17, her coach, and a stranger. */
+const within = (v, lo, hi) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null);
+function cleanPoints(p) {
+  if (!p || typeof p !== "object" || !Array.isArray(p.frames) || p.frames.length > 480 || JSON.stringify(p).length > 1048576) return null;
+  const frames = [];
+  for (const f of p.frames) {
+    if (f === null) {
+      frames.push(null);
+      continue;
+    }
+    if (!Array.isArray(f) || f.length > 33) return null;
+    const out = [];
+    for (const pt of f) {
+      if (!Array.isArray(pt) || pt.length < 2 || pt.length > 3 || pt.some((v) => typeof v !== "number" || !(v >= -1 && v <= 2))) return null;
+      out.push(pt.map((v) => Math.round(v * 1e4) / 1e4));
+    }
+    frames.push(out);
+  }
+  return { w: within(p.w, 0, 10000), h: within(p.h, 0, 10000), fps: within(p.fps, 0, 240), from: within(p.from, 0, 100000), frames };
+}
+
 export const LOCAL_PEOPLE = {
   glidepenguin: { id: "00000000-0000-4000-8000-0000000000c1", age: "13-17" },
   rowan_edges: { id: "00000000-0000-4000-8000-0000000000b1", age: "18+" },
@@ -278,7 +298,8 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
     return new URL(path.replace("/", "_"), files);
   };
   const nameOf = (id) => Object.keys(LOCAL_PEOPLE).find((n) => LOCAL_PEOPLE[n].id === id) || "someone";
-  const linked = (coach, student) => LOCAL_LINKS.some((l) => LOCAL_PEOPLE[l.coach].id === coach && LOCAL_PEOPLE[l.student].id === student);
+  /* As 0044's clip_pair: a link, and the coach is an adult. */
+  const linked = (coach, student) => LOCAL_LINKS.some((l) => LOCAL_PEOPLE[l.coach].id === coach && LOCAL_PEOPLE[l.student].id === student && LOCAL_PEOPLE[l.coach].age === "18+");
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const tryOnce = (d, me, kind, most) => {
     const k = `${me}|${today()}|${kind}`;
@@ -338,8 +359,10 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
         if (a.p_kind === "video" && !(a.p_bytes >= 1 && a.p_bytes <= MAX_BYTES)) return { ok: false, why: "size" };
         if (a.p_kind === "video" && !(a.p_seconds > 0 && a.p_seconds <= 20.5)) return { ok: false, why: "length" };
         if (a.p_kind === "video" && !(a.p_fps >= 55 && a.p_fps <= 240)) return { ok: false, why: "fps" };
-        if (a.p_kind === "skeleton" && !a.p_points) return { ok: false, why: "points" };
-        if (a.p_points && (!Array.isArray(a.p_points.frames) || a.p_points.frames.length > 480 || JSON.stringify(a.p_points).length > 1048576)) return { ok: false, why: "points" };
+        /* As 0044's clean_points: numbers only, rebuilt; a skeleton-only send has a body in 10 frames or more. */
+        const points = a.p_points == null ? null : cleanPoints(a.p_points);
+        if (a.p_points != null && !points) return { ok: false, why: "points" };
+        if (a.p_kind === "skeleton" && !(points && points.frames.filter((x) => x && x.length).length >= 10)) return { ok: false, why: "points" };
         if (!JUMPS.includes(f.jump) || !/^[1-4]$/.test(f.level || "") || (f.outcome != null && !OUTCOMES.includes(f.outcome))) return { ok: false, why: "facts" };
         if (d.clips.filter((c) => c.student === me).length >= 20) return { ok: false, why: "kept" };
         if (!tryOnce(d, me, "clip", 5)) return out({ ok: false, why: "today" });
@@ -347,7 +370,7 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
         const c = {
           id: randomUUID(), student: me, coach, kind: a.p_kind, status: a.p_kind === "skeleton" ? "ready" : "uploading", bytes: a.p_bytes, seconds: a.p_seconds, fps: a.p_fps,
           jumpRef: f.jump_ref, jump: f.jump, level: f.jump === "waltz" ? 1 : +f.level, outcome: f.outcome, turnsLow: f.turns_low == null ? null : +f.turns_low,
-          turnsHigh: f.turns_high == null ? null : +f.turns_high, clear: f.clear, rough: f.rough, bodyPct: f.body_pct == null ? null : +f.body_pct, points: a.p_points,
+          turnsHigh: f.turns_high == null ? null : +f.turns_high, clear: f.clear, rough: f.rough, bodyPct: f.body_pct == null ? null : +f.body_pct, points, notesSent: 0,
           sentAt, deletesAt: new Date(now() + 30 * 86400e3).toISOString(),
         };
         d.clips.push(c);
@@ -386,7 +409,7 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
       }
       case "clip_reply": {
         const c = forMe(d, me, a.p_id);
-        if (!c || c.student !== me) return { ok: false, why: "clip" };
+        if (!c || c.student !== me || !d.notes.some((n) => n.clip === c.id)) return { ok: false, why: "clip" };
         const t = cleanLine(a.p_body, 280);
         if (!t) return { ok: false, why: "words" };
         if (d.replies.filter((r) => r.clip === c.id).length >= 5) return { ok: false, why: "many" };
@@ -407,7 +430,9 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
           cues.push(c2);
         }
         if (!cues.length && !drawing.length) return { ok: false, why: "Draw on the frame or choose a cue." };
+        if ((c.notesSent || 0) >= 3) return { ok: false, why: "You've changed this note twice, the most for one clip." };
         if (!tryOnce(d, me, "cue", 30)) return out({ ok: false, why: "That's the most for today." });
+        c.notesSent = (c.notesSent || 0) + 1;
         d.notes = d.notes.filter((n) => n.clip !== c.id);
         d.notes.push({ id: d.seq++, clip: c.id, coach: me, student: c.student, jump: c.jump, level: c.level, frame: a.p_frame, pose, drawing, cues, answer: null, at: new Date(now()).toISOString() });
         return out({ ok: true });
@@ -547,7 +572,8 @@ export function clipsFor(env = process.env) {
     if (!env.SUPABASE_SECRET_KEY) throw new Error("No database settings on this server.");
     return supabaseClips(env);
   }
-  if (env.VERCEL || env.VERCEL_ENV) throw new Error("No database settings on this server.");
+  /* The made-up local accounts only when tools/dev.mjs started this server on 127.0.0.1, never anywhere else. */
+  if (env.VERCEL || env.VERCEL_ENV || env.SKATE_LODGE_LOCAL !== "1") throw new Error("No database settings on this server.");
   local ||= localClips(new URL("../.data/coach-clips/", import.meta.url));
   return local;
 }

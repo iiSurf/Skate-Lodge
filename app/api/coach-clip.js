@@ -27,14 +27,15 @@ async function readJson(req) {
   }
 }
 
+/* Each server copy asks the database at most once every 10 seconds, before anything else, so a stranger repeating
+   "sweep" costs one small database write per copy per 10 seconds, not one per request (security review, 2026-12-13). */
 let lastSweep = 0;
 async function sweep(clips) {
+  if (Date.now() - lastSweep < 10000) return;
+  lastSweep = Date.now();
   if (clips.kind === "supabase") {
     const go = await clips.admin.rpc("claim_job", { p_name: "clip-sweep", p_every: "10 seconds" }).catch(() => false);
     if (go !== true) return;
-  } else {
-    if (Date.now() - lastSweep < 10000) return;
-    lastSweep = Date.now();
   }
   await drainTrash(clips);
 }
@@ -85,6 +86,8 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Use POST." }, { allow: "POST" });
   const noStore = { "cache-control": "no-store" };
   try {
+    /* A sweep is the 14 bytes {"do":"sweep"}: anything that says it's bigger than a skeleton is refused unread. */
+    if (Number(req.headers["content-length"]) > MAX_BODY) throw new Refused(413, "big");
     const body = await readJson(req);
     if (body?.do === "sweep") {
       await sweep(clips).catch(() => {});

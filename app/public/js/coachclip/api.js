@@ -88,7 +88,7 @@ export const SAY = {
   missing: "The clip didn't arrive. Try again with a better signal.",
   kept: "You have 20 clips with your coaches already. Delete one to send another.",
   today: "That's 5 clips today, the most for one day. Try again tomorrow.",
-  points: "This jump's skeleton couldn't be sent.",
+  points: "Jump Lab didn't find you in enough frames of this jump to send it.",
   facts: "That didn't go through. Try again in a minute.",
   signin: "Sign in with your code first.",
   signal: "No signal. Try again when you have one.",

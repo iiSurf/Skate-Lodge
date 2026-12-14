@@ -47,6 +47,8 @@ create table public.coach_clips (
   points jsonb check (points is null or (jsonb_typeof(points) = 'object' and jsonb_typeof(points -> 'frames') = 'array'
     and jsonb_array_length(points -> 'frames') <= 480 and octet_length(points::text) <= 1048576)),
   sent_at timestamptz not null default now(),
+  -- How many times the coach has sent a note on it: the first and two changes at most.
+  notes_sent smallint not null default 0,
   deletes_at timestamptz not null default now() + interval '30 days',
   check (kind = 'video' or points is not null),
   check (coach <> student)
@@ -93,6 +95,8 @@ create index coach_clip_replies_clip on public.coach_clip_replies (clip_id, at);
 create table public.coach_clip_trash (
   path text primary key check (path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'),
   keep_until timestamptz not null,
+  -- When the server last deleted it from Storage: paths never deleted yet come first (security review, 2026-12-13).
+  deleted_at timestamptz,
   at timestamptz not null default now()
 );
 
@@ -150,6 +154,22 @@ begin
 end;
 $$;
 create trigger on_link_gone after delete on public.coach_links for each row execute function public.on_link_gone();
+
+-- A block also takes away the notes the two had between them, which otherwise outlive their clip (security review,
+-- 2026-12-13). The block's own trigger (0015) ends the link, and the link's ends the clips.
+create function public.on_block_clip_notes()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.coach_clip_notes n
+    where (n.student = new.user_id and n.coach = new.blocked) or (n.student = new.blocked and n.coach = new.user_id);
+  return new;
+end;
+$$;
+create trigger on_block_clip_notes after insert on public.blocks for each row execute function public.on_block_clip_notes();
 
 -- A coach's drawing: up to 20 strokes in three pens, 2 to 400 points each and 2,000 in all, every point inside the frame
 -- (0 to 1 across and down). Anything else is null. Kept rounded, as points, never as a picture.
@@ -223,6 +243,70 @@ begin
 end;
 $$;
 
+-- A coach and student a clip may pass between: linked through a club (linked_coach: both accounts open, neither blocked
+-- the other), and the coach is an adult. A club admin can make anyone a coach, but a clip, a note and a typed reply are
+-- never between two skaters of 13 to 17 (security review, 2026-12-13).
+create function public.clip_pair(p_coach uuid, p_student uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.linked_coach(p_coach, p_student)
+    and exists (select 1 from public.profiles p where p.id = p_coach and p.age_band = '18+');
+$$;
+
+-- A skeleton as Jump Lab keeps it, rebuilt from numbers only: { w, h, fps, from, frames: [ null or [[x, y, seen?] ...]
+-- up to 33 ] up to 480 }. Anything else in it is dropped, so nothing hides in it; null for something that isn't one.
+create function public.clean_points(p jsonb)
+returns jsonb
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  fr jsonb;
+  out jsonb;
+begin
+  if p is null or jsonb_typeof(p) <> 'object' or jsonb_typeof(p -> 'frames') <> 'array' or jsonb_array_length(p -> 'frames') > 480
+     or octet_length(p::text) > 1048576 then
+    return null;
+  end if;
+  fr := p -> 'frames';
+  -- jsonb_array_length and jsonb_array_elements stop on anything but an array, so each step looks only at arrays.
+  if exists (select 1 from jsonb_array_elements(fr) f where jsonb_typeof(f) not in ('null', 'array')) then
+    return null;
+  end if;
+  if exists (select 1 from jsonb_array_elements(fr) f
+               cross join lateral jsonb_array_elements(case when jsonb_typeof(f) = 'array' then f else '[]'::jsonb end) pt
+             where jsonb_typeof(pt) <> 'array')
+     or exists (select 1 from jsonb_array_elements(fr) f where jsonb_array_length(case when jsonb_typeof(f) = 'array' then f else '[]'::jsonb end) > 33) then
+    return null;
+  end if;
+  if exists (select 1 from jsonb_array_elements(fr) f
+               cross join lateral jsonb_array_elements(case when jsonb_typeof(f) = 'array' then f else '[]'::jsonb end) pt
+             where jsonb_array_length(pt) not between 2 and 3)
+     or exists (select 1 from jsonb_array_elements(fr) f
+               cross join lateral jsonb_array_elements(case when jsonb_typeof(f) = 'array' then f else '[]'::jsonb end) pt
+               cross join lateral jsonb_array_elements(pt) v
+             where jsonb_typeof(v) <> 'number' or (case when jsonb_typeof(v) = 'number' then (v #>> '{}')::numeric end) not between -1 and 2) then
+    return null;
+  end if;
+  select jsonb_build_object(
+      'w', case when jsonb_typeof(p -> 'w') = 'number' then least(10000, greatest(0, round((p ->> 'w')::numeric))) end,
+      'h', case when jsonb_typeof(p -> 'h') = 'number' then least(10000, greatest(0, round((p ->> 'h')::numeric))) end,
+      'fps', case when jsonb_typeof(p -> 'fps') = 'number' then least(240, greatest(0, round((p ->> 'fps')::numeric, 2))) end,
+      'from', case when jsonb_typeof(p -> 'from') = 'number' then least(100000, greatest(0, round((p ->> 'from')::numeric))) end,
+      'frames', coalesce(jsonb_agg(case when jsonb_typeof(f) = 'null' then 'null'::jsonb else
+          (select coalesce(jsonb_agg((select jsonb_agg(round((v #>> '{}')::numeric, 4) order by j) from jsonb_array_elements(pt) with ordinality w(v, j)) order by k), '[]'::jsonb)
+            from jsonb_array_elements(f) with ordinality q(pt, k)) end order by i), '[]'::jsonb))
+    into out
+    from jsonb_array_elements(fr) with ordinality e(f, i);
+  return out;
+end;
+$$;
+
 -- The clip as one of its two people sees it, or null for anyone else, or once it's past its 30 days. Checked on every
 -- call: the link must still stand (linked_coach also checks both accounts are open and neither blocked the other).
 create function public.clip_for_me(p_id uuid)
@@ -235,7 +319,7 @@ as $$
   select c.* from public.coach_clips c
   where c.id = p_id and c.status = 'ready' and c.deletes_at > now()
     and auth.uid() in (c.student, c.coach)
-    and public.linked_coach(c.coach, c.student);
+    and public.clip_pair(c.coach, c.student);
 $$;
 
 create function public.clip_json(c public.coach_clips, p_points boolean)
@@ -272,7 +356,7 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object('username', p.username, 'colour', p.avatar_colour,
       'club', (select c.name from public.clubs c where c.id = l.club_id)) order by p.username)
     from public.coach_links l join public.profiles p on p.id = l.coach
-    where l.student = auth.uid() and public.linked_coach(l.coach, auth.uid())), '[]'::jsonb);
+    where l.student = auth.uid() and public.clip_pair(l.coach, auth.uid())), '[]'::jsonb);
 end;
 $$;
 
@@ -292,9 +376,10 @@ declare
   f jsonb := coalesce(p_facts, '{}'::jsonb);
   v_id uuid;
   v_level integer;
+  v_points jsonb := public.clean_points(p_points);
 begin
   perform public.ready_or_stop();
-  if c is null or c = me or not public.linked_coach(c, me) then
+  if c is null or c = me or not public.clip_pair(c, me) then
     return jsonb_build_object('ok', false, 'why', 'coach');
   end if;
   if coalesce(p_kind, '') not in ('video', 'skeleton') then
@@ -309,11 +394,12 @@ begin
   if p_kind = 'video' and (p_fps is null or p_fps < 55 or p_fps > 240) then
     return jsonb_build_object('ok', false, 'why', 'fps');
   end if;
-  if p_points is not null and not (jsonb_typeof(p_points) = 'object' and jsonb_typeof(p_points -> 'frames') = 'array'
-      and jsonb_array_length(p_points -> 'frames') <= 480 and octet_length(p_points::text) <= 1048576) then
+  if p_points is not null and v_points is null then
     return jsonb_build_object('ok', false, 'why', 'points');
   end if;
-  if p_kind = 'skeleton' and p_points is null then
+  -- A skeleton-only send is a jump: at least 10 frames with a body found, never an empty "clip" to hang replies on.
+  if p_kind = 'skeleton' and (v_points is null
+      or (select count(*) from jsonb_array_elements(v_points -> 'frames') x(fr) where (case when jsonb_typeof(x.fr) = 'array' then jsonb_array_length(x.fr) else 0 end) > 0) < 10) then
     return jsonb_build_object('ok', false, 'why', 'points');
   end if;
   if coalesce(f ->> 'jump', '') not in ('waltz', 'toe-loop', 'salchow', 'loop', 'flip', 'lutz', 'axel', 'other')
@@ -342,7 +428,7 @@ begin
       case when f ->> 'turns_high' is not null then least(9, (f ->> 'turns_high')::numeric) end,
       case when jsonb_typeof(f -> 'clear') = 'boolean' then (f ->> 'clear')::boolean end,
       case when jsonb_typeof(f -> 'rough') = 'boolean' then (f ->> 'rough')::boolean end,
-      case when f ->> 'body_pct' is not null then least(100, (f ->> 'body_pct')::integer) end, p_points)
+      case when f ->> 'body_pct' is not null then least(100, (f ->> 'body_pct')::integer) end, v_points)
     returning id into v_id;
   return jsonb_build_object('ok', true, 'id', v_id, 'path', case when p_kind = 'video' then public.clip_path(me, v_id) end);
 end;
@@ -359,7 +445,7 @@ as $$
 begin
   perform public.ready_or_stop();
   return jsonb_build_object(
-    'clips', coalesce((select jsonb_agg(public.clip_json(c, false) || jsonb_build_object('linked', public.linked_coach(c.coach, c.student)) order by c.sent_at desc)
+    'clips', coalesce((select jsonb_agg(public.clip_json(c, false) || jsonb_build_object('linked', public.clip_pair(c.coach, c.student)) order by c.sent_at desc)
       from public.coach_clips c where c.student = auth.uid() and c.status = 'ready' and c.deletes_at > now()), '[]'::jsonb),
     -- Notes whose clip is gone stay with the skater.
     'notes', coalesce((select jsonb_agg(jsonb_build_object('id', n.id, 'coach', public.name_of(n.coach), 'jump', n.jump, 'level', n.level,
@@ -453,10 +539,15 @@ as $$
 declare
   c public.coach_clips;
   t text := public.clean_line(p_body, 280);
+  v_club bigint;
 begin
   perform public.ready_or_stop();
   c := public.clip_for_me(p_id);
   if c.id is null or c.student <> auth.uid() then
+    return jsonb_build_object('ok', false, 'why', 'clip');
+  end if;
+  -- A reply answers the coach's note: there is nothing to reply to before one (security review, 2026-12-13).
+  if not exists (select 1 from public.coach_clip_notes n where n.clip_id = c.id) then
     return jsonb_build_object('ok', false, 'why', 'clip');
   end if;
   if t is null then
@@ -469,6 +560,9 @@ begin
     return jsonb_build_object('ok', false, 'why', 'today');
   end if;
   insert into public.coach_clip_replies (clip_id, student, coach, body) values (c.id, c.student, c.coach, t);
+  -- The club's history shows that a reply was sent, never what it says.
+  select l.club_id into v_club from public.coach_links l where l.coach = c.coach and l.student = c.student;
+  perform public.club_log(v_club, 'replied to ' || public.name_of(c.coach) || '''s note on a jump clip');
   return jsonb_build_object('ok', true);
 end;
 $$;
@@ -537,7 +631,7 @@ begin
   perform public.ready_or_stop();
   return coalesce((select jsonb_agg(public.clip_json(c, false) order by c.sent_at desc)
     from public.coach_clips c
-    where c.coach = auth.uid() and c.status = 'ready' and c.deletes_at > now() and public.linked_coach(c.coach, c.student)), '[]'::jsonb);
+    where c.coach = auth.uid() and c.status = 'ready' and c.deletes_at > now() and public.clip_pair(c.coach, c.student)), '[]'::jsonb);
 end;
 $$;
 
@@ -580,9 +674,14 @@ begin
   if cardinality(clean) = 0 and jsonb_array_length(d) = 0 then
     return jsonb_build_object('ok', false, 'why', 'Draw on the frame or choose a cue.');
   end if;
+  -- A note, and at most two changes to it: a note is about the jump, not a running conversation (security review).
+  if c.notes_sent >= 3 then
+    return jsonb_build_object('ok', false, 'why', 'You''ve changed this note twice, the most for one clip.');
+  end if;
   if not public.safety_try('cue', 30) then
     return jsonb_build_object('ok', false, 'why', 'That''s the most for today.');
   end if;
+  update public.coach_clips k set notes_sent = k.notes_sent + 1 where k.id = c.id;
   delete from public.coach_clip_notes n where n.clip_id = c.id;
   insert into public.coach_clip_notes (clip_id, coach, student, jump, level, frame, pose, drawing, cues)
     values (c.id, me, c.student, c.jump, c.level, p_frame, pose, d, clean);
@@ -640,7 +739,7 @@ begin
   update public.coach_clips c set status = 'ready', bytes = p_bytes, seconds = round(p_seconds, 2), fps = round(p_fps, 2), sent_at = now(),
       deletes_at = now() + interval '30 days'
     where c.id = p_id and c.status = 'uploading' and c.kind = 'video' and c.sent_at > now() - interval '2 hours'
-      and public.linked_coach(c.coach, c.student);
+      and public.clip_pair(c.coach, c.student);
   return jsonb_build_object('ok', found);
 end;
 $$;
@@ -682,7 +781,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(array_agg(t.path), '{}') from (select path from public.coach_clip_trash order by at limit 100) t;
+  select coalesce(array_agg(t.path), '{}') from (select path from public.coach_clip_trash order by deleted_at nulls first, at limit 100) t;
 $$;
 
 -- The server deleted these from Storage: the entries go once their upload links can no longer be used.
@@ -693,6 +792,7 @@ volatile
 security definer
 set search_path = ''
 as $$
+  update public.coach_clip_trash t set deleted_at = now() where t.path = any (coalesce(p_paths, '{}'));
   delete from public.coach_clip_trash t where t.path = any (coalesce(p_paths, '{}')) and t.keep_until <= now();
 $$;
 
@@ -754,7 +854,8 @@ $$;
 
 -- ---------- who may call what ----------
 
-revoke execute on function public.clip_path(uuid, uuid), public.on_clip_gone(), public.on_link_gone(), public.clean_drawing(jsonb),
+revoke execute on function public.clip_path(uuid, uuid), public.on_clip_gone(), public.on_link_gone(), public.on_block_clip_notes(),
+  public.clip_pair(uuid, uuid), public.clean_points(jsonb), public.clean_drawing(jsonb),
   public.clean_pose(jsonb), public.clip_for_me(uuid), public.clip_json(public.coach_clips, boolean),
   public.clip_ready(uuid, integer, numeric, numeric), public.clip_refuse(uuid),
   public.clip_trash_due(), public.clip_trash_done(text[]) from public, anon, authenticated;
