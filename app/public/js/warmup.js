@@ -6,6 +6,7 @@
 import * as W from "./warmup/model.js";
 import { autoSync, syncSoon } from "./account/auto.js";
 import { stamp } from "./account/stamps.js";
+import { clearOnChange } from "./formmsg.js";
 
 const RUN_KEY = "skatelodge.warmup.run.v1";
 const $ = (id) => document.getElementById(id);
@@ -141,6 +142,7 @@ $("mk-add").addEventListener("click", () => {
   $("mk-msg").textContent = "";
   drawDraft();
 });
+clearOnChange($("make"), $("mk-msg"));
 $("mk-save").addEventListener("click", () => {
   if (!draft.steps.length) return ($("mk-msg").textContent = "Add at least one move.");
   const isNew = !data.routines.some((r) => r.id === draft.id);

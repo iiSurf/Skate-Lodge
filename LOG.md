@@ -5619,3 +5619,30 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Verified:** `npm test` (803 pass); the SQL test, `tidy.sql`, `clubs.sql` and ready row 46 in PGlite (the 5 "Scheduled" rows are false there because PGlite has no pg_cron, as on the base commit). Four real iPhone clips from the owner's `clips/` folder (read on this computer only, never saved in the repository or shown): the location boxes, dates and timed-metadata tracks are gone after stripping, same size, and one clip sent through the local server plays in Chrome with a picture, a stranger is refused, and its link stops working after Delete. Screens at 390x844 with made-up accounts: `design/coach-clip-built.png`.
 
 **Not verified, and from memory (not checked):** Supabase Storage's endpoints as used (`/object/upload/sign`, `/object/sign` with `expiresIn`, ranged GET, DELETE with `prefixes`), that an upload link lasts 2 hours, that the secret key works in the `apikey` header alone for Storage, and that a migration may insert into `storage.buckets`. None of it has run against a real Supabase project. Not tried on an iPhone. Whether Supabase backs up Storage on our plan. The `safety_tries` kind list is redefined in 0044; another branch's 0045 may redefine it too, so merge them by hand.
+
+## 2026-12-13: Five findings from a signed-in run in Neon (branch `signed-in-fixes`, not pushed, not merged)
+
+**Planned:** fix what a signed-in run on the iPhone simulator in the Neon look found: words too faint to read in five places, the warm-up timer's buttons moving between moves, a punch card message that stayed after it was answered, an aches button showing only "×", and a session row saying "Logged, no times" beside "timed". Each fix uses the look's own colour variables; no new look.
+
+**What could a stranger do with this?** Nothing new. Colours, layout and words only, plus a helper that empties a form's message on the skater's own phone. No new request, table, setting or stored value.
+
+**Changed:**
+- Contrast, in every look: Home's Warm up, the After skating sheet's "More detail (falls, notes) on Practice ›" and My skates' text buttons took a fixed dark green; now the look's link colours (`--blue` edge, `--blue-deep` words). Off the ice chips were white with the look's ink (near white in Neon); now on the card colour. The goal rings' number was navy on Neon's dark card; the number and the ring's track now come from `game.css` (`--navy`, `--line`), not colours written into the page. "All my time in skates" was white on the ink colour (pale lilac in Neon); now the card colour on the ink.
+- `tests/contrast.test.js`: for each of the 15 looks it reads the colours from the CSS (the base, the look's block, and any rule for that look naming the part) and wants 4.5 to 1 for text, 3 to 1 for Warm up's edge. It checks ten of the app's colour pairs and the parts above. `node tests/contrast.test.js --table` prints every ratio. Against main's CSS it fails; on this branch all pass. Every failure before the fix was in the three dark looks (Night ice, Pixel, Neon); the light looks already passed.
+- Warm-up timer: the move's name keeps room for two lines, the how-to three, the next move two, so Back, Pause, Next and Stop stay put.
+- A form's message clears when its fields change (`js/formmsg.js`): Punch cards, Make your own (warm-up), Set up your skates.
+- Aches and rest: a small "Remove" button beside each note (its spoken name says which ache and day), not a full-width "×" bar.
+- Sessions: a timed session without times reads "Under a minute on the clock" (or "Counted by New ice session" when it has minutes), beside "timed".
+
+**Verified:**
+- `npm test`: 791 pass, 0 fail, 14 skipped. `npm run sw` run.
+- Headless Chrome at 390 by 844 in Neon: before and after pictures of the five parts, rendered from the app's stylesheets (main's and this branch's) in a page built for the purpose with made-up numbers, since signed-in Practice needs an account. The after picture: `design/signed-in-fixes.png`.
+- Warm-up, headless Chrome, all four built-in routines: before, Next moved between three heights at 390 wide; after, one height at 320, 375, 390 and 430 wide.
+- Punch cards on Practice, headless Chrome: "Choose the rink." shows after Add it with no rink, and goes once a rink is chosen.
+
+**Not verified:**
+- Not seen signed in on the simulator or a real iPhone after the fix; the contrast pictures are the parts rendered alone, not the real signed-in pages.
+- The contrast test reads plain colours only; it skips gradients, glows and pictures behind words, and control edges other than Warm up's (the app's chips and plain buttons have faint edges in the light looks by design, their words identify them).
+- A how-to or move name longer than the built-in ones (none can be typed: custom routines pick from the same moves) would need more room at 320 wide.
+
+**Signed-in fixes merged and live (2026-12-13):** the owner said "Yes, push it" then "Yes, merge it". CI passed on the branch (run 49181511439) and on main; the live `sw.js` version matches (88bf8f14ab0a). Not yet seen on the real signed-in pages in Neon.

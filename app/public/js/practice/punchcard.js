@@ -6,6 +6,7 @@
 import { PUNCH_KEY, KINDS, MAX_CARDS, MAX_PUNCHES, cleanPunch, addCard, removeCard, punch, status, statusWords, warnings, punchable, money, parsePrice, longDay, realDay, punchCSV } from "./punch.js";
 import { rinkList } from "../place.js";
 import { stamp } from "../account/stamps.js";
+import { clearOnChange } from "../formmsg.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -173,6 +174,7 @@ export function mountPunch() {
     $("pc-rink").replaceChildren(new Option("Choose a rink", ""), ...[...names].map(([id, name]) => new Option(name, id)));
     if (names.has(keep)) $("pc-rink").value = keep;
   };
+  clearOnChange($("pc-add"), $("pc-msg"));
   $("pc-save").addEventListener("click", () => {
     const msg = (t) => ($("pc-msg").textContent = t);
     const rink = $("pc-rink").value;

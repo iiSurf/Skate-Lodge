@@ -235,3 +235,12 @@ test("the Sessions page: its own look, as text only, nothing moving, reached fro
   assert.match(read("public/js/frame/pages.js"), /\{ id: "sessions", name: "Sessions", path: "\/sessions", icon: "sessions", group: "training" \}/);
   assert.match(read("public/privacy.html"), /when it started and ended, which only you see/);
 });
+
+test("a row's first line agrees with timed or typed: a timed session without times never says Logged", () => {
+  const at = (h, m) => new Date(2026, 11, 12, h, m).toISOString();
+  assert.equal(M.whenLine({ timed: true, minutes: 85, startedAt: at(19, 15), endedAt: at(20, 40) }), "7:15 – 8:40 pm");
+  assert.equal(M.whenLine({ timed: true, minutes: 0 }), "Under a minute on the clock");
+  assert.equal(M.whenLine({ timed: true, minutes: 60 }), "Counted by New ice session");
+  assert.equal(M.whenLine({ timed: false, minutes: 45 }), "Logged, no times");
+  assert.match(readFileSync(new URL("../public/js/sessions.js", import.meta.url), "utf8"), /"ss-t", M\.whenLine\(s\)/);
+});

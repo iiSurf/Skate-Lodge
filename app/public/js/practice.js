@@ -483,15 +483,18 @@ async function showChallenges() {
     ring.setAttribute("viewBox", "0 0 80 80");
     ring.setAttribute("class", "of-ring");
     ring.setAttribute("aria-hidden", "true");
+    /* The track's colour and the number's come from game.css, so they suit the look. */
     const arc = (stroke, dash) => {
       const k = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      for (const [a, v] of [["cx", 40], ["cy", 40], ["r", 32], ["fill", "none"], ["stroke", stroke], ["stroke-width", 10], ["stroke-linecap", "round"], ["transform", "rotate(-90 40 40)"]]) k.setAttribute(a, v);
+      for (const [a, v] of [["cx", 40], ["cy", 40], ["r", 32], ["fill", "none"], ["stroke-width", 10], ["stroke-linecap", "round"], ["transform", "rotate(-90 40 40)"]]) k.setAttribute(a, v);
+      if (stroke) k.setAttribute("stroke", stroke);
+      else k.setAttribute("class", "ring-track");
       if (dash) k.setAttribute("stroke-dasharray", dash);
       return k;
     };
-    ring.append(arc("#dbe7f0"), arc(done ? "#1f7a4f" : "#2a7fc1", `${Math.round((Math.min(c.days, c.target) / c.target) * 201)} 201`));
+    ring.append(arc(), arc(done ? "#1f7a4f" : "#2a7fc1", `${Math.round((Math.min(c.days, c.target) / c.target) * 201)} 201`));
     const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    for (const [a, v] of [["x", 40], ["y", 47], ["text-anchor", "middle"], ["font-size", 20], ["font-weight", 800], ["fill", "#0e2347"]]) t.setAttribute(a, v);
+    for (const [a, v] of [["x", 40], ["y", 47], ["text-anchor", "middle"], ["font-size", 20], ["font-weight", 800]]) t.setAttribute(a, v);
     t.textContent = `${Math.min(c.days, c.target)}/${c.target}`;
     ring.append(t);
     const words = document.createElement("div");
@@ -636,14 +639,15 @@ function renderAches() {
   const rep = repeated(aches, now);
   $("aches-warn").hidden = !rep.length;
   $("aches-warn").textContent = rep.map(repeatWords).join(" ");
-  /* The last two weeks' notes, newest first, each with × in case of a wrong tap. */
+  /* The last two weeks' notes, newest first, each with a Remove button in case of a wrong tap. It was a full-width bar
+     showing only "×" (simulator run, 2026-12-13); now a small button beside the words, its spoken name saying which. */
   const from = addDays(now, -13);
   const recent = aches.aches.map((a, i) => [a, i]).filter(([a]) => a.date >= from).reverse();
   $("aches-list").replaceChildren(...(recent.length ? recent.map(([a, i]) => {
-    const row = el("div", "skillrow");
+    const row = el("div", "skillrow ache-row");
     const day = new Date(a.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     row.append(el("strong", null, acheWords(a).replace(/^./, (c) => c.toUpperCase())), el("span", "note", day),
-      button("×", "btn btn--plain btn--small", () => saveAches(removeAche(aches, i)), `Remove ${acheWords(a)}, ${day}`));
+      button("Remove", "btn btn--plain btn--small ache-x", () => saveAches(removeAche(aches, i)), `Remove ${acheWords(a)}, ${day}`));
     return row;
   }) : [el("p", "note", "No sore spots noted in the last two weeks.")]));
   $("rest-days").replaceChildren(...restChoices(now).map((d, k) => {
