@@ -5734,7 +5734,7 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 - `api/week.js`: refuses extra or repeated parameters (400).
 - `SECURITY.md` section 10 and the MediaPipe `NOTICE.txt`: the library's built-in usage logging to `odml.pa.googleapis.com` is stopped only by `connect-src`. `npm run sw` run.
 
-**Verified:** `npm test`: no test fails that failed not before; in the six files, all pass but the two below. Full-suite failures left are other areas' sweep tests and `hunt-sql` (a sweep SQL file not yet in CI).
+**Verified:** `npm test`: no test that passed on `sweep-fixes` fails now; in the six files, all pass but the two below. Full-suite failures left are other areas' sweep tests and `hunt-sql` (a sweep SQL file not yet in CI).
 
 **Not verified / left failing:**
 - `sweep-12` "one flush ... past the function's 30 seconds": its worst case is a fixed sum (100 batches x 5 s = 500 s), not measured from the code, so only `maxDuration` of 500 or more passes it, which I believe (from memory, not checked) is past Vercel Hobby's limit and would hold a function open for minutes. The pool and budget above are the fix.
