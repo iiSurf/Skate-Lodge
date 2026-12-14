@@ -611,12 +611,20 @@ async function drawMusic(file) {
     } catch {
       return (out.textContent = "This phone is out of room for that file. Free some space and try again.");
     }
-    const next = { ...p, peaks, music: { ...p.music, file: { name: fileName(file.name), sec: len } } };
-    if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - p.lengthSec) > 1) next.lengthSec = len;
+    /* The program the music was chosen for, as it is now: the skater may have opened another one while the music was
+       read, and that one was replaced by this one (sweep, 2026-12-13). */
+    const now = state.list.find((x) => x.id === p.id);
+    if (!now) return;
+    const next = { ...now, peaks, music: { ...now.music, file: { name: fileName(file.name), sec: len } } };
+    if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - now.lengthSec) > 1) next.lengthSec = len;
+    if (state.cur !== p.id) {
+      state.list = state.list.map((x) => (x.id === p.id ? P.cleanProgram({ ...next, updated: new Date().toISOString() }) : x));
+      return save();
+    }
     change(next);
     render();
     const msg = $("pg-music-msg");
-    if (msg) msg.textContent = next.lengthSec !== p.lengthSec ? `Drawn. Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "Drawn.";
+    if (msg) msg.textContent = next.lengthSec !== now.lengthSec ? `Drawn. Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "Drawn.";
   } catch {
     out.textContent = "This phone couldn't read that file as music. Try an MP3, M4A or WAV.";
   }

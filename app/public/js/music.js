@@ -78,6 +78,10 @@ function save() {
   }
 }
 const cur = () => state.list.find((p) => p.id === state.cur) || null;
+/* The planner keeps 40 programs: a 41st was written and then dropped the next time the list was read, with its music
+   (sweep, 2026-12-13). So a new one is refused before anything is kept. */
+const FULL = () => state.list.length >= P.LIMITS.programs;
+const FULL_MSG = () => `That's ${P.LIMITS.programs} programs, as many as this phone keeps. Delete one in Programs to start another.`;
 function change(next) {
   next = P.cleanProgram({ ...next, updated: new Date().toISOString() });
   state.list = state.list.some((x) => x.id === next.id) ? state.list.map((x) => (x.id === next.id ? next : x)) : [...state.list, next];
@@ -290,8 +294,8 @@ function renderList() {
         <label class="field"><span>Kind</span><select id="fresh-kind">${P.KINDS.map((k) => html`<option value="${k.id}">${k.name}</option>`)}</select></label>
         <div class="cluster"><button type="button" class="btn" data-act="fresh">Make the program</button><button type="button" class="btn btn--plain" data-act="fresh-no">Cancel</button></div>`
       : html`
-        <div class="mr-row"><h2 class="mr-h" id="h-fresh">Start with just the music</h2>${fileInput("new", "New", "btn btn--plain btn--small", "New program from a music file", true)}</div>
-        <p class="note">Gives it a name and a kind, so you can mark it now and plan the path later.</p>`}
+        <div class="mr-row"><h2 class="mr-h" id="h-fresh">Start with just the music</h2>${FULL() ? "" : fileInput("new", "New", "btn btn--plain btn--small", "New program from a music file", true)}</div>
+        <p class="note">${FULL() ? FULL_MSG() : "Gives it a name and a kind, so you can mark it now and plan the path later."}</p>`}
     </section>
     ${state.has.size ? html`<button type="button" class="btn btn--plain btn--small mr-back" data-act="drop-all">Remove all music from this phone</button>` : ""}
 `);
@@ -642,6 +646,7 @@ async function shapeOf(file) {
 
 async function chooseFile(target, file) {
   state.msg = "";
+  if (target === "new" && FULL()) return (state.msg = FULL_MSG()), render();
   const problem = M.fileProblem(file);
   if (problem) return (state.msg = problem), render();
   state.msg = "Reading your music…";
@@ -679,6 +684,7 @@ async function chooseFile(target, file) {
 async function makeFresh() {
   const f = state.fresh;
   if (!f) return;
+  if (FULL()) return (state.msg = FULL_MSG()), render();
   const name = C.fileName($("fresh-name")?.value || "") || "My program";
   const kind = $("fresh-kind")?.value || "free";
   const p = P.newProgram({ name, kind, lengthSec: f.sec }, uid);
