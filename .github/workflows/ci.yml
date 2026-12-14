@@ -68,7 +68,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -q -c "create database sweep_tmpl"
           grep -v '^create role' supabase/tests/stub_supabase.sql | psql -d sweep_tmpl -v ON_ERROR_STOP=1 -q -f -
           for f in supabase/migrations/*.sql; do psql -d sweep_tmpl -v ON_ERROR_STOP=1 -q -f "$f"; done
-          for f in supabase/tests/sweep_07_download_changes.sql supabase/tests/sweep_08_backdate.sql supabase/tests/sweep_08_backdate_jump.sql supabase/tests/sweep_08_cheats.sql supabase/tests/sweep_08_fresh.sql supabase/tests/sweep_09_paused_accept.sql supabase/tests/sweep_09_social.sql supabase/tests/sweep_10_clubs_rules.sql supabase/tests/sweep_10_paused_coach.sql supabase/tests/sweep_10_wordcheck.sql supabase/tests/sweep_11_shop_name_filter.sql supabase/tests/sweep_11_shop_site_punycode.sql supabase/tests/sweep_12_edges.sql supabase/tests/sweep_12_undo_duplicate.sql supabase/tests/sweep_17_attacks.sql supabase/tests/sweep_fixes.sql; do
+          for f in supabase/tests/sweep_07_download_changes.sql supabase/tests/sweep_08_backdate.sql supabase/tests/sweep_08_backdate_jump.sql supabase/tests/sweep_08_cheats.sql supabase/tests/sweep_08_fresh.sql supabase/tests/sweep_09_paused_accept.sql supabase/tests/sweep_09_social.sql supabase/tests/sweep_10_clubs_rules.sql supabase/tests/sweep_10_paused_coach.sql supabase/tests/sweep_10_wordcheck.sql supabase/tests/sweep_11_shop_name_filter.sql supabase/tests/sweep_11_shop_site_punycode.sql supabase/tests/sweep_12_edges.sql supabase/tests/sweep_12_single_decline.sql supabase/tests/sweep_12_undo_duplicate.sql supabase/tests/sweep_17_attacks.sql supabase/tests/sweep_17_catalog.sql supabase/tests/sweep_18_abuse.sql supabase/tests/sweep_fixes.sql; do
             t=$(basename "$f" .sql)
             echo "== $t"
             psql -v ON_ERROR_STOP=1 -q -c "create database v_$t template sweep_tmpl"
@@ -78,13 +78,13 @@ jobs:
               exit 1
             fi
           done
-      # Three sweep tests still fail, on purpose, until the owner decides (LOG.md, 2026-12-13): one stamp holder turning down
-      # a waiting suggestion (ice_fixes.sql says it may), the catalog's reviewed lists (written before 0044 and 0045) and a
-      # limit on anonymous invite checks (the database can't tell visitors apart). They run and show, but don't stop CI.
-      - name: The sweep tests still waiting on the owner (shown, not stopping)
+      # One sweep check fails on purpose, a known gap (LOG.md and ROADMAP.md, 2026-12-13): no limit on anonymous invite
+      # checks, because the database can't tell one visitor from another; that limit belongs outside it. It runs and
+      # shows as a warning, but doesn't stop CI.
+      - name: The sweep's known gap (shown, not stopping)
         continue-on-error: true
         run: |
-          for f in supabase/tests/sweep_12_single_decline.sql supabase/tests/sweep_17_catalog.sql supabase/tests/sweep_18_abuse.sql; do
+          for f in supabase/tests/sweep_18_anon_invite.sql; do
             t=$(basename "$f" .sql)
             echo "== $t"
             psql -v ON_ERROR_STOP=1 -q -c "create database w_$t template sweep_tmpl"

@@ -3,6 +3,11 @@
 --   psql -d sweep_17 -q -f supabase/tests/sweep_17_catalog.sql
 -- Each check raises 'TEST FAILED: ...' listing the offenders. Passing checks print "ok:" notices.
 -- When a check fails because a NEW object was added on purpose, review it, then add it to the expected list here.
+-- Lists brought up to 0047 on 2026-12-13 (the owner: "Yes, correct them"; LOG.md the same day). Reviewed: 0044's
+-- coach_clips functions (13 called by server/clips.js with the caller's own sign-in, my_coach_clips by account.js's
+-- download, each starting from ready_or_stop, check 3c) and its private coach-clips bucket; 0045's first_day table
+-- (own row only, behind account_ready()). 0046 adds no callable function (its three helpers are server-only, ready.sql
+-- row 48), and 0047 only replaces report_change.
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
 do $$ declare off text; begin
@@ -82,7 +87,7 @@ do $$ declare x text; begin
   select string_agg(table_name || ' ' || privs, '; ') into x from (
     select table_name, string_agg(privilege_type, ',' order by privilege_type) privs from information_schema.role_table_grants
      where table_schema = 'public' and grantee = 'authenticated' group by table_name) g
-   where table_name not in ('aches', 'ice_picks', 'journal_pages', 'jump_results', 'my_ice_choices', 'phone_settings', 'practice_entries', 'practice_plans',
+   where table_name not in ('aches', 'first_day', 'ice_picks', 'journal_pages', 'jump_results', 'my_ice_choices', 'phone_settings', 'practice_entries', 'practice_plans',
           'practice_sessions', 'programs', 'punch_cards', 'skates', 'skill_drills', 'warmups',
           'charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'office_logs')
       or (table_name in ('charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals') and privs <> 'SELECT')
@@ -153,6 +158,8 @@ do $$ declare x text; begin
    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
       'account_ready','am_i_owner','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
+      'clip_access','clip_answer','clip_coaches','clip_delete','clip_detail','clip_note','clip_pending','clip_reply','clip_start','clips_for_coach',
+      'my_clips','my_coach_clips','report_clip_note','report_clip_reply',
       'close_account','club_requests','club_roster','code_given_recently','coach_view','confirm_change','confirm_shop','create_my_profile','decide_club','delete_my_account','delete_under_13',
       'dismiss_reports','end_presence','end_rink_share','forget_all_phones','forget_phone','friend_profile','give_homework','leave_club','log_off_ice','make_club_invite','make_friend_code',
       'make_invite','mark_inbox_read','my_badges','my_blocks','my_challenges','my_clubs','my_coaching','my_fresh_ice','my_friends','my_ice','my_inbox','my_look','my_outfit','my_progress',
@@ -203,11 +210,12 @@ do $$ begin
      join pg_proc p on p.oid = t.tgfoid join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and not t.tgisinternal and p.prosecdef);
 end $$;
 
--- 6. Storage, extensions, cron. In CI's stand-in there is no storage schema and no pg_cron; on Supabase list them here.
+-- 6. Storage, extensions, cron. In CI's stand-in there is no pg_cron; on Supabase list them here. The one bucket is 0044's
+--    coach-clips, private (SECURITY.md section 7).
 do $$ declare x text; begin
   if exists (select 1 from pg_namespace where nspname = 'storage') then
-    execute 'select string_agg(id || ' || quote_literal(' public=') || ' || public::text, ' || quote_literal(', ') || ') from storage.buckets' into x;
-    if x is not null then raise exception 'TEST FAILED: storage buckets exist (no migration creates one): %', x; end if;
+    execute 'select string_agg(id || ' || quote_literal(' public=') || ' || public::text, ' || quote_literal(', ') || ' order by id) from storage.buckets' into x;
+    if x is distinct from 'coach-clips public=false' then raise exception 'TEST FAILED: storage buckets other than the private coach-clips (0044): %', x; end if;
   end if;
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     raise notice 'info: cron jobs: %', (select string_agg(jobname || ' as ' || username || ': ' || command, '; ') from cron.job);
