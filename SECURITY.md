@@ -133,6 +133,7 @@ Set once, as headers on every page:
 - [ ] As few outside packages as possible. Adding one is a decision, written in `LOG.md` with the reason.
 - [ ] Exact versions are pinned and locked, and GitHub's alerts for known problems in packages are on.
 - [ ] Nothing is loaded from another site while the app runs. We serve our own copy of every file, with a check that it is the file we expect.
+  - Found 2026-12-13 (sweep): the vendored MediaPipe (`vendor/mediapipe-1.2.3/vision_bundle.mjs`) has usage logging built in that tries to send to Google (`https://odml.pa.googleapis.com/v1/log`). Nothing in our code turns it off; only the content security policy's `connect-src` (section 9), which allows our own site and Supabase only, stops it. That policy must never allow `googleapis.com`. The dev server (`tools/dev.mjs`) sends the same headers from `vercel.json`, so it is stopped there too.
 
 ## 11. Stopping abuse and cheating
 

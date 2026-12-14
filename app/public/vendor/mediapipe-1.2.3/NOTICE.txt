@@ -7,3 +7,7 @@ Body tracking in Skate Lodge's Jump Lab uses these files, copied unchanged:
 
 Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 Each file's SHA-256 is pinned in app/tests/vendor.test.js, and the phone checks the model's before using it.
+
+Usage logging: vision_bundle.mjs has built-in usage logging that tries to POST to https://odml.pa.googleapis.com/v1/log.
+Skate Lodge does not turn it off in code (the files are unchanged). Only the site's content security policy stops it:
+connect-src in app/vercel.json allows our own site and Supabase only, never googleapis.com. See SECURITY.md section 10.
