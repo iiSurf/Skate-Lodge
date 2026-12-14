@@ -36,7 +36,10 @@ export async function draw() {
         const now = { ...state };
         queue = queue.then(async () => {
           const r = await gameCall("set_coach_shares", { p_coach: c.username, p_sessions: now.sessions, p_skills: now.skills, p_landed: now.landed, p_homework: now.homework, p_notes: now.notes }).catch(() => null);
-          $("my-coaches-msg").textContent = r?.ok ? "Saved. It applies at once." : "That didn't save. Try again in a minute.";
+          /* Not saved: the switches are drawn again from the database, so none shows less sharing than the coach
+             really has (sweep, 2026-12-13). */
+          if (!r?.ok) return ($("my-coaches-msg").textContent = "That didn't save. Try again in a minute.", draw());
+          $("my-coaches-msg").textContent = "Saved. It applies at once.";
         });
       });
       row.append(el("span", null, label), input);

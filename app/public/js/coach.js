@@ -166,10 +166,12 @@ once($("hw"), async () => {
      of the week (bug hunt, 2026-12-04). */
   const iso = addDays(weekKey(todayIn("America/Los_Angeles")), week);
   const landed = target === "landed" ? Math.round(+$("hw-landed").value) : null, of = target === "landed" ? Math.round(+$("hw-of").value) : null;
-  const r = await gameCall("give_homework", { p_student: student, p_skill: skill, p_target_landed: landed, p_target_of: of, p_target_stars: target === "stars" ? 4 : null, p_week: iso });
+  /* The student is named from before the send: a tap on another student meanwhile changes the global (sweep, 2026-12-13). */
+  const to = student;
+  const r = await gameCall("give_homework", { p_student: to, p_skill: skill, p_target_landed: landed, p_target_of: of, p_target_stars: target === "stars" ? 4 : null, p_week: iso });
   /* It arrives under "From your coach" on their Practice page, not in their plan (bug hunt, 2026-12-04). */
-  $("hw-msg").textContent = r?.ok ? `Sent to ${student}. It shows on their Practice page, under From your coach.` : r?.why || "That didn't go through. Try again in a minute.";
-  if (r?.ok) openStudent(student);
+  $("hw-msg").textContent = r?.ok ? `Sent to ${to}. It shows on their Practice page, under From your coach.` : r?.why || "That didn't go through. Try again in a minute.";
+  if (r?.ok && student === to) openStudent(to);
 });
 
 /* ---------- cue cards: picks or the coach's own words, up to 3 ---------- */
@@ -194,8 +196,9 @@ once($("cue"), async () => {
   const cues = [...picked, ...(own ? [own] : [])];
   if (!cues.length) return ($("cue-msg").textContent = "Pick a cue or write one.");
   if (cues.length > 3) return ($("cue-msg").textContent = "Three cues at most.");
-  const r = await gameCall("send_cue_card", { p_student: student, p_cues: cues });
-  $("cue-msg").textContent = r?.ok ? `Sent to ${student}.` : r?.why || "That didn't go through. Try again in a minute.";
+  const to = student;
+  const r = await gameCall("send_cue_card", { p_student: to, p_cues: cues });
+  $("cue-msg").textContent = r?.ok ? `Sent to ${to}.` : r?.why || "That didn't go through. Try again in a minute.";
   if (r?.ok) {
     picked = [];
     $("cue-own").value = "";

@@ -31,7 +31,9 @@ test("Friends: a waiting code with no signal says 'away'; a dropped signal after
 test("Club: one invite per tap, the joined club opens, a dropped signal says so, and a waiting invite is named", () => {
   const c = js("club.js");
   assert.match(c, /if \(inviting\) return;\s*inviting = true;\s*if \(opener\) opener\.disabled = true;/);
-  assert.match(c, /const joined = \(mine\.clubs \|\| \[\]\)\.find\(\(c\) => c\.name === joinedName\);\s*if \(joined\) current = joined\.id;/);
+  /* By the id the join answered, never the name: two clubs may share a name (sweep, 2026-12-13). */
+  assert.match(c, /joinedId = r\?\.ok \? r\.id \?\? null : null;/);
+  assert.match(c, /const joined = \(mine\.clubs \|\| \[\]\)\.find\(\(c\) => joinedId != null && c\.id === joinedId\);\s*if \(joined\) current = joined\.id;/);
   assert.match(c, /\$\("joined-ok"\)\.addEventListener\("click", async \(\) => \{[\s\S]{0,200}if \(!mine \|\| mine\.error\) return explainNeed/);
   assert.match(c, /await gameCall\("leave_club"[\s\S]{0,600}if \(!mine \|\| mine\.error\) \{/);
   assert.match(c, /if \(why === "account" && waiting && CODE\.test\(waiting\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
