@@ -494,6 +494,35 @@ begin
 end;
 $$;
 
+-- "Download everything": what this account sent and wrote here, both as a skater (clips with their skeleton, the notes
+-- they got, the replies they typed) and as a coach (the notes they wrote). Never the video: it stays a file for watching.
+create function public.my_coach_clips()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  perform public.ready_or_stop();
+  return jsonb_build_object(
+    'sent', coalesce((select jsonb_agg(jsonb_build_object('coach', public.name_of(c.coach), 'kind', c.kind, 'status', c.status, 'jump', c.jump,
+        'level', c.level, 'outcome', c.outcome, 'turns_low', c.turns_low, 'turns_high', c.turns_high, 'fps', c.fps, 'seconds', c.seconds,
+        'bytes', c.bytes, 'points', c.points, 'sent_at', c.sent_at, 'deletes_at', c.deletes_at) order by c.sent_at)
+      from public.coach_clips c where c.student = me), '[]'::jsonb),
+    'notes_got', coalesce((select jsonb_agg(jsonb_build_object('coach', public.name_of(n.coach), 'jump', n.jump, 'level', n.level, 'frame', n.frame,
+        'cues', to_jsonb(n.cues), 'drawing', n.drawing, 'answer', n.answer, 'at', n.at) order by n.at)
+      from public.coach_clip_notes n where n.student = me), '[]'::jsonb),
+    'replies', coalesce((select jsonb_agg(jsonb_build_object('coach', public.name_of(r.coach), 'body', r.body, 'at', r.at) order by r.at)
+      from public.coach_clip_replies r where r.student = me), '[]'::jsonb),
+    'notes_written', coalesce((select jsonb_agg(jsonb_build_object('student', public.name_of(n.student), 'jump', n.jump, 'level', n.level,
+        'cues', to_jsonb(n.cues), 'drawing', n.drawing, 'at', n.at) order by n.at)
+      from public.coach_clip_notes n where n.coach = me), '[]'::jsonb));
+end;
+$$;
+
 -- ---------- the coach ----------
 
 -- Clips sent to this coach by students still linked, newest first.
@@ -734,9 +763,10 @@ grant execute on function public.clip_ready(uuid, integer, numeric, numeric), pu
 revoke execute on function public.clip_coaches(), public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb), public.clip_pending(uuid), public.my_clips(),
   public.clip_detail(uuid), public.clip_access(uuid), public.clip_delete(uuid), public.clip_answer(bigint, text), public.clip_reply(uuid, text),
   public.report_clip_note(bigint), public.clips_for_coach(), public.clip_note(uuid, integer, jsonb, jsonb, text[]),
-  public.report_clip_reply(bigint) from public, anon;
+  public.report_clip_reply(bigint), public.my_coach_clips() from public, anon;
 grant execute on function public.clip_coaches(), public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb), public.clip_pending(uuid), public.my_clips(),
   public.clip_detail(uuid), public.clip_access(uuid), public.clip_delete(uuid), public.clip_answer(bigint, text), public.clip_reply(uuid, text),
   public.report_clip_note(bigint), public.clips_for_coach(), public.clip_note(uuid, integer, jsonb, jsonb, text[]),
   public.report_clip_reply(bigint) to authenticated;
+grant execute on function public.my_coach_clips() to authenticated;
 -- The job's clean-up is still the job's only (0043's grant stands; create or replace keeps it).

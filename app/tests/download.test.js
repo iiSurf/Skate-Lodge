@@ -21,6 +21,10 @@ const THROUGH = {
   rink_shares: "my_rink_sharing",
   rink_presence: "my_rink_sharing",
   rink_map_limits: "my_rink_sharing",
+  /* Send a jump to your coach (0044): what was sent, the notes, the replies. The video itself is a file to watch, not data. */
+  coach_clips: "my_coach_clips",
+  coach_clip_notes: "my_coach_clips",
+  coach_clip_replies: "my_coach_clips",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {};

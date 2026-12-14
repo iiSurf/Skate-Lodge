@@ -455,3 +455,22 @@ begin
 end;
 $$;
 reset role;
+
+-- ---------- "Download everything" has what was sent and written, and only this account's ----------
+select pg_temp.act_as('00000000-0000-0000-0000-0000000044c1');
+do $$
+declare d jsonb := public.my_coach_clips();
+begin
+  if jsonb_array_length(d -> 'sent') < 1 or jsonb_array_length(d -> 'notes_got') < 1 then raise exception 'TEST FAILED: the download: %', left(d::text, 200); end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000044e1');
+do $$
+declare d jsonb := public.my_coach_clips();
+begin
+  if jsonb_array_length(d -> 'sent') <> 0 or jsonb_array_length(d -> 'notes_got') <> 0 or jsonb_array_length(d -> 'notes_written') <> 0 then
+    raise exception 'TEST FAILED: a stranger''s download had clips';
+  end if;
+end;
+$$;
+reset role;
