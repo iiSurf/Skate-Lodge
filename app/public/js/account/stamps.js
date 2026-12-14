@@ -37,6 +37,9 @@ export function readStamps(storage = globalThis.localStorage, user = undefined) 
   return user === undefined || s.user === user ? s.at : {};
 }
 
+/* The account these times were last kept for (null: none yet, a phone never synced). */
+export const stampsUser = (storage = globalThis.localStorage) => read(storage).user;
+
 /* Sets one record's time: now (a change made here), or the account's time (a copy brought down or sent). */
 export function stamp(name, at = new Date().toISOString(), storage = globalThis.localStorage) {
   if (!NAME.test(name)) return;

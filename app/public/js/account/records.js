@@ -20,7 +20,7 @@
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
 import * as P from "../program/plan.js";
-import { readStamps, stamp, claimStamps } from "./stamps.js";
+import { readStamps, stamp, claimStamps, stampsUser } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
@@ -347,7 +347,12 @@ const storedTime = (answer, sent) => {
    stillHere(): throws if this phone signed out meanwhile. Resolves to { up, down, skipped, sentPrograms }. */
 export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
   const out = { up: 0, down: 0, skipped: 0, sentPrograms: [] };
-  /* Times this phone kept for another account mean nothing for this one (stamps.js). */
+  /* Times this phone kept for another account mean nothing for this one (stamps.js). A record that never asks "move it
+     in?" (count: false) mustn't move into this account by itself either when the phone was last used with another
+     account: it only comes down (the separate review, 2026-12-13: on a shared phone, one skater's first-day record went
+     into the next skater's account). */
+  const before = stampsUser(storage);
+  const otherAccount = Boolean(before) && before !== user;
   claimStamps(user, storage);
   const check = (r) => {
     if (r.error) throw new Error(r.error.message);
@@ -451,6 +456,13 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   const sameStamp = (name, local) => ms(readStamps(storage, user)[name]) === local;
   for (const { d, name, row, value } of small) {
     const local = ms(stamps[name]);
+    /* Not this account's: the account's copy replaces it here, or none at all, so it can't go up at a later sync. */
+    if (d.count === false && otherAccount) {
+      stillHere();
+      d.write(d.fromRow(row));
+      if (row) stamp(name, new Date(ms(row.updated_at)).toISOString(), storage);
+      continue;
+    }
     let act = docAction(local, row ? ms(row.updated_at) : null, d.has(value));
     let send = value;
     if (act === "merge") {

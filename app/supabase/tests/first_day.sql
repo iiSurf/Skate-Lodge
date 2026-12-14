@@ -17,7 +17,7 @@ insert into auth.users (id, email) values
 update public.kill_switches set enabled = false where name = 'signups';
 insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000c45a1', 'new_nell', '13-17', now() - interval '1 day'),
-  ('00000000-0000-0000-0000-0000000c45b1', 'nosy_ned', '18+', now() - interval '1 day'),
+  ('00000000-0000-0000-0000-0000000c45b1', 'nosy_nico', '18+', now() - interval '1 day'),
   ('00000000-0000-0000-0000-0000000c45c1', 'paused_pam', '18+', now() - interval '1 day');
 update public.profiles set closed_at = now() where id = '00000000-0000-0000-0000-0000000c45c1';
 

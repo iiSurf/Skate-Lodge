@@ -660,3 +660,25 @@ test("the first-day record moves in at the first sync, comes back on a new phone
   await assert.rejects(sync(old, c));
   assert.ok(PHONE_KEYS.includes(F.FIRST_DAY_KEY), "Sign out and clear this phone removes it");
 });
+
+/* The separate review (2026-12-13): on a shared phone, one skater's first-day record must not move into the next
+   skater's account, now or at a later sync. */
+test("a first-day record left by another account is never sent to the next one", async () => {
+  const F = await import("../public/js/firstday/model.js");
+  const sb = account({}, "u2");
+  const s = new Store();
+  /* u1 synced here, did the setup, and signed out without clearing. */
+  claimStamps("u1", s);
+  F.writeFirstDay({ seen: true, notNow: true, level: "lts-basic/basic-6" }, { storage: s, sync: false });
+  await R.syncRecords(sb, { user: "u2", storage: s, today: TODAY, firstTime: true });
+  assert.equal((sb.tables.first_day || []).length, 0, "nothing sent");
+  assert.deepEqual(F.readFirstDay(s), F.emptyFirstDay(), "and u1's copy is gone from u2's phone");
+  await R.syncRecords(sb, { user: "u2", storage: s, today: TODAY });
+  assert.equal((sb.tables.first_day || []).length, 0, "nor at the next sync");
+  /* u2's own record from another phone comes down instead. */
+  const sb2 = account({ first_day: [{ user_id: "u3", seen: true, not_now: false, level: "lts-adult/adult-1", updated_at: "2026-12-13T09:00:00.000Z" }] }, "u3");
+  F.writeFirstDay({ seen: true, notNow: true }, { storage: s, sync: false });
+  await R.syncRecords(sb2, { user: "u3", storage: s, today: TODAY, firstTime: true });
+  assert.deepEqual(F.readFirstDay(s), { seen: true, notNow: false, level: "lts-adult/adult-1" });
+  assert.equal(sb2.tables.first_day[0].not_now, false, "the account's own stays as it was");
+});

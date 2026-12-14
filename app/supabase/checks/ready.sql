@@ -299,7 +299,9 @@ select what, coalesce(ok, false) as ok from (values
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.first_day'::regclass and conname = 'first_day_level')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.first_day'::regclass and contype = 'f' and confdeltype = 'c')
       and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.first_day'::regclass and polname = 'ready: first day' and not polpermissive)
-      and has_table_privilege('authenticated', 'public.first_day', 'select, insert, update, delete')
-      and not has_table_privilege('anon', 'public.first_day', 'select')$q$) = 1)
+      and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.first_day'::regclass and polname = 'own first day' and polpermissive)
+      and has_table_privilege('authenticated', 'public.first_day', 'select') and has_table_privilege('authenticated', 'public.first_day', 'insert')
+      and has_table_privilege('authenticated', 'public.first_day', 'update') and has_table_privilege('authenticated', 'public.first_day', 'delete')
+      and not has_table_privilege('anon', 'public.first_day', 'select, insert, update, delete')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

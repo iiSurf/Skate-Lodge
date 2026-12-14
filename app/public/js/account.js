@@ -531,7 +531,17 @@ const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coac
 
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
-  for (const t of DOWNLOAD_TABLES) all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+  for (const t of DOWNLOAD_TABLES) {
+    /* The first-day record (0045, one row): left out, not failed, on a database that doesn't have it yet. */
+    if (t === "first_day") {
+      const r = await sb.from(t).select("*").range(0, 9);
+      if (r.error && (r.error.code === "PGRST205" || r.error.code === "42P01")) continue;
+      if (r.error) throw new Error(r.error.message);
+      all[t] = r.data;
+      continue;
+    }
+    all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+  }
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   for (const [key, name] of DOWNLOAD_CALLS) {
     const { data, error } = await sb.rpc(name, name === "my_ice" ? { p_from: today, p_to: today } : {});
