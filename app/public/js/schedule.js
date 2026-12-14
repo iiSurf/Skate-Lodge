@@ -27,6 +27,18 @@ export function todayIn(zone, now = new Date()) {
   }
 }
 
+/* Minutes since midnight in a time zone (the rinks' own), not the phone's: a phone in New York at 5 pm must not call a 3 pm
+   Pacific session finished (sweep, 2026-12-13). */
+export function minutesIn(zone, now = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+    const get = (t) => Number(parts.find((p) => p.type === t)?.value);
+    const h = get("hour") % 24, m = get("minute");
+    if (Number.isInteger(h) && Number.isInteger(m)) return h * 60 + m;
+  } catch {}
+  return now.getHours() * 60 + now.getMinutes();
+}
+
 /* Reads one calendar for one source and returns the dated sessions from today for DAYS_AHEAD days.
    source: { id, rinkId, kind ("mixed" or one of the kinds), zone }. Returns { rows, counts }. */
 export function readCalendar(text, source, { today, maxEvents = 5000, deadline = 0 } = {}) {

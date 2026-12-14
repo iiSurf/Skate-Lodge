@@ -6,9 +6,9 @@
    confirms it. Signed in, picks of those sessions are kept with the account so their changes reach the bell; with no
    account every pick stays on this phone. Every change is a choice from a list, and never shows a name. */
 
-import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
+import { html, raw, addDays, fmtDate } from "./util.js";
 import { KINDS, kindName, fmtRange, fmtTime, toMin, buildIcs } from "./ice.js";
-import { joinBlocks, todayIn } from "./schedule.js";
+import { joinBlocks, todayIn, minutesIn } from "./schedule.js";
 import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
 import { getClient } from "./account/client.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
@@ -330,9 +330,9 @@ function render() {
     return;
   }
   const d = state.data;
-  const today = d.today || todayISO();
+  const today = d.today || todayIn(ZONE);
   const now = new Date();
-  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const nowMin = minutesIn(ZONE, now);
   const rinkOf = new Map(d.rinks.map((r) => [r.id, r]));
   const sourceOf = new Map((d.sources || []).map((s) => [s.id, s]));
   const checks = d.checks || {};
@@ -450,7 +450,7 @@ function downloadIcs(key) {
 /* My ice: a strip of seven days from today, and the chosen ice on the day tapped. */
 function renderMine(d, today, now) {
   const main = document.getElementById("main");
-  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const nowMin = minutesIn(ZONE, now);
   const rinkOf = new Map(d.rinks.map((r) => [r.id, r]));
   const sourceOf = new Map((d.sources || []).map((s) => [s.id, s]));
   const checks = d.checks || {};
@@ -571,7 +571,7 @@ function sheetEl() {
 
 function openSheet(form) {
   state.form = { error: "", busy: false, more: false, note: null, ...form };
-  const today = state.data.today || todayISO();
+  const today = state.data.today || todayIn(ZONE);
   if (state.form.date && state.form.date > addDays(today, 6)) state.form.more = true;
   renderSheet();
   const d = sheetEl();
@@ -585,7 +585,7 @@ function renderSheet() {
   const { rinkOf, addRinks } = state.lastShown;
   const s = f.session;
   const rink = rinkOf.get(f.rink) || { name: "this rink" };
-  const today = state.data.today || todayISO();
+  const today = state.data.today || todayIn(ZONE);
   const days = dayChoices(today).slice(0, f.more ? 36 : 7);
   const opts = (v) => [...new Set([...(TIMES.includes(v) ? [] : v ? [v] : []), ...TIMES])].sort().map((t) => html`<option value="${t}" ${t === v ? "selected" : ""}>${fmtTime(t)}</option>`);
   sheetEl().innerHTML = String(html`<form method="dialog" class="sg">
@@ -618,7 +618,7 @@ function renderSheet() {
 
 async function sendSheet() {
   const f = state.form;
-  const today = state.data.today || todayISO();
+  const today = state.data.today || todayIn(ZONE);
   const problem = problemWith(f, today);
   if (problem) return ((f.error = problem), renderSheet());
   f.busy = true;
