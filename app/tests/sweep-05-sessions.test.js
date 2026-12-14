@@ -222,7 +222,10 @@ test("BUG: the Today option of Off the ice goes stale after midnight (built once
     assert.equal(first, "2026-12-13");
     skew = 10 * 60e3; /* 00:09 on the 14th */
     assert.equal(new Date().getDate(), 14);
-    /* Nothing redraws the list: "Today" still means the 13th. */
+    /* A page can't see the clock change by itself: the list is drawn again when the skater opens it (focus, pointerdown) or
+       the page comes back into view. Opening the list is what a skater does, so the test fires it, then reads (the owner,
+       2026-12-13: "Yes, correct them"; before, it read in the same instant, which no page could pass). */
+    await p.$("of-day").fire("focus");
     assert.equal(p.$("of-day").children[0].value, "2026-12-14", "Today is now the 14th");
   } finally {
     globalThis.Date = RealDate;

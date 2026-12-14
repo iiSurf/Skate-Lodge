@@ -278,6 +278,22 @@ function served(path) {
   return !rel.includes(".") && existsSync(join(PUB, `${rel}.html`)) ? `${rel}.html` : null;
 }
 
+/* The "‹" and "›" marks sit in aria-hidden spans so screen readers skip them (commit c1a7a1a, 2026-12-13). The three link
+   tests below check each link's target, the words it speaks, and that the mark is still drawn, hidden from readers (the
+   owner, 2026-12-13: "Yes, correct them"). */
+const HIDDEN_MARK = (m) => `<span aria-hidden="true">${m}</span>`;
+/* An <a> with this class and href in the html: what it speaks (hidden spans and tags out) and whether it draws a mark. */
+function anchor(html, cls, href) {
+  const m = new RegExp(`<a class="${cls}" href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">([\\s\\S]*?)<\\/a>`).exec(html);
+  assert.ok(m, `no <a class="${cls}" href="${href}">`);
+  return { spoken: m[1].replace(/<span aria-hidden="true">[^<]*<\/span>/g, "").replace(/<[^>]+>/g, "").trim(), inner: m[1] };
+}
+function backLink(html, cls, href, words) {
+  const a = anchor(html, cls, href);
+  assert.equal(a.spoken, words, `${href} says "${words}"`);
+  assert.ok(a.inner.includes(HIDDEN_MARK("‹")), `${href} draws a ‹ hidden from screen readers`);
+}
+
 test("Home's buttons: Log today, Jump Lab, your lodge, Warm up, New ice session / End session and the blade card open what they say", () => {
   const h = HTML["home.html"];
   assert.match(h, /class="hm-door hm-door--log" href="\/practice#log"[\s\S]*?<b>Log today<\/b>/);
@@ -293,24 +309,28 @@ test("Home's buttons: Log today, Jump Lab, your lodge, Warm up, New ice session 
   /* "Log today" lands on the log: practice.js reads #log. */
   assert.match(SRC["js/practice.js"], /location\.hash !== "#log"/);
   /* The sheet's two exits write what Practice and the journal read. */
-  assert.match(SRC["js/home/after.js"], /link\("More detail \(falls, notes\) on Practice ›", "af-more", "\/practice#log"\)/);
+  const after = SRC["js/home/after.js"];
+  assert.match(after, /link\("More detail \(falls, notes\) on Practice ", "af-more", "\/practice#log"\)/);
+  assert.match(after, /textContent = "›";\s*\w+\.setAttribute\("aria-hidden", "true"\);/, "the › is drawn, hidden from screen readers");
   assert.match(SRC["js/skates.js"], /location\.hash === "#sharpened"/);
   assert.match(SRC["js/skates.js"], /location\.hash === "#setup"/);
 });
 
 test("the sharpening alert's and the blade card's 'Find a skate shop' go to the shops page, which has a way back", () => {
-  assert.match(HTML["shops.html"], /<a class="sk-back" href="\/skates">‹ My skates<\/a>/);
-  assert.match(HTML["skates.html"], /<a class="sk-back" href="\/home">‹ Home<\/a>/);
-  assert.match(HTML["warmup.html"], /<a class="wu-back" href="\/practice">‹ Practice<\/a>/);
+  backLink(HTML["shops.html"], "sk-back", "/skates", "My skates");
+  backLink(HTML["skates.html"], "sk-back", "/home", "Home");
+  backLink(HTML["warmup.html"], "wu-back", "/practice", "Practice");
   assert.match(SRC["js/skates.js"], /link\("Find a skate shop", "btn btn--warn sk-wide", "\/shops"\)/);
 });
 
 test("the back links on the journal go where the page was opened from", () => {
   const src = SRC["js/journal.js"];
-  assert.match(src, /state\.from === "music"\) return \{ href: `\/music#p=\$\{enc\(p\.id\)\}`, words: "‹ Music room"/);
+  assert.match(src, /state\.from === "music"\) return \{ href: `\/music#p=\$\{enc\(p\.id\)\}`, words: "Music room"/);
   assert.match(src, /state\.from === "programs"\) return \{ href: `\/programs#p=\$\{enc\(p\.id\)\}&v=journal`/);
-  assert.match(src, /return \{ href: "\/journal", words: "‹ Journal" \}/);
-  assert.match(SRC["js/music.js"], /href="\/programs#p=\$\{encodeURIComponent\(p\.id\)\}">Plan this program ›/);
+  assert.match(src, /return \{ href: "\/journal", words: "Journal" \}/);
+  /* The back link draws the ‹ before those words, hidden from screen readers. */
+  assert.match(src, /href="\$\{back\.href\}"><span aria-hidden="true">‹<\/span> \$\{back\.words\}<\/a>/);
+  assert.match(SRC["js/music.js"], /href="\/programs#p=\$\{encodeURIComponent\(p\.id\)\}">Plan this program <span aria-hidden="true">›<\/span>/);
   assert.match(SRC["js/programs.js"], /href="\/music#p=\$\{encodeURIComponent\(p\.id\)\}">Open the music room/);
 });
 
