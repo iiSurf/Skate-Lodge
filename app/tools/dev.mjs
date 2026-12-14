@@ -11,7 +11,7 @@
 import { createServer } from "node:http";
 import { readFileSync, readdirSync, existsSync, statSync, createReadStream } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { join, normalize, extname, dirname } from "node:path";
+import { join, normalize, extname, dirname, sep } from "node:path";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const pub = join(root, "public");
@@ -83,7 +83,8 @@ createServer(async (req, res) => {
     }
   }
   let file = normalize(join(pub, path));
-  if (!file.startsWith(pub)) return notFound(res);
+  /* The folder itself or inside it: a bare prefix check let "/..%2fpublic-other/x" through to a sibling folder (sweep, 2026-12-13). */
+  if (file !== pub && !file.startsWith(pub + sep)) return notFound(res);
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
   else if (!extname(file) && existsSync(file + ".html")) file += ".html";
   if (!existsSync(file) || !statSync(file).isFile()) return notFound(res);
