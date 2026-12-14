@@ -400,14 +400,17 @@ self.addEventListener("pushsubscriptionchange", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  /* The week, or My skates for full blades: only one of these two, whatever the alert says. */
-  const to = e.notification.tag === "sharpen" ? "/skates" : "/";
+  /* The week, My skates for full blades, or the Reports page for the owner's spike alerts (the owner, 2026-12-13: "The
+     Reports page"): only one of these three, whatever the alert says. The page itself still shows nothing to anyone but
+     the owner. */
+  const tag = String(e.notification.tag || "");
+  const to = tag === "sharpen" ? "/skates" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find((c) => new URL(c.url).origin === self.location.origin);
     if (open) {
       try {
         await open.focus();
-        /* navigate() works only on a window this worker controls; otherwise open the week in a new one. */
+        /* navigate() works only on a window this worker controls; otherwise open the page in a new one. */
         if ("navigate" in open && (await open.navigate(to))) return;
       } catch {
         /* fall through */

@@ -5,7 +5,8 @@
      marked "today" are the Pacific day so far, because the database keeps only a daily count of them.
    - Who is told: the accounts listed in public.staff as the owner (0003), through their phones' lock-screen alerts
      (public.owner_phones). Nobody else.
-   - What the alert says: its kind and the number. The phone shows its own fixed words for the kind (public/sw.js).
+   - What the alert says: its kind and the number. The phone shows its own fixed words for the kind (public/sw.js), and a
+     tap opens the Reports page, /review (the owner, 2026-12-13); the message carries no address of its own.
    - How often: at most once per kind per COOLDOWN_MS, claimed in the database (job_runs, "spike:<kind>"), so two runs at
      once can't both send.
    - Switches: spike_alerts (0043, on) and push (0020). Either off: nothing is counted or sent. */

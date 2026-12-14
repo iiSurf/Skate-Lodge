@@ -44,7 +44,9 @@ test("BUG: gone phones are forgotten one after another, each call allowed 5 s", 
   assert.ok(peak > 1, "forget_dead_phone calls run one at a time: 100 gone phones can take 100 x 5 s");
 });
 
-test("tapping an alert opens only our own '/' or '/skates', whatever the notification says (passes)", async () => {
+/* Spike alerts open the Reports page (the owner, 2026-12-13: "The Reports page"; ROADMAP Decided), so '/review' joins the
+   pages a tap may open. Still never a page the notification names. */
+test("tapping an alert opens only our own '/', '/skates' or '/review', whatever the notification says (passes)", async () => {
   const handlers = {};
   const self = { location: new URL("https://skate-lodge.vercel.app/sw.js"), addEventListener: (t, f) => (handlers[t] = f), clients: { matchAll: async () => [{ url: "https://evil.example/x", focus: async () => {}, navigate: async () => { throw new Error("navigated a foreign window"); } }], openWindow: async (u) => void (self.opened = u), claim: async () => {} }, registration: {} };
   vm.runInNewContext(readFileSync(new URL("../public/sw.js", import.meta.url), "utf8"), { self, caches: {}, fetch: async () => {}, URL, Set, Map, Promise, Error, Boolean, JSON, Array });
@@ -52,6 +54,7 @@ test("tapping an alert opens only our own '/' or '/skates', whatever the notific
     let p; self.opened = null;
     handlers.notificationclick({ notification: { tag, close() {}, data: { url: "https://evil.example/" } }, waitUntil: (x) => (p = x) });
     await p;
-    assert.ok(self.opened === "/" || self.opened === "/skates", tag);
+    assert.ok(["/", "/skates", "/review"].includes(self.opened), tag);
+    if (tag === "spike-signups") assert.equal(self.opened, "/review", tag);
   }
 });
