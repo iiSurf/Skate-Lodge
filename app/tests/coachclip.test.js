@@ -332,14 +332,15 @@ test("the page reaches Storage only at our project's address, and the coach's pl
   const csp = vercel.headers[0].headers.find((h) => h.key === "Content-Security-Policy").value;
   const media = /media-src ([^;]+)/.exec(csp)[1];
   for (const src of media.split(/\s+/)) assert.ok(["'self'", "blob:"].includes(src) || /^https:\/\/[a-z]+\.supabase\.co$/.test(src), src);
-  const page = read("public/js/coachclip/coach.js");
-  assert.match(page, /controlsList = "nodownload noplaybackrate noremoteplayback"|setAttribute\("controlslist", "nodownload/);
-  assert.match(page, /disablePictureInPicture = true/);
-  assert.doesNotMatch(page, /innerHTML/);
+  const player = read("public/js/coachclip/view.js");
+  assert.match(player, /controlsList = "nodownload noplaybackrate noremoteplayback"/);
+  assert.match(player, /disablePictureInPicture = true/);
+  assert.match(player, /el\("video", "offstage"\)/, "the video itself is never shown: only the canvas");
+  for (const f of ["view.js", "send.js", "coach.js", "api.js"]) assert.doesNotMatch(read(`public/js/coachclip/${f}`), /innerHTML|insertAdjacentHTML|outerHTML/, f);
 });
 
 test("the sheet says what the coach sees and never sees, and warns about others in the background", () => {
-  const html = read("public/jumplab.html");
+  const html = read("public/js/coachclip/send.js");
   assert.match(html, /Look before you send/);
   assert.match(html, /a screen can always be filmed/);
   assert.match(html, /Never your rink, the time, or your other jumps/);

@@ -1,0 +1,395 @@
+/* Jump Lab's side of "send a jump to your coach" (the owner, 2026-11-20 and 2026-12-01; drawing design/coach-clip.html,
+   approved 2026-12-13 with "Typed replies too"). SECURITY.md section 7.
+
+   - Send to your coach: a sheet that says exactly what the coach will see and never see, and warns about other people in
+     the background, before the one tap that sends. Nothing is sent by itself.
+   - Before the video leaves the phone, its location and filming time are taken out of the file (jump/strip.js).
+   - Your jumps says which were sent, to whom, and when each is deleted, with Delete from coach.
+   - The coach's note: their drawing on the frame they paused on, up to 3 cues, Got it, Add to tonight's plan, and a typed
+     reply to that coach about that clip (280 characters). ⋯ holds Report and Delete.
+   Text from anyone goes on the page as text only. */
+
+import { clipCall, upload, say, ringSweep } from "./api.js";
+import { makeStage, controls, paintStrokes } from "./view.js";
+import { stripClip, WHY } from "../jump/strip.js";
+import { drawSkeleton } from "../jump/draw.js";
+import { cleanLog } from "../practice/log.js";
+import { skillForJump } from "../celebrate/stamps.js";
+import { syncSoon } from "../account/auto.js";
+
+const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
+const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
+const OUTCOMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };
+const REPLY_MAX = 280;
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const button = (text, cls, run) => {
+  const b = el("button", cls, text);
+  b.type = "button";
+  b.addEventListener("click", run);
+  return b;
+};
+const longDay = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+const shortDay = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+const whenSent = (iso) => (sameDay(iso, Date.now()) ? "today" : new Date(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
+export const jumpName = (c) => JUMPS[c.jump] || "Jump";
+const av = (name) => {
+  const a = el("span", "sf-av", String(name || "?").slice(0, 1).toUpperCase());
+  a.style.setProperty("--c", "#e6a477");
+  return a;
+};
+
+/* ---------- what this skater sent, by jump ---------- */
+
+let sent = { clips: [], notes: [] }, coaches = null;
+const byRef = () => new Map(sent.clips.filter((c) => c.jump_ref).map((c) => [c.jump_ref, c]));
+
+/* Fetches the list and the linked coaches. Resolves to true when this skater can send at all. */
+export async function loadSent() {
+  const [list, co] = await Promise.all([clipCall("list"), coaches ? Promise.resolve({ ok: true, coaches }) : clipCall("coaches")]);
+  if (list?.ok) sent = { clips: list.clips || [], notes: list.notes || [] };
+  if (co?.ok) coaches = co.coaches || [];
+  return Boolean(coaches?.length);
+}
+export const canSend = () => Boolean(coaches?.length);
+
+/* What a row in Your jumps gets: a line saying where it went, and buttons. j: the saved jump; getFile() resolves to its
+   clip if the phone kept one. */
+export function historyBits(j, getFile) {
+  const c = byRef().get(j.syncId);
+  const bits = [];
+  if (c) {
+    const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deleted ${shortDay(c.deletes_at)}`);
+    bits.push(pill, button(c.note ? "See the note" : "Sent to your coach", "btn btn--plain btn--small", () => openClip(c.id)));
+  } else if (canSend() && j.points?.frames?.some(Boolean)) {
+    bits.push(button("Send to your coach", "btn btn--plain btn--small", () => openSendSheet(j, getFile)));
+  }
+  return bits;
+}
+
+/* Notes whose clip is gone stay with the skater. */
+export function keptNotes(box) {
+  if (!box) return;
+  box.replaceChildren(...sent.notes.map((n) => {
+    const card = el("article", "card stack cc-kept");
+    card.append(el("p", "cc-lab", `${jumpName(n)} · a note from ${n.coach}`));
+    card.append(frameFromPose(n.pose, n.drawing));
+    if (n.cues?.length) card.append(cueList(n.cues));
+    card.append(el("p", "note", "The clip was deleted; the note stays with you."));
+    return card;
+  }));
+  box.hidden = !sent.notes.length;
+}
+
+/* ---------- the sheet: Send to your coach ---------- */
+
+export async function openSendSheet(record, getFile) {
+  const dialog = el("dialog", "bell-sheet cc-sheet");
+  dialog.setAttribute("aria-labelledby", "cc-send-h");
+  const inn = el("div", "bell-in");
+  dialog.append(inn);
+  document.body.append(dialog);
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+  const h = el("h2", "cc-h", "Send to your coach");
+  h.id = "cc-send-h";
+  inn.append(el("div", "bell-grab"), h, el("p", "note", "Getting your clip ready on this phone…"));
+  dialog.showModal();
+
+  if (!coaches) await loadSent();
+  const file = await getFile?.().catch(() => null);
+  const stripped = file ? await stripClip(file) : { ok: false, why: "none" };
+  let coach = coaches?.[0]?.username || null, kind = stripped.ok ? "video" : "skeleton";
+
+  const draw = () => {
+    const kids = [el("div", "bell-grab"), h];
+    if (!coaches?.length) {
+      kids.push(el("p", null, "You aren't linked with a coach yet. A coach's invite from your club links you."));
+      kids.push(button("Close", "btn btn--plain", () => dialog.close()));
+      return inn.replaceChildren(...kids);
+    }
+    const list = el("div", "cc-coaches");
+    list.setAttribute("role", "radiogroup");
+    list.setAttribute("aria-label", "Coach");
+    for (const c of coaches) {
+      const b = button("", `cc-who${c.username === coach ? " is-on" : ""}`, () => ((coach = c.username), draw()));
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(c.username === coach));
+      const words = el("span", "cc-who-words");
+      words.append(el("b", null, c.username), el("span", null, `Your coach${c.club ? ` at ${c.club}` : ""}`));
+      b.append(av(c.username), words, el("i", null, c.username === coach ? "✓" : ""));
+      list.append(b);
+    }
+    const seg = el("div", "seg cc-seg");
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", "What to send");
+    for (const [k, t] of [["video", "Video and skeleton"], ["skeleton", "Skeleton only"]]) {
+      const b = button(t, null, () => ((kind = k), draw()));
+      b.setAttribute("aria-pressed", String(kind === k));
+      if (k === "video" && !stripped.ok) b.disabled = true;
+      seg.append(b);
+    }
+    const sees = el("ul", "cc-sees");
+    const secs = stripped.ok ? Math.max(1, Math.round(stripped.seconds)) : null;
+    sees.append(
+      el("li", null, kind === "video" ? `This clip, ${secs} ${secs === 1 ? "second" : "seconds"}, with your skeleton` : "Your skeleton from this jump, moving. No video leaves your phone"),
+      el("li", null, `${jumpName(record)}${record.jump === "waltz" ? "" : `, ${LEVELS[record.level]}`}, ${OUTCOMES[record.outcome] || "not said"}, and what Jump Lab measured`),
+      el("li", "no", "Never your rink, the time, or your other jumps"),
+    );
+    const warn = el("div", "cc-warn");
+    const look = el("p");
+    look.append(el("b", null, "Look before you send: "), "is anyone else in the background? Only send clips of you.");
+    warn.append(look, el("p", null, `Only ${coach} can watch it, for 30 days. Delete it sooner, or unlink, and it's gone. Skate Lodge doesn't let anyone download it, but a screen can always be filmed.`));
+    if (!stripped.ok && file) warn.append(el("p", null, `The video can't go: ${WHY[stripped.why] || "it couldn't be read."} The skeleton can.`));
+    if (!file) warn.append(el("p", null, "This phone didn't keep the clip, so only the skeleton can go."));
+    const msg = el("p", "note");
+    msg.setAttribute("aria-live", "polite");
+    const go = button(`Send to ${coach}`, "btn", async () => {
+      if (go.disabled) return;
+      go.disabled = not.disabled = true;
+      const fail = (why) => {
+        msg.textContent = say(why);
+        go.disabled = not.disabled = false;
+      };
+      const m = record.measured || {};
+      const found = record.points?.frames?.length ? Math.round((100 * record.points.frames.filter(Boolean).length) / record.points.frames.length) : null;
+      msg.textContent = "Sending…";
+      const r = await clipCall("start", {
+        coach, kind, bytes: stripped.bytes, seconds: stripped.seconds, fps: stripped.fps ?? m.fps,
+        facts: { jump: record.jump, level: record.level, outcome: record.outcome, turnsLow: m.turnsLow, turnsHigh: m.turnsHigh, clear: m.clear, rough: m.rough, bodyPct: found, jumpRef: record.syncId },
+        points: record.points,
+      });
+      if (!r?.ok) return fail(r?.why);
+      if (kind === "video") {
+        const ok = await upload(r.upload, stripped.blob, (f) => (msg.textContent = `Sending… ${Math.round(f * 100)}%`));
+        if (!ok) {
+          clipCall("delete", { id: r.id });
+          return fail("missing");
+        }
+        msg.textContent = "Checking it arrived safely…";
+        const done = await clipCall("done", { id: r.id });
+        if (!done?.ok) return fail(done?.why);
+      }
+      msg.textContent = `Sent to ${coach}.`;
+      await loadSent();
+      onChange?.();
+      setTimeout(() => dialog.open && dialog.close(), 900);
+    });
+    const not = button("Not now", "btn btn--plain", () => dialog.close());
+    const acts = el("div", "cc-acts");
+    acts.append(not, go);
+    kids.push(list, seg, el("p", "cc-lab", `${coach} will see`), sees, warn, msg, acts);
+    inn.replaceChildren(...kids);
+  };
+  draw();
+}
+
+/* ---------- one sent clip: its status, the note, and the answer ---------- */
+
+let onChange = null;
+export const whenChanged = (f) => (onChange = f);
+
+function cueList(cues) {
+  const ol = el("ol", "cc-cues");
+  for (const c of cues) ol.append(el("li", null, c));
+  return ol;
+}
+
+/* The frame the coach drew on, from its skeleton only (once the clip is gone). */
+function frameFromPose(pose, drawing) {
+  const box = el("div", "cc-stage");
+  const c = el("canvas");
+  box.append(c);
+  requestAnimationFrame(() => {
+    const w = box.clientWidth || 300, h = Math.round(w * 0.6), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.style.width = w + "px";
+    c.style.height = h + "px";
+    c.width = w * dpr;
+    c.height = h * dpr;
+    const g = c.getContext("2d");
+    g.fillStyle = "#dfe8f1";
+    g.fillRect(0, 0, c.width, c.height);
+    if (Array.isArray(pose)) drawSkeleton(g, pose, ([x, y]) => [x * c.width, y * c.height], { width: 3 });
+    paintStrokes(g, drawing, c.width, c.height);
+  });
+  return box;
+}
+
+export async function openClip(id) {
+  const dialog = el("dialog", "bell-sheet cc-sheet cc-sheet--tall");
+  dialog.setAttribute("aria-labelledby", "cc-clip-h");
+  const inn = el("div", "bell-in");
+  dialog.append(inn);
+  document.body.append(dialog);
+  let stage = null;
+  dialog.addEventListener("close", () => (stage?.close(), dialog.remove()));
+  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+  inn.append(el("div", "bell-grab"), el("p", "note", "Opening…"));
+  dialog.showModal();
+
+  const r = await clipCall("detail", { id });
+  if (!r?.ok) {
+    inn.replaceChildren(el("div", "bell-grab"), el("p", null, "This clip has been deleted."), button("Close", "btn btn--plain", () => dialog.close()));
+    return;
+  }
+  const c = r.clip;
+  const h = el("h2", "cc-h", `${jumpName(c)}, ${whenSent(c.sent_at)}`);
+  h.id = "cc-clip-h";
+  const kids = [el("div", "bell-grab"), h];
+  const msg = el("p", "note");
+  msg.setAttribute("aria-live", "polite");
+
+  if (c.note) {
+    /* Screen 5: the coach's drawing over the frame they paused on, the cues, and choices for an answer. */
+    stage = await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }))?.url : null, label: () => `${c.coach} drew on ${((c.note.frame + 0.5) / (c.points?.fps || 60)).toFixed(2)} s` }).catch(() => null);
+    if (stage) {
+      stage.setStrokes(c.note.drawing || []);
+      kids.push(stage.el);
+    } else kids.push(frameFromPose(c.note.pose, c.note.drawing));
+    const from = el("div", "cc-from");
+    const words = el("span", "cc-who-words");
+    words.append(el("b", null, c.coach), el("span", null, `Your coach · ${whenSent(c.note.at)}`));
+    const dots = button("⋯", "btn btn--plain btn--small cc-dots", () => noteMenu(c, dots, msg, dialog));
+    dots.setAttribute("aria-label", "More: report or delete");
+    from.append(av(c.coach), words, dots);
+    kids.push(from);
+    if (c.note.cues?.length) kids.push(cueList(c.note.cues));
+    const got = button("Got it", "btn btn--plain", async () => {
+      const a = await clipCall("answer", { note: c.note.id, answer: "got-it" });
+      msg.textContent = a?.ok ? `${c.coach} sees that you've got it.` : say(a?.why);
+    });
+    const plan = button("Add to tonight's plan", "btn", async () => {
+      const added = addToPlan(c, c.note.cues || []);
+      const a = await clipCall("answer", { note: c.note.id, answer: "plan" });
+      msg.textContent = added ? "Added to tonight's plan on Practice, with the cues." : "This jump isn't in the skill lists, so add it to your plan yourself. The cues are under From your coach on Practice.";
+      if (!a?.ok) msg.textContent += " " + say(a?.why);
+    });
+    const acts = el("div", "cc-acts");
+    acts.append(got, plan);
+    kids.push(acts, msg, replyBox(c, msg), el("p", "note", `This is your coach's note, not Skate Lodge's. The clip is deleted on ${shortDay(c.deletes_at)}; the note stays with you.`));
+  } else {
+    /* Screen 2: who has it, until when, Watch it, Delete from coach. */
+    const card = el("div", "stack");
+    const p = el("p");
+    p.append(`${c.coach} can watch this until `, el("b", null, longDay(c.deletes_at)), ". They haven't sent a note yet.");
+    card.append(p);
+    const holder = el("div", "stack");
+    const watch = button("Watch it", "btn cc-line", async () => {
+      watch.disabled = true;
+      stage = await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }))?.url : null }).catch((e) => {
+        msg.textContent = e.message;
+        return null;
+      });
+      if (!stage) return (watch.disabled = false);
+      holder.replaceChildren(stage.el, controls(stage));
+      stage.fit();
+    });
+    const del = button(`Delete from ${c.coach}`, "btn btn--plain cc-del", () => removeClip(c, msg, dialog));
+    const acts = el("div", "cc-acts");
+    acts.append(watch, del);
+    card.append(acts, holder, el("p", "note", `Unlinking ${c.coach} deletes every clip you've sent them.`));
+    kids.push(card, msg, replyBox(c, msg));
+  }
+  inn.replaceChildren(...kids);
+  stage?.fit();
+  if (stage && c.note) await stage.seek(c.note.frame);
+}
+
+/* A typed reply: only to this coach, only about this clip, 280 characters, checked by the database for blocked words. */
+function replyBox(c, msg) {
+  const box = el("div", "stack cc-reply");
+  const list = el("div", "stack");
+  for (const r of c.replies || []) list.append(el("p", "cc-said", r.body));
+  const label = el("label", "field");
+  const t = el("textarea", "cc-text");
+  t.maxLength = REPLY_MAX;
+  t.rows = 2;
+  t.autocomplete = "off";
+  label.append(el("span", null, `Reply to ${c.coach}`), t);
+  const count = el("span", "note", `0 / ${REPLY_MAX}`);
+  t.addEventListener("input", () => (count.textContent = `${t.value.length} / ${REPLY_MAX}`));
+  const go = button(`Send to ${c.coach}`, "btn btn--small", async () => {
+    const body = t.value.trim();
+    if (!body || go.disabled) return;
+    go.disabled = true;
+    const r = await clipCall("reply", { id: c.id, body });
+    go.disabled = false;
+    if (!r?.ok) return (msg.textContent = say(r?.why));
+    list.append(el("p", "cc-said", body));
+    t.value = "";
+    count.textContent = `0 / ${REPLY_MAX}`;
+    msg.textContent = `Sent to ${c.coach}. Only ${c.coach} sees it, and it's deleted with the clip.`;
+  });
+  const row = el("div", "cluster");
+  row.append(count, go);
+  if (c.replies?.length >= 5) (t.disabled = go.disabled = true), (count.textContent = "5 replies on this clip, the most for one.");
+  box.append(list, label, row);
+  return box;
+}
+
+async function noteMenu(c, opener, msg, dialog) {
+  /* Loaded when used: Jump Lab doesn't need Block and Report until the skater opens ⋯ on a note. */
+  const { openPersonMenu } = await import("../safety/menu.js");
+  openPersonMenu(c.coach, opener, [
+    {
+      label: "Report this note", sub: "Skate Lodge looks at it. Your coach isn't told.", icon: "!",
+      run: async () => {
+        const r = await clipCall("report-note", { note: c.note.id });
+        return r?.ok ? "Thanks for telling us. Your coach isn't told." : null;
+      },
+    },
+    {
+      label: `Delete from ${c.coach}`, sub: "The clip and your replies go at once. The note stays with you.", icon: "✕",
+      run: async () => {
+        const r = await clipCall("delete", { id: c.id });
+        if (r?.ok) {
+          await loadSent();
+          onChange?.();
+          setTimeout(() => dialog.open && dialog.close(), 600);
+        }
+        return r?.ok ? "Deleted." : null;
+      },
+    },
+  ], { onDone: (what) => what === "block" && (ringSweep(), loadSent().then(() => onChange?.()), dialog.close()) });
+}
+
+async function removeClip(c, msg, dialog) {
+  if (!confirm(`Delete this clip from ${c.coach}? It goes at once, with your replies. This can't be undone.`)) return;
+  const r = await clipCall("delete", { id: c.id });
+  if (!r?.ok) return (msg.textContent = say(r?.why));
+  await loadSent();
+  onChange?.();
+  dialog.close();
+}
+
+/* Add to tonight's plan: the jump's skill, with the coach's cues as its lines (practice/log.js keeps them). */
+const PRACTICE = "skatelodge.practice.v1";
+export function addToPlan(c, cues) {
+  const skill = skillForJump(c.jump, c.level);
+  if (!skill) return false;
+  let raw = null;
+  try {
+    raw = JSON.parse(localStorage.getItem(PRACTICE) || "null");
+  } catch {}
+  const log = cleanLog(raw);
+  let it = log.plan.items.find((x) => x.skillId === skill);
+  if (!it) {
+    if (log.plan.items.length >= 30) return false;
+    it = { skillId: skill, target: null };
+    log.plan.items.push(it);
+  }
+  it.cues = cues.slice(0, 3);
+  it.coach = c.coach;
+  try {
+    localStorage.setItem(PRACTICE, JSON.stringify(log));
+  } catch {
+    return false;
+  }
+  syncSoon();
+  return true;
+}

@@ -318,7 +318,7 @@ test("the same words go above Your skills (Practice's list of sessions moved to 
   assert.ok(!src("practice.html").includes("Everything stays on this phone"), "not true for a signed-in skater");
   assert.ok(!src("practice.html").includes("on this phone only"));
   assert.ok(!src("jumplab.html").includes("your history stay in this browser and are never sent anywhere"), "the history goes to the account when signed in");
-  assert.match(src("jumplab.html"), /Your clips stay in this browser and are never sent anywhere\./, "the clip never does");
+  assert.match(src("jumplab.html"), /Your clips stay in this browser and are never sent anywhere, unless you choose to send one to your own coach\./, "the clip never does, unless the skater sends it to their coach (0044)");
   assert.match(src("jumplab.html"), /Once you're signed in and your history is moved into your account, it's kept there too/);
 });
 

@@ -14,10 +14,12 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
 import { bestOfEach, levelOf, sameJump } from "./jump/best.js";
+import { loadSent, historyBits, keptNotes, whenChanged, openSendSheet, canSend } from "./coachclip/send.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");
 const status = createStatus();
+let lastSaved = null;
 const state = { openId: 0, file: null, url: null, fps: 60, measuredFps: null, rough: false, from: 0, to: 0, data: null, result: null, at: 0, bones: true, speed: 0.25, playing: false, stop: null, tracking: null, saving: false, savedId: null };
 
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -501,6 +503,9 @@ $("save-form").addEventListener("submit", async (e) => {
   try {
     const id = await saveJump(record, $("save-clip").checked ? state.file : null);
     state.savedId = id;
+    /* Send to your coach: the jump just saved, with the clip still open on this page (coachclip/send.js). */
+    lastSaved = { record: { ...record, id }, file: state.file };
+    $("send-coach").hidden = !canSend();
     keepStorage();
     const sent = syncSoon({ onChanged: renderHistory });
     const kept = $("save-clip").checked;
@@ -523,6 +528,8 @@ $("save-form").addEventListener("submit", async (e) => {
 /* The jump just tracked may be saved (again): after a new tracking, or once its saved copy is deleted. */
 function unsaved() {
   state.savedId = null;
+  lastSaved = null;
+  $("send-coach").hidden = true;
   $("save-go").disabled = false;
 }
 
@@ -697,6 +704,11 @@ async function renderHistory() {
       card.addEventListener("click", () => celebrateJump(j, { heading: "Your milestone", first }));
       acts.append(card);
     }
+    /* Sent to a coach, or Send to your coach (coachclip/send.js). */
+    const [pill, ...sendActs] = historyBits(j, () => (j.hasClip ? getClip(j.id) : Promise.resolve(lastSaved?.record.id === j.id ? lastSaved.file : null)));
+    if (pill?.tagName === "SPAN") item.append(pill);
+    else if (pill) sendActs.unshift(pill);
+    acts.append(...sendActs);
     const del = el("button", "btn btn--plain btn--small", "Delete");
     del.type = "button";
     del.addEventListener("click", () => removeJump(j));
@@ -737,5 +749,13 @@ window.addEventListener("resize", () => {
 
 renderHistory();
 fillPlaces($("save-rink"), $("save-rink-other"));
+/* What was sent to a coach, and their notes: the rows say so once the list is in. */
+whenChanged(() => (renderHistory(), keptNotes($("cc-kept"))));
+loadSent().then((can) => {
+  if (lastSaved) $("send-coach").hidden = !can;
+  renderHistory();
+  keptNotes($("cc-kept"));
+}).catch(() => {});
+$("send-coach").addEventListener("click", () => lastSaved && openSendSheet(lastSaved.record, async () => lastSaved.file));
 /* Signed in: bring down jumps saved on other devices. */
 autoSync({ onChanged: renderHistory });

@@ -88,6 +88,15 @@ export function cleanTimes(start, end) {
   return { startedAt: new Date(a).toISOString(), endedAt: new Date(b).toISOString() };
 }
 
+/* A coach's cues on a plan line, from Add to tonight's plan on their note (coachclip/send.js): up to 3 lines of 80
+   characters, and the coach's username. Text only. */
+function cleanCues(it) {
+  const cues = (Array.isArray(it.cues) ? it.cues : []).map((c) => str(c, 80).trim()).filter(Boolean).slice(0, 3);
+  if (!cues.length) return {};
+  const coach = str(it.coach, 20);
+  return coach ? { cues, coach } : { cues };
+}
+
 /* Everything read back from the phone goes through here first, every time, so a damaged or edited store can't put
    anything unexpected on the page. Unknown fields are dropped. */
 export function cleanLog(raw) {
@@ -100,7 +109,7 @@ export function cleanLog(raw) {
     const skillId = str(it && it.skillId, LIMIT.skillId);
     if (!skillId || seen.has(skillId) || log.plan.items.length >= LIMIT.planItems) continue;
     seen.add(skillId);
-    log.plan.items.push({ skillId, target: cleanTarget(it.target) });
+    log.plan.items.push({ skillId, target: cleanTarget(it.target), ...cleanCues(it) });
   }
   const ids = new Set();
   for (const s of (Array.isArray(raw.sessions) ? raw.sessions : []).map(cleanSession)) {

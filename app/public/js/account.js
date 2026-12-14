@@ -18,6 +18,7 @@ import { draw as drawCoaches } from "./account/coaches.js";
 import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
 import { afterSignIn } from "./home/hsguide.js";
+import { ringSweep } from "./coachclip/api.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -573,6 +574,8 @@ $("delete").addEventListener("click", async () => {
   /* Its log stays on this phone: the next account to sign in here is warned it may be someone else's, as after a
      "Not now" (account/movein.js), though this phone no longer remembers syncing with it. */
   rememberNotNow(me?.user?.id);
+  /* Any clips sent to or from this account were deleted with it; their files go now. */
+  ringSweep();
   await turnOff().catch(() => {});
   await sb.auth.signOut({ scope: "local" });
   try {

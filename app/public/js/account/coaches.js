@@ -3,6 +3,7 @@
    once; the skater keeps the homework and cue cards. The database decides (0015_clubs.sql). */
 
 import { gameCall } from "./auto.js";
+import { ringSweep } from "../coachclip/api.js";
 
 const $ = (id) => document.getElementById(id);
 const KINDS = [["sessions", "Sessions (date and minutes)"], ["skills", "Skills and ratings"], ["landed", "Landed counts"], ["homework", "Homework progress"], ["notes", "Notes"]];
@@ -45,8 +46,10 @@ export async function draw() {
     const un = el("button", "btn btn--plain btn--small", `Unlink ${c.username}`);
     un.type = "button";
     un.addEventListener("click", async () => {
-      if (!confirm(`Unlink ${c.username}? They stop seeing anything at once. You keep their homework and cue cards.`)) return;
+      if (!confirm(`Unlink ${c.username}? They stop seeing anything at once, and every clip you sent them is deleted. You keep their homework, cue cards and notes.`)) return;
       const r = await gameCall("unlink_coach", { p_coach: c.username });
+      /* Unlinking deletes every clip sent to that coach (0044): their files go now. */
+      if (r?.ok) ringSweep();
       $("my-coaches-msg").textContent = r?.ok ? `${c.username} is no longer your coach.` : "That didn't go through. Try again in a minute.";
       draw();
     });
