@@ -11,6 +11,7 @@ import * as S from "./skates/model.js";
 import { readSkates, writeSkates, readLog, addIceTime } from "./skates/store.js";
 import { bladePicture } from "./skates/blade.js";
 import { el, btn, link, counter, longDay, sheet, choices, BOOT_INK } from "./skates/ui.js";
+import { clearOnChange } from "./formmsg.js";
 
 const $ = (id) => document.getElementById(id);
 /* A drawn mark beside a list row: seen, not read aloud (the row's words say it). */
@@ -136,6 +137,7 @@ function limitChips(box, value, onPick, labelledBy) {
   return c;
 }
 
+clearOnChange($("setup"), $("su-msg"));
 $("setup").addEventListener("submit", (e) => {
   e.preventDefault();
   if (skates.pairs.length >= S.MAX.pairs) return ($("su-msg").textContent = `There's room for ${S.MAX.pairs} pairs.`);

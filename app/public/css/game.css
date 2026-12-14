@@ -130,13 +130,21 @@ dialog.tr-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 
 /* ---------- off the ice, on the practice page ---------- */
 .of-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.of-kind { font: inherit; font-weight: 700; font-size: 15px; color: var(--navy); background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 6px; min-height: 48px; cursor: pointer; }
+.of-kind { font: inherit; font-weight: 700; font-size: 15px; color: var(--navy); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 12px 6px; min-height: 48px; cursor: pointer; }
 .of-kind[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .of-mins input { width: 6em; }
 .of-ch { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; border: 2px solid var(--line-soft); border-radius: 16px; padding: 10px 12px; }
 .of-ring { width: 54px; height: 54px; }
+/* The goal rings' track and number take the look's colours (the number was navy on Neon's dark card, 2026-12-13). */
+:is(.lv-ring, .of-ring) .ring-track { stroke: var(--line); }
+.lv-ring text, .of-ring text { fill: var(--navy); }
 .of-ch b { display: block; }
 .of-ch span { color: var(--mute); font-size: 15px; }
+
+/* Aches and rest: each note's words on the left, a small Remove button on the right (not a full-width bar). */
+.ache-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.ache-row > :not(.ache-x) { grid-column: 1; }
+.ache-row > .ache-x { grid-column: 2; grid-row: 1 / span 2; }
 
 /* Fresh Ice tokens (phase 5, design/ice-moves.html screen 4). */
 .tr-tokens { display: flex; gap: 10px; }

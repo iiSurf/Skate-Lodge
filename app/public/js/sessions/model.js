@@ -36,6 +36,14 @@ export function timeRange(s) {
   const half = (t) => t.slice(-2);
   return half(a) === half(b) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`;
 }
+/* A row's first line: its times, or why there are none. A session counted by New ice session keeps no times when the
+   clock ran under a minute or was left on, so it never says "Logged, no times" beside "timed" (simulator run, 2026-12-13). */
+export function whenLine(s) {
+  const range = timeRange(s);
+  if (range) return range;
+  if (!s?.timed) return "Logged, no times";
+  return s.minutes < 1 ? "Under a minute on the clock" : "Counted by New ice session";
+}
 
 export const dayParts = (day) => {
   const d = asDate(day);

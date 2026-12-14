@@ -228,7 +228,7 @@ function row(s) {
   const day = el("div", "ss-day");
   day.append(el("small", null, wd), el("b", null, String(n)));
   const what = el("div", "ss-what");
-  what.append(el("span", "ss-t", M.timeRange(s) || "Logged, no times"));
+  what.append(el("span", "ss-t", M.whenLine(s)));
   const w = el("span", "ss-w");
   w.append(el("span", null, s.rink?.name || "No rink named"), el("span", null, s.skates ? pairName(s.skates) : "No skates named"));
   what.append(w);
