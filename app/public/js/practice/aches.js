@@ -16,7 +16,7 @@ export const SESSION_ID = /^[A-Za-z0-9_.:-]{1,80}$/;
 export const emptyAches = () => ({ schema: 1, aches: [], rest: [] });
 
 function realDay(d) {
-  if (typeof d !== "string" || !DAY.test(d) || d < "2000-01-02") return false;
+  if (typeof d !== "string" || !DAY.test(d) || d < "2000-01-02" || d > "2099-12-31") return false; // as the account (skate_day_ok)
   const t = new Date(d + "T12:00:00");
   return !Number.isNaN(t.getTime()) && isoDay(t) === d;
 }

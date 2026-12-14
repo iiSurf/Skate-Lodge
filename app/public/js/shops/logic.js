@@ -15,8 +15,17 @@ const SERVICE_IDS = Object.keys(SERVICES);
 export const NEAR_MI = 15;
 
 /* A link to a shop's own site: https, a host that ends in a name (not an address made of numbers) and a path, nothing
-   else (the same rule the database keeps, 0031). */
-export const siteOk = (v) => typeof v === "string" && v.length <= 200 && /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,24}(\/[A-Za-z0-9._~\/-]*)?$/.test(v);
+   else (the same rule the database keeps, 0031). It must also be a link the browser can read: a name like "xn--a.com"
+   passes the pattern but isn't a real name, and new URL() threw on it in the shop card, which left the whole list
+   empty (sweep, 2026-12-13). */
+const parses = (v) => {
+  try {
+    return new URL(v).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+export const siteOk = (v) => typeof v === "string" && v.length <= 200 && /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,24}(\/[A-Za-z0-9._~\/-]*)?$/.test(v) && parses(v);
 
 /* A shop's name: short, with no hidden or text-flipping characters, and not a street address (0031 keeps the same rules,
    and more). */
