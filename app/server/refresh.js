@@ -76,6 +76,9 @@ export async function runRefresh({ store, fetch = safeFetch, pageFetch, now = ()
         ({ rows, counts } = await readPageSource(src, { store, today, now: now(), fetch: pageFetch }));
       } else {
         const { text } = await fetch(src.url);
+        /* A 200 answer that is not a calendar (a block or sign-in page) is a failed read: it must not wipe the last good
+           sessions as if the calendar were empty (sweep, 2026-12-13). */
+        if (!/^\s*BEGIN:VCALENDAR/i.test(String(text || "").replace(/^\ufeff/, ""))) throw new Error("The answer was not a calendar.");
         ({ rows, counts } = readCalendar(text, { id: src.id, rinkId: src.rinkId, kind: src.kind, zone }, { today, maxEvents: 5000, deadline: Date.now() + 10000 }));
       }
       await store.replaceSessions(src.id, today, rows);

@@ -10,19 +10,22 @@
      once can't both send.
    - Switches: spike_alerts (0043, on) and push (0020). Either off: nothing is counted or sent. */
 
-export const WINDOW_MS = 6 * 60 * 60 * 1000;
+/* The window covers the longest gap between the calendar job's runs (.github/workflows/refresh.yml: 05:10 to 13:40 UTC, 8 h
+   30 min), so nothing that happens between two runs goes uncounted (sweep, 2026-12-13; it was 6 hours). Change it with the
+   schedule. */
+export const WINDOW_MS = 9 * 60 * 60 * 1000;
 export const COOLDOWN_MS = 6 * 60 * 60 * 1000;
 export const SWITCH = "spike_alerts";
 
 /* Thresholds: an alert when a count reaches its number. Guesses for an invite-only trial of a few dozen skaters, to be
    raised as the app grows (the owner changes them here). A count under its threshold is never sent. */
 export const THRESHOLDS = Object.freeze({
-  signups: 10, // new accounts in 6 hours (sign-ups are invite-only)
-  reports: 5, // reports of accounts, schedule changes and shops in 6 hours
+  signups: 10, // new accounts in 9 hours (sign-ups are invite-only)
+  reports: 5, // reports of accounts, schedule changes and shops in 9 hours
   under13: 1, // reports that an account seems to be under 13: every one (SECURITY.md section 1: deleted at once)
-  blocks: 10, // blocks in 6 hours
-  proposals: 30, // shared-schedule changes and shop suggestions in 6 hours (SECURITY.md section 13: proposals)
-  failed_reads: 3, // rink calendars that failed to read in 6 hours
+  blocks: 10, // blocks in 9 hours
+  proposals: 30, // shared-schedule changes and shop suggestions in 9 hours (SECURITY.md section 13: proposals)
+  failed_reads: 3, // rink calendars that failed to read in 9 hours
   map_starts: 50, // "I am here" started today, everyone together (the map is the part most open to misuse)
   asks: 100, // friend requests, friend-code scans and share asks today, everyone together
 });
