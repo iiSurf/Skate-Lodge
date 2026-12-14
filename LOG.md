@@ -5725,7 +5725,7 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **What could a stranger do with this?** Nothing new. Each fix narrows what the page accepts or keeps (a frame rate, a turn count, a day, a drill mark, a program count) or keeps the skater's own change. No new request, table, setting or stored key.
 
 **Changed:**
-- Jump Lab: the part turn before the first and after the last edge on is at most a half turn each (standing with the feet together before takeoff counted as nearly two more turns); half turns faster than 10 turns a second are taken as the tracker swapping shoulders, not turning; a clip's timing table saying over 1,000 frames a second is not believed. Steps numbered 1 to 4 (it read 1, 2, 3, 5).
+- Jump Lab: the part turn before the first and after the last edge on is at most one turn each (standing with the feet together before takeoff counted as nearly two more turns; a half-turn cap was tried first and failed on real clips, below); half turns faster than 10 turns a second are taken as the tracker swapping shoulders, not turning; a clip's timing table saying over 1,000 frames a second is not believed. Steps numbered 1 to 4 (it read 1, 2, 3, 5).
 - Practice: a timed session changed on the Sessions page after Log today's draft last changed keeps that change (minutes, note, pair) when Log today saves again. The draft's time stamp now moves on each change made in Practice, so the newer change wins either way. Off the ice's three days are drawn again when the list is opened, when the page comes back into view and at save; if the chosen day is no longer offered, it asks the skater to check rather than send another day.
 - Sessions: the tries bar's three parts are rounded where each ends, so none is below 0 and they add to 100.
 - Notes cut at their length never end in half an emoji (`cut` in `practice/log.js`, also used by `account/sync.js`).
@@ -5737,8 +5737,9 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Verified:** `npm test`: 939 pass, 37 fail, all 37 in other agents' areas except the two below. `npm run sw` run.
 
 **Not verified:**
-- The Jump Lab changes were not run against the nine real clips (`spikes/jump-lab/check.mjs`); their tracked data isn't here. Capping each end at a half turn can only lower a count, and six of nine already counted too few.
-- None of it seen on a phone.
+- None of it seen on a phone, and the clips were not tracked again (the saved body points from earlier runs were counted).
+
+**Real clips, main against `sweep-b` (the coordinator asked):** the saved body points of the earlier tracking runs (`spikes/jump-lab/out`, the main checkout's, linked in for the run and removed after; nothing copied) counted by main's and this branch's `turns.js`, and every `.mov`/`.mp4` in `clips/` read by both branches' timing-table reader. With the first rule (each end at most a half turn), 8 of 19 jumps changed and real jumps got worse: Amber Glenn's triple Axel 3.53 to 3.00, the GPF triple Axel 2.90 to 2.50, and `tests/jump.test.js`'s "nine known clips" test failed (it skips in a worktree without the points, which is why the first run missed it). Real ends reached 0.91 of a turn, because the tracker misses edge ons near takeoff and landing. With each end at most one turn: all 19 identical to main (9 Commons jumps, 4 GPF jumps, IMG_8434 3.67, IMG_8437 4.59 rough, IMG_8440 3.34, IMG_8441 2.41, jump_loop 0.87; ranges and verdicts the same), the fastest real turning 6.8 a second (under the 10 cap), and every clip's frame rate the same (60, 59.94 for the GPF program, 30 for `skate-lodge-demo.mp4`). No landed jump got worse. `jump.test.js` with the points: 20 of 20 pass.
 
 **Left failing, with the reason:**
 - `sweep-05` "the Today option of Off the ice goes stale after midnight": it changes the clock and reads the list in the same instant, with no event, timer or wait between, so no page could pass it. The real bug is fixed (above).
