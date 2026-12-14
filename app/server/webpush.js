@@ -101,13 +101,21 @@ export const MESSAGE = JSON.stringify({ kind: "ice" });
 /* Full blades (0030_sharpen_push.sql): the kind, and the minutes on them as a whole number. Nothing else. */
 export const sharpenMessage = (minutes) => JSON.stringify({ kind: "sharpen", minutes: Math.max(0, Math.min(100000, Math.round(Number(minutes) || 0))) });
 
-/* Sends one push. Returns "sent", "gone" (the push service says this address is over: forget it) or "failed". */
+/* Sends one push. Returns "sent", "gone" (the push service says this address is over, or the phone's saved key is not one
+   anything can be sent to: forget it) or "failed". */
 export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs = 5000, message = MESSAGE } = {}) {
   if (!pushAddressOk(phone.endpoint)) return "gone";
+  /* The database checks only the key's spelling (0020): 87 letters that are not a point on the curve can never be
+     encrypted to, so the phone would be claimed and fail on every flush. It is forgotten like a gone one (sweep, 2026-12-13). */
+  let body;
+  try {
+    body = encrypt(message, phone.p256dh, phone.auth);
+  } catch {
+    return "gone";
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const body = encrypt(message, phone.p256dh, phone.auth);
     const res = await transport(phone.endpoint, {
       headers: {
         authorization: `vapid t=${vapidToken(phone.endpoint, keys)}, k=${keys.publicKey}`,

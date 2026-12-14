@@ -36,28 +36,50 @@ async function rpc(env, name, body) {
   return text ? JSON.parse(text) : null;
 }
 
+/* How many sends run at once, and how long a flush may keep starting new ones. A flush can be handed up to 100 skaters'
+   alerts and 100 skaters' blade alerts, up to 5 phones each, and each send may take sendPush's 5 seconds: ten at a time,
+   one batch after another, was up to 500 seconds against the function's 30 (vercel.json). Now they share one pool, a slow
+   phone holds up only its own slot, and nothing new starts after the budget (sweep, 2026-12-13). Alerts the database
+   already claimed but this flush did not start are logged as a count. */
+export const FLUSH = Object.freeze({ concurrent: 200, budgetMs: 18000 });
+
+async function pool(items, size, work) {
+  let next = 0;
+  const lane = async () => {
+    while (next < items.length) {
+      const i = next++;
+      await work(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, lane));
+}
+
 export async function flush(env = process.env, opts = {}) {
   const keys = vapidKeys(env);
   if (!keys) return { sent: 0, off: true };
-  /* Session changes (0020), then full blades with their minutes (0030). Each claimed once by the database. */
-  const ice = await rpc(env, "push_due");
-  const sharpen = await rpc(env, "push_due_sharpen").catch(() => []);
+  const clock = opts.clock || Date.now;
+  const deadline = clock() + (opts.budgetMs ?? FLUSH.budgetMs);
+  /* Session changes (0020), then full blades with their minutes (0030). Each claimed once by the database. Asked side by
+     side so two slow answers don't add up. */
+  const [ice, sharpen] = await Promise.all([rpc(env, "push_due"), rpc(env, "push_due_sharpen").catch(() => [])]);
   const phones = [...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : [])];
   if (!phones.length) return { sent: 0 };
-  let sent = 0, gone = 0, failed = 0;
-  /* Ten at a time, so a slow push service can't hold up the rest for long. */
-  for (let i = 0; i < phones.length; i += 10) {
-    const results = await Promise.all(phones.slice(i, i + 10).map((p) => sendPush(p, keys, p.message ? { ...opts, message: p.message } : opts)));
-    for (const [j, r] of results.entries()) {
-      if (r === "sent") sent++;
-      else if (r === "gone") {
-        gone++;
-        await rpc(env, "forget_dead_phone", { p_endpoint: phones[i + j].endpoint }).catch(() => {});
-      } else failed++;
-    }
-  }
+  let sent = 0, gone = 0, failed = 0, late = 0;
+  const send = { ...opts };
+  delete send.clock;
+  delete send.budgetMs;
+  await pool(phones, FLUSH.concurrent, async (p) => {
+    if (clock() >= deadline) return void late++;
+    const r = await sendPush(p, keys, p.message ? { ...send, message: p.message } : send);
+    if (r === "sent") sent++;
+    else if (r === "gone") {
+      gone++;
+      /* In the same pool, so a hundred gone phones are forgotten side by side, not one 5-second call after another. */
+      await rpc(env, "forget_dead_phone", { p_endpoint: p.endpoint }).catch(() => {});
+    } else failed++;
+  });
   /* Counts only: never an address, a key or who. */
-  console.log(`push: ${phones.length} phones, ${sent} sent, ${gone} gone, ${failed} failed`);
+  console.log(`push: ${phones.length} phones, ${sent} sent, ${gone} gone, ${failed} failed${late ? `, ${late} not started (out of time)` : ""}`);
   return { sent };
 }
 
