@@ -133,6 +133,8 @@ end;
 $$;
 
 -- ---------- 5. turning a suggestion down is kept and counted ----------
+-- It takes two skaters with the stamp, or one coach or club admin (the owner, 2026-12-13: "Two skaters"; 0047). Before
+-- 0047 one stamp holder turned it down alone, which this section tested.
 select pg_temp.act_as('00000000-0000-0000-0000-000000000912');
 select public.suggest_change('move', null, current_setting('t.sid')::uuid, 'freestyle', pg_temp.d(3), '17:00', '18:00');
 select pg_temp.act_as('00000000-0000-0000-0000-000000000913');
@@ -140,8 +142,22 @@ do $$
 declare r jsonb;
 begin
   select x into r from jsonb_array_elements(public.my_ice(pg_temp.d(0), pg_temp.d(6)) -> 'waiting') x where x ->> 'session' = current_setting('t.sid');
-  if (public.report_change((r ->> 'id')::bigint) ->> 'done') <> 'declined' then raise exception 'TEST FAILED: turning it down'; end if;
+  if (public.report_change((r ->> 'id')::bigint) ->> 'done') <> 'counted' then raise exception 'TEST FAILED: one skater alone turned it down'; end if;
   perform set_config('t.declined', r ->> 'id', false);
+end;
+$$;
+reset role;
+do $$
+begin
+  if (select status from public.session_changes where id = current_setting('t.declined')::bigint) <> 'waiting' then
+    raise exception 'TEST FAILED: one skater''s "this is wrong" ended a waiting suggestion';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000911');
+do $$
+begin
+  if (public.report_change(current_setting('t.declined')::bigint) ->> 'done') <> 'declined' then raise exception 'TEST FAILED: two skaters didn''t turn it down'; end if;
 end;
 $$;
 reset role;
@@ -150,6 +166,21 @@ begin
   if not exists (select 1 from public.change_reports where change_id = current_setting('t.declined')::bigint and user_id = '00000000-0000-0000-0000-000000000913') then
     raise exception 'TEST FAILED: turning a suggestion down left no record';
   end if;
+  if (select status from public.session_changes where id = current_setting('t.declined')::bigint) <> 'declined' then
+    raise exception 'TEST FAILED: the turned-down suggestion isn''t declined';
+  end if;
+end;
+$$;
+-- A coach turns one down alone.
+select pg_temp.act_as('00000000-0000-0000-0000-000000000912');
+select public.suggest_change('move', null, current_setting('t.sid')::uuid, 'freestyle', pg_temp.d(3), '16:00', '17:00');
+select pg_temp.act_as('00000000-0000-0000-0000-000000000914');
+do $$
+declare r jsonb;
+begin
+  select x into r from jsonb_array_elements(public.my_ice(pg_temp.d(0), pg_temp.d(6)) -> 'waiting') x where x ->> 'session' = current_setting('t.sid');
+  if r is null then raise exception 'TEST FAILED: the second suggestion isn''t waiting'; end if;
+  if (public.report_change((r ->> 'id')::bigint) ->> 'done') <> 'declined' then raise exception 'TEST FAILED: a coach alone couldn''t turn it down'; end if;
 end;
 $$;
 

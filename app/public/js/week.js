@@ -749,7 +749,12 @@ document.addEventListener("click", (e) => {
     const w = (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []).find((x) => String(x.id) === b.dataset.id);
     return decide("confirm_change", b.dataset.id, () => (w && w.action === "add" ? "Confirmed. It's live now." : "Confirmed. It's live, and skaters who picked it will hear."));
   }
-  if (act === "wrong") return decide("report_change", b.dataset.id, (r) => (r.done === "declined" ? "Thanks. That suggestion won't go live." : r.done === "undone" ? "Thanks. It's back as it was." : "Thanks. It goes back once 3 skaters, or a coach, say so."));
+  if (act === "wrong") {
+    /* A waiting suggestion is turned down by two skaters, or one coach or club admin (the owner, 2026-12-13; 0047). */
+    const waiting = (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []).some((x) => String(x.id) === b.dataset.id);
+    return decide("report_change", b.dataset.id, (r) => (r.done === "declined" ? "Thanks. That suggestion won't go live." : r.done === "undone" ? "Thanks. It's back as it was."
+      : waiting ? "Thanks. It's turned down once one more skater, or a coach, says so." : "Thanks. It goes back once 3 skaters, or a coach, say so."));
+  }
   if (act === "undo") return decide("undo_change", b.dataset.id, () => "Put back as it was. Skaters who picked it will hear.");
   if (act === "unsure") state.unsure.add(Number(b.dataset.id));
   else if (act === "pick") togglePick(b.dataset.key);

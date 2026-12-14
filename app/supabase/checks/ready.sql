@@ -334,6 +334,12 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
       where p.oid in ('public.has_blocked_word(text)'::regprocedure, 'public.back_is_taken(bigint)'::regprocedure, 'public.under_the_limit_all()'::regprocedure)
         and p.prosecdef and p.proconfig @> array['search_path=""']
-        and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')$q$) = 3)
+        and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')$q$) = 3),
+  -- A waiting schedule suggestion is turned down by two skaters with the stamp, or one coach or club admin (the owner).
+  (49, 'Turning down a waiting schedule suggestion takes two skaters, or one coach or club admin (0047)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
+      where p.oid = 'public.report_change(bigint)'::regprocedure and p.prosecdef and p.proconfig @> array['search_path=""']
+        and p.prosrc ~ 'is_trusted\(me\) or n >= 2' and has_function_privilege('authenticated', p.oid, 'execute')
+        and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
