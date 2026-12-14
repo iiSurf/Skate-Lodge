@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- The demo video's stage, 1920 x 1080: the filmed phone screens in a phone, with captions saying what is shown.
+     render.mjs opens it and calls draw(t) once for every frame of the video (30 a second), so the video is drawn the same
+     way every time. Nothing moves on its own here: every position is worked out from t. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/app/css/fonts.css">
+<link rel="stylesheet" href="/demo/stage.css">
+</head>
+<body>
+<canvas id="sky" width="1920" height="1080"></canvas>
+<div id="glow"></div>
+
+<section id="cap">
+  <p class="kicker"></p>
+  <h1 class="title"></h1>
+  <p class="body"></p>
+</section>
+
+<div id="phone">
+  <div class="screen">
+    <img class="layer" id="prev" alt="">
+    <img class="layer" id="cur" alt="">
+  </div>
+  <div class="island"></div>
+</div>
+
+<section id="intro">
+  <img id="logo" src="/app/icons/snow-night-512.png" alt="">
+  <p class="kicker">Introducing</p>
+  <h1>Skate Lodge</h1>
+  <p class="lead">Everything a figure skater needs, in one app.</p>
+  <p class="sub">For skaters, their coaches and their clubs.</p>
+</section>
+
+<section id="outro">
+  <h1 class="big"><span>Every rink.</span> <span>Every jump.</span> <span>Every week you show up.</span></h1>
+  <ul id="wall"></ul>
+  <div id="end">
+    <img src="/app/icons/snow-night-512.png" alt="">
+    <div>
+      <p class="name">Skate Lodge</p>
+      <p class="url">skate-lodge.vercel.app</p>
+      <p class="sub">Free on the web. Made for iPhone. Lace up.</p>
+    </div>
+  </div>
+</section>
+
+<footer id="note">Filmed on a test computer: every name, time and number shown is made up.</footer>
+<div id="bar"><i></i></div>
+
+<script src="/demo/stage.js"></script>
+</body>
+</html>

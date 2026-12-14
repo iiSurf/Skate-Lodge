@@ -1,0 +1,49 @@
+/* The demo video's stage (stage.html). Colours from the app's own Aurora and Night ice looks. */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  color: #fff;
+  background: radial-gradient(1200px 800px at 75% 40%, #3a2f8f 0%, #1b2466 45%, #0b1233 100%);
+}
+#sky { position: absolute; inset: 0; }
+#glow { position: absolute; inset: 0; pointer-events: none; }
+
+/* captions, on the left */
+#cap { position: absolute; left: 130px; top: 0; width: 900px; height: 1080px; display: flex; flex-direction: column; justify-content: center; }
+#cap .kicker, #intro .kicker {
+  margin: 0 0 22px; font-size: 30px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #6fe3d3;
+}
+#cap .title { margin: 0 0 30px; font-size: 92px; line-height: 1.02; font-weight: 800; letter-spacing: -.01em; }
+#cap .title span { display: inline-block; }
+#cap .body { margin: 0; font-size: 38px; line-height: 1.35; color: #d8def5; max-width: 820px; }
+
+/* the phone, on the right */
+#phone {
+  position: absolute; left: 1180px; top: 50px; width: 466px; height: 980px; border-radius: 70px;
+  background: linear-gradient(145deg, #2c3350, #0d1020); padding: 14px;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, .55), 0 0 0 2px rgba(255, 255, 255, .12) inset, 0 0 80px rgba(111, 227, 211, .18);
+}
+#phone .screen { position: relative; width: 438px; height: 952px; border-radius: 57px; overflow: hidden; background: #000; }
+#phone .layer { position: absolute; left: 0; top: 0; width: 438px; height: 948px; }
+#phone .island { position: absolute; left: 50%; top: 26px; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #000; }
+
+#intro, #outro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#intro #logo { width: 220px; height: 220px; border-radius: 50px; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); margin-bottom: 40px; }
+#intro h1 { margin: 0; font-size: 170px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+#intro .lead { margin: 34px 0 10px; font-size: 52px; font-weight: 700; }
+#intro .sub { margin: 0; font-size: 36px; color: #c9d1f0; }
+
+#outro .big { margin: 0 0 50px; font-size: 84px; font-weight: 800; line-height: 1.1; max-width: 1600px; }
+#outro .big span { display: inline-block; }
+#wall { list-style: none; margin: 0 0 60px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; max-width: 1640px; }
+#wall li { padding: 12px 26px; border-radius: 40px; font-size: 30px; font-weight: 700; background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .18); }
+#end { display: flex; align-items: center; gap: 40px; text-align: left; }
+#end img { width: 170px; height: 170px; border-radius: 40px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+#end .name { margin: 0; font-size: 44px; font-weight: 800; color: #6fe3d3; }
+#end .url { margin: 4px 0 8px; font-size: 76px; font-weight: 800; }
+#end .sub { margin: 0; font-size: 34px; color: #d8def5; }
+
+#note { position: absolute; left: 130px; bottom: 34px; font-size: 22px; color: rgba(255, 255, 255, .62); }
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .08); }
+#bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6fe3d3, #9b8cff); }

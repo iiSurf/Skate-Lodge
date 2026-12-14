@@ -11,3 +11,8 @@ clips/
 *.MOV
 *.mp4
 *.MP4
+
+# The demo video: its tools and the work files (the .mp4 itself is committed)
+demo/node_modules/
+demo/.work/
+!demo/*.mp4

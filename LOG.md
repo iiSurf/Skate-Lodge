@@ -5848,4 +5848,24 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 
 **For the owner:** apply 0047 to the testing project, then the real one, then run `checks/ready.sql`: row 49 should be true.
 
+# Week of Monday 2026-12-14 to Sunday 2026-12-20
+
+## 2026-12-14: bug sweep part 1 live
+
 **Bug sweep, part 1: merged and live (2026-12-14):** the owner applied 0046 and 0047 to both projects ("Done, both are in"; 0046's callable functions answer 42501 to a visitor in both; 0047 changes existing functions only, so ready row 49 is the check), then said "Yes, merge it". CI passed on sweep-fixes (run 49240002742), with the known anonymous check_invite gap as its only warning. Not verified: ready rows 48 and 49 in the real project, the fixes by hand on the live site.
+
+## 2026-12-14: the demo video (Artifact 5 hand-in)
+
+**Planned:** the owner asked for a highlight reel of the app, exactly 120 seconds, with captions saying what is shown, made by a script Claude Code writes and runs, committed in `demo/` with the .mp4, and linked from the Artifact 5 card. Showing the best and most needed features, so that even someone who doesn't skate wants to.
+
+**What could a stranger do with this?** Nothing new on the site: `demo/` is never deployed (Vercel's root is `app/`). The scripts run only on this computer, start `tools/dev.mjs` with every `SUPABASE_`, `GOOGLE_`, `VAPID_` and `DOPPLER_` setting removed (so no real account or database is touched), and never ask for `/__clips/`, the real clips. The video shows no real person: the Axel is a stick figure built in code (`demo/jump.mjs`), and every name, rink time and number is made up, which the video says on screen for the whole time the app is shown.
+
+**Changed:**
+- `demo/` (new): `record.mjs` films 15 scenes of the real app in an iPhone-sized Playwright browser (390 × 844), frame by frame from Chromium's screen stream, after filling the phone with made-up practice history and Jump Lab jumps; `scenes.mjs` holds the taps; `stage.html`, `stage.css` and `stage.js` draw the 1920 × 1080 video, the phone and a caption for each part, from a timeline of exactly 120 s; `render.mjs` draws all 3,600 frames and joins them with ffmpeg (from the `ffmpeg-static` package), then reads the length back; `make-video.mjs` runs both (`npm run video`). `skater.html` plays a skill card's own 3-D skater, because the real card page needs an account. A made-up tune for the music room scene is made by ffmpeg at record time.
+- `.gitignore`: `demo/node_modules/` and `demo/.work/` stay out; `demo/*.mp4` is allowed in (all other .mp4 files stay out, for the real clips).
+- Portfolio (`cards.js`, `script.js`, `style.css`): a card may have a second link; Artifact 5's is "Watch the 2-minute video", to the .mp4 on GitHub.
+
+**Verified:** `demo/skate-lodge-demo.mp4` is 1920 × 1080 H.264, 30 frames a second; ffmpeg reads it back as `Duration: 00:02:00.00` and counts 3,600 video frames. A picture every 6 seconds checked by eye: every part shows what its caption says, the made-up note is on screen whenever the app is, and the kiss and cry part ends before the "— XP" line, which only a signed-in skater earns. `npm test` in `app/` unchanged (nothing in `app/` changed). The Portfolio card's two links checked in a desktop and a phone-sized browser.
+
+**Not verified:** the app pages were filmed on the local server, so anything only an account shows (XP, the passport, clubs, the real skill card page) is described in captions or the closing list, not filmed.
+

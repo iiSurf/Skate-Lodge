@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- For the demo video only (record.mjs serves it at /__demo/skater on this computer): one skill card's own 3-D skater, the
+     app's character and the card's own keyframes, played round and round while the camera circles, with the card's steps.
+     The real card page needs an account, so the video uses this. Nothing here is in the app. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, #123a6b 0, #4a3a9a 210px, #eef3f9 210px); }
+  header { padding: 18px 16px 10px; color: #fff; }
+  header small { font-weight: 700; letter-spacing: .08em; font-size: 12px; opacity: .85; text-transform: uppercase; }
+  header h1 { margin: 4px 0 2px; font-size: 30px; }
+  header p { margin: 0; opacity: .9; }
+  #stage { display: block; margin: 8px 12px 0; width: calc(100% - 24px); height: 430px; border-radius: 22px; box-shadow: 0 10px 30px rgba(10, 30, 70, .25); background: #f4f8fc; }
+  #step { margin: 14px 12px 0; background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(10, 30, 70, .08); }
+  #step b { display: block; font-size: 19px; margin-bottom: 4px; color: #0e2347; }
+  #step span { color: #3a4a66; }
+  #dots { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
+  #dots i { width: 9px; height: 9px; border-radius: 50%; background: #c8d3e3; }
+  #dots i.on { background: #12807a; }
+</style>
+</head>
+<body>
+<header><small>Skill card · Pre-Free Skate</small><h1 id="name">Waltz jump</h1><p>Step by step, from every side.</p></header>
+<canvas id="stage" width="1100" height="1290"></canvas>
+<div id="dots"></div>
+<div id="step"><b></b><span></span></div>
+<script type="module">
+import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { skater, pose, OUTFITS } from "/js/skill/skater.js";
+import { poseOf } from "/js/skill/poses.js";
+import { CARDS } from "/js/skill/cards.js";
+
+const id = new URLSearchParams(location.search).get("id") || "pre-free-skate.waltz-jump";
+const card = CARDS[id];
+document.getElementById("name").textContent = card.name;
+const lerp = (a, b, t) => a + (b - a) * t, sm = (f) => f * f * (3 - 2 * f);
+/* The same in-between as the app's demo cards page (tools/demo/cards.js). */
+function at(t) {
+  const K = card.keys; let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const [t0, p0, x0, z0, r0, h0, l0] = K[i], [t1, p1, x1, z1, r1, h1, l1] = K[i + 1];
+  const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))), e = sm(f);
+  const A = poseOf(p0), B = poseOf(p1), q = {};
+  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) { if (k === "root") continue; const a = A[k] || [], b = B[k] || []; q[k] = [0, 1, 2].map((j) => lerp(a[j] || 0, b[j] || 0, e)); }
+  q.root = { y: lerp((A.root || {}).y || 0, (B.root || {}).y || 0, e) + lerp(h0 || 0, h1 || 0, e), ry: lerp(r0, r1, f), lean: lerp(l0 || 0, l1 || 0, e) };
+  return { q, x: lerp(x0, x1, e), z: lerp(z0, z1, e) };
+}
+const canvas = document.getElementById("stage");
+const r = new THREE.WebGLRenderer({ canvas, antialias: true });
+const s = new THREE.Scene(); s.background = new THREE.Color(0xf4f8fc);
+s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.4));
+const k = new THREE.DirectionalLight(0xffffff, 1.8); k.position.set(2.5, 4.5, 3.5); s.add(k);
+const ice = new THREE.Mesh(new THREE.CircleGeometry(12, 48), new THREE.MeshStandardMaterial({ color: 0xeaf4fb })); ice.rotation.x = -Math.PI / 2; s.add(ice);
+const p = skater(OUTFITS[0], { edges: true }); s.add(p.root);
+const cam = new THREE.PerspectiveCamera(32, canvas.width / canvas.height, 0.05, 60);
+const dots = document.getElementById("dots");
+dots.append(...card.steps.map(() => document.createElement("i")));
+const stepB = document.querySelector("#step b"), stepS = document.querySelector("#step span");
+const LOOP = 3.6; // seconds for one jump
+const t0 = performance.now();
+function frame(now) {
+  const sec = (now - t0) / 1000, t = Math.min(1, (sec % LOOP) / (LOOP * 0.85));
+  const a = at(t); pose(p, a.q); p.root.position.set(a.x, a.q.root.y || 0, a.z);
+  let st = 0; card.steps.forEach((x, i) => { if (t >= x[0]) st = i; });
+  const step = card.steps[st];
+  for (const side of ["l", "r"]) p[side + "ft"].traverse((o) => { if (o.userData.edge) o.visible = !!step[3] && step[3].includes(side) && o.userData.edge === step[2]; });
+  [...dots.children].forEach((d, i) => d.classList.toggle("on", i === st));
+  if (stepB.textContent !== step[1]) { stepB.textContent = step[1]; stepS.textContent = step[5]; }
+  const orbit = 0.9 + sec * 0.3, cy = 0.85;
+  cam.position.set(a.x + Math.cos(orbit) * 5.6, cy + 1.0, a.z + Math.sin(orbit) * 5.6); cam.lookAt(a.x, cy, a.z);
+  r.render(s, cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
