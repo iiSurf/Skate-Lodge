@@ -5717,3 +5717,29 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Signed-in fixes merged and live (2026-12-13):** the owner said "Yes, push it" then "Yes, merge it". CI passed on the branch (run 49181511439) and on main; the live `sw.js` version matches (88bf8f14ab0a). Not yet seen on the real signed-in pages in Neon.
 
 **Merged and live (2026-12-13):** the owner applied 0044 and 0045 to both projects ("Done, both are in"; the five new tables answer 401 to a visitor in both), then said "Yes, merge all three". `a11y`, `coach-clip`, then `first-day` merged into main. Conflicts kept both sides (ready rows 46 and 47, both SQL tests in CI, the download lists, the blade cards now in `skates/ui.js` with the focus fix). Two tests failed after joining: the coach page's "⋯" button had its name too far from where it is made, and the focus test read the old file; both fixed. `npm test`: 835 pass. Not yet verified: CI on main, the live version, ready rows 46 and 47 in the real projects, the coach-clips bucket settings, a clip sent on the live site.
+
+## 2026-12-13: Sweep fixes, part B: Jump Lab, Practice and Sessions, programs, skill cards, journal (branch `sweep-b`, not pushed, not merged)
+
+**Planned:** make the failing "BUG:" tests in `sweep-04-jumplab`, `sweep-05-sessions`, `sweep-06-logic`, `sweep-06-pages`, `sweep-13-skill` and the journal ones in `sweep-14-journeys` pass by fixing the app, never the tests.
+
+**What could a stranger do with this?** Nothing new. Each fix narrows what the page accepts or keeps (a frame rate, a turn count, a day, a drill mark, a program count) or keeps the skater's own change. No new request, table, setting or stored key.
+
+**Changed:**
+- Jump Lab: the part turn before the first and after the last edge on is at most a half turn each (standing with the feet together before takeoff counted as nearly two more turns); half turns faster than 10 turns a second are taken as the tracker swapping shoulders, not turning; a clip's timing table saying over 1,000 frames a second is not believed. Steps numbered 1 to 4 (it read 1, 2, 3, 5).
+- Practice: a timed session changed on the Sessions page after Log today's draft last changed keeps that change (minutes, note, pair) when Log today saves again. The draft's time stamp now moves on each change made in Practice, so the newer change wins either way. Off the ice's three days are drawn again when the list is opened, when the page comes back into view and at save; if the chosen day is no longer offered, it asks the skater to check rather than send another day.
+- Sessions: the tries bar's three parts are rounded where each ends, so none is below 0 and they add to 100.
+- Notes cut at their length never end in half an emoji (`cut` in `practice/log.js`, also used by `account/sync.js`).
+- Programs: an event date must be on the calendar (`dayOk`, shared from `music/clean.js`, in the program and the row sent to the account). Music chosen for one program, read while the skater opened another, goes to the first one only. The Music room refuses a 41st program up front (the planner keeps 40) instead of writing it and dropping it on the next read.
+- Skill cards: drill marks kept in an odd shape (`{}`, `null`, `5`) are ignored rather than stopping the card.
+- Journal: the program picker keeps the day it was opened for, so After skating's `/journal#d=<last night>` writes last night's page.
+- `util.js` keepFocus: skips a root with no `contains` (only the tests' fake page lacks it); without this, the fake page's tap stopped before the programs code under test ran.
+
+**Verified:** `npm test`: 939 pass, 37 fail, all 37 in other agents' areas except the two below. `npm run sw` run.
+
+**Not verified:**
+- The Jump Lab changes were not run against the nine real clips (`spikes/jump-lab/check.mjs`); their tracked data isn't here. Capping each end at a half turn can only lower a count, and six of nine already counted too few.
+- None of it seen on a phone.
+
+**Left failing, with the reason:**
+- `sweep-05` "the Today option of Off the ice goes stale after midnight": it changes the clock and reads the list in the same instant, with no event, timer or wait between, so no page could pass it. The real bug is fixed (above).
+- `sweep-14` "the back links on the journal go where the page was opened from": the links go to the right places; the test wants the "‹" and "›" inside the words, which the screen-reader pass (commit c1a7a1a) moved into hidden marks on purpose.
