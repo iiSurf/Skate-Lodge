@@ -688,6 +688,11 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start building" the same day, which made it the plan, with its stack defaults: Vercel, MySkate's plain JavaScript, two Supabase projects, email and Google sign-in, rink mode for the working screens, and local first. The old order put accounts and the rink list in the week of 11-16, and none of it was built.
 
+### From the sweep fixes (the agent, 2026-12-13)
+
+- Turning down a waiting schedule suggestion should take two skaters with the rink's stamp (or one coach or club admin), as shop suggestions already do. Today one stamp holder can turn down any waiting suggestion, up to 10 a day. `ice_fixes.sql` tests the one-skater rule and `sweep_12_single_decline.sql` tests the two-skater rule; until the owner picks one, the second fails on purpose.
+- A limit on anonymous invite checks belongs outside the database (Supabase's or Vercel's own rate limits, or the check moved into a server function that sees the visitor's address). Inside the database, every visitor looks the same, so one limit for everyone would let one stranger stop sign-ups.
+
 ## Open questions
 
 

@@ -91,8 +91,17 @@ test("the coach never sees the times: coach_view names its columns, and no funct
     assert.doesNotMatch(v, /started_at|ended_at/, "coach_view never reads the times");
     assert.doesNotMatch(v, /\bs\.\*|to_jsonb\(s\d?\)|row_to_json/, "coach_view never returns a session row whole");
   }
-  /* 0039 grants nothing, and nothing after it names a session's times outside the skater's own rows. */
-  for (const f of files.filter((x) => x >= "0040")) assert.doesNotMatch(read(`supabase/migrations/${f}`), /started_at|ended_at/, f);
+  /* 0039 grants nothing, and nothing after it names a session's times outside the skater's own rows. started_at is only
+     a session's; ended_at is also when a schedule change or a shop suggestion ended (0017, 0031), which 0046 replaces
+     functions about, so for ended_at it is every function that reads practice_sessions that must not name it. */
+  for (const f of files.filter((x) => x >= "0040")) {
+    const text = read(`supabase/migrations/${f}`);
+    assert.doesNotMatch(text, /started_at/, f);
+    for (const body of text.split(/^create (?:or replace )?function /m).slice(1)) {
+      if (/practice_sessions/.test(body)) assert.doesNotMatch(body.slice(0, body.indexOf("\n$$;")), /ended_at/, `${f}: ${body.slice(0, 60)}`);
+    }
+    if (f < "0046") assert.doesNotMatch(text, /ended_at/, f);
+  }
   const m39 = read("supabase/migrations/0039_session_times.sql");
   assert.doesNotMatch(m39, /\bgrant\b/i);
   assert.match(m39, /ended_at <= started_at \+ interval '600 minutes'/);
