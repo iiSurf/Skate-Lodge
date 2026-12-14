@@ -25,3 +25,22 @@ create function auth.uid() returns uuid language sql stable as $$
   select nullif(auth.jwt() ->> 'sub', '')::uuid;
 $$;
 grant execute on function auth.jwt(), auth.uid() to anon, authenticated, service_role;
+
+-- Storage's two tables, as far as our SQL touches them (0044 makes the coach-clips bucket). Like Supabase's, row rules are
+-- on and nobody but the storage service may read or write them; files themselves never reach Postgres.
+create schema storage;
+create table storage.buckets (
+  id text primary key,
+  name text not null,
+  public boolean default false,
+  file_size_limit bigint,
+  allowed_mime_types text[]
+);
+create table storage.objects (
+  id uuid primary key default gen_random_uuid(),
+  bucket_id text references storage.buckets,
+  name text,
+  created_at timestamptz default now()
+);
+alter table storage.buckets enable row level security;
+alter table storage.objects enable row level security;

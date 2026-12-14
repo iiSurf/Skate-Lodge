@@ -3,6 +3,7 @@
    The database decides everything (0015_clubs.sql); names go on the page as text only. */
 
 import { gameCall } from "./account/auto.js";
+import { ringSweep } from "./coachclip/api.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { joinFromHash, CODE } from "./friends/code.js";
 import { needWhy, explainNeed } from "./account/need.js";
@@ -117,6 +118,7 @@ function member(m, myRole) {
       run: async () => {
         const r = await gameCall("remove_member", { p_club: current, p_username: m.username });
         if (!r?.ok) return null;
+        ringSweep(); // their coaching here ends, and any clips sent within it
         open(current);
         return `${m.username} is no longer in the club.`;
       },
@@ -223,6 +225,7 @@ $("leave").addEventListener("click", async () => {
     $("leave-msg").textContent = r?.why || (r?.error ? "Couldn't reach your account. Try again in a minute." : "You couldn't leave the club right now.");
     return;
   }
+  ringSweep(); // coaching in the club ends, and any clips sent within it
   $("leave-msg").textContent = "";
   current = null;
   const mine = await gameCall("my_clubs");

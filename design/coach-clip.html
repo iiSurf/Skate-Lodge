@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send a jump to your coach: drawing</title>
+<style>
+  /* A drawing, not the app. Every name and number here is made up. Colours: the app's default theme, Aurora
+     (app/public/css/frame.css), and the app's own font. */
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
+               src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+  :root {
+    --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    --navy: #1d2342; --navy-2: #3a4266; --mute: #4f5878; --floor: #eaf1f6; --card: #ffffff; --chip: #e4ecf3;
+    --line: #cdd8e4; --line-soft: #e5ebf2; --teal: #13807a; --teal-deep: #0e6560; --teal-soft: #d6f0ec;
+    --violet: #6544b8; --violet-soft: #ece6fa; --gold: #f0a21b; --gold-soft: #fbf0d6; --gold-text: #8a5a00;
+    --coral: #c8402f; --coral-soft: #fbe5e1; --pink: #d63b6c; --pink-soft: #fde4ec;
+    --shadow: 0 6px 18px rgba(40, 50, 110, 0.1); --r: 18px;
+    --page-bg: linear-gradient(180deg, #e6f5f2 0%, #efeafb 100%);
+    --top-band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #dfe5ec; color: var(--navy); font: 16px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4, p { margin: 0; }
+  .intro { padding: 26px 30px 4px; }
+  .intro h1 { font-size: 28px; margin-bottom: 6px; }
+  .intro p { color: var(--navy-2); font-size: 15px; max-width: 150ch; }
+  .cols { display: grid; grid-auto-flow: column; grid-auto-columns: 390px; gap: 40px; padding: 18px 30px 36px; align-items: start; }
+  .cap h2 { font-size: 19px; margin-bottom: 4px; }
+  .cap p { font-size: 14px; color: var(--navy-2); margin-bottom: 14px; min-height: 128px; }
+
+  /* The phone: 390 x 844, the screen only, with a thin bezel drawn outside it. */
+  .phone { width: 390px; height: 844px; border-radius: 46px; overflow: hidden; position: relative; background: var(--page-bg);
+           box-shadow: 0 0 0 10px #151b26, 0 20px 44px 10px rgba(20, 36, 61, .2); margin: 10px; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; justify-content: space-between; align-items: center;
+            padding: 6px 30px 0; font-size: 15px; font-weight: 800; color: #fff; z-index: 2; }
+  .status.ink { color: var(--navy); }
+  .top { background: var(--top-band); color: #fff; border-radius: 0 0 28px 28px; padding: 54px 18px 18px; display: flex; justify-content: space-between; gap: 10px; }
+  .top .eb { font-size: 14px; font-weight: 700; }
+  .top .eb a { color: #fff; text-decoration: none; }
+  .top h3 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+  .top .sub { font-size: 14.5px; margin-top: 6px; opacity: .95; }
+  .you { width: 44px; height: 44px; border-radius: 50%; background: #7d6bc9; border: 2px solid #13807a; display: grid; place-items: center; flex: none; }
+  .you svg { width: 22px; height: 22px; }
+  .main { padding: 14px 16px 0; display: grid; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+  .card h4 { font-size: 19px; line-height: 1.2; }
+  .lab { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .note { font-size: 13.5px; color: var(--mute); }
+  .dim { color: var(--navy-2); font-size: 14.5px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 16px; border-radius: 14px;
+         background: var(--teal); color: #fff; font-weight: 800; font-size: 16px; box-shadow: 0 4px 12px rgba(30, 70, 120, .14); }
+  .btn.plain { background: var(--chip); color: var(--navy); box-shadow: none; }
+  .btn.line { background: #fff; color: var(--teal-deep); border: 2px solid var(--teal); box-shadow: none; }
+  .btn.sm { min-height: 40px; font-size: 14.5px; padding: 8px 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--line);
+          background: #fff; font-weight: 700; font-size: 14px; }
+  .chip.on { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-deep); }
+  .chip.on::before { content: "✓"; font-weight: 800; }
+  .lock { display: flex; gap: 7px; align-items: flex-start; font-size: 13.5px; color: var(--navy-2); }
+  .lock svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--teal); }
+
+  /* The bar: four favourites plus All, dark glass in Aurora. */
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 66px; border-radius: 24px; background: rgba(29, 35, 66, .95);
+            display: flex; align-items: center; padding: 0 6px; box-shadow: 0 8px 22px rgba(29, 35, 66, .3); z-index: 3; }
+  .tab { flex: 1; display: grid; justify-items: center; gap: 2px; color: #b4bbd8; font-size: 11.5px; font-weight: 800; }
+  .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.on { color: var(--c1); }
+  .tab.on svg { fill: var(--c1); fill-opacity: .4; }
+  .tab.all { color: #fff; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, transparent, rgba(239, 234, 251, .95) 60%); z-index: 2; pointer-events: none; }
+
+  /* Jump Lab's stage */
+  .stage { position: relative; border-radius: 14px; overflow: hidden; background: #2a3a5a; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .stage .tag { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 800; color: #fff; background: rgba(0,0,0,.45); padding: 3px 8px; border-radius: 8px; }
+  .ctrl { display: flex; gap: 6px; align-items: center; }
+  .ctrl .btn { flex: 1; }
+  .slider { height: 6px; border-radius: 3px; background: var(--chip); position: relative; margin: 6px 2px 2px; }
+  .slider::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--at); background: var(--pink); border-radius: 3px; }
+  .slider::after { content: ""; position: absolute; left: calc(var(--at) - 9px); top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--pink); }
+  dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 14.5px; }
+  dl.facts dt { color: var(--mute); font-weight: 700; }
+  dl.facts dd { margin: 0; font-weight: 700; }
+  dl.facts dd small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; }
+
+  /* The sheet */
+  .scrim { position: absolute; inset: 0; background: rgba(29, 35, 66, .45); z-index: 4; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 18px 26px; z-index: 5; display: grid; gap: 11px; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 2px; }
+  .sheet h4 { font-size: 22px; }
+  .who { display: flex; gap: 10px; align-items: center; padding: 9px 11px; border: 2px solid var(--teal); background: var(--teal-soft); border-radius: 14px; }
+  .who .av { width: 38px; height: 38px; border-radius: 50%; background: #ffd9b8; display: grid; place-items: center; flex: none; }
+  .who b { display: block; font-size: 15.5px; }
+  .who span { font-size: 13px; color: var(--navy-2); }
+  .who i { margin-left: auto; font-style: normal; font-weight: 800; color: var(--teal-deep); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--line); border-radius: 13px; overflow: hidden; }
+  .seg b { text-align: center; padding: 9px 4px; font-size: 14.5px; }
+  .seg b.on { background: var(--navy); color: #fff; }
+  .sees { display: grid; gap: 4px; font-size: 14px; margin: 0; padding: 0; list-style: none; }
+  .sees li { display: flex; gap: 7px; }
+  .sees li::before { content: "✓"; color: var(--teal); font-weight: 800; }
+  .sees li.no::before { content: "✕"; color: var(--coral); }
+  .warn { background: var(--gold-soft); border-radius: 12px; padding: 9px 11px; font-size: 13.5px; color: #5d3f00; display: grid; gap: 4px; }
+  .warn b { color: #5d3f00; }
+
+  /* Coach drawing */
+  .pens { display: flex; gap: 8px; align-items: center; }
+  .pen { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 13px; font-weight: 800; background: #fff; }
+  .pen i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+  .pen.on { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+  .field { border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 12px; font-size: 15px; background: #fff; }
+  .field small { display: block; color: var(--mute); font-size: 12px; margin-top: 2px; }
+  .cues { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; counter-reset: q; }
+  .cues li { counter-increment: q; display: flex; gap: 10px; align-items: flex-start; font-size: 16px; font-weight: 700; }
+  .cues li::before { content: counter(q); width: 26px; height: 26px; border-radius: 50%; background: #ffe1cc; color: #ac4b20; display: grid; place-items: center; font-size: 14px; flex: none; }
+  .from { display: flex; align-items: center; gap: 8px; }
+  .from .av { width: 32px; height: 32px; border-radius: 50%; background: #ffd9b8; flex: none; }
+  .from b { font-size: 15px; }
+  .from span { font-size: 12.5px; color: var(--mute); }
+  .dots { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; font-weight: 800; }
+  .sent { display: grid; grid-template-columns: 64px 1fr; gap: 11px; align-items: center; }
+  .thumb { width: 64px; height: 64px; border-radius: 12px; background: #2a3a5a; overflow: hidden; }
+  .thumb svg { width: 100%; height: 100%; }
+  .sent b { font-size: 15.5px; display: block; }
+  .sent span { font-size: 13px; color: var(--navy-2); display: block; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--teal-soft); color: var(--teal-deep); margin-top: 3px; }
+  .pill.new { background: #ffe1cc; color: #ac4b20; }
+  .h2 { font-size: 21px; font-weight: 800; margin-top: 4px; }
+  .keep { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.7); font-size: 13.5px; font-weight: 700; color: var(--navy-2); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="t-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="t-ice" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+    <symbol id="t-prac" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 9h6M9 13h6"/></symbol>
+    <symbol id="t-jump" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></symbol>
+    <symbol id="t-all" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+    <symbol id="i-you" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke="#fff" stroke-width="2"/><path d="M4.5 20.5c1.2-4 4-5.5 7.5-5.5s6.3 1.5 7.5 5.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <!-- A rink side view with a skater mid-air and the skeleton: made up, no real person. -->
+    <symbol id="clip" viewBox="0 0 360 202">
+      <rect width="360" height="202" fill="#3b4f72"/>
+      <rect y="0" width="360" height="96" fill="#4b6288"/>
+      <rect y="96" width="360" height="22" fill="#e9eef5"/>
+      <path d="M0 99h360" stroke="#c8402f" stroke-width="2"/>
+      <rect y="118" width="360" height="84" fill="#dfe9f2"/>
+      <path d="M0 150 C80 146 140 156 220 150 S320 146 360 152" stroke="#c9d7e6" stroke-width="3" fill="none"/>
+      <g fill="#7f8fb0" opacity=".6"><circle cx="40" cy="80" r="6"/><rect x="34" y="86" width="12" height="14" rx="3"/><circle cx="300" cy="78" r="6"/><rect x="294" y="84" width="12" height="16" rx="3"/></g>
+      <!-- the skater, as a soft silhouette -->
+      <g fill="#24304d" opacity=".85">
+        <circle cx="182" cy="62" r="9"/>
+        <path d="M172 72 h20 l4 34 -10 2 -4 -16 -6 18 -10 -2z"/>
+      </g>
+      <!-- skeleton -->
+      <g stroke="#ff7aa0" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M182 71 L182 98"/><path d="M182 76 L164 70 L152 74"/><path d="M182 76 L200 82 L212 78"/>
+        <path d="M182 98 L174 116 L166 128"/><path d="M182 98 L194 112 L206 108"/>
+      </g>
+      <g fill="#fff"><circle cx="182" cy="62" r="4"/><circle cx="182" cy="76" r="3.5"/><circle cx="182" cy="98" r="3.5"/><circle cx="164" cy="70" r="3"/><circle cx="200" cy="82" r="3"/><circle cx="174" cy="116" r="3"/><circle cx="194" cy="112" r="3"/><circle cx="166" cy="128" r="3"/><circle cx="206" cy="108" r="3"/></g>
+      <path d="M160 132 h12M202 110 h10" stroke="#9aa8bf" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <!-- the coach's marker on that frame -->
+    <symbol id="ink" viewBox="0 0 360 202">
+      <path d="M182 50 L182 140" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round" fill="none"/>
+      <ellipse cx="170" cy="120" rx="20" ry="16" stroke="#4c9bff" stroke-width="4" fill="none"/>
+      <path d="M226 64 q-14 4 -24 14" stroke="#ff8a6e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M200 74 l3 -9 7 6z" fill="#ff8a6e"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="intro">
+  <h1>Send a jump to your coach</h1>
+  <p>A drawing for the owner's decision of 2026-12-01 (and 2026-11-20): a skater may send a Jump Lab clip to their own linked coach, under <code>SECURITY.md</code> section 7. Aurora, the default look. The skater chooses each clip; only that coach can watch it; it's gone after 30 days, or at once if the skater deletes it or unlinks the coach. The coach answers with a drawing on one frame and up to three cues, the same rules as cue cards. Every name and number is made up; the skater in the clip is drawn, not a person.</p>
+</div>
+
+<div class="cols">
+
+<!-- 1. Send -->
+<div>
+  <div class="cap"><h2>1. Send to your coach</h2><p>After Jump Lab has measured a jump, a new button, Send to your coach, opens this sheet. Only coaches you're linked to are listed. Video and skeleton, or the skeleton alone (no video leaves the phone). The sheet says exactly what the coach will see, and what happens to the clip, before the one tap that sends it.</p></div>
+  <div class="phone">
+    <div class="status"><span>7:52</span><span>●●● 74%</span></div>
+    <div class="top"><div><p class="eb">Sunday, Dec 13</p><h3>Jump Lab</h3></div><span class="you"><svg><use href="#i-you"/></svg></span></div>
+    <div class="main">
+      <div class="card"><div class="stage"><svg viewBox="0 0 360 202"><use href="#clip" width="360" height="202"/></svg></div></div>
+    </div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h4>Send to your coach</h4>
+      <div class="who"><span class="av"></span><div><b>rowan_edges</b><span>Your coach at Maplewood FSC</span></div><i>✓</i></div>
+      <div class="seg"><b class="on">Video and skeleton</b><b>Skeleton only</b></div>
+      <div>
+        <p class="lab" style="margin-bottom:5px">rowan_edges will see</p>
+        <ul class="sees">
+          <li>This clip, 4 seconds, with your skeleton</li>
+          <li>Waltz jump, single, Landed, and what Jump Lab measured</li>
+          <li class="no">Never your rink, the time, or your other jumps</li>
+        </ul>
+      </div>
+      <div class="warn">
+        <p><b>Look before you send:</b> is anyone else in the background? Only send clips of you.</p>
+        <p>Only rowan_edges can watch it, for 30 days. Delete it sooner, or unlink, and it's gone. Skate Lodge doesn't let anyone download it, but a screen can always be filmed.</p>
+      </div>
+      <div class="row2" style="grid-template-columns:1fr 1.8fr"><span class="btn plain">Not now</span><span class="btn">Send to rowan_edges</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Sent clips -->
+<div>
+  <div class="cap"><h2>2. What you've sent</h2><p>In Your jumps, a jump that was sent says so: who has it and the day it's deleted. Delete takes it back at once. A clip sent to a coach is never shown anywhere else, and the phone's own copy stays as it was.</p></div>
+  <div class="phone">
+    <div class="status"><span>7:53</span><span>●●● 74%</span></div>
+    <div class="top"><div><p class="eb">Sunday, Dec 13</p><h3>Jump Lab</h3></div><span class="you"><svg><use href="#i-you"/></svg></span></div>
+    <div class="main">
+      <p class="h2">Your jumps</p>
+      <div class="card sent">
+        <span class="thumb"><svg viewBox="132 44 100 100"><use href="#clip" width="360" height="202"/></svg></span>
+        <div><b>Waltz jump · Landed</b><span>Today · about ½ turn</span><span class="pill">Sent to rowan_edges · deleted Jan 12</span></div>
+      </div>
+      <div class="card sent">
+        <span class="thumb"><svg viewBox="132 44 100 100"><use href="#clip" width="360" height="202"/></svg></span>
+        <div><b>Toe loop · Two-footed</b><span>Thu, Dec 10 · about 1 turn</span><span class="pill new">A note from rowan_edges</span></div>
+      </div>
+      <div class="card sent">
+        <span class="thumb"><svg viewBox="132 44 100 100"><use href="#clip" width="360" height="202"/></svg></span>
+        <div><b>Waltz jump · Stepped out</b><span>Mon, Dec 7 · about ½ turn</span><span class="note">Kept on this phone</span></div>
+      </div>
+      <div class="card" style="display:grid;gap:9px">
+        <p class="lab">Waltz jump, today</p>
+        <p class="dim">rowan_edges can watch this until <b>Tuesday, January 12</b>. They haven't sent a note yet.</p>
+        <div class="row2"><span class="btn line sm">Watch it</span><span class="btn plain sm" style="color:var(--coral)">Delete from coach</span></div>
+        <p class="note">Unlinking rowan_edges deletes every clip you've sent them.</p>
+      </div>
+    </div>
+    <div class="fade"></div>
+    <div class="tabbar">
+      <span class="tab"><svg><use href="#t-home"/></svg>Home</span>
+      <span class="tab"><svg><use href="#t-ice"/></svg>Ice</span>
+      <span class="tab"><svg><use href="#t-prac"/></svg>Practice</span>
+      <span class="tab on" style="--c1:#ff7aa0"><svg><use href="#t-jump"/></svg>Jump Lab</span>
+      <span class="tab all"><svg><use href="#t-all"/></svg>All</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Coach watches -->
+<div>
+  <div class="cap"><h2>3. The coach watches it</h2><p>On the Coach page, under the student. Played from a link that works for two minutes; no download button, no full-screen save. The same replay as Jump Lab (frame by frame, slow, skeleton on or off) and the numbers Jump Lab measured, with the skater's own word for how it went. Never a rink or a time.</p></div>
+  <div class="phone">
+    <div class="status"><span>8:10</span><span>●●● 61%</span></div>
+    <div class="top"><div><p class="eb"><a>‹ glidepenguin</a></p><h3>Waltz jump</h3><p class="sub">Sent today · gone Jan 12</p></div><span class="you"><svg><use href="#i-you"/></svg></span></div>
+    <div class="main">
+      <div class="card" style="display:grid;gap:8px;padding:10px">
+        <div class="stage"><svg viewBox="0 0 360 202"><use href="#clip" width="360" height="202"/></svg><span class="tag">0.58 s · in the air</span></div>
+        <div class="slider" style="--at:46%"></div>
+        <div class="ctrl"><span class="btn plain sm">◀ Frame</span><span class="btn sm" style="background:var(--pink)">Play ¼×</span><span class="btn plain sm">Frame ▶</span></div>
+      </div>
+      <div class="card">
+        <p class="lab" style="margin-bottom:7px">What Jump Lab measured</p>
+        <dl class="facts">
+          <dt>Jump</dt><dd>Waltz jump, single</dd>
+          <dt>They said</dt><dd>Landed</dd>
+          <dt>Turns</dt><dd>between 0.4 and 0.6<small>Likely, still being tested.</small></dd>
+          <dt>Frame rate</dt><dd>60 frames a second</dd>
+          <dt>Body found</dt><dd>in 96% of frames</dd>
+          <dt>Air, height</dt><dd>not measured yet</dd>
+        </dl>
+      </div>
+      <div class="row2"><span class="btn line">Draw on it</span><span class="btn">Write cues</span></div>
+    </div>
+    <div class="fade"></div>
+    <div class="tabbar">
+      <span class="tab"><svg><use href="#t-home"/></svg>Home</span>
+      <span class="tab"><svg><use href="#t-ice"/></svg>Ice</span>
+      <span class="tab"><svg><use href="#t-prac"/></svg>Practice</span>
+      <span class="tab"><svg><use href="#t-jump"/></svg>Jump Lab</span>
+      <span class="tab all"><svg><use href="#t-all"/></svg>All</span>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Coach answers -->
+<div>
+  <div class="cap"><h2>4. The coach answers</h2><p>A marker on one paused frame (three pens, kept as points, never as a new picture) and up to three cues: picks from the cue-card list or the coach's own words, 80 characters each, checked for blocked words. The same rules as cue cards, so nothing new for a coach to learn and nothing new to review.</p></div>
+  <div class="phone">
+    <div class="status"><span>8:12</span><span>●●● 60%</span></div>
+    <div class="top"><div><p class="eb"><a>‹ Waltz jump</a></p><h3>Your note</h3><p class="sub">For glidepenguin only</p></div><span class="you"><svg><use href="#i-you"/></svg></span></div>
+    <div class="main">
+      <div class="card" style="display:grid;gap:8px;padding:10px">
+        <div class="stage"><svg viewBox="0 0 360 202"><use href="#clip" width="360" height="202"/></svg><svg viewBox="0 0 360 202" style="position:absolute;inset:0"><use href="#ink" width="360" height="202"/></svg><span class="tag">Frame 35 of 240</span></div>
+        <div class="pens"><span class="pen on" style="--c:#4c9bff"><i></i>Blue</span><span class="pen" style="--c:#ff8a6e"><i></i>Coral</span><span class="pen" style="--c:#ffd166"><i></i>Gold</span><span class="pen" style="margin-left:auto">Undo</span></div>
+      </div>
+      <div class="card" style="display:grid;gap:9px">
+        <p class="lab">Cues, up to 3</p>
+        <div class="chips">
+          <span class="chip on">Knees bent on landing</span><span class="chip">Arms in fast</span><span class="chip on">Look up</span>
+          <span class="chip">Check the free leg</span><span class="chip">Stay on the edge</span><span class="chip">Hold the landing</span>
+        </div>
+        <div class="field">Stay over your left hip at takeoff<small>Your own words · 34 / 80</small></div>
+        <p class="note">3 of 3 cues. Kept in the club's history, and glidepenguin can report a note.</p>
+      </div>
+      <span class="btn">Send back to glidepenguin</span>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Skater reads it -->
+<div>
+  <div class="cap"><h2>5. The skater sees the note</h2><p>In Jump Lab's Your jumps, on the clip, and in From your coach on Practice. The coach's drawing over the frame they paused on, the three cues, and choices for an answer, never typed words: Got it, or Add to tonight's plan (the cues become lines in the plan). ⋯ holds Report and Delete.</p></div>
+  <div class="phone">
+    <div class="status"><span>9:04</span><span>●●● 52%</span></div>
+    <div class="top"><div><p class="eb"><a>‹ Your jumps</a></p><h3>Toe loop</h3><p class="sub">Thu, Dec 10 · Two-footed</p></div><span class="you"><svg><use href="#i-you"/></svg></span></div>
+    <div class="main">
+      <div class="card" style="display:grid;gap:8px;padding:10px">
+        <div class="stage"><svg viewBox="0 0 360 202"><use href="#clip" width="360" height="202"/></svg><svg viewBox="0 0 360 202" style="position:absolute;inset:0"><use href="#ink" width="360" height="202"/></svg><span class="tag">rowan_edges drew on 0.58 s</span></div>
+        <div class="slider" style="--at:46%"></div>
+      </div>
+      <div class="card" style="display:grid;gap:11px">
+        <div class="from"><span class="av"></span><div><b>rowan_edges</b><br><span>Your coach · today</span></div><span class="dots">⋯</span></div>
+        <ol class="cues">
+          <li>Knees bent on landing</li>
+          <li>Look up</li>
+          <li>Stay over your left hip at takeoff</li>
+        </ol>
+        <div class="row2"><span class="btn plain sm">Got it</span><span class="btn sm">Add to tonight's plan</span></div>
+      </div>
+      <p class="note" style="padding:0 4px">This is your coach's note, not Skate Lodge's. The clip is deleted on Jan 9; the note stays with you.</p>
+    </div>
+    <div class="fade"></div>
+    <div class="tabbar">
+      <span class="tab"><svg><use href="#t-home"/></svg>Home</span>
+      <span class="tab"><svg><use href="#t-ice"/></svg>Ice</span>
+      <span class="tab"><svg><use href="#t-prac"/></svg>Practice</span>
+      <span class="tab on" style="--c1:#ff7aa0"><svg><use href="#t-jump"/></svg>Jump Lab</span>
+      <span class="tab all"><svg><use href="#t-all"/></svg>All</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

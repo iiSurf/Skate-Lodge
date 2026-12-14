@@ -1,7 +1,8 @@
 /* The gate's two jobs (BUILD.md phase 6), run from /api/refresh after the calendars, which GitHub calls four times a day
    with JOB_SECRET: no new scheduler, no new secret.
 
-   1. Old logs cleared (SECURITY.md section 12): public.tidy_logs (0043) deletes each trace past its own stated period.
+   1. Old logs cleared (SECURITY.md section 12): public.tidy_logs (0043) deletes each trace past its own stated period,
+      and clips sent to a coach after their 30 days (0044), whose files are then deleted from Storage (server/clips.js).
    2. Alerts for spikes (section 13): server/spikes.js.
 
    At most once an hour however often the address is called (its own claim, "housekeeping"), and not tied to the calendar
@@ -10,6 +11,7 @@
 
 import { runSpikes } from "./spikes.js";
 import { vapidKeys, sendPush } from "./webpush.js";
+import { clipsFor, drainTrash } from "./clips.js";
 
 export const JOB = "housekeeping";
 export const MIN_GAP_MS = 60 * 60 * 1000;
@@ -35,7 +37,16 @@ async function claim(store, now) {
   return true;
 }
 
-export async function runHousekeeping({ store, env = process.env, send = sendPush, now = () => new Date(), budgetMs = BUDGET_MS, clock = Date.now }) {
+/* The clips' files on the list to delete: the clean-up just added the old ones, and any an earlier step missed are there. */
+function clipsOf(env) {
+  try {
+    return clipsFor(env);
+  } catch {
+    return null;
+  }
+}
+
+export async function runHousekeeping({ store, env = process.env, send = sendPush, now = () => new Date(), budgetMs = BUDGET_MS, clock = Date.now, clips = clipsOf(env) }) {
   const deadline = clock() + budgetMs;
   if (!(await within(claim(store, now), deadline - clock()))) return { ran: false };
   let tidied = false;
@@ -44,6 +55,14 @@ export async function runHousekeeping({ store, env = process.env, send = sendPus
     tidied = true;
   } catch (err) {
     console.log(`housekeeping: tidy stopped (${String((err && err.message) || "error").slice(0, 80)})`);
+  }
+  if (clips) {
+    try {
+      if (clips.tidy) await within(clips.tidy(), deadline - clock());
+      await within(drainTrash(clips), deadline - clock());
+    } catch (err) {
+      console.log(`housekeeping: clip files stopped (${String((err && err.message) || "error").slice(0, 80)})`);
+    }
   }
   let alerts = 0;
   try {

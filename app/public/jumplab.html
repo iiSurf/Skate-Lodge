@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: Jump Lab</title>
-  <meta name="description" content="Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. The clip never leaves your phone.">
+  <meta name="description" content="Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. The clip stays on your phone unless you send it to your coach.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -37,11 +37,15 @@
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/jump/best.js">
+  <link rel="modulepreload" href="/js/coachclip/send.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/celebrate/card.js">
   <link rel="modulepreload" href="/js/celebrate/confetti.js">
+  <link rel="modulepreload" href="/js/coachclip/api.js">
+  <link rel="modulepreload" href="/js/coachclip/view.js">
+  <link rel="modulepreload" href="/js/jump/strip.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
@@ -65,7 +69,7 @@
       <div class="top-words">
         <p class="top-eyebrow" data-today></p>
         <h1>Jump Lab</h1>
-        <p class="top-sub">Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. Your clip never leaves your phone.</p>
+        <p class="top-sub">Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. Your clip stays on your phone unless you send it to your coach.</p>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -173,7 +177,7 @@
         <label class="field"><span>Note (optional)</span><input type="text" id="save-note" maxlength="200" autocomplete="off"></label>
         <label class="check"><input type="checkbox" id="save-clip"> Keep the clip on this phone too</label>
         <p class="note" id="save-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn" id="save-go">Save</button></div>
+        <div class="cluster"><button type="submit" class="btn" id="save-go">Save</button><button type="button" class="btn btn--plain" id="send-coach" hidden>Send to your coach</button></div>
       </form>
     </section>
 
@@ -181,6 +185,7 @@
       <h2 id="h-history">Your jumps</h2>
       <div class="save-line" data-save-line hidden></div>
       <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>
+      <div id="cc-kept" class="stack" hidden></div>
       <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this phone</button></div>
     </section>
 
@@ -215,7 +220,7 @@
   </div>
 
   <footer>
-    <p>Jump Lab runs on your phone. Your clips stay in this browser and are never sent anywhere. Once you're signed in and your history is moved into your account, it's kept there too, with its skeleton points. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
+    <p>Jump Lab runs on your phone. Your clips stay in this browser and are never sent anywhere, unless you choose to send one to your own coach. Once you're signed in and your history is moved into your account, it's kept there too, with its skeleton points. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

@@ -79,7 +79,11 @@ test("the page is given the project's address and publishable key only, and noth
   const c = accountsConfig(env);
   assert.deepEqual(c, { accounts: true, supabaseUrl: "https://abcdefghijklmnopqrst.supabase.co", publishableKey: "sb_publishable_made-up-0123" });
   assert.ok(!JSON.stringify(c).includes("sb_secret"), "the secret key is never sent");
+  /* This computer with no settings: the made-up accounts for coach clips (server/clips.js); never on Vercel. */
+  assert.deepEqual(accountsConfig({ SKATE_LODGE_LOCAL: "1" }), { accounts: false, localClips: true }, "only tools/dev.mjs sets this");
   assert.deepEqual(accountsConfig({}), { accounts: false });
+  assert.deepEqual(accountsConfig({ VERCEL: "1" }), { accounts: false });
+  assert.deepEqual(accountsConfig({ VERCEL_ENV: "preview", SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co" }), { accounts: false });
   assert.deepEqual(accountsConfig({ ...env, SUPABASE_URL: "https://evil.example.com" }), { accounts: false });
   assert.throws(() => accountsConfig({ ...env, SUPABASE_PUBLISHABLE_KEY: "sb_secret_made-up" }), /not a publishable key/);
 });

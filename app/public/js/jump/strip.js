@@ -1,0 +1,254 @@
+/* What leaves the phone when a skater sends a clip to their coach (SECURITY.md section 7), and what our server checks
+   came in. Both use this file, so the phone and the server agree on what "nothing tells where or when" means.
+
+   iPhones write where a clip was filmed into its headers (the "moov" box): a "©xyz" box in the movie's user data, and
+   location keys in its "meta" box; and when it was filmed in the movie, track and media headers. Before sending, the
+   phone renames the user data and meta boxes (the movie's and each track's) to "free" and zeroes their bytes, and zeroes
+   the dates, keeping every size the same, so nothing else in the file moves and the picture is never re-encoded.
+   iPhones also write timed metadata tracks (face boxes, light level, a maker note); other cameras write GPS tracks
+   (GoPro "gpmd", "camm") and subtitle tracks. Only picture and sound tracks of known kinds are kept: any other track's
+   box is turned into "free" the same way, and so is any top-level box that isn't the picture or its headers (XMP in a
+   "uuid" box can hold a place and a time). The server refuses a file whose headers aren't exactly what this phone-side
+   scrub would leave (security review, 2026-12-13).
+
+   Only headers are read, never the picture. Every size is checked against the bytes there, with caps, so a broken or
+   hostile file gives an answer, not a hang. Plain functions on bytes: they run in the browser and in Node. */
+
+import { timingFromMoov } from "./container.js";
+
+export const MAX_BYTES = 50 * 1024 * 1024;
+export const MAX_SECONDS = 20;
+export const MIN_FPS = 55; // "60 frames a second": iPhones record 59.94
+const MAX_MOOV = 8 * 1024 * 1024;
+const MAX_BOXES = 20000;
+/* The first box's brand says what kind of file it is: QuickTime, or MP4 and its cousins. */
+const BRANDS = new Set(["qt  ", "isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "M4V "]);
+const TOP = new Set(["ftyp", "moov", "mdat", "free", "skip", "wide"]);
+/* Top-level boxes the phone blanks (to "free", all zeros) and the server reads to see they are blank: up to 1 MB each. */
+const BLANKABLE = new Set(["free", "skip", "wide", "uuid"]);
+const MAX_BLANK = 1024 * 1024;
+/* The tracks kept, by handler, and the sample kinds each may hold. */
+const KEEP = {
+  vide: new Set(["avc1", "avc3", "hvc1", "hev1"]),
+  soun: new Set(["mp4a", "lpcm", "sowt", "twos", "alac", "ac-3", "ec-3", "Opus", "fLaC"]),
+};
+const enc = (s) => [...s].map((c) => c.charCodeAt(0) & 0xff);
+const XYZ = enc("©xyz");
+
+const typeAt = (u8, p) => String.fromCharCode(u8[p + 4], u8[p + 5], u8[p + 6], u8[p + 7]);
+
+/* The boxes inside u8[start, end): [{ type, at, start, end }] where at is the box's first byte and start is just after
+   its header. Stops at the first box that doesn't fit. */
+export function boxes(u8, start, end) {
+  const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const out = [];
+  for (let p = start, n = 0; p + 8 <= end && n < MAX_BOXES; n++) {
+    let size = view.getUint32(p);
+    let header = 8;
+    if (size === 1) {
+      if (p + 16 > end) break;
+      size = view.getUint32(p + 8) * 2 ** 32 + view.getUint32(p + 12);
+      header = 16;
+    } else if (size === 0) size = end - p;
+    if (size < header || p + size > end) break;
+    out.push({ type: typeAt(u8, p), at: p, start: p + header, end: p + size });
+    p += size;
+  }
+  return out;
+}
+
+/* A "meta" box is a full box (4 bytes of version and flags first) in MP4, and a plain one in QuickTime. */
+function metaChildren(u8, box) {
+  const plain = boxes(u8, box.start, box.end);
+  if (plain.length && plain[0].type === "hdlr") return plain;
+  return boxes(u8, box.start + 4, box.end);
+}
+
+function neuter(u8, box) {
+  u8.set(enc("free"), box.at + 4);
+  u8.fill(0, box.start, box.end);
+}
+
+/* The creation and change times of a movie, track or media header: 4 bytes each after version and flags (8 in version 1). */
+function zeroDates(u8, box) {
+  if (box.end - box.start < 12) return;
+  const wide = u8[box.start] === 1;
+  u8.fill(0, box.start + 4, box.start + 4 + (wide ? 16 : 8));
+}
+
+/* A trak box's handler ("vide", "soun", "meta", ...) and its sample kinds, or null when it can't be read. */
+export function trackKind(u8, trak) {
+  const mdia = boxes(u8, trak.start, trak.end).find((b) => b.type === "mdia");
+  if (!mdia) return null;
+  const kids = boxes(u8, mdia.start, mdia.end);
+  const h = kids.find((b) => b.type === "hdlr");
+  if (!h || h.end - h.start < 12) return null;
+  const handler = String.fromCharCode(...u8.subarray(h.start + 8, h.start + 12));
+  const minf = kids.find((b) => b.type === "minf");
+  const stbl = minf && boxes(u8, minf.start, minf.end).find((b) => b.type === "stbl");
+  const stsd = stbl && boxes(u8, stbl.start, stbl.end).find((b) => b.type === "stsd");
+  if (!stsd || stsd.end - stsd.start < 8) return { handler, samples: [] };
+  return { handler, samples: boxes(u8, stsd.start + 8, stsd.end).map((b) => b.type) };
+}
+const keptTrack = (k) => Boolean(k && KEEP[k.handler] && k.samples.length && k.samples.every((t) => KEEP[k.handler].has(t)));
+
+/* Rewrites a moov box's contents in place (give it a copy): no user data, no meta, no dates, and only picture and sound
+   tracks of known kinds. The same length. Running it twice changes nothing more. */
+export function scrubMoov(u8) {
+  for (const b of boxes(u8, 0, u8.length)) {
+    if (b.type === "udta" || b.type === "meta") neuter(u8, b);
+    else if (b.type === "mvhd") zeroDates(u8, b);
+    else if (b.type === "trak" && !keptTrack(trackKind(u8, b))) neuter(u8, b);
+    else if (b.type === "trak") {
+      for (const t of boxes(u8, b.start, b.end)) {
+        if (t.type === "udta" || t.type === "meta") neuter(u8, t);
+        else if (t.type === "tkhd") zeroDates(u8, t);
+        else if (t.type === "mdia") for (const m of boxes(u8, t.start, t.end)) if (m.type === "mdhd") zeroDates(u8, m);
+      }
+    }
+  }
+  return u8;
+}
+
+const has = (u8, needle) => {
+  outer: for (let i = 0; i + needle.length <= u8.length; i++) {
+    for (let k = 0; k < needle.length; k++) if (u8[i + k] !== needle[k]) continue outer;
+    return true;
+  }
+  return false;
+};
+const LOCATION_WORDS = [enc("ISO6709"), enc("quicktime.location"), enc("com.apple.quicktime.location")];
+
+/* True when a moov box's contents still say where: a "©xyz" or 3GPP "loci" box anywhere in its user data or meta (the
+   movie's or a track's), or a location key's name anywhere in it. */
+export function hasLocation(u8) {
+  const look = (list, depth) => {
+    for (const b of list) {
+      if (b.type === "©xyz" || b.type === "loci") return true;
+      if (depth > 6) continue;
+      if (b.type === "meta") {
+        if (look(metaChildren(u8, b), depth + 1)) return true;
+      } else if (["trak", "udta", "ilst", "mdia", "minf"].includes(b.type)) {
+        if (look(boxes(u8, b.start, b.end), depth + 1)) return true;
+      } else if (b.type === "keys" || b.type === "free") {
+        /* Keys name what follows; a "free" box we made is all zeros. */
+        if (has(u8.subarray(b.start, b.end), XYZ)) return true;
+      }
+    }
+    return false;
+  };
+  if (look(boxes(u8, 0, u8.length), 0)) return true;
+  return LOCATION_WORDS.some((w) => has(u8, w));
+}
+
+/* True when the movie header still says when it was filmed. */
+export function hasDates(u8) {
+  const mvhd = boxes(u8, 0, u8.length).find((b) => b.type === "mvhd");
+  if (!mvhd || mvhd.end - mvhd.start < 12) return false;
+  const wide = u8[mvhd.start] === 1;
+  return u8.subarray(mvhd.start + 4, mvhd.start + 4 + (wide ? 16 : 8)).some((x) => x !== 0);
+}
+
+const brandOf = (u8, ftyp) => (ftyp.end - ftyp.start >= 4 ? String.fromCharCode(...u8.subarray(ftyp.start, ftyp.start + 4)) : "");
+export const typeForBrand = (brand) => (brand === "qt  " ? "video/quicktime" : "video/mp4");
+
+/* The checks every clip must pass, from its top-level box list and its moov's contents. Shared by the phone (before
+   sending) and the server (after the upload). Resolves to { ok: true, seconds, fps, type } or { ok: false, why }. */
+export function judge({ total, top, ftypBrand, moov }) {
+  if (!(total > 16) || total > MAX_BYTES) return { ok: false, why: "size" };
+  if (!top.length || top[0].type !== "ftyp" || !BRANDS.has(ftypBrand)) return { ok: false, why: "type" };
+  if (top.some((b) => !TOP.has(b.type))) return { ok: false, why: "type" };
+  /* Every box besides the headers and the picture is blank: nothing hides beside them. */
+  if (top.some((b) => BLANKABLE.has(b.type) && b.blank !== true)) return { ok: false, why: "location" };
+  if (top[top.length - 1].end !== total) return { ok: false, why: "type" };
+  if (top.filter((b) => b.type === "moov").length !== 1 || !top.some((b) => b.type === "mdat")) return { ok: false, why: "type" };
+  if (!moov) return { ok: false, why: "type" };
+  const timing = timingFromMoov(moov.buffer.slice(moov.byteOffset, moov.byteOffset + moov.byteLength));
+  if (!timing) return { ok: false, why: "type" };
+  if (timing.seconds > MAX_SECONDS + 0.5) return { ok: false, why: "length" };
+  if (timing.fps < MIN_FPS) return { ok: false, why: "fps" };
+  if (hasLocation(moov)) return { ok: false, why: "location" };
+  if (hasDates(moov)) return { ok: false, why: "dates" };
+  /* Only picture and sound tracks, and the headers exactly as the phone's scrub leaves them: no track or media dates,
+     no user data or meta anywhere, no other track (a GPS or subtitle track keeps its samples in mdat). */
+  const tracks = boxes(moov, 0, moov.length).filter((b) => b.type === "trak");
+  if (!tracks.length || !tracks.every((t) => keptTrack(trackKind(moov, t)))) return { ok: false, why: "location" };
+  const again = scrubMoov(moov.slice());
+  for (let i = 0; i < again.length; i++) if (again[i] !== moov[i]) return { ok: false, why: "dates" };
+  return { ok: true, seconds: Math.round(timing.seconds * 100) / 100, fps: timing.fps, type: typeForBrand(ftypBrand) };
+}
+
+/* Walks a file's top-level boxes with read(start, end) -> Promise<Uint8Array> and its total size, reading only each
+   box's header and the moov box. Resolves to what judge() needs, or null for a file that isn't boxes at all. */
+export async function readTop(read, total) {
+  const top = [];
+  let ftypBrand = "", moov = null;
+  for (let p = 0; p < total && top.length < 64; ) {
+    if (p + 8 > total) return null;
+    const head = await read(p, Math.min(total, p + 16));
+    const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
+    let size = view.getUint32(0), header = 8;
+    if (size === 1) {
+      if (head.length < 16) return null;
+      size = view.getUint32(8) * 2 ** 32 + view.getUint32(12);
+      header = 16;
+    } else if (size === 0) size = total - p;
+    if (size < header || p + size > total) return null;
+    const box = { type: typeAt(head, 0), at: p, start: p + header, end: p + size };
+    top.push(box);
+    if (box.type === "ftyp" && top.length === 1) ftypBrand = brandOf(await read(box.start, Math.min(box.end, box.start + 4)), { start: 0, end: 4 });
+    if (box.type === "moov") {
+      if (moov || box.end - box.start > MAX_MOOV) return null;
+      moov = await read(box.start, box.end);
+    }
+    /* Read what a padding box holds, to see it's blank (and, on the phone, to blank it). */
+    if (BLANKABLE.has(box.type)) {
+      if (box.end - box.start > MAX_BLANK) return null;
+      box.blank = box.type !== "uuid" && (await read(box.start, box.end)).every((x) => x === 0);
+    }
+    p = box.end;
+  }
+  return { total, top, ftypBrand, moov };
+}
+
+/* On the phone: the clip as it will be sent, with its location and dates gone, and what the checks found. The moov box is
+   the only part copied; the picture is passed through as it is. Resolves to { ok: true, blob, seconds, fps, bytes, type }
+   or { ok: false, why }. */
+export async function stripClip(file) {
+  const read = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+  let found;
+  try {
+    found = await readTop(read, file.size);
+  } catch {
+    found = null;
+  }
+  if (!found) return { ok: false, why: "type" };
+  if (found.moov) scrubMoov(found.moov);
+  /* Padding and "uuid" boxes become blank "free" boxes of the same size. */
+  const parts = [];
+  for (const b of found.top) {
+    if (b.type === "moov") parts.push(file.slice(b.at, b.start), found.moov);
+    else if (BLANKABLE.has(b.type)) {
+      const head = await read(b.at, b.start);
+      head.set(enc("free"), 4);
+      parts.push(head, new Uint8Array(b.end - b.start));
+      b.type = "free";
+      b.blank = true;
+    } else parts.push(file.slice(b.at, b.end));
+  }
+  const verdict = judge(found);
+  if (!verdict.ok) return verdict;
+  const blob = new Blob(parts, { type: verdict.type });
+  if (blob.size !== file.size) return { ok: false, why: "type" };
+  return { ...verdict, blob, bytes: blob.size };
+}
+
+/* What to tell the skater when a clip can't go. */
+export const WHY = {
+  size: "Clips can be up to 50 MB. Trim it in Photos first, around the jump.",
+  length: "Clips can be up to 20 seconds. Trim it in Photos first, around the jump.",
+  fps: "Only clips filmed at 60 frames a second can be sent, so your coach sees every frame of the jump.",
+  type: "This clip couldn't be read as an iPhone or MP4 video, so it can't be sent.",
+  location: "This clip's location couldn't be removed, so it wasn't sent.",
+  dates: "This clip's filming time couldn't be removed, so it wasn't sent.",
+};

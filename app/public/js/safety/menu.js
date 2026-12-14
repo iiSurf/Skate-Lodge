@@ -4,6 +4,7 @@
    Text only: names and notes are never put on the page as markup. */
 
 import { gameCall } from "../account/auto.js";
+import { ringSweep } from "../coachclip/api.js";
 
 const REASONS = [
   ["under-13", "Seems under 13"],
@@ -86,6 +87,8 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   async function blockIt() {
     const r = await gameCall("block_user", { p_username: name });
     if (!r?.ok) return page(title(name), el("p", "note", failed(r)), button("Done", "btn sf-wide", close));
+    /* A block ends a coach link both ways, and with it any clips sent between them: their files go now. */
+    ringSweep();
     changed = "block";
     done(`${name} is blocked. They aren't told. You can unblock them on your account page.`);
   }
@@ -133,6 +136,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
       send.disabled = false;
       if (!r?.ok) return (msg.textContent = failed(r));
       changed = box.checked ? "block" : "report";
+      if (box.checked) ringSweep();
       done(`Your report went to Skate Lodge${box.checked ? `, and ${name} is blocked` : ""}. They aren't told${box.checked ? " either. You can unblock them on your account page" : ""}.`);
     });
     page(title(`Report ${name}`), form);

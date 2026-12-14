@@ -165,6 +165,9 @@ function renderPlan() {
     const head = el("div", "planrow-head");
     const name = el("div", "stack0");
     name.append(el("strong", null, s ? s.name : it.skillId), el("span", "note", s ? `${s.level} · ${s.federation}` : "Not in the skill lists"));
+    /* The coach's cues, added from their note on a clip (coachclip/send.js). */
+    for (const c of it.cues || []) name.append(el("span", "cc-plan-cue", c));
+    if (it.cues?.length && it.coach) name.append(el("span", "note", `Cues from ${it.coach}`));
     const moves = el("div", "cluster");
     const what = s ? s.name : it.skillId;
     moves.append(

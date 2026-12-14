@@ -7,6 +7,9 @@ import { checkKey } from "../server/store.js";
 import { vapidKeys } from "../server/webpush.js";
 
 export function accountsConfig(env = process.env) {
+  /* This computer with no Supabase settings: made-up accounts for sending a jump to a coach (server/clips.js), so the
+     feature can be tried here. Never on Vercel, where the server refuses to start without Supabase. */
+  if (!env.SUPABASE_URL && !env.VERCEL && !env.VERCEL_ENV && env.SKATE_LODGE_LOCAL === "1") return { accounts: false, localClips: true };
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return { accounts: false };
   const url = new URL(env.SUPABASE_URL);
   if (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return { accounts: false };

@@ -31,10 +31,14 @@
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/schedule.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/coachclip/api.js">
+  <link rel="modulepreload" href="/js/coachclip/view.js">
+  <link rel="modulepreload" href="/js/jump/turns.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/jump/draw.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/place.js">
@@ -50,6 +54,7 @@
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/coach.js"></script>
+  <script type="module" src="/js/coachclip/coach.js"></script>
 </head>
 <body>
   <header class="top">
@@ -74,6 +79,13 @@
       <h2>No students yet</h2>
       <p class="note">Students come from a club: a skater who joins with a coach's invite from the <a href="/club">Club</a> page becomes that coach's student. An admin's invite adds a member only. Being coached yourself? Your coach's homework and cues are on <a href="/practice">Practice</a>.</p>
     </section>
+
+    <section class="card stack" id="cc-inbox" hidden aria-labelledby="h-cc-inbox">
+      <h2 id="h-cc-inbox">Jumps sent to you</h2>
+      <p class="note">Only you can watch these, each for 30 days. Your student chose each one.</p>
+      <div id="cc-inbox-list"></div>
+    </section>
+    <section class="card stack" id="cc-watch" hidden aria-label="A jump sent to you"></section>
 
     <section class="card stack" id="students" hidden>
       <h2>Your students</h2>

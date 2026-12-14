@@ -30,6 +30,10 @@ if (/^prd/.test(process.env.DOPPLER_CONFIG || "") || process.env.DOPPLER_ENVIRON
   process.exit(1);
 }
 
+/* Only this server turns on the made-up local accounts for coach clips (server/clips.js): any other host without
+   Supabase settings has no clip store at all (security review, 2026-12-13). */
+if (!process.env.SUPABASE_URL) process.env.SKATE_LODGE_LOCAL = "1";
+
 const vercel = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
 /* The same headers as production, minus the two that only make sense over https. */
 const headers = vercel.headers[0].headers
