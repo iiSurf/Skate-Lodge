@@ -24,7 +24,7 @@ import { readStamps, stamp, claimStamps, stampsUser } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
-import { mergeRuns, sameRuns, cleanRuns } from "../music/clean.js";
+import { mergeRuns, sameRuns, cleanRuns, dayOk } from "../music/clean.js";
 import { ACHES_KEY, cleanAches } from "../practice/aches.js";
 import { PUNCH_KEY, cleanPunch } from "../practice/punch.js";
 import { WARMUP_KEY, cleanWarmup } from "../warmup/model.js";
@@ -59,7 +59,7 @@ const safeTime = (iso) => (inRange(ms(iso)) ? new Date(ms(iso)).toISOString() : 
 /* ---------- pure: programs ---------- */
 
 export function programRow(p) {
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(p.eventDate) && p.eventDate >= "2000-01-01" && p.eventDate <= "2100-01-01" ? p.eventDate : null;
+  const day = dayOk(p.eventDate) ? p.eventDate : null;
   return {
     id: p.id, name: p.name, kind: p.kind, length_sec: p.lengthSec, event: p.event, event_date: day,
     path: p.path, elements: p.elements, moments: p.moments, music: p.music, runs: p.runs, updated_at: safeTime(p.updated),

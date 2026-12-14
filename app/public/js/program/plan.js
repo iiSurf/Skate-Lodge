@@ -7,7 +7,7 @@
    no value rather than a guess. Programs are kept on this phone, cleaned every time they are read, and in the skater's account when signed in
    (account/records.js). */
 
-import { cleanMusic, cleanRuns } from "../music/clean.js";
+import { cleanMusic, cleanRuns, dayOk } from "../music/clean.js";
 
 /* The rink is drawn on a 200 by 100 grid, the shape of a rink of about 200 by 100 feet. */
 export const W = 200, H = 100;
@@ -140,7 +140,8 @@ export function cleanProgram(p) {
     kind: KIND_IDS.includes(p.kind) ? p.kind : "free",
     lengthSec: Math.round(num(p.lengthSec, LIMITS.lengthMin, LIMITS.lengthMax) ?? 90),
     event: text(p.event, LIMITS.name),
-    eventDate: typeof p.eventDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.eventDate) ? p.eventDate : "",
+    /* A day on the calendar, as the account checks it: 30 February made the account refuse the program every time (sweep, 2026-12-13). */
+    eventDate: dayOk(p.eventDate) ? p.eventDate : "",
     path: path.length >= 2 ? path : [],
     elements: once(p.elements, cleanElement, LIMITS.elements),
     moments: once(p.moments, cleanMoment, LIMITS.moments),
