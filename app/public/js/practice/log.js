@@ -18,7 +18,14 @@ export const MAX_SESSIONS = LIMIT.sessions;
    (bug hunt, 2026-12-04). */
 export const FIRST_DAY = "2000-01-02";
 
-const str = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, max) : "");
+/* Cut at max without leaving half of an emoji (a lone surrogate makes the account refuse the row), and any lone half
+   already there becomes a plain replacement mark (sweep, 2026-12-13). */
+export const cut = (v, max) => {
+  const s = v.slice(0, max).replace(/[\ud800-\udbff]$/, "");
+  if (typeof s.toWellFormed === "function") return s.toWellFormed();
+  return Array.from(s, (c) => (c.length === 1 && c >= "\ud800" && c <= "\udfff" ? "\ufffd" : c)).join("");
+};
+const str = (v, max) => (typeof v === "string" ? cut(v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""), max) : "");
 const int = (v, lo, hi, dflt) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
 /* A day that exists: 2026-02-31 reads as a date, so it must also come back as itself (second look, 2026-12-05). */
 const isDay = (v) => {

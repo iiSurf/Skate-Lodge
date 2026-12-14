@@ -46,7 +46,7 @@ export function cleanMusic(m) {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /* A day that is on the calendar (not 30 February), from 2000 to 2100, as the database checks it. */
-const dayOk = (v) => {
+export const dayOk = (v) => {
   if (typeof v !== "string" || !DAY.test(v) || v < "2000-01-01" || v > "2100-01-01") return false;
   const d = new Date(`${v}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;

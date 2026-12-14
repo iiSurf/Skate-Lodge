@@ -201,7 +201,7 @@ function renderPick() {
     ${state.ok ? "" : html`<p class="note warn">This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.</p>`}
     ${state.list.length ? state.list.map((p) => {
       const n = count(p), last = J.pagesOf(state.pages, p.id)[0];
-      return html`<a class="card jn-pick" href="${hashFor({ p: p.id, d: todayISO(), from: "practice" })}">
+      return html`<a class="card jn-pick" href="${hashFor({ p: p.id, d: state.day, from: "practice" })}">
         <b>${p.name}</b><span class="jn-len">${P.fmtTime(p.lengthSec)}</span>
         <span class="note">${P.kindName(p.kind)} · ${n ? `${n} ${n === 1 ? "page" : "pages"}, the last on ${J.shortDay(last.day)}` : "no pages yet"}</span>
       </a>`;

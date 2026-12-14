@@ -142,8 +142,9 @@ export function triesBar(tries) {
   const landed = tries.landed || 0, nearly = (tries["two-footed"] || 0) + (tries["stepped-out"] || 0) + (tries["under-rotated"] || 0), not = (tries.popped || 0) + (tries.fell || 0);
   const all = landed + nearly + not;
   if (!all) return null;
-  const a = Math.round((100 * landed) / all), b = Math.round((100 * nearly) / all);
-  return { landed: a, nearly: b, not: 100 - a - b, all, count: landed };
+  /* Rounded where each part ends, so the three parts are never below 0 and always add to 100 (sweep, 2026-12-13). */
+  const a = Math.round((100 * landed) / all), ab = Math.round((100 * (landed + nearly)) / all);
+  return { landed: a, nearly: ab - a, not: 100 - ab, all, count: landed };
 }
 
 /* ---------- blade time ---------- */

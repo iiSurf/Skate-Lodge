@@ -89,7 +89,13 @@ function mostTurning(runs, cross, fps) {
   const { a, b, inAir } = best;
   const gaps = inAir.slice(1).map((c, k) => c - inAir[k]);
   const whole = (inAir.length - 1) / 2;
-  const turns = whole + (inAir[0] - a) / gaps[0] / 2 + (b - inAir[inAir.length - 1]) / gaps[gaps.length - 1] / 2;
+  /* Before the first edge on and after the last, the body turns only a part turn. In theory under a half turn (more, and
+     another edge on would be seen), but on real clips the tracker misses edge ons near takeoff and landing: on the 17
+     known and stands jumps, an end reached 0.91 of a turn, and capping at a half turn made the triple Axel read 3 and the
+     GPF one 2½. So each end adds at most one turn: standing still with the feet together before takeoff (nearly two
+     "turns" before) no longer counts as turning (sweep, 2026-12-13; checked on the real clips the same day). */
+  const END = 1;
+  const turns = whole + Math.min(END, (inAir[0] - a) / gaps[0] / 2) + Math.min(END, (b - inAir[inAir.length - 1]) / gaps[gaps.length - 1] / 2);
   const span = (inAir[inAir.length - 1] - inAir[0]) / fps;
   return { turns, halfTurns: inAir.length, from: a, to: b, turnsPerSecond: span > 0 ? whole / span : null };
 }
@@ -139,15 +145,20 @@ function byBurst(rows, cross, fps) {
    believable air. `seen` says which it was, so the page can say what was seen: "air" (clear), "turning" (way 2), or
    "long-air" (no fast turning at all, only a stretch of more than a second that looked like the air: maybe a spin or a
    glide), since the page's words for a rough count were true only of way 2 (bug hunt, 2026-12-04). */
+/* Faster than any skater turns in the air (the quickest jumps are about six turns a second). Half turns this close together
+   are the tracker swapping the left and right shoulders from frame to frame, not turning (sweep, 2026-12-13). */
+export const MAX_TURNS_PER_SECOND = 10;
+const believable = (pick) => pick && !(pick.turnsPerSecond > MAX_TURNS_PER_SECOND) ? pick : null;
+
 export function countJump(frames, { w, h, fps }) {
   const rows = rowsFrom(frames, h / w);
   if (rows.length < 10) return null;
   const cross = halfTurns(rows);
-  const air = byAir(rows, cross, fps);
+  const air = believable(byAir(rows, cross, fps));
   let pick = null, clear = false, seen = null;
   /* An air stretch no longer than a second is believable, wherever it is. Longer is a glide misread as air. */
   if (air && (air.to - air.from) / fps <= 1.0) (pick = air), (clear = true), (seen = "air");
-  else if ((pick = byBurst(rows, cross, fps))) seen = "turning";
+  else if ((pick = believable(byBurst(rows, cross, fps)))) seen = "turning";
   else if ((pick = air)) seen = "long-air"; // a long "air" with no fast turning anywhere: kept, but marked rough
   if (!pick) return null;
   return { ...pick, ...range(pick.turns), clear, seen };
