@@ -240,7 +240,7 @@ main.home { max-width: 560px; gap: 14px; }
 :is(.hm-left-add, .hm-left-no):focus-visible { outline: 3px solid #6544b8; outline-offset: 2px; border-radius: 6px; }
 
 /* Tonight's plan: three lines, a tap opens Practice. */
-.hm-plan { display: block; background: var(--card); color: var(--navy); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); text-decoration: none; }
+.hm-plan { display: block; min-width: 0; background: var(--card); color: var(--navy); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); text-decoration: none; }
 .hm-plan-top { display: flex; justify-content: space-between; align-items: baseline; }
 .hm-plan-open { font-size: 0.85rem; font-weight: 800; color: var(--blue-deep); }
 .hm-plan ul { list-style: none; margin: 6px 0 0; padding: 0; }

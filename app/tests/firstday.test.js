@@ -150,6 +150,8 @@ test("Home has the two cards as drawn, You has the setup, and Practice remembers
   assert.match(prac, /readFirstDay\(\)\.level/);
   assert.match(prac, /writeFirstDay\(\{ level: \$\("add-level"\)\.value \}\)/);
   assert.match(read("css/home.css"), /\.hm-ring \{[^}]*conic-gradient/);
+  /* A long skill name is cut short on one line, never widening Home past the screen (seen at 390 px, 2026-12-13). */
+  assert.match(read("css/home.css"), /\.hm-plan \{ display: block; min-width: 0;/);
 });
 
 test("0045 keeps the record to its own skater and to choices", () => {
