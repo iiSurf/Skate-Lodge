@@ -60,18 +60,27 @@ async function start() {
     return explainNeed({ failed: Boolean(data?.error) });
   }
   const code = pending();
-  if (code) {
-    try {
-      sessionStorage.removeItem(PENDING);
-    } catch {}
-    return useCode(code);
-  }
+  if (code) return useCode(code);
   draw();
 }
 
+/* The scanned code stays in the tab until use_friend_code answers, yes or a real no: with no answer (the signal
+   dropped), it is kept, and the button tries it again (sweep, 2026-12-13). */
 async function useCode(code) {
   const r = await gameCall("use_friend_code", { p_code: code });
   $("result").hidden = false;
+  if (!r || r.error) {
+    $("result-av").replaceWith(Object.assign(avatar({ username: "?" }), { id: "result-av" }));
+    $("result-av").classList.add("fr-big");
+    $("result-title").textContent = "Can't reach your account";
+    $("result-note").textContent = "Your friend's code is kept on this page. When you have signal, tap Try again.";
+    $("result-ok").textContent = "Try again";
+    return $("result-ok").focus();
+  }
+  try {
+    sessionStorage.removeItem(PENDING);
+  } catch {}
+  $("result-ok").textContent = "See your friends";
   $("result-av").replaceWith(Object.assign(avatar(r?.ok ? { username: r.username, colour: r.colour } : { username: "?" }), { id: "result-av" }));
   $("result-av").classList.add("fr-big");
   if (r?.ok) {
@@ -87,6 +96,8 @@ async function useCode(code) {
 }
 $("result-ok").addEventListener("click", async () => {
   $("result").hidden = true;
+  const waiting = pending();
+  if (waiting) return useCode(waiting);
   data = await gameCall("my_friends");
   /* The signal dropped after the code was used: say so, not an empty page and an error (bug hunt, 2026-12-04). */
   if (!data || data.error) return explainNeed({ failed: Boolean(data?.error) });

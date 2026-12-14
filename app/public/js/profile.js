@@ -58,6 +58,9 @@ function drawCard(p, { mine }) {
     }] : [];
     dots.addEventListener("click", () => openPersonMenu(p.username, dots, extras, { onDone: (what) => {
       if (what === "block") location.replace(back.href);
+      /* No longer a friend (Remove friend, "extra"): the profile isn't a friend's to show any more, so the page goes
+         back to where it was opened from, as it does after a block (sweep, 2026-12-13). */
+      if (what === "extra") location.replace(back.href);
     } }));
     top.append(back, dots);
   }
