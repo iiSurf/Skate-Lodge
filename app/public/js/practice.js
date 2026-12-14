@@ -141,6 +141,12 @@ function syncDraft() {
     fresh.timed = stored.timed;
     /* A timed session's start and end come along, so saving it again here keeps them. */
     if (stored.startedAt) Object.assign(fresh, { startedAt: stored.startedAt, endedAt: stored.endedAt });
+    /* A timed session changed on the Sessions page after this draft last changed: the log is newer, so its minutes, note
+       and pair carry on here, and saving again doesn't undo the change (sweep, 2026-12-13). The draft's savedAt moves
+       on each change made here, so a change made here after that one still wins. */
+    const twin = stored.timed && log.sessions.find((s) => s.id === stored.id && s.timed);
+    if (twin && twin.savedAt >= (stored.savedAt || "")) Object.assign(fresh, { minutes: twin.minutes, note: twin.note, skates: twin.skates, savedAt: twin.savedAt });
+    else if (stored.savedAt) fresh.savedAt = stored.savedAt;
     fresh.entries = fresh.entries.map((e) => {
       const old = stored.entries.find((o) => o.skillId === e.skillId);
       /* Without the skill lists a line can't tell whether it is a jump, so it keeps the tries it had rather than lose
@@ -376,9 +382,11 @@ function stepped(said) {
   if (said) say(said);
 }
 
-$("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("log-date").value)) draft.date = $("log-date").value; save(); });
-$("log-minutes").addEventListener("change", () => { draft.minutes = Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0)); save(); });
-$("log-note").addEventListener("input", () => { draft.note = $("log-note").value.slice(0, 1000); save(); });
+/* Each change stamps the draft, so it is known to be newer than a change made on the Sessions page before it. */
+const touched = () => (draft.savedAt = new Date().toISOString());
+$("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("log-date").value)) draft.date = $("log-date").value; touched(); save(); });
+$("log-minutes").addEventListener("change", () => { draft.minutes = Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0)); touched(); save(); });
+$("log-note").addEventListener("input", () => { draft.note = $("log-note").value.slice(0, 1000); touched(); save(); });
 
 /* One save per tap: a quick second tap, while the first waited on Jump Lab's store, opened a second kiss and cry and sent
    the report twice (bug hunt, 2026-12-04). From the end of that wait to the kiss and cry opening, nothing waits. */
@@ -480,7 +488,10 @@ $("log-rink").addEventListener("change", showReport);
 
 /* ---------- off the ice, and this week's two challenges (signed in only) ---------- */
 
-const OF_DAYS = (() => {
+/* The three days, worked out when they are drawn: the list was built once when the page opened, so a page left open past
+   midnight still offered yesterday as "Today" (sweep, 2026-12-13). It is drawn again whenever the list is opened, the
+   page comes back into view, or the card is saved; a day already chosen stays chosen while it is still offered. */
+function ofDays() {
   const out = [];
   for (let k = 0; k < 3; k++) {
     const d = new Date();
@@ -489,8 +500,19 @@ const OF_DAYS = (() => {
     out.push([iso, k === 0 ? "Today" : k === 1 ? "Yesterday" : d.toLocaleDateString(undefined, { weekday: "long" })]);
   }
   return out;
-})();
-$("of-day").replaceChildren(...OF_DAYS.map(([v, t]) => new Option(t, v)));
+}
+function drawOfDays() {
+  const sel = $("of-day"), was = sel.value, days = ofDays();
+  if (sel.children.length === days.length && days.every(([v], k) => sel.children[k]?.value === v)) return true;
+  sel.replaceChildren(...days.map(([v, t]) => new Option(t, v)));
+  const still = days.some(([v]) => v === was);
+  sel.value = still ? was : days[0][0];
+  return still;
+}
+drawOfDays();
+$("of-day").addEventListener("focus", drawOfDays);
+$("of-day").addEventListener("pointerdown", drawOfDays);
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && drawOfDays());
 $("of-kinds").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-k]");
   if (!b) return;
@@ -500,6 +522,7 @@ $("of-kinds").addEventListener("click", (e) => {
 $("of-save").addEventListener("click", async () => {
   const kind = $("of-kinds").querySelector('[aria-pressed="true"]')?.dataset.k || "stretching";
   const minutes = kind === "rest" ? 0 : Math.round(+$("of-min").value) || 0;
+  if (!drawOfDays()) return ($("of-msg").textContent = "The day has changed since you chose. Check the day, then save again.");
   $("of-save").disabled = true;
   $("of-msg").textContent = "Saving…";
   const r = await gameCall("log_off_ice", { p_day: $("of-day").value, p_kind: kind, p_minutes: minutes });
