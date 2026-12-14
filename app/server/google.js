@@ -7,7 +7,7 @@
    - At most a few pages, and only the window we show: from yesterday to five weeks ahead. */
 
 import { safeFetch } from "./fetcher.js";
-import { guessKind, kindName } from "../public/js/ice.js";
+import { guessKind, kindName, plainTitle } from "../public/js/ice.js";
 import { addDays } from "../public/js/util.js";
 import { isPublicSession, finishRows, DAYS_AHEAD } from "../public/js/schedule.js";
 
@@ -59,7 +59,7 @@ export function eventsToRows(items, source, { today, zone }) {
       continue;
     }
     if (s.date < today || s.date > last) continue;
-    const title = String(e.summary || "").trim().slice(0, 200);
+    const title = plainTitle(e.summary || "").slice(0, 200);
     /* A private or confidential event, or one with no title, is a booking, not a public session: on a single-kind calendar it
        would otherwise show as that kind (the separate review, 2026-12-06). */
     if (e.visibility === "private" || e.visibility === "confidential" || !title) {

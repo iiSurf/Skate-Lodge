@@ -240,6 +240,11 @@ export function guessKind(title) {
 const unfold = (raw) => String(raw).replace(/\r\n|\r/g, "\n").replace(/\n[ \t]/g, "");
 const unescapeText = (v) => v.replace(/\\[nN]/g, " ").replace(/\\([,;\\])/g, "$1");
 
+/* A title read from a rink's calendar, as plain text: control characters (NUL, which Postgres refuses in jsonb, and lone
+   CRs, which could start a new line in a downloaded .ics), zero-width and text-direction characters become spaces, the
+   same set the page reader drops (server/htmltext.js decodeText; sweep, 2026-12-13). */
+export const plainTitle = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, " ").replace(/\s+/g, " ").trim();
+
 function parseLine(line) {
   const i = line.indexOf(":");
   if (i < 1) return null;
@@ -347,7 +352,10 @@ export function parseIcs(raw, { today = todayISO(), maxEvents = LIMITS.importEve
       if (!p) continue;
       if (!cur) {
         if (p.name === "X-WR-TIMEZONE") calZone = p.value;
-      } else if (p.name === "EXDATE") cur.EXDATE.push(...p.value.split(","));
+      } else if (p.name === "EXDATE") {
+        /* A loop, not push(...list): a list of a few hundred thousand dates overflows the call stack (sweep, 2026-12-13). */
+        for (const v of p.value.split(",")) cur.EXDATE.push(v);
+      }
       else if (!(p.name in cur)) cur[p.name] = p.value;
     }
   }
@@ -395,7 +403,7 @@ export function parseIcs(raw, { today = todayISO(), maxEvents = LIMITS.importEve
       continue;
     }
 
-    const title = unescapeText(e.SUMMARY || "").trim();
+    const title = plainTitle(unescapeText(e.SUMMARY || ""));
     /* MySkate's own files title a session "Freestyle at <rink>", which says nothing a card does not already show. */
     const ownTitle = new RegExp(`^(${KINDS.map((k) => k.name).join("|")}) at `, "i").test(title);
     const base = { kind: guessKind(title), start: fromMin(start.min), end: fromMin(endMin), price: null, note: ownTitle ? "" : title.slice(0, LIMITS.note), pick: false, skip: [], every: 1 };
@@ -447,7 +455,7 @@ export function parseIcs(raw, { today = todayISO(), maxEvents = LIMITS.importEve
 
 /* ---------- Writing a calendar file (.ics) ---------- */
 
-const icsText = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsText = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|[\r\n]/g, "\\n");
 const icsDate = (iso) => iso.replace(/-/g, "");
 const icsStamp = (iso, t) => `${icsDate(iso)}T${t.replace(":", "")}00`;
 
