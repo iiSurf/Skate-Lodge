@@ -679,6 +679,12 @@ async function chooseFile(target, file) {
 async function makeFresh() {
   const f = state.fresh;
   if (!f) return;
+  /* The planner keeps at most LIMITS.programs; one more would be written here and dropped the next time the list is
+     read, with its music left behind (sweep, 2026-12-13). The planner's own words, so both pages say the same. */
+  if (state.list.length >= P.LIMITS.programs) {
+    state.fresh = null;
+    return (state.msg = `That's ${P.LIMITS.programs} programs, as many as this phone keeps. Delete one to start another.`), render();
+  }
   const name = C.fileName($("fresh-name")?.value || "") || "My program";
   const kind = $("fresh-kind")?.value || "free";
   const p = P.newProgram({ name, kind, lengthSec: f.sec }, uid);

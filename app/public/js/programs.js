@@ -607,16 +607,25 @@ async function drawMusic(file) {
     ctx.close?.();
     try {
       await putMusic(p.id, file, buf.duration);
-      dropSong();
+      if (song.id === p.id) dropSong();
     } catch {
       return (out.textContent = "This phone is out of room for that file. Free some space and try again.");
     }
-    const next = { ...p, peaks, music: { ...p.music, file: { name: fileName(file.name), sec: len } } };
-    if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - p.lengthSec) > 1) next.lengthSec = len;
+    /* Reading the file takes a while, and the skater may have opened another program meanwhile: the music belongs to
+       the program it was chosen for, found again by its id, never to whichever one is open now (sweep, 2026-12-13). */
+    const was = state.list.find((x) => x.id === p.id);
+    if (!was) return;
+    const next = { ...was, peaks, music: { ...was.music, file: { name: fileName(file.name), sec: len } } };
+    if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - was.lengthSec) > 1) next.lengthSec = len;
+    if (state.cur !== p.id) {
+      const kept = P.cleanProgram({ ...next, updated: new Date().toISOString() });
+      state.list = state.list.map((x) => (x.id === p.id ? kept : x));
+      return save();
+    }
     change(next);
     render();
     const msg = $("pg-music-msg");
-    if (msg) msg.textContent = next.lengthSec !== p.lengthSec ? `Drawn. Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "Drawn.";
+    if (msg) msg.textContent = next.lengthSec !== was.lengthSec ? `Drawn. Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "Drawn.";
   } catch {
     out.textContent = "This phone couldn't read that file as music. Try an MP3, M4A or WAV.";
   }
