@@ -70,7 +70,9 @@
     <div class="cluster" role="radiogroup" aria-label="Show" id="sh-filters"></div>
     <p class="note" id="sh-rinks"></p>
     <p class="note" id="loading">Loading…</p>
-    <section class="stack" id="sh-list" aria-label="Shops"></section>
+    <!-- Heard, not seen: the shops' names are h3s under it (the screen-reader pass, 2026-12-13). -->
+    <h2 class="sr" id="sh-list-h">Shops</h2>
+    <section class="stack" id="sh-list" aria-labelledby="sh-list-h"></section>
 
     <section class="stack" id="sh-waiting-box" aria-labelledby="sh-waiting-h" hidden>
       <h2 class="sk-sh" id="sh-waiting-h">Waiting for a second skater</h2>
