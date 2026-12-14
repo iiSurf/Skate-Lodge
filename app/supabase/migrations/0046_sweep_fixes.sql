@@ -51,11 +51,13 @@ declare
   joined text;
   run text := '';
   k text := '';
+  tk text;
 begin
-  if exists (select 1 from public.blocked_words b where position(public.plain_key(b.word) in public.plain_key(t)) > 0) then
+  tk := public.plain_key(t);
+  if exists (select 1 from public.blocked_words b where position(public.plain_key(b.word) in tk) > 0) then
     return true;
   end if;
-  t := regexp_replace(t, '[­͏؜ᅟᅠ឴឵᠋-᠏​-‏‪-‮⁠-⁯ㅤ︀-️﻿ﾠ]', '', 'g');
+  t := regexp_replace(t, '[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]', '', 'g');
   foreach word in array regexp_split_to_array(trim(t), '[[:space:]]+') loop
     bits := array_remove(regexp_split_to_array(word, '[^[:alnum:]]+'), '');
     joined := coalesce(bits[1], '');
@@ -69,8 +71,8 @@ begin
       run := '';
     end if;
   end loop;
-  k := k || ' ' || run;
-  return exists (select 1 from public.blocked_words b where position(public.plain_key(b.word) in public.plain_key(k)) > 0);
+  k := public.plain_key(k || ' ' || run);
+  return exists (select 1 from public.blocked_words b where position(public.plain_key(b.word) in k) > 0);
 end;
 $$;
 
@@ -87,11 +89,11 @@ as $$
 declare
   t text := trim(regexp_replace(left(coalesce(p_text, ''), p_max * 2), '[[:cntrl:]]+', ' ', 'g'));
 begin
-  if t ~ '[؜‎‏‪-‮⁦-⁩]' then
+  if t ~ '[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]' then
     return null;
   end if;
-  t := trim(regexp_replace(t, '[­͏ᅟᅠ឴឵᠋-᠏​⁠-⁤ㅤ﻿ﾠ]', '', 'g'));
-  if char_length(t) not between 1 and p_max or trim(regexp_replace(t, '[­͏؜ᅟᅠ឴឵᠋-᠏​-‏‪-‮⁠-⁯ㅤ︀-️﻿ﾠ]', '', 'g')) = '' then
+  t := trim(regexp_replace(t, '[\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u2060-\u2064\u3164\ufeff\uffa0]', '', 'g'));
+  if char_length(t) not between 1 and p_max or regexp_replace(t, '[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0[:space:]\u2800\U000e0000-\U000e007f]', '', 'g') = '' then
     return null;
   end if;
   if public.has_blocked_word(t) then
@@ -113,11 +115,11 @@ set search_path = ''
 as $$
 declare
   me uuid := auth.uid();
-  v_name text := regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g');
-  v_site text := nullif(trim(coalesce(p_site, '')), '');
+  v_name text := regexp_replace(trim(left(coalesce(p_name, ''), 200)), '\s+', ' ', 'g'); -- cut before any check (the review)
+  v_site text := nullif(trim(left(coalesce(p_site, ''), 300)), '');
   v_id bigint;
   -- The name as a person reads it: look-alike characters made plain, hidden ones out (sweep 11).
-  v_key text := regexp_replace(normalize(v_name, NFKC), '[­͏؜ᅟᅠ឴឵᠋-᠏​-‏‪-‮⁠-⁯ㅤ︀-️﻿ﾠ]', '', 'g');
+  v_key text := regexp_replace(normalize(v_name, NFKC), '[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]', '', 'g');
 begin
   perform public.ready_or_stop();
   if not public.shops_on() then
@@ -138,7 +140,7 @@ begin
   if (select count(*) from public.shop_suggestions s where s.rink_id = p_rink and s.status = 'waiting') >= 20 then
     return jsonb_build_object('ok', false, 'why', 'This rink has a lot of suggestions waiting already. Try again once some are confirmed.');
   end if;
-  if exists (select 1 from public.shop_suggestions s where s.rink_id = p_rink and lower(s.name) = lower(v_name) and s.status in ('waiting', 'live')) then
+  if exists (select 1 from public.shop_suggestions s where s.rink_id = p_rink and (lower(s.name) = lower(v_name) or lower(normalize(s.name, NFKC)) = lower(v_key)) and s.status in ('waiting', 'live')) then
     return jsonb_build_object('ok', false, 'why', 'That shop is already listed or waiting at this rink.');
   end if;
   if public.has_blocked_word(v_name) then
@@ -147,7 +149,7 @@ begin
   -- The table's own check, read again on the plain form, with any web address (not only .com, .net and .org), and no
   -- hidden characters at all (sweep 11). A link's name must be in plain letters: an "xn--" name may not be a real one,
   -- and the shop page can't show it.
-  if v_name ~ '[­͏؜ᅟᅠ឴឵᠋-᠏​-‏‪-‮⁠-⁯ㅤ︀-️﻿ﾠ]'
+  if v_name ~ '[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]'
      or v_key ~* '[0-9]+[a-z]?\s+([a-z.]+\s+){0,3}(st|street|ave|avenue|rd|road|blvd|boulevard|way|dr|drive|ln|lane|ct|court|pl|place|hwy|highway|pkwy|parkway|cir|circle|ter|terrace)\M'
      or v_key ~* '(https?:|www\.|@|[a-z0-9-]{2,}\.[a-z]{2,24}\M|[0-9][^A-Za-z]{0,2}[0-9][^A-Za-z]{0,2}[0-9][^A-Za-z]{0,2}[0-9][^A-Za-z]{0,2}[0-9][^A-Za-z]{0,2}[0-9][^A-Za-z]{0,2}[0-9])'
      or v_site ~* '(//|\.)xn--' then
@@ -495,9 +497,12 @@ begin
   if c.action = 'add' then
     update public.shared_sessions set removed = true where id = c.session_id;
   else
-    -- Three reports that a change was wrong, when that time is on the list again already: the copy there stands, and
-    -- this one stays as it is (sweep 12).
+    -- Three reports that a change was wrong, when that time is on the list again already: the copy there stands (sweep
+    -- 12). A cancelled session stays cancelled; a moved one comes off the list, as its old time is there already.
     back := not public.back_is_taken(p_id);
+    if not back and c.action = 'move' then
+      update public.shared_sessions set removed = true where id = c.session_id;
+    end if;
   end if;
   if c.action <> 'add' and back then
     update public.shared_sessions set kind = c.before ->> 'kind', day = (c.before ->> 'day')::date,
@@ -512,7 +517,7 @@ begin
       and (select count(*) from public.fresh_ice_earned x where x.user_id = e.user_id)
         > (select count(*) from public.fresh_ice_days d where d.user_id = e.user_id); -- (second look, 2026-12-05)
   end if;
-  if back then
+  if back or c.action = 'move' then
     insert into public.schedule_alerts (user_id, change_id, what)
     select k.user_id, p_id, 'undone' from public.shared_picks k where k.session_id = c.session_id
       and k.user_id is distinct from p_by

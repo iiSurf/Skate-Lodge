@@ -84,7 +84,7 @@ begin
                            'Great job ❤️', 'Our family 👨‍👩‍👧', 'St. Paul FSC'] loop
     if public.clean_line(t, 80) is null then raise exception 'TEST FAILED: an ordinary line was refused: %', t; end if;
   end loop;
-  foreach t in array array['f.u.c.k', 'sh-it', E'n⁠azi', 'ｐｏｒｎ', E'‍', E'abc‮'] loop
+  foreach t in array array['f.u.c.k', 'sh-it', E'n\u2060azi', E'\uff50\uff4f\uff52\uff4e', E'\u200d', E'\u3000\u3000', E'\u2800', E'abc\u202e'] loop
     if public.clean_line(t, 80) is not null then raise exception 'TEST FAILED: a hidden blocked word or invisible line passed: %', t; end if;
   end loop;
 end;
