@@ -96,7 +96,7 @@ do $$
 begin
   if has_function_privilege('anon', 'public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb)', 'execute')
      or has_function_privilege('anon', 'public.clip_access(uuid)', 'execute')
-     or has_function_privilege('authenticated', 'public.clip_pending(uuid)', 'execute')
+     or has_function_privilege('anon', 'public.clip_pending(uuid)', 'execute')
      or has_function_privilege('authenticated', 'public.clip_refuse(uuid)', 'execute')
      or has_function_privilege('authenticated', 'public.clip_trash_done(text[])', 'execute')
      or not has_function_privilege('service_role', 'public.clip_ready(uuid, integer, numeric, numeric)', 'execute') then
@@ -157,11 +157,23 @@ end;
 $$;
 
 -- The server's check: what it read from the file. Too long a clip is refused and goes; a good one is ready.
+-- Only its own skater may ask the server to check a waiting send.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000044e1');
+do $$
+begin
+  if (public.clip_pending((select v::uuid from kept where k = 'clip')) ->> 'ok')::boolean then raise exception 'TEST FAILED: a stranger reached a waiting send'; end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000044c1');
+do $$
+begin
+  if not (public.clip_pending((select v::uuid from kept where k = 'clip')) ->> 'ok')::boolean then raise exception 'TEST FAILED: the skater''s waiting send'; end if;
+end;
+$$;
 select pg_temp.as_job();
 do $$
 declare id uuid := (select v::uuid from kept where k = 'clip');
 begin
-  if not (public.clip_pending(id) ->> 'ok')::boolean then raise exception 'TEST FAILED: the server couldn''t find the waiting clip'; end if;
   if not (public.clip_ready(id, 4000000, 4.2, 59.94) ->> 'ok')::boolean then raise exception 'TEST FAILED: the server couldn''t mark it ready'; end if;
   if (public.clip_ready(id, 4000000, 4.2, 59.94) ->> 'ok')::boolean then raise exception 'TEST FAILED: marked ready twice'; end if;
 end;

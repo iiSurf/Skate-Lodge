@@ -616,17 +616,22 @@ begin
 end;
 $$;
 
--- The server's own look at a clip before it checks the file: its path, while it's still waiting for its upload.
+-- The skater's own send still waiting for its upload, and its path, so the server checks the file only for the skater who
+-- sent it (a stranger who guessed an id can't make the server look at, or throw away, someone else's send).
 create function public.clip_pending(p_id uuid)
 returns jsonb
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  select coalesce((select jsonb_build_object('ok', true, 'path', public.clip_path(c.student, c.id), 'student', c.student)
-    from public.coach_clips c where c.id = p_id and c.status = 'uploading' and c.kind = 'video' and c.sent_at > now() - interval '2 hours'),
+begin
+  perform public.ready_or_stop();
+  return coalesce((select jsonb_build_object('ok', true, 'path', public.clip_path(c.student, c.id))
+    from public.coach_clips c where c.id = p_id and c.student = auth.uid() and c.status = 'uploading' and c.kind = 'video'
+      and c.sent_at > now() - interval '2 hours'),
     jsonb_build_object('ok', false));
+end;
 $$;
 
 -- A send whose file failed the server's check: the row goes, and its path goes on the list.
@@ -722,15 +727,15 @@ $$;
 
 revoke execute on function public.clip_path(uuid, uuid), public.on_clip_gone(), public.on_link_gone(), public.clean_drawing(jsonb),
   public.clean_pose(jsonb), public.clip_for_me(uuid), public.clip_json(public.coach_clips, boolean),
-  public.clip_ready(uuid, integer, numeric, numeric), public.clip_pending(uuid), public.clip_refuse(uuid),
+  public.clip_ready(uuid, integer, numeric, numeric), public.clip_refuse(uuid),
   public.clip_trash_due(), public.clip_trash_done(text[]) from public, anon, authenticated;
-grant execute on function public.clip_ready(uuid, integer, numeric, numeric), public.clip_pending(uuid), public.clip_refuse(uuid),
+grant execute on function public.clip_ready(uuid, integer, numeric, numeric), public.clip_refuse(uuid),
   public.clip_trash_due(), public.clip_trash_done(text[]) to service_role;
-revoke execute on function public.clip_coaches(), public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb), public.my_clips(),
+revoke execute on function public.clip_coaches(), public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb), public.clip_pending(uuid), public.my_clips(),
   public.clip_detail(uuid), public.clip_access(uuid), public.clip_delete(uuid), public.clip_answer(bigint, text), public.clip_reply(uuid, text),
   public.report_clip_note(bigint), public.clips_for_coach(), public.clip_note(uuid, integer, jsonb, jsonb, text[]),
   public.report_clip_reply(bigint) from public, anon;
-grant execute on function public.clip_coaches(), public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb), public.my_clips(),
+grant execute on function public.clip_coaches(), public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb), public.clip_pending(uuid), public.my_clips(),
   public.clip_detail(uuid), public.clip_access(uuid), public.clip_delete(uuid), public.clip_answer(bigint, text), public.clip_reply(uuid, text),
   public.report_clip_note(bigint), public.clips_for_coach(), public.clip_note(uuid, integer, jsonb, jsonb, text[]),
   public.report_clip_reply(bigint) to authenticated;
