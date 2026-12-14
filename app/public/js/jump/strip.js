@@ -5,6 +5,11 @@
    location keys in its "meta" box; and when it was filmed in the movie, track and media headers. Before sending, the
    phone renames the user data and meta boxes (the movie's and each track's) to "free" and zeroes their bytes, and zeroes
    the dates, keeping every size the same, so nothing else in the file moves and the picture is never re-encoded.
+   iPhones also write timed metadata tracks (face boxes, light level, a maker note); other cameras write GPS tracks
+   (GoPro "gpmd", "camm") and subtitle tracks. Only picture and sound tracks of known kinds are kept: any other track's
+   box is turned into "free" the same way, and so is any top-level box that isn't the picture or its headers (XMP in a
+   "uuid" box can hold a place and a time). The server refuses a file whose headers aren't exactly what this phone-side
+   scrub would leave (security review, 2026-12-13).
 
    Only headers are read, never the picture. Every size is checked against the bytes there, with caps, so a broken or
    hostile file gives an answer, not a hang. Plain functions on bytes: they run in the browser and in Node. */
@@ -18,7 +23,15 @@ const MAX_MOOV = 8 * 1024 * 1024;
 const MAX_BOXES = 20000;
 /* The first box's brand says what kind of file it is: QuickTime, or MP4 and its cousins. */
 const BRANDS = new Set(["qt  ", "isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "M4V "]);
-const TOP = new Set(["ftyp", "moov", "mdat", "free", "skip", "wide", "uuid"]);
+const TOP = new Set(["ftyp", "moov", "mdat", "free", "skip", "wide"]);
+/* Top-level boxes the phone blanks (to "free", all zeros) and the server reads to see they are blank: up to 1 MB each. */
+const BLANKABLE = new Set(["free", "skip", "wide", "uuid"]);
+const MAX_BLANK = 1024 * 1024;
+/* The tracks kept, by handler, and the sample kinds each may hold. */
+const KEEP = {
+  vide: new Set(["avc1", "avc3", "hvc1", "hev1"]),
+  soun: new Set(["mp4a", "lpcm", "sowt", "twos", "alac", "ac-3", "ec-3", "Opus", "fLaC"]),
+};
 const enc = (s) => [...s].map((c) => c.charCodeAt(0) & 0xff);
 const XYZ = enc("©xyz");
 
@@ -63,11 +76,29 @@ function zeroDates(u8, box) {
   u8.fill(0, box.start + 4, box.start + 4 + (wide ? 16 : 8));
 }
 
-/* Rewrites a moov box's contents in place (give it a copy): no user data, no meta, no dates. The same length. */
+/* A trak box's handler ("vide", "soun", "meta", ...) and its sample kinds, or null when it can't be read. */
+export function trackKind(u8, trak) {
+  const mdia = boxes(u8, trak.start, trak.end).find((b) => b.type === "mdia");
+  if (!mdia) return null;
+  const kids = boxes(u8, mdia.start, mdia.end);
+  const h = kids.find((b) => b.type === "hdlr");
+  if (!h || h.end - h.start < 12) return null;
+  const handler = String.fromCharCode(...u8.subarray(h.start + 8, h.start + 12));
+  const minf = kids.find((b) => b.type === "minf");
+  const stbl = minf && boxes(u8, minf.start, minf.end).find((b) => b.type === "stbl");
+  const stsd = stbl && boxes(u8, stbl.start, stbl.end).find((b) => b.type === "stsd");
+  if (!stsd || stsd.end - stsd.start < 8) return { handler, samples: [] };
+  return { handler, samples: boxes(u8, stsd.start + 8, stsd.end).map((b) => b.type) };
+}
+const keptTrack = (k) => Boolean(k && KEEP[k.handler] && k.samples.length && k.samples.every((t) => KEEP[k.handler].has(t)));
+
+/* Rewrites a moov box's contents in place (give it a copy): no user data, no meta, no dates, and only picture and sound
+   tracks of known kinds. The same length. Running it twice changes nothing more. */
 export function scrubMoov(u8) {
   for (const b of boxes(u8, 0, u8.length)) {
     if (b.type === "udta" || b.type === "meta") neuter(u8, b);
     else if (b.type === "mvhd") zeroDates(u8, b);
+    else if (b.type === "trak" && !keptTrack(trackKind(u8, b))) neuter(u8, b);
     else if (b.type === "trak") {
       for (const t of boxes(u8, b.start, b.end)) {
         if (t.type === "udta" || t.type === "meta") neuter(u8, t);
@@ -127,6 +158,8 @@ export function judge({ total, top, ftypBrand, moov }) {
   if (!(total > 16) || total > MAX_BYTES) return { ok: false, why: "size" };
   if (!top.length || top[0].type !== "ftyp" || !BRANDS.has(ftypBrand)) return { ok: false, why: "type" };
   if (top.some((b) => !TOP.has(b.type))) return { ok: false, why: "type" };
+  /* Every box besides the headers and the picture is blank: nothing hides beside them. */
+  if (top.some((b) => BLANKABLE.has(b.type) && b.blank !== true)) return { ok: false, why: "location" };
   if (top[top.length - 1].end !== total) return { ok: false, why: "type" };
   if (top.filter((b) => b.type === "moov").length !== 1 || !top.some((b) => b.type === "mdat")) return { ok: false, why: "type" };
   if (!moov) return { ok: false, why: "type" };
@@ -136,6 +169,12 @@ export function judge({ total, top, ftypBrand, moov }) {
   if (timing.fps < MIN_FPS) return { ok: false, why: "fps" };
   if (hasLocation(moov)) return { ok: false, why: "location" };
   if (hasDates(moov)) return { ok: false, why: "dates" };
+  /* Only picture and sound tracks, and the headers exactly as the phone's scrub leaves them: no track or media dates,
+     no user data or meta anywhere, no other track (a GPS or subtitle track keeps its samples in mdat). */
+  const tracks = boxes(moov, 0, moov.length).filter((b) => b.type === "trak");
+  if (!tracks.length || !tracks.every((t) => keptTrack(trackKind(moov, t)))) return { ok: false, why: "location" };
+  const again = scrubMoov(moov.slice());
+  for (let i = 0; i < again.length; i++) if (again[i] !== moov[i]) return { ok: false, why: "dates" };
   return { ok: true, seconds: Math.round(timing.seconds * 100) / 100, fps: timing.fps, type: typeForBrand(ftypBrand) };
 }
 
@@ -162,6 +201,11 @@ export async function readTop(read, total) {
       if (moov || box.end - box.start > MAX_MOOV) return null;
       moov = await read(box.start, box.end);
     }
+    /* Read what a padding box holds, to see it's blank (and, on the phone, to blank it). */
+    if (BLANKABLE.has(box.type)) {
+      if (box.end - box.start > MAX_BLANK) return null;
+      box.blank = box.type !== "uuid" && (await read(box.start, box.end)).every((x) => x === 0);
+    }
     p = box.end;
   }
   return { total, top, ftypBrand, moov };
@@ -180,10 +224,21 @@ export async function stripClip(file) {
   }
   if (!found) return { ok: false, why: "type" };
   if (found.moov) scrubMoov(found.moov);
+  /* Padding and "uuid" boxes become blank "free" boxes of the same size. */
+  const parts = [];
+  for (const b of found.top) {
+    if (b.type === "moov") parts.push(file.slice(b.at, b.start), found.moov);
+    else if (BLANKABLE.has(b.type)) {
+      const head = await read(b.at, b.start);
+      head.set(enc("free"), 4);
+      parts.push(head, new Uint8Array(b.end - b.start));
+      b.type = "free";
+      b.blank = true;
+    } else parts.push(file.slice(b.at, b.end));
+  }
   const verdict = judge(found);
   if (!verdict.ok) return verdict;
-  const m = found.top.find((b) => b.type === "moov");
-  const blob = new Blob([file.slice(0, m.start), found.moov, file.slice(m.end)], { type: verdict.type });
+  const blob = new Blob(parts, { type: verdict.type });
   if (blob.size !== file.size) return { ok: false, why: "type" };
   return { ...verdict, blob, bytes: blob.size };
 }

@@ -21,7 +21,7 @@ const box = (type, ...parts) => {
   head.write(type, 4, "latin1");
   return Buffer.concat([head, body]);
 };
-function madeUpClip({ fps = 60, seconds = 4, brand = "qt  ", location = true, dates = true, extraTop = null, trackMeta = true } = {}) {
+function madeUpClip({ fps = 60, seconds = 4, brand = "qt  ", location = true, dates = true, extraTop = null, trackMeta = true, gps = false } = {}) {
   const scale = 600, delta = scale / fps, frames = Math.round(seconds * fps);
   const mvhd = Buffer.alloc(100);
   if (dates) (mvhd.writeUInt32BE(3800000000, 4), mvhd.writeUInt32BE(3800000001, 8));
@@ -37,9 +37,14 @@ function madeUpClip({ fps = 60, seconds = 4, brand = "qt  ", location = true, da
   stts.writeUInt32BE(1, 4);
   stts.writeUInt32BE(frames, 8);
   stts.writeUInt32BE(delta, 12);
-  const trakParts = [box("tkhd", tkhd), box("mdia", box("mdhd", mdhd), box("hdlr", hdlr), box("minf", box("stbl", box("stts", stts))))];
+  const stsd = (kind) => box("stsd", Buffer.from([0, 0, 0, 0, 0, 0, 0, 1]), box(kind, Buffer.alloc(78)));
+  const trakParts = [box("tkhd", tkhd), box("mdia", box("mdhd", mdhd), box("hdlr", hdlr), box("minf", box("stbl", stsd("hvc1"), box("stts", stts))))];
+  /* A camera's GPS track (GoPro's "gpmd"): its samples, the places, would sit in mdat. */
+  const metaHdlr = Buffer.alloc(24);
+  metaHdlr.write("meta", 8, "latin1");
+  const gpsTrak = box("trak", box("tkhd", Buffer.alloc(84)), box("mdia", box("mdhd", mdhd), box("hdlr", metaHdlr), box("minf", box("stbl", stsd("gpmd"), box("stts", stts)))));
   if (location && trackMeta) trakParts.push(box("meta", box("hdlr", Buffer.alloc(24)), box("keys", Buffer.from("com.apple.quicktime.location.ISO6709"))));
-  const moovParts = [box("mvhd", mvhd), box("trak", ...trakParts)];
+  const moovParts = [box("mvhd", mvhd), box("trak", ...trakParts), ...(gps ? [gpsTrak] : [])];
   if (location) {
     moovParts.push(box("udta", box("©xyz", Buffer.from("\0\u0012\u0015Ç+47.6205-122.3493/", "latin1"))));
     moovParts.push(box("meta", box("hdlr", Buffer.alloc(24)), box("keys", Buffer.from("....mdtacom.apple.quicktime.location.ISO6709")), box("ilst", Buffer.from("+47.6205-122.3493+010.000/"))));
@@ -93,6 +98,26 @@ test("the checks: type from the bytes, 20 seconds, 60 frames a second, and nothi
   assert.equal((await judgeFile(madeUpClip({ location: false, dates: false, seconds: 21 }))).why, "length");
   assert.equal((await judgeFile(madeUpClip({ location: false, dates: false, brand: "jpeg" }))).why, "type");
   assert.equal((await judgeFile(madeUpClip({ location: false, dates: false, extraTop: box("html", Buffer.from("<script>")) }))).why, "type");
+  /* Security review, 2026-12-13: what hides outside moov's user data. XMP in a top-level uuid box, a padding box that
+     isn't blank, a GPS track, and dates left in a track or media header are all refused by the server's check... */
+  const xmp = box("uuid", Buffer.from("BE7ACFCB97A942E89C71999491E3AFAC<x:xmpmeta><exif:GPSLatitude>47,37.23N</exif:GPSLatitude></x:xmpmeta>", "latin1"));
+  const plain = { location: false, dates: false };
+  assert.equal((await judgeFile(madeUpClip({ ...plain, extraTop: xmp }))).ok, false, "a uuid box isn't accepted at all");
+  assert.equal((await judgeFile(madeUpClip({ ...plain, extraTop: box("free", Buffer.from("+47.6205-122.3493/")) }))).why, "location");
+  assert.equal((await judgeFile(madeUpClip({ ...plain, extraTop: box("free", Buffer.alloc(16)) }))).ok, true, "blank padding is fine");
+  assert.equal((await judgeFile(madeUpClip({ ...plain, gps: true }))).why, "location");
+  const trackDate = madeUpClip(plain);
+  const at = trackDate.indexOf(Buffer.from("tkhd")) + 4 + 4;
+  trackDate.writeUInt32BE(3800000000, at);
+  assert.equal((await judgeFile(trackDate)).why, "dates", "a filming time left in a track header");
+  /* ...and the phone blanks them all, so the honest clip still goes, with nothing of them left. */
+  for (const opts of [{ extraTop: xmp }, { gps: true }, { extraTop: box("free", Buffer.from("+47.6205-122.3493/")) }]) {
+    const out = await stripClip(blobOf(madeUpClip(opts)));
+    assert.equal(out.ok, true, JSON.stringify(opts));
+    const sent = Buffer.from(await out.blob.arrayBuffer());
+    assert.ok(!sent.includes(Buffer.from("GPSLatitude")) && !sent.includes(Buffer.from("47.6205")) && !sent.includes(Buffer.from("gpmd")));
+    assert.equal((await judgeFile(sent)).ok, true);
+  }
   /* Not boxes at all: a web page or a picture renamed .mov. */
   assert.equal(await readTop(async (a, z) => new Uint8Array(Buffer.from("<!doctype html><script>alert(1)</script>".padEnd(200)).subarray(a, z)), 200), null);
   const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(100)]);
