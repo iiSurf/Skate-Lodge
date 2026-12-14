@@ -61,6 +61,35 @@ jobs:
               exit 1
             fi
           done
+      # The second-eyes sweep tests (and sweep_fixes.sql, 0046's own) each expect a fresh copy of the migrated database, so
+      # each runs on its own clone of a template.
+      - name: The sweep tests, each on a fresh copy of the migrated database
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -c "create database sweep_tmpl"
+          grep -v '^create role' supabase/tests/stub_supabase.sql | psql -d sweep_tmpl -v ON_ERROR_STOP=1 -q -f -
+          for f in supabase/migrations/*.sql; do psql -d sweep_tmpl -v ON_ERROR_STOP=1 -q -f "$f"; done
+          for f in supabase/tests/sweep_07_download_changes.sql supabase/tests/sweep_08_backdate.sql supabase/tests/sweep_08_backdate_jump.sql supabase/tests/sweep_08_cheats.sql supabase/tests/sweep_08_fresh.sql supabase/tests/sweep_09_paused_accept.sql supabase/tests/sweep_09_social.sql supabase/tests/sweep_10_clubs_rules.sql supabase/tests/sweep_10_paused_coach.sql supabase/tests/sweep_10_wordcheck.sql supabase/tests/sweep_11_shop_name_filter.sql supabase/tests/sweep_11_shop_site_punycode.sql supabase/tests/sweep_12_edges.sql supabase/tests/sweep_12_undo_duplicate.sql supabase/tests/sweep_17_attacks.sql supabase/tests/sweep_fixes.sql; do
+            t=$(basename "$f" .sql)
+            echo "== $t"
+            psql -v ON_ERROR_STOP=1 -q -c "create database v_$t template sweep_tmpl"
+            if ! PGTZ=UTC psql -d "v_$t" -v ON_ERROR_STOP=1 -q -f "$f" > out.txt 2> err.txt || grep -q 'TEST FAILED' err.txt out.txt; then
+              cat err.txt
+              echo "::error title=SQL ($t)::$( (grep -m1 'ERROR' err.txt; tail -n 3 err.txt) | tr '\n' ' ' | sed 's/%/%25/g')"
+              exit 1
+            fi
+          done
+      # Three sweep tests still fail, on purpose, until the owner decides (LOG.md, 2026-12-13): one stamp holder turning down
+      # a waiting suggestion (ice_fixes.sql says it may), the catalog's reviewed lists (written before 0044 and 0045) and a
+      # limit on anonymous invite checks (the database can't tell visitors apart). They run and show, but don't stop CI.
+      - name: The sweep tests still waiting on the owner (shown, not stopping)
+        continue-on-error: true
+        run: |
+          for f in supabase/tests/sweep_12_single_decline.sql supabase/tests/sweep_17_catalog.sql supabase/tests/sweep_18_abuse.sql; do
+            t=$(basename "$f" .sql)
+            echo "== $t"
+            psql -v ON_ERROR_STOP=1 -q -c "create database w_$t template sweep_tmpl"
+            PGTZ=UTC psql -d "w_$t" -q -f "$f" 2>&1 | grep -E 'TEST FAILED|ERROR' | sed 's/^/::warning title=SQL ('"$t"')::/' || true
+          done
       # The real project got 0001 and 0002 in phase 1, then the rest pasted as pieces. Here everything after 0002 runs as
       # one piece on a fresh database, then the readiness check the owner runs (supabase/checks/ready.sql): every row true
       # but the "Scheduled:" ones, which plain Postgres can't pass. Then the same paste with an error at its end must keep
