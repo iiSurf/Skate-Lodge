@@ -96,7 +96,7 @@ Reading a rink's calendar address, and the page reader, both mean our server vis
   - It goes only to a coach linked to that skater through a club invite, who has two-step sign-in. Never to friends, clubmates, the club, or anyone else, and never shown on any public page.
   - The skater chooses each clip and sends it with a tap. Nothing is sent by itself.
   - Clips are kept in private storage that only that skater and that coach can read, checked by the database rules, and shown through links that expire within minutes.
-  - Clips are deleted after 30 days, or at once when the skater deletes them or unlinks the coach. The coach cannot download a copy through our app.
+  - Clips are deleted after 30 days, or at once when the skater deletes them or unlinks the coach. The coach cannot download a copy through our app. (Built 2026-12-13: no download button and no picture-in-picture, the video drawn only into a canvas. This is a hurdle, not a lock: a watch link works for anyone holding it for 120 seconds, and a screen can always be filmed. The sheet says so.)
   - A clip is uploaded only from Jump Lab's send button, with a size and length limit, as video only; the server checks the type. The browser may send video only to our own storage address.
   - Clips are never used to train or test anything and never sent to the AI, unless the skater separately gives that clip.
   - Before sending, the skater is reminded that other skaters may be in the background.
