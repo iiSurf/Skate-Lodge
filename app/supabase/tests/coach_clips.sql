@@ -38,7 +38,7 @@ insert into public.profiles (id, username, age_band, created_at) values
   ('00000000-0000-0000-0000-0000000044b1', 'rowan_edges', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000044c1', 'glidepenguin', '13-17', now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000044d1', 'mate_skater', '13-17', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-0000000044e1', 'sam_stranger', '18+', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-0000000044e1', 'clip_stranger', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000044f1', 'other_coach', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000044a2', 'second_coach', '18+', now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000044b2', 'fran_friend', '18+', now() - interval '3 days'),
@@ -141,9 +141,9 @@ declare
     'frames', (select jsonb_agg('[[0.5,0.5,1],[0.5,0.62,0.9]]'::jsonb) from generate_series(1, 12)));
 begin
   if jsonb_array_length(public.clip_coaches()) <> 2 then raise exception 'TEST FAILED: the linked coaches weren''t both offered'; end if;
-  if public.clip_coaches()::text ~ 'other_coach|sam_stranger|mate_skater|teen_coach' then raise exception 'TEST FAILED: someone not linked was offered'; end if;
+  if public.clip_coaches()::text ~ 'other_coach|clip_stranger|mate_skater|teen_coach' then raise exception 'TEST FAILED: someone not linked was offered'; end if;
   foreach r in array array[
-    public.clip_start('other_coach', 'video', 1000, 4, 60, f, null), public.clip_start('sam_stranger', 'video', 1000, 4, 60, f, null),
+    public.clip_start('other_coach', 'video', 1000, 4, 60, f, null), public.clip_start('clip_stranger', 'video', 1000, 4, 60, f, null),
     public.clip_start('mate_skater', 'video', 1000, 4, 60, f, null), public.clip_start('fran_friend', 'video', 1000, 4, 60, f, null),
     public.clip_start('glidepenguin', 'video', 1000, 4, 60, f, null), public.clip_start('teen_coach', 'video', 1000, 4, 60, f, null),
     public.clip_start('teen_coach', 'skeleton', null, null, null, f, sk),
