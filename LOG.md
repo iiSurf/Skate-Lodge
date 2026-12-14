@@ -5869,3 +5869,5 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 
 **Not verified:** the app pages were filmed on the local server, so anything only an account shows (XP, the passport, clubs, the real skill card page) is described in captions or the closing list, not filmed.
 
+
+**Demo video live (2026-12-14):** the owner: "Yes, push both". `demo-video` merged into main (CI passed). GitHub's file page for the .mp4 only offers a download ("we can't show files that are this big"), so the Artifact 5 card's "Watch the 2-minute video" opens the same file served by the Portfolio site (`media/skate-lodge-demo.mp4`, same bytes, checked with `cmp`), which plays in the browser: duration 120, 1920 × 1080, checked in the browser pane. The copy for the hand-in stays committed in `demo/`.
