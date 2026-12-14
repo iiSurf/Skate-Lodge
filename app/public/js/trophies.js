@@ -129,11 +129,21 @@ async function save(colour, title) {
 
 const FLAKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" fill="none" stroke="#1d659f" stroke-width="1.8" stroke-linecap="round"/></svg>';
 let fresh = null, freshDay = null, freshMsg = "";
+/* The server counts Fresh Ice days in Pacific time (use_fresh_ice takes la_today to 7 days on), so the chips do too:
+   the phone's own date would call tomorrow "Today" in the east after 9 pm Pacific, and offer an 8th day the server
+   refuses (sweep, 2026-12-13). */
+const pacificToday = () => {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  } catch {
+    return todayISO();
+  }
+};
 
 async function drawFresh() {
   fresh = fresh || (await gameCall("my_fresh_ice"));
   if (!fresh || fresh.error || typeof fresh.held !== "number") return;
-  const today = todayISO();
+  const today = pacificToday();
   const used = new Set(fresh.days || []);
   const days = Array.from({ length: 8 }, (_, i) => addDays(today, i)).map((d, i) => ({ d, label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : fmtDate(d, { weekday: "short", day: "numeric" }), used: used.has(d) }));
   if (!freshDay || used.has(freshDay)) freshDay = (days.find((x) => !x.used) || {}).d || null;
@@ -161,7 +171,7 @@ async function useFresh() {
   freshMsg = !r || r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : `Done. ${fmtDate(day, { weekday: "long", month: "long", day: "numeric" })} is a Fresh Ice day.`;
   if (r && r.ok) {
     fresh = null;
-    if (day === todayISO()) prog = (await myProgress()) || prog;
+    if (day === pacificToday()) prog = (await myProgress()) || prog;
   }
   await drawFresh();
   $("fresh-h")?.focus?.();
