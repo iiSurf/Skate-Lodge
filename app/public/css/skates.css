@@ -61,7 +61,7 @@
 
 /* Warm up beside New ice session (the owner, 2026-12-13, design/layout-before-after.html). */
 .sk-gorow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
-.sk-warm { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border-radius: 18px; border: 2px solid #13807a; background: var(--card); color: #0b5d57; font-weight: 800; font-size: 1.05rem; text-decoration: none; touch-action: manipulation; transition: transform 0.18s var(--spring); }
+.sk-warm { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border-radius: 18px; border: 2px solid var(--blue); background: var(--card); color: var(--blue-deep); font-weight: 800; font-size: 1.05rem; text-decoration: none; touch-action: manipulation; transition: transform 0.18s var(--spring); }
 .sk-warm .ic { width: 24px; height: 24px; stroke-width: 2.3; flex: none; }
 .sk-warm:active { transform: scale(0.98); }
 .sk-warm:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -78,7 +78,7 @@
 /* Five smaller stars, so a skill's name and its rating share a line as drawn (each still 32 by 44 points to tap). */
 .af-row .stars .star { width: 32px; height: 44px; font-size: 1.45rem; }
 .af-dlg .chip { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; }
-.af-more { justify-self: start; font-weight: 800; color: #0b5d57; }
+.af-more { justify-self: start; font-weight: 800; color: var(--blue-deep); }
 .af-punchbox .note { margin: 0; }
 .af-punch { width: 100%; }
 .af-punch[aria-pressed="true"] { background: var(--navy); }
@@ -116,7 +116,7 @@
 .sk-hm label { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--mute); }
 .sk-hm input, .sk-other { font: inherit; font-weight: 800; color: var(--navy); min-height: 44px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); text-align: center; }
 .sk-other { width: 5.5em; min-height: 40px; }
-.sk-textbtn { border: 0; background: none; padding: 6px 2px; margin: -6px 0; font: inherit; font-weight: 800; color: #0b5d57; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sk-textbtn { border: 0; background: none; padding: 6px 2px; margin: -6px 0; font: inherit; font-weight: 800; color: var(--blue-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sk-left { text-align: left; margin: -2px 0 0; }
 .sk-sh { margin: 6px 4px -4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
 .sk-list { display: grid; padding-top: 4px; padding-bottom: 4px; }
@@ -130,9 +130,10 @@
 .sk-none { margin: 4px 0; }
 .sk-more { border-top: 1.5px solid var(--line-soft); padding-top: 10px; }
 .btn.sk-danger { color: var(--coral); }
-.sk-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: var(--navy); color: #fff; border-radius: 16px; padding: 10px 14px; }
+/* The ink colour behind the card colour: dark on light in the light looks, light on dark in Night ice, Pixel and Neon. */
+.sk-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: var(--navy); color: var(--card); border-radius: 16px; padding: 10px 14px; }
 .sk-total b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-.sk-total span { font-size: 0.85rem; color: #c9cfe6; font-weight: 700; }
+.sk-total span { font-size: 0.85rem; color: var(--chip); font-weight: 700; }
 .sk-shelf { display: grid; gap: 8px; }
 .sk-pair { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; width: 100%; text-align: left; background: var(--card); color: var(--navy); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; font: inherit; cursor: pointer; touch-action: manipulation; }
 .sk-pair--now { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }

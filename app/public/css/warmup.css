@@ -4,8 +4,12 @@
 .wu-back { color: inherit; text-decoration: none; }
 .wu-run { text-align: center; gap: 10px; }
 .wu-count { margin: 0; color: var(--mute); font-weight: 700; letter-spacing: 0.04em; }
-.wu-move { margin: 0; font-size: clamp(1.7rem, 7vw, 2.3rem); line-height: 1.15; }
-.wu-how { margin: 0; font-size: 1.15rem; line-height: 1.4; }
+/* The buttons stay put from move to move: the name, the how-to and the next move each keep room for their longest
+   wording, so a tap meant for Next always lands on Next (they moved up and down with the wording, simulator run,
+   2026-12-13). Two lines for a name, three for a how-to, two for what's next. */
+.wu-move { margin: 0; font-size: clamp(1.7rem, 7vw, 2.3rem); line-height: 1.15; min-height: calc(2 * 1.15em); display: grid; align-content: center; }
+.wu-how { margin: 0; font-size: 1.15rem; line-height: 1.4; min-height: calc(3 * 1.4em); }
+.wu-run #run-next { min-height: calc(2 * 1.5em); }
 .wu-secs { margin: 4px 0 0; font-size: clamp(4rem, 22vw, 6rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .wu-bar { height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; }
 .wu-bar i { display: block; height: 100%; width: 0; background: var(--solid); border-radius: inherit; }
