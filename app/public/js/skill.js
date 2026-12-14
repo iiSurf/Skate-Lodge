@@ -374,6 +374,9 @@ function drills() {
   try {
     done = JSON.parse(localStorage.getItem(KEY) || "[]");
   } catch {}
+  /* Only the drill numbers this card has: anything else kept under the key ({}, null, 5) stopped the card from opening
+     (sweep, 2026-12-13). */
+  done = Array.isArray(done) ? done.filter((x) => Number.isInteger(x) && x >= 0 && x < card.drills.length) : [];
   $("drills").replaceChildren(...card.drills.map(([title, sub, where], i) => {
     const row = el("label", "sk-drill");
     const box = el("input");
