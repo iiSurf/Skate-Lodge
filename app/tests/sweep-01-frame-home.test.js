@@ -9,19 +9,24 @@ import { pageForPath, activeTab, readFavs, DEFAULT_FAVS, PAGES } from "../public
 const PUB = new URL("../public/", import.meta.url);
 const read = (p) => readFileSync(new URL(p, PUB), "utf8");
 
-test("BUG: the note of the day stays the same all day, even after a session is logged (words.js: 'the same note all day')", () => {
+/* Overruled by the owner, 2026-12-13 (ROADMAP Decided): the note of the day "Changes after a session". The shown-up notes
+   wait for a session logged today (home.test.js), so on some days the note changes once one is logged; without a new
+   session it stays the same all day. This checks that decision in place of the sweep's "never changes". */
+test("the note of the day stays the same until a session is logged, and may change after one (the owner, 2026-12-13)", () => {
   const lines = WORDS.any.lines;
   let changed = 0;
   for (let d = 1; d <= 28; d++) {
     const day = `2026-12-${String(d).padStart(2, "0")}`;
     const before = noteOfDay(day, notesForToday(lines, false));
     const after = noteOfDay(day, notesForToday(lines, true));
+    assert.equal(before, noteOfDay(day, notesForToday(lines, false)), `${day}: the same note all day before a session`);
+    assert.equal(after, noteOfDay(day, notesForToday(lines, true)), `${day}: the same note all day after one`);
     if (before !== after) changed++;
   }
-  assert.equal(changed, 0, `${changed} of 28 days show a different note once a session is logged`);
+  assert.ok(changed > 0, "no day's note changes once a session is logged, against the owner's \"Changes after a session\"");
 });
 
-test("BUG: a skater can choose their four favourites (BUILD.md redesign slice 3: 'choosing your four'); nothing writes skatelodge.menu.v1", () => {
+test("BUG: a skater can choose their four favourites (BUILD.md redesign slice 3: 'choosing your four'); nothing writes skatelodge.menu.v1", { todo: "waits for an approved drawing of the picker (ROADMAP)" }, () => {
   const writers = [];
   const walk = (dir) => {
     for (const d of readdirSync(new URL(dir, PUB), { withFileTypes: true })) {
