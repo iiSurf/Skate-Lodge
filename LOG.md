@@ -5847,3 +5847,5 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Not verified:** CI's real Postgres 17 hasn't run 0047 or the new steps (not pushed). The week page's new words and a spike alert's tap weren't tried on a phone. The 27 s worst case assumes each call stops at its 5 s timeout, and doesn't count a cold start.
 
 **For the owner:** apply 0047 to the testing project, then the real one, then run `checks/ready.sql`: row 49 should be true.
+
+**Bug sweep, part 1: merged and live (2026-12-14):** the owner applied 0046 and 0047 to both projects ("Done, both are in"; 0046's callable functions answer 42501 to a visitor in both; 0047 changes existing functions only, so ready row 49 is the check), then said "Yes, merge it". CI passed on sweep-fixes (run 49240002742), with the known anonymous check_invite gap as its only warning. Not verified: ready rows 48 and 49 in the real project, the fixes by hand on the live site.
