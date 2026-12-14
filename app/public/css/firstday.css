@@ -1,0 +1,72 @@
+/* The first-day setup (design/first-day.html, the owner's yes 2026-12-13). Colours from the theme: in Aurora, the
+   default, --blue is the teal of the drawing. */
+
+.fd { min-height: 100vh; }
+.fd-main { max-width: 560px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+.fd-steps { display: flex; gap: 6px; padding: 0 2px; margin-top: 10px; }
+.fd-steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.fd-steps i.on { background: var(--blue); }
+.fd-stepn { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 800; color: var(--mute); padding: 0 2px; }
+.fd-skip { border: 0; background: none; font: inherit; font-weight: 800; color: var(--blue-deep); padding: 10px 2px 10px 14px; margin: -10px 0; cursor: pointer; }
+.fd-skip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.fd-q { margin: 0; font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
+.fd-q:focus { outline: none; }
+.fd-sub { margin: -6px 0 0; color: var(--navy-2); font-size: 0.95rem; }
+.fd-body { display: grid; gap: 12px; }
+.fd-msg { margin: 0; }
+
+/* Chips: picked ones in the accent's soft colour with a tick, as drawn. */
+.fd-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.fd-chips .chip, .fd-chip { min-height: 38px; padding: 5px 12px; font-size: 0.9rem; font-weight: 700; }
+.fd .chip:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-deep); }
+.fd .chip:is([aria-pressed="true"], [aria-checked="true"])::before { content: "✓"; font-weight: 800; }
+
+/* Step 1: a card a rink. */
+.fd-rink { display: grid; gap: 9px; }
+.fd-rink-h { display: flex; align-items: center; gap: 10px; }
+.fd-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rk, var(--blue)); flex: none; }
+.fd-rink-h b { font-size: 1.03rem; }
+.fd-pill { margin-left: auto; font-size: 0.75rem; font-weight: 800; color: var(--blue-deep); background: var(--blue-soft); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.fd-sub-link { font-size: 0.82rem; font-weight: 700; color: var(--blue-deep); margin-top: -6px; }
+.fd-rink--shut .fd-sub-link, .fd-rink--shut > .note { margin-top: -8px; }
+.fd-plus { margin-left: auto; width: 40px; height: 40px; margin-block: -8px; border: 0; border-radius: 12px; background: none; color: var(--blue-deep); font: inherit; font-size: 1.5rem; font-weight: 800; cursor: pointer; }
+.fd-morerinks { display: flex; justify-content: space-between; align-items: center; width: 100%; font: inherit; color: var(--navy); text-align: left; cursor: pointer; padding: 12px 15px; }
+.fd-chev { font-size: 1.4rem; color: var(--blue-deep); font-weight: 800; line-height: 1; }
+
+/* Step 2: the two blades side by side, then the two questions. */
+.fd-blades { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fd-blades .sk-kind { justify-items: center; text-align: center; padding: 8px 8px 10px; }
+.fd-blades .sk-kind[aria-checked="true"] { background: var(--blue-soft); }
+.fd-blades .sk-kind > span:not(.sk-tick) { font-size: 0.8rem; }
+.fd-blades .sk-kind-pic { aspect-ratio: 600 / 260; }
+.fd-form { display: grid; gap: 8px; }
+.fd-label { margin: 4px 0 0; font-size: 0.9rem; font-weight: 800; }
+.fd-done { display: grid; gap: 6px; justify-items: start; }
+
+/* Step 3: levels in a row that scrolls, then the skills to tick. */
+.fd-levels { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+.fd-levels::-webkit-scrollbar { display: none; }
+.fd-levels .chip { flex: none; }
+.fd-skills { display: grid; padding-top: 4px; padding-bottom: 4px; }
+.fd-sk { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line-soft); }
+.fd-sk:first-child { border-top: 0; }
+.fd-tick { flex: 1; display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 8px 2px; border: 0; background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.fd-tick b { font-size: 0.98rem; }
+.fd-box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); flex: none; display: grid; place-items: center; font-size: 0.85rem; font-weight: 800; color: #fff; }
+.fd-tick[aria-checked="true"] .fd-box { background: var(--blue); border-color: var(--blue); }
+.fd-tag { flex: none; border: 0; font: inherit; font-size: 0.8rem; font-weight: 800; color: var(--blue-deep); background: var(--blue-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+.fd-tag--add { color: var(--mute); background: var(--chip); }
+.fd-target { align-items: center; font-weight: 700; }
+.fd-target .num { width: 4.5em; }
+
+/* The foot: the main button, and signed out, one quiet line. */
+.fd-foot { position: fixed; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; padding: 30px 16px calc(24px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto;
+  background: linear-gradient(180deg, transparent, var(--floor) 28px); }
+.fd-next { width: 100%; min-height: 50px; font-size: 1.02rem; }
+.fd-phone { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--navy-2); }
+.fd-phone .ic { width: 16px; height: 16px; }
+
+/* Each step comes in gently; not for Reduce Motion. */
+.fd-in { animation: fd-in 0.22s ease-out; }
+@keyframes fd-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fd-in { animation: none; } }

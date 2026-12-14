@@ -491,6 +491,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - Replies on a coach's clip note: taps and typed replies too (the owner, 2026-12-13: "Typed replies too"). A typed reply goes only from a skater to their own linked coach, about that clip, under the rules of SECURITY.md section 7: length cap, blocked words, report and block, kept with the clip and deleted with it.
   - The age question stays at sign-up only; a skater who isn't signed in is never asked (the owner, 2026-12-13: "Only at sign-up"). The first-day setup starts at step 1 for them.
   - Rink picks (My ice) are saved to the account too, like the rest of a skater's records (the owner, 2026-12-13).
+  - Built on branch `first-day` (2026-12-13, not merged). My ice's choices were already in the account (`my_ice_choices`, 0028), so that choice holds with no change; 0045 holds the setup's own record (shown, Not now, the level last picked). `design/first-day-built.png` shows it beside the drawing.
 
 ## Suggested (waiting for a yes or no)
 

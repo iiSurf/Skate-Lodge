@@ -22,7 +22,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "abbfbab29d9d";
+const VERSION = "8c80332fb903";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -30,6 +30,7 @@ const FILES = [
   "/club",
   "/coach",
   "/css/app.css",
+  "/css/firstday.css",
   "/css/fonts.css",
   "/css/frame.css",
   "/css/game.css",
@@ -49,6 +50,7 @@ const FILES = [
   "/data/skills/lts-adult.json",
   "/data/skills/lts-basic.json",
   "/data/skills/lts-freeskate.json",
+  "/first-day",
   "/fonts/atkinson-next-italic-latin.woff2",
   "/fonts/atkinson-next-latin.woff2",
   "/friends",
@@ -112,6 +114,8 @@ const FILES = [
   "/js/coachclip/send.js",
   "/js/coachclip/view.js",
   "/js/early.js",
+  "/js/firstday.js",
+  "/js/firstday/model.js",
   "/js/formmsg.js",
   "/js/frame.js",
   "/js/frame/bar.js",
@@ -133,6 +137,7 @@ const FILES = [
   "/js/game/xp.js",
   "/js/home.js",
   "/js/home/after.js",
+  "/js/home/firstday.js",
   "/js/home/hsguide.js",
   "/js/home/logic.js",
   "/js/home/skates.js",

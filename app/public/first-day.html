@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: first-day setup</title>
+  <meta name="description" content="Three short steps for a new skater: your rinks, your skates and tonight's skills. Each one can be skipped.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script src="/js/early.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/skates.css">
+  <link rel="stylesheet" href="/css/firstday.css">
+  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/schedule.js">
+  <link rel="modulepreload" href="/js/myice.js">
+  <link rel="modulepreload" href="/js/skates/model.js">
+  <link rel="modulepreload" href="/js/skates/store.js">
+  <link rel="modulepreload" href="/js/skates/ui.js">
+  <link rel="modulepreload" href="/js/practice/skills.js">
+  <link rel="modulepreload" href="/js/practice/log.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/skates/clock.js">
+  <link rel="modulepreload" href="/js/place.js">
+  <link rel="modulepreload" href="/js/account/client.js">
+  <link rel="modulepreload" href="/js/account/sync.js">
+  <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/program/plan.js">
+  <link rel="modulepreload" href="/js/shared.js">
+  <link rel="modulepreload" href="/js/music/clean.js">
+  <link rel="modulepreload" href="/js/practice/aches.js">
+  <link rel="modulepreload" href="/js/practice/punch.js">
+  <link rel="modulepreload" href="/js/warmup/model.js">
+  <link rel="modulepreload" href="/js/season/model.js">
+  <script type="module" src="/js/firstday.js"></script>
+</head>
+<body class="fd">
+  <!-- The first-day setup (design/first-day.html, the owner's yes 2026-12-13): three steps, each with Skip, drawn by
+       js/firstday.js. No bottom bar: the setup is a short walk with its own way back to Home. -->
+  <main id="main" class="fd-main">
+    <div class="fd-steps" aria-hidden="true"><i id="fd-bar-1"></i><i id="fd-bar-2"></i><i id="fd-bar-3"></i></div>
+    <div class="fd-stepn"><span id="fd-n">Step 1 of 3</span><button type="button" class="fd-skip" id="fd-skip">Skip</button></div>
+    <h1 class="fd-q" id="fd-q" tabindex="-1">Where do you skate?</h1>
+    <p class="fd-sub" id="fd-sub"></p>
+    <div class="fd-body" id="fd-body" aria-live="polite"></div>
+  </main>
+  <div class="fd-foot">
+    <p class="fd-phone" id="fd-phone" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Kept on this phone until you sign in.</p>
+    <button type="button" class="btn fd-next" id="fd-next">Next: your skates</button>
+  </div>
+</body>
+</html>

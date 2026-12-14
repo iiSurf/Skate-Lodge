@@ -55,6 +55,7 @@ if (!sb) {
   else show("off");
   show("look");
   show("season-card");
+  show("first-day-card");
 } else {
   /* The library's advice: don't call it again from inside this callback; hand the work on instead. */
   sb.auth.onAuthStateChange((event) => {
@@ -74,6 +75,7 @@ if (!sb) {
   render().finally(() => {
     show("look");
     show("season-card");
+    show("first-day-card");
   });
 }
 
@@ -525,12 +527,22 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups"];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day"];
 const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"]];
 
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
-  for (const t of DOWNLOAD_TABLES) all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+  for (const t of DOWNLOAD_TABLES) {
+    /* The first-day record (0045, one row): left out, not failed, on a database that doesn't have it yet. */
+    if (t === "first_day") {
+      const r = await sb.from(t).select("*").range(0, 9);
+      if (r.error && (r.error.code === "PGRST205" || r.error.code === "42P01")) continue;
+      if (r.error) throw new Error(r.error.message);
+      all[t] = r.data;
+      continue;
+    }
+    all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+  }
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   for (const [key, name] of DOWNLOAD_CALLS) {
     const { data, error } = await sb.rpc(name, name === "my_ice" ? { p_from: today, p_to: today } : {});

@@ -1,7 +1,7 @@
 /* Small pieces Home and My skates both draw with: elements, buttons, the big hours-and-minutes counter, and a sheet that
    rises from the bottom. DOM calls only, never HTML strings. */
 
-import { hm, hmParts } from "./model.js";
+import { hm, hmParts, KINDS, KIND_NAMES, KIND_WORDS } from "./model.js";
 
 export const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -96,3 +96,34 @@ export const BOOT_INK = {
   lilac: ["#ddd2f5", "#5b3fa0"],
   teal: ["#c4ece5", "#0b5d57"],
 };
+
+/* Which blades: one card per kind with its picture, read out as radio buttons (My skates' Set up your skates, and the
+   first-day setup's step 2). */
+export function kindCards(box, value, onPick) {
+  box.replaceChildren();
+  for (const k of KINDS) {
+    /* Drawn again on a tap: the focus stays on the kind just chosen (the screen-reader pass, 2026-12-13). */
+    const b = btn("", "sk-kind", () => {
+      onPick(k);
+      box.querySelector('[aria-checked="true"]')?.focus();
+    });
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", k === value ? "true" : "false");
+    b.tabIndex = k === value ? 0 : -1;
+    const pic = el("img", "sk-kind-pic");
+    pic.src = `/img/blades/${k}-side.webp`;
+    pic.alt = "";
+    pic.decoding = "async";
+    const tick = el("span", "sk-tick", k === value ? "✓" : "");
+    tick.setAttribute("aria-hidden", "true"); // the radio itself says it's chosen
+    b.append(tick, pic, el("b", null, KIND_NAMES[k]), el("span", null, KIND_WORDS[k]));
+    box.append(b);
+  }
+  box.onkeydown = (e) => {
+    if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault();
+    const next = KINDS[(KINDS.indexOf(value) + 1) % KINDS.length];
+    onPick(next);
+    box.querySelector('[aria-checked="true"]')?.focus();
+  };
+}

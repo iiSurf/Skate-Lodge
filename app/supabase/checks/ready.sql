@@ -310,6 +310,16 @@ select what, coalesce(ok, false) as ok from (values
       and has_function_privilege('service_role', 'public.clip_ready(uuid, integer, numeric, numeric)', 'execute')
       and has_function_privilege('service_role', 'public.clip_trash_due()', 'execute')
       and not has_function_privilege('authenticated', 'public.clip_trash_due()', 'execute')$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname in ('on_clip_gone', 'on_link_gone', 'on_block_clip_notes') and not tgisinternal$q$) = 3)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname in ('on_clip_gone', 'on_link_gone', 'on_block_clip_notes') and not tgisinternal$q$) = 3),
+  (47, 'The first-day setup: whether it was shown, Not now, and the level last picked, own row only (0045)',
+    to_regclass('public.first_day') is not null
+    and pg_temp.n($q$select count(*) where (select relrowsecurity from pg_catalog.pg_class where oid = 'public.first_day'::regclass)
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.first_day'::regclass and conname = 'first_day_level')
+      and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.first_day'::regclass and contype = 'f' and confdeltype = 'c')
+      and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.first_day'::regclass and polname = 'ready: first day' and not polpermissive)
+      and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.first_day'::regclass and polname = 'own first day' and polpermissive)
+      and has_table_privilege('authenticated', 'public.first_day', 'select') and has_table_privilege('authenticated', 'public.first_day', 'insert')
+      and has_table_privilege('authenticated', 'public.first_day', 'update') and has_table_privilege('authenticated', 'public.first_day', 'delete')
+      and not has_table_privilege('anon', 'public.first_day', 'select, insert, update, delete')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

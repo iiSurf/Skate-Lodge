@@ -15,7 +15,7 @@ import { gameCall, autoSync, syncSoon } from "./account/auto.js";
 import { stamp } from "./account/stamps.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
-import { MY_ICE, choiceKey, cleanChoices, rinksByCalendar, kindsAt, iceOn, dayStrip, soonWords, titleTimes } from "./myice.js";
+import { readChoices, saveChoices, choiceKey, rinksByCalendar, kindsAt, iceOn, dayStrip, soonWords, titleTimes } from "./myice.js";
 
 /* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
 function reportBlock(r) {
@@ -41,9 +41,7 @@ try {
 }
 function keepChoices() {
   try {
-    localStorage.setItem(MY_ICE, JSON.stringify([...state.chosen]));
-    stamp("myice");
-    syncSoon();
+    saveChoices(state.chosen);
   } catch {
     /* no storage: the choices last until the page is closed */
   }
@@ -457,13 +455,12 @@ function renderMine(d, today, now) {
   const sourceOf = new Map((d.sources || []).map((s) => [s.id, s]));
   const checks = d.checks || {};
   if (!state.chosen) {
-    let kept = [];
     try {
-      kept = JSON.parse(localStorage.getItem(MY_ICE) || "[]");
+      state.chosen = readChoices(d.rinks.map((r) => r.id));
     } catch {
-      /* no storage, or something unreadable: start with nothing chosen */
+      /* no storage: start with nothing chosen */
+      state.chosen = new Set();
     }
-    state.chosen = cleanChoices(kept, d.rinks.map((r) => r.id));
   }
   const shared = state.shared.filter((s) => s.date >= today);
   const all = [...joinBlocks(d.sessions.filter((s) => s.date >= today)), ...shared];

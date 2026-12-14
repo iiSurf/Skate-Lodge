@@ -62,14 +62,15 @@ async function watch(id) {
   const head = el("div", "cc-head");
   const words = el("div");
   words.append(el("p", "cc-lab", c.student), el("h2", null, JUMPS[c.jump] || "Jump"), el("p", "note", `Sent ${whenSent(c.sent_at)} · gone ${shortDay(c.deletes_at)}`));
-  const dots = button("⋯", "btn btn--plain btn--small cc-dots", () => openPersonMenu(c.student, dots, [{
+  const hide = {
     label: "Hide this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "✕",
     run: async () => {
       const d = await clipCall("delete", { id: c.id }, AS);
       if (d?.ok) close();
       return d?.ok ? "Hidden and deleted." : null;
     },
-  }], { onDone: (what) => what === "block" && (ringSweep(), close()) }));
+  };
+  const dots = button("⋯", "btn btn--plain btn--small cc-dots", () => openPersonMenu(c.student, dots, [hide], { onDone: (what) => what === "block" && (ringSweep(), close()) }));
   dots.setAttribute("aria-label", `More for ${c.student}: hide, block or report`);
   head.append(words, dots);
   box.replaceChildren(head, el("p", "note", "Opening the clip…"));

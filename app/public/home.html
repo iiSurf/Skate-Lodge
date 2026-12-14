@@ -39,6 +39,8 @@
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/home/skates.js">
   <link rel="modulepreload" href="/js/home/hsguide.js">
+  <link rel="modulepreload" href="/js/home/firstday.js">
+  <link rel="modulepreload" href="/js/myice.js">
   <link rel="modulepreload" href="/js/home/logic.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -50,8 +52,9 @@
   <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/home/after.js">
   <link rel="modulepreload" href="/js/account/icon.js">
-  <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skates/edges.js">
   <link rel="modulepreload" href="/js/practice/stars.js">
   <link rel="modulepreload" href="/js/practice/aches.js">
@@ -78,6 +81,8 @@
   </header>
 
   <main id="main" class="home">
+    <!-- The first-day setup's "One step left" (design/first-day.html): while a skipped step is still empty, until Not now. -->
+    <section class="hm-left" id="hm-left" aria-label="First-day setup" hidden></section>
     <!-- Blade time (draft 12, "The studio", the owner's pick, 2026-12-09) and New ice session, filled in by js/home/skates.js. -->
     <section class="sk-card sk-studio" id="hm-blade" aria-label="Blade time"></section>
     <div id="hm-ice" class="sk-ice"></div>
@@ -86,6 +91,10 @@
       <p class="hm-eyebrow" role="heading" aria-level="2">Your next ice</p>
       <p class="hm-what">Looking at your picks…</p>
     </section>
+
+    <!-- Tonight's plan (design/first-day.html, the owner's yes 2026-12-13): three lines of Practice's plan; a tap opens it. -->
+    <a class="hm-plan" id="hm-plan" href="/practice" hidden></a>
+    <p class="hm-phone" id="hm-phone" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Kept on this phone only</p>
 
     <a class="village" href="/passport" aria-label="Your lodge: open your rink passport">
       <svg viewBox="0 0 340 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
