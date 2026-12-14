@@ -493,6 +493,17 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
   - Rink picks (My ice) are saved to the account too, like the rest of a skater's records (the owner, 2026-12-13).
   - Built on branch `first-day` (2026-12-13, not merged). My ice's choices were already in the account (`my_ice_choices`, 0028), so that choice holds with no change; 0045 holds the setup's own record (shown, Not now, the level last picked). `design/first-day-built.png` shows it beside the drawing.
 
+### From the sweep, 2026-12-13 (the owner)
+
+The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left questions only the owner could answer.
+
+- [x] The note of the day: "Changes after a session". Today's behaviour stays: the same note all day, and the notes about having shown up wait for a session logged today, so the note may change once one is. The sweep's test that it never changes was overruled and now checks this (`tests/sweep-01-frame-home.test.js`, beside `tests/home.test.js`).
+- [x] A tap on the owner's spike alert (sign-ups, reports and the other spikes): "The Reports page". It opens `/review`, which still shows nothing to anyone but the owner (`public/sw.js`).
+- [x] Turning down a waiting schedule suggestion: "Two skaters" with the rink's stamp, or one coach or club admin, as shop suggestions already do (moved from Suggested). Built in `0047_two_to_decline.sql`, ready row 49. One skater's "This is wrong" is counted and the page says one more is needed.
+- [x] The sweep tests whose premise was out of date: "Yes, correct them". The Home, shops and journal link tests read each link's target and spoken words with the ‹ › marks hidden from screen readers; Off the ice opens its day list before reading it after midnight; the push flush test works its worst case out from the code's own numbers and checks it against `api/push.js`'s maxDuration in `vercel.json` (which led to a fix: the flush now fits its 30 seconds); the catalog test's reviewed lists now include 0044 to 0047.
+- [x] The four-favourites test stays, marked "todo" until there is an approved drawing of the picker (Navigation above is Decided; the picker isn't drawn yet), so it doesn't fail CI.
+- [x] A limit on anonymous invite checks stays a known gap for now (moved from Suggested). It belongs outside the database (Supabase's or Vercel's own rate limits, or the check moved into a server function that sees the visitor's address): inside it every visitor looks the same, so one limit for everyone would let one stranger stop sign-ups. Its sweep check is in `sweep_18_anon_invite.sql`, run in CI as a warning only.
+
 ## Suggested (waiting for a yes or no)
 
 
@@ -690,8 +701,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 ### From the sweep fixes (the agent, 2026-12-13)
 
-- Turning down a waiting schedule suggestion should take two skaters with the rink's stamp (or one coach or club admin), as shop suggestions already do. Today one stamp holder can turn down any waiting suggestion, up to 10 a day. `ice_fixes.sql` tests the one-skater rule and `sweep_12_single_decline.sql` tests the two-skater rule; until the owner picks one, the second fails on purpose.
-- A limit on anonymous invite checks belongs outside the database (Supabase's or Vercel's own rate limits, or the check moved into a server function that sees the visitor's address). Inside the database, every visitor looks the same, so one limit for everyone would let one stranger stop sign-ups.
+- Both items were answered by the owner the same day: see Decided, "From the sweep, 2026-12-13".
 
 ## Open questions
 

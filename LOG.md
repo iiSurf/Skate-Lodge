@@ -5817,3 +5817,33 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 - `normalize(..., NFKC)` needs a UTF8 database; Supabase's is (from memory, not checked on the project).
 
 **For the owner:** apply 0046 to the testing project, then the real one (SQL Editor), then run `checks/ready.sql`: row 48 should be true. Answer the two Suggested items.
+
+## 2026-12-13: The owner's answers on the sweep, and the last 8 failing tests (branch `sweep-e`, from `sweep-fixes`; not pushed, not merged)
+
+**Planned:** apply the owner's five answers of today (ROADMAP Decided, "From the sweep, 2026-12-13"), bring `npm test` to 0 failures, and make the sweep SQL files real CI steps, all but the anonymous invite check.
+
+**What could a stranger do with this?** Less than before. A stranger with a stamp can no longer turn down someone's waiting schedule suggestion alone (0047). A spike alert's tap opens only `/review`, chosen by the worker from the alert's tag, never from what the push carries, and the page still refuses anyone but the owner. The push flush can no longer be made to run past its function's time. No table, right or setting is added.
+
+**Changed:**
+- `public/sw.js`: a tap on a `spike-…` alert opens `/review` (the owner: "The Reports page"); `server/spikes.js`'s comment says so.
+- `supabase/migrations/0047_two_to_decline.sql`: `report_change` turns down a waiting suggestion at the second stamp holder's call, or at once for a coach or club admin (the owner: "Two skaters"); one call is "counted". `checks/ready.sql` row 49. `public/js/week.js` says "It's turned down once one more skater, or a coach, says so" when one call is counted.
+- `api/push.js`: the flush's budget for starting sends went from 18 s to 12 s, and a phone found gone after the budget isn't forgotten then (the next flush forgets it). Worst case: ring check 5 s + the two lists 5 s + 12 s + 5 s for the last call = 27 s, inside the 30 s in `vercel.json`. Before, it was 38 s. The numbers are in `FLUSH` (`callMs` is new) and the test reads them.
+- CI: `sweep_12_single_decline`, `sweep_17_catalog` and `sweep_18_abuse` joined the real sweep step. The anonymous `check_invite` block moved to `sweep_18_anon_invite.sql`, the only file left in the warning-only step: a known gap, because the database can't tell visitors apart (ROADMAP Decided).
+
+**Tests changed, and why:**
+- `tests/sweep-01-frame-home.test.js` "the note of the day stays the same all day…": overruled (the owner: "Changes after a session"). Now it checks the same note all day before a session and after one, and that some days' note changes once a session is logged. `home.test.js` unchanged.
+- `tests/sweep-01-frame-home.test.js` "choose their four favourites": marked `{ todo: "waits for an approved drawing of the picker (ROADMAP)" }`. It still runs and still fails, but no longer fails CI. When the picker is drawn, approved and built, take the `todo` off.
+- `tests/sweep-12-push.test.js` "tapping an alert opens only our own '/' or '/skates'": `/review` added to the pages a tap may open, and a `spike-signups` tap must open `/review`. `tests/sweep-14-journeys.test.js` "a tap on the owner's spike alert" passes unchanged.
+- `tests/sweep-12-push.test.js` "one flush … past the function's 30 seconds" (the owner: "Yes, correct them"): the fixed 500 s became the worst case worked out from `FLUSH`, checked against `api/push.js`'s maxDuration in `vercel.json`, and that maxDuration against Vercel Hobby's 300 s. It also runs a flush on a moving clock with real keys (the old made-up key never reached a send): nothing starts, and no phone is forgotten, after the budget.
+- `tests/sweep-19-security.test.js` "the service worker keeps only own-origin plain GETs": its check of the tap target now matches the line with `/review`.
+- `tests/sweep-14-journeys.test.js`, Home's buttons, "Find a skate shop" and the journal's back links: they read each link's target and its spoken words, and check that the ‹ or › is still drawn in an `aria-hidden` span (commit c1a7a1a put them there).
+- `tests/sweep-05-sessions.test.js` "the Today option of Off the ice goes stale after midnight": fires `focus` on the day list, which the page listens for, before reading it.
+- `supabase/tests/ice_fixes.sql` section 5: one skater's call is counted and leaves it waiting; a second skater turns it down; a coach turns one down alone.
+- `supabase/tests/sweep_17_catalog.sql`: the reviewed lists include 0044's 14 clip functions, 0045's `first_day` table and 0044's private `coach-clips` bucket. I checked each: 13 are called by `server/clips.js` with the caller's own sign-in and `my_coach_clips` by the account page's download, all gated (check 3c); `first_day` is own-row only behind `account_ready()`; the bucket isn't public. 0046 and 0047 add nothing callable.
+- `supabase/tests/sweep_18_abuse.sql`: the anonymous `check_invite` block moved out (above); the other blocks unchanged.
+
+**Verified:** `npm test`: 975 pass, 0 fail, 1 todo. `npm run sw` run. PGlite 0.3 in the scratchpad (never added to the app): all 47 migrations; CI's list in CI's order on one database passed in 2 of 3 runs, and the third failed `xp.sql` on the PGlite millisecond tie this log noted for 0046 (no change here touches it). Every sweep file in the real step passes on its own fresh copy, and `sweep_18_anon_invite.sql` fails as expected. Without 0047, `sweep_12_single_decline.sql` and the new `ice_fixes.sql` both fail, so they bite. The real project's paste (0003-0047 in one transaction): ready.sql has 49 rows, all true but the 5 "Scheduled" ones; row 49 true. The CI file parses as YAML. Vercel's Hobby limit (300 s default and maximum with fluid compute) was read from Vercel's duration docs today, not from memory.
+
+**Not verified:** CI's real Postgres 17 hasn't run 0047 or the new steps (not pushed). The week page's new words and a spike alert's tap weren't tried on a phone. The 27 s worst case assumes each call stops at its 5 s timeout, and doesn't count a cold start.
+
+**For the owner:** apply 0047 to the testing project, then the real one, then run `checks/ready.sql`: row 49 should be true.

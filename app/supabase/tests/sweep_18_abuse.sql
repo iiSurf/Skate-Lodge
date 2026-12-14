@@ -104,7 +104,7 @@ do $$ declare n integer; begin
 end $$;
 
 -- The anonymous check_invite block moved to sweep_18_anon_invite.sql (2026-12-13), a known gap kept out of the failing
--- CI steps: the database can't tell one visitor from another, so its limit belongs outside it (ROADMAP, Set aside).
+-- CI steps: the database can't tell one visitor from another, so its limit belongs outside it (ROADMAP, Decided, 2026-12-13).
 
 -- BUG: the daily-limit table gets a row per skater per kind per day, kept only while that skater calls again or the job
 -- runs (tidy_logs). safety_try is skater-only: anon cannot call it (PASSING check below).
