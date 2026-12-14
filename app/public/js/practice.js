@@ -15,6 +15,7 @@ import { readSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
+import { readFirstDay, writeFirstDay } from "./firstday/model.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
@@ -219,8 +220,11 @@ function fillLevels() {
     groups.get(l.list).append(new Option(l.name, l.key));
   }
   sel.append(...groups.values());
-  const free = skills.levels.find((l) => l.name === "Pre-Free Skate");
-  if (free) sel.value = free.key;
+  /* The level last picked here or in the first-day setup, remembered for next time (firstday/model.js); Pre-Free Skate
+     until one is. */
+  const kept = readFirstDay().level;
+  const start = skills.levels.find((l) => l.key === kept) || skills.levels.find((l) => l.name === "Pre-Free Skate");
+  if (start) sel.value = start.key;
   renderAdder();
 }
 
@@ -245,7 +249,10 @@ function renderAdder() {
     return row;
   }));
 }
-$("add-level").addEventListener("change", renderAdder);
+$("add-level").addEventListener("change", () => {
+  renderAdder();
+  writeFirstDay({ level: $("add-level").value });
+});
 
 $("plan-clear").addEventListener("click", () => {
   if (!log.plan.items.length || !confirm("Clear tonight's plan?")) return;

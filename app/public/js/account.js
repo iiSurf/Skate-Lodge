@@ -54,6 +54,7 @@ if (!sb) {
   else show("off");
   show("look");
   show("season-card");
+  show("first-day-card");
 } else {
   /* The library's advice: don't call it again from inside this callback; hand the work on instead. */
   sb.auth.onAuthStateChange((event) => {
@@ -73,6 +74,7 @@ if (!sb) {
   render().finally(() => {
     show("look");
     show("season-card");
+    show("first-day-card");
   });
 }
 
