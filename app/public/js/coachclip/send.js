@@ -65,7 +65,7 @@ export function historyBits(j, getFile) {
   const bits = [];
   if (c) {
     const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deleted ${shortDay(c.deletes_at)}`);
-    bits.push(pill, button(c.note ? "See the note" : "Sent to your coach", "btn btn--plain btn--small", () => openClip(c.id)));
+    bits.push(pill, button(c.note ? "See the note" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
   } else if (canSend() && j.points?.frames?.some(Boolean)) {
     bits.push(button("Send to your coach", "btn btn--plain btn--small", () => openSendSheet(j, getFile)));
   }
