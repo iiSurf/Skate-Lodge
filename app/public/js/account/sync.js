@@ -7,7 +7,7 @@
    store, and a test checks it. What was logged before the account was made moves in marked "before_account", and earns
    nothing (Decided). */
 
-import { cleanLog, OUTCOMES, FIRST_DAY } from "../practice/log.js";
+import { cleanLog, OUTCOMES, FIRST_DAY, cut } from "../practice/log.js";
 import { readWaiting, settle } from "./waiting.js";
 import { storedSession } from "../frame/cloud.js";
 import { syncRecords, recordCounts, readPrograms } from "./records.js";
@@ -19,7 +19,7 @@ const SYNC = "skatelodge.sync.v1";
 
 const COL = { landed: "landed", "two-footed": "two_footed", "stepped-out": "stepped_out", "under-rotated": "under_rotated", popped: "popped", fell: "fell" };
 const num = (v, lo, hi) => (Number.isFinite(+v) && v !== null && v !== "" ? Math.min(hi, Math.max(lo, +v)) : null);
-const text = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+const text = (v, max) => (typeof v === "string" ? cut(v, max) : "");
 
 export function sessionRow(s, accountMadeAt) {
   return {
