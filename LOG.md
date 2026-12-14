@@ -5520,3 +5520,52 @@ Two of the gate items in BUILD.md phase 6 are code: logs cleared after 30 days (
 **Merged and live (2026-12-13):** the owner said "Yes, merge it". main fast-forwarded to polish (4d05307) and pushed; CI passed on both runs and the live `sw.js` version matches (d9b839d47ee8). Not yet tried on a real iPhone: whether the slow white start is gone on the live site.
 
 **The live site after polish, on the iPhone simulator (2026-12-13):** Home, opened right after the new version went live, drew within about 4 seconds (it was about 20 before); Practice drew within about 2 seconds, the same as a plain picture file from the same site, so what is left is the simulator's own start-up, not the app. The All sheet shows Sessions as the cyan clock beside Practice's red page. Not tried: a real iPhone.
+
+## 2026-12-13: A screen-reader (VoiceOver) pass over every page (branch `a11y`, not pushed, not merged)
+
+**Planned:** read every page in `app/public` the way VoiceOver would, and fix what a VoiceOver user would hit without changing how anything looks: names on buttons and icon-only controls, labels on fields, heading order, landmarks, live regions said once, focus into and out of sheets, pictures named or hidden, the rink map's list, tap areas of 44 points where the layout allows. CSP unchanged (`style-src 'self'`), no `innerHTML` with data.
+
+**What could a stranger do with this?** Nothing new: no new request, setting, stored value or table. Only names, focus and what's read aloud changed, and an invisible tap area.
+
+**How it was checked:** `node tools/dev.mjs` (no Supabase settings, the local file store, `tools/demo.mjs` made-up rink sessions) and headless Chrome at 390x844 driven over its debugging port by a script outside the repo: each page's accessibility tree (every control's name, the headings, the landmarks), axe-core 4.14 (downloaded to a scratch folder for this pass only: not a devDependency, nothing added to the app), and taps by script to see where the focus went. Signed out, then with a made-up practice log (four sessions, a plan of two skills).
+
+**Found, by page:**
+- Every page: well built already (every `<dialog>` named and opened with `showModal`, so focus goes in, Escape closes it and focus comes back, checked on the All sheet; frame icons hidden; most messages live). The back links' "‹", tool glyphs ("✎ Draw", "⤢ Full screen", "↶ Undo") and list marks were read aloud. Small buttons and chips are 40 points tall; the "‹ Home"-style back links 19 points.
+- Practice: "Move up", "Move down", "Remove", "Add" and the steppers ("One more landed") didn't say which skill; every tap on a stepper, star, Move, Remove or Add redrew the list and dropped the focus to the top of the page, with nothing said; three buttons were all "Download as a spreadsheet"; the log's stars were all "How it went".
+- Warm-up: Start hid the button that had the focus; the timer rewrote its status line 4 times a second (a screen reader can read the same words again); Stop and Back to the routines lost the focus.
+- Programs: full screen (not a `<dialog>`) let VoiceOver and Tab reach the page behind it, and lost the focus on Done; every tap that redraws the page (open a program, Back, views) dropped the focus.
+- Music room and Journal: the same redraw focus loss; "New ›", "Open" and "Choose file" didn't say which program.
+- Sessions: choosing Week/Month/Year, Show older sessions, and opening a session dropped the focus.
+- Ice: "See its ice", "Its schedule", "Add to calendar", "Directions" and three "Schedule on snokingicearenas.com" didn't say which rink or session.
+- Home: only an h1 (Your next ice and Your target are drawn as small lines); "Directions" named no rink. The village is a named link with its picture hidden: fine.
+- Week sheet: the scene is hidden (fine), but on opening, the focus is on Done and nothing says the week; the scoreboard look counts its numbers up on screen.
+- Kiss and cry: the XP is said once (fine); the scoreboard isn't said; the star avatar and the personal best read as "black star"; the level-up moved the focus to Keep going without its news.
+- My skates: choosing a blade kind by tap lost the focus; Save and Cancel closed the form and lost it.
+- Profile: choosing a piece (Toque, Jacket...) lost the focus.
+- Skill: the speed button was named just "Speed"; the right and wrong pictures were marked "✓"/"✕" only. Jump Lab: speeds were "1×", "½×"...
+- Shops: the shop names were h3s straight after the h1 (axe).
+- Rink map: has its List view (a plain list of rinks), and the map's rinks are buttons with names; seen signed out only.
+
+**Changed (10 commits):**
+- `css/app.css`: an invisible tap area (`::after`) on small buttons, chips and link-buttons (3 points up and down, to about 46) and on the back links and Shops' site links (to about 45); nothing drawn changes. Headings focused by script get no ring.
+- Decorative glyphs wrapped in `aria-hidden` spans (back links, Programs' tools, Music room, Journal, Sessions, My skates' list marks, coach homework, Home's After skating link). Speeds named in words; the skill card's pictures say "Right:"/"Wrong:".
+- Practice: names with the skill ("Move Waltz jump up", "One more landed, Waltz jump", "How Waltz jump went"); a `keepFocus` that gives the focus back to the same control after a redraw (or the next skill's, or Add skills); a polite live line `#pr-say` says what changed once ("Landed: 3", "Added Waltz jump to tonight's plan"); the downloads say which list.
+- Warm-up: Pause takes the focus when a routine starts, its Start button when it ends; status lines are written only when they change.
+- Programs: everything behind full screen is `inert` while it's open (dialogs left out), and the focus goes back to Full screen.
+- `util.js` `keepFocus(root, heading)`, used by Programs, Music room and Journal: after a tap, a lost focus goes back to the same `data-act` control, or to the page's h1 when the tap led elsewhere. Sessions, My skates and Profile do the same by hand.
+- Ice: each rink's and session's buttons name it ("Directions to Kent Valley Ice Centre, in Maps").
+- Home: Your next ice and Your target are `role="heading"` level 2 (drawn the same); Directions names the rink; the counts are a named group.
+- Week sheet: a status line says the finished week once, in words, 0.4 s after it opens ("Flowers for you. ... 2 sessions, 2 hours on the ice, 2 skills. ..."). Kiss and cry: the same for the scoreboard; "3 stars" for the personal best; the avatar star hidden; Keep going is described by the level-up's news.
+- Shops: an h2 "Shops" a screen reader hears, above the shop names.
+- `tests/a11y.test.js` (12 tests): every page's buttons and fields named in words, one h1 and headings in order, landmarks, `<img>` alt and inline `<svg>` hidden or named, every sheet named, every `*-msg` the code writes to is live, plus this pass's fixes. Checked that it fails on a nameless "×" button, an unlabelled field, an h1 to h3 jump and an unhidden svg.
+
+**Verified:** `npm test`: 798 pass, 0 fail, 14 skipped; `npm run sw` run. In headless Chrome after the fixes: axe finds nothing on 21 of 23 pages; Practice's +, stars, Move, Remove and Add keep the focus and say what changed; Warm-up's focus goes to Pause and back to Start; Programs' full screen makes `main` inert and gives the focus back on Escape and Done; Sessions and My skates keep it; the week sheet's and kiss and cry's lines read as above.
+
+**Not fixed (they would change the look, or need the owner):**
+- Contrast (axe): Home's "After you skate" on the Aurora look's teal door (3.66:1) and Ice's small "TODAY" under the chosen day (3.92:1); 4.5:1 needs other colours.
+- Ice's day strip: VoiceOver hears "Sunday, December 13, 3 sessions" while the button shows "Sun 13" (axe: the name doesn't contain the shown words, which matters to Voice Control, not VoiceOver). Left as is.
+- Widths under 44 points: the − / + steppers (36), the stars (40) and Profile's colour swatches (31, in a grid of 8) have no room beside them.
+- The stars are each a stop for Tab (no arrow keys inside the group); VoiceOver swipes through them, which works.
+- The week sheet that opens by itself on Home or Practice gives the focus back to the page, not to a button (nothing opened it).
+
+**Not verified:** a real iPhone with VoiceOver (every check here was headless Chrome's tree, which is close to but not Safari's); the pages that need an account (Friends, Club, Coach, the map while sharing, Passport, Trophies, the You page signed in), whose code was read but not run, as the local store has no accounts; Safari's own focus return from `<dialog>`.
