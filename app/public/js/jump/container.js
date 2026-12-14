@@ -74,7 +74,10 @@ export function timingFromMoov(buffer) {
       let common = 0;
       for (let k = 0, seen = 0; k < gaps.length; k++) if ((seen += gaps[k][1]) > Math.floor((counted - 1) / 2)) { common = gaps[k][0]; break; }
       if (!frames || !common) continue;
-      return { fps: Math.round((scale / common) * 100) / 100, frames, seconds: ticks / scale, created: createdFromMoov(buffer) };
+      /* No phone films faster than a thousand frames a second; a table that says so is broken or made up (sweep, 2026-12-13). */
+      const fps = Math.round((scale / common) * 100) / 100;
+      if (!(fps > 0 && fps <= 1000)) continue;
+      return { fps, frames, seconds: ticks / scale, created: createdFromMoov(buffer) };
     }
   } catch {
     /* a broken table: fall through */
