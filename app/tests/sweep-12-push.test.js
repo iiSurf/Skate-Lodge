@@ -3,28 +3,58 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { flush } from "../api/push.js";
+import crypto from "node:crypto";
+import { flush, FLUSH } from "../api/push.js";
 import { newVapidKeys } from "../server/webpush.js";
 
 const pair = newVapidKeys();
 const env = { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test", VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey };
 const phone = (i) => ({ endpoint: `https://web.push.apple.com/QGuQyavXutnMH6bTMkMHnmx9mxOg9Ds${i}`, p256dh: "B" + "A".repeat(86), auth: "Q".repeat(22) });
 
-test("BUG: one flush of the most the database can hand it can run far past the function's 30 seconds", async () => {
+/* Corrected (the owner, 2026-12-13: "Yes, correct them"): the worst case was a fixed 100 x 5 s = 500 s, which only a
+   maxDuration of 500 or more could pass, past Vercel Hobby's 300 s (vercel.com/docs/functions/configuring-functions/duration,
+   read 2026-12-13: Hobby with fluid compute, default and maximum 300 s). Now the worst case is worked out from the numbers
+   the code uses (api/push.js FLUSH) and checked against api/push.js's own maxDuration in vercel.json, and a run with a
+   clock checks that nothing starts after the budget. */
+test("one flush of the most the database can hand it ends inside the function's maxDuration", async () => {
   /* push_due claims 100 alerts (up to 100 skaters x 5 phones) and push_due_sharpen another 100 skaters x 5 phones. */
   const ice = Array.from({ length: 500 }, (_, i) => phone(i));
   const sharp = Array.from({ length: 500 }, (_, i) => ({ ...phone(1000 + i), minutes: 100 }));
+  const max = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).functions["api/push.js"].maxDuration;
+  assert.ok(Number.isInteger(max) && max > 0 && max <= 300, `maxDuration ${max} s is within Vercel Hobby's 300 s`);
+  /* The ring check, then the two lists side by side, each one call; then the budget; then whatever started last. */
+  const worst = (FLUSH.callMs + FLUSH.callMs + FLUSH.budgetMs + FLUSH.callMs) / 1000;
+  assert.ok(worst <= max, `worst case ${worst} s against maxDuration ${max} s`);
+  /* A key that is a real point, so each send reaches the transport (the made-up one above is forgotten before sending). */
+  const ua = crypto.createECDH("prime256v1");
+  ua.generateKeys();
+  const real256 = { p256dh: ua.getPublicKey().toString("base64url"), auth: crypto.randomBytes(16).toString("base64url") };
+  for (const list of [ice, sharp]) for (const p of list) Object.assign(p, real256);
+  /* Each send takes a full call's time on a clock the test moves: nothing starts once the budget is spent, and a phone
+     found gone after it isn't forgotten then (that call could run past the end). */
+  let now = 0, startedLate = 0, forgotLate = 0, sends = 0;
   const real = globalThis.fetch;
-  globalThis.fetch = async (url) => new Response(String(url).endsWith("/push_due") ? JSON.stringify(ice) : String(url).endsWith("/push_due_sharpen") ? JSON.stringify(sharp) : "", { status: 200 });
-  let inFlight = 0, rounds = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith("/forget_dead_phone") && now >= FLUSH.budgetMs) forgotLate++;
+    return new Response(String(url).endsWith("/push_due") ? JSON.stringify(ice) : String(url).endsWith("/push_due_sharpen") ? JSON.stringify(sharp) : "", { status: 200 });
+  };
   try {
-    await flush(env, { transport: async () => { if (inFlight++ === 0) rounds++; await new Promise((r) => setTimeout(r, 5)); inFlight--; return { status: 201 }; } });
+    await flush(env, {
+      clock: () => now,
+      transport: async () => {
+        sends++;
+        if (now >= FLUSH.budgetMs) startedLate++;
+        await new Promise((r) => setTimeout(r, 1));
+        now += FLUSH.callMs / FLUSH.concurrent; /* the pool's lanes share the clock: one full round of sends is one call */
+        return { status: 410 };
+      },
+    });
   } finally {
     globalThis.fetch = real;
   }
-  const max = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).functions["api/push.js"].maxDuration;
-  const worst = (1000 / 10) * 5; /* batches of 10, each up to sendPush's 5 s timeout */
-  assert.ok(worst <= max, `1000 phones go in 100 batches of 10, up to 5 s each (${worst} s) against maxDuration ${max} s; flush has no time budget (server/spikes.js has one)`);
+  assert.ok(sends > 0 && sends < 1000, `${sends} sends started`);
+  assert.equal(startedLate, 0, "no send starts after the budget");
+  assert.equal(forgotLate, 0, "no phone is forgotten after the budget");
 });
 
 test("BUG: gone phones are forgotten one after another, each call allowed 5 s", async () => {

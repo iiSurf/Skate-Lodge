@@ -17,7 +17,7 @@ async function mayRing(env, token) {
     method: "POST",
     headers: { apikey: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable"), authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: "{}",
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(FLUSH.callMs),
   });
   if (!r.ok) return "no";
   return (await r.json()) === true ? "go" : "wait";
@@ -29,7 +29,7 @@ async function rpc(env, name, body) {
     method: "POST",
     headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify(body || {}),
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(FLUSH.callMs),
   });
   if (!r.ok) throw new Error(`${name} answered ${r.status}`);
   const text = await r.text();
@@ -40,8 +40,11 @@ async function rpc(env, name, body) {
    alerts and 100 skaters' blade alerts, up to 5 phones each, and each send may take sendPush's 5 seconds: ten at a time,
    one batch after another, was up to 500 seconds against the function's 30 (vercel.json). Now they share one pool, a slow
    phone holds up only its own slot, and nothing new starts after the budget (sweep, 2026-12-13). Alerts the database
-   already claimed but this flush did not start are logged as a count. */
-export const FLUSH = Object.freeze({ concurrent: 200, budgetMs: 18000 });
+   already claimed but this flush did not start are logged as a count.
+   The whole call fits in api/push.js's maxDuration (vercel.json, 30 s): the ring check and the two lists (asked side by
+   side) are one callMs each, then budgetMs of starting sends and forgets, then at most one more callMs for whatever
+   started last: 5 + 5 + 12 + 5 = 27 s (tests/sweep-12-push.test.js reads these numbers). */
+export const FLUSH = Object.freeze({ concurrent: 200, budgetMs: 12000, callMs: 5000 });
 
 async function pool(items, size, work) {
   let next = 0;
@@ -65,7 +68,7 @@ export async function flush(env = process.env, opts = {}) {
   const phones = [...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : [])];
   if (!phones.length) return { sent: 0 };
   let sent = 0, gone = 0, failed = 0, late = 0;
-  const send = { ...opts };
+  const send = { timeoutMs: FLUSH.callMs, ...opts };
   delete send.clock;
   delete send.budgetMs;
   await pool(phones, FLUSH.concurrent, async (p) => {
@@ -74,8 +77,9 @@ export async function flush(env = process.env, opts = {}) {
     if (r === "sent") sent++;
     else if (r === "gone") {
       gone++;
-      /* In the same pool, so a hundred gone phones are forgotten side by side, not one 5-second call after another. */
-      await rpc(env, "forget_dead_phone", { p_endpoint: p.endpoint }).catch(() => {});
+      /* In the same pool, so a hundred gone phones are forgotten side by side, not one 5-second call after another.
+         One found gone after the budget stays on the list, and the next flush that finds it gone forgets it. */
+      if (clock() < deadline) await rpc(env, "forget_dead_phone", { p_endpoint: p.endpoint }).catch(() => {});
     } else failed++;
   });
   /* Counts only: never an address, a key or who. */
