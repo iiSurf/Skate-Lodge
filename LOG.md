@@ -5922,3 +5922,17 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Not verified:** Safari or a real iPhone (the simulator says Xcode needs its setup finished); the real database, where 0048 has not been run; two connections at once for finding 10 (PGlite has one); the fixes after the review have tests but no second review.
 
 **Known:** a phone still showing a page from before this change can send its old plan for tonight back once.
+
+## 2026-12-22: a new rink's stamp, the bigger moment built (branch `rink-moments`, not live)
+
+**Decided (the owner):** "Yes, build it", for `design/rink-moment-big.html`.
+
+**What could a stranger do with this?** Nothing new. It draws only what the check-in answered, on the skater's own phone, and sends and keeps nothing. It adds one read of the skater's own XP total.
+
+**Changed:** `js/passport/moment.js` (new), a full-screen dialog on the passport page, and `land()` in `js/passport.js`. It plays only for a rink's first stamp; a repeat visit keeps the short one. A tap skips to the finished screen, Escape closes it, and "Put it in my passport" flies the medal to its place on the real page. Reduce Motion: the finished screen is simply there.
+
+**Different from the drawing, on purpose:** the confetti goes behind the words and the button, which it covered. The canvases reach past the edges, so a shake shows no sliver. The medal lands on the skater's real passport page, not a drawn one. The XP shown is what the account's total went up by (40, or less on a day already at its limit), and is left out when it isn't known.
+
+**Verified:** `npm test`: 994 pass, 0 fail, 1 to do, 9 skipped (testing settings). Driven in Chromium with a stand-in account: 390 × 844, 375 × 667, 1100 × 800, a first ever stamp, a skip, Escape, and Reduce Motion (two pictures 0.7 seconds apart are identical). Found that way and fixed: on a small phone the screen scrolled itself up to the button before it had appeared.
+
+**Not verified:** a real iPhone or Safari, above all how smoothly it runs there; a real check-in at a rink.

@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { metresBetween, rinkHere, howFar, REACH_M, SLACK_M } from "../public/js/passport/checkin.js";
+import { shakeAt, momentWords } from "../public/js/passport/moment.js";
 import { styleFor, stampSvg, stampDate, avatarColours } from "../public/js/passport/stamps.js";
 
 const SEED = JSON.parse(readFileSync(new URL("../data/rinks.json", import.meta.url), "utf8"));
@@ -119,4 +120,27 @@ test("the passport never asks to follow the phone's tilt, and each movement has 
   const off = css.slice(css.indexOf("/* Reduce Motion: no gleam"));
   for (const c of [".gleam", ".closed.opening", ".paper.leaf", ".arrive .stamp", ".page, .closed"]) assert.ok(off.includes(c), c);
   assert.match(js, /if \(still\) return showPage\(n\);/);
+});
+
+test("a rink's first stamp gets the full-screen moment, a later visit doesn't, and it can always be left (the owner, 2026-12-22)", () => {
+  const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+  const page = read("js/passport.js"), moment = read("js/passport/moment.js"), html = read("passport.html");
+  assert.match(page, /if \(!slot \|\| result\.again\) return;\s*const first = Boolean\(result\.new_stamp\);/);
+  assert.match(page, /if \(first\) \{\s*slot\.classList\.add\("awaits"\);/);
+  assert.match(page, /catch \{[^}]*\$\("moment"\)\.close\(\);\s*\}\s*slot\.classList\.remove\("awaits"\);/, "if the show breaks, the stamp is still on the page");
+  assert.ok(!/fetch\(|\.rpc\(|localStorage/.test(moment), "it sends and keeps nothing");
+  assert.match(moment, /if \(still\) \{\s*ready = true;[\s\S]{0,80}\} else \{[\s\S]{0,80}requestAnimationFrame/, "Reduce Motion never starts the animation");
+  for (const [, part] of moment.matchAll(/\bel\.([a-z]+)\b/g)) assert.ok(html.includes(`data-m="${part}"`), part);
+});
+
+test("the moment's words are read out whole, XP only when it's known, and the shake dies away", () => {
+  assert.equal(momentWords("Kent", 1, 40), "New rink: Kent. 1 rink in your passport. 40 XP.");
+  assert.equal(momentWords("Kent", 3, null), "New rink: Kent. 3 rinks in your passport.");
+  assert.equal(momentWords("Kent", 3, 0), "New rink: Kent. 3 rinks in your passport.");
+  for (let t = 0; t < 12; t += 0.01) {
+    const s = shakeAt(t);
+    assert.ok(Math.abs(s.x) < 32 && Math.abs(s.y) < 32, "never past the edge the canvases reach");
+  }
+  assert.deepEqual(shakeAt(2), { x: 0, y: 0 });
+  assert.deepEqual(shakeAt(8), { x: 0, y: 0 });
 });

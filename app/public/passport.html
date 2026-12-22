@@ -30,6 +30,7 @@
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/passport/checkin.js">
   <link rel="modulepreload" href="/js/passport/stamps.js">
+  <link rel="modulepreload" href="/js/passport/moment.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/game/rewards.js">
   <link rel="modulepreload" href="/js/util.js">
@@ -156,6 +157,30 @@
       <p class="note">Only your first visit, a count, and whether you've been on more than one day are kept. Your visits are never listed, for you or anyone else.</p>
       <button type="button" class="btn done" id="sheet-done">Done</button>
     </div>
+  </dialog>
+
+  <!-- A rink's first stamp (js/passport/moment.js). -->
+  <dialog class="moment" id="moment" aria-label="A new rink" tabindex="-1">
+    <p class="m-said" data-m="said" role="status"></p>
+    <div class="m-world" data-m="world">
+      <div class="m-shake" data-m="shake">
+        <canvas data-m="back" aria-hidden="true"></canvas>
+        <div class="m-rays" data-m="rays" aria-hidden="true"></div>
+        <div class="m-shadow" data-m="shadow" aria-hidden="true"></div>
+        <canvas data-m="mid" aria-hidden="true"></canvas>
+        <div class="m-medal" data-m="medal" aria-hidden="true"><div class="m-spin" data-m="spin">
+          <div class="m-side"><i></i><span data-m="face"></span><b data-m="gleam"></b></div><div class="m-side m-side--back"></div>
+        </div></div>
+        <svg class="m-tool" data-m="tool" viewBox="0 0 180 250" aria-hidden="true"><defs><linearGradient id="m-wood" x1="0" x2="1"><stop offset="0" stop-color="#5e3a1e"/><stop offset=".4" stop-color="#b57a45"/><stop offset="1" stop-color="#5e3a1e"/></linearGradient><linearGradient id="m-gold" x1="0" x2="1"><stop offset="0" stop-color="#a87a1c"/><stop offset=".45" stop-color="#fff0b8"/><stop offset="1" stop-color="#a87a1c"/></linearGradient></defs><ellipse cx="90" cy="42" rx="39" ry="38" fill="url(#m-wood)"/><path d="M72 74h36l8 88H64z" fill="url(#m-wood)"/><rect x="58" y="156" width="64" height="16" rx="6" fill="url(#m-gold)"/><path d="M14 212c0-26 22-42 50-42h52c28 0 50 16 50 42z" fill="#17305a"/><rect x="6" y="208" width="168" height="16" rx="7" fill="url(#m-gold)"/><rect x="12" y="224" width="156" height="14" rx="5" fill="#0b524d"/></svg>
+        <div class="m-new" data-m="new" aria-hidden="true"><span>NEW</span> <span>RINK!</span></div>
+        <div class="m-name" data-m="name" aria-hidden="true"></div>
+        <div class="m-stats" data-m="stats" aria-hidden="true"><div class="m-chip" data-m="rinks"><b data-m="rinks-n"></b><span data-m="rinks-w"></span></div><div class="m-chip" data-m="xp" hidden><b data-m="xp-n"></b>XP</div></div>
+        <div class="m-row" data-m="row" aria-hidden="true"></div>
+        <button type="button" class="m-go" data-m="go">Put it in my passport</button>
+        <canvas data-m="front" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="m-flash" data-m="flash" aria-hidden="true"></div>
   </dialog>
 
   <footer>

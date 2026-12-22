@@ -5,6 +5,7 @@
 import { getClient } from "./account/client.js";
 import { rinkPlaces, rinkHere, whereAmI, checkIn, howFar } from "./passport/checkin.js";
 import { styleFor, stampSvg, stampDate, longDate, avatarColours } from "./passport/stamps.js";
+import { playMoment } from "./passport/moment.js";
 import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
 import { inkFor } from "./game/rewards.js";
@@ -15,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const OPEN = "skatelodge.passportOpen";
 const PER_PAGE = 4;
-let sb = null, rinks = [], stamps = [], pending = null, foil = false;
+let sb = null, rinks = [], stamps = [], pending = null, foil = false, xpBefore = null;
 let pages = [], at = 0, turning = null;
 
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -53,7 +54,10 @@ async function start() {
     $(name).textContent = profile.title ? `${profile.username} · ${profile.title}` : profile.username;
   }
   /* The foil shine on stamps is level 8's reward (Decided: the level road). */
-  myProgress().then((p) => { foil = !!p && !p.error && p.level >= 8; });
+  myProgress().then((p) => {
+    foil = !!p && !p.error && p.level >= 8;
+    xpBefore = p && !p.error && Number.isFinite(p.total) ? p.total : null;
+  });
   rinks = await rinkPlaces();
   await loadStamps();
   $("checkin").hidden = false;
@@ -357,9 +361,18 @@ $("ci-yes").addEventListener("click", async () => {
   land(result, rink);
 });
 
+/* What a new stamp earned, from the account's own total before and after: 40 XP, or less on a day already at its limit.
+   Null when it can't be told, and then nothing is said about XP. */
+async function xpFor() {
+  const had = xpBefore, p = await myProgress().catch(() => null);
+  if (!p || p.error || !Number.isFinite(p.total)) return null;
+  xpBefore = p.total;
+  return had === null ? null : Math.max(0, Math.min(40, p.total - had));
+}
+
 /* The stamp lands: it lifts, presses with an ink ring and a small shake, and stays. A tap skips it. Reduce Motion: it's
-   simply there. */
-function land(result, rink) {
+   simply there. A rink's first stamp gets the full-screen moment first (passport/moment.js), and lands from it. */
+async function land(result, rink) {
   const visits = Number(result.visits) || 1;
   const toast = document.createElement("div");
   toast.className = "stamp-toast";
@@ -382,9 +395,26 @@ function land(result, rink) {
   showPage(pages.findIndex((p) => p.some((el) => el.dataset.rink === rink.id)));
   const slot = document.querySelector(`.slot[data-rink="${CSS.escape(rink.id)}"]`);
   if (!slot || result.again) return;
-  slot.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+  const first = Boolean(result.new_stamp);
+  slot.scrollIntoView({ behavior: still || first ? "auto" : "smooth", block: "center" });
+  const art = slot.querySelector(".art"), paper = $("paper");
+  if (first) {
+    slot.classList.add("awaits");
+    const svgOf = (x, id) => stampSvg(styleFor(x.rink_id, rinkName(x.rink_id)), stampDate(x.first_visit), id);
+    const mine = stamps.find((x) => x.rink_id === rink.id), others = stamps.filter((x) => x !== mine).slice(-2);
+    try {
+      await playMoment($("moment"), {
+        name: rink.name, face: svgOf(mine, "m-face"), before: others.map((x, i) => svgOf(x, `m-old-${i}`)), mini: svgOf(mine, "m-mini"),
+        count: stamps.length, xp: xpFor(), target: () => art.getBoundingClientRect(), still,
+      });
+    } catch {
+      /* The stamp is already in the account: whatever went wrong with the show, it's on the page. */
+      if ($("moment").open) $("moment").close();
+    }
+    slot.classList.remove("awaits");
+    slot.focus({ preventScroll: true });
+  }
   if (still) return;
-  const art = slot.querySelector(".art");
   for (const [x, y] of [[-46, -30], [44, -34], [-40, 30], [46, 26], [0, -48], [6, 46]]) {
     const p = document.createElement("span");
     p.className = "puff";
@@ -392,17 +422,16 @@ function land(result, rink) {
     p.style.setProperty("--dy", y + "px");
     art.append(p);
   }
-  slot.classList.add("new");
-  const shake = setTimeout(() => $("paper").classList.add("thunk"), 820);
-  const skip = () => {
+  slot.classList.add(first ? "landed" : "new");
+  const shake = setTimeout(() => paper.classList.add("thunk"), first ? 0 : 820);
+  const end = () => {
     clearTimeout(shake);
-    slot.classList.remove("new");
-    $("paper").classList.remove("thunk");
+    clearTimeout(over);
+    paper.removeEventListener("pointerdown", end);
+    slot.classList.remove("new", "landed");
+    paper.classList.remove("thunk");
     art.querySelectorAll(".puff").forEach((p) => p.remove());
   };
-  $("paper").addEventListener("pointerdown", skip, { once: true });
-  setTimeout(() => {
-    $("paper").removeEventListener("pointerdown", skip);
-    $("paper").classList.remove("thunk");
-  }, 2000);
+  paper.addEventListener("pointerdown", end, { once: true });
+  const over = setTimeout(end, 2000);
 }
