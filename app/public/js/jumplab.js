@@ -345,8 +345,10 @@ function frameAt(i) {
 async function showReplay(i) {
   state.at = Math.max(state.from, Math.min(state.to - 1, i));
   $("replay-at").value = state.at;
+  const jump = state.data;
   await seekTo((state.at + 0.5) / state.fps);
-  paintReplay(state.at);
+  /* Another clip was chosen meanwhile: this jump is gone, and drawing it threw an error (GitHub's checks, 2026-12-22). */
+  if (jump && state.data === jump) paintReplay(state.at);
 }
 
 /* The ghost's points for frame i: its frame at the same time after takeoff, placed on the skater's hips at the skater's size. */

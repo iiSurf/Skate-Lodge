@@ -5936,3 +5936,5 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Verified:** `npm test`: 994 pass, 0 fail, 1 to do, 9 skipped (testing settings). Driven in Chromium with a stand-in account: 390 × 844, 375 × 667, 1100 × 800, a first ever stamp, a skip, Escape, and Reduce Motion (two pictures 0.7 seconds apart are identical). Found that way and fixed: on a small phone the screen scrolled itself up to the button before it had appeared.
 
 **Not verified:** a real iPhone or Safari, above all how smoothly it runs there; a real check-in at a rink.
+
+**Pushed (2026-12-22):** the owner: "Yes, push it". On GitHub the database checks passed on a real Postgres, 0048 included. One app test failed, in Jump Lab, on a bug older than this branch: choosing a new clip while the replay was still moving to a frame made the page draw a jump that was already gone, which threw an error. It depended on timing, so it had never shown here. Fixed in `js/jumplab.js`, with a test that fails every time without the fix.
