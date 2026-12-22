@@ -357,7 +357,7 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
         if (!coach || coach === me || !linked(coach, me)) return { ok: false, why: "coach" };
         const f = a.p_facts || {};
         if (a.p_kind === "video" && !(a.p_bytes >= 1 && a.p_bytes <= MAX_BYTES)) return { ok: false, why: "size" };
-        if (a.p_kind === "video" && !(a.p_seconds > 0 && a.p_seconds <= 20.5)) return { ok: false, why: "length" };
+        if (a.p_kind === "video" && !(Math.round(a.p_seconds * 100) > 0 && a.p_seconds <= 20.5)) return { ok: false, why: "length" };
         if (a.p_kind === "video" && !(a.p_fps >= 55 && a.p_fps <= 240)) return { ok: false, why: "fps" };
         /* As 0044's clean_points: numbers only, rebuilt; a skeleton-only send has a body in 10 frames or more. */
         const points = a.p_points == null ? null : cleanPoints(a.p_points);

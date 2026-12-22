@@ -109,7 +109,8 @@
   .pg-fs-list div { display: flex; gap: 6px; align-items: center; }
 }
 .pg-turn { margin: 0; text-align: center; color: var(--mute); font-size: 0.9rem; }
-@media (orientation: landscape) { .pg-turn { display: none; } }
+/* Sideways there is no room for it, but a screen reader still hears it. */
+@media (orientation: landscape) { .pg-turn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 
 /* The add-an-element sheet */
 .pg-pick { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--card); font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }

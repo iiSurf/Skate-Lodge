@@ -163,6 +163,10 @@
 .sh-where { margin: 0; }
 .sh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .sh-site { font-weight: 800; color: var(--blue-deep); }
+/* On a waiting shop the link sits right under its two buttons: its bigger tap area stops short of them, and it is as wide
+   as its words. */
+.sh-wait .sh-site { justify-self: start; margin-top: 6px; }
+.sh-wait .sh-site::after { inset: -11px -4px -13px; }
 .sh-by { font-size: 0.85rem; color: var(--mute); }
 .sh-wrong { margin-left: auto; border: 0; background: none; padding: 8px 4px; font: inherit; font-size: 0.88rem; font-weight: 700; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sh-wait { border: 1.5px dashed var(--line); box-shadow: none; }

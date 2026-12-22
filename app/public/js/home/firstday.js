@@ -12,7 +12,7 @@ import { readSkates } from "../skates/store.js";
 import { loadSkills } from "../practice/skills.js";
 import { signedInAs } from "../account/auto.js";
 import { MY_ICE } from "../myice.js";
-import { readFirstDay, writeFirstDay, stepsDone, shouldStart, leftCard, shortTarget } from "../firstday/model.js";
+import { FIRST_DAY_KEY, readFirstDay, writeFirstDay, stepsDone, shouldStart, leftCard, shortTarget } from "../firstday/model.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -37,9 +37,20 @@ const myChoices = () => {
 };
 const doneNow = (log = readLog()) => stepsDone({ choices: myChoices(), skates: readSkates(), log });
 
+/* Whether this browser keeps anything at all. One that doesn't would never remember that the setup was shown, and every
+   visit to Home would lead back into it (sweep 2, 2026-12-22). */
+function keepsThings() {
+  try {
+    localStorage.setItem(FIRST_DAY_KEY, JSON.stringify(readFirstDay()));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /* Opens the setup instead of Home when it's due. Returns true when it did. */
 export function setupIfNew() {
-  if (!shouldStart(readFirstDay(), doneNow())) return false;
+  if (!shouldStart(readFirstDay(), doneNow()) || !keepsThings()) return false;
   location.replace("/first-day");
   return true;
 }

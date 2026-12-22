@@ -13,7 +13,7 @@ import { clipCall, upload, say, ringSweep } from "./api.js";
 import { makeStage, controls, paintStrokes } from "./view.js";
 import { stripClip, WHY } from "../jump/strip.js";
 import { drawSkeleton } from "../jump/draw.js";
-import { cleanLog } from "../practice/log.js";
+import { openLog } from "../practice/log.js";
 import { skillForJump } from "../celebrate/stamps.js";
 import { syncSoon } from "../account/auto.js";
 
@@ -57,6 +57,18 @@ export async function loadSent() {
   return Boolean(coaches?.length);
 }
 export const canSend = () => Boolean(coaches?.length);
+export const wasSent = (j) => byRef().has(j?.syncId);
+
+/* The jump's own id, which the clip is kept under so its row can find it. One saved before sync ids gets one now. */
+async function refOf(record) {
+  if (!record.syncId) {
+    try {
+      record.syncId = await (await import("../jump/history.js")).syncIdOf(record.id);
+    } catch {}
+    record.syncId ||= crypto.randomUUID();
+  }
+  return record.syncId;
+}
 
 /* What a row in Your jumps gets: a line saying where it went, and buttons. j: the saved jump; getFile() resolves to its
    clip if the phone kept one. */
@@ -65,17 +77,27 @@ export function historyBits(j, getFile) {
   const bits = [];
   if (c) {
     const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deleted ${shortDay(c.deletes_at)}`);
-    bits.push(pill, button(c.note ? "See the note" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
+    bits.push(pill, button(c.note ? "See the note" : c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
   } else if (canSend() && (j.points?.frames?.filter((f) => f?.length).length || 0) >= 10) {
     bits.push(button("Send to your coach", "btn btn--plain btn--small", () => openSendSheet(j, getFile)));
   }
   return bits;
 }
 
-/* Notes whose clip is gone stay with the skater. */
-export function keptNotes(box) {
+/* Notes whose clip is gone stay with the skater. And a clip whose jump is no longer in Your jumps (deleted here, while the
+   coach still has it) is listed with its own button, so it can always be watched or deleted (sweep 2, 2026-12-22).
+   jumps: the saved jumps the list shows. */
+export function keptNotes(box, jumps = []) {
   if (!box) return;
-  box.replaceChildren(...sent.notes.map((n) => {
+  const refs = new Set(jumps.map((j) => j.syncId).filter(Boolean));
+  const loose = sent.clips.filter((c) => !refs.has(c.jump_ref)).map((c) => {
+    const card = el("article", "card stack cc-kept");
+    card.append(el("p", "cc-lab", `${jumpName(c)} · still with ${c.coach}`));
+    card.append(el("p", "note", `This jump isn't in Your jumps any more. Your coach's copy is deleted ${shortDay(c.deletes_at)}, or sooner if you delete it.`));
+    card.append(button(c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
+    return card;
+  });
+  box.replaceChildren(...loose, ...sent.notes.map((n) => {
     const card = el("article", "card stack cc-kept");
     card.append(el("p", "cc-lab", `${jumpName(n)} · a note from ${n.coach}`));
     card.append(frameFromPose(n.pose, n.drawing));
@@ -83,7 +105,7 @@ export function keptNotes(box) {
     card.append(el("p", "note", "The clip was deleted; the note stays with you."));
     return card;
   }));
-  box.hidden = !sent.notes.length;
+  box.hidden = !loose.length && !sent.notes.length;
 }
 
 /* ---------- the sheet: Send to your coach ---------- */
@@ -94,8 +116,12 @@ export async function openSendSheet(record, getFile) {
   const inn = el("div", "bell-in");
   dialog.append(inn);
   document.body.append(dialog);
+  /* While a send is on its way the sheet stays, with its choices as they are; once it went it can only close (sweep 2,
+     2026-12-22: a second tap sent the same jump twice, and a tap outside hid what happened). */
+  let sending = false, went = false;
   dialog.addEventListener("close", () => dialog.remove());
-  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+  dialog.addEventListener("cancel", (e) => sending && e.preventDefault());
+  dialog.addEventListener("click", (e) => e.target === dialog && !sending && dialog.close());
   const h = el("h2", "cc-h", "Send to your coach");
   h.id = "cc-send-h";
   inn.append(el("div", "bell-grab"), h, el("p", "note", "Getting your clip ready on this phone…"));
@@ -106,7 +132,10 @@ export async function openSendSheet(record, getFile) {
   const stripped = file ? await stripClip(file) : { ok: false, why: "none" };
   let coach = coaches?.[0]?.username || null, kind = stripped.ok ? "video" : "skeleton";
 
-  const draw = () => {
+  /* focus: the choice just made. The sheet is drawn again, so its new button takes the focus. */
+  const draw = (focus = null) => {
+    if (sending || went) return;
+    const keys = new Map();
     const kids = [el("div", "bell-grab"), h];
     if (!coaches?.length) {
       kids.push(el("p", null, "You aren't linked with a coach yet. A coach's invite from your club links you."));
@@ -117,7 +146,8 @@ export async function openSendSheet(record, getFile) {
     list.setAttribute("role", "radiogroup");
     list.setAttribute("aria-label", "Coach");
     for (const c of coaches) {
-      const b = button("", `cc-who${c.username === coach ? " is-on" : ""}`, () => ((coach = c.username), draw()));
+      const b = button("", `cc-who${c.username === coach ? " is-on" : ""}`, () => !sending && !went && ((coach = c.username), draw(`coach ${c.username}`)));
+      keys.set(`coach ${c.username}`, b);
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", String(c.username === coach));
       const words = el("span", "cc-who-words");
@@ -129,7 +159,8 @@ export async function openSendSheet(record, getFile) {
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", "What to send");
     for (const [k, t] of [["video", "Video and skeleton"], ["skeleton", "Skeleton only"]]) {
-      const b = button(t, null, () => ((kind = k), draw()));
+      const b = button(t, null, () => !sending && !went && ((kind = k), draw(`kind ${k}`)));
+      keys.set(`kind ${k}`, b);
       b.setAttribute("aria-pressed", String(kind === k));
       if (k === "video" && !stripped.ok) b.disabled = true;
       seg.append(b);
@@ -151,17 +182,17 @@ export async function openSendSheet(record, getFile) {
     msg.setAttribute("aria-live", "polite");
     const go = button(`Send to ${coach}`, "btn", async () => {
       if (go.disabled) return;
-      go.disabled = not.disabled = true;
+      go.disabled = not.disabled = sending = true;
       const fail = (why) => {
         msg.textContent = say(why);
-        go.disabled = not.disabled = false;
+        go.disabled = not.disabled = sending = false;
       };
       const m = record.measured || {};
       const found = record.points?.frames?.length ? Math.round((100 * record.points.frames.filter(Boolean).length) / record.points.frames.length) : null;
       msg.textContent = "Sending…";
       const r = await clipCall("start", {
         coach, kind, bytes: stripped.bytes, seconds: stripped.seconds, fps: stripped.fps ?? m.fps,
-        facts: { jump: record.jump, level: record.level, outcome: record.outcome, turnsLow: m.turnsLow, turnsHigh: m.turnsHigh, clear: m.clear, rough: m.rough, bodyPct: found, jumpRef: record.syncId },
+        facts: { jump: record.jump, level: record.level, outcome: record.outcome, turnsLow: m.turnsLow, turnsHigh: m.turnsHigh, clear: m.clear, rough: m.rough, bodyPct: found, jumpRef: await refOf(record) },
         points: record.points,
       });
       if (!r?.ok) return fail(r?.why);
@@ -176,6 +207,9 @@ export async function openSendSheet(record, getFile) {
         if (!done?.ok) return fail(done?.why);
       }
       msg.textContent = `Sent to ${coach}.`;
+      went = true;
+      not.disabled = sending = false;
+      not.textContent = "Close";
       await loadSent();
       onChange?.();
       setTimeout(() => dialog.open && dialog.close(), 900);
@@ -185,6 +219,7 @@ export async function openSendSheet(record, getFile) {
     acts.append(not, go);
     kids.push(list, seg, el("p", "cc-lab", `${coach} will see`), sees, warn, msg, acts);
     inn.replaceChildren(...kids);
+    keys.get(focus)?.focus({ preventScroll: true });
   };
   draw();
 }
@@ -226,15 +261,27 @@ export async function openClip(id) {
   const inn = el("div", "bell-in");
   dialog.append(inn);
   document.body.append(dialog);
-  let stage = null;
-  dialog.addEventListener("close", () => (stage?.close(), dialog.remove()));
+  let stage = null, closed = false;
+  dialog.addEventListener("close", () => ((closed = true), stage?.close(), dialog.remove()));
+  /* A replay that finishes opening after the sheet was closed is put away at once. */
+  const keep = (made) => (closed && made ? (made.close(), null) : made);
   dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
   inn.append(el("div", "bell-grab"), el("p", "note", "Opening…"));
   dialog.showModal();
 
   const r = await clipCall("detail", { id });
+  if (closed) return;
   if (!r?.ok) {
-    inn.replaceChildren(el("div", "bell-grab"), el("p", null, "This clip has been deleted."), button("Close", "btn btn--plain", () => dialog.close()));
+    /* A coach who can't take clips just now can't see it, and nor can this page; but it's still kept, so it can still be
+       deleted (sweep 2, 2026-12-22). A dropped connection isn't a deleted clip either. */
+    const kept = sent.clips.find((x) => x.id === id && x.linked === false);
+    const msg = el("p", "note");
+    msg.setAttribute("aria-live", "polite");
+    const words = r?.why ? say(r.why) : kept ? `${kept.coach} can't watch your clips at the moment, and the replay is closed for you too. This one is deleted on ${shortDay(kept.deletes_at)}, or now if you like.` : "This clip has been deleted.";
+    const acts = el("div", "cc-acts");
+    acts.append(button("Close", "btn btn--plain", () => dialog.close()));
+    if (kept) acts.append(button(`Delete from ${kept.coach}`, "btn btn--plain cc-del", () => removeClip(kept, msg, dialog)));
+    inn.replaceChildren(el("div", "bell-grab"), el("p", null, words), msg, acts);
     return;
   }
   const c = r.clip;
@@ -246,7 +293,8 @@ export async function openClip(id) {
 
   if (c.note) {
     /* Screen 5: the coach's drawing over the frame they paused on, the cues, and choices for an answer. */
-    stage = await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }))?.url : null, label: () => `${c.coach} drew on ${((c.note.frame + 0.5) / (c.points?.fps || 60)).toFixed(2)} s` }).catch(() => null);
+    stage = keep(await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }))?.url : null, label: () => `${c.coach} drew on ${((c.note.frame + 0.5) / (c.points?.fps || 60)).toFixed(2)} s` }).catch(() => null));
+    if (closed) return;
     if (stage) {
       stage.setStrokes(c.note.drawing || []);
       kids.push(stage.el);
@@ -266,7 +314,7 @@ export async function openClip(id) {
     const plan = button("Add to tonight's plan", "btn", async () => {
       const added = addToPlan(c, c.note.cues || []);
       const a = await clipCall("answer", { note: c.note.id, answer: "plan" });
-      msg.textContent = added ? "Added to tonight's plan on Practice, with the cues." : "This jump isn't in the skill lists, so add it to your plan yourself. The cues are under From your coach on Practice.";
+      msg.textContent = PLAN_SAID[added];
       if (!a?.ok) msg.textContent += " " + say(a?.why);
     });
     const acts = el("div", "cc-acts");
@@ -281,10 +329,10 @@ export async function openClip(id) {
     const holder = el("div", "stack");
     const watch = button("Watch it", "btn cc-line", async () => {
       watch.disabled = true;
-      stage = await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }))?.url : null }).catch((e) => {
+      stage = keep(await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }))?.url : null }).catch((e) => {
         msg.textContent = e.message;
         return null;
-      });
+      }));
       if (!stage) return (watch.disabled = false);
       holder.replaceChildren(stage.el, controls(stage));
       stage.fit();
@@ -367,19 +415,22 @@ async function removeClip(c, msg, dialog) {
   dialog.close();
 }
 
-/* Add to tonight's plan: the jump's skill, with the coach's cues as its lines (practice/log.js keeps them). */
+/* Add to tonight's plan: the jump's skill, with the coach's cues as its lines (practice/log.js keeps them). Says how it
+   went: "added", "unlisted" (a jump with no skill), "full" (30 skills), or "unkept" (the phone keeps nothing). */
+const PLAN_SAID = {
+  added: "Added to tonight's plan on Practice, with the cues.",
+  unlisted: "This jump isn't in the skill lists, so add it to your plan yourself. The cues are under From your coach on Practice.",
+  full: "Tonight's plan holds 30 skills, and it's full. Take one off on Practice, then add this. The cues are under From your coach there.",
+  unkept: "This browser isn't letting the plan be kept (a private window does this). The cues are under From your coach on Practice.",
+};
 const PRACTICE = "skatelodge.practice.v1";
 export function addToPlan(c, cues) {
   const skill = skillForJump(c.jump, c.level);
-  if (!skill) return false;
-  let raw = null;
-  try {
-    raw = JSON.parse(localStorage.getItem(PRACTICE) || "null");
-  } catch {}
-  const log = cleanLog(raw);
+  if (!skill) return "unlisted";
+  const log = openLog(PRACTICE);
   let it = log.plan.items.find((x) => x.skillId === skill);
   if (!it) {
-    if (log.plan.items.length >= 30) return false;
+    if (log.plan.items.length >= 30) return "full";
     it = { skillId: skill, target: null };
     log.plan.items.push(it);
   }
@@ -388,8 +439,8 @@ export function addToPlan(c, cues) {
   try {
     localStorage.setItem(PRACTICE, JSON.stringify(log));
   } catch {
-    return false;
+    return "unkept";
   }
   syncSoon();
-  return true;
+  return "added";
 }

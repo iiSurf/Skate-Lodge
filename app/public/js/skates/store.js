@@ -5,7 +5,7 @@
 
 import { SKATES_KEY, cleanSkates } from "./model.js";
 import { CLOCK_KEY, cleanClock, MAX_MIN } from "./clock.js";
-import { cleanLog, keepFilled, MAX_SESSIONS, cleanTimes } from "../practice/log.js";
+import { cleanLog, openLog, keepFilled, MAX_SESSIONS, cleanTimes } from "../practice/log.js";
 import { rememberPlace } from "../place.js";
 import { stamp } from "../account/stamps.js";
 
@@ -48,7 +48,7 @@ export function clearClock() {
   } catch {}
 }
 
-export const readLog = () => cleanLog(read(PRACTICE_KEY));
+export const readLog = () => openLog(PRACTICE_KEY);
 
 /* End session, saved: a session for the day the clock started, with the minutes chosen, on the pair chosen, marked as
    timed. Tonight's half-written log, if it's for that day, becomes this session (anything already logged comes along),

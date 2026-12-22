@@ -11,6 +11,7 @@ import { bladePicture } from "../skates/blade.js";
 import { el, btn, link, counter, longDay, sheet } from "../skates/ui.js";
 import { keyOf } from "./logic.js";
 import { toMin } from "../ice.js";
+import { todayIn, minutesIn } from "../schedule.js";
 import { openAfter, showScoreboard } from "./after.js";
 import { icon } from "../frame/icons.js";
 
@@ -21,11 +22,12 @@ let ice = null;
 export function iceIs(loaded) {
   ice = loaded;
 }
+const ZONE = "America/Los_Angeles";
 function rinkFor(clock) {
   if (!ice) return null;
   const d = new Date(Date.parse(clock.startedAt));
-  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const at = d.getHours() * 60 + d.getMinutes();
+  /* In the rinks' own time, which is how their sessions are written. */
+  const day = todayIn(ZONE, d), at = minutesIn(ZONE, d);
   /* A picked session that day that you started within half an hour before it began, or while it was on. */
   const on = ice.sessions.find((s) => s && !s.cancelled && s.date === day && ice.isPick(keyOf(s)) && at >= toMin(s.start) - 30 && at < toMin(s.end));
   const rink = on && ice.rinks.get(on.rinkId);

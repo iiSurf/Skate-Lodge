@@ -5,7 +5,7 @@ import { cheerFor } from "./practice/cheer.js";
 import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, nextDraftDate, skillStats, landedPercent, totalTries, toCSV, MAX_SESSIONS, FIRST_DAY } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
 import { starRow } from "./practice/stars.js";
-import { fillPlaces, chosenPlace } from "./place.js";
+import { fillPlaces, chosenPlace, placeIn, showPlace, rememberPlace, lastPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumps, keepStorage } from "./jump/history.js";
@@ -145,7 +145,11 @@ function syncDraft() {
        and pair carry on here, and saving again doesn't undo the change (sweep, 2026-12-13). The draft's savedAt moves
        on each change made here, so a change made here after that one still wins. */
     const twin = stored.timed && log.sessions.find((s) => s.id === stored.id && s.timed);
-    if (twin && twin.savedAt >= (stored.savedAt || "")) Object.assign(fresh, { minutes: twin.minutes, note: twin.note, skates: twin.skates, savedAt: twin.savedAt });
+    const newer = twin && twin.savedAt >= (stored.savedAt || "");
+    /* Its rink is the session's own too, never the last one used (sweep 2, 2026-12-22). rinkHere: chosen on this page since
+       it opened, so "Not at a rink" counts as a choice. */
+    if (stored.timed) Object.assign(fresh, newer ? { rink: twin.rink } : stored.rinkHere ? { rink: stored.rink, rinkHere: true } : { rink: stored.rink || twin?.rink || null });
+    if (newer) Object.assign(fresh, { minutes: twin.minutes, note: twin.note, skates: twin.skates, savedAt: twin.savedAt });
     else if (stored.savedAt) fresh.savedAt = stored.savedAt;
     fresh.entries = fresh.entries.map((e) => {
       const old = stored.entries.find((o) => o.skillId === e.skillId);
@@ -316,6 +320,7 @@ $("plan-print").addEventListener("click", () => {
 function renderLog() {
   $("log-date").value = draft.date;
   $("log-minutes").value = String(draft.minutes);
+  if (draft.timed) showPlace($("log-rink"), $("log-rink-other"), draft.rink);
   $("log-note").value = draft.note;
   const list = $("log-list");
   $("log-timed").hidden = !draft.timed;
@@ -402,7 +407,8 @@ $("log-save").addEventListener("click", async () => {
   const again = draft.timed && log.sessions.some((s) => s.id === draft.id);
   if (!again && log.sessions.length >= MAX_SESSIONS) return ($("log-msg").textContent = `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session to make room for this one.`);
   /* The pair you skate in, unless the session already says (a timed one keeps the pair chosen at End session). */
-  const session = withPair(keepFilled({ ...draft, savedAt: new Date().toISOString(), rink: chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
+  const session = withPair(keepFilled({ ...draft, savedAt: new Date().toISOString(), rink: draft.timed ? draft.rink : chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
+  if (draft.timed) rememberPlace(session.rink);
   if (!session.entries.length && !again) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
   saving = true;
   let jumps = [];
@@ -485,6 +491,15 @@ async function showReport() {
   $("report").hidden = !(v && v !== "other" && (await canReport(v)));
 }
 $("log-rink").addEventListener("change", showReport);
+/* A timed session carries its own rink, so a change to it is part of the session, like its minutes. */
+const rinkChosen = () => {
+  if (!draft?.timed) return;
+  Object.assign(draft, { rink: placeIn($("log-rink"), $("log-rink-other")), rinkHere: true });
+  touched();
+  save();
+};
+$("log-rink").addEventListener("change", rinkChosen);
+$("log-rink-other").addEventListener("input", rinkChosen);
 
 /* ---------- off the ice, and this week's two challenges (signed in only) ---------- */
 
@@ -792,7 +807,7 @@ function changed(full = true) {
 }
 
 /* The report question waits for the rink list: the checked-in rink is only chosen once the list has loaded. */
-fillPlaces($("log-rink"), $("log-rink-other")).then(showReport, () => {});
+fillPlaces($("log-rink"), $("log-rink-other"), () => (draft?.timed ? draft.rink : lastPlace())).then(showReport, () => {});
 try {
   skills = await loadSkills();
   fillLevels();

@@ -454,7 +454,8 @@ function renderFull() {
     document.documentElement.style.overflow = "";
     return;
   }
-  if (!fs) {
+  const opening = !fs;
+  if (opening) {
     fs = document.createElement("div");
     fs.id = "pg-fs";
     fs.className = "pg-fs";
@@ -462,26 +463,32 @@ function renderFull() {
     fs.setAttribute("aria-modal", "true");
     fs.setAttribute("aria-label", `${p.name}, full screen`);
     fs.addEventListener("click", onClick);
+    /* The hint's line stays the same one while its words change, so a screen reader says each new hint. */
+    fs.innerHTML = String(html`<div class="pg-fs-bar"></div><div class="pg-fs-main"></div><p class="pg-turn" role="status"></p>`);
     document.body.append(fs);
     behind().forEach((n) => (n.inert = true));
   }
   document.documentElement.style.overflow = "hidden";
-  const els = P.ordered(p);
-  fs.innerHTML = String(html`<div class="pg-fs-bar">
-      <span class="grow">${p.name}</span>
+  const els = P.ordered(p), bar = fs.querySelector(".pg-fs-bar"), turn = fs.querySelector(".pg-turn");
+  /* The button in use is drawn again too: the focus stays on it. */
+  const held = bar.contains(document.activeElement) ? document.activeElement.dataset : null;
+  bar.innerHTML = String(html`<span class="grow">${p.name}</span>
       <button type="button" class="pg-tool" data-act="tool" data-id="draw" aria-pressed="${state.tool === "draw" && !state.placing}"><span aria-hidden="true">✎</span> Draw</button>
       <button type="button" class="pg-tool" data-act="add" aria-pressed="${Boolean(state.placing)}"><span aria-hidden="true">＋</span> Element</button>
       <button type="button" class="pg-tool" data-act="tool" data-id="move" aria-pressed="${state.tool === "move" && !state.placing}"><span aria-hidden="true">✥</span> Move</button>
       <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}><span aria-hidden="true">↶</span> Undo</button>
-      <button type="button" class="btn btn--small" data-act="unfull">Done</button>
-    </div>
-    <div class="pg-fs-main">
-      <div class="pg-fs-list">${els.map((e, i) => html`<div><span class="pg-num ${tClass(e)}">${i + 1}</span>${e.name}</div>`)}</div>
-      ${rinkSvg(p, { cls: "pg-rink pg-touch" })}
-    </div>
-    <p class="pg-turn">${hint(p) || "Turn your phone sideways for the biggest rink."}</p>`);
+      <button type="button" class="btn btn--small" data-act="unfull">Done</button>`);
+  fs.querySelector(".pg-fs-main").innerHTML = String(html`<div class="pg-fs-list">${els.map((e, i) => html`<div><span class="pg-num ${tClass(e)}">${i + 1}</span>${e.name}</div>`)}</div>
+      ${rinkSvg(p, { cls: "pg-rink pg-touch" })}`);
+  const words = hint(p) || "Turn your phone sideways for the biggest rink.";
+  if (turn.textContent !== words) turn.textContent = words;
   wireRink(fs.querySelector(".pg-rink"));
-  fs.querySelector("[data-act=unfull]").focus({ preventScroll: true });
+  if (opening) {
+    fs.querySelector("[data-act=unfull]").focus({ preventScroll: true });
+  } else if (held) {
+    const same = [...bar.querySelectorAll("button")].find((b) => b.dataset.act === held.act && b.dataset.id === held.id);
+    (same && !same.disabled ? same : bar.querySelector("button")).focus({ preventScroll: true });
+  }
 }
 
 /* ---------- the timeline ---------- */
@@ -1019,7 +1026,8 @@ main.addEventListener("input", (ev) => {
 document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => go(state.cur, b.dataset.view)));
 addEventListener("popstate", () => (stop(), readHash(), render()));
 addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && state.full) (state.full = false, render());
+  /* Escape on a sheet closes the sheet only. */
+  if (ev.key === "Escape" && state.full && !document.querySelector("dialog[open]")) (state.full = false, render());
 });
 /* Another tab changed the programs: read them again, unless a drag or draw is under way here. */
 addEventListener("storage", (ev) => {

@@ -29,6 +29,9 @@ const keptList = () => {
   return Array.isArray(l) ? l.map(cleanPlace).filter(Boolean) : [];
 };
 
+/* The place used last on this phone. */
+export const lastPlace = () => cleanPlace(read(LAST));
+
 export async function rinkList() {
   let rinks = keptList();
   try {
@@ -62,16 +65,17 @@ const current = (select, other) =>
 /* Fills a <select> and the "another rink" text box next to it, and selects the last place used. It fills at once from the
    list kept on this phone, then again when the fresh list comes: before, the box stayed empty until the rink page
    answered, and a session saved on a slow connection had no rink and wiped the one remembered from the check-in (bug
-   hunt, 2026-12-04). A choice the skater makes meanwhile is kept. */
-export async function fillPlaces(select, other) {
+   hunt, 2026-12-04). A choice the skater makes meanwhile is kept. start: the place to begin on, when it isn't simply the
+   last one used (Practice, carrying on with a timed session that has its own). */
+export async function fillPlaces(select, other, start = lastPlace) {
   let touched = false;
   const sync = () => (other.hidden = select.value !== "other");
   select.addEventListener("change", () => ((touched = true), sync()));
   other.addEventListener?.("input", () => (touched = true));
-  put(select, other, keptList(), cleanPlace(read(LAST)));
+  put(select, other, keptList(), start());
   sync();
   const rinks = await rinkList();
-  put(select, other, rinks, touched ? current(select, other) : cleanPlace(read(LAST)));
+  put(select, other, rinks, touched ? current(select, other) : start());
   sync();
   return rinks;
 }
@@ -98,5 +102,10 @@ export function fillPlacesFor(select, other, place) {
   const sync = () => (other.hidden = select.value !== "other");
   select.addEventListener("change", sync);
   sync();
+}
+/* Shows a place in a box already filled by fillPlaces, when the session it belongs to changed elsewhere. */
+export function showPlace(select, other, place) {
+  put(select, other, keptList(), cleanPlace(place));
+  other.hidden = select.value !== "other";
 }
 export const placeIn = (select, other) => current(select, other);

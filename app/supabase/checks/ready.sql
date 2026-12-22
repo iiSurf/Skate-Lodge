@@ -352,6 +352,14 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) where (select relrowsecurity from pg_catalog.pg_class where oid = 'public.fresh_starts'::regclass)
       and has_table_privilege('authenticated', 'public.fresh_starts', 'select')
       and not has_table_privilege('authenticated', 'public.fresh_starts', 'insert, update, delete')
-      and not has_table_privilege('anon', 'public.fresh_starts', 'select, insert, update, delete')$q$) = 1)
+      and not has_table_privilege('anon', 'public.fresh_starts', 'select, insert, update, delete')$q$) = 1),
+  -- The second sweep: a paused coach's clip notes hidden, a live clip's note never pushed out, a 0-second clip refused.
+  (51, 'The second sweep''s fixes to sending a jump to your coach (0049)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespace s on s.oid = p.pronamespace
+      where s.nspname = 'public' and p.prosecdef and p.proconfig @> array['search_path=""'] and not has_function_privilege('anon', p.oid, 'execute')
+        and ((p.proname = 'my_clips' and p.prosrc ~ 'cp\.closed_at is null' and has_function_privilege('authenticated', p.oid, 'execute'))
+          or (p.proname = 'clip_note' and p.prosrc ~ 'n\.clip_id is null and n\.id not in' and has_function_privilege('authenticated', p.oid, 'execute'))
+          or (p.proname = 'clip_start' and p.prosrc ~ 'round\(p_seconds, 2\) <= 0' and has_function_privilege('authenticated', p.oid, 'execute'))
+          or (p.proname = 'clip_ready' and p.prosrc ~ 'round\(p_seconds, 2\) <= 0' and not has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 4)
 ) as t(n, what, ok)
 order by n;

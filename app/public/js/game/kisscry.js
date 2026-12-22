@@ -20,7 +20,11 @@ function row(label, value, small, cls, said) {
   const li = el("li", cls);
   li.append(el("span", "k", label));
   const v = el("span", "v", value);
-  if (said) v.setAttribute("aria-label", said); // "3 stars", not "black star black star black star"
+  if (said) {
+    /* "3 stars", not "black star black star black star". A label is only read out on something with a role. */
+    v.setAttribute("role", "img");
+    v.setAttribute("aria-label", said);
+  }
   if (small) v.append(" ", el("small", null, small));
   li.append(v);
   return li;
@@ -32,6 +36,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
   return new Promise((resolve) => {
     const dialog = el("dialog", "kc");
     dialog.setAttribute("aria-labelledby", "kc-title");
+    const starWords = numbers.pb ? `${numbers.pb.stars} ${numbers.pb.stars === 1 ? "star" : "stars"}` : "";
     const board = el("div", "kc-board");
     const head = el("div", "kc-head");
     const title = el("div", "kc-title", "KISS AND CRY");
@@ -71,13 +76,13 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     rows.append(row("Skills practiced", String(numbers.practiced)));
     if (numbers.tries > 0) rows.append(row("Jumps landed", String(numbers.landed), `of ${numbers.tries}`));
     if (numbers.targets > 0) rows.append(row("Targets met", String(numbers.met), `of ${numbers.targets}`));
-    if (numbers.pb) rows.append(row(`Personal best · ${pbName || "a skill"}`, "★".repeat(numbers.pb.stars), null, "pb", `${numbers.pb.stars} stars`));
+    if (numbers.pb) rows.append(row(`Personal best · ${pbName || "a skill"}`, "★".repeat(numbers.pb.stars), null, "pb", starWords));
     /* The scoreboard said once as it opens, as words (the screen-reader pass, 2026-12-13); the XP follows in its own line. */
     const board1 = el("p", "sr-only");
     board1.setAttribute("role", "status");
-    const boardWords = [`${numbers.minutes} minutes on the ice`, `${numbers.practiced} ${numbers.practiced === 1 ? "skill" : "skills"} practiced`,
+    const boardWords = [`${numbers.minutes} ${numbers.minutes === 1 ? "minute" : "minutes"} on the ice`, `${numbers.practiced} ${numbers.practiced === 1 ? "skill" : "skills"} practiced`,
       numbers.tries > 0 ? `${numbers.landed} of ${numbers.tries} jumps landed` : "", numbers.targets > 0 ? `${numbers.met} of ${numbers.targets} targets met` : "",
-      numbers.pb ? `a personal best on ${pbName || "a skill"}, ${numbers.pb.stars} stars` : ""].filter(Boolean).join(", ") + ".";
+      numbers.pb ? `a personal best on ${pbName || "a skill"}, ${starWords}` : ""].filter(Boolean).join(", ") + ".";
 
     const xp = el("div", "kc-xp");
     /* Screen readers hear the final number once, not every step of the count. */

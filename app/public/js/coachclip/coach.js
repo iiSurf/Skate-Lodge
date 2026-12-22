@@ -32,7 +32,9 @@ const shortDay = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "
 const whenSent = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? "today" : new Date(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let stage = null;
+/* Counts what the replay box was last asked to show, so a slower answer to an earlier tap never replaces it. */
+let stage = null, turn = 0;
+const ANSWERS = { "got-it": "got it", plan: "added it to their plan" };
 
 async function list() {
   const r = await clipCall("inbox", {}, AS);
@@ -42,7 +44,7 @@ async function list() {
     const row = el("div", "sf-person");
     const a = el("span", "sf-av", c.student.slice(0, 1).toUpperCase());
     const who = el("span", "sf-who", `${c.student} · ${JUMPS[c.jump] || "Jump"}`);
-    who.append(el("span", null, `Sent ${whenSent(c.sent_at)} · gone ${shortDay(c.deletes_at)}${c.kind === "skeleton" ? " · skeleton only" : ""}${c.note ? " · answered" : ""}${c.replies?.length ? ` · ${c.replies.length} ${c.replies.length === 1 ? "reply" : "replies"}` : ""}`));
+    who.append(el("span", null, `Sent ${whenSent(c.sent_at)} · gone ${shortDay(c.deletes_at)}${c.kind === "skeleton" ? " · skeleton only" : ""}${c.note ? ` · ${ANSWERS[c.note.answer] ? `they ${ANSWERS[c.note.answer]}` : "answered"}` : ""}${c.replies?.length ? ` · ${c.replies.length} ${c.replies.length === 1 ? "reply" : "replies"}` : ""}`));
     const open = button("Watch", "btn btn--small", () => watch(c.id));
     open.setAttribute("aria-label", `Watch ${c.student}'s ${JUMPS[c.jump] || "jump"}`);
     row.append(a, who, open);
@@ -51,17 +53,21 @@ async function list() {
 }
 
 async function watch(id) {
+  const mine = ++turn;
   stage?.close();
   stage = null;
   const box = $("cc-watch");
   box.hidden = false;
   box.replaceChildren(el("p", "note", "Opening…"));
   const r = await clipCall("detail", { id }, AS);
+  if (mine !== turn) return;
   if (!r?.ok) return box.replaceChildren(el("p", null, "This clip has been deleted, or isn't yours to watch."));
   const c = r.clip;
   const head = el("div", "cc-head");
   const words = el("div");
-  words.append(el("p", "cc-lab", c.student), el("h2", null, JUMPS[c.jump] || "Jump"), el("p", "note", `Sent ${whenSent(c.sent_at)} · gone ${shortDay(c.deletes_at)}`));
+  const title = el("h2", null, JUMPS[c.jump] || "Jump");
+  title.tabIndex = -1;
+  words.append(el("p", "cc-lab", c.student), title, el("p", "note", `Sent ${whenSent(c.sent_at)} · gone ${shortDay(c.deletes_at)}`));
   const hide = {
     label: "Hide this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "✕",
     run: async () => {
@@ -74,11 +80,14 @@ async function watch(id) {
   dots.setAttribute("aria-label", `More for ${c.student}: hide, block or report`);
   head.append(words, dots);
   box.replaceChildren(head, el("p", "note", "Opening the clip…"));
+  let made;
   try {
-    stage = await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }, AS))?.url : null });
+    made = await makeStage(c, { getUrl: c.kind === "video" ? async () => (await clipCall("watch", { id }, AS))?.url : null });
   } catch (e) {
-    return box.replaceChildren(head, el("p", null, e.message));
+    return mine === turn ? box.replaceChildren(head, el("p", null, e.message)) : undefined;
   }
+  if (mine !== turn) return made.close();
+  stage = made;
   const ctrl = controls(stage);
   const measured = facts(c);
   const replies = repliesOf(c);
@@ -86,11 +95,15 @@ async function watch(id) {
   acts.append(button("Draw on it", "btn cc-line", () => answer(c, "draw")), button("Write cues", "btn", () => answer(c, "cues")));
   box.replaceChildren(head, stage.el, ctrl, measured, replies, acts);
   stage.fit();
-  await stage.seek(stage.at);
+  /* Back from the note screen, whose button is gone: the focus goes to the jump's name. */
+  if (!document.activeElement || document.activeElement === document.body) title.focus({ preventScroll: true });
+  await made.seek(made.at);
+  if (mine !== turn) return;
   box.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
 }
 
 function close() {
+  turn++;
   stage?.close();
   stage = null;
   $("cc-watch").hidden = true;
@@ -119,6 +132,7 @@ function facts(c) {
 /* The student's typed replies, each with Report (to Skate Lodge's review; the student isn't told). */
 function repliesOf(c) {
   const box = el("div", "stack");
+  if (ANSWERS[c.note?.answer]) box.append(el("p", "note", `${c.student} ${ANSWERS[c.note.answer]}.`));
   if (!c.replies?.length) return box;
   box.append(el("p", "cc-lab", `${c.student} replied`));
   for (const r of c.replies) {
@@ -139,6 +153,7 @@ function repliesOf(c) {
 
 function answer(c, start) {
   stage.pause();
+  const shown = turn;
   const box = $("cc-watch");
   const frame = stage.at;
   let pen = "blue", strokes = [], picked = [];
@@ -147,7 +162,9 @@ function answer(c, start) {
 
   const head = el("div", "cc-head");
   const words = el("div");
-  words.append(el("p", "cc-lab", JUMPS[c.jump] || "Jump"), el("h2", null, "Your note"), el("p", "note", `For ${c.student} only`));
+  const title = el("h2", null, "Your note");
+  title.tabIndex = -1;
+  words.append(el("p", "cc-lab", JUMPS[c.jump] || "Jump"), title, el("p", "note", `For ${c.student} only`));
   head.append(words);
   stage.canvas.classList.add("cc-drawing");
   let live = null;
@@ -215,6 +232,7 @@ function answer(c, start) {
       b.disabled = !on && picked.length + mine >= 3;
       return b;
     }));
+    own.disabled = !mine && picked.length >= 3;
     count.textContent = `${picked.length + mine} of 3 cues${mine ? ` · your own words ${own.value.length} / 80` : ""}. Kept in the club's history, and ${c.student} can report a note.`;
   };
   own.addEventListener("input", drawChips);
@@ -227,16 +245,19 @@ function answer(c, start) {
     if (send.disabled) return;
     const cues = [...picked, ...(own.value.trim() ? [own.value.trim()] : [])];
     if (!cues.length && !strokes.length) return (msg.textContent = "Draw on the frame or choose a cue.");
+    if (cues.length > 3) return (msg.textContent = "Three cues at most: take one off, or clear your own words.");
     send.disabled = true;
     const r = await clipCall("note", { id: c.id, frame, pose: stage.poseAt(frame), drawing: strokes, cues }, AS);
-    send.disabled = false;
+    /* Once it went it stays off: a second tap would send the note again, and use up one of its two changes. */
+    send.disabled = Boolean(r?.ok);
     msg.textContent = r?.ok ? `Sent to ${c.student}. It shows in their Jump Lab, and the cues under From your coach on Practice.` : r?.why && r.why.length > 12 ? r.why : say(r?.why);
-    if (r?.ok) setTimeout(close, 1500);
+    if (r?.ok) setTimeout(() => shown === turn && close(), 1500);
   });
   const back = button("Back to the replay", "btn btn--plain btn--small", () => watch(c.id));
   const frameTag = el("p", "note", `Frame ${frame - stage.first + 1} of ${stage.last - stage.first + 1}. Draw with your finger.`);
   box.replaceChildren(head, stage.el, frameTag, pens, cuesBox, msg, send, back);
   stage.fit();
+  title.focus({ preventScroll: true });
   (start === "cues" ? own : stage.el).scrollIntoView?.({ behavior: reduced() ? "auto" : "smooth", block: "center" });
 }
 
