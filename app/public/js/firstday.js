@@ -18,6 +18,7 @@ import { el, btn, link, sheet, choices, kindCards } from "./skates/ui.js";
 import { loadSkills } from "./practice/skills.js";
 import { cleanLog, STAR_NAMES } from "./practice/log.js";
 import { signedInAs, syncSoon, forgetPlan } from "./account/auto.js";
+import { stamp } from "./account/stamps.js";
 import { STEPS, DEFAULT_LEVEL, SINCE, sinceMinutes, readFirstDay, writeFirstDay, togglePlan, setTarget, shortTarget } from "./firstday/model.js";
 
 const $ = (id) => document.getElementById(id);
@@ -211,6 +212,7 @@ function savePlan(plan, body) {
   try {
     const next = cleanLog({ ...readLog(), plan });
     localStorage.setItem(PRACTICE_KEY, JSON.stringify(next));
+    stamp("plan");
     if (next.plan.items.length) syncSoon();
     else forgetPlan();
     return true;

@@ -329,6 +329,43 @@ export function recordCounts(storage = globalThis.localStorage, today = todayIn(
   return { programs: readPrograms(storage).length, choices: small };
 }
 
+/* The skater started fresh on another phone at `at` (0048, by this phone's clock): this phone's older copy goes, and what
+   was logged here since stays. A program stays when it was changed since, or a run-through was counted or a journal page
+   written for it (used: ids), without its older run-throughs, and gets a new time so the account takes it. A small
+   record not changed since goes; one that was keeps only what is dated since, where its parts have dates (sore spots,
+   rest days, sharpenings, boot work, notes on fit, finished warm-ups): one new ache must not bring the old ones back
+   (the separate review, 2026-12-22). Its pairs of skates, punch cards, routines, stars and ticks have none, so they stay.
+   changed: something here was saved since and not sent, so a run-through on the same day counts as new. The theme and
+   the season's month are settings, so they stay. Resolves to how many went. */
+export function forgetOlder(at, user, { changed = false, used = new Set(), storage = globalThis.localStorage } = {}) {
+  const t = ms(at), day = new Date(t).toLocaleDateString("en-CA", { timeZone: ZONE }), times = readStamps(storage, user);
+  let n = 0;
+  const list = readPrograms(storage), kept = [];
+  for (const p of list) {
+    const runs = p.runs.filter(([d]) => d > day || (d === day && changed));
+    const isNew = ms(p.updated) >= t;
+    if (isNew || runs.length || used.has(p.id)) kept.push({ ...p, runs, updated: isNew ? p.updated : new Date().toISOString() });
+    if (!isNew || runs.length < p.runs.length) n++;
+  }
+  if (JSON.stringify(kept) !== JSON.stringify(list)) writePrograms(kept, storage);
+  const since = (x) => ms(x.at) >= t, dated = (x) => x.date >= day;
+  const trim = {
+    skates: (v) => ({ ...cleanSkates(v), sharpenings: cleanSkates(v).sharpenings.filter(since), work: cleanSkates(v).work.filter(since), notes: cleanSkates(v).notes.filter(since) }),
+    aches: (v) => ({ ...cleanAches(v), aches: cleanAches(v).aches.filter(dated), rest: cleanAches(v).rest.filter((d) => d >= day) }),
+    warmup: (v) => ({ ...cleanWarmup(v), done: cleanWarmup(v).done.filter(dated) }),
+  };
+  const keys = [["picks", PICKS_KEY], ["myice", MY_ICE_KEY], ["skates", SKATES_KEY], ["aches", ACHES_KEY], ["punch", PUNCH_KEY], ["warmup", WARMUP_KEY], ["firstday", FIRST_DAY_KEY],
+    ...drillSkills(storage).map((s) => [`drills:${s}`, DRILLS_PREFIX + s])];
+  for (const [name, key] of keys) {
+    const had = storage.getItem(key);
+    if (had === null) continue;
+    if (ms(times[name]) < t) storage.removeItem(key);
+    else if (trim[name]) put(storage, key, trim[name](readJSON(storage, key, null)));
+    if (storage.getItem(key) !== had) n++;
+  }
+  return n;
+}
+
 /* ---------- the sync ---------- */
 
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
@@ -345,8 +382,9 @@ const storedTime = (answer, sent) => {
 /* sb: the Supabase client; user: the account's id; since: when the last sync with this account began (an ISO time, ""
    when everything goes); gone: program ids deleted here and waiting; deletedNow(): the ids deleted here by now;
    stillHere(): throws if this phone signed out meanwhile. Resolves to { up, down, skipped, sentPrograms }. */
-export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
-  const out = { up: 0, down: 0, skipped: 0, sentPrograms: [] };
+export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, fresh = null, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
+  const out = { up: 0, down: 0, skipped: 0, before: 0, sentPrograms: [] };
+  const lift = fresh?.lift || ((iso) => iso);
   /* Times this phone kept for another account mean nothing for this one (stamps.js). A record that never asks "move it
      in?" (count: false) mustn't move into this account by itself either when the phone was last used with another
      account: it only comes down (the separate review, 2026-12-13: on a shared phone, one skater's first-day record went
@@ -381,7 +419,11 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   const stored = new Map();
   for (const id of plan.push) {
     const p = local.find((x) => x.id === id);
-    const row = programRow({ ...p, runs: mergeRuns(p.runs, remoteRuns.get(id)) });
+    if (fresh?.before(p.updated)) {
+      out.before++;
+      continue;
+    }
+    const row = programRow({ ...p, updated: lift(p.updated), runs: mergeRuns(p.runs, remoteRuns.get(id)) });
     const answer = await sb.from("programs").upsert({ user_id: user, ...row }, { onConflict: "user_id,id" }).select("updated_at");
     if (rowRefused(answer) || answer.error?.code === "54000") {
       out.skipped++;
@@ -471,7 +513,7 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       if (JSON.stringify(send) === JSON.stringify(d.fromRow(row))) act = "pull";
     }
     if (act === "push" || act === "merge") {
-      const at = local ? new Date(local).toISOString() : new Date().toISOString();
+      const at = lift(local ? new Date(local).toISOString() : new Date().toISOString());
       const answer = await sb.from(d.table).upsert({ user_id: user, ...d.toRow(send), updated_at: safeTime(at) }, { onConflict: d.conflict || "user_id" }).select("updated_at");
       if (rowRefused(answer) || answer.error?.code === "54000") {
         out.skipped++;

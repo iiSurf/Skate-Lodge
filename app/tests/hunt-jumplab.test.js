@@ -593,6 +593,16 @@ test("JL-17: a frame-rate pop-up closed without a button doesn't count as Use it
   assert.equal($("step-find").hidden, true);
 });
 
+test("a new clip chosen while the replay is moving to a frame: the old jump isn't drawn once it's gone", async () => {
+  await openPage();
+  await trackOne();
+  $("replay-at").value = "3";
+  $("replay-at").dispatch("input"); // the video is still getting there...
+  await pick(clipFile()); // ...when another clip is chosen
+  await tick(80); // a throw here fails the test
+  assert.equal($("step-replay").hidden, true);
+});
+
 test("JL-18: the probe page times frames on a video that is off screen, not hidden", () => {
   const video = read("probe.html").match(/<video id="video"[^>]*>/)[0];
   assert.ok(!/\shidden[\s>]/.test(video), video);

@@ -5871,3 +5871,74 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 
 
 **Demo video live (2026-12-14):** the owner: "Yes, push both". `demo-video` merged into main (CI passed). GitHub's file page for the .mp4 only offers a download ("we can't show files that are this big"), so the Artifact 5 card's "Watch the 2-minute video" opens the same file served by the Portfolio site (`media/skate-lodge-demo.mp4`, same bytes, checked with `cmp`), which plays in the browser: duration 120, 1920 × 1080, checked in the browser pane. The copy for the hand-in stays committed in `demo/`.
+
+# Week of Monday 2026-12-21 to Sunday 2026-12-27
+
+## 2026-12-22: delete my data, a new rink's stamp, and the passport in motion (planned and drawn, not built)
+
+**Asked (the owner, after using the app at a rink):** an option to delete all of their data; more excitement when checking in at a rink for the first time and collecting its stamp; better passport animation, with no button asking to tilt the phone.
+
+**Found:** "Delete my account" already exists, folded away at the bottom of Your data on You. Read in the migrations: every table holding a skater's own rows goes with the account; invites, club records and corrected rink or shop details stay with no name on them. Three gaps: it leaves this phone's copy, there is no way to delete the data and keep the account, and someone with no account has to delete each part on its own page. An iPhone allows motion only after a tap and its own question, so without the button the passport can't follow the phone's tilt there; it moves by itself and under a finger instead.
+
+**Planned:**
+- Delete my data, always in view: "Start fresh" (Suggested) or "Delete everything and my account". Both clear this phone too, offer the download first, list what goes, and need the word "delete" and the 6-digit code. With no account, it clears the phone.
+- Start fresh needs a new migration, and a mark of when it happened: without one, another phone still holding the old log would send it all back at its next sync.
+- A new rink: the passport flies in and opens, a rubber stamp slams down (ink, frost cracks, a shake), then light, confetti, the rink's name, the rink count going up and the 40 XP it already earns. A tap skips it. A repeat visit keeps today's short version.
+- The passport: gold light crosses the cover, it opens on its hinge, the stamps press in one by one, pages turn with a swipe, and dragging leans it. The tilt button and the motion question go.
+- Reduce Motion: no movement anywhere; the finished screen is simply there.
+
+**What could a stranger do with this?** Someone holding an unlocked, signed-in phone could try to wipe the account: the server asks for a fresh 6-digit code, as deleting the account does now. The delete takes no name or id from the page, only the signed-in account. The stamp's screen shows only what the database answered, to the skater, on their own phone. Deleting data gets a separate review before it is called done.
+
+**Changed:** `design/rink-moments.html` and `.png`, `design/delete-data.html` and `.png` (drawings; every name and number made up). Nothing in `app/`.
+
+**Not verified:** how smoothly the animation runs on a real iPhone. Drawn in Chromium only.
+
+## 2026-12-22: the passport and Delete my data built (branch `rink-moments`, not live)
+
+**Decided (the owner):** the passport, "Yes, build it"; deleting, "Both choices"; the new rink's stamp, "Even bigger". The bigger stamp is drawn (`design/rink-moment-big.html`) and waits for a yes, so check-in keeps today's stamp for now.
+
+**Changed:**
+- Passport: the cover opens like a book, stamps press in one by one, four to a page, pages turn by swipe or button, and a finger leans the page. The tilt button and all motion-sensor code are gone. Reduce Motion: no movement.
+- Delete my data on You: "Start fresh" or "Delete everything and my account", both clearing this phone; with no account, it clears the phone. Lists what goes, offers the download first, and needs the word "delete" and a fresh 6-digit code.
+- Migration 0048: `start_fresh()`, `fresh_starts` (when it happened), 12 insert triggers that refuse an older copy from another phone, and `server_now()`. Another phone clears its own older copy at its next sync. `ready.sql` has a row 50.
+- Deleting an account now clears this phone. It used to leave the log behind.
+- `kraken.test.js` failed on main too: it used the real date with a made-up calendar whose first week is over. The test now sets its own date.
+
+**Separate review (a separate agent):** no way found for a stranger or another skater to cause or widen a deletion. Eleven findings, all fixed:
+1. The sheet said another phone's clips and music stay; they go. The words now say so.
+2. A new journal page or run-through for an old program was lost on another phone. The program now stays.
+3. One new sore spot sent all the old ones back up. Dated parts are now trimmed. Skate pairs, punch cards, warm-up routines, stars and drill ticks have no dates, so they stay whole when that record was changed on that phone since.
+4. "Try once more" couldn't work within the hour. The next sync now clears what was left.
+5. An old plan could survive. It now has its own time.
+6. A phone with a slow clock lost new sessions. The database's clock is used to correct it.
+7. A log moved in later, from before the fresh start, was refused without saying why. It stays on that phone, and the page says so.
+8. With no answer, the page said "nothing was changed". It now says it can't tell.
+9. The trigger could reveal when someone else started fresh to anyone who knew their account id. It now looks only at your own rows.
+10. A row arriving at the same moment could slip past the delete. Both now take the same lock.
+11. Two quick taps in the passport turned one page.
+
+**Verified:** `npm test`: 992 pass, 0 fail, 1 to do (choosing four favourites), 9 skipped (they need the testing project's settings). On PGlite: `start_fresh.sql` and `sweep_17_catalog.sql` pass, and `ready.sql` row 50 is true (its 5 scheduled-job rows are false there, as always). The passport and the delete sheet were driven in Chromium at phone size with a stand-in account, and looked at by eye, the sheet in a dark theme too.
+
+**Not verified:** Safari or a real iPhone (the simulator says Xcode needs its setup finished); the real database, where 0048 has not been run; two connections at once for finding 10 (PGlite has one); the fixes after the review have tests but no second review.
+
+**Known:** a phone still showing a page from before this change can send its old plan for tonight back once.
+
+## 2026-12-22: a new rink's stamp, the bigger moment built (branch `rink-moments`, not live)
+
+**Decided (the owner):** "Yes, build it", for `design/rink-moment-big.html`.
+
+**What could a stranger do with this?** Nothing new. It draws only what the check-in answered, on the skater's own phone, and sends and keeps nothing. It adds one read of the skater's own XP total.
+
+**Changed:** `js/passport/moment.js` (new), a full-screen dialog on the passport page, and `land()` in `js/passport.js`. It plays only for a rink's first stamp; a repeat visit keeps the short one. A tap skips to the finished screen, Escape closes it, and "Put it in my passport" flies the medal to its place on the real page. Reduce Motion: the finished screen is simply there.
+
+**Different from the drawing, on purpose:** the confetti goes behind the words and the button, which it covered. The canvases reach past the edges, so a shake shows no sliver. The medal lands on the skater's real passport page, not a drawn one. The XP shown is what the account's total went up by (40, or less on a day already at its limit), and is left out when it isn't known.
+
+**Verified:** `npm test`: 994 pass, 0 fail, 1 to do, 9 skipped (testing settings). Driven in Chromium with a stand-in account: 390 × 844, 375 × 667, 1100 × 800, a first ever stamp, a skip, Escape, and Reduce Motion (two pictures 0.7 seconds apart are identical). Found that way and fixed: on a small phone the screen scrolled itself up to the button before it had appeared.
+
+**Not verified:** a real iPhone or Safari, above all how smoothly it runs there; a real check-in at a rink.
+
+**Pushed (2026-12-22):** the owner: "Yes, push it". On GitHub the database checks passed on a real Postgres, 0048 included. One app test failed, in Jump Lab, on a bug older than this branch: choosing a new clip while the replay was still moving to a frame made the page draw a jump that was already gone, which threw an error. It depended on timing, so it had never shown here. Fixed in `js/jumplab.js`, with a test that fails every time without the fix.
+
+**After the push (2026-12-22):** GitHub's checks all pass on 5b8858b (app tests, the database on a real Postgres, access). In Safari on a simulated iPhone Duo, closed, with a stand-in account: the passport page loads and fits, and a screen recording shows the cover opening on its hinge and the stamps pressing in, as drawn. Then the Mac stopped finding its iOS simulators ("runtime profile not found", though both iOS 27.2 copies are listed as ready), so still **not verified** in Safari: the page turn, the new rink's full-screen moment, and the delete sheet.
+
+**0048 is in both projects (2026-12-22, the owner: "Done, both are in"):** checked from outside with each project's public key: `fresh_starts`, `start_fresh` and `server_now` exist and refuse a signed-out visitor (401, 42501), while a made-up name answers "not found". The owner ran `ready.sql` in each.

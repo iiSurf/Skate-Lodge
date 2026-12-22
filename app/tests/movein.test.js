@@ -187,8 +187,9 @@ test("the code accepted at sign-in, or two-step sign-in set up again, is the sig
   assert.ok(!/SIGNED_IN[^\n]*signedInAgain/.test(page), "not the library's \"signed in\", which comes each time the app is back on screen");
 });
 
-test("deleting an account leaves its log on the phone marked as someone else's for the next account", () => {
-  assert.match(page, /if \(error\) return say\("delete-msg", "The account couldn't be deleted[^\n]*\n[\s\S]{0,250}rememberNotNow\(me\?\.user\?\.id\);/);
+test("deleting an account marks a log the phone wouldn't let go of as someone else's for the next account", () => {
+  /* Deleting an account clears the phone too (the owner, 2026-12-22), so this is only for a log that couldn't be removed. */
+  assert.match(page, /if \(left\.includes\("log"\) && kind === "account"\) rememberNotNow\(user\);/);
 });
 
 test("the switch sits with Sync now, in the same style as the other switches, off unless turned on", () => {

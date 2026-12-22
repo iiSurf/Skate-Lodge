@@ -29,6 +29,7 @@
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/breach.js">
   <link rel="modulepreload" href="/js/account/sync.js">
+  <link rel="modulepreload" href="/js/account/wipe.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/account/movein.js">
   <link rel="modulepreload" href="/js/account/age.js">
@@ -277,16 +278,14 @@
         <button type="button" class="btn btn--plain btn--small" id="signout-clear">Sign out and clear this phone</button>
       </div>
       <p class="note" id="leave-msg" aria-live="polite"></p>
-      <details>
-        <summary class="btn btn--plain btn--small">Delete my account</summary>
-        <div class="stack">
-          <p>This deletes your account and everything kept in it: your profile, practice log and Jump Lab results. It can't be undone. What's kept on this phone stays until you clear it.</p>
-          <label class="field"><span>Type delete to confirm</span><input type="text" id="delete-confirm" autocomplete="off"></label>
-          <label class="field"><span>Your 6-digit code</span><input type="text" id="delete-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
-          <div class="cluster"><button type="button" class="btn btn--small" id="delete">Delete my account</button></div>
-          <p class="note" id="delete-msg" aria-live="polite"></p>
-        </div>
-      </details>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small btn--danger" data-wipe-open>Delete my data</button></div>
+      <p class="note">Yours to delete, any time. You choose how much.</p>
+    </section>
+    <!-- With no one signed in, everything this phone keeps, in one place (the owner, 2026-12-22). -->
+    <section class="card stack" id="phone-data" hidden>
+      <h2>Your data</h2>
+      <p class="note">Without an account, everything you log stays on this phone.</p>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small btn--danger" data-wipe-open>Delete my data</button></div>
     </section>
     <!-- The look: a colour theme for this phone, no account needed (the owner, 2026-12-05). Shown with the account card,
          so it doesn't move under a finger when that card arrives (simulator test, 2026-12-05). -->
@@ -347,6 +346,36 @@
       <div class="cluster"><a class="btn btn--plain btn--small" href="/first-day">Open First-day setup</a></div>
     </section>
   </main>
+
+  <!-- Delete my data (design/delete-data.html, approved 2026-12-22; js/account/wipe.js). -->
+  <dialog class="sg-dlg" id="wipe" aria-labelledby="wipe-choose-title">
+    <div class="sg" id="wipe-choose" hidden>
+      <h2 id="wipe-choose-title" tabindex="-1">Delete my data</h2>
+      <label class="wipe-opt"><input type="radio" name="wipe-kind" value="fresh"><span><b>Start fresh</b><span class="note">Deletes everything you've logged: practice, jumps, clips, journal, programs, music, skates, stamps and XP. Keeps your account, friends and clubs.</span></span></label>
+      <label class="wipe-opt"><input type="radio" name="wipe-kind" value="account"><span><b>Delete everything and my account</b><span class="note">All of the above, plus your username, friends, clubs and sign-in. Rink times you corrected stay, without your name.</span></span></label>
+      <p class="note">Either way it also clears this phone. Want a copy first? <button type="button" class="linkish" id="wipe-download">Download everything</button></p>
+      <button type="button" class="btn btn--red" id="wipe-next" disabled>Continue</button>
+      <button type="button" class="btn btn--plain" data-wipe-keep>Keep my data</button>
+    </div>
+    <div class="sg" id="wipe-check" hidden>
+      <h2 id="wipe-check-title" tabindex="-1">This can't be undone</h2>
+      <p id="wipe-says"></p>
+      <ul class="wipe-list" id="wipe-list"></ul>
+      <p class="rule" id="wipe-warn" hidden>What's logged on this phone was never moved into this account. It goes too, and there may be no other copy. If it's someone else's, stop here.</p>
+      <p class="note" id="wipe-also"></p>
+      <label class="field"><span>Type delete to confirm</span><input type="text" id="wipe-word" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="field" id="wipe-code-field"><span>Your 6-digit code</span><input type="text" id="wipe-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+      <p class="note" id="wipe-msg" role="status"></p>
+      <button type="button" class="btn btn--red" id="wipe-go">Delete everything</button>
+      <button type="button" class="btn btn--plain" data-wipe-keep>Keep my data</button>
+    </div>
+    <div class="sg wipe-done" id="wipe-done" hidden>
+      <svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="42"/><path d="M31 51l13 13 26-28"/></svg>
+      <h2 id="wipe-done-title" tabindex="-1">It's all gone</h2>
+      <p id="wipe-done-text"></p>
+      <button type="button" class="btn" id="wipe-home">Back to Skate Lodge</button>
+    </div>
+  </dialog>
 
   <footer>
     <p><a href="/privacy">Privacy</a> · Passwords go straight to our sign-in service (Supabase) and are never seen or kept by Skate Lodge's own server.</p>

@@ -340,6 +340,18 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
       where p.oid = 'public.report_change(bigint)'::regprocedure and p.prosecdef and p.proconfig @> array['search_path=""']
         and p.prosrc ~ 'is_trusted\(me\) or n >= 2' and has_function_privilege('authenticated', p.oid, 'execute')
-        and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
+        and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
+  -- Start fresh: a fresh code first, own rows only, and an old copy from another phone refused.
+  (50, 'Start fresh: deletes what a skater logged, keeps the account, and refuses an older copy (0048)',
+    to_regclass('public.fresh_starts') is not null
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p
+      where p.oid = 'public.start_fresh()'::regprocedure and p.prosecdef and p.proconfig @> array['search_path=""']
+        and p.prosrc ~ 'code_given_recently\(300\)' and has_function_privilege('authenticated', p.oid, 'execute')
+        and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname like '%\_after\_fresh' and not t.tgisinternal$q$) = 12
+    and pg_temp.n($q$select count(*) where (select relrowsecurity from pg_catalog.pg_class where oid = 'public.fresh_starts'::regclass)
+      and has_table_privilege('authenticated', 'public.fresh_starts', 'select')
+      and not has_table_privilege('authenticated', 'public.fresh_starts', 'insert, update, delete')
+      and not has_table_privilege('anon', 'public.fresh_starts', 'select, insert, update, delete')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

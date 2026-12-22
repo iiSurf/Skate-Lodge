@@ -273,7 +273,7 @@ test("an account without the journal's table yet: the journal waits and the rest
   } };
   const store = phone([page()]);
   const r = await syncJournal(sb, { user: "u1", store, programs: new Set(["p-1"]), gone: new Set(["p-1|2026-12-01"]) });
-  assert.deepEqual(r, { up: 0, down: 0, skipped: 0, sentPages: [], noTable: true }, "the deletion keeps waiting");
+  assert.deepEqual(r, { up: 0, down: 0, skipped: 0, before: 0, sentPages: [], noTable: true }, "the deletion keeps waiting");
   assert.equal(store.m.size, 1);
 });
 

@@ -441,6 +441,18 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 .sg-times label { display: grid; gap: 2px; font-size: 0.8rem; font-weight: 700; color: var(--mute); }
 .sg-times select { min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 10px; font: inherit; font-weight: 800; color: var(--navy); background: var(--card); }
 .sg .rule { background: var(--blue-soft); color: var(--navy); border-radius: 12px; padding: 9px 10px; font-size: 0.9rem; margin: 0; }
+/* Delete my data (account/wipe.js). */
+.btn--danger { color: var(--coral); border-color: var(--coral); }
+/* The same red in every theme: the dark themes' coral is too pale for white words. */
+.btn--red { background: #c8402f; border-color: #c8402f; color: #fff; }
+.btn--red:disabled { opacity: 0.45; cursor: not-allowed; }
+.wipe-opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; cursor: pointer; }
+.wipe-opt:has(:checked) { border-color: var(--coral); background: var(--coral-soft); }
+.wipe-opt input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--coral); }
+.wipe-opt b { display: block; font-size: 1.05rem; }
+.wipe-list { margin: 0; padding-left: 20px; }
+.wipe-done { justify-items: center; text-align: center; padding-top: 28px; }
+.wipe-done svg { color: var(--blue); }
 @keyframes sg-rise { 0% { transform: translateY(40%); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { dialog.sg-dlg[open] { animation: none !important; } }
 .acc-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate Lodge drawing: a new rink's stamp, even bigger</title>
+<!-- A drawing, not the app. Made-up date and numbers. Serve the repository's root and open this page: it plays by itself.
+     seek(t) draws any moment, so it can be filmed frame by frame. -->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+* { box-sizing: border-box; } body { margin: 0; background: #050c1c; font: 400 17px/1.4 "Atkinson Hyperlegible Next", system-ui, sans-serif; color: #fff; } h1,h2,p { margin: 0; }
+#s { position: relative; width: 390px; height: 844px; margin: 0 auto; overflow: hidden; background: #050c1c; }
+#shake, #bg, #fx, #front { position: absolute; inset: 0; } #fx { z-index: 6; } #front { z-index: 40; pointer-events: none; }
+#rays { position: absolute; left: 195px; top: 300px; width: 1500px; height: 1500px; margin: -750px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,222,130,.42) 0 8deg, transparent 8deg 20deg, rgba(127,227,220,.22) 20deg 26deg, transparent 26deg 40deg); -webkit-mask: radial-gradient(circle, #000 8%, transparent 66%); mask: radial-gradient(circle, #000 8%, transparent 66%); }
+#coin { position: absolute; left: 45px; top: 150px; width: 300px; height: 300px; z-index: 10; perspective: 900px; } #cin { position: absolute; inset: 0; transform-style: preserve-3d; }
+.cf { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(130deg,#a87a1c,#ffe9a8 30%,#d9a93a 52%,#fff6d0 70%,#a87a1c); display: grid; place-items: center; box-shadow: 0 0 60px rgba(255,214,110,.7); overflow: hidden; }
+.cf i { position: absolute; inset: 12px; border-radius: 50%; background: #fffaf0; } .cf svg { position: relative; width: 266px; height: 266px; } .cb { transform: rotateY(180deg); } #gleam { position: absolute; inset: -30%; background: linear-gradient(112deg, transparent 43%, rgba(255,255,255,.8) 50%, transparent 57%); }
+#tool { position: absolute; left: 65px; top: 20px; width: 260px; z-index: 12; } #shadow { position: absolute; left: 65px; top: 330px; width: 260px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.75), transparent); z-index: 4; }
+#new { position: absolute; left: 0; right: 0; top: 58px; text-align: center; z-index: 20; font-weight: 800; font-size: 54px; letter-spacing: .02em; line-height: 1; } #new span { display: inline-block; background: linear-gradient(#fff6d0, #f4c04e 60%, #d28f13); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #6b4300); }
+#name { position: absolute; left: 10px; right: 10px; top: 470px; text-align: center; z-index: 20; font-size: 46px; font-weight: 800; line-height: 1; } #name span { display: inline-block; margin: 0 6px; text-shadow: 0 5px 0 #0b2b57, 0 10px 24px rgba(0,0,0,.5); }
+#stats { position: absolute; left: 0; right: 0; top: 540px; display: flex; justify-content: center; gap: 12px; z-index: 20; } .chip { background: rgba(8,22,50,.72); border: 2px solid rgba(255,255,255,.25); border-radius: 18px; padding: 8px 20px; text-align: center; color: #d5e4f6; font-size: 15px; } .chip b { display: block; font-size: 34px; line-height: 1.05; color: #ffd98a; }
+.mini { position: absolute; top: 650px; width: 84px; height: 84px; z-index: 19; background: #fffaf0; border-radius: 22px; padding: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.4); } .mini svg { width: 100%; height: 100%; display: block; }
+#bt { position: absolute; left: 24px; right: 24px; top: 762px; z-index: 20; background: #f4c04e; color: #3a2600; font-weight: 800; border-radius: 99px; padding: 14px; text-align: center; font-size: 19px; }
+#card { position: absolute; left: 16px; right: 16px; top: 270px; background: #fff; color: #13284a; border-radius: 18px; padding: 18px; z-index: 30; } #card h2 { font-size: 21px; } #card p { font-weight: 700; margin: 6px 0 14px; } #card div { background: #2f7fe0; color: #fff; font-weight: 700; border-radius: 99px; padding: 12px; text-align: center; }
+#flash { position: absolute; inset: 0; background: #fff; z-index: 35; }
+#page { position: absolute; left: 35px; top: 150px; width: 320px; height: 430px; border-radius: 6px 16px 16px 6px; background: repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,.06) 11px 12px), #fffaf0; border: 2px solid #eadfc8; color: #13284a; padding: 14px; z-index: 8; box-shadow: 0 20px 50px rgba(0,0,0,.5), -10px 6px 0 #17305a, 8px 8px 0 #17305a; }
+#page h2 { font-size: 13px; letter-spacing: .14em; border-bottom: 2px solid #eadfc8; padding-bottom: 8px; } .old { position: absolute; width: 134px; top: 52px; } .old svg { width: 100%; }
+</style></head>
+<body><svg width="0" height="0" style="position:absolute"><defs><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -22 18.4" result="h"/><feComposite in="SourceGraphic" in2="h" operator="in"/></filter></defs></svg>
+<div id="s"><div id="shake"><canvas id="bg" width="390" height="844"></canvas><div id="rays"></div><div id="shadow"></div>
+  <div id="page"><h2>RINK PASSPORT</h2><div class="old" id="o1" style="left:16px"></div><div class="old" id="o2" style="left:166px"></div></div>
+  <canvas id="fx" width="390" height="844"></canvas>
+  <div id="coin"><div id="cin"><div class="cf"><i></i><span id="face"></span><div id="gleam"></div></div><div class="cf cb"></div></div></div>
+  <svg id="tool" viewBox="0 0 180 250"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#5e3a1e"/><stop offset=".4" stop-color="#b57a45"/><stop offset="1" stop-color="#5e3a1e"/></linearGradient><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#a87a1c"/><stop offset=".45" stop-color="#fff0b8"/><stop offset="1" stop-color="#a87a1c"/></linearGradient></defs><ellipse cx="90" cy="42" rx="39" ry="38" fill="url(#w)"/><path d="M72 74h36l8 88H64z" fill="url(#w)"/><rect x="58" y="156" width="64" height="16" rx="6" fill="url(#gd)"/><path d="M14 212c0-26 22-42 50-42h52c28 0 50 16 50 42z" fill="#17305a"/><rect x="6" y="208" width="168" height="16" rx="7" fill="url(#gd)"/><rect x="12" y="224" width="156" height="14" rx="5" fill="#0b524d"/></svg>
+  <div id="new"><span>NEW</span> <span>RINK!</span></div><div id="name"><span>Kent</span><span>Valley</span><span>Ice</span></div>
+  <div id="stats"><div class="chip" id="c1"><b id="n1">2</b>rinks</div><div class="chip" id="c2"><b id="n2">+0</b>XP</div></div>
+  <div class="mini" id="m1" style="left:55px"></div><div class="mini" id="m2" style="left:153px"></div><div class="mini" id="m3" style="left:251px"></div>
+  <div id="bt">Put it in my passport</div><div id="card"><h2>At the rink?</h2><p>You're at Kent Valley Ice.</p><div id="cb">Check in here</div></div></div>
+  <canvas id="front" width="390" height="844"></canvas><div id="flash"></div></div>
+<script type="module">
+import { styleFor, stampSvg } from "../app/public/js/passport/stamps.js";
+const $ = (i) => document.getElementById(i), c01 = (v) => Math.max(0, Math.min(1, v)), k = (t, a, b) => c01((t - a) / (b - a)), mix = (a, b, x) => a + (b - a) * x;
+const io = (x) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2), out = (x) => 1 - (1 - x) ** 3, back = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
+const rnd = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, T = (e, v) => (e.style.transform = v), O = (e, v) => { e.style.opacity = v; e.style.visibility = v <= .003 ? "hidden" : ""; };
+const st = (id, d, u) => String(stampSvg(styleFor(id), d, u));
+$("face").innerHTML = st("kent", "22 DEC 2026", "big"); $("m1").innerHTML = st("snoking-renton", "4 OCT 2026", "m1"); $("m2").innerHTML = st("bremerton", "1 NOV 2026", "m2"); $("m3").innerHTML = st("kent", "22 DEC 2026", "m3"); $("o1").innerHTML = st("snoking-renton", "4 OCT 2026", "o1"); $("o2").innerHTML = st("bremerton", "1 NOV 2026", "o2");
+$("face").style.position = "relative"; $("face").style.lineHeight = 0;
+const bg = $("bg").getContext("2d"), fx = $("fx").getContext("2d"), fr = $("front").getContext("2d");
+const HIT = 2.8, X = 195, Y = 385, AWAY = 9.6; window.LENGTH = 12.4;
+const CR = Array.from({ length: 17 }, (_, i) => { let a = i / 17 * 6.283 + rnd(i) * .3, x = X, y = Y; const p = [[x, y]]; for (let j = 0; j < 13; j++) { a += (rnd(i * 13 + j) - .5) * .8; const l = 26 + rnd(i * 7 + j) * 40; x += Math.cos(a) * l; y += Math.sin(a) * l; p.push([x, y]); } return p; });
+function back1(t) {
+  const d = t - HIT, live = k(d, 0, .8), pre = k(t, .8, 1.5); const g = bg.createLinearGradient(0, 0, 0, 844); g.addColorStop(0, "#050c1c"); g.addColorStop(.55, d > 0 ? "#103a70" : "#0a1c3a"); g.addColorStop(1, d > 0 ? "#2f74b0" : "#16375f"); bg.fillStyle = g; bg.fillRect(0, 0, 390, 844); bg.globalCompositeOperation = "lighter";
+  /* rink lights swing in and meet where the stamp will land */
+  if (d < .3 && pre > 0) for (const [sx, sg] of [[-20, 1], [410, -1]]) { const tx = X + sg * (1 - io(k(t, 1, 2.3))) * 190 * Math.cos(t * 3), gg = bg.createLinearGradient(sx, 0, tx, Y); gg.addColorStop(0, `rgba(200,228,255,${.5 * pre * (1 - k(d, 0, .3))})`); gg.addColorStop(1, `rgba(200,228,255,${.12 * pre * (1 - k(d, 0, .3))})`); bg.fillStyle = gg; bg.beginPath(); bg.moveTo(sx, -20); bg.lineTo(tx - 120, Y + 30); bg.lineTo(tx + 120, Y + 30); bg.fill(); }
+  /* aurora wakes up on the hit */
+  const A = .05 + .3 * live; [["127,227,196", 190, 0], ["143,176,255", 270, 2], ["230,150,255", 130, 4], ["255,214,120", 330, 5]].forEach(([c, y, p]) => { for (let x = -10; x < 400; x += 6) { const yy = y + Math.sin(x / 60 + t * 1.3 + p) * 44, h = 150 + 110 * live + 50 * Math.sin(x / 37 + p + t * 1.8), l = bg.createLinearGradient(0, yy - h, 0, yy + 40); l.addColorStop(0, `rgba(${c},0)`); l.addColorStop(.8, `rgba(${c},${A * .55})`); l.addColorStop(1, `rgba(${c},0)`); bg.fillStyle = l; bg.fillRect(x, yy - h, 7, h + 40); } });
+  /* snow is pulled in, then thrown out */
+  for (let i = 0; i < 90; i++) { const a = rnd(i) * 6.283 + t * .8, far = 120 + rnd(i + 3) * 420, r = d < 0 ? far * (1 - .8 * io(k(t, 1, 2.7))) : far * .2 + out(k(d, 0, 1.2)) * far * 1.3; bg.fillStyle = `rgba(255,255,255,${.3 + rnd(i + 5) * .6})`; bg.beginPath(); bg.arc(X + Math.cos(a) * r, Y + Math.sin(a) * r, 1 + rnd(i + 7) * 2, 0, 7); bg.fill(); }
+  for (const p of [1.25, 1.75, 2.15, 2.45]) { const q = k(t, p, p + .45); if (q > 0 && q < 1) { bg.strokeStyle = `rgba(160,215,255,${1 - q})`; bg.lineWidth = 5; bg.beginPath(); bg.ellipse(X, Y, 30 + out(q) * 200, 12 + out(q) * 80, 0, 0, 7); bg.stroke(); } }
+  bg.globalCompositeOperation = "source-over";
+}
+function mid(t) {
+  fx.clearRect(0, 0, 390, 844); const d = t - HIT; if (d < 0) return;
+  const f = 1 - k(d, 2.2, 3.4), n = out(k(d, 0, .3)); if (f > 0) { for (const [w, c] of [[9, `rgba(120,210,255,${.35 * f})`], [3, `rgba(240,250,255,${f})`]]) { fx.strokeStyle = c; fx.lineWidth = w; for (const p of CR) { fx.beginPath(); p.slice(0, 1 + Math.ceil(n * 13)).forEach(([x, y], i) => (i ? fx.lineTo(x, y) : fx.moveTo(x, y))); fx.stroke(); } } }
+  for (const [dl, w, c] of [[0, 26, "255,244,200"], [.12, 12, "127,220,255"], [.3, 7, "255,214,110"]]) { const q = k(d, dl, dl + .8); if (q > 0 && q < 1) { fx.strokeStyle = `rgba(${c},${1 - q})`; fx.lineWidth = w * (1 - q) + 1; fx.beginPath(); fx.arc(X, Y, out(q) * 560, 0, 7); fx.stroke(); } }
+  /* fireworks */
+  fx.globalCompositeOperation = "lighter"; [[1.2, 80, 150, "255,210,110"], [1.55, 315, 190, "127,227,220"], [2.1, 200, 90, "255,140,170"], [2.8, 60, 330, "150,190,255"], [3.3, 335, 360, "255,210,110"], [4.0, 110, 110, "127,227,220"], [4.7, 300, 120, "255,140,170"], [5.5, 190, 80, "255,210,110"]].forEach(([s, x, y, c], b) => { const e = d - s; if (e < -.35 || e > 1.7 || t > AWAY) return; if (e < 0) { const q = 1 + e / .35; fx.strokeStyle = `rgba(${c},.8)`; fx.lineWidth = 3; fx.beginPath(); fx.moveTo(x, mix(844, y, q)); fx.lineTo(x, mix(844, y, q) + 40); fx.stroke(); return; } for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283, r = out(c01(e / 1.1)) * (70 + (i % 3) * 32), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r + 38 * e * e; fx.strokeStyle = `rgba(${c},${c01(1.6 - e)})`; fx.lineWidth = 2.6; fx.beginPath(); fx.moveTo(px, py); fx.lineTo(px - Math.cos(a) * 15 * (1 - e / 1.7), py - Math.sin(a) * 15 * (1 - e / 1.7)); fx.stroke(); } }); fx.globalCompositeOperation = "source-over";
+  const z = t - 10.55; if (z > 0 && z < .7) for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, r = 60 + out(z / .7) * 60; fx.fillStyle = `rgba(18,150,138,${1 - z / .7})`; fx.beginPath(); fx.arc(118 + Math.cos(a) * r, 430 + Math.sin(a) * r, 5 * (1 - z), 0, 7); fx.fill(); }
+}
+function near(t) {
+  fr.clearRect(0, 0, 390, 844); const d = t - HIT; if (d < 0) return;
+  /* pieces of ice fly past the glass */
+  if (d < 1.5) for (let i = 0; i < 46; i++) { const a = rnd(i + 2) * 6.283, v = .5 + rnd(i + 11) * 1.4, z = 1 + d * d * 3.2 * v, r = 40 + out(k(d, 0, 1.5)) * 430 * v, sz = (7 + rnd(i + 4) * 17) * z; fr.save(); fr.translate(X + Math.cos(a) * r, Y + Math.sin(a) * r + 260 * d * d); fr.rotate(i + d * (rnd(i) - .5) * 12); fr.globalAlpha = .85 * (1 - k(d, .8, 1.5)); const g = fr.createLinearGradient(-sz, -sz, sz, sz); g.addColorStop(0, "#fff"); g.addColorStop(.5, "#a9dcfb"); g.addColorStop(1, "#5fa9de"); fr.fillStyle = g; fr.beginPath(); fr.moveTo(-sz, sz * .3); fr.lineTo(sz * .1, -sz); fr.lineTo(sz * .9, sz * .1); fr.lineTo(sz * .1, sz * .8); fr.fill(); fr.restore(); }
+  const C = ["#f4c04e", "#ffd98a", "#7fd0ff", "#fff", "#ff6f61", "#7fe3c4", "#c9b8ff"]; for (const s0 of [1.15, 2.9]) { const e = d - s0; if (e < 0 || e > 4.6) continue; for (let i = 0; i < 150; i++) { const s = i % 2 ? 1 : -1, vx = -s * (70 + rnd(i + s0) * 420), vy = -(560 + rnd(i + 40 + s0) * 760), q = (1 - Math.exp(-1.5 * e)) / 1.5, x = X + s * 210 + vx * q, y = 800 + vy * q + 105 * e * e; if (y > 860) continue; fr.save(); fr.globalAlpha = 1 - k(t, AWAY - .4, AWAY); fr.translate(x + 14 * Math.sin(e * 3 + i), y); fr.rotate(i + e * (rnd(i + 9) - .5) * 10); fr.fillStyle = C[i % 7]; const z = 6 + rnd(i + 6) * 8; if (i % 5 === 0) { fr.beginPath(); for (let j = 0; j < 10; j++) fr.lineTo(Math.cos(j * .628) * (j % 2 ? z * .5 : z), Math.sin(j * .628) * (j % 2 ? z * .5 : z)); fr.fill(); } else fr.fillRect(-z / 2, -z / 4, z, z / 2 * Math.abs(Math.cos(e * 5 + i)) + 1); fr.restore(); } }
+}
+window.seek = (t) => {
+  back1(t); mid(t); near(t); const d = t - HIT, gone = k(t, AWAY - .3, AWAY);
+  O($("card"), 1 - k(t, .6, .85)); T($("cb"), `scale(${1 - .07 * (k(t, .25, .35) - k(t, .42, .55))})`); T($("card"), `scale(${1 - .25 * k(t, .6, .85)})`);
+  const fall = k(t, 2.45, HIT), lift = k(d, .35, .7); O($("shadow"), d < 0 ? .9 * k(t, 1.5, 2.7) : 0); T($("shadow"), `scale(${mix(.2, 1.1, k(t, 1.5, HIT))})`);
+  O($("tool"), t < 2.44 || lift >= 1 ? 0 : 1); T($("tool"), `translateY(${mix(-620, 40, fall ** 3) - 700 * lift ** 2}px) scale(${mix(1.9, 1, fall ** 3)}) scaleY(${1 - .1 * k(d, 0, .05) * (1 - k(d, .1, .25))})`);
+  const jolts = [[HIT, 22, 5], [4.15, 7, 9], [4.4, 7, 9], [4.75, 6, 9], [4.95, 6, 9], [5.15, 9, 8], [10.55, 9, 8]]; let sx = 0, sy = 0; for (const [a, p, q] of jolts) { const e = t - a; if (e > 0 && e < 1.2) { sx += Math.sin(e * 80) * p * Math.exp(-q * e); sy += Math.cos(e * 67) * p * Math.exp(-q * e); } } T($("shake"), `translate(${sx}px,${sy}px) scale(${1 + .03 * Math.exp(-6 * Math.max(d, 0)) * +(d > 0)})`);
+  O($("flash"), d > 0 ? 1 - k(d, .04, .35) : 0);
+  O($("rays"), k(d, .6, 1) * (1 - gone)); T($("rays"), `rotate(${t * 22}deg) scale(${1 + .06 * Math.sin(t * 5)})`);
+  /* the stamp comes up out of the ice as a spinning gold medal */
+  const u = k(d, .45, 1.45), fly = io(k(t, 9.85, 10.55)), cs = mix(mix(.1, 1, back(u)), .47, fly); O($("coin"), d > .45 ? 1 : 0); T($("coin"), `translate(${-77 * fly}px,${mix(mix(130, 0, out(u)), 130, fly) - 90 * Math.sin(Math.PI * fly)}px) scale(${cs * (1 + .02 * Math.sin(t * 5) * u * (1 - fly))})`); T($("cin"), `rotateY(${1440 * (out(u) - 1) + 14 * Math.sin((t - 4.3) * 1.6) * u * (1 - fly) + 360 * fly}deg) rotateZ(${-5 * u}deg)`);
+  T($("gleam"), `translateX(${mix(-120, 120, k((t - 4.3) % 1.9, 0, .7))}%)`);
+  [...$("new").children].forEach((e, i) => { const q = k(t, 3.95 + i * .25, 4.15 + i * .25); O(e, Math.min(1, q * 3) * (1 - gone)); T(e, `scale(${mix(4, 1, q ** 2) * (1 + .03 * Math.sin(t * 6 + i))}) rotate(${mix(i ? 20 : -20, i ? 2 : -3, q)}deg)`); });
+  [...$("name").children].forEach((e, i) => { const q = k(t, 4.55 + i * .2, 4.75 + i * .2); O(e, Math.min(1, q * 3) * (1 - gone)); T(e, `scale(${mix(3.6, 1, q ** 2)})`); });
+  [["c1", 5.4], ["c2", 5.6]].forEach(([id, a]) => { const q = k(t, a, a + .35); O($(id), Math.min(1, q * 2) * (1 - gone)); T($(id), `translateY(${mix(60, 0, back(q))}px) scale(${1 + .2 * Math.sin(Math.PI * k(t, id === "c1" ? 6.8 : 6.7, id === "c1" ? 7.15 : 7.05))})`); }); $("n1").textContent = t > 6.95 ? 3 : 2; $("n2").textContent = "+" + Math.round(40 * out(k(t, 5.8, 6.8)));
+  ["m1", "m2", "m3"].forEach((id, i) => { const a = [6.0, 6.15, 6.75][i], q = k(t, a, a + .45); O($(id), Math.min(1, q * 2) * (1 - gone)); T($(id), i < 2 ? `translateX(${mix(i ? 260 : -260, 0, back(q))}px) rotate(${mix(i ? 180 : -180, i ? 4 : -5, out(q))}deg)` : `translateY(${mix(-330, 0, io(q))}px) scale(${mix(2.4, 1, q)}) rotate(${mix(-200, 3, out(q))}deg)`); });
+  const b = k(t, 7.5, 7.85); O($("bt"), b * (1 - gone)); T($("bt"), `translateY(${mix(60, 0, back(b))}px) scale(${1 + .025 * Math.sin(t * 6) * b - .08 * (k(t, 9.1, 9.2) - k(t, 9.25, 9.35))})`);
+  const p = k(t, AWAY - .1, 9.95); O($("page"), p); T($("page"), `translateY(${mix(500, 0, back(p))}px) rotate(${mix(10, 0, out(p))}deg)`);
+};
+await document.fonts.ready; const q = new URLSearchParams(location.search); if (q.has("t")) seek(+q.get("t")); else { const t0 = performance.now(); (function go(n) { seek(Math.max(0, (n - t0) / 1000) % LENGTH); requestAnimationFrame(go); })(t0); } window.ready = true;
+</script></body></html>

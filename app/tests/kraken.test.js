@@ -2,7 +2,7 @@
    workflow and migration 0042), tested only on made-up pages and rows in tests/fixtures/pages and a pretend network.
    No real site is fetched here. */
 
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -466,6 +466,9 @@ test("the endpoint: the job's secret, GET says whether to visit, POST checks and
   const SECRET = "made-up-test-secret-0123456789";
   const old = process.env.JOB_SECRET;
   process.env.JOB_SECRET = SECRET;
+  /* The endpoint uses today's date, and the made-up calendar is for these weeks: without this the test failed from
+     the day that calendar's first week was over (found 2026-12-22). */
+  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-14T20:00:00Z") });
   const { store, done } = tempStore();
   try {
     const run = async (method, opts) => {
@@ -488,6 +491,7 @@ test("the endpoint: the job's secret, GET says whether to visit, POST checks and
     assert.equal(ok.body.results[0].ok, true);
     assert.ok(!JSON.stringify(ok.body).includes("Sundays"), "the answer never repeats the rows");
   } finally {
+    mock.timers.reset();
     process.env.JOB_SECRET = old;
     if (old === undefined) delete process.env.JOB_SECRET;
     done();

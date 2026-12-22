@@ -1,6 +1,7 @@
 /* When each small record on this phone was last changed here: the starred calendar sessions ("picks"), Choose my ice
    ("myice"), each skill page's ticked drills ("drills:<skill id>"), the settings ("settings"), your skates ("skates"), aches and rest ("aches"), punch cards ("punch"), warm-ups ("warmup") and the first-day setup ("firstday"). The sync compares this
    time with the account's copy: the later one wins whole (account/records.js). Only names and times, never the record.
+   And tonight's plan ("plan"), only so a fresh start on another phone can tell an old plan from a new one (sync.js).
 
    The times belong to the account this phone last synced them with (user). For any other account they mean nothing:
    on a shared phone, one person's recent change must never win over another person's records (the separate review,
@@ -8,7 +9,7 @@
    this phone" removes it (account/clear.js). */
 
 export const STAMPS_KEY = "skatelodge.stamps.v1";
-const NAME = /^(picks|myice|settings|skates|aches|punch|warmup|firstday|drills:[a-z0-9.-]{1,120})$/;
+const NAME = /^(plan|picks|myice|settings|skates|aches|punch|warmup|firstday|drills:[a-z0-9.-]{1,120})$/;
 const MAX = 600;
 
 function read(storage) {
