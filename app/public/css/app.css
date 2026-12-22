@@ -443,7 +443,8 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 .sg .rule { background: var(--blue-soft); color: var(--navy); border-radius: 12px; padding: 9px 10px; font-size: 0.9rem; margin: 0; }
 /* Delete my data (account/wipe.js). */
 .btn--danger { color: var(--coral); border-color: var(--coral); }
-.btn--red { background: var(--coral); border-color: var(--coral); color: #fff; }
+/* The same red in every theme: the dark themes' coral is too pale for white words. */
+.btn--red { background: #c8402f; border-color: #c8402f; color: #fff; }
 .btn--red:disabled { opacity: 0.45; cursor: not-allowed; }
 .wipe-opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; cursor: pointer; }
 .wipe-opt:has(:checked) { border-color: var(--coral); background: var(--coral-soft); }
