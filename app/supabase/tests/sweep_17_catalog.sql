@@ -166,7 +166,7 @@ do $$ declare x text; begin
       'make_invite','mark_inbox_read','my_badges','my_blocks','my_challenges','my_clubs','my_coaching','my_fresh_ice','my_friends','my_ice','my_inbox','my_look','my_outfit','my_progress',
       'my_reports','my_rink_sharing','my_season','my_skate_extras','my_students','phone_saved','pick_shared','push_ring','remove_friend','remove_member','reopen_account','report_account',
       'report_change','report_cue','report_session','report_shop','review_reports','review_schedule','rink_map','rink_reports','save_phone','send_cue_card','set_coach_shares','set_count_me',
-      'set_look','set_map_status','set_outfit','start_fresh','set_profile','set_weekly_goal','set_who_may_ask','shared_week','shops_live','shops_waiting','signups_open','start_presence','suggest_change',
+      'server_now','set_look','set_map_status','set_outfit','start_fresh','set_profile','set_weekly_goal','set_who_may_ask','shared_week','shops_live','shops_waiting','signups_open','start_presence','suggest_change',
       'suggest_shop','unblock_user','undo_change','unlink_coach','use_club_invite','use_fresh_ice','use_friend_code','who_is_here','passed_two_step')
      and p.proname !~ '(_ok|_key|^json_)' and p.proname <> 'name_key';
   if x is not null then raise exception 'TEST FAILED: authenticated can call functions outside the reviewed list: %', x; end if;

@@ -22,13 +22,13 @@ export function goneWords(kind, left = []) {
   const did = { fresh: "Everything you logged is deleted. Your account, friends and clubs are as they were.", account: "Your account and everything in it are deleted.", phone: "What this phone kept is deleted." }[kind];
   if (left.length) {
     const parts = left.map((x) => LEFT[x] || x), list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
-    return { title: "Almost everything is gone", text: `${kind === "phone" ? "" : did + " "}This phone wouldn't let go of ${list}. Close Skate Lodge's other tabs, then use Delete my data once more.` };
+    return { title: "Almost everything is gone", text: `${kind === "phone" ? "" : did + " "}This phone wouldn't let go of ${list}. ${kind === "fresh" ? "Close Skate Lodge's other tabs, and the rest goes the next time this phone syncs." : "Close Skate Lodge's other tabs, then use Delete my data once more."}` };
   }
   return { title: kind === "fresh" ? "A clean sheet" : "It's all gone", text: kind === "phone" ? did : `${did} This phone is cleared too.` };
 }
 
 /* The work, apart from the page so it can be tested. verify(code) checks the code; remote() deletes in the account and
-   answers { ok } or { ok: false, why }; after(answer, left) runs once the phone is cleared.
+   answers { ok }, { ok: false, why } or { unsure: true } (no answer came); after(answer, left) runs once the phone is cleared.
    Resolves to { done: false, why } with nothing deleted, or { done: true, left }. */
 export async function wipe({ kind, word, code = "", verify, remote, quiet = (f) => f(), phone, after = async () => {} }) {
   if (String(word).trim().toLowerCase() !== "delete") return { done: false, why: "Type delete in the box to confirm." };
@@ -39,7 +39,9 @@ export async function wipe({ kind, word, code = "", verify, remote, quiet = (f) 
   /* No sync runs meanwhile, or it could put back what is being deleted. */
   return quiet(async () => {
     const answer = await remote().catch(() => null);
-    if (!answer?.ok) return { done: false, why: answer?.why || "It couldn't be deleted just now, so nothing was changed. Try again in a minute." };
+    /* No answer at all: it may have been deleted before the signal went, so this never says it wasn't. */
+    if (!answer || answer.unsure) return { done: false, why: "Skate Lodge didn't answer, so we can't tell if it was deleted. Nothing on this phone was removed. When you have signal, open this page again and look." };
+    if (!answer.ok) return { done: false, why: answer?.why || "It couldn't be deleted just now, so nothing was changed. Try again in a minute." };
     const left = await clearPhone(phone);
     await after(answer, left);
     return { done: true, left };
@@ -75,7 +77,7 @@ export function setUpWipe(deps) {
       phone: "Everything Skate Lodge keeps on this phone will be gone:",
     }[k];
     $("wipe-also").textContent = {
-      fresh: "Your other phones clear their old copy the next time they sync. Music and clips kept only on them stay there until you clear them.",
+      fresh: "Your other phones clear their old copy the next time they sync. Clips and music on them go too. Skates, programs or punch cards you've used there since then stay.",
       account: "Your other phones keep their copy until you clear them there.",
       phone: "If you have an account, what's in it stays. Sign in to delete that too.",
     }[k];

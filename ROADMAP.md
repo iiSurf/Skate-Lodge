@@ -445,9 +445,9 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] The Home Screen steps on You fit both kinds of Safari: newer ones keep Share in the menu at the left of the address bar, and Add to Home Screen under View More (the owner, 2026-12-11: "Yes, update it"). The alerts note points to the steps instead of keeping its own copy. Built and live 2026-12-11 (LOG.md, 2026-12-11).
 - [ ] Animation wherever it helps, including the small things.
 - [ ] The passport moves slightly as the phone tilts. Changed 2026-12-22: no button may ask about tilting (see the next line).
-- [ ] The passport's animation is improved, and there is no button asking to tilt the phone (the owner, 2026-12-22: "Passport needs improved animation and there shouldn't be a button that asks if you want to tilt the phone to move the passport"). The look waits for the owner's OK on `design/rink-moments.html`.
-- [ ] Checking in at a rink for the first time and collecting its stamp is more exciting (the owner, 2026-12-22, after using the app at a rink: "More excitement is needed when checking into a rink for the first time and collecting the stamp"). The look waits for the owner's OK on `design/rink-moments.html`.
-- [ ] A skater can delete all of their data (the owner, 2026-12-22: "There needs to be an option for the user to delete all of their data if they choose to"). The look waits for the owner's OK on `design/delete-data.html`.
+- [ ] The passport's animation is improved, and there is no button asking to tilt the phone (the owner, 2026-12-22: "Passport needs improved animation and there shouldn't be a button that asks if you want to tilt the phone to move the passport"). Look approved the same day ("Yes, build it"), and built on the branch `rink-moments`; not live yet.
+- [ ] Checking in at a rink for the first time and collecting its stamp is more exciting (the owner, 2026-12-22, after using the app at a rink: "More excitement is needed when checking into a rink for the first time and collecting the stamp"). The first drawing got "Even bigger"; the louder one is `design/rink-moment-big.html` and waits for the owner's OK. Not built.
+- [ ] A skater can delete all of their data (the owner, 2026-12-22: "There needs to be an option for the user to delete all of their data if they choose to"). The owner chose "Both choices" the same day: "Start fresh" (deletes everything logged, with stamps and XP; keeps the account, username, friends and clubs) or "Delete everything and my account". Both clear the phone too. Built on the branch `rink-moments`; not live yet.
 - [ ] A stamp is animated being added to the passport. It does not just appear.
 - [ ] A notifications button at the top of every page, for a new stamp or collectible and the like.
 - [ ] Fun color.
@@ -584,7 +584,6 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 - A QR poster at the owner's home rink as a pilot partnership, beside the location check.
 - A foil shine on stamps and rare buddies that slides as the phone tilts.
-- (the agent, 2026-12-22) "Start fresh" beside deleting the account: deletes everything the skater logged, their stamps and XP, and keeps the account, username, friends and clubs. Needs the owner's answer.
 - (the agent, 2026-11-29, built in `0006_visits_per_session.sql` to carry out the owner's decision above) The numbers: a check-in at the same rink counts as a new visit once 45 minutes have passed since the last one there (two check-ins for one session still count once), and at most 3 different rinks in 4 hours (more sessions at a rink already checked in at are always fine). Change either number if they don't fit real sessions.
 - (the agent, 2026-11-29) An empty slot names the nearest rink not yet visited, worked out from the home rink's place, never from where the skater is.
 - (the agent, 2026-11-29) The plain avatar's colour: the skater picks one of 10 (each checked for an easy-to-read letter, 5:1 or better), starting from one picked from the username.

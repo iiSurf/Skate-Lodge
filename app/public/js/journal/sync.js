@@ -78,8 +78,8 @@ export function settlePage({ cur, was, pulled = null, pushedAt = null, drop = fa
 /* sb: the Supabase client; store: the pages on this phone (journal/store.js, or a stand-in); programs: the ids of the
    programs on this phone, after their own sync; the rest as for syncRecords. Resolves to { up, down, skipped,
    sentPages }. */
-export async function syncJournal(sb, { user, store, programs, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, onStep }) {
-  const out = { up: 0, down: 0, skipped: 0, sentPages: [] };
+export async function syncJournal(sb, { user, store, programs, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, fresh = null, onStep }) {
+  const out = { up: 0, down: 0, skipped: 0, before: 0, sentPages: [] };
   const check = (r) => {
     if (r.error) throw new Error(r.error.message);
     return r.data;
@@ -115,7 +115,12 @@ export async function syncJournal(sb, { user, store, programs, since = "", first
   const pushed = new Map();
   for (const id of plan.push) {
     const p = local.find((x) => x.id === id);
-    const row = pageRow(p);
+    /* From before the skater started fresh (0048): the account won't take it. */
+    if (fresh?.before(p.updated)) {
+      out.before++;
+      continue;
+    }
+    const row = pageRow(fresh ? { ...p, updated: fresh.lift(p.updated) } : p);
     const answer = await sb.from("journal_pages").upsert({ user_id: user, ...row }, { onConflict: "user_id,program_id,day" }).select("updated_at");
     if (rowRefused(answer)) {
       out.skipped++;

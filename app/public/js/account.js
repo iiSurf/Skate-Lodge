@@ -411,7 +411,8 @@ async function askMoveIn({ force = false } = {}) {
 /* What a sync did, in words. A record the account refused (out.skipped: a day it won't take, say) stays on this phone
    only, so the page says so instead of a plain "Synced" (sweep, 2026-12-13). */
 function syncedWords(r) {
-  const base = r.fresh ? "You started fresh on another phone, so this one cleared its older copy." : `Synced: ${r.up} saved to your account, ${r.down} brought down.`;
+  const old = r.before ? ` ${r.before === 1 ? "1 record is" : `${r.before} records are`} from before you started fresh, so ${r.before === 1 ? "it stays" : "they stay"} on this phone only.` : "";
+  const base = (r.fresh ? "You started fresh on another phone, so this one cleared its older copy." : `Synced: ${r.up} saved to your account, ${r.down} brought down.`) + old;
   if (!r.skipped) return base;
   const n = r.skipped === 1 ? "1 record" : `${r.skipped} records`;
   return `${base} ${n} couldn't be saved to your account (the account wouldn't take ${r.skipped === 1 ? "it" : "them"}), so ${r.skipped === 1 ? "it stays" : "they stay"} on this phone only.`;
@@ -620,7 +621,8 @@ setUpWipe({
       },
       remote: async () => {
         const { data, error } = await sb.rpc(kind === "fresh" ? "start_fresh" : "delete_my_account");
-        if (error) return { ok: false };
+        /* The database's own refusals carry a code; without one, no answer came back. */
+        if (error) return error.code ? { ok: false } : { unsure: true };
         return kind === "fresh" ? data : { ok: true };
       },
       after: async (answer, left) => {
@@ -628,7 +630,7 @@ setUpWipe({
         if (left.includes("log") && kind === "account") rememberNotNow(user);
         /* Clips sent to or from this account were deleted with it; their files go now. */
         ringSweep();
-        if (kind === "fresh") return startedFresh(user, answer.at);
+        if (kind === "fresh") return startedFresh(user, answer.at, left);
         await turnOff().catch(() => {});
         await sb.auth.signOut({ scope: "local" });
       },

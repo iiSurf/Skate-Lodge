@@ -825,6 +825,7 @@ function openOnLog() {
 /* A change to tonight's plan goes to the account a moment later too, not only at the next visit (the separate review,
    2026-12-03). */
 function planChanged(full = true) {
+  stamp("plan");
   changed(full);
   syncSoon({ onChanged: reloadFromStore });
 }

@@ -899,7 +899,7 @@ test("Start fresh: the account's copy goes first, then the phone's; still signed
 test("Delete my data: a refusal, no signal, a wrong word or a wrong code deletes nothing", async () => {
   for (const [rpc, change, why] of [
     [{ start_fresh: { ok: false, why: "You started fresh less than an hour ago." } }, null, /less than an hour/],
-    [{}, null, /nothing was changed/],
+    [{}, null, /can't tell if it was deleted/],
     [{ start_fresh: { ok: true, at: "2026-12-22T00:00:00Z" } }, (els) => (els["wipe-word"].value = "no"), /Type delete/],
     [{ start_fresh: { ok: true, at: "2026-12-22T00:00:00Z" } }, (els) => (els["wipe-code"].value = "12"), /6-digit/],
   ]) {
@@ -972,4 +972,85 @@ test("another account's Start fresh never clears a log that isn't its own", asyn
   const fake = account({ tables: { profiles: [profileRow("u1")], fresh_starts: [{ user_id: "u1", at: "2026-12-10T00:00:00.000Z" }] } });
   assert.equal((await sync.syncNow(fake, { jumpsStore: jumpsStore() })).ask, true);
   assert.deepEqual(logIds(), ["theirs"]);
+});
+
+/* The separate review of 2026-12-22: what another phone does when the skater started fresh. */
+const FRESH = "2026-12-10T20:00:00.000Z", BEFORE = "2026-12-05T20:00:00.000Z", SINCE = "2026-12-11T20:00:00.000Z";
+const phoneB = (extra = {}) => {
+  freshPhone();
+  keepSignIn("u1");
+  synced("u1", "2026-12-06T00:00:00.000Z");
+  const store = new Map();
+  return {
+    pages: { store, all: async () => [...store.values()], remove: async (id) => store.delete(id), prune: async (ids) => store.forEach((v, k) => ids.has(v.program) || store.delete(k)), update: async (id, f) => { const n = f(store.get(id) || null); if (n === null) store.delete(id); else if (n) store.set(id, n); return n; } },
+    fake: account({ tables: { profiles: [profileRow("u1")], fresh_starts: [{ user_id: "u1", at: FRESH }] }, ...extra }),
+  };
+};
+const stampTimes = (at) => localStorage.setItem("skatelodge.stamps.v1", JSON.stringify({ user: "u1", at }));
+const program = (id, extra = {}) => ({ id, name: id, kind: "free", lengthSec: 120, event: "", eventDate: "", path: [], elements: [], moments: [], runs: [], updated: BEFORE, acct: "u1", ...extra });
+
+test("Start fresh elsewhere: an old program with a new page or run-through here stays, with neither lost; an untouched one goes", async () => {
+  const { fake, pages } = phoneB();
+  localStorage.setItem("skatelodge.programs.v1", JSON.stringify({ schema: 1, programs: [
+    program("pr-page"), program("pr-run", { runs: [["2026-12-11", 1, 0, 0], ["2026-12-01", 2, 0, 0]] }), program("pr-idle", { runs: [["2026-12-01", 3, 0, 0]] }),
+  ] }));
+  pages.store.set("pr-page|2026-12-11", { id: "pr-page|2026-12-11", program: "pr-page", day: "2026-12-11", feel: null, marks: [], words: "new", next: "", updated: SINCE, acct: null, session: null });
+  pages.store.set("pr-page|2026-12-01", { id: "pr-page|2026-12-01", program: "pr-page", day: "2026-12-01", feel: null, marks: [], words: "old", next: "", updated: BEFORE, acct: "u1", session: null });
+  await sync.syncNow(fake, { jumpsStore: jumpsStore(), journalStore: pages });
+  assert.deepEqual([...pages.store.values()].map((x) => x.words), ["new"]);
+  assert.deepEqual(fake.tables.programs.map((x) => x.id).sort(), ["pr-page", "pr-run"]);
+  assert.deepEqual(fake.tables.programs.find((x) => x.id === "pr-run").runs, [["2026-12-11", 1, 0, 0]], "older run-throughs are gone");
+  assert.ok(fake.tables.programs.every((x) => x.updated_at >= FRESH), "with a time the account takes");
+});
+
+test("Start fresh elsewhere: one new sore spot doesn't bring the old ones back", async () => {
+  const { fake, pages } = phoneB();
+  const { addAche, emptyAches, SPOTS } = await import("../public/js/practice/aches.js");
+  const both = ["2026-12-01", "2026-12-11"].reduce((d, date) => addAche(d, { date, spot: SPOTS[0][0], side: "left", session: null }), emptyAches());
+  localStorage.setItem("skatelodge.aches.v1", JSON.stringify({ ...both, rest: ["2026-12-02", "2026-12-20"] }));
+  stampTimes({ aches: SINCE });
+  await sync.syncNow(fake, { jumpsStore: jumpsStore(), journalStore: pages });
+  assert.deepEqual(fake.tables.aches[0].aches.map((a) => a.date), ["2026-12-11"]);
+  assert.deepEqual(fake.tables.aches[0].rest, ["2026-12-20"]);
+});
+
+test("Start fresh elsewhere: an old plan goes even with something else unsent, and the page is told; a new plan stays", async () => {
+  for (const [planAt, stays] of [[BEFORE, false], [SINCE, true], [undefined, false]]) {
+    const { fake, pages } = phoneB();
+    localStorage.setItem(PRACTICE, JSON.stringify({ schema: 1, plan: { bookedMin: 60, items: [{ skillId: "waltz-jump", target: null }] }, sessions: [] }));
+    localStorage.setItem("skatelodge.waiting.v1", JSON.stringify({ at: SINCE }));
+    stampTimes(planAt ? { plan: planAt } : {});
+    const r = await sync.syncNow(fake, { jumpsStore: jumpsStore(), journalStore: pages });
+    assert.equal((fake.tables.practice_plans || []).length, stays ? 1 : 0, String(planAt));
+    if (!stays) assert.ok(r.down > 0, "an open Practice page reads the log again");
+  }
+});
+
+test("Start fresh elsewhere: a phone ten minutes slow keeps what's new and the account takes it", async () => {
+  const slow = 10 * 60e3, { fake, pages } = phoneB({ rpc: { server_now: () => new Date(Date.now() + slow).toISOString() } });
+  const at = (min) => new Date(Date.parse(FRESH) - slow + min * 60e3).toISOString(); // minutes after it, by the slow clock
+  putLog([session("before", { date: "2026-12-10", savedAt: at(-5) }), session("after", { date: "2026-12-10", savedAt: at(3) })]);
+  await sync.syncNow(fake, { jumpsStore: jumpsStore(), journalStore: pages });
+  assert.deepEqual(logIds(), ["after"]);
+  assert.deepEqual(fake.tables.practice_sessions.map((x) => [x.id, x.saved_at]), [["after", FRESH]]);
+});
+
+test("moving a log in after a fresh start: what's older stays on the phone and is counted, never lost", async () => {
+  const { fake, pages } = phoneB();
+  localStorage.removeItem(SYNC);
+  putLog([session("older", { date: "2026-12-05", savedAt: BEFORE }), session("newer", { date: "2026-12-11", savedAt: SINCE })]);
+  const r = await sync.syncNow(fake, { firstTime: true, jumpsStore: jumpsStore(), journalStore: pages });
+  assert.equal(r.before, 1);
+  assert.deepEqual(logIds().sort(), ["newer", "older"]);
+  assert.deepEqual(fake.tables.practice_sessions.map((x) => x.id), ["newer"]);
+  await sync.syncNow(fake, { jumpsStore: jumpsStore(), journalStore: pages });
+  assert.deepEqual(logIds().sort(), ["newer", "older"], "nor at the next sync");
+});
+
+test("Start fresh with something the phone wouldn't let go of: the next sync clears it", () => {
+  freshPhone();
+  sync.startedFresh("u1", FRESH, ["journal"]);
+  assert.equal(JSON.parse(localStorage.getItem(SYNC)).fresh, undefined);
+  sync.startedFresh("u1", FRESH, []);
+  assert.equal(JSON.parse(localStorage.getItem(SYNC)).fresh, FRESH);
 });

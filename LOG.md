@@ -5892,3 +5892,33 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Changed:** `design/rink-moments.html` and `.png`, `design/delete-data.html` and `.png` (drawings; every name and number made up). Nothing in `app/`.
 
 **Not verified:** how smoothly the animation runs on a real iPhone. Drawn in Chromium only.
+
+## 2026-12-22: the passport and Delete my data built (branch `rink-moments`, not live)
+
+**Decided (the owner):** the passport, "Yes, build it"; deleting, "Both choices"; the new rink's stamp, "Even bigger". The bigger stamp is drawn (`design/rink-moment-big.html`) and waits for a yes, so check-in keeps today's stamp for now.
+
+**Changed:**
+- Passport: the cover opens like a book, stamps press in one by one, four to a page, pages turn by swipe or button, and a finger leans the page. The tilt button and all motion-sensor code are gone. Reduce Motion: no movement.
+- Delete my data on You: "Start fresh" or "Delete everything and my account", both clearing this phone; with no account, it clears the phone. Lists what goes, offers the download first, and needs the word "delete" and a fresh 6-digit code.
+- Migration 0048: `start_fresh()`, `fresh_starts` (when it happened), 12 insert triggers that refuse an older copy from another phone, and `server_now()`. Another phone clears its own older copy at its next sync. `ready.sql` has a row 50.
+- Deleting an account now clears this phone. It used to leave the log behind.
+- `kraken.test.js` failed on main too: it used the real date with a made-up calendar whose first week is over. The test now sets its own date.
+
+**Separate review (a separate agent):** no way found for a stranger or another skater to cause or widen a deletion. Eleven findings, all fixed:
+1. The sheet said another phone's clips and music stay; they go. The words now say so.
+2. A new journal page or run-through for an old program was lost on another phone. The program now stays.
+3. One new sore spot sent all the old ones back up. Dated parts are now trimmed. Skate pairs, punch cards, warm-up routines, stars and drill ticks have no dates, so they stay whole when that record was changed on that phone since.
+4. "Try once more" couldn't work within the hour. The next sync now clears what was left.
+5. An old plan could survive. It now has its own time.
+6. A phone with a slow clock lost new sessions. The database's clock is used to correct it.
+7. A log moved in later, from before the fresh start, was refused without saying why. It stays on that phone, and the page says so.
+8. With no answer, the page said "nothing was changed". It now says it can't tell.
+9. The trigger could reveal when someone else started fresh to anyone who knew their account id. It now looks only at your own rows.
+10. A row arriving at the same moment could slip past the delete. Both now take the same lock.
+11. Two quick taps in the passport turned one page.
+
+**Verified:** `npm test`: 992 pass, 0 fail, 1 to do (choosing four favourites), 9 skipped (they need the testing project's settings). On PGlite: `start_fresh.sql` and `sweep_17_catalog.sql` pass, and `ready.sql` row 50 is true (its 5 scheduled-job rows are false there, as always). The passport and the delete sheet were driven in Chromium at phone size with a stand-in account, and looked at by eye, the sheet in a dark theme too.
+
+**Not verified:** Safari or a real iPhone (the simulator says Xcode needs its setup finished); the real database, where 0048 has not been run; two connections at once for finding 10 (PGlite has one); the fixes after the review have tests but no second review.
+
+**Known:** a phone still showing a page from before this change can send its old plan for tonight back once.

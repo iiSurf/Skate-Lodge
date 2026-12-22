@@ -490,7 +490,7 @@ test("Practice and Jump Lab delete through the waiting list, and Practice asks t
   const practice = src("practice.js");
   assert.match(practice, /log\.plan\.items = \[\];\s*changed\(\);[\s\S]{0,120}forgetPlan\(\);/);
   assert.match(practice, /log\.plan\.items\.splice\(k, 1\);\s*planChanged\(\);[\s\S]{0,120}if \(!log\.plan\.items\.length\) forgetPlan\(\);/, "removing the last one clears it too");
-  assert.match(practice, /function planChanged\(full = true\) \{\s*changed\(full\);\s*syncSoon\(\{ onChanged: reloadFromStore \}\);/, "plan edits go up soon after");
+  assert.match(practice, /function planChanged\(full = true\) \{\s*stamp\("plan"\);\s*changed\(full\);\s*syncSoon\(\{ onChanged: reloadFromStore \}\);/, "plan edits go up soon after");
   assert.ok(!/\n\s*changed\(false\);/.test(practice), "every target edit goes through planChanged");
   /* A session is deleted on the Sessions page now (the owner, 2026-12-13), through the same waiting list. */
   assert.match(src("sessions.js"), /\.forgetSession\(s\.id\);/);

@@ -37,6 +37,10 @@ as $$
 declare
   made timestamptz;
 begin
+  -- Only a skater's own row: for anyone else's, the table's rules answer, so this never tells when they started fresh.
+  if new.user_id is distinct from auth.uid() then return new; end if;
+  -- A row on its way in when start_fresh() runs is either in before it, and deleted, or waits and is refused.
+  perform pg_advisory_xact_lock_shared(hashtextextended('start_fresh:' || new.user_id::text, 0));
   if tg_argv[0] = 'saved_at' then made := new.saved_at; else made := new.updated_at; end if;
   if exists (select 1 from public.fresh_starts f where f.user_id = new.user_id and made < f.at - interval '2 minutes') then
     raise exception 'This is from before you started fresh.' using errcode = '23514';
@@ -79,7 +83,8 @@ begin
   if exists (select 1 from public.fresh_starts f where f.user_id = uid and f.at > now() - interval '1 hour') then
     return jsonb_build_object('ok', false, 'why', 'You started fresh less than an hour ago. Try again a little later.');
   end if;
-  -- First, so a phone sending at this moment is refused from here on.
+  -- Waits for rows already on their way in (the trigger holds the same lock, shared), then holds back any others.
+  perform pg_advisory_xact_lock(hashtextextended('start_fresh:' || uid::text, 0));
   insert into public.fresh_starts (user_id, at) values (uid, now()) on conflict (user_id) do update set at = excluded.at returning at into done;
   delete from public.coach_clip_notes where student = uid;
   delete from public.coach_clips where student = uid;
@@ -114,3 +119,14 @@ end;
 $$;
 revoke execute on function public.start_fresh() from public, anon;
 grant execute on function public.start_fresh() to authenticated;
+
+-- The database's clock, so a phone can work out how far off its own is (js/account/sync.js, freshStart).
+create function public.server_now()
+returns timestamptz
+language sql
+volatile
+security invoker
+set search_path = ''
+as $$ select clock_timestamp(); $$;
+revoke execute on function public.server_now() from public, anon;
+grant execute on function public.server_now() to authenticated;

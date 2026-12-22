@@ -172,8 +172,13 @@ function turnTo(n) {
   const timer = setTimeout(done, 720);
   turning = done;
 }
-$("prev").addEventListener("click", () => turnTo(at - 1));
-$("next").addEventListener("click", () => turnTo(at + 1));
+/* A turn still under way finishes first, so two quick taps turn two pages. */
+function turnBy(by) {
+  turning?.();
+  turnTo(at + by);
+}
+$("prev").addEventListener("click", () => turnBy(-1));
+$("next").addEventListener("click", () => turnBy(1));
 
 function showBook(open) {
   $("desk").hidden = open;
@@ -269,7 +274,7 @@ for (const el of [$("stage"), $("closed")]) {
   for (const end of ["pointerleave", "pointerup", "pointercancel"]) {
     el.addEventListener(end, (e) => {
       const dx = press ? e.clientX - press.x : 0, dy = press ? e.clientY - press.y : 0;
-      if (end === "pointerup" && el === $("stage") && Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) turnTo(at + (dx < 0 ? 1 : -1));
+      if (end === "pointerup" && el === $("stage") && Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) turnBy(dx < 0 ? 1 : -1);
       press = null;
       el.classList.remove("held");
       lean(0, 0);

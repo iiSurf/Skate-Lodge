@@ -128,6 +128,7 @@ begin
   insert into public.practice_sessions (id, date, minutes, note, saved_at) values ('fs-2', current_date, 45, '', now());
   -- The stamp can be earned again, as new.
   if not (public.check_in('kent') ->> 'new_stamp')::boolean then raise exception 'TEST FAILED: the stamp did not come back as new'; end if;
+  if abs(extract(epoch from public.server_now() - now())) > 60 then raise exception 'TEST FAILED: server_now is off'; end if;
   -- Nobody writes the mark but start_fresh.
   begin
     update public.fresh_starts set at = 'epoch';
@@ -150,6 +151,11 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000d48b1');
 do $$ begin
   if (select count(*) from public.fresh_starts) <> 0 then raise exception 'TEST FAILED: another skater can see when I started fresh'; end if;
+  -- Nor work it out: a row in someone else's name gets the same answer whatever its time.
+  begin
+    insert into public.skates (user_id, updated_at) values ('00000000-0000-0000-0000-0000000d48a1', now() - interval '1 day');
+    raise exception 'TEST FAILED: a row went in under another name';
+  exception when insufficient_privilege then null; end;
 end $$;
 -- Deleting the account afterwards still takes everything.
 reset role;
