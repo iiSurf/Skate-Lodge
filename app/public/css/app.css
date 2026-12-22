@@ -40,6 +40,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; background: var(--floor); color: var(--navy); font: 400 1.0625rem/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+/* An iPhone zooms in on a box whose words are under 16px, and stays zoomed, with the bottom bar adrift: the page's size, unless a rule says more. */
+:where(input, select, textarea) { font: inherit; }
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; }
@@ -195,6 +197,9 @@ progress { width: 100%; height: 14px; accent-color: var(--navy); }
   .facts dd { margin-bottom: 10px; }
 }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* Two boxes share a small screen's width. No width of 100%: an iPhone's date box adds its edges to that and covers its neighbor. */
+.field-row > .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.field-row > .field input { min-width: 0; }
 .field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field > span, .field > legend { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); padding: 0; }
 .field select, .field input[type="text"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); width: 100%; }
@@ -264,7 +269,7 @@ code { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 .planrow-head { display: flex; justify-content: space-between; gap: 10px; align-items: start; flex-wrap: wrap; }
 .stack0 { display: grid; gap: 2px; }
 .target { gap: 6px; }
-.target select, .lognote, .field input[type="date"], .field input[type="number"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
+.target select, .lognote, .field input[type="date"], .field input[type="datetime-local"], .field input[type="number"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
 .num { width: 4.2em; font: inherit; min-height: 44px; padding: 8px; border: 1.5px solid var(--line); border-radius: 12px; text-align: center; }
 .lognote { width: 100%; }
 .adder > summary { list-style: none; cursor: pointer; justify-self: start; display: inline-flex; }

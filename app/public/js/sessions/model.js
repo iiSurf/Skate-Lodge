@@ -78,6 +78,41 @@ export function byWeek(sessions, today) {
 }
 export const countWords = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/* ---------- the days skated ---------- */
+
+/* The longest run of days in a row, up to today, and its last day. */
+export function bestRun(sessions, today) {
+  let best = { days: 0, end: "" }, run = 0, last = "";
+  for (const day of [...new Set(sessions.map((s) => s.date))].filter((d) => d <= today).sort()) {
+    run = last && addDays(last, 1) === day ? run + 1 : 1;
+    last = day;
+    if (run >= best.days) best = { days: run, end: day };
+  }
+  return best;
+}
+/* One month ("2026-12") as weeks from Monday: each cell null outside the month, or its day, its minutes and its newest
+   session (null on a day with none). */
+export function monthDays(sessions, month, today) {
+  const on = new Map();
+  for (const s of newestFirst(sessions)) {
+    if (s.date.slice(0, 7) !== month || s.date > today) continue;
+    if (!on.has(s.date)) on.set(s.date, { minutes: 0, id: s.id });
+    on.get(s.date).minutes += s.minutes;
+  }
+  const weeks = [];
+  for (let day = weekOf(`${month}-01`); day.slice(0, 7) <= month; ) {
+    const week = [];
+    for (let k = 0; k < 7; k++, day = addDays(day, 1)) week.push(day.slice(0, 7) === month ? { day, n: Number(day.slice(8)), today: day === today, minutes: on.get(day)?.minutes || 0, id: on.get(day)?.id ?? null } : null);
+    weeks.push(week);
+  }
+  return { weeks, skated: on.size };
+}
+export function addMonths(month, n) {
+  const at = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + n;
+  return `${String(Math.floor(at / 12)).padStart(4, "0")}-${pad((at % 12) + 1)}`;
+}
+export const monthName = (month) => asDate(`${month}-01`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
 /* This week, this month or this year: how many sessions, the minutes on the ice, and the rink skated most. */
 export const PERIODS = [["week", "Week"], ["month", "Month"], ["year", "Year"]];
 export function summary(sessions, period, today) {

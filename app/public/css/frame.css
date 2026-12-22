@@ -334,6 +334,8 @@
 .tabbar.is-small .tab-name { max-height: 0; opacity: 0; }
 .tabbar.is-small .tab-pill { width: 34px; height: 24px; }
 .tabbar.is-small .tab-pill .ic { width: 21px; height: 21px; }
+/* The keyboard is up (frame.js, hideForKeyboard). */
+.tabbar.is-away { visibility: hidden; }
 body.has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 /* Jump Lab's working strip sits just above the bar. */
 body.has-tabbar .status { bottom: calc(76px + env(safe-area-inset-bottom)); }

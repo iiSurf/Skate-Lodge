@@ -90,13 +90,16 @@ function showIce(saved = null) {
     return;
   }
   box.className = "sk-ice";
-  /* Warm up sits beside New ice session: it's the step right before it (the owner, 2026-12-13). */
+  /* Warm up sits before New ice session, the step right before it (the owner, 2026-12-13), and Past sessions after it
+     (the owner, 2026-12-22: "right next to starting a new ice session"). */
   const row = el("div", "sk-gorow");
   const warm = link("", "sk-warm", "/warmup");
   warm.append(icon("warm"), el("span", null, "Warm up"));
   const go = btn("", "sk-go", startSession);
   go.append(el("i", null, "+"), el("span", null, "New ice session"));
-  row.append(warm, go);
+  const past = link("", "sk-warm sk-past", "/sessions");
+  past.append(icon("sessions"), el("span", null, "Past sessions"));
+  row.append(warm, go, past);
   box.append(row);
   if (saved) {
     const done = el("p", "sk-saved");

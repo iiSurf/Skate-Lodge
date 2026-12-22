@@ -99,6 +99,20 @@ main.ss { gap: 12px; padding-top: 6px; }
 .ss-big2 { font-size: 0.94rem; }
 
 /* Your ice time */
+/* The days you skated: a month at a time, each day skated a filled circle that opens it */
+.ss-cal { display: grid; gap: 8px; padding: 10px; }
+.ss-cal-h { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
+.ss-cal-h h2 { font-size: 1.1rem; }
+.ss-cal-go { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--chip); color: var(--navy); font: inherit; font-size: 1.4rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.ss-cal-go:disabled { opacity: 0.35; cursor: default; }
+.ss-cal-t { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+.ss-cal-t th { font-size: 0.78rem; font-weight: 800; color: var(--mute); padding: 4px 0; }
+.ss-cal-t td { padding: 1px 0; }
+.ss-cal-d { display: grid; place-items: center; width: 100%; max-width: 44px; height: 44px; margin: 0 auto; border-radius: 50%; color: var(--navy-2); text-decoration: none; font-variant-numeric: tabular-nums; }
+.ss-cal-d.is-skated { background: var(--solid); color: var(--on-solid); font-weight: 800; }
+.ss-cal-d.is-today { box-shadow: inset 0 0 0 2px var(--navy); font-weight: 800; }
+.ss-cal-d.is-skated:focus-visible, .ss-cal-go:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
 .ss-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .ss-tile { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px 11px; box-shadow: var(--shadow); display: grid; }
 .ss-tile b { font-size: 1.38rem; line-height: 1.15; }

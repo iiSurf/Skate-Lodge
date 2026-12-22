@@ -5,7 +5,7 @@
    never as HTML; the four favourites are kept on this phone only. */
 
 import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, isYouPage, FAVS_KEY } from "./frame/pages.js";
-import { barStep } from "./frame/bar.js";
+import { barStep, keyboardUp, takesTyping } from "./frame/bar.js";
 import { icon } from "./frame/icons.js";
 import { decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
 
@@ -136,6 +136,19 @@ function tabbar(favs, onId) {
   nav.append(all);
   document.body.classList.add("has-tabbar");
   shrinkOnScroll(nav);
+  hideForKeyboard(nav);
+}
+
+/* Hidden while the phone's keyboard is up (frame/bar.js says when). It comes back as soon as the keyboard goes, or the
+   box is left, whichever the phone tells first. */
+function hideForKeyboard(nav) {
+  const view = window.visualViewport;
+  if (!view) return;
+  const look = () => nav.classList.toggle("is-away", keyboardUp({ typing: takesTyping(document.activeElement), seen: view.height * view.scale, full: document.documentElement.clientHeight }));
+  view.addEventListener("resize", look);
+  document.addEventListener("focusin", look);
+  document.addEventListener("focusout", () => setTimeout(look, 0)); // the next box has the focus by then, if there is one
+  window.addEventListener("pageshow", look);
 }
 
 /* The bar shrinks to its icons while you scroll down, and is full size again at the top or when you scroll back up
