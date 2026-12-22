@@ -61,7 +61,7 @@ async function watch(id) {
   box.replaceChildren(el("p", "note", "Opening…"));
   const r = await clipCall("detail", { id }, AS);
   if (mine !== turn) return;
-  if (!r?.ok) return box.replaceChildren(el("p", null, "This clip has been deleted, or isn't yours to watch."));
+  if (!r?.ok) return box.replaceChildren(el("p", null, r?.why ? say(r.why) : "This clip has been deleted, or isn't yours to watch."));
   const c = r.clip;
   const head = el("div", "cc-head");
   const words = el("div");

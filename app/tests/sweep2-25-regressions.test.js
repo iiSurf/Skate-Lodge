@@ -317,3 +317,24 @@ test("Practice: controls drawn again carry data-focus keys that are unique per s
   }
   assert.match(src("practice.html"), /<summary[^>]*data-focus="adder"/, "Remove of the last skill and Add of the last one send the focus to Add skills");
 });
+
+/* ---------- the separate review's findings (2026-12-22) ---------- */
+
+test("\"Not at a rink\" chosen in Log today for a timed session is still there after the page is left and opened again", async () => {
+  const base = { id: "t1", date: dayOf(new Date()), minutes: 60, note: "", skates: "", timed: true, entries: [], savedAt: new Date(Date.now() - 60e3).toISOString() };
+  const store = new Map([
+    [LIST, JSON.stringify(RINKS)],
+    [KEY, JSON.stringify({ schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [{ ...base, rink: RINKS[0] }] })],
+    [DRAFT, JSON.stringify({ ...base, rink: null, rinkHere: true, savedAt: new Date().toISOString() })],
+  ]);
+  assert.equal((await saveOnPractice(store)).rink, null);
+});
+test("an older stored draft with no rink of its own takes the saved session's", async () => {
+  const base = { id: "t1", date: dayOf(new Date()), minutes: 60, note: "", skates: "", timed: true, entries: [], savedAt: new Date(Date.now() - 60e3).toISOString() };
+  const store = new Map([
+    [LIST, JSON.stringify(RINKS)],
+    [KEY, JSON.stringify({ schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [{ ...base, rink: RINKS[0] }] })],
+    [DRAFT, JSON.stringify({ ...base, savedAt: new Date().toISOString() })],
+  ]);
+  assert.equal((await saveOnPractice(store)).rink?.id, "a");
+});

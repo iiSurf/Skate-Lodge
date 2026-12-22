@@ -132,9 +132,11 @@ const notSaved = (d) => (d && log.sessions.some((s) => s.id === d.id) && !timedD
 /* Tonight's draft log follows the plan: lines for skills still in it are kept, new ones are added, removed ones go. */
 function syncDraft() {
   draft = notSaved(draft);
-  const stored = draft || notSaved(cleanLog({ schema: 1, sessions: [read(DRAFT)] }).sessions[0]);
+  const onPhone = draft ? null : read(DRAFT);
+  const stored = draft || notSaved(cleanLog({ schema: 1, sessions: [onPhone] }).sessions[0]);
   const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: stored?.timed ? stored.date : nextDraftDate(draft, stored, today()) });
   if (stored) {
+    if (onPhone?.rinkHere === true) stored.rinkHere = true;
     fresh.minutes = stored.minutes;
     fresh.note = stored.note;
     fresh.skates = stored.skates;
@@ -146,8 +148,8 @@ function syncDraft() {
        on each change made here, so a change made here after that one still wins. */
     const twin = stored.timed && log.sessions.find((s) => s.id === stored.id && s.timed);
     const newer = twin && twin.savedAt >= (stored.savedAt || "");
-    /* Its rink is the session's own too, never the last one used (sweep 2, 2026-12-22). rinkHere: chosen on this page since
-       it opened, so "Not at a rink" counts as a choice. */
+    /* Its rink is the session's own too, never the last one used (sweep 2, 2026-12-22). rinkHere: chosen in
+       Log today, so "Not at a rink" counts as a choice. */
     if (stored.timed) Object.assign(fresh, newer ? { rink: twin.rink } : stored.rinkHere ? { rink: stored.rink, rinkHere: true } : { rink: stored.rink || twin?.rink || null });
     if (newer) Object.assign(fresh, { minutes: twin.minutes, note: twin.note, skates: twin.skates, savedAt: twin.savedAt });
     else if (stored.savedAt) fresh.savedAt = stored.savedAt;
@@ -317,10 +319,19 @@ $("plan-print").addEventListener("click", () => {
 
 /* ---------- after skating ---------- */
 
+/* The timed session's rink as the box last showed it: drawn again only when it changed elsewhere, so "Another rink…" with
+   its name half typed stays as it is. */
+let rinkShown = null;
+const rinkKey = () => JSON.stringify([draft.id, draft.rink]);
+
 function renderLog() {
   $("log-date").value = draft.date;
   $("log-minutes").value = String(draft.minutes);
-  if (draft.timed) showPlace($("log-rink"), $("log-rink-other"), draft.rink);
+  if (!draft.timed) rinkShown = null;
+  else if (rinkShown !== rinkKey()) {
+    showPlace($("log-rink"), $("log-rink-other"), draft.rink);
+    rinkShown = rinkKey();
+  }
   $("log-note").value = draft.note;
   const list = $("log-list");
   $("log-timed").hidden = !draft.timed;
@@ -495,6 +506,7 @@ $("log-rink").addEventListener("change", showReport);
 const rinkChosen = () => {
   if (!draft?.timed) return;
   Object.assign(draft, { rink: placeIn($("log-rink"), $("log-rink-other")), rinkHere: true });
+  rinkShown = rinkKey();
   touched();
   save();
 };

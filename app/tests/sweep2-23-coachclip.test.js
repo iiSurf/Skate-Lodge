@@ -327,3 +327,40 @@ test("BUG: 23-m Add to tonight's plan with a full plan (30 skills) says the jump
     server.done();
   }
 });
+
+/* ---------- the separate review's findings (2026-12-22) ---------- */
+
+test("a send whose answer was lost isn't sent again: the list is asked first, and the sheet then says it went", async () => {
+  const { server, send } = await skaterPage();
+  try {
+    const dialog = await sendSheet(send, savedJump(1, { syncId: "lost" }));
+    const real = globalThis.fetch;
+    let lose = true;
+    globalThis.fetch = async (url, init) => {
+      const r = await real(url, init);
+      if (lose && /"do":"start"/.test(String(init?.body))) throw ((lose = false), new TypeError("the connection dropped"));
+      return r;
+    };
+    await buttonNamed(dialog, SEND).click();
+    assert.match(dialog.allText, /No signal/);
+    await buttonNamed(dialog, SEND).click();
+    assert.match(dialog.allText, /Sent to rowan_edges\./);
+    globalThis.fetch = real;
+    assert.equal((await sentFor(server, "lost")).length, 1);
+  } finally {
+    server.done();
+  }
+});
+
+test("after a good send the jump isn't offered again, even when the list can't be asked for", async () => {
+  const { server, send } = await skaterPage();
+  try {
+    const record = savedJump(1, { syncId: "nolist" }), dialog = await sendSheet(send, record);
+    server.override.list = () => ({ ok: false, why: "server" });
+    await buttonNamed(dialog, SEND).click();
+    assert.equal(send.wasSent(record), true);
+    assert.match(send.historyBits(record, async () => null)[0].textContent, /^Sent to rowan_edges/);
+  } finally {
+    server.done();
+  }
+});

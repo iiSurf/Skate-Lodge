@@ -46,13 +46,14 @@ const av = (name) => {
 
 /* ---------- what this skater sent, by jump ---------- */
 
-let sent = { clips: [], notes: [] }, coaches = null;
+let sent = { clips: [], notes: [] }, coaches = null, listed = false; // listed: whether the last ask for the list was answered
 const byRef = () => new Map(sent.clips.filter((c) => c.jump_ref).map((c) => [c.jump_ref, c]));
 
 /* Fetches the list and the linked coaches. Resolves to true when this skater can send at all. */
 export async function loadSent() {
   const [list, co] = await Promise.all([clipCall("list"), coaches ? Promise.resolve({ ok: true, coaches }) : clipCall("coaches")]);
-  if (list?.ok) sent = { clips: list.clips || [], notes: list.notes || [] };
+  listed = Boolean(list?.ok);
+  if (listed) sent = { clips: list.clips || [], notes: list.notes || [] };
   if (co?.ok) coaches = co.coaches || [];
   return Boolean(coaches?.length);
 }
@@ -93,7 +94,7 @@ export function keptNotes(box, jumps = []) {
   const loose = sent.clips.filter((c) => !refs.has(c.jump_ref)).map((c) => {
     const card = el("article", "card stack cc-kept");
     card.append(el("p", "cc-lab", `${jumpName(c)} · still with ${c.coach}`));
-    card.append(el("p", "note", `This jump isn't in Your jumps any more. Your coach's copy is deleted ${shortDay(c.deletes_at)}, or sooner if you delete it.`));
+    card.append(el("p", "note", `Sent ${whenSent(c.sent_at)}, and not matched to a jump in Your jumps on this phone. Your coach's copy is deleted ${shortDay(c.deletes_at)}, or sooner if you delete it.`));
     card.append(button(c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
     return card;
   });
@@ -118,7 +119,7 @@ export async function openSendSheet(record, getFile) {
   document.body.append(dialog);
   /* While a send is on its way the sheet stays, with its choices as they are; once it went it can only close (sweep 2,
      2026-12-22: a second tap sent the same jump twice, and a tap outside hid what happened). */
-  let sending = false, went = false;
+  let sending = false, went = false, unsure = false;
   dialog.addEventListener("close", () => dialog.remove());
   dialog.addEventListener("cancel", (e) => sending && e.preventDefault());
   dialog.addEventListener("click", (e) => e.target === dialog && !sending && dialog.close());
@@ -183,19 +184,36 @@ export async function openSendSheet(record, getFile) {
     const go = button(`Send to ${coach}`, "btn", async () => {
       if (go.disabled) return;
       go.disabled = not.disabled = sending = true;
+      msg.textContent = "Sending…";
       const fail = (why) => {
         msg.textContent = say(why);
         go.disabled = not.disabled = sending = false;
       };
+      const ref = await refOf(record);
+      const arrived = () => {
+        msg.textContent = `Sent to ${coach}.`;
+        went = true;
+        not.disabled = sending = false;
+        not.textContent = "Close";
+        onChange?.();
+        setTimeout(() => dialog.open && dialog.close(), 900);
+      };
+      /* The last try got no answer, but may have arrived: the list says, before anything is sent again. */
+      if (unsure) {
+        await loadSent();
+        if (!listed) return fail("signal");
+        if (byRef().get(ref)?.coach === coach) return arrived();
+        unsure = false;
+      }
+      const noAnswer = (x) => (unsure ||= !x?.why || x.why === "signal" || x.why === "server");
       const m = record.measured || {};
       const found = record.points?.frames?.length ? Math.round((100 * record.points.frames.filter(Boolean).length) / record.points.frames.length) : null;
-      msg.textContent = "Sending…";
       const r = await clipCall("start", {
         coach, kind, bytes: stripped.bytes, seconds: stripped.seconds, fps: stripped.fps ?? m.fps,
-        facts: { jump: record.jump, level: record.level, outcome: record.outcome, turnsLow: m.turnsLow, turnsHigh: m.turnsHigh, clear: m.clear, rough: m.rough, bodyPct: found, jumpRef: await refOf(record) },
+        facts: { jump: record.jump, level: record.level, outcome: record.outcome, turnsLow: m.turnsLow, turnsHigh: m.turnsHigh, clear: m.clear, rough: m.rough, bodyPct: found, jumpRef: ref },
         points: record.points,
       });
-      if (!r?.ok) return fail(r?.why);
+      if (!r?.ok) return noAnswer(r), fail(r?.why);
       if (kind === "video") {
         const ok = await upload(r.upload, stripped.blob, (f) => (msg.textContent = `Sending… ${Math.round(f * 100)}%`));
         if (!ok) {
@@ -204,15 +222,14 @@ export async function openSendSheet(record, getFile) {
         }
         msg.textContent = "Checking it arrived safely…";
         const done = await clipCall("done", { id: r.id });
-        if (!done?.ok) return fail(done?.why);
+        if (!done?.ok) return noAnswer(done), fail(done?.why);
       }
-      msg.textContent = `Sent to ${coach}.`;
-      went = true;
-      not.disabled = sending = false;
-      not.textContent = "Close";
+      /* It went, whether or not the list can be asked for now. */
+      const now = Date.now();
+      sent.clips.unshift({ id: r.id, kind, coach, mine: true, jump: record.jump, level: record.level, jump_ref: ref, sent_at: new Date(now).toISOString(), deletes_at: new Date(now + 30 * 86400e3).toISOString(), note: null, replies: [], linked: true });
+      arrived();
       await loadSent();
       onChange?.();
-      setTimeout(() => dialog.open && dialog.close(), 900);
     });
     const not = button("Not now", "btn btn--plain", () => dialog.close());
     const acts = el("div", "cc-acts");
