@@ -14,7 +14,7 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
 import { bestOfEach, levelOf, sameJump } from "./jump/best.js";
-import { loadSent, historyBits, keptNotes, whenChanged, openSendSheet, canSend } from "./coachclip/send.js";
+import { loadSent, historyBits, keptNotes, whenChanged, openSendSheet, canSend, wasSent } from "./coachclip/send.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");
@@ -507,7 +507,7 @@ $("save-form").addEventListener("submit", async (e) => {
     state.savedId = id;
     /* Send to your coach: the jump just saved, with the clip still open on this page (coachclip/send.js). */
     lastSaved = { record: { ...record, id }, file: state.file };
-    $("send-coach").hidden = !canSend();
+    sendButton();
     keepStorage();
     const sent = syncSoon({ onChanged: renderHistory });
     const kept = $("save-clip").checked;
@@ -527,11 +527,16 @@ $("save-form").addEventListener("submit", async (e) => {
   }
 });
 
+/* Send to your coach, beside the jump just saved: until it was sent (its row in Your jumps says so from then on). */
+function sendButton() {
+  $("send-coach").hidden = !lastSaved || !canSend() || wasSent(lastSaved.record);
+}
+
 /* The jump just tracked may be saved (again): after a new tracking, or once its saved copy is deleted. */
 function unsaved() {
   state.savedId = null;
   lastSaved = null;
-  $("send-coach").hidden = true;
+  sendButton();
   $("save-go").disabled = false;
 }
 
@@ -682,9 +687,12 @@ async function renderHistory() {
     jumps = await listJumps();
   } catch {
     box.replaceChildren(el("p", "note", "This browser isn't letting Jump Lab keep a history (a private window does this)."));
+    keptNotes($("cc-kept"));
     return;
   }
   historyCache = jumps;
+  sendButton();
+  keptNotes($("cc-kept"), jumps);
   if (state.data && fillGhosts() && !$("step-replay").hidden) paintReplay(state.at);
   show("history-clear", jumps.length > 0);
   if (!jumps.length) return box.replaceChildren(el("p", "note", "Nothing saved yet."));
@@ -752,12 +760,8 @@ window.addEventListener("resize", () => {
 renderHistory();
 fillPlaces($("save-rink"), $("save-rink-other"));
 /* What was sent to a coach, and their notes: the rows say so once the list is in. */
-whenChanged(() => (renderHistory(), keptNotes($("cc-kept"))));
-loadSent().then((can) => {
-  if (lastSaved) $("send-coach").hidden = !can;
-  renderHistory();
-  keptNotes($("cc-kept"));
-}).catch(() => {});
+whenChanged(renderHistory);
+loadSent().then(renderHistory).catch(() => {});
 $("send-coach").addEventListener("click", () => lastSaved && openSendSheet(lastSaved.record, async () => lastSaved.file));
 /* Signed in: bring down jumps saved on other devices. */
 autoSync({ onChanged: renderHistory });

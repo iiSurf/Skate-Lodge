@@ -46,6 +46,8 @@ export async function clipCall(what, body = {}, { as = "glidepenguin" } = {}) {
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
       body: JSON.stringify({ ...body, do: what }),
       cache: "no-store",
+      /* A send sheet waits for its answer, so an answer that never comes counts as no signal. */
+      signal: AbortSignal.timeout(60000),
     });
     const j = await r.json().catch(() => null);
     return j && typeof j === "object" ? j : { ok: false, why: "server" };
@@ -68,9 +70,14 @@ export function upload(url, blob, onProgress) {
     x.open("PUT", url);
     x.setRequestHeader("content-type", blob.type || "video/mp4");
     x.setRequestHeader("x-upsert", "false");
-    x.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+    x.upload.onprogress = (e) => (alive(), e.lengthComputable && onProgress?.(e.loaded / e.total));
     x.onload = () => resolve(x.status >= 200 && x.status < 300);
+    /* Given up on after 30 seconds without any progress. */
+    let idle = 0;
+    const alive = () => (clearTimeout(idle), (idle = setTimeout(() => x.abort(), 30000)));
     x.onerror = x.onabort = () => resolve(false);
+    x.onloadend = () => clearTimeout(idle);
+    alive();
     x.send(blob);
   });
 }

@@ -240,11 +240,11 @@ async function drawSkills(body) {
   const list = el("section", "card fd-skills");
   const row = (id) => {
     const s = skills.get(id);
-    const plan = readPlan();
-    const it = plan.items.find((x) => x.skillId === id);
+    const it = readPlan().items.find((x) => x.skillId === id);
     const r = el("div", "fd-sk");
     const tick = btn("", "fd-tick", () => {
-      if (!it && plan.items.length >= 30) return say(body, "Tonight's plan holds 30 skills.");
+      /* The plan as it is now: other rows may have filled it since this one was drawn. */
+      if (!it && readPlan().items.length >= 30) return say(body, "Tonight's plan holds 30 skills.");
       if (savePlan(togglePlan(readPlan(), id), body)) r.replaceWith(row(id));
       list.querySelector(`[data-skill="${CSS.escape(id)}"]`)?.focus();
     });

@@ -38,7 +38,11 @@ function madeUpClip({ fps = 60, seconds = 4, brand = "qt  ", location = true, da
   stts.writeUInt32BE(frames, 8);
   stts.writeUInt32BE(delta, 12);
   const stsd = (kind) => box("stsd", Buffer.from([0, 0, 0, 0, 0, 0, 0, 1]), box(kind, Buffer.alloc(78)));
-  const trakParts = [box("tkhd", tkhd), box("mdia", box("mdhd", mdhd), box("hdlr", hdlr), box("minf", box("stbl", stsd("hvc1"), box("stts", stts))))];
+  /* The whole picture is one chunk of one sample, just inside mdat. */
+  const picture = Buffer.from("PICTURE-BYTES-".repeat(40));
+  const u32 = (...v) => { const b = Buffer.alloc(4 * v.length); v.forEach((x, k) => b.writeUInt32BE(x, 4 * k)); return b; };
+  const tables = [box("stsc", u32(0, 1, 1, 1, 1)), box("stsz", u32(0, picture.length, 1)), box("stco", u32(0, 1, 16 + (extraTop?.length || 0) + 8))];
+  const trakParts = [box("tkhd", tkhd), box("mdia", box("mdhd", mdhd), box("hdlr", hdlr), box("minf", box("stbl", stsd("hvc1"), box("stts", stts), ...tables)))];
   /* A camera's GPS track (GoPro's "gpmd"): its samples, the places, would sit in mdat. */
   const metaHdlr = Buffer.alloc(24);
   metaHdlr.write("meta", 8, "latin1");
@@ -50,7 +54,7 @@ function madeUpClip({ fps = 60, seconds = 4, brand = "qt  ", location = true, da
     moovParts.push(box("meta", box("hdlr", Buffer.alloc(24)), box("keys", Buffer.from("....mdtacom.apple.quicktime.location.ISO6709")), box("ilst", Buffer.from("+47.6205-122.3493+010.000/"))));
   }
   const ftyp = box("ftyp", Buffer.from(brand, "latin1"), Buffer.alloc(4));
-  const mdat = box("mdat", Buffer.from("PICTURE-BYTES-".repeat(40)));
+  const mdat = box("mdat", picture);
   return Buffer.concat([ftyp, ...(extraTop ? [extraTop] : []), mdat, box("moov", ...moovParts)]);
 }
 const blobOf = (b) => new Blob([b]);

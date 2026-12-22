@@ -230,3 +230,18 @@ export function toCSV(log, skill) {
   }
   return "﻿" + rows.join("\r\n") + "\r\n";
 }
+
+/* The practice log kept on this phone, cleaned. One that can't be read is set aside under ".damaged" first, as Practice
+   does, so a page about to write a fresh one never loses it (sweep 2, 2026-12-22). */
+export function openLog(key, storage = globalThis.localStorage) {
+  let text = null, raw = null;
+  try {
+    text = storage.getItem(key);
+    raw = JSON.parse(text || "null");
+  } catch {
+    try {
+      if (text) storage.setItem(key + ".damaged", text);
+    } catch {}
+  }
+  return cleanLog(raw);
+}

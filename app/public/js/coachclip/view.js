@@ -87,7 +87,16 @@ export async function makeStage(clip, { getUrl = null, label = null } = {}) {
       await Promise.race([video.play().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
       video.pause();
     };
-    await open();
+    try {
+      await open();
+    } catch (e) {
+      /* Nothing plays, so nothing stays in the page. */
+      video.onloadedmetadata = video.onerror = null;
+      video.removeAttribute("src");
+      video.load();
+      video.remove();
+      throw e;
+    }
     state.total = Math.max(1, Math.floor(video.duration * fps));
     /* A watch link lasts 2 minutes: when it runs out mid-replay, ask for a fresh one once and carry on at the same frame. */
     video.addEventListener("error", async () => {

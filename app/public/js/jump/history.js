@@ -65,6 +65,17 @@ export function putJump(record) {
   }));
 }
 
+/* A jump's sync id, given now if it has none yet (one saved before sync ids, or never synced). Read and written in one
+   step, so a sync giving it one at the same moment can't end with two. Resolves to the id, or null if the jump is gone. */
+export function syncIdOf(id) {
+  return run(["jumps"], "readwrite", async (tx) => {
+    const store = tx.objectStore("jumps"), kept = await ask(store.get(id));
+    if (!kept) return null;
+    if (!kept.syncId) store.put(Object.assign(kept, { syncId: crypto.randomUUID() }));
+    return kept.syncId;
+  });
+}
+
 export const getClip = (id) => run(["clips"], "readonly", (tx) => ask(tx.objectStore("clips").get(id)));
 
 /* Deletes a jump and its clip, and resolves to the jump as it was kept (or null). Read in the same step as the delete,

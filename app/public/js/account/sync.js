@@ -412,11 +412,12 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
 
   /* Jump Lab's results: each sent once (marked "sent" on the phone), never the clip. */
   onStep?.("Saving your Jump Lab results…");
-  const { listJumps, saveJump, putJump } = jumpsStore || (await import("../jump/history.js"));
+  const { listJumps, saveJump, putJump, syncIdOf } = jumpsStore || (await import("../jump/history.js"));
   const jumps = await listJumps();
   for (const j of jumps) {
     /* A lasting id, the same on every device (the phone's own numbering starts at 1 on each phone). */
-    if (!j.syncId) j.syncId = crypto.randomUUID();
+    /* Kept at once: a send to a coach meanwhile then uses the same one (the separate review, 2026-12-22). */
+    if (!j.syncId) j.syncId = (await syncIdOf?.(j.id)) || crypto.randomUUID();
     if (j.sentTo === user.id && !firstTime) continue;
     /* As with sessions: one the account won't take stays on this phone, and is tried again next time, without stopping
        the rest (bug hunt, 2026-12-04). */

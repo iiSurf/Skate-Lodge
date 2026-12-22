@@ -5944,3 +5944,29 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **0048 is in both projects (2026-12-22, the owner: "Done, both are in"):** checked from outside with each project's public key: `fresh_starts`, `start_fresh` and `server_now` exist and refuse a signed-out visitor (401, 42501), while a made-up name answers "not found". The owner ran `ready.sql` in each.
 
 **Live (2026-12-22):** the owner: "Yes, merge it". `rink-moments` merged into main (a596d07) and on https://skate-lodge.vercel.app. Six of the changed files compared with main, byte for byte: the same. Passport, You, Practice, Jump Lab and Home opened signed out at phone size with no errors; the passport has no tilt button, and the Delete my data sheet opens (nothing was deleted). **Not verified:** signed in on the live site, a real check-in at a rink, and Safari for the stamp moment, the page turn and the delete sheet.
+
+## 2026-12-22: the second bug sweep (branch `sweep-two`, not live)
+
+**Asked (the owner):** another agent looked for bugs before today's changes, in `second-eyes/skate-lodge-sweep2-tests`: check which are real, and fix them. The folder holds tests only, written against 3bdc2c3 (before `rink-moments`).
+
+**Found:** all 34 "BUG:" findings still happened on today's code, run on a throwaway copy, and reading the code agreed with each. None had been fixed by `rink-moments`.
+
+**What could a stranger do with this?** Nothing new is opened: no new table, call, or permission. Two of the fixes close things: a clip's hidden notes (a place or a time in a box the clean-up didn't know) are blanked and refused, and a hostile file costs the server a few reads, not 128.
+
+**Fixed, by part:**
+- **Sending a jump to your coach:** a second tap or a tap outside while sending (sent twice, or closed without a word); a jump already sent offered again; the headers cleaned by a list of what is kept instead of a list of what goes; deleting a jump left its clip with the coach with no button to delete it (now listed under Your jumps); a coach who can't take clips made the clip look deleted; a hidden video left in the page; the wrong clip under the coach's second tap; a note sent twice; four cues; the coach never saw "Got it"; a full plan blamed on the skill lists; the focus lost on each tap.
+- **The database (0049):** a paused coach's clip notes hidden, as their cue cards are since 0046; a note on a clip still there is never pushed out by newer ones; a clip that rounds to 0 seconds gets a plain no.
+- **The first-day setup:** a damaged practice log is set aside, not replaced; a browser that keeps nothing isn't sent round and round; a signed-in skater's choices are sent from that page; the 31st skill says why.
+- **Practice and Home:** a timed session keeps its own rink; "Your next ice" goes by Pacific time, as the Ice page does.
+- **Smaller:** the waiting shop's link no longer covers the bottom of its two buttons; the kiss and cry says "1 minute" and "3 stars" aloud; full screen keeps the focus on the button in use, Escape closes only the sheet, and its hint is read out; the privacy and You pages say a clip sent to a coach is kept 30 days.
+
+**Separate review (a fresh agent, read only):** no way to read or delete another person's data, no hang or crash in the clip gate, and 0049 differs from 0044 only where meant. It found one older gap and six smaller points, all fixed, with tests where they could be reproduced:
+- **Older, the most serious:** a camera's GPS or face-box track was blanked in the headers, but what it recorded stayed among the pictures, where someone with the file could dig it out. The phone now blanks everything there that doesn't belong to the picture or sound (`keptRanges` in `jump/strip.js`). The server can't check this part, since it never reads the pictures.
+- Notes hidden inside the boxes that are kept: more of them blanked (handler names, old file paths, spare bytes, codec boxes). The number tables a player needs are kept as they are, so a file made by hand could still carry a note there; a camera has no place to write one.
+- "Not at a rink" and a half-typed "Another rink…" were lost on a timed session; a send whose answer was lost could be sent twice; a sync could give an old jump a second id; two wrong wordings.
+
+**Checked:** 1072 app tests, 0 failing (9 need the testing project, 1 to do: the four favourites). The sweep's database tests, `coach_clips.sql`, `start_fresh.sql` and `ready.sql` row 51 pass on PGlite. The clean-up run on 20 clips on this Mac (nothing sent): the 6 within the limits all go, with the video and sound streams identical before and after, and still play. The 3 iPhone ones among them had 2 to 13 KB of other tracks' data blanked. In Chromium at phone size: full screen's focus, hint and Escape, a timed session's rink, the setup, and six more pages. One console error there, on main too: the browser skips a page fade when a new visitor is sent from Home to the setup; nothing breaks.
+
+**Not verified:** the review's fixes were not reviewed a second time; iPhone Safari; a real clip sent to a real coach; 0049 on real Postgres (GitHub runs it after a push) or in either project.
+
+**0049 is in both projects (2026-12-22):** the owner ran it and the check (`ready.sql`) in the testing project, then the real one, and said both are in. GitHub's checks pass on `sweep-two`, 0049 on real Postgres included. From outside: the 9 access tests pass against the testing project, and in both projects a signed-out call for the clip list is refused. That shows access is still closed, not what the new rules do; row 51 and GitHub's tests cover those. Next: the owner's OK to merge.

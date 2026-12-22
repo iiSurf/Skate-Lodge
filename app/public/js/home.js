@@ -6,7 +6,7 @@
 
 import { todayISO, addDays } from "./util.js";
 import { fmtTime, kindName } from "./ice.js";
-import { joinBlocks } from "./schedule.js";
+import { joinBlocks, todayIn, minutesIn } from "./schedule.js";
 import { fromShared } from "./shared.js";
 import { cleanLog } from "./practice/log.js";
 import { getClient } from "./account/client.js";
@@ -35,6 +35,10 @@ function readJSON(key, fallback) {
     return fallback;
   }
 }
+
+/* The rinks' own time, as on the Ice page: a phone in New York at 1 am still has tonight's 10 pm Pacific session ahead
+   (sweep 2, 2026-12-22). Your sessions and counts go by the phone's own day, as Practice does. */
+const ZONE = "America/Los_Angeles";
 
 function monday(today, offsetWeeks) {
   const back = (new Date(today + "T12:00:00").getDay() + 6) % 7;
@@ -151,21 +155,21 @@ function showTarget(today) {
 
 async function start() {
   const now = new Date();
-  const today = todayISO(now);
+  const day = todayISO(now), iceDay = todayIn(ZONE, now);
   $("hm-hello").textContent = greeting(now.getHours());
-  const skatedToday = cleanLog(readJSON("skatelodge.practice.v1", null)).sessions.some((s) => s.date === today);
-  $("hm-note-words").textContent = noteOfDay(today, notesForToday(WORDS.any.lines, skatedToday));
+  const skatedToday = cleanLog(readJSON("skatelodge.practice.v1", null)).sessions.some((s) => s.date === day);
+  $("hm-note-words").textContent = noteOfDay(day, notesForToday(WORDS.any.lines, skatedToday));
   showSkates();
   showFirstDay();
-  showTarget(today);
-  showCounts(today);
+  showTarget(day);
+  showCounts(day);
   myName().then((me) => {
     if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);
   }).catch(() => {});
   try {
-    const { rinks, sessions, isPick, chosen } = await loadIce(today);
+    const { rinks, sessions, isPick, chosen } = await loadIce(iceDay);
     iceIs({ rinks, sessions, isPick });
-    showNext(nextPicked(sessions, isPick, today, now.getHours() * 60 + now.getMinutes(), chosen), rinks, today);
+    showNext(nextPicked(sessions, isPick, iceDay, minutesIn(ZONE, now), chosen), rinks, iceDay);
   } catch {
     const box = $("hm-next");
     box.replaceChildren(nextEyebrow(), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this phone."));
