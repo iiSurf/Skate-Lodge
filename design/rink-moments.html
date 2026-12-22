@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate Lodge drawing: a new rink's stamp, and the passport in motion</title>
+<!-- A drawing, not the app. Every name, date and number is made up. Serve the repository's root and open this page: it plays
+     by itself. ?t=5.2 shows one moment. seek(t) draws any moment, so it can be filmed frame by frame. -->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../app/public/fonts/atkinson-next-latin.woff2") format("woff2"); }
+:root { --paper:#fffaf0; --line:#eadfc8; --leather:#17305a; }
+* { box-sizing: border-box; } body { margin: 0; background: #0a1730; font: 400 17px/1.45 "Atkinson Hyperlegible Next", system-ui, sans-serif; color: #fff; }
+h1,h2,p { margin: 0; }
+#s { position: relative; width: 390px; height: 844px; margin: 0 auto; overflow: hidden; background: linear-gradient(#081430, #12305c 58%, #2a5f93 100%); }
+#sky, #fx { position: absolute; inset: 0; } #fx { z-index: 30; pointer-events: none; }
+#rays { position: absolute; left: 195px; top: 318px; width: 1100px; height: 1100px; margin: -550px; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(rgba(255,226,150,.30) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%); mask: radial-gradient(circle, #000 12%, transparent 62%); }
+#world { position: absolute; inset: 0; perspective: 1300px; perspective-origin: 50% 40%; }
+#pp { position: absolute; left: 35px; top: 110px; width: 320px; height: 430px; transform-style: preserve-3d; }
+.leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.back { transform: rotateY(180deg); border-radius: 16px 6px 6px 16px; }
+.paper { background: repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,.06) 11px 12px), var(--paper); border: 2px solid var(--line); color: #13284a; padding: 14px; }
+.cover { background: radial-gradient(120% 80% at 30% 20%, rgba(255,255,255,.13), transparent 60%), repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px), var(--leather);
+  box-shadow: inset 10px 0 0 rgba(0,0,0,.18), inset 12px 0 0 rgba(255,255,255,.05); display: grid; justify-items: center; align-content: space-between; padding: 40px 18px 28px 28px; text-align: center; }
+.lining { background: linear-gradient(90deg, #22457c, #17305a); }
+.foil { font-weight: 800; letter-spacing: .2em; font-size: 15px; background: linear-gradient(100deg,#c9962b,#f4c04e 30%,#fff8dc 48%,#f4c04e 62%,#c9962b); background-size: 280% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.foil.big { font-size: 38px; line-height: 1.05; letter-spacing: .1em; }
+.glint { position: absolute; inset: -20%; background: linear-gradient(112deg, transparent 42%, rgba(255,247,214,.5) 50%, transparent 58%); }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,35,71,.55), rgba(14,35,71,.05)); opacity: 0; }
+.ph { display: flex; justify-content: space-between; border-bottom: 2px solid var(--line); padding-bottom: 8px; font-weight: 800; letter-spacing: .14em; font-size: 12.5px; }
+.ph span:last-child { letter-spacing: 0; color: #5c7090; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 8px; }
+.sl { display: grid; justify-items: center; font-size: 13.5px; font-weight: 700; color: #5c7090; } .sl b { color: #13284a; }
+.st { width: 134px; height: 134px; mix-blend-mode: multiply; } .st svg, #big svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hole { width: 118px; height: 118px; margin: 8px; border: 2.5px dashed #d6c9ad; border-radius: 50%; display: grid; place-items: center; text-align: center; color: #8a7a5a; font-size: 14px; line-height: 1.2; }
+#big { position: absolute; left: 95px; top: 218px; width: 200px; z-index: 5; } #bigglow { position: absolute; left: 65px; top: 188px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #fffaf0 60%, rgba(255,250,240,0) 71%); z-index: 4; }
+#tool { position: absolute; left: 105px; top: 40px; width: 180px; z-index: 8; }
+#words { position: absolute; left: 0; right: 0; top: 548px; text-align: center; z-index: 20; }
+.eyebrow { display: inline-block; background: #f4c04e; color: #3a2600; font-weight: 800; letter-spacing: .14em; font-size: 14px; border-radius: 99px; padding: 5px 16px; }
+#words h1 { font-size: 35px; font-weight: 800; line-height: 1.08; margin: 10px 20px 4px; } #words p { color: #d5e4f6; }
+.row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+.chip { background: rgba(255,255,255,.12); border-radius: 14px; padding: 8px 16px; font-size: 14px; color: #d5e4f6; } .chip b { display: block; font-size: 25px; line-height: 1.1; color: #fff; }
+.btn { position: absolute; left: 24px; right: 24px; top: 762px; z-index: 20; background: #f4c04e; color: #3a2600; font-weight: 800; border-radius: 99px; padding: 14px; text-align: center; font-size: 18px; }
+#card { position: absolute; left: 16px; right: 16px; top: 270px; background: #fff; color: #13284a; border-radius: 18px; padding: 18px; z-index: 40; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+#card h2 { font-size: 21px; } #card p { font-weight: 700; margin: 6px 0 14px; } #card div { background: #2f7fe0; color: #fff; font-weight: 700; border-radius: 99px; padding: 12px; text-align: center; }
+#finger { position: absolute; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255,255,255,.45); border: 2px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); z-index: 60; }
+#flash { position: absolute; inset: 0; background: #fff; z-index: 25; }
+#cap { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 14.5px; color: #cfe0f4; z-index: 50; }
+</style></head>
+<body><svg width="0" height="0" style="position:absolute"><defs><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -22 18.4" result="holes"/><feComposite in="SourceGraphic" in2="holes" operator="in"/></filter></defs></svg>
+<div id="s">
+  <canvas id="sky" width="390" height="844"></canvas><div id="rays"></div>
+  <div id="world"><div id="pp">
+    <div class="leaf" id="p3"><div class="face paper"><div class="ph"><span>RINK PASSPORT</span><span>2 of 3</span></div><div class="grid" id="g2"></div></div></div>
+    <div class="leaf" id="p2"><div class="face paper"><div class="ph"><span>RINK PASSPORT</span><span>1 of 3</span></div><div class="grid" id="g1"></div><div class="glint" id="pg"></div><div class="shade" id="s2"></div></div><div class="face back paper"></div></div>
+    <div class="leaf" id="p1"><div class="face paper"></div><div class="face back paper"></div></div>
+    <div class="leaf" id="cv"><div class="face cover"><div class="foil f">SKATE LODGE</div><svg width="124" viewBox="0 0 100 100"><g stroke="#f4c04e" fill="none" stroke-linecap="round" stroke-width="3"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="37" stroke-width="1.5" stroke-dasharray="2 4"/><path d="M50 22v40M33 32l34 20M67 32l-34 20M44 25l6 5 6-5M44 59l6-5 6 5M28 72c8 4 36 4 46-2"/></g></svg><div class="foil big f">RINK<br>PASSPORT</div><div class="glint" id="cg"></div></div><div class="face back lining"></div></div>
+  </div></div>
+  <div id="bigglow"></div><div id="big"></div>
+  <svg id="tool" viewBox="0 0 180 250"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#5e3a1e"/><stop offset=".4" stop-color="#b57a45"/><stop offset="1" stop-color="#5e3a1e"/></linearGradient><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#a87a1c"/><stop offset=".45" stop-color="#fff0b8"/><stop offset="1" stop-color="#a87a1c"/></linearGradient></defs><ellipse cx="90" cy="42" rx="39" ry="38" fill="url(#w)"/><path d="M72 74h36l8 88H64z" fill="url(#w)"/><rect x="58" y="156" width="64" height="16" rx="6" fill="url(#gd)"/><path d="M14 212c0-26 22-42 50-42h52c28 0 50 16 50 42z" fill="#17305a"/><rect x="6" y="208" width="168" height="16" rx="7" fill="url(#gd)"/><rect x="12" y="224" width="156" height="14" rx="5" fill="#0b524d"/></svg>
+  <div id="flash"></div><canvas id="fx" width="390" height="844"></canvas>
+  <div id="words"><span class="eyebrow">NEW RINK</span><h1>Kent Valley Ice</h1><p>First visit, 22 December 2026</p><div class="row"><div class="chip" id="c1"><b id="n1">2</b>rinks</div><div class="chip" id="c2"><b id="n2">+0</b>XP</div></div></div>
+  <div class="btn" id="bt">Put it in my passport</div>
+  <div id="card"><h2>At the rink?</h2><p>You're at Kent Valley Ice.</p><div id="cb">Check in here</div></div>
+  <div id="finger"></div><div id="cap"></div>
+</div>
+<script type="module">
+import { styleFor, stampSvg } from "../app/public/js/passport/stamps.js";
+const $ = (i) => document.getElementById(i), c01 = (v) => Math.max(0, Math.min(1, v));
+const k = (t, a, b) => c01((t - a) / (b - a)), io = (x) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2), out = (x) => 1 - (1 - x) ** 3, inn = (x) => x ** 3;
+const back = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2), mix = (a, b, x) => a + (b - a) * x;
+const rnd = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const stamp = (id, d) => String(stampSvg(styleFor(id), d, "x" + id));
+const cell = (id, d, n) => `<div class="sl"><div class="st">${stamp(id, d)}</div><span><b>${n}</b> ${n === 1 ? "visit" : "visits"}</span></div>`;
+$("g1").innerHTML = cell("snoking-renton", "4 OCT 2026", 9) + cell("bremerton", "1 NOV 2026", 2) + cell("kent", "22 DEC 2026", 1) + cell("kraken", "2 JAN 2027", 4);
+$("g2").innerHTML = cell("everett", "9 JAN 2027", 1) + cell("sprinker", "16 JAN 2027", 3) + `<div class="sl"><div class="hole">Your next rink</div></div>`;
+$("big").innerHTML = String(stampSvg(styleFor("kent"), "22 DEC 2026", "bigkent"));
+const st1 = [...$("g1").querySelectorAll(".sl")], tilts = [-5, 4, 3, -4];
+const T = (el, v) => (el.style.transform = v), O = (el, v) => { el.style.opacity = v; el.style.visibility = v <= .003 ? "hidden" : ""; };
+const sky = $("sky").getContext("2d"), fx = $("fx").getContext("2d");
+function drawSky(t) {
+  sky.clearRect(0, 0, 390, 844); sky.globalCompositeOperation = "lighter";
+  [["127,227,196", 130, 0], ["143,176,255", 210, 2], ["201,184,255", 90, 4]].forEach(([c, y, p]) => { for (let x = -10; x < 400; x += 7) { const yy = y + Math.sin(x / 70 + t * .5 + p) * 34, h = 120 + 40 * Math.sin(x / 41 + p + t * .7), g = sky.createLinearGradient(0, yy - h, 0, yy + 30); g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(.8, `rgba(${c},.13)`); g.addColorStop(1, `rgba(${c},0)`); sky.fillStyle = g; sky.fillRect(x, yy - h, 9, h + 30); } });
+  for (let i = 0; i < 46; i++) { const y = (rnd(i) * 900 + t * (14 + rnd(i + 90) * 26)) % 880 - 20; sky.fillStyle = `rgba(255,255,255,${.25 + rnd(i + 5) * .5})`; sky.beginPath(); sky.arc(rnd(i + 50) * 390 + Math.sin(t + i) * 8, y, 1 + rnd(i + 7) * 1.6, 0, 7); sky.fill(); }
+  sky.globalCompositeOperation = "source-over";
+}
+const HIT = 3.15, END = 9.2;
+function burst(t) {
+  fx.clearRect(0, 0, 390, 844); const d = t - HIT; if (d < 0 || t > END) return; const X = 195, Y = 318;
+  /* frost cracks run out from under the stamp */
+  const cr = out(c01(d / .28)), fade = 1 - k(d, 1.2, 2.2);
+  if (fade > 0) { fx.strokeStyle = `rgba(225,243,255,${.9 * fade})`; for (let i = 0; i < 11; i++) { let a = i / 11 * 6.283 + rnd(i) * .4, x = X + Math.cos(a) * 92, y = Y + Math.sin(a) * 92; fx.lineWidth = 2.4; fx.beginPath(); fx.moveTo(x, y); for (let j = 0; j < 5 * cr; j++) { a += (rnd(i * 9 + j) - .5) * .9; const l = 18 + rnd(i * 5 + j) * 26; x += Math.cos(a) * l; y += Math.sin(a) * l; fx.lineTo(x, y); } fx.stroke(); } }
+  for (const [delay, w] of [[0, 9], [.13, 4]]) { const q = c01((d - delay) / .75); if (q > 0 && q < 1) { fx.strokeStyle = `rgba(255,236,180,${1 - q})`; fx.lineWidth = w * (1 - q) + 1; fx.beginPath(); fx.arc(X, Y, 95 + out(q) * 260, 0, 7); fx.stroke(); } }
+  for (let i = 0; i < 26; i++) { const q = c01(d / .8), a = rnd(i + 3) * 6.283, r = 90 + out(q) * (40 + rnd(i) * 120); if (q >= 1) break; fx.fillStyle = `rgba(18,150,138,${1 - q})`; fx.beginPath(); fx.arc(X + Math.cos(a) * r, Y + Math.sin(a) * r + q * q * 60, (2 + rnd(i + 8) * 6) * (1 - q * .5), 0, 7); fx.fill(); }
+  const e = d - .5; if (e < 0) return; const C = ["#f4c04e", "#ffd98a", "#7fd0ff", "#fff", "#d9382c", "#7fe3c4"], g = c01((5.6 - e) / .6);
+  for (let i = 0; i < 130; i++) { const side = i % 2 ? 1 : -1, vx = side * -(60 + rnd(i) * 270), vy = -(420 + rnd(i + 40) * 520), dr = (1 - Math.exp(-1.5 * e)) / 1.5, x = X + side * 200 + vx * dr * 1.25, y = 640 + vy * dr + 120 * e * e * .55 + 18 * Math.sin(e * 3 + i); if (y > 860) continue; fx.save(); fx.globalAlpha = g; fx.translate(x, y); fx.rotate(i + e * (rnd(i + 9) - .5) * 9); fx.fillStyle = C[i % 6]; const z = 5 + rnd(i + 6) * 7; if (i % 5 === 0) { fx.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? z * .5 : z; fx.lineTo(Math.cos(j * .628) * r, Math.sin(j * .628) * r); } fx.fill(); } else fx.fillRect(-z / 2, -z / 4, z, z / 2 * Math.abs(Math.cos(e * 5 + i)) + 1); fx.restore(); }
+}
+function finger(list, t) { const f = $("finger"); for (const [a, b, x1, y1, x2, y2] of list) if (t >= a && t <= b) { const q = io(k(t, a + .12, b - .12)); O(f, Math.min(1, (t - a) / .1, (b - t) / .1)); f.style.left = mix(x1, x2, q) + "px"; f.style.top = mix(y1, y2, q) + "px"; return; } O(f, 0); }
+window.LENGTH = 18.4;
+window.seek = (t) => {
+  drawSky(t); burst(t);
+  const A = t < END;
+  for (const id of ["card", "big", "bigglow", "tool", "words", "bt", "flash", "rays"]) if (!A) O($(id), 0);
+  finger([[.25, .75, 195, 400, 195, 400], [8.0, 8.5, 195, 787, 195, 787], [10.7, 11.15, 195, 340, 195, 340], [14.1, 14.9, 320, 420, 70, 410], [15.5, 17.7, 0, 0, 0, 0]], t);
+  if (t > 15.5 && t < 17.7) { const a = (t - 15.5) * 2.9; $("finger").style.left = 195 + Math.sin(a) * 125 + "px"; $("finger").style.top = 340 + Math.sin(a * 2) * 40 + "px"; }
+  let cov = 0, l1 = 0, l2 = 0, x = 0, y = 0, s = 1, rz = 0, ry = 0, rx = 0, op = 1;
+  const cap = $("cap");
+  if (A) {
+    O($("card"), 1 - k(t, .75, 1.05)); T($("cb"), `scale(${1 - .06 * (k(t, .35, .45) - k(t, .55, .7))})`);
+    const r = out(k(t, .85, 1.55)); y = mix(760, 0, r); rz = mix(-24, 0, r); ry = mix(60, 0, r) ; cov = io(k(t, 1.55, 2.3)); l1 = cov; l2 = 0;
+    /* the page the stamp lands on is blank paper with one empty place */
+    st1.forEach((e) => O(e, 0)); O($("p1"), 0);
+    const g = out(k(t, 1.8, 2.3)); O($("bigglow"), 0);
+    const hx = k(t, 2.2, 2.75), slam = inn(k(t, 2.95, HIT)), lift = out(k(t, HIT + .22, HIT + .75));
+    O($("tool"), t < 2.2 || lift >= 1 ? 0 : 1);
+    T($("tool"), `translateY(${mix(-340, -20, back(hx)) - 34 * io(k(t, 2.72, 2.95)) + 144 * slam - 520 * lift}px) rotate(${mix(14, 0, hx) - 7 * io(k(t, 2.72, 2.95)) * (1 - slam) + 12 * lift}deg) scaleY(${1 - .07 * slam * (1 - k(t, HIT, HIT + .15))})`);
+    const d = t - HIT; O($("big"), d > .02 ? 1 : 0);
+    const bump = d > .55 ? 1 + .28 * back(k(d, .55, .95)) : 1, sh = d > 0 && d < .55 ? Math.exp(-7 * d) : 0;
+    T($("big"), `scale(${bump * (1 + .012 * Math.sin(t * 3) * k(d, 1, 1.4))}) rotate(${-4 + 3 * Math.sin(t * 1.7) * k(d, 1, 1.6)}deg)`);
+    x = Math.sin(d * 75) * 13 * sh; y += Math.cos(d * 62) * 11 * sh; s = 1 - .05 * sh; rx = 9 * sh;
+    O($("flash"), d > 0 ? .75 * (1 - k(d, 0, .22)) : 0);
+    O($("rays"), .95 * k(d, .5, .9)); T($("rays"), `rotate(${t * 14}deg)`);
+    const w = k(d, .7, 1.15); O($("words"), w); T($("words"), `translateY(${mix(50, 0, back(w))}px) scale(${mix(.7, 1, back(w))})`);
+    const n = back(k(d, 1.4, 1.75)); $("n1").textContent = d > 1.5 ? 3 : 2; T($("c1"), `scale(${1 + .22 * Math.sin(Math.PI * k(d, 1.4, 1.8))})`);
+    $("n2").textContent = "+" + Math.round(40 * out(k(d, 1.8, 2.7))); T($("c2"), `scale(${1 + .18 * Math.sin(Math.PI * k(d, 2.5, 2.9))})`);
+    O($("bt"), k(d, 2.6, 2.95)); T($("bt"), `translateY(${mix(30, 0, back(k(d, 2.6, 2.95)))}px) scale(${1 - .05 * (k(t, 8.1, 8.2) - k(t, 8.3, 8.4))})`);
+    cap.textContent = "";
+    const e = k(t, 8.55, 9.15); op = 1 - e; O($("big"), +(d > .02) * (1 - e)); if (e) { O($("words"), 1 - e); O($("bt"), 1 - e); O($("rays"), .95 * (1 - e)); }
+  } else {
+    const u = t; O($("p1"), 1);
+    const inq = out(k(u, 9.2, 9.8)); op = inq; y = mix(80, 0, inq) + 5 * Math.sin(u * 2) * (1 - k(u, 10.8, 11.2)); s = mix(.8, .92, inq) + .08 * io(k(u, 10.9, 11.7)); ry = -9 * Math.sin((u - 9.4) * 1.5) * (1 - k(u, 10.7, 11.1)); rx = 5 * (1 - k(u, 10.7, 11.2)) - 14 * Math.sin(Math.PI * k(u, 10.95, 11.8));
+    cov = io(k(u, 10.95, 11.85)); l1 = io(k(u, 11.35, 12.05)); l2 = io(k(u, 14.25, 14.95));
+    st1.forEach((e, i) => { const q = k(u, 11.95 + i * .2, 12.35 + i * .2); O(e, k(q, 0, .3)); T(e.firstChild, `scale(${q < .55 ? mix(1.4, .9, inn(q / .55)) : mix(.9, 1, back((q - .55) / .45))}) rotate(${tilts[i] - 16 * (1 - q)}deg)`); });
+    for (let i = 0; i < 4; i++) { const h = u - (12.17 + i * .2); if (h > 0 && h < .2) { y += 4 * Math.sin(h * 40) * (1 - h / .2); rx += 1.5 * (1 - h / .2); } }
+    if (u > 15.6) { const a = (Math.min(u, 17.6) - 15.5) * 2.9, damp = u > 17.6 ? Math.exp(-5 * (u - 17.6)) * Math.cos((u - 17.6) * 14) : k(u, 15.6, 15.9); ry += 15 * Math.sin(a) * damp; rx += -8 * Math.sin(a * 2) * damp; }
+    cap.textContent = u < 10.9 ? "" : u < 14 ? "Tap: it opens, and your stamps press in" : u < 15.4 ? "Swipe: the page turns" : "Drag: it leans and the light slides. No button.";
+  }
+  O($("pp"), op); T($("pp"), `translate3d(${x}px,${y}px,0) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`);
+  T($("cv"), `translateZ(3px) rotateY(${-180 * cov}deg)`); O($("cv"), cov >= .97 ? 0 : 1);
+  T($("p1"), `translateZ(2px) rotateY(${-180 * l1}deg) skewY(${-4 * Math.sin(Math.PI * l1)}deg)`); if (l1 >= .97 || A) O($("p1"), 0);
+  T($("p2"), `translateZ(1px) rotateY(${-180 * l2}deg) skewY(${-6 * Math.sin(Math.PI * l2)}deg)`); O($("p2"), l2 >= .97 ? 0 : 1); O($("s2"), Math.sin(Math.PI * Math.min(l2, .5)));
+  const gl = A ? mix(-130, 130, k(t, 1.0, 1.7)) : t < 11 ? mix(-130, 130, k(t, 9.7, 10.6)) : 130; T($("cg"), `translateX(${gl}%)`);
+  document.querySelectorAll(".f").forEach((f) => (f.style.backgroundPosition = `${50 + gl * .4}% 0`));
+  T($("pg"), `translateX(${A ? 130 : t < 14 ? mix(-130, 130, k(t, 13.0, 13.9)) : 130}%)`);
+};
+await document.fonts.ready;
+const q = new URLSearchParams(location.search);
+if (q.has("t")) seek(+q.get("t")); else { const t0 = performance.now(); (function go(n) { seek(((n - t0) / 1000) % LENGTH); if (!window.stopPlay) requestAnimationFrame(go); })(t0); }
+window.ready = true;
+</script></body></html>

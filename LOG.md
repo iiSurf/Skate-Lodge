@@ -5871,3 +5871,24 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 
 
 **Demo video live (2026-12-14):** the owner: "Yes, push both". `demo-video` merged into main (CI passed). GitHub's file page for the .mp4 only offers a download ("we can't show files that are this big"), so the Artifact 5 card's "Watch the 2-minute video" opens the same file served by the Portfolio site (`media/skate-lodge-demo.mp4`, same bytes, checked with `cmp`), which plays in the browser: duration 120, 1920 × 1080, checked in the browser pane. The copy for the hand-in stays committed in `demo/`.
+
+# Week of Monday 2026-12-21 to Sunday 2026-12-27
+
+## 2026-12-22: delete my data, a new rink's stamp, and the passport in motion (planned and drawn, not built)
+
+**Asked (the owner, after using the app at a rink):** an option to delete all of their data; more excitement when checking in at a rink for the first time and collecting its stamp; better passport animation, with no button asking to tilt the phone.
+
+**Found:** "Delete my account" already exists, folded away at the bottom of Your data on You. Read in the migrations: every table holding a skater's own rows goes with the account; invites, club records and corrected rink or shop details stay with no name on them. Three gaps: it leaves this phone's copy, there is no way to delete the data and keep the account, and someone with no account has to delete each part on its own page. An iPhone allows motion only after a tap and its own question, so without the button the passport can't follow the phone's tilt there; it moves by itself and under a finger instead.
+
+**Planned:**
+- Delete my data, always in view: "Start fresh" (Suggested) or "Delete everything and my account". Both clear this phone too, offer the download first, list what goes, and need the word "delete" and the 6-digit code. With no account, it clears the phone.
+- Start fresh needs a new migration, and a mark of when it happened: without one, another phone still holding the old log would send it all back at its next sync.
+- A new rink: the passport flies in and opens, a rubber stamp slams down (ink, frost cracks, a shake), then light, confetti, the rink's name, the rink count going up and the 40 XP it already earns. A tap skips it. A repeat visit keeps today's short version.
+- The passport: gold light crosses the cover, it opens on its hinge, the stamps press in one by one, pages turn with a swipe, and dragging leans it. The tilt button and the motion question go.
+- Reduce Motion: no movement anywhere; the finished screen is simply there.
+
+**What could a stranger do with this?** Someone holding an unlocked, signed-in phone could try to wipe the account: the server asks for a fresh 6-digit code, as deleting the account does now. The delete takes no name or id from the page, only the signed-in account. The stamp's screen shows only what the database answered, to the skater, on their own phone. Deleting data gets a separate review before it is called done.
+
+**Changed:** `design/rink-moments.html` and `.png`, `design/delete-data.html` and `.png` (drawings; every name and number made up). Nothing in `app/`.
+
+**Not verified:** how smoothly the animation runs on a real iPhone. Drawn in Chromium only.
