@@ -10,7 +10,7 @@
 import { cleanLog, OUTCOMES, FIRST_DAY, cut } from "../practice/log.js";
 import { readWaiting, settle } from "./waiting.js";
 import { storedSession } from "../frame/cloud.js";
-import { syncRecords, recordCounts, readPrograms } from "./records.js";
+import { syncRecords, recordCounts, readPrograms, forgetOlder } from "./records.js";
 
 const PRACTICE = "skatelodge.practice.v1";
 const SYNC = "skatelodge.sync.v1";
@@ -159,6 +159,50 @@ export async function localCounts() {
   return { sessions: log.sessions.length, jumps, plan: log.plan.items.length, ...records, pages };
 }
 
+/* When this account last started fresh (0048), or null: never, or a database that doesn't have it yet. */
+async function freshStart(sb) {
+  const { data, error } = await sb.from("fresh_starts").select("at").maybeSingle();
+  if (error && error.code !== "PGRST205" && error.code !== "42P01") throw new Error(error.message);
+  return typeof data?.at === "string" && Number.isFinite(Date.parse(data.at)) ? data.at : null;
+}
+
+/* The skater started fresh on another phone: what this phone kept from before goes, or it would look as if nothing was
+   deleted, and its skates, aches and punch cards would go back up. What was logged here since stays. Music and clips
+   have no copy anywhere else: a jump's clip goes with its jump, and music goes with its program. */
+async function clearOlder(at, user, jumpsStore, journalStore) {
+  const t = Date.parse(at), older = (iso) => !(Date.parse(iso) > t);
+  let n = 0;
+  const log = readLog(), kept = log.sessions.filter((s) => !older(s.savedAt));
+  const changedSince = !older(readWaiting().at);
+  if (kept.length < log.sessions.length || (log.plan.items.length && !changedSince)) {
+    n += log.sessions.length - kept.length;
+    localStorage.setItem(PRACTICE, JSON.stringify({ ...log, plan: changedSince ? log.plan : cleanLog(null).plan, sessions: kept }));
+  }
+  for (const k of [PRACTICE + ".damaged", "skatelodge.lastRink.v1", "skatelodge.outfit.v1"]) localStorage.removeItem(k);
+  n += forgetOlder(at, user);
+  const jumps = jumpsStore || (await import("../jump/history.js"));
+  for (const j of await jumps.listJumps()) {
+    if (!older(j.savedAt)) continue;
+    await jumps.deleteJump(j.id);
+    n++;
+  }
+  const programs = new Set(readPrograms().map((p) => p.id));
+  if (globalThis.indexedDB) await (await import("../music/store.js")).pruneMusic(programs).catch(() => {}); // the music room prunes it again
+  const pages = journalStore || (globalThis.indexedDB ? (await import("../journal/store.js")).journalStore : null);
+  for (const p of pages ? await pages.all() : []) {
+    if (!older(p.updated)) continue;
+    await pages.remove(p.id);
+    n++;
+  }
+  return n;
+}
+
+/* This phone just started fresh itself, and is clear: it stays synced with the account, from now. */
+export function startedFresh(user, at) {
+  const now = new Date().toISOString();
+  localStorage.setItem(SYNC, JSON.stringify({ user, at: now, from: now, fresh: at }));
+}
+
 /* Every row of a query, a page at a time (Supabase answers at most 1,000 rows a request). */
 export async function allRows(page, size = 1000) {
   const out = [];
@@ -235,6 +279,12 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   const madeAt = profile?.created_at || user.created_at;
   const out = { up: 0, down: 0 };
   let skipped = 0;
+  const fresh0 = await freshStart(sb);
+  if (fresh0 && last?.fresh !== fresh0 && pushAllowed(last, user.id)) {
+    stillHere();
+    out.down += await clearOlder(fresh0, user.id, jumpsStore, journalStore);
+    out.fresh = true;
+  }
   const check = (r) => {
     if (r.error) throw new Error(r.error.message);
     return r.data;
@@ -395,7 +445,7 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
 
   stillHere();
   try {
-    localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString(), from: startedAt }));
+    localStorage.setItem(SYNC, JSON.stringify({ user: user.id, at: new Date().toISOString(), from: startedAt, ...(fresh0 ? { fresh: fresh0 } : {}) }));
   } catch {}
   /* What was waiting when this began is in the account now; anything changed since stays waiting. */
   const refused = sent.sessions.length < gone.sessions.size || sent.jumps.length < gone.jumps.size || sent.programs.length < gone.programs.size || sent.pages.length < gone.pages.size || (planCleared && !sent.plan);

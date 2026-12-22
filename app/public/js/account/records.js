@@ -329,6 +329,27 @@ export function recordCounts(storage = globalThis.localStorage, today = todayIn(
   return { programs: readPrograms(storage).length, choices: small };
 }
 
+/* The skater started fresh on another phone at `at` (0048): this phone's older copy goes, and anything changed here since
+   stays. A small record goes or stays whole, by when it last changed here. The theme and the season's month are
+   settings, so they stay. Resolves to how many went. */
+export function forgetOlder(at, user, storage = globalThis.localStorage) {
+  const t = ms(at), times = readStamps(storage, user), older = (name) => ms(times[name]) <= t;
+  let n = 0;
+  const list = readPrograms(storage), kept = list.filter((p) => ms(p.updated) > t);
+  if (kept.length < list.length) {
+    writePrograms(kept, storage);
+    n += list.length - kept.length;
+  }
+  const keys = [["picks", PICKS_KEY], ["myice", MY_ICE_KEY], ["skates", SKATES_KEY], ["aches", ACHES_KEY], ["punch", PUNCH_KEY], ["warmup", WARMUP_KEY], ["firstday", FIRST_DAY_KEY],
+    ...drillSkills(storage).map((s) => [`drills:${s}`, DRILLS_PREFIX + s])];
+  for (const [name, key] of keys) {
+    if (storage.getItem(key) === null || !older(name)) continue;
+    storage.removeItem(key);
+    n++;
+  }
+  return n;
+}
+
 /* ---------- the sync ---------- */
 
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));

@@ -111,3 +111,12 @@ test("the passport's and the game's styles don't reuse a class the site's shared
     assert.deepEqual(clash, [], `${f} reuses ${clash.join(", ")} (found on the simulated iPhone: .stage gave the passport page dark corners)`);
   }
 });
+
+test("the passport never asks to follow the phone's tilt, and each movement has an off state (the owner, 2026-12-22)", () => {
+  const js = readFileSync(new URL("../public/js/passport.js", import.meta.url), "utf8"), page = readFileSync(new URL("../public/passport.html", import.meta.url), "utf8"), css = readFileSync(new URL("../public/css/passport.css", import.meta.url), "utf8");
+  assert.ok(!/deviceorientation|DeviceOrientationEvent|requestPermission/.test(js));
+  assert.ok(!/id="tilt"|Tilt with/.test(page));
+  const off = css.slice(css.indexOf("/* Reduce Motion: no gleam"));
+  for (const c of [".gleam", ".closed.opening", ".paper.leaf", ".arrive .stamp", ".page, .closed"]) assert.ok(off.includes(c), c);
+  assert.match(js, /if \(still\) return showPage\(n\);/);
+});

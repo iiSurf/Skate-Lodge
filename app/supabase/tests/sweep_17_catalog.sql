@@ -7,7 +7,8 @@
 -- coach_clips functions (13 called by server/clips.js with the caller's own sign-in, my_coach_clips by account.js's
 -- download, each starting from ready_or_stop, check 3c) and its private coach-clips bucket; 0045's first_day table
 -- (own row only, behind account_ready()). 0046 adds no callable function (its three helpers are server-only, ready.sql
--- row 48), and 0047 only replaces report_change.
+-- row 48), and 0047 only replaces report_change. 0048: fresh_starts (own row, read only) and start_fresh() (the caller's
+-- own rows only, behind account_ready() and a code from the last 5 minutes).
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
 do $$ declare off text; begin
@@ -87,7 +88,7 @@ do $$ declare x text; begin
   select string_agg(table_name || ' ' || privs, '; ') into x from (
     select table_name, string_agg(privilege_type, ',' order by privilege_type) privs from information_schema.role_table_grants
      where table_schema = 'public' and grantee = 'authenticated' group by table_name) g
-   where table_name not in ('aches', 'first_day', 'ice_picks', 'journal_pages', 'jump_results', 'my_ice_choices', 'phone_settings', 'practice_entries', 'practice_plans',
+   where table_name not in ('aches', 'first_day', 'fresh_starts', 'ice_picks', 'journal_pages', 'jump_results', 'my_ice_choices', 'phone_settings', 'practice_entries', 'practice_plans',
           'practice_sessions', 'programs', 'punch_cards', 'skates', 'skill_drills', 'warmups',
           'charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'office_logs')
       or (table_name in ('charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals') and privs <> 'SELECT')
@@ -165,7 +166,7 @@ do $$ declare x text; begin
       'make_invite','mark_inbox_read','my_badges','my_blocks','my_challenges','my_clubs','my_coaching','my_fresh_ice','my_friends','my_ice','my_inbox','my_look','my_outfit','my_progress',
       'my_reports','my_rink_sharing','my_season','my_skate_extras','my_students','phone_saved','pick_shared','push_ring','remove_friend','remove_member','reopen_account','report_account',
       'report_change','report_cue','report_session','report_shop','review_reports','review_schedule','rink_map','rink_reports','save_phone','send_cue_card','set_coach_shares','set_count_me',
-      'set_look','set_map_status','set_outfit','set_profile','set_weekly_goal','set_who_may_ask','shared_week','shops_live','shops_waiting','signups_open','start_presence','suggest_change',
+      'set_look','set_map_status','set_outfit','start_fresh','set_profile','set_weekly_goal','set_who_may_ask','shared_week','shops_live','shops_waiting','signups_open','start_presence','suggest_change',
       'suggest_shop','unblock_user','undo_change','unlink_coach','use_club_invite','use_fresh_ice','use_friend_code','who_is_here','passed_two_step')
      and p.proname !~ '(_ok|_key|^json_)' and p.proname <> 'name_key';
   if x is not null then raise exception 'TEST FAILED: authenticated can call functions outside the reviewed list: %', x; end if;

@@ -6,7 +6,8 @@
 
 import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
-import { syncNow, whenIdle, lastSync, pushAllowed, localCounts, allRows } from "./account/sync.js";
+import { syncNow, whenIdle, lastSync, pushAllowed, localCounts, allRows, startedFresh } from "./account/sync.js";
+import { wipe, setUpWipe } from "./account/wipe.js";
 import { autoSync } from "./account/auto.js";
 import { somethingWaiting } from "./account/waiting.js";
 import { CHANGED } from "./frame/cloud.js";
@@ -23,7 +24,7 @@ import { ringSweep } from "./coachclip/api.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["off", "out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "my-coaches"];
+const SCREENS = ["off", "out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "phone-data", "my-coaches"];
 
 /* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
 let recovering = false;
@@ -52,7 +53,7 @@ const sb = await getClient();
 show("loading", false);
 if (!sb) {
   if (needWhy() === "away") away();
-  else show("off");
+  else show("off"), show("phone-data");
   show("look");
   show("season-card");
   show("first-day-card");
@@ -103,6 +104,7 @@ async function draw() {
       say("in-msg", "That link only works in the browser where you asked for it. If you were confirming your email, it's confirmed: sign in. To set a new password, ask for a new link here.");
     }
     await prepareSignUp();
+    show("phone-data");
     return show("out");
   }
   /* aal1: the password only. aal2: the password and the code. Nothing in the account opens before aal2. */
@@ -409,7 +411,7 @@ async function askMoveIn({ force = false } = {}) {
 /* What a sync did, in words. A record the account refused (out.skipped: a day it won't take, say) stays on this phone
    only, so the page says so instead of a plain "Synced" (sweep, 2026-12-13). */
 function syncedWords(r) {
-  const base = `Synced: ${r.up} saved to your account, ${r.down} brought down.`;
+  const base = r.fresh ? "You started fresh on another phone, so this one cleared its older copy." : `Synced: ${r.up} saved to your account, ${r.down} brought down.`;
   if (!r.skipped) return base;
   const n = r.skipped === 1 ? "1 record" : `${r.skipped} records`;
   return `${base} ${n} couldn't be saved to your account (the account wouldn't take ${r.skipped === 1 ? "it" : "them"}), so ${r.skipped === 1 ? "it stays" : "they stay"} on this phone only.`;
@@ -491,6 +493,20 @@ $("signout-all").addEventListener("click", async () => {
   render();
 });
 
+/* This phone's own parts, for clearing it (account/clear.js). */
+function phoneParts() {
+  let tab = null;
+  try {
+    tab = sessionStorage;
+  } catch {}
+  return {
+    storage: localStorage, tab,
+    deleteJumps: async () => (await import("./jump/history.js")).deleteAll(),
+    deleteMusic: async () => (await import("./music/store.js")).dropAllMusic(),
+    deleteJournal: async () => (await import("./journal/store.js")).dropAllPages(),
+  };
+}
+
 $("signout-clear").addEventListener("click", async () => {
   /* "They stay in your account" only when this phone's log was moved in; otherwise they're gone for good. */
   const movedIn = pushAllowed(lastSync(), me?.user?.id);
@@ -515,17 +531,7 @@ $("signout-clear").addEventListener("click", async () => {
       });
     },
     signedIn: async () => Boolean((await sb.auth.getSession()).data.session),
-    storage: localStorage,
-    tab: (() => {
-      try {
-        return sessionStorage;
-      } catch {
-        return null;
-      }
-    })(),
-    deleteJumps: async () => (await import("./jump/history.js")).deleteAll(),
-    deleteMusic: async () => (await import("./music/store.js")).dropAllMusic(),
-    deleteJournal: async () => (await import("./journal/store.js")).dropAllPages(),
+    ...phoneParts(),
   });
   await render();
   say(result.signedOut ? "in-msg" : "leave-msg", clearWords(result));
@@ -536,14 +542,15 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day"];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts"];
 const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"]];
 
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
   for (const t of DOWNLOAD_TABLES) {
-    /* The first-day record (0045, one row): left out, not failed, on a database that doesn't have it yet. */
-    if (t === "first_day") {
+    /* The first-day record (0045) and when you started fresh (0048), one row each: left out, not failed, on a database
+       that doesn't have them yet. */
+    if (t === "first_day" || t === "fresh_starts") {
       const r = await sb.from(t).select("*").range(0, 9);
       if (r.error && (r.error.code === "PGRST205" || r.error.code === "42P01")) continue;
       if (r.error) throw new Error(r.error.message);
@@ -581,29 +588,52 @@ $("download").addEventListener("click", async () => {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 });
 
-$("delete").addEventListener("click", async () => {
-  if ($("delete-confirm").value.trim().toLowerCase() !== "delete") return say("delete-msg", "Type delete in the box to confirm.");
-  const code = $("delete-code").value.replace(/\s/g, "");
-  if (!/^\d{6}$/.test(code)) return say("delete-msg", "Type the 6-digit code from your authenticator app too.");
-  const { data: list } = await sb.auth.mfa.listFactors();
-  const factor = list?.totp?.[0];
-  const verified = factor ? await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code }) : { error: true };
-  $("delete-code").value = "";
-  if (verified.error) return say("delete-msg", "That code didn't work. Type the newest one.");
-  const { error } = await sb.rpc("delete_my_account");
-  if (error) return say("delete-msg", "The account couldn't be deleted. Try again, or ask for help.");
-  /* Its log stays on this phone: the next account to sign in here is warned it may be someone else's, as after a
-     "Not now" (account/movein.js), though this phone no longer remembers syncing with it. */
-  rememberNotNow(me?.user?.id);
-  /* Any clips sent to or from this account were deleted with it; their files go now. */
-  ringSweep();
-  await turnOff().catch(() => {});
-  await sb.auth.signOut({ scope: "local" });
-  try {
-    localStorage.removeItem("skatelodge.sync.v1");
-  } catch {}
-  await render();
-  say("in-msg", "Your account is deleted. What's kept on this phone stays until you delete it in Jump Lab and the practice log.");
+/* ---------- Delete my data (account/wipe.js; the owner, 2026-12-22) ---------- */
+
+const countOf = async (table) => {
+  const { count, error } = await sb.from(table).select("*", { count: "exact", head: true });
+  return error ? null : count;
+};
+/* What the account and this phone hold, the larger of the two for what both keep. */
+async function wipeCounts(kind) {
+  const here = await localCounts();
+  if (kind === "phone") return here;
+  const [sessions, jumps, stamps, programs, pages] = await Promise.all(["practice_sessions", "jump_results", "rink_stamps", "programs", "journal_pages"].map((t) => countOf(t).catch(() => null)));
+  const most = (a, b) => Math.max(a || 0, b || 0);
+  return { sessions: most(sessions, here.sessions), jumps: most(jumps, here.jumps), stamps, programs: most(programs, here.programs), pages: most(pages, here.pages) };
+}
+
+setUpWipe({
+  kinds: () => (me ? "account" : "phone"),
+  notMine: () => Boolean(me) && !pushAllowed(lastSync(), me.user.id),
+  counts: wipeCounts,
+  download: () => $("download").click(),
+  closed: () => (sb ? render() : location.reload()),
+  run: (kind, word, code) => {
+    const user = me?.user?.id;
+    return wipe({
+      kind, word, code, quiet: whenIdle, phone: phoneParts(),
+      verify: async (digits) => {
+        const { data: list } = await sb.auth.mfa.listFactors();
+        const factor = list?.totp?.[0];
+        return Boolean(factor) && !(await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: digits })).error;
+      },
+      remote: async () => {
+        const { data, error } = await sb.rpc(kind === "fresh" ? "start_fresh" : "delete_my_account");
+        if (error) return { ok: false };
+        return kind === "fresh" ? data : { ok: true };
+      },
+      after: async (answer, left) => {
+        /* A log this phone couldn't remove is marked as someone else's for the next account here (account/movein.js). */
+        if (left.includes("log") && kind === "account") rememberNotNow(user);
+        /* Clips sent to or from this account were deleted with it; their files go now. */
+        ringSweep();
+        if (kind === "fresh") return startedFresh(user, answer.at);
+        await turnOff().catch(() => {});
+        await sb.auth.signOut({ scope: "local" });
+      },
+    });
+  },
 });
 
 /* ---------- sharing: "count me" (phase 5), off until the skater turns it on ---------- */

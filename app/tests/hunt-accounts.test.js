@@ -271,11 +271,30 @@ let pages = 0;
 async function openYouPage(fake) {
   const els = {};
   for (const m of HTML.matchAll(/<([a-z0-9]+)\b([^>]*)\bid="([^"]+)"([^>]*)>/g)) els[m[3]] = node(m[3], /\shidden(\s|$|=)/.test(` ${m[2]}${m[4]} `));
-  globalThis.document = { getElementById: (id) => els[id] || null, createElement: () => node(), body: { append() {} }, querySelectorAll: () => [], querySelector: () => null };
+  /* Delete my data: its open buttons and its two choices (account/wipe.js). */
+  els.openWipe = node();
+  els.fresh = Object.assign(node(), { value: "fresh" });
+  els.everything = Object.assign(node(), { value: "account" });
+  const sheet = { "[data-wipe-open]": [els.openWipe], '#wipe [name="wipe-kind"]': [els.fresh, els.everything] };
+  els.wipe.showModal = () => {};
+  els.wipe.close = () => els.wipe.fire("close");
+  globalThis.document = { getElementById: (id) => els[id] || null, createElement: () => node(), body: { append() {} }, querySelectorAll: (q) => sheet[q] || [], querySelector: () => null };
   current = fake;
   await import(new URL(`../public/js/account.js?page=${++pages}`, import.meta.url).href);
   await tick(40);
   return els;
+}
+async function wipeWith(els, choice) {
+  await els.openWipe.fire("click");
+  if (choice) {
+    await els[choice].fire("change");
+    await els["wipe-next"].fire("click");
+  }
+  await tick(20);
+  els["wipe-word"].value = "Delete ";
+  els["wipe-code"].value = "123 456";
+  await els["wipe-go"].fire("click");
+  await tick(40);
 }
 const shown = (els) => SCREENS.filter((id) => !els[id].hidden);
 
@@ -735,7 +754,7 @@ test("AC-7: \"Change my password\" says to open the link in this browser, where 
   assert.doesNotMatch(els["leave-msg"].textContent, /any device/);
 });
 
-test("AC-8: a paused account that deletes itself leaves its own \"Not now\", never the last account's", async () => {
+test("AC-8: a paused account that deletes itself clears this phone too, and is deleted as itself, never as the last account", async () => {
   /* (a) A paused account, whose log is on this phone. */
   freshPhone();
   keepSignIn("P");
@@ -750,11 +769,10 @@ test("AC-8: a paused account that deletes itself leaves its own \"Not now\", nev
   await els["signout-clear"].fire("click");
   assert.match(asked[0], /They stay in your account/);
   globalThis.confirm = () => true;
-  els["delete-confirm"].value = "delete";
-  els["delete-code"].value = "123456";
-  await els.delete.fire("click");
-  await tick(40);
-  assert.deepEqual(JSON.parse(localStorage.getItem("skatelodge.movein.no")), ["P"]);
+  await wipeWith(els, "everything");
+  assert.equal(logIds(), null, "the phone is clear (the owner, 2026-12-22)");
+  assert.equal(paused.state.session, null, "and signed out");
+  assert.match(els["wipe-done-text"].textContent, /account and everything in it are deleted.*phone is cleared/);
 
   /* (b) On the same page: A signs in and out, then B (paused) signs in and deletes itself. */
   freshPhone();
@@ -772,11 +790,12 @@ test("AC-8: a paused account that deletes itself leaves its own \"Not now\", nev
   fake.emit("SIGNED_IN");
   await tick(40);
   assert.deepEqual(shown(page), ["paused", "leave"]);
-  page["delete-confirm"].value = "delete";
-  page["delete-code"].value = "123456";
-  await page.delete.fire("click");
-  await tick(40);
-  assert.deepEqual(JSON.parse(localStorage.getItem("skatelodge.movein.no")), ["B"], "B's, not A's");
+  const real = localStorage.removeItem;
+  globalThis.localStorage.removeItem = () => {};
+  await wipeWith(page, "everything");
+  globalThis.localStorage.removeItem = real;
+  assert.deepEqual(JSON.parse(localStorage.getItem("skatelodge.movein.no")), ["B"], "a log the phone wouldn't let go of is marked B's, not A's");
+  assert.match(page["wipe-done-title"].textContent, /Almost/, "and it says so");
 });
 
 test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, picks and reports too, as privacy.html says", async () => {
@@ -856,4 +875,101 @@ test("AC-11: the age check takes the month in Pacific time, as the database does
     if (tz === undefined) delete process.env.TZ;
     else process.env.TZ = tz;
   }
+});
+
+/* ---------- Delete my data (0048, account/wipe.js; the owner, 2026-12-22) ---------- */
+
+test("Start fresh: the account's copy goes first, then the phone's; still signed in and in step with the account", async () => {
+  freshPhone();
+  keepSignIn("u1");
+  synced();
+  putLog([session("s1")]);
+  const at = new Date().toISOString();
+  const fake = account({ tables: { profiles: [profileRow("u1")] }, rpc: { am_i_owner: false, start_fresh: () => (assert.deepEqual(logIds(), ["s1"], "the phone is untouched until the account answers"), { ok: true, at }) } });
+  const els = await openYouPage(fake);
+  await wipeWith(els, "fresh");
+  assert.equal(logIds(), null);
+  assert.ok(fake.state.session, "still signed in");
+  assert.equal(JSON.parse(localStorage.getItem(SYNC)).fresh, at);
+  assert.equal(JSON.parse(localStorage.getItem(SYNC)).user, "u1");
+  assert.ok(!fake.state.calls.some(([n]) => n === "delete_my_account"));
+  assert.equal(els["wipe-code"].value, "", "the code isn't left in the box");
+});
+
+test("Delete my data: a refusal, no signal, a wrong word or a wrong code deletes nothing", async () => {
+  for (const [rpc, change, why] of [
+    [{ start_fresh: { ok: false, why: "You started fresh less than an hour ago." } }, null, /less than an hour/],
+    [{}, null, /nothing was changed/],
+    [{ start_fresh: { ok: true, at: "2026-12-22T00:00:00Z" } }, (els) => (els["wipe-word"].value = "no"), /Type delete/],
+    [{ start_fresh: { ok: true, at: "2026-12-22T00:00:00Z" } }, (els) => (els["wipe-code"].value = "12"), /6-digit/],
+  ]) {
+    freshPhone();
+    keepSignIn("u1");
+    synced();
+    putLog([session("s1")]);
+    const fake = account({ tables: { profiles: [profileRow("u1")] }, rpc: { am_i_owner: false, ...rpc } });
+    const els = await openYouPage(fake);
+    if (change) {
+      await els.openWipe.fire("click");
+      await els.fresh.fire("change");
+      await els["wipe-next"].fire("click");
+      await tick(20);
+      els["wipe-word"].value = "delete";
+      els["wipe-code"].value = "123456";
+      change(els);
+      await els["wipe-go"].fire("click");
+      await tick(20);
+      assert.ok(!fake.state.calls.some(([n]) => n === "start_fresh"));
+    } else await wipeWith(els, "fresh");
+    assert.match(els["wipe-msg"].textContent, why);
+    assert.deepEqual(logIds(), ["s1"]);
+  }
+});
+
+test("Delete my data with no one signed in clears the phone, asks no code and calls no account", async () => {
+  freshPhone();
+  putLog([session("s1")]);
+  const fake = account({});
+  fake.state.session = null;
+  const els = await openYouPage(fake);
+  assert.equal(els["phone-data"].hidden, false);
+  await wipeWith(els, null);
+  assert.equal(els["wipe-code-field"].hidden, true);
+  assert.equal(logIds(), null);
+  assert.ok(!fake.state.calls.some(([n]) => /fresh|delete/.test(n)));
+});
+
+test("after Start fresh on one phone, another clears its older copy, keeps what's newer, and sends nothing old back", async () => {
+  freshPhone();
+  keepSignIn("u1");
+  synced("u1", "2026-12-02T00:00:00.000Z");
+  putLog([session("old"), session("new", { date: "2026-12-11", savedAt: "2026-12-11T20:00:00.000Z" })]);
+  const stamps = { user: "u1", at: { aches: "2026-12-01T00:00:00.000Z", punch: "2026-12-11T00:00:00.000Z" } };
+  localStorage.setItem("skatelodge.stamps.v1", JSON.stringify(stamps));
+  localStorage.setItem("skatelodge.aches.v1", JSON.stringify({ schema: 1, aches: [], rest: ["2026-12-01"] }));
+  localStorage.setItem("skatelodge.look.v1", "aurora");
+  const list = [{ id: 1, syncId: "j-old", savedAt: "2026-12-01T20:00:00.000Z", sentTo: "u1" }];
+  const store = { ...jumpsStore(list), deleteJump: async (id) => list.splice(list.findIndex((j) => j.id === id), 1) };
+  const fake = account({ tables: { profiles: [profileRow("u1")], fresh_starts: [{ user_id: "u1", at: "2026-12-10T00:00:00.000Z" }] } });
+  const pages = { all: async () => [], remove: async () => {}, prune: async () => {}, update: async () => {} };
+  const r = await sync.syncNow(fake, { jumpsStore: store, journalStore: pages });
+  assert.equal(r.fresh, true);
+  assert.deepEqual(logIds(), ["new"]);
+  assert.deepEqual(fake.tables.practice_sessions.map((x) => x.id), ["new"]);
+  assert.equal(list.length, 0);
+  assert.equal((fake.tables.aches || []).length, 0, "old aches never go back up");
+  assert.equal(localStorage.getItem("skatelodge.look.v1"), "aurora");
+  const again = await sync.syncNow(fake, { jumpsStore: store, journalStore: pages });
+  assert.equal(again.fresh, undefined, "once is enough");
+  assert.deepEqual(logIds(), ["new"]);
+});
+
+test("another account's Start fresh never clears a log that isn't its own", async () => {
+  freshPhone();
+  keepSignIn("u1");
+  synced("someone-else");
+  putLog([session("theirs")]);
+  const fake = account({ tables: { profiles: [profileRow("u1")], fresh_starts: [{ user_id: "u1", at: "2026-12-10T00:00:00.000Z" }] } });
+  assert.equal((await sync.syncNow(fake, { jumpsStore: jumpsStore() })).ask, true);
+  assert.deepEqual(logIds(), ["theirs"]);
 });

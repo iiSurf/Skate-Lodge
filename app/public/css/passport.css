@@ -4,15 +4,29 @@
 :root { --paper: #fffaf0; --paper-line: #eadfc8; --leather: #17305a; --gold: #f4c04e; --gold-deep: #c9962b; }
 
 /* ---------- the cover, at the front desk ---------- */
-.desk { background: linear-gradient(#6b4a2e, #553820); border-radius: var(--r); padding: 26px 0 22px; display: grid; justify-items: center; perspective: 1100px; }
-.cover { width: min(250px, 70vw); aspect-ratio: 0.71; border-radius: 10px 16px 16px 10px; position: relative; overflow: hidden; color: #f8e3a8;
+.desk { overflow: hidden; background: linear-gradient(#6b4a2e, #553820); border-radius: var(--r); padding: 26px 0 22px; display: grid; justify-items: center; perspective: 1100px; }
+.closed { width: min(250px, 70vw); aspect-ratio: 0.71; position: relative; transform-style: preserve-3d; --rx: 0deg; --ry: 0deg;
+          transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.7s var(--spring); touch-action: pan-y; }
+.closed.held { transition: transform 0.12s ease-out; }
+.under, .flyleaf, .cover, .cover-face, .cover-in { position: absolute; inset: 0; border-radius: 10px 16px 16px 10px; }
+.under, .flyleaf { inset: 4px 5px 4px 2px; background: repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,0.06) 11px 12px), var(--paper); box-shadow: 0 0 0 1px var(--paper-line); }
+.flyleaf, .cover { transform-origin: left center; }
+.flyleaf { transform: translateZ(1px); }
+.cover { transform: translateZ(2px); transform-style: preserve-3d; color: #f8e3a8; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cover-face, .cover-in { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.cover-face { overflow: hidden;
          background: radial-gradient(120% 80% at 30% 20%, rgba(255,255,255,0.10), transparent 60%),
                      repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 5px), var(--leather);
          box-shadow: inset 10px 0 0 rgba(0,0,0,0.18), inset 12px 0 0 rgba(255,255,255,0.05), 0 18px 28px rgba(0,0,0,0.35);
-         display: grid; justify-items: center; align-content: space-between; padding: 30px 18px 22px 26px; text-align: center;
-         cursor: pointer; transform-origin: left center; -webkit-tap-highlight-color: transparent; }
+         display: grid; justify-items: center; align-content: space-between; padding: 30px 18px 22px 26px; text-align: center; }
+.cover-in { transform: rotateY(180deg); background: linear-gradient(90deg, #22457c, var(--leather)); }
 .cover:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
-.cover.opening { animation: open-book 0.7s ease-in both; }
+/* Light crosses the gold every few seconds, as it would on a desk by a window. */
+.gleam { position: absolute; inset: -20%; pointer-events: none; background: linear-gradient(112deg, transparent 42%, rgba(255,247,214,0.42) 50%, transparent 58%);
+         transform: translateX(-110%); animation: gleam 5.5s ease-in-out 0.6s infinite; }
+.closed.opening { animation: lift 1s ease-in-out both; }
+.closed.opening .cover { animation: hinge 0.72s cubic-bezier(0.5, 0, 0.3, 1) both; }
+.closed.opening .flyleaf { animation: hinge-leaf 0.62s cubic-bezier(0.5, 0, 0.3, 1) 0.34s both; }
 .foil { font-weight: 800; letter-spacing: 0.2em; font-size: 13px;
         background: linear-gradient(100deg, #c9962b, #f4c04e 30%, #fff3c4 45%, #f4c04e 60%, #c9962b); background-size: 250% 100%;
         background-position: calc(50% + var(--sh, 0) * 40%) 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -22,8 +36,27 @@
 .cover-hint { color: #f3e2c4; font-size: 15px; margin: 14px 0 0; }
 
 /* ---------- the stamp page ---------- */
-.pp-stage { perspective: 900px; touch-action: pan-y; }
-.page { --rx: 0deg; --ry: 0deg; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.14s ease-out; }
+.pp-stage { perspective: 1000px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#book { overflow-x: clip; margin: 0 -16px; padding: 0 16px; }
+.page { position: relative; transform-style: preserve-3d; --rx: 0deg; --ry: 0deg; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.7s var(--spring); }
+.held .page { transition: transform 0.12s ease-out; }
+/* A page going over, on the spine at its left edge; its shade deepens halfway. */
+.paper.leaf { position: absolute; inset: 0; transform-origin: left center; -webkit-backface-visibility: hidden; backface-visibility: hidden; pointer-events: none; }
+.paper.leaf::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(14,35,71,0.5), rgba(14,35,71,0.04)); }
+.leaf.over { animation: turn 0.68s cubic-bezier(0.45, 0.05, 0.35, 1) both; }
+.leaf.back { animation: turn 0.68s cubic-bezier(0.45, 0.05, 0.35, 1) reverse both; }
+.leaf.over::after { animation: shade 0.4s ease-in both; }
+.leaf.back::after { animation: shade 0.68s ease-in reverse both; }
+/* Light that follows the lean, and crosses once when the passport opens. */
+.sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.8;
+         background: linear-gradient(112deg, transparent 38%, rgba(255,226,150,0.34) 50%, transparent 62%); background-size: 300% 100%; background-position: calc(50% + var(--sh, 0) * 50%) 0;
+         visibility: hidden; }
+.held .sheen { visibility: visible; }
+.arrive .stamp { animation: settle-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) calc(0.1s + var(--i, 0) * 0.16s) backwards; }
+.arrive .pp-count, .arrive .slot.empty .art { animation: fade-in 0.4s ease-out calc(0.35s + var(--i, 0) * 0.16s) backwards; }
+.arrive .sheen { visibility: visible; animation: cross 1s ease-in-out 0.75s both; }
+.pp-turn { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--mute); }
+.slot.blank { visibility: hidden; }
 .paper { position: relative; background: repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,0.045) 11px 12px), var(--paper);
          border: 2px solid var(--paper-line); border-radius: var(--r); padding: 14px 14px 16px; box-shadow: 0 10px 22px rgba(14,35,71,0.16); }
 .paper.thunk { animation: thunk 0.6s ease-out; }
@@ -77,7 +110,16 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
 .pp-facts dd { margin: 0; font-weight: 700; }
 .sheet .done { display: block; margin: 14px 0 0 auto; }
 
-@keyframes open-book { 0% { transform: rotateY(0); } 100% { transform: rotateY(-115deg); opacity: 0.2; } }
+@keyframes gleam { 0%, 55% { transform: translateX(-110%); } 90%, 100% { transform: translateX(110%); } }
+@keyframes lift { 0% { transform: none; } 45% { transform: rotateX(10deg) scale(1.06); } 100% { transform: translateX(6%) scale(1.14); } }
+@keyframes hinge { 0% { transform: translateZ(2px) rotateY(0); } 85% { opacity: 1; } 100% { transform: translateZ(2px) rotateY(-172deg); opacity: 0; } }
+@keyframes hinge-leaf { 0% { transform: translateZ(0.5px) rotateY(0); } 85% { opacity: 1; } 100% { transform: translateZ(0.5px) rotateY(-170deg); opacity: 0; } }
+@keyframes turn { 0% { transform: translateZ(1px) rotateY(0); } 50% { transform: translateZ(1px) rotateY(-88deg) skewY(-5deg); } 100% { transform: translateZ(1px) rotateY(-180deg); } }
+@keyframes shade { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes settle-in { 0% { transform: scale(1.4) rotate(calc(var(--tilt, 0deg) - 14deg)); opacity: 0; } 55% { transform: scale(0.92) rotate(var(--tilt, 0deg)); opacity: 1; }
+                       100% { transform: rotate(var(--tilt, 0deg)); opacity: 1; } }
+@keyframes fade-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes cross { 0% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
 @keyframes press { 0% { transform: translateY(-14%) scale(2.2) rotate(calc(var(--tilt, 0deg) - 16deg)); opacity: 0; }
                    55% { transform: scale(0.9, 0.84) rotate(var(--tilt, 0deg)); opacity: 1; }
                    75% { transform: scale(1.04) rotate(var(--tilt, 0deg)); } 100% { transform: scale(1) rotate(var(--tilt, 0deg)); opacity: 1; } }
@@ -87,13 +129,14 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
 @keyframes rise { 0% { transform: translateY(40%); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes puff { 0% { opacity: 0; transform: translate(-50%, -50%); } 8% { opacity: 0.9; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); } }
 
-/* Reduce Motion: no opening, press, ring, shake, rise or tilt. Everything is simply there. */
+/* Reduce Motion: no gleam, opening, page turn, press, ring, shake, rise or lean. Everything is simply there. */
 @media (prefers-reduced-motion: reduce) {
-  .cover.opening, .slot.new .stamp, .slot.new .art::after, .slot.new .puff, .paper.thunk, .stamp-toast, dialog.sheet-dlg[open] .sheet { animation: none !important; }
-  .page { transform: none !important; transition: none !important; }
+  .gleam, .sheen { display: none; }
+  .closed.opening, .closed.opening .cover, .closed.opening .flyleaf, .paper.leaf, .arrive .stamp, .arrive .pp-count, .arrive .slot.empty .art, .slot.new .stamp, .slot.new .art::after, .slot.new .puff, .paper.thunk, .stamp-toast, dialog.sheet-dlg[open] .sheet { animation: none !important; }
+  .page, .closed { transform: none !important; transition: none !important; }
 }
 
-/* Level 8's reward: a foil shine that slides as the stamp is dragged or the phone tilts. Off with Reduce Motion, and the
+/* Level 8's reward: a foil shine that slides as the stamp is dragged. Off with Reduce Motion, and the
    stamp looks the same. */
 .big-stamp.is-foil { position: relative; }
 .big-stamp.is-foil::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;

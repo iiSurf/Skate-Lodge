@@ -14,7 +14,9 @@ import { showNeed, needWhy } from "./account/need.js";
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const OPEN = "skatelodge.passportOpen";
+const PER_PAGE = 4;
 let sb = null, rinks = [], stamps = [], pending = null, foil = false;
+let pages = [], at = 0, turning = null;
 
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
@@ -106,29 +108,108 @@ function render() {
   for (let i = 0; i < empties; i++) {
     const el = document.createElement("div");
     el.className = "slot empty";
-    el.innerHTML = String(html`<div class="art">${stamps.length ? "Your next rink" : i ? "Check in at any rink on the list" : "Your first rink"}</div>`);
+    el.innerHTML = String(html`<div class="art">${stamps.length ? "Your next rink" : i ? "Check in at any rink on the list" : "Your first rink"}</div><div class="pp-count">&nbsp;</div>`);
     slots.push(el);
   }
-  $("slots").replaceChildren(...slots);
+  /* Four places a page. The last page keeps its size with blank places, so nothing below it moves when a page turns. */
+  pages = [];
+  for (let i = 0; i < slots.length; i += PER_PAGE) pages.push(slots.slice(i, i + PER_PAGE));
+  if (pages.length > 1) {
+    const last = pages[pages.length - 1];
+    while (last.length < PER_PAGE) {
+      const el = document.createElement("div");
+      el.className = "slot blank";
+      el.innerHTML = String(html`<div class="art"></div><div class="pp-count">&nbsp;</div>`);
+      last.push(el);
+    }
+  }
+  $("book-hint").textContent = pages.length > 1 ? "Swipe to turn the page. Tap a stamp to see it up close." : "Tap a stamp to see it up close.";
+  showPage(at);
 }
+
+function showPage(n) {
+  at = Math.max(0, Math.min(pages.length - 1, n));
+  $("slots").replaceChildren(...(pages[at] || []));
+  $("turn").hidden = pages.length < 2;
+  $("page-of").textContent = `Page ${at + 1} of ${pages.length}`;
+  $("prev").disabled = at === 0;
+  $("next").disabled = at >= pages.length - 1;
+}
+
+/* Turns a page on the book's spine: a copy of the page goes over, and the real one is already there under it. Going back,
+   the copy comes over from the left. With Reduce Motion the page simply changes. */
+function turnTo(n) {
+  if (n < 0 || n >= pages.length || n === at) return;
+  turning?.();
+  const forward = n > at, paper = $("paper");
+  if (still) return showPage(n);
+  const copyOf = () => {
+    const c = paper.cloneNode(true);
+    for (const el of [c, ...c.querySelectorAll("[id]:not(svg *)")]) el.removeAttribute("id");
+    for (const el of c.querySelectorAll("[tabindex]")) el.removeAttribute("tabindex");
+    c.classList.remove("thunk", "arrive");
+    c.setAttribute("aria-hidden", "true");
+    return c;
+  };
+  const from = at;
+  let copy;
+  if (forward) {
+    copy = copyOf();
+    showPage(n);
+  } else {
+    showPage(n);
+    copy = copyOf();
+    showPage(from);
+  }
+  copy.classList.add("leaf", forward ? "over" : "back");
+  $("tilt-page").append(copy);
+  const done = () => {
+    clearTimeout(timer);
+    copy.remove();
+    turning = null;
+    if (!forward) showPage(n);
+  };
+  const timer = setTimeout(done, 720);
+  turning = done;
+}
+$("prev").addEventListener("click", () => turnTo(at - 1));
+$("next").addEventListener("click", () => turnTo(at + 1));
 
 function showBook(open) {
   $("desk").hidden = open;
   $("book").hidden = !open;
 }
 
-/* Tap the cover: it opens like a book. With Reduce Motion, it simply opens. */
+/* Tap the cover: it swings open on its hinge, a leaf follows it over, and the stamps press in one after another. A tap
+   while they do skips to the end. With Reduce Motion, it simply opens. */
+let opening = false;
 function openBook() {
+  if (opening) return;
   try {
     sessionStorage.setItem(OPEN, "1");
   } catch {}
   if (still || $("desk").hidden) return showBook(true);
-  $("cover").classList.add("opening");
+  opening = true;
+  $("closed").classList.add("opening");
   setTimeout(() => {
-    $("cover").classList.remove("opening");
+    opening = false;
+    $("closed").classList.remove("opening");
     showBook(true);
+    arrive();
     $("book").scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 650);
+  }, 1000);
+}
+function arrive() {
+  const paper = $("paper");
+  document.querySelectorAll("#slots .slot").forEach((el, i) => el.style.setProperty("--i", i));
+  paper.classList.add("arrive");
+  const done = () => {
+    clearTimeout(timer);
+    paper.removeEventListener("pointerdown", done);
+    paper.classList.remove("arrive");
+  };
+  const timer = setTimeout(done, 1800);
+  paper.addEventListener("pointerdown", done);
 }
 $("cover").addEventListener("click", openBook);
 $("cover").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBook(); } });
@@ -160,33 +241,47 @@ addEventListener("pointerdown", () => (byTouch = true), true);
 addEventListener("keydown", () => (byTouch = false), true);
 sheet.addEventListener("close", () => { if (byTouch) setTimeout(() => document.activeElement?.blur(), 0); });
 
-/* ---------- tilt and drag ---------- */
+/* ---------- lean and swipe ---------- */
 
+/* The passport leans under a finger, light slides over it, and it springs back when let go. It never asks to follow the
+   phone's own tilt: iPhones allow that only after a question, and the owner wants no button for it (2026-12-22). */
 function lean(x, y) {
   if (still) return;
-  $("tilt-page").style.setProperty("--ry", (x * 9).toFixed(2) + "deg");
-  $("tilt-page").style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+  for (const el of [$("tilt-page"), $("closed")]) {
+    el.style.setProperty("--ry", (x * 13).toFixed(2) + "deg");
+    el.style.setProperty("--rx", (-y * 7).toFixed(2) + "deg");
+  }
   document.documentElement.style.setProperty("--sh", x.toFixed(3));
 }
-for (const el of [$("stage"), $("cover")]) {
-  el.addEventListener("pointermove", (e) => { const b = el.getBoundingClientRect(); lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); });
-  for (const end of ["pointerleave", "pointerup", "pointercancel"]) el.addEventListener(end, () => lean(0, 0));
-}
-const clamp = (v) => Math.max(-1, Math.min(1, v));
-const onTilt = (e) => { if (e.gamma != null) lean(clamp(e.gamma / 25), clamp((e.beta - 45) / 25)); };
-$("tilt").addEventListener("click", async (ev) => {
-  if (still) return (ev.target.textContent = "Tilting is off with Reduce Motion");
-  try {
-    /* iPhones ask for motion only after a tap, and only once. */
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      if ((await DeviceOrientationEvent.requestPermission()) !== "granted") return (ev.target.textContent = "Drag the page instead");
-    }
-    addEventListener("deviceorientation", onTilt);
-    ev.target.textContent = "Tilting is on";
-  } catch {
-    ev.target.textContent = "Drag the page instead";
+const SWIPE = 56;
+let press = null, swiped = false;
+for (const el of [$("stage"), $("closed")]) {
+  el.addEventListener("pointerdown", (e) => {
+    press = { x: e.clientX, y: e.clientY };
+    swiped = false;
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (press && Math.abs(e.clientX - press.x) > 10) swiped = true;
+    const b = el.getBoundingClientRect();
+    el.classList.add("held");
+    lean(Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width) * 2 - 1)), Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height) * 2 - 1)));
+  });
+  for (const end of ["pointerleave", "pointerup", "pointercancel"]) {
+    el.addEventListener(end, (e) => {
+      const dx = press ? e.clientX - press.x : 0, dy = press ? e.clientY - press.y : 0;
+      if (end === "pointerup" && el === $("stage") && Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) turnTo(at + (dx < 0 ? 1 : -1));
+      press = null;
+      el.classList.remove("held");
+      lean(0, 0);
+    });
   }
-});
+}
+/* A swipe that ends on a stamp isn't a tap on it. */
+$("stage").addEventListener("click", (e) => {
+  if (!swiped || e.detail === 0) return;
+  swiped = false;
+  e.stopPropagation();
+}, true);
 
 /* ---------- check-in ---------- */
 
@@ -277,6 +372,9 @@ function land(result, rink) {
     line.textContent = "Have a good skate!";
   }
   $("toast-slot").replaceChildren(toast);
+  /* Its page first: with more than four rinks, the stamp may be on another one. */
+  turning?.();
+  showPage(pages.findIndex((p) => p.some((el) => el.dataset.rink === rink.id)));
   const slot = document.querySelector(`.slot[data-rink="${CSS.escape(rink.id)}"]`);
   if (!slot || result.again) return;
   slot.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });

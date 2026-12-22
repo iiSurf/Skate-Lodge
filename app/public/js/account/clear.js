@@ -58,6 +58,12 @@ export async function signOutAndClear({ signOut, signedIn, storage, tab = null, 
   }
   if (still) return { signedOut: false, left: [] };
 
+  return { signedOut: true, left: await clearPhone({ storage, tab, deleteJumps, deleteMusic, deleteJournal }) };
+}
+
+/* Removes each part from this phone, whoever is signed in, and resolves to what couldn't be removed. "Delete my data"
+   (account/wipe.js) uses it too, after the account's own copy is gone. */
+export async function clearPhone({ storage, tab = null, deleteJumps, deleteMusic = async () => {}, deleteJournal = async () => {} }) {
   const left = [];
   try {
     const keys = [...PHONE_KEYS, ...prefixed(storage)];
@@ -86,7 +92,7 @@ export async function signOutAndClear({ signOut, signedIn, storage, tab = null, 
   } catch {
     left.push("journal");
   }
-  return { signedOut: true, left };
+  return left;
 }
 
 const LOG_STEP = 'open Practice and tap "Delete everything in the practice log"';
