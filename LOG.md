@@ -5988,3 +5988,24 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Not verified:** a real iPhone; the app opened from the Home Screen; VoiceOver on the calendar; the calendar in every theme. If the bar still floats with no keyboard open, there is another cause.
 
 **Live (2026-12-22):** the owner said yes to the look and to the merge; `home-doors` is on main (68f862e) and GitHub's checks pass. On the live site, signed out with a made-up session: Home's new row and three links, Days in a row, Sessions, Practice and Jump Lab, no errors; all 13 changed files match the repo. In the first seconds after the deploy 4 of them were still the old ones. A phone updating in those seconds could keep an old file until the next version, since `sw.js` doesn't check what it fetches. Not seen on a phone; a check was suggested to the owner, not decided.
+
+## 2026-12-22: the owner's last five notes (branch `last-notes`, not live)
+
+**Asked (the owner):** (1) skaters report about how many people are at the rink, and past counts for a session on a date; (2) a regular ping so the Supabase database never goes inactive; (3) the tilting card shakes left and right once to show it can be tilted, and never asks permission; (4) think about Blender and Three.js for better animations, or YouTube videos from trusted coaches; (5) a weekly progress report card: sessions, times, what was worked on, what still needs work and what's next.
+
+**Against today's app:**
+- (1) Partly there: a report after a session (quiet, busy, packed), shown from the next day as counts over 8 weeks with no dates. No number of people, nothing live. The owner chose the no-dates rule on 2026-11-30, to never show who is at the rink, so changing it is the owner's call. Drawn.
+- (2) Already covered twice: the schedule job reads and writes the real database four times a day (its last six runs passed), and the database's own timed jobs run every few minutes. The weak spot: GitHub switches off scheduled jobs in a public repository after 60 days without activity.
+- (3) The permission button went earlier today. The shake was missing.
+- (4) The skill cards already run on Three.js with our own 3-D skater. What is missing is correct motion checked by a coach, which Blender doesn't supply by itself.
+- (5) The week sheet celebrates totals only. No list of sessions, no skill by skill, nothing about next week. Drawn.
+
+**What could a stranger do with this?** Nothing new so far: the daily ping reads `/api/week`, which is already public, so there is no new address or secret. The crowd count gets its own answer before any code.
+
+**Built:** Vercel reads `/api/week` once a day (`vercel.json`, `crons`), so the database is asked even if GitHub's schedule stops. The passport shakes left, then right, once each time the page opens; a touch or a key ends it, and Reduce Motion has none.
+
+**Checked:** 1079 app tests, 0 failing (9 need the testing project, 1 to do: the four favourites). In Chromium the cover leans -11.7, then 11.7 degrees, then rests; a touch stops it; Reduce Motion stays at 0.
+
+**From the web, not from the makers' own pages opened here:** search results quoting Supabase's docs (a free project pauses after about a week without enough database activity) and Vercel's (free plan: each cron job once a day).
+
+**Not verified:** the shake in iPhone Safari; the daily ping, which runs only once live. The Kraken calendar job had two bad runs in its last five (browser set-up ran out of time; a page stopped the reading), with good runs between.
