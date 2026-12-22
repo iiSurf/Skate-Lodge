@@ -20,3 +20,12 @@ export function barStep(prev, y, maxY = Infinity) {
   const small = travel > SHRINK_AFTER ? true : travel < -GROW_AFTER ? false : prev.small;
   return { small, last: at, travel };
 }
+
+/* Whether the phone's keyboard is up: a box you type in has the focus and the keyboard covers part of the page. On an
+   iPhone the bar would then be lifted to the middle of the screen as you scroll, over the page (the owner, 2026-12-22),
+   so frame.js hides it until the keyboard goes. seen: the height still in view, times the zoom, so zooming in isn't
+   taken for a keyboard; full: the page's own height. */
+export const KEYBOARD = 120; // points: more than Safari's own bars take, less than any keyboard
+export const keyboardUp = ({ typing, seen, full }) => Boolean(typing) && Number.isFinite(seen) && full - seen > KEYBOARD;
+const NOT_TYPED = new Set(["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"]);
+export const takesTyping = (x) => Boolean(x) && (x.isContentEditable === true || x.tagName === "TEXTAREA" || (x.tagName === "INPUT" && !NOT_TYPED.has(x.type)));

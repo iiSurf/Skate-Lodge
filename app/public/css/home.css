@@ -212,7 +212,10 @@ main.home { max-width: 560px; gap: 14px; }
 
 /* Three small counts. */
 .hm-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.hm-count { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px 6px; text-align: center; display: grid; gap: 0; box-shadow: var(--shadow); }
+.hm-count { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px 6px; text-align: center; display: grid; gap: 0; box-shadow: var(--shadow); color: inherit; text-decoration: none; touch-action: manipulation; }
+.hm-count:active { background: var(--chip); }
+.hm-count:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.hm-count span::after { content: " ›" / ""; font-weight: 800; }
 .hm-count b { font-size: 1.3rem; }
 .hm-count span { font-size: 0.8rem; color: var(--mute); font-weight: 600; }
 

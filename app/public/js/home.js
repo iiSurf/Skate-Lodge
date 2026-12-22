@@ -122,17 +122,20 @@ function showNext(next, rinks, today) {
   }
 }
 
+/* Each opens the page behind its number (the owner, 2026-12-22): the days you skated, this month, this week. */
 function showCounts(today) {
   const log = cleanLog(readJSON("skatelodge.practice.v1", null));
+  const streak = streakDays(log.sessions, today), week = sessionsThisWeek(log.sessions, today);
   const items = [
-    [String(streakDays(log.sessions, today)), "days in a row"],
-    [hoursWord(minutesThisMonth(log.sessions, today)), "this month"],
-    [String(sessionsThisWeek(log.sessions, today)), "sessions this week"],
+    [streak, streak === 1 ? "day in a row" : "days in a row", "/sessions#days"],
+    [hoursWord(minutesThisMonth(log.sessions, today)), "this month", "/sessions#month"],
+    [week, week === 1 ? "session this week" : "sessions this week", "/sessions#week"],
   ];
   const box = $("hm-counts");
-  box.replaceChildren(...items.map(([n, words]) => {
-    const d = el("div", "hm-count");
-    d.append(el("b", null, n), el("span", null, words));
+  box.replaceChildren(...items.map(([n, words, to]) => {
+    const d = el("a", "hm-count");
+    d.href = to;
+    d.append(el("b", null, String(n)), " ", el("span", null, words));
     return d;
   }));
 }

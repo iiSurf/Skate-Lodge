@@ -5972,3 +5972,17 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **0049 is in both projects (2026-12-22):** the owner ran it and the check (`ready.sql`) in the testing project, then the real one, and said both are in. GitHub's checks pass on `sweep-two`, 0049 on real Postgres included. From outside: the 9 access tests pass against the testing project, and in both projects a signed-out call for the clip list is refused. That shows access is still closed, not what the new rules do; row 51 and GitHub's tests cover those. Next: the owner's OK to merge.
 
 **Live (2026-12-22):** the owner said yes, and `sweep-two` was merged to main (f426f62). GitHub's checks pass on main. On the live site, signed out: the 24 changed files under `app/public` match the repo, Home, the setup, Practice, Jump Lab, Programs, My skates, You and Privacy open at phone size with no errors, and the clip list is refused without signing in. Still not checked: iPhone Safari, and a real clip sent to a real coach.
+
+## 2026-12-22: the owner's notes: past sessions, Home's counts as buttons, and the floating bar (branch `home-doors`, not live)
+
+**Asked (the owner), from notes made before today's fixes:** past ice sessions right next to starting a new one; Home's "sessions this week", "this month" and "days in a row" as buttons to their pages; and "there are times where bottom navigation bar hovers in middle of screen". None of the three had been done.
+
+**What could a stranger do with this?** Nothing new: no server, database or sharing change. The pages show the skater's own log from this phone, and the addresses hold only `#week`, `#month` or `#days`.
+
+**The floating bar, found:** seen happening in iPhone Safari (iPhone 17 simulator, iOS 27.2): with the keyboard open, scrolling lifts the bar to mid-screen, over the page's own buttons. It now hides while the keyboard is up and comes back when it goes (`frame/bar.js`, `keyboardUp`). Two other things that can set it adrift are fixed too: Jump Lab's "When" box had words under 16px, so an iPhone zooms in on it and stays zoomed; and Practice's punch card form was 13px wider than a 320px screen.
+
+**Built:** Past sessions beside New ice session, with Warm up on the other side (both now an icon over its name, so three fit). The counts are links: `/sessions#week` and `#month` open with that summary chosen. `/sessions#days` is new: days in a row, the longest ever, and a calendar by month, each day skated opening its session. "1 days in a row" now says "1 day in a row".
+
+**Checked:** 1077 app tests, 0 failing (9 need the testing project, 1 to do: the four favourites). In Chromium at 390 and 320 wide with made-up sessions: each count lands where it should with the same number, the calendar's arrows keep the focus, a day opens its session. In the simulator: the bar gone with the keyboard up, back at the bottom after; the Date and Minutes boxes side by side (a first try at the narrow-screen fix overlapped them there, and was changed).
+
+**Not verified:** a real iPhone; the app opened from the Home Screen; VoiceOver on the calendar; the calendar in every theme. If the bar still floats with no keyboard open, there is another cause.

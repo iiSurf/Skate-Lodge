@@ -3,6 +3,8 @@
    /sessions           every session, newest first by week, with a week, month or year summary
    /sessions#s=<id>    one session opened: its times (only you see them), the blade time it added, skills, the journal
                        page, run-throughs and aches, with Edit and Delete
+   /sessions#week, #month, #year   the same, with that summary chosen (Home's counts open these)
+   /sessions#days      "Days in a row": the streak, the longest one, and a calendar of the days skated
    /sessions#stats     "Your ice time": hours a week, by rink, by skates, and how long a session usually lasts
    Everything here is the skater's own, read from this phone (the practice log, skates, aches, journal pages and
    programs, all synced to the account when signed in). Built with DOM calls, never HTML strings; nothing moves, so
@@ -20,6 +22,7 @@ import { readPrograms } from "./account/records.js";
 import { journalStore } from "./journal/store.js";
 import { feelWord } from "./journal/model.js";
 import { fillPlacesFor, placeIn } from "./place.js";
+import { streakDays } from "./home/logic.js";
 import * as Z from "./season/model.js";
 import { readMonth, openSeason } from "./season/open.js";
 import * as W from "./season/week.js";
@@ -51,7 +54,7 @@ const syncSoon = () => import("./account/auto.js").then((m) => m.syncSoon()).cat
 
 /* ---------- what's kept ---------- */
 
-const state = { period: "month", shown: 20, skills: null, pages: [], more: false };
+const state = { period: "month", shown: 20, skills: null, pages: [], more: false, month: null };
 let log, skates, aches, programs, colors, got;
 function load() {
   log = readLog();
@@ -130,6 +133,7 @@ function drawList() {
   for (const [v, t] of M.PERIODS) {
     const b = btn(t, null, () => {
       state.period = v;
+      history.replaceState(null, "", `#${v}`); // so drawing again, and Back, keep it
       drawList();
       /* Drawn again: the focus stays on the period just chosen (the screen-reader pass, 2026-12-13). */
       main.querySelector('.ss-seg [aria-pressed="true"]')?.focus();
@@ -465,7 +469,77 @@ function openEdit(s) {
   d.showModal();
 }
 
-/* ---------- 3. your ice time ---------- */
+/* ---------- 3. the days you skated ---------- */
+
+function drawDays() {
+  header("days", "Days in a row");
+  const now = today(), run = streakDays(log.sessions, now), best = M.bestRun(log.sessions, now);
+  const first = log.sessions.reduce((a, s) => (s.date < a ? s.date : a), now).slice(0, 7), last = now.slice(0, 7);
+  const month = state.month && state.month >= first && state.month <= last ? state.month : last;
+  const cal = M.monthDays(log.sessions, month, now);
+  const tiles = el("div", "ss-tiles");
+  const tile = (big, small) => {
+    const t = el("div", "ss-tile");
+    t.append(el("b", null, String(big)), el("span", null, small));
+    tiles.append(t);
+  };
+  tile(run, run === 1 ? "day in a row" : "days in a row");
+  tile(best.days, "longest ever");
+  tile(cal.skated, `${cal.skated === 1 ? "day" : "days"} in ${M.monthName(month).split(" ")[0]}`);
+  const skatedToday = log.sessions.some((s) => s.date === now);
+  const says = !log.sessions.length ? "Each day with a session is marked here. Your first one starts the count."
+    : skatedToday ? "Today counts already." : run ? "Not today yet: a session today adds one." : "A session today starts a new count.";
+
+  const card = el("section", "card ss-cal");
+  const head = el("div", "ss-cal-h");
+  const step = (n, word, mark, off) => {
+    const b = btn(mark, "ss-cal-go", () => {
+      state.month = M.addMonths(month, n);
+      drawDays();
+      /* The focus stays on the arrow just used, or moves to the other when this one has nowhere left to go. */
+      (main.querySelector(`[data-step="${n}"]:not([disabled])`) || main.querySelector(".ss-cal-go:not([disabled])"))?.focus();
+    });
+    b.dataset.step = n;
+    b.disabled = off;
+    b.setAttribute("aria-label", word);
+    return b;
+  };
+  const h2 = el("h2", null, M.monthName(month));
+  h2.setAttribute("aria-live", "polite");
+  head.append(step(-1, "The month before", "‹", month <= first), h2, step(1, "The month after", "›", month >= last));
+  const table = el("table", "ss-cal-t"), tr = el("tr");
+  table.setAttribute("aria-label", `Days skated in ${M.monthName(month)}`);
+  for (const d of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
+    const th = el("th", null, d[0]);
+    th.scope = "col";
+    th.setAttribute("aria-label", d);
+    tr.append(th);
+  }
+  const thead = el("thead"), tbody = el("tbody");
+  thead.append(tr);
+  for (const week of cal.weeks) {
+    const line = el("tr");
+    for (const c of week) {
+      const td = el("td");
+      if (c) {
+        const x = c.id === null ? el("span", "ss-cal-d", String(c.n)) : link(String(c.n), "ss-cal-d is-skated", `#s=${encodeURIComponent(c.id)}`);
+        if (c.today) {
+          x.classList.add("is-today");
+          x.setAttribute("aria-current", "date");
+        }
+        if (c.id !== null) x.setAttribute("aria-label", `${M.titleDay(c.day, now)}: ${M.hm(c.minutes)} on the ice`);
+        td.append(x);
+      }
+      line.append(td);
+    }
+    tbody.append(line);
+  }
+  table.append(thead, tbody);
+  card.append(head, table);
+  main.replaceChildren(tiles, el("p", "note", says), card);
+}
+
+/* ---------- 4. your ice time ---------- */
 
 function drawStats() {
   header("stats", "Your ice time");
@@ -588,6 +662,8 @@ function draw() {
   load();
   const h = location.hash;
   if (h === "#stats") return drawStats();
+  if (h === "#days") return drawDays();
+  if (M.PERIODS.some(([v]) => h === `#${v}`)) state.period = h.slice(1);
   const m = /^#s=(.+)$/.exec(h);
   if (m) {
     let id = "";

@@ -37,9 +37,9 @@
 
 /* New ice session: the big button, and the bar while you're on the ice. */
 .sk-ice { display: grid; gap: 6px; }
-.sk-go { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; border: 0; border-radius: 18px; background: var(--solid); color: var(--on-solid); font: inherit; font-weight: 800; font-size: 1.15rem; box-shadow: 0 6px 16px rgba(19, 60, 110, 0.22); cursor: pointer; touch-action: manipulation; transition: transform 0.18s var(--spring); }
+.sk-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 58px; padding: 6px 8px; border: 0; border-radius: 18px; background: var(--solid); color: var(--on-solid); font: inherit; line-height: 1.15; font-weight: 800; font-size: 1.1rem; box-shadow: 0 6px 16px rgba(19, 60, 110, 0.22); cursor: pointer; touch-action: manipulation; transition: transform 0.18s var(--spring); }
 .sk-go:active { transform: scale(0.98); }
-.sk-go i { width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: grid; place-items: center; font-style: normal; font-size: 1.3rem; line-height: 1; }
+.sk-go i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: grid; place-items: center; font-style: normal; font-size: 1.3rem; line-height: 1; }
 .sk-hint { margin: 0; color: var(--mute); font-size: 0.9rem; text-align: center; }
 .sk-c { text-align: center; }
 .sk-saved { margin: 0; background: var(--blue-soft); color: var(--navy); border-radius: 14px; padding: 10px 12px; font-weight: 600; }
@@ -59,9 +59,9 @@
 .sk-msg { margin: 0; color: var(--coral); font-weight: 700; }
 .sk-msg:empty { display: none; }
 
-/* Warm up beside New ice session (the owner, 2026-12-13, design/layout-before-after.html). */
-.sk-gorow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
-.sk-warm { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border-radius: 18px; border: 2px solid var(--blue); background: var(--card); color: var(--blue-deep); font-weight: 800; font-size: 1.05rem; text-decoration: none; touch-action: manipulation; transition: transform 0.18s var(--spring); }
+/* Warm up and Past sessions on either side of New ice session (the owner, 2026-12-13 and 2026-12-22). */
+.sk-gorow { display: grid; grid-template-columns: 78px minmax(0, 1fr) 78px; gap: 8px; }
+.sk-warm { display: grid; align-content: center; justify-items: center; gap: 3px; min-height: 68px; padding: 6px 2px; text-align: center; border-radius: 18px; border: 2px solid var(--blue); background: var(--card); color: var(--blue-deep); font-weight: 800; font-size: 0.82rem; line-height: 1.1; text-decoration: none; touch-action: manipulation; transition: transform 0.18s var(--spring); }
 .sk-warm .ic { width: 24px; height: 24px; stroke-width: 2.3; flex: none; }
 .sk-warm:active { transform: scale(0.98); }
 .sk-warm:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
