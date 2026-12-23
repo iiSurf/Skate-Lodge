@@ -15,6 +15,7 @@ import { readSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
+import { loadVideos, watchButton } from "./videos.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
 
@@ -166,6 +167,13 @@ function syncDraft() {
 
 /* ---------- tonight's plan ---------- */
 
+/* Coach videos for the plan's skills (videos.js), a moment after the page. */
+let videos = [];
+loadVideos().then((v) => {
+  videos = v;
+  if (v.length && log?.plan.items.length) renderPlan();
+});
+
 function renderPlan() {
   $("booked").value = String(log.plan.bookedMin);
   const list = $("plan-list");
@@ -199,6 +207,8 @@ function renderPlan() {
     );
     head.append(name, moves);
     row.append(head, targetEditor(it));
+    const watch = watchButton(videos, it.skillId, what.split(" (")[0]);
+    if (watch) row.append(tag(watch, `plan|${it.skillId}|watch`));
     return row;
   }));
 }

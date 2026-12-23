@@ -22,7 +22,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "a4ce7b3e92f7";
+const VERSION = "577723f304a9";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -50,6 +50,7 @@ const FILES = [
   "/data/skills/lts-adult.json",
   "/data/skills/lts-basic.json",
   "/data/skills/lts-freeskate.json",
+  "/data/videos.json",
   "/first-day",
   "/fonts/atkinson-next-italic-latin.woff2",
   "/fonts/atkinson-next-latin.woff2",
@@ -225,6 +226,7 @@ const FILES = [
   "/js/skill/view.js",
   "/js/trophies.js",
   "/js/util.js",
+  "/js/videos.js",
   "/js/warmup.js",
   "/js/warmup/model.js",
   "/js/week.js",

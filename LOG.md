@@ -6009,3 +6009,19 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **From the web, not from the makers' own pages opened here:** search results quoting Supabase's docs (a free project pauses after about a week without enough database activity) and Vercel's (free plan: each cron job once a day).
 
 **Not verified:** the shake in iPhone Safari; the daily ping, which runs only once live. The Kraken calendar job had two bad runs in its last five (browser set-up ran out of time; a page stopped the reading), with good runs between.
+
+## 2026-12-22: the last notes, built after the owner's answers (branch `last-notes`, not live)
+
+**Decided (the owner):** the report card, "Yes, build it". The count: "Skaters count should show up to non friends or non club members. But club members and friends should be able to see who checked in and at what time." Videos: buttons to @CoachJulia, @nextedgetutorials, @IceEdgeAcademy and @hashtagjimmy, more than one per skill. And "we need much better 3-D blender models. Our 3-D model is lacking appeal from many."
+
+**What could a stranger do with this?**
+- The count: learn that about so many people are at a rink, now or on a past date. It carries no name, a time rounded to 5 minutes, and how many skaters gave one. With one app user at a small rink, a count says "someone with the app is here". The owner chose this. A fake count needs an account with two-step sign-in and a check-in at that rink; one live answer a skater, at most 4 new ones a day, and the middle answer is shown, so one odd one doesn't move it once there are three.
+- Who is checked in: nothing for a stranger. A friend or clubmate sees a username, the rink and the time, only when that skater tapped to show it at that check-in. It ends after 3 hours, at another check-in, or with Stop, and the row is deleted, so no past visit can be listed. Blocked, unfriended and paused accounts drop out at once.
+- The report card: made on the phone from the skater's own log. Its picks are choices, readable by that skater alone. The picture to share leaves out times and rinks.
+- Videos: plain links in a file of ours; nothing from YouTube loads in the app.
+
+**The agent's choices, for the owner to change:** showing yourself is off until tapped, each time (the existing rule in SECURITY.md); and showing clubmates is for 18 and over, since a club has adults a skater of 13 to 17 may never have met. Those skaters can still show friends.
+
+**Built:** database change 0050 (not run in either project); the report card at `/sessions#report=<day>`; counts and who's here on the Ice page and the passport; "Watch a coach" on the practice plan, the report card and the skill page.
+
+**Checked:** 1088 app tests, 0 failing (9 need the testing project, 1 to do); 0050 on a fresh copy of the database with tests that try to break it (`supabase/tests/last_notes.sql`); both pages at phone size in Chromium, no page errors, with made-up data.

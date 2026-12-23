@@ -9,6 +9,7 @@ import { myOutfit, localOutfit, DEFAULT } from "./skill/outfit.js";
 import { poseOf } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
+import { loadVideos, videosFor, videoLinks } from "./videos.js";
 import { stamp } from "./account/stamps.js";
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +26,17 @@ let card = null, id = null;
 // The skater's own colours (My skater on the profile): this phone's copy at once, the account's once it answers.
 let outfit = localOutfit() || { ...DEFAULT };
 
+/* Coach videos show with or without a checked card: they are the coaches' own lessons, not ours. */
+async function videos() {
+  const want = /^#id=([a-z0-9.-]{3,80})$/.exec(location.hash)?.[1];
+  const list = want ? videosFor(await loadVideos(), want) : [];
+  if (!list.length) return;
+  $("videos-list").replaceChildren(videoLinks(list));
+  $("videos").hidden = false;
+}
+
 async function start() {
+  videos();
   id = cardFromHash(location.hash);
   if (!id) {
     $("loading").hidden = true;

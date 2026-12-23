@@ -7,6 +7,7 @@ import { el, btn, link, sheet } from "../skates/ui.js";
 import { cleanLog } from "../practice/log.js";
 import { PRACTICE_KEY, readLog } from "../skates/store.js";
 import { stamp } from "../account/stamps.js";
+import { loadVideos, watchButton } from "../videos.js";
 import { reportCard, keepOptions } from "./model.js";
 import { WEEK_PICKS_KEY, MAX_PICKS, cleanWeekPicks, withPicks } from "./picks.js";
 
@@ -127,6 +128,12 @@ export function drawReport(week, ctx) {
       const row = el("div", "rc-row");
       row.append(el("b", null, ctx.skillName(k.skillId)), el("span", "rc-v", k.why));
       nd.append(row);
+      const slot = el("div");
+      nd.append(slot);
+      loadVideos().then((v) => {
+        const b = watchButton(v, k.skillId, ctx.skillName(k.skillId));
+        if (b) slot.replaceWith(b);
+      });
     }
     nd.append(el("p", "note", "From your own ratings and targets, never a grade."));
     out.push(nd);
