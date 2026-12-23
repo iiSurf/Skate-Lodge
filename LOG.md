@@ -6173,3 +6173,5 @@ The owner said to push and merge. `whole-updates` is merged into `main` (ed12133
 **Not verified:** two real accounts, a real iPhone, the hourly clean-up (this local Postgres has no scheduler; `ready.sql` row 57 checks it), and the six fixes haven't had a second separate review.
 
 **Known limits:** the blocked list is short, so some insults pass, and so does a word split into two long pieces ("a longer list" is under Suggested). Some real names holding a kept or blocked word, such as Stafford, are refused. If a skater unfriends someone first, that person's report can't carry the name.
+
+**GitHub's first run failed, rightly:** `sweep_17_catalog.sql` keeps a reviewed list of every function a signed-in skater can call, and the three new ones weren't on it. Each was read again and added: `set_skater_name` and `my_skater_names` touch only the caller's own rows after two-step sign-in, and `take_down_skater_name` needs the owner. Every SQL test was then run here: 55 of 61 pass, and the other six fail the same way without this change (`sweep_18_anon_invite.sql` is the known gap; the rest don't run properly in this local Postgres).
