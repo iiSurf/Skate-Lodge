@@ -6450,3 +6450,7 @@ The owner ran 0058 in both projects, chose Cloudflare Turnstile over a check of 
 ## 2026-12-22: "Here for a club?" on the first-day setup: drawn, not built
 
 The owner asked for a drawing. `design/first-day-club.jpg` (script `design/messages/first-day-club.mjs`, made-up rinks) shows it two ways on the real page: A, both buttons right away; B, one line that opens. **What could a stranger do with this?** Nothing new: it's two links to pages that are already open to everyone.
+
+## 2026-12-22: "Here for a club?" on the first-day setup: built, not live
+
+The owner picked version A. Step 1 of the setup now starts with Start a club and I have a code, for someone signed out. **Verified:** 1158 app tests, 0 failed (1148 pass, 9 skipped, 1 waiting for a drawing); in a browser at 390 and 320 wide and in two dark themes; it's gone on step 2; Start a club opens its page. **Not verified:** an iPhone, a screen reader.

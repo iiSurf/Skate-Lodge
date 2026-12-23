@@ -333,6 +333,7 @@ function draw(focus = false) {
   $("fd-sub").hidden = !INFO[step].sub;
   $("fd-next").textContent = INFO[step].next;
   $("fd-skip").setAttribute("aria-label", `Skip ${step === "rinks" ? "your rinks" : step === "skates" ? "your skates" : "tonight's skills"}`);
+  $("fd-club").hidden = step !== "rinks" || Boolean(signedInAs());
   /* Signed out, the last step says where it's all kept. */
   $("fd-phone").hidden = step !== "skills" || Boolean(signedInAs());
   const body = $("fd-body");

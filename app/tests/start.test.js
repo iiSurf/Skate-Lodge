@@ -81,6 +81,14 @@ test("the club's name waits for its own account only, for a week", () => {
   assert.match(read("public/js/account.js"), /function forgetWaitingCodes\(\) \{[\s\S]{0,140}forgetStart\(\)/);
 });
 
+test("a new visitor can go straight to a club from step 1 of the first-day setup, signed out only", () => {
+  const html = read("public/first-day.html");
+  const card = html.slice(html.indexOf('id="fd-club"'), html.indexOf("</section>", html.indexOf('id="fd-club"')));
+  assert.match(card, /href="\/start"/);
+  assert.match(card, /href="\/account#code"/);
+  assert.match(read("public/js/firstday.js"), /\$\("fd-club"\)\.hidden = step !== "rinks" \|\| Boolean\(signedInAs\(\)\);/);
+});
+
 test("the owner's alert names one new club, and the phone checks the name", () => {
   assert.equal(spikeMessage("new_clubs", 1, "Night Blades"), '{"kind":"spike","what":"new_clubs","n":1,"club":"Night Blades"}');
   assert.equal(spikeMessage("signups", 3), '{"kind":"spike","what":"signups","n":3}');

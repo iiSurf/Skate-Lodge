@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "3699a0e68298";
+const VERSION = "d4936c54aec4";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -290,7 +290,7 @@ const SUMS = {
   "/coach": "101f19d970fd4a70",
   "/css/app.css": "45e372b7e0179d40",
   "/css/club.css": "759030af3b8117cd",
-  "/css/firstday.css": "fe9a8e0d7b33c0f8",
+  "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "d330794eaa71b29a",
   "/css/game.css": "5418d992e1ba3333",
@@ -314,7 +314,7 @@ const SUMS = {
   "/data/skills/lts-basic.json": "a07f1a678512b810",
   "/data/skills/lts-freeskate.json": "226a88b6b90a6c4d",
   "/data/videos.json": "e3e6ce088e41086d",
-  "/first-day": "f53a46d791fd93f4",
+  "/first-day": "43e4c003ac98c374",
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
   "/friends": "f1ad81117570a2f3",
@@ -382,7 +382,7 @@ const SUMS = {
   "/js/coachclip/view.js": "581c1723ca404cda",
   "/js/crowd.js": "eef7bdda7939d5e7",
   "/js/early.js": "24b32a6611b5268c",
-  "/js/firstday.js": "f461de8188bd0704",
+  "/js/firstday.js": "fac2125cbae46fb9",
   "/js/firstday/model.js": "a3392afb04e007b1",
   "/js/formmsg.js": "d87efc426ea7dccf",
   "/js/frame.js": "a578e25c1341a8df",
