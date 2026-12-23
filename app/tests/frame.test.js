@@ -106,7 +106,7 @@ test("the sheet's groups and their order, as the owner approved (2026-12-13, des
     ["At the rink", ["Ice", "Rink map", "Passport"]],
     ["Training", ["Practice", "Sessions", "Warm-up", "Jump Lab", "Music room", "Coach", "My skates"]],
     ["The lodge", ["Home", "Friends", "Club", "Trophies"]],
-    ["You", ["You", "Privacy"]],
+    ["Your account", ["Profile", "Privacy"]],
   ]);
   /* At the rink is three pages now, so it no longer pairs with You: every group gets its own row. */
   assert.deepEqual(ids(sheetRows(grouped())), ["rink", "training", "lodge", "you"]);

@@ -127,7 +127,7 @@ function clubStep(step) {
   show("ac-today", !step);
   show("ac-sub", !step);
   show("pf-club", step > 0);
-  say("ac-h", step === 2 ? "Keep it safe" : step === 3 ? "Your name here" : "You");
+  say("ac-h", step === 2 ? "Keep it safe" : step === 3 ? "Your name here" : "Profile");
   say("ac-over", step ? `Start a club · ${step} of 3` : "");
   $("ac-steps").setAttribute("aria-label", `Step ${step} of 3`);
   $("ac-steps").lastElementChild.classList.toggle("is-on", step === 3);

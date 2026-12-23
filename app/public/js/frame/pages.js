@@ -8,7 +8,7 @@ export const GROUPS = [
   ["rink", "At the rink"],
   ["training", "Training"],
   ["lodge", "The lodge"],
-  ["you", "You"],
+  ["you", "Your account"],
 ];
 
 export const PAGES = [
@@ -29,7 +29,7 @@ export const PAGES = [
   { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
   { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
   { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
-  { id: "account", name: "You", path: "/account", icon: "user", group: "you" },
+  { id: "account", name: "Profile", path: "/account", icon: "user", group: "you" },
   { id: "privacy", name: "Privacy", path: "/privacy", icon: "shield", group: "you" },
 ];
 

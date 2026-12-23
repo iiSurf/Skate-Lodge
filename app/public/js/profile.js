@@ -116,7 +116,7 @@ async function showFriend() {
 
 let look = null, mine = null;
 async function showMine() {
-  $("pr-h").textContent = "Your profile";
+  $("pr-h").textContent = "Edit profile";
   [look, mine] = await Promise.all([gameCall("my_look"), myOutfit(gameCall)]);
   $("loading").hidden = true;
   const signedIn = !!look && !look.error;

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b04b5310675d";
+const VERSION = "1bc6dca3a6f3";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -301,7 +301,7 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "2357b84a301a4193",
+  "/account": "8eda87d129b90e94",
   "/apple-touch-icon.png": "565d76c465f4fec4",
   "/club": "4866880dfb410f37",
   "/coach": "d1ee3a2f57addc1e",
@@ -335,7 +335,7 @@ const SUMS = {
   "/first-day": "67dbf73a2969f97c",
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
-  "/friends": "ebcf8627d21ab8ec",
+  "/friends": "885f82638903a5fa",
   "/home": "fdac52a6d9ef5d2f",
   "/icon-192.png": "3a689fa9cccde48d",
   "/icon-512.png": "d406db7965367afe",
@@ -371,7 +371,7 @@ const SUMS = {
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
   "/": "6fbdd67bc64ed628",
   "/journal": "c64ee243d810b800",
-  "/js/account.js": "6c7d5b7950108c6e",
+  "/js/account.js": "054cf0c13698d435",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "be7f06fdc46e4a0e",
@@ -405,14 +405,14 @@ const SUMS = {
   "/js/firstday.js": "7c4511754f1c0eb0",
   "/js/firstday/model.js": "a3392afb04e007b1",
   "/js/formmsg.js": "d87efc426ea7dccf",
-  "/js/frame.js": "96ce76bc67af1b5e",
+  "/js/frame.js": "9d74783bf1537487",
   "/js/frame/bar.js": "ed015ab729e1542f",
-  "/js/frame/cloud.js": "d87e02d15c225ae3",
+  "/js/frame/cloud.js": "b3076fe6c4a0e8aa",
   "/js/frame/columns.js": "05a23955f476e7fa",
-  "/js/frame/find.js": "3977bc34602b642b",
+  "/js/frame/find.js": "5e024acb19cc145c",
   "/js/frame/icons.js": "db8c1fb7c427c793",
-  "/js/frame/pages.js": "214f35866131ce39",
-  "/js/frame/side.js": "1f5e56b8147c58f7",
+  "/js/frame/pages.js": "e71928f74ecc7981",
+  "/js/frame/side.js": "a2661267956479b8",
   "/js/fresh.js": "470be3f08dcb520f",
   "/js/friends.js": "421ff973010b48f5",
   "/js/friends/code.js": "da2c571e7f88847c",
@@ -430,7 +430,7 @@ const SUMS = {
   "/js/home.js": "935e43e828ef5d0c",
   "/js/home/after.js": "e4553f5cbc972fd9",
   "/js/home/firstday.js": "753c685549528aaa",
-  "/js/home/hsguide.js": "f116291f7631b9ad",
+  "/js/home/hsguide.js": "a1d91435c5e1f62e",
   "/js/home/logic.js": "2203ea2dde646237",
   "/js/home/pond.js": "b2f4436cc5c7bb80",
   "/js/home/room.js": "7da50855cec23c95",
@@ -497,7 +497,7 @@ const SUMS = {
   "/js/practice/weekcard.js": "1bb00dfcd4209f0e",
   "/js/practice/wide.js": "5ec7b9fc4b5c937b",
   "/js/probe.js": "f56f0e938412d643",
-  "/js/profile.js": "badefe8c68a2d8e7",
+  "/js/profile.js": "76d85d72f7589ea5",
   "/js/profile/art.js": "f8457a28e68398d5",
   "/js/program/plan.js": "95991491020b82c4",
   "/js/programs.js": "ff8903526bca9983",
@@ -517,7 +517,7 @@ const SUMS = {
   "/js/sessions.js": "0aec6a3a88d0a58e",
   "/js/sessions/model.js": "8cdca40e5d57ecc2",
   "/js/shared.js": "a1d5dc7541c6f1c2",
-  "/js/shops.js": "fad8e99bc195048f",
+  "/js/shops.js": "bbdc69b394774e49",
   "/js/shops/list.js": "5453edb326633323",
   "/js/shops/logic.js": "90167c33ae9b8d1e",
   "/js/skates.js": "8a1d20b55c1f3a2c",
@@ -538,12 +538,12 @@ const SUMS = {
   "/js/skill/skater.js": "da220799c6c04e1b",
   "/js/skill/soft.js": "02967806b784c954",
   "/js/skill/view.js": "802c5032205e65c0",
-  "/js/start.js": "746d9e6cc6e3cc45",
+  "/js/start.js": "b66bb4bee3200dd6",
   "/js/start/name.js": "a7f6c895ff081cbf",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",
-  "/js/wardrobe.js": "f2eff21de4d094d9",
+  "/js/wardrobe.js": "5dc32289be350d21",
   "/js/warmup.js": "f92712bb50dc7861",
   "/js/warmup/model.js": "c8438d4f13937d01",
   "/js/week.js": "8524e06aadd7bdba",
@@ -575,7 +575,7 @@ const SUMS = {
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs": "ea91d7118a539528",
   "/vendor/supabase-js-2.119.0/supabase.js": "a867edbcfb029370",
   "/vendor/three-0.160.0/three.module.min.js": "3e690ac7d180b0aa",
-  "/wardrobe": "30a01e511da05557",
+  "/wardrobe": "c13c29f2b5e37004",
   "/warmup": "04e50fb1155376cb"
 };
 // END FILES

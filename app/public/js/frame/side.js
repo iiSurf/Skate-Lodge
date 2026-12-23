@@ -186,7 +186,7 @@ function showMe({ me, count }, user, facts) {
     pic.append(i);
   } else if (facts) pic.textContent = facts.name.slice(0, 1).toUpperCase();
   else pic.append(icon("user"));
-  words.append(el("b", null, facts ? facts.name : user ? "You" : "Sign in"), el("small", null, facts?.level ? `Level ${facts.level}` : user ? "Account and settings" : "Or make an account"));
+  words.append(el("b", null, facts ? facts.name : user ? "Profile" : "Sign in"), el("small", null, facts?.level ? `Level ${facts.level}` : user ? "Account and settings" : "Or make an account"));
   me.replaceChildren(pic, words);
   if (!count) return;
   const n = facts?.unread || 0;

@@ -43,7 +43,7 @@ function topbar(onId) {
     acts.append(cloudBtn);
     const you = el("a", "top-btn you-btn");
     you.href = "/account";
-    you.setAttribute("aria-label", "You: your account and settings");
+    you.setAttribute("aria-label", "Profile: your account and settings");
     if (onId === "account") you.setAttribute("aria-current", "page");
     you.append(icon("user"));
     acts.append(you);
@@ -333,7 +333,7 @@ function cloudSheet() {
   const tryNow = el("button", "btn", "Try now");
   tryNow.type = "button";
   tryNow.addEventListener("click", tryAgain);
-  const goYou = el("a", "btn", "Go to You");
+  const goYou = el("a", "btn", "Go to Profile");
   goYou.href = "/account";
   const done = el("button", "btn btn--plain", "Close");
   done.type = "button";
