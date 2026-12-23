@@ -103,9 +103,10 @@ const BASE = {
   pumpR: { root: { y: -0.08 }, torso: [0.2], head: [-0.1], ...armsOut, lth: [-0.35, 0, 0.03], lshn: [0.75], lft: [-0.3], rth: [-0.3, -0.45, -0.28], rshn: [0.7], rft: [-0.3] },
   // Backward snowplow: knees bent, the right toe turned out, heel pressing into the ice.
   bSnowplow: { root: { y: -0.12 }, torso: [0.3], head: [-0.1], ...armsFront, lth: [-0.4, 0, 0.06], lshn: [0.85], lft: [-0.35], rth: [-0.2, -0.7, -0.25], rshn: [0.8], rft: [-0.45] },
-  // A forward lunge: deep on the left, the right leg stretched back along the ice. The left knee folds deeper so its blade
-  // is on the ice; it went 14 cm into it (bug hunt, 2026-12-04).
-  lunge: { root: { y: -0.45 }, torso: [0.15], head: [-0.1], ...armsOut, lth: [-1.4, 0, 0.06], lshn: [2.15], lft: [-0.65], rth: [1.05, 0, -0.06], rshn: [0.1], rft: [0.75] },
+  // A forward lunge: deep on the left, the right leg stretched back and turned out, so the inner side of the right boot
+  // rests on the ice and its blade doesn't touch. A blade on the ice would turn the skater, and a toe pick would stop them
+  // (the owner, 2026-12-22; it stood on the toe pick before).
+  lunge: { root: { y: -0.45 }, torso: [0.15], head: [-0.1], ...armsOut, lth: [-1.4, 0, 0.06], lshn: [2.15], lft: [-0.65], rth: [0.95, -1.35], rshn: [0.03], rft: [0.3, -0.2, -0.55] },
   // Backward stroking: bent on the right, the left pushing out in front and to the side. The pushing blade is on the ice;
   // it was 8 cm above it (bug hunt, 2026-12-04).
   bkPush: { root: { y: -0.1 }, torso: [0.25], head: [-0.05, 0.2], ...armsOut, rth: [-0.45], rshn: [0.95], rft: [-0.35], lth: [-0.45, 0, 0.3], lshn: [0.2], lft: [0.2] },

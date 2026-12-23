@@ -5,6 +5,7 @@
 
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { skater, pose } from "./skill/skater.js";
+import { loadModel, softSkater, poseSoft } from "./skill/soft.js";
 import { myOutfit, localOutfit, DEFAULT } from "./skill/outfit.js";
 import { poseOf } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
@@ -25,6 +26,12 @@ const lerp = (a, b, t) => a + (b - a) * t;
 let card = null, id = null;
 // The skater's own colours (My skater on the profile): this phone's copy at once, the account's once it answers.
 let outfit = localOutfit() || { ...DEFAULT };
+
+/* The new skater (skill/soft.js), one card first for the owner to try (2026-12-22). null: today's skater is drawn. */
+const NEW_SKATER = new Set(["pre-free-skate.waltz-jump"]);
+let model = null;
+const makeSkater = (opts) => (model ? softSkater(model, outfit, opts) : skater(outfit, opts));
+const put = (p, q) => (p.soft ? poseSoft(p, q) : pose(p, q));
 
 /* Coach videos show with or without a checked card: they are the coaches' own lessons, not ours. */
 async function videos() {
@@ -58,7 +65,7 @@ async function start() {
   } else {
     $("sk-sub").textContent = `Checked by ${card.checked.by}`;
   }
-  outfit = (await myOutfit(gameCall)).outfit;
+  [{ outfit }, model] = await Promise.all([myOutfit(gameCall), NEW_SKATER.has(id) ? loadModel() : null]);
   $("loading").hidden = true;
   $("page").hidden = false;
   tabs();
@@ -150,7 +157,7 @@ function stage() {
       for (let i = 0; i < 10; i += 2) s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(curve.getPoint(i / 10), curve.getPoint((i + 1) / 10)), 2, 0.01, 6), m));
     } else s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(20, pts.length * 3), 0.012, 6), m));
   }
-  const p = skater(outfit, { edges: true });
+  const p = makeSkater({ edges: true });
   s.add(p.root);
   const edges = { l: [], r: [] };
   for (const side of ["l", "r"]) p[side + "ft"].traverse((o) => o.userData.edge && edges[side].push(o));
@@ -168,11 +175,13 @@ function stage() {
   canvas.addEventListener("pointercancel", () => (drag = null));
   drawFrame = () => {
     const { q, x, z } = poseAt(now);
-    pose(p, q);
-    p.root.position.set(x, q.root.y || 0, z);
+    put(p, q);
+    p.root.position.x = x;
+    p.root.position.z = z;
     const st = stepAt(now);
     for (const side of ["l", "r"]) for (const m of edges[side]) m.visible = !!st[3] && st[3].includes(side) && m.userData.edge === st[2];
-    const d = 4.4, cy = 0.92 + (q.root.y || 0);
+    // The new skater has a bigger head and hat: a step back keeps the hat clear of the words at the top.
+    const d = p.soft ? 5 : 4.4, cy = (p.soft ? 0.98 : 0.92) + (q.root.y || 0);
     camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * d, cy + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d);
     camera.lookAt(x, cy, z);
     r.render(s, camera);
@@ -249,7 +258,8 @@ function controls() {
     last = performance.now();
     const tick = (t) => {
       if (!playing) return;
-      now = Math.min(1, now + ((t - last) / 2600) * SPEEDS[sp][1]);
+      // The first frame's clock can be a little before the tap: never step back below the start (2026-12-22).
+      now = Math.min(1, now + (Math.max(0, t - last) / 2600) * SPEEDS[sp][1]);
       last = t;
       scrub.value = String(Math.round(now * 1000));
       drawFrame();
@@ -303,9 +313,9 @@ function still(c, change, view) {
   const ice = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshStandardMaterial({ color: 0xeaf4fb }));
   ice.rotation.x = -Math.PI / 2;
   s.add(ice);
-  const p = skater(outfit);
+  const p = makeSkater();
   const q = poseOf(change);
-  pose(p, { ...q, root: { y: (q.root || {}).y || 0, ry: 0 } });
+  put(p, { ...q, root: { y: (q.root || {}).y || 0, ry: 0 } });
   s.add(p.root);
   const cam = new THREE.PerspectiveCamera(30, c.width / c.height, 0.05, 50);
   // From the side by default; "back" from a little behind; "front" face on, for pictures about the arms.

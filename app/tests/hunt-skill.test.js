@@ -367,9 +367,17 @@ test("SK-13: pushing blades are on the ice, and no skate goes through it, in the
   // The chassé lifts the free foot just off the ice, not into it.
   let f = await at("adult-3.fwd-chasses", 0.2);
   assert.ok(f.l > 0.5 && f.l < 6 && f.r < 1.5, `chassé: lifted ${f.l} cm, on the right at ${f.r} cm`);
-  // The lunge: the left blade on the ice and the right boot resting on it.
-  f = await at("basic-4.fwd-lunges", 0.5);
-  assert.ok(Math.abs(f.l) < 3 && Math.abs(f.r) < 3, `lunge: left ${f.l} cm, right ${f.r} cm`);
+  // The lunge: the left blade on the ice, and the inner side of the right boot resting on it. Never the right blade or toe
+  // pick: a blade there turns the skater and a toe pick stops them (the owner, 2026-12-22).
+  for (const t of [0.5, 0.6]) {
+    const root = (await open("basic-4.fwd-lunges")).at(t), right = skates(root).r, skate = right.children[0], low = (o) => cm(new THREE.Box3().setFromObject(o, true).min.y);
+    f = feet(root);
+    const blade = low(skate.children.at(-1)), boot = Math.min(...skate.children.slice(0, -1).map(low)), inner = new THREE.Vector3(1, 0, 0).transformDirection(right.matrixWorld);
+    assert.ok(Math.abs(f.l) < 1.5, `lunge: the left blade at ${f.l} cm`);
+    assert.ok(Math.abs(boot) < 1, `lunge: the right boot at ${boot} cm`);
+    assert.ok(blade > 1.5, `lunge: the right blade is clear of the ice (${blade} cm)`);
+    assert.ok(inner.y < -0.95, `lunge: the inner side of the right boot faces down (${inner.y})`);
+  }
   // Pivots: neither skate goes into the ice.
   for (const id of ["pre-free-skate.bkwd-inside-pivots", "basic-3.fwd-pivots", "free-skate-6.bkwd-outside-pivot"]) {
     const p = await open(id);
@@ -391,4 +399,15 @@ test("SK-14: the laces criss-cross up the boot", () => {
   p.lft.traverse((o) => { const g = o.geometry?.parameters; if (o.isMesh && g && g.width === 0.05 && g.height === 0.004 && g.depth === 0.006) turns.push(o.rotation.y); });
   assert.equal(turns.length, 6);
   for (let i = 1; i < turns.length; i++) assert.equal(Math.sign(turns[i]), -Math.sign(turns[i - 1]), `lace ${i} turns the other way from the one below`);
+});
+
+test("Play works when the first frame's clock is a little before the tap (2026-12-22)", async () => {
+  const p = await open("pre-free-skate.waltz-jump"), frames = [];
+  globalThis.requestAnimationFrame = (f) => frames.push(f);
+  p.byId.play.fire("click");
+  const t = performance.now();
+  assert.doesNotThrow(() => frames.shift()(t - 50));
+  assert.equal(p.byId.scrub.value, "0");
+  frames.shift()(t + 300);
+  assert.ok(Number(p.byId.scrub.value) > 0, "and the skater moves on");
 });

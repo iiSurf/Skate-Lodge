@@ -383,7 +383,7 @@ export const MORE = {
   "basic-4.fwd-lunges": chain("Forward lunge", [
     line("twoFoot", -1.8, { ft: "lr", s: ["Glide", "Both blades flat", "Glide forward on both feet.", "Glide"] }),
     line("dip", -0.8, { ft: "lr" }),
-    line("lunge", 0.0, { ft: "l", s: ["Lunge", "Left blade flat, right boot on the ice", "Bend the left knee deep and stretch the right leg back, the boot's side resting on the ice. Back straight, arms out.", "Back straight"] }),
+    line("lunge", 0.0, { ft: "l", s: ["Lunge", "Left blade flat, inside of the right boot on the ice", "Bend the left knee deep and stretch the right leg back, turned out, with the inner side of the boot on the ice. Keep that blade and toe pick off it. Back straight, arms out.", "Back straight"] }),
     line("lunge", 1.4, { ft: "l" }),
     line("twoFoot", 2.0, { ft: "lr", s: ["Up", "Both blades flat", "Bring the right foot in and stand up.", "Up"] }),
   ], { drills: [["Lunges on the floor", "Five each leg", "off"], ["Lunge at the boards", "Holding the rail", "on"], ["Forward lunges", "Both legs", "on"]] }),

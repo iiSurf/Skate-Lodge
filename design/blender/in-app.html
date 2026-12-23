@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>The Blender skater in the app's own 3-D viewer</title>
+<style>body{margin:0;background:#dfe9f6;display:grid;grid-template-columns:repeat(4,470px);gap:6px}canvas{width:470px;height:640px;display:block}</style>
+<script type="importmap">{"imports":{"three":"/app/public/vendor/three-0.160.0/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from "three"; import { readSkater } from "./viewer.js";
+const POSES = await (await fetch("poses.json")).json(), LOOKS = await (await fetch("looks.json")).json();
+const SHOTS = [["LIA", "stand", 0.25, "face"], ["LIA", "glide", 0.5], ["LIA", "spiral", 1.45], ["LIA", "sit", 0.8], ["KAI", "stand", 0.25], ["KAI", "land", 0.7], ["NIA", "stand", 0.25, "face"], ["NIA", "lunge", 1.4]];
+const pose = (p, q) => { for (const k in q) if (p[k] && k !== "root") p[k].rotation.set(q[k][0] || 0, q[k][1] || 0, q[k][2] || 0); p.root.position.y = q.root?.y || 0; };
+window.info = [];
+for (const [who, name, ry, kind] of SHOTS) {
+  const c = document.createElement("canvas"); document.body.append(c);
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(2); r.setSize(470, 640, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const s = new THREE.Scene(); s.background = new THREE.Color("#b9d1ef");
+  s.add(new THREE.HemisphereLight("#ffffff", "#a9c2e6", 1.9)); const l = new THREE.DirectionalLight("#fff2e2", 2.3); l.position.set(-2, 4, 3.2); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.radius = 6; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.012; Object.assign(l.shadow.camera, { left: -1.6, right: 1.6, top: 2, bottom: -1 }); s.add(l); const b = new THREE.DirectionalLight("#dbe8ff", 0.9); b.position.set(2.5, 2.5, -3); s.add(b);
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(12, 48), new THREE.MeshStandardMaterial({ color: "#cfe1f6", roughness: 0.6 })); ice.rotation.x = -Math.PI / 2; ice.position.y = 0.0; ice.receiveShadow = true; s.add(ice); s.fog = new THREE.Fog("#b9d1ef", 6, 13);
+  const o = LOOKS[who], buf = await (await fetch(`/pack/${who}.skater`)).arrayBuffer(), p = readSkater(buf, { ...o, boot: o.skates, sole: "#3a2a22", steel: "#c9d1da", blade: "#c4ced9", white: "#ffffff", eye: "#1d1517" });
+  pose(p, POSES[name]); p.root.rotation.y = ry; s.add(p.root);
+  const cam = new THREE.PerspectiveCamera(kind === "face" ? 24 : 26, 470 / 640, 0.1, 40); kind === "face" ? (cam.position.set(0.1, 1.75, 1.75), cam.lookAt(0, 1.64, 0)) : (cam.position.set(0.3, 1.25, 4.9), cam.lookAt(0, 0.95, 0));
+  const t = performance.now(); r.render(s, cam); info.push([who, name, r.info.render.triangles, r.info.render.calls, Math.round(performance.now() - t)]);
+}
+window.done = true;
+</script>

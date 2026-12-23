@@ -22,8 +22,8 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "06b91b3fc139";
-const LIBS_VERSION = "f7a4aeb9ca69";
+const VERSION = "7c8211f02d8e";
+const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
   "/apple-touch-icon.png",
@@ -223,6 +223,7 @@ const FILES = [
   "/js/skill/outfit.js",
   "/js/skill/poses.js",
   "/js/skill/skater.js",
+  "/js/skill/soft.js",
   "/js/skill/view.js",
   "/js/trophies.js",
   "/js/util.js",
@@ -251,7 +252,7 @@ const FILES = [
   "/vendor/supabase-js-2.119.0/supabase.js",
   "/warmup"
 ];
-const LIB_DIRS = ["/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
+const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 // END FILES
 
 const WORDS = "A session you picked changed. Open Skate Lodge to see it.";

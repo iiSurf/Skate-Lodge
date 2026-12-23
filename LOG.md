@@ -6043,3 +6043,52 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **GitHub's first run on the branch:** app and access tests passed; one database test failed because its list of functions a one-step sign-in may call did not have the two public counts. Reviewed (numbers only, open to everyone on purpose) and added. The change itself (0050) is the same.
 
 **Live (2026-12-22, merge 470387f):** the owner ran 0050 in both projects and said every readiness row is true in the real one, then said to merge. Checked on https://skate-lodge.vercel.app: the new version is served; 133 videos; "Watch a coach" opens a list of plain YouTube links from the plan and the skill page, with nothing loaded from YouTube; the report card opens; the crowd counts reach the schedule's data (empty, nobody has reported); the passport's shake goes left, right and still, and stays still with Reduce Motion (measured with a pretend account in the test browser). Signed out, both databases refuse who's checked in, sending a count, and the tables behind them. **Not verified:** a real check-in, count and "Show friends" between two real accounts; an iPhone; the first daily visit from Vercel, due 17:23 UTC on 2026-12-23.
+
+## 2026-12-22: the skater, drawn in Blender (round 5, branch `blender-skater`, not in the app)
+
+**Asked for (the owner):** "we need much better 3-D blender models. Our 3-D model is lacking appeal from many." The owner installed Blender 5.3.1.
+
+**What could a stranger do with this?** Nothing new: these are pictures and scripts, with made-up skaters. If it goes in the app, the skater is a file of our own, served from our own site, holding shapes and no one's data. The colours stay the choices they are today.
+
+**Made:** `design/blender/` sculpts the skater by script, so any change can be made again and nothing is drawn by hand. The body is one soft surface; the clothes are cut from that same surface, so they fit; the face is drawn onto the head; hair, hands, laced boots and blades are sculpted. Two builds, three outfits. It uses the app's own joints and all of the app's poses.
+
+**Checked:** 10 of the 52 poses looked at in Blender. Packed for a phone (`pack.py`) and drawn with the app's own copy of Three.js in Chromium: 316 to 388 KB each once compressed, about 39,000 to 46,000 triangles. Pictures: `design/skater-round5.jpg`.
+
+**Still rough:** the shoulder pinches a little when an arm is lifted, a strip of legging shows at the hip in a spiral, the boot tilts more than a real boot would when the toe points (it comes from the app's poses), and the knit on the toque is softer once packed.
+
+**Not verified:** how smoothly it moves on an iPhone, the other 42 poses, the movements themselves (a coach still has to check them), and the new clothes with every colour a skater can pick.
+
+To make it again: run Blender in the background with `sheet.py -- HERO <folder>` (or LIA, KAI, NIA) for pictures and `pack.py -- LIA <folder>` for the phone's file; `in-app.html` shows the packed files.
+
+## 2026-12-22: the lunge put right, and three strengths of cute (branch `blender-skater`, not live)
+
+**The owner's notes:** the back skate in the lunge must rest on the inner side of the boot, never the blade or the toe pick; each person names their own skater; make the 3-D models cuter.
+
+**The lunge was wrong in the live skill card too** (Forward lunge, Basic 4, and Adult 6's lunge, which uses the same card). Its words already said the boot's side rests on the ice, but the pose stood on the toe pick, and the test only checked the skate's height. Now the leg is turned out, the inner side faces straight down, and the blade is 1.8 cm off the ice and the toe pick 3.6 cm. The words also say to keep both off it. The test now fails if the right blade touches or the boot isn't on its inner side. The cards still wait for a coach's check.
+
+**Cuter:** A is round 5, B and C have a bigger head, larger and lower eyes, fuller cheeks, softer limbs and shorter legs. The app's joints and poses still drive them. Shorter legs need the back leg a little lower in the lunge, so any pose with two feet on the ice needs measuring before B or C goes in.
+
+**What could a stranger do with this?** The lunge and the drawings: nothing. A skater's name is typed text, so if anyone else can see it, it could carry an insult or a phone number. Nothing is built until who sees it is decided.
+
+**Checked:** 1090 app tests, 0 failing (9 skipped, 1 to do). The lunge measured on the app's skater, and on the new one at all three strengths (`design/blender/check_lunge.py`): boot on the ice, blade 1.4 to 1.7 cm clear.
+
+**Not verified:** the other poses at B and C; anything on an iPhone; a coach's eye on the lunge.
+
+## 2026-12-22: the new skater (B, cuter) on the waltz jump card (branch `blender-skater`, not live)
+
+**The owner chose B.** The new skater is on one card first, the waltz jump, for the owner to try on a phone. Every other card, and My skater on the profile, still draws today's skater.
+
+**What changed**
+- `skill/soft.js` reads one file of shapes (`models/skater-1.bin`, 373 KB sent) and moves it with the same joints and poses. It wears the skater's own seven colours. If the file can't be had, or is cut short, the card draws today's skater.
+- The file is fetched the first time a card needs it, not when the app is installed.
+- Shoulders, elbows, hips and knees bend round instead of pinching (a halfway joint at each).
+- Shorter legs would leave skates off the ice, so a foot near the ice is put back at the height its pose means.
+- The camera is a step further back on this card, so the hat stays clear of the words.
+
+**A bug found on the way, older than this work:** Play could stop at once with an error, because the browser's first frame can carry a time just before the tap. Fixed on every card, with a test that fails without the fix.
+
+**What could a stranger do with this?** Nothing: a file of shapes from our own site, the same for everyone, with no names in it. The card still shows only to the owner and coaches until a coach has checked it.
+
+**Checked:** 1095 app tests, 0 failing (9 skipped, 1 to do). In Blender, 81 skates near the ice across the poses, the furthest 0.6 cm from where it is meant to be. In the iPhone 17 simulator's Safari, 4 loads out of 4, 58 to 60 frames a second, with a pretend owner.
+
+**Not verified:** a real iPhone (the simulator uses the Mac's own speed). The very first try in the simulator, while it was still starting up, stayed on "Loading"; it didn't happen again and the cause was not found. No coach has checked the movements. Only 8 poses were looked at by eye at this size.
