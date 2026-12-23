@@ -6454,3 +6454,7 @@ The owner asked for a drawing. `design/first-day-club.jpg` (script `design/messa
 ## 2026-12-22: "Here for a club?" on the first-day setup: built, not live
 
 The owner picked version A. Step 1 of the setup now starts with Start a club and I have a code, for someone signed out. **Verified:** 1158 app tests, 0 failed (1148 pass, 9 skipped, 1 waiting for a drawing); in a browser at 390 and 320 wide and in two dark themes; it's gone on step 2; Start a club opens its page. **Not verified:** an iPhone, a screen reader.
+
+## 2026-12-22: "Here for a club?" on the first-day setup: live
+
+The owner approved the push and the merge (ddfde45). The branch and `main` passed GitHub's checks. **Verified on the live site, signed out:** all 295 files match (`sw.js` was still the old copy for a moment in the first comparison; it matched in every check after that); the card shows on step 1 at 390 and 320 wide and in two dark themes, is gone on step 2, and Start a club opens its page; the offline part installs. **Not verified:** an iPhone, a screen reader, the card being hidden for someone signed in (only its code is tested).
