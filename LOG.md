@@ -6371,3 +6371,7 @@ The owner ran 0055 and 0056 in both projects ("Done, both are in") and approved 
 **Verified:** all app tests (0 failed, 1 waiting for a drawing), and the card in a browser at phone width against a pretend sign-in service. That Supabase accepts an emailed code after a request made this way was read in its source, not tried.
 
 **Not verified:** a real email, a real code, the real settings, an iPhone, a screen reader. The fixes haven't had a second review. The new card had no drawing: it reuses the authenticator card's look.
+
+## 2026-12-22: the emailed-code card is live
+
+The owner said "Yes, push it" and "Yes, merge it" (c391239). The branch and `main` passed GitHub's checks, and all 291 live files match. The card opens and closes on the live You page, signed out. **Not verified:** a real email or code. **Next:** the owner buys a domain, then the steps in `EMAIL.md`, the testing project first. Until then the emails still hold a link, which the card says how to use.

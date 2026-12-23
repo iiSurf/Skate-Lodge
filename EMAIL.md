@@ -1,6 +1,6 @@
 # Emails from Skate Lodge
 
-**Status: the page side is built. The sender isn't set up yet.** The services' rules below were read on their own pages on 2026-12-22.
+**Status: the page that takes the code is live (2026-12-22). The sender isn't set up yet.** The services' rules below were read on their own pages on 2026-12-22.
 
 Skate Lodge sends two emails: a 6-digit code to prove an email is yours when you make an account, and one to set a new password. Supabase writes them. Until it has a sender of ours, they reach only the owner, 2 an hour.
 
