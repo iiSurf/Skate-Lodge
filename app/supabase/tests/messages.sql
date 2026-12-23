@@ -218,6 +218,10 @@ select public.remove_friend('kit_msg');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a4');
 select pg_temp.want(public.read_chat(pg_temp.c('kk')) = '{"ok": false}' and public.my_chats() -> 'closed' = '["kid_msg"]', 'unfriended: closed, and still listed to report');
 select pg_temp.want(public.report_message(pg_temp.mid(302), 'unkind', false, true) = '{"ok": true}', 'after the friendship ended');
+reset role;
+-- (One transaction here, so now() stands still: the block came after the words.)
+update public.blocks set at = clock_timestamp() where user_id = '00000000-0000-0000-0000-0000000054a4';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a4');
 select pg_temp.want(public.report_closed_chat('kid_msg', 'unkind') = '{"ok": true}', 'after a block too');
 select pg_temp.want(public.report_closed_chat('ann_msg', 'unkind') = '{"ok": false}' and public.report_closed_chat('nobody_x', 'unkind') = '{"ok": false}', 'only someone you had a chat with');
 reset role;
@@ -257,6 +261,51 @@ update public.message_reports set items = items || jsonb_build_array(jsonb_build
 delete from auth.users where id = '00000000-0000-0000-0000-0000000054a4';
 select pg_temp.want((select jsonb_array_length(items) = 1 and items::text not like '%kit_msg%' from public.message_reports where reported = '00000000-0000-0000-0000-0000000054e1'), 'their words left the report');
 insert into public.messages (id, chat_id, sender, body) select pg_temp.mid(100 + n), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000054e1', pg_temp.lk('many') from generate_series(1, 60) n;
+
+-- ---------- the second look (2026-12-22) ----------
+update public.club_members set user_id = '00000000-0000-0000-0000-0000000054f1' where club_id = pg_temp.c('us') and user_id = '00000000-0000-0000-0000-0000000054a3';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a2');
+select pg_temp.want((public.read_chat(pg_temp.c('two')) #>> '{chat,small}')::boolean, 'two adults: closed just the same, so it tells no ages');
+reset role;
+update public.club_members set user_id = '00000000-0000-0000-0000-0000000054a3' where club_id = pg_temp.c('us') and user_id = '00000000-0000-0000-0000-0000000054f1';
+insert into public.club_members (club_id, user_id, role) values (pg_temp.c('us'), '00000000-0000-0000-0000-0000000054e1', 'skater'), (pg_temp.c('us'), '00000000-0000-0000-0000-0000000054f1', 'skater');
+-- blocking an admin is no way to write what they can't delete
+insert into public.blocks (user_id, blocked, at) values ('00000000-0000-0000-0000-0000000054f1', '00000000-0000-0000-0000-0000000054a2', now() - interval '1 hour');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054f1');
+select pg_temp.want((public.send_message(pg_temp.c('two'), pg_temp.mid(330), pg_temp.lk('sneaky')) ->> 'ok')::boolean, 'four members: open');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a2');
+select pg_temp.want(public.read_chat(pg_temp.c('two')) #>> '{messages,0,gone}' = 'hidden' and public.read_chat(pg_temp.c('two'))::text not like '%fin_msg%' and not (public.read_chat(pg_temp.c('two')) #> '{messages,0}') ? 'body', 'the admin sees a place, no name and no words');
+select pg_temp.want(not (public.report_message(pg_temp.mid(330), 'other', false, false) ->> 'ok')::boolean, 'and learns no name by reporting it');
+select pg_temp.want((public.delete_message(pg_temp.mid(330)) ->> 'ok')::boolean, 'and can delete it');
+-- a threat, then the channel deleted, or the reader removed
+select public.send_message(pg_temp.c('two'), pg_temp.mid(331), pg_temp.lk('threat-two'));
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a3');
+select public.mark_chat_read(pg_temp.c('two'), 999999), public.mark_chat_read(pg_temp.c('usn'), 999999);
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a2');
+select public.send_message(pg_temp.c('usn'), pg_temp.mid(332), pg_temp.lk('threat-news'));
+select pg_temp.want((public.delete_channel(pg_temp.c('two')) ->> 'ok')::boolean and not (public.delete_channel(pg_temp.c('two')) ->> 'ok')::boolean, 'deleted once');
+select pg_temp.want((public.make_channel(pg_temp.c('us'), 'just us') ->> 'ok')::boolean, 'its name is free again');
+select public.remove_member(pg_temp.c('us'), 'kid_msg');
+reset role;
+update public.chat_reads set left_at = clock_timestamp() where left_at is not null;
+insert into public.messages (id, chat_id, sender, body, at) values (pg_temp.mid(333), pg_temp.c('usn'), '00000000-0000-0000-0000-0000000054e1', pg_temp.lk('later'), clock_timestamp() + interval '1 hour');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a3');
+select pg_temp.want(public.read_chat(pg_temp.c('two')) = '{"ok": false}' and public.read_chat(pg_temp.c('usn')) = '{"ok": false}', 'closed');
+select pg_temp.want(jsonb_array_length(public.my_chats() -> 'closed_channels') = 2 and public.my_chats() -> 'closed_channels' @> '[{"name": "just-us", "who": ["bad_msg"]}]', 'both listed to report');
+select pg_temp.want(public.report_message(pg_temp.mid(333), 'other', false, false) = '{"ok": false}', 'nothing written after they left');
+select pg_temp.want(public.report_closed_chat('cam_msg', 'other', pg_temp.c('usn')) = '{"ok": false}', 'nor its writer');
+select pg_temp.want(public.report_closed_chat('bad_msg', 'unkind', pg_temp.c('two')) = '{"ok": true}', 'the deleted channel reported');
+reset role;
+-- (One transaction here, so now() stands still: the block came after the words.)
+update public.blocks set at = clock_timestamp() where user_id = '00000000-0000-0000-0000-0000000054a3';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a3');
+select pg_temp.want(public.report_closed_chat('bad_msg', 'unkind', pg_temp.c('usn')) = '{"ok": true}', 'both reported');
+reset role;
+select pg_temp.want((select items::text like '%' || pg_temp.lk('threat-two') || '%' and items::text like '%' || pg_temp.lk('threat-news') || '%' from public.message_reports where reported = '00000000-0000-0000-0000-0000000054a2'), 'with the words');
+update public.chats set ended_at = now() - interval '15 days' where id = pg_temp.c('two');
+select public.tidy_messages();
+select pg_temp.want(not exists (select 1 from public.chats where id = pg_temp.c('two')), 'then gone');
+select public.hold_chats('00000000-0000-0000-0000-0000000054a3');
 
 -- ---------- an account deleted: its words go, others' replies stay ----------
 insert into public.messages (id, chat_id, sender, body, parent) values (pg_temp.mid(200), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000054a1', pg_temp.lk('kept'), pg_temp.mid(101));

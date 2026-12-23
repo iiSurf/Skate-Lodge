@@ -134,13 +134,18 @@ function drawList() {
     dms.append(p);
   }
   out.push(dms);
-  if (chats.closed?.length) {
+  if (chats.closed?.length || chats.closed_channels?.length) {
     const c = el("details", "ms-closed");
     c.open = Boolean($("list").querySelector(".ms-closed[open]"));
-    c.append(el("summary", null, "Closed chats"), el("p", "note", "Nobody can read these any more, and they're deleted 60 days after they close. You can still report one."),
+    c.append(el("summary", null, "Closed chats"), el("p", "note", "You can't read these any more, but you can still report what was written: for 60 days after a friendship ends, and 14 after a channel is deleted or you leave its club."),
       ...chats.closed.map((n) => {
         const l = el("div", "ms-row");
         l.append(el("span", "sf-who", n), button("Report", "btn btn--plain btn--small", (e) => closedSheet(n, e.currentTarget), `Report ${n}`));
+        return l;
+      }),
+      ...(chats.closed_channels || []).map((x) => {
+        const l = el("div", "ms-row"), n = `${channelName(x.name)} · ${x.club}`;
+        l.append(el("span", "sf-who", n), button("Report", "btn btn--plain btn--small", (e) => closedSheet(n, e.currentTarget, x), `Report ${n}`));
         return l;
       }));
     out.push(c);
@@ -150,8 +155,8 @@ function drawList() {
 }
 
 /* Reporting someone whose chat with you has closed. */
-function closedSheet(name, opener) {
-  const d = el("dialog", "bell-sheet ms-sheet"), f = el("form", "bell-in"), why = el("fieldset", "ms-to"), msg = el("p", "note", "Skate Lodge opens the last 10 messages they wrote to you, and nothing else. They're blocked too, and aren't told."), row = el("div", "sf-btns"), go = el("button", "btn", "Send report");
+function closedSheet(name, opener, channel = null) {
+  const d = el("dialog", "bell-sheet ms-sheet"), f = el("form", "bell-in"), why = el("fieldset", "ms-to"), msg = el("p", "note", `Skate Lodge opens the last 10 messages they wrote ${channel ? "there" : "to you"}, and nothing else. They're blocked too, and aren't told.`), row = el("div", "sf-btns"), go = el("button", "btn", "Send report");
   d.setAttribute("aria-labelledby", "ms-closed-h");
   const h = el("h2", "ms-more", `Report ${name}`);
   h.id = "ms-closed-h";
@@ -159,16 +164,23 @@ function closedSheet(name, opener) {
   msg.setAttribute("role", "status");
   go.type = "submit";
   row.append(button("Cancel", "btn btn--plain", () => d.close()), go);
-  f.append(el("div", "bell-grab"), h, why, msg, row);
+  const pick = channel ? el("select") : null, who = channel ? el("label", "field") : null;
+  if (channel) {
+    pick.required = true;
+    pick.append(new Option("Choose a person", ""), ...channel.who.map((n) => new Option(n, n)));
+    who.append(el("span", null, "Who wrote it?"), pick);
+  }
+  f.append(...[el("div", "bell-grab"), h, who, why, msg, row].filter(Boolean));
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     go.disabled = true;
-    const r = await gameCall("report_closed_chat", { p_username: name, p_reason: f.querySelector('input[name="ms-why"]:checked')?.value }).catch(() => null);
+    const about = pick?.value || name;
+    const r = await gameCall("report_closed_chat", { p_username: about, p_chat: channel?.id ?? null, p_reason: f.querySelector('input[name="ms-why"]:checked')?.value }).catch(() => null);
     go.disabled = false;
     if (!r?.ok) return (msg.textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
     ringSweep();
     d.close();
-    $("ms-said").textContent = `Thank you. Your report about ${name} went to Skate Lodge.`;
+    $("ms-said").textContent = `Thank you. Your report about ${about} went to Skate Lodge.`;
   });
   d.append(f);
   d.addEventListener("click", (e) => e.target === d && d.close());
@@ -351,7 +363,7 @@ function draw() {
     : shown.length ? "Hold a message to react, reply or do more." : chat.can_write ? "No messages yet. Say hello!" : "Nothing yet.";
   $("ms-write").hidden = !chat.can_write;
   const shut = chat.with && !chat.can_write ? "One of you is 18 or over and the other is under 18, so this chat is closed to new messages. You can still read it."
-    : chat.small ? "This club has someone under 18 and fewer than four members, so its channels take no new messages until more people join." : "";
+    : chat.small ? "A club's channels take new messages once it has four members." : "";
   $("ms-shut").hidden = !shut;
   $("ms-shut").textContent = shut;
   $("ms-words").placeholder = now.thread ? "Reply in thread" : `Message ${where}`;
@@ -435,12 +447,13 @@ function row(m, next) {
   const name = mine ? "You" : m.from;
   if (m.gone) {
     const w = el("div", "ms-w ms-gone");
-    w.append(el("p", "note", m.can_report ? `${m.from} deleted a message` : "This message was deleted"), ...[threadLink(m)].filter(Boolean));
+    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from} deleted a message` : "This message was deleted"), ...[threadLink(m)].filter(Boolean));
     if (!dm) r.append(el("span", "ms-nohead"));
     r.append(w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
-    if (m.can_report) {
-      const more = button(null, "ms-opt", () => sheet(m, more), `Report or block: ${m.from} deleted a message`);
+    const admins = m.gone === "hidden" && chat.admin;
+    if (m.can_report || admins) {
+      const more = button(null, "ms-opt", () => sheet(m, more), admins ? `Delete a message you don't see, ${time(m.at)}` : `Report or block: ${m.from} deleted a message`);
       more.append(hidden("⋯"));
       w.append(more);
       holdable(r, w, () => sheet(m, more));
@@ -563,6 +576,13 @@ function sheet(m, opener) {
   };
   /* The quiet rest, out of the way of the fun (the owner, 2026-12-22). */
   const rest = () => {
+    /* Written by someone hidden from this admin by a block or a pause: no name and no words, but it can still go. */
+    if (m.gone === "hidden") {
+      box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "A message you don't see"), el("p", "note", "You and its writer don't see each other's messages, or their account is paused. As an admin you can still delete it."),
+        act("‹", "Close", () => d.close()), act("🗑️", "Delete, as an admin", () => remove("Delete this message for everyone?")));
+      box.classList.add("ms-quiet");
+      return box.querySelector(".ms-act").focus();
+    }
     box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("⚐", "Report this message", () => go({ ...now, report: m.id })),
       act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }), () => {
         ringSweep();

@@ -39,13 +39,17 @@ Nothing directly: every chat needs an accepted friend or a club membership, chec
 | Lying in a report | The server opens the stored message itself, so the words can't be changed |
 | Flooding a chat | A limit a minute and a day. Reactions and forwards count |
 | Writing something that runs on another phone | Words are only ever put on the page as text. Links aren't made tappable at first |
+| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody |
+| An admin deleting the channel, or removing the reader, so it can't be reported | What the reader had seen can still be reported for 14 days |
+| Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it |
+| Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages |
 | Staying after being removed | Checked on every request, so it ends at once |
 | Stealing the database | The words are locked with a key that isn't in it |
 | Taking a phone | Words aren't kept on the phone. Signing out ends it |
 
 ## How it is built
 
-1. **Sending:** the page gives the words to a function on our server. It locks them with Node's own AES-256-GCM, tied to that one message, so locked words moved to another message don't open, and stores them through a database function that checks who is asking.
+1. **Sending:** the page gives the words to a function on our server. It locks them with Node's own AES-256-GCM, tied to its chat and that one message, so locked words moved anywhere else don't open, and stores them through a database function that checks who is asking.
 2. **Reading:** the same function asks the database for the messages as that skater, so the database's rules decide, then unlocks them.
 3. **The key** has a number, so it can be changed later without losing old messages. **Losing the key loses every message**, so Doppler keeps it, and it is never deleted while messages use it.
 4. **A switch** turns all messages off at once, like the others.

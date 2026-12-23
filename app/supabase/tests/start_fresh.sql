@@ -17,7 +17,9 @@ declare
   kept text[] := array['profiles', 'account_reports', 'blocks', 'change_reports', 'club_invites', 'club_members', 'clubs', 'coach_clips_as_coach',
     'coach_links', 'coach_shares', 'cue_cards', 'fresh_starts', 'friend_asks', 'friend_codes', 'friend_requests', 'friends', 'homework', 'invites',
     'phone_settings', 'push_phones', 'push_rings', 'push_sends', 'rink_map_limits', 'crowd_limits', 'rink_share_asks', 'rink_shares', 'safety_tries',
-    'session_changes', 'shared_sessions', 'shop_reports', 'shop_suggestions', 'listed_shops', 'signup_ages', 'staff'];
+    'session_changes', 'shared_sessions', 'shop_reports', 'shop_suggestions', 'listed_shops', 'signup_ages', 'staff',
+    -- Messages (0054): half of each chat is someone else's, and the privacy page says Start fresh keeps them.
+    'chats', 'messages', 'message_reactions', 'chat_reads', 'thread_reads', 'message_alerts', 'message_reports'];
   body text := (select prosrc from pg_catalog.pg_proc where oid = 'public.start_fresh()'::regprocedure);
   missed text;
 begin
