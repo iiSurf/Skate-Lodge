@@ -570,3 +570,4 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 .cv { display: grid; grid-template-columns: 40px 1fr; gap: 11px; align-items: center; min-height: 56px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; text-decoration: none; }
 .cv b, .cv .note { display: block; overflow-wrap: anywhere; }
 .cv-play { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #157f76; color: #fff; font-size: 0.95rem; }
+.rv-club + .rv-club { border-top: 1px solid var(--line); padding-top: 14px; }

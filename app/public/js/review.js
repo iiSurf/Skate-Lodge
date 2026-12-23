@@ -125,7 +125,7 @@ function reported(username, n) {
   return box;
 }
 
-/* New clubs wait here for a yes (SECURITY.md: a new club and its first admin are approved by the owner). */
+/* New clubs wait here for a yes (SECURITY.md: a new club and its first president are approved by the owner). */
 async function loadClubs() {
   const list = await gameCall("club_requests");
   if (!Array.isArray(list)) return;
@@ -138,9 +138,10 @@ async function loadClubs() {
       const b = el("button", `btn btn--small ${cls}`, label);
       b.type = "button";
       b.addEventListener("click", async () => {
-        if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its admin?` : `Decline ${c.name}?`)) return;
+        if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its president?` : `Decline ${c.name}?`)) return;
         await gameCall("decide_club", { p_id: c.id, p_yes: yes });
         loadClubs();
+        loadPresidents();
       });
       return b;
     };
@@ -149,5 +150,52 @@ async function loadClubs() {
   }));
 }
 
+/* Every club, who runs it, and the owner's two tools for it (the owner, 2026-12-22; 0055). */
+async function loadPresidents() {
+  const list = await gameCall("owner_clubs").catch(() => null);
+  if (!Array.isArray(list)) return;
+  $("clubs").hidden = !list.length;
+  $("clubs-list").replaceChildren(...list.map((c) => {
+    const box = el("div", "stack rv-club"), who = el("span", "sf-who", c.name), msg = el("p", "note"), form = el("form", "fr-inrow"), name = el("input"), go = el("button", "btn btn--small", "Make president");
+    who.append(el("span", null, `${c.president ? `President: ${c.president}` : "No president"} · ${c.members} ${c.members === 1 ? "member" : "members"}`));
+    msg.setAttribute("role", "status");
+    const line = el("label", "check"), on = el("input");
+    on.type = "checkbox";
+    on.checked = Boolean(c.open_small);
+    line.append(on, el("span", null, "Channels work from the first member (others need four)"));
+    on.addEventListener("change", async () => {
+      if (on.checked && !confirm(`Open ${c.name}'s channels from the first member? An adult and someone under 18 could then be the only two in them.`)) return (on.checked = false);
+      on.disabled = true;
+      const r = await gameCall("owner_small_club", { p_club: c.id, p_on: on.checked }).catch(() => null);
+      on.disabled = false;
+      if (!r?.ok) on.checked = !on.checked;
+      msg.textContent = r?.ok ? "Saved." : "That didn't go through. Try again in a minute.";
+    });
+    name.type = "text";
+    name.maxLength = 20;
+    name.required = true;
+    name.autocomplete = "off";
+    name.setAttribute("autocapitalize", "none");
+    name.placeholder = "Member's username";
+    name.setAttribute("aria-label", `A new president for ${c.name}: a member's username`);
+    go.type = "submit";
+    go.setAttribute("aria-label", `Make president of ${c.name}`);
+    form.append(name, go);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const n = name.value.trim();
+      if (!n || !confirm(`Make ${n} the president of ${c.name}?${c.president ? ` ${c.president} stops being president.` : ""}`)) return;
+      go.disabled = true;
+      const r = await gameCall("owner_name_president", { p_club: c.id, p_username: n }).catch(() => null);
+      go.disabled = false;
+      if (r?.ok) return loadPresidents();
+      msg.textContent = r && !r.error ? c.members ? "That didn't work. They have to be a member of the club already." : "That didn't work. Check the username." : "That didn't go through. Try again in a minute.";
+    });
+    box.append(who, line, form, msg);
+    return box;
+  }));
+}
+
 load();
 loadClubs();
+loadPresidents();

@@ -227,7 +227,7 @@ function newChannel(club) {
     box.replaceChildren(f);
     name.focus();
   };
-  const open = button("+ New channel (admins)", "btn btn--plain ms-wide", start);
+  const open = button("+ New channel (president)", "btn btn--plain ms-wide", start);
   box.append(open);
   return box;
 }
@@ -578,8 +578,8 @@ function sheet(m, opener) {
   const rest = () => {
     /* Written by someone hidden from this admin by a block or a pause: no name and no words, but it can still go. */
     if (m.gone === "hidden") {
-      box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "A message you don't see"), el("p", "note", "You and its writer don't see each other's messages, or their account is paused. As an admin you can still delete it."),
-        act("‹", "Close", () => d.close()), act("🗑️", "Delete, as an admin", () => remove("Delete this message for everyone?")));
+      box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "A message you don't see"), el("p", "note", "You and its writer don't see each other's messages, or their account is paused. As president you can still delete it."),
+        act("‹", "Close", () => d.close()), act("🗑️", "Delete, as president", () => remove("Delete this message for everyone?")));
       box.classList.add("ms-quiet");
       return box.querySelector(".ms-act").focus();
     }
@@ -592,7 +592,7 @@ function sheet(m, opener) {
         now = {};
         chat = chats = null;
         openList(`${m.from} is blocked. You can unblock them on your account page.`);
-      })), ...(isAdmin && !m.gone ? [act("🗑️", "Delete, as an admin", () => remove(`Delete ${m.from}'s message for everyone?`))] : []));
+      })), ...(isAdmin && !m.gone ? [act("🗑️", "Delete, as president", () => remove(`Delete ${m.from}'s message for everyone?`))] : []));
     box.classList.add("ms-quiet");
     box.querySelector(".ms-act").focus();
   };
@@ -706,7 +706,7 @@ async function news() {
   const r = await ask("read", { chat: a.id }), m = r.ok && r.messages.findLast((x) => x.words);
   if (!m || mine !== turn || Date.now() - new Date(m.at) > 14 * 86400000) return;
   const end = nearEnd(), n = $("ms-news"), k = el("span", "ms-k");
-  k.append(hidden("📣 "), "Announcement · club admin");
+  k.append(hidden("📣 "), "Announcement · club president");
   n.href = placeOf({ chat: a.id });
   n.replaceChildren(k, el("span", "ms-news-words", m.words));
   n.hidden = false;
@@ -776,7 +776,7 @@ async function openForward() {
     sessionNote = n.length === 1 ? `Forwarded to ${n[0].name}.` : `Forwarded to ${n.length} chats.`;
     location.replace(back);
   };
-  f.replaceChildren(what, to, el("p", "note", "Only chats you can already write in are listed. Announcements isn't, unless you're an admin."), line, msg, go);
+  f.replaceChildren(what, to, el("p", "note", "Only chats you can already write in are listed. Announcements isn't, unless you're the club's president."), line, msg, go);
   title();
   show("forward");
   window.scrollTo(0, 0);

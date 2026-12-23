@@ -147,7 +147,7 @@ function say(text) {
 }
 
 /* This is wrong: for a shop that's closed, doesn't do this, or isn't a shop. Hidden once 3 skaters with the rink's
-   stamp say so, or a coach or club admin. */
+   stamp say so, or a coach or club president. */
 function reportSheet(shop) {
   const { d, in_ } = sheet("This is wrong?", `${shop.name}: closed, doesn't do what it says, or isn't a skate shop. It's hidden once 3 skaters from ${rinks.get(shop.rink)?.name || "this rink"} say so, or a coach.`);
   const acts = el("div", "sk-row2");

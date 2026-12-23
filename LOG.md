@@ -6306,3 +6306,17 @@ Four sentences on the privacy page weren't true, and were rewritten.
 ## 2026-12-22: messages are live
 
 The owner made the key in all three Doppler configs, ran 0054 in both projects ("done") and approved the merge (685ee81). The branch and `main` passed GitHub's checks. **Verified on the live site, with no account:** all 286 files match; Messages asks for an account, and so does opening a chat by its number; the server refuses reading, "mine" and reported messages with no sign-in and with a made-up one; both databases refuse all 16 functions tried and the three tables tried. **Not verified:** a real chat between two accounts, a real alert, a real iPhone, that the live key locks and opens a real message, and what the readiness check showed (the owner didn't say). The fixes from the second security look haven't had a separate review of their own.
+
+## 2026-12-22: club presidents, built and reviewed (branch `club-president`, not live)
+
+**The owner asked:** "club can start as early as one person. They should not be application admin as that is for me. But the one person should be club president. How do we set this up so someone is a club president?" Then chose "President only" (no officers), and said the four-member rule "needs to be different for UW Figure Skating".
+
+**What could a stranger do with this?** Nothing: only a member can be made president, by the president or the owner. Someone inside could try to take a club, or to use a president's place to reach the owner's tools; the tests try both and are refused.
+
+**What changed:** "Admin" is now "President" everywhere a skater reads it, and a club has exactly one. Whoever asks for a club becomes its president when the owner approves it, as before. A president can hand the club to another member (⋯, then a second tap to be sure). The owner's Reports page has a Clubs list: name a new president, and a switch that opens one club's channels from its first member. Every other club still needs four. Database change: `0055_club_president.sql`. The database still calls the role "admin", so the older checks keep working. A club with several admins keeps the longest-standing one who isn't paused; the others become coaches. Picture: `design/club-president.jpg` (made-up names).
+
+**A separate security review** found no way to take a presidency, reach the owner's tools or end up with two presidents. Fixed from it: the clean-up could have kept a paused admin; three ways two requests at once could block each other, and one in 0054; leaving during a hand-over could leave no president; a member hidden by a block, or paused, could keep the president from leaving; an empty club could never start again; and an old "admin" on the Coaching page. Two findings are the owner's to answer, in ROADMAP under Suggested.
+
+**Verified:** 1132 app tests, 0 failed (9 skipped, 1 waiting for a drawing). All 65 database tests were run: 59 pass, and the other six are the ones that always fail in this local Postgres. The clean-up was run on made-up clubs with one, two and three admins. The club page, the hand-over and the Reports page in a browser at phone width with a pretend account.
+
+**Not verified:** real accounts, a real iPhone, and two requests at the same instant (the local database has one connection). The review's fixes haven't had a second review.

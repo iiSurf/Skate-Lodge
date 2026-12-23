@@ -1,5 +1,5 @@
 /* The Club page (the owner's choices and approved drawing, 2026-11-30, design/clubs.html): your clubs, the roster
-   (usernames and roles only), invites as a code and a QR, joining by code, asking for a new club, the admin's history.
+   (usernames and roles only), invites as a code and a QR, joining by code, asking for a new club, and for the president: handing the club over, and its history.
    The database decides everything (0015_clubs.sql); names go on the page as text only. */
 
 import { gameCall } from "./account/auto.js";
@@ -10,7 +10,8 @@ import { needWhy, explainNeed } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.clubcode.v1";
-const ROLE = { admin: "Admin", coach: "Coach", skater: "Skater" };
+/* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
+const ROLE = { admin: "President", coach: "Coach", skater: "Skater" };
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -93,10 +94,10 @@ async function open(id) {
   $("roster-n").textContent = `· ${r.members.length}`;
   $("roster-list").replaceChildren(...r.members.map((m) => member(m, r.role)));
   $("coach-link").hidden = !["coach", "admin"].includes(r.role);
-  const can = r.role === "admin" ? ["skater", "coach", "admin"] : r.role === "coach" ? ["skater"] : [];
+  const can = r.role === "admin" ? ["skater", "coach"] : r.role === "coach" ? ["skater"] : [];
   $("invite").hidden = !can.length;
   $("invite-h").textContent = `Invite to ${r.name}`;
-  $("invite-btns").replaceChildren(...can.map((role) => button(`As ${role === "admin" ? "an" : "a"} ${role}`, "btn btn--plain btn--small", (e) => invite(role, r.role, e.currentTarget))));
+  $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(role, r.role, e.currentTarget))));
   $("history").hidden = !r.history;
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
 }
@@ -122,8 +123,15 @@ function member(m, myRole) {
         open(current);
         return `${m.username} is no longer in the club.`;
       },
+    }, {
+      label: "Make them the president", sub: "They run the club, and you stop.", icon: "★",
+      sure: { title: `Make ${m.username} the president?`, words: "They'll run the club: invites, channels, announcements and members. You stay in it, but only they can give it back.", yes: "Make them president" },
+      run: async () => {
+        const r = await gameCall("hand_over_club", { p_club: current, p_username: m.username });
+        return r?.ok ? `${m.username} is the president now.` : null;
+      },
     }] : [];
-    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current) }), `More for ${m.username}`);
+    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current), note: extras.length ? "They aren't told if you remove, block or report them." : null }), `More for ${m.username}`);
     row.append(dots);
   }
   return row;
@@ -146,7 +154,7 @@ async function invite(role, myRole, opener) {
   const dialog = el("dialog", "bell-sheet");
   dialog.setAttribute("aria-labelledby", "cl-inv-title");
   const sheet = el("div", "bell-in fr-code");
-  const h = el("h2", "sf-title sf-center", `Invite ${role === "admin" ? "an" : "a"} ${role}`);
+  const h = el("h2", "sf-title sf-center", `Invite a ${role}`);
   h.id = "cl-inv-title";
   const canvas = el("canvas", "fr-canvas");
   canvas.setAttribute("role", "img");
@@ -183,7 +191,7 @@ async function join(code) {
     $("joined-title").textContent = `You're in ${r.club}`;
     $("joined-note").textContent = r.coach
       ? `With ${r.coach} as your coach. They see nothing of your practice until you turn it on in your account.`
-      : `As ${r.role === "admin" ? "an admin" : `a ${r.role}`}.`;
+      : r.role === "admin" ? "You're its president." : `As a ${r.role}.`;
   } else {
     $("joined-title").textContent = "That invite didn't work";
     $("joined-note").textContent = r?.why === "limit" ? "That's the most tries for today." : "Invites work once, for 7 days. Ask for a new one.";
@@ -229,7 +237,7 @@ $("ask").addEventListener("submit", async (e) => {
 $("leave").addEventListener("click", async () => {
   const c = clubs.find((x) => x.id === current);
   if (!c || !confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
-  /* Refused (the last admin, while others are still in the club: second look, 2026-12-05): say why, and stay. */
+  /* Refused (the president, while others are still in the club: second look, 2026-12-05): say why, and stay. */
   const r = await gameCall("leave_club", { p_club: current });
   if (!r || r.error || r.ok === false) {
     $("leave-msg").textContent = r?.why || (r?.error ? "Couldn't reach your account. Try again in a minute." : "You couldn't leave the club right now.");

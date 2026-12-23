@@ -28,12 +28,13 @@ const button = (text, cls, onClick) => {
   return b;
 };
 
-/* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run }], where run()
+/* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run, sure }], where sure
+   ({ title, words, yes }) asks once more first, and run()
    resolves to the words to show when it's done (or null if it didn't go through). onDone(what): called when the sheet
    closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
    the list with live buttons (bug hunt, 2026-12-04). open: "block" or "report" goes straight to that, for a page that
    shows its own Block and Report buttons (the rink map's tap-a-rink sheet, drawn that way, 2026-12-12). */
-export function openPersonMenu(username, opener, extras = [], { onDone = null, open = null, skaterName = null } = {}) {
+export function openPersonMenu(username, opener, extras = [], { onDone = null, open = null, skaterName = null, note: about = null } = {}) {
   const name = String(username || "").slice(0, 20);
   const dialog = el("dialog", "bell-sheet sf-sheet");
   dialog.setAttribute("aria-labelledby", "sf-title");
@@ -75,16 +76,26 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   const start = () =>
     page(
       title(name),
-      el("p", "note", extras.length ? "They aren't told about any of these." : "They aren't told about either of these."),
-      ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", async () => {
-        const said = await x.run();
-        if (said) changed = "extra";
-        page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), button("Done", "btn sf-wide", close));
-      })),
+      el("p", "note", about || (extras.length ? "They aren't told about any of these." : "They aren't told about either of these.")),
+      ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", () => (x.sure ? sure(x) : act(x)))),
       option("⊘", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
       option("!", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
       button("Cancel", "btn btn--plain sf-wide", close)
     );
+
+  async function act(x) {
+    const said = await x.run();
+    if (said) changed = "extra";
+    page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), button("Done", "btn sf-wide", close));
+  }
+  /* An action that can't be taken back asks once more. */
+  const sure = (x) => {
+    const yes = button(x.sure.yes, "btn sf-wide", () => {
+      yes.disabled = true;
+      act(x);
+    });
+    page(title(x.sure.title), el("p", "note", x.sure.words), yes, button("Cancel", "btn btn--plain sf-wide", close));
+  };
 
   async function blockIt() {
     const r = await gameCall("block_user", { p_username: name });

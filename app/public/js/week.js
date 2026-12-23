@@ -2,7 +2,7 @@
    directions. Text from rinks' calendars only reaches the page through the html tag, which escapes it.
 
    Phase 5 ("when the ice moves", design/ice-moves.html): sessions skaters keep sit beside the calendars', marked "From
-   skaters". Skaters with a rink's stamp, coaches and club admins may suggest a change; it goes live when someone else
+   skaters". Skaters with a rink's stamp, coaches and club presidents may suggest a change; it goes live when someone else
    confirms it. Signed in, picks of those sessions are kept with the account so their changes reach the bell; with no
    account every pick stays on this phone. Every change is a choice from a list, and never shows a name. */
 
@@ -642,7 +642,7 @@ function renderSheet() {
       </div>` : ""}
     <span class="label" id="sg-why">Why <span class="note">(optional)</span></span>
     <div class="cluster" role="group" aria-labelledby="sg-why">${NOTES.map(([id, name]) => html`<button class="chip" type="button" data-act="sg-note" data-id="${id}" aria-pressed="${f.note === id}">${name}</button>`)}</div>
-    <p class="rule">${state.ice.trusted ? "You're a coach or club admin, so it changes at once." : `It changes once another skater with a stamp at ${rinkOf.has(f.rink) ? rink.name : "that rink"}, or a coach, confirms it.`} Your name is never shown.</p>
+    <p class="rule">${state.ice.trusted ? "You're a coach or club president, so it changes at once." : `It changes once another skater with a stamp at ${rinkOf.has(f.rink) ? rink.name : "that rink"}, or a coach, confirms it.`} Your name is never shown.</p>
     ${f.error ? html`<p class="banner banner--error" role="alert">${f.error}</p>` : ""}
     <div class="cluster">
       <button class="btn" type="button" data-act="sg-send" ${f.busy ? "disabled" : ""}>${f.busy ? "Sending…" : f.action === "add" ? "Send the new session" : "Send suggestion"}</button>
@@ -786,7 +786,7 @@ document.addEventListener("click", (e) => {
     return decide("confirm_change", b.dataset.id, () => (w && w.action === "add" ? "Confirmed. It's live now." : "Confirmed. It's live, and skaters who picked it will hear."));
   }
   if (act === "wrong") {
-    /* A waiting suggestion is turned down by two skaters, or one coach or club admin (the owner, 2026-12-13; 0047). */
+    /* A waiting suggestion is turned down by two skaters, or one coach or club president (the owner, 2026-12-13; 0047). */
     const waiting = (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []).some((x) => String(x.id) === b.dataset.id);
     return decide("report_change", b.dataset.id, (r) => (r.done === "declined" ? "Thanks. That suggestion won't go live." : r.done === "undone" ? "Thanks. It's back as it was."
       : waiting ? "Thanks. It's turned down once one more skater, or a coach, says so." : "Thanks. It goes back once 3 skaters, or a coach, say so."));

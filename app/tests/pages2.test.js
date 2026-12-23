@@ -9,13 +9,13 @@ const js = (f) => read(`js/${f}`);
 
 test("block or report from ⋯ tells the page, which redraws", () => {
   const menu = js("safety/menu.js");
-  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null \} = \{\}\)/);
+  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null, note: about = null \} = \{\}\)/);
   assert.match(menu, /if \(changed && onDone\) onDone\(changed\);/);
   assert.match(menu, /changed = "block";\s*done\(`\$\{name\} is blocked\./);
   assert.match(menu, /changed = box\.checked \? "block" : "report";/);
   assert.match(menu, /if \(said\) changed = "extra";/);
   assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}\)/);
-  assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\) \}\)/);
+  assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
   assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*row\.remove\(\);/);
   assert.match(js("profile.js"), /onDone: \(what\) => \{\s*if \(what === "block"\) location\.replace\(back\.href\);/);
 });
@@ -55,7 +55,7 @@ test("Coach: targets the log can record, the Pacific week, one send per tap, tru
   assert.match(c, /once\(\$\("hw"\), async/);
   assert.match(c, /once\(\$\("cue"\), async/);
   assert.doesNotMatch(c, /Added to \$\{student\}'s plan/);
-  assert.match(read("coach.html"), /An admin's invite adds a member only\./);
+  assert.match(read("coach.html"), /A president's invite adds a member only\./);
 });
 
 test("Profile: Remove friend only for a friend, back to where you came from, an outfit waits with no signal, true words", () => {

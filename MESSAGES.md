@@ -42,7 +42,7 @@ Nothing directly: every chat needs an accepted friend or a club membership, chec
 | Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody |
 | An admin deleting the channel, or removing the reader, so it can't be reported | What the reader had seen can still be reported for 14 days |
 | Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it |
-| Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages |
+| Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages. The owner can open one club's channels from its first member, and has chosen to for UW Figure Skating (2026-12-22): there, an adult and a teen could be the only two |
 | Staying after being removed | Checked on every request, so it ends at once |
 | Stealing the database | The words are locked with a key that isn't in it |
 | Taking a phone | Words aren't kept on the phone. Signing out ends it |
