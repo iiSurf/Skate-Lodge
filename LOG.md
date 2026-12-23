@@ -6446,3 +6446,7 @@ The owner ran 0058 in both projects, chose Cloudflare Turnstile over a check of 
 **Verified on the live site, with no account:** all 295 files match; only `/start` may load Cloudflare's code, so a later rule in `vercel.json` does replace the earlier one; Cloudflare's box shows there; a made-up pass is refused; Home shows Start a club to someone signed out, once the first-day setup is done or skipped (a brand-new visitor to Home is sent to that setup first, which doesn't mention clubs); in both databases strangers can't start a club, make a ticket or read the two new tables.
 
 **Not verified:** a real pass of the robot check, so whether the secret key is right (a wrong one is refused in the same words as a made-up pass); a real sign-up; an iPhone; a real alert.
+
+## 2026-12-22: "Here for a club?" on the first-day setup: drawn, not built
+
+The owner asked for a drawing. `design/first-day-club.jpg` (script `design/messages/first-day-club.mjs`, made-up rinks) shows it two ways on the real page: A, both buttons right away; B, one line that opens. **What could a stranger do with this?** Nothing new: it's two links to pages that are already open to everyone.

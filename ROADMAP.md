@@ -551,7 +551,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
-- "Here for a club?" on the first page of the first-day setup, with Start a club and I have a club's code (the agent, 2026-12-22): a brand-new visitor is sent there from Home before they see either button. Needs a drawing.
+- "Here for a club?" on the first page of the first-day setup, with Start a club and I have a club's code (the agent, 2026-12-22): a brand-new visitor is sent there from Home before they see either button. Drawn two ways in `design/first-day-club.jpg`; waiting for the owner's pick.
 - A numbers card on the owner's Reports page: on now, today, this week, new this week, all accounts (the agent, 2026-12-22). For now `app/supabase/checks/people.sql` counts them.
 
 - A longer list of blocked words, for usernames, club names and skater names alike (the agent, 2026-12-22, from the separate review of skater names). The list has 11 on purpose, so ordinary words aren't refused; some common insults aren't on it, and a word split into two long pieces passes.
