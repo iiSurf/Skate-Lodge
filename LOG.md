@@ -6351,3 +6351,7 @@ The owner made the key in all three Doppler configs, ran 0054 in both projects (
 **Not verified:** real accounts, a real iPhone (Safari's own photos, the keyboard), a real alert, a screen reader, two requests at the same instant, and the server with the real database. The fixes haven't had a second review.
 
 **To go live, in this order:** run 0055 and then 0056 in both projects **before** merging, because the new pages can't send any message without 0056. The old pages keep working in between, except that a president's announcement goes out under their own name with no alert.
+
+## 2026-12-22: club presidents and channels are live
+
+The owner ran 0055 and 0056 in both projects ("Done, both are in") and approved the merge (df21bbb). The branch and `main` passed GitHub's checks. **Verified on the live site, with no account:** all 291 files match; a club link says to sign in and that the invite is waiting; the server refuses reading, sending, posting as the club, logos and photos with no sign-in and with a made-up one; both databases have the new functions and refuse all seven tried, and all five new tables tried. **Not verified:** any of it with a real account or a real iPhone, a real alert, that UW Figure Skating exists as a club with its switch on, and what the readiness check showed (the owner didn't say). **Still to do before UWFS can join:** open sign-ups and set up an email sender. Photos stay switched off.

@@ -1,11 +1,11 @@
 # Messages: the plan
 
-**Status: live since 2026-12-22, not yet tried with two real accounts. The last part, channels like Slack, is built on the branch `club-president` and not live.** What happened is in `LOG.md`. Club channels and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
+**Status: live since 2026-12-22, channels like Slack included, not yet tried with two real accounts. Photos are switched off.** What happened is in `LOG.md`. Club channels and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
 
 ## What a skater gets
 
 - **Sign in and everything is there**, on any phone, with no code to keep (the owner). Someone new in a channel can read all of it from the start (the owner).
-- **Channels** in a club. Until the last part below goes live: made by the president, with **Announcements**, where only the president writes.
+- **Channels** in a club: open ones anyone in it can make, and locked ones only the people invited know about. Everyone posts in **# general**, and the president can post there as the club.
 - **Messages between two friends** who both accepted. Never between an adult and someone under 18.
 - **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
 - **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
@@ -68,7 +68,7 @@ The pieces: `app/supabase/migrations/0054_messages.sql` (who may do what), `app/
 5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
 6. A second separate review of the whole, then a try with two real accounts on two phones.
 
-## Channels like Slack (built 2026-12-22, not live)
+## Channels like Slack (live since 2026-12-22, photos switched off)
 
 Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). What was decided is in `ROADMAP.md`. The pieces: `app/supabase/migrations/0056_club_channels.sql`, `app/server/picture.js` (cleans a photo), and `js/messages/` (`words.js`, `channel.js`, `pictures.js`).
 
