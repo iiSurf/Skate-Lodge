@@ -6503,3 +6503,7 @@ The owner approved the push and the merge (f12dba7). The branch passed GitHub's 
 ## 2026-12-23: a full sweep of the code: findings only
 
 The owner asked for a full pass over the codebase for logic errors, bugs and slowness. Eight separate readers took one area each; the live site was timed signed out. The list, with how each was shown and what wasn't covered, is `SWEEP.md`. Nothing is fixed yet. Two of the serious ones came in with the desktop layout: the weekly celebration is blank on a computer, and "Choose my ice" can forget saved rinks. One reader's top finding (Practice after Back) didn't happen in Chrome when tried again, so it is listed lower.
+
+## 2026-12-23: fixing the sweep's 70 findings: the plan
+
+The owner said "Yes, fix them all". Branch `sweep-fixes`, one part of the code at a time, with a test for each fix that can have one; all database changes in one file, 0059, which the owner runs in both projects before the merge. The app has to work with and without 0059. **What could a stranger do with this?** Mostly less than now. The parts to watch: a kept place on a club's code must open that one code to that one account and nobody else; tries given back for a failed clip must not make unlimited uploads; a sync that takes the account's newer copy must never take another person's; clearing messages on sign-out must clear drafts too. These get a separate review.
