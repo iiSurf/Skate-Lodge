@@ -6175,3 +6175,7 @@ The owner said to push and merge. `whole-updates` is merged into `main` (ed12133
 **Known limits:** the blocked list is short, so some insults pass, and so does a word split into two long pieces ("a longer list" is under Suggested). Some real names holding a kept or blocked word, such as Stafford, are refused. If a skater unfriends someone first, that person's report can't carry the name.
 
 **GitHub's first run failed, rightly:** `sweep_17_catalog.sql` keeps a reviewed list of every function a signed-in skater can call, and the three new ones weren't on it. Each was read again and added: `set_skater_name` and `my_skater_names` touch only the caller's own rows after two-step sign-in, and `take_down_skater_name` needs the owner. Every SQL test was then run here: 55 of 61 pass, and the other six fail the same way without this change (`sweep_18_anon_invite.sql` is the known gap; the rest don't run properly in this local Postgres).
+
+## 2026-12-22: naming your skater is live
+
+The owner ran 0051 in both projects ("Done, both are in") and approved the merge (f548fef). The branch passed all three GitHub checks. **Verified on the live site:** all 268 files match, and with no account a name with numbers is refused, "Biscuit" saves, and it is still there after a reload. **Not verified:** a signed-in skater's name seen by a real friend, a real report and take-down, the hourly clean-up having run, and a real iPhone. The owner didn't say what the readiness check showed.
