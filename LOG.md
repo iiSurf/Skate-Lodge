@@ -6737,3 +6737,24 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** GitHub's checks pass on `main`, and all 326 files on the live site match the repository.
 
 **Not verified:** the new screens signed in on the live site, a real iPhone, and the first daily clearing of old orders on its own timer. The hourly reminder job had not run by 1:06 pm, 54 minutes after it was due. GitHub lists it as active. Its other scheduled jobs here have started hours late too (one due 14:17 UTC today started 19:58), so lateness is likely, not proven.
+
+## 2026-12-23: the new club screens tried on simulated iPhones, and pages stuck on "Loading" after an update (branch `stale-tab`, not pushed)
+
+**Asked for by the owner:** try what was left unchecked, in the simulators.
+
+**Worked:**
+- **Orders, on the testing project's real database** (signed in as the made-up sim_skater): an order with an item and price, opened to the club; a size chosen and sent; "Your payment"; who ordered what; Paid ticked. The test order was deleted after.
+- **Who came, on two phones** (this computer's copy of the database, because it needs a club of four): a board member ticked two people and couldn't tick themself; the skater's phone showed 40 XP, the trophy and the inbox line.
+- **Clearing old orders** (same copy), with the daily timer's own command and the dates moved: nothing goes at 13 days; at 14 the things, prices and sizes go and the unpaid name stays.
+
+**Found and fixed: after an update, a page could stay on "Loading", on the live site too.** iPhone Safari keeps a tab's scripts in memory and uses them again without asking, even after a reload, so new and old files met and the page stopped. `fresh.js` reloaded at most once a minute, into the same mix, or not at all when the update had already finished. It now asks for each script and style again, which makes Safari forget the old ones, as soon as a new version takes over and before it reloads. This probably explains the long "Loading" seen twice before on a first open; that wasn't proven.
+
+**Also fixed:** in Pixel and Neon, the chosen one of "By person" and "By thing" was hard to tell apart.
+
+**What could a stranger do with this?** Nothing new: the page only asks again for this site's own scripts and styles.
+
+**Verified:** replayed in both simulators with throwaway copies, one with the live site's caching rules: stuck before the fix, and open every time after it through three updates in a row. Two updates within a minute can still show "Loading" once; the next tap opens. Five new tests; 1341 app tests pass.
+
+**Hourly reminders are not hourly.** Still no run by 1:21 pm. GitHub starts this project's other scheduled jobs between 20 minutes and almost 8 hours late, mostly 2 to 6 hours. A lock-screen reminder can't be counted on until something else keeps the time.
+
+**Not verified:** the live site signed in (the simulator is signed out there), a real iPhone, and the daily clearing on Supabase's own timer (next at 2:41 am Pacific). The first page opened after this release still runs the old `fresh.js`.
