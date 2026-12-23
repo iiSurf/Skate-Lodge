@@ -6112,3 +6112,13 @@ The owner said to push and merge. `blender-skater` is merged into `main` (324cf7
 **Checked:** 1096 app tests, 0 failing (9 skipped, 1 to do). A new test plays all 124 cards, 201 moments each: no skate in the ice, no jerks. All 67 poses in the cards looked at from two sides. iPhone 17 simulator: four cards at 59 frames a second, and the profile. In a desktop browser: changing colours in the editor, and the plain skater when the file is blocked.
 
 **Not verified:** a real iPhone; a friend's ring with two real accounts; a coach's check of the movements. Sitting on the ice, the seat goes about 1 cm in.
+
+## 2026-12-22: the new skater is live everywhere
+
+The owner said to push and merge. `skater-everywhere` is merged into `main` (731fe2c). GitHub's three checks passed (test, sql, access).
+
+**Checked on the live site:** all 260 files match ours. With a pretend owner in a desktop browser at phone size, the waltz jump and lunge cards draw the new skater, the profile's colours change, and the plain skater shows when the file is blocked.
+
+**Seen while it went out:** for a moment the site served the new `sw.js` with an old `poses.js`; a minute later it matched. A phone updating in that moment could keep a mix of old and new files. The suggested check in `sw.js` (each file must belong to the new version before it is kept) would prevent that; it still waits for the owner's yes.
+
+**Not verified:** a real iPhone, a friend's ring with real accounts, a coach's check.
