@@ -21,7 +21,7 @@ const link = (text, href, cls) => {
 const FEATURES = [
   ["ice", "cal", "Every rink, one week", "See your rinks side by side, and hear when your ice moves.", "/"],
   ["practice", "book", "A plan for tonight", "Pick your skills, log them after, and watch them add up.", "/practice"],
-  ["jumplab", "clip", "Measure a jump", "Height and air time from a video that stays on your device.", "/jumplab"],
+  ["jumplab", "clip", "Measure a jump", "Count your turns from a video that stays on your device.", "/jumplab"],
   ["club", "flag", "Your club's home", "Channels, members and one link that invites everyone.", "/club"],
 ];
 const picture = (file, w, h, cls) => {

@@ -29,6 +29,8 @@ import { readMonth, openSeason } from "./season/open.js";
 import * as W from "./season/week.js";
 import { openWeek } from "./season/weekopen.js";
 import { drawReport } from "./report/view.js";
+import { isWide, WIDE } from "./frame/side.js";
+import { columns } from "./frame/columns.js";
 import { WEEK_PICKS_KEY } from "./report/picks.js";
 
 const $ = (id) => document.getElementById(id);
@@ -118,6 +120,7 @@ function header(view, title) {
 /* ---------- 1. every session ---------- */
 
 function drawList() {
+  main.classList.remove("is-cols");
   header("list", "Sessions");
   const out = [];
   if (!log.sessions.length) {
@@ -180,7 +183,13 @@ function drawList() {
     }));
   }
   main.replaceChildren(...out);
+  /* A wide window: the sessions, with the totals, your week and your season beside them. */
+  if (!isWide()) return;
+  main.querySelector(".ss-seg").dataset.col = "full";
+  for (const n of main.querySelectorAll(":scope > :is(.ss-sum, .ss-season)")) n.dataset.col = "right";
+  columns(main);
 }
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => draw());
 
 /* The week sheet (season/weekopen.js): this week so far, and each past week with a session in it, the last eight. */
 function weekCard() {
@@ -672,6 +681,7 @@ function hbars(title, list, colorOf) {
 /* ---------- the page ---------- */
 
 function draw() {
+  main.classList.remove("is-cols");
   load();
   const h = location.hash;
   if (h === "#stats") return drawStats();

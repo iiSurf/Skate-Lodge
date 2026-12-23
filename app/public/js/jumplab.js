@@ -1,6 +1,7 @@
 /* Jump Lab on the phone: choose a clip, check it, find the jump, tap yourself, track, replay, and save. The clip is opened
    with a local address (blob:) and never sent anywhere; the page can only connect to its own site anyway. */
 
+import { isWide, WIDE } from "./frame/side.js";
 import { measureFrameRate, frameRateVerdict, trackWindow } from "./jump/clip.js";
 import { readTiming } from "./jump/container.js";
 import { countJump, skaterShare, turnsText } from "./jump/turns.js";
@@ -695,6 +696,7 @@ async function renderHistory() {
   keptNotes($("cc-kept"), jumps);
   if (state.data && fillGhosts() && !$("step-replay").hidden) paintReplay(state.at);
   show("history-clear", jumps.length > 0);
+  lastOnes();
   if (!jumps.length) return box.replaceChildren(el("p", "note", "Nothing saved yet."));
   const sessions = practiceSessions();
   box.replaceChildren(...jumps.map((j) => {
@@ -727,6 +729,38 @@ async function renderHistory() {
     return item;
   }));
 }
+
+/* A wide window (design/desktop/6-jump-lab.jpg, 2026-12-22): Choose a clip in the header, and the last seven of one jump
+   side by side. The bars are the turns Jump Lab counted, the middle of its range: height and time in the air aren't
+   measured yet, so nothing here says they are. */
+export function lastSeven(jumps, jump, level) {
+  return jumps.filter((j) => j.jump === jump && j.level === level && j.measured?.turnsLow != null)
+    .sort((a, b) => new Date(a.when || a.savedAt) - new Date(b.when || b.savedAt)).slice(-7)
+    .map((j) => ({ n: (j.measured.turnsLow + j.measured.turnsHigh) / 2, when: j.when || j.savedAt }));
+}
+let lastBox = null;
+async function lastOnes() {
+  const right = isWide() && document.querySelector(".cols-right");
+  if (!right) return;
+  if (!document.querySelector(".top-go")) {
+    const go = el("button", "btn btn--small top-go", "Choose a clip");
+    go.type = "button";
+    go.addEventListener("click", () => $("file").click());
+    document.querySelector(".top-acts").prepend(go);
+  }
+  const picked = $("save-jump").value, newest = [...historyCache].filter((j) => j.measured?.turnsLow != null).sort((a, b) => new Date(b.when || b.savedAt) - new Date(a.when || a.savedAt))[0];
+  const [jump, level] = picked && !$("step-save").hidden ? [picked, Number($("save-level").value)] : [newest?.jump, newest?.level];
+  const seven = jump ? lastSeven(historyCache, jump, picked === "waltz" ? newest?.level ?? level : level) : [];
+  lastBox ||= el("section", "card stack");
+  lastBox.hidden = seven.length < 2;
+  if (!lastBox.isConnected) $("h-history").closest("section").before(lastBox);
+  if (lastBox.hidden) return;
+  const { bars } = await import("./practice/weekcard.js"), day = (v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const one = nameOf({ jump, level });
+  lastBox.replaceChildren(el("h2", null, "Next to your last ones"), bars(seven.map((x) => ({ n: x.n, show: turnsText(x.n), label: day(x.when), say: `${day(x.when)} ${turnsText(x.n)} turns` })), `Your last ${seven.length}: ${one}`), el("p", "note", `Turns Jump Lab counted, last ${seven.length}: ${one.toLowerCase()}. Still being tested.`));
+}
+for (const id of ["save-jump", "save-level"]) $(id).addEventListener("change", () => lastOnes());
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => setTimeout(lastOnes));
 
 /* Deletes a jump from this phone, and from the account at the next sync. The sync id is the one kept on the phone: a sync
    may have given an older jump its id after this list was drawn, and without it the account would send the jump back

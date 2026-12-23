@@ -26,6 +26,7 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -103,13 +104,13 @@
       <div class="cluster"><button type="button" class="btn" id="joined-ok">See your club</button></div>
     </section>
 
-    <div class="stack" id="page" hidden>
-      <div class="cluster" id="club-tabs" role="group" aria-label="Your clubs"></div>
+    <div class="stack" id="page" data-cols hidden>
+      <div class="cluster" id="club-tabs" role="group" aria-label="Your clubs" data-col="full"></div>
 
-      <p class="card" id="waiting" hidden></p>
-      <section class="card stack" id="paused" aria-label="Paused clubs" hidden></section>
+      <p class="card" id="waiting" hidden data-col="full"></p>
+      <section class="card stack" id="paused" aria-label="Paused clubs" hidden data-col="full"></section>
 
-      <nav class="card" id="run" aria-label="Running the club" hidden>
+      <nav class="card" id="run" aria-label="Running the club" hidden data-col="right">
         <a class="cl-go" id="go-check" href="#check"><b><span class="cl-new">New club</span></b><span class="note">What works now</span><span aria-hidden="true">›</span></a>
         <a class="cl-go" id="go-asks" href="#asks"><b>Asked to join</b><span class="cl-n" id="asks-n"></span></a>
         <a class="cl-go" href="#invite"><b>Invite people</b><span aria-hidden="true">›</span></a>
@@ -124,7 +125,7 @@
         <div class="cluster"><a class="btn btn--small" href="/messages">Channels</a><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
       </section>
 
-      <form class="card stack" id="join">
+      <form class="card stack" id="join" data-col="right">
         <h2>Have an invite?</h2>
         <label class="field" for="join-code"><span>Invite code</span></label>
         <div class="fr-inrow"><input type="text" id="join-code" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" required><button type="submit" class="btn btn--small">Join</button></div>
@@ -136,14 +137,14 @@
         <ul class="note" id="history-list"></ul>
       </section>
 
-      <section class="card stack" id="ask">
+      <section class="card stack" id="ask" data-col="right">
         <h2>Start a club</h2>
         <p class="note">One person is enough. You'll be its president.</p>
         <p class="note" id="ask-msg" aria-live="polite"></p>
         <a class="btn sf-wide" href="/start">Start a club</a>
       </section>
 
-      <div class="cluster" id="leave-row" hidden><button type="button" class="btn btn--plain btn--small" id="leave">Leave this club</button></div>
+      <div class="cluster" id="leave-row" hidden data-col="right"><button type="button" class="btn btn--plain btn--small" id="leave">Leave this club</button></div>
         <p class="note" id="leave-msg" role="status"></p>
     </div>
 

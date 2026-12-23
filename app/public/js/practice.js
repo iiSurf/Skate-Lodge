@@ -16,6 +16,7 @@ import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
 import { loadVideos, watchButton } from "./videos.js";
+import { isWide, WIDE } from "./frame/side.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
 
@@ -89,6 +90,7 @@ function save() {
     takeOthers();
     const text = JSON.stringify(log);
     localStorage.setItem(KEY, text);
+    if (text !== known) setTimeout(wideWeek);
     known = text;
     localStorage.setItem(DRAFT, JSON.stringify(draft));
     storageOk = true;
@@ -609,8 +611,15 @@ async function showChallenges() {
 /* ---------- your level and this week (signed in only) ---------- */
 
 let p_week = "";
+/* This week, the last eight weeks and New ice session: a wide window only (practice/wide.js). */
+const wideWeek = (p) => {
+  if (isWide()) import("./practice/wide.js").then((m) => m.showWide(log.sessions, today(), p)).catch(() => {});
+};
+wideWeek();
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => wideWeek());
 async function showProgress() {
   const p = await myProgress();
+  wideWeek(p);
   if (!p || p.signedIn === false || p.error) return ($("progress").hidden = true);
   const lv = levelFrom(p.total);
   $("lv-level").textContent = String(lv.level);

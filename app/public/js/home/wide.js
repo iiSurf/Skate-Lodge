@@ -9,7 +9,8 @@ import { WIDE } from "../frame/side.js";
 import { storedSession } from "../frame/cloud.js";
 import { gameCall, myProgress, syncSoon } from "../account/auto.js";
 import { cleanLog } from "../practice/log.js";
-import { addDays, todayISO } from "../util.js";
+import { weekBody } from "../practice/weekcard.js";
+import { todayISO } from "../util.js";
 import { fmtTime, kindName, toMin } from "../ice.js";
 import { pastFor, BANDS } from "../crowd.js";
 import { keyOf, dayWord } from "./logic.js";
@@ -53,43 +54,12 @@ export function start() {
 
 /* ---------- this week: a ring and seven days ---------- */
 
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-/* Which of this week's days have a session, Monday first. */
-export function weekDays(sessions, today) {
-  const back = (new Date(today + "T12:00:00").getDay() + 6) % 7, from = addDays(today, -back);
-  const skated = new Set((sessions || []).map((s) => s.date));
-  return DAYS.map((name, i) => ({ name, on: skated.has(addDays(from, i)), today: i === back }));
-}
-function ring(done, of) {
-  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), box = el("div", "hw-ring");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("aria-hidden", "true");
-  for (const cls of ["hw-track", "hw-fill"]) {
-    const c = document.createElementNS(NS, "circle");
-    for (const [k, v] of Object.entries({ cx: 50, cy: 50, r: 43, class: cls, transform: "rotate(-90 50 50)" })) c.setAttribute(k, v);
-    if (cls === "hw-fill") c.setAttribute("stroke-dasharray", `${Math.round(270 * Math.min(1, of ? done / of : 0))} 271`);
-    svg.append(c);
-  }
-  const words = el("p");
-  words.append(el("b", null, String(done)), el("span", null, of ? ` of ${of}` : done === 1 ? " session" : " sessions"));
-  box.append(svg, words);
-  return box;
-}
 function drawWeek(p) {
   let log = null;
   try {
     log = JSON.parse(localStorage.getItem("skatelodge.practice.v1") || "null");
   } catch {}
-  const today = todayISO(new Date()), days = weekDays(cleanLog(log).sessions, today), local = days.filter((d) => d.on).length;
-  const w = p?.week, goal = p?.goal || 0, done = w ? (w.sessions || 0) + (w.off_ice || 0) : local, left = goal - done;
-  const row = el("div", "hw-days");
-  row.setAttribute("role", "img");
-  row.setAttribute("aria-label", local ? `Skated ${days.filter((d) => d.on).map((d) => d.name).join(", ")}` : "No sessions yet this week");
-  row.append(...days.map((d) => el("span", `${d.on ? "is-on" : ""}${d.today ? " is-today" : ""}`.trim(), d.name[0])));
-  const words = el("div", "hw-week-words"), body = el("div", "hw-week-row");
-  words.append(row, el("p", null, !goal ? (done ? "Every session you log lands here." : "Log a session and it lands here.") : left > 1 ? `${left} more sessions to close your ring.` : left === 1 ? "One more session to close your ring." : "Your ring is closed. Nice week."));
-  body.append(ring(done, goal), words);
-  week.replaceChildren(head("This week", "All sessions", "/sessions"), body);
+  week.replaceChildren(head("This week", "All sessions", "/sessions"), weekBody(cleanLog(log).sessions, todayISO(new Date()), p));
 }
 
 /* ---------- your club's channels ---------- */

@@ -6,6 +6,7 @@ import { gameCall } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
 import { dressedAs, localWorn, myOutfit, DEFAULT } from "./skill/outfit.js";
 import { STICKERS, stickerOf, layStickers } from "./pond/stickers.js";
+import { isWide, WIDE } from "./frame/side.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -118,6 +119,11 @@ async function own() {
   });
   await stickers();
 }
+
+/* The whole village across a wide window (home/scene.js). */
+const spread = () => isWide() && !$("pond").querySelector(".v-wide") && import("./home/scene.js").then((m) => $("pond").prepend(m.scene(1148, 520))).catch(() => {});
+spread();
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", spread);
 
 addEventListener("hashchange", () => location.reload());
 /* Back to a page the phone kept whole: asked again, so someone who signed out leaves nothing behind. */

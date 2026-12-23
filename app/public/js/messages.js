@@ -14,6 +14,8 @@ import { el, button, hidden, sheetOf } from "./messages/el.js";
 import { wordsOf as drawWords, photoOf, forgetPhotos } from "./messages/words.js";
 import { shrink, logoOf } from "./messages/pictures.js";
 import { drawMake, peopleSheet, roleWords } from "./messages/channel.js";
+import { besideThread } from "./messages/thread.js";
+import { isWide, WIDE, sayUnread } from "./frame/side.js";
 
 const $ = (id) => document.getElementById(id);
 const VIEWS = ["list", "chat", "make", "forward", "report"];
@@ -29,7 +31,52 @@ let shown = [], root = null, people = {}, more = false, stamp = null, last = 0, 
 let keepY = 0; // where the chat was, for coming back from Forward or Report
 let turn = 0; // goes up with every move, so a late answer never lands on another chat
 
+/* A wide window keeps the list beside the chat, and with room for a third column a thread opens beside it too
+   (design/desktop/4-messages.jpg, 2026-12-22). now.side is that thread; now.thread is still a thread on its own. */
+const ROOMY = "(min-width: 1240px)";
+const roomy = () => typeof matchMedia === "function" && matchMedia(ROOMY).matches;
+let left = null, alone = null; // the list's column; a thread asked to open on its own
+const side = besideThread({
+  row: (m, next) => row(m, next, true),
+  learn: (p) => Object.assign(people, p),
+  close: () => chat && (location.hash = placeOf({ chat: chat.id })),
+  wide: () => {
+    alone = now.side;
+    move();
+  },
+  sent: () => refresh(),
+});
+$("main").append(side.box);
+const column = () => {
+  const on = isWide();
+  document.body.classList.toggle("ms-cols", on);
+  if (on === Boolean(left)) return;
+  if (!on) {
+    left.replaceWith($("list")); // taken out of the column as it's put in its place
+    left = null;
+    return;
+  }
+  left = el("div", "ms-left");
+  const find = el("label", "ms-find"), box = el("input");
+  box.type = "search";
+  box.placeholder = "Find a chat";
+  box.autocomplete = "off";
+  box.maxLength = 40;
+  box.addEventListener("input", sift);
+  find.append(el("span", "sr", "Find a chat"), box);
+  const list = $("list");
+  list.replaceWith(left);
+  left.append(el("h2", null, "Messages"), find, list);
+};
+/* Find a chat: only what's already in the list, by name. */
+function sift() {
+  const typed = (left?.querySelector(".ms-find input").value || "").trim().toLowerCase();
+  for (const a of $("list").querySelectorAll("a.ms-row, .ms-closed .ms-row")) a.hidden = Boolean(typed) && !a.querySelector(".sf-who").textContent.toLowerCase().includes(typed);
+  for (const c of $("list").querySelectorAll(".ms-card")) c.hidden = Boolean(typed) && ![...c.querySelectorAll(".ms-row")].some((a) => !a.hidden);
+}
+
 const head = (over, title, back = null) => {
+  document.body.classList.toggle("ms-alone", Boolean(now.thread));
   $("ms-over").textContent = over || "";
   $("ms-h").textContent = title;
   $("ms-back").hidden = !back;
@@ -46,7 +93,8 @@ const show = (view) => {
   }
   $("loading").hidden = Boolean(view);
   $("need").hidden = true;
-  for (const v of VIEWS) $(v).hidden = v !== view;
+  for (const v of VIEWS) $(v).hidden = v !== view && !(v === "list" && left && chats);
+  document.body.classList.toggle("ms-none", view === "list");
   document.body.classList.toggle("ms-in", view === "chat");
   $("ms-foot").hidden = view !== "list";
 };
@@ -64,7 +112,10 @@ function cantOpen() {
 
 async function loadChats() {
   const r = await gameCall("my_chats").catch(() => ({ error: true }));
-  if (r && !r.error) chats = r;
+  if (r && !r.error) {
+    chats = r;
+    if (left) fillList();
+  }
   return r;
 }
 
@@ -90,8 +141,14 @@ const badge = (n) => {
   return b;
 };
 function drawList() {
-  head(chats.clubs?.length === 1 ? chats.clubs[0].name : "", "Messages");
+  if (left) head("", chats.on === false ? "Messages" : "Pick a chat");
+  else head(chats.clubs?.length === 1 ? chats.clubs[0].name : "", "Messages");
   show("list");
+  fillList();
+}
+function fillList() {
+  if (left) $("list").hidden = false;
+  sayUnread(chats);
   const at = document.activeElement?.closest?.("#list a")?.getAttribute("href");
   if (chats.on === false) return $("list").replaceChildren(el("p", "card", OFF));
   const out = [];
@@ -102,6 +159,7 @@ function drawList() {
     if (under) who.append(el("span", on ? "is-on" : null, under));
     if (picture) a.append(picture);
     a.append(who, n ? badge(n) : hidden("›", "fr-go"));
+    if (left && now.chat && href === placeOf({ chat: now.chat })) a.setAttribute("aria-current", "page");
     return a;
   };
   const card = (title, ...rows) => {
@@ -150,6 +208,7 @@ function drawList() {
   }
   $("list").replaceChildren(...out);
   if (at) [...$("list").querySelectorAll("a")].find((a) => a.getAttribute("href") === at)?.focus({ preventScroll: true });
+  if (left) sift();
 }
 
 /* Reporting someone whose chat with you has closed. */
@@ -218,8 +277,8 @@ async function openFriend(name) {
     return openList(r.why === "off" ? OFF : r.why === "ages" ? "Messages are only between friends who are both 18 or over, or both under 18." : "You can only message your friends.");
   }
   history.replaceState(null, "", `/messages${placeOf({ chat: r.chat })}`);
-  now = readPlace(location.hash);
-  openChat();
+  now = placeHere();
+  openChat().then(besideIt);
 }
 
 /* What the list already knows about a chat, for its name before it loads. */
@@ -246,6 +305,7 @@ async function openChat() {
   if (now.thread) head(k ? chatTitle(k) : "", "Thread", placeOf({ chat: now.chat }));
   else head(k?.club, k ? chatTitle(k) : "Messages", "/messages");
   show(null);
+  if (left && chats) fillList();
   useDraft();
   if (!chats) loadChats().then(() => mine === turn && chat && dress());
   await refresh({ first: true });
@@ -257,7 +317,10 @@ const toEnd = () => window.scrollTo(0, document.documentElement.scrollHeight);
 /* One look at a time, in the order asked for. Leaving a chat starts a new line. */
 let line = Promise.resolve();
 const inLine = (f) => (line = line.then(f, f));
-const refresh = (opts) => inLine(() => load(opts));
+const refresh = (opts) => {
+  if (side.open && !opts) side.refresh();
+  return inLine(() => load(opts));
+};
 
 const PAGES = 5; // of 50, the most read again when something changes
 async function load({ first = !chat } = {}) {
@@ -307,7 +370,15 @@ async function load({ first = !chat } = {}) {
 async function markRead() {
   if (!chat || document.visibilityState !== "visible" || last <= read || now.forward || now.report) return;
   const mine = turn, n = last, r = await gameCall("mark_chat_read", { p_chat: chat.id, p_seq: n, p_thread: now.thread || null }).catch(() => null);
-  if (mine === turn && r?.ok) read = Math.max(read, n);
+  if (mine === turn && r?.ok) {
+    read = Math.max(read, n);
+    /* Read here, so its number in the list and the menu goes too. */
+    const k = left && !now.thread && [...(chats?.clubs || []).flatMap((c) => c.channels), ...(chats?.friends || [])].find((x) => (x.chat ?? x.id) === chat?.id);
+    if (k?.new) {
+      k.new = 0;
+      fillList();
+    }
+  }
 }
 
 function dress() {
@@ -335,7 +406,7 @@ function draw() {
   }));
   $("ms-hint").hidden = !now.thread && shown.length > 5;
   $("ms-hint").textContent = now.thread ? (chat.with ? `Only you and ${chat.with} can read this thread.` : `Everyone in ${where} can read this thread.`)
-    : shown.length ? "Hold a message to react, reply or do more." : chat.can_write ? "No messages yet. Say hello!" : "Nothing yet.";
+    : shown.length ? `${isWide() && matchMedia("(hover: hover)").matches ? "Point at" : "Hold"} a message to react, reply or do more.` : chat.can_write ? "No messages yet. Say hello!" : "Nothing yet.";
   $("ms-write").hidden = !chat.can_write;
   tools();
   const shut = chat.with && !chat.can_write ? "One of you is 18 or over and the other is under 18, so this chat is closed to new messages. You can still read it."
@@ -408,8 +479,8 @@ function reactions(m) {
   }
   return r;
 }
-function threadLink(m) {
-  if (!m.replies || now.thread) return null;
+function threadLink(m, inThread = false) {
+  if (!m.replies || now.thread || inThread) return null;
   const a = el("a", "ms-thread");
   a.href = placeOf({ chat: chat.id, thread: m.id });
   for (const w of m.replies.who || []) a.append(headOf(personOf(w)));
@@ -417,33 +488,33 @@ function threadLink(m) {
   return a;
 }
 
-function row(m, next) {
+function row(m, next, inThread = false) {
   const mine = m.mine, dm = Boolean(chat.with);
   const r = el("div", `ms-m${dm ? " ms-dm" : ""}${dm && mine ? " is-mine" : ""}${next ? " is-next" : ""}`);
   const name = m.official ? clubName() : mine ? "You" : m.from;
   if (m.gone) {
     const w = el("div", "ms-w ms-gone");
-    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from || clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m)].filter(Boolean));
+    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from || clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
     if (!dm) r.append(el("span", "ms-nohead"));
     r.append(w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
     const admins = m.gone === "hidden" && chat.admin;
     if (m.can_report || admins) {
-      const more = button(null, "ms-opt", () => sheet(m, more), admins ? `Delete a message you don't see, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.from || clubName()} deleted a message`);
+      const more = button(null, "ms-opt", () => sheet(m, more, inThread), admins ? `Delete a message you don't see, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.from || clubName()} deleted a message`);
       more.append(hidden("⋯"));
       w.append(more);
-      holdable(r, w, () => sheet(m, more));
+      holdable(r, w, () => sheet(m, more, inThread));
     }
     return r;
   }
   const w = el("div", "ms-w");
-  const options = button(null, "ms-opt", () => sheet(m, options), `React, reply and more: ${name}, ${time(m.at)}`);
+  const options = button(null, "ms-opt", () => sheet(m, options, inThread), `React, reply and more: ${name}, ${time(m.at)}`);
   options.append(hidden("☺"));
   const body = [m.words != null || m.broken ? wordsOf(m) : null, m.photo ? photoOf(m.id, name) : null, m.forwarded ? quote(m.forwarded) : null];
   if (dm) {
     const bubble = el("div", "ms-bub");
     bubble.append(el("span", "sr", `${name}:`), ...body.filter(Boolean));
-    w.append(bubble, ...[reactions(m), threadLink(m)].filter(Boolean), when(m), options);
+    w.append(bubble, ...[reactions(m), threadLink(m, inThread)].filter(Boolean), when(m), options);
   } else {
     if (next) w.append(el("span", "sr", `${name}, `), when(m));
     else {
@@ -451,12 +522,12 @@ function row(m, next) {
       top.append(el("b", null, name), " ", ...(m.official ? [el("span", "ms-official", "Official"), " "] : []), when(m));
       w.append(top);
     }
-    w.append(...[...body, reactions(m), threadLink(m)].filter(Boolean), options);
+    w.append(...[...body, reactions(m), threadLink(m, inThread)].filter(Boolean), options);
     if (m.official) r.classList.add("is-club");
     r.append(next ? el("span", "ms-nohead") : m.official ? clubLogo() : headOf(personOf(m.from)));
   }
   r.append(w);
-  holdable(r, w, () => sheet(m, options));
+  holdable(r, w, () => sheet(m, options, inThread));
   return r;
 }
 
@@ -497,7 +568,9 @@ async function react(m, e, on, from = null) {
 
 /* ---------- hold a message ---------- */
 
-function sheet(m, opener) {
+function sheet(m, opener, inThread = false) {
+  /* Where it is: a thread beside the chat is a place of its own, for Forward and Report to come back to. */
+  const here = { chat: chat.id, thread: now.thread || (now.side ?? null) };
   if (document.querySelector("dialog[open]")) return;
   const d = el("dialog", "bell-sheet ms-sheet"), box = el("div", "bell-in");
   d.setAttribute("aria-label", "This message");
@@ -534,8 +607,8 @@ function sheet(m, opener) {
     }
     const acts = [];
     if (!chat.with || chat.can_write) acts.push(pick);
-    if (!now.thread && (chat.can_write || m.replies)) acts.push(act("💬", chat.can_write ? "Reply in thread" : "Open the thread", () => go({ chat: chat.id, thread: m.id })));
-    if (!chat.with && !chat.locked && !m.forwarded) acts.push(act("➡️", "Forward", () => go({ ...now, forward: m.id })));
+    if (!now.thread && !inThread && (chat.can_write || m.replies)) acts.push(act("💬", chat.can_write ? "Reply in thread" : "Open the thread", () => go({ chat: chat.id, thread: m.id })));
+    if (!chat.with && !chat.locked && !m.forwarded) acts.push(act("➡️", "Forward", () => go({ ...here, forward: m.id })));
     if (m.words) acts.push(act("📋", "Copy the words", async () => {
       d.close();
       const ok = await navigator.clipboard?.writeText(m.words).then(() => true, () => false);
@@ -555,7 +628,7 @@ function sheet(m, opener) {
       box.classList.add("ms-quiet");
       return box.querySelector(".ms-act").focus();
     }
-    box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("⚐", "Report this message", () => go({ ...now, report: m.id })),
+    box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("⚐", "Report this message", () => go({ ...here, report: m.id })),
       ...(m.official || !m.from ? [] : [act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }), () => {
         ringSweep();
         if (!chat?.with) return refresh();
@@ -830,10 +903,10 @@ $("ms-older").addEventListener("click", async () => {
 
 /* ---------- forward ---------- */
 
-const found = (id) => (root?.id === id ? root : shown.find((m) => m.id === id));
+const found = (id) => (root?.id === id ? root : shown.find((m) => m.id === id) || side.messages.find((m) => m.id === id));
 
 async function openForward() {
-  const mine = turn, m = found(now.forward), f = $("forward"), { chat: from, thread } = now, back = placeOf({ chat: from, thread });
+  const mine = turn, m = found(now.forward), f = $("forward"), { chat: from } = now, thread = now.thread || now.side, back = placeOf({ chat: from, thread });
   if (!chats) await loadChats();
   if (mine !== turn) return;
   if (!m || m.gone || chat.with || chat.locked) return location.replace(back);
@@ -909,7 +982,7 @@ function tick(type, text, value) {
   return [l, i];
 }
 async function openReport() {
-  const m = found(now.report), f = $("report"), back = placeOf({ chat: now.chat, thread: now.thread });
+  const m = found(now.report), f = $("report"), back = placeOf({ chat: now.chat, thread: now.thread || now.side });
   if (!m || (m.gone && !m.can_report) || m.mine) return location.replace(back);
   const mine = turn, dm = Boolean(chat.with);
   head("Messages", "Report a message", back);
@@ -951,13 +1024,30 @@ async function openReport() {
 
 /* ---------- moving about ---------- */
 
+/* The address, and whether its thread opens beside its chat or on its own. */
+function placeHere() {
+  const p = readPlace(location.hash);
+  if (p.thread !== alone) alone = null;
+  return p.thread && roomy() && !alone ? { ...p, thread: null, side: p.thread } : p;
+}
+/* The column on the right follows the address. */
+function besideIt() {
+  if (now.side && chat) side.show(now.chat, now.side);
+  else side.clear();
+  document.body.classList.toggle("ms-sided", Boolean(now.side && chat));
+}
 async function move() {
   const was = now, had = chat;
   turn++;
   line = Promise.resolve();
   document.querySelector("dialog[open]")?.close();
-  now = readPlace(location.hash);
+  column();
+  now = placeHere();
   const same = had && was.chat === now.chat && was.thread === now.thread;
+  if (!same || !now.side) {
+    side.clear();
+    document.body.classList.remove("ms-sided");
+  }
   if (now.friend) return openFriend(now.friend);
   if (now.make) {
     chat = null;
@@ -966,26 +1056,41 @@ async function move() {
   if (!now.chat) {
     chat = null;
     if (was.chat || was.friend) window.scrollTo(0, 0);
-    return openList();
+    return openList().then(first);
   }
   if (now.forward || now.report) {
     /* Opened from a chat already on the page; an old address with nothing behind it goes to the chat. */
-    if (!same) return location.replace(placeOf({ chat: now.chat, thread: now.thread }));
+    if (!same) return location.replace(placeOf({ chat: now.chat, thread: now.thread || now.side }));
     if (!was.forward && !was.report) keepY = window.scrollY;
     return now.forward ? openForward() : openReport();
   }
   if (same) {
+    const back = was.forward || was.report;
     show("chat");
     draw();
     fillBox();
-    window.scrollTo(0, keepY);
+    if (back || !left) window.scrollTo(0, keepY);
+    besideIt();
     $("ms-msg").textContent = sessionNote;
     sessionNote = "";
     return refresh();
   }
   await openChat();
+  besideIt();
+}
+/* A wide window has room for a chat beside the list, so the page starts in one: the club's first channel, or the first
+   friend you've written with. Only as the page opens, and never over something the list has to say. */
+let started = false;
+function first() {
+  const go = !started && left && chats && chats.on !== false && !$("ms-said").textContent && !location.hash;
+  started = true;
+  const c = go && (chats.clubs?.[0]?.channels[0]?.id ?? chats.friends?.find((f) => f.chat)?.chat);
+  if (!c) return;
+  history.replaceState(history.state, "", placeOf({ chat: c }));
+  move();
 }
 window.addEventListener("hashchange", move);
+if (typeof matchMedia === "function") for (const q of [WIDE, ROOMY]) matchMedia(q).addEventListener?.("change", () => move());
 $("ms-people").addEventListener("click", () => {
   if (!chat || document.querySelector("dialog[open]")) return;
   peopleSheet(chat, $("ms-people"), {
@@ -1022,7 +1127,7 @@ async function look(force = false) {
     if (now.friend) await openFriend(now.friend);
     else if (now.chat && !chat) await refresh(); // it didn't open: try again
     else if (chat) {
-      if (Date.now() - listed > 60000) {
+      if (Date.now() - listed > (left ? 30000 : 60000)) {
         listed = Date.now();
         await loadChats();
         if (mine === turn && chat && !$("chat").hidden) dress();
