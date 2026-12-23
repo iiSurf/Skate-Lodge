@@ -99,8 +99,11 @@ test("the calendar file: whole days, the club's times, midnight, and no way to a
     { what: "date", ref: 2, title: "Classic", day: "2026-12-30", last_day: "2027-01-01", at: "08:00:00", until: null, place: null },
     { what: "fundraiser", ref: 3, title: "Late sale", day: "2026-07-04", last_day: null, at: "22:00:00", until: "24:00:00", place: null },
   ], { now: new Date("2026-12-23T20:00:00Z") });
-  for (const l of ["X-WR-CALNAME:Moss Creek\\, SC", "DTSTART:20261227T023000Z", "SUMMARY:Dinner\\; bring\\nBEGIN:VEVENT", "LOCATION:Noodles\\, 1st Ave", "DTSTART;VALUE=DATE:20261230", "DTEND;VALUE=DATE:20270102", "DTSTART:20260705T050000Z", "DTEND:20260705T070000Z", "UID:fundraiser-3@skate-lodge", "SUMMARY:Classic (starts 8 am)"]) assert.ok(ics.includes(`${l}\r\n`), l);
+  for (const l of ["X-WR-CALNAME:Moss Creek\\, SC", "DTSTART;TZID=America/Los_Angeles:20261226T183000", "SUMMARY:Dinner\\; bring\\nBEGIN:VEVENT", "LOCATION:Noodles\\, 1st Ave", "DTSTART;VALUE=DATE:20261230", "DTEND;VALUE=DATE:20270102", "DTSTART;TZID=America/Los_Angeles:20260704T220000", "DTEND;TZID=America/Los_Angeles:20260705T000000", "UID:fundraiser-3@skate-lodge", "SUMMARY:Classic (starts 8 am)"]) assert.ok(ics.includes(`${l}\r\n`), l);
   assert.equal(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT").length, 3);
+  const one = (day, at, until) => clubIcs(null, [{ what: "date", ref: 1, title: "x", day, last_day: null, at, until, place: null }]);
+  assert.match(one("2026-11-01", "01:30"), /DTSTART:20261101T093000Z/, "the hour that happens twice is an exact moment");
+  assert.match(one("2027-03-14", "02:30"), /DTSTART;TZID=America\/Los_Angeles:20270314T033000/, "the skipped one is a time that exists");
   assert.ok(clubIcs("Moss", []).includes("BEGIN:VTIMEZONE"), "an empty calendar still holds one thing");
   /* The clock changes, as the database has them (la_at): March's skipped hour lands an hour later, November's is the second one. */
   assert.equal(m.momentOf("2027-03-14", "02:30"), "2027-03-14T10:30:00.000Z");
@@ -146,4 +149,11 @@ test("a due reminder rings with only its kind", () => {
   const sw = read("public/sw.js"), at = sw.indexOf('said.kind === "clubdate"');
   assert.ok(at > 0);
   assert.match(sw.slice(at, at + 260), /body: "Something on your club's calendar is coming up"/);
+});
+
+test("the club pages' styles never restyle another page's cards (the lists on Messages did, 2026-12-23)", () => {
+  const css = (f) => read(`public/css/${f}`).replace(/\/\*[\s\S]*?\*\//g, "");
+  const own = new Set([...css("team.css").matchAll(/([^{}]+)\{/g)].flatMap((r) => r[1].split(",")).map((s) => s.trim()).filter((s) => /^\.[\w-]+$/.test(s)));
+  assert.ok(own.has(".tm-post"));
+  for (const f of ["messages.css", "club.css"]) for (const s of own) assert.ok(!new RegExp(`(^|[},])\\s*\\${s}\\s*[,{]`, "m").test(css(f)), `${s} is in ${f} too`);
 });

@@ -5,7 +5,7 @@ import { openPersonMenu } from "../safety/menu.js";
 import { ringPush } from "../push.js";
 import { uid } from "../util.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
-import { dayLong, clock, span, slotsOf, many, no } from "./model.js";
+import { dayLong, dayBrief, clock, span, slotsOf, many, no, SMALL_CLUB } from "./model.js";
 import { card, small, note, pill, line, field, input, select, pair, said, check, remindCard, REMIND_NOTE } from "./parts.js";
 import { approveList } from "./approve.js";
 import { oneDate } from "./phone.js";
@@ -74,19 +74,21 @@ export async function fundraiser(t) {
       if (!confirm(`Call off ${f.name}? Everyone's times go. Tell them in a channel too.`)) return;
       if (await t.save(e.currentTarget, msg, "end_fundraiser", { p_id: f.id })) t.go("fundraisers");
     })] : [];
-  t.draw({ over: `Fundraiser · ${dayLong(f.day)}`, title: f.name, back: "fundraisers",
+  t.draw({ over: `Fundraiser · ${dayBrief(f.day)}`, title: f.name, back: "fundraisers",
     left: [card(el("p", null, `${clock(f.from)} to ${clock(f.until)} · ${f.place}`), f.details && el("p", "note tm-lines", f.details)),
       card(small(f.over ? "Times" : `Times · ${many(f.open, "place")} open`), ...times), msg, !f.over && note(f.can_type ? "Your club sees this name, and your username when they tap it. A first name is enough." : "Your club sees your username.")],
     right: [...run, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && note(REMIND_NOTE), !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
 }
 
 const LENGTHS = [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 hour 30"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]];
-const channelsOf = async (club) => ((await gameCall("my_chats").catch(() => null))?.clubs?.find((c) => c.id === club)?.channels || []).filter((c) => c.can_write);
+/* Null when they could not be read. A club too small for messages has channels, but none it can write in. */
+export const channelsOf = async (club) => (await gameCall("my_chats").catch(() => null))?.clubs?.find((c) => c.id === club)?.channels || null;
+const writable = (all) => (all || []).filter((c) => c.can_write);
 const post = (f, chat, words, id = uid()) => ask("send", { chat: +chat, id, words, fundraiser: f });
 const CALL = "We need your help! Pick a time.";
 
 export async function makeFundraiser(t) {
-  const { id } = t.at, [f, rooms] = await Promise.all([id ? t.call("fundraiser", { p_id: id }, false) : { people: 2, each: 60, from: "10:00", until: "14:00", day: t.today() }, id ? [] : channelsOf(t.club)]);
+  const { id } = t.at, [f, all] = await Promise.all([id ? t.call("fundraiser", { p_id: id }, false) : { people: 2, each: 60, from: "10:00", until: "14:00", day: t.today() }, id ? [] : channelsOf(t.club)]);
   if (!f || (id && !f.can_run)) return f && t.away();
   const form = el("form", "stack"), name = input("text", f.name, { max: 60, need: true }), place = input("text", f.place, { max: 80, need: true }), more = input("area", f.details, { max: 300 }), day = input("date", f.day, { need: true, min: t.today() }), from = input("time", f.from.slice(0, 5), { need: true }), until = input("time", f.until.slice(0, 5), { need: true }),
     each = select(LENGTHS.some(([n]) => n === f.each) ? LENGTHS : [[f.each, `${f.each} minutes`], ...LENGTHS], f.each), people = select(Array.from({ length: 50 }, (_, i) => [i + 1, i + 1]), f.people), msg = said(), go = el("button", "btn sf-wide");
@@ -99,12 +101,12 @@ export async function makeFundraiser(t) {
   };
   for (const i of [from, until, each, people]) i.addEventListener("input", count);
   count();
-  const [tell, on] = check("Post it in a channel", true), room = select(rooms.map((c) => [c.id, `${c.locked ? "🔒" : "#"} ${c.name}`]), rooms.find((c) => c.main)?.id), words = input("text", CALL, { max: 300 }), where = el("div", "stack");
+  const rooms = writable(all), [tell, on] = check("Post it in a channel", true), room = select(rooms.map((c) => [c.id, `${c.locked ? "🔒" : "#"} ${c.name}`]), rooms.find((c) => c.main)?.id), words = input("text", CALL, { max: 300 }), where = el("div", "stack");
   room.setAttribute("aria-label", "Channel");
   where.append(field("Channel", room), field("What to say", words));
   on.addEventListener("change", () => (where.hidden = !on.checked));
   form.append(card(field("Name", name), field("Where", place), pair(field("Day", day), field("Each time is", each), field("From", from), field("Until", until)), field("People for each time", people), field("Details (optional)", more)),
-    ...(rooms.length ? [card(small("Tell the club"), tell, where)] : []), msg, go);
+    ...(rooms.length ? [card(small("Tell the club"), tell, where)] : all?.length ? [note(SMALL_CLUB)] : []), msg, go);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const r = await t.save(go, msg, "save_fundraiser", { p_club: t.club, p_id: id, p_name: name.value, p_place: place.value, p_details: more.value, p_day: day.value, p_from: from.value, p_until: until.value, p_each: +each.value, p_people: +people.value });
@@ -123,9 +125,9 @@ export async function makeFundraiser(t) {
 
 async function postSheet(t, f, opener) {
   opener.disabled = true;
-  const rooms = await channelsOf(t.club);
+  const all = await channelsOf(t.club), rooms = writable(all);
   opener.disabled = false;
-  if (!rooms.length) return t.say("There's no channel you can write in.");
+  if (!rooms.length) return t.say(all?.length ? SMALL_CLUB : no());
   const s = sheetOf(opener, "Post it in a channel"), form = el("form", "stack"), room = select(rooms.map((c) => [c.id, `${c.locked ? "🔒" : "#"} ${c.name}`]), rooms.find((c) => c.main)?.id), words = input("text", CALL, { max: 300, need: true }), msg = said(), go = el("button", "btn sf-wide", "Post"), id = uid();
   go.type = "submit";
   form.append(field("Channel", room), field("What to say", words), msg, go);
@@ -147,6 +149,6 @@ export async function came(t) {
   const f = await t.call("fundraiser", { p_id: t.at.id }, false);
   if (!f) return;
   if (!f.can_run) return t.away();
-  t.draw({ over: `Fundraiser · ${dayLong(f.day)}`, title: "Who came?", back: ["fundraiser", f.id],
+  t.draw({ over: `Fundraiser · ${dayBrief(f.day)}`, title: "Who came?", back: ["fundraiser", f.id],
     left: f.came.length ? approveList(t, f.came.map((p) => ({ ...p, title: p.name, sub: `${p.name === p.username ? "" : `${p.username} · `}${span(p.from, p.until)}`, key: { f: f.id, slot: p.slot, username: p.username } })), "Didn't come") : [card(note("Nobody's time has ended yet."))] });
 }

@@ -389,7 +389,12 @@ async function openChat() {
 }
 
 const nearEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
-const toEnd = () => window.scrollTo(0, document.documentElement.scrollHeight);
+/* To the exact end: told to go past it, an iPhone sometimes stays there, with the write box floating halfway up. With the
+   keyboard up it is told to go past, because there the extra room is what keeps the box above the keys. */
+const toEnd = () => {
+  const all = document.documentElement.scrollHeight, typing = (window.visualViewport?.height ?? innerHeight) < innerHeight - 120;
+  window.scrollTo(0, typing ? all : Math.max(0, all - innerHeight));
+};
 
 /* One look at a time, in the order asked for. Leaving a chat starts a new line. */
 let line = Promise.resolve();
@@ -535,7 +540,7 @@ function quote(f, label = "Forwarded") {
 }
 /* A fundraiser posted by the club's board (0060; design/club-life.jpg, screen 7), with the places open as of the last look. */
 function fundraiserCard(c) {
-  const d = el("div", "ms-card"), name = el("b"), at = `/team${teamPlace({ club: c.club, view: "fundraiser", id: c.id })}`;
+  const d = el("div", "tm-post"), name = el("b"), at = `/team${teamPlace({ club: c.club, view: "fundraiser", id: c.id })}`;
   name.append(hidden("🙌 "), c.name);
   d.append(name, el("p", null, dayLong(c.day)), el("p", null, `${clock(c.from)} to ${clock(c.until)} · ${c.place}`), el("span", `tm-pill${c.open ? " is-good" : ""}`, c.over ? "It's over" : c.open ? `${c.open} of ${c.total} places open` : "No places open"));
   if (!c.over) {

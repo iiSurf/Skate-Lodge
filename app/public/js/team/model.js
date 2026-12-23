@@ -30,6 +30,7 @@ export const placeOf = ({ club, view, id, month }) => `#${club ? `c=${club}&` : 
 const noon = (iso) => new Date(`${iso}T12:00:00Z`);
 const said = (iso, o) => noon(iso).toLocaleDateString("en-US", { timeZone: "UTC", ...o });
 export const dayLong = (iso) => said(iso, { weekday: "long", month: "long", day: "numeric" });
+export const dayBrief = (iso) => said(iso, { weekday: "short", month: "short", day: "numeric" });
 export const dayShort = (iso) => said(iso, { month: "short", day: "numeric" });
 export const dayMonth = (iso) => said(iso, { month: "long", day: "numeric" });
 export const weekday = (iso) => said(iso, { weekday: "long" });
@@ -82,6 +83,11 @@ export function momentOf(day, time) {
 export const closesWords = (moment) => {
   const p = placeInTime(moment);
   return `${dayLong(p.day)}, ${clock(p.time)}`;
+};
+/* The same, short enough for one line of the header on a phone. */
+export const closesBrief = (moment) => {
+  const p = placeInTime(moment);
+  return `${dayBrief(p.day)}, ${clock(p.time)}`;
 };
 export const closesShort = (moment, now = Date.now()) => {
   const p = placeInTime(moment);
@@ -145,4 +151,6 @@ const NO = {
   waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You already have a time then, at another fundraiser.",
   signal: "No signal. Try again when you have one.", signin: "Sign in with your code first.",
 };
+/* An open channel takes messages from four members on (0056). */
+export const SMALL_CLUB = "Your club's channels take messages once it has four members.";
 export const no = (why) => NO[why] || "That didn't go through. Try again in a minute.";

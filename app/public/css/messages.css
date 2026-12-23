@@ -36,6 +36,8 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-m .pd-head canvas { border-width: 2px; }
 .ms-m .pd-head > .sf-av { font-size: 0.95rem; }
 .ms-w { position: relative; padding: 8px 13px 9px; border-radius: 16px; background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 0.2s; }
+/* The sheet opens under a finger still held down: without this an iPhone selects its first button and covers it with Copy. */
+.ms-sheet button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .is-held .ms-w { transform: scale(0.98); }
 .is-next { margin-top: -3px; }
 .ms-who, .ms-words, .ms-fwd p, .ms-gone p { margin: 0; }

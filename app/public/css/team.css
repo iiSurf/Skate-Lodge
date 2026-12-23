@@ -112,10 +112,10 @@
 .tm-job .pd-head, .tm-job .pd-head > .sf-av, .tm-job .pd-head canvas { width: 72px; height: 72px; }
 
 /* A fundraiser posted in a channel (screen 7). */
-.ms-card { margin-top: 7px; padding: 10px 12px; border-left: 4px solid #4c86e8; border-radius: 0 13px 13px 0; background: color-mix(in srgb, var(--blue-soft) 30%, var(--card)); max-width: 380px; }
-.ms-card p { margin: 0; font-size: 0.94rem; }
-.ms-card .tm-pill { width: fit-content; justify-self: start; margin: 8px 0; }
-.ms-card .btn { width: 100%; }
+.tm-post { margin-top: 7px; padding: 10px 12px; border-left: 4px solid #4c86e8; border-radius: 0 13px 13px 0; background: color-mix(in srgb, var(--blue-soft) 30%, var(--card)); max-width: 380px; }
+.tm-post p { margin: 0; font-size: 0.94rem; }
+.tm-post .tm-pill { width: fit-content; justify-self: start; margin: 8px 0; }
+.tm-post .btn { width: 100%; }
 
 @media (min-width: 1000px) {
   .tm-view { gap: var(--gap); max-width: 760px; width: 100%; margin-inline: auto; }

@@ -6634,3 +6634,42 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Not verified:** any of it signed in on the live site, a real member's link in Apple or Google Calendar, and the hourly reminder job's first run.
 
 **Worth knowing:** Supabase shows a warning before running 0060 ("destructive operations", "without enabling Row Level Security"). "Run without RLS" is right, because the file turns it on itself; row 71 of `ready.sql` checks it.
+
+## 2026-12-23: the club pages tried signed in, in the iPhone simulator (branch `club-phone-fixes`, not pushed)
+
+**How:** the app on this computer with the testing project, as two made-up members of a made-up club: its president and an ordinary member.
+
+**Worked from start to finish:** a date with a reminder; the calendar link; a fundraiser, and a member taking a time; an hour sent in, approved and counted; an order with a picture, a size chosen and sent, the purchaser's count, a moved deadline, and the list as a file.
+
+**Found and fixed:**
+- **Messages looked wrong, and does on the live site until this is merged.** The fundraiser card shared a style name with the lists on Messages, so those lists turned narrow, with a stripe and square corners. The card has its own name now, and a test catches it if the club pages' styles ever share a name with Messages or Club again.
+- A date added to a phone's calendar showed a second line in GMT. Times are sent as Pacific time now.
+- The day above a fundraiser's or an order's name wrapped onto two lines.
+- A club with fewer than four members can't write in its channels yet. The club pages offered to post anyway, then said only that it didn't go. They now say why.
+
+**What could a stranger do with this?** Nothing new: only words, styles and how a time is written changed. No database change.
+
+**Verified:** the app tests, the pages in Chrome as made-up members (the card in a channel included), and the Messages and order fixes again in the simulator.
+
+**Not verified:** a post in a real channel on the testing project (the made-up club has three members), Google Calendar, a real iPhone, the live site signed in, and the hourly reminder job, which hasn't run yet.
+
+**Left behind:** one approved hour, "Test help", in the made-up club on the testing project. The rest of the test data is deleted.
+
+## 2026-12-23: what was left unchecked, tried in the iPhone simulator (branch `club-phone-fixes`, not pushed)
+
+**How:** the same made-up club on the testing project, with the owner's switch "Channels work from the first member" on for the test and off again after.
+
+**Worked:**
+- A fundraiser made and posted in `# general`. The other member saw the red 1, the card with its open places, and "Pick a time" opened the fundraiser. Called off, the card leaves the message.
+- A reminder set for 11:51 am was in that member's inbox at 11:51, and the bell's number went up. It was sent when a page opened, not by the hourly job.
+
+**Found and fixed:**
+- Holding a message on an iPhone could also select the thumbs-up in the sheet that opens, with Copy and Look Up over it.
+- A chat could open with the write box floating halfway up the screen. The page was told to scroll past its end, and an iPhone sometimes stayed there. It now goes to the exact end.
+- Google drops the calendar's link when nobody is signed in to Google. The sheet now says to be signed in first.
+
+**What could a stranger do with this?** Nothing new: only styles, scrolling and words changed.
+
+**Verified:** the app tests; the message sheet, a chat opened three times in a row, and typing and sending with the keyboard, in the simulator.
+
+**Not verified:** the hourly job's first run on GitHub (due about 12:12 pm Pacific; none by 11:55 am), an alert on a lock screen, a real iPhone, Google Calendar with a Google account, and the live site signed in (the simulator is signed out there, and only the owner signs in). The live site's first open there stayed on "Loading" for about 15 seconds once, and did not do it again; to be timed after the next release.
