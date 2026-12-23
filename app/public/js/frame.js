@@ -7,6 +7,8 @@
 import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, isYouPage, FAVS_KEY } from "./frame/pages.js";
 import { barStep, keyboardUp, takesTyping } from "./frame/bar.js";
 import { icon } from "./frame/icons.js";
+import { sideMenu } from "./frame/side.js";
+import { columnsWhenWide } from "./frame/columns.js";
 import { storedSession, decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
 
 const el = (tag, cls, text) => {
@@ -134,6 +136,7 @@ function tabbar(favs, onId) {
     sheet.showModal();
   });
   nav.append(all);
+  sideMenu(nav, onId);
   document.body.classList.add("has-tabbar");
   shrinkOnScroll(nav);
   hideForKeyboard(nav);
@@ -430,6 +433,7 @@ function start() {
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);
   topbar(current);
+  columnsWhenWide();
   tabbar(storedFavs(), current);
   watchCloud();
 }

@@ -1,0 +1,220 @@
+/* The side menu of a wide window (design/desktop/1-home-side-menu.jpg, the owner's pick, 2026-12-22). It fills the same
+   <nav> as the bottom bar, which a phone still gets; css/desktop.css shows one or the other. The pages come from the
+   fixed list in pages.js. Your name, level, picture and count of new messages are asked for once the page has loaded, and
+   kept in this tab for two minutes for that account only, as the bell's inbox is (game/inboxcache.js). */
+
+import { grouped, page } from "./pages.js";
+import { icon } from "./icons.js";
+import { storedSession } from "./cloud.js";
+
+export const WIDE = "(min-width: 1000px)";
+export const isWide = () => typeof matchMedia === "function" && matchMedia(WIDE).matches;
+export const SIDE_KEY = "skatelodge.side.v1";
+const FRESH_MS = 2 * 60 * 1000;
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const readyAs = () => {
+  try {
+    const s = storedSession();
+    return s?.ready ? s.user : null;
+  } catch {
+    return null;
+  }
+};
+
+/* What this tab keeps about you, given back only to the same account. fresh says whether it's still new enough. */
+export function keptSide(user, { storage = globalThis.sessionStorage, now = Date.now() } = {}) {
+  if (!user) return null;
+  try {
+    const c = JSON.parse(storage.getItem(SIDE_KEY) || "null");
+    if (!c || c.user !== user || typeof c.name !== "string" || typeof c.at !== "number") return null;
+    return { ...c, picture: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.picture || "") ? c.picture : null, fresh: c.at <= now && now - c.at < FRESH_MS };
+  } catch {
+    return null;
+  }
+}
+export function keepSide(user, facts, { storage = globalThis.sessionStorage, now = Date.now() } = {}) {
+  try {
+    storage.setItem(SIDE_KEY, JSON.stringify({ ...facts, user, at: now }));
+  } catch {
+    /* no storage: asked for again on the next page */
+  }
+}
+
+/* How many messages are new, from my_chats' answer: channels and friends. */
+export function newMessages(chats) {
+  if (!chats || chats.on === false) return 0;
+  let n = 0;
+  for (const c of chats.clubs || []) for (const x of c.channels || []) n += x.new || 0;
+  for (const f of chats.friends || []) n += f.new || 0;
+  return n;
+}
+
+const BESIDE_HOME = ["home", "messages"];
+/* The menu's groups: Home and Messages on their own at the top, then the All sheet's groups without "You", which is the
+   card at the bottom. */
+export function sideGroups() {
+  const groups = grouped().filter((g) => g.id !== "you").map((g) => ({ ...g, pages: g.pages.filter((p) => !BESIDE_HOME.includes(p.id)) }));
+  return [{ id: "top", name: "", pages: [page("home"), { id: "messages", name: "Messages", path: "/messages", icon: "bubble" }] }, ...groups];
+}
+
+let built = null, shownFor = null;
+/* Signed in or out while a page stays open: the menu follows at once, and what was kept goes with the account (review,
+   2026-12-23). */
+export function resetSide() {
+  const user = readyAs();
+  if (!user || (shownFor && shownFor !== user)) {
+    try {
+      sessionStorage.removeItem(SIDE_KEY);
+    } catch {
+      /* no storage: nothing was kept */
+    }
+  }
+  if (!built || user === shownFor) return;
+  shownFor = user;
+  showMe(built, user, null);
+  if (user) ask(built, user, null);
+}
+globalThis.window?.addEventListener?.("pageshow", (e) => e.persisted && resetSide());
+
+export function sideMenu(nav, onId) {
+  const wide = matchMedia(WIDE);
+  const go = () => {
+    if (!wide.matches || built) return;
+    built = build(nav, onId);
+  };
+  go();
+  wide.addEventListener?.("change", go);
+}
+
+function build(nav, onId) {
+  const box = el("div", "side");
+  const home = el("a", "side-brand");
+  home.href = "/home";
+  const mark = el("img");
+  mark.src = "/icon.svg";
+  mark.alt = "";
+  mark.width = mark.height = 38;
+  home.append(mark, el("span", null, "Skate Lodge"));
+  const on = location.pathname.replace(/\.html$/, "") === "/messages" ? "messages" : onId;
+  let count = null;
+  const list = el("div", "side-list");
+  for (const g of sideGroups()) {
+    const ul = el("ul");
+    if (g.name) {
+      const h = el("p", "side-h", g.name);
+      h.id = `side-${g.id}`;
+      ul.setAttribute("aria-labelledby", h.id);
+      list.append(h);
+    }
+    for (const p of g.pages) {
+      const li = el("li"), a = el("a", "side-a");
+      a.href = p.path;
+      a.dataset.page = p.id;
+      if (p.id === on) a.setAttribute("aria-current", "page");
+      a.append(icon(p.icon), el("span", null, p.name));
+      if (p.id === "messages") {
+        count = el("span", "side-n");
+        count.hidden = true;
+        a.append(count);
+      }
+      li.append(a);
+      ul.append(li);
+    }
+    list.append(ul);
+  }
+  const me = el("a", "side-me");
+  me.href = "/account";
+  if (on === "account") me.setAttribute("aria-current", "page");
+  box.append(home, list, me);
+  nav.append(box);
+  addFind();
+  const mine = { me, count };
+  const user = readyAs(), kept = keptSide(user);
+  shownFor = user;
+  showMe(mine, user, kept);
+  if (user) whenLoaded(() => (kept?.fresh ? null : ask(mine, user, kept)));
+  return mine;
+}
+
+const whenLoaded = (f) => {
+  const later = () => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 400));
+  if (document.readyState === "complete") later();
+  else window.addEventListener("load", later, { once: true });
+};
+
+function showMe({ me, count }, user, facts) {
+  const words = el("span", "side-words"), pic = el("span", "side-pic");
+  if (facts?.picture) {
+    const i = el("img");
+    i.src = facts.picture;
+    i.alt = "";
+    pic.append(i);
+  } else if (facts) pic.textContent = facts.name.slice(0, 1).toUpperCase();
+  else pic.append(icon("user"));
+  words.append(el("b", null, facts ? facts.name : user ? "You" : "Sign in"), el("small", null, facts?.level ? `Level ${facts.level}` : user ? "Account and settings" : "Or make an account"));
+  me.replaceChildren(pic, words);
+  if (!count) return;
+  const n = facts?.unread || 0;
+  count.hidden = !n;
+  count.replaceChildren(n > 99 ? "99+" : String(n), el("span", "sr", " new"));
+}
+
+/* Asked once the page is done with its own work. Signed out, nothing here runs. */
+async function ask(parts, user, kept) {
+  try {
+    const { gameCall, myName, myProgress } = await import("../account/auto.js");
+    const [name, chats, progress] = await Promise.all([myName(), gameCall("my_chats").catch(() => null), myProgress().catch(() => null)]);
+    if (!name?.username || readyAs() !== user) return;
+    const { levelFrom } = await import("../game/xp.js"), level = Number.isFinite(progress?.total) ? levelFrom(progress.total).level : kept?.level ?? null;
+    const facts = { name: name.username, level, unread: chats && !chats.error ? newMessages(chats) : kept?.unread || 0, picture: kept?.picture || null };
+    keepSide(user, facts);
+    showMe(parts, user, facts);
+    if (facts.picture) return;
+    /* Your skater's head, drawn once for this tab, then kept as a small picture. */
+    const [{ myOutfit }, { portraits }] = await Promise.all([import("../skill/outfit.js"), import("../pond/figures.js")]);
+    const mine = await myOutfit(gameCall), canvas = document.createElement("canvas");
+    if (!mine?.worn) return;
+    await portraits([{ canvas, outfit: mine.worn }]);
+    if (readyAs() !== user || !canvas.width) return;
+    facts.picture = canvas.toDataURL("image/png");
+    keepSide(user, facts);
+    showMe(parts, user, facts);
+  } catch {
+    /* No signal: the menu works without it. */
+  }
+}
+
+/* The messages page says how many are left as you read (messages.js). */
+export function sayUnread(chats) {
+  const user = readyAs(), kept = keptSide(user);
+  if (!built || !kept) return;
+  const facts = { name: kept.name, level: kept.level, picture: kept.picture, unread: newMessages(chats) };
+  keepSide(user, facts);
+  showMe(built, user, facts);
+}
+
+/* Find, in the top bar and with Ctrl or Command and K. */
+function addFind() {
+  const acts = document.querySelector(".top-acts");
+  if (!acts) return;
+  const b = el("button", "top-btn find-btn");
+  b.type = "button";
+  b.setAttribute("aria-label", "Find a page, a skill or a rink");
+  b.setAttribute("aria-haspopup", "dialog");
+  b.setAttribute("aria-keyshortcuts", "Control+K Meta+K");
+  b.append(icon("find"));
+  const open = () => import("./find.js").then((m) => m.openFind(b)).catch(() => {});
+  b.addEventListener("click", open);
+  acts.prepend(b);
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || !matchMedia(WIDE).matches || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    open();
+  });
+}

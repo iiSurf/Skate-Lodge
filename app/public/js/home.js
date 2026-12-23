@@ -17,7 +17,8 @@ import { refresh as showSkates, iceIs } from "./home/skates.js";
 import { maybeGuide } from "./home/hsguide.js";
 import { showFirstDay, setupIfNew, signedIn } from "./home/firstday.js";
 import { MY_ICE } from "./myice.js";
-import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek } from "./home/logic.js";
+import { isWide, WIDE } from "./frame/side.js";
+import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek, keyOf } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -26,6 +27,11 @@ const el = (tag, cls, text) => {
   return n;
 };
 const $ = (id) => document.getElementById(id);
+/* What a wide window adds (home/wide.js), fetched only for one; made wide later, it's fetched then. */
+let wide = null, lastNext = null;
+const onWide = (f) => {
+  if (isWide()) (wide ||= import("./home/wide.js")).then(f).catch(() => {});
+};
 
 function readJSON(key, fallback) {
   try {
@@ -81,7 +87,7 @@ async function loadIce(today) {
   /* The rinks and kinds of ice chosen in My ice (or the first-day setup) count too (design/first-day.html). */
   const mine = readJSON(MY_ICE, []);
   const chosen = new Set((Array.isArray(mine) ? mine : []).filter((k) => typeof k === "string").slice(0, 200));
-  return { rinks, sessions, isPick, chosen };
+  return { rinks, sessions, isPick, chosen, crowd: weeks[0]?.crowd };
 }
 
 /* "Your next ice" is a heading to a screen reader (its rotor jumps by headings), drawn as the small line it is. */
@@ -166,13 +172,17 @@ async function start() {
   showFirstDay();
   showTarget(day);
   showCounts(day);
+  onWide((m) => m.start());
   myName().then((me) => {
     if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);
   }).catch(() => {});
   try {
-    const { rinks, sessions, isPick, chosen } = await loadIce(iceDay);
+    const { rinks, sessions, isPick, chosen, crowd } = await loadIce(iceDay);
     iceIs({ rinks, sessions, isPick });
-    showNext(nextPicked(sessions, isPick, iceDay, minutesIn(ZONE, now), chosen), rinks, iceDay);
+    const nowMin = minutesIn(ZONE, now), next = nextPicked(sessions, isPick, iceDay, nowMin, chosen);
+    showNext(next, rinks, iceDay);
+    lastNext = { next, rink: (next && rinks.get(next.rinkId)) || { name: "A rink" }, today: iceDay, nowMin, picked: Boolean(next && isPick(keyOf(next))), crowd };
+    onWide((m) => m.showNext(lastNext));
   } catch {
     const box = $("hm-next");
     box.replaceChildren(nextEyebrow(), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this phone."));
@@ -187,7 +197,8 @@ import("./home/pond.js").then((m) => m.start()).catch(() => {});
 
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
    account's records have come down below. */
-const toSetup = !signedIn() && setupIfNew();
+/* A wide window shows the welcome page first; its "Look around" goes to the same setup. */
+const toSetup = !signedIn() && setupIfNew(isWide() ? () => import("./home/welcome.js").then((m) => m.showWelcome()).catch(() => location.replace("/first-day")) : undefined);
 $("hm-join").hidden = toSetup || signedIn();
 if (!toSetup) {
   start();
@@ -203,6 +214,7 @@ autoSync({ onChanged: () => {
   showSkates();
   showFirstDay();
   showCounts(todayISO(new Date()));
+  onWide((m) => m.start());
 } }).then((r) => {
   if (r && !r.ask && signedIn() && !toSetup) setupIfNew();
 }).catch(() => {});
@@ -215,8 +227,13 @@ addEventListener("storage", (e) => {
     showSkates();
     showFirstDay();
     showCounts(todayISO(new Date()));
+    onWide((m) => m.start());
   }
 });
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => !toSetup && onWide((m) => {
+  m.start();
+  if (lastNext) m.showNext(lastNext);
+}));
 
 /* The season just finished, or else the week just finished: its sheet, once (season/open.js, season/weekopen.js). */
 import("./season/open.js").then((m) => m.maybeShowSeason() || import("./season/weekopen.js").then((w) => w.maybeShowWeek())).catch(() => {});

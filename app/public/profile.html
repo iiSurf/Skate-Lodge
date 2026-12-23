@@ -25,6 +25,8 @@
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -61,6 +63,7 @@
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/profile.js"></script>
@@ -76,13 +79,13 @@
     </div>
   </header>
 
-  <main id="main">
-    <p class="note" id="loading">Loading…</p>
-    <section class="card stack" id="need" hidden>
+  <main id="main" data-cols>
+    <p class="note" id="loading" data-col="full">Loading…</p>
+    <section class="card stack" id="need" hidden data-col="full">
       <h2>Profiles need an account</h2>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
     </section>
-    <section class="card stack fr-result" id="nope" hidden>
+    <section class="card stack fr-result" id="nope" hidden data-col="full">
       <span class="sf-av fr-big">?</span>
       <h2>This profile is for friends and clubmates</h2>
       <p class="note">Become friends to see it: ask by username, or scan each other's code.</p>
@@ -102,7 +105,7 @@
       </div>
     </section>
 
-    <section class="card stack" id="dress" hidden>
+    <section class="card stack" id="dress" hidden data-col="right">
       <h2 class="os-h">My skater</h2>
       <div class="os-stage"><canvas id="os-c" role="img" aria-label="Your skater, in the clothes you chose"></canvas><span class="os-hint" aria-hidden="true">Drag to turn</span></div>
       <form class="os-name" id="os-name" hidden>

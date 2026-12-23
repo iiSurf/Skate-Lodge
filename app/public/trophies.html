@@ -24,6 +24,8 @@
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -52,6 +54,7 @@
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/trophies.js"></script>
@@ -81,8 +84,8 @@
       <button type="button" class="chip tr-tab" role="tab" id="t-room" aria-controls="room" aria-selected="false" tabindex="-1">Trophy room</button>
     </div>
 
-    <section class="stack" id="road" role="tabpanel" aria-labelledby="t-road" hidden>
-      <section class="card stack" id="look">
+    <section class="stack" id="road" data-cols role="tabpanel" aria-labelledby="t-road" hidden>
+      <section class="card stack" id="look" data-col="right">
         <h2>Your look</h2>
         <div class="tr-me"><span class="tr-av" id="look-av"></span><div><b id="look-name"></b><span class="note" id="look-title"></span></div></div>
         <span class="label" id="look-c-l">Avatar colour</span>
@@ -90,7 +93,7 @@
         <label class="field"><span>Passport title</span><select id="look-titles"></select></label>
         <p class="note" id="look-msg" aria-live="polite"></p>
       </section>
-      <section class="card stack" id="fresh" aria-labelledby="fresh-h" hidden></section>
+      <section class="card stack" id="fresh" aria-labelledby="fresh-h" hidden data-col="right"></section>
       <section class="card">
         <ol class="lr" id="lr"></ol>
       </section>

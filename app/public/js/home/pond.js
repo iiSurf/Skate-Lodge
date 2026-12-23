@@ -1,10 +1,11 @@
 /* Home's pond: your own 3-D skater, the stickers friends left, and which friends are on now (the owner's approved drawing,
    2026-12-22). Fetched only once Home's own work is done. Without the 3-D library the pond is simply empty. */
 import { gameCall } from "../account/auto.js";
-import { localWorn, myOutfit } from "../skill/outfit.js";
+import { localWorn, myOutfit, dressedAs } from "../skill/outfit.js";
 import { layStickers } from "../pond/stickers.js";
 import { headOf } from "../pond/heads.js";
 import { tellOnce } from "../account/online.js";
+import { isWide } from "../frame/side.js";
 
 const $ = (id) => document.getElementById(id);
 const settled = () => new Promise((done) => {
@@ -21,12 +22,27 @@ export function onLine(names) {
   return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more are on now`;
 }
 
+/* A wide window has room for a friend who is online to skate beside you. A picture only: it says they're online, never
+   that they're at a rink. */
+let view = null, beside = null;
+function company(p) {
+  const outfit = p && isWide() ? dressedAs(p.outfit, p.wearing) : null;
+  document.querySelector(".village-tag").textContent = outfit ? `Your pond · ${p.username} is online` : "Your pond";
+  beside = outfit;
+  if (view && isWide()) view.dress(1, outfit || undefined);
+}
+
 async function friends() {
   const d = await gameCall("my_friends").catch(() => null);
   if (d?.error) return; // no signal: what is here stays
-  if (!d || !Array.isArray(d.friends) || !d.friends.length || d.show_online === undefined || d.show_online === null) return ($("hm-on").hidden = true);
-  const on = d.friends.filter((p) => p.on?.step === "now");
+  if (!d || !Array.isArray(d.friends) || !d.friends.length || d.show_online === undefined || d.show_online === null) {
+    company(null);
+    return ($("hm-on").hidden = true);
+  }
+  const on = d.friends.filter((p) => p.on?.step === "now"), rows = isWide() ? await import("./wide.js").catch(() => null) : null;
+  company(on.find((p) => p.outfit));
   $("hm-on-row").replaceChildren(...on.slice(0, 5).map((p) => {
+    if (rows) return rows.friendRow(p, headOf(p, true));
     const a = document.createElement("a");
     a.href = `/friends#u=${encodeURIComponent(p.username)}`;
     a.setAttribute("aria-label", `${p.username}, online now`);
@@ -41,9 +57,11 @@ async function friends() {
 export async function start() {
   await settled();
   const wearing = localWorn();
-  let view = null;
   import("../pond/figures.js").then((m) => {
-    view = m.pondView($("hm-skater"), [{ outfit: wearing, x: 0.05, z: 0, rx: 0.5, rz: 0.28, from: 0.7, rest: 0.75 }], { far: 5.3, look: 0.9 });
+    const k = Math.min(1, ($("hm-skater").clientWidth || 1208) / 1208); // closer together in a smaller window
+    view = isWide()
+      ? m.pondView($("hm-skater"), [{ outfit: wearing, x: 1.35 * k, z: 0, rx: 0.9 * k, rz: 0.3, from: 0.7, rest: 0.75 }, { outfit: beside || undefined, x: 3.5 * k, z: -0.1, rx: 0.7 * k, rz: 0.3, from: 0.2, rest: 0.25 }], { far: 6.2, look: 1.02 })
+      : m.pondView($("hm-skater"), [{ outfit: wearing, x: 0.05, z: 0, rx: 0.5, rz: 0.28, from: 0.7, rest: 0.75 }], { far: 5.3, look: 0.9 });
     return myOutfit(gameCall);
   }).then((mine) => {
     if (JSON.stringify(mine.worn) !== JSON.stringify(wearing)) view.dress(0, mine.worn);

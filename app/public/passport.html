@@ -24,6 +24,8 @@
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -56,6 +58,7 @@
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/passport.js"></script>
@@ -83,17 +86,17 @@
     </div>
   </header>
 
-  <main id="main">
-    <p class="note" id="loading">Loading…</p>
+  <main id="main" data-cols>
+    <p class="note" id="loading" data-col="full">Loading…</p>
 
-    <section class="card stack" id="need" hidden>
+    <section class="card stack" id="need" hidden data-col="full">
       <h2>Your passport needs an account</h2>
       <p id="need-why"></p>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
     </section>
 
     <!-- Used at the rink: plain and easy to read. -->
-    <section class="card stack" id="checkin" hidden>
+    <section class="card stack" id="checkin" hidden data-col="right">
       <h2>At the rink?</h2>
       <p class="note">Check in for a stamp. Your location is asked once, when you tap, and stays on this phone: only the rink goes to your account. Nobody else sees it unless you choose to show them.</p>
       <div class="cluster" id="ci-start"><button type="button" class="btn" id="ci-go">Check in</button></div>
@@ -103,7 +106,7 @@
       </div>
       <p class="note" id="ci-msg" aria-live="polite"></p>
     </section>
-    <section class="card stack" id="here" aria-label="You're here" hidden></section>
+    <section class="card stack" id="here" aria-label="You're here" hidden data-col="right"></section>
 
     <section class="desk" id="desk" hidden>
       <div class="closed" id="closed">

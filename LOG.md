@@ -6462,3 +6462,28 @@ The owner approved the push and the merge (ddfde45). The branch and `main` passe
 ## 2026-12-22: a desktop layout: drawn, not built
 
 The owner asked for the site to look made for a computer too. Every page was looked at 1440 wide: most stretch one column of cards to 1120, Home, Pond and Wardrobe stay 560, and the phone's bottom bar floats at the bottom. **Drawn** (`design/desktop/`, script `draw.mjs`, everything in it made up): Home with a side menu, Home with a top menu, Ice as a week, Messages in three columns, Practice, Jump Lab, Club, and a welcome page for someone signed out. **Plan:** layout only, by window width, from the same pages and code, so phones keep what they have; every theme, the keyboard and Reduce Motion checked page by page. **What could a stranger do with this?** Nothing new from layout alone. Search, finding a member and the welcome page each get their own answer before code; the first draft of Friends online said where friends were, which breaks the sharing rules, so it says only "Online now". **Not drawn yet:** the other pages, a tablet width, the other themes.
+
+## 2026-12-22: the desktop layout: the plan
+
+The owner said "Build, side menu". Everything here applies from 1000 pixels wide; a phone keeps what it has. One stylesheet (`css/desktop.css`) is loaded by every page for wide windows only, and the side menu fills the same `<nav>` the bottom bar uses.
+
+**What could a stranger do with this?**
+- **The side menu** keeps your username, level and count of new messages in this tab for two minutes, tied to the account: the same rule as the bell's inbox. Signing out clears it, and it is never shown to another account. A person at a shared computer who isn't signed in sees "Sign in".
+- **Find** looks only through the app's own pages, the skills list and the rinks, on this computer. What's typed is never sent or kept.
+- **Finding a chat or a member** filters names already on the page. Nothing new is asked of the server.
+- **Friends online** on Home says who is online, never where they are.
+- **Replies beside the chat** uses the same read and send as the phone's thread page, so the database decides as before.
+- **The welcome page** is two links and words. It shows nobody's data.
+- **The eight weeks chart** is drawn from the practice log on this computer.
+
+## 2026-12-23: the desktop layout: built, not live
+
+**What changed**, from 1000 pixels wide:
+- **Every page** has the side menu and Find. Home, Ice, Messages, Practice, Jump Lab, Club and the welcome page follow the approved drawings. The pages that weren't drawn (Wardrobe, Passport, Trophies, Friends, Sessions, Skates, Shops, Warm-up, You, Profile, Pond, Skill, Coach, Reports, Start a club) use the same style: two columns where there's enough to show (`js/frame/columns.js`), card grids for lists, and one centred card for a single question.
+- **Different from the drawing, on purpose:** Jump Lab's drawing showed time in the air, height and a chart of heights. Jump Lab doesn't measure those yet, so the page shows what it does measure, and the chart compares counted turns. Practice keeps its star and "land 6 of 10" targets in place of the drawing's counters. Rink bars and day names come from real answers only.
+
+**A separate review** (a second agent, reading the code) found 12 problems, all fixed. The serious ones: a thread stayed on screen after its chat was blocked, left or shut; a club's channels, link and join requests stayed after leaving it; "I'm going" said it saved when it hadn't; the menu kept the name after signing out. The others: half-filled forms and half-written replies lost on resizing, "new replies" lines that stayed, filters carried from All ice to My ice, lost keyboard focus, and an extra button after narrowing. Trying it in a browser before that found another: narrowing the window left the side menu inside the phone's bottom bar.
+
+**Verified**, in a browser with a made-up signed-in skater: every page at 1440; six at 1000, 1180 and 1920; Home and Practice in the 14 other themes; replying beside a chat, finding a member, letting someone in, Find, resizing, leaving a club, losing a chat, signing out. At 390 wide, 16 pages were compared with `main`: 14 are the same pixel for pixel, and Wardrobe and My skates, whose 3D pictures vary from one run to the next on `main` too, have the same height and look the same. After the review's fixes, eight were compared again and match.
+
+**Not verified:** a real account, a real iPad, Safari or Firefox, a screen reader, a real jump clip in the wide Jump Lab, the rink map, music, programs and journal with real data in them, and blocking someone while their thread is open (the shared code was tried by losing a chat). The review's fixes haven't had a second review. Many sentences still say "this phone" on a computer.

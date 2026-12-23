@@ -140,7 +140,7 @@ test("Home has the two cards as drawn, You has the setup, and Practice remembers
   assert.match(hjs, /Not now/);
   assert.match(hjs, /items\.slice\(0, 3\)/, "three lines");
   const home2 = read("js/home.js");
-  assert.match(home2, /!signedIn\(\) && setupIfNew\(\)/, "signed out: right away");
+  assert.match(home2, /!signedIn\(\) && setupIfNew\(isWide\(\) \? .*: undefined\)/, "signed out: right away, and in a wide window by the welcome page");
   assert.match(home2, /if \(r && !r\.ask && signedIn\(\) && !toSetup\) setupIfNew\(\)/, "signed in: only after the account's records came down");
   const acc = read("account.html");
   assert.match(acc, /<h2>First-day setup<\/h2>/);

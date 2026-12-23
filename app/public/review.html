@@ -18,6 +18,8 @@
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -46,6 +48,7 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/review.js"></script>
@@ -61,9 +64,9 @@
     </div>
   </header>
 
-  <main id="main">
-    <p class="note" id="loading">Loading…</p>
-    <section class="card stack" id="need" hidden>
+  <main id="main" data-cols>
+    <p class="note" id="loading" data-col="full">Loading…</p>
+    <section class="card stack" id="need" hidden data-col="full">
       <h2>Only the owner sees this page</h2>
       <p>Sign in on the account page with the owner's account and code.</p>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
@@ -78,11 +81,11 @@
       <div id="new-clubs-list"></div>
     </section>
     <p class="note" id="new-clubs-note" hidden>Pausing hides the club and stops its link until you undo it.</p>
-    <section class="card stack" id="clubs" hidden>
+    <section class="card stack" id="clubs" hidden data-col="right">
       <h2>Clubs</h2>
       <div class="stack" id="clubs-list"></div>
     </section>
-    <section class="card stack" id="pw">
+    <section class="card stack" id="pw" data-col="right">
       <h2>Forgotten password</h2>
       <p class="note">A club's president can do this for their own members. Use this for presidents, and for skaters with no club.</p>
       <form class="fr-inrow" id="pw-form"><input type="text" id="pw-name" aria-label="Username" placeholder="Username" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" required><button type="submit" class="btn btn--small">Next</button></form>

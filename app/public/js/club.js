@@ -4,6 +4,7 @@
    its posts, handing the club over, and its history. The database decides everything (0015_clubs.sql, 0055, 0056); names go
    on the page as text only. */
 
+import { isWide, WIDE } from "./frame/side.js";
 import { gameCall } from "./account/auto.js";
 import { ringSweep } from "./coachclip/api.js";
 import { openPersonMenu } from "./safety/menu.js";
@@ -99,9 +100,109 @@ function show(mine) {
   else {
     club = null;
     $("roster").hidden = $("run").hidden = $("history").hidden = true;
+    /* Nothing of a club you've left stays beside the list. */
+    for (const s of shelf ? [shelf.asks, shelf.link, shelf.rooms] : []) (s.hidden = true), s.replaceChildren();
+    drawnLink = null;
     view();
   }
 }
+
+/* A wide window (design/desktop/7-club.jpg, 2026-12-22): find a member, and who asked to join, the link and the channels
+   beside the list, each doing what its own screen does on a phone. */
+let shelf = null, onNow = new Set(), drawnLink = null;
+function shelves() {
+  const right = isWide() && document.querySelector("#page > .cols-right");
+  if (!right) return null;
+  if (!shelf) {
+    const find = el("input", "cl-find"), said = el("p", "note"), card = () => el("section", "card stack");
+    find.type = "search";
+    find.placeholder = "Find a member";
+    find.maxLength = 40;
+    find.autocomplete = "off";
+    find.setAttribute("aria-label", "Find a member");
+    find.addEventListener("input", siftMembers);
+    $("roster").querySelector("h2").after(find);
+    const heads = el("div", "cw-heads");
+    heads.setAttribute("aria-hidden", "true");
+    heads.append(el("span", null, "Skater"), el("span", null, "Title"));
+    $("roster-list").before(heads);
+    said.setAttribute("role", "status");
+    shelf = { find, said, asks: card(), link: card(), rooms: card() };
+    gameCall("my_friends").then((r) => {
+      onNow = new Set((r?.friends || []).filter((f) => f.on?.step === "now").map((f) => f.username));
+      if (onNow.size && club) $("roster-list").replaceChildren(...club.members.map((m) => member(m, club.role)));
+      siftMembers();
+    }).catch(() => {});
+  }
+  if (!shelf.asks.isConnected) right.prepend(shelf.said, shelf.asks, shelf.link, shelf.rooms);
+  return shelf;
+}
+function siftMembers() {
+  const typed = shelf && isWide() ? shelf.find.value.trim().toLowerCase() : "";
+  for (const r of $("roster-list").children) r.hidden = Boolean(typed) && !r.textContent.toLowerCase().includes(typed);
+}
+const cardHead = (title, act) => {
+  const d = el("div", "hw-head");
+  d.append(el("h2", null, title), ...[act].filter(Boolean));
+  return d;
+};
+async function drawShelves() {
+  const s = shelves();
+  if (!s || !club) return;
+  siftMembers();
+  const id = club.id, asks = club.asks || [];
+  const answer = async (yes, no, from) => {
+    from.disabled = true;
+    const r = await gameCall("decide_asks", { p_club: id, p_yes: yes, p_no: no });
+    from.disabled = false;
+    s.said.textContent = !r?.ok ? "That didn't go through. Try again in a minute." : yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.";
+    if (!r?.ok || current !== id) return;
+    await open(id);
+    (s.asks.querySelector("button") || $("club-h")).focus({ preventScroll: true });
+  };
+  s.asks.hidden = !asks.length;
+  s.asks.replaceChildren(cardHead(`Asked to join · ${asks.length}`, asks.length > 1 ? button("Let all in", "linkish", (e) => answer(asks.map((p) => p.username), [], e.currentTarget)) : null), ...asks.map((p) => {
+    const row = el("div", "cw-ask");
+    row.append(headOf(p), el("b", null, p.username), button("No", "btn btn--plain btn--small", (e) => answer([], [p.username], e.currentTarget), `Say no to ${p.username}`), button("Let in", "btn btn--small", (e) => answer([p.username], [], e.currentTarget), `Let ${p.username} in`));
+    return row;
+  }), el("p", "note", "Only let in people you know. They aren't told if you say no."));
+  const l = club.link;
+  s.link.hidden = club.role !== "admin";
+  if (!s.link.hidden && drawnLink !== `${id} ${l?.code} ${l?.used}`) {
+    drawnLink = `${id} ${l?.code} ${l?.used}`;
+    if (!l) s.link.replaceChildren(el("h2", null, "Invite everyone"), el("p", "note", "One link for the whole club."), button("Make the link", "btn btn--small", () => (location.hash = "#invite")));
+    else {
+      const canvas = linkCode(), box = el("div", "cw-link"), words = el("div", "stack"), msg = el("p", "note");
+      msg.setAttribute("role", "status");
+      const copy = shareRow(l.code, "Copy link", msg).querySelector("button");
+      copy.className = "btn btn--small";
+      words.append(el("p", "note", `One link for the whole club.${l.used == null ? "" : ` ${l.used} of ${l.most} have used it.`}`), copy, msg);
+      box.append(canvas, words);
+      s.link.replaceChildren(el("h2", null, "Invite everyone"), box);
+      import("./friends/qr.js").then(({ drawCode }) => drawCode(canvas, l.code, "club")).catch(() => {});
+    }
+  }
+  const chats = await gameCall("my_chats").catch(() => null), c = chats?.clubs?.find((x) => x.id === id);
+  if (club?.id !== id) return;
+  s.rooms.hidden = !c?.channels?.length || chats.on === false;
+  if (s.rooms.hidden) return;
+  const ul = el("ul", "hw-list"), all = el("a", null, "Open");
+  all.href = "/messages";
+  ul.append(...c.channels.map((x) => {
+    const li = el("li"), a = el("a");
+    a.href = `/messages#c=${x.id}`;
+    a.append(el("b", null, x.locked ? `🔒 ${x.name}` : `# ${x.name}`));
+    if (x.new) {
+      const n = el("span", "side-n", String(x.new));
+      n.append(el("span", "sr", " new"));
+      a.append(n);
+    }
+    li.append(a);
+    return li;
+  }));
+  s.rooms.replaceChildren(cardHead("Channels", all), ul);
+}
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => setTimeout(drawShelves));
 
 async function open(id) {
   current = id;
@@ -123,6 +224,7 @@ async function open(id) {
   $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(role, r.role, e.currentTarget))));
   $("history").hidden = !r.history;
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
+  drawShelves();
   view();
 }
 
@@ -175,7 +277,7 @@ $("club-back").addEventListener("click", (e) => {
 });
 
 function member(m, myRole) {
-  const row = el("div", "sf-person"), av = headOf(m);
+  const row = el("div", "sf-person"), av = headOf(m, onNow.has(m.username));
   const who = el(m.me ? "span" : "a", "sf-who fr-link", m.username);
   if (!m.me) who.href = `/profile#u=${encodeURIComponent(m.username)}`;
   const sub = el("span", null, "");

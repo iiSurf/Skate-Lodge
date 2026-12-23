@@ -9,6 +9,7 @@ import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, whenIdle, lastSync, pushAllowed, localCounts, allRows, startedFresh } from "./account/sync.js";
 import { wipe, setUpWipe } from "./account/wipe.js";
 import { autoSync } from "./account/auto.js";
+import { resetSide } from "./frame/side.js";
 import { somethingWaiting } from "./account/waiting.js";
 import { CHANGED } from "./frame/cloud.js";
 import { rememberNotNow, forgetAllNotNow, asksEachSignIn, setAskEachSignIn, signedInAgain, moveInStep, moveInWhat, QUIET_WORDS } from "./account/movein.js";
@@ -138,6 +139,7 @@ function clubStep(step) {
 
 /* One screen at a time, drawn one after another (sign-in events can arrive close together). */
 function render() {
+  resetSide(); // the side menu says who is signed in
   drawing = drawing.then(draw, draw);
   return drawing;
 }

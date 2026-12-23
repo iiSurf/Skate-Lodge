@@ -32,6 +32,9 @@ export const ICONS = {
   path: [{ r: [3, 6, 18, 12, 6] }, "M7.5 14.5c1.5-3 3.5-1 5-2.5s2-3 4-3"],
   page: ["M7 3h7l4 4v14H7z", "M14 3v4h4M10 12h5M10 16h5"],
   close: ["M6 6l12 12M18 6 6 18"],
+  /* Messages and Find, in the side menu of a wide window (2026-12-22). */
+  bubble: ["M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"],
+  find: [{ c: [11, 11, 6.5] }, "m16 16 5 5"],
   phone: [{ r: [7, 2.5, 10, 19, 2.6] }, "M10.6 18h2.8"],
   /* The cloud with one snowflake inside it (the owner, 2026-12-03, design/save-cloud.html). */
   snowcloud: [

@@ -24,6 +24,8 @@
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -62,6 +64,7 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/skates/clock.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/account.js"></script>
@@ -83,11 +86,11 @@
     </div>
   </header>
 
-  <main id="main">
-    <p class="note" id="loading">Loading…</p>
+  <main id="main" data-cols>
+    <p class="note" id="loading" data-col="full">Loading…</p>
     <!-- Starting a club (design/start-a-club.jpg): steps 2 and 3 of 3, after /start. -->
-    <div class="cl-steps" id="ac-steps" role="img" hidden><i class="is-on"></i><i class="is-on"></i><i></i></div>
-    <section class="card stack" id="off" hidden>
+    <div class="cl-steps" id="ac-steps" role="img" hidden data-col="full"><i class="is-on"></i><i class="is-on"></i><i></i></div>
+    <section class="card stack" id="off" hidden data-col="full">
       <h2>Accounts aren't switched on here yet</h2>
       <p class="note">Your practice log and Jump Lab still work, kept on this phone.</p>
     </section>
@@ -288,7 +291,7 @@
       </form>
     </section>
 
-    <section class="card stack" id="install" hidden>
+    <section class="card stack" id="install" hidden data-col="right">
       <h2>Put Skate Lodge on your Home Screen</h2>
       <p>It opens like an app, full screen, and it's the only way your iPhone can alert you when a session you picked changes, or when your blades are due for sharpening. In Safari:</p>
       <!-- Written for both kinds of Safari (the owner, 2026-12-11): newer ones keep Share in the menu at the left of the address bar, and Add to Home Screen under View More (seen on iOS 27.2). -->
@@ -318,14 +321,14 @@
       <p class="note">Yours to delete, any time. You choose how much.</p>
     </section>
     <!-- With no one signed in, everything this phone keeps, in one place (the owner, 2026-12-22). -->
-    <section class="card stack" id="phone-data" hidden>
+    <section class="card stack" id="phone-data" hidden data-col="right">
       <h2>Your data</h2>
       <p class="note">Without an account, everything you log stays on this phone.</p>
       <div class="cluster"><button type="button" class="btn btn--plain btn--small btn--danger" data-wipe-open>Delete my data</button></div>
     </section>
     <!-- The look: a colour theme for this phone, no account needed (the owner, 2026-12-05). Shown with the account card,
          so it doesn't move under a finger when that card arrives (simulator test, 2026-12-05). -->
-    <section class="card stack" id="look" hidden>
+    <section class="card stack" id="look" hidden data-col="right">
       <h2>Look</h2>
       <fieldset class="look-grid">
         <legend class="note">The colours of the whole app, on this phone. Aurora is the default.</legend>
@@ -364,7 +367,7 @@
     </section>
     <!-- The month your season starts (the owner, 2026-12-13: "Each skater picks"), for the season sheet: on this phone,
          and in the account when signed in (phone_settings, 0041). Shown with the Look card. -->
-    <section class="card stack" id="season-card" hidden>
+    <section class="card stack" id="season-card" hidden data-col="right">
       <h2>Your season</h2>
       <label class="field"><span>Your season starts in</span>
         <select id="season-month">
@@ -376,7 +379,7 @@
       <p class="note" id="season-note">When a season ends, Home or Practice shows its sheet once: your sessions, hours on the ice, rinks, first landings and best moment. Sessions has it any time. July is the default.</p>
     </section>
     <!-- The first-day setup, any time (design/first-day.html, the owner's yes 2026-12-13). Needs no account. -->
-    <section class="card stack" id="first-day-card" hidden>
+    <section class="card stack" id="first-day-card" hidden data-col="right">
       <h2>First-day setup</h2>
       <p class="note">Your rinks, your skates and tonight's skills, in three short steps. Each one can be skipped, and what you've already set up stays as it is.</p>
       <div class="cluster"><a class="btn btn--plain btn--small" href="/first-day">Open First-day setup</a></div>

@@ -23,6 +23,8 @@
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -61,6 +63,7 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/jumplab.js"></script>
@@ -77,7 +80,7 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" data-cols>
     <section class="card stack" id="step-pick" aria-labelledby="h-pick">
       <h2 id="h-pick">1. Choose a clip</h2>
       <p class="note">Film at 60 frames a second, from the side, with your whole body in the picture and as large as you can. A clip of a few seconds around one jump works best.</p>
@@ -127,13 +130,13 @@
       <p class="note" id="replay-frame"></p>
     </section>
 
-    <section class="card stack" id="step-result" aria-labelledby="h-result" hidden>
+    <section class="card stack" id="step-result" aria-labelledby="h-result" hidden data-col="right">
       <h2 id="h-result">What Jump Lab measured</h2>
       <dl class="facts" id="facts"></dl>
       <p class="note">Jump Lab is still being tested. It never decides that a jump was under-rotated: that call is yours and your coach's.</p>
     </section>
 
-    <section class="card stack" id="step-save" aria-labelledby="h-save" hidden>
+    <section class="card stack" id="step-save" aria-labelledby="h-save" hidden data-col="right">
       <h2 id="h-save">Save it to your history</h2>
       <form id="save-form" class="stack">
         <div class="field-row">
@@ -183,7 +186,7 @@
       </form>
     </section>
 
-    <section class="stack" aria-labelledby="h-history">
+    <section class="stack" aria-labelledby="h-history" data-col="right">
       <h2 id="h-history">Your jumps</h2>
       <div class="save-line" data-save-line hidden></div>
       <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>

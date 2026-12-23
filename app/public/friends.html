@@ -24,6 +24,8 @@
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
@@ -55,6 +57,7 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/friends.js"></script>
@@ -102,32 +105,32 @@
       <p class="note" id="card-msg" role="status"></p>
     </section>
 
-    <div class="stack" id="page" hidden>
-      <p class="note" id="list-msg" aria-live="polite"></p>
+    <div class="stack" id="page" data-cols hidden>
+      <p class="note" id="list-msg" aria-live="polite" data-col="full"></p>
       <section class="card stack" id="asked-me" hidden><h2>Asked you <span class="note" id="asked-me-n"></span></h2><div id="asked-me-list"></div></section>
       <section class="card stack" id="on-now" hidden><h2 class="fr-k">Online now <span id="on-now-n"></span></h2><div id="on-now-list"></div></section>
       <section class="card stack" id="recent" hidden><h2 class="fr-k">Recently</h2><div id="recent-list"></div></section>
       <section class="card stack" id="friends"><h2 class="fr-k">Your friends <span id="friends-n"></span></h2><div id="friends-list"></div></section>
       <p class="note fr-tell" id="shown" role="status" hidden><span id="shown-words"></span> <button type="button" id="shown-change">Change this</button></p>
       <div class="cluster"><a class="btn btn--plain btn--small" href="/messages">Messages</a><a class="btn btn--plain btn--small fr-mine" href="/profile">Your profile</a></div>
-      <button type="button" class="fr-show" id="show-code"><span class="fr-qr-ic" aria-hidden="true">▦</span><span><b>Show my code</b><span>A friend scans it with their phone's Camera</span></span></button>
+      <button type="button" class="fr-show" id="show-code" data-col="right"><span class="fr-qr-ic" aria-hidden="true">▦</span><span><b>Show my code</b><span>A friend scans it with their phone's Camera</span></span></button>
 
-      <form class="card stack" id="ask">
+      <form class="card stack" id="ask" data-col="right">
         <label class="field" for="ask-name"><span>Add by username</span></label>
         <div class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn btn--small">Ask</button></div>
         <p class="note" id="ask-msg" aria-live="polite"></p>
       </form>
 
-      <section class="card stack" id="share" hidden>
+      <section class="card stack" id="share" hidden data-col="right">
         <h2>Sharing rinks <span class="note" id="share-n"></span></h2>
         <p class="note">Being friends shares nothing about where you skate. Sharing rinks is a second yes: when you both say yes, each of you sees the other on the rink map while you're both sharing at a rink. Either of you can end it at any time, and the other isn't told.</p>
         <div id="share-list"></div>
         <p class="note" id="share-msg" aria-live="polite"></p>
         <div class="cluster"><a class="btn btn--plain btn--small" href="/map">Open the rink map</a></div>
       </section>
-      <section class="card stack" id="i-asked" hidden><h2>You asked <span class="note" id="i-asked-n"></span></h2><div id="i-asked-list"></div></section>
+      <section class="card stack" id="i-asked" hidden data-col="right"><h2>You asked <span class="note" id="i-asked-n"></span></h2><div id="i-asked-list"></div></section>
 
-      <section class="card stack">
+      <section class="card stack" data-col="right">
         <h2>Who may ask to be your friend</h2>
         <div class="fr-seg" role="radiogroup" aria-label="Who may ask to be your friend">
           <label><input type="radio" name="who" value="anyone"><span>Anyone</span></label>
