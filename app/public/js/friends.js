@@ -9,6 +9,8 @@ import { needWhy, explainNeed } from "./account/need.js";
 import { onWords, onRank, tellOnce } from "./account/online.js";
 import { headOf } from "./pond/heads.js";
 import { dressedAs, DEFAULT } from "./skill/outfit.js";
+import { onlyFor } from "./friends/same.js";
+import { inTime } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.friendcode.v1";
@@ -132,6 +134,10 @@ function draw() {
 
   /* Under 18, "Anyone" is never what the database does (may_ask), so it is never shown chosen; and clubs are here
      (bug hunt, 2026-12-04). */
+  drawWho();
+  drawSharing();
+}
+function drawWho() {
   const who = !data.adult && data.who_may_ask === "anyone" ? "fof" : data.who_may_ask;
   for (const r of document.querySelectorAll('input[name="who"]')) {
     r.checked = r.value === who;
@@ -140,7 +146,6 @@ function draw() {
   $("who-note").textContent = data.adult
     ? "Your QR code works whatever you choose here: showing it is your yes."
     : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it is your yes.";
-  drawSharing();
 }
 
 /* ---------- who's on, newest first (0052): a tap opens their card ---------- */
@@ -352,10 +357,21 @@ $("ask").addEventListener("submit", async (e) => {
 
 /* ---------- who may ask ---------- */
 
+/* One at a time, in the order tapped. One that wasn't saved goes back to what the account has, and says so (sweep,
+   2026-12-23). */
+let saving = Promise.resolve(), picks = 0;
 for (const r of document.querySelectorAll('input[name="who"]')) {
-  r.addEventListener("change", async () => {
-    await gameCall("set_who_may_ask", { p_choice: r.value });
-    refresh();
+  r.addEventListener("change", () => {
+    const mine = ++picks;
+    saving = saving.then(async () => {
+      const a = await inTime(gameCall("set_who_may_ask", { p_choice: r.value }), 15000).catch(() => null), ok = Boolean(a?.ok);
+      if (ok && data) data.who_may_ask = r.value;
+      if (mine !== picks) return;
+      if (ok || !data) return refresh();
+      drawWho();
+      say("That didn't go through. Try again in a minute.");
+      $("who-note").textContent = "That wasn't saved. Try again in a minute.";
+    });
   });
 }
 
@@ -410,5 +426,11 @@ async function showCode(opener) {
   dialog.showModal();
   await fresh();
 }
+
+onlyFor("Friends", () => {
+  try {
+    sessionStorage.removeItem(PENDING);
+  } catch {}
+});
 
 start();

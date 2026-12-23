@@ -2,18 +2,18 @@
    is kept in this browser (localStorage) and cleaned every time it is read (practice/log.js). Nothing is sent anywhere. */
 
 import { cheerFor } from "./practice/cheer.js";
-import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, nextDraftDate, skillStats, landedPercent, totalTries, toCSV, MAX_SESSIONS, FIRST_DAY } from "./practice/log.js";
+import { cleanLog, emptyLog, OUTCOMES, OUTCOME_NAMES, STAR_NAMES, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, nextDraftDate, skillStats, landedPercent, totalTries, toCSV, MAX_SESSIONS, FIRST_DAY } from "./practice/log.js";
 import { loadSkills } from "./practice/skills.js";
 import { starRow } from "./practice/stars.js";
 import { fillPlaces, chosenPlace, placeIn, showPlace, rememberPlace, lastPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
 import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
-import { listJumps, keepStorage } from "./jump/history.js";
+import { listJumpHeads, keepStorage } from "./jump/history.js";
 import { autoSync, syncSoon, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
 import { readSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
-import { stamp } from "./account/stamps.js";
+import { stamp, later } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
 import { loadVideos, watchButton } from "./videos.js";
 import { isWide, WIDE } from "./frame/side.js";
@@ -70,6 +70,15 @@ function read(key) {
 }
 /* The log's text in storage as this page last read or wrote it, so a change made by another tab can be told apart. */
 let known = null;
+/* And tonight's draft, the same way. */
+let knownDraft = null;
+const draftText = () => {
+  try {
+    return localStorage.getItem(DRAFT);
+  } catch {
+    return knownDraft;
+  }
+};
 function load() {
   let raw = null;
   try {
@@ -86,35 +95,66 @@ function load() {
 }
 let storageOk = true;
 function save() {
+  const plan = log.plan, sessions = log.sessions;
   try {
     takeOthers();
     const text = JSON.stringify(log);
     localStorage.setItem(KEY, text);
-    if (text !== known) setTimeout(wideWeek);
+    if (text !== known || log.sessions !== sessions) setTimeout(wideWeek);
     known = text;
-    localStorage.setItem(DRAFT, JSON.stringify(draft));
+    const half = JSON.stringify(draft);
+    localStorage.setItem(DRAFT, half);
+    knownDraft = half;
     storageOk = true;
   } catch {
     storageOk = false;
   }
+  /* Another plan came in: shown at once, so no row on screen is of the one before. */
+  if (log.plan !== plan) showPlan();
 }
 
 /* Practice open in two tabs: each kept its own copy of the log and wrote it over the other's on every tap, so one tap
-   in the older tab wiped a session saved in the newer one. Before writing, sessions saved elsewhere since this page last
-   read the log are taken in (bug hunt, 2026-12-04). The other tab is also told at once, by the "storage" event below.
-   Sessions are deleted on the Sessions page now (the owner, 2026-12-13), which that event brings here too. */
+   in the older tab wiped a session saved in the newer one. Before writing, what was saved, changed or deleted elsewhere
+   since this page last read the log is taken in (bug hunt, 2026-12-04). The other tab is also told at once, by the
+   "storage" event below. A sync on this same page tells no one until it ends, and a tap meanwhile put the old plan back
+   over the one it had just brought down (sweep 3, 2026-12-23): only what this page changed itself is kept as it is here. */
 function takeOthers() {
-  let theirs;
+  let theirs, was, text;
   try {
-    const text = localStorage.getItem(KEY);
+    text = localStorage.getItem(KEY);
     if (!text || text === known) return;
     theirs = cleanLog(JSON.parse(text));
+    was = cleanLog(JSON.parse(known || "null"));
   } catch {
     return;
   }
-  const have = new Set(log.sessions.map((s) => s.id));
-  const extra = theirs.sessions.filter((s) => !have.has(s.id));
-  if (extra.length) log = cleanLog({ ...log, sessions: [...log.sessions, ...extra] });
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), byId = (list) => new Map(list.map((s) => [s.id, s]));
+  const before = byId(was.sessions), here = byId(log.sessions), there = byId(theirs.sessions);
+  const mine = log.sessions.filter((s) => {
+    const other = there.get(s.id);
+    if (before.has(s.id) && same(s, before.get(s.id))) return false;
+    return !other || s.savedAt >= other.savedAt;
+  });
+  const kept = new Set(mine.map((s) => s.id));
+  const others = theirs.sessions.filter((s) => !kept.has(s.id) && (here.has(s.id) || !before.has(s.id)));
+  /* This page's sessions first, so tonight's is never the one left out of a log that came in full. */
+  log = { ...cleanLog({ ...log, sessions: [...mine, ...others] }), plan: same(log.plan, was.plan) && !same(log.plan, theirs.plan) ? theirs.plan : log.plan };
+  known = text;
+}
+
+const showPlan = () => keepFocus(() => (renderPlan(), renderAdder()));
+/* Changes tonight's plan as it is now, not as this page last drew it: a sync may have brought another one down since.
+   work(items, k) gets the plan's skills and where this row's skill is; a skill no longer in the plan is left alone, and
+   the new plan is shown. */
+function onPlan(skillId, work) {
+  const drawn = log.plan;
+  takeOthers();
+  const k = log.plan.items.findIndex((x) => x.skillId === skillId);
+  if (k < 0) changed();
+  else {
+    work(log.plan.items, k);
+    if (log.plan !== drawn) showPlan();
+  }
 }
 
 let log = load(), skills = null, draft = null;
@@ -123,19 +163,22 @@ const isJump = (id) => skill(id)?.cat === "jumps";
 
 /* A draft that is already a saved session (saved in another tab) is done: a new one starts, as after a save
    (bug hunt, 2026-12-04). Except a session New ice session saved (the owner, 2026-12-09): Log today carries on with it,
-   so what you practiced is added to it and its minutes are never counted twice. Only on its day or the day after. */
+   so what you practiced is added to it and its minutes are never counted twice. Only on its day or the day after. And a
+   timed draft whose session isn't in the log is one deleted on the Sessions page: it goes too, or saving would bring it
+   back on its old day (sweep 3, 2026-12-23). */
 const yesterday = () => {
   const d = new Date();
   d.setDate(d.getDate() - 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const timedDraft = (d) => Boolean(d?.timed) && d.date >= yesterday() && log.sessions.some((s) => s.id === d.id && s.timed);
-const notSaved = (d) => (d && log.sessions.some((s) => s.id === d.id) && !timedDraft(d) ? null : d);
+const notSaved = (d) => (d && (d.timed || log.sessions.some((s) => s.id === d.id)) && !timedDraft(d) ? null : d);
 
 /* Tonight's draft log follows the plan: lines for skills still in it are kept, new ones are added, removed ones go. */
 function syncDraft() {
   draft = notSaved(draft);
   const onPhone = draft ? null : read(DRAFT);
+  if (!draft) knownDraft = draftText();
   const stored = draft || notSaved(cleanLog({ schema: 1, sessions: [onPhone] }).sessions[0]);
   const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: stored?.timed ? stored.date : nextDraftDate(draft, stored, today()) });
   if (stored) {
@@ -173,7 +216,7 @@ function syncDraft() {
 let videos = [];
 loadVideos().then((v) => {
   videos = v;
-  if (v.length && log?.plan.items.length) renderPlan();
+  if (skills && v.length && log?.plan.items.length) renderPlan();
 });
 
 function renderPlan() {
@@ -183,7 +226,7 @@ function renderPlan() {
     list.replaceChildren(el("p", "note", "Nothing planned yet. Add the skills you want to work on tonight."));
     return;
   }
-  list.replaceChildren(...log.plan.items.map((it, k) => {
+  list.replaceChildren(...log.plan.items.map((it) => {
     const s = skill(it.skillId), row = el("article", "planrow");
     const head = el("div", "planrow-head");
     const name = el("div", "stack0");
@@ -194,18 +237,18 @@ function renderPlan() {
     const moves = el("div", "cluster");
     const what = s ? s.name : it.skillId;
     moves.append(
-      tag(button("↑", "btn btn--plain btn--small", () => move(k, -1), `Move ${what} up`), `plan|${it.skillId}|up`),
-      tag(button("↓", "btn btn--plain btn--small", () => move(k, 1), `Move ${what} down`), `plan|${it.skillId}|down`),
-      tag(button("Remove", "btn btn--plain btn--small", () => {
+      tag(button("↑", "btn btn--plain btn--small", () => move(it.skillId, -1), `Move ${what} up`), `plan|${it.skillId}|up`),
+      tag(button("↓", "btn btn--plain btn--small", () => move(it.skillId, 1), `Move ${what} down`), `plan|${it.skillId}|down`),
+      tag(button("Remove", "btn btn--plain btn--small", () => onPlan(it.skillId, (items, k) => {
         /* The focus goes to the next skill's Remove, or the one before, or Add skills. */
-        const near = log.plan.items[k + 1] || log.plan.items[k - 1];
+        const near = items[k + 1] || items[k - 1];
         focusNext = near ? `plan|${near.skillId}|remove` : "adder";
         say(`Removed ${what} from tonight's plan.`);
         log.plan.items.splice(k, 1);
         planChanged();
         /* The last one removed clears the plan in the account too, as "Clear" does. */
         if (!log.plan.items.length) forgetPlan();
-      }, `Remove ${what}`), `plan|${it.skillId}|remove`),
+      }), `Remove ${what}`), `plan|${it.skillId}|remove`),
     );
     head.append(name, moves);
     row.append(head, targetEditor(it));
@@ -231,32 +274,40 @@ function targetEditor(it) {
     }
     const set = () => {
       const l = Math.round(+landed.value), o = Math.round(+of.value);
-      it.target = l > 0 && o >= l && o <= 99 ? { landed: l, of: o } : null;
-      planChanged(false);
+      onPlan(it.skillId, (items, k) => {
+        items[k].target = l > 0 && o >= l && o <= 99 ? { landed: l, of: o } : null;
+        planChanged(false);
+      });
     };
     landed.addEventListener("change", set);
     of.addEventListener("change", set);
     box.append(landed, el("span", "note", "of"), of);
   } else {
     const stars = starRow(it.target?.stars || 0, (v) => {
-      it.target = v ? { stars: v } : null;
-      planChanged(false);
+      onPlan(it.skillId, (items, k) => {
+        items[k].target = v ? { stars: v } : null;
+        planChanged(false);
+      });
     }, "Target rating", true);
     box.append(el("span", "note", "Target:"), stars);
   }
   return box;
 }
 
-function move(k, by) {
-  const items = log.plan.items, j = k + by;
-  if (j < 0 || j >= items.length) return;
-  [items[k], items[j]] = [items[j], items[k]];
-  say(`${skill(items[j].skillId)?.name || items[j].skillId}: ${j + 1} of ${items.length}.`);
-  planChanged();
+function move(skillId, by) {
+  onPlan(skillId, (items, k) => {
+    const j = k + by;
+    if (j < 0 || j >= items.length) return;
+    [items[k], items[j]] = [items[j], items[k]];
+    say(`${skill(items[j].skillId)?.name || items[j].skillId}: ${j + 1} of ${items.length}.`);
+    planChanged();
+  });
 }
 
 $("booked").addEventListener("change", () => {
-  log.plan.bookedMin = +$("booked").value;
+  const min = +$("booked").value;
+  takeOthers();
+  log.plan.bookedMin = min;
   if (draft) draft.minutes = log.plan.bookedMin;
   planChanged();
 });
@@ -290,7 +341,9 @@ function renderAdder() {
     const planned = log.plan.items.some((it) => it.skillId === id);
     row.append(el("span", null, s.name + (s.bonus ? " (optional)" : "")));
     const b = tag(button(planned ? "Added" : "Add", "btn btn--small" + (planned ? " btn--plain" : ""), () => {
-      if (planned || log.plan.items.length >= 30) return;
+      if (planned) return;
+      takeOthers();
+      if (log.plan.items.length >= 30 || log.plan.items.some((it) => it.skillId === id)) return changed();
       log.plan.items.push({ skillId: id, target: null });
       /* This button is pressed no more: the focus goes to the next skill's Add, or back to Add skills. */
       const later = level.skillIds.slice(level.skillIds.indexOf(id) + 1).find((x) => !log.plan.items.some((it) => it.skillId === x));
@@ -312,6 +365,7 @@ $("plan-clear").addEventListener("click", () => {
   if (!log.plan.items.length || !confirm("Clear tonight's plan?")) return;
   log.plan.items = [];
   changed();
+  stamp("plan");
   /* Cleared in the account too, or the next sync would bring it back (waiting.js). */
   forgetPlan();
 });
@@ -411,16 +465,32 @@ function stepped(said) {
 }
 
 /* Each change stamps the draft, so it is known to be newer than a change made on the Sessions page before it. */
-const touched = () => (draft.savedAt = new Date().toISOString());
-$("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("log-date").value)) draft.date = $("log-date").value; touched(); save(); });
+const touched = () => {
+  /* Already later than the session it changes, and ahead of a slow clock: every letter typed needn't push it further. */
+  const at = draft.savedAt || "", twin = log.sessions.find((s) => s.id === draft.id)?.savedAt || "";
+  if (at <= twin || Date.parse(at) <= Date.now()) draft.savedAt = later(draft.savedAt);
+};
+/* The draft whose day the skater picked here: that day stays (newDay). */
+let dayPicked = null;
+$("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("log-date").value)) { draft.date = $("log-date").value; dayPicked = draft.id; } touched(); save(); });
 $("log-minutes").addEventListener("change", () => { draft.minutes = Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0)); touched(); save(); });
 $("log-note").addEventListener("input", () => { draft.note = $("log-note").value.slice(0, 1000); touched(); save(); });
 
 /* One save per tap: a quick second tap, while the first waited on Jump Lab's store, opened a second kiss and cry and sent
    the report twice (bug hunt, 2026-12-04). From the end of that wait to the kiss and cry opening, nothing waits. */
 let saving = false;
+/* A timed session deleted on another device while its log is open here isn't brought back by saving it. */
+function deletedElsewhere() {
+  const drawn = log.plan;
+  takeOthers();
+  if (log.plan !== drawn) showPlan();
+  if (!draft.timed || log.sessions.some((s) => s.id === draft.id)) return false;
+  changed();
+  $("log-msg").textContent = "This session was deleted on another page or device, so it wasn't saved.";
+  return true;
+}
 $("log-save").addEventListener("click", async () => {
-  if (saving) return;
+  if (saving || deletedElsewhere()) return;
   if (draft.date > today()) return ($("log-msg").textContent = "The date is in the future.");
   /* The account keeps sessions from 2 January 2000 on; one dated earlier was kept here and stopped every sync after it
      (bug hunt, 2026-12-04). */
@@ -429,16 +499,19 @@ $("log-save").addEventListener("click", async () => {
      (bug hunt, 2026-12-04). */
   const again = draft.timed && log.sessions.some((s) => s.id === draft.id);
   if (!again && log.sessions.length >= MAX_SESSIONS) return ($("log-msg").textContent = `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session to make room for this one.`);
+  /* Saved again: always later than the copy it changes, whatever this device's clock says (account/stamps.js). */
+  const savedAt = later([draft.savedAt, again && log.sessions.find((s) => s.id === draft.id)?.savedAt].filter(Boolean).sort().at(-1));
   /* The pair you skate in, unless the session already says (a timed one keeps the pair chosen at End session). */
-  const session = withPair(keepFilled({ ...draft, savedAt: new Date().toISOString(), rink: draft.timed ? draft.rink : chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
+  const session = withPair(keepFilled({ ...draft, savedAt, rink: draft.timed ? draft.rink : chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
   if (draft.timed) rememberPlace(session.rink);
   if (!session.entries.length && !again) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
   saving = true;
   let jumps = [];
   try {
-    jumps = await listJumps();
+    jumps = await listJumpHeads();
   } catch {}
   saving = false;
+  if (deletedElsewhere()) return;
   const others = log.sessions.filter((s) => s.id !== session.id);
   const firsts = firstsIn(session, others, jumps);
   const cheer = cheerFor(session, others, firsts);
@@ -551,7 +624,11 @@ function drawOfDays() {
 drawOfDays();
 $("of-day").addEventListener("focus", drawOfDays);
 $("of-day").addEventListener("pointerdown", drawOfDays);
-document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && drawOfDays());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  newDay();
+  drawOfDays();
+});
 $("of-kinds").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-k]");
   if (!b) return;
@@ -701,14 +778,20 @@ function renderSkills() {
 /* ---------- aches and rest: saved to the account when signed in, a copy on this phone (practice/aches.js, 0038) ---------- */
 
 let aches = cleanAches(read(ACHES_KEY)), soreDay = null, soreSpot = null, soreSession = null;
+/* Each change is made to what is kept now, not to the copy read when the page opened: a sore spot noted on Home since then
+   stays (sweep 3, 2026-12-23). In a private window nothing is kept, so the page's own copy goes on. */
+let achesKept = true;
+const latestAches = () => (achesKept ? cleanAches(read(ACHES_KEY)) : aches);
 function saveAches(next) {
   aches = next;
   try {
     localStorage.setItem(ACHES_KEY, JSON.stringify(aches));
+    achesKept = true;
     /* Noted for the account (stamps.js), and sent a moment later; a removal goes the same way. */
     stamp("aches");
     syncSoon({ onChanged: reloadFromStore });
   } catch {
+    achesKept = false;
     $("aches-msg").textContent = "This browser isn't letting this be kept (a private window does this).";
   }
   renderAches();
@@ -727,7 +810,7 @@ chips($("sore-side"), SIDES, (side) => {
   if (!soreDay || !soreSpot) return;
   /* Kept with the session it was noted after, so the session's history shows it (0039). */
   const a = { date: soreDay, spot: soreSpot, side, session: soreSession };
-  saveAches(addAche(aches, a));
+  saveAches(addAche(latestAches(), a));
   $("sore").hidden = true;
   $("aches-msg").textContent = `Noted: ${acheWords(a)}.`;
 });
@@ -754,12 +837,16 @@ function renderAches() {
     const row = el("div", "skillrow ache-row");
     const day = new Date(a.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     row.append(el("strong", null, acheWords(a).replace(/^./, (c) => c.toUpperCase())), el("span", "note", day),
-      button("Remove", "btn btn--plain btn--small ache-x", () => saveAches(removeAche(aches, i)), `Remove ${acheWords(a)}, ${day}`));
+      button("Remove", "btn btn--plain btn--small ache-x", () => {
+        const all = latestAches();
+        const at = all.aches.findIndex((x) => x.date === a.date && x.spot === a.spot && x.side === a.side && (x.session || null) === (a.session || null));
+        saveAches(removeAche(all, at));
+      }, `Remove ${acheWords(a)}, ${day}`));
     return row;
   }) : [el("p", "note", "No sore spots noted in the last two weeks.")]));
   $("rest-days").replaceChildren(...restChoices(now).map((d, k) => {
     const t = k === 0 ? "Today" : k === 1 ? "Tomorrow" : new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" });
-    const b = button(t, "chip", () => saveAches(toggleRest(aches, d)));
+    const b = button(t, "chip", () => saveAches(toggleRest(latestAches(), d)));
     b.setAttribute("aria-pressed", String(aches.rest.includes(d)));
     return b;
   }));
@@ -876,7 +963,50 @@ function planChanged(full = true) {
   syncSoon({ onChanged: reloadFromStore });
 }
 
+/* The day changed while the page stayed open: an untouched log on yesterday's date moves to today, and "Today" among the
+   rest days means today again. A day the skater picked, a log with something in it and a timed session keep their day
+   (sweep 3, 2026-12-23). */
+let shownDay = today();
+function newDay() {
+  const was = shownDay;
+  shownDay = today();
+  if (shownDay === was) return;
+  /* After Back this can run before the page looks at the store again ("pageshow", below), and saving would write what it
+     showed before over what was logged since. */
+  if (staleStore()) reloadFromStore();
+  if (draft && !draft.timed && draft.date === was && dayPicked !== draft.id && draftDate(draft, shownDay) === shownDay) {
+    draft.date = shownDay;
+    $("log-date").value = shownDay;
+    save();
+  }
+  drawOfDays();
+  renderAches();
+}
+/* A page left on screen all night gets no other sign of the new day. */
+setInterval(newDay, 60000)?.unref?.();
+
+/* Whether the log or tonight's draft was written elsewhere since this page read or wrote it. */
+function staleStore() {
+  try {
+    return localStorage.getItem(KEY) !== known || draftText() !== knownDraft;
+  } catch {
+    return false;
+  }
+}
+
+/* Whether a draft written elsewhere since this page wrote its own takes its place: a timed one (New ice session) does, and
+   so does another Practice's, unless something filled in here isn't in it: another tab's empty log wiped the stars and
+   tries just given in this one (sweep 3, 2026-12-23). */
+function takesDraft(stored) {
+  if (!draft || stored?.timed) return true;
+  const mine = keepFilled(draft).entries, theirs = cleanLog({ schema: 1, sessions: [stored] }).sessions[0];
+  const there = new Map((theirs?.entries || []).map((e) => [e.skillId, e]));
+  const filled = (e) => [e?.stars > 0, totalTries(e?.tries) > 0, Boolean(e?.note.trim())];
+  return mine.every((e) => filled(there.get(e.skillId)).every((has, i) => has || !filled(e)[i])) && (!draft.note.trim() || Boolean(theirs?.note.trim()));
+}
+
 function reloadFromStore() {
+  if (draftText() !== knownDraft && takesDraft(read(DRAFT))) draft = null;
   log = load();
   changed();
   /* Aches and rest brought down by a sync (records.js). */
@@ -894,6 +1024,20 @@ addEventListener("storage", (e) => {
     aches = cleanAches(read(ACHES_KEY));
     renderAches();
   }
+});
+
+/* Back can show the page as it was left, and not every browser says what changed in between (sweep 3, 2026-12-23). The
+   store is read again, never the page loaded again, so words half typed in the punch card form stay; the log is drawn
+   again only when it changed. */
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  if (staleStore()) reloadFromStore();
+  else {
+    aches = latestAches();
+    renderAches();
+    punchCard.reload();
+  }
+  newDay();
 });
 
 /* The season just finished, or else the week just finished: its sheet, once (season/open.js, season/weekopen.js). */

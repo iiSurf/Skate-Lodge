@@ -36,7 +36,7 @@ The owner sees new clubs on Reports, gets an alert, and can check or pause one. 
 | Making accounts with a script | Cloudflare's robot check, on our server, gives a ticket that opens one account, for an hour. At most 300 tickets a day for everyone. Without a ticket, a club's code or an invite, the database refuses the account |
 | Using up the day's 300 tickets | Each costs a passed robot check. New clubs would wait until tomorrow; nothing else stops. **Known gap** |
 | Getting an account and never starting a club | They can. It's an ordinary account, 13 and over, with the same limits as any other |
-| Making hundreds of clubs | Three tries a day, and three unchecked clubs at a time, for each account |
+| Making hundreds of clubs | Three tries a day, and three unchecked clubs at a time, for each account. One everybody has left still counts for 30 days after it was started (0059) |
 | Sending the owner a harmful address as the club's web page | https only, shown in full as plain words, opened only on a tap in a new tab. Our server never opens it |
 | Flooding the owner with alerts | One alert, with a count, at most every ten minutes |
 

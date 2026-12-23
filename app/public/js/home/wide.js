@@ -5,7 +5,7 @@
 
 import { scene } from "./scene.js";
 import { icon } from "../frame/icons.js";
-import { WIDE } from "../frame/side.js";
+import { WIDE, askOnce } from "../frame/side.js";
 import { storedSession } from "../frame/cloud.js";
 import { gameCall, myProgress, syncSoon } from "../account/auto.js";
 import { cleanLog } from "../practice/log.js";
@@ -15,6 +15,7 @@ import { fmtTime, kindName, toMin } from "../ice.js";
 import { pastFor, BANDS } from "../crowd.js";
 import { keyOf, dayWord } from "./logic.js";
 import { stamp } from "../account/stamps.js";
+import { placed } from "./firstday.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -35,21 +36,18 @@ const head = (title, text, href) => {
 };
 const signedIn = () => Boolean(storedSession()?.ready);
 
-const line = el("p", "hm-line");
-const week = el("section", "hw-week"), club = el("section", "hw-club");
+const line = $("hm-line"), week = $("hm-week"), club = $("hm-club");
 let up = false;
-export function start() {
+/* fresh: something new came down from the account, so your week is asked for again; otherwise the last minute's answers do. */
+export function start({ fresh = false } = {}) {
   if (!up) {
     up = true;
     document.querySelector(".village.pond").prepend(scene(1208, 330));
-    document.querySelector(".top-words").append(line);
-    $("hm-next").after(week, club);
-    club.hidden = true;
   }
   drawWeek(null);
-  if (!signedIn()) return void (club.hidden = true);
-  myProgress().then((p) => p && !p.error && p.signedIn !== false && drawWeek(p)).catch(() => {});
-  gameCall("my_chats").then(drawClub).catch(() => {});
+  if (!signedIn()) return void (club.hidden = true, placed("club"));
+  askOnce("progress", myProgress, fresh ? { ms: 0 } : {}).then((p) => p && !p.error && p.signedIn !== false && drawWeek(p)).catch(() => {});
+  askOnce("chats", () => gameCall("my_chats")).then(drawClub).catch(() => {}).finally(() => placed("club"));
 }
 
 /* ---------- this week: a ring and seven days ---------- */
@@ -114,9 +112,14 @@ async function star(k, on) {
     return false;
   }
 }
+/* The line under the greeting, said again as the minutes pass (home.js). */
+export const sayLine = ({ next, today, nowMin }) => {
+  const words = heroLine(next, today, nowMin);
+  if (line.textContent !== words) line.textContent = words;
+};
 export function showNext(d) {
-  const { next, rink, today, nowMin, picked, crowd } = d;
-  line.textContent = heroLine(next, today, nowMin);
+  const { next, rink, today, picked, crowd } = d;
+  sayLine(d);
   if (!next) return;
   const box = $("hm-next"), acts = el("div", "hw-acts"), k = keyOf(next), past = pastFor(crowd, next.rinkId, next.date, next.start), usual = BANDS[past?.rows?.[0]?.band];
   const eye = el("p", "hm-eyebrow", "Your next ice");

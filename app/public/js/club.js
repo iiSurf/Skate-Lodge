@@ -15,6 +15,7 @@ import { logoOf, shrink } from "./messages/pictures.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { pwCodeForm, spaced } from "./account/pwcode.js";
 import { ringPush } from "./push.js";
+import { onlyFor } from "./friends/same.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
@@ -41,6 +42,14 @@ if (location.hash) history.replaceState(history.state, "", location.pathname + l
 if (fromLink) keepClubCode(fromLink);
 
 let clubs = [], current = null, club = null; // club: the open one, as club_roster answered
+/* Every form and button here is for the club it was drawn for: another may open while an answer is on its way (sweep,
+   2026-12-23). An answer that comes after says whose it is, and never opens its club over the newer one. */
+const about = ({ id, name }, words) => (club?.id === id ? words : `${name}: ${words}`);
+const reopen = (id) => (current === id ? open(id) : null);
+onlyFor("Club", () => {
+  $("club-over").textContent = "";
+  forgetClubCode();
+});
 
 async function start() {
   const mine = await gameCall("my_clubs");
@@ -97,14 +106,15 @@ function show(mine) {
   $("waiting").textContent = mine.waiting?.length ? `You asked to join ${mine.waiting.join(" and ")}. Its president will look at it soon.` : "";
   $("leave-row").hidden = !clubs.length;
   if (clubs.length) open(current && clubs.some((c) => c.id === current) ? current : clubs[0].id);
-  else {
-    club = null;
-    $("roster").hidden = $("run").hidden = $("history").hidden = true;
-    /* Nothing of a club you've left stays beside the list. */
-    for (const s of shelf ? [shelf.asks, shelf.link, shelf.rooms] : []) (s.hidden = true), s.replaceChildren();
-    drawnLink = null;
-    view();
-  }
+  else noClub();
+}
+function noClub() {
+  club = null;
+  $("roster").hidden = $("run").hidden = $("history").hidden = true;
+  /* Nothing of a club you've left stays beside the list. */
+  for (const s of shelf ? [shelf.asks, shelf.link, shelf.rooms] : []) (s.hidden = true), s.replaceChildren();
+  drawnLink = null;
+  view();
 }
 
 /* A wide window (design/desktop/7-club.jpg, 2026-12-22): find a member, and who asked to join, the link and the channels
@@ -150,12 +160,12 @@ async function drawShelves() {
   const s = shelves();
   if (!s || !club) return;
   siftMembers();
-  const id = club.id, asks = club.asks || [];
+  const { id, name } = club, asks = club.asks || [];
   const answer = async (yes, no, from) => {
     from.disabled = true;
     const r = await gameCall("decide_asks", { p_club: id, p_yes: yes, p_no: no });
     from.disabled = false;
-    s.said.textContent = !r?.ok ? "That didn't go through. Try again in a minute." : yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.";
+    s.said.textContent = about({ id, name }, !r?.ok ? "That didn't go through. Try again in a minute." : yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.");
     if (!r?.ok || current !== id) return;
     await open(id);
     (s.asks.querySelector("button") || $("club-h")).focus({ preventScroll: true });
@@ -204,11 +214,29 @@ async function drawShelves() {
 }
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => setTimeout(drawShelves));
 
+const markTab = () => [...$("club-tabs").children].forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.id === current)));
 async function open(id) {
   current = id;
-  for (const b of $("club-tabs").children) b.setAttribute("aria-pressed", String(+b.dataset.id === id));
+  markTab();
   const r = await gameCall("club_roster", { p_club: id });
-  if (!r?.ok || current !== id) return;
+  if (current !== id) return;
+  $("roster-msg").textContent = $("leave-msg").textContent = "";
+  if (!r?.ok) {
+    if (club?.id === id) return;
+    /* It didn't come: the tab goes back to the club still on the screen, unless that one was left (sweep, 2026-12-23). */
+    const stays = club && clubs.some((c) => c.id === club.id);
+    if (stays) {
+      current = club.id;
+      markTab();
+    } else noClub();
+    $(stays ? "roster-msg" : "leave-msg").textContent = `${clubs.find((c) => c.id === id)?.name || "That club"} couldn't be opened. Try again in a minute.`;
+    return;
+  }
+  /* Words about the last club don't stay under this one's name. */
+  if (club && club.id !== id) {
+    remake = false;
+    for (const n of [$("invite-msg"), $("asks-msg"), shelf?.said]) if (n) n.textContent = "";
+  }
   club = { ...r, id };
   document.title = `Skate Lodge: ${r.name}`;
   $("roster").hidden = false;
@@ -221,7 +249,7 @@ async function open(id) {
   $("go-asks").hidden = !r.asks?.length;
   $("asks-n").textContent = r.asks?.length || "";
   $("go-sign").hidden = r.role !== "admin";
-  $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(role, r.role, e.currentTarget))));
+  $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(id, role, r.role, e.currentTarget))));
   $("history").hidden = !r.history;
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
   drawShelves();
@@ -277,6 +305,7 @@ $("club-back").addEventListener("click", (e) => {
 });
 
 function member(m, myRole) {
+  const { id, name } = club; // the club this row is of, whichever tab is tapped later
   const row = el("div", "sf-person"), av = headOf(m, onNow.has(m.username));
   const who = el(m.me ? "span" : "a", "sf-who fr-link", m.username);
   if (!m.me) who.href = `/profile#u=${encodeURIComponent(m.username)}`;
@@ -287,24 +316,25 @@ function member(m, myRole) {
   row.append(av, who);
   if (!m.me) {
     const extras = myRole === "admin" ? [{
-      label: m.title ? "Change their title" : "Give them a title", sub: "Vice President, Treasurer, Captain, or your own words.", icon: "✎", form: (kit) => titleForm(m, kit),
+      label: m.title ? "Change their title" : "Give them a title", sub: "Vice President, Treasurer, Captain, or your own words.", icon: "✎", form: (kit) => titleForm(m, kit, { id, name }),
     }, {
-      label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "⚿", form: () => pwCodeForm(m.username, club.id),
+      label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "⚿", form: () => pwCodeForm(m.username, id),
     }, {
       label: "Remove from the club", sub: "Their coaching here ends too.", icon: "−",
+      sure: { title: `Remove ${m.username} from ${name}?`, words: "Their coaching there ends too. The club's link won't let them back in, only an invite of their own.", yes: "Remove" },
       run: async () => {
-        const r = await gameCall("remove_member", { p_club: current, p_username: m.username });
+        const r = await gameCall("remove_member", { p_club: id, p_username: m.username });
         if (!r?.ok) return null;
         ringSweep(); // their coaching here ends, and any clips sent within it
-        open(current);
-        return `${m.username} is no longer in the club.`;
+        reopen(id);
+        return `${m.username} is no longer in ${name}.`;
       },
     }, {
       label: "Make them the president", sub: "They run the club, and you stop.", icon: "★",
-      sure: { title: `Make ${m.username} the president?`, words: "They'll run the club: invites, titles, posts as the club and members. You stay in it, but only they can give it back.", yes: "Make them president" },
+      sure: { title: `Make ${m.username} the president of ${name}?`, words: "They'll run the club: invites, titles, posts as the club and members. You stay in it, but only they can give it back.", yes: "Make them president" },
       run: async () => {
-        const r = await gameCall("hand_over_club", { p_club: current, p_username: m.username });
-        return r?.ok ? `${m.username} is the president now.` : null;
+        const r = await gameCall("hand_over_club", { p_club: id, p_username: m.username });
+        return r?.ok ? `${m.username} is the president of ${name} now.` : null;
       },
     }] : [];
     const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current), note: extras.length ? "They aren't told if you remove, block or report them." : null }), `More for ${m.username}`);
@@ -321,13 +351,13 @@ const TITLE_NO = {
   word: "Choose different words for that title.",
   limit: "That's the most for today. Try again tomorrow.",
 };
-function titleForm(m, { close, did }) {
+function titleForm(m, { close, did }, { id, name }) {
   const f = el("form", "stack"), label = el("label", "field"), box = el("input"), picks = el("div", "cl-picks"), msg = el("p", "note"), lock = el("label", "cl-set"), tick = el("input"), words = el("span", null, "Can make locked channels"), save = el("button", "btn sf-wide", "Save");
   box.type = "text";
   box.maxLength = 24;
   box.autocomplete = "off";
   box.value = m.title || "";
-  label.append(el("span", null, `Their title in ${club.name}`), box);
+  label.append(el("span", null, `Their title in ${name}`), box);
   const mark = () => [...picks.children].forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === box.value.trim())));
   picks.append(...TITLES.map((t) => button(t, null, () => {
     box.value = t;
@@ -343,7 +373,7 @@ function titleForm(m, { close, did }) {
   save.type = "submit";
   const send = async (title, can, from) => {
     from.disabled = true;
-    const r = await gameCall("set_title", { p_club: club.id, p_username: m.username, p_title: title, p_can_lock: can });
+    const r = await gameCall("set_title", { p_club: id, p_username: m.username, p_title: title, p_can_lock: can });
     from.disabled = false;
     if (!r?.ok) return (msg.textContent = TITLE_NO[r?.why] || "That didn't go through. Try again in a minute.");
     did();
@@ -371,15 +401,16 @@ async function drawLink() {
   const box = $("link");
   box.hidden = club.role !== "admin";
   if (box.hidden) return;
-  const msg = el("p", "note");
+  const msg = el("p", "note"), { id } = club;
   msg.setAttribute("role", "status");
   const act = async (b, name, args) => {
     b.disabled = true;
-    const r = await gameCall(name, args);
+    const r = await gameCall(name, { p_club: id, ...args });
     b.disabled = false;
     if (!r?.ok) return (msg.textContent = r?.why === "limit" ? "That's the most for today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
+    if (current !== id) return;
     remake = false;
-    await open(club.id);
+    await open(id);
     $("club-h").focus({ preventScroll: true });
   };
   const l = club.link;
@@ -391,7 +422,7 @@ async function drawLink() {
     a.append(el("span", null, "I say yes to each person"), yes);
     const h = el("h2", null, "Invite everyone");
     c.append(h, d, m, a);
-    const make = button(l ? "Make a new link" : "Make the link", "btn sf-wide", () => act(make, "make_club_link", { p_club: club.id, p_days: +days.value, p_most: +most.value, p_ask: yes.checked }));
+    const make = button(l ? "Make a new link" : "Make the link", "btn sf-wide", () => act(make, "make_club_link", { p_days: +days.value, p_most: +most.value, p_ask: yes.checked }));
     const warn = el("p", "note", "One link for the whole club: paste it in your group chat, or one email.");
     yes.addEventListener("change", () => (warn.textContent = yes.checked ? "One link for the whole club: paste it in your group chat, or one email." : "Anyone who gets this link joins at once, even someone it was passed on to."));
     box.replaceChildren(c, warn, msg, make, ...(l ? [el("p", "note", "The link you have now stops working."), button("Keep the one I have", "btn btn--plain sf-wide", () => ((remake = false), drawLink()))] : []));
@@ -405,7 +436,7 @@ async function drawLink() {
     return p;
   };
   set.append(line("Works until", new Date(l.until).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })), l.used == null ? line("Most people", String(l.most)) : line("Used by", `${l.used} of ${l.most}`), line("I say yes to each person", l.ask ? "Yes" : "No, they join at once"));
-  const off = button("Turn this link off", "btn btn--plain sf-wide", () => act(off, "end_club_link", { p_club: club.id }));
+  const off = button("Turn this link off", "btn btn--plain sf-wide", () => act(off, "end_club_link"));
   box.replaceChildren(c, set, button("Make a different link", "btn btn--plain sf-wide", () => ((remake = true), drawLink())), off);
   const { drawCode } = await import("./friends/qr.js");
   drawCode(canvas, l.code, "club");
@@ -418,10 +449,10 @@ function linkCode() {
   return canvas;
 }
 function shareRow(code, copy, msg) {
-  const url = clubLink(code), row = el("div", "sf-btns");
+  const url = clubLink(code), row = el("div", "sf-btns"), { name } = club;
   row.append(button(copy, "btn btn--plain", async () => {
     msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it where the club already talks." : `This device didn't let the page copy. Here it is: ${url.replace(/^https?:\/\//, "")}`;
-  }), ...(navigator.share ? [button("Share", "btn", () => navigator.share({ title: club.name, text: `Join ${club.name} on Skate Lodge`, url }).catch(() => {}))] : []));
+  }), ...(navigator.share ? [button("Share", "btn", () => navigator.share({ title: name, text: `Join ${name} on Skate Lodge`, url }).catch(() => {}))] : []));
   return row;
 }
 
@@ -463,18 +494,20 @@ $("ready").querySelector('a[href="/club"]').addEventListener("click", (e) => {
 });
 $("page-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const b = $("page-form").querySelector("button"), id = club.id;
+  const b = $("page-form").querySelector("button"), { id, name } = club;
   b.disabled = true;
   const r = await gameCall("set_club_page", { p_club: id, p_page: $("page-url").value });
   b.disabled = false;
   if (r?.ok && club?.id === id) club.page = r.page;
-  $("page-msg").textContent = r?.ok ? "Sent. Skate Lodge will look at it." : r?.why === "page" ? "That doesn't look like a web page. Try it like this: yourclub.org" : r?.why === "limit" ? "That's the most for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
+  $("page-msg").textContent = about({ id, name }, r?.ok ? "Sent. Skate Lodge will look at it." : r?.why === "page" ? "That doesn't look like a web page. Try it like this: yourclub.org" : r?.why === "limit" ? "That's the most for today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
 });
 
 /* ---------- who asked to join ---------- */
 
+let asksFor = null; // whose list it is: someone may have asked two clubs
 function drawAsks() {
-  const had = new Map([...$("asks-list").querySelectorAll("input")].map((i) => [i.value, i.checked]));
+  const had = new Map(asksFor === club.id ? [...$("asks-list").querySelectorAll("input")].map((i) => [i.value, i.checked]) : []);
+  asksFor = club.id;
   const since = (t) => {
     const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 86400000);
     return n <= 0 ? "asked today" : n === 1 ? "asked yesterday" : `asked ${n} days ago`;
@@ -502,12 +535,13 @@ function asksWords() {
   $("asks-no").textContent = `Say no to ${no === 1 ? "the 1" : `the ${no}`} unticked`;
 }
 async function decide(yes, no, from) {
+  const { id, name } = club;
   from.disabled = true;
-  const r = await gameCall("decide_asks", { p_club: club.id, p_yes: yes, p_no: no });
+  const r = await gameCall("decide_asks", { p_club: id, p_yes: yes, p_no: no });
   from.disabled = false;
-  if (!r?.ok) return ($("asks-msg").textContent = "That didn't go through. Try again in a minute.");
-  $("asks-msg").textContent = yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.";
-  await open(club.id);
+  $("asks-msg").textContent = about({ id, name }, !r?.ok ? "That didn't go through. Try again in a minute." : yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.");
+  if (!r?.ok || current !== id) return;
+  await open(id);
   $("club-h").focus({ preventScroll: true });
 }
 $("asks").addEventListener("submit", (e) => {
@@ -521,8 +555,10 @@ $("asks-no").addEventListener("click", () => decide([], ticked(false), $("asks-n
 
 let logos = 0; // a number for each picture picked, so the preview never shows an older one
 let logo = null; // null: as it is; "": taken away; otherwise the new one
+let signFor = null; // the club the form is for
 function drawSign(fresh) {
-  if (fresh) {
+  if (fresh || signFor?.id !== club.id) {
+    signFor = { id: club.id, name: club.name };
     logo = null;
     $("sign-short").value = club.short || "";
     $("sign-msg").textContent = "";
@@ -542,40 +578,45 @@ $("sign-file").addEventListener("change", async () => {
   const [file] = $("sign-file").files;
   $("sign-file").value = "";
   if (!file) return;
+  const form = signFor;
   try {
-    logo = await shrink(file, { side: 256, square: true, most: 60000 });
+    const picked = await shrink(file, { side: 256, square: true, most: 60000 });
+    if (signFor !== form) return;
+    logo = picked;
     logos++;
     $("sign-msg").textContent = "Tap Save to use it.";
   } catch {
+    if (signFor !== form) return;
     $("sign-msg").textContent = "That picture couldn't be opened. Try another one.";
   }
   drawSign(false);
 });
 $("sign").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const b = $("sign-save");
+  const b = $("sign-save"), form = signFor;
   b.disabled = true;
-  const r = await askServer("sign", { club: club.id, short: $("sign-short").value, logo });
+  const r = await askServer("sign", { club: form.id, short: $("sign-short").value, logo });
   b.disabled = false;
-  if (!r?.ok) return ($("sign-msg").textContent = { short: "Short names are 2 to 12 letters, numbers and spaces.", word: "Choose a different short name.", photo: "That picture couldn't be used. Try another one.", limit: "That's the most for today. Try again tomorrow." }[r?.why] || "That didn't go through. Try again in a minute.");
-  logo = null;
-  $("sign-msg").textContent = "Saved.";
-  open(club.id);
+  if (!r?.ok) return ($("sign-msg").textContent = about(form, { short: "Short names are 2 to 12 letters, numbers and spaces.", word: "Choose a different short name.", photo: "That picture couldn't be used. Try another one.", limit: "That's the most for today. Try again tomorrow." }[r?.why] || "That didn't go through. Try again in a minute."));
+  if (signFor === form) logo = null;
+  $("sign-msg").textContent = about(form, "Saved.");
+  reopen(form.id);
 });
 
 /* ---------- invites for one person ---------- */
 
 /* One invite per tap: a double tap made two live codes and stacked two sheets (bug hunt, 2026-12-04). */
 let inviting = false;
-async function invite(role, myRole, opener) {
+async function invite(id, role, myRole, opener) {
+  const { name } = club;
   if (inviting) return;
   inviting = true;
   if (opener) opener.disabled = true;
-  const r = await gameCall("make_club_invite", { p_club: current, p_role: role }).finally(() => {
+  const r = await gameCall("make_club_invite", { p_club: id, p_role: role }).finally(() => {
     inviting = false;
     if (opener) opener.disabled = false;
   });
-  if (!r?.ok) return ($("invite-msg").textContent = r?.why || "That didn't go through. Try again in a minute.");
+  if (!r?.ok) return ($("invite-msg").textContent = about({ id, name }, r?.why || "That didn't go through. Try again in a minute."));
   const { drawCode } = await import("./friends/qr.js");
   const dialog = el("dialog", "bell-sheet");
   dialog.setAttribute("aria-labelledby", "cl-inv-title");
@@ -587,7 +628,7 @@ async function invite(role, myRole, opener) {
   canvas.setAttribute("aria-label", "The invite as a QR code");
   drawCode(canvas, r.code, "club");
   const shown = `${r.code.slice(0, 5)} · ${r.code.slice(5)}`;
-  const note = role === "skater" && myRole === "coach" ? "They'll be your student when they join." : "They join the club when they use it.";
+  const note = role === "skater" && myRole === "coach" ? `They'll be your student when they join ${name}.` : `They join ${name} when they use it.`;
   const done = button("Done", "btn sf-wide", () => dialog.close());
   sheet.append(el("div", "bell-grab"), h, el("p", "note sf-center", note), canvas,
     el("p", "fr-left", `${shown} · works once, for 7 days`),
@@ -613,23 +654,14 @@ async function meet(code, here = true) {
   const r = await gameCall("see_club_link", { p_code: code });
   $("meet-msg").textContent = "";
   /* No answer, or too many tries: the code is kept, and nothing says it's dead. */
-  if (!r || r.error || r.why === "limit") {
-    $("page").hidden = true;
-    $("meet").hidden = false;
-    $("meet-logo").replaceChildren();
-    $("meet-h").textContent = "Your invite is waiting";
-    $("meet-p").textContent = r?.why === "limit" ? "That's the most tries for today. Open the link again tomorrow." : "Can't reach your account right now. Check your signal and try again.";
-    $("meet-yes").textContent = "Try again";
-    $("meet-yes").onclick = () => meet(code, here);
-    return;
-  }
+  if (!r || r.error || r.why === "limit") return waits(r, () => meet(code, here));
+  if (!r.ok && here) return join(code);
   forgetClubCode();
   if (r?.ok && r.in) {
     current = r.id;
     const mine = await gameCall("my_clubs");
     return mine && !mine.error ? show(mine) : explainNeed({ failed: true });
   }
-  if (!r?.ok && here) return join(code);
   $("page").hidden = true;
   $("meet").hidden = false;
   $("meet-real").hidden = !(r?.ok && r.checked);
@@ -657,6 +689,15 @@ async function meet(code, here = true) {
   };
   $("meet-h").tabIndex = -1;
   $("meet-h").focus();
+}
+function waits(r, again) {
+  $("page").hidden = $("meet-real").hidden = $("meet-wait").hidden = true;
+  $("meet").hidden = $("meet-yes").hidden = false;
+  $("meet-logo").replaceChildren();
+  $("meet-h").textContent = "Your invite is waiting";
+  $("meet-p").textContent = r?.why === "limit" ? "That's the most tries for today. Open the link again tomorrow." : "Can't reach your account right now. Check your signal and try again.";
+  $("meet-yes").textContent = "Try again";
+  $("meet-yes").onclick = again;
 }
 /* Someone under 18, at a club Skate Lodge hasn't checked. Nobody in the club is told (0058). */
 function notYet(r, code) {
@@ -687,8 +728,14 @@ $("meet-no").addEventListener("click", async () => {
 
 /* The club the invite joined, by the id use_club_invite answers: two clubs may share a name (sweep, 2026-12-13). */
 let joinedId = null;
-async function join(code) {
-  const r = await gameCall("use_club_invite", { p_code: code });
+async function join(code, again = false) {
+  const r = await gameCall("use_club_invite", { p_code: code }).catch(() => null);
+  /* No answer: the code is kept, and nothing says it's dead (sweep, 2026-12-23). */
+  if (!r || r.error) {
+    keepClubCode(code);
+    return waits(null, () => (($("meet").hidden = true), join(code, true)));
+  }
+  forgetClubCode();
   $("page").hidden = true;
   $("joined").hidden = false;
   $("joined-ok").textContent = "See your club";
@@ -700,7 +747,7 @@ async function join(code) {
       : r.role === "admin" ? "You're its president." : `As a ${r.role}.`;
   } else {
     $("joined-title").textContent = "That invite didn't work";
-    $("joined-note").textContent = r?.why === "young" ? "This club is new, and Skate Lodge hasn't checked it yet. Keep the code and try it again in a few days." : r?.why === "limit" ? "That's the most tries for today." : "Invites work once, for 7 days. Ask for a new one.";
+    $("joined-note").textContent = r?.why === "young" ? "This club is new, and Skate Lodge hasn't checked it yet. Keep the code and try it again in a few days." : r?.why === "limit" ? "That's the most tries for today." : again ? "It may have worked just before the signal went. See your club to check. If you aren't in it, ask for a new one." : "Invites work once, for 7 days. Ask for a new one.";
   }
   $("joined-ok").focus();
 }
@@ -725,17 +772,17 @@ $("join").addEventListener("submit", (e) => {
 /* ---------- leaving ---------- */
 
 $("leave").addEventListener("click", async () => {
-  const c = clubs.find((x) => x.id === current);
+  const c = clubs.find((x) => x.id === (club?.id ?? current)); // the one on the screen
   if (!c || !confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
   /* Refused (the president, while others are still in the club: second look, 2026-12-05): say why, and stay. */
-  const r = await gameCall("leave_club", { p_club: current });
+  const r = await gameCall("leave_club", { p_club: c.id });
   if (!r || r.error || r.ok === false) {
-    $("leave-msg").textContent = r?.why || (r?.error ? "Couldn't reach your account. Try again in a minute." : "You couldn't leave the club right now.");
+    $("leave-msg").textContent = about(c, r?.why || (r?.error ? "Couldn't reach your account. Try again in a minute." : "You couldn't leave the club right now."));
     return;
   }
   ringSweep(); // coaching in the club ends, and any clips sent within it
   $("leave-msg").textContent = "";
-  current = null;
+  if (current === c.id) current = null;
   const mine = await gameCall("my_clubs");
   if (!mine || mine.error) {
     $("page").hidden = true;

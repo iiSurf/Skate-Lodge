@@ -27,7 +27,7 @@ jobs:
           JOB_SECRET: ${{ secrets.JOB_SECRET }}
         run: |
           if [ -z "$JOB_SECRET" ]; then echo "JOB_SECRET is not set for this repository yet; nothing to do."; exit 0; fi
-          code=$(curl -sS -o result.json -w '%{http_code}' --max-time 120 -X POST \
+          code=$(curl -sS -o result.json -w '%{http_code}' --max-time 130 -X POST \
             -H "Authorization: Bearer $JOB_SECRET" https://skate-lodge.vercel.app/api/refresh)
           echo "The site answered $code."
           # The log is public: only whether it ran and whether each calendar was read, never counts or messages (a count of

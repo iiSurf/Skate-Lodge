@@ -282,9 +282,9 @@ export function krakenSource(src, via) {
 /* Reads one 'page' source for the calendar job. `store` is asked whether the dated calendar was read recently. */
 export async function readPageSource(src, { store, today, now = new Date(), fetch, allowlist = PAGE_HOSTS }) {
   const entry = krakenSource(src, "page");
-  const covered = entry.yieldsTo ? await coveredBy(store, entry.yieldsTo) : null;
+  const covered = entry.yieldsTo ? await coveredBy(store, entry.yieldsTo, today) : null;
   const last = addDays(today, DAYS_AHEAD - 1);
-  if (covered && covered.from <= today && covered.to >= last) return { rows: [], counts: { yielded: true, kept: 0 } };
+  if (covered && !covered.except.size && covered.from <= today && covered.to >= last) return { rows: [], counts: { yielded: true, kept: 0 } };
   const html = await fetchPage(entry.url, { allowlist, now, ...(fetch ? { fetch } : {}) });
   const { rows, counts } = entry.read(html, src, { today });
   if (!covered) return { rows, counts };
@@ -292,19 +292,49 @@ export async function readPageSource(src, { store, today, now = new Date(), fetc
   return { rows: kept, counts: { ...counts, kept: kept.length, yielded: rows.length - kept.length } };
 }
 
-const isCovered = (date, c) => date >= c.from && date <= c.to;
+const isCovered = (date, c) => date >= c.from && date <= c.to && !c.except?.has(sundayOf(date));
 
-/* The days the browser calendar's last good save showed, or null. */
-async function coveredBy(store, sourceId) {
+/* The Sunday a day's week began, as the calendar's weeks do. */
+const sundayOf = (date) => addDays(date, -new Date(date + "T12:00:00Z").getUTCDay());
+
+/* Weeks that came back empty once where sessions were known: named in the source's check until the next run agrees or shows
+   them filled in. The check's message is the only place for it (no column of its own). */
+const EMPTY_NOTE = /Empty weeks to look at again: ([\d, -]+)\./;
+const emptyNote = (weeks) => (weeks.length ? `Empty weeks to look at again: ${weeks.join(", ")}.` : "");
+const emptyWeeks = (check) => (EMPTY_NOTE.exec(check?.message || "")?.[1] || "").split(", ").filter(isRealDate);
+
+/* The days the browser calendar's last good save showed, or null. `except` holds the Sundays of weeks it left out: empty
+   when they had sessions before. One where its own older sessions were kept still counts as shown, or the page would show
+   them a second time. */
+async function coveredBy(store, sourceId, today) {
   if (!store.checkOf) return null;
   const c = await store.checkOf(sourceId).catch(() => null);
-  return c && isRealDate(c.coveredFrom) && isRealDate(c.coveredTo) && c.coveredFrom <= c.coveredTo ? { from: c.coveredFrom, to: c.coveredTo } : null;
+  if (!c || !isRealDate(c.coveredFrom) || !isRealDate(c.coveredTo) || c.coveredFrom > c.coveredTo) return null;
+  const except = new Set(emptyWeeks(c));
+  if (except.size && store.sessionsOf) for (const r of await store.sessionsOf(sourceId, today)) except.delete(sundayOf(r.date));
+  return { from: c.coveredFrom, to: c.coveredTo, except };
+}
+
+/* The page source that stands aside for a browser calendar. */
+const pageOf = (calendarId) => Object.keys(KRAKEN_SOURCES).find((id) => KRAKEN_SOURCES[id].yieldsTo === calendarId);
+
+/* The weeks a run showed with nothing in them though sessions are known there (the last save's, or the page source's). Its
+   data may not have loaded, so the first time those sessions are kept; when the run before found the same week empty, it's
+   taken as empty. Returns { kept: the calendar's own rows to keep, weeks: the Sundays to look at again }. */
+async function emptiedWeeks(store, id, cal, covered, today) {
+  if (!store.sessionsOf) return { kept: [], weeks: [] };
+  const shown = new Set(cal.rows.map((r) => sundayOf(r.date)));
+  const pageId = pageOf(id);
+  const [mine, pages, check] = await Promise.all([store.sessionsOf(id, today), pageId ? store.sessionsOf(pageId, today) : [], store.checkOf ? store.checkOf(id) : null]);
+  const before = new Set(emptyWeeks(check));
+  const doubted = (r) => isCovered(r.date, covered) && !shown.has(sundayOf(r.date)) && !before.has(sundayOf(r.date));
+  return { kept: mine.filter(doubted), weeks: [...new Set([...mine, ...pages].filter(doubted).map((r) => sundayOf(r.date)))].sort() };
 }
 
 /* Right after a browser calendar is saved: the page source's sessions on the days it covered go at once, not at the next
    calendar job. */
 async function trimPageSource(store, calendarId, covered, today) {
-  const pageId = Object.keys(KRAKEN_SOURCES).find((id) => KRAKEN_SOURCES[id].yieldsTo === calendarId);
+  const pageId = pageOf(calendarId);
   if (!pageId || !store.sessionsOf) return;
   const rows = await store.sessionsOf(pageId, today);
   const kept = rows.filter((r) => !isCovered(r.date, covered));
@@ -431,13 +461,21 @@ export async function saveCalendarPost({ store, body, now = () => new Date() }) 
       const covered = coveredDays(cal, today);
       const { rows, counts } = checkCalendarRows(cal.rows, src, cal.name, { today });
       if (rows.some((r) => !isCovered(r.date, covered))) throw new Error("The rows fall outside the weeks the calendar showed.");
-      await store.replaceSessions(id, today, rows);
-      await store.recordCheck(id, { lastTried: at, lastOk: at, ok: true, found: rows.length, message: "", coveredFrom: covered.from, coveredTo: covered.to });
-      await trimPageSource(store, id, covered, today);
+      const { kept, weeks } = await emptiedWeeks(store, id, cal, covered, today);
+      await store.replaceSessions(id, today, finishRows([...rows, ...kept]));
+      await store.recordCheck(id, { lastTried: at, lastOk: at, ok: true, found: rows.length, message: emptyNote(weeks), coveredFrom: covered.from, coveredTo: covered.to });
+      const old = new Set(kept.map((r) => sundayOf(r.date)));
+      await trimPageSource(store, id, { ...covered, except: new Set(weeks.filter((w) => !old.has(w))) }, today);
       results.push({ source: id, ok: true, ...counts });
     } catch (err) {
       const message = String(err && err.message ? err.message : err).slice(0, 300);
-      if (src) await store.recordCheck(id, { lastTried: at, ok: false, message });
+      /* The weeks still to look at again stay named. The database may be what failed: then nothing more can be saved. */
+      if (src) {
+        await (async () => {
+          const note = emptyNote(emptyWeeks(store.checkOf ? await store.checkOf(id) : null));
+          await store.recordCheck(id, { lastTried: at, ok: false, message: note ? `${message.slice(0, 150)} ${note}` : message });
+        })().catch(() => {});
+      }
       results.push({ source: id, ok: false, message });
     }
   }

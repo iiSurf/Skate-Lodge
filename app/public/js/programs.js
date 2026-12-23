@@ -14,6 +14,7 @@ import { cleanLog, totalTries } from "./practice/log.js";
 import { autoSync, syncSoon, forgetProgram } from "./account/auto.js";
 import { getMusic, putMusic, dropMusic } from "./music/store.js";
 import { fileProblem } from "./music/model.js";
+import { readMusic } from "./music/read.js";
 import { fileName } from "./music/clean.js";
 import * as J from "./journal/model.js";
 import { journalStore } from "./journal/store.js";
@@ -115,9 +116,13 @@ function readHash() {
   const v = q.get("v");
   state.view = ["rink", "timeline", "watch", "journal"].includes(v) ? v : "rink";
 }
-function go(id, view = "rink") {
+/* What belongs to the view being left. Undo's steps are one program's, so they never follow to another. */
+function leave() {
   stop();
   state.placing = null, state.sel = null, state.undo = [], state.full = false, state.sec = 0, state.note = "";
+}
+function go(id, view = "rink") {
+  leave();
   const h = id ? `#p=${encodeURIComponent(id)}${view !== "rink" ? `&v=${view}` : ""}` : "";
   if (location.hash !== h) history.pushState(null, "", h || location.pathname);
   readHash();
@@ -607,17 +612,15 @@ async function drawMusic(file) {
   if (problem) return (out.textContent = problem);
   out.textContent = "Reading your music…";
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Ctx();
-    const buf = await ctx.decodeAudioData(await file.arrayBuffer());
-    const peaks = P.peaksOf(buf.getChannelData(0));
-    const len = Math.round(buf.duration);
-    ctx.close?.();
+    const { problem: unread, sec, peaks } = await readMusic(file);
+    if (unread) return (out.textContent = unread);
+    if (!peaks) throw new Error("not read");
+    const len = Math.round(sec);
     try {
-      await putMusic(p.id, file, buf.duration);
+      await putMusic(p.id, file, sec);
       if (song.id === p.id) dropSong();
     } catch {
-      return (out.textContent = "This phone is out of room for that file. Free some space and try again.");
+      return (out.textContent = "This device is out of room for that file. Free some space and try again.");
     }
     /* The program the music was chosen for, as it is now: the skater may have opened another one while the music was
        read, and that one was replaced by this one (sweep, 2026-12-13). */
@@ -925,7 +928,7 @@ function onClick(ev) {
     case "undo": {
       const prev = state.undo.pop();
       /* Undoing is a change too: it gets this moment's time, or the account's newer copy would win it back. */
-      if (prev && p) (state.list = state.list.map((x) => (x.id === p.id ? { ...prev, updated: new Date().toISOString() } : x)), save());
+      if (prev && prev.id === p?.id) (state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: new Date().toISOString() } : x)), save());
       state.placing = null, (state.note = "");
       return render();
     }
@@ -1025,7 +1028,9 @@ main.addEventListener("input", (ev) => {
   }
 });
 document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => go(state.cur, b.dataset.view)));
-addEventListener("popstate", () => (stop(), readHash(), render()));
+/* The browser's Back and Forward leave a view as go() does: Undo after Back put the last program over the one now open
+   (sweep 3, 2026-12-23). */
+addEventListener("popstate", () => (leave(), readHash(), render()));
 addEventListener("keydown", (ev) => {
   /* Escape on a sheet closes the sheet only. */
   if (ev.key === "Escape" && state.full && !document.querySelector("dialog[open]")) (state.full = false, render());
@@ -1045,8 +1050,14 @@ readHash();
 render();
 /* The journal's pages are in the browser's own database, read a moment later. */
 loadPages().then(() => !document.querySelector(".pg-stroke") && render());
-/* Back from writing in the journal (Safari keeps the page as it was): read the pages again. */
-addEventListener("pageshow", (ev) => ev.persisted && loadPages().then(() => !document.querySelector(".pg-stroke") && render()));
+/* Back to a page the browser kept as it was, from the journal or the music room: read the pages and programs again. */
+addEventListener("pageshow", async (ev) => {
+  if (!ev.persisted) return;
+  state.list = load();
+  readHash();
+  await loadPages();
+  if (!document.querySelector(".pg-stroke")) render();
+});
 /* Anything changed on another phone comes down; the page is drawn again only if something did, and not mid-stroke. */
 autoSync({
   onChanged: async () => {

@@ -46,6 +46,12 @@ export function keepSide(user, facts, { storage = globalThis.sessionStorage, now
   }
 }
 
+/* Whether Home has friends to show, so the next Home in this tab holds room for them or doesn't (home/room.js). */
+export function keepFriends(any) {
+  const user = readyAs(), kept = keptSide(user);
+  if (kept && kept.friends !== any) keepSide(user, { ...kept, fresh: undefined, friends: any }, { now: kept.at });
+}
+
 /* How many messages are new, from my_chats' answer: channels and friends. */
 export function newMessages(chats) {
   if (!chats || chats.on === false) return 0;
@@ -55,6 +61,19 @@ export function newMessages(chats) {
   return n;
 }
 
+/* One answer shared by everything on the page that asks the account the same thing (this menu, Home's cards), for up to a
+   minute and for that account only. No answer is never kept. */
+const asked = new Map();
+export function askOnce(name, ask, { ms = 60000, now = Date.now() } = {}) {
+  const key = `${readyAs()}|${name}`, had = asked.get(key);
+  if (had && now - had.at < ms) return had.answer;
+  const answer = Promise.resolve().then(ask), one = { at: now, answer };
+  const drop = () => asked.get(key) === one && asked.delete(key);
+  asked.set(key, one);
+  answer.then((v) => (!v || v.error) && drop(), drop);
+  return answer;
+}
+
 const BESIDE_HOME = ["home", "messages"];
 /* The menu's groups: Home and Messages on their own at the top, then the All sheet's groups without "You", which is the
    card at the bottom. */
@@ -62,6 +81,15 @@ export function sideGroups() {
   const groups = grouped().filter((g) => g.id !== "you").map((g) => ({ ...g, pages: g.pages.filter((p) => !BESIDE_HOME.includes(p.id)) }));
   return [{ id: "top", name: "", pages: [page("home"), { id: "messages", name: "Messages", path: "/messages", icon: "bubble" }] }, ...groups];
 }
+
+/* What you wear, as this browser keeps it: the picture is drawn again once it changes (sweep 3, 2026-12-23). */
+const wornNow = () => {
+  try {
+    return `${localStorage.getItem("skatelodge.outfit.v1") || ""}|${localStorage.getItem("skatelodge.wearing.v1") || ""}`;
+  } catch {
+    return "";
+  }
+};
 
 let built = null, shownFor = null;
 /* Signed in or out while a page stays open: the menu follows at once, and what was kept goes with the account (review,
@@ -135,10 +163,11 @@ function build(nav, onId) {
   nav.append(box);
   addFind();
   const mine = { me, count };
-  const user = readyAs(), kept = keptSide(user);
+  const user = readyAs(), kept = keptSide(user), same = !kept?.picture || kept.worn === wornNow();
+  if (!same) kept.picture = null;
   shownFor = user;
   showMe(mine, user, kept);
-  if (user) whenLoaded(() => (kept?.fresh ? null : ask(mine, user, kept)));
+  if (user) whenLoaded(() => (kept?.fresh && same ? null : ask(mine, user, kept)));
   return mine;
 }
 
@@ -169,10 +198,10 @@ function showMe({ me, count }, user, facts) {
 async function ask(parts, user, kept) {
   try {
     const { gameCall, myName, myProgress } = await import("../account/auto.js");
-    const [name, chats, progress] = await Promise.all([myName(), gameCall("my_chats").catch(() => null), myProgress().catch(() => null)]);
+    const [name, chats, progress] = await Promise.all([askOnce("name", myName), askOnce("chats", () => gameCall("my_chats")).catch(() => null), askOnce("progress", myProgress).catch(() => null)]);
     if (!name?.username || readyAs() !== user) return;
     const { levelFrom } = await import("../game/xp.js"), level = Number.isFinite(progress?.total) ? levelFrom(progress.total).level : kept?.level ?? null;
-    const facts = { name: name.username, level, unread: chats && !chats.error ? newMessages(chats) : kept?.unread || 0, picture: kept?.picture || null };
+    const facts = { name: name.username, level, unread: chats && !chats.error ? newMessages(chats) : kept?.unread || 0, picture: kept?.picture || null, worn: kept?.worn, friends: keptSide(user)?.friends };
     keepSide(user, facts);
     showMe(parts, user, facts);
     if (facts.picture) return;
@@ -183,6 +212,8 @@ async function ask(parts, user, kept) {
     await portraits([{ canvas, outfit: mine.worn }]);
     if (readyAs() !== user || !canvas.width) return;
     facts.picture = canvas.toDataURL("image/png");
+    facts.worn = wornNow();
+    facts.friends = keptSide(user)?.friends;
     keepSide(user, facts);
     showMe(parts, user, facts);
   } catch {
@@ -194,7 +225,7 @@ async function ask(parts, user, kept) {
 export function sayUnread(chats) {
   const user = readyAs(), kept = keptSide(user);
   if (!built || !kept) return;
-  const facts = { name: kept.name, level: kept.level, picture: kept.picture, unread: newMessages(chats) };
+  const facts = { name: kept.name, level: kept.level, picture: kept.picture, worn: kept.worn, friends: kept.friends, unread: newMessages(chats) };
   keepSide(user, facts);
   showMe(built, user, facts);
 }

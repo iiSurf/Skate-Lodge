@@ -87,6 +87,7 @@ function openPage() {
   if (state.page?.id === id) return;
   const have = state.pages.find((x) => x.id === id);
   state.page = have ? { ...have } : J.cleanPage({ program: state.cur, day: state.day, updated: new Date().toISOString() });
+  bases.set(id, state.page);
   state.more = false;
   state.msg = "";
 }
@@ -117,6 +118,9 @@ const journalOf = (p) => `/programs#p=${enc(p.id)}&v=journal`;
 
 /* ---------- saving, as the skater taps and types ---------- */
 
+/* Each page as it was last read or saved here (by its id). When this device's copy is a newer one, from another tab or
+   from before Back, what was changed here is added to it, never written over it (sweep 3, 2026-12-23). */
+const bases = new Map();
 let timer = 0;
 let saving = Promise.resolve(true);
 function edit(patch, { soon = false } = {}) {
@@ -127,17 +131,30 @@ function edit(patch, { soon = false } = {}) {
   else save().then((ok) => ok || showMsg());
 }
 /* Writes the page to this phone, or removes it when nothing is left on it. The account the page was saved to is read
-   from this phone's copy as it is now (a sync may have just sent it), so a deletion always reaches the account. */
-function save() {
+   from this phone's copy as it is now (a sync may have just sent it), so a deletion always reaches the account.
+   gone: the skater deleted the whole page, so nothing is kept of a newer copy either. */
+function save({ gone = false } = {}) {
   clearTimeout(timer);
   timer = 0;
-  const page = state.page;
+  const asked = state.page;
   saving = saving.then(async () => {
+    /* As it is now, unless another page was opened meanwhile: the save before this one may have added to it. */
+    const page = asked && state.page?.id === asked.id ? state.page : asked;
     if (!page) return true;
+    const base = bases.get(page.id) || page;
+    let both = false, tooLong = false;
+    const withNewer = (c) => {
+      both = Boolean(c) && !gone && c.updated !== base.updated;
+      const p = both ? J.mergePage(base, page, c) : page;
+      tooLong = !p;
+      return p;
+    };
     try {
+      let was = null, emptied = false;
       if (J.isEmpty(page)) {
-        let was = null;
-        await store.update(page.id, (c) => ((was = c), c ? null : undefined));
+        await store.update(page.id, (c) => ((was = c), (emptied = J.isEmpty(withNewer(c)) && !tooLong), c && emptied ? null : undefined));
+      }
+      if (emptied) {
         state.pages = state.pages.filter((x) => x.id !== page.id);
         /* Noted even when this phone doesn't know it reached the account yet (a sync may be sending it right now):
            deleting a page the account hasn't got changes nothing there. */
@@ -151,8 +168,22 @@ function save() {
       /* The session it belongs to, once one is clearly the one (the only one that day, or the one just saved). */
       const session = page.session || J.sessionFor(practiceSessions(), page.day);
       let kept = null;
-      await store.update(page.id, (c) => (kept = { ...page, acct: c?.acct ?? null, ...(session ? { session } : {}) }));
+      await store.update(page.id, (c) => {
+        const p = withNewer(c);
+        return p ? (kept = { ...p, acct: c?.acct ?? null, ...(session ? { session } : {}) }) : undefined;
+      });
+      if (tooLong) {
+        state.msg = "This page was changed in another place too, and the two together are too long to keep. Copy your words, then open the page again.";
+        return false;
+      }
       kept = J.cleanPage(kept);
+      bases.set(kept.id, kept);
+      if (both && state.page?.id === kept.id) {
+        /* Typed while this was being saved: that goes onto the newer copy too. */
+        const now = state.page === page ? kept : J.mergePage(page, state.page, kept);
+        if (now) (state.page = now), showNewer();
+        else bases.set(kept.id, page); // too long: the next save says so
+      }
       state.pages = [...state.pages.filter((x) => x.id !== page.id), kept];
       if (kept.session && state.page?.id === kept.id && !state.page.session) state.page = { ...state.page, session: kept.session };
       if (state.msg.startsWith("This device couldn't")) state.msg = "";
@@ -166,6 +197,18 @@ function save() {
   return saving;
 }
 const flush = () => (timer ? save() : saving);
+/* The page on screen, once a newer copy was added to it. The boxes are filled in place, so typing can go on. */
+function showNewer() {
+  const w = $("jn-words"), n = $("jn-next");
+  if (!w || !n) return document.querySelector("dialog[open]") ? undefined : render();
+  for (const [box, v] of [[w, state.page.words], [n, state.page.next]]) {
+    if (box.value === v) continue;
+    const fromEnd = box.value.length - (box.selectionEnd ?? box.value.length);
+    box.value = v;
+    if (document.activeElement === box) box.setSelectionRange?.(v.length - fromEnd, v.length - fromEnd);
+  }
+  $("jn-count").textContent = countWords(w.value);
+}
 
 /* ---------- drawing ---------- */
 
@@ -372,7 +415,7 @@ async function onClick(ev) {
     case "delete": {
       if (!confirm(`Delete your page for ${J.longDay(state.day)}? This can't be undone.`)) return;
       state.page = J.cleanPage({ program: p.id, day: state.day, updated: new Date().toISOString() });
-      await save();
+      await save({ gone: true });
       return (location.href = journalOf(p));
     }
   }
@@ -425,20 +468,22 @@ async function start() {
   render();
 }
 start();
-/* A page changed on another phone comes down. The page being written here stays as it is; one only being looked at is
-   read again. */
-autoSync({
-  onChanged: async () => {
-    await flush();
-    const before = stored();
-    state.list = load();
-    await loadPages();
-    /* Read again only when nothing was changed on it here, even while the pages were being read: it is just as this
-       phone saved it, or it was never saved and is still empty (a page that couldn't be saved keeps its taps). */
-    const p = state.page;
-    if (p && !writing() && (before ? p.updated === before.updated : J.isEmpty(p))) state.page = null;
-    if (writing()) return;
-    readHash();
-    render();
-  },
-});
+/* The page being written here stays as it is; one only being looked at is read again. back: the skater just came back to
+   a page the browser had kept, so nobody is typing yet, even with the cursor left in a box. */
+async function reread({ back = false } = {}) {
+  await flush();
+  const before = stored();
+  state.list = load();
+  await loadPages();
+  /* Read again only when nothing was changed on it here, even while the pages were being read: it is just as this
+     phone saved it, or it was never saved and is still empty (a page that couldn't be saved keeps its taps). */
+  const p = state.page, busy = writing() && !back;
+  if (p && !busy && (before ? p.updated === before.updated : J.isEmpty(p))) state.page = null;
+  if (busy) return;
+  readHash();
+  render();
+}
+/* A page changed on another phone comes down. */
+autoSync({ onChanged: () => reread() });
+/* Back to a page the browser kept as it was: a newer page may have been written since. */
+addEventListener("pageshow", (ev) => ev.persisted && reread({ back: true }));

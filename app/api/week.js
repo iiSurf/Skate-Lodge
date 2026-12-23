@@ -25,14 +25,15 @@ export default async function handler(req, res) {
   }
   try {
     const store = createStore();
-    const rinks = await store.rinks();
-    const { sessions, checks, sources, demo } = await store.week(asked, addDays(asked, 6));
     /* The reports and the counts are a bonus: if one can't be read (say, before its SQL is run), the week still loads. */
     const bonus = (name, none) => store[name]().catch((err) => {
       console.error(`${name} failed:`, err && err.message);
       return none;
     });
-    const [reports, crowd] = await Promise.all([bonus("reports", []), bonus("crowd", { now: [], past: [] })]);
+    /* All asked at once: one after another, a visitor waited for each. */
+    const [rinks, { sessions, checks, sources, demo }, reports, crowd] = await Promise.all([
+      store.rinks(), store.week(asked, addDays(asked, 6)), bonus("reports", []), bonus("crowd", { now: [], past: [] }),
+    ]);
     return send(res, 200, { start: asked, today, rinks, sources, sessions, checks, reports, crowd, demo: demo === true }, { "cache-control": "public, max-age=60, s-maxage=300" });
   } catch (err) {
     console.error("week failed:", err && err.message);

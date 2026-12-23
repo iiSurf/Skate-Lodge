@@ -136,17 +136,23 @@ export async function drainTrash(clips) {
   return paths.length;
 }
 
-/* Reads a stored clip and judges it (strip.js). */
+/* Reads a stored clip and judges it (strip.js). Throws when Storage couldn't be read, which says nothing about the clip. */
 export async function checkStored(clips, path) {
-  const first = await clips.read(path, 0, 16);
+  let down = null;
+  const read = (a, b) => clips.read(path, a, b).catch((err) => {
+    down = err;
+    throw err;
+  });
+  const first = await read(0, 16);
   if (!first) return { ok: false, why: "missing" };
   const total = first.total;
   if (!(total > 16) || total > MAX_BYTES) return { ok: false, why: "size" };
   const found = await readTop(async (a, b) => {
-    const got = await clips.read(path, a, b);
+    const got = await read(a, b);
     if (!got || got.bytes.length !== b - a) throw new Error("short read");
     return got.bytes;
   }, total).catch(() => null);
+  if (down) throw down;
   if (!found) return { ok: false, why: "type" };
   const verdict = judge(found);
   return verdict.ok ? { ...verdict, bytes: total } : verdict;
@@ -185,12 +191,10 @@ export async function act(clips, token, body) {
       const id = uuid(body.id);
       const p = await me.rpc("clip_pending", { p_id: id });
       if (!p?.ok) return { ok: false, why: "gone" };
-      let verdict;
-      try {
-        verdict = await checkStored(clips, p.path);
-      } catch {
-        verdict = { ok: false, why: "type" };
-      }
+      /* A Storage that doesn't answer is asked once more. Then the clip is left as it is, still waiting to be checked, never
+         deleted as a bad file (sweep 3, 2026-12-23); one never checked goes with the unfinished sends after 3 hours. */
+      const verdict = await checkStored(clips, p.path).catch(() => checkStored(clips, p.path)).catch(() => null);
+      if (!verdict) return { ok: false, why: "server" };
       if (!verdict.ok) {
         await clips.admin.rpc("clip_refuse", { p_id: id });
         await drainTrash(clips).catch(() => {});
@@ -308,6 +312,9 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
   };
   const pathOf = (c) => `${c.student}/${c.id}.mp4`;
   const gone = (d, c) => {
+    /* As 0059's on_clip_gone: a send that never arrived gives its try back, on the day it was sent. */
+    const k = `${c.student}|${c.sentAt.slice(0, 10)}|clip`;
+    if (c.status === "uploading" && d.tries[k] > 0) d.tries[k]--;
     d.clips = d.clips.filter((x) => x.id !== c.id);
     d.replies = d.replies.filter((r) => r.clip !== c.id);
     for (const n of d.notes) if (n.clip === c.id) n.clip = null;
@@ -365,7 +372,12 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
         if (a.p_kind === "skeleton" && !(points && points.frames.filter((x) => x && x.length).length >= 10)) return { ok: false, why: "points" };
         if (!JUMPS.includes(f.jump) || !/^[1-4]$/.test(f.level || "") || (f.outcome != null && !OUTCOMES.includes(f.outcome))) return { ok: false, why: "facts" };
         if (d.clips.filter((c) => c.student === me).length >= 20) return { ok: false, why: "kept" };
-        if (!tryOnce(d, me, "clip", 5)) return out({ ok: false, why: "today" });
+        /* As 0059's clip_start: five a day that arrive, a refusal uses nothing up, and 8 starts at most. */
+        if (!tryOnce(d, me, "clip", 5)) {
+          d.tries[`${me}|${today()}|clip`] = 5;
+          return out({ ok: false, why: "today" });
+        }
+        if (!tryOnce(d, me, "clipstart", 8)) return out({ ok: false, why: "today" });
         const sentAt = new Date(now()).toISOString();
         const c = {
           id: randomUUID(), student: me, coach, kind: a.p_kind, status: a.p_kind === "skeleton" ? "ready" : "uploading", bytes: a.p_bytes, seconds: a.p_seconds, fps: a.p_fps,

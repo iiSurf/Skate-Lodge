@@ -41,6 +41,8 @@ async function start() {
   if (!s.session) return need("Sign in to keep a passport: every rink you check in at gives you a stamp.");
   const { data: level } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (level?.currentLevel !== "aal2") return need("Finish signing in with your 6-digit code first.");
+  /* The rinks and the stamps are asked for beside the profile, not after it. */
+  const places = rinkPlaces(), kept = askStamps();
   const { data: profile, error: profileError } = await sb.from("profiles").select("username, avatar_colour, title").eq("id", s.session.user.id).maybeSingle();
   /* Not reached is not "no username" (bug hunt, 2026-12-03). */
   if (profileError) return showNeed("away");
@@ -59,8 +61,8 @@ async function start() {
     foil = !!p && !p.error && p.level >= 8;
     xpBefore = p && !p.error && Number.isFinite(p.total) ? p.total : null;
   });
-  rinks = await rinkPlaces();
-  await loadStamps();
+  rinks = await places;
+  await loadStamps(kept);
   $("checkin").hidden = false;
   showHere($("here"), rinkName).catch(() => {});
   let open = false;
@@ -76,8 +78,11 @@ function need(why) {
   $("need").hidden = false;
 }
 
-async function loadStamps() {
-  const { data, error } = await sb.from("rink_stamps").select("rink_id, first_visit, visits");
+async function askStamps() {
+  return sb.from("rink_stamps").select("rink_id, first_visit, visits");
+}
+async function loadStamps(asked = askStamps()) {
+  const { data, error } = await asked;
   stamps = error || !Array.isArray(data) ? [] : data.slice().sort((a, b) => (a.first_visit < b.first_visit ? -1 : a.first_visit > b.first_visit ? 1 : 0));
   render();
 }

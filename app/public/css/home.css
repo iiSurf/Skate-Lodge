@@ -257,3 +257,22 @@ main.home { max-width: 560px; gap: 14px; }
 /* Signed out: a club, or on your own (design/start-a-club.jpg). */
 .hm-join { display: grid; gap: 12px; }
 .hm-join[hidden] { display: none; }
+
+/* Room held for each part from the first drawing, so nothing jumps as it's filled in. js/home/room.js says which parts are
+   coming (data-room), and home.js takes each name off once its part is drawn or turns out not to be shown. */
+:root[data-room~="join"] .hm-join[hidden] { display: grid !important; }
+:root[data-room~="phone"] .hm-phone[hidden] { display: flex !important; }
+:root[data-room~="left"] .hm-left[hidden] { display: flex !important; min-height: 80px; }
+:root[data-room~="plan"] .hm-plan[hidden] { --row: 32px; --top: 53px; display: block !important; min-height: calc(var(--top) + var(--row)); }
+:root[data-room~="plan2"] .hm-plan[hidden] { min-height: calc(var(--top) + 2 * var(--row)); }
+:root[data-room~="plan3"] .hm-plan[hidden] { min-height: calc(var(--top) + 3 * var(--row)); }
+:root[data-room~="plan4"] .hm-plan[hidden] { min-height: calc(var(--top) + 3 * var(--row) + 22px); }
+:root[data-room~="friends"] .hm-on[hidden] { display: block !important; min-height: 142px; }
+/* The blade card: its picture's shape, and the height of its words. */
+#hm-blade:empty::before { content: ""; aspect-ratio: 1080 / 336; margin: 0 -8px; }
+#hm-blade:empty::after { content: ""; height: 137px; }
+:root[data-room~="pair"] #hm-blade:empty::after { height: 67px; }
+:root[data-room~="due"] #hm-blade:empty::after { height: 143px; }
+#hm-ice:empty { min-height: 121px; }
+:root[data-room~="clock"] #hm-ice:empty { min-height: 135px; }
+.hm-counts:empty { min-height: 92px; }

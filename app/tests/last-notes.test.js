@@ -18,7 +18,7 @@ test("Vercel reads the week once a day, so the database is asked even if GitHub'
   assert.deepEqual(crons.map((c) => c.path), ["/api/week"], "a public page that reads the database: no secret, nothing new to reach");
   const [min, hour, ...rest] = crons[0].schedule.split(" ");
   assert.ok(/^\d+$/.test(min) && /^\d+$/.test(hour) && rest.join(" ") === "* * *", "once a day: Vercel's free plan refuses a deploy that asks for more");
-  assert.match(read("api/week.js"), /await store\.rinks\(\)/);
+  assert.match(read("api/week.js"), /store\.rinks\(\)/);
 });
 
 /* ---------- the weekly report card ---------- */

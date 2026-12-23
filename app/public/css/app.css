@@ -99,7 +99,9 @@ main > #loading { min-height: 9rem; margin: 0; }
 .weeknav .range { color: var(--mute); font-weight: 600; }
 /* My ice (design/my-ice.html) */
 .ice-view { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
-body[data-ice-view="mine"] .weeknav { display: none; }
+body[data-ice-view="mine"] .weeknav, :root:not([data-room~="all"]) body:not([data-ice-view]) .weeknav { display: none; }
+/* Until the week is here, the page is as tall as the window, so the words at its foot aren't pushed down as it arrives. */
+#main.is-waiting { min-height: 100vh; align-content: start; }
 /* Compact cards in My ice, as drawn: time, kind, rink, where it came from, and the star. The buttons stay in All ice. */
 body[data-ice-view="mine"] .sess .acts { display: none; }
 body[data-ice-view="mine"] .sess { padding-top: 10px; padding-bottom: 10px; }
@@ -272,6 +274,11 @@ code { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 .target select, .lognote, .field input[type="date"], .field input[type="datetime-local"], .field input[type="number"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
 .num { width: 4.2em; font: inherit; min-height: 44px; padding: 8px; border: 1.5px solid var(--line); border-radius: 12px; text-align: center; }
 .lognote { width: 100%; }
+/* Practice's room, held until each part is drawn (js/practice/room.js). */
+.pr-room { visibility: hidden; }
+:root[data-room~="bell"] body:has(#plan-list) .top-acts { padding-left: calc(var(--bell, 52px) + var(--go, 0px)); }
+.top-acts:has(.bell-btn) { --bell: 0px; }
+:root[data-room~="in"] :is(#progress, #office)[hidden] { display: grid !important; visibility: hidden; }
 .adder > summary { list-style: none; cursor: pointer; justify-self: start; display: inline-flex; }
 .adder > summary::-webkit-details-marker { display: none; }
 .adder[open] > summary { margin-bottom: 10px; }

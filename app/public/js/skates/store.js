@@ -75,10 +75,11 @@ export function saveTimed({ day, minutes, pairId = "", rink = null, times = null
   return { session };
 }
 
-/* Tonight's half-written log, when it's for that day and not saved yet: what End session turns into the timed session. */
+/* Tonight's half-written log, when it's for that day and not saved yet: what End session turns into the timed session. A
+   timed one that isn't in the log was deleted, so it is never used again (sweep 3, 2026-12-23). */
 export function tonightsDraft(day, log = readLog()) {
   const draft = cleanLog({ schema: 1, sessions: [read(DRAFT_KEY)] }).sessions[0];
-  return draft && draft.date === day && !log.sessions.some((s) => s.id === draft.id) ? draft : null;
+  return draft && !draft.timed && draft.date === day && !log.sessions.some((s) => s.id === draft.id) ? draft : null;
 }
 
 /* The session Home's After skating sheet asked about (sore spot, punch card), so Practice doesn't ask again when the

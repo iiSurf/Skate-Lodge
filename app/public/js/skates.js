@@ -41,6 +41,13 @@ const monthWords = (ym) => new Date(`${ym}-15T12:00:00`).toLocaleDateString("en-
 
 let skates = readSkates();
 let sessions = readLog().sessions;
+/* Your skates as kept now. Every change is made to these, not to the copy drawn: another tab, or Home, may have changed
+   them since (sweep 3, 2026-12-23). */
+function latest() {
+  skates = readSkates();
+  sessions = readLog().sessions;
+  return skates;
+}
 function save(next) {
   if (!writeSkates(next)) {
     alertBox("This browser isn't letting anything be kept (a private window does this).");
@@ -111,6 +118,7 @@ function limitChips(box, value, onPick, labelledBy) {
 clearOnChange($("setup"), $("su-msg"));
 $("setup").addEventListener("submit", (e) => {
   e.preventDefault();
+  latest();
   if (skates.pairs.length >= S.MAX.pairs) return ($("su-msg").textContent = `There's room for ${S.MAX.pairs} pairs.`);
   const id = uid();
   const next = S.addPair(skates, {
@@ -161,7 +169,7 @@ function pairCard(p) {
   card.append(row);
   const acts = el("div", skates.pairs.length > 1 && p.id !== skates.current ? "sk-row2" : "sk-stack");
   acts.append(btn("I got them sharpened", "btn sk-line", () => openSharpen(p.id)));
-  if (p.id !== skates.current) acts.append(btn("I skate in these", "btn btn--plain", () => save(S.setCurrent(skates, p.id))));
+  if (p.id !== skates.current) acts.append(btn("I skate in these", "btn btn--plain", () => save(S.setCurrent(latest(), p.id))));
   card.append(acts);
   if (due) card.append(link("Find a skate shop", "btn btn--warn sk-wide", "/shops"));
   return card;
@@ -208,7 +216,7 @@ function openSharpen(pairId) {
   hl.append(el("span", null, "Hollow (optional)"), hollow);
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    save(S.sharpen(skates, id, { id: uid(), min: minNow(id), shop: where.value.trim().slice(0, S.MAX.shop), hollow: hollow.value }));
+    save(S.sharpen(latest(), id, { id: uid(), min: minNow(id), shop: where.value.trim().slice(0, S.MAX.shop), hollow: hollow.value }));
     d.close();
   }));
   in_.append(wl, hl, el("p", "note", "The hollow is the curve ground into the blade. The shop's ticket or your sharpener can tell you."), acts);
@@ -244,7 +252,7 @@ function openChange(p) {
   limitChips(holder, lim, (h) => (lim = h), "ch-limit-l");
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    save(S.editPair(skates, p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), limitMin: Math.max(10, Math.min(60, lim)) * 60 }));
+    save(S.editPair(latest(), p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), limitMin: Math.max(10, Math.min(60, lim)) * 60 }));
     d.close();
   }));
   const more = el("div", "sk-stack sk-more");
@@ -255,7 +263,7 @@ function openChange(p) {
     }),
     btn("Remove this pair", "btn btn--plain sk-danger", () => {
       d.close();
-      confirmSheet("Remove this pair?", "Its boots stay on your shelf and its sharpenings stay in the list. Sessions you skated in them keep their minutes.", "Remove it", () => save(S.removePair(skates, p.id)));
+      confirmSheet("Remove this pair?", "Its boots stay on your shelf and its sharpenings stay in the list. Sessions you skated in them keep their minutes.", "Remove it", () => save(S.removePair(latest(), p.id)));
     }),
   );
   in_.append(acts, more);
@@ -283,7 +291,7 @@ function openNewBlades(p) {
   in_.append(kinds, nl, time);
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    save(S.newBlades(skates, p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), bladeMin: Math.min(S.MAX.bladeMin, num(h, 100) * 60 + num(m, 59)) }));
+    save(S.newBlades(latest(), p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), bladeMin: Math.min(S.MAX.bladeMin, num(h, 100) * 60 + num(m, 59)) }));
     d.close();
   }));
   in_.append(acts);
@@ -365,7 +373,7 @@ function drawSharpenings() {
     const which = skates.pairs.length > 1 || !pair ? ` · ${pair ? pair.blades || S.KIND_NAMES[pair.kind] : "a pair you removed"}` : "";
     words.append(el("b", null, longDay(s.day)), el("span", null, [`at ${S.hm(s.min)}`, s.shop].filter(Boolean).join(" · ") + which));
     const right = el("span", "sk-li-r", s.hollow ? `${s.hollow}″` : "");
-    const x = btn("×", "sk-x", () => confirmSheet("Remove this sharpening?", `${longDay(s.day)}. The time since the one before it counts again.`, "Remove it", () => save(S.removeSharpening(skates, s.id))));
+    const x = btn("×", "sk-x", () => confirmSheet("Remove this sharpening?", `${longDay(s.day)}. The time since the one before it counts again.`, "Remove it", () => save(S.removeSharpening(latest(), s.id))));
     x.setAttribute("aria-label", `Remove the sharpening on ${longDay(s.day)}`);
     row.append(mark("✦"), words, right, x);
     list.append(row);
@@ -421,7 +429,7 @@ function openBoot(boot) {
   const colours = choices("Colour", S.COLORS.map((x) => [x, S.COLOR_NAMES[x]]), c, (x) => (c = x));
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    save(S.editBoot(skates, boot.id, { name: name.value.trim().slice(0, S.MAX.name), color: c }));
+    save(S.editBoot(latest(), boot.id, { name: name.value.trim().slice(0, S.MAX.name), color: c }));
     d.close();
   }));
   in_.append(nl, el("p", "sk-q", "Colour"), colours.g, acts);
@@ -453,7 +461,7 @@ $("new-boots").addEventListener("click", () => {
   const colours = choices("Colour", S.COLORS.map((x) => [x, S.COLOR_NAMES[x]]), c, (x) => (c = x));
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    save(S.newBoots(skates, pairId, { id: uid(), name: name.value.trim().slice(0, S.MAX.name), color: c }));
+    save(S.newBoots(latest(), pairId, { id: uid(), name: name.value.trim().slice(0, S.MAX.name), color: c }));
     d.close();
   }));
   in_.append(nl, el("p", "sk-q", "Colour"), colours.g, acts);
@@ -505,7 +513,7 @@ function drawWork() {
     const words = el("span");
     const what = [S.WORK_NAMES[w.kind], S.SIDE_NAMES[w.side].toLowerCase(), w.who, onWhich(w)].filter(Boolean).join(" · ");
     words.append(el("b", null, dayWords(w.day)), el("span", null, what));
-    const x = btn("×", "sk-x", () => confirmSheet("Remove this?", `${S.WORK_NAMES[w.kind]}, ${dayWords(w.day)}.`, "Remove it", () => save(S.removeWork(skates, w.id))));
+    const x = btn("×", "sk-x", () => confirmSheet("Remove this?", `${S.WORK_NAMES[w.kind]}, ${dayWords(w.day)}.`, "Remove it", () => save(S.removeWork(latest(), w.id))));
     x.setAttribute("aria-label", `Remove ${S.WORK_NAMES[w.kind].toLowerCase()} on ${dayWords(w.day)}`);
     row.append(mark(w.kind === "heat" ? "≋" : "◎"), words, el("span", "sk-li-r"), x);
     list.append(row);
@@ -550,7 +558,7 @@ function openWork() {
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > today || date.value < "2000-01-02") return (msg.textContent = "Pick a day up to today.");
-    if (!S.workRoom(skates, id)) return (msg.textContent = `There's room for ${S.MAX.workPerPair} on a pair. Remove an old one to add this.`);
+    if (!S.workRoom(latest(), id)) return (msg.textContent = `There's room for ${S.MAX.workPerPair} on a pair. Remove an old one to add this.`);
     const next = S.addWork(skates, id, { id: uid(), kind, side, day: date.value, who: who.value });
     if (next === skates) return (msg.textContent = "This couldn't be kept.");
     save(next);
@@ -574,7 +582,7 @@ function drawNotes() {
     open.append(el("b", null, dayWords(n.day)), el("span", "sk-note-words", n.text));
     if (which) open.append(el("span", null, which));
     open.setAttribute("aria-label", `Note from ${dayWords(n.day)}: ${n.text}. Change it.`);
-    const x = btn("×", "sk-x", () => confirmSheet("Delete this note?", `From ${dayWords(n.day)}. It can't be brought back.`, "Delete it", () => save(S.removeNote(skates, n.id))));
+    const x = btn("×", "sk-x", () => confirmSheet("Delete this note?", `From ${dayWords(n.day)}. It can't be brought back.`, "Delete it", () => save(S.removeNote(latest(), n.id))));
     x.setAttribute("aria-label", `Delete the note from ${dayWords(n.day)}`);
     row.append(mark("✎"), open, el("span", "sk-li-r"), x);
     list.append(row);
@@ -602,8 +610,8 @@ function openNote(note = null) {
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
     if (!S.shortText(box.value, S.MAX.note)) return (msg.textContent = "Write a few words first.");
-    if (!note && !S.noteRoom(skates, id)) return (msg.textContent = `There's room for ${S.MAX.notesPerPair} notes on a pair. Delete an old one to add this.`);
-    const next = note ? S.editNote(skates, note.id, box.value) : S.addNote(skates, id, { id: uid(), text: box.value });
+    if (!note && !S.noteRoom(latest(), id)) return (msg.textContent = `There's room for ${S.MAX.notesPerPair} notes on a pair. Delete an old one to add this.`);
+    const next = note ? S.editNote(latest(), note.id, box.value) : S.addNote(skates, id, { id: uid(), text: box.value });
     if (next === skates) return (msg.textContent = "This note couldn't be kept.");
     save(next);
     d.close();
@@ -618,8 +626,7 @@ $("add-note").addEventListener("click", () => openNote());
 /* ---------- the page ---------- */
 
 function draw() {
-  skates = readSkates();
-  sessions = readLog().sessions;
+  latest();
   const any = skates.pairs.length > 0;
   const setup = !any || location.hash === "#setup";
   $("setup").hidden = !setup;
@@ -646,4 +653,7 @@ addEventListener("hashchange", draw);
 addEventListener("storage", (e) => {
   if (e.key === null || /^skatelodge\.(skates|practice)\.v1$/.test(e.key)) draw();
 });
+/* Back can show the page as it was left, and not every browser says what changed in between (sweep 3, 2026-12-23). What
+   is typed in the form or an open sheet stays. */
+addEventListener("pageshow", (e) => e.persisted && draw());
 import("./account/auto.js").then((m) => m.autoSync({ onChanged: draw })).catch(() => {});

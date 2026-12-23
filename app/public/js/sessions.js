@@ -14,12 +14,13 @@
 
 import * as M from "./sessions/model.js";
 import * as S from "./skates/model.js";
-import { readSkates, readLog, PRACTICE_KEY } from "./skates/store.js";
+import { readSkates, readLog, PRACTICE_KEY, DRAFT_KEY } from "./skates/store.js";
+import { later } from "./account/stamps.js";
 import { el, btn, link, sheet } from "./skates/ui.js";
 import { cleanLog, OUTCOMES, STAR_NAMES, targetMet, targetText, totalTries, MAX_SESSIONS } from "./practice/log.js";
 import { ACHES_KEY, cleanAches, acheWords } from "./practice/aches.js";
 import { loadSkills } from "./practice/skills.js";
-import { readPrograms } from "./account/records.js";
+import { readPrograms, PROGRAMS_KEY } from "./account/records.js";
 import { journalStore } from "./journal/store.js";
 import { feelWord } from "./journal/model.js";
 import { fillPlacesFor, placeIn } from "./place.js";
@@ -61,7 +62,18 @@ const syncSoon = () => import("./account/auto.js").then((m) => m.syncSoon()).cat
 
 const state = { period: "month", shown: 20, skills: null, pages: [], more: false, month: null };
 let log, skates, aches, programs, colors, got;
+/* What the page draws from, as text: whether any of it changed since it was drawn. */
+const SHOWN = [PRACTICE_KEY, ACHES_KEY, WEEK_PICKS_KEY, S.SKATES_KEY, PROGRAMS_KEY];
+let drawn = [];
+const shownNow = () => SHOWN.map((k) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+});
 function load() {
+  drawn = shownNow();
   log = readLog();
   skates = readSkates();
   aches = cleanAches(readJSON(ACHES_KEY)).aches;
@@ -430,6 +442,11 @@ async function removeSession(s) {
   if (!confirm("Delete this session? Its skills, minutes and times go too. Journal pages and sore spots stay.")) return;
   const next = cleanLog({ ...readLog(), sessions: readLog().sessions.filter((x) => x.id !== s.id) });
   if (!writeLog(next)) return ($("ss-msg").textContent = "This browser isn't letting the log be changed (a private window does this).");
+  /* Log today carries on with a timed session, so its half-written copy goes too, or saving there brought the session
+     back (sweep 3, 2026-12-23). */
+  try {
+    if (readJSON(DRAFT_KEY)?.id === s.id) localStorage.removeItem(DRAFT_KEY);
+  } catch {}
   try {
     (await import("./account/auto.js")).forgetSession(s.id);
   } catch {}
@@ -473,12 +490,13 @@ function openEdit(s) {
   const acts = el("div", "ss-two");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
     const m = Math.round(Number(min.value));
-    if (!Number.isFinite(m) || m < 0 || m > 600) return (msg.textContent = "Minutes from 0 to 600.");
+    /* An empty box isn't 0 minutes (sweep 3, 2026-12-23). */
+    if (!String(min.value).trim() || !Number.isFinite(m) || m < 0 || m > 600) return (msg.textContent = "Minutes from 0 to 600.");
     if (!s.timed && (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > today() || date.value < "2000-01-02")) return (msg.textContent = "Pick a day up to today.");
     const now = readLog();
     const was = now.sessions.find((x) => x.id === s.id);
     if (!was) return (msg.textContent = "This session isn't in your log anymore.");
-    const changed = { ...was, minutes: m, date: s.timed ? was.date : date.value, skates: pair.value, rink: placeIn(rink, other), note: note.value.slice(0, 1000), savedAt: new Date().toISOString() };
+    const changed = { ...was, minutes: m, date: s.timed ? was.date : date.value, skates: pair.value, rink: placeIn(rink, other), note: note.value.slice(0, 1000), savedAt: later(was.savedAt) };
     const next = cleanLog({ ...now, sessions: [...now.sessions.filter((x) => x.id !== s.id), changed] });
     if (next.sessions.length > MAX_SESSIONS || !writeLog(next)) return (msg.textContent = "This browser isn't letting the log be changed (a private window does this).");
     syncSoon();
@@ -714,13 +732,22 @@ addEventListener("hashchange", () => {
 });
 /* Changed in another tab, or brought down from the account: the page follows. */
 addEventListener("storage", (e) => {
-  if (e.key === null || [PRACTICE_KEY, ACHES_KEY, WEEK_PICKS_KEY, "skatelodge.skates.v1", "skatelodge.programs.v1"].includes(e.key)) draw();
+  if (e.key === null || SHOWN.includes(e.key)) draw();
+});
+/* Back can show the page as it was left, and not every browser says what changed in between: anything that did is read
+   and drawn again (sweep 3, 2026-12-23). */
+const readPages = () => (globalThis.indexedDB ? journalStore.all().then((p) => (state.pages = p)) : Promise.resolve());
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  const now = shownNow(), pages = JSON.stringify(state.pages);
+  if (now.some((t, i) => t !== drawn[i])) draw();
+  readPages().then(() => JSON.stringify(state.pages) !== pages && draw()).catch(() => {});
 });
 
 draw();
 /* The skill names and the journal pages arrive a moment later. */
 Promise.allSettled([
   loadSkills().then((k) => (state.skills = k)),
-  globalThis.indexedDB ? journalStore.all().then((p) => (state.pages = p)) : Promise.resolve(),
+  readPages(),
 ]).then(draw);
 import("./account/auto.js").then((m) => m.autoSync({ onChanged: draw })).catch(() => {});

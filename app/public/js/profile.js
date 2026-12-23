@@ -208,12 +208,22 @@ function drawEdit() {
   }));
 }
 
-async function save(args) {
+/* One save at a time, in the order tapped: two quick taps could arrive the other way round and leave the older choice
+   saved (sweep 3, 2026-12-23). The page is drawn again after the last one. */
+let saves = Promise.resolve(), tapped = 0;
+function save(args) {
+  const turn = ++tapped;
   $("edit-msg").textContent = "Saving…";
-  const r = await gameCall("set_profile", args);
-  if (!r?.ok) return ($("edit-msg").textContent = r?.why || "That didn't save. Try again in a minute.");
-  $("edit-msg").textContent = "Saved.";
-  look = await gameCall("my_look");
+  return (saves = saves.then(() => saveOne(args, turn)).catch(() => {}));
+}
+async function saveOne(args, turn) {
+  const r = await gameCall("set_profile", args).catch(() => null);
+  if (!r?.ok) $("edit-msg").textContent = r?.why || "That didn't save. Try again in a minute.";
+  else if (turn === tapped) $("edit-msg").textContent = "Saved.";
+  if (turn !== tapped) return;
+  const now = await gameCall("my_look").catch(() => null);
+  if (!now || now.error || turn !== tapped) return;
+  look = now;
   if (look && !look.error) {
     drawCard({ ...look, outfit: mine?.serverOutfit, wearing: mine?.wearing, skater_name: mine?.name }, { mine: true });
     drawEdit();

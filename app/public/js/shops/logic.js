@@ -66,7 +66,8 @@ const whereIs = (shop, rinks) => (placed(shop) ? shop : rinks.get(shop.rink) || 
 /* The rinks you skate at: the ones you chose in Ice, and the ones in your recent sessions and the last one you picked. */
 export function myRinks({ myIce = null, sessions = [], last = null } = {}, rinks) {
   const ids = new Set();
-  for (const id of Array.isArray(myIce?.rinkIds) ? myIce.rinkIds : []) ids.add(id);
+  /* Kept as "<rink>|<kind>" (myice.js). */
+  for (const k of Array.isArray(myIce) ? myIce : []) if (typeof k === "string") ids.add(k.split("|")[0]);
   for (const s of [...sessions].slice(-60)) if (s?.rink?.id) ids.add(s.rink.id);
   if (last?.id) ids.add(last.id);
   return [...ids].filter((id) => rinks.has(id));

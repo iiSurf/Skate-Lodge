@@ -2,7 +2,7 @@
    switch for each kind of line they may see (all off at first), saved at once, and Unlink, which ends their access at
    once; the skater keeps the homework and cue cards. The database decides (0015_clubs.sql). */
 
-import { gameCall } from "./auto.js";
+import { gameCall, signedInAs } from "./auto.js";
 import { ringSweep } from "../coachclip/api.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,7 +15,9 @@ const el = (tag, cls, text) => {
 };
 
 export async function draw() {
-  const v = await gameCall("my_coaching");
+  const who = signedInAs(), v = await gameCall("my_coaching");
+  /* Signed out while the answer was on its way: never drawn for whoever has the device next (sweep 3, 2026-12-23). */
+  if (signedInAs() !== who) return;
   if (!v || v.error || !v.coaches?.length) return ($("my-coaches").hidden = true);
   $("my-coaches").hidden = false;
   $("my-coaches-list").replaceChildren(...v.coaches.map((c) => {

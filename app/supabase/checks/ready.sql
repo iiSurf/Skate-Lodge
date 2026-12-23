@@ -128,9 +128,9 @@ select what, coalesce(ok, false) as ok from (values
       where conname = 'sessions_kind_check' and pg_get_constraintdef(oid) like '%collegiate%'$q$) = 1),
   (27, 'The calendar job may read and write its own tables (0026)',
     pg_temp.n($q$select count(*) where has_table_privilege('service_role', 'public.kill_switches', 'select')
-      and has_table_privilege('service_role', 'public.job_runs', 'insert, update')
-      and has_table_privilege('service_role', 'public.source_checks', 'insert, update, delete')
-      and has_table_privilege('service_role', 'public.sessions', 'insert, delete')
+      and has_table_privilege('service_role', 'public.job_runs', 'insert') and has_table_privilege('service_role', 'public.job_runs', 'update')
+      and has_table_privilege('service_role', 'public.source_checks', 'insert') and has_table_privilege('service_role', 'public.source_checks', 'update') and has_table_privilege('service_role', 'public.source_checks', 'delete')
+      and has_table_privilege('service_role', 'public.sessions', 'insert') and has_table_privilege('service_role', 'public.sessions', 'delete')
       and has_column_privilege('service_role', 'public.schedule_sources', 'approved', 'update')
       and not has_table_privilege('anon', 'public.kill_switches', 'select')$q$) = 1),
   (28, 'Sprinker reads its Ice Lights calendar too (0027)',
@@ -139,7 +139,8 @@ select what, coalesce(ok, false) as ok from (values
     to_regclass('public.programs') is not null and to_regclass('public.ice_picks') is not null and to_regclass('public.my_ice_choices') is not null
     and to_regclass('public.skill_drills') is not null and to_regclass('public.phone_settings') is not null
     and pg_temp.n($q$select count(*) where not public.program_path_ok('[[1,2]]') and public.program_path_ok('[[1,2],[3,4]]')
-      and has_table_privilege('authenticated', 'public.programs', 'select, insert, update, delete')
+      and has_table_privilege('authenticated', 'public.programs', 'select') and has_table_privilege('authenticated', 'public.programs', 'insert')
+      and has_table_privilege('authenticated', 'public.programs', 'update') and has_table_privilege('authenticated', 'public.programs', 'delete')
       and not has_table_privilege('anon', 'public.programs', 'select')
       and not has_table_privilege('anon', 'public.ice_picks', 'select')$q$) = 1),
   (30, 'A skater''s skates (pairs, boots, sharpenings) are kept in the account, and sessions keep their pair (0029)',
@@ -147,7 +148,8 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from information_schema.columns
       where table_schema = 'public' and table_name = 'practice_sessions' and column_name in ('skates_id', 'timed')$q$) = 2
     and pg_temp.n($q$select count(*) where not public.skates_pairs_ok('[{}]') and public.skates_pairs_ok('[]')
-      and has_table_privilege('authenticated', 'public.skates', 'select, insert, update, delete')
+      and has_table_privilege('authenticated', 'public.skates', 'select') and has_table_privilege('authenticated', 'public.skates', 'insert')
+      and has_table_privilege('authenticated', 'public.skates', 'update') and has_table_privilege('authenticated', 'public.skates', 'delete')
       and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1),
   (31, 'Full blades ring the account''s own phones, worked out by the database, and nobody reads the alerts (0030)',
     to_regclass('public.sharpen_alerts') is not null
@@ -220,7 +222,8 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) where public.skates_work_ok('[]') and not public.skates_work_ok('[{}]')
       and public.skates_notes_ok('[]') and not public.skates_notes_ok('[{}]')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.skates'::regclass and conname = 'skates_bench_size')
-      and has_table_privilege('authenticated', 'public.skates', 'select, insert, update, delete')
+      and has_table_privilege('authenticated', 'public.skates', 'select') and has_table_privilege('authenticated', 'public.skates', 'insert')
+      and has_table_privilege('authenticated', 'public.skates', 'update') and has_table_privilege('authenticated', 'public.skates', 'delete')
       and not has_table_privilege('anon', 'public.skates', 'select')$q$) = 1),
   (40, 'Aches and rest: sore spots and planned rest days kept in the account, own rows only, checked by the database (0038)',
     to_regclass('public.aches') is not null
@@ -229,7 +232,8 @@ select what, coalesce(ok, false) as ok from (values
       and (select relrowsecurity from pg_catalog.pg_class where oid = 'public.aches'::regclass)
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and conname = 'aches_size')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.aches'::regclass and contype = 'f' and confdeltype = 'c')
-      and has_table_privilege('authenticated', 'public.aches', 'select, insert, update, delete')
+      and has_table_privilege('authenticated', 'public.aches', 'select') and has_table_privilege('authenticated', 'public.aches', 'insert')
+      and has_table_privilege('authenticated', 'public.aches', 'update') and has_table_privilege('authenticated', 'public.aches', 'delete')
       and not has_table_privilege('anon', 'public.aches', 'select')$q$) = 1),
   (41, 'Session history: start and end times on your own sessions, a sore spot''s and a journal page''s session (0039)',
     pg_temp.n($q$select count(*) from information_schema.columns
@@ -251,8 +255,10 @@ select what, coalesce(ok, false) as ok from (values
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.warmups'::regclass and conname = 'warmups_size')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.punch_cards'::regclass and contype = 'f' and confdeltype = 'c')
       and exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.warmups'::regclass and contype = 'f' and confdeltype = 'c')
-      and has_table_privilege('authenticated', 'public.punch_cards', 'select, insert, update, delete')
-      and has_table_privilege('authenticated', 'public.warmups', 'select, insert, update, delete')
+      and has_table_privilege('authenticated', 'public.punch_cards', 'select') and has_table_privilege('authenticated', 'public.punch_cards', 'insert')
+      and has_table_privilege('authenticated', 'public.punch_cards', 'update') and has_table_privilege('authenticated', 'public.punch_cards', 'delete')
+      and has_table_privilege('authenticated', 'public.warmups', 'select') and has_table_privilege('authenticated', 'public.warmups', 'insert')
+      and has_table_privilege('authenticated', 'public.warmups', 'update') and has_table_privilege('authenticated', 'public.warmups', 'delete')
       and not has_table_privilege('anon', 'public.punch_cards', 'select')
       and not has_table_privilege('anon', 'public.warmups', 'select')$q$) = 1),
   (43, 'The season sheet: the month your season starts, kept with your settings, and your own XP for a season (0041)',
@@ -447,6 +453,30 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', 'public.make_start_ticket()', 'execute')
       and has_function_privilege('service_role', 'public.make_start_ticket()', 'execute')
       and exists (select 1 from pg_trigger t where t.tgname = 'on_member_age' and t.tgenabled = 'O')
-      and exists (select 1 from public.kill_switches k where k.name = 'club_starts')$q$) = 1)
+      and exists (select 1 from public.kill_switches k where k.name = 'club_starts')$q$) = 1),
+  -- The third sweep (0059).
+  (67, 'The third sweep: a full code still opens for whoever holds a place, goals, clip tries and Pacific days (0059)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where
+      (p.oid = to_regprocedure('public.see_club_link(text)') and p.prosrc like '%club_code_accounts%')
+      or (p.oid = to_regprocedure('public.set_weekly_goal(integer)') and p.prosrc like '%g.from_week > starts%')
+      or (p.oid = to_regprocedure('public.push_due_sharpen()') and p.prosrc like '%order by f.user_id%')
+      or (p.oid = to_regprocedure('public.clip_start(text, text, integer, numeric, numeric, jsonb, jsonb)') and p.prosrc like '%''clipstart'', 8)%')
+      or (p.oid = to_regprocedure('public.on_clip_gone()') and p.prosrc like '%safety_tries%')
+      or (p.oid = to_regprocedure('public.my_skate_extras()') and p.prosrc not like '%_at::date%')$q$) = 6),
+  (68, 'The third sweep: changes to a rink''s schedule, and to a friendship, happen one at a time (0059)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace
+      and ((p.proname in ('suggest_change', 'confirm_change', 'report_change', 'undo_change', 'suggest_shop', 'report_shop') and p.prosrc like '%public.hold_rink(%' and p.prosrc like '%limits:%')
+        or (p.proname in ('pick_shared', 'give_homework') and p.prosrc like '%limits:%')
+        or (p.proname in ('make_friends', 'ask_friend', 'answer_request', 'use_friend_code', 'on_block_pair') and p.prosrc like '%public.hold_pair(%'))$q$) = 13
+    and pg_temp.n($q$select count(*) where exists (select 1 from pg_catalog.pg_trigger t where t.tgname = 'on_block_pair' and t.tgenabled = 'O')
+      and not has_function_privilege('authenticated', 'public.hold_pair(uuid, uuid)', 'execute')
+      and not has_function_privilege('authenticated', 'public.hold_rink(text)', 'execute')$q$) = 1),
+  (69, 'The third sweep: locked channels need the Checked mark, and channels open on the page by themselves (0059)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname in ('on_members_open_channels', 'on_club_opens_channels') and t.tgenabled = 'O'$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.channel_big_enough(bigint)') and p.prosrc like '%k.checked_at is not null%'$q$) = 1),
+  (70, 'The third sweep: the indexes for messages, and the tidying (0059)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_indexes i where i.schemaname = 'public' and (i.indexname in ('messages_replies', 'chats_club', 'message_alerts_chat')
+      or (i.indexname = 'messages_gone' and i.indexdef like '%photo%'))$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.tidy_logs()') and p.prosrc like '%crowd_limits%' and p.prosrc like '%job_run_details%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

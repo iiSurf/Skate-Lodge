@@ -5,7 +5,7 @@ import { isWide, WIDE } from "./frame/side.js";
 import { measureFrameRate, frameRateVerdict, trackWindow } from "./jump/clip.js";
 import { readTiming } from "./jump/container.js";
 import { countJump, skaterShare, turnsText } from "./jump/turns.js";
-import { saveJump, listJumps, deleteJump, deleteAll, keepStorage } from "./jump/history.js";
+import { saveJump, listJumpHeads, getJump, deleteJump, deleteAll, keepStorage } from "./jump/history.js";
 import { createStatus } from "./jump/status.js";
 import { drawSkeleton, bodyFrame, steadyTorso, placeGhost } from "./jump/draw.js";
 import { getClip } from "./jump/history.js";
@@ -14,7 +14,7 @@ import { buildUp, stampsFor, sinceLine, skillForJump, localDay } from "./celebra
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
-import { bestOfEach, levelOf, sameJump } from "./jump/best.js";
+import { bestOfEach, bodiesIn, levelOf, sameJump } from "./jump/best.js";
 import { loadSent, historyBits, keptNotes, whenChanged, openSendSheet, canSend, wasSent } from "./coachclip/send.js";
 
 const $ = (id) => document.getElementById(id);
@@ -184,12 +184,26 @@ function reset() {
      ends quietly, so it can't open step 3 for the new clip at the old clip's time (bug hunt, 2026-12-04). */
   state.openId++;
   state.stop?.abort();
-  pause();
+  dropResult();
+  hold(false);
   if (state.url) URL.revokeObjectURL(state.url);
-  Object.assign(state, { file: null, url: null, data: null, result: null, from: 0, to: 0, tracking: null, savedId: null });
+  Object.assign(state, { file: null, url: null, from: 0, to: 0, tracking: null });
   found = [];
-  for (const id of ["step-find", "step-who", "step-replay", "step-result", "step-save"]) show(id, false);
+  for (const id of ["step-find", "step-who"]) show(id, false);
+}
+
+/* The last tracking's jump, and the steps that show and save it. */
+function dropResult() {
+  pause();
+  Object.assign(state, { data: null, result: null, savedId: null });
+  for (const id of ["step-replay", "step-result", "step-save"]) show(id, false);
   $("save-msg").textContent = "";
+}
+
+/* While the tracker steps through the clip, step 2 can't move it: the wrong frames were measured, and "Start here" put the
+   skeleton on other frames (sweep 3, 2026-12-23). */
+function hold(on) {
+  for (const id of ["find-at", "find-go"]) $(id).disabled = on;
 }
 
 /* ---------- 2. find the jump ---------- */
@@ -203,11 +217,12 @@ async function startFind() {
   await showFind();
 }
 
-let finding = false, wanted = null;
-async function showFind() {
+let finding = null, wanted = null;
+function showFind() {
   wanted = +$("find-at").value;
-  if (finding) return;
-  finding = true;
+  return (finding ||= showWanted().finally(() => (finding = null)));
+}
+async function showWanted() {
   while (wanted != null) {
     const i = wanted;
     wanted = null;
@@ -216,11 +231,12 @@ async function showFind() {
     const w = trackWindow(i / state.fps, video.duration, state.fps);
     $("find-window").textContent = `Measures ${w.seconds.toFixed(1)} seconds, ${w.to - w.from} frames, from ${(w.from / state.fps).toFixed(2)} s.`;
   }
-  finding = false;
 }
 $("find-at").addEventListener("input", showFind);
 
 $("find-go").addEventListener("click", async () => {
+  if (state.tracking) return;
+  dropResult(); // measured from the old start: it can't be replayed or saved against the new one
   const w = trackWindow(+$("find-at").value / state.fps, video.duration, state.fps);
   state.from = w.from;
   state.to = w.to;
@@ -255,11 +271,15 @@ async function startWho() {
     });
     if (stale()) return;
     status.say("Looking for people in the picture…");
+    hold(true);
+    await finding;
     const people = await tracker.findPeople(video, (state.from + 0.5) / state.fps);
     if (stale()) return;
+    hold(false);
     found = people;
   } catch (err) {
     if (stale()) return;
+    hold(false);
     status.fail("Body tracking couldn't start: " + err.message);
     $("who-note").textContent = "Body tracking couldn't start.";
     return;
@@ -292,16 +312,15 @@ $("who-canvas").addEventListener("click", async (e) => {
 async function runTracking(target) {
   const id = state.openId, stale = () => id !== state.openId, stop = new AbortController();
   state.stop = state.tracking = stop;
-  pause(); // the tracker steps through the clip itself: a replay left playing would fight it (bug hunt, 2026-12-04)
-  show("step-replay", false);
-  show("step-result", false);
-  show("step-save", false);
+  dropResult(); // and pauses: the tracker steps through the clip itself, and a replay left playing would fight it (bug hunt, 2026-12-04)
+  hold(true);
   const total = state.to - state.from, t0 = performance.now();
   status.start("Tracking your body, frame by frame…", { slowAfterMs: Infinity, cancel: () => stop.abort(), cancelLabel: "Stop", actionsNow: true });
   status.progress(0, total, "frames");
   let data;
   try {
     const { track } = await import("./jump/tracker.js");
+    await finding;
     data = await track(video, {
       fps: state.fps, from: state.from, to: state.to, target, signal: stop.signal,
       onProgress: (done, all) => {
@@ -320,7 +339,10 @@ async function runTracking(target) {
     } else status.fail("Tracking stopped: " + err.message, { retry: startWho, cancel: chooseAnother }); // not a Stop: a way on (bug hunt, 2026-12-04)
     return;
   } finally {
-    if (state.tracking === stop) state.tracking = null;
+    if (state.tracking === stop) {
+      state.tracking = null;
+      hold(false);
+    }
   }
   if (stale()) return;
   state.data = data;
@@ -405,14 +427,21 @@ function pause() {
   $("replay-play").textContent = "Play";
 }
 
+let playRun = 0;
 $("replay-play").addEventListener("click", async () => {
   if (state.playing) return pause();
-  if (state.at >= state.to - 1) await showReplay(state.from);
+  const run = ++playRun, on = () => state.playing && run === playRun;
   state.playing = true;
   $("replay-play").textContent = "Pause";
+  /* From the start again after the end, and from the frame shown when step 2 has moved the clip since. */
+  if (state.at >= state.to - 1) await showReplay(state.from);
+  else if (Math.abs(video.currentTime - (state.at + 0.5) / state.fps) > 2 / state.fps) await showReplay(state.at);
+  if (!on()) return;
   video.playbackRate = state.speed;
+  /* A clip can run out before the last frame counted, which left the button on Pause (sweep 3, 2026-12-23). */
+  video.onended = () => on() && (pause(), showReplay(state.to - 1));
   const onFrame = (_now, meta) => {
-    if (!state.playing) return;
+    if (!on()) return;
     /* A frame's time can come a hair early (browsers keep it in whole microseconds), so it is rounded to the nearest
        frame, not floored to the one before (bug hunt, 2026-12-04). */
     const i = Math.round(meta.mediaTime * state.fps);
@@ -427,7 +456,7 @@ $("replay-play").addEventListener("click", async () => {
     video.requestVideoFrameCallback(onFrame);
   };
   video.requestVideoFrameCallback(onFrame);
-  video.play().catch(pause);
+  video.play().catch(() => on() && pause());
 });
 
 /* ---------- what was measured ---------- */
@@ -484,7 +513,7 @@ $("save-form").addEventListener("submit", async (e) => {
   if (!outcome) return ($("save-msg").textContent = "Choose how it went.");
   const typed = $("save-when").value, whenTyped = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(typed);
   if (whenTyped && !filmedOk(new Date(typed))) return ($("save-msg").textContent = "Check the date under When: Jump Lab takes dates from 2000 to 2099.");
-  const r = state.result, d = state.data;
+  const r = state.result, d = state.data, file = state.file;
   const record = {
     savedAt: new Date().toISOString(), syncId: crypto.randomUUID(),
     jump, level, tried: triedTurns(jump, level), outcome,
@@ -504,10 +533,12 @@ $("save-form").addEventListener("submit", async (e) => {
   state.saving = true;
   $("save-go").disabled = true;
   try {
-    const id = await saveJump(record, $("save-clip").checked ? state.file : null);
-    state.savedId = id;
+    const id = await saveJump(record, $("save-clip").checked ? file : null);
+    /* Unless "Start here" or another clip dropped this jump while it was being kept. */
+    const current = state.data === d;
+    if (current) state.savedId = id;
     /* Send to your coach: the jump just saved, with the clip still open on this page (coachclip/send.js). */
-    lastSaved = { record: { ...record, id }, file: state.file };
+    if (current) lastSaved = { record: { ...record, id }, file };
     sendButton();
     keepStorage();
     const sent = syncSoon({ onChanged: renderHistory });
@@ -519,9 +550,9 @@ $("save-form").addEventListener("submit", async (e) => {
       if (ok && $("save-msg").textContent === said) $("save-msg").textContent = said.replace("Saved on this device.", kept ? "Saved to your account. The clip stays on this device." : "Saved to your account.");
     });
     await renderHistory();
-    if (firstLanded) await celebrateJump({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
+    if (firstLanded) await celebrateJump({ ...record, id, hasClip: kept }, { liveClip: state.data === d });
   } catch (err) {
-    $("save-msg").textContent = "It couldn't be saved: " + err.message;
+    $("save-msg").textContent = "It couldn't be saved: " + (err?.name === "QuotaExceededError" ? "this device is out of room." : err?.message || "this browser wouldn't keep it.");
   } finally {
     state.saving = false;
     $("save-go").disabled = state.savedId != null;
@@ -569,8 +600,10 @@ function fillGhosts() {
   return true;
 }
 
-$("ghost-pick").addEventListener("change", () => {
-  const j = historyCache.find((x) => String(x.id) === $("ghost-pick").value);
+$("ghost-pick").addEventListener("change", async () => {
+  const picked = $("ghost-pick").value;
+  const j = picked && (await getJump(Number(picked)).catch(() => null));
+  if ($("ghost-pick").value !== picked) return; // another was picked, or this one deleted, meanwhile
   state.ghost = null;
   if (j) {
     const pts = j.points, frames = pts.frames.map((p, k) => ({ i: pts.from + k, p }));
@@ -685,7 +718,7 @@ async function renderHistory() {
   const box = $("history");
   let jumps = [];
   try {
-    jumps = await listJumps();
+    jumps = await listJumpHeads();
   } catch {
     box.replaceChildren(el("p", "note", "This browser isn't letting Jump Lab keep a history (a private window does this)."));
     keptNotes($("cc-kept"));
@@ -709,11 +742,15 @@ async function renderHistory() {
     if (j.note) item.append(el("p", null, j.note));
     const acts = el("div", "acts");
     /* "Another jump" is many jumps, so it has no card (bug hunt, 2026-12-04). */
-    if (j.outcome === "landed" && j.jump !== "other" && j.points?.frames?.some(Boolean)) {
+    if (j.outcome === "landed" && j.jump !== "other" && bodiesIn(j)) {
       const first = firstLandedOf(j, jumps, sessions);
       const card = el("button", "btn btn--plain btn--small", "Milestone card");
       card.type = "button";
-      card.addEventListener("click", () => celebrateJump(j, { heading: "Your milestone", first }));
+      card.addEventListener("click", async () => {
+        const whole = await getJump(j.id).catch(() => null);
+        if (whole) await celebrateJump(whole, { heading: "Your milestone", first });
+        else renderHistory(); // deleted in another tab
+      });
       acts.append(card);
     }
     /* Sent to a coach, or Send to your coach (coachclip/send.js). */

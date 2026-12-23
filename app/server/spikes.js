@@ -1,8 +1,9 @@
 /* Alerts for spikes (SECURITY.md section 13, the gate in BUILD.md phase 6). Run by server/housekeeping.js from the calendar
    job's address, four times a day.
 
-   - What is counted: public.spike_counts (0043), numbers only, never who. Most kinds are the last WINDOW_MS; the two
-     marked "today" are the Pacific day so far, because the database keeps only a daily count of them.
+   - What is counted: public.spike_counts (0043), numbers only, never who. Most kinds are counted since the last look or
+     the last alert (windowStart below), so a run that starts late or falls in the quiet time misses nothing; the two marked
+     "today" are the Pacific day so far, because the database keeps only a daily count of them.
    - Who is told: the accounts listed in public.staff as the owner (0003), through their phones' lock-screen alerts
      (public.owner_phones). Nobody else.
    - What the alert says: its kind and the number. The phone shows its own fixed words for the kind (public/sw.js), and a
@@ -11,11 +12,23 @@
      once can't both send.
    - Switches: spike_alerts (0043, on) and push (0020). Either off: nothing is counted or sent. */
 
-/* The window covers the longest gap between the calendar job's runs (.github/workflows/refresh.yml: 05:10 to 13:40 UTC, 8 h
-   30 min), so nothing that happens between two runs goes uncounted (sweep, 2026-12-13; it was 6 hours). Change it with the
+/* The least time counted back when nothing was alerted lately. It covers the longest gap between the calendar job's runs
+   (.github/workflows/refresh.yml: 05:10 to 13:40 UTC, 8 h 30 min; sweep, 2026-12-13, it was 6 hours). Change it with the
    schedule. */
 export const WINDOW_MS = 9 * 60 * 60 * 1000;
 export const COOLDOWN_MS = 6 * 60 * 60 * 1000;
+/* When the last look was, kept beside the claims (job_runs). It moves on only as far as everything found was alerted. */
+export const LOOKED = "spike:looked";
+/* An alert covers what came in up to a moment before its count, so a report landing during the count is in the next one. */
+const OVERLAP_MS = 5000;
+
+/* Where a kind's count starts (sweep 3, 2026-12-23: a report just after an alert was quiet at the next run and too old for
+   the window at the one after, so it was never alerted). From its last alert, when the last look fell in the quiet time
+   after it; else from the last look, or WINDOW_MS back if that's further, but never from before the last alert. */
+export function windowStart({ now, looked = null, alerted = null }) {
+  if (alerted !== null && looked !== null && looked - alerted < COOLDOWN_MS) return alerted;
+  return Math.max(alerted ?? 0, Math.min(now - WINDOW_MS, looked ?? now));
+}
 export const SWITCH = "spike_alerts";
 
 /* Thresholds: an alert when a count reaches its number. Guesses for an invite-only trial of a few dozen skaters, to be
@@ -65,18 +78,35 @@ export async function runSpikes({ store, keys, send, now = () => new Date(), dea
   if (!keys) return { alerts: 0, off: true };
   const phones = (await store.ownerPhones()) || [];
   if (!phones.length) return { alerts: 0 };
-  const counts = await store.spikeCounts(new Date(now() - WINDOW_MS).toISOString());
+  const at = now().getTime();
+  const iso = (ms) => new Date(ms).toISOString();
+  const kinds = Object.keys(THRESHOLDS);
+  const [looked, ...last] = (await Promise.all([LOOKED, ...kinds.map((k) => `spike:${k}`)].map((name) => store.lastRun(name)))).map((t) => (t ? new Date(t).getTime() : null));
+  const starts = new Map(kinds.map((k, i) => [k, windowStart({ now: at, looked, alerted: last[i] })]));
+  const counts = new Map();
+  await Promise.all([...new Set(starts.values())].map(async (from) => counts.set(from, await store.spikeCounts(iso(from)))));
+  const over = kinds.flatMap((k) => overThreshold(counts.get(starts.get(k))).filter((x) => x.kind === k));
   let alerts = 0;
-  for (const { kind, n } of overThreshold(counts)) {
-    /* Past the time budget (server/housekeeping.js): no new claim, so the kind is sent on the next run instead. */
-    if (clock() >= deadline) break;
-    if (!(await claimKind(store, kind, now))) continue;
+  let next = at - OVERLAP_MS;
+  for (const { kind, n } of over) {
+    const from = starts.get(kind);
+    /* Past the time budget (server/housekeeping.js), or still in the quiet time: no alert now, so the next look counts these again. */
+    if (clock() >= deadline || !(await claimKind(store, kind, now))) {
+      next = Math.min(next, from);
+      continue;
+    }
     alerts++;
+    /* The alert's time is kept only once a phone has it: until then the next look starts where this one did. */
+    await store.setLastRun(`spike:${kind}`, iso(from)).catch(() => {});
     /* All the owner's phones at once, so one slow push service can't hold up the others. */
     const results = await Promise.allSettled(phones.map((phone) => send(phone, keys, { message: spikeMessage(kind, n) })));
+    if (results.some((r) => r.status === "fulfilled" && r.value === "sent")) await store.setLastRun(`spike:${kind}`, iso(at - OVERLAP_MS));
+    else next = Math.min(next, from);
     for (const [i, r] of results.entries()) {
       if (r.status === "fulfilled" && r.value === "gone") await store.forgetDeadPhone(phones[i].endpoint).catch(() => {});
     }
   }
+  /* Out of time: the last look stays, so the next one reaches as far back. */
+  if (clock() < deadline) await store.setLastRun(LOOKED, iso(next));
   return { alerts };
 }

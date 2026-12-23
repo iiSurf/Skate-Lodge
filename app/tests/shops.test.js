@@ -55,7 +55,7 @@ test("shops are sorted by the rinks you skate at, nearest first; with none of yo
 });
 
 test("your rinks come from Ice, your sessions and the last rink picked; nothing asks where the phone is", () => {
-  assert.deepEqual(myRinks({ myIce: { rinkIds: ["kraken", "nowhere"] }, sessions: [{ rink: { id: "kent" } }, { rink: null }], last: { id: "kent" } }, RINKS), ["kraken", "kent"]);
+  assert.deepEqual(myRinks({ myIce: ["kraken|freestyle", "nowhere|public"], sessions: [{ rink: { id: "kent" } }, { rink: null }], last: { id: "kent" } }, RINKS), ["kraken", "kent"]);
   assert.deepEqual(myRinks({}, RINKS), []);
   for (const f of ["js/shops.js", "js/shops/logic.js"]) {
     const src = readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");

@@ -23,10 +23,9 @@ let rinks = new Map(), live = [], hidden = new Set(), waiting = [], filter = "ne
 
 /* The rinks, with where they are, from the week the Ice page shows. */
 async function loadRinks() {
-  const d = new Date();
-  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
-  const start = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
-  const res = await fetch(`/api/week?start=${start}`, { headers: { accept: "application/json" } });
+  /* No day is asked for: the server knows the rinks' own week. This device's Monday can be a day behind it (Hawaii on a
+     Sunday night), and last week is refused (sweep 3, 2026-12-23). */
+  const res = await fetch("/api/week", { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(String(res.status));
   const w = await res.json();
   for (const r of Array.isArray(w.rinks) ? w.rinks : []) {
@@ -241,7 +240,11 @@ $("sh-filters").replaceWith(f.g);
 
 (async () => {
   try {
-    await Promise.all([loadRinks(), loadLive(), loadWaiting()]);
+    /* The app's own list shows once the rinks are here; what skaters added joins it when it comes. */
+    const more = Promise.all([loadLive(), loadWaiting().catch(() => {})]);
+    await loadRinks();
+    const all = await Promise.race([more, new Promise((go) => setTimeout(go, 0))]);
+    if (!all) more.then(draw);
   } catch {
     $("loading").textContent = "The rinks couldn't be loaded. Check your signal and try again.";
     return;

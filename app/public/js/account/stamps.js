@@ -1,7 +1,7 @@
 /* When each small record on this phone was last changed here: the starred calendar sessions ("picks"), Choose my ice
-   ("myice"), each skill page's ticked drills ("drills:<skill id>"), the settings ("settings"), your skates ("skates"), aches and rest ("aches"), punch cards ("punch"), warm-ups ("warmup") and the first-day setup ("firstday"). The sync compares this
+   ("myice"), each skill page's ticked drills ("drills:<skill id>"), the settings ("settings"), your skates ("skates"), aches and rest ("aches"), punch cards ("punch"), warm-ups ("warmup"), the first-day setup ("firstday") and the report card's picks for next week ("weekpicks"). The sync compares this
    time with the account's copy: the later one wins whole (account/records.js). Only names and times, never the record.
-   And tonight's plan ("plan"), only so a fresh start on another phone can tell an old plan from a new one (sync.js).
+   And tonight's plan ("plan"), so the newer of two plans is kept (sync.js).
 
    The times belong to the account this phone last synced them with (user). For any other account they mean nothing:
    on a shared phone, one person's recent change must never win over another person's records (the separate review,
@@ -9,7 +9,7 @@
    this phone" removes it (account/clear.js). */
 
 export const STAMPS_KEY = "skatelodge.stamps.v1";
-const NAME = /^(plan|picks|myice|settings|skates|aches|punch|warmup|firstday|drills:[a-z0-9.-]{1,120})$/;
+const NAME = /^(plan|picks|myice|settings|skates|aches|punch|warmup|firstday|weekpicks|drills:[a-z0-9.-]{1,120})$/;
 const MAX = 600;
 
 function read(storage) {
@@ -41,11 +41,19 @@ export function readStamps(storage = globalThis.localStorage, user = undefined) 
 /* The account these times were last kept for (null: none yet, a phone never synced). */
 export const stampsUser = (storage = globalThis.localStorage) => read(storage).user;
 
+/* The time of a change made now to a copy from `was`: always after it. On a device whose clock is behind the one the copy
+   came from, the change looked older than what it changed, and the sync threw it away (sweep 3, 2026-12-23). Up to
+   a second after it, seldom the same for two devices changing the same copy (sync.js settles it when it is). */
+export function later(was, now = Date.now()) {
+  const t = Date.parse(was) || 0;
+  return new Date(now > t ? now : t + 1 + Math.floor(Math.random() * 1000)).toISOString();
+}
+
 /* Sets one record's time: now (a change made here), or the account's time (a copy brought down or sent). */
-export function stamp(name, at = new Date().toISOString(), storage = globalThis.localStorage) {
+export function stamp(name, at = undefined, storage = globalThis.localStorage) {
   if (!NAME.test(name)) return;
   const s = read(storage);
-  write({ user: s.user, at: { ...s.at, [name]: at } }, storage);
+  write({ user: s.user, at: { ...s.at, [name]: at ?? later(s.at[name]) } }, storage);
 }
 
 /* The sync with this account begins: times kept for another account are forgotten, so this account's records are

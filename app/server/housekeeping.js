@@ -15,7 +15,7 @@ import { clipsFor, drainTrash } from "./clips.js";
 
 export const JOB = "housekeeping";
 export const MIN_GAP_MS = 60 * 60 * 1000;
-/* The most time the clean-up and the alerts together may take, so /api/refresh (maxDuration 60 s, vercel.json) never runs
+/* The most time the clean-up and the alerts together may take, so /api/refresh (maxDuration 120 s, vercel.json) never runs
    past its limit because of them (the gate's review, 2026-12-13). */
 export const BUDGET_MS = 15 * 1000;
 

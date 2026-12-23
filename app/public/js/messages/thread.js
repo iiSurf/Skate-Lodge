@@ -4,11 +4,11 @@
 
 import { gameCall } from "../account/auto.js";
 import { ringPush } from "../push.js";
-import { ask } from "./api.js";
+import { ask, readBack } from "./api.js";
 import { rowsOf, repliesWords, say } from "./model.js";
 import { el, button } from "./el.js";
 
-/* page: { row(m, next, inThread), learn(people), close(), wide(), sent(), draft(at), read(thread) } */
+/* page: { row(m, next, inThread), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
 export function besideThread(page) {
   const box = el("aside", "ms-side"), top = el("div", "ms-side-top"), h = el("h2", null, "Replies"), log = el("div", "ms-side-log"), more = button("Show earlier replies", "btn btn--plain btn--small", () => load(true)), msg = el("p", "note"), form = el("form", "ms-side-form"), words = el("textarea"), send = el("button", "btn btn--small", "Send");
   h.tabIndex = -1;
@@ -27,7 +27,7 @@ export function besideThread(page) {
   form.append(words, send);
   box.append(top, log, msg, form);
 
-  let at = null, turn = 0, root = null, shown = [], rest = false, last = 0, read = 0, line = Promise.resolve();
+  let at = null, turn = 0, root = null, shown = [], rest = false, last = 0, read = 0, stamp = null, line = Promise.resolve();
   const draft = () => page.draft(at);
   const inLine = (f) => (line = line.then(f, f));
 
@@ -64,28 +64,18 @@ export function besideThread(page) {
 
   const load = (older = false) => inLine(async () => {
     if (!at) return;
-    const mine = turn, r = await ask("read", { ...at, ...(older && shown[0] ? { before: shown[0].seq } : {}) });
-    if (mine !== turn) return;
-    if (!r.ok) return r.why ? void (msg.textContent = "Can't reach these replies. Trying again soon.") : page.close();
+    const mine = turn, r = await (older && shown[0] ? ask("read", { ...at, before: shown[0].seq }) : readBack(at, shown));
+    if (mine !== turn || !page.mine()) return;
+    if (!r.ok) return r.why ? void (msg.textContent = older ? "Can't reach the earlier replies. Try again in a minute." : "Can't reach these replies. Trying again soon.") : page.close();
     page.learn(r.people);
     if (msg.textContent.startsWith("Can't reach")) msg.textContent = "";
     const end = log.scrollHeight - log.scrollTop - log.clientHeight < 60, tall = log.scrollHeight - log.scrollTop, fresh = !root;
     if (older) shown = [...r.messages, ...shown];
     else {
-      /* Read back to where the pane already was, so nothing deleted stays on it. */
-      const oldest = shown[0]?.seq ?? Infinity;
-      let list = r.messages, on = r.more;
-      for (let n = 0; n < 4 && on && list[0]?.seq > oldest; n++) {
-        const o = await ask("read", { ...at, before: list[0].seq });
-        if (mine !== turn || !o.ok) return;
-        page.learn(o.people);
-        list = [...o.messages, ...list];
-        on = o.more;
-      }
-      shown = list;
-      r.more = on;
+      shown = r.messages;
       root = r.root;
       last = r.last;
+      stamp = r.stamp;
     }
     rest = r.more;
     draw(r.chat.can_write);
@@ -102,6 +92,11 @@ export function besideThread(page) {
     page.read(at.thread);
   }
 
+  const refill = () => {
+    if (!at) return;
+    if (words.value !== draft().words) words.value = draft().words;
+    send.disabled = Boolean(draft().sending);
+  };
   words.addEventListener("input", () => at && (draft().words = words.value));
   words.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -110,8 +105,8 @@ export function besideThread(page) {
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const text = words.value.trim(), mine = turn, place = at, d = at && draft();
-    if (!at || !text || d.sending) return;
+    const mine = turn, place = at, d = at && draft(), text = d ? d.words.trim() : "";
+    if (!at || !text || d.sending || !page.mine()) return;
     /* A photo, or posting as the club, chosen on the thread's own page: it's sent from there, where both can be seen. */
     if (d.photo || d.club || d.getting) return page.wide();
     const all = JSON.stringify([text, null, false]);
@@ -121,17 +116,17 @@ export function besideThread(page) {
     msg.textContent = "";
     const r = await ask("send", { ...place, id: d.id, words: text });
     d.sending = false;
-    if (mine === turn) send.disabled = false;
     if (r.ok) {
       d.for = null;
       if (d.words.trim() === text) d.words = "";
       ringPush();
-      page.sent();
     }
-    if (mine !== turn) return;
+    page.sent(d, r);
+    /* The same thread, even if it was closed and opened again meanwhile: its box never keeps what has gone. */
+    if (!at || draft() !== d) return;
+    refill();
     if (!r.ok) return void (msg.textContent = say(r.why));
-    words.value = d.words;
-    words.focus({ preventScroll: true });
+    if (mine === turn) words.focus({ preventScroll: true });
     await load();
     log.scrollTop = log.scrollHeight;
   });
@@ -144,14 +139,19 @@ export function besideThread(page) {
     get open() {
       return Boolean(at);
     },
+    /* How new the replies here are, to compare with the chat's own (messages.js). */
+    get stamp() {
+      return stamp;
+    },
+    refill,
+    shows: (d) => Boolean(at) && draft() === d,
     refresh: () => (at ? load() : null),
     show(chat, thread) {
       if (at?.chat === chat && at.thread === thread) return load();
       this.clear();
       at = { chat, thread };
       box.hidden = false;
-      words.value = draft().words;
-      send.disabled = Boolean(draft().sending);
+      refill();
       form.hidden = true;
       h.focus({ preventScroll: true });
       return load();
@@ -160,7 +160,7 @@ export function besideThread(page) {
     clear() {
       turn++;
       line = Promise.resolve();
-      at = root = null;
+      at = root = stamp = null;
       shown = [];
       last = read = 0;
       msg.textContent = words.value = "";

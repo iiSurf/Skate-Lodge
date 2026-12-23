@@ -64,8 +64,12 @@ export async function flush(env = process.env, opts = {}) {
   const clock = opts.clock || Date.now;
   const deadline = clock() + (opts.budgetMs ?? FLUSH.budgetMs);
   /* Session changes (0020), full blades with their minutes (0030), then new messages (0054), then new clubs, for the owner (0058). Each claimed once by the database. Asked side by
-     side so two slow answers don't add up. */
-  const [ice, sharpen, words, clubs] = await Promise.all([rpc(env, "push_due"), rpc(env, "push_due_sharpen").catch(() => []), rpc(env, "push_due_messages").catch(() => []), rpc(env, "push_due_clubs").catch(() => [])]);
+     side so two slow answers don't add up. One that fails gives nothing this time, and the others, already claimed, still go. */
+  const due = (name) => rpc(env, name).catch((err) => {
+    console.log(`push: ${name} stopped (${err && err.name ? err.name : "error"})`);
+    return [];
+  });
+  const [ice, sharpen, words, clubs] = await Promise.all([due("push_due"), due("push_due_sharpen"), due("push_due_messages"), due("push_due_clubs")]);
   const phones = [...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : []),
     ...(Array.isArray(words) ? words.map((p) => ({ ...p, message: NEW_MESSAGE })) : []),
     ...(Array.isArray(clubs) ? clubs.map((p) => ({ ...p, message: spikeMessage(p.what, p.n, p.club) })) : [])]; // the owner's phones only (0058)

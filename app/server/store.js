@@ -90,6 +90,9 @@ export function fileStore(fileUrl) {
     async checkOf(sourceId) {
       return load().checks[sourceId] || null;
     },
+    async lastTries() {
+      return Object.fromEntries(Object.entries(load().checks).map(([id, c]) => [id, c.lastTried]));
+    },
     async sessionsOf(sourceId, fromDate) {
       return load().sessions.filter((x) => x.sourceId === sourceId && x.date >= fromDate);
     },
@@ -224,8 +227,12 @@ export function supabaseStore(env) {
     },
     /* One source's last check, for the Kraken page sources that step aside when the dated calendar was read lately. */
     async checkOf(sourceId) {
-      const rows = await write(`/source_checks?select=last_ok,ok,covered_from,covered_to&source_id=eq.${encodeURIComponent(sourceId)}`);
-      return rows.length ? { lastOk: rows[0].last_ok, ok: rows[0].ok, coveredFrom: rows[0].covered_from, coveredTo: rows[0].covered_to } : null;
+      const rows = await write(`/source_checks?select=last_ok,ok,covered_from,covered_to,message&source_id=eq.${encodeURIComponent(sourceId)}`);
+      return rows.length ? { lastOk: rows[0].last_ok, ok: rows[0].ok, coveredFrom: rows[0].covered_from, coveredTo: rows[0].covered_to, message: rows[0].message || "" } : null;
+    },
+    /* When each source was last tried, by id: the job begins with the oldest. */
+    async lastTries() {
+      return Object.fromEntries((await write("/source_checks?select=source_id,last_tried")).map((c) => [c.source_id, c.last_tried]));
     },
     /* One source's sessions from a day on, as the job wrote them (to trim a Kraken page source right after its calendar). */
     async sessionsOf(sourceId, fromDate) {
@@ -255,9 +262,11 @@ export function supabaseStore(env) {
       await write("/rpc/forget_dead_phone", { method: "POST", body: { p_endpoint: endpoint } });
     },
     async week(start, end) {
-      const sessions = await read(`/sessions?select=source_id,rink_id,date,start_time,end_time,kind,title&date=gte.${start}&date=lte.${end}&order=date,start_time`);
-      const checks = await read("/source_checks?select=source_id,last_tried,last_ok,ok,sessions_found");
-      const sources = await read("/schedule_sources?select=id,rink_id,kind,label");
+      const [sessions, checks, sources] = await Promise.all([
+        read(`/sessions?select=source_id,rink_id,date,start_time,end_time,kind,title&date=gte.${start}&date=lte.${end}&order=date,start_time`),
+        read("/source_checks?select=source_id,last_tried,last_ok,ok,sessions_found"),
+        read("/schedule_sources?select=id,rink_id,kind,label"),
+      ]);
       return {
         sources: sources.map((s) => ({ id: s.id, rinkId: s.rink_id, kind: s.kind, label: s.label })),
         sessions: sessions.map((s) => ({ sourceId: s.source_id, rinkId: s.rink_id, date: s.date, start: s.start_time.slice(0, 5), end: s.end_time.slice(0, 5), kind: s.kind, title: s.title || "" })),

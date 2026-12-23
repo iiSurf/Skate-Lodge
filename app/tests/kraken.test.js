@@ -292,7 +292,7 @@ test("the page sources fill only the days the dated calendar did not show, and s
 
   /* The browser saves four weeks from Sunday December 13: covered to January 9. The pattern's days in that span go at
      once, without waiting for the next calendar job, and the days after it stay, so the fifth week has no gap. */
-  const saved = await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", ...WK, rows: ROWS.freestyle }] }, now: NOW });
+  const saved = await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", ...WK, rows: [...ROWS.freestyle, { date: "2027-01-05", time: "6:00am - 7:00am", title: "Open Freestyle" }] }] }, now: NOW });
   assert.equal(saved.results[0].ok, true);
   const check = await store.checkOf("kraken-freestyle-calendar");
   assert.deepEqual([check.coveredFrom, check.coveredTo], ["2026-12-13", "2027-01-09"]);

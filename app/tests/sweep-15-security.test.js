@@ -238,7 +238,7 @@ test("sw.js shows only its own words, whatever a push carries", () => {
   const text = w.shown.map(([title, o]) => `${title}|${o.body}|${o.icon}`);
   assert.ok(text.every((t) => !t.includes("<") && !t.includes("evil")), text.join("\n"));
   assert.match(text[0], /Time to sharpen your blades\|You've skated 2 h 05 m/);
-  assert.match(text[5], /Skate Lodge: worth a look\|7 new accounts in 6 hours\./);
+  assert.match(text[5], /Skate Lodge: worth a look\|7 new accounts lately\./);
   for (const i of [1, 2, 3, 4]) assert.match(text[i], /^Skate Lodge\|A session you picked changed/);
 });
 

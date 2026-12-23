@@ -109,6 +109,26 @@ export const cleanPages = (list) => (Array.isArray(list) ? list.map(cleanPage).f
 /* Nothing answered and nothing written: such a page isn't kept. */
 export const isEmpty = (p) => !p || (!p.feel && !Object.keys(p.marks || {}).length && !String(p.words || "").trim() && !String(p.next || "").trim());
 
+/* One page changed in two places since `base`, the copy both began from: every change from both is kept. Words changed in
+   both are put one after the other, never one over the other. Null when they are too long to keep together. */
+export function mergePage(base, ours, theirs) {
+  const pick = (a, b, c) => (b !== a ? b : c), marks = {};
+  for (const id of new Set([...Object.keys(theirs.marks), ...Object.keys(ours.marks)])) {
+    const m = pick(base.marks[id], ours.marks[id], theirs.marks[id]);
+    if (m) marks[id] = m;
+  }
+  const words = joined(base.words, ours.words, theirs.words, "\n"), next = joined(base.next, ours.next, theirs.next, " ");
+  if (Array.from(words).length > LIMITS.words || Array.from(next).length > LIMITS.next) return null;
+  return cleanPage({ ...theirs, feel: pick(base.feel, ours.feel, theirs.feel), marks, words, next, updated: new Date().toISOString() });
+}
+function joined(base, ours, theirs, gap) {
+  if (ours === base || ours === theirs) return theirs;
+  if (theirs === base) return ours;
+  /* Words added after the same beginning: the beginning is kept once. */
+  const more = ours.startsWith(base) ? ours.slice(base.length) : ours;
+  return [theirs, more.trim()].filter(Boolean).join(gap);
+}
+
 /* One program's pages, newest day first. */
 export const pagesOf = (pages, program) => pages.filter((p) => p.program === program).sort((a, b) => b.day.localeCompare(a.day));
 

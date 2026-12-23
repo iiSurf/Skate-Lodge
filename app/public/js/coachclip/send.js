@@ -12,10 +12,12 @@
 import { clipCall, upload, say, ringSweep } from "./api.js";
 import { makeStage, controls, paintStrokes } from "./view.js";
 import { stripClip, WHY } from "../jump/strip.js";
+import { bodiesIn } from "../jump/best.js";
 import { drawSkeleton } from "../jump/draw.js";
 import { openLog } from "../practice/log.js";
 import { skillForJump } from "../celebrate/stamps.js";
 import { syncSoon } from "../account/auto.js";
+import { stamp } from "../account/stamps.js";
 
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
@@ -79,7 +81,7 @@ export function historyBits(j, getFile) {
   if (c) {
     const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deleted ${shortDay(c.deletes_at)}`);
     bits.push(pill, button(c.note ? "See the note" : c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
-  } else if (canSend() && (j.points?.frames?.filter((f) => f?.length).length || 0) >= 10) {
+  } else if (canSend() && bodiesIn(j) >= 10) {
     bits.push(button("Send to your coach", "btn btn--plain btn--small", () => openSendSheet(j, getFile)));
   }
   return bits;
@@ -111,6 +113,13 @@ export function keptNotes(box, jumps = []) {
 
 /* ---------- the sheet: Send to your coach ---------- */
 
+/* The last send of a jump whose answer was lost or didn't say, by the jump's id: { id, coach, kind }, with id null when even
+   the start had no answer. Kept while the page is open, so the next Send, in this sheet or a new one, finds out about that
+   one first and never sends it twice (sweep 3, 2026-12-23). */
+const unchecked = new Map();
+/* An answer that says nothing about the clip itself. */
+const noWord = (x) => !x?.why || ["signal", "server", "signin"].includes(x.why);
+
 export async function openSendSheet(record, getFile) {
   const dialog = el("dialog", "bell-sheet cc-sheet");
   dialog.setAttribute("aria-labelledby", "cc-send-h");
@@ -119,7 +128,7 @@ export async function openSendSheet(record, getFile) {
   document.body.append(dialog);
   /* While a send is on its way the sheet stays, with its choices as they are; once it went it can only close (sweep 2,
      2026-12-22: a second tap sent the same jump twice, and a tap outside hid what happened). */
-  let sending = false, went = false, unsure = false;
+  let sending = false, went = false;
   dialog.addEventListener("close", () => dialog.remove());
   dialog.addEventListener("cancel", (e) => sending && e.preventDefault());
   dialog.addEventListener("click", (e) => e.target === dialog && !sending && dialog.close());
@@ -129,6 +138,15 @@ export async function openSendSheet(record, getFile) {
   dialog.showModal();
 
   if (!coaches) await loadSent();
+  /* A row's jump comes without its body points (jump/history.js): they are read now that it may be sent. */
+  if (!record.points) {
+    const whole = await import("../jump/history.js").then((h) => h.getJump(record.id)).catch(() => null);
+    if (!whole) {
+      const ok = button("Close", "btn btn--plain", () => dialog.close());
+      return inn.replaceChildren(el("div", "bell-grab"), h, el("p", "note", "This jump couldn't be read on this device. It may have been deleted."), ok);
+    }
+    record = whole;
+  }
   const file = await getFile?.().catch(() => null);
   const stripped = file ? await stripClip(file) : { ok: false, why: "none" };
   let coach = coaches?.[0]?.username || null, kind = stripped.ok ? "video" : "skeleton";
@@ -198,14 +216,51 @@ export async function openSendSheet(record, getFile) {
         onChange?.();
         setTimeout(() => dialog.open && dialog.close(), 900);
       };
-      /* The last try got no answer, but may have arrived: the list says, before anything is sent again. */
-      if (unsure) {
+      /* The last send as the list has it now: the clip, undefined when it isn't there, or null when the list can't be read. */
+      const landed = async (last) => {
         await loadSent();
-        if (!listed) return fail("signal");
-        if (byRef().get(ref)?.coach === coach) return arrived();
-        unsure = false;
+        if (!listed) return null;
+        return sent.clips.find((c) => (last.id ? c.id === last.id : c.jump_ref === ref && c.coach === last.coach && c.kind === last.kind));
+      };
+      /* It arrived, but as something else or with another coach than chosen now. That is said before anything more goes, and
+         deleting it is the skater's own tap (the separate review, 2026-12-23). */
+      const already = (c) => {
+        msg.replaceChildren(
+          `${c.kind === "video" ? "Your video and skeleton" : "Your skeleton, with no video,"} already arrived: ${c.coach} can watch until ${shortDay(c.deletes_at)}, unless you delete it. Tap Send to ${kind === "video" ? "send the video and skeleton" : "send the skeleton only"} to ${coach} too. `,
+          button("Watch or delete", "btn btn--plain btn--small", () => (msg.replaceChildren(), openClip(c.id))),
+        );
+        go.disabled = not.disabled = sending = false;
+        onChange?.();
+      };
+      /* It went, whether or not the list can be asked for now. */
+      const wentAs = async (id) => {
+        unchecked.delete(ref);
+        const now = Date.now();
+        sent.clips.unshift({ id, kind, coach, mine: true, jump: record.jump, level: record.level, jump_ref: ref, sent_at: new Date(now).toISOString(), deletes_at: new Date(now + 30 * 86400e3).toISOString(), note: null, replies: [], linked: true });
+        arrived();
+        await loadSent();
+        onChange?.();
+      };
+      const last = unchecked.get(ref);
+      if (last) {
+        const same = last.coach === coach && last.kind === kind;
+        let got = await landed(last);
+        if (got === null) return fail("signal");
+        /* It isn't in the list, so nobody can watch it, but the file may be waiting to be checked. It's asked about again,
+           and sent anew only once it's gone or refused; one meant for another coach, or as something else, is taken back. */
+        if (!got && last.id) {
+          msg.textContent = "Checking it arrived safely…";
+          const again = await clipCall(same ? "done" : "delete", { id: last.id });
+          if (same && again?.ok) return wentAs(last.id);
+          if (!again?.ok && noWord(again) && (same || again?.why)) return fail(again?.why);
+          /* "Gone" is also said of one that was checked a moment ago. */
+          if (same) got = await landed(last);
+          if (got === null) return fail("signal");
+        }
+        unchecked.delete(ref);
+        if (got) return same ? arrived() : already(got);
+        msg.textContent = "Sending…";
       }
-      const noAnswer = (x) => (unsure ||= !x?.why || x.why === "signal" || x.why === "server");
       const m = record.measured || {};
       const found = record.points?.frames?.length ? Math.round((100 * record.points.frames.filter(Boolean).length) / record.points.frames.length) : null;
       const r = await clipCall("start", {
@@ -213,7 +268,10 @@ export async function openSendSheet(record, getFile) {
         facts: { jump: record.jump, level: record.level, outcome: record.outcome, turnsLow: m.turnsLow, turnsHigh: m.turnsHigh, clear: m.clear, rough: m.rough, bodyPct: found, jumpRef: ref },
         points: record.points,
       });
-      if (!r?.ok) return noAnswer(r), fail(r?.why);
+      if (!r?.ok) {
+        if (noWord(r) && r?.why !== "signin") unchecked.set(ref, { id: null, coach, kind });
+        return fail(r?.why);
+      }
       if (kind === "video") {
         const ok = await upload(r.upload, stripped.blob, (f) => (msg.textContent = `Sending… ${Math.round(f * 100)}%`));
         if (!ok) {
@@ -222,14 +280,12 @@ export async function openSendSheet(record, getFile) {
         }
         msg.textContent = "Checking it arrived safely…";
         const done = await clipCall("done", { id: r.id });
-        if (!done?.ok) return noAnswer(done), fail(done?.why);
+        if (!done?.ok) {
+          if (noWord(done)) unchecked.set(ref, { id: r.id, coach, kind });
+          return fail(done?.why);
+        }
       }
-      /* It went, whether or not the list can be asked for now. */
-      const now = Date.now();
-      sent.clips.unshift({ id: r.id, kind, coach, mine: true, jump: record.jump, level: record.level, jump_ref: ref, sent_at: new Date(now).toISOString(), deletes_at: new Date(now + 30 * 86400e3).toISOString(), note: null, replies: [], linked: true });
-      arrived();
-      await loadSent();
-      onChange?.();
+      await wentAs(r.id);
     });
     const not = button("Not now", "btn btn--plain", () => dialog.close());
     const acts = el("div", "cc-acts");
@@ -458,6 +514,7 @@ export function addToPlan(c, cues) {
   } catch {
     return "unkept";
   }
+  stamp("plan"); // changed now, so an older plan on another device doesn't win
   syncSoon();
   return "added";
 }

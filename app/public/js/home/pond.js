@@ -5,7 +5,8 @@ import { localWorn, myOutfit, dressedAs } from "../skill/outfit.js";
 import { layStickers } from "../pond/stickers.js";
 import { headOf } from "../pond/heads.js";
 import { tellOnce } from "../account/online.js";
-import { isWide } from "../frame/side.js";
+import { isWide, keepFriends } from "../frame/side.js";
+import { placed } from "./firstday.js";
 
 const $ = (id) => document.getElementById(id);
 const settled = () => new Promise((done) => {
@@ -32,12 +33,17 @@ function company(p) {
   if (view && isWide()) view.dress(1, outfit || undefined);
 }
 
+/* Asked for again on coming back, at most once a minute. */
+let askedAt = 0;
 async function friends() {
+  askedAt = Date.now();
   const d = await gameCall("my_friends").catch(() => null);
-  if (d?.error) return; // no signal: what is here stays
+  if (d?.error) return placed("friends"); // no signal: what is here stays
   if (!d || !Array.isArray(d.friends) || !d.friends.length || d.show_online === undefined || d.show_online === null) {
     company(null);
-    return ($("hm-on").hidden = true);
+    keepFriends(false);
+    $("hm-on").hidden = true;
+    return placed("friends");
   }
   const on = d.friends.filter((p) => p.on?.step === "now"), rows = isWide() ? await import("./wide.js").catch(() => null) : null;
   company(on.find((p) => p.outfit));
@@ -52,6 +58,8 @@ async function friends() {
   $("hm-on-row").hidden = !on.length;
   $("hm-on-words").textContent = onLine(on.map((p) => p.username));
   $("hm-on").hidden = false;
+  keepFriends(true);
+  placed("friends");
 }
 
 export async function start() {
@@ -70,7 +78,7 @@ export async function start() {
   const ice = () => gameCall("my_pond").then((r) => !r?.error && layStickers($("hm-stickers"), (r?.stickers || []).map((s) => s.sticker))).catch(() => {});
   ice();
   tellOnce($("hm-tell")).catch(() => {});
-  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && friends());
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && Date.now() - askedAt >= 60000 && friends());
   /* Back to a Home the phone kept whole: after a sign-out, nobody's friends stay on it. */
   addEventListener("pageshow", (e) => {
     if (!e.persisted) return;

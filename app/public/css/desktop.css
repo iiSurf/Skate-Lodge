@@ -128,6 +128,11 @@ main.home > :is(.hm-next, .hm-plan, .sk-card, .hm-on, .hm-note) { padding: 18px 
 
 .hw-week, .hw-club { padding: 18px 20px; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
 .hw-club[hidden] { display: none; }
+main.home > .hw-week:empty { min-height: 166px; }
+:root[data-room~="club"] .hw-club[hidden] { display: block !important; min-height: 155px; }
+:root[data-room~="friends"] main.home .hm-on[hidden] { min-height: 126px; }
+:root[data-room~="plan"] main.home .hm-plan[hidden] { --row: 45px; --top: 66px; }
+main.home #hm-blade:empty::before { justify-self: center; width: 100%; max-width: 380px; }
 .hw-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .hw-head h2 { margin: 0; font-size: 1.15rem; min-width: 0; }
 .hw-head a { flex: none; color: var(--blue-deep); font-size: 0.92rem; font-weight: 800; text-decoration: none; }
@@ -200,46 +205,46 @@ body.is-welcome main.home { display: block; max-width: none; padding: 0; }
 .wel :focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 
 /* ---------- Ice: the week as a calendar (3-ice-week.jpg) ---------- */
-body[data-ice-view] .top-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-body[data-ice-view] .top-extra .seg { width: auto; }
-body[data-ice-view] .top-extra .seg button { padding-inline: 18px; }
-.wk-choose { background: #fff; color: #0e6560; box-shadow: none; }
+.top-extra:has(.ice-view) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.top-extra:has(.ice-view) .seg { width: auto; }
+.top-extra:has(.ice-view) .seg button { padding-inline: 18px; }
+.iw-choose { order: -1; background: #fff; color: #0e6560; box-shadow: none; }
 .mi-head [data-act="choose"] { display: none; }
-.wk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.wk-tools .cluster { gap: 8px; }
-.wk-shape { width: auto; }
-.wk-shape button { padding-inline: 18px; }
-.wk-kinds { margin-left: auto; }
-.wk { position: relative; display: grid; grid-template-columns: 62px repeat(7, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line-soft); border-radius: 22px; box-shadow: var(--shadow); overflow: clip; }
-.wk-hours { position: relative; margin-top: 66px; height: var(--tall); }
-.wk-hours span { position: absolute; right: 9px; transform: translateY(-50%); color: var(--mute); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
-.wk-hours span:first-child { transform: none; }
-.wk-day { min-width: 0; border-left: 1px solid var(--line-soft); }
-.wk-day.is-today { background: color-mix(in srgb, var(--blue) 6%, transparent); }
-.wk-day.is-past { background: color-mix(in srgb, var(--mute) 5%, transparent); }
-.wk-date { width: 100%; height: 66px; display: grid; place-content: center; justify-items: center; border: 0; background: none; color: inherit; font: inherit; line-height: 1.2; cursor: pointer; }
-.wk-date:disabled { opacity: 0.55; cursor: default; }
-.wk-date small { color: var(--mute); font-weight: 700; } .wk-date b { font-size: 1.3rem; padding: 0 9px; border-radius: 10px; }
-.wk-date:not(:disabled):hover b { background: var(--chip); }
-.is-today .wk-date b, .is-today .wk-date:hover b { background: var(--solid); color: var(--on-solid); }
-.wk-body { position: relative; height: var(--tall); margin: 0 4px; background: repeating-linear-gradient(180deg, var(--line-soft) 0 1px, transparent 1px var(--hour)); }
-.wk-none { margin: 0; padding-top: 46px; color: var(--mute); text-align: center; }
-.wk-s { position: absolute; padding: 2px 6px 2px 9px; overflow: hidden; border: 0; border-left: 5px solid var(--rk, var(--blue)); border-radius: 9px; outline: 1px solid var(--card); background: color-mix(in srgb, var(--rk, var(--blue)) 28%, var(--card)); color: var(--navy); font: inherit; font-size: 0.84rem; line-height: 1.28; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; }
-.wk-s b, .wk-s span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
-.wk-s:hover { filter: brightness(0.96); } .wk-s:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; z-index: 2; }
-.wk-s.is-pick { background: #1d2342; color: #fff; } .wk-s.is-pick span { color: #ffd98a; font-weight: 700; }
-.wk-s.is-off b { text-decoration: line-through; } .wk-s.is-over { opacity: 0.6; }
-.wk-s.is-wait { border-style: dashed; border-width: 1.5px 1.5px 1.5px 5px; border-color: var(--rk, var(--blue)); background: var(--card); }
-.wk-more { border-left-width: 0; background: var(--chip); font-weight: 800; align-items: center; justify-content: center; padding: 2px; }
-.wk-card { width: min(520px, calc(100% - 40px)); padding: 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--navy); box-shadow: 0 24px 70px rgba(10, 20, 50, 0.35); }
-.wk-card::backdrop { background: var(--scrim); }
-.wk-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; } .wk-card-top h2 { margin: 0; font-size: 1.2rem; }
-.wk-card .sess { box-shadow: none; }
+.iw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.iw-tools .cluster { gap: 8px; }
+.iw-shape { width: auto; }
+.iw-shape button { padding-inline: 18px; }
+.iw-kinds { margin-left: auto; }
+.iw { position: relative; display: grid; grid-template-columns: 62px repeat(7, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line-soft); border-radius: 22px; box-shadow: var(--shadow); overflow: clip; }
+.iw-hours { position: relative; margin-top: 66px; height: var(--tall); }
+.iw-hours span { position: absolute; right: 9px; transform: translateY(-50%); color: var(--mute); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.iw-hours span:first-child { transform: none; }
+.iw-day { min-width: 0; border-left: 1px solid var(--line-soft); }
+.iw-day.is-today { background: color-mix(in srgb, var(--blue) 6%, transparent); }
+.iw-day.is-past { background: color-mix(in srgb, var(--mute) 5%, transparent); }
+.iw-date { width: 100%; height: 66px; display: grid; place-content: center; justify-items: center; border: 0; background: none; color: inherit; font: inherit; line-height: 1.2; cursor: pointer; }
+.iw-date:disabled { opacity: 0.55; cursor: default; }
+.iw-date small { color: var(--mute); font-weight: 700; } .iw-date b { font-size: 1.3rem; padding: 0 9px; border-radius: 10px; }
+.iw-date:not(:disabled):hover b { background: var(--chip); }
+.is-today .iw-date b, .is-today .iw-date:hover b { background: var(--solid); color: var(--on-solid); }
+.iw-body { position: relative; height: var(--tall); margin: 0 4px; background: repeating-linear-gradient(180deg, var(--line-soft) 0 1px, transparent 1px var(--hour)); }
+.iw-none { margin: 0; padding-top: 46px; color: var(--mute); text-align: center; }
+.iw-s { position: absolute; padding: 2px 6px 2px 9px; overflow: hidden; border: 0; border-left: 5px solid var(--rk, var(--blue)); border-radius: 9px; outline: 1px solid var(--card); background: color-mix(in srgb, var(--rk, var(--blue)) 28%, var(--card)); color: var(--navy); font: inherit; font-size: 0.84rem; line-height: 1.28; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; }
+.iw-s b, .iw-s span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+.iw-s:hover { filter: brightness(0.96); } .iw-s:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; z-index: 2; }
+.iw-s.is-pick { background: #1d2342; color: #fff; } .iw-s.is-pick span { color: #ffd98a; font-weight: 700; }
+.iw-s.is-off b { text-decoration: line-through; } .iw-s.is-over { opacity: 0.6; }
+.iw-s.is-wait { border-style: dashed; border-width: 1.5px 1.5px 1.5px 5px; border-color: var(--rk, var(--blue)); background: var(--card); }
+.iw-more { border-left-width: 0; background: var(--chip); font-weight: 800; align-items: center; justify-content: center; padding: 2px; }
+.iw-card { width: min(520px, calc(100% - 40px)); padding: 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--navy); box-shadow: 0 24px 70px rgba(10, 20, 50, 0.35); }
+.iw-card::backdrop { background: var(--scrim); }
+.iw-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; } .iw-card-top h2 { margin: 0; font-size: 1.2rem; }
+.iw-card .sess { box-shadow: none; }
 .mi-rinks { flex-wrap: wrap; overflow: visible; }
 .days:empty { display: none; }
-.wk-s.is-thin span { display: none; }
-.wk-tools .chip { padding: 7px 13px; font-size: 0.93rem; }
-body[data-ice-view] .top-extra > * { margin: 0; }
+.iw-s.is-thin span { display: none; }
+.iw-tools .chip { padding: 7px 13px; font-size: 0.93rem; }
+.top-extra:has(.ice-view) > * { margin: 0; }
 :root[data-theme="aurora"] .tabbar { background: #1d2342; }
 .hm-next { align-content: start; }
 .hm-next .hm-eyebrow { letter-spacing: 0; text-transform: none; font-size: 0.95rem; font-weight: 700; }
@@ -247,14 +252,15 @@ body[data-ice-view] .top-extra > * { margin: 0; }
 #hm-blade .sk-eb { color: #13284a; }
 
 /* ---------- Messages: the list, the chat, the replies (4-messages.jpg) ---------- */
-body.ms-cols { --list: 264px; --reply: 0px; }
+/* The page is laid out this way from the start, before messages.js says so, so it doesn't move as it opens. */
+body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))) { --list: 264px; --reply: 0px; }
 body.ms-sided { --reply: 312px; }
 body.ms-cols .tabbar, body.ms-in .tabbar { display: block; }
-body.ms-cols .top { position: fixed; z-index: 6; top: 0; left: calc(var(--side) + var(--list)); right: var(--reply); height: 88px; margin: 0; padding: 14px 26px; }
-body.ms-cols:has(> .top) main, body.ms-cols.ms-in main { max-width: none; margin: 0 var(--reply) 0 var(--list); padding: 104px 26px 0; min-height: 100dvh; display: flex; flex-direction: column; }
-body.ms-cols { padding-bottom: 0; }
-body.ms-cols footer { display: none; }
-body.ms-cols .top h1 { font-size: 1.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))) .top { position: fixed; z-index: 6; top: 0; left: calc(var(--side) + var(--list)); right: var(--reply); height: 88px; margin: 0; padding: 14px 26px; }
+body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))):has(> .top) main, body.ms-cols.ms-in main { max-width: none; margin: 0 var(--reply) 0 var(--list); padding: 104px 26px 0; min-height: 100dvh; display: flex; flex-direction: column; }
+body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))) { padding-bottom: 0; }
+body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))) footer { display: none; }
+body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))) .top h1 { font-size: 1.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.ms-cols #ms-back { display: none; }
 body.ms-cols:is(.ms-alone, :has(#make:not([hidden]), #forward:not([hidden]), #report:not([hidden]))) #ms-back:not([hidden]) { display: grid; }
 body.ms-cols #need { max-width: 620px; }
@@ -310,6 +316,9 @@ body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; marg
 /* Practice (5-practice.jpg). */
 .pr-tiles ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 #progress .lv-ring { display: none; }
+/* This week and the last eight weeks come first in the second column (practice/wide.js): their room is there before them. */
+body:has(#plan-list) .top-acts:not(:has(.top-go)) { --go: 146px; }
+#main:has(#plan-list) > .cols-right:not(:has(.hw-week-row))::before { content: ""; height: 422px; }
 section[aria-labelledby="h-log"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 section[aria-labelledby="h-log"] > * { grid-column: 1 / -1; }
 section[aria-labelledby="h-log"] > .field-row { grid-column: 1 / 3; } section[aria-labelledby="h-log"] > .field-row + .field { grid-column: 3; }

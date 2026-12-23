@@ -1,6 +1,10 @@
 /* Jump Lab's history, kept in this phone's browser only (IndexedDB). Nothing here is ever sent anywhere.
    "jumps" holds each saved jump: what it was, how it went, and the numbers and body points. "clips" holds a clip only when
-   the skater chose to keep it. */
+   the skater chose to keep it.
+   A jump's body points are most of its size, and reading every jump's points froze the page (sweep 3, 2026-12-23). So each
+   jump's "head", the jump without its points, is kept too, in "clips" under ["head", id]. There it needs no new version of
+   the database: a tab still open on older code, or an older copy of the site, can go on reading and saving. A head is only
+   a copy, made again from "jumps" whenever it is missing, and written in the same step as its jump. */
 
 const NAME = "skate-lodge-jumplab";
 
@@ -24,41 +28,89 @@ async function run(stores, mode, work) {
     let result;
     Promise.resolve(work(tx)).then((r) => (result = r), reject);
     tx.oncomplete = () => (db.close(), resolve(result));
-    tx.onerror = tx.onabort = () => (db.close(), reject(tx.error));
+    /* While a request's own error is being told, tx.error is still empty: a full device was refused with no reason, and
+       the page then showed nothing (sweep 3, 2026-12-23). */
+    tx.onerror = tx.onabort = (e) => (db.close(), reject(tx.error || e?.target?.error || new Error("this browser wouldn't keep it.")));
   });
 }
 
 const ask = (req) => new Promise((resolve, reject) => ((req.onsuccess = () => resolve(req.result)), (req.onerror = () => reject(req.error))));
 
+/* bodyFrames: in how many frames a body was found, which is all a list needs to know of the points. */
+const headKey = (id) => ["head", id];
+const headOf = ({ points, ...rest }) => ({ ...rest, bodyFrames: points?.frames?.filter((f) => f?.length).length || 0 });
+const putHead = (tx, jump) => tx.objectStore("clips").put(headOf(jump), headKey(jump.id));
+const newestFirst = (list) => list.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
+
 /* Saves a jump, and the clip too if one is given. Resolves to the jump's id. */
 export function saveJump(record, clip) {
   return run(["jumps", "clips"], "readwrite", async (tx) => {
-    const id = await ask(tx.objectStore("jumps").add({ ...record, hasClip: !!clip }));
+    const jump = { ...record, hasClip: !!clip }, id = await ask(tx.objectStore("jumps").add(jump));
     if (clip) tx.objectStore("clips").put(clip, id);
+    putHead(tx, { ...jump, id });
     return id;
   });
 }
 
-/* Every saved jump, newest first. */
+/* Every saved jump with all its body points, newest first. Slow with many jumps: listJumpHeads() does for most things. */
 export async function listJumps() {
-  const all = await run(["jumps"], "readonly", (tx) => ask(tx.objectStore("jumps").getAll()));
-  return all.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
+  return newestFirst(await run(["jumps"], "readonly", (tx) => ask(tx.objectStore("jumps").getAll())));
 }
 
-/* Updates a saved jump in place (it keeps its id). */
+/* One saved jump, with its body points, or null when it is gone. */
+export const getJump = async (id) => (await run(["jumps"], "readonly", (tx) => ask(tx.objectStore("jumps").get(id)))) || null;
+
+/* Every saved jump without its body points, newest first: for lists, counts and the sync. */
+export async function listJumpHeads() {
+  let ids, heads;
+  try {
+    [ids, heads] = await run(["jumps", "clips"], "readonly", (tx) => Promise.all([
+      ask(tx.objectStore("jumps").getAllKeys()), ask(tx.objectStore("clips").getAll(IDBKeyRange.bound(["head"], ["head", []]))),
+    ]));
+  } catch {
+    return (await listJumps()).map(headOf);
+  }
+  /* A head with no sync id is read again: older code in another tab may have given the jump one. */
+  const kept = new Map(heads.filter((h) => h.syncId).map((h) => [h.id, h])), out = [];
+  for (const id of ids) {
+    const h = kept.get(id) || (await makeHead(id)); // one at a time, so the page never freezes
+    if (h) out.push(h);
+  }
+  /* Heads of jumps that older code deleted. */
+  const here = new Set(ids), old = heads.filter((h) => !here.has(h.id));
+  if (old.length) await run(["clips"], "readwrite", (tx) => old.forEach((h) => tx.objectStore("clips").delete(headKey(h.id)))).catch(() => {});
+  return newestFirst(out);
+}
+async function makeHead(id) {
+  try {
+    return await run(["jumps", "clips"], "readwrite", async (tx) => {
+      const jump = await ask(tx.objectStore("jumps").get(id));
+      if (!jump) return null;
+      putHead(tx, jump);
+      return headOf(jump);
+    });
+  } catch {
+    const jump = await getJump(id); // no room for the copy
+    return jump && headOf(jump);
+  }
+}
+
 /* How many jumps this phone keeps, without reading them. */
 export const countJumps = () => run(["jumps"], "readonly", (tx) => ask(tx.objectStore("jumps").count()));
 
 /* Updates a jump that is still on this phone, and resolves to whether it was. A jump deleted meanwhile (a sync can take
-   a moment) is never put back (the separate review, 2026-12-03). The look and the write are one transaction. */
-export function putJump(record) {
-  return run(["jumps"], "readwrite", (tx) => new Promise((resolve, reject) => {
+   a moment) is never put back (the separate review, 2026-12-03). The look and the write are one transaction. Given a head,
+   it keeps the points the jump has. */
+export function putJump({ bodyFrames, ...record }) {
+  return run(["jumps", "clips"], "readwrite", (tx) => new Promise((resolve, reject) => {
     const store = tx.objectStore("jumps");
     const look = store.get(record.id);
     look.onerror = () => reject(look.error);
     look.onsuccess = () => {
       if (!look.result) return resolve(false);
-      const put = store.put(record);
+      const jump = "points" in record || !("points" in look.result) ? record : { ...record, points: look.result.points };
+      const put = store.put(jump);
+      putHead(tx, jump);
       put.onsuccess = () => resolve(true);
       put.onerror = () => reject(put.error);
     };
@@ -68,10 +120,13 @@ export function putJump(record) {
 /* A jump's sync id, given now if it has none yet (one saved before sync ids, or never synced). Read and written in one
    step, so a sync giving it one at the same moment can't end with two. Resolves to the id, or null if the jump is gone. */
 export function syncIdOf(id) {
-  return run(["jumps"], "readwrite", async (tx) => {
+  return run(["jumps", "clips"], "readwrite", async (tx) => {
     const store = tx.objectStore("jumps"), kept = await ask(store.get(id));
     if (!kept) return null;
-    if (!kept.syncId) store.put(Object.assign(kept, { syncId: crypto.randomUUID() }));
+    if (!kept.syncId) {
+      store.put(Object.assign(kept, { syncId: crypto.randomUUID() }));
+      putHead(tx, kept);
+    }
     return kept.syncId;
   });
 }
@@ -86,6 +141,7 @@ export function deleteJump(id) {
     const jumps = tx.objectStore("jumps"), kept = await ask(jumps.get(id));
     jumps.delete(id);
     tx.objectStore("clips").delete(id);
+    tx.objectStore("clips").delete(headKey(id));
     return kept || null;
   });
 }

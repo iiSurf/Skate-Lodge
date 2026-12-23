@@ -86,6 +86,7 @@ function tabs() {
       $(`p-${t}`).hidden = !on;
     }
     if (w === "ice") rink();
+    if (w === "skill") fitStage();
   };
   for (const t of all) $(`t-${t}`).addEventListener("click", () => show(t));
   $("t-skill").parentElement.addEventListener("keydown", (e) => {
@@ -102,15 +103,20 @@ function tabs() {
 const poseAt = (t) => poseOn(card, t);
 const stepAt = (t) => [...card.steps].reverse().find((s) => t >= s[0]);
 let now = 0;
-let drawFrame = () => {};
+let drawFrame = () => {}, fitStage = () => {};
 
 function stage() {
   const canvas = $("stage");
   const r = new THREE.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   r.toneMapping = THREE.ACESFilmicToneMapping;
+  /* Hidden, the canvas has no width of its own: it keeps the size it had, and is sized again when its tab shows. It went
+     to 360, and stayed blurry (sweep 3, 2026-12-23). */
+  let wide = 0;
   const fit = () => {
-    const w = canvas.clientWidth || 360;
+    const w = canvas.clientWidth || wide || 360;
+    if (w === wide) return;
+    wide = w;
     r.setSize(w, w * 0.92, false);
     camera.aspect = 1 / 0.92;
     camera.updateProjectionMatrix();
@@ -169,7 +175,8 @@ function stage() {
     words(st);
   };
   fit();
-  addEventListener("resize", () => { fit(); drawFrame(); });
+  fitStage = () => { fit(); drawFrame(); };
+  addEventListener("resize", fitStage);
   controls();
   drawFrame();
 }

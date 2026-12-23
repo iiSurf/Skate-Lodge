@@ -46,9 +46,12 @@ const nowHere = () => {
   return { date: todayIn(ZONE), time: t };
 };
 
+const MISSED = "The map couldn't be updated just now, so it may be a little behind. It tries again every minute.";
+/* The rinks and your own profile, asked for beside the first look (start, below). */
+let ready = null, goodAt = 0;
 async function load() {
   lastLoad = Date.now();
-  const [m, sh] = await Promise.all([gameCall("rink_map"), gameCall("my_rink_sharing")]);
+  const [m, sh] = await Promise.all([gameCall("rink_map"), gameCall("my_rink_sharing"), ready]);
   $("loading").hidden = true;
   /* Looked too often: keep what's showing and say so. */
   if (m?.why === "limit") {
@@ -60,6 +63,12 @@ async function load() {
     return explainNeed({ failed: true });
   }
   if (!m || m.error) {
+    /* A look that didn't get through: the map stays, with End now on it, and is looked at again in a minute (sweep 3,
+       2026-12-23). After five minutes it goes, so nobody who has left still looks as if they're here. */
+    if (map && m?.error && Date.now() - goodAt < 5 * EVERY) {
+      $("rm-msg").textContent = MISSED;
+      return;
+    }
     $("page").hidden = true;
     return explainNeed({ failed: Boolean(m?.error) });
   }
@@ -68,7 +77,10 @@ async function load() {
     $("off").hidden = false;
     return;
   }
+  if ($("rm-msg").textContent === MISSED) $("rm-msg").textContent = "";
+  $("need").hidden = true;
   map = m;
+  goodAt = Date.now();
   sharing = sh && !sh.error ? sh : null;
   $("page").hidden = false;
   draw();
@@ -379,9 +391,11 @@ async function openRink(id, name, opener) {
 /* ---------- start ---------- */
 
 async function start() {
-  const [, profile] = await Promise.all([loadRinks(), myProfile().catch(() => null)]);
-  me = profile;
-  showAs(asList());
+  /* All at once; the map is drawn when all of it is here. */
+  ready = Promise.all([loadRinks(), myProfile().catch(() => null)]).then(([, profile]) => {
+    me = profile;
+    showAs(asList());
+  });
   await load();
 }
 
