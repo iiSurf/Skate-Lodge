@@ -6673,3 +6673,11 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified:** the app tests; the message sheet, a chat opened three times in a row, and typing and sending with the keyboard, in the simulator.
 
 **Not verified:** the hourly job's first run on GitHub (due about 12:12 pm Pacific; none by 11:55 am), an alert on a lock screen, a real iPhone, Google Calendar with a Google account, and the live site signed in (the simulator is signed out there, and only the owner signs in). The live site's first open there stayed on "Loading" for about 15 seconds once, and did not do it again; to be timed after the next release.
+
+## 2026-12-23: the iPhone fixes are live
+
+**Changed:** the owner said yes, and `club-phone-fixes` is merged into `main` (`379953c`). No database step.
+
+**Verified on the live site:** GitHub's checks passed and all 325 files match the repository. In the iPhone simulator, the first open of Profile after this release was ready in about 5 seconds, so the 15-second wait seen once this morning did not come back. Its cause is not known.
+
+**Not verified:** the live club pages and Messages signed in, a real iPhone, and Google Calendar with a Google account. The hourly reminder job had not run by 12:18 pm; its first run was due at 12:12, and GitHub can start these late.
