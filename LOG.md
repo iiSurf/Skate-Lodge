@@ -6225,3 +6225,28 @@ Also: "Download everything" no longer holds when your friends were last on or wh
 ## 2026-12-22: the pond, friends online and visiting are live
 
 The owner ran 0052 in both projects ("Done, both are in") and approved the merge (55bc4b2). The branch passed all three GitHub checks. **Verified on the live site:** all 276 files match; with no account, Home shows the 3-D skater, a tap opens your pond, and visiting a friend's pond asks for an account; the real database has the new functions and refuses all five that were tried without a sign-in. The browser noted one page-change animation cut short on the way from Home to the pond; the page opened normally. **Not verified:** two real accounts, a real iPhone, and what the readiness check showed (the owner didn't say).
+
+## 2026-12-22: the wardrobe, built and reviewed (branch `wardrobe`, not live)
+
+**The owner decided** who can wear the UW Figure Skating logo: "Everyone". "Huskies", "Washington", the block W and the placeholder names stay out. This is part 2 of 3; channels and messages are next.
+
+**What could a stranger do with this?** Nothing: a set is a choice from ten, never typed, and is seen only by friends and clubmates, who already see the outfit. Someone inside could try to wear a set they haven't earned; the server works out the level itself and refuses, and the column can't be written by hand.
+
+**What changed:** a new page, `/wardrobe`, as drawn: Sets (ten, unlocked at levels 2 to 25), Colours (the editor that was on Profile) and Hats. Tapping a set shows your skater in it, turning, with Wear it or Take it off. A set shows everywhere the skater does: Home, ponds, Friends, the card, profiles and skill cards. The level road and the level-up screen show the sets. Profile keeps the skater and its name, with a button to the wardrobe. Database change: `0053_wardrobe.sql`. Pictures: `design/wardrobe-built.png` and `design/wardrobe-built-sets.jpg` (made-up names).
+
+**Different from the drawing:** back prints are a little smaller, and Archive's front letters too, so nothing is cut at the sides. The chest logo moved in for the same reason.
+
+**A separate review** found no way past the level check, and eight problems, all fixed:
+1. After a plain sign-out, the next person on the phone saw the last account's set. It is now kept with its account and shown only while that account is signed in.
+2. The set pictures kept the old hat and colours after Save.
+3. Undo left the wrong hat selected.
+4. The loose cloth shifted sideways on a bent arm or leg.
+5. A paused account, or one with no username, was told to wait for signal.
+6. A slow answer could close a different set's sheet.
+7. Hidden 3-D pictures kept drawing.
+8. Starting fresh: another phone kept the old set for a moment, and a set put on at the same instant could survive.
+The first fix for number 1 was itself wrong (the kept set would never have shown). It was caught by reading it again, and a test now covers both sides.
+
+**Verified:** 1118 app tests, 0 failed (9 skipped, 1 waiting for a drawing). All 63 SQL tests before the review's fixes: 57 pass, the other six are the ones that always fail in this local Postgres; after the fixes, the six files that touch this pass again. In a browser at phone width with a pretend level 9 account: wearing a set, a locked set, hats, undo, save, visiting, profile, the level road, no account, and a database without 0053. All ten sets were looked at from the front and back.
+
+**Not verified:** a real account, a real iPhone, a screen reader, the no-username and paused cards in a browser, and the starting-fresh lock with two connections. The review's fixes haven't had a second separate review. The University's trademark rules were not checked for "Bow Down", or for using the logo outside the club.

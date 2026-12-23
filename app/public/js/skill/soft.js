@@ -2,6 +2,8 @@
    design/blender/ and packed into one small file of shapes. It has the joints and angles of the skater in skater.js, so
    every pose works on both. The colours are the skater's own outfit. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { setOf, inSet } from "./setlist.js";
+import { printOn } from "./prints.js";
 
 const FILE = "/models/skater-1.bin";
 const UP = { torso: "hips", neck: "torso", head: "neck" };
@@ -107,10 +109,12 @@ export function softSkater(model, outfit, { edges = false } = {}) {
     p[n] = j;
   }
   const skeleton = new THREE.Skeleton(head.bones.map((n) => p[n]), head.bones.map((n) => bind[n].clone().invert()));
-  const M = materials(outfit);
+  const M = materials(inSet(outfit)), set = setOf(outfit.set);
+  if (set) printOn(set.id, M.top, M.legs);
   for (const { name, mat, g } of parts) {
     const mesh = new THREE.SkinnedMesh(g, M[mat] || M.top);
     mesh.name = name;
+    if (set && (name === "zip" || name === "pull")) mesh.visible = false;
     mesh.bind(skeleton, new THREE.Matrix4());
     mesh.frustumCulled = false; // its box is the sculpting pose's, not this one's
     root.add(mesh);

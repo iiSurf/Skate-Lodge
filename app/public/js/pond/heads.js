@@ -1,6 +1,6 @@
 /* A friend's round picture: their skater's head in their own colours, with a green dot when they're on; the first letter of
    their name until it's drawn, or when they haven't dressed a skater. */
-import { clean } from "../skill/outfit.js";
+import { dressedAs } from "../skill/outfit.js";
 
 const hex = (c) => (/^#[0-9a-f]{6}$/.test(c || "") ? c : null);
 let waiting = [];
@@ -16,7 +16,7 @@ export function headOf(p, on = false) {
     if (["#9fd3f5", "#c9b8ff", "#f4c04e", "#ffb3a7"].includes(p.colour)) letter.style.setProperty("color", "#0e2347");
   }
   a.append(letter);
-  const outfit = clean(p.outfit);
+  const outfit = dressedAs(p.outfit, p.wearing);
   if (outfit) {
     const c = document.createElement("canvas");
     a.append(c);

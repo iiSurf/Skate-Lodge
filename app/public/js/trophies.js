@@ -2,7 +2,7 @@
    here comes from the database (my_progress, my_badges, set_look); the page only draws it. */
 
 import { myProgress, myProfile, gameCall } from "./account/auto.js";
-import { REWARDS, inkFor, xpTo, unlocked } from "./game/rewards.js";
+import { REWARDS, ROAD, LAST_REWARD, inkFor, xpTo, unlocked } from "./game/rewards.js";
 import { badgeArt, progressText } from "./game/badges.js";
 import { avatarColours } from "./passport/stamps.js";
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
@@ -55,24 +55,25 @@ const ART = {
   colour: (r) => html`<i class="lr-swatch" data-c="${r.value}"></i>`,
   foil: () => html`<svg viewBox="0 0 40 40" width="40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#1d659f"/><path d="M6 26 L28 4 L34 10 L12 32Z" fill="#fff" opacity="0.6"/></svg>`,
   title: (r) => html`<span class="lr-title">${r.value}</span>`,
+  set: () => html`<svg viewBox="0 0 40 40" width="40" aria-hidden="true"><path d="M14 7 5 12l3 9 4-1v13h16V20l4 1 3-9-9-5c-2 4-10 4-12 0z" fill="#4b2e83"/><path d="M16 21h8M16 25h8" stroke="#f5db8b" stroke-width="2.4"/></svg>`,
   stickers: () => html`<svg viewBox="0 0 40 40" width="40" aria-hidden="true"><g stroke="#2a7fc1" stroke-width="3" stroke-linecap="round"><path d="M20 6v28M8 13l24 14M32 13 8 27"/></g></svg>`,
 };
 
 function drawRoad() {
   const lv = prog.level;
-  const rows = REWARDS.map((r) => {
+  const rows = ROAD.map((r) => {
     const state = r.level <= lv ? "done" : "";
     const to = xpTo(r.level, prog);
-    const what = r.kind === "stickers" ? `${r.name} (for your pond, when it opens)` : r.name;
+    const what = r.kind === "stickers" ? `${r.name} (for your pond, later)` : r.name;
     return html`<li class="${state}"><span class="lr-lv">${r.level}</span><div class="lr-what"><b>${what}</b><span>${state ? "Reached" : `${to.toLocaleString()} XP to go`}</span></div><span class="lr-art">${ART[r.kind](r)}</span></li>`;
   });
   /* You are here, between the last reached and the next. */
   const here = html`<li class="here"><span class="lr-lv">${lv}</span><div class="lr-what"><b>You are here</b><span>${prog.into} of ${prog.need} XP</span><div class="lr-bar"><i id="lr-fill"></i></div></div><span class="lr-art"></span></li>`;
-  const at = REWARDS.findIndex((r) => r.level > lv);
+  const at = ROAD.findIndex((r) => r.level > lv);
   const list = at === -1 ? [...rows, here] : [...rows.slice(0, at), here, ...rows.slice(at)];
-  /* Rewards are set up to level 20. Past it, nothing is unlocked yet, so the road says so: it promised something at every
+  /* Rewards are set up to level 25. Past it, nothing is unlocked yet, so the road says so: it promised something at every
      level (bug hunt, 2026-12-04). */
-  if (lv >= 20) list.push(html`<li><span class="lr-lv">${lv + 1}</span><div class="lr-what"><b>More to come</b><span>Rewards stop at level 20 for now. New ones will come.</span></div><span class="lr-art"></span></li>`);
+  if (lv >= LAST_REWARD) list.push(html`<li><span class="lr-lv">${lv + 1}</span><div class="lr-what"><b>More to come</b><span>Rewards stop at level ${LAST_REWARD} for now. New ones will come.</span></div><span class="lr-art"></span></li>`);
   $("lr").innerHTML = String(html`${list}`);
   $("lr-fill").style.setProperty("--w", `${Math.min(100, (prog.into / prog.need) * 100)}%`);
   /* Colours set from code: style="" attributes are refused by the security policy. Only real colours get through. */

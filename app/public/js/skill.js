@@ -6,7 +6,7 @@
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { skater, pose } from "./skill/skater.js";
 import { loadModel, softSkater, poseSoft } from "./skill/soft.js";
-import { myOutfit, localOutfit, DEFAULT } from "./skill/outfit.js";
+import { myOutfit, localWorn } from "./skill/outfit.js";
 import { poseOf, poseOn } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
@@ -24,7 +24,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let card = null, id = null;
 // The skater's own colours (My skater on the profile): this phone's copy at once, the account's once it answers.
-let outfit = localOutfit() || { ...DEFAULT };
+let outfit = localWorn();
 
 /* The skater's shapes (skill/soft.js; on every card since 2026-12-22). null: they couldn't be had, so the plain skater in
    skill/skater.js is drawn. */
@@ -64,7 +64,7 @@ async function start() {
   } else {
     $("sk-sub").textContent = `Checked by ${card.checked.by}`;
   }
-  [{ outfit }, model] = await Promise.all([myOutfit(gameCall), loadModel()]);
+  [{ worn: outfit }, model] = await Promise.all([myOutfit(gameCall), loadModel()]);
   $("loading").hidden = true;
   $("page").hidden = false;
   tabs();

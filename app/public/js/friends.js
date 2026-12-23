@@ -8,7 +8,7 @@ import { codeFromHash } from "./friends/code.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { onWords, onRank, tellOnce } from "./account/online.js";
 import { headOf } from "./pond/heads.js";
-import { clean, DEFAULT } from "./skill/outfit.js";
+import { dressedAs, DEFAULT } from "./skill/outfit.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.friendcode.v1";
@@ -235,7 +235,7 @@ async function openCard(name, push = true) {
   $("card-fig").setAttribute("aria-label", c.skater_name ? `${c.skater_name}, ${c.username}'s skater` : `${c.username}'s skater`);
   scrollTo(0, 0);
   $("card-name").focus({ preventScroll: true });
-  wearing = clean(c.outfit) || { ...DEFAULT };
+  wearing = dressedAs(c.outfit, c.wearing) || { ...DEFAULT };
   if (fig) {
     fig.fit();
     fig.dress(wearing);

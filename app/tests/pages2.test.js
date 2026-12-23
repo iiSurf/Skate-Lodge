@@ -63,9 +63,9 @@ test("Profile: Remove friend only for a friend, back to where you came from, an 
   assert.match(p, /const extras = p\.since \? \[\{\s*label: "Remove friend"/);
   assert.match(p, /const fromClub = cameFrom\(\) === "\/club";/);
   assert.match(p, /dressUp\(signedIn, why === "away"\);/);
-  assert.match(p, /\$\("os-save"\)\.disabled = away \|\| /);
-  assert.match(p, /if \(!o \|\| away\) return;/);
-  assert.match(p, /Your friends and clubmates see it on your profile\./);
+  assert.match(js("wardrobe.js"), /\$\("os-save"\)\.disabled = away \|\| /);
+  assert.match(js("wardrobe.js"), /if \(!o \|\| away\) return;/);
+  assert.match(js("wardrobe.js"), /Your friends and clubmates see it on your profile\./);
   assert.match(read("profile.html"), /Only your friends and clubmates see your profile/);
   assert.match(read("profile.html"), /This profile is for friends and clubmates/);
   assert.doesNotMatch(read("friends.html"), /shows your username, colour and title, nothing/);

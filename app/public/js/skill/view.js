@@ -55,7 +55,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   };
   const tick = () => {
     if (!running) return;
-    if (!held && !document.hidden) {
+    if (!held && !document.hidden && canvas.clientWidth) { // not while its tab or sheet is closed
       turn += 0.006;
       draw();
     }

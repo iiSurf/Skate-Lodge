@@ -3,6 +3,9 @@
    supabase/migrations/0016_outfit.sql, which keeps only these (a test checks the two match). Signed in, the outfit is
    saved with the profile; with no account it stays on this phone. No three.js here, so tests can read it. */
 
+import { setOf } from "./setlist.js";
+import { storedSession } from "../frame/cloud.js";
+
 export const SET = ["#c8402f", "#e8833a", "#f4c04e", "#f2e3b3", "#1f7a4f", "#127a73", "#9fd3f5", "#2a7fc1",
   "#22355a", "#7b4fc8", "#c9b8ff", "#e98fb5", "#f4f4f0", "#8a939c", "#3a3f47", "#1b1d22"];
 export const SKIN = ["#f6d8c4", "#f0c7a8", "#e4b08c", "#d9a37e", "#c08a63", "#a46b47", "#7c4e33", "#55342a"];
@@ -81,13 +84,49 @@ export function saveLocalName(name) {
   }
 }
 
+/* What a skater has on: their colours, and the set over them if they wear one ("set" is its id in setlist.js). null when
+   they have neither. For anyone's skater: only known colours and sets get through. */
+export function dressedAs(outfit, wearing) {
+  const o = clean(outfit), set = setOf(wearing);
+  return o || set ? { ...(o || DEFAULT), ...(set && { set: set.id }) } : null;
+}
+/* Kept on this phone with the account it belongs to, and shown only while that account is signed in: a set is the
+   account's, and the next person on a shared phone can't take it off (the separate review, 2026-12-22). */
+const WORN_KEY = "skatelodge.wearing.v1";
+const whose = () => {
+  try {
+    return storedSession()?.user || null;
+  } catch {
+    return null;
+  }
+};
+export function localWorn() {
+  let set = null;
+  try {
+    const [id, owner] = (localStorage.getItem(WORN_KEY) || "").split("|");
+    if (owner && owner === whose()) set = id;
+  } catch {}
+  return dressedAs(localOutfit(), set) || { ...DEFAULT };
+}
+export function saveWorn(id) {
+  try {
+    const owner = whose();
+    if (setOf(id) && owner) localStorage.setItem(WORN_KEY, `${id}|${owner}`);
+    else localStorage.removeItem(WORN_KEY);
+  } catch {}
+}
+
 /* This skater's outfit: the account's when signed in and saved there, else this phone's, else the lodge's colours.
-   gameCall is passed in (from account/auto.js) so this file has no imports. */
+   worn is the same with their set on, for drawing. gameCall is passed in (from account/auto.js), so this file never
+   reaches the network itself. */
 export async function myOutfit(gameCall) {
   const r = gameCall ? await gameCall("my_outfit").catch(() => null) : null;
-  const mine = clean(r?.outfit);
+  const mine = clean(r?.outfit), here = Boolean(r) && typeof r === "object" && !r.error;
   if (mine) saveLocal(mine);
-  /* canName: false until the database knows about names (0051), so the page never offers what can't be saved. */
-  const canName = Boolean(r) && typeof r === "object" && "name" in r;
-  return { outfit: mine || localOutfit() || { ...DEFAULT }, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
+  /* canName and canWear: false until the database knows about names (0051) and sets (0053), so the page never offers what
+     can't be saved. */
+  const canName = here && "name" in r, canWear = here && "wearing" in r;
+  if (canWear) saveWorn(r.wearing);
+  const outfit = mine || localOutfit() || { ...DEFAULT }, wearing = canWear ? setOf(r.wearing)?.id || null : null;
+  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
 }

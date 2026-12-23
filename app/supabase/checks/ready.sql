@@ -406,6 +406,12 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('anon', 'public.i_am_on()', 'execute')
       and not has_function_privilege('anon', 'public.friend_card(text)', 'execute')
       and not has_function_privilege('anon', 'public.visit_pond(text)', 'execute')$q$) = 1),
-  (59, 'Scheduled: stickers older than 60 days cleared, once a day (0052)', pg_temp.n($q$select count(*) from cron.job where jobname = 'forget-old-stickers' and active$q$) = 1)
+  (59, 'Scheduled: stickers older than 60 days cleared, once a day (0052)', pg_temp.n($q$select count(*) from cron.job where jobname = 'forget-old-stickers' and active$q$) = 1),
+  -- The wardrobe (0053).
+  (60, 'The wardrobe: ten sets, put on only through the server''s level check (0053)',
+    pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.wear_set(text)', 'execute')
+      and not has_function_privilege('anon', 'public.wear_set(text)', 'execute')
+      and not has_column_privilege('authenticated', 'public.profiles', 'wearing', 'update')
+      and public.set_level('signature') = 2 and public.set_level('archive') = 25$q$) = 1)
 ) as t(n, what, ok)
 order by n;
