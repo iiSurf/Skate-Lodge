@@ -6031,3 +6031,11 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Left as it is, for the owner to know:** a check-in is worked out on the phone, so a changed browser could check in at a rink it isn't at (true since the passport was built), then give a false count or tell friends it's there.
 
 **Checked again:** 1088 app tests, 0 failing; the database tests, with new ones for each fix. The two clean-ups blocking each other could not be tried here (it needs two connections).
+
+**Coach videos:** 133 lessons from the owner's four channels, for 117 of the 124 skills (`app/public/data/videos.json`): Coach Julia 67, Next Edge Tutorials 43, Ice Edge Academy 22 (all Shorts), Jimmy Morgan 1. Each id was checked with YouTube's public link check: it exists and belongs to that channel. None was watched through; about half were matched with help from their captions, the rest by a clear title. Less sure: three Next Edge videos that run through a whole level quickly, and the only match for six skills. Jimmy Morgan's channel is mostly not lessons (artistry, opinions, topics in the sport). No video yet: scooter pushes, curves, Free Skate 1's bonus jump options, the mohawk and crossover sequence, waltz three-turns, forward power three-turns, and the waltz, half loop, Salchow sequence.
+
+**The 3-D skater in Blender (plan, nothing made yet):** (1) the owner downloads Blender from blender.org, which refuses automated downloads; (2) the agent draws the new skater there from a script kept in the repository, and shows rendered pictures from several sides; (3) once the owner says yes to the look, one skill, the waltz jump, is moved with it, and a coach checks the movement; (4) it goes on the skill card as a compressed file the phone keeps, in place of today's skater, then the other skills follow. Unknown until tried: the file's size on a phone, and how much movement can be made well without motion recorded from a real skater.
+
+**Checked:** 1090 app tests, 0 failing. Pictures of what was built: `design/last-notes-built.png` (made-up data).
+
+**Not verified:** any of this on a real iPhone or in Safari; the database change in either real project; the saved picture's look; the links opened in the YouTube app.

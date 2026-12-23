@@ -15,7 +15,16 @@ export function cleanVideos(raw) {
     .filter((v) => v && ID.test(v.id) && typeof v.title === "string" && v.title && Object.hasOwn(channels, v.by) && Array.isArray(v.skills))
     .map((v) => ({ id: v.id, title: v.title.slice(0, 200), coach: String(channels[v.by]).slice(0, 60), short: v.short === true, skills: v.skills }));
 }
-export const videosFor = (videos, skillId) => (videos || []).filter((v) => v.skills.includes(skillId));
+/* One from each coach first, then their second ones, so every teaching style is near the top. */
+export function videosFor(videos, skillId) {
+  const nth = new Map();
+  return (videos || []).filter((v) => v.skills.includes(skillId))
+    .map((v) => {
+      const n = nth.get(v.coach) || 0;
+      nth.set(v.coach, n + 1);
+      return { v, n };
+    }).sort((a, b) => a.n - b.n || a.v.short - b.v.short).map((x) => x.v);
+}
 
 /* Never throws: with no signal and no kept copy there are simply no buttons. */
 export async function loadVideos() {

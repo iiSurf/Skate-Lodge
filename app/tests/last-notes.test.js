@@ -126,3 +126,27 @@ test("showing friends you're here is one tap each time, never remembered or done
   assert.doesNotMatch(js, /localStorage/);
   assert.match(read("supabase/migrations/0050_last_notes.sql"), /not coalesce\(\(select p\.age_band = '18\+'/);
 });
+
+/* ---------- coach videos ---------- */
+
+import { readdirSync } from "node:fs";
+import { cleanVideos, videosFor } from "../public/js/videos.js";
+
+test("every coach video is a real id from one of the owner's four channels, for skills in the lists", () => {
+  const raw = JSON.parse(read("public/data/videos.json"));
+  assert.deepEqual(Object.keys(raw.channels).map((c) => c.toLowerCase()).sort(), ["coachjulia", "hashtagjimmy", "iceedgeacademy", "nextedgetutorials"]);
+  const ids = new Set(readdirSync(new URL("../public/data/skills/", import.meta.url)).filter((f) => f !== "index.json")
+    .flatMap((f) => JSON.parse(read(`public/data/skills/${f}`)).levels.flatMap((l) => l.skills.map((s) => s.id))));
+  const list = cleanVideos(raw);
+  assert.equal(list.length, raw.videos.length, "none dropped");
+  assert.equal(new Set(list.map((v) => v.id)).size, list.length, "none twice");
+  for (const v of list) for (const s of v.skills) assert.ok(ids.has(s), `${v.id}: ${s}`);
+});
+
+test("a skill's videos start with one from each coach, and nothing but a plain link leads to YouTube", () => {
+  const v = (id, coach, short = false) => ({ id, coach, short, skills: ["s"] });
+  assert.deepEqual(videosFor([v("1", "A"), v("2", "A"), v("3", "B", true), v("4", "C")], "s").map((x) => x.id), ["1", "4", "3", "2"]);
+  assert.deepEqual(cleanVideos({ channels: { a: "A" }, videos: [{ id: "javascript:", title: "x", by: "a", skills: [] }, { id: "abcdefghijk", title: "x", by: "other", skills: [] }] }), []);
+  assert.match(read("public/js/videos.js"), /a\.rel = "noopener noreferrer"/);
+  assert.doesNotMatch(read("vercel.json"), /youtube|ytimg/, "the page's rules still let nothing from YouTube in");
+});
