@@ -288,7 +288,7 @@ function showCloud(now) {
   shown = now;
   if (cloudBtn) {
     cloudBtn.hidden = !now.cloud;
-    cloudBtn.setAttribute("aria-label", now.cloud === "ask" ? "This phone's log isn't in your account yet" : "Some saves haven't reached your account yet");
+    cloudBtn.setAttribute("aria-label", now.cloud === "ask" ? "This device's log isn't in your account yet" : "Some saves haven't reached your account yet");
   }
   for (const spot of document.querySelectorAll("[data-save-line]")) {
     const words = lineWords(now.line, now.why, spot.dataset.phoneNote || "");

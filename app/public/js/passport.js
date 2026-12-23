@@ -328,7 +328,7 @@ function resetCheckIn() {
 $("ci-go").addEventListener("click", async () => {
   $("ci-go").disabled = true;
   $("toast-slot").replaceChildren();
-  say("Finding where you are. Your location stays on this phone.");
+  say("Finding where you are. Your location stays on this device.");
   let reading;
   try {
     reading = await whereAmI();

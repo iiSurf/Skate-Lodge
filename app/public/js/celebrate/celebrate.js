@@ -207,7 +207,7 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
       saveVid.className = "btn";
       msg.textContent = "Your video is ready.";
     } catch (err) {
-      msg.textContent = "The video couldn't be made on this phone: " + err.message;
+      msg.textContent = "The video couldn't be made on this device: " + err.message;
     }
     making = false;
     for (const b of chipButtons) b.disabled = false;

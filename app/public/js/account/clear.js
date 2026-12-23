@@ -96,26 +96,26 @@ export async function clearPhone({ storage, tab = null, deleteJumps, deleteMusic
 }
 
 const LOG_STEP = 'open Practice and tap "Delete everything in the practice log"';
-const JUMPS_STEP = 'open Jump Lab and tap "Delete everything Jump Lab keeps on this phone"';
-const MUSIC_WORDS = ' Your program music may also still be on this phone: to remove it, open the Music room and tap "Remove all music from this phone".';
-const JOURNAL_WORDS = ' Your journal pages may also still be on this phone: to remove them, sign in again and tap "Sign out and clear this phone" once more.';
+const JUMPS_STEP = 'open Jump Lab and tap "Delete everything Jump Lab keeps on this device"';
+const MUSIC_WORDS = ' Your program music may also still be on this device: to remove it, open the Music room and tap "Remove all music from this device".';
+const JOURNAL_WORDS = ' Your journal pages may also still be on this device: to remove them, sign in again and tap "Sign out and clear this device" once more.';
 
 /* The words for the result. They name what's left and the button that removes it from this phone only. */
 export function clearWords({ signedOut, left, waiting = false }) {
   if (waiting) return "Some of your saves haven't reached your account yet, so you're still signed in and nothing was removed. Try again when you have signal.";
-  if (!signedOut) return "That didn't sign you out, so nothing was removed from this phone. Try again in a minute.";
+  if (!signedOut) return "That didn't sign you out, so nothing was removed from this device. Try again in a minute.";
   if (left.includes("journal")) {
     const rest = clearWords({ signedOut, left: left.filter((x) => x !== "journal") });
-    return (rest === "Signed out, and this phone is cleared." ? "Signed out." : rest) + JOURNAL_WORDS;
+    return (rest === "Signed out, and this device is cleared." ? "Signed out." : rest) + JOURNAL_WORDS;
   }
   if (left.includes("music")) {
     const rest = clearWords({ signedOut, left: left.filter((x) => x !== "music") });
-    return (rest === "Signed out, and this phone is cleared." ? "Signed out." : rest) + MUSIC_WORDS;
+    return (rest === "Signed out, and this device is cleared." ? "Signed out." : rest) + MUSIC_WORDS;
   }
   const log = left.includes("log");
   const jumps = left.includes("jumps");
-  if (log && jumps) return `Signed out, but your practice log and Jump Lab results may still be on this phone. To remove them, ${LOG_STEP}, then ${JUMPS_STEP}.`;
-  if (log) return `Signed out, but your practice log may still be on this phone. To remove it, ${LOG_STEP}.`;
-  if (jumps) return `Signed out, but your Jump Lab results may still be on this phone. To remove them, ${JUMPS_STEP}.`;
-  return "Signed out, and this phone is cleared.";
+  if (log && jumps) return `Signed out, but your practice log and Jump Lab results may still be on this device. To remove them, ${LOG_STEP}, then ${JUMPS_STEP}.`;
+  if (log) return `Signed out, but your practice log may still be on this device. To remove it, ${LOG_STEP}.`;
+  if (jumps) return `Signed out, but your Jump Lab results may still be on this device. To remove them, ${JUMPS_STEP}.`;
+  return "Signed out, and this device is cleared.";
 }

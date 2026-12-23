@@ -138,7 +138,7 @@ function nameIt(signedIn, away) {
   let saved = signedIn ? mine.name : localName();
   const box = $("os-name-in"), msg = $("os-name-msg"), button = $("os-name-save");
   const label = () => $("os-c").setAttribute("aria-label", `${saved ? `${saved}, your skater` : "Your skater"}, in the clothes you chose`);
-  if (!signedIn) $("os-name-note").textContent = "With no account, the name stays on this phone.";
+  if (!signedIn) $("os-name-note").textContent = "With no account, the name stays on this device.";
   /* A name typed here with no account is never offered to whoever signs in next, nor an account's name kept on the phone:
      on a shared phone it would be someone else's (the separate review, 2026-12-22). */
   box.value = saved;
@@ -164,7 +164,7 @@ function nameIt(signedIn, away) {
       drawCard({ ...look, outfit: mine.serverOutfit, wearing: mine.wearing, skater_name: saved }, { mine: true });
     }
     box.value = saved;
-    msg.textContent = !saved ? "Name taken away." : signedIn ? `Saved. Friends see ${saved} on your profile.` : "Saved on this phone.";
+    msg.textContent = !saved ? "Name taken away." : signedIn ? `Saved. Friends see ${saved} on your profile.` : "Saved on this device.";
     label();
     same();
   });
@@ -224,8 +224,8 @@ async function save(args) {
 
 function dressUp(signedIn, away = false) {
   $("dress").hidden = false;
-  if (away) $("os-note").textContent = "Your account can't be reached right now, so this is the skater kept on this phone.";
-  else if (!signedIn) $("os-note").textContent = "With no account, your skater stays on this phone and plays in every skill card here.";
+  if (away) $("os-note").textContent = "Your account can't be reached right now, so this is the skater kept on this device.";
+  else if (!signedIn) $("os-note").textContent = "With no account, your skater stays on this device and plays in every skill card here.";
   skaterView($("os-c"), mine.worn, { spin: true, drag: true });
 }
 

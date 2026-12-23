@@ -177,7 +177,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       const s = p.session;
       if (!s) {
         num.textContent = "—";
-        why.replaceChildren("This phone's log isn't in your account yet. ", Object.assign(el("a", null, "Move it in"), { href: "/account" }), " to earn XP.");
+        why.replaceChildren("This device's log isn't in your account yet. ", Object.assign(el("a", null, "Move it in"), { href: "/account" }), " to earn XP.");
         return;
       }
       if (s.parts?.checked_in) {

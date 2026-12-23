@@ -66,7 +66,7 @@ const D = (o) => C.decide({ user: "u1", lastUser: "u1", at: null, hasLog: true, 
 
 test("no account here, or sign-in not finished: no cloud, and the line says it's kept on this phone only", () => {
   assert.deepEqual(D({ user: null, at: at(60000) }), { cloud: null, line: "phone", why: null });
-  assert.equal(C.lineWords("phone", null, "Download a copy any time.").title, "Kept on this phone only");
+  assert.equal(C.lineWords("phone", null, "Download a copy any time.").title, "Kept on this device only");
   assert.equal(C.lineWords("phone", null, "Download a copy any time.").text, "Download a copy any time.", "the page's own words");
   assert.equal(C.lineWords("phone").look, "phone", "plain, with a phone: nothing is on its way");
 });
@@ -105,8 +105,8 @@ test("why it waits: signal, or the account didn't take it", () => {
 test("signed in but this phone's own log never moved in: it asks, until that account says No", () => {
   assert.deepEqual(D({ lastUser: null }), { cloud: "ask", line: "ask", why: null });
   assert.deepEqual(D({ lastUser: null, onYouPage: true }), { cloud: null, line: "ask", why: null }, "the You page asks the question itself (only /account: second look, 2026-12-05)");
-  assert.deepEqual(D({ lastUser: null, saidNo: true }), { cloud: null, line: "off", why: null }, "\"Not now\": kept on this phone, and it says how to change that");
-  assert.match(C.lineWords("off").text, /^Sync is off for your account on this phone\. Tap Sync now on the You page/);
+  assert.deepEqual(D({ lastUser: null, saidNo: true }), { cloud: null, line: "off", why: null }, "\"Not now\": kept on this device, and it says how to change that");
+  assert.match(C.lineWords("off").text, /^Sync is off for your account on this device\. Tap Sync now on the You page/);
   assert.equal(D({ lastUser: null, saidNo: true, hasLog: false }).line, null, "nothing on the phone: nothing to say");
   assert.deepEqual(D({ lastUser: null, hasLog: false }), { cloud: null, line: null, why: null }, "nothing on the phone to move");
 });
@@ -306,7 +306,7 @@ test("the frame puts the cloud beside You, hidden until needed, and looks again 
   const css = src("css/frame.css");
   assert.match(css, /\.top-btn\[hidden\] \{ display: none; \}/, "hidden means hidden, though the button is a grid");
   assert.match(css, /\.save-line\[hidden\] \{ display: none; \}/);
-  assert.match(css, /\.save-line--phone \{ background: var\(--chip\); color: var\(--navy-2\); \}/, "kept on this phone only: plain, not amber");
+  assert.match(css, /\.save-line--phone \{ background: var\(--chip\); color: var\(--navy-2\); \}/, "kept on this device only: plain, not amber");
   assert.ok(!/@keyframes[^{]*(cloud|wait|snow)/i.test(css) && !/\.(wait-btn|save-line|cloud-[a-z]+)[^{]*\{[^}]*animation/.test(css), "it stays still");
 });
 
@@ -315,8 +315,8 @@ test("the same words go above Your skills (Practice's list of sessions moved to 
   assert.ok(src("practice.html").indexOf('id="h-skills"') < src("practice.html").indexOf('id="h-data"'), "Your practice log is still under it");
   assert.match(src("practice.html"), /Once you're signed in and it's moved into your account, it's kept there too\./, "true after a No as well");
   assert.match(src("jumplab.html"), /<h2 id="h-history">Your jumps<\/h2>\s*<div class="save-line" data-save-line hidden><\/div>/);
-  assert.ok(!src("practice.html").includes("Everything stays on this phone"), "not true for a signed-in skater");
-  assert.ok(!src("practice.html").includes("on this phone only"));
+  assert.ok(!src("practice.html").includes("Everything stays on this device"), "not true for a signed-in skater");
+  assert.ok(!src("practice.html").includes("on this device only"));
   assert.ok(!src("jumplab.html").includes("your history stay in this browser and are never sent anywhere"), "the history goes to the account when signed in");
   assert.match(src("jumplab.html"), /Your clips stay in this browser and are never sent anywhere, unless you choose to send one to your own coach\./, "the clip never does, unless the skater sends it to their coach (0044)");
   assert.match(src("jumplab.html"), /Once you're signed in and your history is moved into your account, it's kept there too/);
@@ -328,7 +328,7 @@ test("after a save, Practice and Jump Lab say \"Saved to your account\" once it 
   assert.match(practice, /sent\.then\(\(ok\) => \{\s*if \(ok && storageOk && \$\("log-msg"\)\.textContent === said\) \$\("log-msg"\)\.textContent = said\.replace\(\/\^Saved\\\.\/, "Saved to your account\."\);/);
   const jumplab = src("js/jumplab.js");
   assert.match(jumplab, /const sent = syncSoon\(\{ onChanged: renderHistory \}\);/);
-  assert.match(jumplab, /if \(ok && \$\("save-msg"\)\.textContent === said\)[^\n]*kept \? "Saved to your account\. The clip stays on this phone\." : "Saved to your account\."/);
+  assert.match(jumplab, /if \(ok && \$\("save-msg"\)\.textContent === said\)[^\n]*kept \? "Saved to your account\. The clip stays on this device\." : "Saved to your account\."/);
 });
 
 test("a No on the You page is remembered for that account, and signing out and clearing removes it", async () => {

@@ -37,7 +37,7 @@ export function rateFromTimes(times) {
 
 /* What to say about a frame rate. Jump Lab needs 60; anything clearly under is "rough". */
 export function frameRateVerdict(fps) {
-  if (!fps) return { ok: false, rough: true, text: "The frame rate couldn't be measured on this phone, so the numbers are rough." };
+  if (!fps) return { ok: false, rough: true, text: "The frame rate couldn't be measured on this device, so the numbers are rough." };
   const shown = Math.round(fps);
   if (fps >= 55) return { ok: true, rough: false, text: `${shown} frames a second.` };
   return { ok: false, rough: true, text: `About ${shown} frames a second. Jump Lab needs 60.` };

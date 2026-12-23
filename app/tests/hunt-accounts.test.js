@@ -569,7 +569,7 @@ test("AC-1: the You page's \"Sign out and clear this phone\" waits for the sync 
   await clearing;
   await tick(40);
   assert.ok(fake.state.signedOutAt > releasedAt, "signed out after the sync finished");
-  assert.equal(els["in-msg"].textContent, "Signed out, and this phone is cleared.");
+  assert.equal(els["in-msg"].textContent, "Signed out, and this device is cleared.");
   assert.equal(localStorage.getItem(PRACTICE), null);
   assert.equal(localStorage.getItem(SYNC), null);
   assert.equal(globalThis.indexedDB.stores.jumps.size, 0, "no jumps left");
@@ -775,7 +775,7 @@ test("AC-8: a paused account that deletes itself clears this phone too, and is d
   await wipeWith(els, "everything");
   assert.equal(logIds(), null, "the phone is clear (the owner, 2026-12-22)");
   assert.equal(paused.state.session, null, "and signed out");
-  assert.match(els["wipe-done-text"].textContent, /account and everything in it are deleted.*phone is cleared/);
+  assert.match(els["wipe-done-text"].textContent, /account and everything in it are deleted.*device is cleared/);
 
   /* (b) On the same page: A signs in and out, then B (paused) signs in and deletes itself. */
   freshPhone();

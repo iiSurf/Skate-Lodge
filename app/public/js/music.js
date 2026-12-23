@@ -73,7 +73,7 @@ function save() {
     syncSoon();
     return true;
   } catch {
-    state.msg = "This phone is out of room, so the last change wasn't kept.";
+    state.msg = "This device is out of room, so the last change wasn't kept.";
     return false;
   }
 }
@@ -81,7 +81,7 @@ const cur = () => state.list.find((p) => p.id === state.cur) || null;
 /* The planner keeps 40 programs: a 41st was written and then dropped the next time the list was read, with its music
    (sweep, 2026-12-13). So a new one is refused before anything is kept. */
 const FULL = () => state.list.length >= P.LIMITS.programs;
-const FULL_MSG = () => `That's ${P.LIMITS.programs} programs, as many as this phone keeps. Delete one in Programs to start another.`;
+const FULL_MSG = () => `That's ${P.LIMITS.programs} programs, as many as this device keeps. Delete one in Programs to start another.`;
 function change(next) {
   next = P.cleanProgram({ ...next, updated: new Date().toISOString() });
   state.list = state.list.some((x) => x.id === next.id) ? state.list.map((x) => (x.id === next.id ? next : x)) : [...state.list, next];
@@ -251,7 +251,7 @@ const fileInput = (id, words, cls = "btn", name = "", more = false) => html`<lab
 function setHeader(p) {
   const views = { room: p?.name, mark: "Mark my elements", section: "A section" };
   $("mr-title").textContent = p ? views[state.view] || p.name : "Music room";
-  const sub = !p ? "Your program music, on this phone"
+  const sub = !p ? "Your program music, on this device"
     : state.view === "mark" ? `Tap as each one starts. Listening at ${speedWord(p.music.speed).toLowerCase()}.`
     : state.view === "section" ? "Over and over, as slow as you like"
     : `${P.kindName(p.kind)} · ${P.fmtTime(p.lengthSec)}`;
@@ -279,7 +279,7 @@ function renderList() {
       const t = M.tally(p.runs, today), has = state.has.has(p.id);
       return html`<section class="card mr-prog" aria-label="${p.name}">
         <b>${p.name}</b><span class="mr-len">${P.fmtTime(p.lengthSec)}</span>
-        <span class="mr-st">${has ? html`<span class="mr-ok"><span aria-hidden="true">♪</span> Music on this phone</span>` : html`<span class="mr-miss">No music on this phone yet</span>`} · ${p.elements.length ? `${marked(p)} of ${p.elements.length} elements marked` : "no elements planned yet"}</span>
+        <span class="mr-st">${has ? html`<span class="mr-ok"><span aria-hidden="true">♪</span> Music on this device</span>` : html`<span class="mr-miss">No music on this device yet</span>`} · ${p.elements.length ? `${marked(p)} of ${p.elements.length} elements marked` : "no elements planned yet"}</span>
         ${has ? weekBars(t) : html`<span class="note">${p.music.file ? `Choose ${p.music.file.name} again.` : "Choose the file your coach sent you."}</span>`}
         ${has ? html`<a class="btn btn--small" href="#p=${encodeURIComponent(p.id)}" aria-label="Open ${p.name}">Open</a>` : fileInput(p.id, "Choose file", "btn btn--plain btn--small", `Choose file for ${p.name}`)}
         ${has ? html`<span class="mr-st">${t.clean} clean ${t.clean === 1 ? "run-through" : "run-throughs"} this week</span>` : ""}
@@ -297,7 +297,7 @@ function renderList() {
         <div class="mr-row"><h2 class="mr-h" id="h-fresh">Start with just the music</h2>${FULL() ? "" : fileInput("new", "New", "btn btn--plain btn--small", "New program from a music file", true)}</div>
         <p class="note">${FULL() ? FULL_MSG() : "Gives it a name and a kind, so you can mark it now and plan the path later."}</p>`}
     </section>
-    ${state.has.size ? html`<button type="button" class="btn btn--plain btn--small mr-back" data-act="drop-all">Remove all music from this phone</button>` : ""}
+    ${state.has.size ? html`<button type="button" class="btn btn--plain btn--small mr-back" data-act="drop-all">Remove all music from this device</button>` : ""}
 `);
 }
 
@@ -308,15 +308,15 @@ function renderRoom(p) {
     <button type="button" class="btn btn--plain btn--small mr-back" data-act="list"><span aria-hidden="true">‹</span> Music room</button>
     ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
     ${noteCard(state.notes.get(p.id), state.notes.get(p.id) ? journalLink(p.id, state.notes.get(p.id).day) : "")}
-    ${f ? html`<div class="card mr-file"><span class="mr-ic" aria-hidden="true">♪</span><b>${f.name}</b><small>${P.fmtTime(f.sec || lengthNow(p))} · on this phone · ${fileInput(p.id, "Choose another", "mr-link")} · <button type="button" class="mr-link" data-act="drop-music" aria-label="Remove this music from this phone">Remove</button></small></div>`
-      : p.music.file ? html`<div class="mr-gone" role="status"><b>Your music isn't on this phone anymore</b>
-          <p>${state.removed === p.id ? "You removed it from this phone." : "Safari can clear a website's files after a week without a visit, or you may be on a new phone."}</p>
+    ${f ? html`<div class="card mr-file"><span class="mr-ic" aria-hidden="true">♪</span><b>${f.name}</b><small>${P.fmtTime(f.sec || lengthNow(p))} · on this device · ${fileInput(p.id, "Choose another", "mr-link")} · <button type="button" class="mr-link" data-act="drop-music" aria-label="Remove this music from this device">Remove</button></small></div>`
+      : p.music.file ? html`<div class="mr-gone" role="status"><b>Your music isn't on this device anymore</b>
+          <p>${state.removed === p.id ? "You removed it from this device." : "Safari can clear a website's files after a week without a visit, or you may be on a new device."}</p>
           ${fileInput(p.id, `Choose ${p.music.file.name} again`)}
           <p>Look in Files, or in the email or message it came in.</p></div>
         <section class="card stack" aria-labelledby="h-safe"><h2 class="mr-h" id="h-safe">Nothing else is lost</h2>
           <ul class="mr-safe"><li>${p.elements.length} elements, ${marked(p)} with times</li><li>${p.music.sections.length} ${p.music.sections.length === 1 ? "section" : "sections"}</li><li>Your run-throughs: ${t.ever} clean${t.first ? ` since ${M.sinceWords(t.first, todayISO())}` : ""}</li></ul></section>`
       : html`<section class="card stack" aria-labelledby="h-choose"><h2 class="mr-h" id="h-choose">Choose your music</h2>
-          <p class="note">The program cut you skate to, from Files or a message. It stays on this phone.</p>${fileInput(p.id, "Choose a music file")}</section>`}
+          <p class="note">The program cut you skate to, from Files or a message. It stays on this device.</p>${fileInput(p.id, "Choose a music file")}</section>`}
     <button type="button" class="btn mr-start" data-act="start" ${f ? "" : "disabled"}>${state.markMode ? "▶ Start marking" : "▶ Start run-through"}</button>
     <section class="card mr-set" aria-labelledby="h-cd"><h2 class="mr-h" id="h-cd">Countdown</h2>
       ${chips("countdown", C.COUNTDOWNS, p.music.countdown, (v) => (v ? `${v} s` : "Off"))}
@@ -653,7 +653,7 @@ async function chooseFile(target, file) {
   render();
   const shape = await shapeOf(file);
   const sec = shape?.sec || (await lengthOf(file));
-  if (!sec) return (state.msg = "This phone couldn't read that file as music. Try an MP3, M4A or WAV."), render();
+  if (!sec) return (state.msg = "This device couldn't read that file as music. Try an MP3, M4A or WAV."), render();
   if (target === "new") {
     if (sec < P.LIMITS.lengthMin || sec > P.LIMITS.lengthMax) return (state.msg = "Program music is between 20 seconds and 10 minutes long, and this file isn't."), render();
     state.fresh = { file, sec: Math.round(sec), name: C.fileName(String(file.name).replace(/\.[A-Za-z0-9]{2,4}$/, "")).slice(0, 60), peaks: shape?.peaks || [] };
@@ -665,7 +665,7 @@ async function chooseFile(target, file) {
   try {
     await putMusic(p.id, file, sec);
   } catch {
-    return (state.msg = "This phone is out of room for that file. Free some space and try again."), render();
+    return (state.msg = "This device is out of room for that file. Free some space and try again."), render();
   }
   const note = M.lengthNote(p.music.file?.sec, Math.round(sec));
   const next = { ...p, music: { ...p.music, file: { name: C.fileName(file.name), sec: Math.round(sec) } }, peaks: shape?.peaks || p.peaks };
@@ -691,7 +691,7 @@ async function makeFresh() {
   try {
     await putMusic(p.id, f.file, f.sec);
   } catch {
-    return (state.msg = "This phone is out of room for that file. Free some space and try again."), render();
+    return (state.msg = "This device is out of room for that file. Free some space and try again."), render();
   }
   state.fresh = null;
   if (!change({ ...p, peaks: f.peaks, music: { ...p.music, file: { name: C.fileName(f.file.name), sec: f.sec } } })) {
@@ -782,7 +782,7 @@ function onClick(ev) {
     case "fresh-no": state.fresh = null; return render();
     case "after-no": $("mr-after")?.close(); return;
     case "drop-music":
-      if (!p || !confirm(`Remove ${state.file?.name || "this music"} from this phone? ${p.name}, its marks, sections and run-throughs stay. You can choose the file again any time.`)) return;
+      if (!p || !confirm(`Remove ${state.file?.name || "this music"} from this device? ${p.name}, its marks, sections and run-throughs stay. You can choose the file again any time.`)) return;
       return dropMusic(p.id).then(async () => {
         state.has = await musicIds();
         state.removed = p.id;
@@ -791,10 +791,10 @@ function onClick(ev) {
         render();
       }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
     case "drop-all":
-      if (!confirm("Remove the music of every program from this phone? Your programs, their marks, sections and run-throughs stay.")) return;
+      if (!confirm("Remove the music of every program from this device? Your programs, their marks, sections and run-throughs stay.")) return;
       return dropAllMusic().then(async () => {
         state.has = await musicIds();
-        state.msg = state.has.size ? "Some music couldn't be removed. Try again in a minute." : "All program music is removed from this phone.";
+        state.msg = state.has.size ? "Some music couldn't be removed. Try again in a minute." : "All program music is removed from this device.";
         render();
       }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
   }

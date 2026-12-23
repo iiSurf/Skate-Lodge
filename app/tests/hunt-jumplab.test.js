@@ -353,7 +353,7 @@ test("JL-3: a first landed jump already in the practice log isn't celebrated aga
   await trackOne();
   await save({ jump: "salchow" });
   assert.equal(jl.celebrations.length, 0);
-  assert.equal($("save-msg").textContent, "Saved on this phone.");
+  assert.equal($("save-msg").textContent, "Saved on this device.");
   /* Two-footed in the practice log isn't landed: Jump Lab's landing is still the first. */
   const jl2 = await openPage({ practice: [practiceDay("2026-11-30", 0)] });
   await trackOne();
@@ -432,7 +432,7 @@ test("JL-8: a frame rate that wasn't measured is never shown or saved as 60", as
   try {
     const jl = await openPage();
     await trackOne({ file: clipFile({ fps: null, name: "clip.webm" }) });
-    assert.equal(fact("Frame rate"), "couldn't be measured on this phone So these numbers are rough.");
+    assert.equal(fact("Frame rate"), "couldn't be measured on this device So these numbers are rough.");
     await save({ jump: "loop", outcome: "fell" });
     assert.equal(jl.history.jumps[0].measured.fps, null);
     assert.equal(jl.history.jumps[0].points.fps, 60, "the frames were still stepped through 60 a second");
@@ -560,7 +560,7 @@ test("JL-15: Another jump is never celebrated as a first, and is named Other dou
   await trackOne();
   await save({ jump: "other", level: "2" });
   assert.equal(jl.celebrations.length, 0);
-  assert.equal($("save-msg").textContent, "Saved on this phone.");
+  assert.equal($("save-msg").textContent, "Saved on this device.");
   const r = $("history").children[0];
   assert.equal(r.children[0].textContent, "Other double jump");
   assert.equal(hasCardButton(r), false);

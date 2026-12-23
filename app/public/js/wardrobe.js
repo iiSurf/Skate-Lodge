@@ -98,9 +98,9 @@ function editor() {
   if (away) {
     $("os-note").textContent = "Your account can't be reached right now, so changes can't be saved to it. Try again when you have signal.";
   } else if (blocked) {
-    $("os-note").textContent = "Your account can't keep this yet, so your skater stays on this phone for now.";
+    $("os-note").textContent = "Your account can't keep this yet, so your skater stays on this device for now.";
   } else if (!signedIn) {
-    $("os-note").textContent = "With no account, your skater stays on this phone and plays in every skill card here.";
+    $("os-note").textContent = "With no account, your skater stays on this device and plays in every skill card here.";
   }
   let saved = { ...mine.outfit }, now = { ...mine.outfit }, piece = "jacket";
   
@@ -157,7 +157,7 @@ function editor() {
     const o = clean(now);
     if (!o || away) return;
     if (!signedIn) {
-      $("os-msg").textContent = saveLocal(o) ? "Saved on this phone." : "This phone wouldn't keep it. Try again.";
+      $("os-msg").textContent = saveLocal(o) ? "Saved on this device." : "This device wouldn't keep it. Try again.";
       saved = { ...o };
       mine.outfit = { ...o };
       drawSets();

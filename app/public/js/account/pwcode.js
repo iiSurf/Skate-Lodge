@@ -28,7 +28,7 @@ export function pwCodeForm(username, club) {
     const code = el("p", "cl-code", spaced(r.code)), copy = el("button", "btn sf-wide", "Copy the code");
     copy.type = "button";
     copy.addEventListener("click", async () => {
-      msg.textContent = (await navigator.clipboard?.writeText(spaced(r.code)).then(() => true, () => false)) ? "Copied." : "This phone didn't let the page copy. Hold the code to copy it.";
+      msg.textContent = (await navigator.clipboard?.writeText(spaced(r.code)).then(() => true, () => false)) ? "Copied." : "This device didn't let the page copy. Hold the code to copy it.";
     });
     msg.textContent = `Give it to ${username} yourself, in person if you can. If they're under 18, include a parent. It works once, until this time tomorrow, and it isn't shown again.`;
     box.replaceChildren(code, msg, copy);

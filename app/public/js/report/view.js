@@ -174,7 +174,7 @@ function nextCard(card, ctx) {
   msg.setAttribute("aria-live", "polite");
   const save = btn("Put these in my plan", "btn", () => {
     const n = savePicks(card.next.week, [...picked]);
-    msg.textContent = n === null ? "This phone couldn't save that." : !picked.size ? "Cleared. Your plan stays as it was."
+    msg.textContent = n === null ? "This device couldn't save that." : !picked.size ? "Cleared. Your plan stays as it was."
       : n < picked.size ? "Saved. Your plan is full, so some aren't in it: take one off in Practice first." : "Saved. They're in your plan in Practice.";
     ctx.syncSoon();
   });

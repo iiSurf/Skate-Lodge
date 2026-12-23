@@ -113,7 +113,7 @@ test("the setup page: three steps with Skip, no age question, built without HTML
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|outerHTML/);
   assert.doesNotMatch(html, /\sstyle=|<style/, "no inline styles (style-src 'self')");
   assert.match(html, /id="fd-skip"[^>]*>Skip</);
-  for (const words of ["Next: your skates", "Next: tonight's skills", "Done: to Home", "Kept on this phone until you sign in."]) assert.ok((html + js).includes(words), words);
+  for (const words of ["Next: your skates", "Next: tonight's skills", "Done: to Home", "Kept on this device until you sign in."]) assert.ok((html + js).includes(words), words);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.fd-in \{ animation: none; \} \}/);
   /* Each step reuses its page's own code: My ice's choices, Set up your skates' pair, Practice's plan. */
   assert.match(js, /saveChoices\(chosen\)/);
@@ -134,7 +134,7 @@ test("Home has the two cards as drawn, You has the setup, and Practice remembers
   assert.match(home, /<a class="hm-plan" id="hm-plan" href="\/practice" hidden><\/a>/);
   assert.ok(home.indexOf('id="hm-left"') < home.indexOf('id="hm-blade"'), "One step left above Blade time");
   assert.ok(home.indexOf('id="hm-next"') < home.indexOf('id="hm-plan"'), "Tonight's plan under Your next ice");
-  assert.match(home, /Kept on this phone only/);
+  assert.match(home, /Kept on this device only/);
   const hjs = read("js/home/firstday.js");
   assert.doesNotMatch(hjs, /innerHTML|insertAdjacentHTML/);
   assert.match(hjs, /Not now/);
