@@ -128,5 +128,5 @@ export async function myOutfit(gameCall) {
   const canName = here && "name" in r, canWear = here && "wearing" in r;
   if (canWear) saveWorn(r.wearing);
   const outfit = mine || localOutfit() || { ...DEFAULT }, wearing = canWear ? setOf(r.wearing)?.id || null : null;
-  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
+  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
 }

@@ -6713,3 +6713,19 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Planned (the agent's reading, for the owner to change):** the purchaser or president sees each person's things and sizes on the screen, and ticks Paid. Each member sees their own mark. The amount is kept with the tick, so an order changed afterwards shows what's still owed. After the 14 days, only the names and totals still unpaid stay, until they're ticked or 90 days after closing.
 
 **What could a stranger do with this?** Sizes, totals and who has paid are shown only to the purchaser, the president, and each person for themself. A purchaser could tick their own payment, so the tick names who made it and the club's history keeps it. A tick is only a note: no bank or card details are asked for or kept.
+
+## 2026-12-23: built on `club-rewards`: club trophies, who paid, clearing old orders, UWFS clothes (`0061_club_rewards.sql`)
+
+The owner approved both drawings ("Yes, build both").
+
+**What changed:** the board ticks who came once a calendar event is over, and approved fundraiser times count too. 40 XP for one event a day, six trophies, and a line in the inbox. The purchaser sees who ordered what, by person or by thing, and ticks Paid. An order is cleared 14 days after it closes, and its name, dates and counts stay. A switch on Reports, for the owner only, opens every wardrobe set to a club's members.
+
+**Added by the agent, not in the drawings:** the inbox line, and the button "Who ordered, and who paid" on the purchaser's screen.
+
+**What could a stranger do with this?** As planned in the two entries above, and in `TEAM.md`.
+
+**A separate review found seven things, all fixed:** a long event paid for its first day, so many that ended together paid many times over, and someone who joined partway got nothing; hours approved before a fresh start counted again; two sentences on the privacy page weren't true; the wardrobe switch couldn't be turned off while a club was paused; a set could be put on at the very moment the switch went off; and a receipt could wrongly say the day's limit was reached.
+
+**Verified:** 1336 tests pass (9 skipped, 1 waiting for a drawing). Every database test passes except `sweep_18_anon_invite`, which fails here in the same way without this change; CI runs it with its own setup. The new screens were used from start to finish with made-up members in a browser on this computer.
+
+**Not verified:** the two real databases, the live site, a real iPhone, two people changing the same thing at the same instant, and the daily clearing on its own timer (it was run by hand). The hourly reminder job still hadn't run by 12:51 pm.

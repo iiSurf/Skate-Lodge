@@ -1,5 +1,5 @@
 /* The wardrobe (the owner's approved drawings, 2026-12-22): ten sets that levels unlock, every other piece in the skater's
-   own colours, and hats. The database checks the level when a set is put on (0053_wardrobe.sql); this page only shows
+   own colours, and hats. The database checks the level when a set is put on (0053_wardrobe.sql), or that they're in a club whose members wear every set (0061); this page only shows
    it. With no account the colours stay on this phone, and the sets can be looked at but not worn. */
 import { gameCall } from "./account/auto.js";
 import { needWhy, explainNeed } from "./account/need.js";
@@ -24,10 +24,12 @@ const wear = (o, set = mine.wearing) => (set ? { ...o, set } : { ...o });
 const stateOf = (s) => {
   if (mine.wearing === s.id) return { on: true, words: "Wearing it" };
   if (!signedIn) return { locked: true, words: `🔒 Level ${s.level}` };
-  return level >= s.level ? { words: "Yours" } : { locked: true, words: `🔒 Level ${s.level}` };
+  return level >= s.level || mine.setsFrom ? { words: "Yours" } : { locked: true, words: `🔒 Level ${s.level}` };
 };
 function drawSets() {
   const list = [];
+  $("wd-club").hidden = !mine.setsFrom;
+  if (mine.setsFrom) $("wd-club").textContent = `Every set is yours to wear, because you're in ${mine.setsFrom}.`;
   $("sets").replaceChildren(...SETS.map((s) => {
     const st = stateOf(s), b = el("button", `wd-set${st.on ? " is-on" : ""}${st.locked ? " is-locked" : ""}`);
     b.type = "button";

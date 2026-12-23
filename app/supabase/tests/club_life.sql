@@ -294,7 +294,7 @@ reset role;
 update public.club_orders set closes_at = now() - interval '91 days';
 update public.club_fundraisers set day = pg_temp.today() - 31 where id = (select past from t);
 select public.tidy_club_life();
-select pg_temp.want(not exists (select 1 from public.club_orders) and not exists (select 1 from public.orders_sent) and not exists (select 1 from public.order_pictures) and not exists (select 1 from public.fundraiser_places p join t on t.past = p.fundraiser_id where p.shown is not null), 'sizes, pictures and typed names are cleared');
+select pg_temp.want(not exists (select 1 from public.order_items) and not exists (select 1 from public.orders_sent) and not exists (select 1 from public.order_pictures) and not exists (select 1 from public.fundraiser_places p join t on t.past = p.fundraiser_id where p.shown is not null), 'sizes, pictures and typed names are cleared');
 select pg_temp.want(exists (select 1 from public.club_hours), 'hours stay for the year');
 delete from public.clubs where id in (select club from t union select other from t);
 select pg_temp.want(not exists (select 1 from public.club_dates) and not exists (select 1 from public.club_hours), 'and all of it goes with the club');

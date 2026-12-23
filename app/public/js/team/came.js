@@ -1,0 +1,56 @@
+/* Who came to a club's event (design/club-rewards.jpg, screens 1 to 3): the board's list to tick, and what someone who came sees.
+   The database refuses a tick of one's own, and works out the XP and trophies (0061_club_rewards.sql). */
+import { gameCall } from "../account/auto.js";
+import { el, button } from "../messages/el.js";
+import { dayMonth, dayLong, many } from "./model.js";
+import { card, small, note, row2, said, check, tick } from "./parts.js";
+
+/* For an event that is over: the skater's own card, or nothing. */
+export async function wasThere(mine) {
+  if (!mine) return [];
+  const all = mine.xp ? await gameCall("my_badges").catch(() => null) : null;
+  const fresh = Array.isArray(all) ? all.filter((b) => b.group === "With your club" && b.earned === mine.day) : [];
+  const go = el("a", "btn btn--plain sf-wide", "See your trophies");
+  go.href = "/trophies#room";
+  return [card(small("You were there"), row2("For coming", `${mine.xp} XP`, true), row2("Club events so far", String(mine.events)), ...fresh.map((b) => row2("New trophy", b.name, true)),
+    mine.xp === 0 && note(mine.other ? "Another club event that day gave you its 40 XP. It's one event a day." : "XP counts from when you opened your account, or last started fresh."), go), note("Only you see this. The club's board sees who was ticked.")];
+}
+
+/* The board's card on a calendar date that is over. */
+export function whoCame(t, d, r) {
+  if (!r.people) return [];
+  const n = r.people.filter((p) => p.came).length;
+  const words = r.small ? "Club trophies and XP start once your club has four members."
+    : !r.can_tick ? `${n ? many(n, "person", "people") : "Nobody"} ticked. The list closed on ${dayMonth(r.until)}.`
+    : `${n ? `${many(n, "person", "people")} ticked so far.` : "Nobody ticked yet."} Each skater who came gets 40 XP, and it counts toward their club trophies.`;
+  return [card(small("Who came"), note(words), !r.small && r.can_tick && t.link(n ? "Change who came" : "Tick who came", "attended", d.id)), note(`You see this because you're ${d.can_edit ? "the president" : "on the board"}.`)];
+}
+
+export async function attended(t) {
+  const [d, r] = await Promise.all([t.call("club_date", { p_id: t.at.id }, false), t.call("event_came", { p_what: "date", p_ref: t.at.id }, false)]);
+  if (!d || !r) return;
+  if (!r.people || r.small || !r.can_tick) return t.away();
+  const now = new Map(r.people.map((p) => [p.username, p.came])), msg = said();
+  const changes = () => Object.fromEntries(r.people.filter((p) => !p.me && now.get(p.username) !== p.came).map((p) => [p.username, now.get(p.username)]));
+  const go = button("", "btn sf-wide", async () => {
+    const c = changes();
+    if (!Object.keys(c).length) return t.go("date", d.id);
+    const s = await t.save(go, msg, "save_came", { p_id: d.id, p_changes: c });
+    if (s) t.go("date", d.id, `Saved. ${many(s.n, "person", "people")} came.`);
+  });
+  const count = () => (go.textContent = `Save · ${[...now.values()].filter(Boolean).length} came`);
+  count();
+  const rows = r.people.map((p) => {
+    if (p.me) {
+      const row = el("div", "tm-check"), w = el("span", "tm-words", `${p.username} (you)`);
+      w.append(el("small", null, p.came ? "Someone else on the board ticked you" : "Someone else on the board ticks you"));
+      row.append(tick(p.came), w);
+      return row;
+    }
+    const [row, box] = check(p.username, p.came);
+    box.addEventListener("change", () => (now.set(p.username, box.checked), count()));
+    return row;
+  });
+  t.draw({ over: `${d.title} · ${dayMonth(d.day)}`, title: "Who came?", back: ["date", d.id], left: [card(small(`Members · ${r.people.length}`), ...rows)],
+    right: [go, msg, note(`Change it until ${dayLong(r.until)}. The club's history keeps who ticked it.`)] });
+}

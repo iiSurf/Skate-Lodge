@@ -2,6 +2,7 @@
 import { el, button, hidden } from "../messages/el.js";
 import { KINDS, kindWord, monthDays, monthWord, plusMonths, plusDays, onDay, dayLong, whenWords, clock, placeOf, no } from "./model.js";
 import { phoneSheet, oneDate } from "./phone.js";
+import { wasThere, whoCame } from "./came.js";
 import { card, small, note, line, field, input, pair, said, remindCard, REMIND_NOTE } from "./parts.js";
 
 /* What a line on the calendar says, and where it goes. */
@@ -53,9 +54,11 @@ export async function date(t) {
   const d = await t.call("club_date", { p_id: t.at.id }, false);
   if (!d) return;
   const c = card(el("h3", null, whenWords({ ...d, at: null })), d.at && el("p", null, clock(d.at)), d.place && el("p", null, d.place), d.details && el("p", "note tm-lines", d.details));
-  const over = (d.last_day || d.day) < t.today();
+  const over = (d.last_day || d.day) < t.today(), r = over && d.kind !== "registration" ? await t.call("event_came", { p_what: "date", p_ref: d.id }, false) : {};
+  if (!r) return;
+  const part = await wasThere(r.mine), list = whoCame(t, d, r);
   t.draw({ over: kindWord(d.kind), title: d.title, back: "calendar", left: [c, d.can_edit && t.link("Change or remove it", "add-date", d.id, "btn btn--plain sf-wide")],
-    right: over ? [note("This has been.")] : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), note(REMIND_NOTE), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
+    right: over ? (part.length || list.length ? [...list, ...part] : [note("This has been.")]) : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), note(REMIND_NOTE), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
 }
 
 export async function addDate(t) {
@@ -76,7 +79,7 @@ export async function addDate(t) {
   const k = el("div", "field");
   k.append(el("span", null, "Kind"), kinds);
   if (id) row.append(button("Remove", "btn btn--plain", async (e) => {
-    if (!confirm(`Remove ${d.title} from the calendar?`)) return;
+    if (!confirm(`Remove ${d.title} from the calendar?${(d.last_day || d.day) < t.today() ? " Anyone ticked for coming in the last 14 days loses its XP." : ""}`)) return;
     if (await t.save(e.currentTarget, msg, "remove_club_date", { p_id: id })) t.go("calendar");
   }));
   row.append(save);
