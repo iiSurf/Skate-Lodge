@@ -366,8 +366,11 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] The look of clubs and coaches (the owner approved the drawing, 2026-11-30, `design/clubs.html`): the club page with members and roles, ⋯ for profile, Block and Report, and invites as a skater or a coach; an invite as a code and QR, once, for 7 days; the coach's lesson card from turned-on lines; homework (a skill, a target, a week) and a cue card (picks or the coach's words, 80 characters); the student's cue card and homework lines in tonight's plan with +15 XP; "What my coach sees" switches, all off at first, and Unlink.
 - [ ] Clubs and coaches, the details (the owner, 2026-11-30, chosen from options): a coach sees the lines a student turned on, day by day, at every age (the next day; never a rink, start time or session). Cue cards are the coach's own words, at most 3 cues of 80 characters, through the blocked-word check, kept in the club's history and reportable by the skater, with picks from a list offered too. Anyone a club admin invites may be a coach or an admin, at any age. Homework is skills and targets from the skill list with a due week, arriving as lines in the skater's plan and worth extra XP when done.
 - [ ] Chat in channels. Club admins create the channels. Asked for again by the owner, 2026-12-22, "like what slack does or what discord does", with announcements.
-- [ ] Chat text is encrypted, and only the people in a chat can read it, Skate Lodge included (the owner, 2026-12-22: "No, only the people in it"). So a report holds only what the reporter chooses to send, and losing a phone can lose the messages.
-- [ ] In every chat (the owner, 2026-12-22): a time on each message, and the weekday and date above the first message of each day, like Slack; reply in a thread; forward a message; react to a message. The plan is in `MESSAGES.md`.
+- [ ] Messages work "Just sign in, like Slack" (the owner, 2026-12-22, chosen from two options): no code to save, and every message is there on any phone. The app shows a chat only to the people in it; Skate Lodge's server holds the key, so it could read messages, and the app says so. This replaces the owner's answer earlier the same day, "No, only the people in it".
+- [ ] In every chat (the owner, 2026-12-22): a time on each message, and the weekday and date above the first message of each day, like Slack; reply in a thread; react to a message. The plan is in `MESSAGES.md`.
+- [ ] Only messages in channels can be forwarded, never direct messages between two skaters (the owner, 2026-12-22).
+- [ ] Someone who joins a channel can read everything written before (the owner, 2026-12-22).
+- [ ] The look of messages in `design/messages.jpg` (the owner, 2026-12-22: "Yes but I would have a report button more in a discreet place"). Report and Block sit behind a small ⋯, away from replies and reactions.
 
 ### The outfit editor
 
@@ -689,7 +692,7 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 - Coming back on new accounts after being reported (the owner asked, 2026-11-30; the agent suggested three answers, and the owner chose "None of these yet"): keep a scrambled form of a closed account's email for a year, with Gmail's dots and +tags counted as the same address, so it can't sign up again; a 3-day settling-in period before a new account can send friend requests or visit ponds; and, after a report, offering "only clubmates and friends of friends may ask me". What already limits it: a new email, its confirmation, two-step sign-in and a username each time; invite-only sign-ups for now; no messages, and friends only by an accepted request.
 - Answered by the owner, 2026-12-22 (friends may message each other). It was: channels only, no private messages. (This was suggested when children were expected. The owner's own worry was bullying, which adults do too. Whether friends can message each other is now an open question.)
-- Messages, in `MESSAGES.md` (the agent, 2026-12-22), none answered yet: six reactions to choose from; from a chat between two friends, only your own words can be forwarded; a forward names its writer only to people in that channel; someone new in a channel reads from the day they join; libsodium 0.8.4 for the locking; a 24-character code that brings messages back on a new phone; two friends can compare a safety number.
+- Messages, in `MESSAGES.md` (the agent, 2026-12-22), none answered yet: a forward names its writer and channel only to people who can read that channel; Skate Lodge opens a message only when it is reported, and writes down each opening; links in messages aren't tappable at first.
 - A report button and a block button, everywhere one skater can see another.
 - Standard encryption (in transit and stored) with moderation, not the kind that hides messages from club admins.
 - Build chat last, after announcements and comments on homework.
@@ -783,7 +786,7 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Would the clubs and rinks you know want an 'ice wanted' page and a free rink desk account, and how should a rink prove it speaks for the rink?
 - Should a rink desk's fixes and same-day notices wait for a coach or club admin of that rink to approve them, as planned, or go live at once? Going live at once would change the Decided rule that a shared update needs someone else's yes.
 - Apple sign-in needs Apple's paid developer account (about $99 a year), even on a website. Pay for it, or launch with email and Google?
-- (Answered, 2026-12-22: only the people in a chat can read it.) Chat encryption: the kind only the people in a chat can read would stop admins from moderating. Which matters more?
+- (Answered, 2026-12-22: "Just sign in, like Slack": the server holds the key.) Chat encryption: the kind only the people in a chat can read would stop admins from moderating. Which matters more?
 - Who checks the privacy policy?
 - How is the hosted AI coach paid for?
 - Is Vercel the host?

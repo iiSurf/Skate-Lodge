@@ -40,7 +40,7 @@ The threats, worst first:
 - [ ] A skater's private calendar address holds session times and rinks only, no names. It is a long random secret that the skater can throw away and replace.
 - [ ] A visitor to a pond can only leave stickers.
 - [ ] Messages (the owner, 2026-12-22) are only between accepted friends, or in a club's channels between its members. An adult and someone under 18 can't direct message each other, and the server decides that, not the page. Every message has block and report, and there is a limit a day. A block ends the chat both ways at once.
-- [ ] Only the people in a chat can read it: messages are locked on the phone with a well-tested library, never our own cipher, and the server only keeps what it can't read. Alerts never show the words. A report sends only what the reporter picks, and says so first.
+- [ ] The app shows a chat only to the people in it, checked by the database on every request (changed by the owner, 2026-12-22: "Just sign in, like Slack"). Words are locked before they are stored, with a key that is never in the database. Skate Lodge opens a message only when someone in the chat reports it, and each opening is written down. The app says plainly that Skate Lodge could read messages. Alerts never show the words. A direct message can't be forwarded.
 - [ ] Being online, and last on, is shown to friends only, in rough steps ("2 hours ago", "over a week ago"), with a switch that hides it, off to start for under 18. It never says where, and is never kept as a history.
 
 ## 2. Accounts and signing in

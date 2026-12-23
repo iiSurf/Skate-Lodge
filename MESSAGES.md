@@ -1,74 +1,63 @@
 # Messages: the plan
 
-**Status: a plan, 2026-12-22. Nothing here is built.** Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (waiting for the owner). `ROADMAP.md` stays the source of truth for what was decided.
+**Status: a plan, 2026-12-22. Nothing here is built.** Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
 
 ## What a skater gets
 
+- **Sign in and everything is there**, on any phone, with no code to keep (the owner). Someone new in a channel can read all of it from the start (the owner).
 - **Channels** in a club, made by its admins, and **Announcements**, where only admins write.
 - **Messages between two friends** who both accepted. Never between an adult and someone under 18.
 - **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
 - **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
-- **Forward** (the owner) to any chat you can already write in, with a line of your own if you like. It says "Forwarded".
+- **Forward** (the owner) a channel's message to any chat you can already write in, with a line of your own if you like. Messages between two friends can't be forwarded at all, by either of them.
 - **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥. Tap your own again to take it back.
-- **Copy, delete your own, report, block** on every message. Club admins can delete any message in their channels.
+- **Copy and delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Club admins can delete any message in their channels.
 - **An alert** says only "New message in Skate Lodge", never the words or the name.
+
+## Who can read a message
+
+**The people in the chat, and Skate Lodge's server** (the owner, 2026-12-22: "Just sign in, like Slack"). This replaces the same day's "only the people in it", which needed a code to save and a library to download.
+
+- **The app shows a chat only to the people in it.** The database checks this on every request, whatever the page asks for.
+- **Words are locked before they are stored**, with a key kept in Doppler and the server's settings, never in the database. So a copy of the database alone shows no words.
+- **Skate Lodge could read them**, because its server holds that key. The app and the privacy page say so in plain words. The rule: a message is opened only when someone in the chat reports it, and only that message and, if they tick it, the five before it. There is no page for browsing chats, and each opening is written down.
+- **Skate Lodge also sees** who is in which chat, and when each message was sent.
 
 ## What a stranger could do with this
 
-Nothing directly: every chat needs an accepted friend or a club membership, and the server checks each time. What someone inside could try:
+Nothing directly: every chat needs an accepted friend or a club membership, checked each time. What someone could try:
 
 | They try | What stops it |
 |---|---|
-| Reading a chat they aren't in | The server doesn't hand it over, and it is locked anyway |
-| An adult writing to a young skater alone | The server refuses, from both accounts' ages. If a friend turns 18 before the other, the chat closes to new messages |
-| Using a thread, a reaction or a forward to get around that | All three go through the same check as a message, and only into a chat the person can already write in |
-| Forwarding private words to embarrass someone | See question 1. Nothing can stop a screenshot, and the app says so |
-| Making up a forward ("look what they said") | The reader's phone checks the copy against the original's seal. If it doesn't match, no name is shown |
-| Lying in a report | The same seal proves the words are the ones that were sent |
-| Flooding a chat | A limit a minute and a day, kept by the server. Reactions and forwards count |
-| Staying after being removed | The channel gets a new key, so later messages can't be opened with the old one |
-| Taking a phone | Signing out and clearing removes the keys. The phone's own passcode is what protects an unlocked app |
+| Reading a chat they aren't in, by changing a number in a request | The database gives out a chat only to its members, and refuses the same way whether or not it exists |
+| An adult writing to a young skater alone | The server refuses, from both accounts' ages. If one friend turns 18 before the other, the chat closes to new messages |
+| Using a thread, a reaction or a forward to get around that | All go through the same check as a message |
+| Forwarding private words | The server refuses to forward from a chat between friends. Nothing can stop a screenshot |
+| Making up a forward ("look what they said") | The server copies the original itself. The page only says which message |
+| Learning about a channel through a forward | Its name and the writer's show only to people who can read that channel. Anyone else sees "Forwarded" |
+| Joining a channel to read old words | Only a club admin's invite lets anyone in. The channel says that new members can read everything |
+| Lying in a report | The server opens the stored message itself, so the words can't be changed |
+| Flooding a chat | A limit a minute and a day. Reactions and forwards count |
+| Writing something that runs on another phone | Words are only ever put on the page as text. Links aren't made tappable at first |
+| Staying after being removed | Checked on every request, so it ends at once |
+| Stealing the database | The words are locked with a key that isn't in it |
+| Taking a phone | Words aren't kept on the phone. Signing out ends it |
 
-## How the locking works
+## How it is built
 
-Built from a well-tested library's own parts. We don't invent a cipher.
+1. **Sending:** the page gives the words to a function on our server. It locks them with Node's own AES-256-GCM, tied to that chat, sender and message, and stores them through a database function that checks who is asking.
+2. **Reading:** the same function asks the database for the messages as that skater, so the database's rules decide, then unlocks them.
+3. **The key** has a number, so it can be changed later without losing old messages. **Losing the key loses every message**, so Doppler keeps it, and it is never deleted while messages use it.
+4. **A switch** turns all messages off at once, like the others.
+5. **No library.** Everything used is already part of Node and Supabase.
 
-1. **Each account has two key pairs**, made on the phone: one to be written to, one to sign with. The server holds only the public halves.
-2. **Each chat has a key.** It is handed to each person sealed, so only they can open it, and signed by whoever made it. When someone leaves, is removed or is blocked, the next message starts a new key.
-3. **Each message is locked** with the chat's key, tied to its chat, its sender and its place, so it can't be moved or passed off as another. Its length is rounded up, so a "yes" and a "no" look alike.
-4. **Each message has a seal**: a fingerprint of the words mixed with a random number that travels inside the lock. The server keeps the seal but can't work back to the words. A report hands over the words and the number, and the server checks they fit. (Messenger does something similar, called message franking.)
-5. **Reactions are locked too.** The server knows that something was added to a message, not which emoji.
-6. **The recovery code** is 24 letters and numbers made on the phone. It locks a copy of the keys, and the server keeps only the locked copy. A new phone needs the code to read old messages. With neither phone nor code, the old messages are gone, and the account starts again with new keys.
-
-**A phone can forget.** Safari may clear a site's storage when it hasn't been opened for a while; a home screen app is treated more kindly, but reports disagree. The code then opens everything again. This has to be tried on a real iPhone.
-
-### What this does not hide
-
-- **Skate Lodge can see** who is in which chat, when each message was sent, which one it replies to, and roughly how long it is. Not the words, the emoji, or what was forwarded.
-- **The page itself has to be honest.** This is a website: the code that does the locking comes from our server each time it changes. Someone who took over the site could send a page that reads messages. An app from a store has a smaller version of the same problem. What helps: nothing is loaded from anywhere else, the security policy blocks outside code, and the code is public.
-- **A server that lies about someone's key** could sit in the middle. Two friends can compare a short safety number in person, by the QR code the app already draws. The phone warns when a friend's key changes.
-- **No "forward secrecy".** Someone who gets a phone's keys could read that chat's older messages, not only new ones. Signal is stronger here. The standard that adds it for groups (MLS) has a JavaScript version whose own makers say it has had no formal audit, so the simpler design on a better-tested library is the safer choice today.
-
-### The library
-
-**libsodium**, the JavaScript build by its own author (ISC licence), kept in `app/public/vendor/` and loaded only on the messages pages.
-
-- Version **0.8.4** (2026-04-19). Not 0.9.0, which came out on 2026-12-22, the day this was written: a brand-new release is a poor one to trust with this.
-- Two files: `libsodium.mjs` (311,811 bytes) and `libsodium-wrappers.mjs` (122,024 bytes), about 434 KB before compression, from the npm registry. Their fingerprints get written down here and checked by a test.
-- No known advisories for either package in the OSV database on 2026-12-22. An outside review of the C library in 2017 found no major problem; no review of the JavaScript build was found.
-
-## Questions for the owner
-
-1. **Forwarding a friend's private words.** Suggested: from a channel, anyone's message can be forwarded; from a chat between two friends, only your own.
-2. **Forwarding out of a club.** Suggested: the name and channel show only to people who are in that channel. To anyone else it says "Forwarded" and nothing more.
-3. **Someone new in a channel.** Suggested: they read from the day they join. Showing them everything before is possible, but words written to twelve people would open to a thirteenth.
+Not decided: whether new messages arrive by themselves while a chat is open by asking every few seconds, or through Supabase's live connection. Suggested: ask every few seconds at first, only while the chat is on screen.
 
 ## Order of work
 
-1. The database: chats, sealed keys, messages, limits, block, report, and a switch that turns it all off. Tests that try to break in.
-2. Keys and the recovery code, with the library. Tests against the library's published answers.
-3. Messages between friends, with dates, times and reactions. Then a separate review, before any channel.
-4. Threads and forwarding.
-5. Channels and announcements, new keys when people come and go.
-6. Alerts, "Download everything", starting fresh, deleting an account.
-7. A second separate review of the whole, then a try with two real accounts on two phones.
+1. The database: chats, messages, threads, reactions, forwards, limits, block, report, the switch. Tests that try to break in.
+2. The server function that locks and unlocks. The owner makes one new key in Doppler.
+3. Messages between friends, with dates, times, reactions and threads. Then a separate review, before any channel.
+4. Channels, announcements and forwarding.
+5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
+6. A second separate review of the whole, then a try with two real accounts on two phones.
