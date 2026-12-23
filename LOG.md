@@ -6758,3 +6758,11 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Hourly reminders are not hourly.** Still no run by 1:21 pm. GitHub starts this project's other scheduled jobs between 20 minutes and almost 8 hours late, mostly 2 to 6 hours. A lock-screen reminder can't be counted on until something else keeps the time.
 
 **Not verified:** the live site signed in (the simulator is signed out there), a real iPhone, and the daily clearing on Supabase's own timer (next at 2:41 am Pacific). The first page opened after this release still runs the old `fresh.js`.
+
+## 2026-12-23: the fix for pages stuck on "Loading" is live
+
+`stale-tab` was merged into `main` (`7f33b73`) with the owner's OK. No database step.
+
+**Verified:** GitHub's checks pass on the branch and on `main`; all 326 live files match the repository. The iPhone 17 simulator, which had opened the live Club page before this release, opened it three times after it with no "Loading" left on the screen (signed out).
+
+**Not verified:** the live site signed in, a real iPhone, and an update that arrives after this one, the first that will run the new code from the start. The hourly reminder job still had not run by 1:29 pm.
