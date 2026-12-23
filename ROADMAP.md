@@ -264,6 +264,7 @@ All of this is the owner's (2026-11-16).
 - [ ] What is shared is "I am here" at a rink, never an exact position, and only while at a rink.
 - [ ] Friends see who is online, and when each was last on (the owner, 2026-12-22). The friends list puts who is on now first, then the most recent. Tapping a friend opens their card, with their profile and a visit to their pond. "On, with a switch" (chosen from options): adults are shown to friends from the start and told so once, with a switch to hide it; under 18 it starts off. It never says where anyone is.
 - [ ] The skater's own 3-D skater is on their pond on Home, in place of the drawn figure, and friends can visit (the owner, 2026-12-22).
+- [ ] The look of friends online, the pond, the wardrobe and chat in `design/friends-pond-chat.jpg`, and the ten sets with their levels (2 to 25) in `design/wardrobe-sets.jpg` (the owner, 2026-12-22: "Approve both"). Built in this order: the pond, friends online, the card and visiting; then the wardrobe; then club channels and messages.
 - [ ] Friends can message each other (the owner, 2026-12-22, chosen from options: "Friends only"). Both must have accepted. Adults and under-18s can't direct message each other. Block and Report on every message. This replaces "No messages between friends for now".
 - [ ] Visitors to a pond leave stickers, and that is all. Keep it simple.
 - [ ] Sticker packs with different themes and colors, unlocked by reaching certain levels.
@@ -525,7 +526,6 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
-- The look of friends online, the pond, the wardrobe and chat in `design/friends-pond-chat.jpg`, and the ten sets with their levels (2 to 25) in `design/wardrobe-sets.jpg` (the agent, 2026-12-22).
 - A numbers card on the owner's Reports page: on now, today, this week, new this week, all accounts (the agent, 2026-12-22). For now `app/supabase/checks/people.sql` counts them.
 - Everyone gets the sets with a Skate Lodge mark, and members of UW Figure Skating get them with the club's logo (the agent, 2026-12-22).
 

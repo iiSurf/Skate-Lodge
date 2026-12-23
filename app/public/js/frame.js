@@ -7,7 +7,7 @@
 import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, isYouPage, FAVS_KEY } from "./frame/pages.js";
 import { barStep, keyboardUp, takesTyping } from "./frame/bar.js";
 import { icon } from "./frame/icons.js";
-import { decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
+import { storedSession, decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -223,6 +223,15 @@ function renewAlertsWhenNoted() {
   navigator.serviceWorker.startMessages?.();
 }
 
+/* Friends see when you're on (account/online.js): only signed in, after the page has loaded. */
+function sayImOn() {
+  const go = () => {
+    if (storedSession()?.ready) import("./account/online.js").then((m) => m.keepOn()).catch(() => {});
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
 function sendWhenYouCan() {
   const go = (force) => {
     if (waiting()) import("./account/auto.js").then((m) => m.sendWaiting({ force })).catch(() => {});
@@ -416,6 +425,7 @@ function start() {
   addEventListener("pagehide", () => document.querySelectorAll("dialog[open]").forEach((d) => d.close()));
   keepFiles();
   sendWhenYouCan();
+  sayImOn();
   renewAlertsWhenNoted();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);

@@ -24,7 +24,12 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   camera.lookAt(...look);
   let sk = null, turn = ry, held = null, running = false, model, wearing = outfit;
 
+  /* Hidden, it keeps the size it had: canvas.width is already multiplied for a sharp screen, so going by it again
+     doubled the picture at every turn of the phone (the separate review, 2026-12-22). */
+  let sized = false;
   const fit = () => {
+    if (sized && !canvas.clientWidth) return;
+    sized = true;
     const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
     r.setSize(w, h, false);
     camera.aspect = w / h;
@@ -73,7 +78,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     running = true;
     tick();
   }
-  return { dress, draw };
+  return { dress, draw, fit };
 }
 
 /* Head and shoulders, for the ring on a profile. */

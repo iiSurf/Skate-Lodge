@@ -84,23 +84,22 @@
   --v-wall: #2a1450; --v-roof: #4ff0ff; --v-glow: #ffd23f; --v-ice: #4ff0ff; --v-ice2: #ff4fd8; --v-skater: #170a2e;
   --v-tag: rgba(23, 10, 46, 0.9);
 }
-.v-aurora, .v-sparkle, .v-mtn { display: none; }
+.v-aurora, .v-sparkle { display: none; }
 .v-aurora { fill: none; stroke-linecap: round; }
 :root:is([data-theme="aurora"], [data-theme="nightice"]) .v-aurora { display: inline; }
 :root[data-theme="purplegold"] .v-sparkle { display: inline; fill: #f2cf6b; }
-:root[data-theme="seattle"] .v-mtn { display: inline; }
 
 main.home { max-width: 560px; gap: 14px; }
 
 /* The village, with its tag. */
-.village { position: relative; display: block; aspect-ratio: 340 / 176; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2)); box-shadow: var(--shadow); color: var(--navy); text-decoration: none; }
+.village { position: relative; display: block; aspect-ratio: 344 / 300; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2) 92%, var(--v-snow) 92%); box-shadow: var(--shadow); color: var(--navy); text-decoration: none; }
 .village svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .village-tag { position: absolute; left: 12px; bottom: 10px; padding: 4px 11px; border-radius: 999px; background: var(--v-tag); font-weight: 800; font-size: 0.82rem; }
 .v-snow { fill: var(--v-snow); } .v-snow2 { fill: var(--v-snow2); } .v-pine { fill: var(--v-pine); } .v-pine2 { fill: var(--v-pine2); }
-.v-wall { fill: var(--v-wall); } .v-roof { fill: var(--v-roof); } .v-glow { fill: var(--v-glow); } .v-skater { fill: var(--v-skater); }
-.v-pond { fill: var(--v-ice); stroke: var(--v-ice2); stroke-width: 3; }
-.v-glint { fill: none; stroke: var(--v-snow); stroke-width: 2; opacity: 0.8; stroke-linecap: round; }
-.v-blade { fill: none; stroke: var(--v-skater); stroke-width: 2; stroke-linecap: round; }
+.v-wall { fill: var(--v-wall); } .v-roof { fill: var(--v-roof); } .v-glow { fill: var(--v-glow); }
+.v-peak { fill: var(--v-pine2); opacity: 0.8; } .v-cap { fill: #fff; opacity: 0.95; }
+.v-rim { fill: var(--v-snow); stroke: var(--v-snow2); stroke-width: 2; } .v-ice { fill: var(--v-ice); }
+.v-glint { fill: none; stroke: var(--v-ice2); stroke-width: 2; opacity: 0.8; stroke-linecap: round; }
 /* Chimney smoke drifts and the snow twinkles, gently; both stop for Reduce Motion. */
 .v-smoke { animation: v-drift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 100%; }
 .v-flakes circle { animation: v-twinkle 3.6s ease-in-out infinite; }

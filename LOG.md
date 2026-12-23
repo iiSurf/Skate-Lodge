@@ -6198,3 +6198,26 @@ The owner ran 0051 in both projects ("Done, both are in") and approved the merge
 **The order, once the look is approved:** 1. the skater on the pond, friends online and the card, and visiting; 2. the wardrobe; 3. club channels and messages, last, with a plan for the locking and a separate review.
 
 **Verified:** the counting query on five made-up accounts in a local Postgres, each number worked out by hand first. **Not verified:** the query on the real project (`auth.sessions` and its columns are from memory), and nothing in the drawing is built. The wardrobe's levels are the agent's guess.
+
+## 2026-12-22: the pond, friends online, the friend card and visiting: built and reviewed (branch `friends-pond-chat`, not live)
+
+**The owner approved both drawings** ("Approve both"). This is part 1 of 3; the wardrobe is next, then channels and messages.
+
+**What changed:** Home's drawn figure is gone: your own 3-D skater, in your clothes, glides on your pond, in every look's own colours. Friends lists who is on now first, then the most recent. A friend's row opens their card (skater, level, when they were on, Visit pond, Profile, and the ⋯ menu). A new page, `/pond`, is your pond with the stickers friends left, or a friend's (`/pond#u=name`) with both skaters and six stickers to leave one of. Every page says "I'm on" at most every 4 minutes while it's on screen. Database change: `0052_friends_online.sql` (switch: `online` in `kill_switches`). Picture: `design/pond-built.png` (made-up names).
+
+**Different from the drawing:** the pond keeps its place on Home, under your next ice, because blade time and New ice session were chosen to come first. "Change this" is a button that says "Hide me" or "Show me". The card has no Message button until messages exist. The pond on Home used to open the passport; now it opens your pond, which links to the passport.
+
+**A separate review** found no way in for strangers, clubmates or blocked people, and eleven problems, all fixed:
+1. A sticker told the pond's owner the exact second it was left, even from a young skater who isn't shown. Now only the day.
+2. The note that friends can see you counted as shown when it could be off the screen. Now it counts after a second and a half in view, or OK. Nothing is kept before that.
+3. Watching for the moment "2 hours ago" became "3" gave the exact time. Steps now count by the clock hour.
+4. Back after signing out could show the last person's friends. Those pages now ask again.
+5. Two races in the database: "Hide me" against "I'm on", and a sticker against the end of a friendship. Both now take a lock.
+6. to 11. The page: a hidden 3-D picture that doubled in size, card history after a reload, a refresh over an open card, the wrong skater on a card, "Online now" dropping out, and no way to Remove, Block or Report if the card failed.
+Also: "Download everything" no longer holds when your friends were last on or what they wear, and stickers go after 60 days by a daily job.
+
+**Verified:** 1111 app tests, 0 failed (9 skipped, 1 waiting for a drawing). All 62 SQL tests were run before the review's fixes: 56 pass, and the other six are the ones that always fail in this local Postgres. After the fixes, the six files that touch this were run again and pass. In a browser at phone width with a pretend account: Home in nine looks, the note, the list, the card, Back, a reload, a double tap, visiting, leaving a sticker, clearing the ice, a stranger's pond refused, and no account.
+
+**Not verified:** two real accounts, a real iPhone, the two locks with two connections at once, the daily job (this Postgres has no scheduler; `ready.sql` row 59 checks it), and the review's fixes haven't had a second separate review.
+
+**Known limit:** a friend who watches the page can still see when you leave, because "Online now" goes out about six minutes later.
