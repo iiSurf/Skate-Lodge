@@ -6039,3 +6039,5 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Checked:** 1090 app tests, 0 failing. Pictures of what was built: `design/last-notes-built.png` (made-up data).
 
 **Not verified:** any of this on a real iPhone or in Safari; the database change in either real project; the saved picture's look; the links opened in the YouTube app.
+
+**GitHub's first run on the branch:** app and access tests passed; one database test failed because its list of functions a one-step sign-in may call did not have the two public counts. Reviewed (numbers only, open to everyone on purpose) and added. The change itself (0050) is the same.
