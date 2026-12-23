@@ -4,6 +4,7 @@
 
 import { gameCall } from "./account/auto.js";
 import { showNeed, needWhy } from "./account/need.js";
+import { ask } from "./messages/api.js";
 
 const $ = (id) => document.getElementById(id);
 const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", name: "A bad skater name", other: "Something else" };
@@ -20,8 +21,11 @@ const day = (d) => {
   return (s.length > 10 ? new Date(s) : new Date(`${s}T12:00:00`)).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 };
 
+let counts = {}; // how many reports about each account hold messages (0054)
+
 async function load() {
-  const v = await gameCall("review_reports");
+  const [v, held] = await Promise.all([gameCall("review_reports"), gameCall("reported_message_counts").catch(() => null)]);
+  counts = held && !held.error ? held : {};
   $("loading").hidden = true;
   if (!v || v.error || !Array.isArray(v.accounts)) return showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"
   const open = v.accounts.filter((a) => !a.paused).length;
@@ -59,6 +63,8 @@ function card(a) {
   if (a.skater_names?.length) c.append(el("p", "note", a.skater_name ? `Its name now: ${a.skater_name}` : "It has no name now."));
   if (a.first) c.append(el("p", "note", `First report ${day(a.first)} · newest ${day(a.newest)}`));
 
+  if (counts[a.username]) c.append(reported(a.username, counts[a.username]));
+
   const acts = el("div", "cluster");
   const msg = el("p", "note");
   msg.setAttribute("aria-live", "polite");
@@ -91,6 +97,32 @@ function card(a) {
   }
   c.append(acts, msg);
   return c;
+}
+
+/* Only what was reported, opened by the server, and each opening written down first (MESSAGES.md). */
+function reported(username, n) {
+  const box = el("div", "stack"), b = el("button", "btn btn--plain btn--small", `Open the reported ${n === 1 ? "message" : `messages (${n} reports)`}`), note = el("p", "note", "Each time you open them is written down.");
+  b.type = "button";
+  note.setAttribute("role", "status");
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    const r = await ask("reported", { username });
+    b.disabled = false;
+    if (!r.ok) return (note.textContent = "They couldn't be opened. Try again in a minute.");
+    const said = (m) => (m.broken ? "(can't be opened)" : m.words || "");
+    box.replaceChildren(...r.reports.map((items) => {
+      const q = el("div", "sf-quote");
+      for (const m of items) {
+        const p = el("p", null, `${m.from}, ${new Date(m.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: ${said(m)}${m.forwarded ? ` [forwarded from ${m.forwarded.from}: ${said(m.forwarded)}]` : ""}`);
+        if (m.picked) p.prepend(el("b", null, "Reported · "));
+        q.append(p);
+      }
+      return q;
+    }), note);
+    note.textContent = "Opened, and written down.";
+  });
+  box.append(b, note);
+  return box;
 }
 
 /* New clubs wait here for a yes (SECURITY.md: a new club and its first admin are approved by the owner). */

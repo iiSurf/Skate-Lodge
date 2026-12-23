@@ -138,7 +138,7 @@ test("full blades ring the account's own phones, with only a kind and the minute
   const env = { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test", VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey };
   const ice = phone(), full = { ...phone(), endpoint: APPLE + "full", minutes: 1510, name: "never sent" };
   const real = globalThis.fetch;
-  globalThis.fetch = async (url) => new Response(String(url).endsWith("/push_due") ? JSON.stringify([ice]) : String(url).endsWith("/push_due_sharpen") ? JSON.stringify([full]) : "", { status: 200 });
+  globalThis.fetch = async (url) => new Response(String(url).endsWith("/push_due") ? JSON.stringify([ice]) : String(url).endsWith("/push_due_messages") ? "[]" : String(url).endsWith("/push_due_sharpen") ? JSON.stringify([full]) : "", { status: 200 });
   const sent = [];
   try {
     const r = await flush(env, { transport: async (url, o) => (sent.push({ url, length: o.body.length }), { status: 201 }) });
@@ -150,13 +150,26 @@ test("full blades ring the account's own phones, with only a kind and the minute
   /* The sharpen message is longer than the session one: each phone got its own kind. */
   const len = (u) => sent.find((x) => x.url === u).length;
   assert.equal(len(full.endpoint) - len(ice.endpoint), sharpenMessage(1510).length - MESSAGE.length);
-  /* A database without 0030 yet still sends the session alerts. */
-  globalThis.fetch = async (url) => (String(url).endsWith("/push_due_sharpen") ? new Response("", { status: 404 }) : new Response(JSON.stringify([ice]), { status: 200 }));
+  /* A database without 0030 or 0054 yet still sends the session alerts. */
+  globalThis.fetch = async (url) => (/push_due_(sharpen|messages)$/.test(String(url)) ? new Response("", { status: 404 }) : new Response(JSON.stringify([ice]), { status: 200 }));
   try {
     assert.equal((await flush(env, { transport: async () => ({ status: 201 }) })).sent, 1);
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test("a new message rings with only its kind", async () => {
+  const env = { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test", VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey };
+  const real = globalThis.fetch, sent = [];
+  globalThis.fetch = async (url) => new Response(String(url).endsWith("/push_due_messages") ? JSON.stringify([{ ...phone(), endpoint: APPLE + "msg", words: "never sent" }]) : String(url).endsWith("/push_due") ? JSON.stringify([{ ...phone(), endpoint: APPLE + "ice" }]) : "[]");
+  try {
+    await flush(env, { transport: async (url, o) => (sent.push([url, o.body.length]), { status: 201 }) });
+  } finally {
+    globalThis.fetch = real;
+  }
+  const len = Object.fromEntries(sent);
+  assert.equal(len[APPLE + "msg"] - len[APPLE + "ice"], '{"kind":"message"}'.length - MESSAGE.length);
 });
 
 test("the phone only ever shows the fixed words", () => {

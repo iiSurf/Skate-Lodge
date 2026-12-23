@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: messages</title>
+  <meta name="description" content="Your club's channels, and messages with your friends.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script src="/js/early.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/pond.css">
+  <link rel="stylesheet" href="/css/messages.css">
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/account/need.js">
+  <link rel="modulepreload" href="/js/account/online.js">
+  <link rel="modulepreload" href="/js/pond/heads.js">
+  <link rel="modulepreload" href="/js/coachclip/api.js">
+  <link rel="modulepreload" href="/js/push.js">
+  <link rel="modulepreload" href="/js/messages/api.js">
+  <link rel="modulepreload" href="/js/messages/model.js">
+  <link rel="modulepreload" href="/js/account/client.js">
+  <link rel="modulepreload" href="/js/account/sync.js">
+  <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/practice/log.js">
+  <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/place.js">
+  <link rel="modulepreload" href="/js/program/plan.js">
+  <link rel="modulepreload" href="/js/shared.js">
+  <link rel="modulepreload" href="/js/schedule.js">
+  <link rel="modulepreload" href="/js/skates/model.js">
+  <link rel="modulepreload" href="/js/music/clean.js">
+  <link rel="modulepreload" href="/js/practice/aches.js">
+  <link rel="modulepreload" href="/js/practice/punch.js">
+  <link rel="modulepreload" href="/js/warmup/model.js">
+  <link rel="modulepreload" href="/js/season/model.js">
+  <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/ice.js">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/messages.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <a class="top-btn ms-back" id="ms-back" href="/messages" aria-label="Back" hidden><span aria-hidden="true">‹</span></a>
+      <div class="top-words">
+        <p class="top-eyebrow" id="ms-over"></p>
+        <h1 id="ms-h" tabindex="-1">Messages</h1>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+
+    <section class="card stack" id="need" hidden>
+      <h2>Messages need an account</h2>
+      <p>Sign in, and your club's channels and your friends' messages are here, on any phone.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <p class="note" id="ms-said" role="status"></p>
+    <div class="stack" id="list" hidden></div>
+
+    <section id="chat" aria-labelledby="ms-h" hidden>
+      <p class="ms-lock" id="ms-lock" hidden></p>
+      <a class="ms-news" id="ms-news" hidden></a>
+      <div class="cluster" id="ms-older-row" hidden><button type="button" class="btn btn--plain btn--small" id="ms-older">Show earlier messages</button></div>
+      <div id="ms-log" role="log" aria-labelledby="ms-h"></div>
+      <p class="note" id="ms-hint" hidden></p>
+      <form class="ms-write" id="ms-write" hidden>
+        <p class="note" id="ms-msg" role="status"></p>
+        <div class="ms-box">
+          <textarea id="ms-words" rows="1" maxlength="2000" enterkeyhint="enter" aria-label="Your message"></textarea>
+          <button type="submit" id="ms-send" aria-label="Send"><span aria-hidden="true">↑</span></button>
+        </div>
+      </form>
+    </section>
+
+    <form class="stack" id="forward" hidden></form>
+    <form class="stack" id="report" hidden></form>
+  </main>
+
+  <footer id="ms-foot">
+    <p><a href="/privacy">Privacy</a> · Only the people in a chat see it. Skate Lodge keeps the words locked and could open them, but does so only when someone in the chat reports a message.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>

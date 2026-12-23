@@ -30,7 +30,12 @@ const THROUGH = {
   coach_clip_replies: "my_coach_clips",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
-const LEFT_OUT = {};
+const LEFT_OUT = {
+  messages: "what you wrote comes through /api/messages, which unlocks it (messages/api.js, allMine)",
+  chats: "which chats you're in shows in the messages you wrote",
+  message_reactions: "taps on other people's messages", chat_reads: "how far you've read, a number", message_alerts: "gone once read",
+  message_reports: "a copy held with a report; your reports are in the file",
+};
 
 test("every table from 0028 on that holds a skater's id is in the download", () => {
   const acc = read("public/js/account.js");

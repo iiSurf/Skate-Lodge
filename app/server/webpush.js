@@ -98,6 +98,9 @@ export function httpsPost(url, { headers, body, signal }) {
 /* The fixed message. The service worker shows its own fixed words whatever arrives; this only says what kind of alert. */
 export const MESSAGE = JSON.stringify({ kind: "ice" });
 
+/* A new message (0054_messages.sql): the kind, and nothing else. Never the words, the name or the chat. */
+export const NEW_MESSAGE = JSON.stringify({ kind: "message" });
+
 /* Full blades (0030_sharpen_push.sql): the kind, and the minutes on them as a whole number. Nothing else. */
 export const sharpenMessage = (minutes) => JSON.stringify({ kind: "sharpen", minutes: Math.max(0, Math.min(100000, Math.round(Number(minutes) || 0))) });
 

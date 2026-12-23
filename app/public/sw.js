@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "9e6ad2d7978c";
+const VERSION = "d23e914bcde7";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -40,6 +40,7 @@ const FILES = [
   "/css/home.css",
   "/css/journal.css",
   "/css/map.css",
+  "/css/messages.css",
   "/css/music.css",
   "/css/passport.css",
   "/css/pond.css",
@@ -173,6 +174,9 @@ const FILES = [
   "/js/map/layout.js",
   "/js/map/night.js",
   "/js/map/view.js",
+  "/js/messages.js",
+  "/js/messages/api.js",
+  "/js/messages/model.js",
   "/js/music.js",
   "/js/music/clean.js",
   "/js/music/model.js",
@@ -249,6 +253,7 @@ const FILES = [
   "/jumplab",
   "/manifest.webmanifest",
   "/map",
+  "/messages",
   "/music",
   "/passport",
   "/pond",
@@ -272,7 +277,7 @@ const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"
 const SUMS = {
   "/account": "040be527ad4b371b",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "5d8d2c845735e2a4",
+  "/club": "e4120b7d261f77f0",
   "/coach": "58495171afc72757",
   "/css/app.css": "6f915c355d3e6d07",
   "/css/firstday.css": "fe9a8e0d7b33c0f8",
@@ -282,9 +287,10 @@ const SUMS = {
   "/css/home.css": "6200cd685a901276",
   "/css/journal.css": "c18b9de67b0135f8",
   "/css/map.css": "905ede60c35b4d41",
+  "/css/messages.css": "ec966608516136bd",
   "/css/music.css": "eac2e51752b8e9ab",
   "/css/passport.css": "15d8475354525dcd",
-  "/css/pond.css": "85b0a739814f7b11",
+  "/css/pond.css": "5f612415e7eadba6",
   "/css/profile.css": "d4ce358346f2bb5d",
   "/css/programs.css": "44a49ce19373d429",
   "/css/sessions.css": "bb5c0332f4d328a8",
@@ -301,7 +307,7 @@ const SUMS = {
   "/first-day": "f53a46d791fd93f4",
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
-  "/friends": "abd4dfe840c5c27c",
+  "/friends": "f1ad81117570a2f3",
   "/home": "ac1f70a1556c635f",
   "/icon-192.png": "3a689fa9cccde48d",
   "/icon-512.png": "d406db7965367afe",
@@ -335,7 +341,7 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/": "ea81fb3912d6cfa0",
   "/journal": "fec167eb0daac969",
-  "/js/account.js": "215a2e3ed228fdde",
+  "/js/account.js": "220453f046a34b61",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "882cf9a6a19cef60",
   "/js/account/breach.js": "0e998e6f5e745978",
@@ -372,9 +378,9 @@ const SUMS = {
   "/js/frame/bar.js": "ed015ab729e1542f",
   "/js/frame/cloud.js": "0eb80cfae6dadc63",
   "/js/frame/icons.js": "91cb5a565246d56a",
-  "/js/frame/pages.js": "9e78d3a9d775811a",
+  "/js/frame/pages.js": "5b04e6bf8ccc7de3",
   "/js/fresh.js": "470be3f08dcb520f",
-  "/js/friends.js": "de2d5f9c9c87e39d",
+  "/js/friends.js": "846da3ad4143d7be",
   "/js/friends/code.js": "531f48f7da6c6830",
   "/js/friends/qr.js": "6b610cb4a8d92d18",
   "/js/from-coach.js": "5747ec2d6e2c903a",
@@ -415,6 +421,9 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
+  "/js/messages.js": "d145903e5793cfd2",
+  "/js/messages/api.js": "164d30ad0e677061",
+  "/js/messages/model.js": "fdfc64b98bdb1fec",
   "/js/music.js": "c6801ee6736ec582",
   "/js/music/clean.js": "69717520c2f201c0",
   "/js/music/model.js": "2f8b8864eb4223cb",
@@ -449,7 +458,7 @@ const SUMS = {
   "/js/report/picture.js": "7906d3c5e31c991c",
   "/js/report/view.js": "05c2818fd5cf9cbd",
   "/js/reports.js": "72dcbca81f355d6f",
-  "/js/review.js": "63464fa373caface",
+  "/js/review.js": "7cf798616ddf5aec",
   "/js/safety/menu.js": "6d1eb8399539548e",
   "/js/schedule.js": "457b463cf4d8d7dc",
   "/js/season/model.js": "97535c4e6c3e09ad",
@@ -491,16 +500,17 @@ const SUMS = {
   "/jumplab": "ac6ccc51de1c2eab",
   "/manifest.webmanifest": "78c015da52b9519c",
   "/map": "ba1ed3b3c0fa4d88",
+  "/messages": "dfc28ae39edf8841",
   "/models/skater-1.bin": "97cc1107976a10fb",
   "/music": "80e614b210694f4d",
   "/passport": "e1cc95cadc57dd6c",
   "/pond": "a59fbac9d2d52cd4",
   "/practice": "0c36047ad2c97c3d",
-  "/privacy": "715c4dd9de5564cc",
+  "/privacy": "5b8a6acec8f538b2",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "20c7f0dac7479fde",
   "/programs": "6661c62e45d0ae0f",
-  "/review": "c424d9c2fbbcabc7",
+  "/review": "0ec7c415fd80f165",
   "/sessions": "80b5585677b01e4b",
   "/shops": "bc69c806e1f3bb1c",
   "/skates": "263c3e089ae3ac97",
@@ -658,6 +668,11 @@ self.addEventListener("push", (e) => {
     e.waitUntil(self.registration.showNotification("Skate Lodge: worth a look", { body: `${s.n} ${SPIKE_WORDS[s.what]}.`, icon: "/icon-192.png", tag: `spike-${s.what}`, renotify: true }));
     return;
   }
+  /* A new message (0054_messages.sql): { kind: "message" } and nothing else, so the lock screen never shows a word or a name. */
+  if (said && said.kind === "message") {
+    e.waitUntil(self.registration.showNotification("Skate Lodge", { body: "New message in Skate Lodge", icon: "/icon-192.png", tag: "message", renotify: true }));
+    return;
+  }
   const min = sharpenMinutes(said);
   if (min === null) {
     e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));
@@ -694,11 +709,11 @@ self.addEventListener("pushsubscriptionchange", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  /* The week, My skates for full blades, or the Reports page for the owner's spike alerts (the owner, 2026-12-13: "The
-     Reports page"): only one of these three, whatever the alert says. The page itself still shows nothing to anyone but
+  /* The week, My skates for full blades, Messages, or the Reports page for the owner's spike alerts (the owner, 2026-12-13:
+     "The Reports page"): only one of these four, whatever the alert says. The page itself still shows nothing to anyone but
      the owner. */
   const tag = String(e.notification.tag || "");
-  const to = tag === "sharpen" ? "/skates" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
+  const to = tag === "sharpen" ? "/skates" : tag === "message" ? "/messages" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find((c) => new URL(c.url).origin === self.location.origin);
     if (open) {

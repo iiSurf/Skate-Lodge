@@ -114,7 +114,7 @@ test("the service worker keeps only own-origin plain GETs and never /api", () =>
   assert.match(sw, /req\.method !== "GET"/);
   assert.match(sw, /keepable = \(res\) => Boolean\(res\) && res\.status === 200 && res\.type === "basic" && !res\.redirected/);
   /* A tap opens only one of our own fixed pages; spike alerts open /review since the owner's decision of 2026-12-13. */
-  assert.match(sw, /const to = tag === "sharpen" \? "\/skates" : \/\^spike-\[a-z0-9_\]\+\$\/\.test\(tag\) \? "\/review" : "\/"/);
+  assert.match(sw, /const to = tag === "sharpen" \? "\/skates" : tag === "message" \? "\/messages" : \/\^spike-\[a-z0-9_\]\+\$\/\.test\(tag\) \? "\/review" : "\/"/);
   assert.ok(!/\/api\//.test(sw.split("// END FILES")[0].split("const FILES")[1]), "no api path is kept");
 });
 
