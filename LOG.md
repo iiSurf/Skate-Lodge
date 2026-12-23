@@ -6122,3 +6122,13 @@ The owner said to push and merge. `skater-everywhere` is merged into `main` (731
 **Seen while it went out:** for a moment the site served the new `sw.js` with an old `poses.js`; a minute later it matched. A phone updating in that moment could keep a mix of old and new files. The suggested check in `sw.js` (each file must belong to the new version before it is kept) would prevent that; it still waits for the owner's yes.
 
 **Not verified:** a real iPhone, a friend's ring with real accounts, a coach's check.
+
+## 2026-12-22: phones never keep a mix of old and new files (branch `whole-updates`, not live)
+
+**The owner said "Yes, add it".** `npm run sw` now also writes a fingerprint (SHA-256, shortened) of every file into `sw.js`. While updating, the phone checks each file against it. One that doesn't match is asked for again after 4 and then 12 seconds; if it is still wrong, the whole update is dropped, the phone keeps the version it has, and it tries again on a later page. The big files kept on first use (the 3-D library, the skater, Jump Lab's tracking) are kept only if they match.
+
+**What could a stranger do with this?** Nothing new. The fingerprints are of files anyone can already download.
+
+**Checked:** 1100 app tests, 0 failing (9 skipped, 1 to do), with the real files passing their own check. A mixed update replayed for real in Chromium and in the iPhone 17 simulator's Safari, with try-out copies: the old file was refused three times, the old version stayed whole, and the phone moved to the new one by itself on the next page.
+
+**Not covered:** the very first visit, before a phone keeps any files, still takes whatever the site sends. An update already in progress on a phone with the older `sw.js` is checked too, since the new `sw.js` does its own fetching.

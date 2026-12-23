@@ -8,12 +8,14 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
-import { swList, withList, PUBLIC } from "../tools/sw-files.mjs";
+import { swList, withList, sumOf, PUBLIC } from "../tools/sw-files.mjs";
 
 const CODE = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
 const LIST = swList();
 
-const ok = (body) => ({ status: 200, type: "basic", redirected: false, body, clone() { return this; } });
+const ok = (body) => ({ status: 200, type: "basic", redirected: false, body, clone() { return this; }, arrayBuffer: async () => new Uint8Array(Buffer.from(body)).buffer });
+/* The pretend server's files hold only their own address, so the pretend list's fingerprints are of those. */
+const PLAIN = { ...LIST, sums: Object.fromEntries(Object.keys(LIST.sums).map((p) => [p, sumOf(p)])) };
 
 function fakeCaches(origin) {
   const store = new Map();
@@ -32,7 +34,7 @@ function fakeCaches(origin) {
 }
 
 /* Load sw.js as the phone would, with a pretend server answering `answer(path, options)`. */
-function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = CODE } = {}) {
+function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = withList(CODE, PLAIN), wait = (f) => setImmediate(f) } = {}) {
   const origin = `https://${host}`;
   const handlers = {};
   const calls = { fetch: [], skip: 0, claim: 0 };
@@ -51,7 +53,7 @@ function load({ host = "skate-lodge.vercel.app", answer = (p) => ok(p), code = C
     if (res instanceof Error) throw res;
     return res;
   };
-  vm.runInNewContext(code, { self, caches: caches.api, fetch, URL, Set, Map, Promise, Error, Boolean, JSON, Array });
+  vm.runInNewContext(code, { crypto, Uint8Array, Object, setTimeout: (f, ms) => ((calls.waits ||= []).push(ms), wait(f, ms)), self, caches: caches.api, fetch, URL, Set, Map, Promise, Error, Boolean, JSON, Array });
   return { origin, handlers, calls, caches, self };
 }
 
@@ -135,6 +137,45 @@ for (const [why, bad] of [
   });
 }
 
+/* What the site really sends: a page's address is its .html file. */
+const real = (p) => readFileSync(join(PUBLIC, p === "/" ? "index.html" : LIST.files.includes(p) && !/\.[a-z0-9]+$/i.test(p) ? `${p}.html` : p));
+
+test("the real files pass the check, every one, and big libraries too", async () => {
+  const sw = load({ code: CODE, answer: (p) => ok(real(p)) });
+  await until(sw, "install");
+  assert.equal(sw.caches.store.get(APP).size, LIST.files.length);
+  assert.equal(sw.calls.waits, undefined, "nothing asked for twice");
+  const r = ask(sw, "/models/skater-1.bin");
+  await r.responded;
+  await Promise.all(r.waits);
+  assert.equal(sw.caches.store.get(LIBS).size, 1);
+});
+
+test("a file from another version, sent while the site changes over, is asked for again until it's right", async () => {
+  let asked = 0;
+  const sw = load({ answer: (p) => ok(p === "/js/skill/poses.js" && ++asked < 3 ? "old poses" : p) });
+  await until(sw, "install");
+  assert.equal(asked, 3);
+  assert.deepEqual(sw.calls.waits, [4000, 12000]);
+  assert.equal(sw.caches.store.get(APP).get("/js/skill/poses.js").body, "/js/skill/poses.js");
+  assert.equal(sw.calls.skip, 1);
+});
+
+test("one that stays wrong drops the whole new version, and is never kept", async () => {
+  const sw = load({ answer: (p) => ok(p === "/js/skill/poses.js" ? "old poses" : p) });
+  await assert.rejects(until(sw, "install"), /from another version: \/js\/skill\/poses\.js/);
+  assert.equal(sw.calls.skip, 0, "the phone stays on the version it has");
+  assert.equal(sw.caches.store.get(APP).has("/js/skill/poses.js"), false);
+});
+
+test("a big library from another version is used that once, and not kept", async () => {
+  const sw = load({ answer: () => ok("old shapes") });
+  const r = ask(sw, "/models/skater-1.bin");
+  assert.equal((await r.responded).body, "old shapes");
+  await Promise.all(r.waits);
+  assert.equal(sw.caches.store.get(LIBS)?.size ?? 0, 0);
+});
+
 test("switching to a new version deletes the old set, and big libraries kept from older versions of them", async () => {
   const sw = load();
   const old = await sw.caches.api.open("skate-lodge-0123456789ab");
@@ -165,7 +206,7 @@ test("it never answers for /api, Supabase, another site, a form, part of a file,
 });
 
 test("even if /api somehow got into the list, it would never be answered from the phone", async () => {
-  const sw = load({ code: withList(CODE, { ...LIST, files: [...LIST.files, "/api/week", "/api/push"] }) });
+  const sw = load({ code: withList(CODE, { ...PLAIN, files: [...LIST.files, "/api/week", "/api/push"], sums: { ...PLAIN.sums, "/api/week": sumOf("/api/week"), "/api/push": sumOf("/api/push") } }) });
   await until(sw, "install");
   assert.equal(ask(sw, "/api/week").responded, null);
   assert.equal(ask(sw, "/api/push", { mode: "navigate" }).responded, null);

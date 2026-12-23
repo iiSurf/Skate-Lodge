@@ -44,6 +44,9 @@ const digest = (pub, files, extra = []) => {
   return hash.digest("hex").slice(0, 12);
 };
 
+/* A file's fingerprint (the first 16 letters of its SHA-256): the phone checks what it was sent against it. */
+export const sumOf = (bytes) => createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+
 export function swList(pub = PUBLIC, config = join(pub, "../vercel.json")) {
   const all = walk(pub)
     .filter((f) => !SKIP.some((r) => r.test(f)) && !NOT_KEPT.some((r) => r.test(f)))
@@ -56,6 +59,7 @@ export function swList(pub = PUBLIC, config = join(pub, "../vercel.json")) {
     libsVersion: digest(pub, all.filter(onDemand)),
     files: kept.map(address),
     libDirs,
+    sums: Object.fromEntries(all.map((f) => [address(f), sumOf(readFileSync(join(pub, f)))])),
   };
 }
 
@@ -69,6 +73,7 @@ export function listBlock(list) {
     `const LIBS_VERSION = ${JSON.stringify(list.libsVersion)};`,
     `const FILES = ${JSON.stringify(list.files, null, 2)};`,
     `const LIB_DIRS = ${JSON.stringify(list.libDirs)};`,
+    `const SUMS = ${JSON.stringify(list.sums, null, 2)};`,
     END,
   ].join("\n");
 }
