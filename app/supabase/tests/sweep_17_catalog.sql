@@ -146,7 +146,7 @@ end $$;
 do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')
-     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open');
+     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'use_password_code');
   if x is not null then raise exception 'TEST FAILED: SECURITY DEFINER functions callable by anon beyond the reviewed 7: %', x; end if;
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and not p.prosecdef and has_function_privilege('anon', p.oid, 'execute') and p.proname !~ '(_ok|_key|^json_|^passed_two_step$)'
@@ -159,7 +159,7 @@ do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
-      'account_ready','am_i_owner','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
+      'account_ready','am_i_owner','make_password_code','use_password_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
       'clip_access','clip_answer','clip_coaches','clip_delete','clip_detail','clip_note','clip_pending','clip_reply','clip_start','clips_for_coach',
       'my_clips','my_coach_clips','report_clip_note','report_clip_reply',
       'close_account','club_requests','club_roster','code_given_recently','coach_view','confirm_change','confirm_shop','create_my_profile','decide_club','delete_my_account','delete_under_13',
@@ -186,13 +186,13 @@ end $$;
 do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
-     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open')
+     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'use_password_code')
      and p.prosrc !~ '(ready_or_stop|account_ready|owner_check|passed_two_step|auth\.uid\(\) is null)';
   if x is not null then raise exception 'TEST FAILED: definer functions without a sign-in/two-step gate: %', x; end if;
   -- Functions that only need a uid (no aal2 / not-paused check). Each one is listed so a new one is noticed.
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
-     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open')
+     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'use_password_code')
      and p.prosrc !~ '(ready_or_stop|account_ready|owner_check|passed_two_step|code_given_recently)';
   if x is distinct from 'forget_all_phones' then raise exception 'TEST FAILED: gated by uid only (no aal2, no paused check): %', x; end if;
   raise notice 'ok: gates';

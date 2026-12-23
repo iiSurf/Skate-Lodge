@@ -11,6 +11,7 @@
 .cl-go b { flex: 1; }
 .cl-n { min-width: 26px; padding: 2px 8px; border-radius: 99px; background: #c8402f; color: #fff; font-size: 0.85rem; font-weight: 800; text-align: center; }
 .cl-link { padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 0.92rem; font-weight: 700; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.cl-code { margin: 0; font-size: 1.7rem; font-weight: 800; letter-spacing: 0.08em; text-align: center; -webkit-user-select: all; user-select: all; }
 .cl-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid var(--line-soft); font-weight: 700; }
 .cl-set:first-of-type { border-top: 0; }
 .cl-set select { min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; font-weight: 700; }

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b25e5c133d8e";
+const VERSION = "695230f4116f";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -107,6 +107,7 @@ const FILES = [
   "/js/account/movein.js",
   "/js/account/need.js",
   "/js/account/online.js",
+  "/js/account/pwcode.js",
   "/js/account/records.js",
   "/js/account/season.js",
   "/js/account/stamps.js",
@@ -280,12 +281,12 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "b867b5f3b385e692",
+  "/account": "c2bb20cf237f7af6",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "5b8b411e797f5f23",
+  "/club": "54ba3934cdfd6d7e",
   "/coach": "101f19d970fd4a70",
   "/css/app.css": "45e372b7e0179d40",
-  "/css/club.css": "635a3fd0dc466a93",
+  "/css/club.css": "3b4f72dd184f3dcb",
   "/css/firstday.css": "fe9a8e0d7b33c0f8",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "d330794eaa71b29a",
@@ -347,7 +348,7 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/": "ea81fb3912d6cfa0",
   "/journal": "fec167eb0daac969",
-  "/js/account.js": "54745e7387a78be2",
+  "/js/account.js": "bd5d0c7b79fe8715",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "882cf9a6a19cef60",
   "/js/account/breach.js": "0e998e6f5e745978",
@@ -359,6 +360,7 @@ const SUMS = {
   "/js/account/movein.js": "a418d4227e6f1cc9",
   "/js/account/need.js": "5a60078fd0623428",
   "/js/account/online.js": "6115aa77e627475b",
+  "/js/account/pwcode.js": "efeeeb305229bae3",
   "/js/account/records.js": "0d3c16f28c448b6b",
   "/js/account/season.js": "c3025c3ec818ba82",
   "/js/account/stamps.js": "0f2aa4d7a2ecca50",
@@ -369,7 +371,7 @@ const SUMS = {
   "/js/celebrate/celebrate.js": "42d5acbbaf7aaff1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
-  "/js/club.js": "f2cffc9fa2afe6cd",
+  "/js/club.js": "e94478828dad25c6",
   "/js/coach.js": "9750c2b737bb44fb",
   "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
   "/js/coachclip/coach.js": "939353b64b4edd57",
@@ -468,7 +470,7 @@ const SUMS = {
   "/js/report/picture.js": "7906d3c5e31c991c",
   "/js/report/view.js": "05c2818fd5cf9cbd",
   "/js/reports.js": "72dcbca81f355d6f",
-  "/js/review.js": "7d369a0ae6b35910",
+  "/js/review.js": "ed0969c6a8972981",
   "/js/safety/menu.js": "9ad118697e630497",
   "/js/schedule.js": "457b463cf4d8d7dc",
   "/js/season/model.js": "97535c4e6c3e09ad",
@@ -516,11 +518,11 @@ const SUMS = {
   "/passport": "e1cc95cadc57dd6c",
   "/pond": "a59fbac9d2d52cd4",
   "/practice": "0c36047ad2c97c3d",
-  "/privacy": "825b390eadeca7fe",
+  "/privacy": "d1f4c382d9274207",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "20c7f0dac7479fde",
   "/programs": "6661c62e45d0ae0f",
-  "/review": "3141824924eba71d",
+  "/review": "5b0a2f0d531beff2",
   "/sessions": "80b5585677b01e4b",
   "/shops": "bc69c806e1f3bb1c",
   "/skates": "263c3e089ae3ac97",

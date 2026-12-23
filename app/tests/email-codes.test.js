@@ -27,7 +27,7 @@ test("a new password still needs the authenticator's code first, and signing out
   const draw = js.slice(js.indexOf("async function draw()"), js.indexOf("/* ---------- tabs"));
   assert.ok(draw.indexOf("!== mailing.user) mailing = null") > 0 && draw.indexOf("!== mailing.user) mailing = null") < draw.indexOf('show("mail")'), "a sign-in in another tab ends the wait");
   assert.ok(draw.indexOf('!== "aal2"') < draw.indexOf("if (recovering)"));
-  assert.match(js, /function forgetWaitingCodes\(\) \{\s*mailing = null/);
+  assert.match(js, /function forgetWaitingCodes\(\) \{\s*forgot = false;\s*mailing = null/);
   assert.match(js, /for \(const type of m\.kind \? \[m\.kind\] : \["recovery", "signup"\]\)/);
 });
 

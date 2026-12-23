@@ -31,6 +31,7 @@ const THROUGH = {
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {
+  password_codes: "a scrambled code for a forgotten password, for a day at most: its secret is not for a file",
   messages: "what you wrote comes through /api/messages, which unlocks it (messages/api.js, allMine)",
   chats: "which chats you're in shows in the messages you wrote",
   message_reactions: "taps on other people's messages", chat_reads: "how far you've read, a number", thread_reads: "the same, for a thread", message_alerts: "gone once read",

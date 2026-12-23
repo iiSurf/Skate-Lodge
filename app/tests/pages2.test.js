@@ -36,13 +36,13 @@ test("Club: one invite per tap, the joined club opens, a dropped signal says so,
   assert.match(c, /const joined = \(mine\.clubs \|\| \[\]\)\.find\(\(c\) => joinedId != null && c\.id === joinedId\);\s*if \(joined\) current = joined\.id;/);
   assert.match(c, /\$\("joined-ok"\)\.addEventListener\("click", async \(\) => \{[\s\S]{0,200}if \(!mine \|\| mine\.error\) return explainNeed/);
   assert.match(c, /await gameCall\("leave_club"[\s\S]{0,600}if \(!mine \|\| mine\.error\) \{/);
-  assert.match(c, /if \(why === "account" && waitingClubCode\(\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
+  assert.match(c, /if \(why === "account" && waitingClubCode\(\)\) \{\s*\$\("need-h"\)\.textContent = "Join your club";/);
   assert.match(read("club.html"), /<h2 id="need-h">Clubs need an account<\/h2>/);
   assert.match(js("account.js"), /waitingClubCode\(\)[\s\S]{0,220}return location\.replace\("\/club"\);/, "signing in comes back to Club");
   /* Any sign-out lets go of a waiting code, so the next person to sign in in this tab isn't joined with it (the separate
      review, 2026-12-04). */
   assert.match(js("account.js"), /if \(event === "SIGNED_OUT"\) \{[^}]*forgetWaitingCodes\(\);/);
-  assert.match(js("account.js"), /function forgetWaitingCodes\(\) \{[\s\S]{0,80}for \(const k of \["skatelodge\.friendcode\.v1", "skatelodge\.clubcode\.v1"\]\) sessionStorage\.removeItem\(k\);/);
+  assert.match(js("account.js"), /function forgetWaitingCodes\(\) \{[\s\S]{0,160}for \(const k of \["skatelodge\.friendcode\.v1", "skatelodge\.clubcode\.v1"\]\) sessionStorage\.removeItem\(k\);/);
 });
 
 test("Coach: targets the log can record, the Pacific week, one send per tap, true words", () => {

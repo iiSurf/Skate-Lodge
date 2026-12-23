@@ -2,6 +2,7 @@
    paused one, from the database's review_reports(), which answers only the owner. Counts and reasons, never who
    reported. Text only: names and notes never go on the page as markup. */
 
+import { pwCodeForm } from "./account/pwcode.js";
 import { gameCall } from "./account/auto.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { ask } from "./messages/api.js";
@@ -234,6 +235,13 @@ async function loadPresidents() {
     return box;
   }));
 }
+
+/* A new-password code for anyone who has no president to ask (0057). */
+$("pw-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const n = $("pw-name").value.trim().toLowerCase();
+  if (n) $("pw-out").replaceChildren(...pwCodeForm(n, null));
+});
 
 load();
 loadClubs();

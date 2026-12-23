@@ -16,8 +16,15 @@ create table auth.users (
   email text,
   -- Test accounts made without details get an adult's month and year of birth; Supabase always sends the sign-up's own.
   raw_user_meta_data jsonb default '{"birth_year":"1990","birth_month":"1"}',
-  created_at timestamptz default now()
+  encrypted_password text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
 );
+-- Two-step sign-in's authenticators and the sign-ins open now, as far as 0057 touches them.
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, status text not null default 'verified');
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade);
+create schema extensions;
+create extension pgcrypto with schema extensions;
 create function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb;
 $$;

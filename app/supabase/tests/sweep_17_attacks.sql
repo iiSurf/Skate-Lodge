@@ -158,18 +158,18 @@ begin
   return bad;
 end $$;
 do $$ declare bad text; begin
-  bad := pg_temp.sweep('aal1', pg_temp.u('01'), array['check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'forget_all_phones', 'account_ready', 'am_i_owner', 'can_report', 'code_given_recently']);
+  bad := pg_temp.sweep('aal1', pg_temp.u('01'), array['check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'use_password_code', 'forget_all_phones', 'account_ready', 'am_i_owner', 'can_report', 'code_given_recently']);
   if bad <> '' then raise exception 'TEST FAILED: BUG: functions that answer a one-step (aal1) session: %', bad; end if;
   raise notice 'ok: nothing answers at aal1 except the public-read seven and forget_all_phones';
 end $$;
 do $$ declare bad text; begin
-  bad := pg_temp.sweep('aal2', pg_temp.u('04'), array['check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'forget_all_phones',
+  bad := pg_temp.sweep('aal2', pg_temp.u('04'), array['check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'use_password_code', 'forget_all_phones',
           'account_ready', 'am_i_owner', 'can_report', 'code_given_recently', 'passed_two_step', 'create_my_profile', 'delete_my_account']);
   if bad <> '' then raise exception 'TEST FAILED: BUG: functions that answer a PAUSED account: %', bad; end if;
   raise notice 'ok: a paused account is refused by every gated function';
 end $$;
 do $$ declare bad text; begin
-  bad := pg_temp.sweep('aal2', pg_temp.u('06'), array['check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'forget_all_phones',
+  bad := pg_temp.sweep('aal2', pg_temp.u('06'), array['check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'use_password_code', 'forget_all_phones',
           'account_ready', 'am_i_owner', 'can_report', 'code_given_recently', 'passed_two_step', 'create_my_profile', 'delete_my_account']);
   if bad <> '' then raise exception 'TEST FAILED: BUG: functions that answer an account with NO profile: %', bad; end if;
   raise notice 'ok: an account with no profile is refused';

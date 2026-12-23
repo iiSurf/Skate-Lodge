@@ -101,7 +101,7 @@
         <div class="cluster">
           <button type="submit" class="btn">Sign in</button>
           <button type="button" class="btn btn--plain btn--small" id="forgot">Forgot your password?</button>
-          <button type="button" class="btn btn--plain btn--small" id="have-code">I have a code from an email</button>
+          <button type="button" class="btn btn--plain btn--small" id="have-code" hidden>I have a code from an email</button>
         </div>
       </form>
 
@@ -114,11 +114,12 @@
           </div>
         </fieldset>
         <div id="up-invite" class="stack" hidden>
-          <p class="note">Sign-ups aren't open to everyone yet. If you have an invite, type its code and the email it's for.</p>
-          <label class="field"><span>Invite code</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
+          <p class="note">Accounts open with your club's code. Its president has it. Or use an invite Skate Lodge sent you, with the email it's for.</p>
+          <label class="field"><span>Club code or invite</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
         </div>
         <label class="field"><span>Email</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
-        <p class="note">After you confirm your email and set up two-step sign-in, you'll choose a username. Only your age group is kept, never your birth date.</p>
+        <label class="field"><span>Email again</span><input type="email" id="up-email2" autocomplete="off" required maxlength="254"></label>
+        <p class="note">It's how you sign in, so check it. After you set up two-step sign-in, you'll choose a username. Only your age group is kept, never your birth date.</p>
         <label class="field"><span>Password</span><input type="password" id="up-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
         <p class="note">At least 10 characters, and not your email. A few words together is easy to remember and hard to guess. We check it hasn't turned up in a known data breach, without sending it anywhere.</p>
         <label class="check"><input type="checkbox" id="up-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
@@ -129,6 +130,19 @@
         <p>Skate Lodge accounts aren't available to you yet.</p>
         <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this phone. They need no account and keep everything on the phone.</p>
       </div>
+    </section>
+
+    <!-- A forgotten password, with a code from the club's president and no email -->
+    <section class="card stack" id="newpw" hidden>
+      <h2 id="np-h" tabindex="-1">Set a new password</h2>
+      <p id="np-why">Ask your club's president for a new-password code. They make it from your name on the Club page. No club? Ask Skate Lodge. You'll need your own authenticator app too.</p>
+      <form id="form-newpw" class="stack">
+        <label class="field"><span>Email you sign in with</span><input type="email" id="np-email" autocomplete="email" required maxlength="254"></label>
+        <label class="field"><span>Code from your president</span><input type="text" id="np-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required></label>
+        <label class="field"><span>New password</span><input type="password" id="np-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
+        <p class="note" id="np-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Save the new password</button><button type="button" class="btn btn--plain btn--small" id="np-out">Not now</button></div>
+      </form>
     </section>
 
     <!-- The code we email, to prove an email is yours or to set a new password -->
@@ -191,7 +205,7 @@
       <form id="form-reset" class="stack">
         <label class="field"><span>New password</span><input type="password" id="reset-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
         <p class="note" id="reset-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Save the new password</button></div>
+        <div class="cluster"><button type="submit" class="btn">Save the new password</button><button type="button" class="btn btn--plain btn--small" id="reset-out">Not now</button></div>
       </form>
     </section>
 
