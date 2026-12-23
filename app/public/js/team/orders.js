@@ -7,8 +7,9 @@ import { wordsOf } from "../messages/words.js";
 import { uid } from "../util.js";
 import { ringPush } from "../push.js";
 import { oneDate } from "./phone.js";
+import { channelsOf } from "./fundraisers.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
-import { closesWords, closesShort, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, many, no } from "./model.js";
+import { closesWords, closesBrief, closesShort, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, many, no, SMALL_CLUB } from "./model.js";
 import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard } from "./parts.js";
 
 const SIDES = [["women", "Women's"], ["men", "Men's"]];
@@ -91,7 +92,7 @@ export async function order(t) {
   };
   draw();
   count();
-  t.draw({ over: `${o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, title: o.name, back: "orders",
+  t.draw({ over: `${o.open ? "Closes" : "Closed"} ${closesBrief(o.closes)}`, title: o.name, back: "orders",
     left: [sides.length > 1 && seg(sides, picks.side, (s) => ((picks.side = s), t.redraw()), "Page"), things],
     right: [sum, next, o.can_run && t.link("Run this order", "run", o.id, "btn btn--plain sf-wide"), note(o.open ? "Tap a size to choose it. Tap it again to take it off." : "This order has closed."), o.open && oneDate({ what: "order", ref: o.id, title: `${o.name} close`, day: placeInTime(o.closes).day, at: placeInTime(o.closes).time }), o.can_report && reportIt(t, o)] });
 }
@@ -124,10 +125,12 @@ export async function yours(t) {
 /* ---------- the purchaser ---------- */
 
 export async function run(t) {
+  const rooms = channelsOf(t.club);
   const o = await t.call("club_order", { p_id: t.at.id }, false);
   if (!o) return;
   if (!o.can_run) return t.away();
   if (o.draft) return t.go("build", o.id);
+  const quiet = (await rooms)?.find((c) => c.main)?.can_write === false; // too small for messages yet
   const msg = said(), [tell, on] = check("Tell # general it moved", true), at = placeInTime(o.closes), now = placeInTime(Date.now()), pick = el("form", "stack"), day = input("date", at.day < now.day ? now.day : at.day, { need: true, min: now.day }), time = input("time", at.time, { need: true }), set = el("button", "btn sf-wide", "Move it");
   const move = async (from, closes) => {
     const all = [...btns.children, set], rest = (off) => all.forEach((b) => b !== from && (b.disabled = off));
@@ -135,7 +138,7 @@ export async function run(t) {
     const r = await t.save(from, msg, "move_order", { p_id: o.id, p_closes: closes });
     if (!r) return rest(false);
     let words = `It closes ${closesWords(closes)} now.`;
-    if (on.checked) {
+    if (on.checked && !quiet) {
       const club = await gameCall("club_roster", { p_club: t.club }).catch(() => null);
       const sent = club?.general ? await ask("send", { chat: club.general, id: uid(), words: `${o.name}${Date.parse(closes) > Math.max(Date.parse(o.closes), Date.now()) ? ": you have more time. It closes" : " closes sooner now:"} ${closesWords(closes)}.` }) : null;
       if (sent?.ok) ringPush();
@@ -179,7 +182,7 @@ export async function run(t) {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     msg.textContent = "Saved to your device. It has people's sizes in it, so share it only with whoever places the order.";
   }));
-  t.draw({ over: "Team purchaser", title: o.name, back: ["order", o.id], left: [card(small(o.open ? "Closes" : "Closed"), el("h3", null, closesWords(o.closes)), btns, pick, tell), msg],
+  t.draw({ over: "Team purchaser", title: o.name, back: ["order", o.id], left: [card(small(o.open ? "Closes" : "Closed"), el("h3", null, closesWords(o.closes)), btns, pick, quiet ? note(SMALL_CLUB) : tell), msg],
     right: [card(small(`${o.people} of ${o.members} ${o.people === 1 ? "has" : "have"} ordered`), ...counts), foot, t.link("Change the order", "build", o.id, "btn btn--plain sf-wide"), note("Sizes and who chose them are deleted 90 days after it closes.")] });
 }
 

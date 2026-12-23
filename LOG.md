@@ -6634,3 +6634,23 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Not verified:** any of it signed in on the live site, a real member's link in Apple or Google Calendar, and the hourly reminder job's first run.
 
 **Worth knowing:** Supabase shows a warning before running 0060 ("destructive operations", "without enabling Row Level Security"). "Run without RLS" is right, because the file turns it on itself; row 71 of `ready.sql` checks it.
+
+## 2026-12-23: the club pages tried signed in, in the iPhone simulator (branch `club-phone-fixes`, not pushed)
+
+**How:** the app on this computer with the testing project, as two made-up members of a made-up club: its president and an ordinary member.
+
+**Worked from start to finish:** a date with a reminder; the calendar link; a fundraiser, and a member taking a time; an hour sent in, approved and counted; an order with a picture, a size chosen and sent, the purchaser's count, a moved deadline, and the list as a file.
+
+**Found and fixed:**
+- **Messages looked wrong, and does on the live site until this is merged.** The fundraiser card shared a style name with the lists on Messages, so those lists turned narrow, with a stripe and square corners. The card has its own name now, and a test catches it if the club pages' styles ever share a name with Messages or Club again.
+- A date added to a phone's calendar showed a second line in GMT. Times are sent as Pacific time now.
+- The day above a fundraiser's or an order's name wrapped onto two lines.
+- A club with fewer than four members can't write in its channels yet. The club pages offered to post anyway, then said only that it didn't go. They now say why.
+
+**What could a stranger do with this?** Nothing new: only words, styles and how a time is written changed. No database change.
+
+**Verified:** the app tests, the pages in Chrome as made-up members (the card in a channel included), and the Messages and order fixes again in the simulator.
+
+**Not verified:** a post in a real channel on the testing project (the made-up club has three members), Google Calendar, a real iPhone, the live site signed in, and the hourly reminder job, which hasn't run yet.
+
+**Left behind:** one approved hour, "Test help", in the made-up club on the testing project. The rest of the test data is deleted.
