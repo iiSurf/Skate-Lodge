@@ -402,9 +402,13 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Someone who joins a channel can read everything written before (the owner, 2026-12-22).
 - [x] The look of messages in `design/messages.jpg` (the owner, 2026-12-22: "Yes but I would have a report button more in a discreet place"). Report and Block sit behind a small ⋯, away from replies and reactions.
 
+- [ ] Skaters who come to a club's event or fundraiser get a trophy and XP (the owner, 2026-12-23). The board ticks who came to a calendar event ("Board ticks who came"); at a fundraiser, the times the board already approves count. Every club, with nothing for the owner to approve ("what if 1500 clubs are created? That would be a lot of work for me").
+- [ ] A team order's pictures, items, prices and payment words are cleared 14 days after it closes, to save space, and a short record that it happened stays. Moving the closing date starts the 14 days again (the owner, 2026-12-23).
+
 ### The outfit editor
 
 - [x] The owner's own clothing designs as clothes for the 3-D skater, and as unlocks (the owner, 2026-12-22): the ten crewneck and jogger sets in "UW Figure Skating Sweats Part Two" (in the owner's `resources/` folder; the file itself is never committed).
+- [ ] Every member of UW Figure Skating may wear all ten sets without unlocking them. Everyone else still unlocks them by level (the owner, 2026-12-23).
 - [x] Everyone may wear the UW Figure Skating logo on the wardrobe's clothes, not only the club's members (the owner, 2026-12-22: "Everyone", chosen over members only). "Huskies", "Washington" and the block W are the University's trademarks and stay out until there is a written yes.
 
 - [ ] The outfit editor (the owner approved the drawing, `design/outfit.html`, and all three suggestions, 2026-12-01): "My skater" on your own profile, a tab for each piece (toque, jacket, pants, gloves, skates) plus skin and hair, and one set of 16 colours for every piece; 8 skin tones and 8 hair colours; Undo and Save. Every colour is free from the start; new pieces (a dress, a scarf, sparkly skates, leggings) come later with the dress studio, unlocked by levels. Saved on the server with the profile, which keeps only colours from the set, so friends see your skater on your profile and every skill card plays in your own colours on any phone you sign in on. With no account, the colours stay on the phone.

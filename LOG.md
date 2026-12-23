@@ -6693,3 +6693,15 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **What could a stranger do with this?** Nothing new: only the page's height and scrolling changed.
 
 **Not verified:** the same on the live site signed in, on a real iPhone, or with Skate Lodge opened from the Home Screen.
+
+## 2026-12-23: planned, not built: club trophies, UWFS clothes, clearing old orders (`design/club-rewards.jpg`, waiting for the owner's yes)
+
+**Planned (the agent's numbers, for the owner to change):** 40 XP for an event, the same as a new rink's stamp, and six trophies. One migration, `0061`.
+
+**What could a stranger do with this?**
+- **Make a club to collect XP.** The owner checks nobody by hand, so the database does: the club needs four members, as for channels; nobody ticks themself; XP for one event a day at most; only events that are over, and only for 14 days after; only people who were members on the day. Four friends could still make up events. XP buys only looks, so the harm is small.
+- **Join UW Figure Skating for the clothes.** The president accepts each member. Leaving takes off a set the skater's level hasn't unlocked. Which club it is comes from a switch only the owner has, never from a club's name, which anyone could type.
+- **See who was where.** Only the board sees who was ticked, and each skater sees their own.
+- **Lose an order's list.** The purchaser is shown the day it clears, and can get the list or give more time before then.
+
+**The hourly reminder job** still hadn't run by 12:35 pm, 23 minutes after it was due.
