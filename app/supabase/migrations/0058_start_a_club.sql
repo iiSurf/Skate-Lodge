@@ -69,6 +69,29 @@ as $$
   select exists (select 1 from public.clubs c where c.id = p_club and c.checked_at is not null and (c.grown or c.open_small));
 $$;
 
+-- Whether a name is a checked club's already, or could be taken for Skate Lodge's own. Capitals, spaces and signs don't count.
+create function public.club_name_taken(p_name text, p_except bigint default null)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select regexp_replace(lower(p_name), '[^a-z0-9]', '', 'g') like '%skatelodge%'
+    or exists (select 1 from public.clubs c where c.checked_at is not null and c.status in ('approved', 'paused') and c.id is distinct from p_except
+      and regexp_replace(lower(c.name), '[^a-z0-9]', '', 'g') = regexp_replace(lower(p_name), '[^a-z0-9]', '', 'g'));
+$$;
+
+create function public.club_has_young(p_club bigint)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.club_members m where m.club_id = p_club and not public.is_adult(m.user_id));
+$$;
+
 -- Notes that a checked club has grown, and when it first opened to everyone.
 create function public.tend_club(p_club bigint)
 returns void
@@ -547,7 +570,8 @@ begin
     end if;
   elsif not exists (select 1 from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null where m.club_id = k.club_id and m.user_id = k.made_by and m.role = 'admin')
      or not exists (select 1 from public.club_members m where m.club_id = k.club_id and m.user_id = k.user_id)
-     or public.is_blocked_between(k.made_by, k.user_id) or not public.club_checked(k.club_id) then
+     or public.is_blocked_between(k.made_by, k.user_id)
+     or not exists (select 1 from public.clubs c where c.id = k.club_id and c.status = 'approved' and c.checked_at is not null) then
     return false;
   end if;
   if not public.has_two_step(k.user_id) or exists (select 1 from public.staff s where s.user_id = k.user_id) then
@@ -589,8 +613,7 @@ begin
   if public.has_blocked_word(v_name) then
     return jsonb_build_object('ok', false, 'why', 'word');
   end if;
-  if exists (select 1 from public.clubs c where c.checked_at is not null and c.status in ('approved', 'paused')
-      and regexp_replace(lower(c.name), '[^a-z0-9]', '', 'g') = regexp_replace(lower(v_name), '[^a-z0-9]', '', 'g')) then
+  if public.club_name_taken(v_name) then
     return jsonb_build_object('ok', false, 'why', 'taken');
   end if;
   -- This also holds the skater's own row, so two taps at once are counted one after the other.
@@ -660,7 +683,8 @@ begin
       update public.invites set used_at = now(), used_by = new.id
         where invites.code = v_code and invites.email = lower(new.email) and invites.used_at is null;
     elsif v_code ~ '^[0-9A-F]{32}$' then
-      update public.start_tickets t set used_at = now() where t.code = v_code and t.used_at is null and t.made_at > now() - interval '1 hour';
+      update public.start_tickets t set used_at = now() where t.code = v_code and t.used_at is null and t.made_at > now() - interval '1 hour'
+        and exists (select 1 from public.kill_switches k where k.name = 'club_starts' and k.enabled);
       if not found then
         raise exception 'Sign-ups aren''t open yet, and this invite doesn''t match.' using errcode = 'P0001';
       end if;
@@ -907,7 +931,7 @@ begin
   return jsonb_build_object(
     'clubs', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'role', m.role, 'title', m.title) order by c.name)
       from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and c.status = 'approved'), '[]'::jsonb),
-    'paused', coalesce((select jsonb_agg(c.name order by c.name) from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and c.status = 'paused'), '[]'::jsonb),
+    'paused', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name) order by c.name) from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and c.status = 'paused'), '[]'::jsonb),
     'waiting', coalesce((select jsonb_agg(c.name order by c.name) from public.club_asks a join public.clubs c on c.id = a.club_id and c.status = 'approved'
       where a.user_id = auth.uid() and not a.removed), '[]'::jsonb),
     'asked', (select case when c.status in ('pending', 'declined') then jsonb_build_object('name', c.name, 'status', c.status) end
@@ -941,11 +965,11 @@ begin
         order by m.role <> 'admin', m.title is null, (m.role = 'skater'), p.username)
       from public.club_members m join public.profiles p on p.id = m.user_id
       where m.club_id = p_club and p.closed_at is null and (m.user_id = auth.uid() or not public.is_blocked_between(auth.uid(), m.user_id))), '[]'::jsonb),
-    'link', case when me = 'admin' then (select jsonb_build_object('code', l.code, 'until', l.expires_at, 'most', l.most, 'used', l.used, 'ask', l.ask)
+    'link', case when me = 'admin' then (select jsonb_build_object('code', l.code, 'until', l.expires_at, 'most', l.most, 'used', case when public.club_checked(p_club) then l.used end, 'ask', l.ask)
       from public.club_links l where l.club_id = p_club and l.expires_at > now()) end,
     'asks', case when me = 'admin' then coalesce((select jsonb_agg(jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing, 'at', a.at) order by a.at, p.username)
       from public.club_asks a join public.profiles p on p.id = a.user_id and p.closed_at is null
-      where a.club_id = p_club and a.no_at is null and not public.is_blocked_between(auth.uid(), a.user_id)), '[]'::jsonb) end,
+      where a.club_id = p_club and a.no_at is null and (public.is_adult(a.user_id) or public.club_open_young(p_club)) and not public.is_blocked_between(auth.uid(), a.user_id)), '[]'::jsonb) end,
     'history', case when me = 'admin' then coalesce((select jsonb_agg(jsonb_build_object('at', h.at, 'actor', h.actor, 'action', h.action) order by h.at desc)
         from (select * from public.club_history h where h.club_id = p_club order by h.at desc limit 50) h), '[]'::jsonb) end);
 end;
@@ -1057,6 +1081,9 @@ begin
   if not found then
     return jsonb_build_object('ok', false);
   end if;
+  if coalesce(p_yes, false) and public.club_name_taken(c.name, p_id) then
+    return jsonb_build_object('ok', false, 'why', 'taken');
+  end if;
   if coalesce(p_yes, false) and c.asked_by is not null then
     update public.clubs set status = 'approved', checked_at = now(), grown = grown or not public.is_adult(c.asked_by) where id = p_id;
     insert into public.club_members (club_id, user_id, role) values (p_id, c.asked_by, 'admin');
@@ -1087,6 +1114,65 @@ begin
 end;
 $$;
 
+-- As in 0055, and whoever waits is told when this opens the club.
+create or replace function public.owner_small_club(p_club bigint, p_on boolean)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.owner_check();
+  if p_on is null or not exists (select 1 from public.clubs c where c.id = p_club and c.status = 'approved') then
+    return jsonb_build_object('ok', false);
+  end if;
+  update public.clubs c set open_small = p_on where c.id = p_club and c.open_small <> p_on;
+  if found then
+    perform public.tend_club(p_club);
+    insert into public.club_history (club_id, actor, action) values (p_club, 'Skate Lodge', case when p_on then 'opened the channels from the first member' else 'set the channels to need four members' end);
+  end if;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- As in 0055, and a paused club can be left too.
+create or replace function public.leave_club(p_club bigint)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_role text;
+begin
+  perform public.ready_or_stop();
+  -- The club first, before asking who runs it, so a hand-over at the same moment can't be missed.
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  select m.role into v_role from public.club_members m join public.clubs c on c.id = m.club_id and c.status in ('approved', 'paused') where m.club_id = p_club and m.user_id = auth.uid();
+  if v_role is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  -- (second look, 2026-12-05)
+  if v_role = 'admin'
+     -- Someone paused, or hidden by a block, can't be handed the club or seen on its page, so they never keep the president in.
+     and exists (select 1 from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null
+                 where m.club_id = p_club and m.user_id <> auth.uid() and not public.is_blocked_between(auth.uid(), m.user_id))
+     and not exists (select 1 from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null
+                     where m.club_id = p_club and m.user_id <> auth.uid() and m.role = 'admin') then
+    return jsonb_build_object('ok', false, 'why', 'You''re this club''s president. Make another member the president first (tap ⋯ beside their name), or remove the other members, then leave.');
+  end if;
+  perform public.club_log(p_club, 'left the club');
+  perform public.unlink_in_club(p_club, auth.uid());
+  -- Unused invites go with their maker (bug hunt SOC-1).
+  delete from public.club_invites i where i.club_id = p_club and i.made_by = auth.uid() and i.used_at is null;
+  delete from public.club_members m where m.club_id = p_club and m.user_id = auth.uid();
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- Taking the mark away from a club with anyone under 18 in it pauses it too: an unchecked club that's open is for adults only.
 create function public.owner_check_club(p_club bigint, p_on boolean)
 returns jsonb
 language plpgsql
@@ -1096,11 +1182,20 @@ set search_path = ''
 as $$
 begin
   perform public.owner_check();
-  update public.clubs c set checked_at = case when p_on then now() end where c.id = p_club and c.status in ('approved', 'paused') and p_on is not null and (c.checked_at is null) = p_on;
+  perform pg_advisory_xact_lock(580060); -- two clubs of one name, checked at the same moment
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  if p_on and exists (select 1 from public.clubs c where c.id = p_club and public.club_name_taken(c.name, c.id)) then
+    return jsonb_build_object('ok', false, 'why', 'taken');
+  end if;
+  update public.clubs c set checked_at = case when p_on then now() end, status = case when not p_on and public.club_has_young(p_club) then 'paused' else c.status end
+    where c.id = p_club and c.status in ('approved', 'paused') and p_on is not null and (c.checked_at is null) = p_on;
   if not found then
     return jsonb_build_object('ok', false);
   end if;
   perform public.tend_club(p_club);
+  if not p_on then
+    delete from public.password_codes k where k.club_id = p_club;
+  end if;
   insert into public.club_history (club_id, actor, action) values (p_club, 'Skate Lodge', case when p_on then 'checked the club' else 'took the checked mark away' end);
   return jsonb_build_object('ok', true);
 end;
@@ -1116,6 +1211,13 @@ set search_path = ''
 as $$
 begin
   perform public.owner_check();
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  if not p_on and not public.club_checked(p_club) and public.club_has_young(p_club) then
+    return jsonb_build_object('ok', false, 'why', 'young');
+  end if;
+  if p_on then
+    delete from public.password_codes k where k.club_id = p_club;
+  end if;
   update public.clubs c set status = case when p_on then 'paused' else 'approved' end where c.id = p_club and c.status = case when p_on then 'approved' else 'paused' end and p_on is not null;
   if not found then
     return jsonb_build_object('ok', false);
@@ -1142,6 +1244,7 @@ begin
     return;
   end if;
   perform pg_advisory_xact_lock(580059);
+  perform 1 from public.clubs c where (c.told_at is null or c.wait_told_at is null) and c.checked_at is null and c.status in ('pending', 'approved') order by c.id for no key update;
   if not exists (select 1 from public.clubs c where c.told_at > now() - interval '10 minutes') then
     with told as (update public.clubs c set told_at = now() where c.told_at is null and c.checked_at is null and c.status in ('pending', 'approved') returning c.name)
       select coalesce(array_agg(t.name), '{}') into v_new from told t;
@@ -1158,7 +1261,7 @@ $$;
 
 -- ---------- who may call what ----------
 
-revoke execute on function public.is_adult(uuid), public.club_checked(bigint), public.club_open_young(bigint), public.tend_club(bigint), public.on_member_age(),
+revoke execute on function public.is_adult(uuid), public.club_checked(bigint), public.club_open_young(bigint), public.club_has_young(bigint), public.club_name_taken(text, bigint), public.tend_club(bigint), public.on_member_age(),
   public.on_member_grown(), public.make_start_ticket(), public.push_due_clubs() from public, anon, authenticated;
 grant execute on function public.make_start_ticket(), public.push_due_clubs() to service_role;
 revoke execute on function public.start_club(text), public.set_club_page(bigint, text), public.wait_for_club(text), public.owner_check_club(bigint, boolean),

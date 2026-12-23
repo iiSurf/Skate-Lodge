@@ -21,6 +21,8 @@ Someone who already has an account types the name and taps once. Someone under 1
 
 A new club's channels work from the first member, because everyone in it is 18 or over. Once it's checked and has had four members, or someone under 18 has joined, today's rule applies: four people, unless the owner switched the club to work from the first.
 
+Taking the Checked mark away from a club with anyone under 18 in it pauses it too, and it can't be opened again until it's checked. Anyone but a president with members can leave a paused club.
+
 The owner sees new clubs on Reports, gets an alert, and can check or pause one. Pausing hides the club from everyone, and stops its link, until it's undone.
 
 ## What could a stranger do with this?
@@ -28,7 +30,7 @@ The owner sees new clubs on Reports, gets an alert, and can check or pause one. 
 | They try | What stops it |
 |---|---|
 | Starting a fake club to reach teenagers | The database refuses anyone under 18 until the club is checked, whichever way they come in. Nobody in the club is told that someone is waiting |
-| Pretending to be a real club | The same name as a checked club is refused. Only the owner gives the Checked mark. A look-alike name can still be made: the mark, reports and Pause are the answer |
+| Pretending to be a real club | The same name as a checked club, or Skate Lodge's own, is refused, and two clubs of one name can't both be checked. Only the owner gives the Checked mark. A look-alike name can still be made: the mark, reports and Pause are the answer |
 | Getting checked, then becoming something else | A club's name can't be changed. Its short name and logo can: reports and Pause |
 | Making themselves a president to change every rink's schedule | Presidents and coaches count as trusted only in checked clubs |
 | Making accounts with a script | Cloudflare's robot check, on our server, gives a ticket that opens one account, for an hour. At most 300 tickets a day for everyone. Without a ticket, a club's code or an invite, the database refuses the account |
@@ -42,4 +44,4 @@ Off switch: `club_starts` (`BAD-DAY.md`).
 
 ## The robot check: Cloudflare Turnstile
 
-Read on Cloudflare's own pages, 2026-12-22: the free plan has unlimited checks and up to 20 widgets; no domain with them is needed. A pass is good for 5 minutes and must be checked on our server. It sees the visitor's IP address, browser and connection details, and Cloudflare says it can't tell who someone is from them. It loads only on the Start a club page, for someone with no account: every other page still refuses all outside code.
+Read on Cloudflare's own pages, 2026-12-22: the free plan has unlimited checks and up to 20 widgets; no domain with them is needed. A pass is good for 5 minutes and must be checked on our server. It sees the visitor's IP address, browser and connection details, and Cloudflare says it can't tell who someone is from them. Its script runs beside the email and password boxes there, so we trust Cloudflare not to read them; our own code sends it nothing typed. It loads only on the Start a club page, for someone with no account: every other page still refuses all outside code.

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "49688845098c";
+const VERSION = "3699a0e68298";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -286,7 +286,7 @@ const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"
 const SUMS = {
   "/account": "59fc0d49d67a946e",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "7b3ecc1289365186",
+  "/club": "a1ab38e348a0d789",
   "/coach": "101f19d970fd4a70",
   "/css/app.css": "45e372b7e0179d40",
   "/css/club.css": "759030af3b8117cd",
@@ -374,7 +374,7 @@ const SUMS = {
   "/js/celebrate/celebrate.js": "42d5acbbaf7aaff1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
-  "/js/club.js": "e17ed05df3e6bc59",
+  "/js/club.js": "4b4af1c4d579c57f",
   "/js/coach.js": "9750c2b737bb44fb",
   "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
   "/js/coachclip/coach.js": "939353b64b4edd57",
@@ -473,7 +473,7 @@ const SUMS = {
   "/js/report/picture.js": "7906d3c5e31c991c",
   "/js/report/view.js": "05c2818fd5cf9cbd",
   "/js/reports.js": "72dcbca81f355d6f",
-  "/js/review.js": "ba5ef25dcf049049",
+  "/js/review.js": "bedb970b0add0c47",
   "/js/safety/menu.js": "9ad118697e630497",
   "/js/schedule.js": "457b463cf4d8d7dc",
   "/js/season/model.js": "97535c4e6c3e09ad",
@@ -523,7 +523,7 @@ const SUMS = {
   "/passport": "e1cc95cadc57dd6c",
   "/pond": "a59fbac9d2d52cd4",
   "/practice": "0c36047ad2c97c3d",
-  "/privacy": "9bf967f15ab41edb",
+  "/privacy": "1095446a8718285d",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "20c7f0dac7479fde",
   "/programs": "6661c62e45d0ae0f",

@@ -30,7 +30,7 @@ test("the two settings must both be here, and Cloudflare's test keys never work 
 });
 
 test("a ticket only after a pass, asked for once each, and nothing about the visitor is sent", async () => {
-  let [calls, f] = answers({ success: true }, TICKET);
+  let [calls, f] = answers({ success: true, action: "start-club" }, TICKET);
   assert.deepEqual(await startTicket(env, "tok", f), { ok: true, ticket: TICKET });
   assert.deepEqual(calls[0][1], { secret: env.TURNSTILE_SECRET_KEY, response: "tok" });
   assert.equal(calls.length, 2);
@@ -38,16 +38,18 @@ test("a ticket only after a pass, asked for once each, and nothing about the vis
   assert.deepEqual(await startTicket(env, "tok", f), { ok: false, why: "robot" });
   assert.equal(calls.length, 1, "no pass, no ticket asked for");
   for (const bad of [undefined, null, "", {}, 5, "x".repeat(2049)]) {
-    [calls, f] = answers({ success: true }, TICKET);
+    [calls, f] = answers({ success: true, action: "start-club" }, TICKET);
     assert.equal((await startTicket(env, bad, f)).why, "robot");
     assert.equal(calls.length, 0);
   }
-  [, f] = answers({ success: true }, null);
+  [, f] = answers({ success: true, action: "else" }, TICKET);
+  assert.equal((await startTicket(env, "tok", f)).why, "robot");
+  [, f] = answers({ success: true, action: "start-club" }, null);
   assert.equal((await startTicket(env, "tok", f)).why, "full");
   [calls, f] = answers({ success: "true" }, TICKET);
   await assert.rejects(startTicket(env, "tok", f));
   assert.equal(calls.length, 1, "an odd answer isn't a pass");
-  [, f] = answers({ success: true }, { message: "x" }, 500);
+  [, f] = answers({ success: true, action: "start-club" }, { message: "x" }, 500);
   await assert.rejects(startTicket(env, "tok", f));
   assert.equal((await startTicket({ ...env, TURNSTILE_SITE_KEY: "" }, "tok", f)).why, "off");
 });

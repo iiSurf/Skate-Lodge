@@ -31,6 +31,8 @@ export async function startTicket(env, token, fetcher = fetch) {
   /* A token that isn't good can come back as a 4xx with the same shape. */
   const said = await r.json().catch(() => null);
   if (typeof said?.success !== "boolean") throw new Error(`turnstile ${r.status}`);
+  /* A pass from another of our checks, if there ever is one, isn't for this. Cloudflare's test keys name no action. */
+  if (said.success && !TEST_KEY.test(keys.secret) && said.action !== "start-club") return { ok: false, why: "robot" };
   if (!said.success) return { ok: false, why: "robot" };
   const key = checkKey(env.SUPABASE_SECRET_KEY, "secret");
   const t = await fetcher(`${env.SUPABASE_URL}/rest/v1/rpc/make_start_ticket`, {

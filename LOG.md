@@ -6418,3 +6418,23 @@ The owner ran 0057 in both projects and approved the merge (bda6a40). The branch
 | Sending the owner a harmful web address as proof | To plan: shown as plain words with its real ending, opened only on a tap, never fetched by our server |
 
 **Not verified:** the terms of the robot check (Cloudflare Turnstile), its price, and what it sees about skaters, which the privacy page would have to say.
+
+## 2026-12-22: anyone can start a club: built, not live
+
+**The owner said** "Yes, build it" to `design/start-a-club.jpg`. All ten screens are built, on the branch `start-a-club`. How it works, and "What could a stranger do with this?": `CLUBS.md`.
+
+**Changed:**
+- `0058_start_a_club.sql`: an adult's club runs at once and is for adults only until the owner checks it. Someone under 18 can ask to be told when it opens, and nobody in the club learns of it. The owner can check, pause and reopen a club, and gets an alert.
+- **Found while planning:** presidents and coaches could change any rink's shared schedule without a second person. With clubs anyone can start, that would have been open to everyone. It now needs a checked club, as do password codes from a president, locked channels and photos.
+- `/start` makes the account and the club together, after Cloudflare's robot check. Only that page may load Cloudflare's code. `/api/start` checks the pass on our server.
+- "Open my authenticator" on the two-step card, for every new account.
+
+**The separate review** found no way for someone under 18 to be added to an unchecked club, and 13 other things. All were changed, except that Cloudflare's script still runs beside the password box, which `CLUBS.md` says plainly. The main ones: taking the Checked mark away left under-18s in an open club (now it pauses); a club could be named Skate Lodge; a president's password code outlived a pause; a president could work out that someone who asked was under 18; two clubs of one name could both be checked.
+
+**A mistake:** a script of the agent's emptied the new database file before it was committed. It was rebuilt from the session's record, and its tests passed again.
+
+**Verified:** 1157 app tests, 0 failed (1147 pass, 9 skipped, 1 waiting for a drawing). All 68 database tests were run: 62 pass, and the other six are the ones that always fail in this local Postgres. Every screen in a browser at phone width with a pretend account, and the whole sign-up with Cloudflare's own test keys.
+
+**Not verified:** the live site applying `/start`'s own content rule, a real robot check, a real sign-up on Supabase, whether "Open my authenticator" opens the Passwords app on an iPhone (from memory), a real alert, a screen reader, two requests at the same instant. The fixes haven't had a second review.
+
+**Before it goes live, the owner:** runs 0058 in both projects, makes a free Cloudflare account and puts its two keys in Doppler, and switches "Confirm email" off in both Supabase projects.

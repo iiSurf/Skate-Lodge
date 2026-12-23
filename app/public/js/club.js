@@ -77,9 +77,23 @@ function show(mine) {
     b.dataset.id = c.id;
     return b;
   }) : []));
-  const paused = mine.paused?.length ? `${mine.paused.join(" and ")} ${mine.paused.length > 1 ? "are" : "is"} paused while Skate Lodge looks into something. ` : "";
-  $("waiting").hidden = !mine.waiting?.length && !paused;
-  $("waiting").textContent = paused + (mine.waiting?.length ? `You asked to join ${mine.waiting.join(" and ")}. Its president will look at it soon.` : "");
+  const paused = mine.paused || [];
+  $("paused").hidden = !paused.length;
+  $("paused").replaceChildren(...paused.map((c) => {
+    const row = el("div", "stack"), msg = el("p", "note");
+    msg.setAttribute("role", "status");
+    row.append(el("p", null, `${c.name} is paused while Skate Lodge looks into something.`), button("Leave this club", "btn btn--plain btn--small", async () => {
+      if (!confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
+      const r = await gameCall("leave_club", { p_club: c.id });
+      if (!r?.ok) return (msg.textContent = r?.why ? "A president can't leave while others are in the club." : "That didn't go through. Try again in a minute.");
+      ringSweep();
+      row.remove();
+      $("paused").hidden = !$("paused").children.length;
+    }, `Leave ${c.name}`), msg);
+    return row;
+  }));
+  $("waiting").hidden = !mine.waiting?.length;
+  $("waiting").textContent = mine.waiting?.length ? `You asked to join ${mine.waiting.join(" and ")}. Its president will look at it soon.` : "";
   $("leave-row").hidden = !clubs.length;
   if (clubs.length) open(current && clubs.some((c) => c.id === current) ? current : clubs[0].id);
   else {
@@ -288,7 +302,7 @@ async function drawLink() {
     p.append(el("span", null, a), el("span", null, b));
     return p;
   };
-  set.append(line("Works until", new Date(l.until).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })), line("Used by", `${l.used} of ${l.most}`), line("I say yes to each person", l.ask ? "Yes" : "No, they join at once"));
+  set.append(line("Works until", new Date(l.until).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })), l.used == null ? line("Most people", String(l.most)) : line("Used by", `${l.used} of ${l.most}`), line("I say yes to each person", l.ask ? "Yes" : "No, they join at once"));
   const off = button("Turn this link off", "btn btn--plain sf-wide", () => act(off, "end_club_link", { p_club: club.id }));
   box.replaceChildren(c, set, button("Make a different link", "btn btn--plain sf-wide", () => ((remake = true), drawLink())), off);
   const { drawCode } = await import("./friends/qr.js");
@@ -321,6 +335,7 @@ async function drawReady() {
   const { drawCode } = await import("./friends/qr.js");
   drawCode(canvas, l.code, "club");
 }
+let drawnCheck = null; // whose web page is in the box
 function drawCheck() {
   const line = (mark, text, small) => {
     const li = el("li"), i = el("i", mark === "✓" ? "cl-tick" : "cl-tick cl-tick--wait", mark), b = el("b", null, text);
@@ -333,7 +348,11 @@ function drawCheck() {
   $("works-h").textContent = club.checked ? "Once four people have joined" : "After Skate Lodge checks your club";
   $("works-later").replaceChildren(line("⏳", "Members under 18", club.checked ? null : "And four people have joined"), ...(club.checked ? [] : [line("⏳", "Locked channels")]));
   $("page-form").hidden = Boolean(club.checked);
-  $("page-url").value ||= (club.page || "").replace(/^https:\/\//, "");
+  if (drawnCheck !== club.id) {
+    drawnCheck = club.id;
+    $("page-url").value = (club.page || "").replace(/^https:\/\//, "");
+    $("page-msg").textContent = "";
+  }
 }
 $("ready").querySelector('a[href="/club"]').addEventListener("click", (e) => {
   e.preventDefault();

@@ -179,7 +179,8 @@ async function loadClubs() {
       b.type = "button";
       b.addEventListener("click", async () => {
         if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its president?` : `Decline ${c.name}?`)) return;
-        await gameCall("decide_club", { p_id: c.id, p_yes: yes });
+        const r = await gameCall("decide_club", { p_id: c.id, p_yes: yes });
+        if (r?.why === "taken") alert(TAKEN);
         loadClubs();
         loadPresidents();
       });
@@ -240,18 +241,19 @@ async function loadPresidents() {
   }));
 }
 
+const TAKEN = "A checked club already has that name. Only one of them can be checked.";
 /* Pause and Checked (0058). The list is drawn again after each. */
 function clubButton(c, call, on, text, cls, msg) {
   const b = el("button", cls, text);
   b.type = "button";
   b.setAttribute("aria-label", `${text}: ${c.name}`);
   b.addEventListener("click", async () => {
-    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? Nobody else under 18 can join until you check it again.`)) return;
+    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? If anyone under 18 is in it, it's paused too, until you check it again.`)) return;
     b.disabled = true;
     const r = await gameCall(call, { p_club: c.id, p_on: on }).catch(() => null);
     b.disabled = false;
     if (r?.ok) return loadPresidents();
-    msg.textContent = "That didn't go through. Try again in a minute.";
+    msg.textContent = r?.why === "taken" ? TAKEN : r?.why === "young" ? "Someone under 18 is in this club, so check it first." : "That didn't go through. Try again in a minute.";
   });
   return b;
 }

@@ -121,7 +121,7 @@ select pg_temp.want(not public.can_write_chat(pg_temp.id('a1'), (select id from 
 select pg_temp.act_as('d1');
 select pg_temp.want(pg_temp.ok(public.owner_pause_club((select club from t), true)), 'paused');
 select pg_temp.act_as('a1');
-select pg_temp.want(not pg_temp.ok(public.club_roster((select club from t))) and public.my_clubs() -> 'clubs' = '[]'::jsonb and public.my_clubs() -> 'paused' = '["Night Blades"]'::jsonb, 'hidden, and its people are told');
+select pg_temp.want(not pg_temp.ok(public.club_roster((select club from t))) and public.my_clubs() -> 'clubs' = '[]'::jsonb and public.my_clubs() #>> '{paused,0,name}' = 'Night Blades', 'hidden, and its people are told');
 select pg_temp.act_as('a3');
 select pg_temp.want(public.see_club_link((select code from t)) ->> 'why' = 'code', 'its link stops');
 reset role;
@@ -129,9 +129,48 @@ select pg_temp.want(not public.is_trusted(pg_temp.id('a1')) and not public.can_r
 select pg_temp.act_as('d1');
 select pg_temp.want(pg_temp.ok(public.owner_pause_club((select club from t), false)), 'and opened again');
 
+-- ---------- the separate review ----------
+-- A code made before a pause stops with it.
+reset role;
+insert into auth.mfa_factors (user_id) select pg_temp.id('b1') where not exists (select 1 from auth.mfa_factors where user_id = pg_temp.id('b1'));
+select pg_temp.act_as('a1');
+update t set ticket = public.make_password_code('al_sc', (select club from t)) ->> 'code';
+select pg_temp.want((select ticket is not null from t), 'a checked club''s president makes a code');
+select pg_temp.act_as('d1');
+select public.owner_pause_club((select club from t), true);
+reset role;
+select pg_temp.want(not exists (select 1 from public.password_codes where club_id = (select club from t)) and not public.use_password_code('sc.a2@example.com', (select ticket from t), 'purple rink kettle nine'), 'which a pause ends');
+-- With someone under 18 in it, taking the mark away keeps it shut.
+select pg_temp.act_as('d1');
+select public.owner_pause_club((select club from t), false);
+select pg_temp.want(pg_temp.ok(public.owner_check_club((select club from t), false)), 'the mark taken away');
+select pg_temp.want((select (c ->> 'paused')::boolean from jsonb_array_elements(public.owner_clubs()) c where (c ->> 'id')::bigint = (select club from t)) and public.owner_pause_club((select club from t), false) ->> 'why' = 'young', 'and it stays shut until it''s checked');
+select pg_temp.act_as('b1');
+select pg_temp.want(pg_temp.ok(public.leave_club((select club from t))), 'they can leave while it''s paused');
+select pg_temp.act_as('d1');
+select pg_temp.want(pg_temp.ok(public.owner_pause_club((select club from t), false)), 'with adults only it opens');
+-- Someone under 18 who asked is never shown while it's shut to them, and the first-member switch tells whoever waits.
+reset role;
+insert into public.club_asks (club_id, user_id) select club, pg_temp.id('b2') from t;
+insert into public.club_waits (club_id, user_id) select club, pg_temp.id('b1') from t;
+update public.clubs set grown = false, open_at = null where id = (select club from t);
+select pg_temp.act_as('a1');
+select pg_temp.want(public.club_roster((select club from t))::text not like '%tom_sc%' and public.club_roster((select club from t)) #> '{link,used}' = 'null'::jsonb, 'the president sees no one under 18, and no count that hints');
+select pg_temp.act_as('d1');
+select pg_temp.want(pg_temp.ok(public.owner_check_club((select club from t), true)) and pg_temp.ok(public.owner_small_club((select club from t), true)), 'checked, with the switch');
+select pg_temp.act_as('b1');
+select pg_temp.want(public.my_inbox()::text like '%Night Blades is ready%', 'the switch tells whoever waits');
+select pg_temp.act_as('a1');
+select pg_temp.want(public.club_roster((select club from t))::text like '%tom_sc%', 'and now the ask shows');
+-- Two of one name: only one is ever checked.
+reset role;
+insert into public.clubs (name, asked_by, status, checked_at, grown) values ('NIGHT BLADES', pg_temp.id('a3'), 'approved', null, false);
+select pg_temp.act_as('d1');
+select pg_temp.want(public.owner_check_club((select (c ->> 'id')::bigint from jsonb_array_elements(public.owner_clubs()) c where c ->> 'name' = 'NIGHT BLADES'), true) ->> 'why' = 'taken', 'not a second of the same name');
+
 -- ---------- names, limits, and someone under 18 ----------
 select pg_temp.act_as('a2');
-select pg_temp.want(public.start_club('night blades.') ->> 'why' = 'taken', 'not a checked club''s name');
+select pg_temp.want(public.start_club('night blades.') ->> 'why' = 'taken' and public.start_club('Skate-Lodge Team') ->> 'why' = 'taken', 'not a checked club''s name, nor ours');
 reset role;
 delete from public.clubs where asked_by = pg_temp.id('a2');
 delete from public.safety_tries where user_id = pg_temp.id('a2');
