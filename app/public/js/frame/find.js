@@ -12,9 +12,9 @@ const el = (tag, cls, text) => {
 /* Pages with no place of their own in the menu. */
 const MORE = [
   ["Messages", "/messages"], ["Programs", "/programs"], ["Journal", "/journal"], ["Skate shops", "/shops"], ["Your pond", "/pond"],
-  ["Wardrobe", "/wardrobe"], ["Your profile", "/profile"], ["Start a club", "/start"], ["First-day setup", "/first-day"],
+  ["Wardrobe", "/wardrobe"], ["Edit profile", "/profile"], ["Start a club", "/start"], ["Club calendar", "/team"], ["Fundraisers", "/team#v=fundraisers"], ["Volunteer hours", "/team#v=hours"], ["Team orders", "/team#v=orders"], ["First-day setup", "/first-day"],
 ];
-export const places = () => [...PAGES.map((p) => ({ name: p.id === "account" ? "You: account and settings" : p.name, kind: "Page", href: p.path })), ...MORE.map(([name, href]) => ({ name, kind: "Page", href }))];
+export const places = () => [...PAGES.map((p) => ({ name: p.id === "account" ? "Profile: account and settings" : p.name, kind: "Page", href: p.path })), ...MORE.map(([name, href]) => ({ name, kind: "Page", href }))];
 
 const plain = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /* Every word typed has to be in the name. Names that start with it come first. */

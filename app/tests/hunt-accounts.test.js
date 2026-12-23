@@ -834,6 +834,7 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
       my_here_now: { count: null, counts_today: null, shown_to: { rink: "kent", clubmates: false } },
       my_online_kept: { last_on: "2026-12-22T00:00:00Z", stickers_on_your_pond: [{ sticker: "star", from: "pal" }], stickers_you_left: [] },
       my_skater_names: [{ name: "Biscuit", until: "2026-12-22T00:00:00Z", taken_down: false }],
+      my_club_life: { fundraiser_times: [{ fundraiser: "Bake sale", shown: "Ina" }] },
     };
     const fake = account({ tables: { profiles: [profileRow("u1")], rink_stamps: [{ user_id: "u1", rink_id: "kent", visits: 2 }] }, rpc });
     const els = await openYouPage(fake);
@@ -842,6 +843,7 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
     for (const k of ["profiles", "practice_sessions", "jump_results", "rink_stamps", "friends", "clubs", "coaching", "students", "blocks", "picks", "fresh_ice", "inbox", "reports", "programs", "journal_pages", "skates", "skate_extras", "rink_sharing", "coach_clips"]) assert.ok(k in file, k);
     assert.deepEqual(file.messages, [{ at: "2026-12-22T12:00:00Z", words: "See you there", in: "#general in Rink Club" }], "what you wrote, unlocked (0054)");
     assert.deepEqual(file.skater_names, rpc.my_skater_names, "your skater's past names still kept (0051)");
+    assert.deepEqual(file.club_life, rpc.my_club_life, "fundraiser times, hours, orders and reminders (0060)");
     assert.deepEqual(file.here_now, rpc.my_here_now, "who can see you're here, and your count (0050)");
     assert.deepEqual(file.coach_clips, rpc.my_coach_clips, "the jumps sent to a coach, their notes and the replies (0044)");
     assert.deepEqual(file.rink_sharing, rpc.my_rink_sharing, "whom you share rinks with, and your own \"I am here\" (0036)");

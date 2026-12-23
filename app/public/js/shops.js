@@ -162,8 +162,8 @@ function reportSheet(shop) {
 
 $("sh-suggest").addEventListener("click", () => {
   if (!signedInAs()) {
-    const { d, in_ } = sheet("Suggest a shop", "Suggesting a shop needs an account, so a second skater can check it. You can make one on the You page.");
-    const a = el("a", "btn", "Go to You");
+    const { d, in_ } = sheet("Suggest a shop", "Suggesting a shop needs an account, so a second skater can check it. You can make one on the Profile page.");
+    const a = el("a", "btn", "Go to Profile");
     a.href = "/account";
     in_.append(a, btn("Back", "btn btn--plain", () => d.close()));
     d.showModal();

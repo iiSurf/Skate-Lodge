@@ -106,7 +106,7 @@ test("signed in but this phone's own log never moved in: it asks, until that acc
   assert.deepEqual(D({ lastUser: null }), { cloud: "ask", line: "ask", why: null });
   assert.deepEqual(D({ lastUser: null, onYouPage: true }), { cloud: null, line: "ask", why: null }, "the You page asks the question itself (only /account: second look, 2026-12-05)");
   assert.deepEqual(D({ lastUser: null, saidNo: true }), { cloud: null, line: "off", why: null }, "\"Not now\": kept on this device, and it says how to change that");
-  assert.match(C.lineWords("off").text, /^Sync is off for your account on this device\. Tap Sync now on the You page/);
+  assert.match(C.lineWords("off").text, /^Sync is off for your account on this device\. Tap Sync now on the Profile page/);
   assert.equal(D({ lastUser: null, saidNo: true, hasLog: false }).line, null, "nothing on the phone: nothing to say");
   assert.deepEqual(D({ lastUser: null, hasLog: false }), { cloud: null, line: null, why: null }, "nothing on the phone to move");
 });

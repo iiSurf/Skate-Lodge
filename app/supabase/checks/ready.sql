@@ -477,6 +477,22 @@ select what, coalesce(ok, false) as ok from (values
   (70, 'The third sweep: the indexes for messages, and the tidying (0059)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_indexes i where i.schemaname = 'public' and (i.indexname in ('messages_replies', 'chats_club', 'message_alerts_chat')
       or (i.indexname = 'messages_gone' and i.indexdef like '%photo%'))$q$) = 4
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.tidy_logs()') and p.prosrc like '%crowd_limits%' and p.prosrc like '%job_run_details%'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.tidy_logs()') and p.prosrc like '%crowd_limits%' and p.prosrc like '%job_run_details%'$q$) = 1),
+  -- Club life (0060).
+  (71, 'Club life: its tables are closed to everyone, and it can be switched off (0060)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.relnamespace = 'public'::regnamespace and c.relrowsecurity and c.relname in ('club_dates', 'club_fundraisers', 'fundraiser_places', 'message_cards', 'club_quarters', 'club_hours', 'club_orders', 'order_items', 'order_pictures', 'orders_sent', 'order_choices', 'club_reminders', 'club_feeds')
+      and not has_table_privilege('authenticated', c.oid, 'select') and not has_table_privilege('anon', c.oid, 'select')$q$) = 13
+    and pg_temp.n($q$select count(*) from public.kill_switches k where k.name = 'club_life'$q$) = 1),
+  (72, 'Club life: nobody approves their own hours, and only the server claims reminders (0060)',
+    pg_temp.n($q$select count(*) where exists (select 1 from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.decide_hours(bigint, jsonb)') and p.prosrc like '%who = me%')
+      and exists (select 1 from pg_catalog.pg_constraint k where k.conrelid = to_regclass('public.club_hours') and pg_catalog.pg_get_constraintdef(k.oid) like '%decided_by IS DISTINCT FROM user_id%')
+      and has_function_privilege('service_role', 'public.push_due_reminders()', 'execute') and not has_function_privilege('authenticated', 'public.push_due_reminders()', 'execute')$q$) = 1),
+  (74, 'Club life: a phone''s calendar link is read by the server only (0060)',
+    pg_temp.n($q$select count(*) where has_function_privilege('service_role', 'public.club_feed(text)', 'execute') and not has_function_privilege('authenticated', 'public.club_feed(text)', 'execute')
+      and not has_function_privilege('anon', 'public.club_feed(text)', 'execute') and has_function_privilege('authenticated', 'public.calendar_link(bigint, boolean)', 'execute')$q$) = 1),
+  (73, 'Club life: channel cards, the inbox, and leaving a club know about it (0060)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'message_seen' and p.prosrc like '%message_card(%') or (p.proname = 'inbox_items' and p.prosrc like '%club_reminders%')
+      or (p.proname = 'set_president' and p.prosrc like '%purchaser = false%') or (p.proname = 'club_roster' and p.prosrc like '%m.on_team%'))$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname = 'on_member_gone_life' and t.tgenabled = 'O'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

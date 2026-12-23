@@ -235,7 +235,7 @@ async function start() {
   level = signedIn ? look.level : null;
   $("loading").hidden = true;
   $("page").hidden = false;
-  $("wd-over").textContent = signedIn ? `You · level ${level}` : "You";
+  $("wd-over").textContent = signedIn ? `Profile · level ${level}` : "Profile";
   if (!signedIn && !away && !blocked) $("wd-msg").textContent = "Sets unlock with levels, and levels need an account. Colours and hats are free here.";
   drawSets();
   editor();

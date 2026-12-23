@@ -455,12 +455,12 @@ export function parseIcs(raw, { today = todayISO(), maxEvents = LIMITS.importEve
 
 /* ---------- Writing a calendar file (.ics) ---------- */
 
-const icsText = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|[\r\n]/g, "\\n");
+export const icsText = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|[\r\n]/g, "\\n");
 const icsDate = (iso) => iso.replace(/-/g, "");
 const icsStamp = (iso, t) => `${icsDate(iso)}T${t.replace(":", "")}00`;
 
 /* Lines longer than 75 bytes are split, with the rest on a line that starts with a space. */
-function fold(line) {
+export function fold(line) {
   const enc = new TextEncoder();
   const parts = [];
   let cur = "";

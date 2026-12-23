@@ -127,7 +127,7 @@ function clubStep(step) {
   show("ac-today", !step);
   show("ac-sub", !step);
   show("pf-club", step > 0);
-  say("ac-h", step === 2 ? "Keep it safe" : step === 3 ? "Your name here" : "You");
+  say("ac-h", step === 2 ? "Keep it safe" : step === 3 ? "Your name here" : "Profile");
   say("ac-over", step ? `Start a club · ${step} of 3` : "");
   $("ac-steps").setAttribute("aria-label", `Step ${step} of 3`);
   $("ac-steps").lastElementChild.classList.toggle("is-on", step === 3);
@@ -807,7 +807,7 @@ const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "pra
 /* The order each table is read in, by what makes a row one of a kind: pages of 1,000 without an order can miss a row or
    hold it twice (sweep 3, 2026-12-23). The rest are one row a skater. */
 const DOWNLOAD_ORDER = { practice_sessions: ["id"], practice_entries: ["session_id", "position"], jump_results: ["id"], rink_stamps: ["rink_id"], office_logs: ["id"], weekly_goals: ["from_week"], reported_sessions: ["session_id"], inbox_read: ["key"], programs: ["id"], journal_pages: ["program_id", "day"], skill_drills: ["skill_id"], password_notices: ["id"], club_waits: ["club_id"] };
-const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"]];
+const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"], ["club_life", "my_club_life"]];
 
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
@@ -826,8 +826,8 @@ async function download() {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   for (const [key, name] of DOWNLOAD_CALLS) {
     const { data, error } = await sb.rpc(name, name === "my_ice" ? { p_from: today, p_to: today } : {});
-    /* Past skater names (0051), last on and pond stickers (0052): left out, not failed, on a database that doesn't have them yet. */
-    if ((name === "my_skater_names" || name === "my_online_kept") && error?.code === "PGRST202") continue;
+    /* Past skater names (0051), last on and pond stickers (0052), club life (0060): left out, not failed, on a database that doesn't have them yet. */
+    if ((name === "my_skater_names" || name === "my_online_kept" || name === "my_club_life") && error?.code === "PGRST202") continue;
     if (error) throw new Error(error.message);
     /* my_ice answers for the Ice page, with other skaters' counts and suggestions: only this skater's own part. */
     all[key] = name === "my_ice"

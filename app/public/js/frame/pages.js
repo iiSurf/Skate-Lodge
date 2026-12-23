@@ -8,7 +8,7 @@ export const GROUPS = [
   ["rink", "At the rink"],
   ["training", "Training"],
   ["lodge", "The lodge"],
-  ["you", "You"],
+  ["you", "Your account"],
 ];
 
 export const PAGES = [
@@ -29,7 +29,7 @@ export const PAGES = [
   { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
   { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
   { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
-  { id: "account", name: "You", path: "/account", icon: "user", group: "you" },
+  { id: "account", name: "Profile", path: "/account", icon: "user", group: "you" },
   { id: "privacy", name: "Privacy", path: "/privacy", icon: "shield", group: "you" },
 ];
 
@@ -56,7 +56,7 @@ export function readFavs(raw) {
 }
 
 /* Pages without a place of their own in the menu count as the page they belong to. */
-const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/profile": "account", "/review": "account", "/shops": "skates", "/pond": "friends", "/messages": "friends", "/wardrobe": "account", "/start": "club" };
+const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/profile": "account", "/review": "account", "/shops": "skates", "/pond": "friends", "/messages": "friends", "/wardrobe": "account", "/start": "club", "/team": "club" };
 
 /* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. A
    friend's or clubmate's profile ("/profile#u=name") belongs to Friends, your own to You: a friend's lit You, as if

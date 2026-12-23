@@ -5,9 +5,9 @@
    picked), and the words on the phone are fixed. So calling it can only send alerts that were already owed, and calling
    it again sends nothing new. */
 
-import { send } from "../server/http.js";
+import { send, hasSecret } from "../server/http.js";
 import { checkKey } from "../server/store.js";
-import { vapidKeys, sendPush, sharpenMessage, NEW_MESSAGE } from "../server/webpush.js";
+import { vapidKeys, sendPush, sharpenMessage, NEW_MESSAGE, CLUB_DATE } from "../server/webpush.js";
 import { spikeMessage } from "../server/spikes.js";
 
 /* Asked with the caller's own sign-in: only a ready account (two-step sign-in, a profile, not closed) may ring, and the
@@ -63,15 +63,16 @@ export async function flush(env = process.env, opts = {}) {
   if (!keys) return { sent: 0, off: true };
   const clock = opts.clock || Date.now;
   const deadline = clock() + (opts.budgetMs ?? FLUSH.budgetMs);
-  /* Session changes (0020), full blades with their minutes (0030), then new messages (0054), then new clubs, for the owner (0058). Each claimed once by the database. Asked side by
-     side so two slow answers don't add up. One that fails gives nothing this time, and the others, already claimed, still go. */
+  /* Session changes (0020), full blades with their minutes (0030), then new messages (0054), then new clubs, for the owner (0058), and calendar
+     reminders (0060). Each claimed once by the database. Asked side by side so two slow answers don't add up. One that fails gives nothing this time, and the others, already claimed, still go. */
   const due = (name) => rpc(env, name).catch((err) => {
     console.log(`push: ${name} stopped (${err && err.name ? err.name : "error"})`);
     return [];
   });
-  const [ice, sharpen, words, clubs] = await Promise.all([due("push_due"), due("push_due_sharpen"), due("push_due_messages"), due("push_due_clubs")]);
+  const [ice, sharpen, words, clubs, dates] = await Promise.all([due("push_due"), due("push_due_sharpen"), due("push_due_messages"), due("push_due_clubs"), due("push_due_reminders")]);
   const phones = [...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : []),
     ...(Array.isArray(words) ? words.map((p) => ({ ...p, message: NEW_MESSAGE })) : []),
+    ...(Array.isArray(dates) ? dates.map((p) => ({ ...p, message: CLUB_DATE })) : []),
     ...(Array.isArray(clubs) ? clubs.map((p) => ({ ...p, message: spikeMessage(p.what, p.n, p.club) })) : [])]; // the owner's phones only (0058)
   if (!phones.length) return { sent: 0 };
   let sent = 0, gone = 0, failed = 0, late = 0;
@@ -104,6 +105,11 @@ export default async function handler(req, res) {
   const env = process.env;
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return send(res, 200, { ok: true });
   try {
+    /* The hourly job (reminders.yml), so a calendar reminder goes out even when nobody has the app open (0060). */
+    if (hasSecret(req, env.JOB_SECRET)) {
+      await flush(env);
+      return send(res, 200, { ok: true }, { "cache-control": "no-store" });
+    }
     const token = String(req.headers.authorization || "").replace(/^Bearer /, "");
     const may = await mayRing(env, token);
     if (may === "no") return send(res, 401, { error: "Sign in first." });

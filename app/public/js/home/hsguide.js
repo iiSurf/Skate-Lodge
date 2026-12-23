@@ -102,7 +102,7 @@ export function maybeGuide({ doc = document, store = localStorage, inBrowser = i
   steps.append(
     step(1, "Tap Share", "If you don't see it, tap the button with three lines at the left of the address bar, then Share.", SHARE),
     step(2, "Tap Add to Home Screen, then Add", "If it isn't in the list, tap View More to find it.", ADD),
-    step(3, "Open Skate Lodge from its icon", "Sign in there, then turn alerts on in You.", icon),
+    step(3, "Open Skate Lodge from its icon", "Sign in there, then turn alerts on in Profile.", icon),
   );
   const why = el("p", "sg-sub", "An iPhone sends alerts only to apps on the Home Screen: when a session you picked changes, or your blades are due. It takes three taps.");
   const acts = el("div", "hsg-acts");

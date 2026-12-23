@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b04b5310675d";
+const VERSION = "1c9d0505c2bb";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -51,6 +51,7 @@ const FILES = [
   "/css/sessions.css",
   "/css/skates.css",
   "/css/skill.css",
+  "/css/team.css",
   "/css/wardrobe.css",
   "/css/warmup.css",
   "/css/week.css",
@@ -267,6 +268,17 @@ const FILES = [
   "/js/skill/view.js",
   "/js/start.js",
   "/js/start/name.js",
+  "/js/team.js",
+  "/js/team/approve.js",
+  "/js/team/calendar.js",
+  "/js/team/doors.js",
+  "/js/team/fundraisers.js",
+  "/js/team/hours.js",
+  "/js/team/ics.js",
+  "/js/team/model.js",
+  "/js/team/orders.js",
+  "/js/team/parts.js",
+  "/js/team/phone.js",
   "/js/trophies.js",
   "/js/util.js",
   "/js/videos.js",
@@ -293,6 +305,7 @@ const FILES = [
   "/skates",
   "/skill",
   "/start",
+  "/team",
   "/trophies",
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs",
   "/vendor/supabase-js-2.119.0/supabase.js",
@@ -301,12 +314,12 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "2357b84a301a4193",
+  "/account": "cf0607e0306418c8",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "4866880dfb410f37",
+  "/club": "9d7cd18f74115e97",
   "/coach": "d1ee3a2f57addc1e",
   "/css/app.css": "66871bcf2c650ad0",
-  "/css/club.css": "759030af3b8117cd",
+  "/css/club.css": "f73845392855620d",
   "/css/desktop.css": "1c210666eee16243",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
@@ -324,6 +337,7 @@ const SUMS = {
   "/css/sessions.css": "caee23306b61a312",
   "/css/skates.css": "2e99f0e3aa291055",
   "/css/skill.css": "3952d14c0e2356bc",
+  "/css/team.css": "b9dc45c98fe9d499",
   "/css/wardrobe.css": "82debfd4b718abfa",
   "/css/warmup.css": "cdbbfb6e20277137",
   "/css/week.css": "35a89baab17106b4",
@@ -335,7 +349,7 @@ const SUMS = {
   "/first-day": "67dbf73a2969f97c",
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
-  "/friends": "ebcf8627d21ab8ec",
+  "/friends": "885f82638903a5fa",
   "/home": "fdac52a6d9ef5d2f",
   "/icon-192.png": "3a689fa9cccde48d",
   "/icon-512.png": "d406db7965367afe",
@@ -371,7 +385,7 @@ const SUMS = {
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
   "/": "6fbdd67bc64ed628",
   "/journal": "c64ee243d810b800",
-  "/js/account.js": "6c7d5b7950108c6e",
+  "/js/account.js": "b1a2a53252638937",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "be7f06fdc46e4a0e",
@@ -394,7 +408,7 @@ const SUMS = {
   "/js/celebrate/celebrate.js": "1ee02a2fc2a93dc1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
-  "/js/club.js": "4c7d94f9078b2e7b",
+  "/js/club.js": "2cdca21b6ed778ad",
   "/js/coach.js": "9750c2b737bb44fb",
   "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
   "/js/coachclip/coach.js": "939353b64b4edd57",
@@ -405,14 +419,14 @@ const SUMS = {
   "/js/firstday.js": "7c4511754f1c0eb0",
   "/js/firstday/model.js": "a3392afb04e007b1",
   "/js/formmsg.js": "d87efc426ea7dccf",
-  "/js/frame.js": "96ce76bc67af1b5e",
+  "/js/frame.js": "9d74783bf1537487",
   "/js/frame/bar.js": "ed015ab729e1542f",
-  "/js/frame/cloud.js": "d87e02d15c225ae3",
+  "/js/frame/cloud.js": "b3076fe6c4a0e8aa",
   "/js/frame/columns.js": "05a23955f476e7fa",
-  "/js/frame/find.js": "3977bc34602b642b",
+  "/js/frame/find.js": "8688a72847a7ccaf",
   "/js/frame/icons.js": "db8c1fb7c427c793",
-  "/js/frame/pages.js": "214f35866131ce39",
-  "/js/frame/side.js": "1f5e56b8147c58f7",
+  "/js/frame/pages.js": "934ef3027ca40aa3",
+  "/js/frame/side.js": "a2661267956479b8",
   "/js/fresh.js": "470be3f08dcb520f",
   "/js/friends.js": "421ff973010b48f5",
   "/js/friends/code.js": "da2c571e7f88847c",
@@ -420,7 +434,7 @@ const SUMS = {
   "/js/friends/same.js": "79591216fc7fbed2",
   "/js/from-coach.js": "5747ec2d6e2c903a",
   "/js/game/badges.js": "1e7806f736e7104c",
-  "/js/game/bell.js": "23a9a22aa409c378",
+  "/js/game/bell.js": "875dfb3b145ac831",
   "/js/game/inboxcache.js": "b5353638e0383fcd",
   "/js/game/kisscry.js": "a395c5c68535318c",
   "/js/game/rewards.js": "2386937a77622987",
@@ -430,7 +444,7 @@ const SUMS = {
   "/js/home.js": "935e43e828ef5d0c",
   "/js/home/after.js": "e4553f5cbc972fd9",
   "/js/home/firstday.js": "753c685549528aaa",
-  "/js/home/hsguide.js": "f116291f7631b9ad",
+  "/js/home/hsguide.js": "a1d91435c5e1f62e",
   "/js/home/logic.js": "2203ea2dde646237",
   "/js/home/pond.js": "b2f4436cc5c7bb80",
   "/js/home/room.js": "7da50855cec23c95",
@@ -438,7 +452,7 @@ const SUMS = {
   "/js/home/skates.js": "baf55ebcfae15aa8",
   "/js/home/welcome.js": "08f7c66481cbec4b",
   "/js/home/wide.js": "7270bf33f3bd3caa",
-  "/js/ice.js": "0d6d01676e39b6fa",
+  "/js/ice.js": "18014ee634746d36",
   "/js/ice/weekview.js": "d55fc89a938838b2",
   "/js/journal.js": "6865d5388d9e03e9",
   "/js/journal/look.js": "e41f4fcb1622ff83",
@@ -461,8 +475,8 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "031f0c9e0877f923",
-  "/js/messages/api.js": "70a31ed9026b04ee",
+  "/js/messages.js": "32d858dd0c435e59",
+  "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "6b3f7178f5ed2e90",
   "/js/messages/el.js": "763d196ba462a233",
   "/js/messages/model.js": "134ea8ae8a24e930",
@@ -497,7 +511,7 @@ const SUMS = {
   "/js/practice/weekcard.js": "1bb00dfcd4209f0e",
   "/js/practice/wide.js": "5ec7b9fc4b5c937b",
   "/js/probe.js": "f56f0e938412d643",
-  "/js/profile.js": "badefe8c68a2d8e7",
+  "/js/profile.js": "76d85d72f7589ea5",
   "/js/profile/art.js": "f8457a28e68398d5",
   "/js/program/plan.js": "95991491020b82c4",
   "/js/programs.js": "ff8903526bca9983",
@@ -517,7 +531,7 @@ const SUMS = {
   "/js/sessions.js": "0aec6a3a88d0a58e",
   "/js/sessions/model.js": "8cdca40e5d57ecc2",
   "/js/shared.js": "a1d5dc7541c6f1c2",
-  "/js/shops.js": "fad8e99bc195048f",
+  "/js/shops.js": "bbdc69b394774e49",
   "/js/shops/list.js": "5453edb326633323",
   "/js/shops/logic.js": "90167c33ae9b8d1e",
   "/js/skates.js": "8a1d20b55c1f3a2c",
@@ -538,12 +552,23 @@ const SUMS = {
   "/js/skill/skater.js": "da220799c6c04e1b",
   "/js/skill/soft.js": "02967806b784c954",
   "/js/skill/view.js": "802c5032205e65c0",
-  "/js/start.js": "746d9e6cc6e3cc45",
+  "/js/start.js": "b66bb4bee3200dd6",
   "/js/start/name.js": "a7f6c895ff081cbf",
+  "/js/team.js": "50fdbe7932b98aab",
+  "/js/team/approve.js": "57789b54e05436e3",
+  "/js/team/calendar.js": "5bd7e3988de2df50",
+  "/js/team/doors.js": "50712f9a79d06e49",
+  "/js/team/fundraisers.js": "0a4ed44ca0b0ec5b",
+  "/js/team/hours.js": "8f08529b779a0f40",
+  "/js/team/ics.js": "422e699e292b02be",
+  "/js/team/model.js": "d1785957800cacc9",
+  "/js/team/orders.js": "bfc1ac8f55053d57",
+  "/js/team/parts.js": "8a9f5058caabe192",
+  "/js/team/phone.js": "df95d0745a3b9af3",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",
-  "/js/wardrobe.js": "f2eff21de4d094d9",
+  "/js/wardrobe.js": "5dc32289be350d21",
   "/js/warmup.js": "f92712bb50dc7861",
   "/js/warmup/model.js": "c8438d4f13937d01",
   "/js/week.js": "8524e06aadd7bdba",
@@ -551,15 +576,15 @@ const SUMS = {
   "/jumplab": "731d4fd70cd35726",
   "/manifest.webmanifest": "78c015da52b9519c",
   "/map": "55567af8b6f73e57",
-  "/messages": "2daf4c26e2bd4d88",
+  "/messages": "e780c89acddbd18c",
   "/models/skater-1.bin": "97cc1107976a10fb",
   "/music": "f191827e8f1c441e",
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
   "/practice": "340aa392e77ac357",
-  "/privacy": "55c72bd962251ccc",
+  "/privacy": "8b86a60f6c6916c9",
   "/probe": "daebc836d9b9d3e4",
-  "/profile": "f42553fb760e0b76",
+  "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",
   "/review": "b69d253acb2b8917",
   "/sessions": "1c87f1214a1fda64",
@@ -567,6 +592,7 @@ const SUMS = {
   "/skates": "eca6be8af3e7f0f2",
   "/skill": "96fb9790cf22ed6f",
   "/start": "11c4eed39a262916",
+  "/team": "fdd23a97389b4c94",
   "/trophies": "b753e0a287d9d9de",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
   "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",
@@ -575,7 +601,7 @@ const SUMS = {
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs": "ea91d7118a539528",
   "/vendor/supabase-js-2.119.0/supabase.js": "a867edbcfb029370",
   "/vendor/three-0.160.0/three.module.min.js": "3e690ac7d180b0aa",
-  "/wardrobe": "30a01e511da05557",
+  "/wardrobe": "c13c29f2b5e37004",
   "/warmup": "04e50fb1155376cb"
 };
 // END FILES
@@ -760,6 +786,11 @@ self.addEventListener("push", (e) => {
     e.waitUntil(self.registration.showNotification("Skate Lodge", { body: "New message in Skate Lodge", icon: "/icon-192.png", tag: "message", renotify: true }));
     return;
   }
+  /* A reminder on a club's calendar (0060_club_life.sql): never which date, or whose. */
+  if (said && said.kind === "clubdate") {
+    e.waitUntil(self.registration.showNotification("Skate Lodge", { body: "Something on your club's calendar is coming up", icon: "/icon-192.png", tag: "clubdate", renotify: true }));
+    return;
+  }
   const min = sharpenMinutes(said);
   if (min === null) {
     e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));
@@ -796,11 +827,11 @@ self.addEventListener("pushsubscriptionchange", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  /* The week, My skates for full blades, Messages, or the Reports page for the owner's spike alerts (the owner, 2026-12-13:
-     "The Reports page"): only one of these four, whatever the alert says. The page itself still shows nothing to anyone but
-     the owner. */
+  /* The week, My skates for full blades, Messages, the club's calendar, or the Reports page for the owner's spike alerts (the
+     owner, 2026-12-13: "The Reports page"): only one of these, whatever the alert says. That last page itself still shows
+     nothing to anyone but the owner. */
   const tag = String(e.notification.tag || "");
-  const to = tag === "sharpen" ? "/skates" : tag === "message" ? "/messages" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
+  const to = tag === "sharpen" ? "/skates" : tag === "message" ? "/messages" : tag === "clubdate" ? "/team" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find((c) => new URL(c.url).origin === self.location.origin);
     if (open) {

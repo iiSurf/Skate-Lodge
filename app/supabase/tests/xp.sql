@@ -204,6 +204,7 @@ $$;
 -- doesn't pay 50 again. The skater's day: 90 before, + 55 (Jump Lab: 5 + 50) + 25 (the session: 20 + 5) = 170.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a3');
 insert into public.jump_results (id, jump, level, tried, outcome, saved_at) values ('jw', 'waltz', 1, 1, 'landed', now());
+select pg_sleep(0.01); -- the session reaches the server after the jump, even where the clock only counts milliseconds
 do $$
 declare t date := (now() at time zone 'America/Los_Angeles')::date;
 declare p jsonb;
