@@ -61,6 +61,7 @@ export function photoOf(id, who) {
   }, `Photo from ${who}: open it`);
   b.load = async () => {
     const u = await fetchPhoto(id);
+    b.setAttribute("aria-label", u ? `Photo from ${who}: open it` : `Photo from ${who} can't be opened: try again`);
     if (!u) b.textContent = "This photo can't be opened. Tap to try again.";
     else if (!b.querySelector("img")) {
       const i = new Image();

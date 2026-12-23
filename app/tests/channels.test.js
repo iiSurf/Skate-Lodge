@@ -30,6 +30,7 @@ test("anything that isn't exactly a plain JPEG is refused", () => {
     "no end": plain.subarray(0, plain.length - 2), "cut short": plain.subarray(0, 120), "too wide": Buffer.concat([SOI, dqt, sof(5000), dht, sos, data, EOI]),
     "no size": Buffer.concat([SOI, dqt, dht, sos, data, EOI]), "two sizes": Buffer.concat([SOI, dqt, sof(), sof(), dht, sos, data, EOI]), "zero wide": Buffer.concat([SOI, dqt, sof(0), dht, sos, data, EOI]),
     "no picture": Buffer.concat([SOI, dqt, sof(), dht, EOI]), "words in a table": Buffer.concat([SOI, seg(0xdb, [0, ...Array(64).fill(1), 71, 80, 83]), sof(), dht, sos, data, EOI]),
+    "a table nothing uses": Buffer.concat([SOI, dqt, seg(0xdb, [15, ...Array(64).fill(65)]), sof(), dht, sos, data, EOI]),
     "a kind we don't know": Buffer.concat([SOI, dqt, sof(), seg(0xcc, [1, 2]), dht, sos, data, EOI]), "a piece past the end": Buffer.concat([SOI, dqt, sof(), dht, Buffer.from([0xff, 0xda, 0xff, 0xff]), data, EOI]),
   };
   for (const [name, b] of Object.entries(bad)) assert.equal(cleanJpeg(b), null, name);
@@ -54,6 +55,8 @@ test("links: https only, shown as where they really go", () => {
   assert.equal(linkOf("https://mosscreekrink.example/times").host, "mosscreekrink.example");
   assert.match(linkWords(linkOf("https://\u0430pple.example/")), /^xn--/);
   assert.deepEqual(piecesOf("See https://a.example/x, ok").map((p) => p.link?.href || p.text), ["See ", "https://a.example/x", ", ok"]);
+  assert.deepEqual(piecesOf("(https://a.example/Axel_(jump))").map((p) => p.link?.href || p.text), ["(", "https://a.example/Axel_(jump)", ")"]);
+  assert.ok(linkWords(linkOf("https://accounts.example.com.signin-check-your-account.evil.example/a/long/way/down")).startsWith("accounts.example.com.signin-check-your-account.evil.example/"));
   assert.deepEqual(piecesOf("https://good.example@evil.example/"), [{ text: "https://good.example@evil.example/" }]);
 });
 test("an @ is marked only when it reached someone, and yours is yours", () => {
@@ -68,6 +71,7 @@ test("the list button, and Return inside a list", () => {
   let x = toggleList("milk\neggs", 0, 9);
   assert.deepEqual(x, { text: "• milk\n• eggs", at: 13 });
   assert.deepEqual(toggleList(x.text, 0, 13), { text: "milk\neggs", at: 9 });
+  assert.deepEqual(toggleList("\nabc", 0), { text: "• \nabc", at: 2 });
   assert.deepEqual(toggleList("", 0), { text: "• ", at: 2 });
   assert.deepEqual(nextLine("• milk", 6), { text: "• milk\n• ", at: 9 });
   assert.deepEqual(nextLine("• milk\n• ", 9), { text: "• milk\n", at: 7 });

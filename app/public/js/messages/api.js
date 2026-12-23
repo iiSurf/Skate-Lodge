@@ -11,7 +11,7 @@ export async function ask(what, body = {}) {
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
       body: JSON.stringify({ ...body, do: what }),
       cache: "no-store",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(body.photo ? 60000 : 20000),
     });
     const j = await r.json().catch(() => null);
     return j && typeof j === "object" ? j : { ok: false, why: "server" };

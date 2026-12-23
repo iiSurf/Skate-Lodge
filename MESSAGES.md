@@ -1,11 +1,11 @@
 # Messages: the plan
 
-**Status: live since 2026-12-22.** Not yet tried with two real accounts. What happened is in `LOG.md`. Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
+**Status: live since 2026-12-22, not yet tried with two real accounts. The last part, channels like Slack, is built on the branch `club-president` and not live.** What happened is in `LOG.md`. Club channels and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
 
 ## What a skater gets
 
 - **Sign in and everything is there**, on any phone, with no code to keep (the owner). Someone new in a channel can read all of it from the start (the owner).
-- **Channels** in a club, made by its admins, and **Announcements**, where only admins write.
+- **Channels** in a club. Until the last part below goes live: made by the president, with **Announcements**, where only the president writes.
 - **Messages between two friends** who both accepted. Never between an adult and someone under 18.
 - **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
 - **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
@@ -68,9 +68,9 @@ The pieces: `app/supabase/migrations/0054_messages.sql` (who may do what), `app/
 5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
 6. A second separate review of the whole, then a try with two real accounts on two phones.
 
-## Next: channels like Slack (planned 2026-12-22, not built)
+## Channels like Slack (built 2026-12-22, not live)
 
-Drawn in `design/club-channels.jpg`, waiting for the owner. What was decided is in `ROADMAP.md`.
+Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). What was decided is in `ROADMAP.md`. The pieces: `app/supabase/migrations/0056_club_channels.sql`, `app/server/picture.js` (cleans a photo), and `js/messages/` (`words.js`, `channel.js`, `pictures.js`).
 
 **What could a stranger do with this?** Nothing: every part needs a club membership, checked by the database each time. What someone inside could try:
 
@@ -86,6 +86,22 @@ Drawn in `design/club-channels.jpg`, waiting for the owner. What was decided is 
 | Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
 | Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
 | Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |
-| Posting a harmful photo | Report works on photos, and keeps the photo for the owner to see. **Not checked yet:** what US law asks a site to do when a photo of a child being abused is reported, which must be known before photos go live |
+| Posting a harmful photo | Report works on photos, and keeps the photo for the owner to see. The law's part is below |
+| Guessing a club's link, or passing it on | Ten random letters, and a limit on tries. By default the president says yes to each person, and everyone joins as a skater. It shows the club's name and logo, never who is in it |
+| Coming back after being removed or told no | The link gives the same answer as a new ask, and the president isn't asked again. Someone removed needs a one-person invite. Someone told no can ask again after 30 days |
+| Finding out who wrote a post from the club | Members are only ever given the club's name, in the chat, after reporting it, and in their own download |
+| Using up everyone's photo space | A limit for one person (about 40 MB), one club (125 MB) and the whole site (250 MB) |
+| Claiming to be on the board | Only the president gives a title, and "President" can't be given at all |
 
-**Order of work:** the board role and open channels anyone can make; locked channels; the message box with lists, @ and links; then photos, last, behind their own switch, with their own security review.
+## If someone reports a photo of a child being abused
+
+Read on 2026-12-22 from US law (18 U.S.C. 2258A, at law.cornell.edu) and missingkids.org. **This isn't legal advice.**
+
+- A service that learns of what appears to be child sexual abuse material must report it to NCMEC's CyberTipline **as soon as reasonably possible**: report.cybertip.org, or 1-800-843-5678.
+- What was reported must be kept for **one year**, in a secure place few people can reach.
+- There is no duty to look through what people post.
+- Knowingly not reporting can be fined, up to $600,000 the first time for a smaller service.
+
+On Reports, a reported photo stays closed until the owner taps it. Under it are the steps, and a button that keeps a locked copy for a year.
+
+**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and how one registers with NCMEC. Photos stay switched off until the owner has read this and decides.

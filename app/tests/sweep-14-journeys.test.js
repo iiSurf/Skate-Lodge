@@ -170,7 +170,7 @@ test("friend and club codes: what a QR carries is what the page reads, and the w
   assert.ok(SRC["js/account/clear.js"].includes(`"${friend}"`) && SRC["js/account/clear.js"].includes(`"${club}"`), "clear this phone clears both");
   /* After sign-in each key goes to the page that finishes it. */
   assert.match(SRC["js/account.js"], new RegExp(`getItem\\("${friend}"\\)\\) return location\\.replace\\("/friends"\\)`));
-  assert.match(SRC["js/account.js"], /if \(waitingClubCode\(\)\) return location\.replace\("\/club"\)/);
+  assert.match(SRC["js/account.js"], /waitingClubCode\(\)[\s\S]{0,220}return location\.replace\("\/club"\)/);
 });
 
 test("a signed-out visitor with a waiting code is told they will come back, and the card sends them to the account page", () => {

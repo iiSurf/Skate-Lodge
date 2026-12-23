@@ -52,7 +52,6 @@ async function start() {
     return explainNeed({ failed: Boolean(mine?.error) });
   }
   const kept = waitingClubCode();
-  forgetClubCode();
   if (kept) return meet(kept.code, kept.here);
   show(mine);
 }
@@ -118,7 +117,7 @@ function view() {
   $("club-over").hidden = !at;
   $("club-today").hidden = Boolean(at);
   $("club-over").textContent = club?.name || "";
-  $("club-h").textContent = at === "asks" ? `Asked to join · ${club.asks.length}` : at ? PLACES[at] : club?.name || "Club";
+  $("club-h").textContent = at === "asks" ? `Asked to join · ${club.asks?.length || 0}` : at ? PLACES[at] : club?.name || "Club";
   if (at === "invite") drawLink();
   if (at === "asks") drawAsks();
   if (at === "sign") drawSign(was !== "sign");
@@ -127,6 +126,20 @@ function view() {
     if (at) $("club-h").focus({ preventScroll: true });
   }
 }
+window.addEventListener("hashchange", () => {
+  /* A club link opened while this page is already showing. */
+  const code = joinFromHash(location.hash);
+  if (!code) return;
+  history.replaceState(null, "", location.pathname);
+  for (const v of Object.keys(PLACES)) $(v).hidden = true;
+  at = null;
+  $("club-back").hidden = $("club-over").hidden = true;
+  $("club-today").hidden = false;
+  $("club-h").textContent = "Club";
+  $("joined").hidden = true;
+  keepClubCode(code);
+  if ($("need").hidden) meet(code);
+});
 window.addEventListener("hashchange", () => $("joined").hidden && $("meet").hidden && view());
 $("club-back").addEventListener("click", (e) => {
   e.preventDefault();
@@ -281,7 +294,7 @@ function drawAsks() {
     const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 86400000);
     return n <= 0 ? "asked today" : n === 1 ? "asked yesterday" : `asked ${n} days ago`;
   };
-  $("asks-list").replaceChildren(...club.asks.map((p) => {
+  $("asks-list").replaceChildren(...(club.asks || []).map((p) => {
     const l = el("label", "cl-ask"), i = el("input"), who = el("span", "sf-who", p.username);
     i.type = "checkbox";
     i.value = p.username;
@@ -291,8 +304,8 @@ function drawAsks() {
     l.append(headOf(p), who, i);
     return l;
   }));
-  $("asks-list").hidden = !club.asks.length;
-  if (!club.asks.length) $("asks-msg").textContent ||= "Nobody is waiting.";
+  $("asks-list").hidden = !club.asks?.length;
+  if (!club.asks?.length) $("asks-msg").textContent ||= "Nobody is waiting.";
   asksWords();
 }
 const ticked = (on) => [...$("asks-list").querySelectorAll("input")].filter((i) => i.checked === on).map((i) => i.value);
@@ -321,6 +334,7 @@ $("asks-no").addEventListener("click", () => decide([], ticked(false), $("asks-n
 
 /* ---------- how the club signs its posts ---------- */
 
+let logos = 0; // a number for each picture picked, so the preview never shows an older one
 let logo = null; // null: as it is; "": taken away; otherwise the new one
 function drawSign(fresh) {
   if (fresh) {
@@ -329,7 +343,7 @@ function drawSign(fresh) {
     $("sign-msg").textContent = "";
   }
   const name = $("sign-short").value.trim() || club.name, has = logo === null ? club.logo : logo;
-  $("sign-logo").replaceChildren(logo ? logoOf({ name, logo: logo.slice(-24) }, "new", async () => ({ ok: true, jpeg: logo }), "cl-logo--big") : logoOf({ name, logo: has || null }, club.id, () => askServer("logo", { club: club.id }), "cl-logo--big"));
+  $("sign-logo").replaceChildren(logo ? logoOf({ name, logo: logos }, "new", async () => ({ ok: true, jpeg: logo }), "cl-logo--big") : logoOf({ name, logo: has || null }, club.id, () => askServer("logo", { club: club.id }), "cl-logo--big"));
   $("sign-off").hidden = !has;
 }
 $("sign-short").addEventListener("input", () => drawSign(false));
@@ -345,6 +359,7 @@ $("sign-file").addEventListener("change", async () => {
   if (!file) return;
   try {
     logo = await shrink(file, { side: 256, square: true, most: 60000 });
+    logos++;
     $("sign-msg").textContent = "Tap Save to use it.";
   } catch {
     $("sign-msg").textContent = "That picture couldn't be opened. Try another one.";
@@ -410,6 +425,19 @@ async function invite(role, myRole, opener) {
    person joins at once, unless it waited here through a sign-in in another tab (here is false), which asks first too. */
 async function meet(code, here = true) {
   const r = await gameCall("see_club_link", { p_code: code });
+  $("meet-msg").textContent = "";
+  /* No answer, or too many tries: the code is kept, and nothing says it's dead. */
+  if (!r || r.error || r.why === "limit") {
+    $("page").hidden = true;
+    $("meet").hidden = false;
+    $("meet-logo").replaceChildren();
+    $("meet-h").textContent = "Your invite is waiting";
+    $("meet-p").textContent = r?.why === "limit" ? "That's the most tries for today. Open the link again tomorrow." : "Can't reach your account right now. Check your signal and try again.";
+    $("meet-yes").textContent = "Try again";
+    $("meet-yes").onclick = () => meet(code, here);
+    return;
+  }
+  forgetClubCode();
   if (r?.ok && r.in) {
     current = r.id;
     const mine = await gameCall("my_clubs");

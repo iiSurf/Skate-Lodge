@@ -16,6 +16,9 @@ alter table public.clubs add column short_name text check (short_name ~ '^[A-Za-
   add column logo text check (logo ~ '^1\.[0-9]{1,3}\.[A-Za-z0-9_-]+$' and char_length(logo) between 200 and 120000),
   add column logo_at timestamptz;
 
+-- Set to the same time as "at" when a report came only from a post made as the club, so the reporter is never shown a name.
+alter table public.account_reports add column club_at timestamptz;
+
 -- One link for a whole club. Used by many, until its last day, its last place, or the president turns it off.
 create table public.club_links (
   club_id bigint primary key references public.clubs on delete cascade,
@@ -26,7 +29,8 @@ create table public.club_links (
   used integer not null default 0,
   ask boolean not null default true
 );
--- Who asked to join. A no is kept 30 days and never told, so the same link can't ask again and again.
+-- Who asked to join. A no is kept 30 days and never told, so the same link can't ask again and again. Someone removed stays
+-- out until the president sends them an invite of their own.
 create table public.club_asks (
   club_id bigint not null references public.clubs on delete cascade,
   user_id uuid not null references auth.users on delete cascade,
@@ -184,8 +188,10 @@ begin
   end if;
   if not exists (select 1 from public.chat_people q where q.chat_id = p_chat) then
     update public.chats c set ended_at = now(), stamp = c.stamp + 1 where c.id = p_chat;
-  elsif not exists (select 1 from public.chat_people q where q.chat_id = p_chat and public.runs_channel(q.user_id, p_chat)) then
-    update public.chats c set stamp = c.stamp + 1, made_by = (select q.user_id from public.chat_people q where q.chat_id = p_chat order by q.since, q.user_id limit 1) where c.id = p_chat;
+  -- Someone paused can't look after it.
+  elsif not exists (select 1 from public.chat_people q join public.profiles p on p.id = q.user_id and p.closed_at is null where q.chat_id = p_chat and public.runs_channel(q.user_id, p_chat)) then
+    update public.chats c set stamp = c.stamp + 1, made_by = (select q.user_id from public.chat_people q join public.profiles p on p.id = q.user_id
+      where q.chat_id = p_chat order by p.closed_at is not null, q.since, q.user_id limit 1) where c.id = p_chat;
   else
     update public.chats c set stamp = c.stamp + 1 where c.id = p_chat;
   end if;
@@ -201,8 +207,9 @@ as $$
 begin
   if tg_op = 'DELETE' then
     update public.chat_reads h set left_at = coalesce(h.left_at, clock_timestamp()) where h.chat_id = old.chat_id and h.user_id = old.user_id;
-    delete from public.message_alerts l where l.chat_id = old.chat_id and l.user_id = old.user_id;
+    -- The chat first, then the alert, as when a message is sent.
     perform public.tend_channel(old.chat_id);
+    delete from public.message_alerts l where l.chat_id = old.chat_id and l.user_id = old.user_id;
   else
     update public.chat_reads h set left_at = null where h.chat_id = new.chat_id and h.user_id = new.user_id;
   end if;
@@ -220,6 +227,8 @@ set search_path = ''
 as $$
 begin
   if tg_op = 'DELETE' then
+    perform 1 from public.chats c where c.club_id = old.club_id and exists (select 1 from public.chat_people q where q.chat_id = c.id and q.user_id = old.user_id)
+      order by c.id for no key update;
     delete from public.chat_people q using public.chats c where c.club_id = old.club_id and q.chat_id = c.id and q.user_id = old.user_id;
     update public.chat_reads h set left_at = coalesce(h.left_at, now()) from public.chats c where c.club_id = old.club_id and h.chat_id = c.id and h.user_id = old.user_id;
     delete from public.message_alerts l using public.chats c where c.club_id = old.club_id and l.chat_id = c.id and l.user_id = old.user_id;
@@ -281,7 +290,8 @@ set search_path = ''
 as $$
   select jsonb_build_object('id', m.id, 'seq', m.seq, 'at', m.at, 'mine', m.sender is not distinct from p_uid, 'parent', m.parent)
     || case when m.official then '{"official": true}'::jsonb else '{}'::jsonb end
-    || case when m.gone_at is null and not m.official and m.sender = any (p_hidden) then '{"gone": "hidden"}'::jsonb
+    -- A block never hides the club's own posts, but pausing whoever wrote one does.
+    || case when m.gone_at is null and case when m.official then exists (select 1 from public.profiles p where p.id = m.sender and p.closed_at is not null) else m.sender = any (p_hidden) end then '{"gone": "hidden"}'::jsonb
             when m.gone_at is not null then case when m.sender <> p_uid and (m.body is not null or m.fwd is not null or m.photo)
                 then jsonb_build_object('gone', 'deleted', 'can_report', true, 'from', case when not m.official then (select p.username from public.profiles p where p.id = m.sender) end) else '{"gone": "deleted"}'::jsonb end
             else jsonb_build_object('from', case when not m.official then (select p.username from public.profiles p where p.id = m.sender) end, 'body', m.body, 'photo', m.photo,
@@ -291,7 +301,7 @@ as $$
                 from (select x.emoji, count(*) n, bool_or(x.user_id = p_uid) mine from public.message_reactions x
                       where x.message_id = m.id and x.user_id <> all (p_hidden) group by x.emoji) r), '[]'::jsonb),
               'forwarded', case when m.forwarded then coalesce((
-                select case when o.gone_at is not null or o.sender is null or (not o.official and o.sender = any (p_hidden)) then '{"gone": true}'::jsonb
+                select case when o.gone_at is not null or o.sender is null or case when o.official then exists (select 1 from public.profiles p where p.id = o.sender and p.closed_at is not null) else o.sender = any (p_hidden) end then '{"gone": true}'::jsonb
                   else jsonb_build_object('id', o.id, 'chat', o.chat_id, 'body', o.body, 'photo', o.photo)
                     -- Who wrote it and where, only for someone who can read that channel.
                     || case when public.can_read_chat(p_uid, o.chat_id) then jsonb_build_object('at', o.at,
@@ -563,6 +573,11 @@ begin
     if (select coalesce(sum(f.size), 0) from public.message_photos f) > 250000000 then
       return jsonb_build_object('ok', false, 'why', 'space');
     end if;
+    -- And no one person, or club, can use up everyone's.
+    if (select coalesce(sum(f.size), 0) from public.message_photos f where f.sender = me) > 40000000
+       or (select coalesce(sum(f.size), 0) from public.message_photos f join public.chats x on x.id = f.chat_id where x.club_id = c.club_id) > 125000000 then
+      return jsonb_build_object('ok', false, 'why', 'space');
+    end if;
   end if;
   if p_thread is not null and not exists (select 1 from public.messages m where m.id = p_thread and m.chat_id = p_chat and m.parent is null) then
     return jsonb_build_object('ok', false);
@@ -712,7 +727,7 @@ begin
   return coalesce((select jsonb_build_object('ok', true, 'chat', f.chat_id, 'body', f.body)
     from public.messages m join public.message_photos f on f.id = m.id
     where m.id = p_id and m.photo and m.gone_at is null and public.messages_on() and public.photos_on()
-      and public.can_read_chat(me, m.chat_id) and (m.official or public.shown_to(me, m.sender))), '{"ok": false}'::jsonb);
+      and public.can_read_chat(me, m.chat_id) and case when m.official then exists (select 1 from public.profiles p where p.id = m.sender and p.closed_at is null) else public.shown_to(me, m.sender) end), '{"ok": false}'::jsonb);
 end;
 $$;
 
@@ -792,6 +807,10 @@ begin
   perform 1 from public.clubs k where k.id = c.club_id for no key update;
   perform 1 from public.chats x where x.id = p_chat or x.id in (select f.chat_id from public.messages f join public.messages o on o.id = f.fwd where o.chat_id = p_chat)
     order by x.id for no key update;
+  -- Asked again now nothing can change: the club may have been handed over while this waited.
+  if not public.can_read_chat(me, p_chat) or not (c.made_by is not distinct from me or public.runs_channel(me, p_chat)) then
+    return jsonb_build_object('ok', false);
+  end if;
   update public.chats x set ended_at = now() where x.id = p_chat and x.ended_at is null;
   if not found then
     return jsonb_build_object('ok', false);
@@ -856,6 +875,10 @@ begin
   if who is null or not exists (select 1 from public.chats x where x.id = p_chat and x.locked and x.ended_at is null) or not public.can_read_chat(me, p_chat)
      or (who <> me and (not public.runs_channel(me, p_chat) or public.is_blocked_between(me, who)
        or exists (select 1 from public.chats x join public.club_members m on m.club_id = x.club_id and m.user_id = who and m.role = 'admin' where x.id = p_chat))) then
+    return jsonb_build_object('ok', false);
+  end if;
+  perform 1 from public.chats x where x.id = p_chat for no key update;
+  if who <> me and not public.runs_channel(me, p_chat) then
     return jsonb_build_object('ok', false);
   end if;
   delete from public.chat_people q where q.chat_id = p_chat and q.user_id = who;
@@ -1050,7 +1073,13 @@ begin
   if not found then
     return jsonb_build_object('ok', false, 'why', 'code');
   end if;
-  return jsonb_build_object('ok', true, 'id', l.club_id, 'club', l.name, 'sign', l.sign, 'logo', l.logo_at, 'ask', l.ask, 'in', public.my_role(l.club_id) is not null);
+  -- The same answers as use_club_link, so the two together never say who is blocked, was told no, or was removed.
+  if public.my_role(l.club_id) is null and not exists (select 1 from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null
+      where m.club_id = l.club_id and m.role = 'admin' and not public.is_blocked_between(auth.uid(), m.user_id)) then
+    return jsonb_build_object('ok', false, 'why', 'code');
+  end if;
+  return jsonb_build_object('ok', true, 'id', l.club_id, 'club', l.name, 'sign', l.sign, 'logo', l.logo_at,
+    'ask', l.ask or exists (select 1 from public.club_asks a where a.club_id = l.club_id and a.user_id = auth.uid()), 'in', public.my_role(l.club_id) is not null);
 end;
 $$;
 
@@ -1262,7 +1291,72 @@ begin
       union all
       (select * from public.messages y where coalesce(p_before, false) and y.chat_id = m.chat_id and y.parent is not distinct from m.parent
         and y.seq < m.seq and y.gone_at is null and (y.official or public.shown_to(me, y.sender)) order by y.seq desc limit 5)) x;
-  return public.keep_report(m.sender, p_reason, p_block and not m.official, v_items);
+  if not m.official then
+    return public.keep_report(m.sender, p_reason, p_block, v_items);
+  end if;
+  -- A post from the club: the owner sees who wrote it, and nothing the reporter can read, now or later, says so. A report of
+  -- the same person by name keeps its own reason and time.
+  if p_reason is null or p_reason not in ('under-13', 'unkind', 'pretending', 'other') then
+    return jsonb_build_object('ok', false, 'why', 'reason');
+  end if;
+  if not public.safety_try('report', 10) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  insert into public.account_reports as t (reporter, reported, reason, at, club_at) values (me, m.sender, p_reason, now(), now())
+    on conflict (reporter, reported) do update set reason = excluded.reason, at = excluded.at, club_at = excluded.club_at where t.club_at = t.at;
+  v_items := (select jsonb_agg(case when (i ->> 'picked')::boolean then i || jsonb_build_object('reason', p_reason, 'reported_at', now()) else i end order by n) from jsonb_array_elements(v_items) with ordinality e(i, n));
+  insert into public.message_reports as t (reporter, reported, items) values (me, m.sender, v_items)
+    on conflict (reporter, reported) do update set at = now(), items = (select jsonb_agg(z.i order by z.n) from (
+      select i, n from jsonb_array_elements(excluded.items || t.items) with ordinality e(i, n) order by n limit 60) z);
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- As in 0021, but a report of a club's post names the club, never who wrote it.
+create or replace function public.my_reports()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  perform public.ready_or_stop();
+  return jsonb_build_object(
+    'accounts', (select coalesce(jsonb_agg(jsonb_build_object('username', p.username, 'reason', r.reason, 'note', r.note, 'at', r.at) order by r.at), '[]'::jsonb)
+      from public.account_reports r join public.profiles p on p.id = r.reported where r.reporter = me and r.club_at is distinct from r.at),
+    'club_posts', (select coalesce(jsonb_agg(jsonb_build_object('club', k.name, 'reason', i ->> 'reason', 'at', i ->> 'reported_at') order by i ->> 'reported_at'), '[]'::jsonb)
+      from public.message_reports r cross join lateral jsonb_array_elements(r.items) i
+        left join public.chats c on c.id = (i ->> 'chat')::bigint left join public.clubs k on k.id = c.club_id
+      where r.reporter = me and i ? 'reported_at'),
+    'schedule_changes', (select coalesce(jsonb_agg(jsonb_build_object('change', x.change_id, 'at', x.at) order by x.at), '[]'::jsonb)
+      from public.change_reports x where x.user_id = me));
+end;
+$$;
+
+-- As in 0054, but never answers about a post made as the club: asking name by name would have found its writer.
+create or replace function public.report_closed_chat(p_username text, p_reason text, p_chat bigint default null)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  other uuid := public.account_of(p_username);
+  v_items jsonb;
+begin
+  perform public.ready_or_stop();
+  select jsonb_agg(public.report_item(x, true) order by x.seq) into v_items from (select y.* from public.messages y join public.chats c on c.id = y.chat_id
+    where y.sender = other and not y.official and public.could_see(me, y) and case when p_chat is null then c.a = least(me, other) and c.b = greatest(me, other)
+      else c.id = p_chat and c.club_id is not null end order by y.seq desc limit 10) x;
+  if v_items is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  return public.keep_report(other, p_reason, true, v_items);
 end;
 $$;
 
@@ -1280,8 +1374,7 @@ declare
 begin
   perform public.owner_check();
   select jsonb_build_object('ok', true, 'chat', f.chat_id, 'body', f.body), public.name_of(f.sender) into v, v_name from public.message_photos f where f.id = p_id
-    and exists (select 1 from public.message_reports r where r.reported = f.sender and jsonb_path_exists(r.items, '$[*].id ? (@ == $i)', jsonb_build_object('i', p_id::text))
-      or jsonb_path_exists(r.items, '$[*].forwarded.id ? (@ == $i)', jsonb_build_object('i', p_id::text)));
+    and exists (select 1 from public.message_reports r where jsonb_path_exists(r.items, '$[*].**.id ? (@ == $i)', jsonb_build_object('i', p_id::text)));
   if v is null then
     select jsonb_build_object('ok', true, 'chat', (k.item ->> 'chat')::bigint, 'body', k.body), k.item ->> 'from' into v, v_name from public.kept_photos k where k.id = p_id;
   end if;
@@ -1348,6 +1441,8 @@ security definer
 set search_path = ''
 as $$
 begin
+  perform 1 from public.clubs k where k.id in (select m.club_id from public.club_members m where m.user_id = p_uid) order by k.id for no key update;
+  perform 1 from public.club_members m where m.user_id = p_uid order by m.club_id for update;
   perform 1 from public.friends f where f.a = p_uid or f.b = p_uid order by f.a, f.b for update;
   perform 1 from public.chats c where c.a = p_uid or c.b = p_uid or c.made_by = p_uid or c.club_id in (select m.club_id from public.club_members m where m.user_id = p_uid)
     or c.id in (select m.chat_id from public.messages m where m.sender = p_uid) order by c.id for no key update;
@@ -1369,7 +1464,7 @@ as $$
     and not exists (select 1 from public.message_reports r where jsonb_path_exists(r.items, '$[*].**.id ? (@ == $i)', jsonb_build_object('i', f.id::text)));
   delete from public.kept_photos k where k.kept_at < now() - interval '13 months';
   delete from public.club_links l where l.expires_at < now();
-  delete from public.club_asks a where coalesce(a.no_at, a.at) < now() - interval '30 days';
+  delete from public.club_asks a where coalesce(a.no_at, a.at) < now() - interval '30 days' and not a.removed;
 $$;
 
 -- ---------- who may call what ----------

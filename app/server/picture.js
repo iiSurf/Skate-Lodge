@@ -1,7 +1,8 @@
 /* A photo or a logo, made safe to keep (SECURITY.md section 7; MESSAGES.md). The page has already drawn it again at a small
    size, but a request can come from anywhere, so the server trusts none of it: it reads the JPEG piece by piece and builds
    a fresh file from only the pieces a picture needs. Where and when it was taken, the phone, an embedded thumbnail, notes,
-   and anything stuck on the end are never copied. A file that isn't exactly a plain JPEG is refused. No picture library:
+   and anything stuck on the end are never copied (bytes made to look like part of the picture itself can't be told apart
+   without decoding it; they only ever reach a page as a picture). A file that isn't exactly a plain JPEG is refused. No picture library:
    nothing here ever decodes the picture, so a crafted one has nothing to break. */
 
 const SOF = new Set([0xc0, 0xc1, 0xc2]);
@@ -25,7 +26,7 @@ export function cleanJpeg(file, { bytes = 600000, side = 1600 } = {}) {
       at = end; // notes about the picture: left out
       continue;
     }
-    if (kind === 0xdb ? !tables(part, (p) => 1 + (p >> 4 ? 128 : 64)) : kind === 0xc4 ? !codes(part) : kind === 0xdd ? n !== 4 : false) return null;
+    if (kind === 0xdb ? !tables(part, (p) => (p >> 4 > 1 || (p & 15) > 3 ? Infinity : 1 + (p >> 4 ? 128 : 64))) : kind === 0xc4 ? !codes(part) : kind === 0xdd ? n !== 4 : false) return null;
     if (SOF.has(kind)) {
       if (size || n < 11) return null;
       size = { h: part.readUInt16BE(1), w: part.readUInt16BE(3) };
@@ -54,6 +55,7 @@ function tables(part, length) {
 function codes(part) {
   let i = 0;
   while (i + 17 <= part.length) {
+    if (part[i] >> 4 > 1 || (part[i] & 15) > 3) return false;
     let n = 0;
     for (let k = 1; k <= 16; k++) n += part[i + k];
     if (n > 256) return false;

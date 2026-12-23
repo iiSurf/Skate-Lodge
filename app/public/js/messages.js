@@ -36,6 +36,14 @@ const head = (over, title, back = null) => {
   if (back) $("ms-back").href = back;
 };
 const show = (view) => {
+  /* Nothing of a chat stays on the page once it's left. */
+  if (view === "list" || view === "make") {
+    forgetPhotos();
+    $("ms-log").replaceChildren();
+    $("ms-people").hidden = true;
+    shown = [];
+    root = null;
+  }
   $("loading").hidden = Boolean(view);
   $("need").hidden = true;
   for (const v of VIEWS) $(v).hidden = v !== view;
@@ -591,7 +599,7 @@ function sheet(m, opener) {
    same until it's through, so sending again after a lost answer never sends it twice. */
 const drafts = new Map();
 let draft = { words: "" };
-const EMPTY = () => ({ words: "", photo: null, club: false, id: null, for: null, sending: false });
+const EMPTY = () => ({ words: "", photo: null, getting: 0, club: false, id: null, for: null, sending: false });
 const box = $("ms-words");
 function useDraft() {
   const key = `${now.chat} ${now.thread || ""}`;
@@ -603,7 +611,7 @@ function useDraft() {
 }
 function fillBox() {
   if (box.value !== draft.words) box.value = draft.words;
-  $("ms-send").disabled = Boolean(draft.sending);
+  $("ms-send").disabled = Boolean(draft.sending || draft.getting);
   box.style.setProperty("height", "auto");
   if (box.value) box.style.setProperty("height", `${Math.min(box.scrollHeight, 160)}px`);
   tools();
@@ -616,7 +624,6 @@ box.addEventListener("input", () => {
 
 /* ---------- the row above the keyboard: photo, list, @ and link; and who it's sent as ---------- */
 
-let photoTurn = 0;
 function tools() {
   const channel = Boolean(chat && !chat.with);
   $("ms-photo").hidden = !(channel && chat.photos);
@@ -679,6 +686,9 @@ box.addEventListener("beforeinput", (e) => {
   putWords(on);
 });
 
+box.addEventListener("blur", () => setTimeout(() => $("ms-names").contains(document.activeElement) || ($("ms-names").hidden = true), 150));
+$("ms-names").addEventListener("focusout", (e) => $("ms-names").contains(e.relatedTarget) || e.relatedTarget === box || ($("ms-names").hidden = true));
+
 /* @ : the channel's people whose name starts like that. */
 let names = null;
 async function pickName() {
@@ -693,6 +703,7 @@ async function pickName() {
   const all = await names, still = atPart(box.value, box.selectionStart);
   if (still === null || !all) return (list.hidden = true);
   const hits = all.filter((p) => !p.me && p.username.toLowerCase().startsWith(still.toLowerCase())).slice(0, 5);
+  $("ms-names-said").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "person" : "people"} to choose from` : "";
   list.hidden = !hits.length;
   list.replaceChildren(...hits.map((p) => {
     const b = button(null, null, () => {
@@ -735,18 +746,22 @@ $("ms-link").addEventListener("click", () => {
 
 $("ms-photo").addEventListener("click", () => $("ms-file").click());
 $("ms-file").addEventListener("change", async () => {
-  const [file] = $("ms-file").files, d = draft, mine = ++photoTurn;
+  const [file] = $("ms-file").files, d = draft, mine = (d.pick = (d.pick || 0) + 1);
   $("ms-file").value = "";
   if (!file) return;
+  d.getting = mine;
+  fillBox();
   $("ms-msg").textContent = "Getting the photo ready…";
   try {
     const photo = await shrink(file);
-    if (mine !== photoTurn) return;
+    if (mine !== d.pick) return;
     d.photo = photo;
-    $("ms-msg").textContent = "";
+    if (d === draft) $("ms-msg").textContent = "";
   } catch {
-    if (mine === photoTurn) $("ms-msg").textContent = say("photo");
+    if (mine !== d.pick) return;
+    if (d === draft) $("ms-msg").textContent = say("photo");
   }
+  d.getting = 0;
   if (d === draft) fillBox();
 });
 /* A real keyboard sends with Enter (Shift and Enter for a new line); a phone's Return is a new line. */
@@ -763,8 +778,13 @@ box.addEventListener("keydown", (e) => {
 $("ms-write").addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = draft, words = d.words.trim(), place = { chat: now.chat, thread: now.thread || null };
-  if (!chat || (!words && !d.photo) || d.sending) return;
-  const name = chatTitle(chat), photo = d.photo, club = Boolean(d.club && chat.as_club), all = JSON.stringify([words, photo, club]);
+  if (!chat || (!words && !d.photo) || d.sending || d.getting) return;
+  /* Written as the club by someone who has just stopped being its president: never sent under their own name unasked. */
+  if (d.club && !chat.as_club) {
+    d.club = false;
+    return ($("ms-msg").textContent = "You can't post as the club any more. Send again to post as yourself.");
+  }
+  const name = chatTitle(chat), photo = d.photo, club = d.club, all = JSON.stringify([words, photo, club]);
   if (d.for !== all) (d.id = crypto.randomUUID()), (d.for = all);
   d.sending = true;
   fillBox();

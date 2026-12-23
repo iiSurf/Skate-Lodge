@@ -113,7 +113,10 @@ export async function peopleSheet(chat, opener, { changed, left }) {
       if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${p.username}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
       return l;
     });
-    s.fill(el("h2", "ms-more", `In this channel · ${r.people.length}`), chat.locked ? null : el("p", "note", `Everyone in ${chat.club} is in it.`), ...rows,
+    const h = el("h2", "ms-more", `In this channel · ${r.people.length}`);
+    h.tabIndex = -1;
+    h.dataset.first = "1"; // not on Remove
+    s.fill(h, chat.locked ? null : el("p", "note", `Everyone in ${chat.club} is in it.`), ...rows,
       r.runs ? act("＋", "Invite someone", () => add(r.people.map((p) => p.username))) : null,
       chat.locked ? act("↩︎", "Leave this channel", () => sure("Leave this channel?", r.people.length === 1 ? "You're the last one in it, so it closes." : "You can't read it any more unless someone in it invites you again.", "Leave", () => gameCall("leave_channel", { p_chat: chat.id }), () => (s.close(), left("You left the channel.")))) : null,
       chat.can_delete ? act("🗑️", "Delete this channel", () => sure(`Delete ${chat.name}?`, "Its messages go for everyone. What was written can still be reported for 14 days.", "Delete", () => gameCall("delete_channel", { p_chat: chat.id }), () => (s.close(), left("The channel is deleted.")))) : null,

@@ -31,7 +31,7 @@ export function sheetOf(opener, label) {
   d.showModal();
   const fill = (...children) => {
     box.replaceChildren(el("div", "bell-grab"), ...children.filter(Boolean));
-    box.querySelector("button, input, select")?.focus();
+    (box.querySelector("[data-first]") || box.querySelector("button, input, select"))?.focus();
   };
   return { fill, close: () => d.close(), open: () => d.isConnected && d.open };
 }

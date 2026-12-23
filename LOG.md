@@ -6326,3 +6326,28 @@ The owner made the key in all three Doppler configs, ran 0054 in both projects (
 **The owner asked for:** anyone in a club making channels; an executive board beside the president; locked channels made by either, seen only by the people invited; anyone posting announcements and sharing links; and controls above the keyboard for a photo, a bulleted list and @. Asked about an adult and someone under 18 alone in a locked channel, the owner chose "Follow each club's switch", so at UW Figure Skating it will be possible.
 
 **Made:** `design/club-channels.jpg` (script `design/messages/channels.mjs`, made-up names), the plan and its stranger question at the end of `MESSAGES.md`, and the details in ROADMAP under Suggested. **The owner's answers to the drawing, the same day:** no Announcements channel; the president posts in # general and picks, with a switch, to send as themself or as the club with its logo; clubs upload images "freely", in all club channels. The drawing was changed to match (screens 1, 7, 8 and 9). **Then the owner asked** for real titles in place of "Board", given by the president after someone joins, and a way to invite about 52 people at once. Drawn as screens 10 to 14, with one join link rather than emails (the agent's suggestion). **Found while checking:** sign-ups are closed on the live site, and no record says an email sender was ever set up, so nobody new can make an account without the owner's own invite. **Not done:** no code. The `club-president` branch waits, unpushed, so the board can be added to it. **Not checked:** what the law asks of a site where people share photos.
+
+## 2026-12-22: club channels, titles, one link for a whole club, and photos: built and reviewed (branch `club-president`, not live)
+
+**The owner approved the drawing** ("Yes, build it"). All 14 screens of `design/club-channels.jpg` are built. The stranger question and its answers are in `MESSAGES.md`.
+
+**What changed:** anyone in a club makes open channels; the president, and members they tick, make locked ones that nobody outside can see or find out about. Announcements becomes # general. The president gives titles, runs one join link with a QR code, lets people in all at once, sets the club's short name and logo, and can post as the club. The message box has a photo, a list, @ and links. Photos are cleaned and locked on our server, and are **switched off**. Reports shows the owner a reported photo only on a tap, with the steps US law asks for. Database change: `0056_club_channels.sql`. New pieces: `server/picture.js`, `js/messages/` (`el`, `words`, `channel`, `pictures`), `css/club.css`.
+
+**Two separate security reviews**, one of the database and one of the server and pages. Neither found a way into a locked channel, a way to post as the club, or a way to run code. Fixed from them:
+1. **Reporting a club post told the member who wrote it**, in their own download. Asking name by name could also confirm it.
+2. Tapping Send while a photo was getting ready sent the words without it, and the photo then went out under the president's own name.
+3. A message written as the club went out under your own name if you had just stopped being president. Now it stops and says so.
+4. A few people could use up everyone's photo space.
+5. No signal while joining said the invite was dead, and threw it away.
+6. A club link opened on the Club page did nothing; a waiting one could keep someone from their account page.
+7. The link hinted at who was blocked, told no, or removed; someone removed could come back after 30 days.
+8. Four ways two requests at once could block each other; a locked channel left with only a paused person in charge; a paused president's club posts staying up.
+9. The logo preview could show an older picture; photos stayed in the page after leaving a chat; links ending in a bracket were cut; a long look-alike address hid its real ending; and keyboard and screen reader faults.
+
+**Left as it is:** words have no total space limit, only the daily one from before. Bytes made to look like part of a photo can't be told apart without decoding it; they only ever reach a page as a picture. Counting a try happens a little early in three functions, which could make one skater's own two requests fail against each other.
+
+**Verified:** 1143 app tests, 0 failed (1133 pass, 9 skipped, 1 waiting for a drawing). All 66 database tests were run: 60 pass, and the other six are the ones that always fail in this local Postgres. The upgrade on made-up clubs. Every new screen in a browser at phone width with a pretend account, in four looks, and the worst page faults replayed.
+
+**Not verified:** real accounts, a real iPhone (Safari's own photos, the keyboard), a real alert, a screen reader, two requests at the same instant, and the server with the real database. The fixes haven't had a second review.
+
+**To go live, in this order:** run 0055 and then 0056 in both projects **before** merging, because the new pages can't send any message without 0056. The old pages keep working in between, except that a president's announcement goes out under their own name with no alert.

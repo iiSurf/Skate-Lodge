@@ -67,8 +67,8 @@ export function linkOf(text) {
 }
 /* What a link shows in a message: where it really goes, shortened. Look-alike letters show as xn--. */
 export function linkWords(u) {
-  const t = u.host + (u.pathname === "/" ? "" : u.pathname) + (u.search ? "?…" : "");
-  return t.length > 42 ? `${t.slice(0, 41)}…` : t;
+  const rest = (u.pathname === "/" ? "" : u.pathname) + (u.search ? "?…" : ""), room = Math.max(8, 42 - u.host.length);
+  return u.host + (rest.length > room ? `${rest.slice(0, room - 1)}…` : rest); // the site's name is never cut: its end is what counts
 }
 /* One line in pieces: { text }, { at, you } or { link }. Only names the server says were really reached are marked. */
 export function piecesOf(line, names = [], me = "") {
@@ -83,7 +83,11 @@ export function piecesOf(line, names = [], me = "") {
       else text(m[0]);
       continue;
     }
-    const tail = /[.,;:!?'")\]}]+$/.exec(m[0])?.[0] || "", u = linkOf(m[0].slice(0, m[0].length - tail.length));
+    let tail = /[.,;:!?'")\]}]+$/.exec(m[0])?.[0] || "";
+    /* "…/Axel_(jump)" keeps its bracket. */
+    const count = (x, c) => x.split(c).length - 1;
+    while (tail[0] === ")" && count(m[0].slice(0, m[0].length - tail.length), "(") > count(m[0].slice(0, m[0].length - tail.length), ")")) tail = tail.slice(1);
+    const u = linkOf(m[0].slice(0, m[0].length - tail.length));
     if (u) out.push({ link: u }), text(tail);
     else text(m[0]);
   }
@@ -104,7 +108,7 @@ export function blocksOf(words) {
 
 /* ---------- the box's buttons: each takes the words and where the cursor is, and gives both back ---------- */
 
-const lineAt = (t, at) => [t.lastIndexOf("\n", at - 1) + 1, (t.indexOf("\n", at) + 1 || t.length + 1) - 1];
+const lineAt = (t, at) => [at ? t.lastIndexOf("\n", at - 1) + 1 : 0, (t.indexOf("\n", at) + 1 || t.length + 1) - 1];
 export const inList = (t, at) => t.slice(...lineAt(t, at)).startsWith("• ");
 /* ☰ makes the chosen lines a list, or makes them plain again. */
 export function toggleList(t, from, to = from) {
