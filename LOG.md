@@ -6521,3 +6521,11 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Not verified:** a real account, a real iPhone, Safari, two real requests at the same instant, 0059 on the real projects, Vercel's 120 seconds for the calendar job, a real clip in Jump Lab, speed signed in on the real database.
 
 **On GitHub:** the database part passed. One older test failed there and not here: it dated a skater's later edit and the older draft in the same instant, and on a slower computer the draft came out newer. The test now dates the draft a minute before; the app wasn't changed.
+
+## 2026-12-23: the sweep's fixes are live
+
+**What changed:** the owner ran 0059 in both projects and said to merge; `sweep3-fixes` is merged into `main` (1a76435) and live.
+
+**Verified live, signed out:** every public file matches the repository; 20 pages open at 390 and 1440 with no errors from our own code (Start a club shows four lines from Cloudflare's robot check, and Chrome reports one skipped page animation when a new visitor is sent to Home). Layout shift on a slowed phone: Home 0.80 to 0, Ice 0.42 to 0.04, Practice 0.004; Wardrobe 0.10 and a skill's page 0.09 are now the highest.
+
+**Not verified:** anything signed in with a real account, a real iPhone, Safari. The rows of `ready.sql` were read by the owner, not by the agent. Old rows in `cron.job_run_details` should be gone after a day.

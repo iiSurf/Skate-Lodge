@@ -1,6 +1,6 @@
 # Full sweep, 2026-12-23
 
-Eight readers went through the app, the server and the database; the live site was timed signed out. **Fixed and tested on branch `sweep3-fixes` (2026-12-23), not live yet.** The database part is `app/supabase/migrations/0059_sweep_three.sql`, which has to be run in both projects.
+Eight readers went through the app, the server and the database; the live site was timed signed out. **Fixed, and live since 2026-12-23.** The database part is `app/supabase/migrations/0059_sweep_three.sql`; the owner ran it in both projects.
 How each was shown: **run** (made to happen with the real code), **read** (followed through the code only). A star means the main session checked it too, by running it or by reading the lines.
 Paths are under `app/public/js/` unless they start with another folder.
 
