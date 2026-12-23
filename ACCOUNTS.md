@@ -14,7 +14,7 @@ Sign-ups stay closed to anyone without a working club code, a one-person club in
 ## A forgotten password
 
 1. The skater asks their president, who taps ⋯ beside their name, then "Help with a forgotten password", and gets a code. The owner can do it for anyone, on Reports.
-2. On You, under "Forgot your password?", they type their email, the code and a new password. Every phone of theirs is signed out.
+2. On You, under "Forgot your password?", they type their email, the code and a new password. Every phone of theirs is signed out (one already open can go on for up to about an hour). Their inbox tells them a code was made, and that it was used.
 3. They sign in, with their own authenticator's code as always.
 
 "Change my password", signed in, asks for the authenticator's code again and needs nobody else.
@@ -23,9 +23,23 @@ Sign-ups stay closed to anyone without a working club code, a one-person club in
 
 ```sql
 update auth.users set encrypted_password = extensions.crypt('a temporary password', extensions.gen_salt('bf', 10)) where email = 'the email';
+delete from auth.sessions where user_id = (select id from auth.users where email = 'the email');
 ```
 
-**A lost authenticator** still needs the owner, who removes it in Supabase after making sure it is them. If the password is forgotten too, do the password first: a code isn't made for someone with no authenticator.
+**A lost authenticator** needs the owner, after making sure it is really them. **Never remove the authenticator alone**: whoever last set the password could then set up their own. Do it all at once, in the SQL Editor, with their real email and a temporary password you give only to them:
+
+```sql
+begin;
+update auth.users set encrypted_password = extensions.crypt('a temporary password', extensions.gen_salt('bf', 10)) where email = 'their email';
+delete from auth.sessions where user_id = (select id from auth.users where email = 'their email');
+delete from public.password_codes where user_id = (select id from auth.users where email = 'their email');
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'their email');
+commit;
+```
+
+They sign in straight away, set up a new authenticator, and change the password on You.
+
+**Someone who forgets their password before choosing a username** has no name to make a code for. Nothing is in the account yet: the owner deletes it in Supabase (Authentication, Users) and they start again.
 
 ## What could a stranger do with this?
 
@@ -38,11 +52,14 @@ update auth.users set encrypted_password = extensions.crypt('a temporary passwor
 | Signing up with someone else's email | It works, because emails aren't checked. They get an empty account, and that person can't make one until the owner deletes it |
 | Finding out which emails have accounts | The page says the same words for every refusal. **Known gap:** someone calling Supabase directly can tell |
 | Setting someone's password | Takes a code only a president or the owner can make, and their email. It still doesn't open the account without their authenticator |
-| A president getting into a member's account | The same: they would need the member's phone. They could sign someone out by changing the password, if they know the email. It is written in the club's history |
-| Guessing a password code | Ten wrong tries end it, and it lasts a day |
+| A president getting into a member's account | The same: they would need the member's phone. They could lock someone out by changing the password, if they know the email. The person's inbox says so, the club's history keeps it, and the owner can put it right |
+| An ex-president using a code they kept | It stops working when they hand over, are paused, or the member leaves |
+| Guessing a password code | About a million billion possible codes, and it lasts a day. Wrong tries aren't counted, because then a stranger could end anyone's code |
+| Learning from how long an answer takes | A right code takes longer. A wrong one takes about the same for any email. Not measured |
 
 ## Turning it on
 
-1. Run `0057_club_code_accounts.sql` in each project, then `ready.sql`.
-2. Merge, so the new pages are live.
-3. In each Supabase project: Authentication, Sign In / Providers, Email: switch **Confirm email** off. Until then, people would be asked for a code from an email that never comes.
+1. In Supabase, check under Authentication, Sign In / Providers, Email that **Secure password change** and **Require current password** are off ("Change my password" asks for the authenticator instead). Under Users, delete any account still waiting to confirm its email.
+2. Run `0057_club_code_accounts.sql` in each project, then `ready.sql`.
+3. Merge, so the new pages are live.
+4. In each Supabase project: Authentication, Sign In / Providers, Email: switch **Confirm email** off. Until then, people would be asked for a code from an email that never comes.

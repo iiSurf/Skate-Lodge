@@ -437,7 +437,7 @@ select what, coalesce(ok, false) as ok from (values
   (65, 'A club''s code opens sign-up, and a forgotten password without email (0057)',
     pg_temp.n($q$select count(*) where has_function_privilege('anon', 'public.use_password_code(text, text, text)', 'execute')
       and not has_function_privilege('anon', 'public.make_password_code(text, bigint)', 'execute')
-      and not has_function_privilege('anon', 'public.club_code_opens(text, boolean)', 'execute')
+      and not has_function_privilege('anon', 'public.club_code_opens(text, uuid)', 'execute')
       and not has_table_privilege('authenticated', 'public.password_codes', 'select')
       and has_table_privilege('auth.users', 'update') and has_table_privilege('auth.sessions', 'delete')
       and extensions.crypt('a', extensions.gen_salt('bf', 4)) like '$2a$04$%'$q$) = 1)

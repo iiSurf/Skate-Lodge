@@ -254,7 +254,7 @@ $("np-out").addEventListener("click", () => {
   $("np-password").value = "";
   render();
 });
-let changing = false;
+let changing = false; // saving: "Not now" waits, so nothing changes unseen
 $("form-newpw").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (changing) return;
@@ -262,7 +262,7 @@ $("form-newpw").addEventListener("submit", async (e) => {
   if (!CODE.test(code)) return say("np-msg", "The code is 10 letters and numbers.");
   const weak = passwordProblem(password, { email });
   if (weak) return say("np-msg", weak);
-  changing = true;
+  changing = $("np-out").disabled = true;
   try {
     say("np-msg", "Checking your password hasn't turned up in a data breach…");
     const seen = await breachCount(password);
@@ -271,16 +271,17 @@ $("form-newpw").addEventListener("submit", async (e) => {
     say("np-msg", "Saving…");
     const { data, error } = await sb.rpc("use_password_code", { p_email: email, p_code: code, p_password: password });
     if (error) return say("np-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
-    if (data !== true) return say("np-msg", "That didn't work. Check the email and the code. A code works once, for a day, and a newer one replaces it.");
-    $("np-password").value = $("np-code").value = "";
-    if (!forgot) return; // left the card meanwhile
-    forgot = false;
+    /* A code works once, so if an earlier answer was lost on the way, a second try is refused though the password is saved.
+       Signing in with it tells. */
     const { error: no } = await sb.auth.signInWithPassword({ email, password });
+    if (data !== true && no) return say("np-msg", "That didn't work. Check the email and the code. A code works once, for a day, and a newer one replaces it.");
+    $("np-password").value = $("np-code").value = "";
+    forgot = false;
     if (no) $("in-email").value = email;
     await render();
     if (no) say("in-msg", "Your new password is saved. Sign in with it.");
   } finally {
-    changing = false;
+    changing = $("np-out").disabled = false;
   }
 });
 
@@ -391,6 +392,7 @@ $("form-setup").addEventListener("submit", async (e) => {
 
 function askCode() {
   say("code-why", recovering ? "Before you set a new password, type the 6-digit code from your authenticator app." : "Type the 6-digit code from your authenticator app.");
+  $("code-out").textContent = fresh ? "Not now" : "Sign out";
   show("code");
   $("code-input").focus();
 }
@@ -400,7 +402,8 @@ $("form-code").addEventListener("submit", async (e) => {
   const code = $("code-input").value.replace(/\s/g, "");
   if (!/^\d{6}$/.test(code)) return say("code-msg", "Type the 6 digits your authenticator app shows.");
   say("code-msg", "Checking…");
-  const { data: list } = await sb.auth.mfa.listFactors();
+  const { data: list, error: down } = await sb.auth.mfa.listFactors();
+  if (down) return say("code-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
   const factor = list?.totp?.[0];
   if (!factor) return render();
   const { data, error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
@@ -417,6 +420,12 @@ $("form-code").addEventListener("submit", async (e) => {
 
 for (const id of ["setup-out", "code-out", "pf-out"]) {
   $(id).addEventListener("click", async () => {
+    if (id === "code-out" && fresh) {
+      setRecovering(null);
+      $("code-input").value = "";
+      say("code-msg", "");
+      return render();
+    }
     setupFactor = null;
     await sb.auth.signOut({ scope: "local" });
     render();
@@ -471,14 +480,15 @@ $("form-up").addEventListener("submit", async (e) => {
   if (seen === null) return say("up-msg", "The password check isn't available right now. Try again in a minute.");
   if (seen > 0) return say("up-msg", `That password has turned up in ${seen.toLocaleString()} known data breaches, so it's easy to guess. Choose another.`);
   say("up-msg", "Making your account…");
+  /* Kept before asking, in case the answer is lost: the club's own page finishes joining, once two-step sign-in and a username
+     are done. */
+  if (CODE.test(code)) keepClubCode(code);
   const data = { birth_year: String(born.y), birth_month: String(born.m), ...(code ? { invite: code } : {}) };
   const { data: made, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
   /* The same words for every refusal. */
-  if (error) return say("up-msg", unsent(error) ? "Can't reach Skate Lodge right now. Check your signal and try again." : "That didn't work. If you already have an account, sign in instead. If not, check the code and the email.");
+  if (error) return say("up-msg", unsent(error) ? "The answer didn't come back. Check your signal, then try signing in with this email and password: your account may be made." : "That didn't work. If you already have an account, sign in instead. If not, check the code and the email.");
   say("up-msg", "");
-  /* The club's own page finishes joining, once two-step sign-in and a username are done. */
-  if (CODE.test(code)) keepClubCode(code);
   if (made?.session) return render();
   askMail("signup", email);
 });
@@ -514,7 +524,7 @@ $("form-reset").addEventListener("submit", async (e) => {
   const { error } = await sb.auth.updateUser({ password: pw });
   saving = false;
   $("reset-password").value = "";
-  if (error) return say("reset-msg", "That didn't work. Ask for a new code and try again.");
+  if (error) return say("reset-msg", "That didn't work. Choose a password you haven't used here before, and check your signal.");
   /* Anyone who knew the old password is signed out everywhere else. */
   await keepOnlyThisPhone();
   await sb.auth.signOut({ scope: "others" });
@@ -733,7 +743,7 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks"];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "password_notices"];
 const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"]];
 
 async function download() {

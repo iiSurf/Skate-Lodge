@@ -6375,3 +6375,24 @@ The owner ran 0055 and 0056 in both projects ("Done, both are in") and approved 
 ## 2026-12-22: the emailed-code card is live
 
 The owner said "Yes, push it" and "Yes, merge it" (c391239). The branch and `main` passed GitHub's checks, and all 291 live files match. The card opens and closes on the live You page, signed out. **Not verified:** a real email or code. **Next:** the owner buys a domain, then the steps in `EMAIL.md`, the testing project first. Until then the emails still hold a link, which the card says how to use.
+
+## 2026-12-22: accounts with a club's code, and forgotten passwords without email: built and reviewed (branch `club-code-signup`, not live)
+
+**The owner decided:** no Vercel Pro, no domain and no Gmail account for now. A club's code opens sign-up and the president approves each person ("yes i like it"), and passwords are reset "with the database". The plan, the steps and the stranger question are in `ACCOUNTS.md`. `EMAIL.md` is set aside, and its card is kept in the code, switched off.
+
+**What changed:** the club's link, QR code or 10-character code opens sign-up, with the email typed twice and no email sent. The president makes a one-time code for a member who forgot their password; the owner can for anyone, on Reports. "Change my password" asks for the authenticator's code again. Database change: `0057_club_code_accounts.sql`. New piece: `js/account/pwcode.js`. The privacy page no longer names Resend.
+
+**A separate security review** found no direct way into someone else's account. Fixed from it:
+1. If a president set a member's password and the owner then removed that member's authenticator, the president could have got in. `ACCOUNTS.md` now has one step that does it safely, and says never to remove the authenticator alone.
+2. A code still worked after its president handed over or was paused, or the member left.
+3. A stranger who knew an email could keep ending that person's codes with ten wrong tries. Wrong tries no longer count.
+4. The person wasn't told. Now their inbox says when a code is made and when it's used. A president can't make one for someone who blocked them.
+5. Someone could sign up with a club's code and then be told it was full. Their place is now kept. A deleted account gives a one-person invite back.
+6. A lost answer looked like a failure, both when signing up and when saving a password; "Change my password" could only be left by signing out; wrong words when someone has no authenticator; and passwords with many accents got the wrong message.
+7. Club-code sign-ups have their own off switch, `club_code_signups`.
+
+**Left as it is:** Supabase itself tells anyone who asks it directly that an email is already registered. Someone can sign up with an email that isn't theirs. A phone already open can go on for up to about an hour after a reset (the hour is from memory). Accounts left without a username aren't cleaned up by themselves. If the phone reloads the page during "Change my password", it starts over.
+
+**Verified:** 1152 app tests, 0 failed (1142 pass, 9 skipped, 1 waiting for a drawing). All 67 database tests were run: 61 pass, and the other six are the ones that always fail in this local Postgres. The sign-up, reset, change, approval, invite and president's code screens in a browser at phone width with a pretend account. The new cards had no drawing: they reuse existing looks.
+
+**Not verified:** that Supabase's own projects let our function set a password (0057 stops and changes nothing if the rights are missing); a real sign-up or reset; an iPhone; a screen reader; two requests at the same instant. The fixes haven't had a second review.

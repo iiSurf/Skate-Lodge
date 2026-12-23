@@ -182,7 +182,7 @@ test("moving the log in forgets every \"Not now\"", () => {
 });
 
 test("the code accepted at sign-in, or two-step sign-in set up again, is the sign-in that asks again", () => {
-  assert.match(page, /\$\("form-code"\)[\s\S]{0,500}const \{ data, error \} = await sb\.auth\.mfa\.challengeAndVerify[\s\S]{0,200}if \(error\) return say\("code-msg"[\s\S]{0,450}signedInAgain\(data\?\.user\?\.id\);\s*render\(\);/, "only after the code is accepted, for the user it was accepted for");
+  assert.match(page, /\$\("form-code"\)[\s\S]{0,650}const \{ data, error \} = await sb\.auth\.mfa\.challengeAndVerify[\s\S]{0,200}if \(error\) return say\("code-msg"[\s\S]{0,450}signedInAgain\(data\?\.user\?\.id\);\s*render\(\);/, "only after the code is accepted, for the user it was accepted for");
   assert.match(page, /\$\("form-setup"\)[\s\S]{0,500}const \{ data, error \} = await sb\.auth\.mfa\.challengeAndVerify[\s\S]{0,300}signedInAgain\(data\?\.user\?\.id\);/);
   assert.ok(!/SIGNED_IN[^\n]*signedInAgain/.test(page), "not the library's \"signed in\", which comes each time the app is back on screen");
 });

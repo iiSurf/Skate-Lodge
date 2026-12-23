@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "695230f4116f";
+const VERSION = "18c05128a7d8";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -348,10 +348,10 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/": "ea81fb3912d6cfa0",
   "/journal": "fec167eb0daac969",
-  "/js/account.js": "bd5d0c7b79fe8715",
+  "/js/account.js": "69e7842c1d711bb4",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "882cf9a6a19cef60",
-  "/js/account/breach.js": "0e998e6f5e745978",
+  "/js/account/breach.js": "be7f06fdc46e4a0e",
   "/js/account/clear.js": "67ebb42fb1527481",
   "/js/account/client.js": "81e64938dcc2a2e7",
   "/js/account/coaches.js": "263f76a0bba4f8d8",
@@ -360,7 +360,7 @@ const SUMS = {
   "/js/account/movein.js": "a418d4227e6f1cc9",
   "/js/account/need.js": "5a60078fd0623428",
   "/js/account/online.js": "6115aa77e627475b",
-  "/js/account/pwcode.js": "efeeeb305229bae3",
+  "/js/account/pwcode.js": "15fb776a6d8cf631",
   "/js/account/records.js": "0d3c16f28c448b6b",
   "/js/account/season.js": "c3025c3ec818ba82",
   "/js/account/stamps.js": "0f2aa4d7a2ecca50",
@@ -393,7 +393,7 @@ const SUMS = {
   "/js/friends/qr.js": "6b610cb4a8d92d18",
   "/js/from-coach.js": "5747ec2d6e2c903a",
   "/js/game/badges.js": "1e7806f736e7104c",
-  "/js/game/bell.js": "c6a01b216f10e543",
+  "/js/game/bell.js": "2600a8994c72aebe",
   "/js/game/inboxcache.js": "b5353638e0383fcd",
   "/js/game/kisscry.js": "0d2c8107d0f6e4e7",
   "/js/game/rewards.js": "2386937a77622987",
@@ -518,7 +518,7 @@ const SUMS = {
   "/passport": "e1cc95cadc57dd6c",
   "/pond": "a59fbac9d2d52cd4",
   "/practice": "0c36047ad2c97c3d",
-  "/privacy": "d1f4c382d9274207",
+  "/privacy": "c6f7f617ed901583",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "20c7f0dac7479fde",
   "/programs": "6661c62e45d0ae0f",

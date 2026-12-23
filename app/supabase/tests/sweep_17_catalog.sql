@@ -8,7 +8,7 @@
 -- download, each starting from ready_or_stop, check 3c) and its private coach-clips bucket; 0045's first_day table
 -- (own row only, behind account_ready()). 0046 adds no callable function (its three helpers are server-only, ready.sql
 -- row 48), and 0047 only replaces report_change. 0048: fresh_starts (own row, read only) and start_fresh() (the caller's
--- own rows only, behind account_ready() and a code from the last 5 minutes). 0050: week_picks (own row, account_ready()),
+-- 0057: password_notices (read only, own rows). own rows only, behind account_ready() and a code from the last 5 minutes). 0050: week_picks (own row, account_ready()),
 -- crowd_live and crowd_history (public numbers with no skater in them), and five gated by ready_or_stop.
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
@@ -91,8 +91,8 @@ do $$ declare x text; begin
      where table_schema = 'public' and grantee = 'authenticated' group by table_name) g
    where table_name not in ('aches', 'first_day', 'fresh_starts', 'ice_picks', 'journal_pages', 'jump_results', 'my_ice_choices', 'phone_settings', 'practice_entries', 'practice_plans',
           'practice_sessions', 'programs', 'punch_cards', 'skates', 'skill_drills', 'warmups', 'week_picks',
-          'charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'office_logs')
-      or (table_name in ('charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals') and privs <> 'SELECT')
+          'charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'office_logs', 'password_notices')
+      or (table_name in ('charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'password_notices') and privs <> 'SELECT')
       or (table_name = 'office_logs' and privs <> 'DELETE,SELECT');
   if x is not null then raise exception 'TEST FAILED: authenticated table grants outside the reviewed list: %', x; end if;
   raise notice 'ok: table grants match the reviewed list';
