@@ -829,12 +829,14 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
       my_rink_sharing: { on: true, adult: true, sharing: [{ username: "pal", colour: null, since: "2026-12-01" }], asked_me: [], i_asked: [], presence: null },
       my_coach_clips: { sent: [{ coach: "coach_c", kind: "skeleton", jump: "waltz" }], notes_got: [], replies: [], notes_written: [] },
       my_here_now: { count: null, counts_today: null, shown_to: { rink: "kent", clubmates: false } },
+      my_skater_names: [{ name: "Biscuit", until: "2026-12-22T00:00:00Z", taken_down: false }],
     };
     const fake = account({ tables: { profiles: [profileRow("u1")], rink_stamps: [{ user_id: "u1", rink_id: "kent", visits: 2 }] }, rpc });
     const els = await openYouPage(fake);
     await els.download.fire("click");
     const file = JSON.parse(await blobs[0].text());
     for (const k of ["profiles", "practice_sessions", "jump_results", "rink_stamps", "friends", "clubs", "coaching", "students", "blocks", "picks", "fresh_ice", "inbox", "reports", "programs", "journal_pages", "skates", "skate_extras", "rink_sharing", "coach_clips"]) assert.ok(k in file, k);
+    assert.deepEqual(file.skater_names, rpc.my_skater_names, "your skater's past names still kept (0051)");
     assert.deepEqual(file.here_now, rpc.my_here_now, "who can see you're here, and your count (0050)");
     assert.deepEqual(file.coach_clips, rpc.my_coach_clips, "the jumps sent to a coach, their notes and the replies (0044)");
     assert.deepEqual(file.rink_sharing, rpc.my_rink_sharing, "whom you share rinks with, and your own \"I am here\" (0036)");

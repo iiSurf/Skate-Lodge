@@ -78,3 +78,10 @@
 .pr-face canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
 .pr-face.is-3d { background: #eef5fb; }
 .os-btns .btn:disabled { opacity: 0.45; box-shadow: none; cursor: default; transform: none; }
+
+/* Your skater's name (the owner, 2026-12-22). */
+.pr-skater { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.os-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: end; }
+.os-name[hidden] { display: none; }
+.os-name .note { grid-column: 1 / -1; margin: 0; }
+.os-name .note:empty { display: none; }

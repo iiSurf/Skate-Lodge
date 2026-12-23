@@ -7,7 +7,7 @@ import { openPersonMenu } from "./safety/menu.js";
 import { PICTURES, CHARMS, artNode } from "./profile/art.js";
 import { inkFor } from "./game/rewards.js";
 import { badgeArt } from "./game/badges.js";
-import { PIECES, setFor, nameOf, clean, saveLocal, myOutfit } from "./skill/outfit.js";
+import { PIECES, setFor, nameOf, clean, saveLocal, myOutfit, tidyName, localName, saveLocalName, NAME_RULE } from "./skill/outfit.js";
 import { skaterView, headView } from "./skill/view.js";
 import { explainNeed } from "./account/need.js";
 
@@ -61,7 +61,7 @@ function drawCard(p, { mine }) {
       /* No longer a friend (Remove friend, "extra"): the profile isn't a friend's to show any more, so the page goes
          back to where it was opened from, as it does after a block (sweep, 2026-12-13). */
       if (what === "extra") location.replace(back.href);
-    } }));
+    }, skaterName: p.skater_name }));
     top.append(back, dots);
   }
   const ring = $("ring");
@@ -77,7 +77,7 @@ function drawCard(p, { mine }) {
       c.setAttribute("role", "img");
       head = { c, v: null };
     }
-    head.c.setAttribute("aria-label", `${p.username}'s skater`);
+    head.c.setAttribute("aria-label", p.skater_name ? `${p.skater_name}, ${p.username}'s skater` : `${p.username}'s skater`);
     face.replaceChildren(head.c);
     if (head.v) head.v.dress(outfit);
     else head.v = headView(head.c, outfit);
@@ -89,6 +89,8 @@ function drawCard(p, { mine }) {
   $("charm").replaceChildren(...(CHARMS[p.charm] ? [artNode(CHARMS[p.charm].svg, `Charm: ${CHARMS[p.charm].name}`)] : []));
   $("name").textContent = p.username;
   $("title").textContent = p.title || "";
+  $("skater").hidden = !p.skater_name;
+  $("skater").textContent = p.skater_name ? `Skater: ${p.skater_name}` : "";
   const stat = (b, s) => {
     const d = el("div", "pr-stat");
     d.append(el("b", null, b), el("span", null, s));
@@ -120,10 +122,55 @@ async function showMine() {
   const signedIn = !!look && !look.error;
   const why = signedIn ? null : await explainNeed({ failed: Boolean(look?.error) });
   if (signedIn) {
-    drawCard({ ...look, outfit: mine.serverOutfit }, { mine: true });
+    drawCard({ ...look, outfit: mine.serverOutfit, skater_name: mine.name }, { mine: true });
     drawEdit();
   }
   dressUp(signedIn, why === "away");
+  nameIt(signedIn, why === "away");
+}
+
+/* ---------- My skater: its name ---------- */
+
+/* Signed in, the database checks the words and friends see it. With no account it stays on this phone, seen by no one
+   else. Out of signal, or before the database knows about names, it isn't offered. */
+function nameIt(signedIn, away) {
+  if (away || (signedIn && !mine.canName)) return;
+  let saved = signedIn ? mine.name : localName();
+  const box = $("os-name-in"), msg = $("os-name-msg"), button = $("os-name-save");
+  const label = () => $("os-c").setAttribute("aria-label", `${saved ? `${saved}, your skater` : "Your skater"}, in the colours you chose`);
+  if (!signedIn) $("os-name-note").textContent = "With no account, the name stays on this phone.";
+  /* A name typed here with no account is never offered to whoever signs in next, nor an account's name kept on the phone:
+     on a shared phone it would be someone else's (the separate review, 2026-12-22). */
+  box.value = saved;
+  const same = () => (button.disabled = tidyName(box.value) === saved);
+  box.addEventListener("input", () => {
+    msg.textContent = "";
+    same();
+  });
+  $("os-name").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    const name = tidyName(box.value);
+    if (name == null) return (msg.textContent = NAME_RULE);
+    button.disabled = true;
+    msg.textContent = "Saving…";
+    const r = signedIn ? await gameCall("set_skater_name", { p_name: name }) : { ok: saveLocalName(name), name };
+    if (!r?.ok) {
+      button.disabled = false;
+      return (msg.textContent = r?.why || "That didn't save. Try again in a minute.");
+    }
+    saved = mine.name = r.name || "";
+    if (signedIn) {
+      drawCard({ ...look, outfit: mine.serverOutfit, skater_name: saved }, { mine: true });
+    }
+    box.value = saved;
+    msg.textContent = !saved ? "Name taken away." : signedIn ? `Saved. Friends see ${saved} on your profile.` : "Saved on this phone.";
+    label();
+    same();
+  });
+  label();
+  same();
+  $("os-name").hidden = false;
 }
 
 function drawEdit() {
@@ -168,7 +215,7 @@ async function save(args) {
   $("edit-msg").textContent = "Saved.";
   look = await gameCall("my_look");
   if (look && !look.error) {
-    drawCard({ ...look, outfit: mine?.serverOutfit }, { mine: true });
+    drawCard({ ...look, outfit: mine?.serverOutfit, skater_name: mine?.name }, { mine: true });
     drawEdit();
   }
 }
@@ -249,7 +296,7 @@ function dressUp(signedIn, away = false) {
     saved = { ...o };
     mine.serverOutfit = { ...o };
     $("os-msg").textContent = "Saved. Your friends and clubmates see it on your profile.";
-    drawCard({ ...look, outfit: o }, { mine: true });
+    drawCard({ ...look, outfit: o, skater_name: mine.name }, { mine: true });
     show();
   });
   show();

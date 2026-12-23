@@ -12,6 +12,8 @@ const REASONS = [
   ["pretending", "Pretending to be someone"],
   ["other", "Something else"],
 ];
+/* Offered only where the skater's name shows: on a friend's profile (0051). */
+const NAME_REASON = ["name", "A bad skater name"];
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -31,7 +33,7 @@ const button = (text, cls, onClick) => {
    closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
    the list with live buttons (bug hunt, 2026-12-04). open: "block" or "report" goes straight to that, for a page that
    shows its own Block and Report buttons (the rink map's tap-a-rink sheet, drawn that way, 2026-12-12). */
-export function openPersonMenu(username, opener, extras = [], { onDone = null, open = null } = {}) {
+export function openPersonMenu(username, opener, extras = [], { onDone = null, open = null, skaterName = null } = {}) {
   const name = String(username || "").slice(0, 20);
   const dialog = el("dialog", "bell-sheet sf-sheet");
   dialog.setAttribute("aria-labelledby", "sf-title");
@@ -98,7 +100,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     const form = el("form", "stack");
     const set = el("fieldset", "sf-reasons");
     set.append(el("legend", "note", "What's wrong?"));
-    for (const [value, label] of REASONS) {
+    for (const [value, label] of skaterName ? [NAME_REASON, ...REASONS] : REASONS) {
       const l = el("label", "sf-reason");
       const r = el("input");
       r.type = "radio";

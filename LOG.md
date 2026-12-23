@@ -6140,3 +6140,36 @@ The owner said to push and merge. `whole-updates` is merged into `main` (ed12133
 **Checked on the live site:** all 260 files match ours. A fresh desktop browser kept all 226 files, each passing its fingerprint, and then opened pages with no signal.
 
 **Not verified:** an update on a real iPhone (the simulator's Safari was checked with try-out copies before the merge).
+
+## 2026-12-22: the plan for naming your skater (branch `skater-names`)
+
+**The owner decided:** each person names their own skater, and friends see the name too.
+
+**The plan:** a name field in My skater on the profile. Friends see it on the profile, under the username. It is typed text that another skater reads, so it needs its own rules.
+
+**What could a stranger do with this?** A stranger can't see it: only friends, both ways approved. What a friend or a skater could try:
+- *An insult or a rude word:* the same blocked words as usernames, read through accents, spaces and look-alikes. No word list catches everything, so a friend can report "A bad skater name", which keeps the name as it was, and the owner can take it down from the Reports page.
+- *A phone number, a handle or a link:* letters, single spaces, hyphens and apostrophes only, 16 at most. No numbers, @, dots or slashes. A handle made only of letters still fits; reporting is the answer to that.
+- *Using it to send messages:* 10 changes a day, 16 letters, no alert when it changes, and only on a page a friend has to open.
+- *Pretending to be a coach or Skate Lodge:* the names kept for Skate Lodge are refused here too, and the username stays the big name on the page.
+- *A real full name:* the field says not to use one.
+- *Breaking the page:* it is only ever put on the page as text.
+- *Trying the word list over and over:* refused tries count toward the 10 a day.
+
+## 2026-12-22: naming your skater, built and reviewed (branch `skater-names`, not live)
+
+**What changed:** My skater on the profile has a name field. Friends see "Skater: (name)" on the profile; clubmates who aren't friends don't. With no account the name stays on the phone. A friend can report "A bad skater name", and the Reports page shows the owner the name and a "Take the name down" button. Database change: `0051_skater_names.sql`. Picture: `design/skater-name.jpg` (made-up names).
+
+**A separate review** (an agent that hadn't seen the work) found no way for a non-friend to learn a name, and six problems. All six are fixed, with tests for each:
+1. Letters with no accent to take off ("ĸ", "ŧ", "ħ") got rude and kept words past the check. They are now read as the plain letter.
+2. A second report wiped the name saved by the first. Names are now added, never lost.
+3. On a shared phone, one person's skater name was offered to the next to sign in. An account's name is no longer kept on the phone, and none is filled in for someone signing in.
+4. The owner saw a name that no friend had reported. Now only when a friend did.
+5. A name taken down could go straight back. That skater can't use it again, however it's spelt.
+6. Changing the name just before a report hid it. The past day's names now go with a friend's report. They are cleared every hour once a day old (no test runs the schedule itself), and are in "Download everything".
+
+**Verified:** 1105 app tests, 0 failed (9 skipped, 1 waiting for a drawing). The SQL tests for names, blocks, reports' records, starting fresh, the download, profiles and outfits pass in a local Postgres. In a browser at phone width with pretend data: naming, a refused name, a friend's profile, the report choice, the Reports page, no account, and the page before the database change (the field stays hidden).
+
+**Not verified:** two real accounts, a real iPhone, the hourly clean-up (this local Postgres has no scheduler; `ready.sql` row 57 checks it), and the six fixes haven't had a second separate review.
+
+**Known limits:** the blocked list is short, so some insults pass, and so does a word split into two long pieces ("a longer list" is under Suggested). Some real names holding a kept or blocked word, such as Stafford, are refused. If a skater unfriends someone first, that person's report can't carry the name.

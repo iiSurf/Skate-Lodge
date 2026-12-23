@@ -93,6 +93,7 @@
         <div class="pr-ring" id="ring"><div class="pr-face" id="face"></div><div class="pr-charm" id="charm"></div></div>
         <h2 class="pr-name" id="name"></h2>
         <div class="pr-title" id="title"></div>
+        <p class="pr-skater" id="skater" hidden></p>
         <div class="pr-stats" id="stats"></div>
         <div class="pr-badges" id="badges"></div>
         <p class="note" id="since"></p>
@@ -102,6 +103,12 @@
     <section class="card stack" id="dress" hidden>
       <h2 class="os-h">My skater</h2>
       <div class="os-stage"><canvas id="os-c" role="img" aria-label="Your skater, in the colours you chose"></canvas><span class="os-hint" aria-hidden="true">Drag to turn</span></div>
+      <form class="os-name" id="os-name" hidden>
+        <label class="field"><span>Your skater's name</span><input type="text" id="os-name-in" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="os-name-note os-name-msg"></label>
+        <button class="btn" type="submit" id="os-name-save">Save name</button>
+        <p class="note" id="os-name-note">Friends see it on your profile. Don't use your full name.</p>
+        <p class="note" id="os-name-msg" aria-live="polite"></p>
+      </form>
       <div class="os-tabs" id="os-tabs" role="group" aria-label="Piece"></div>
       <div class="os-sw" id="os-sw" role="group" aria-labelledby="os-swh"></div>
       <div class="os-btns"><button class="btn btn--plain" type="button" id="os-undo">Undo</button><button class="btn" type="button" id="os-save">Save</button></div>

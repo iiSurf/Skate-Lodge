@@ -382,6 +382,18 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', 'public.clubmates_since(uuid, uuid, timestamptz)', 'execute')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_checkin_moves_share' and not tgisinternal)$q$) = 1),
   (55, 'Scheduled: old crowd answers and old check-ins shared are cleared every 5 minutes (0050)',
-    pg_temp.n($q$select count(*) from cron.job where jobname in ('forget-old-crowd', 'forget-old-checkin-shares') and active$q$) = 2)
+    pg_temp.n($q$select count(*) from cron.job where jobname in ('forget-old-crowd', 'forget-old-checkin-shares') and active$q$) = 2),
+  -- Naming your skater (0051).
+  (56, 'Skater names: letters only, checked, set only through the server, and taken down only by the owner (0051)',
+    pg_temp.n($q$select count(*) where public.skater_name_ok('Zoë Blade') and not public.skater_name_ok('call 555') and not public.skater_name_ok('a.com')
+      and not has_table_privilege('authenticated', 'public.profiles', 'insert, update, delete')
+      and not has_function_privilege('anon', 'public.set_skater_name(text)', 'execute')
+      and not has_function_privilege('anon', 'public.take_down_skater_name(text)', 'execute')
+      and not has_function_privilege('authenticated', 'public.skater_name_problem(text)', 'execute')
+      and (select relrowsecurity from pg_catalog.pg_class where oid = 'public.skater_names_past'::regclass)
+      and not has_table_privilege('anon', 'public.skater_names_past', 'select, insert, update, delete')
+      and not has_table_privilege('authenticated', 'public.skater_names_past', 'select, insert, update, delete')$q$) = 1),
+  (57, 'Scheduled: past skater names are cleared after a day (0051)',
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'forget-old-skater-names' and active$q$) = 1)
 ) as t(n, what, ok)
 order by n;

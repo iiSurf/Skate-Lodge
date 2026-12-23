@@ -53,11 +53,41 @@ export function saveLocal(o) {
   }
 }
 
+/* What you call your skater (the owner, 2026-12-22): letters, with single spaces, hyphens or apostrophes inside, 16 at
+   most. The database has the same rule and the word check (0051_skater_names.sql). Gives the tidied name ("" for none),
+   or null when it can't be one. */
+const LETTERS = "[A-Za-z\\u00c0-\\u00d6\\u00d8-\\u00f6\\u00f8-\\u017e]+";
+const NAME = new RegExp(`^${LETTERS}(?:[ '-]${LETTERS})*$`);
+export const NAME_RULE = "A name is up to 16 letters. Spaces, hyphens and apostrophes are fine inside it. No numbers.";
+export function tidyName(text) {
+  const t = String(text ?? "").normalize("NFC").replace(/\u2019/g, "'").replace(/\s+/g, " ").trim();
+  return t === "" ? "" : t.length <= 16 && NAME.test(t) ? t : null;
+}
+const NAME_KEY = "skatelodge.skatername.v1";
+export function localName() {
+  try {
+    return tidyName(localStorage.getItem(NAME_KEY)) || "";
+  } catch {
+    return "";
+  }
+}
+export function saveLocalName(name) {
+  try {
+    if (name) localStorage.setItem(NAME_KEY, name);
+    else localStorage.removeItem(NAME_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /* This skater's outfit: the account's when signed in and saved there, else this phone's, else the lodge's colours.
    gameCall is passed in (from account/auto.js) so this file has no imports. */
 export async function myOutfit(gameCall) {
   const r = gameCall ? await gameCall("my_outfit").catch(() => null) : null;
   const mine = clean(r?.outfit);
   if (mine) saveLocal(mine);
-  return { outfit: mine || localOutfit() || { ...DEFAULT }, serverOutfit: mine };
+  /* canName: false until the database knows about names (0051), so the page never offers what can't be saved. */
+  const canName = Boolean(r) && typeof r === "object" && "name" in r;
+  return { outfit: mine || localOutfit() || { ...DEFAULT }, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
 }
