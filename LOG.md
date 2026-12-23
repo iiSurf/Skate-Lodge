@@ -6786,3 +6786,20 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** GitHub's checks pass on the branch and on `main`, the live files match the repository, and the live site refuses a made-up ticket.
 
 **Not verified:** a real reminder arriving on a phone with the app closed. If one doesn't come, look at `cron.job_run_details` (did the timer run) and `net._http_response` (what the site answered) in Supabase.
+
+## 2026-12-23: the "Before real people use it" list, checked
+
+**Asked for:** go through sections 1, 2, 3 and 8 of `SECURITY.md` and the list at its end, and find out what is really true before the UW Figure Skating team joins on 2026-12-25. Only `SECURITY.md` and this log changed.
+
+**Result:** 30 of the 54 boxes are ticked. "Where it stands" in `SECURITY.md` says why each of the others is open. The list isn't complete, so by the project's own rule the site isn't ready for real people yet.
+
+**Found, most serious first:**
+- **The month and year of birth are kept.** Supabase copies what the sign-up page sends into a second table, `auth.identities`; `0011` cleans only `auth.users`. The privacy page says they are never kept. Every new account adds one. It needs a small database change for new sign-ups and a one-time clean-up. Not built.
+- **No restore has been tried, and there may be no backup.** Supabase makes automatic ones only on its paid plans.
+- **An adult and someone under 18 can be the only two in a locked channel** of a club whose "Channels work from the first member" is on. The owner decided that; it is listed so it can be looked at again now that 16 and 17 year olds may join.
+- **Block and Report is missing from some lists:** "In this channel", "Asked to join", and who came, hours and orders.
+- **`BAD-DAY.md` leaves out** the switches `messages`, `photos`, `online`, `checkin_shares`, `crowd_counts` and `page_reader`, and the settings `MESSAGES_KEY` and the Turnstile keys.
+
+**Verified:** 1336 app tests pass, 0 fail, 14 skipped, 1 waiting. GitHub's checks pass on `9f38f18`, the access tests and the database tests on real Postgres included. In a throwaway copy of the database with made-up people, a visitor, another skater, a clubmate and a coach from another club each made 484 tries to read or change all 121 tables, and none got through; with one table's rules switched off on purpose, the same tries found it. A skater and a coach from another club called every function that runs with extra powers and is open to signed-in skaters, and got nothing about the club or its members. A paused account was refused by the four functions tried. On the live site, without signing in: the security headers, the content security policy, and what a visitor can read.
+
+**Not verified:** anything signed in on the live site, the owner's settings in Supabase, Doppler, GitHub, Vercel and Google Cloud, and the month and year of birth in the real project (found by reading Supabase's source). In the throwaway copy, four database tests can't run fully or are a known gap (`xp`, `sweep_12_edges`, `sweep2_22_clips`, `sweep_18_anon_invite`); the first three pass on GitHub. Sections 4 to 7 and 9 to 14 weren't gone through. The privacy page and any terms need someone qualified.
