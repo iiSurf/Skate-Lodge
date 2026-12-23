@@ -1648,8 +1648,9 @@ $$;
 
 -- ---------- the calendar on a phone ----------
 
--- The caller's link, made the first time it's asked for. p_new: another one, and the old one stops.
-create function public.calendar_link(p_club bigint, p_new boolean default false)
+-- The caller's link. p_new left out: only look, and the key is null if there is none. False: make one if there is none. True:
+-- another one, and the old one stops.
+create function public.calendar_link(p_club bigint, p_new boolean default null)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
   v text;
@@ -1661,14 +1662,14 @@ begin
     return jsonb_build_object('ok', false);
   end if;
   select f.key into v from public.club_feeds f where f.club_id = p_club and f.user_id = auth.uid();
-  if v is null or coalesce(p_new, false) then
+  if p_new or (v is null and p_new is not null) then
     if not public.safety_try('life', 400) then
       return jsonb_build_object('ok', false, 'why', 'limit');
     end if;
     -- Two random ids, scrambled together: 256 bits, about 244 of them chance.
     v := rtrim(translate(encode(sha256(convert_to(gen_random_uuid()::text || gen_random_uuid()::text, 'UTF8')), 'base64'), '+/', '-_'), '=');
     insert into public.club_feeds as f (user_id, club_id, key) values (auth.uid(), p_club, v)
-      on conflict (user_id, club_id) do update set key = case when coalesce(p_new, false) then excluded.key else f.key end, made_at = case when coalesce(p_new, false) then now() else f.made_at end
+      on conflict (user_id, club_id) do update set key = case when p_new then excluded.key else f.key end, made_at = case when p_new then now() else f.made_at end
       returning f.key into v;
   end if;
   return jsonb_build_object('ok', true, 'key', v);
@@ -1683,12 +1684,13 @@ begin
   return jsonb_build_object('ok', true);
 end;
 $$;
+-- As far ahead as a date can be saved, and what's coming before what's gone if there are ever too many.
 -- For api/club-dates.js only: what, when and where, or null for a key that opens nothing now. A phone can't sign in, so whose key it
 -- is stands in for that: still a member, their account open, the club running.
 create function public.club_feed(p_key text)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('name', c.name, 'days', coalesce((select jsonb_agg(jsonb_build_object('what', d.what, 'ref', d.ref, 'title', d.title, 'day', d.day, 'last_day', d.last_day, 'at', d.at, 'until', d.until, 'place', d.place) order by d.day, d.what, d.ref)
-      from (select * from public.club_days(f.club_id, public.la_today() - 60, public.la_today() + 400) x order by x.day limit 600) d), '[]'::jsonb))
+      from (select * from public.club_days(f.club_id, public.la_today() - 60, public.la_today() + 730) x order by x.day < public.la_today(), abs(x.day - public.la_today()) limit 1500) d), '[]'::jsonb))
     from public.club_feeds f join public.club_members m on m.club_id = f.club_id and m.user_id = f.user_id join public.profiles p on p.id = f.user_id and p.closed_at is null
       join public.clubs c on c.id = f.club_id and c.status = 'approved'
     where f.key = p_key and public.club_life_on();

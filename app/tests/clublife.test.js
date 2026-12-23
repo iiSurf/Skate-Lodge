@@ -18,7 +18,7 @@ test("the address says which screen, and nothing else gets through", () => {
 test("days and times are the club's, wherever the phone is", () => {
   assert.equal(m.momentOf("2026-12-26", "07:00"), "2026-12-26T15:00:00.000Z");
   assert.equal(m.momentOf("2026-07-04", "21:00"), "2026-07-05T04:00:00.000Z");
-  assert.equal(m.momentOf("2026-11-01", "01:30"), "2026-11-01T08:30:00.000Z", "the hour that happens twice is the first");
+  assert.equal(m.momentOf("2026-11-01", "01:30"), "2026-11-01T09:30:00.000Z", "the hour that happens twice is the second, as in the database");
   assert.ok(m.momentOf("2027-03-14", "02:30"), "the hour that's skipped still gives a time");
   assert.equal(m.momentOf("", "07:00"), null);
   assert.deepEqual(m.placeInTime("2026-12-26T15:00:00Z"), { day: "2026-12-26", time: "07:00" });
@@ -99,8 +99,13 @@ test("the calendar file: whole days, the club's times, midnight, and no way to a
     { what: "date", ref: 2, title: "Classic", day: "2026-12-30", last_day: "2027-01-01", at: "08:00:00", until: null, place: null },
     { what: "fundraiser", ref: 3, title: "Late sale", day: "2026-07-04", last_day: null, at: "22:00:00", until: "24:00:00", place: null },
   ], { now: new Date("2026-12-23T20:00:00Z") });
-  for (const l of ["X-WR-CALNAME:Moss Creek\\, SC", "DTSTART:20261227T023000Z", "SUMMARY:Dinner\\; bring\\nBEGIN:VEVENT", "LOCATION:Noodles\\, 1st Ave", "DTSTART;VALUE=DATE:20261230", "DTEND;VALUE=DATE:20270102", "DTSTART:20260705T050000Z", "DTEND:20260705T070000Z", "UID:fundraiser-3@skate-lodge"]) assert.ok(ics.includes(`${l}\r\n`), l);
+  for (const l of ["X-WR-CALNAME:Moss Creek\\, SC", "DTSTART:20261227T023000Z", "SUMMARY:Dinner\\; bring\\nBEGIN:VEVENT", "LOCATION:Noodles\\, 1st Ave", "DTSTART;VALUE=DATE:20261230", "DTEND;VALUE=DATE:20270102", "DTSTART:20260705T050000Z", "DTEND:20260705T070000Z", "UID:fundraiser-3@skate-lodge", "SUMMARY:Classic (starts 8 am)"]) assert.ok(ics.includes(`${l}\r\n`), l);
   assert.equal(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT").length, 3);
+  assert.ok(clubIcs("Moss", []).includes("BEGIN:VTIMEZONE"), "an empty calendar still holds one thing");
+  /* The clock changes, as the database has them (la_at): March's skipped hour lands an hour later, November's is the second one. */
+  assert.equal(m.momentOf("2027-03-14", "02:30"), "2027-03-14T10:30:00.000Z");
+  assert.equal(m.momentOf("2026-11-01", "01:30"), "2026-11-01T09:30:00.000Z");
+  assert.equal(m.momentOf("2026-07-04", "09:00"), "2026-07-04T16:00:00.000Z");
   assert.ok(ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
 });
 

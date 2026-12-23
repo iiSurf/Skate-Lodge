@@ -2,7 +2,7 @@
    calendar can't sign in, so the key is the only proof: 43 letters no one can guess, made by the database, for one member and
    one club, which they can replace or turn off, and which stops when they leave.
 
-   It gives what, when and where, and never a name. A key that isn't one, was replaced, or whose member has left gets an empty
+   It gives the club's name, and what, when and where, never who signed up. A key that isn't one, was replaced, or whose member has left gets an empty
    calendar, the same for all of them: nobody learns which it was, and the phone clears what it had. If the database can't be
    reached the answer is an error, so the phone keeps what it has. The key is never logged here. */
 

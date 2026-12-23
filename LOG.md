@@ -6600,3 +6600,27 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Not verified:** a real iPhone or Safari, a reminder reaching a real lock screen, the two Supabase projects (0060 isn't in either yet), and the live site.
 
 **Waiting for the owner:** 0060 in both projects, then a yes to go live; and pictures of the record book for the skills.
+
+## 2026-12-23: the club's calendar on a phone's own calendar (branch `club-life`, not pushed)
+
+**Decided by the owner:** "Yes, live link". Recorded in `ROADMAP.md`.
+
+**What could a stranger do with this?** The link needs no sign-in, because a phone's calendar can't sign in, so whoever holds one can read it. It is 43 random letters, one for each member and club. It gives the club's name, and what's on, when and where, never who signed up. A member can replace it or turn it off, and it stops when they leave, when their account is paused, or when the club is.
+
+**Built:**
+- "Add to my phone's calendar" on the club calendar: a private link for Apple Calendar, Google Calendar, or to copy. No link exists until a member taps "Make my link".
+- "Add just this to my calendar" on each date, fundraiser and open order: a copy, which doesn't follow changes.
+- `/api/club-dates` answers the phones. The database part is in `0060_club_life.sql`, which isn't in either Supabase project yet, so it is still one file to run.
+
+**The separate review** found no way in without a live link, and no link that outlives leaving. It found seven smaller things, all put right:
+- Dates more than 400 days ahead, or beyond the first 600, were left out without a word.
+- Opening the sheet made a link, even just after turning it off.
+- An ended link gave a file that wasn't quite a valid calendar.
+- Times in the hour the clocks change were an hour off from the database.
+- A date over several days lost its start time. It's in the title now.
+- The privacy words left out the club's name and our server's log.
+- One line of the calendar file needed another that we don't send, so it's gone.
+
+**Verified:** the app tests and the database tests (one still fails on purpose, the guesses at invite codes). The pages in Chrome, phone and computer. In the iPhone simulator's own Calendar, with made-up dates from a test feed on this computer: the calendar was added with the right name, days and times, and emptied when the link ended.
+
+**Not verified:** Google Calendar, a real iPhone, how often either looks again, and the real `/api/club-dates` on Vercel with Supabase. That Google looks about once a day, and has to be added on a computer, comes from what people say online and from memory.

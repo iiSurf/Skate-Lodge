@@ -62,7 +62,8 @@ export function whenWords(d) {
   return `${dayLong(d.day)}${d.at ? ` · ${clock(d.at)}${d.until ? ` to ${clock(d.until)}` : ""}` : ""}`;
 }
 
-/* A moment as the club's own day and time, and back. The hour that happens twice in November is the first one. */
+/* A moment as the club's own day and time, and back. The hour that happens twice in November is the second one, as
+   in the database (la_at). */
 export function placeInTime(moment) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
     .formatToParts(new Date(moment)).map((x) => [x.type, x.value]));
@@ -72,11 +73,11 @@ export function momentOf(day, time) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "") || !/^\d{2}:\d{2}/.test(time || "")) return null;
   const want = Date.parse(`${day}T${time.slice(0, 5)}:00Z`);
   if (Number.isNaN(want)) return null;
-  for (const off of [7, 8]) {
+  for (const off of [8, 7]) {
     const at = want + off * 3600000, p = placeInTime(at);
     if (p.day === day && p.time === time.slice(0, 5)) return new Date(at).toISOString();
   }
-  return new Date(want + 7 * 3600000).toISOString(); // the hour March skips: an hour later on the clock
+  return new Date(want + 8 * 3600000).toISOString(); // the hour March skips: an hour later on the clock
 }
 export const closesWords = (moment) => {
   const p = placeInTime(moment);

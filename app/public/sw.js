@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "25d3692d0c28";
+const VERSION = "1c9d0505c2bb";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -560,11 +560,11 @@ const SUMS = {
   "/js/team/doors.js": "50712f9a79d06e49",
   "/js/team/fundraisers.js": "0a4ed44ca0b0ec5b",
   "/js/team/hours.js": "8f08529b779a0f40",
-  "/js/team/ics.js": "c58022aeaa2f20af",
-  "/js/team/model.js": "5d466a78a849e9f3",
+  "/js/team/ics.js": "422e699e292b02be",
+  "/js/team/model.js": "d1785957800cacc9",
   "/js/team/orders.js": "bfc1ac8f55053d57",
   "/js/team/parts.js": "8a9f5058caabe192",
-  "/js/team/phone.js": "7372fded1c6cd0a7",
+  "/js/team/phone.js": "df95d0745a3b9af3",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",
@@ -582,7 +582,7 @@ const SUMS = {
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
   "/practice": "340aa392e77ac357",
-  "/privacy": "d36e4328ef1e5240",
+  "/privacy": "8b86a60f6c6916c9",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",
