@@ -6462,3 +6462,16 @@ The owner approved the push and the merge (ddfde45). The branch and `main` passe
 ## 2026-12-22: a desktop layout: drawn, not built
 
 The owner asked for the site to look made for a computer too. Every page was looked at 1440 wide: most stretch one column of cards to 1120, Home, Pond and Wardrobe stay 560, and the phone's bottom bar floats at the bottom. **Drawn** (`design/desktop/`, script `draw.mjs`, everything in it made up): Home with a side menu, Home with a top menu, Ice as a week, Messages in three columns, Practice, Jump Lab, Club, and a welcome page for someone signed out. **Plan:** layout only, by window width, from the same pages and code, so phones keep what they have; every theme, the keyboard and Reduce Motion checked page by page. **What could a stranger do with this?** Nothing new from layout alone. Search, finding a member and the welcome page each get their own answer before code; the first draft of Friends online said where friends were, which breaks the sharing rules, so it says only "Online now". **Not drawn yet:** the other pages, a tablet width, the other themes.
+
+## 2026-12-22: the desktop layout: the plan
+
+The owner said "Build, side menu". Everything here applies from 1000 pixels wide; a phone keeps what it has. One stylesheet (`css/desktop.css`) is loaded by every page for wide windows only, and the side menu fills the same `<nav>` the bottom bar uses.
+
+**What could a stranger do with this?**
+- **The side menu** keeps your username, level and count of new messages in this tab for two minutes, tied to the account: the same rule as the bell's inbox. Signing out clears it, and it is never shown to another account. A person at a shared computer who isn't signed in sees "Sign in".
+- **Find** looks only through the app's own pages, the skills list and the rinks, on this computer. What's typed is never sent or kept.
+- **Finding a chat or a member** filters names already on the page. Nothing new is asked of the server.
+- **Friends online** on Home says who is online, never where they are.
+- **Replies beside the chat** uses the same read and send as the phone's thread page, so the database decides as before.
+- **The welcome page** is two links and words. It shows nobody's data.
+- **The eight weeks chart** is drawn from the practice log on this computer.

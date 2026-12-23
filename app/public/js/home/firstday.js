@@ -48,10 +48,11 @@ function keepsThings() {
   }
 }
 
-/* Opens the setup instead of Home when it's due. Returns true when it did. */
-export function setupIfNew() {
+/* Opens the setup instead of Home when it's due (or what's given: the welcome page, in a wide window). Returns true
+   when it did. */
+export function setupIfNew(open = () => location.replace("/first-day")) {
   if (!shouldStart(readFirstDay(), doneNow()) || !keepsThings()) return false;
-  location.replace("/first-day");
+  open();
   return true;
 }
 

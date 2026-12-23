@@ -98,8 +98,10 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
       s.remove(p.sk.root);
       drop(p.sk);
     }
-    p.sk = make(model, outfit);
-    s.add(p.sk.root);
+    /* No outfit: nobody there (yet). */
+    p.sk = outfit === undefined ? null : make(model, outfit);
+    if (p.sk) s.add(p.sk.root);
+    else p.sh.visible = false;
     draw();
   };
   /* About 30 pictures a second: smooth for a slow glide, and kind to the battery. */

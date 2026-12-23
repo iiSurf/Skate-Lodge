@@ -20,7 +20,7 @@ export const PHONE_KEYS = ["skatelodge.startclub.v1", "skatelodge.practice.v1", 
 export const PHONE_PREFIXES = ["skatelodge.drills.v1."];
 /* In this tab only (sessionStorage): the bell's inbox, and a friend's or club's code waiting for a sign-in, which the next
    person to sign in here would otherwise be sent on with; and the rink checked in at (passport/here.js). */
-export const TAB_KEYS = ["skatelodge.bell.cache.v1", "skatelodge.friendcode.v1", "skatelodge.clubcode.v1", "skatelodge.clubcode.sent", "skatelodge.startclub.sent", "skatelodge.herenow", "skatelodge.newpw"];
+export const TAB_KEYS = ["skatelodge.side.v1", "skatelodge.welcomed", "skatelodge.bell.cache.v1", "skatelodge.friendcode.v1", "skatelodge.clubcode.v1", "skatelodge.clubcode.sent", "skatelodge.startclub.sent", "skatelodge.herenow", "skatelodge.newpw"];
 
 function prefixed(storage) {
   const out = [];

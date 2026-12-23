@@ -14,6 +14,9 @@ import { BANDS, nowAt, pastFor, isOnNow, sinceWords } from "./crowd.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { getClient } from "./account/client.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
+import { isWide, WIDE } from "./frame/side.js";
+import { weekGrid, placeGrid } from "./ice/weekview.js";
+import { storedSession } from "./frame/cloud.js";
 import { stamp } from "./account/stamps.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
@@ -50,7 +53,16 @@ function crowdBlock(s, ctx) {
     </details>` : ""}`;
 }
 
-const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "",
+/* A wide window's first visit, signed out with nothing kept here yet, starts at the welcome page (home/welcome.js), once
+   a tab; its "Ice times" comes back here. */
+try {
+  if (isWide() && !location.hash && !location.search && !storedSession() && !sessionStorage.getItem("skatelodge.welcomed") &&
+    !["firstday", "practice", "myice", "skates", "picks"].some((k) => localStorage.getItem(`skatelodge.${k}.v1`))) location.replace("/home");
+} catch {
+  /* no storage: the week shows */
+}
+
+const state = { shape: "week", open: null, week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "",
   shared: [], ice: null, serverPicks: null, unsure: new Set(), msg: "", form: null,
   /* My ice (design/my-ice.html): which view, the day tapped, and the ice chosen, kept on this phone. */
   view: "mine", day: null, chosen: null };
@@ -356,7 +368,52 @@ function pendingCard(w, ctx) {
   </article>`;
 }
 
+/* ---------- a wide window: the week as a calendar (ice/weekview.js), or one day ---------- */
+
+const inFilters = (s) => (!state.kinds.size || state.kinds.has(s.kind)) && (!state.rinks.size || state.rinks.has(s.rinkId));
+const shapeSeg = () => html`<div class="seg wk-shape" role="group" aria-label="Show"><button type="button" data-act="shape" data-id="week" aria-pressed="${state.shape === "week"}">Week</button><button type="button" data-act="shape" data-id="day" aria-pressed="${state.shape === "day"}">Day</button></div>`;
+const wideTools = ({ rinks, kinds, plus, picks }) => html`<div class="wk-tools">
+  ${shapeSeg()}
+  ${rinks.length > 1 || plus ? html`<div class="cluster" role="group" aria-label="Rinks">${rinks.map((r) => html`<button class="chip" type="button" data-act="rink" data-id="${r.id}" aria-pressed="${state.rinks.has(r.id)}"><i class="dot" data-rk="${r.color || ""}"></i>${r.name}</button>`)}${plus ? html`<button class="chip" type="button" data-act="choose">+ Rink</button>` : ""}</div>` : ""}
+  <div class="cluster wk-kinds" role="group" aria-label="Kinds of ice">${picks == null ? "" : html`<button class="chip" type="button" data-act="${state.picksOnly ? "all" : "mine"}" aria-pressed="${state.picksOnly}">★ My picks · ${picks}</button>`}${kinds.length > 1 ? kinds.map((k) => html`<button class="chip" type="button" data-act="kind" data-id="${k.id}" aria-pressed="${state.kinds.has(k.id)}">${k.name}</button>`) : ""}${state.kinds.size || state.rinks.size ? html`<button class="chip" type="button" data-act="clear">Clear</button>` : ""}</div>
+</div>`;
+const strip7 = (strip) => html`<div class="mi-strip" role="group" aria-label="Day">${strip.map((x) => html`<button class="mi-day" type="button" data-act="day" data-id="${x.date}" aria-pressed="${x.date === state.day}" aria-label="${fmtDate(x.date, { weekday: "long", month: "long", day: "numeric" })}${x.count ? `, ${x.count} ${x.count === 1 ? "session" : "sessions"}` : ""}">
+      <small>${fmtDate(x.date, { weekday: "short" })}</small><b>${Number(x.date.slice(8))}</b><i class="${x.count ? "on" : ""}"></i></button>`)}</div>`;
+
+/* One session's card over the calendar, the same card a phone lists. It's drawn again whenever the page is. */
+function drawOpen(list, ctx) {
+  const dl = document.getElementById("ice-card");
+  if (!state.open) return;
+  const s = list.find((x) => (x.pending ? `wait:${x.id}` : keyOf(x)) === state.open);
+  if (!s) return dl?.close();
+  const box = dl || document.body.appendChild(Object.assign(document.createElement("dialog"), { id: "ice-card", className: "wk-card" }));
+  if (!dl) {
+    box.addEventListener("close", () => {
+      const k = state.open;
+      state.open = null;
+      document.querySelector(`.wk-s[data-key="${CSS.escape(k || "")}"]`)?.focus({ preventScroll: true });
+    });
+    box.addEventListener("click", (e) => e.target === box && box.close());
+  }
+  box.setAttribute("aria-label", fmtDate(s.date, { weekday: "long", month: "long", day: "numeric" }));
+  box.innerHTML = String(html`<div class="wk-card-top"><h2>${fmtDate(s.date, { weekday: "long", month: "long", day: "numeric" })}</h2><button type="button" class="btn btn--plain btn--small" data-act="card-close">Close</button></div>${s.pending ? pendingCard(s, ctx) : s.shared ? sharedCard(s, ctx) : sessionCard(s, ctx)}`);
+  box.querySelectorAll("[data-rk]").forEach((el) => /^#[0-9a-f]{6}$/i.test(el.dataset.rk) && el.style.setProperty("--rk", el.dataset.rk));
+  if (!box.open) box.showModal();
+}
+/* Choose my ice sits in the header here, as drawn. */
+function headChoose() {
+  const acts = document.querySelector(".top-acts");
+  if (!acts || acts.querySelector(".wk-choose")) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn btn--small wk-choose";
+  b.dataset.act = "choose";
+  b.textContent = "Choose my ice";
+  acts.prepend(b);
+}
+
 function render() {
+  if (isWide()) headChoose();
   const main = document.getElementById("main");
   document.querySelectorAll("[data-week]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.week) === state.week)));
   if (state.error) {
@@ -400,10 +457,11 @@ function render() {
   const rinksHere = d.rinks.filter((r) => withSessions.has(r.id));
   const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [], crowd: d.crowd };
 
-  const days = [];
+  const days = [], wide = isWide(), ahead = Array.from({ length: 7 }, (_, i) => addDays(wk, i)).filter((x) => x >= today);
+  if (wide && !ahead.includes(state.day)) state.day = ahead[0];
   for (let i = 0; i < 7; i++) {
     const date = addDays(wk, i);
-    if (date < today) continue;
+    if (date < today || (wide && (state.shape === "week" || date !== state.day))) continue;
     const list = [...shown, ...pendingShown].filter((s) => s.date === date).sort((a, b) => a.start.localeCompare(b.start));
     if (!list.length) continue;
     days.push(html`<section class="day" aria-label="${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}">
@@ -424,7 +482,9 @@ function render() {
   main.innerHTML = String(html`
     ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
-    <section class="card filters" aria-label="Show and filter">
+    ${wide ? wideTools({ rinks: rinksHere, kinds: kindsHere, picks: pickCount }) : ""}
+    ${wide && state.shape === "day" ? strip7(ahead.map((date) => ({ date, count: shown.filter((s) => s.date === date).length }))) : ""}
+    ${wide ? "" : html`<section class="card filters" aria-label="Show and filter">
       <div class="cluster">
         <div class="seg" role="group" aria-label="Show">
           <button type="button" data-act="all" aria-pressed="${!state.picksOnly}">All sessions</button>
@@ -438,8 +498,9 @@ function render() {
         ${rinksHere.length > 1 ? html`<span class="label" id="f-rink">Rink</span><div class="cluster" role="group" aria-labelledby="f-rink">${rinksHere.map((r) => html`<button class="chip" type="button" data-act="rink" data-id="${r.id}" aria-pressed="${state.rinks.has(r.id)}"><i class="dot" data-rk="${r.color || ""}"></i>${r.name}</button>`)}</div>` : ""}
         <p class="note">Nothing selected means all of them.</p>
       </div>` : ""}
-    </section>
-    <div class="days">${days.length ? days : html`<section class="card empty"><p class="dim">${emptyWords({ picksOnly: state.picksOnly, filters: active > 0, shown: all.length, picks: pickCount, read: withSessions.size > 0 })}</p></section>`}</div>
+    </section>`}
+    ${wide && state.shape === "week" ? weekGrid(Array.from({ length: 7 }, (_, i) => addDays(wk, i)), [...shown, ...pendingShown], { ...ctx, keyOf, isPick }) : ""}
+    <div class="days">${wide && state.shape === "week" && shown.length + pendingShown.length ? "" : days.length ? days : html`<section class="card empty"><p class="dim">${emptyWords({ picksOnly: state.picksOnly, filters: active > 0, shown: all.length, picks: pickCount, read: withSessions.size > 0 })}</p></section>`}</div>
     ${addRinks.length && !state.picksOnly ? html`<div class="cluster"><button class="btn btn--plain" type="button" data-act="add">+ Add a session${addRinks.length === 1 ? ` at ${addRinks[0].name}` : ""}</button></div>` : ""}
     ${soon.length && !state.picksOnly ? html`<p class="note">You can suggest schedule changes at ${soon.map((r) => r.name).join(", ")} once your stamp there is a week old and you've checked in on two different days.</p>` : ""}
     ${others.length ? html`<section class="stack" aria-labelledby="others-h">
@@ -462,6 +523,8 @@ function render() {
     if (/^#[0-9a-f]{6}$/i.test(el.dataset.rk)) el.style.setProperty("--rk", el.dataset.rk);
   });
   state.lastShown = { all, rinkOf, addRinks };
+  placeGrid(main);
+  if (wide) drawOpen([...all, ...pendingAdds], ctx);
 }
 
 function downloadIcs(key) {
@@ -501,7 +564,8 @@ function renderMine(d, today, now) {
   const all = [...joinBlocks(d.sessions.filter((s) => s.date >= today)), ...shared];
   const strip = dayStrip(all, state.chosen, today);
   if (!strip.some((x) => x.date === state.day)) state.day = today;
-  const list = iceOn(all, state.chosen, state.day);
+  const wide = isWide(), week = wide && state.shape === "week";
+  const list = iceOn(all, state.chosen, state.day).filter((s) => !wide || inFilters(s));
   const picked = all.filter((s) => !s.cancelled && isPick(keyOf(s)));
   const clashes = new Map();
   for (const a of picked) for (const b of picked) if (a !== b && a.date === b.date && a.start < b.end && b.start < a.end && !clashes.has(keyOf(a))) clashes.set(keyOf(a), b);
@@ -517,9 +581,9 @@ function renderMine(d, today, now) {
   main.innerHTML = String(html`
     ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
-    <div class="mi-strip" role="group" aria-label="Day">${strip.map((x) => html`<button class="mi-day" type="button" data-act="day" data-id="${x.date}" aria-pressed="${x.date === state.day}" aria-label="${fmtDate(x.date, { weekday: "long", month: "long", day: "numeric" })}${x.count ? `, ${x.count} ${x.count === 1 ? "session" : "sessions"}` : ""}">
-      <small>${fmtDate(x.date, { weekday: "short" })}</small><b>${Number(x.date.slice(8))}</b><i class="${x.count ? "on" : ""}"></i></button>`)}</div>
-    ${state.chosen.size ? html`
+    ${wide && state.chosen.size ? wideTools({ rinks: d.rinks.filter((r) => [...state.chosen].some((k) => k.startsWith(`${r.id}|`))), kinds: KINDS.filter((k) => [...state.chosen].some((c) => c.endsWith(`|${k.id}`))), plus: true }) : ""}
+    ${week && state.chosen.size ? weekGrid(strip.map((x) => x.date), strip.flatMap((x) => iceOn(all, state.chosen, x.date)).filter(inFilters), { ...ctx, keyOf, isPick }) : strip7(strip)}
+    ${week && state.chosen.size ? "" : state.chosen.size ? html`
       <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose my ice</button></div>
       ${list.length ? html`<div class="sessions">${list.map((s) => (s.shared ? sharedCard(s, cardCtx(s)) : sessionCard(s, cardCtx(s))))}</div>`
         : html`<section class="card empty"><p class="dim">No ice you follow ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All ice</button></p></section>`}`
@@ -543,6 +607,8 @@ function renderMine(d, today, now) {
     if (/^#[0-9a-f]{6}$/i.test(el.dataset.rk)) el.style.setProperty("--rk", el.dataset.rk);
   });
   state.lastShown = { all, rinkOf, addRinks: d.rinks.filter((r) => mayAt(r.id)), rinks, mineAll: all };
+  placeGrid(main);
+  if (wide) drawOpen(all, ctx);
 }
 
 /* Choose my ice: one row per rink (calendar rinks first), a chip for each kind of ice that rink has. */
@@ -743,6 +809,18 @@ document.addEventListener("click", (e) => {
   const act = b.dataset.act;
   if (act === "retry") return load();
   if (act === "person") return openPersonMenu(b.dataset.id, b, [], { onDone: () => load() });
+  if (act === "card-close") return document.getElementById("ice-card")?.close();
+  if (act === "open") {
+    state.open = b.dataset.key;
+    return render();
+  }
+  if (act === "open-day" || act === "shape") {
+    state.shape = act === "shape" ? b.dataset.id : "day";
+    if (act === "open-day") state.day = b.dataset.id;
+    render();
+    document.querySelector(act === "shape" ? `[data-act="shape"][data-id="${state.shape}"]` : `[data-act="day"][data-id="${CSS.escape(state.day)}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   if (act === "choose") {
     if (!state.chosen) state.chosen = new Set();
     /* A new sheet each time, so it never keeps where it was scrolled last time. */
@@ -773,6 +851,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   state.msg = "";
+  /* What opens another sheet, or says how it went on the page, closes the card first. */
+  if (["suggest", "confirm", "wrong", "undo"].includes(act)) document.getElementById("ice-card")?.close();
   if (act === "suggest" || act === "add") {
     const s = act === "suggest" ? (state.lastShown.all || []).find((x) => keyOf(x) === b.dataset.key) : null;
     if (act === "suggest" && !s) return;
@@ -807,6 +887,10 @@ document.addEventListener("click", (e) => {
   if (again) again.focus();
 });
 
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => {
+  document.getElementById("ice-card")?.close();
+  if (state.data) render();
+});
 load();
 /* Picks, choices and the view changed on another phone come down, and the page is drawn again with them. */
 autoSync({
