@@ -5,6 +5,7 @@
 import { gameCall } from "./account/auto.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { ask } from "./messages/api.js";
+import { pictureUrl } from "./messages/pictures.js";
 
 const $ = (id) => document.getElementById(id);
 const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", name: "A bad skater name", other: "Something else" };
@@ -114,14 +115,52 @@ function reported(username, n) {
       const q = el("div", "sf-quote");
       for (const m of items) {
         const p = el("p", null, `${m.from}, ${new Date(m.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: ${said(m)}${m.forwarded ? ` [forwarded from ${m.forwarded.from}: ${said(m.forwarded)}]` : ""}`);
+        if (m.official) p.append(" [posted as the club]");
         if (m.picked) p.prepend(el("b", null, "Reported · "));
-        q.append(p);
+        q.append(p, ...[m.photo && photo(m.id), m.forwarded?.photo && photo(m.forwarded.photo_id || m.forwarded.id)].filter(Boolean));
       }
       return q;
     }), note);
     note.textContent = "Opened, and written down.";
   });
   box.append(b, note);
+  return box;
+}
+
+/* A reported photo stays closed until it's asked for. The law's part (MESSAGES.md): if it looks like a child is being
+   sexually abused or exploited, it must be reported to NCMEC, and kept for a year. */
+function photo(id) {
+  const box = el("div", "stack"), note = el("p", "note", "Opening it is written down."), open = el("button", "btn btn--plain btn--small", "Open the photo"), steps = el("details"), keep = el("button", "btn btn--plain btn--small", "Keep a locked copy for a year");
+  open.type = keep.type = "button";
+  note.setAttribute("role", "status");
+  open.addEventListener("click", async () => {
+    open.disabled = true;
+    const r = await ask("reported-photo", { id });
+    open.disabled = false;
+    if (!r.ok || !r.jpeg) return (note.textContent = "It couldn't be opened. It may be deleted already.");
+    const i = new Image(), url = pictureUrl(r.jpeg);
+    i.alt = "The reported photo";
+    i.className = "rv-photo";
+    i.src = url;
+    i.addEventListener("load", () => URL.revokeObjectURL(url));
+    open.replaceWith(i);
+    note.textContent = "Opened, and written down.";
+  });
+  const go = el("a", null, "report.cybertip.org");
+  go.href = "https://report.cybertip.org";
+  go.target = "_blank";
+  go.rel = "noopener noreferrer";
+  const p = el("p", "note", "Don't save it to this phone, share it or send it to anyone. First keep the locked copy with the button below. Then report it right away at ");
+  p.append(go, " (or 1-800-843-5678). The law asks for the report as soon as possible, and for the copy to be kept for a year. After that, pause the account.");
+  steps.append(el("summary", null, "If it shows a child being abused or exploited"), p, keep);
+  keep.addEventListener("click", async () => {
+    if (!confirm("Keep a locked copy of this photo for a year? Do this only for a report to NCMEC.")) return;
+    keep.disabled = true;
+    const r = await gameCall("owner_keep_photo", { p_id: id });
+    keep.disabled = Boolean(r?.ok);
+    note.textContent = r?.ok ? "Kept, locked, for a year. Now report it." : "It couldn't be kept. Try again in a minute.";
+  });
+  box.append(open, steps, note);
   return box;
 }
 

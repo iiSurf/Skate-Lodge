@@ -6,11 +6,13 @@ export const LONGEST = 2000;
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 /* Where the address points. Only exact shapes are read; anything else is the list.
-   #u=name a friend · #c=12 a chat · &t= its thread · &f= forward this message · &r= report this message */
+   #n=3 a new channel in that club · #u=name a friend · #c=12 a chat · &t= its thread · &f= forward this message · &r= report this message */
 export function readPlace(hash) {
   const h = String(hash || "");
   const u = /^#u=([A-Za-z0-9_]{3,20})$/.exec(h);
   if (u) return { friend: u[1] };
+  const n = /^#n=([1-9][0-9]{0,14})$/.exec(h);
+  if (n) return { make: Number(n[1]) };
   const m = new RegExp(`^#c=([1-9][0-9]{0,14})(?:&t=(${UUID}))?(?:&([fr])=(${UUID}))?$`).exec(h);
   if (!m) return {};
   return { chat: Number(m[1]), thread: m[2] || null, ...(m[3] === "f" ? { forward: m[4] } : m[3] === "r" ? { report: m[4] } : {}) };
@@ -41,7 +43,7 @@ export function rowsOf(messages, now = new Date()) {
   for (const m of messages) {
     const newDay = !last || dayKey(last.at) !== dayKey(m.at);
     if (newDay) rows.push({ day: dayWords(m.at, now), key: dayKey(m.at) });
-    const next = !newDay && !m.gone && !last.gone && last.from === m.from && !m.forwarded && new Date(m.at) - new Date(last.at) < 5 * 60000;
+    const next = !newDay && !m.official && !m.gone && !last.gone && last.from === m.from && !m.forwarded && new Date(m.at) - new Date(last.at) < 5 * 60000;
     rows.push({ m, next });
     last = m;
   }
@@ -49,6 +51,81 @@ export function rowsOf(messages, now = new Date()) {
 }
 
 export const repliesWords = (n) => `${n} ${n === 1 ? "reply" : "replies"}`;
+
+/* ---------- the words, as they're drawn ---------- */
+
+/* A web address, or null: https only, on a real site name, and never with a name hidden before an @
+   ("https://bank.example@elsewhere.example" opens elsewhere). */
+export function linkOf(text) {
+  let u;
+  try {
+    u = new URL(text);
+  } catch {
+    return null;
+  }
+  return u.protocol === "https:" && !u.username && !u.password && !u.port && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]+$/.test(u.hostname) && u.href.length <= 1000 ? u : null;
+}
+/* What a link shows in a message: where it really goes, shortened. Look-alike letters show as xn--. */
+export function linkWords(u) {
+  const t = u.host + (u.pathname === "/" ? "" : u.pathname) + (u.search ? "?…" : "");
+  return t.length > 42 ? `${t.slice(0, 41)}…` : t;
+}
+/* One line in pieces: { text }, { at, you } or { link }. Only names the server says were really reached are marked. */
+export function piecesOf(line, names = [], me = "") {
+  const out = [], text = (t) => t && (out.at(-1)?.text != null ? (out.at(-1).text += t) : out.push({ text: t }));
+  let from = 0;
+  for (const m of String(line).matchAll(/https:\/\/[^\s<>"]+|@[A-Za-z0-9_]{3,20}(?![A-Za-z0-9_])/g)) {
+    text(line.slice(from, m.index));
+    from = m.index + m[0].length;
+    if (m[0][0] === "@") {
+      const n = m[0].slice(1).toLowerCase();
+      if (names.includes(n) && !/[A-Za-z0-9_.@/-]/.test(line[m.index - 1] || " ")) out.push({ at: n, you: n === String(me).toLowerCase() });
+      else text(m[0]);
+      continue;
+    }
+    const tail = /[.,;:!?'")\]}]+$/.exec(m[0])?.[0] || "", u = linkOf(m[0].slice(0, m[0].length - tail.length));
+    if (u) out.push({ link: u }), text(tail);
+    else text(m[0]);
+  }
+  text(line.slice(from));
+  return out;
+}
+/* Lines that start with a bullet or a dash are a list; the rest stay as they were typed. */
+const BULLET = /^\s*[•*-]\s+(?=\S)/;
+export function blocksOf(words) {
+  const out = [];
+  for (const line of String(words ?? "").split("\n")) {
+    const list = BULLET.test(line), last = out.at(-1);
+    if (last && last.list === list) last.lines.push(list ? line.replace(BULLET, "") : line);
+    else out.push({ list, lines: [list ? line.replace(BULLET, "") : line] });
+  }
+  return out;
+}
+
+/* ---------- the box's buttons: each takes the words and where the cursor is, and gives both back ---------- */
+
+const lineAt = (t, at) => [t.lastIndexOf("\n", at - 1) + 1, (t.indexOf("\n", at) + 1 || t.length + 1) - 1];
+export const inList = (t, at) => t.slice(...lineAt(t, at)).startsWith("• ");
+/* ☰ makes the chosen lines a list, or makes them plain again. */
+export function toggleList(t, from, to = from) {
+  const a = lineAt(t, from)[0], b = lineAt(t, Math.max(to, from))[1], lines = t.slice(a, b).split("\n"), on = lines.every((l) => l.startsWith("• "));
+  const now = lines.map((l) => (on ? l.slice(2) : l.startsWith("• ") ? l : `• ${l}`)).join("\n");
+  return { text: t.slice(0, a) + now + t.slice(b), at: Math.max(a, to + now.length - (b - a)) };
+}
+/* Return inside a list starts the next line of it; on an empty one, it ends the list. */
+export function nextLine(t, at) {
+  if (!inList(t, at)) return null;
+  const [a, b] = lineAt(t, at);
+  if (at < a + 2) return null;
+  if (t.slice(a, b).trim() === "•") return { text: t.slice(0, a) + t.slice(b), at: a };
+  return { text: `${t.slice(0, at)}\n• ${t.slice(at)}`, at: at + 3 };
+}
+/* The name being typed after an @, or null. */
+export const atPart = (t, at) => /(?:^|[^A-Za-z0-9_.@/-])@([A-Za-z0-9_]{0,20})$/.exec(t.slice(0, at))?.[1] ?? null;
+export function putIn(t, from, to, words) {
+  const gap = from && !/\s/.test(t[from - 1]) && !t.slice(0, from).endsWith("(") ? " " : "";
+  return { text: t.slice(0, from) + gap + words + t.slice(to), at: from + gap.length + words.length };
+}
 
 /* Words for what the server said no to. */
 const SAY = {
@@ -63,6 +140,14 @@ const SAY = {
   server: "That didn't go through. Your words are still here: try again in a minute.",
   name: "Use 2 to 24 letters, numbers and dashes.",
   taken: "There's already a channel with that name.",
-  many: "A club can have 30 channels.",
+  many: "A club can have 50 channels.",
+  manylocked: "You can make 20 locked channels.",
+  word: "Choose a different name for it.",
+  mention: "That's a lot of @s for one day. Send it without one, or try tomorrow.",
+  official: "The club can post 10 times a day. Send this one as yourself, or try tomorrow.",
+  photo: "That picture couldn't be used. Try another one.",
+  photos: "Photos aren't switched on.",
+  photolimit: "That's the most photos for today. Try again tomorrow.",
+  space: "There's no room for more photos right now. Your words can still go.",
 };
 export const say = (why) => SAY[why] || "You can't write in this chat any more.";

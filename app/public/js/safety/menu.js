@@ -28,7 +28,8 @@ const button = (text, cls, onClick) => {
   return b;
 };
 
-/* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run, sure }], where sure
+/* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run, sure }], where form fills the
+   sheet with the page's own, sure
    ({ title, words, yes }) asks once more first, and run()
    resolves to the words to show when it's done (or null if it didn't go through). onDone(what): called when the sheet
    closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
@@ -69,6 +70,8 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   };
   const done = (text) =>
     page(el("div", "sf-done-tick", "✓"), title("Thanks for telling us"), el("p", "note sf-center", text), button("Done", "btn sf-wide", close));
+  /* A page's own form in the same sheet, e.g. a club title: form({ close, did }) gives what goes in it. */
+  const formOf = (x) => page(title(name), ...x.form({ close, did: () => ((changed = "extra"), close()) }));
   const failed = (r) =>
     r?.why === "limit" ? "That's the most for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
 
@@ -77,7 +80,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     page(
       title(name),
       el("p", "note", about || (extras.length ? "They aren't told about any of these." : "They aren't told about either of these.")),
-      ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", () => (x.sure ? sure(x) : act(x)))),
+      ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", () => (x.form ? formOf(x) : x.sure ? sure(x) : act(x)))),
       option("⊘", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
       option("!", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
       button("Cancel", "btn btn--plain sf-wide", close)

@@ -426,6 +426,13 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) where to_regclass('public.club_members_one_president') is not null
       and has_function_privilege('authenticated', 'public.hand_over_club(bigint, text)', 'execute')
       and not has_function_privilege('anon', 'public.owner_clubs()', 'execute')
-      and not has_function_privilege('authenticated', 'public.set_president(bigint, uuid)', 'execute')$q$) = 1)
+      and not has_function_privilege('authenticated', 'public.set_president(bigint, uuid)', 'execute')$q$) = 1),
+  (64, 'Channels like Slack, titles, the club link and photos: tables closed, and # general in every club (0056)',
+    pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.make_channel(bigint, text, boolean, text[])', 'execute')
+      and not has_function_privilege('anon', 'public.see_club_link(text)', 'execute')
+      and not has_function_privilege('authenticated', 'public.runs_channel(uuid, bigint)', 'execute')
+      and not has_table_privilege('authenticated', 'public.message_photos', 'select')
+      and not has_table_privilege('authenticated', 'public.chat_people', 'select')
+      and not exists (select 1 from public.clubs c where c.status = 'approved' and not exists (select 1 from public.chats g where g.club_id = c.id and g.main and g.name = 'general' and g.ended_at is null))$q$) = 1)
 ) as t(n, what, ok)
 order by n;

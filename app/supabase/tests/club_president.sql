@@ -74,9 +74,9 @@ insert into public.coach_links (coach, student, club_id) values ('00000000-0000-
 select pg_temp.act_as('00000000-0000-0000-0000-0000000055a1');
 select pg_temp.want(public.hand_over_club(pg_temp.c('club'), 'ben_pres') = '{"ok": true}', 'handed over');
 select pg_temp.want(public.club_roster(pg_temp.c('club')) ->> 'role' = 'coach' and not public.club_roster(pg_temp.c('club')) ? 'x' and public.club_roster(pg_temp.c('club')) -> 'history' = 'null', 'a coach still coaches, and no longer runs it');
-select pg_temp.want(public.hand_over_club(pg_temp.c('club'), 'pia_pres') = '{"ok": false}' and public.make_channel(pg_temp.c('club'), 'mine') = '{"ok": false}' and public.remove_member(pg_temp.c('club'), 'ben_pres') = '{"ok": false}', 'nothing left to take it back with');
+select pg_temp.want(public.hand_over_club(pg_temp.c('club'), 'pia_pres') = '{"ok": false}' and public.make_channel(pg_temp.c('club'), 'mine', true) = '{"ok": false}' and public.remove_member(pg_temp.c('club'), 'ben_pres') = '{"ok": false}', 'nothing left to take it back with');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000055b1');
-select pg_temp.want((public.make_channel(pg_temp.c('club'), 'general') ->> 'ok')::boolean and public.club_roster(pg_temp.c('club'))::text like '%made ben_pres the president%', 'the new one runs it, and it is written down');
+select pg_temp.want((public.make_channel(pg_temp.c('club'), 'rides') ->> 'ok')::boolean and public.club_roster(pg_temp.c('club'))::text like '%made ben_pres the president%', 'the new one runs it, and it is written down');
 select pg_temp.want(public.hand_over_club(pg_temp.c('club'), 'cam_pres') = '{"ok": true}', 'and can hand it on');
 reset role;
 select pg_temp.want((select role from public.club_members where club_id = pg_temp.c('club') and user_id = '00000000-0000-0000-0000-0000000055b1') = 'skater' and (select count(*) from public.club_members where club_id = pg_temp.c('club') and role = 'admin') = 1, 'one president, always');

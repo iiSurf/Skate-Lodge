@@ -36,9 +36,9 @@ test("Club: one invite per tap, the joined club opens, a dropped signal says so,
   assert.match(c, /const joined = \(mine\.clubs \|\| \[\]\)\.find\(\(c\) => joinedId != null && c\.id === joinedId\);\s*if \(joined\) current = joined\.id;/);
   assert.match(c, /\$\("joined-ok"\)\.addEventListener\("click", async \(\) => \{[\s\S]{0,200}if \(!mine \|\| mine\.error\) return explainNeed/);
   assert.match(c, /await gameCall\("leave_club"[\s\S]{0,600}if \(!mine \|\| mine\.error\) \{/);
-  assert.match(c, /if \(why === "account" && waiting && CODE\.test\(waiting\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
+  assert.match(c, /if \(why === "account" && waitingClubCode\(\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
   assert.match(read("club.html"), /<h2 id="need-h">Clubs need an account<\/h2>/);
-  assert.match(js("account.js"), /if \(sessionStorage\.getItem\("skatelodge\.clubcode\.v1"\)\) return location\.replace\("\/club"\);/, "signing in comes back to Club");
+  assert.match(js("account.js"), /if \(waitingClubCode\(\)\) return location\.replace\("\/club"\);/, "signing in comes back to Club");
   /* Any sign-out lets go of a waiting code, so the next person to sign in in this tab isn't joined with it (the separate
      review, 2026-12-04). */
   assert.match(js("account.js"), /if \(event === "SIGNED_OUT"\) \{[^}]*forgetWaitingCodes\(\);/);

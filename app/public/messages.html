@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/pond.css">
+  <link rel="stylesheet" href="/css/club.css">
   <link rel="stylesheet" href="/css/messages.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -35,6 +36,10 @@
   <link rel="modulepreload" href="/js/push.js">
   <link rel="modulepreload" href="/js/messages/api.js">
   <link rel="modulepreload" href="/js/messages/model.js">
+  <link rel="modulepreload" href="/js/messages/el.js">
+  <link rel="modulepreload" href="/js/messages/words.js">
+  <link rel="modulepreload" href="/js/messages/pictures.js">
+  <link rel="modulepreload" href="/js/messages/channel.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -68,6 +73,7 @@
       <div class="top-words">
         <p class="top-eyebrow" id="ms-over"></p>
         <h1 id="ms-h" tabindex="-1">Messages</h1>
+        <button type="button" class="ms-who-btn" id="ms-people" aria-label="Who's in this channel" hidden></button>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -87,7 +93,6 @@
 
     <section id="chat" aria-labelledby="ms-h" hidden>
       <p class="ms-lock" id="ms-lock" hidden></p>
-      <a class="ms-news" id="ms-news" hidden></a>
       <div class="cluster" id="ms-older-row" hidden><button type="button" class="btn btn--plain btn--small" id="ms-older">Show earlier messages</button></div>
       <div id="ms-log" role="log" aria-labelledby="ms-h"></div>
       <div id="ms-unseen"></div>
@@ -96,14 +101,25 @@
       <p class="note" id="ms-shut" hidden></p>
       <p class="note" id="ms-msg" role="status"></p>
       <form id="ms-write" hidden>
+        <div class="ms-names" id="ms-names" role="group" aria-label="People to @" hidden></div>
         <div class="ms-box">
+          <div class="ms-as" id="ms-as" role="group" aria-label="Send as" hidden></div>
+          <div class="ms-pic" id="ms-pic" hidden></div>
           <textarea id="ms-words" rows="1" maxlength="2000" enterkeyhint="enter" aria-label="Your message"></textarea>
-          <button type="submit" id="ms-send" aria-label="Send"><span aria-hidden="true">↑</span></button>
+          <div class="ms-tools">
+            <button type="button" id="ms-photo" aria-label="Add a photo" hidden><span aria-hidden="true">📷</span></button>
+            <button type="button" id="ms-bullets" aria-label="A list" aria-pressed="false"><span aria-hidden="true">☰</span></button>
+            <button type="button" id="ms-at" aria-label="@ someone" hidden><span aria-hidden="true">@</span></button>
+            <button type="button" id="ms-link" aria-label="Add a link"><span aria-hidden="true">🔗</span></button>
+            <button type="submit" id="ms-send" aria-label="Send"><span aria-hidden="true">↑</span></button>
+          </div>
+          <input type="file" id="ms-file" accept="image/*" aria-label="Choose a photo" hidden>
         </div>
       </form>
       </div>
     </section>
 
+    <form class="stack" id="make" hidden></form>
     <form class="stack" id="forward" hidden></form>
     <form class="stack" id="report" hidden></form>
   </main>
