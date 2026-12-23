@@ -1,6 +1,6 @@
 # Starting a club
 
-**Status: being built on the branch `start-a-club`.** The owner asked for clubs people can create and set up themselves (2026-12-22) and approved `design/start-a-club.jpg` the same day.
+**Status: live since 2026-12-22.** The owner asked for clubs people can create and set up themselves (2026-12-22) and approved `design/start-a-club.jpg` the same day.
 
 ## How it works
 

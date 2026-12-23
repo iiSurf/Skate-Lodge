@@ -6438,3 +6438,11 @@ The owner ran 0057 in both projects and approved the merge (bda6a40). The branch
 **Not verified:** the live site applying `/start`'s own content rule, a real robot check, a real sign-up on Supabase, whether "Open my authenticator" opens the Passwords app on an iPhone (from memory), a real alert, a screen reader, two requests at the same instant. The fixes haven't had a second review.
 
 **Before it goes live, the owner:** runs 0058 in both projects, makes a free Cloudflare account and puts its two keys in Doppler, and switches "Confirm email" off in both Supabase projects.
+
+## 2026-12-22: anyone can start a club: live
+
+The owner ran 0058 in both projects, chose Cloudflare Turnstile over a check of our own ("less likelyhood of having bots"), put its two keys in Doppler, switched "Confirm email" off in both projects, and approved the merge (f418738). The branch and `main` passed GitHub's checks.
+
+**Verified on the live site, with no account:** all 295 files match; only `/start` may load Cloudflare's code, so a later rule in `vercel.json` does replace the earlier one; Cloudflare's box shows there; a made-up pass is refused; Home shows Start a club to someone signed out, once the first-day setup is done or skipped (a brand-new visitor to Home is sent to that setup first, which doesn't mention clubs); in both databases strangers can't start a club, make a ticket or read the two new tables.
+
+**Not verified:** a real pass of the robot check, so whether the secret key is right (a wrong one is refused in the same words as a made-up pass); a real sign-up; an iPhone; a real alert.
