@@ -379,7 +379,7 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.checkin_shares', 'select, insert, update, delete')
       and not has_table_privilege('anon', 'public.checkin_shares', 'select, insert, update, delete')
       and not has_function_privilege('anon', 'public.who_checked_in()', 'execute')
-      and not has_function_privilege('authenticated', 'public.are_clubmates(uuid, uuid)', 'execute')
+      and not has_function_privilege('authenticated', 'public.clubmates_since(uuid, uuid, timestamptz)', 'execute')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_checkin_moves_share' and not tgisinternal)$q$) = 1),
   (55, 'Scheduled: old crowd answers and old check-ins shared are cleared every 5 minutes (0050)',
     pg_temp.n($q$select count(*) from cron.job where jobname in ('forget-old-crowd', 'forget-old-checkin-shares') and active$q$) = 2)

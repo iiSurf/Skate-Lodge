@@ -116,7 +116,7 @@ test("the server passes on only numbers, and drops anything unexpected", async (
     ? [{ rink_id: "r", band: 2, reports: 3, at: "2026-12-22T17:15:00+00:00", username: "someone" }, { rink_id: "r", band: 7, reports: 3, at: "x" }]
     : [{ rink_id: "r", day: "2026-12-15", part: "evening", band: 1, reports: 1, user_id: "u" }, { rink_id: "r", day: "<b>", part: "evening", band: 1, reports: 1 }]), { status: 200 }));
   const c = await supabaseStore({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test" }).crowd();
-  assert.deepEqual(c, { now: [{ rinkId: "r", band: 2, reports: 3, at: "2026-12-22T17:15:00.000Z" }], past: [{ rinkId: "r", day: "2026-12-15", part: "evening", band: 1, reports: 1 }] });
+  assert.deepEqual(c, { now: [{ rinkId: "r", band: 2, reports: 3, at: "2026-12-22T17:15:00.000Z" }], past: [{ rinkId: "r", day: "2026-12-15", part: "evening", band: 1 }] });
 });
 
 test("showing friends you're here is one tap each time, never remembered or done by itself", () => {

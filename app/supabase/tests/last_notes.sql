@@ -85,12 +85,23 @@ select pg_temp.must(public.report_crowd('everett', 2) ->> 'why' = 'checkin', 'an
 select pg_temp.must(public.report_crowd('kent', 9) ->> 'why' = 'band', 'an answer off the menu');
 select pg_temp.must(public.report_crowd('kent', null) ->> 'why' = 'band', 'no answer');
 select pg_temp.must((public.report_crowd('kent', 2) ->> 'ok')::boolean, 'a good answer refused');
+select pg_temp.act_as(null);
+select pg_temp.must((select count(*) from public.crowd_live()) = 0, 'a tap shows at once, so it can be timed');
+reset role;
+update public.crowd_now set at = now() - interval '6 minutes';
+select pg_temp.act_as(null);
+select pg_temp.must((select band from public.crowd_live() where rink_id = 'kent') = 2, 'an answer never shows');
+select pg_temp.act_as(pg_temp.id('a1'));
 select pg_temp.must((public.report_crowd('kent', 4) ->> 'ok')::boolean, 'a changed answer refused');
+select pg_temp.act_as(null);
+select pg_temp.must((select band from public.crowd_live() where rink_id = 'kent') = 2, 'a change can be timed');
+reset role;
+update public.crowd_now set at = now() - interval '6 minutes';
 select pg_temp.act_as(null);
 select pg_temp.must((select count(*) from public.crowd_live() where rink_id = 'kent' and band = 4 and reports = 1) = 1, 'a visitor does not see one answer, the changed one');
 select pg_temp.must((select extract(epoch from at)::bigint % 300 from public.crowd_live() where rink_id = 'kent') = 0, 'the exact time shows');
 reset role;
-insert into public.crowd_now (user_id, rink_id, band, day, part) values (pg_temp.id('b1'), 'kent', 2, current_date, 'evening'), (pg_temp.id('c1'), 'kent', 2, current_date, 'evening');
+insert into public.crowd_now (user_id, rink_id, band, day, part, at) values (pg_temp.id('b1'), 'kent', 2, current_date, 'evening', now() - interval '7 minutes'), (pg_temp.id('c1'), 'kent', 2, current_date, 'evening', now() - interval '7 minutes');
 select pg_temp.must((select band from public.crowd_live() where rink_id = 'kent') = 2, 'one far-off answer moved the middle');
 -- Off: nothing in, nothing out.
 update public.kill_switches set enabled = false where name = 'crowd_counts';
@@ -106,11 +117,17 @@ select public.forget_old_crowd();
 select public.forget_old_crowd();
 select pg_temp.must((select count(*) from public.crowd_now) = 0, 'an old answer kept its skater');
 select pg_temp.must((select b2 = 2 and b4 = 1 and b1 + b3 = 0 from public.crowd_days where rink_id = 'kent'), 'the counts are wrong');
-select pg_temp.must((select band = 2 and reports = 3 from public.crowd_history() where rink_id = 'kent'), 'the history is wrong');
+select pg_temp.must((select band = 2 from public.crowd_history() where rink_id = 'kent'), 'the history is wrong');
 insert into public.crowd_days (rink_id, day, part, b1) select 'kent', (now() at time zone 'America/Los_Angeles')::date - n, 'morning', 1 from unnest(array[35, 36, 364, 372, 401]) n;
 select pg_temp.must((select count(*) from public.crowd_history() where part = 'morning') = 2, 'the history shows days it should not');
 select public.forget_old_crowd();
 select pg_temp.must(not exists (select 1 from public.crowd_days where day < (now() at time zone 'America/Los_Angeles')::date - 400), 'counts over 13 months kept');
+-- One skater counts once in a part of the day, however often they answer.
+select pg_temp.act_as(pg_temp.id('a1'));
+select pg_temp.must((public.report_crowd('kent', 3) ->> 'ok')::boolean, 'a second answer later refused');
+reset role;
+select pg_temp.must((select not counts from public.crowd_now where user_id = pg_temp.id('a1')), 'one skater counts twice in one part of a day');
+delete from public.crowd_now;
 -- At most 4 new answers a day.
 update public.crowd_limits set n = 4 where user_id = pg_temp.id('a1');
 select pg_temp.act_as(pg_temp.id('a1'));
@@ -124,7 +141,7 @@ select pg_temp.act_as(pg_temp.id('b1'), 'aal1');
 select pg_temp.refused('select public.who_checked_in()', 'asked without two-step sign-in');
 select pg_temp.act_as(pg_temp.id('b1'));
 select pg_temp.refused('select 1 from public.checkin_shares', 'the table was read');
-select pg_temp.refused(format('select public.are_clubmates(%L, %L)', pg_temp.id('a1'), pg_temp.id('c1')), 'asked about two others');
+select pg_temp.refused(format('select public.clubmates_since(%L, %L, now())', pg_temp.id('a1'), pg_temp.id('c1')), 'asked about two others');
 select pg_temp.must(pg_temp.seen() = '', 'a check-in alone showed ada to a friend');
 select pg_temp.act_as(pg_temp.id('a1'));
 select pg_temp.must(public.share_checkin('everett', 'both') ->> 'why' = 'checkin', 'shared a rink she is not at');
@@ -157,6 +174,28 @@ select pg_temp.act_as(pg_temp.id('c1'));
 select pg_temp.must(pg_temp.seen() = 'ada_ln', 'a clubmate saw a skater of 13 to 17');
 select pg_temp.act_as(pg_temp.id('a1'));
 select pg_temp.must(pg_temp.seen() = 'eli_ln', 'a friend does not see eli');
+-- And not shown an adult clubmate either: eli stops being ada's friend, but not her clubmate.
+reset role;
+delete from public.friends where pg_temp.id('e1') in (a, b);
+select pg_temp.act_as(pg_temp.id('e1'));
+select pg_temp.must(pg_temp.seen() = '', 'a skater of 13 to 17 was shown an adult clubmate');
+-- A friend again later doesn't bring back a share from before; nor does joining the club after it.
+reset role;
+select public.make_friends(pg_temp.id('a1'), pg_temp.id('e1'));
+update public.friends set since = now() + interval '1 second' where pg_temp.id('e1') in (a, b);
+insert into public.club_members (club_id, user_id, role, since) select club_id, pg_temp.id('d1'), 'skater', now() + interval '1 second' from public.club_members where user_id = pg_temp.id('a1');
+select pg_temp.act_as(pg_temp.id('e1'));
+select pg_temp.must(pg_temp.seen() = '', 'a share came back with a new friendship');
+select pg_temp.act_as(pg_temp.id('d1'));
+select pg_temp.must(pg_temp.seen() = '', 'someone who joined the club later saw it');
+-- Over the look limit: nobody shown, but the skater can still see they are shown, to stop it.
+reset role;
+create temp table looks as select * from public.rink_map_limits where user_id = pg_temp.id('a1');
+select pg_temp.act_as(pg_temp.id('a1'));
+do $$ begin for i in 1..61 loop perform public.who_checked_in(); end loop; end; $$;
+select pg_temp.must(public.who_checked_in() ->> 'why' = 'limit' and public.who_checked_in() -> 'me' ->> 'rink' = 'kent', 'over the limit, no way to stop');
+reset role;
+delete from public.rink_map_limits where user_id = pg_temp.id('a1');
 -- No longer friends, paused, ended, moved on, or switched off: gone at once.
 reset role;
 delete from public.friends where a = least(pg_temp.id('a1'), pg_temp.id('b1')) and b = greatest(pg_temp.id('a1'), pg_temp.id('b1'));

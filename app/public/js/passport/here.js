@@ -3,6 +3,7 @@
    the skater picks it, at every check-in, ends by itself after 3 hours, and has an End button. The database decides
    everything (0050): a check-in at that rink first, and clubmates only for 18 and over. DOM calls only. */
 
+import { getClient } from "../account/client.js";
 import { gameCall } from "../account/auto.js";
 import { BANDS, sinceWords } from "../crowd.js";
 
@@ -22,17 +23,18 @@ const button = (text, cls, run) => {
 };
 
 /* The check-in this tab made in the last 4 hours, so leaving the page and coming back keeps the card. */
+let uid = null;
 export function lastCheckIn() {
   try {
     const v = JSON.parse(sessionStorage.getItem(KEY) || "null");
-    return v && typeof v.id === "string" && typeof v.name === "string" && Date.now() - v.at < FOUR_HOURS ? v : null;
+    return v && typeof v.id === "string" && typeof v.name === "string" && uid && v.uid === uid && Date.now() - v.at < FOUR_HOURS ? v : null;
   } catch {
     return null;
   }
 }
 export function rememberCheckIn(rink, band = 0, at = Date.now()) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ id: rink.id, name: rink.name, at, band }));
+    sessionStorage.setItem(KEY, JSON.stringify({ id: rink.id, name: rink.name, at, band, uid }));
   } catch {}
 }
 
@@ -45,8 +47,11 @@ const WHY = {
 const wentWrong = (r) => WHY[r?.why] || "That didn't go through. Try again in a minute.";
 
 /* Fills the card for a check-in, or hides it when there is none and nothing is shared. */
-export async function showHere(box, rinkName) {
+export async function showHere(box, rinkName, fresh = null) {
+  /* Whose check-in it is: the next skater to sign in on a shared phone never sees the last one's. */
+  uid = (await (await getClient())?.auth.getSession())?.data?.session?.user?.id || null;
   const seen = await gameCall("who_checked_in").catch(() => null);
+  if (fresh) rememberCheckIn(fresh);
   const last = lastCheckIn();
   const me = seen?.me || null;
   if (!last && !me) return void (box.hidden = true);
@@ -73,7 +78,7 @@ function countPart(rink) {
         if (r?.ok) o.setAttribute("aria-pressed", String(o === x));
       }
       if (r?.ok) rememberCheckIn(rink, i, rink.at);
-      msg.textContent = r?.ok ? "Thank you! Skaters thinking of coming can see it within a few minutes. Tap another if it changes." : wentWrong(r);
+      msg.textContent = r?.ok ? "Thank you! Skaters thinking of coming can see it in about 10 minutes. Tap another if it changes." : wentWrong(r);
     });
     x.setAttribute("aria-pressed", String(rink.band === i));
     x.append(el("b", null, b.name), el("small", null, b.feel));

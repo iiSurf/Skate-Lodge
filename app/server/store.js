@@ -169,12 +169,23 @@ export function supabaseStore(env) {
     /* About how many are on the ice (0050): numbers only, now and by date, with no skater in them. */
     async crowd() {
       const ask = (name) => call(`/rpc/${name}`, { key: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable"), method: "POST", body: {} });
-      const [now, past] = await Promise.all([ask("crowd_live"), ask("crowd_history")]);
-      const ok = (r) => r && typeof r.rink_id === "string" && Number.isInteger(r.band) && r.band >= 1 && r.band <= 4 && Number.isInteger(r.reports) && r.reports > 0;
+      /* Supabase returns at most 1000 rows a request, and last year's come last: up to 3 pages. */
+      const history = async () => {
+        const all = [];
+        for (let from = 0; from < 3000; from += 1000) {
+          const part = await ask(`crowd_history?limit=1000&offset=${from}`);
+          if (!Array.isArray(part)) break;
+          all.push(...part);
+          if (part.length < 1000) break;
+        }
+        return all;
+      };
+      const [now, past] = await Promise.all([ask("crowd_live"), history()]);
+      const ok = (r) => r && typeof r.rink_id === "string" && Number.isInteger(r.band) && r.band >= 1 && r.band <= 4;
       return {
-        now: (Array.isArray(now) ? now : []).filter((r) => ok(r) && !Number.isNaN(Date.parse(r.at))).map((r) => ({ rinkId: r.rink_id, band: r.band, reports: r.reports, at: new Date(r.at).toISOString() })),
-        past: (Array.isArray(past) ? past : []).filter((r) => ok(r) && /^\d{4}-\d{2}-\d{2}$/.test(r.day) && ["morning", "afternoon", "evening"].includes(r.part))
-          .map((r) => ({ rinkId: r.rink_id, day: r.day, part: r.part, band: r.band, reports: r.reports })),
+        now: (Array.isArray(now) ? now : []).filter((r) => ok(r) && Number.isInteger(r.reports) && r.reports > 0 && !Number.isNaN(Date.parse(r.at))).map((r) => ({ rinkId: r.rink_id, band: r.band, reports: r.reports, at: new Date(r.at).toISOString() })),
+        past: past.filter((r) => ok(r) && /^\d{4}-\d{2}-\d{2}$/.test(r.day) && ["morning", "afternoon", "evening"].includes(r.part))
+          .map((r) => ({ rinkId: r.rink_id, day: r.day, part: r.part, band: r.band })),
       };
     },
     async sources() {

@@ -374,8 +374,7 @@ $("ci-yes").addEventListener("click", async () => {
   if (!result?.ok) return say(result?.why || "That check-in didn't work.");
   /* The practice log fills itself in: its rink is this rink. */
   rememberPlace(rink);
-  rememberCheckIn(rink);
-  showHere($("here"), rinkName).catch(() => {});
+  showHere($("here"), rinkName, rink).catch(() => {});
   say(`Checked in at ${rink.name}. Your practice log and Jump Lab will use this rink.`);
   await loadStamps();
   try {

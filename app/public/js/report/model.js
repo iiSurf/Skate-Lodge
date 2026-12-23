@@ -87,7 +87,7 @@ export function reportCard(week, { sessions = [], picks = { weeks: [] }, today =
     next: { week: next, picked: picksFor(picks, next) },
     /* What was picked for this week, and whether it came up. */
     said: picksFor(picks, week.start).map((skillId) => ({ skillId, done: now.has(skillId) })),
-    soFar: today >= week.start && today < week.end,
+    soFar: today >= week.start && today <= week.end,
   };
 }
 

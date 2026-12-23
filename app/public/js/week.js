@@ -35,7 +35,7 @@ function reportBlock(r) {
    And who is there: friends and clubmates who chose to show it at their check-in, with the time. */
 function nowBlock(rinkId, ctx) {
   const n = nowAt(ctx.crowd, rinkId);
-  const people = (state.here?.people || []).filter((p) => p.rink === rinkId);
+  const people = (state.here?.people || []).filter((p) => p.rink === rinkId && Date.now() - Date.parse(p.at) < 3 * 3600000);
   return html`${n ? html`<div class="cr-now"><span class="cr-dots" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i class="${i < n.dots ? "on" : ""}"></i>`)}</span><span><b>${n.words}</b><span class="note">${n.by}</span></span></div>` : ""}
     ${people.length ? html`<div class="cr-who"><span class="note">Here now:</span>${people.map((p) => html`<button class="chip" type="button" data-act="person" data-id="${p.username}" aria-label="${p.username}, ${p.friend ? "friend" : "clubmate"}, checked in at ${sinceWords(p.at)}. Block or report">${p.username}<span class="note"> ${p.friend ? "" : "clubmate · "}since ${sinceWords(p.at)}</span></button>`)}</div>` : ""}`;
 }
@@ -203,6 +203,17 @@ async function getWeek(start) {
 
 /* Both weeks at once: My ice shows the seven days from today, which cross into next week from Tuesday on, and the week
    buttons then switch without waiting. Next week failing on its own leaves it empty rather than breaking this week. */
+/* Back on this page after a while away: who's here may have ended, so it's asked again. */
+let seenAt = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !state.data || Date.now() - seenAt < 60000) return;
+  seenAt = Date.now();
+  gameCall("who_checked_in").catch(() => null).then((r) => {
+    state.here = r;
+    if (!document.querySelector("dialog[open]")) render();
+  });
+});
+
 async function load() {
   const mine = ++loads;
   state.error = "";

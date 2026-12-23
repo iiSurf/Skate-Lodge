@@ -36,7 +36,7 @@ The threats, worst first:
 - [ ] Being "there now" ends by itself when the session is saved or the booked time runs out. "Recently" means the last two hours and is shown only to skaters you have approved.
 - [ ] Nobody's past visits are ever listed for anyone else. A routine is what a follower wants most. The passport's stamps are the skater's own to see.
 - [ ] Statuses are choices from a menu, never typed.
-- [ ] "Who is on the ice" follows the same rules: each skater turns it on for themselves, and clubmates they have not approved see a number, not names.
+- [ ] "Who is on the ice" follows the same rules: each skater turns it on for themselves. Changed by the owner, 2026-12-22: everyone sees a rough number with no names, and a skater may show friends, or friends and clubmates, that they are checked in and since when. It is off until tapped at each check-in, ends within 3 hours, leaves no list, and clubmates is only between accounts of 18 and over.
 - [ ] A skater's private calendar address holds session times and rinks only, no names. It is a long random secret that the skater can throw away and replace.
 - [ ] There are no messages between skaters, and a visitor to a pond can only leave stickers. If messages are ever added, they come with block, report, and a limit, and never reach someone who has not accepted a request.
 
