@@ -10,6 +10,7 @@ import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
 import { inkFor } from "./game/rewards.js";
 import { html } from "./util.js";
+import { showHere, rememberCheckIn } from "./passport/here.js";
 import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +62,7 @@ async function start() {
   rinks = await rinkPlaces();
   await loadStamps();
   $("checkin").hidden = false;
+  showHere($("here"), rinkName).catch(() => {});
   let open = false;
   try {
     open = sessionStorage.getItem(OPEN) === "1";
@@ -372,6 +374,8 @@ $("ci-yes").addEventListener("click", async () => {
   if (!result?.ok) return say(result?.why || "That check-in didn't work.");
   /* The practice log fills itself in: its rink is this rink. */
   rememberPlace(rink);
+  rememberCheckIn(rink);
+  showHere($("here"), rinkName).catch(() => {});
   say(`Checked in at ${rink.name}. Your practice log and Jump Lab will use this rink.`);
   await loadStamps();
   try {

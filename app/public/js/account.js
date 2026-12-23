@@ -543,15 +543,15 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts"];
-const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"]];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks"];
+const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"]];
 
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
   for (const t of DOWNLOAD_TABLES) {
-    /* The first-day record (0045) and when you started fresh (0048), one row each: left out, not failed, on a database
+    /* The first-day record (0045) when you started fresh (0048) and picks for next week (0050), one row each: left out, not failed, on a database
        that doesn't have them yet. */
-    if (t === "first_day" || t === "fresh_starts") {
+    if (t === "first_day" || t === "fresh_starts" || t === "week_picks") {
       const r = await sb.from(t).select("*").range(0, 9);
       if (r.error && (r.error.code === "PGRST205" || r.error.code === "42P01")) continue;
       if (r.error) throw new Error(r.error.message);

@@ -10,6 +10,8 @@ import { html, raw, addDays, fmtDate } from "./util.js";
 import { KINDS, kindName, fmtRange, fmtTime, toMin, buildIcs } from "./ice.js";
 import { joinBlocks, todayIn, minutesIn } from "./schedule.js";
 import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
+import { BANDS, nowAt, pastFor, isOnNow, sinceWords } from "./crowd.js";
+import { openPersonMenu } from "./safety/menu.js";
 import { getClient } from "./account/client.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
 import { stamp } from "./account/stamps.js";
@@ -27,6 +29,25 @@ function reportBlock(r) {
     <div class="said-rows" aria-hidden="true">${h.rows.map((x) => html`<span class="said-k">${x.label}</span><span class="said-dots">${x.n ? "●".repeat(Math.min(x.n, 12)) + (x.n > 12 ? ` ${x.n}` : "") : "–"}</span>`)}</div>
     <p class="note">Last 8 weeks, ${h.reports} ${h.reports === 1 ? "report" : "reports"} from skaters after their session. No names are kept.</p>
   </details>`;
+}
+
+/* About how many are on the ice (the owner, 2026-12-22): now, on a session that's on, and the same slot on earlier dates.
+   And who is there: friends and clubmates who chose to show it at their check-in, with the time. */
+function nowBlock(rinkId, ctx) {
+  const n = nowAt(ctx.crowd, rinkId);
+  const people = (state.here?.people || []).filter((p) => p.rink === rinkId);
+  return html`${n ? html`<div class="cr-now"><span class="cr-dots" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i class="${i < n.dots ? "on" : ""}"></i>`)}</span><span><b>${n.words}</b><span class="note">${n.by}</span></span></div>` : ""}
+    ${people.length ? html`<div class="cr-who"><span class="note">Here now:</span>${people.map((p) => html`<button class="chip" type="button" data-act="person" data-id="${p.username}" aria-label="${p.username}, ${p.friend ? "friend" : "clubmate"}, checked in at ${sinceWords(p.at)}. Block or report">${p.username}<span class="note"> ${p.friend ? "" : "clubmate · "}since ${sinceWords(p.at)}</span></button>`)}</div>` : ""}`;
+}
+function crowdBlock(s, ctx) {
+  const past = pastFor(ctx.crowd, s.rinkId, s.date, s.start);
+  const row = (label, x) => html`<li><span>${label}</span><span class="cr-bar" aria-hidden="true"><i class="cr-w${x.band}"></i></span><b>${BANDS[x.band].short}</b></li>`;
+  return html`${isOnNow(s, ctx.today, ctx.nowMin, toMin) ? nowBlock(s.rinkId, ctx) : ""}
+    ${past ? html`<details class="said-more"><summary class="said">${past.last}</summary>
+      <p class="cr-h">${past.title}</p>
+      <ul class="cr-past">${past.rows.map((x) => row(fmtDate(x.day, { month: "short", day: "numeric" }), x))}${past.year ? row("Last year", past.year) : ""}</ul>
+      <p class="note">About how many were on the ice, from skaters who were there. No names are kept.</p>
+    </details>` : ""}`;
 }
 
 const state = { week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "",
@@ -188,14 +209,14 @@ async function load() {
   showRange();
   const start = monday(0);
   const end = addDays(start, 13);
-  const extra = Promise.all([loadShared(start, end), loadIce(start, end)]);
+  const extra = Promise.all([loadShared(start, end), loadIce(start, end), gameCall("who_checked_in").catch(() => null)]);
   try {
     const [one, two] = await Promise.all([getWeek(start), getWeek(addDays(start, 7)).catch(() => null)]);
     const data = two ? { ...one, sessions: [...one.sessions, ...(two.sessions || [])] } : one;
     const more = await extra;
     if (mine !== loads) return;
     state.data = data;
-    [state.shared, state.ice] = more;
+    [state.shared, state.ice, state.here] = more;
     state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
     /* Signed in: ask the server to send any alerts that are due, in case the tab that made a change closed first. */
     if (state.ice) ringPush();
@@ -240,6 +261,7 @@ function sessionCard(s, ctx) {
       ${slotWords(s.parts) ? html`<span class="slots">${slotWords(s.parts)}</span>` : ""}
       <span class="from ${stale ? "is-stale" : ""}">From ${rink.schedule_page ? html`<a href="${rink.schedule_page}" target="_blank" rel="noopener noreferrer">${src ? src.label : "the rink's calendar"}</a>` : src ? src.label : "the rink's calendar"}${check.lastOk ? html`, checked ${ago(check.lastOk)}` : ""}${stale ? ". It may be out of date." : ""}</span>
       ${over ? html`<span class="from">Finished for today</span>` : ""}
+      ${crowdBlock(s, ctx)}
       ${reportBlock(reportFor(ctx.reports, s.rinkId, s.date, s.start))}
     </div>
     <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
@@ -292,6 +314,7 @@ function sharedCard(s, ctx) {
       ${s.note && !(s.cancelled && s.note === "cancelled") ? html`<span class="from">${noteName(s.note)}</span>` : ""}
       ${s.price !== null ? html`<span class="from">${s.price === 0 ? "Free" : `$${(s.price / 100).toFixed(2).replace(/\.00$/, "")}`}</span>` : ""}
       ${over ? html`<span class="from">Finished for today</span>` : ""}
+      ${s.cancelled ? "" : crowdBlock(s, ctx)}
     </div>
     <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
     ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
@@ -364,7 +387,7 @@ function render() {
   const pickCount = all.filter((s) => isPick(keyOf(s))).length;
   const kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id));
   const rinksHere = d.rinks.filter((r) => withSessions.has(r.id));
-  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [] };
+  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [], crowd: d.crowd };
 
   const days = [];
   for (let i = 0; i < 7; i++) {
@@ -414,6 +437,7 @@ function render() {
       <div class="others">${others.map((r) => html`<article class="other" data-rk="${r.color || ""}">
         <span class="name"><i class="dot" data-rk="${r.color || ""}"></i>${r.name}</span>
         <span class="note">${r.city}${r.note ? html` · ${r.note}` : ""}${r.read ? " · Nothing on its calendar this week" : ""}</span>
+        ${nowBlock(r.id, ctx)}
         ${linesForRink(d.reports, r.id).map((line) => html`<span class="said">Skaters say: ${line}</span>`)}
         <div class="cluster">
           ${r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer" aria-label="Schedule on ${new URL(r.schedule_page).hostname.replace(/^www\./, "")}, for ${r.name}">Schedule on ${new URL(r.schedule_page).hostname.replace(/^www\./, "")}</a>` : ""}
@@ -474,7 +498,7 @@ function renderMine(d, today, now) {
   for (const w of state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []) if (w.session) waitingOf.set(w.session, w);
   /* Only the first session today that hasn't finished says how soon. */
   const next = list.find((s) => soonWords(s, today, nowMin));
-  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [], mine: true };
+  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [], crowd: d.crowd, mine: true };
   const cardCtx = (s) => (s === next ? ctx : { ...ctx, mine: false });
   const dayName = state.day === today ? "Today" : state.day === addDays(today, 1) ? "Tomorrow" : fmtDate(state.day, { weekday: "long", month: "short", day: "numeric" });
   const rinks = rinksByCalendar(d.rinks, d.sources);
@@ -707,6 +731,7 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const act = b.dataset.act;
   if (act === "retry") return load();
+  if (act === "person") return openPersonMenu(b.dataset.id, b, [], { onDone: () => load() });
   if (act === "choose") {
     if (!state.chosen) state.chosen = new Set();
     /* A new sheet each time, so it never keeps where it was scrolled last time. */

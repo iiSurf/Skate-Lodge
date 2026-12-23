@@ -34,12 +34,15 @@
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/game/rewards.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/passport/here.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/crowd.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/reports.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/schedule.js">
@@ -50,6 +53,7 @@
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/ice.js">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -90,7 +94,7 @@
     <!-- Used at the rink: plain and easy to read. -->
     <section class="card stack" id="checkin" hidden>
       <h2>At the rink?</h2>
-      <p class="note">Check in for a stamp. Your location is asked once, when you tap, and stays on this phone: only the rink goes to your account. Nobody else sees it.</p>
+      <p class="note">Check in for a stamp. Your location is asked once, when you tap, and stays on this phone: only the rink goes to your account. Nobody else sees it unless you choose to show them.</p>
       <div class="cluster" id="ci-start"><button type="button" class="btn" id="ci-go">Check in</button></div>
       <div class="stack" id="ci-confirm" hidden>
         <p id="ci-here" class="here"></p>
@@ -98,6 +102,7 @@
       </div>
       <p class="note" id="ci-msg" aria-live="polite"></p>
     </section>
+    <section class="card stack" id="here" aria-label="You're here" hidden></section>
 
     <section class="desk" id="desk" hidden>
       <div class="closed" id="closed">

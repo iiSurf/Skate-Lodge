@@ -27,14 +27,13 @@ export default async function handler(req, res) {
     const store = createStore();
     const rinks = await store.rinks();
     const { sessions, checks, sources, demo } = await store.week(asked, addDays(asked, 6));
-    /* The reports summary is a bonus: if it can't be read (say, before its SQL is run), the week still loads. */
-    let reports = [];
-    try {
-      reports = await store.reports();
-    } catch (err) {
-      console.error("reports failed:", err && err.message);
-    }
-    return send(res, 200, { start: asked, today, rinks, sources, sessions, checks, reports, demo: demo === true }, { "cache-control": "public, max-age=60, s-maxage=300" });
+    /* The reports and the counts are a bonus: if one can't be read (say, before its SQL is run), the week still loads. */
+    const bonus = (name, none) => store[name]().catch((err) => {
+      console.error(`${name} failed:`, err && err.message);
+      return none;
+    });
+    const [reports, crowd] = await Promise.all([bonus("reports", []), bonus("crowd", { now: [], past: [] })]);
+    return send(res, 200, { start: asked, today, rinks, sources, sessions, checks, reports, crowd, demo: demo === true }, { "cache-control": "public, max-age=60, s-maxage=300" });
   } catch (err) {
     console.error("week failed:", err && err.message);
     return send(res, 503, { error: "Schedules are not available right now." }, { "cache-control": "no-store" });
