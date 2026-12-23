@@ -32,7 +32,7 @@ export function inTime(promise, ms = 8000) {
   const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(SLOW)), ms); });
   return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
-const STUCK = "This phone didn't finish setting up alerts. Try again in a minute. If it keeps happening, restart the phone.";
+const STUCK = "This device didn't finish setting up alerts. Try again in a minute. If it keeps happening, restart it.";
 
 async function subscription() {
   const reg = await inTime(navigator.serviceWorker.getRegistration("/"));
@@ -68,7 +68,7 @@ export async function turnOn() {
   const key = await pushKey();
   if (!sb || !key) return { ok: false, why: "Lock-screen alerts aren't set up on this site yet." };
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") return { ok: false, why: "The phone said no to alerts. You can allow them in the phone's Settings, under Notifications." };
+  if (permission !== "granted") return { ok: false, why: "Alerts aren't allowed here. On a phone, you can allow them in Settings, under Notifications; on a computer, in your browser's settings for this site." };
   let sub, reg;
   try {
     reg = await inTime(navigator.serviceWorker.register("/sw.js", { scope: "/" }));
@@ -169,7 +169,7 @@ export async function renewAlerts({
 /* Off is only "off" when the phone really let go: a push call that hung, or an unsubscribe that failed, said "Off for this
    phone" while alerts kept coming, and the phone's address stayed saved (bug hunt, 2026-12-04). The server is told to
    forget the phone either way; the phone letting go is what stops the alerts. Its helpers can be swapped in a test. */
-const STUCK_OFF = "This phone didn't finish turning alerts off. Try again in a minute. If it keeps happening, restart the phone.";
+const STUCK_OFF = "This device didn't finish turning alerts off. Try again in a minute. If it keeps happening, restart it.";
 export async function turnOff({ client = getClient, current = () => ("serviceWorker" in navigator ? subscription() : null) } = {}) {
   const sb = await client();
   let sub = null;

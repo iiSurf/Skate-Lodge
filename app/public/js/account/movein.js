@@ -100,4 +100,4 @@ export function moveInWhat({ sessions = 0, jumps = 0, plan = 0, programs = 0, pa
   return { what, them: sessions + jumps + (plan ? 1 : 0) + programs + pages + (choices ? 2 : 0) === 1 ? "it" : "them" };
 }
 
-export const QUIET_WORDS = "Sync is off for your account on this phone. Tap Sync now when you want to move its log in.";
+export const QUIET_WORDS = "Sync is off for your account on this device. Tap Sync now when you want to move its log in.";

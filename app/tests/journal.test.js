@@ -324,7 +324,7 @@ test("signing out clears the journal from this phone, and says so when it couldn
     throw new Error("busy");
   } });
   assert.deepEqual(left.left, ["journal"]);
-  assert.match(clearWords(left), /^Signed out\. Your journal pages may also still be on this phone/);
+  assert.match(clearWords(left), /^Signed out\. Your journal pages may also still be on this device/);
   assert.match(clearWords({ signedOut: true, left: ["journal", "music"] }), /journal pages.*$/);
 });
 

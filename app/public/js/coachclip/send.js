@@ -94,7 +94,7 @@ export function keptNotes(box, jumps = []) {
   const loose = sent.clips.filter((c) => !refs.has(c.jump_ref)).map((c) => {
     const card = el("article", "card stack cc-kept");
     card.append(el("p", "cc-lab", `${jumpName(c)} · still with ${c.coach}`));
-    card.append(el("p", "note", `Sent ${whenSent(c.sent_at)}, and not matched to a jump in Your jumps on this phone. Your coach's copy is deleted ${shortDay(c.deletes_at)}, or sooner if you delete it.`));
+    card.append(el("p", "note", `Sent ${whenSent(c.sent_at)}, and not matched to a jump in Your jumps on this device. Your coach's copy is deleted ${shortDay(c.deletes_at)}, or sooner if you delete it.`));
     card.append(button(c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
     return card;
   });
@@ -125,7 +125,7 @@ export async function openSendSheet(record, getFile) {
   dialog.addEventListener("click", (e) => e.target === dialog && !sending && dialog.close());
   const h = el("h2", "cc-h", "Send to your coach");
   h.id = "cc-send-h";
-  inn.append(el("div", "bell-grab"), h, el("p", "note", "Getting your clip ready on this phone…"));
+  inn.append(el("div", "bell-grab"), h, el("p", "note", "Getting your clip ready on this device…"));
   dialog.showModal();
 
   if (!coaches) await loadSent();
@@ -169,7 +169,7 @@ export async function openSendSheet(record, getFile) {
     const sees = el("ul", "cc-sees");
     const secs = stripped.ok ? Math.max(1, Math.round(stripped.seconds)) : null;
     sees.append(
-      el("li", null, kind === "video" ? `This clip, ${secs} ${secs === 1 ? "second" : "seconds"}, with your skeleton` : "Your skeleton from this jump, moving. No video leaves your phone"),
+      el("li", null, kind === "video" ? `This clip, ${secs} ${secs === 1 ? "second" : "seconds"}, with your skeleton` : "Your skeleton from this jump, moving. No video leaves your device"),
       el("li", null, `${jumpName(record)}${record.jump === "waltz" ? "" : `, ${LEVELS[record.level]}`}, ${OUTCOMES[record.outcome] || "not said"}, and what Jump Lab measured`),
       el("li", "no", "Never your rink, the time, or your other jumps"),
     );
@@ -178,7 +178,7 @@ export async function openSendSheet(record, getFile) {
     look.append(el("b", null, "Look before you send: "), "is anyone else in the background? Only send clips of you.");
     warn.append(look, el("p", null, `Only ${coach} can watch it, for 30 days. Delete it sooner, or unlink, and it's gone. Skate Lodge doesn't let anyone download it, but a screen can always be filmed.`));
     if (!stripped.ok && file) warn.append(el("p", null, `The video can't go: ${WHY[stripped.why] || "it couldn't be read."} The skeleton can.`));
-    if (!file) warn.append(el("p", null, "This phone didn't keep the clip, so only the skeleton can go."));
+    if (!file) warn.append(el("p", null, "This device didn't keep the clip, so only the skeleton can go."));
     const msg = el("p", "note");
     msg.setAttribute("aria-live", "polite");
     const go = button(`Send to ${coach}`, "btn", async () => {

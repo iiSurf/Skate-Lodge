@@ -132,7 +132,7 @@ function clubStep(step) {
   $("ac-steps").setAttribute("aria-label", `Step ${step} of 3`);
   $("ac-steps").lastElementChild.classList.toggle("is-on", step === 3);
   $("setup-p").dataset.usual ||= $("setup-p").textContent;
-  say("setup-p", step ? "Scan this with an authenticator app, or tap to open one on this phone. It keeps your club yours even if someone learns your password." : $("setup-p").dataset.usual);
+  say("setup-p", step ? "Scan this with an authenticator app, or tap to open one on this device. It keeps your club yours even if someone learns your password." : $("setup-p").dataset.usual);
   say("setup-go", step ? "Next" : "Turn it on");
   say("pf-go", step ? "Open my club" : "Save");
 }
@@ -647,8 +647,8 @@ async function askMoveIn({ force = false } = {}) {
   }
   const { what, them } = moveInWhat(n);
   say("movein-text", next.warn
-    ? `This phone was used with a different Skate Lodge account. It has ${what}. Move ${them} into your account, ${profile.username}? Only say yes if ${them === "it" ? "it's" : "they're"} yours.`
-    : `This phone has ${what} from before you signed in. Move ${them} into your account, ${profile.username}?`);
+    ? `This device was used with a different Skate Lodge account. It has ${what}. Move ${them} into your account, ${profile.username}? Only say yes if ${them === "it" ? "it's" : "they're"} yours.`
+    : `This device has ${what} from before you signed in. Move ${them} into your account, ${profile.username}?`);
   say("movein-msg", "");
   show("movein");
   say("sync-msg", "Sync is waiting for your answer below.");
@@ -657,11 +657,11 @@ async function askMoveIn({ force = false } = {}) {
 /* What a sync did, in words. A record the account refused (out.skipped: a day it won't take, say) stays on this phone
    only, so the page says so instead of a plain "Synced" (sweep, 2026-12-13). */
 function syncedWords(r) {
-  const old = r.before ? ` ${r.before === 1 ? "1 record is" : `${r.before} records are`} from before you started fresh, so ${r.before === 1 ? "it stays" : "they stay"} on this phone only.` : "";
-  const base = (r.fresh ? "You started fresh on another phone, so this one cleared its older copy." : `Synced: ${r.up} saved to your account, ${r.down} brought down.`) + old;
+  const old = r.before ? ` ${r.before === 1 ? "1 record is" : `${r.before} records are`} from before you started fresh, so ${r.before === 1 ? "it stays" : "they stay"} on this device only.` : "";
+  const base = (r.fresh ? "You started fresh on another device, so this one cleared its older copy." : `Synced: ${r.up} saved to your account, ${r.down} brought down.`) + old;
   if (!r.skipped) return base;
   const n = r.skipped === 1 ? "1 record" : `${r.skipped} records`;
-  return `${base} ${n} couldn't be saved to your account (the account wouldn't take ${r.skipped === 1 ? "it" : "them"}), so ${r.skipped === 1 ? "it stays" : "they stay"} on this phone only.`;
+  return `${base} ${n} couldn't be saved to your account (the account wouldn't take ${r.skipped === 1 ? "it" : "them"}), so ${r.skipped === 1 ? "it stays" : "they stay"} on this device only.`;
 }
 
 async function firstSync() {
@@ -698,7 +698,7 @@ function showLastSync(userId) {
   const last = lastSync();
   say("sync-msg", last && last.user === userId
     ? `Last synced ${new Date(last.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.`
-    : "Not synced on this phone yet.");
+    : "Not synced on this device yet.");
 }
 
 $("sync").addEventListener("click", async () => {
@@ -761,8 +761,8 @@ $("signout-clear").addEventListener("click", async () => {
   /* "They stay in your account" only when this phone's log was moved in; otherwise they're gone for good. */
   const movedIn = pushAllowed(lastSync(), me?.user?.id);
   if (!confirm(movedIn
-    ? "Sign out, and remove your practice log, Jump Lab results and journal from this phone? They stay in your account. Clips kept only on this phone, and your program music, are deleted too."
-    : "Sign out, and remove the practice log, Jump Lab results and journal on this phone? They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.")) return;
+    ? "Sign out, and remove your practice log, Jump Lab results and journal from this device? They stay in your account. Clips kept only on this device, and your program music, are deleted too."
+    : "Sign out, and remove the practice log, Jump Lab results and journal on this device? They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.")) return;
   /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). Saves still on their
      way to the account go first; if they can't, nothing is removed. */
   const result = await signOutAndClear({
@@ -935,7 +935,7 @@ async function drawAlerts() {
   $("push-on").checked = st.saved;
   $("push-on").disabled = !st.on && !st.saved;
   const ask = renewed === "ask" && st.on && !st.saved;
-  say("alerts-msg", !st.on ? "Lock-screen alerts are switched off for now." : ask ? "This phone renewed its alerts, so they may have stopped. Turn them on again to keep getting them." : "");
+  say("alerts-msg", !st.on ? "Lock-screen alerts are switched off for now." : ask ? "This device renewed its alerts, so they may have stopped. Turn them on again to keep getting them." : "");
   show("alerts");
 }
 $("push-on").addEventListener("change", async (e) => {
@@ -947,7 +947,7 @@ $("push-on").addEventListener("change", async (e) => {
     e.target.checked = !on;
     return say("alerts-msg", r.why);
   }
-  say("alerts-msg", on ? "On. This phone will show \"A session you picked changed\" when one does." : "Off for this phone.");
+  say("alerts-msg", on ? "On. This device will show \"A session you picked changed\" when one does." : "Off for this device.");
   if (on) ringPush();
 });
 

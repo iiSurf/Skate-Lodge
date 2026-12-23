@@ -185,7 +185,7 @@ async function start() {
     onWide((m) => m.showNext(lastNext));
   } catch {
     const box = $("hm-next");
-    box.replaceChildren(nextEyebrow(), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this phone."));
+    box.replaceChildren(nextEyebrow(), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this device."));
     const a = el("a", "btn btn--small btn--plain hm-go", "Try Ice");
     a.href = "/";
     box.append(a);

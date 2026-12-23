@@ -80,7 +80,7 @@
         <p class="top-eyebrow" id="ac-over" hidden></p>
         <p class="top-eyebrow" id="ac-today" data-today></p>
         <h1 id="ac-h">You</h1>
-        <p class="top-sub" id="ac-sub">Keep your practice log and Jump Lab results on every device, so a new phone or a cleared browser loses nothing.</p>
+        <p class="top-sub" id="ac-sub">Keep your practice log and Jump Lab results on every device, so a new device or a cleared browser loses nothing.</p>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -92,7 +92,7 @@
     <div class="cl-steps" id="ac-steps" role="img" hidden data-col="full"><i class="is-on"></i><i class="is-on"></i><i></i></div>
     <section class="card stack" id="off" hidden data-col="full">
       <h2>Accounts aren't switched on here yet</h2>
-      <p class="note">Your practice log and Jump Lab still work, kept on this phone.</p>
+      <p class="note">Your practice log and Jump Lab still work, kept on this device.</p>
     </section>
 
     <!-- Signed out -->
@@ -136,7 +136,7 @@
       </form>
       <div id="up-young" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
         <p>Skate Lodge accounts aren't available to you yet.</p>
-        <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this phone. They need no account and keep everything on the phone.</p>
+        <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this device. They need no account and keep everything on the device.</p>
       </div>
     </section>
 
@@ -172,7 +172,7 @@
       <p id="setup-p">Every Skate Lodge account uses it: a 6-digit code from an authenticator app on your phone, on top of your password. It keeps your account yours even if someone learns your password.</p>
       <ol class="plain-steps">
         <li>Open an authenticator app (on an iPhone, the Passwords app works, or any authenticator app).</li>
-        <li>Scan this code with it, or tap Open my authenticator if it's on this phone, or type the key.</li>
+        <li>Scan this code with it, or tap Open my authenticator if it's on this device, or type the key.</li>
         <li>Type the 6-digit code the app shows.</li>
       </ol>
       <img id="setup-qr" class="qr" alt="A QR code to add Skate Lodge to your authenticator app" width="200" height="200">
@@ -226,16 +226,16 @@
         <button type="button" class="btn" id="sync">Sync now</button>
         <span class="note" id="sync-msg" aria-live="polite"></span>
       </div>
-      <p class="note">Your practice log and Jump Lab results (what, when, where, the numbers and the skeleton points) are kept in your account and sync by themselves, so a new phone or a cleared browser loses nothing. Pictures stay on this phone, and so do clips, unless you send one to your coach from Jump Lab: that copy is kept privately for 30 days, for only the two of you.</p>
+      <p class="note">Your practice log and Jump Lab results (what, when, where, the numbers and the skeleton points) are kept in your account and sync by themselves, so a new device or a cleared browser loses nothing. Pictures stay on this device, and so do clips, unless you send one to your coach from Jump Lab: that copy is kept privately for 30 days, for only the two of you.</p>
       <label class="acc-switch">
-        <span><b>Ask at every sign-in</b><span class="note">After you say "Not now" to moving this phone's log into your account, Skate Lodge stops asking. Turn this on to be asked again each time you sign in on this phone with your 6-digit code.</span></span>
+        <span><b>Ask at every sign-in</b><span class="note">After you say "Not now" to moving this device's log into your account, Skate Lodge stops asking. Turn this on to be asked again each time you sign in on this device with your 6-digit code.</span></span>
         <input type="checkbox" role="switch" id="movein-ask">
       </label>
     </section>
 
     <!-- The first time on a phone (or after another account used it): ask before sending anything -->
     <section class="card stack" id="movein" hidden>
-      <h2>Move this phone's log into your account?</h2>
+      <h2>Move this device's log into your account?</h2>
       <p id="movein-text"></p>
       <div class="cluster">
         <button type="button" class="btn" id="movein-yes">Yes, move it in</button>
@@ -260,7 +260,7 @@
     </section>
 
     <section class="card stack" id="alerts" hidden>
-      <h2>Alerts on this phone</h2>
+      <h2>Alerts on this device</h2>
       <label class="acc-switch">
         <span><b>Lock-screen alerts</b><span class="note">When a session you picked moves or is cancelled. The lock screen only says "A session you picked changed", never where or when.</span></span>
         <input type="checkbox" role="switch" id="push-on">
@@ -314,7 +314,7 @@
         <button type="button" class="btn btn--plain btn--small" id="change-password">Change my password</button>
         <button type="button" class="btn btn--plain btn--small" id="signout">Sign out</button>
         <button type="button" class="btn btn--plain btn--small" id="signout-all">Sign out on every device</button>
-        <button type="button" class="btn btn--plain btn--small" id="signout-clear">Sign out and clear this phone</button>
+        <button type="button" class="btn btn--plain btn--small" id="signout-clear">Sign out and clear this device</button>
       </div>
       <p class="note" id="leave-msg" aria-live="polite"></p>
       <div class="cluster"><button type="button" class="btn btn--plain btn--small btn--danger" data-wipe-open>Delete my data</button></div>
@@ -323,7 +323,7 @@
     <!-- With no one signed in, everything this phone keeps, in one place (the owner, 2026-12-22). -->
     <section class="card stack" id="phone-data" hidden data-col="right">
       <h2>Your data</h2>
-      <p class="note">Without an account, everything you log stays on this phone.</p>
+      <p class="note">Without an account, everything you log stays on this device.</p>
       <div class="cluster"><button type="button" class="btn btn--plain btn--small btn--danger" data-wipe-open>Delete my data</button></div>
     </section>
     <!-- The look: a colour theme for this phone, no account needed (the owner, 2026-12-05). Shown with the account card,
@@ -331,7 +331,7 @@
     <section class="card stack" id="look" hidden data-col="right">
       <h2>Look</h2>
       <fieldset class="look-grid">
-        <legend class="note">The colours of the whole app, on this phone. Aurora is the default.</legend>
+        <legend class="note">The colours of the whole app, on this device. Aurora is the default.</legend>
         <label class="look-opt"><input type="radio" name="look" value="aurora"><span class="look-sw" aria-hidden="true"></span><span>Aurora</span></label>
         <label class="look-opt"><input type="radio" name="look" value="cabin"><span class="look-sw" aria-hidden="true"></span><span>Cabin</span></label>
         <label class="look-opt"><input type="radio" name="look" value="sunrise"><span class="look-sw" aria-hidden="true"></span><span>Sunrise</span></label>
@@ -351,7 +351,7 @@
       <!-- The app icon (the owner, 2026-12-11), kept on this phone only: js/account/icon.js. -->
       <h3 class="look-h" id="app-icon">App icon</h3>
       <fieldset class="look-grid icon-grid" id="icon-pick">
-        <legend class="note">The icon Skate Lodge gets on this phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</legend>
+        <legend class="note">The icon Skate Lodge gets on your phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</legend>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-night"><img src="/icons/smoke-night.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Night ice</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-seattle"><img src="/icons/smoke-seattle.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Seattle</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="roof-night"><img src="/icons/roof-night.svg" alt="" width="56" height="56"><span>Roof on the S</span><small>Night ice</small></label>
@@ -392,7 +392,7 @@
       <h2 id="wipe-choose-title" tabindex="-1">Delete my data</h2>
       <label class="wipe-opt"><input type="radio" name="wipe-kind" value="fresh"><span><b>Start fresh</b><span class="note">Deletes everything you've logged: practice, jumps, clips, journal, programs, music, skates, stamps and XP. Keeps your account, friends and clubs.</span></span></label>
       <label class="wipe-opt"><input type="radio" name="wipe-kind" value="account"><span><b>Delete everything and my account</b><span class="note">All of the above, plus your username, friends, clubs and sign-in. Rink times you corrected stay, without your name.</span></span></label>
-      <p class="note">Either way it also clears this phone. Want a copy first? <button type="button" class="linkish" id="wipe-download">Download everything</button></p>
+      <p class="note">Either way it also clears this device. Want a copy first? <button type="button" class="linkish" id="wipe-download">Download everything</button></p>
       <button type="button" class="btn btn--red" id="wipe-next" disabled>Continue</button>
       <button type="button" class="btn btn--plain" data-wipe-keep>Keep my data</button>
     </div>
@@ -400,7 +400,7 @@
       <h2 id="wipe-check-title" tabindex="-1">This can't be undone</h2>
       <p id="wipe-says"></p>
       <ul class="wipe-list" id="wipe-list"></ul>
-      <p class="rule" id="wipe-warn" hidden>What's logged on this phone was never moved into this account. It goes too, and there may be no other copy. If it's someone else's, stop here.</p>
+      <p class="rule" id="wipe-warn" hidden>What's logged on this device was never moved into this account. It goes too, and there may be no other copy. If it's someone else's, stop here.</p>
       <p class="note" id="wipe-also"></p>
       <label class="field"><span>Type delete to confirm</span><input type="text" id="wipe-word" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
       <label class="field" id="wipe-code-field"><span>Your 6-digit code</span><input type="text" id="wipe-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>

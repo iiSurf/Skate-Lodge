@@ -298,7 +298,7 @@ function checkInSheet(rink, fix, opener) {
 /* Why sharing didn't start, in words. */
 const SHARE_WHY = {
   adult: "Sharing with everyone is for 18 and over.",
-  far: "Your phone's location doesn't put you at this rink, so sharing didn't start.",
+  far: "Your device's location doesn't put you at this rink, so sharing didn't start.",
   rough: "Your location was too rough to share from. Try again in a moment.",
   place: "This rink can't be shared with everyone.",
   day: "That's 3 times sharing today, the most there can be. Try again tomorrow.",

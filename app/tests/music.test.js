@@ -193,14 +193,14 @@ test("signing out and clearing removes the music too, and says so when it couldn
   const ok = deps(false);
   const r = await signOutAndClear(ok.d);
   assert.deepEqual(ok.done, ["music"]);
-  assert.equal(clearWords(r), "Signed out, and this phone is cleared.");
+  assert.equal(clearWords(r), "Signed out, and this device is cleared.");
   const bad = await signOutAndClear(deps(true).d);
   assert.deepEqual(bad.left, ["music"]);
-  assert.match(clearWords(bad), /^Signed out\. Your program music may also still be on this phone/);
+  assert.match(clearWords(bad), /^Signed out\. Your program music may also still be on this device/);
   assert.doesNotMatch(clearWords(bad), /is cleared/);
   /* The words name the button that removes it, and the music room has that button. */
-  assert.match(clearWords(bad), /open the Music room and tap "Remove all music from this phone"/);
-  assert.match(read("public/js/music.js"), /data-act="drop-all">Remove all music from this phone</);
+  assert.match(clearWords(bad), /open the Music room and tap "Remove all music from this device"/);
+  assert.match(read("public/js/music.js"), /data-act="drop-all">Remove all music from this device</);
   /* Asking first says the music goes too. */
   const ask = read("public/js/account.js").match(/confirm\(movedIn[\s\S]*?\)\) return;/)[0];
   assert.equal((ask.match(/program music/g) || []).length, 2);

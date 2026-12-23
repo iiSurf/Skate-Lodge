@@ -628,7 +628,7 @@ function sheet(m, opener, inThread = false) {
     if (m.words) acts.push(act("📋", "Copy the words", async () => {
       d.close();
       const ok = await navigator.clipboard?.writeText(m.words).then(() => true, () => false);
-      $("ms-msg").textContent = ok ? "Copied." : "This phone didn't let the page copy.";
+      $("ms-msg").textContent = ok ? "Copied." : "This device didn't let the page copy.";
     }));
     if (m.mine) acts.push(act("🗑️", "Delete", () => remove("Delete your message for everyone?")));
     const dots = m.mine ? null : button("⋯", "ms-dots", rest, "More");

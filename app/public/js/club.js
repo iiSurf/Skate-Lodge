@@ -420,7 +420,7 @@ function linkCode() {
 function shareRow(code, copy, msg) {
   const url = clubLink(code), row = el("div", "sf-btns");
   row.append(button(copy, "btn btn--plain", async () => {
-    msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it where the club already talks." : `This phone didn't let the page copy. Here it is: ${url.replace(/^https?:\/\//, "")}`;
+    msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it where the club already talks." : `This device didn't let the page copy. Here it is: ${url.replace(/^https?:\/\//, "")}`;
   }), ...(navigator.share ? [button("Share", "btn", () => navigator.share({ title: club.name, text: `Join ${club.name} on Skate Lodge`, url }).catch(() => {}))] : []));
   return row;
 }

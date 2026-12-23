@@ -806,8 +806,8 @@ $("csv").addEventListener("click", () => {
 $("wipe").addEventListener("click", async () => {
   const account = await inAccount();
   if (!confirm(account
-    ? "Delete tonight's plan and every session in the practice log, on this phone and in your account? This can't be undone."
-    : "Delete tonight's plan and every session in the practice log on this phone? This can't be undone.")) return;
+    ? "Delete tonight's plan and every session in the practice log, on this device and in your account? This can't be undone."
+    : "Delete tonight's plan and every session in the practice log on this device? This can't be undone.")) return;
   /* The phone's log goes inside the same step as the account's, so a sync can't start in between and send it back up
      (bug hunt, 2026-12-04). */
   const cleared = await deleteRemoteAll("practice", () => {

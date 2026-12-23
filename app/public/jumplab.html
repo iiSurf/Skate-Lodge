@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: Jump Lab</title>
-  <meta name="description" content="Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. The clip stays on your phone unless you send it to your coach.">
+  <meta name="description" content="Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. The clip stays on your device unless you send it to your coach.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -74,7 +74,7 @@
       <div class="top-words">
         <p class="top-eyebrow" data-today></p>
         <h1>Jump Lab</h1>
-        <p class="top-sub">Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. Your clip stays on your phone unless you send it to your coach.</p>
+        <p class="top-sub">Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. Your clip stays on your device unless you send it to your coach.</p>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -177,10 +177,10 @@
           <label class="field"><span>When</span><input type="datetime-local" id="save-when" min="2000-01-02T00:00" max="2099-12-31T00:00"></label>
           <label class="field"><span>Where</span><select id="save-rink"></select></label>
         </div>
-        <p class="note warn" id="save-when-note" hidden>Your phone didn't pass along when this clip was filmed, so set the day and time you skated: it goes on your milestone card.</p>
+        <p class="note warn" id="save-when-note" hidden>Your device didn't pass along when this clip was filmed, so set the day and time you skated: it goes on your milestone card.</p>
         <label class="field" id="save-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="save-rink-other" maxlength="80" hidden placeholder="The rink's name" autocomplete="off"></label>
         <label class="field"><span>Note (optional)</span><input type="text" id="save-note" maxlength="200" autocomplete="off"></label>
-        <label class="check"><input type="checkbox" id="save-clip"> Keep the clip on this phone too</label>
+        <label class="check"><input type="checkbox" id="save-clip"> Keep the clip on this device too</label>
         <p class="note" id="save-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn" id="save-go">Save</button><button type="button" class="btn btn--plain" id="send-coach" hidden>Send to your coach</button></div>
       </form>
@@ -191,7 +191,7 @@
       <div class="save-line" data-save-line hidden></div>
       <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>
       <div id="cc-kept" class="stack" hidden></div>
-      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this phone</button></div>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this device</button></div>
     </section>
 
     <dialog id="rate-dialog" aria-labelledby="rate-title">
@@ -225,7 +225,7 @@
   </div>
 
   <footer>
-    <p>Jump Lab runs on your phone. Your clips stay in this browser and are never sent anywhere, unless you choose to send one to your own coach. Once you're signed in and your history is moved into your account, it's kept there too, with its skeleton points. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
+    <p>Jump Lab runs on your device. Your clips stay in this browser and are never sent anywhere, unless you choose to send one to your own coach. Once you're signed in and your history is moved into your account, it's kept there too, with its skeleton points. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

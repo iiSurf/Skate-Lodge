@@ -155,11 +155,11 @@ function save() {
       kept = J.cleanPage(kept);
       state.pages = [...state.pages.filter((x) => x.id !== page.id), kept];
       if (kept.session && state.page?.id === kept.id && !state.page.session) state.page = { ...state.page, session: kept.session };
-      if (state.msg.startsWith("This phone couldn't")) state.msg = "";
+      if (state.msg.startsWith("This device couldn't")) state.msg = "";
       syncSoon();
       return true;
     } catch {
-      state.msg = state.ok ? "This phone couldn't save your page just now. Your words are still here: try Save again." : "This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.";
+      state.msg = state.ok ? "This device couldn't save your page just now. Your words are still here: try Save again." : "This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.";
       return false;
     }
   });
@@ -240,7 +240,7 @@ function renderHow(p) {
       ${hidden.length ? html`<button type="button" class="jn-more" data-act="more">${hidden.length} more: ${hidden.map((e) => e.name).join(", ")} <span aria-hidden="true">▾</span></button>` : ""}
     </section>
     <button type="button" class="btn jn-go" data-act="write">Next: write about it <span aria-hidden="true">›</span></button>
-    <p class="note jn-saved-note">Saved on this phone as you tap. ${state.day === todayISO() ? "Skip anything you like." : ""}</p>
+    <p class="note jn-saved-note">Saved on this device as you tap. ${state.day === todayISO() ? "Skip anything you like." : ""}</p>
     ${stored() ? html`<button type="button" class="btn btn--plain btn--small jn-back" data-act="delete">Delete this page</button>` : ""}`);
 }
 

@@ -135,15 +135,15 @@ const WAITING_LINE = {
 export function lineWords(line, why = "signal", phoneNote = "") {
   switch (line) {
     case "waiting":
-      return { look: "wait", title: "On this phone for now", text: WAITING_LINE[why] || WAITING_LINE.signal };
+      return { look: "wait", title: "On this device for now", text: WAITING_LINE[why] || WAITING_LINE.signal };
     case "ask":
-      return { look: "wait", title: "On this phone for now", text: "To keep it in your account too, say yes on the You page." };
+      return { look: "wait", title: "On this device for now", text: "To keep it in your account too, say yes on the You page." };
     case "phone":
-      return { look: "phone", title: "Kept on this phone only", text: phoneNote };
+      return { look: "phone", title: "Kept on this device only", text: phoneNote };
     case "off":
-      return { look: "phone", title: "Kept on this phone only", text: "Sync is off for your account on this phone. Tap Sync now on the You page to move it in." };
+      return { look: "phone", title: "Kept on this device only", text: "Sync is off for your account on this device. Tap Sync now on the You page to move it in." };
     case "other":
-      return { look: "phone", title: "Kept on this phone only", text: "This phone was used with another account. Its log goes into yours only if you say it's yours, on the You page." };
+      return { look: "phone", title: "Kept on this device only", text: "This device was used with another account. Its log goes into yours only if you say it's yours, on the You page." };
     default:
       return null;
   }
@@ -161,7 +161,7 @@ export function waitingSentence(sessions, jumps) {
 /* The sheet a tap on the cloud opens: its heading, its words, and which buttons it has. */
 export function sheetWords(cloud, why = "signal", sessions = 0, jumps = 0) {
   if (cloud === "ask") {
-    return { mark: true, title: "On this phone for now", text: "This phone's practice log and Jump Lab results aren't in your account yet. To keep them in your account too, say yes on the You page.", tryNow: false, goYou: true };
+    return { mark: true, title: "On this device for now", text: "This device's practice log and Jump Lab results aren't in your account yet. To keep them in your account too, say yes on the You page.", tryNow: false, goYou: true };
   }
   if (cloud === "waiting") {
     const one = sessions + jumps === 1;
@@ -169,7 +169,7 @@ export function sheetWords(cloud, why = "signal", sessions = 0, jumps = 0) {
     const how = why === "account"
       ? `Your account couldn't take ${it} just now, and Skate Lodge tries again by itself.`
       : `${goes} by ${itself} when you have signal.`;
-    return { mark: true, title: "On this phone for now", text: `${waitingSentence(sessions, jumps)} ${how} Closing the app doesn't lose ${it}.`, tryNow: true, goYou: false };
+    return { mark: true, title: "On this device for now", text: `${waitingSentence(sessions, jumps)} ${how} Closing the app doesn't lose ${it}.`, tryNow: true, goYou: false };
   }
   /* Only after everything went while the sheet was open: the status line under it says so (triedWords), once. */
   return { mark: false, title: "In your account", text: "", tryNow: false, goYou: false };

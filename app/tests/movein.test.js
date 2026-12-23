@@ -169,12 +169,12 @@ test("the You page uses those decisions, and a question Sync now opened stays op
   assert.match(page, /let askedByTap = false;/);
   assert.match(page, /async function askMoveIn\(\{ force = false \} = \{\}\) \{\s*const \{ user, profile \} = me;\s*if \(force\) askedByTap = true;\s*const n = await localCounts\(\);\s*const next = moveInStep\(\{ user: user\.id, lastUser: lastSync\(\)\?\.user \|\| null, counts: n, asked: askedByTap \}\);/);
   assert.match(page, /if \(next\.step === "quiet"\) \{\s*show\("movein", false\);\s*say\("sync-msg", QUIET_WORDS\);/);
-  assert.match(page, /say\("movein-text", next\.warn\s*\? `This phone was used with a different Skate Lodge account\.[^`]*Only say yes if/);
+  assert.match(page, /say\("movein-text", next\.warn\s*\? `This device was used with a different Skate Lodge account\.[^`]*Only say yes if/);
   assert.match(page, /if \(r\.ask\) await askMoveIn\(\{ force: true \}\);/, "Sync now asks whenever the skater wants");
   assert.match(page, /} else \{\s*await askMoveIn\(\);\s*\}/, "opening the page respects \"Not now\"");
   assert.match(page, /\$\("movein-no"\)[\s\S]{0,250}askedByTap = false;\s*rememberNotNow\(me\.user\.id\);\s*say\("sync-msg", QUIET_WORDS\);/);
   assert.match(page, /if \(event === "SIGNED_OUT"\) \{\s*setupFactor = null;\s*askedByTap = false;/, "another account signing in isn't shown it");
-  assert.match(M.QUIET_WORDS, /^Sync is off for your account on this phone\./, "only this account's sync is off");
+  assert.match(M.QUIET_WORDS, /^Sync is off for your account on this device\./, "only this account's sync is off");
 });
 
 test("moving the log in forgets every \"Not now\"", () => {

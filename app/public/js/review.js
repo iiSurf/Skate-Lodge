@@ -151,7 +151,7 @@ function photo(id) {
   go.href = "https://report.cybertip.org";
   go.target = "_blank";
   go.rel = "noopener noreferrer";
-  const p = el("p", "note", "Don't save it to this phone, share it or send it to anyone. First keep the locked copy with the button below. Then report it right away at ");
+  const p = el("p", "note", "Don't save it to this device, share it or send it to anyone. First keep the locked copy with the button below. Then report it right away at ");
   p.append(go, " (or 1-800-843-5678). The law asks for the report as soon as possible, and for the copy to be kept for a year. After that, pause the account.");
   steps.append(el("summary", null, "If it shows a child being abused or exploited"), p, keep);
   keep.addEventListener("click", async () => {

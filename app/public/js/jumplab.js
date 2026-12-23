@@ -126,12 +126,12 @@ async function openClip(file) {
   const filmed = timing?.created || (file.lastModified ? new Date(file.lastModified) : null);
   state.filmedKnown = !!filmed && Date.now() - filmed.getTime() > 10 * 60 * 1000 && filmedOk(filmed);
   state.filmed = state.filmedKnown ? filmed : new Date();
-  status.say("Opening your clip on this phone. Nothing is uploaded.");
+  status.say("Opening your clip on this device. Nothing is uploaded.");
   state.url = URL.createObjectURL(file);
   video.src = state.url;
   video.load();
   try {
-    if (video.readyState < 1) await waitFor("loadedmetadata", 30000, "This phone couldn't open that clip.");
+    if (video.readyState < 1) await waitFor("loadedmetadata", 30000, "This device couldn't open that clip.");
     if (stale()) return;
     /* iPhone Safari shows no picture from a video until it has played, so it plays for a moment, silently. */
     await Promise.race([video.play().catch(() => {}), wait(3000)]);
@@ -249,7 +249,7 @@ async function startWho() {
     await tracker.loadTracker({
       onProgress: (done, total) => {
         if (stale()) return;
-        status.say(done < total ? "Downloading body tracking. Only the first time: your phone keeps it." : "Starting body tracking…");
+        status.say(done < total ? "Downloading body tracking. Only the first time: your device keeps it." : "Starting body tracking…");
         status.progress(done, total, "MB");
       },
     });
@@ -453,10 +453,10 @@ function showResult() {
   else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off.`;
   add("Turns", r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found", turnsNote);
   const rate = state.measuredFps;
-  add("Frame rate", rate ? `${Math.round(rate)} frames a second` : "couldn't be measured on this phone", state.rough ? (rate ? "Under 60, so these numbers are rough." : "So these numbers are rough.") : "");
+  add("Frame rate", rate ? `${Math.round(rate)} frames a second` : "couldn't be measured on this device", state.rough ? (rate ? "Under 60, so these numbers are rough." : "So these numbers are rough.") : "");
   add("Body found", `in ${foundPct}% of frames`);
   if (share != null) add("Your size in the picture", `${Math.round(share * 100)}% of its height`, share < 0.25 ? "Small, so the numbers are rougher. Filming closer helps: aim for at least a quarter of the picture's height." : "");
-  add("Tracking speed", `${d.msPerFrame} ms a frame on this phone`);
+  add("Tracking speed", `${d.msPerFrame} ms a frame on this device`);
   add("Time in the air, height, landing", "not measured yet");
 }
 
@@ -512,11 +512,11 @@ $("save-form").addEventListener("submit", async (e) => {
     keepStorage();
     const sent = syncSoon({ onChanged: renderHistory });
     const kept = $("save-clip").checked;
-    const said = firstLanded ? "Saved on this phone. Your first landed one: here's its card." : "Saved on this phone.";
+    const said = firstLanded ? "Saved on this device. Your first landed one: here's its card." : "Saved on this device.";
     $("save-msg").textContent = said;
     /* "Saved to your account" once the account has it (the owner, 2026-12-03). The clip never goes there. */
     sent.then((ok) => {
-      if (ok && $("save-msg").textContent === said) $("save-msg").textContent = said.replace("Saved on this phone.", kept ? "Saved to your account. The clip stays on this phone." : "Saved to your account.");
+      if (ok && $("save-msg").textContent === said) $("save-msg").textContent = said.replace("Saved on this device.", kept ? "Saved to your account. The clip stays on this device." : "Saved to your account.");
     });
     await renderHistory();
     if (firstLanded) await celebrateJump({ ...record, id, hasClip: $("save-clip").checked }, { liveClip: true });
@@ -673,7 +673,7 @@ async function celebrateJump(j, { liveClip = false, heading, first = true } = {}
       rink: j.rink?.name || null,
       since: sinceLine(built),
       stamps: stampsFor("landed", built),
-      measure: agrees ? `Jump Lab: ${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns · measured by a phone, not judged` : null,
+      measure: agrees ? `Jump Lab: ${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns · measured by Jump Lab, not judged` : null,
       moment: { frames, w: pts.w, h: pts.h, peak, from: r ? r.from - pts.from : null, to: r ? r.to - pts.from : null },
       emblem: "jump",
     },
@@ -775,8 +775,8 @@ async function removeJump(listed) {
 $("history-clear").addEventListener("click", async () => {
   const account = await inAccount();
   if (!confirm(account
-    ? "Delete every Jump Lab result from this phone and from your account, and every clip on this phone? This can't be undone."
-    : "Delete every jump and clip Jump Lab keeps on this phone? This can't be undone.")) return;
+    ? "Delete every Jump Lab result from this device and from your account, and every clip on this device? This can't be undone."
+    : "Delete every jump and clip Jump Lab keeps on this device? This can't be undone.")) return;
   /* The phone's jumps and clips go inside the same step as the account's, so a sync can't start in between and send them
      back up (bug hunt, 2026-12-04). */
   if (!(await deleteRemoteAll("jumps", deleteAll))) return alert("Your account couldn't be reached, so nothing was deleted. Try again in a minute.");

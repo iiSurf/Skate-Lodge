@@ -6,6 +6,7 @@
    Watch plays it so the skater skates along. The Journal tab lists the program's journal pages (journal.js, the owner,
    2026-12-12), newest first, and the Rink tab shows the last note to next time. */
 
+import { isWide } from "./frame/side.js";
 import { html, raw, uid, todayISO, daysBetween, keepFocus } from "./util.js";
 import * as P from "./program/plan.js";
 import { loadSkills } from "./practice/skills.js";
@@ -61,7 +62,7 @@ function save() {
     /* Signed in, the account gets it a moment later (account/records.js); signed out, it stays on this phone. */
     syncSoon();
   } catch {
-    state.msg = "This phone is out of room, so the last change wasn't kept.";
+    state.msg = "This device is out of room, so the last change wasn't kept.";
   }
 }
 const cur = () => state.list.find((p) => p.id === state.cur) || null;
@@ -242,7 +243,7 @@ function renderList() {
       <p class="note warn" id="new-err" hidden></p>
       <button type="button" class="btn" data-act="create">Start drawing</button>
     </section>
-    ${state.list.length >= P.LIMITS.programs ? html`<p class="note">That's ${P.LIMITS.programs} programs, as many as this phone keeps. Delete one to start another.</p>` : ""}`);
+    ${state.list.length >= P.LIMITS.programs ? html`<p class="note">That's ${P.LIMITS.programs} programs, as many as this device keeps. Delete one to start another.</p>` : ""}`);
 }
 
 function elementRows(p, { withBase = true } = {}) {
@@ -480,7 +481,7 @@ function renderFull() {
       <button type="button" class="btn btn--small" data-act="unfull">Done</button>`);
   fs.querySelector(".pg-fs-main").innerHTML = String(html`<div class="pg-fs-list">${els.map((e, i) => html`<div><span class="pg-num ${tClass(e)}">${i + 1}</span>${e.name}</div>`)}</div>
       ${rinkSvg(p, { cls: "pg-rink pg-touch" })}`);
-  const words = hint(p) || "Turn your phone sideways for the biggest rink.";
+  const words = hint(p) || (isWide() ? "" : "Turn your phone sideways for the biggest rink.");
   if (turn.textContent !== words) turn.textContent = words;
   wireRink(fs.querySelector(".pg-rink"));
   if (opening) {
@@ -542,7 +543,7 @@ function renderTimeline(p) {
     </section>
     <section class="card stack" aria-labelledby="h-music">
       <h2 id="h-music">Your music</h2>
-      <p class="note">${p.music.file ? `${p.music.file.name} draws the shape above and plays in the music room.` : "Pick your program's music file to draw its shape here."} It stays on this phone, for the music room, and is never sent.</p>
+      <p class="note">${p.music.file ? `${p.music.file.name} draws the shape above and plays in the music room.` : "Pick your program's music file to draw its shape here."} It stays on this device, for the music room, and is never sent.</p>
       <label class="btn btn--plain btn--small"><input type="file" id="pg-music" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac" hidden>${p.peaks.length ? "Use another file" : "Choose my music"}</label>
       <p class="note" id="pg-music-msg" aria-live="polite"></p>
     </section>
@@ -633,7 +634,7 @@ async function drawMusic(file) {
     const msg = $("pg-music-msg");
     if (msg) msg.textContent = next.lengthSec !== now.lengthSec ? `Drawn. Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "Drawn.";
   } catch {
-    out.textContent = "This phone couldn't read that file as music. Try an MP3, M4A or WAV.";
+    out.textContent = "This device couldn't read that file as music. Try an MP3, M4A or WAV.";
   }
 }
 
@@ -685,7 +686,7 @@ function renderWatch(p) {
       <span id="pg-clock">${P.fmtTime(state.sec)} / ${P.fmtTime(p.lengthSec)}</span>
     </div>
     <div class="card pg-els" id="pg-ups"></div>
-    <p class="note">${still() ? "Your phone asks for less motion, so your skater steps from element to element instead of gliding." : "Your skater skates the path in time, and each element shows as it comes."} <span id="pg-song">${song.id === p.id && song.audio ? "It plays your music from the music room." : ""}</span></p>`);
+    <p class="note">${still() ? "Your device asks for less motion, so your skater steps from element to element instead of gliding." : "Your skater skates the path in time, and each element shows as it comes."} <span id="pg-song">${song.id === p.id && song.audio ? "It plays your music from the music room." : ""}</span></p>`);
   paintWatch();
   prepSong(p).then((a) => {
     const n = $("pg-song");

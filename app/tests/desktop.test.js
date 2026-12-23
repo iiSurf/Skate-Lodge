@@ -98,3 +98,11 @@ test("the review's privacy fixes stay (2026-12-23)", () => {
   assert.match(wide, /Boolean\(r\) && !r\.error && r\.ok !== false/, "a pick that didn't save isn't shown as saved");
   assert.match(ms, /addEventListener\?\.\("change", resized\)/, "resizing keeps a half-filled form");
 });
+
+test("what a skater reads says \"this device\", which is true on a computer too (the owner, 2026-12-23)", () => {
+  const js = readdirSync(new URL("../public/js/", import.meta.url), { recursive: true }).filter((f) => String(f).endsWith(".js") && !/vendor|probe/.test(f)).map((f) => `js/${f}`);
+  for (const f of [...pages.filter((p) => p !== "probe.html"), ...js]) {
+    const words = f.endsWith(".html") ? read(f).replace(/<!--[\s\S]*?-->/g, "") : read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
+    assert.doesNotMatch(words, /\bthis phone\b/i, f);
+  }
+});
