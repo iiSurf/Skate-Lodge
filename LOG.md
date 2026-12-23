@@ -6250,3 +6250,7 @@ The first fix for number 1 was itself wrong (the kept set would never have shown
 **Verified:** 1118 app tests, 0 failed (9 skipped, 1 waiting for a drawing). All 63 SQL tests before the review's fixes: 57 pass, the other six are the ones that always fail in this local Postgres; after the fixes, the six files that touch this pass again. In a browser at phone width with a pretend level 9 account: wearing a set, a locked set, hats, undo, save, visiting, profile, the level road, no account, and a database without 0053. All ten sets were looked at from the front and back.
 
 **Not verified:** a real account, a real iPhone, a screen reader, the no-username and paused cards in a browser, and the starting-fresh lock with two connections. The review's fixes haven't had a second separate review. The University's trademark rules were not checked for "Bow Down", or for using the logo outside the club.
+
+## 2026-12-22: the wardrobe is live
+
+The owner ran 0053 in both projects ("Done, both are in") and approved the merge (eb349b1). The branch passed GitHub's checks. **Verified on the live site, with no account:** all 281 files match; the wardrobe shows ten sets, a locked set can be looked at but not worn, and a hat saves on the phone; Home shows the skater; the real database has the new functions and refuses them without a sign-in. **Not verified:** wearing a set with a real account, a real iPhone, and what the readiness check showed (the owner didn't say).
