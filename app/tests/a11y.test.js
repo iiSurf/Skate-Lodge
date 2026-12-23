@@ -149,7 +149,7 @@ test("pages that draw themselves again keep the focus", () => {
   assert.match(SRC["js/sessions.js"], /addEventListener\("hashchange", \(\) => \{[\s\S]{0,320}title\.focus\(/);
   assert.match(SRC["js/warmup.js"], /\$\("run-pause"\)\.focus\(/);
   assert.match(SRC["js/warmup.js"], /put\("run-switch", /, "the switch line is written only when it changes");
-  assert.match(SRC["js/profile.js"], /\$\("os-tabs"\)\.querySelector\(`\[aria-pressed="true"\]`\)\?\.focus\(\);/);
+  assert.match(SRC["js/wardrobe.js"], /\$\("os-tabs"\)\.querySelector\(`\[aria-pressed="true"\]`\)\?\.focus\(\);/);
   assert.match(SRC["js/skates/ui.js"], /onPick\(k\);\s*box\.querySelector\('\[aria-checked="true"\]'\)\?\.focus\(\);/);
   /* Programs' full screen isn't a <dialog>: everything behind it is made inert while it's open. */
   assert.match(SRC["js/programs.js"], /behind\(\)\.forEach\(\(n\) => \(n\.inert = true\)\);/);

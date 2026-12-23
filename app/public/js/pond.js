@@ -4,7 +4,7 @@
    They needn't be there: you see the pond as they left it. Names go on the page as text only. */
 import { gameCall } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
-import { clean, localOutfit, myOutfit, DEFAULT } from "./skill/outfit.js";
+import { dressedAs, localWorn, myOutfit, DEFAULT } from "./skill/outfit.js";
 import { STICKERS, stickerOf, layStickers } from "./pond/stickers.js";
 
 const $ = (id) => document.getElementById(id);
@@ -21,7 +21,7 @@ const link = (text, href, cls = "btn btn--plain") => {
 };
 const friend = /^#u=([a-z0-9_]{3,20})$/.exec(location.hash)?.[1] || null;
 const figures = () => import("./pond/figures.js");
-const wearing = localOutfit() || { ...DEFAULT };
+const wearing = localWorn();
 
 async function visit() {
   $("pd-over").textContent = "Visiting";
@@ -39,11 +39,11 @@ async function visit() {
   figures().then(async (m) => {
     const { poseOf } = await import("./skill/poses.js");
     const view = m.pondView($("figs"), [
-      { outfit: clean(r.outfit) || { ...DEFAULT }, x: 0.56, z: 0, still: poseOf("glideL"), turn: -0.55 },
+      { outfit: dressedAs(r.outfit, r.wearing) || { ...DEFAULT }, x: 0.56, z: 0, still: poseOf("glideL"), turn: -0.55 },
       { outfit: wearing, x: -0.62, z: 0.3, rx: 0.2, rz: 0.14, from: 0.6, rest: 0.75 },
     ], { far: 6.2, look: 1.14, eye: 1.6 });
     const mine = await myOutfit(gameCall);
-    if (JSON.stringify(mine.outfit) !== JSON.stringify(wearing)) view.dress(1, mine.outfit);
+    if (JSON.stringify(mine.worn) !== JSON.stringify(wearing)) view.dress(1, mine.worn);
   }).catch(() => {});
 
   let today = r.mine_today;
@@ -104,11 +104,11 @@ async function stickers() {
 }
 async function own() {
   $("pond").hidden = false;
-  $("go").replaceChildren(link("Dress your skater", "/profile", "btn"), link("Visit a friend", "/friends"), link("Rink passport", "/passport"));
+  $("go").replaceChildren(link("Open the wardrobe", "/wardrobe", "btn"), link("Visit a friend", "/friends"), link("Rink passport", "/passport"));
   figures().then(async (m) => {
     const view = m.pondView($("figs"), [{ outfit: wearing, x: 0, z: 0.1, rx: 0.62, rz: 0.32, from: 0.7, rest: 0.75 }], { far: 5.8, look: 1.04, eye: 1.55 });
     const mine = await myOutfit(gameCall);
-    if (JSON.stringify(mine.outfit) !== JSON.stringify(wearing)) view.dress(0, mine.outfit);
+    if (JSON.stringify(mine.worn) !== JSON.stringify(wearing)) view.dress(0, mine.worn);
   }).catch(() => {});
   $("sweep").addEventListener("click", async () => {
     const r = await gameCall("sweep_pond");

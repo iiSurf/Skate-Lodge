@@ -71,7 +71,7 @@
 .os-tab:focus-visible, .os-sw button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .os-btns { display: flex; gap: 8px; }
 .os-btns .btn { flex: 1; }
-.os-later h3 { margin: 0 0 6px; font-size: 1rem; }
+.os-later h2 { margin: 0 0 6px; font-size: 1rem; }
 .os-later ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .os-later li { border: 2px dashed var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--mute); }
 .os-later b { display: block; font-size: 1.25rem; }

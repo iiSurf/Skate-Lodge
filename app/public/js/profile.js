@@ -7,7 +7,7 @@ import { openPersonMenu } from "./safety/menu.js";
 import { PICTURES, CHARMS, artNode } from "./profile/art.js";
 import { inkFor } from "./game/rewards.js";
 import { badgeArt } from "./game/badges.js";
-import { PIECES, setFor, nameOf, clean, saveLocal, myOutfit, tidyName, localName, saveLocalName, NAME_RULE } from "./skill/outfit.js";
+import { dressedAs, myOutfit, tidyName, localName, saveLocalName, NAME_RULE } from "./skill/outfit.js";
 import { skaterView, headView } from "./skill/view.js";
 import { explainNeed } from "./account/need.js";
 
@@ -68,7 +68,7 @@ function drawCard(p, { mine }) {
   if (hex(p.ring)) ring.style.setProperty("--ring", p.ring);
   else ring.style.removeProperty("--ring");
   const face = $("face");
-  const outfit = clean(p.outfit);
+  const outfit = dressedAs(p.outfit, p.wearing);
   face.classList.toggle("is-3d", !!outfit);
   if (outfit) {
     // Their skater in their colours (one drawing surface, kept for the page's life).
@@ -122,7 +122,7 @@ async function showMine() {
   const signedIn = !!look && !look.error;
   const why = signedIn ? null : await explainNeed({ failed: Boolean(look?.error) });
   if (signedIn) {
-    drawCard({ ...look, outfit: mine.serverOutfit, skater_name: mine.name }, { mine: true });
+    drawCard({ ...look, outfit: mine.serverOutfit, wearing: mine.wearing, skater_name: mine.name }, { mine: true });
     drawEdit();
   }
   dressUp(signedIn, why === "away");
@@ -137,7 +137,7 @@ function nameIt(signedIn, away) {
   if (away || (signedIn && !mine.canName)) return;
   let saved = signedIn ? mine.name : localName();
   const box = $("os-name-in"), msg = $("os-name-msg"), button = $("os-name-save");
-  const label = () => $("os-c").setAttribute("aria-label", `${saved ? `${saved}, your skater` : "Your skater"}, in the colours you chose`);
+  const label = () => $("os-c").setAttribute("aria-label", `${saved ? `${saved}, your skater` : "Your skater"}, in the clothes you chose`);
   if (!signedIn) $("os-name-note").textContent = "With no account, the name stays on this phone.";
   /* A name typed here with no account is never offered to whoever signs in next, nor an account's name kept on the phone:
      on a shared phone it would be someone else's (the separate review, 2026-12-22). */
@@ -161,7 +161,7 @@ function nameIt(signedIn, away) {
     }
     saved = mine.name = r.name || "";
     if (signedIn) {
-      drawCard({ ...look, outfit: mine.serverOutfit, skater_name: saved }, { mine: true });
+      drawCard({ ...look, outfit: mine.serverOutfit, wearing: mine.wearing, skater_name: saved }, { mine: true });
     }
     box.value = saved;
     msg.textContent = !saved ? "Name taken away." : signedIn ? `Saved. Friends see ${saved} on your profile.` : "Saved on this phone.";
@@ -215,91 +215,18 @@ async function save(args) {
   $("edit-msg").textContent = "Saved.";
   look = await gameCall("my_look");
   if (look && !look.error) {
-    drawCard({ ...look, outfit: mine?.serverOutfit, skater_name: mine?.name }, { mine: true });
+    drawCard({ ...look, outfit: mine?.serverOutfit, wearing: mine?.wearing, skater_name: mine?.name }, { mine: true });
     drawEdit();
   }
 }
 
-/* ---------- My skater: the outfit editor ---------- */
+/* ---------- My skater: turning, in what they have on. The clothes are chosen in the wardrobe (/wardrobe). ---------- */
 
-/* away: signed in, but the account can't be reached. A skater saved then was kept on the phone only, told "With no
-   account…", and replaced by the account's older one at the next signal (bug hunt, 2026-12-04). Now it waits. */
 function dressUp(signedIn, away = false) {
   $("dress").hidden = false;
-  if (away) {
-    $("os-note").textContent = "Your account can't be reached right now, so changes can't be saved to it. Try again when you have signal.";
-  } else if (!signedIn) {
-    $("os-note").textContent = "With no account, your skater stays on this phone and plays in every skill card here.";
-  }
-  let saved = { ...mine.outfit }, now = { ...mine.outfit }, piece = "jacket";
-  const view = skaterView($("os-c"), now, { spin: true, drag: true });
-  const same = () => PIECES.every(([k]) => saved[k] === now[k]);
-  const buttons = () => {
-    $("os-undo").disabled = same();
-    $("os-save").disabled = away || (same() && (!signedIn || !!mine.serverOutfit));
-  };
-  const show = () => {
-    $("os-tabs").replaceChildren(...PIECES.map(([k, name]) => {
-      const b = el("button", "os-tab");
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(k === piece));
-      const dot = el("i");
-      dot.style.setProperty("--c", now[k]);
-      b.append(dot, document.createTextNode(name));
-      b.addEventListener("click", () => {
-        piece = k;
-        show();
-        /* Drawn again: the focus stays on the piece just chosen (the screen-reader pass, 2026-12-13). */
-        $("os-tabs").querySelector(`[aria-pressed="true"]`)?.focus();
-      });
-      return b;
-    }));
-    const set = setFor(piece);
-    const label = PIECES.find(([k]) => k === piece)[1];
-    const h = el("p", null, `${label}: ${set.length} ${piece === "skin" ? "tones" : "colours"}`);
-    h.id = "os-swh";
-    $("os-sw").replaceChildren(h, ...set.map((col) => {
-      const b = el("button");
-      b.type = "button";
-      b.style.setProperty("--c", col);
-      b.setAttribute("aria-label", nameOf(piece, col));
-      b.setAttribute("aria-pressed", String(col === now[piece]));
-      b.addEventListener("click", () => {
-        now[piece] = col;
-        view.dress(now);
-        $("os-msg").textContent = "";
-        show();
-        $("os-sw").querySelector(`[aria-pressed="true"]`)?.focus();
-      });
-      return b;
-    }));
-    buttons();
-  };
-  $("os-undo").addEventListener("click", () => {
-    now = { ...saved };
-    view.dress(now);
-    $("os-msg").textContent = "Back to what you had.";
-    show();
-  });
-  $("os-save").addEventListener("click", async () => {
-    const o = clean(now);
-    if (!o || away) return;
-    if (!signedIn) {
-      $("os-msg").textContent = saveLocal(o) ? "Saved on this phone." : "This phone wouldn't keep it. Try again.";
-      saved = { ...o };
-      return show();
-    }
-    $("os-msg").textContent = "Saving…";
-    const r = await gameCall("set_outfit", { p_outfit: o });
-    if (!r?.ok) return ($("os-msg").textContent = r?.why || "That didn't save. Try again in a minute.");
-    saveLocal(o);
-    saved = { ...o };
-    mine.serverOutfit = { ...o };
-    $("os-msg").textContent = "Saved. Your friends and clubmates see it on your profile.";
-    drawCard({ ...look, outfit: o, skater_name: mine.name }, { mine: true });
-    show();
-  });
-  show();
+  if (away) $("os-note").textContent = "Your account can't be reached right now, so this is the skater kept on this phone.";
+  else if (!signedIn) $("os-note").textContent = "With no account, your skater stays on this phone and plays in every skill card here.";
+  skaterView($("os-c"), mine.worn, { spin: true, drag: true });
 }
 
 if (friendName) showFriend();

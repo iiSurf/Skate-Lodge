@@ -1,6 +1,8 @@
 /* What each level unlocks: the same list as the database's level_rewards (0010_game.sql; a test checks they match). The
    database decides what a skater may use (set_look); this only draws the road. */
 
+import { SETS } from "../skill/setlist.js";
+
 export const REWARDS = [
   { level: 2, kind: "colour", name: "Avatar colour: Ice blue", value: "#9fd3f5" },
   { level: 3, kind: "colour", name: "Avatar colour: Berry", value: "#a33b72" },
@@ -37,3 +39,7 @@ export function xpTo(target, { level, into }) {
 }
 
 export const unlocked = (level, kind) => REWARDS.filter((r) => r.kind === kind && r.level <= level);
+
+/* The road with the wardrobe's sets on it (0053), each after its level's other reward. */
+export const ROAD = [...REWARDS, ...SETS.map((s) => ({ level: s.level, kind: "set", name: `Wardrobe: ${s.name}`, value: s.id }))].sort((a, b) => a.level - b.level);
+export const LAST_REWARD = ROAD.at(-1).level;

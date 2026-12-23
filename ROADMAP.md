@@ -371,6 +371,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 ### The outfit editor
 
 - [ ] The owner's own clothing designs as clothes for the 3-D skater, and as unlocks (the owner, 2026-12-22): the ten crewneck and jogger sets in "UW Figure Skating Sweats Part Two" (in the owner's `resources/` folder; the file itself is never committed).
+- [ ] Everyone may wear the UW Figure Skating logo on the wardrobe's clothes, not only the club's members (the owner, 2026-12-22: "Everyone", chosen over members only). "Huskies", "Washington" and the block W are the University's trademarks and stay out until there is a written yes.
 
 - [ ] The outfit editor (the owner approved the drawing, `design/outfit.html`, and all three suggestions, 2026-12-01): "My skater" on your own profile, a tab for each piece (toque, jacket, pants, gloves, skates) plus skin and hair, and one set of 16 colours for every piece; 8 skin tones and 8 hair colours; Undo and Save. Every colour is free from the start; new pieces (a dress, a scarf, sparkly skates, leggings) come later with the dress studio, unlocked by levels. Saved on the server with the profile, which keeps only colours from the set, so friends see your skater on your profile and every skill card plays in your own colours on any phone you sign in on. With no account, the colours stay on the phone.
 
@@ -527,7 +528,6 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 ## Suggested (waiting for a yes or no)
 
 - A numbers card on the owner's Reports page: on now, today, this week, new this week, all accounts (the agent, 2026-12-22). For now `app/supabase/checks/people.sql` counts them.
-- Everyone gets the sets with a Skate Lodge mark, and members of UW Figure Skating get them with the club's logo (the agent, 2026-12-22).
 
 - A longer list of blocked words, for usernames, club names and skater names alike (the agent, 2026-12-22, from the separate review of skater names). The list has 11 on purpose, so ordinary words aren't refused; some common insults aren't on it, and a word split into two long pieces passes.
 
@@ -782,7 +782,6 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Should a rink desk's fixes and same-day notices wait for a coach or club admin of that rink to approve them, as planned, or go live at once? Going live at once would change the Decided rule that a shared update needs someone else's yes.
 - Apple sign-in needs Apple's paid developer account (about $99 a year), even on a website. Pay for it, or launch with email and Google?
 - (Answered, 2026-12-22: only the people in a chat can read it.) Chat encryption: the kind only the people in a chat can read would stop admins from moderating. Which matters more?
-- Which clothes may carry the UW Figure Skating logo, and for whom: everyone, or only members of that club? "Huskies", "Washington" and the block W are the University's trademarks and stay out until there is a written yes.
 - Who checks the privacy policy?
 - How is the hosted AI coach paid for?
 - Is Vercel the host?

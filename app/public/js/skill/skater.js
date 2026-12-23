@@ -1,6 +1,7 @@
 /* Our skater (the owner approved the look, 2026-12-01, design/character.html): built from shapes in three.js, every piece in
    its outfit colour, figure skates whose blades carry their two edges (outside blue, inside coral). */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { inSet } from "./setlist.js";
 
 export const OUTFITS = [
   { name: "Lodge colours", toque: "#c8402f", jacket: "#127a73", pants: "#22355a", gloves: "#f4c04e", skates: "#f7f7f2", skin: "#d9a37e", hair: "#3b2a20" },
@@ -131,7 +132,8 @@ export function makeSkate(M, o, s, edges, only = null) {
   return g;
 }
 
-export function skater(o, opts = {}) {
+export function skater(outfit, opts = {}) {
+  const o = inSet(outfit); // the plain skater wears a set's colours, without its prints
   const M = mats(o);
   const root = new THREE.Group();
   const hips = joint(root, 0, 1.0, 0);

@@ -4,7 +4,7 @@
    everything at once; with Reduce Motion, everything is simply there. Then a new level, if there is one. */
 
 import { levelFrom, breakdown, afterBonus } from "./xp.js";
-import { REWARDS } from "./rewards.js";
+import { ROAD } from "./rewards.js";
 import { inkFor } from "./rewards.js";
 
 const el = (tag, cls, text) => {
@@ -230,8 +230,8 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       const next = el("p", null, `Level ${after.level + 1} is ${after.need - after.into} XP away.`);
       next.id = "kc-next";
       /* What the new level (or levels) unlocked, from the same list as the level road. */
-      const got = REWARDS.filter((r) => r.level > before.level && r.level <= after.level);
-      const gift = got.length ? el("p", "kc-gift", `Unlocked: ${got.map((r) => r.name).join(", ")}.${got.some((r) => r.kind === "colour" || r.kind === "title") ? " Choose it on the Trophies page." : ""}`) : null;
+      const got = ROAD.filter((r) => r.level > before.level && r.level <= after.level);
+      const gift = got.length ? el("p", "kc-gift", `Unlocked: ${got.map((r) => r.name).join(", ")}.${got.some((r) => r.kind === "colour" || r.kind === "title") ? " Choose it on the Trophies page." : ""}${got.some((r) => r.kind === "set") ? " Wear it from your Wardrobe." : ""}`) : null;
       const keep = el("button", "btn kc-done", "Keep going");
       keep.type = "button";
       keep.addEventListener("click", () => dialog.close());

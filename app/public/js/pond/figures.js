@@ -137,40 +137,49 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
   return { dress };
 }
 
-/* Head and shoulders for many friends, drawn one after another by one surface (a phone allows only a few 3-D surfaces at
-   once). list: [{ canvas, outfit }]; each canvas gets a plain picture and the class "is-in". */
+/* Pictures of many skaters, drawn one after another by one surface (a phone allows only a few 3-D surfaces at once): head
+   and shoulders, or the whole skater. list: [{ canvas, outfit }]; each canvas gets a plain picture and the class "is-in". */
+const SHOTS = {
+  head: { w: 156, h: 156, eye: [0, 1.74, 1.45], look: 1.7, turn: 0.2 },
+  whole: { w: 260, h: 330, eye: [0, 1.05, 4], look: 0.98, turn: 0.45 },
+};
 let booth = null;
-export async function portraits(list) {
+export async function portraits(list, how = "head") {
+  const shot = SHOTS[how];
   if (!list.length) return;
   const model = await loadModel();
   if (!booth) {
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    r.setSize(156, 156, false);
     const s = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
     lights(s);
-    camera.position.set(0, 1.74, 1.45);
-    camera.lookAt(0, 1.7, 0);
     booth = { r, s, camera, kept: new Map() };
   }
   const { r, s, camera, kept } = booth;
   for (const { canvas, outfit } of list) {
-    const key = JSON.stringify(outfit);
+    const key = how + JSON.stringify(outfit);
     let pic = kept.get(key);
     if (!pic) {
       const sk = make(model, outfit);
       put(model, sk, POSES.stand);
-      sk.root.rotation.y = 0.2;
+      sk.root.rotation.y = shot.turn;
+      r.setSize(shot.w, shot.h, false);
+      camera.aspect = shot.w / shot.h;
+      camera.position.set(...shot.eye);
+      camera.lookAt(0, shot.look, 0);
+      camera.updateProjectionMatrix();
       s.add(sk.root);
       r.render(s, camera);
       s.remove(sk.root);
       drop(sk);
       pic = document.createElement("canvas");
-      pic.width = pic.height = 156;
+      pic.width = shot.w;
+      pic.height = shot.h;
       pic.getContext("2d").drawImage(r.domElement, 0, 0);
       kept.set(key, pic);
       await new Promise((done) => setTimeout(done)); // a long list never holds up a tap
     }
-    canvas.width = canvas.height = 156;
+    canvas.width = shot.w;
+    canvas.height = shot.h;
     canvas.getContext("2d").drawImage(pic, 0, 0);
     canvas.classList.add("is-in");
   }

@@ -56,7 +56,7 @@ export function readFavs(raw) {
 }
 
 /* Pages without a place of their own in the menu count as the page they belong to. */
-const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/profile": "account", "/review": "account", "/shops": "skates", "/pond": "friends" };
+const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/profile": "account", "/review": "account", "/shops": "skates", "/pond": "friends", "/wardrobe": "account" };
 
 /* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. A
    friend's or clubmate's profile ("/profile#u=name") belongs to Friends, your own to You: a friend's lit You, as if

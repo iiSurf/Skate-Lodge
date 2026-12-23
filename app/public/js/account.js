@@ -571,7 +571,7 @@ async function download() {
       ? { count_me: data?.count_me ?? null, picks: data?.picks ?? [], my_changes_waiting: (data?.waiting || []).filter((c) => c.mine) }
       : data;
     /* When friends were last on, and what their skaters wear, is theirs and not part of your file. */
-    if (name === "my_friends" && Array.isArray(data?.friends)) all[key] = { ...data, friends: data.friends.map(({ on, outfit, ...f }) => f) };
+    if (name === "my_friends" && Array.isArray(data?.friends)) all[key] = { ...data, friends: data.friends.map(({ on, outfit, wearing, ...f }) => f) };
   }
   return all;
 }

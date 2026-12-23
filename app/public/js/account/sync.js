@@ -195,7 +195,7 @@ async function clearOlder(at, user, jumpsStore, journalStore) {
     n += log.sessions.length - kept.length + (oldPlan ? 1 : 0);
     localStorage.setItem(PRACTICE, JSON.stringify({ ...log, plan: oldPlan ? cleanLog(null).plan : log.plan, sessions: kept }));
   }
-  for (const k of [PRACTICE + ".damaged", "skatelodge.lastRink.v1", "skatelodge.outfit.v1", "skatelodge.skatername.v1"]) localStorage.removeItem(k);
+  for (const k of [PRACTICE + ".damaged", "skatelodge.lastRink.v1", "skatelodge.outfit.v1", "skatelodge.wearing.v1", "skatelodge.skatername.v1"]) localStorage.removeItem(k);
   const pages = journalStore || (globalThis.indexedDB ? (await import("../journal/store.js")).journalStore : null);
   const written = pages ? await pages.all() : [];
   n += forgetOlder(at, user, { changed, used: new Set(written.filter((p) => !older(p.updated)).map((p) => p.program)) });
