@@ -6400,3 +6400,21 @@ The owner said "Yes, push it" and "Yes, merge it" (c391239). The branch and `mai
 ## 2026-12-22: club-code accounts and password codes are live
 
 The owner ran 0057 in both projects and approved the merge (bda6a40). The branch and `main` passed GitHub's checks. **Verified with no account:** all 292 live files match; the new-password card opens and closes; a club link leads to "Make an account" with its code filled in; and in both databases a made-up password code is refused, and strangers can't make codes or read the three new tables. **Not verified:** a real sign-up, approval or reset, an iPhone, and what the readiness check showed. **Still to do, by the owner:** switch "Confirm email" off in both projects. It was still on in both when checked, so a new account made now would wait for an email.
+
+## 2026-12-22: starting a club yourself: decided and drawn, not built
+
+**The owner asked** for clubs people can create and set up themselves "in just a few clicks", with many clubs in mind, and agreed that a new club is for adults only until it's checked.
+
+**Made:** `design/start-a-club.jpg` (script `design/messages/start-club.mjs`, made-up names). Nothing is built.
+
+**What could a stranger do with this?** The plan's first answers, to be checked again before building:
+
+| They try | What stops it |
+|---|---|
+| Starting a fake club to reach teenagers | Nobody under 18 can join, and locked channels stay shut, until the owner has checked the club. The president isn't told that anyone under 18 is waiting |
+| Pretending to be a real club | A Checked mark only the owner gives; reports; the owner can pause a club |
+| Making clubs and accounts with a script | A robot check, and a limit on new clubs per person |
+| Getting checked, then changing the name | To plan: a new name would need checking again |
+| Sending the owner a harmful web address as proof | To plan: shown as plain words with its real ending, opened only on a tap, never fetched by our server |
+
+**Not verified:** the terms of the robot check (Cloudflare Turnstile), its price, and what it sees about skaters, which the privacy page would have to say.
