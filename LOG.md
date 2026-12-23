@@ -6553,3 +6553,15 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified:** GitHub's checks passed on the branch and on `main`; the live site serves the new code (all 312 public files match); its pages open signed out at phone and computer widths with no errors of our own.
 
 **Not verified:** the fix on the live site signed in, or on a real iPhone. It was timed in the simulator against the testing project.
+
+## 2026-12-23: club life planned and drawn; You is now Profile (branch `profile-name`, not pushed)
+
+**Asked for by the owner:** fundraiser sign-ups, approved volunteer hours by quarter, a club calendar with reminders, team clothing orders, the record book's skills, and a clearer name for You.
+
+**Changed:** the You page is called Profile in the menu, the search, its title and every sentence that names it. The card friends see was already called Profile, so on your own menu it's now Edit profile. Addresses are the same.
+
+**Planned, not built:** `TEAM.md` (who can do what, "What could a stranger do with this?", the order of building) and `design/club-life.jpg`, fifteen screens. The owner's own calendar picture gave the seven kinds; it stays out of the repository.
+
+**Verified:** 1334 app tests, 0 failing. The new name was looked at in Chrome, signed out, at phone and computer widths. **Not verified:** signed in, or on a real phone.
+
+**Waiting for the owner:** a yes or changes to the drawing, and pictures of the record book. Today's skill lists came from a skate maker's blog and a competition manual, never from the book.

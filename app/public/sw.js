@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "1bc6dca3a6f3";
+const VERSION = "be5b7148da66";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -301,7 +301,7 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "8eda87d129b90e94",
+  "/account": "cf0607e0306418c8",
   "/apple-touch-icon.png": "565d76c465f4fec4",
   "/club": "4866880dfb410f37",
   "/coach": "d1ee3a2f57addc1e",
@@ -559,7 +559,7 @@ const SUMS = {
   "/practice": "340aa392e77ac357",
   "/privacy": "55c72bd962251ccc",
   "/probe": "daebc836d9b9d3e4",
-  "/profile": "f42553fb760e0b76",
+  "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",
   "/review": "b69d253acb2b8917",
   "/sessions": "1c87f1214a1fda64",

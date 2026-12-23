@@ -1,0 +1,54 @@
+# Club life: fundraisers, volunteer hours, a calendar and team orders
+
+**Status: a plan and a drawing (`design/club-life.jpg`), 2026-12-23. Nothing here is built.** The owner asked for all four parts the same day. `ROADMAP.md` says which details are the owner's and which are the agent's suggestions.
+
+## Who can do what
+
+| | Any member | Executive board | Team purchaser | President |
+|---|---|---|---|---|
+| See the calendar, set a reminder | Yes | Yes | Yes | Yes |
+| Add, edit or remove a date | | | | Yes |
+| Take a time at a fundraiser | Yes | Yes | Yes | Yes |
+| Make a fundraiser and post it in a channel | | Yes | | Yes |
+| Approve hours (never your own) | | Yes | | Yes |
+| Set the quarter, the hours needed and who is on the competition team | | | | Yes |
+| Order clothes | Yes | Yes | Yes | Yes |
+| Make an order, move its deadline, see everyone's choices | | | Yes | Yes |
+
+A title is only words, so it gives no powers. The president ticks "Executive board" and "Team purchaser" for a member, beside the title.
+
+## How each part works
+
+- **Fundraisers.** A name, place, day and times, cut into slots, with how many people each needs. A member taps a slot and types the name to show. The club sees that name. The account behind it is kept with it, so the hours reach the right person.
+- **Hours.** After a fundraiser, the board marks who came and corrects the minutes. Only approved minutes count as served; the rest shows as waiting. A skater can also send in other volunteering for approval. Hours are kept as whole minutes, for one quarter each.
+- **Calendar.** The seven kinds in the owner's own calendar: Fundraisers, Team bonding, Registration deadlines, Collegiate, Team practice, Competitions, Other. Fundraisers and order deadlines appear by themselves.
+- **Reminders.** Each member picks their own for a date. If the date or deadline moves, the reminder moves with it.
+- **Team orders.** Women's and men's pages, each item with a picture, sizes and a price; then a total and the purchaser's own words about paying. **Skate Lodge never takes or holds money.** A choice can be changed until the deadline, then it's locked. The purchaser can move the deadline later, which opens it again.
+
+## What could a stranger do with this?
+
+A stranger can do nothing: every part needs a membership, checked by the database on each request. What someone inside could try:
+
+| They try | What stops it |
+|---|---|
+| Making up their own hours | Only approved minutes count. The database refuses anyone approving their own, the president included |
+| A friend on the board approving too much | Never longer than the time sent in or the slot without a written reason; the club's history says who approved what |
+| Learning where a young skater will be, and when | Only the club sees who took a slot. An account under 18 shows its username there, not a typed name, unless the owner decides otherwise. The sign-up is never on a public page, and names on past fundraisers are hidden from members |
+| Typing something unkind, or someone else's name | The blocked-word check; the username is one tap away; the board can clear it; it can be reported |
+| Sending people's money somewhere else | The "how to pay" words are shown with who wrote them and when they last changed, and a change is written in the club's history. Links are https only, shown in full, and ask before opening |
+| Learning someone's clothing size | Only the purchaser, the president and the person see an order |
+| Uploading a harmful picture | Pictures of clothes only, from the purchaser or president, redrawn as a plain picture on the way in, with a size limit, and reportable |
+| Flooding the club | Limits a day on fundraisers, dates, orders and posts |
+| Reading a lock screen | Alerts say only that something on the club's calendar is coming up |
+| Staying after being removed | Every part checks membership each time |
+
+Sizes and names are deleted 90 days after an order closes. Approved hours stay for the school year.
+
+## Order of building
+
+1. The "Executive board" and "Team purchaser" ticks, the calendar and reminders.
+2. Fundraisers, slots and posting to a channel.
+3. Quarters and hours.
+4. Team orders.
+
+Each ends with its own separate review, since all four touch permissions, and orders touch uploads.
