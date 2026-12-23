@@ -195,10 +195,10 @@ const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 
 test("BUG: a Sessions-page edit of a timed session is undone when Practice then saves its carried-on draft", async () => {
   const day = dayOf(new Date());
   const base = { id: "t1", date: day, note: "", rink: null, skates: "", timed: true, entries: [], startedAt: new Date(Date.now() - 3600e3).toISOString(), endedAt: new Date().toISOString() };
-  /* The skater fixed the minutes to 70 on the Sessions page: only the log is written, the carried-on draft still says 65. */
+  /* The skater fixed the minutes to 70 on the Sessions page: only the log is written, the carried-on draft still says 65, saved a minute before (dated in the same instant, a slow computer made it the newer one). */
   const store = new Map([
     [KEY, JSON.stringify({ schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [{ ...base, minutes: 70, savedAt: new Date().toISOString() }] })],
-    [DRAFT, JSON.stringify({ ...base, minutes: 65, savedAt: new Date().toISOString() })],
+    [DRAFT, JSON.stringify({ ...base, minutes: 65, savedAt: new Date(Date.now() - 60e3).toISOString() })],
   ]);
   const p = await openPractice(page({ store }));
   p.$("log-save").click();
