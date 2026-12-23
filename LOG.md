@@ -5988,3 +5988,56 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Not verified:** a real iPhone; the app opened from the Home Screen; VoiceOver on the calendar; the calendar in every theme. If the bar still floats with no keyboard open, there is another cause.
 
 **Live (2026-12-22):** the owner said yes to the look and to the merge; `home-doors` is on main (68f862e) and GitHub's checks pass. On the live site, signed out with a made-up session: Home's new row and three links, Days in a row, Sessions, Practice and Jump Lab, no errors; all 13 changed files match the repo. In the first seconds after the deploy 4 of them were still the old ones. A phone updating in those seconds could keep an old file until the next version, since `sw.js` doesn't check what it fetches. Not seen on a phone; a check was suggested to the owner, not decided.
+
+## 2026-12-22: the owner's last five notes (branch `last-notes`, not live)
+
+**Asked (the owner):** (1) skaters report about how many people are at the rink, and past counts for a session on a date; (2) a regular ping so the Supabase database never goes inactive; (3) the tilting card shakes left and right once to show it can be tilted, and never asks permission; (4) think about Blender and Three.js for better animations, or YouTube videos from trusted coaches; (5) a weekly progress report card: sessions, times, what was worked on, what still needs work and what's next.
+
+**Against today's app:**
+- (1) Partly there: a report after a session (quiet, busy, packed), shown from the next day as counts over 8 weeks with no dates. No number of people, nothing live. The owner chose the no-dates rule on 2026-11-30, to never show who is at the rink, so changing it is the owner's call. Drawn.
+- (2) Already covered twice: the schedule job reads and writes the real database four times a day (its last six runs passed), and the database's own timed jobs run every few minutes. The weak spot: GitHub switches off scheduled jobs in a public repository after 60 days without activity.
+- (3) The permission button went earlier today. The shake was missing.
+- (4) The skill cards already run on Three.js with our own 3-D skater. What is missing is correct motion checked by a coach, which Blender doesn't supply by itself.
+- (5) The week sheet celebrates totals only. No list of sessions, no skill by skill, nothing about next week. Drawn.
+
+**What could a stranger do with this?** Nothing new so far: the daily ping reads `/api/week`, which is already public, so there is no new address or secret. The crowd count gets its own answer before any code.
+
+**Built:** Vercel reads `/api/week` once a day (`vercel.json`, `crons`), so the database is asked even if GitHub's schedule stops. The passport shakes left, then right, once each time the page opens; a touch or a key ends it, and Reduce Motion has none.
+
+**Checked:** 1079 app tests, 0 failing (9 need the testing project, 1 to do: the four favourites). In Chromium the cover leans -11.7, then 11.7 degrees, then rests; a touch stops it; Reduce Motion stays at 0.
+
+**From the web, not from the makers' own pages opened here:** search results quoting Supabase's docs (a free project pauses after about a week without enough database activity) and Vercel's (free plan: each cron job once a day).
+
+**Not verified:** the shake in iPhone Safari; the daily ping, which runs only once live. The Kraken calendar job had two bad runs in its last five (browser set-up ran out of time; a page stopped the reading), with good runs between.
+
+## 2026-12-22: the last notes, built after the owner's answers (branch `last-notes`, not live)
+
+**Decided (the owner):** the report card, "Yes, build it". The count: "Skaters count should show up to non friends or non club members. But club members and friends should be able to see who checked in and at what time." Videos: buttons to @CoachJulia, @nextedgetutorials, @IceEdgeAcademy and @hashtagjimmy, more than one per skill. And "we need much better 3-D blender models. Our 3-D model is lacking appeal from many."
+
+**What could a stranger do with this?**
+- The count: learn that about so many people are at a rink, now or on a past date. It carries no name, a time rounded to 5 minutes, and how many skaters gave one. With one app user at a small rink, a count says "someone with the app is here". The owner chose this. A fake count needs an account with two-step sign-in and a check-in at that rink; one live answer a skater, at most 4 new ones a day, and the middle answer is shown, so one odd one doesn't move it once there are three.
+- Who is checked in: nothing for a stranger. A friend or clubmate sees a username, the rink and the time, only when that skater tapped to show it at that check-in. It ends after 3 hours, at another check-in, or with Stop, and the row is deleted, so no past visit can be listed. Blocked, unfriended and paused accounts drop out at once.
+- The report card: made on the phone from the skater's own log. Its picks are choices, readable by that skater alone. The picture to share leaves out times and rinks.
+- Videos: plain links in a file of ours; nothing from YouTube loads in the app.
+
+**The agent's choices, for the owner to change:** showing yourself is off until tapped, each time (the existing rule in SECURITY.md); and showing clubmates is for 18 and over, since a club has adults a skater of 13 to 17 may never have met. Those skaters can still show friends.
+
+**Built:** database change 0050 (not run in either project); the report card at `/sessions#report=<day>`; counts and who's here on the Ice page and the passport; "Watch a coach" on the practice plan, the report card and the skill page.
+
+**Checked:** 1088 app tests, 0 failing (9 need the testing project, 1 to do); 0050 on a fresh copy of the database with tests that try to break it (`supabase/tests/last_notes.sql`); both pages at phone size in Chromium, no page errors, with made-up data.
+
+**The separate review (the same day):** no way for a stranger, a blocked skater or an old friend to get a name or a named check-in. It found 14 smaller things. Fixed, each before 0050 ran anywhere: a tap on the count could be timed by watching (it now shows and goes only at 5-minute marks); a skater of 13 to 17 was shown adult clubmates (clubmates is now only between two accounts of 18 and over); past counts said how many answered, which at a small rink is one skater's routine (removed); at the look limit the Stop button vanished; a share came back after becoming friends again (it reaches only who was a friend or clubmate when it was tapped); the last skater's rink stayed on a shared phone after signing out; two clean-ups could block each other; one skater could count several times in one part of a day; names stayed on a page left open; counts were filed by the tap, not the check-in; Sunday was treated as over; last year's counts could be cut off; and the privacy page. SECURITY.md section 1 now says what the owner decided.
+
+**Left as it is, for the owner to know:** a check-in is worked out on the phone, so a changed browser could check in at a rink it isn't at (true since the passport was built), then give a false count or tell friends it's there.
+
+**Checked again:** 1088 app tests, 0 failing; the database tests, with new ones for each fix. The two clean-ups blocking each other could not be tried here (it needs two connections).
+
+**Coach videos:** 133 lessons from the owner's four channels, for 117 of the 124 skills (`app/public/data/videos.json`): Coach Julia 67, Next Edge Tutorials 43, Ice Edge Academy 22 (all Shorts), Jimmy Morgan 1. Each id was checked with YouTube's public link check: it exists and belongs to that channel. None was watched through; about half were matched with help from their captions, the rest by a clear title. Less sure: three Next Edge videos that run through a whole level quickly, and the only match for six skills. Jimmy Morgan's channel is mostly not lessons (artistry, opinions, topics in the sport). No video yet: scooter pushes, curves, Free Skate 1's bonus jump options, the mohawk and crossover sequence, waltz three-turns, forward power three-turns, and the waltz, half loop, Salchow sequence.
+
+**The 3-D skater in Blender (plan, nothing made yet):** (1) the owner downloads Blender from blender.org, which refuses automated downloads; (2) the agent draws the new skater there from a script kept in the repository, and shows rendered pictures from several sides; (3) once the owner says yes to the look, one skill, the waltz jump, is moved with it, and a coach checks the movement; (4) it goes on the skill card as a compressed file the phone keeps, in place of today's skater, then the other skills follow. Unknown until tried: the file's size on a phone, and how much movement can be made well without motion recorded from a real skater.
+
+**Checked:** 1090 app tests, 0 failing. Pictures of what was built: `design/last-notes-built.png` (made-up data).
+
+**Not verified:** any of this on a real iPhone or in Safari; the database change in either real project; the saved picture's look; the links opened in the YouTube app.
+
+**GitHub's first run on the branch:** app and access tests passed; one database test failed because its list of functions a one-step sign-in may call did not have the two public counts. Reviewed (numbers only, open to everyone on purpose) and added. The change itself (0050) is the same.

@@ -8,6 +8,7 @@
     "api/push.js": { "maxDuration": 30 },
     "api/refresh.js": { "maxDuration": 60 }
   },
+  "crons": [{ "path": "/api/week", "schedule": "23 17 * * *" }],
   "trailingSlash": false,
   "headers": [
     {

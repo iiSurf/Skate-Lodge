@@ -10,6 +10,7 @@ import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
 import { inkFor } from "./game/rewards.js";
 import { html } from "./util.js";
+import { showHere, rememberCheckIn } from "./passport/here.js";
 import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
@@ -61,11 +62,13 @@ async function start() {
   rinks = await rinkPlaces();
   await loadStamps();
   $("checkin").hidden = false;
+  showHere($("here"), rinkName).catch(() => {});
   let open = false;
   try {
     open = sessionStorage.getItem(OPEN) === "1";
   } catch {}
   showBook(open);
+  hint();
 }
 
 function need(why) {
@@ -262,6 +265,25 @@ function lean(x, y) {
   }
   document.documentElement.style.setProperty("--sh", x.toFixed(3));
 }
+/* Once each time the page opens, the passport shakes left, then right, by itself, so it's plain that a finger can tilt it
+   (the owner, 2026-12-22). A touch, a key or the cover opening ends it at once; none with Reduce Motion, where nothing tilts. */
+let hinting = [];
+function endHint() {
+  if (!hinting.length) return;
+  hinting.forEach(clearTimeout);
+  hinting = [];
+  for (const el of [$("tilt-page"), $("closed")]) el.classList.remove("hint");
+  lean(0, 0);
+}
+function hint() {
+  if (still) return;
+  const at = (ms, x) => setTimeout(() => {
+    for (const el of [$("tilt-page"), $("closed")]) el.classList.add("hint");
+    lean(x, 0);
+  }, ms);
+  hinting = [at(900, -0.9), at(1220, 0.9), setTimeout(endHint, 1620)];
+}
+for (const type of ["pointerdown", "keydown"]) addEventListener(type, endHint, true);
 const SWIPE = 56;
 let press = null, swiped = false;
 for (const el of [$("stage"), $("closed")]) {
@@ -352,6 +374,7 @@ $("ci-yes").addEventListener("click", async () => {
   if (!result?.ok) return say(result?.why || "That check-in didn't work.");
   /* The practice log fills itself in: its rink is this rink. */
   rememberPlace(rink);
+  showHere($("here"), rinkName, rink).catch(() => {});
   say(`Checked in at ${rink.name}. Your practice log and Jump Lab will use this rink.`);
   await loadStamps();
   try {

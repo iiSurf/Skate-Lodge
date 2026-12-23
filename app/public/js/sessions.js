@@ -5,6 +5,7 @@
                        page, run-throughs and aches, with Edit and Delete
    /sessions#week, #month, #year   the same, with that summary chosen (Home's counts open these)
    /sessions#days      "Days in a row": the streak, the longest one, and a calendar of the days skated
+   /sessions#report=<day>   that week's report card (report/view.js): sessions, skills, what needs work, and next week
    /sessions#stats     "Your ice time": hours a week, by rink, by skates, and how long a session usually lasts
    Everything here is the skater's own, read from this phone (the practice log, skates, aches, journal pages and
    programs, all synced to the account when signed in). Built with DOM calls, never HTML strings; nothing moves, so
@@ -27,6 +28,8 @@ import * as Z from "./season/model.js";
 import { readMonth, openSeason } from "./season/open.js";
 import * as W from "./season/week.js";
 import { openWeek } from "./season/weekopen.js";
+import { drawReport } from "./report/view.js";
+import { WEEK_PICKS_KEY } from "./report/picks.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -186,10 +189,20 @@ function weekCard() {
   const head = el("div", "ss-season-h");
   head.append(el("h2", null, "Your week"), el("span", null, now.span));
   const acts = el("div", "cluster");
-  const open = (w) => btn(W.weekLabel(w, today()), w.start === now.start ? "btn" : "btn btn--plain", () => openWeek(w, today()).catch(() => {}));
+  const open = (w) => btn(W.weekLabel(w, today()), "btn btn--plain", () => openWeek(w, today()).catch(() => {}));
   acts.append(open(now), ...W.weeksWithSessions(log.sessions, today()).filter((w) => w.start !== now.start).slice(0, 8).map(open));
-  card.append(head, acts);
+  /* The report card: this week's, or last week's while this one has nothing in it yet. */
+  const has = (w) => log.sessions.some((s) => s.date >= w.start && s.date <= w.end);
+  const report = !has(now) && has(W.weekBefore(today())) ? W.weekBefore(today()) : now;
+  const rc = link(`Report card: ${W.weekLabel(report, today()).toLowerCase()}`, "btn", `#report=${report.start}`);
+  card.append(head, rc, el("p", "note", "Or see the week's celebration:"), acts);
   return card;
+}
+
+function drawWeekReport(day) {
+  const week = W.weekFrom(day, today());
+  header("report", `Report card · ${W.weekLabel(week, today()).toLowerCase()}`);
+  main.replaceChildren(...drawReport(week, { log, colors, skills: state.skills, skillName, today: today(), syncSoon }));
 }
 
 /* The season sheet (season/open.js): this season so far, and each past season with a session in it. */
@@ -663,6 +676,8 @@ function draw() {
   const h = location.hash;
   if (h === "#stats") return drawStats();
   if (h === "#days") return drawDays();
+  const rep = /^#report=(\d{4}-\d{2}-\d{2})$/.exec(h);
+  if (rep && !Number.isNaN(Date.parse(`${rep[1]}T12:00:00Z`)) && rep[1] <= today()) return drawWeekReport(rep[1]);
   if (M.PERIODS.some(([v]) => h === `#${v}`)) state.period = h.slice(1);
   const m = /^#s=(.+)$/.exec(h);
   if (m) {
@@ -689,7 +704,7 @@ addEventListener("hashchange", () => {
 });
 /* Changed in another tab, or brought down from the account: the page follows. */
 addEventListener("storage", (e) => {
-  if (e.key === null || [PRACTICE_KEY, ACHES_KEY, "skatelodge.skates.v1", "skatelodge.programs.v1"].includes(e.key)) draw();
+  if (e.key === null || [PRACTICE_KEY, ACHES_KEY, WEEK_PICKS_KEY, "skatelodge.skates.v1", "skatelodge.programs.v1"].includes(e.key)) draw();
 });
 
 draw();

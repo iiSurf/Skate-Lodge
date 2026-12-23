@@ -348,7 +348,7 @@ select what, coalesce(ok, false) as ok from (values
       where p.oid = 'public.start_fresh()'::regprocedure and p.prosecdef and p.proconfig @> array['search_path=""']
         and p.prosrc ~ 'code_given_recently\(300\)' and has_function_privilege('authenticated', p.oid, 'execute')
         and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname like '%\_after\_fresh' and not t.tgisinternal$q$) = 12
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname like '%\_after\_fresh' and not t.tgisinternal$q$) = 13
     and pg_temp.n($q$select count(*) where (select relrowsecurity from pg_catalog.pg_class where oid = 'public.fresh_starts'::regclass)
       and has_table_privilege('authenticated', 'public.fresh_starts', 'select')
       and not has_table_privilege('authenticated', 'public.fresh_starts', 'insert, update, delete')
@@ -360,6 +360,28 @@ select what, coalesce(ok, false) as ok from (values
         and ((p.proname = 'my_clips' and p.prosrc ~ 'cp\.closed_at is null' and has_function_privilege('authenticated', p.oid, 'execute'))
           or (p.proname = 'clip_note' and p.prosrc ~ 'n\.clip_id is null and n\.id not in' and has_function_privilege('authenticated', p.oid, 'execute'))
           or (p.proname = 'clip_start' and p.prosrc ~ 'round\(p_seconds, 2\) <= 0' and has_function_privilege('authenticated', p.oid, 'execute'))
-          or (p.proname = 'clip_ready' and p.prosrc ~ 'round\(p_seconds, 2\) <= 0' and not has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 4)
+          or (p.proname = 'clip_ready' and p.prosrc ~ 'round\(p_seconds, 2\) <= 0' and not has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 4),
+  -- The owner's last notes (0050).
+  (52, 'Picks for next week: the skater''s own, checked, deleted with the account (0050)',
+    to_regclass('public.week_picks') is not null
+    and pg_temp.n($q$select count(*) where public.week_picks_ok('[{"week": "2026-12-21", "skills": ["a.b"]}]') and not public.week_picks_ok('[{"week": "2026-12-22", "skills": ["a.b"]}]')
+      and (select relrowsecurity from pg_catalog.pg_class where oid = 'public.week_picks'::regclass)
+      and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.week_picks'::regclass and polname = 'ready: week picks' and not polpermissive)
+      and not has_table_privilege('anon', 'public.week_picks', 'select, insert, update, delete')$q$) = 1),
+  (53, 'How many are on the ice: only numbers can be read, and only a checked-in skater can answer (0050)',
+    pg_temp.n($q$select count(*) from unnest(array['crowd_now', 'crowd_days', 'crowd_limits']) t
+      where (select relrowsecurity from pg_catalog.pg_class where oid = ('public.' || t)::regclass)
+        and not has_table_privilege('anon', 'public.' || t, 'select, insert, update, delete')
+        and not has_table_privilege('authenticated', 'public.' || t, 'select, insert, update, delete')$q$) = 3
+    and pg_temp.n($q$select count(*) where has_function_privilege('anon', 'public.crowd_live()', 'execute') and has_function_privilege('anon', 'public.crowd_history()', 'execute')
+      and not has_function_privilege('anon', 'public.report_crowd(text, integer)', 'execute')$q$) = 1),
+  (54, 'Friends and clubmates see who is checked in: only through the server, chosen each time, and it ends (0050)',
+    pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.checkin_shares', 'select, insert, update, delete')
+      and not has_table_privilege('anon', 'public.checkin_shares', 'select, insert, update, delete')
+      and not has_function_privilege('anon', 'public.who_checked_in()', 'execute')
+      and not has_function_privilege('authenticated', 'public.clubmates_since(uuid, uuid, timestamptz)', 'execute')
+      and exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_checkin_moves_share' and not tgisinternal)$q$) = 1),
+  (55, 'Scheduled: old crowd answers and old check-ins shared are cleared every 5 minutes (0050)',
+    pg_temp.n($q$select count(*) from cron.job where jobname in ('forget-old-crowd', 'forget-old-checkin-shares') and active$q$) = 2)
 ) as t(n, what, ok)
 order by n;

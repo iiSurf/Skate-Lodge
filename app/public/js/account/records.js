@@ -30,6 +30,7 @@ import { PUNCH_KEY, cleanPunch } from "../practice/punch.js";
 import { WARMUP_KEY, cleanWarmup } from "../warmup/model.js";
 import { SEASON_KEY, cleanMonth } from "../season/model.js";
 import { FIRST_DAY_KEY, cleanFirstDay, firstDayRow, firstDayFromRow, firstDayHas, mergeFirstDay } from "../firstday/model.js";
+import { WEEK_PICKS_KEY, cleanWeekPicks, weekPicksRow, weekPicksFromRow, mergeWeekPicks } from "../report/picks.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
 export const PICKS_KEY = "skatelodge.picks.v1";
@@ -310,6 +311,14 @@ function docs(storage, today) {
       (v) => put(storage, FIRST_DAY_KEY, v),
       firstDayHas,
       mergeFirstDay), count: false, optional: true },
+    /* The weekly report card's picks for next week (0050); skipped quietly by a database without it yet. */
+    { ...one("weekpicks", "week_picks",
+      () => cleanWeekPicks(readJSON(storage, WEEK_PICKS_KEY, null)),
+      weekPicksRow,
+      weekPicksFromRow,
+      (v) => put(storage, WEEK_PICKS_KEY, v),
+      (v) => v.weeks.length > 0,
+      mergeWeekPicks), optional: true },
   ];
 }
 
@@ -353,8 +362,10 @@ export function forgetOlder(at, user, { changed = false, used = new Set(), stora
     skates: (v) => ({ ...cleanSkates(v), sharpenings: cleanSkates(v).sharpenings.filter(since), work: cleanSkates(v).work.filter(since), notes: cleanSkates(v).notes.filter(since) }),
     aches: (v) => ({ ...cleanAches(v), aches: cleanAches(v).aches.filter(dated), rest: cleanAches(v).rest.filter((d) => d >= day) }),
     warmup: (v) => ({ ...cleanWarmup(v), done: cleanWarmup(v).done.filter(dated) }),
+    /* Picks are for a week from its Monday on: this week's and later stay. */
+    weekpicks: (v) => ({ weeks: cleanWeekPicks(v).weeks.filter((w) => new Date(Date.parse(`${w.week}T12:00:00Z`) + 6 * 864e5).toISOString().slice(0, 10) >= day) }),
   };
-  const keys = [["picks", PICKS_KEY], ["myice", MY_ICE_KEY], ["skates", SKATES_KEY], ["aches", ACHES_KEY], ["punch", PUNCH_KEY], ["warmup", WARMUP_KEY], ["firstday", FIRST_DAY_KEY],
+  const keys = [["picks", PICKS_KEY], ["myice", MY_ICE_KEY], ["skates", SKATES_KEY], ["aches", ACHES_KEY], ["punch", PUNCH_KEY], ["warmup", WARMUP_KEY], ["firstday", FIRST_DAY_KEY], ["weekpicks", WEEK_PICKS_KEY],
     ...drillSkills(storage).map((s) => [`drills:${s}`, DRILLS_PREFIX + s])];
   for (const [name, key] of keys) {
     const had = storage.getItem(key);

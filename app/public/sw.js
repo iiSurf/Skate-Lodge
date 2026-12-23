@@ -22,7 +22,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "76a39918279c";
+const VERSION = "06b91b3fc139";
 const LIBS_VERSION = "f7a4aeb9ca69";
 const FILES = [
   "/account",
@@ -50,6 +50,7 @@ const FILES = [
   "/data/skills/lts-adult.json",
   "/data/skills/lts-basic.json",
   "/data/skills/lts-freeskate.json",
+  "/data/videos.json",
   "/first-day",
   "/fonts/atkinson-next-italic-latin.woff2",
   "/fonts/atkinson-next-latin.woff2",
@@ -114,6 +115,7 @@ const FILES = [
   "/js/coachclip/coach.js",
   "/js/coachclip/send.js",
   "/js/coachclip/view.js",
+  "/js/crowd.js",
   "/js/early.js",
   "/js/firstday.js",
   "/js/firstday/model.js",
@@ -171,6 +173,7 @@ const FILES = [
   "/js/myice.js",
   "/js/passport.js",
   "/js/passport/checkin.js",
+  "/js/passport/here.js",
   "/js/passport/moment.js",
   "/js/passport/stamps.js",
   "/js/place.js",
@@ -188,6 +191,10 @@ const FILES = [
   "/js/program/plan.js",
   "/js/programs.js",
   "/js/push.js",
+  "/js/report/model.js",
+  "/js/report/picks.js",
+  "/js/report/picture.js",
+  "/js/report/view.js",
   "/js/reports.js",
   "/js/review.js",
   "/js/safety/menu.js",
@@ -219,6 +226,7 @@ const FILES = [
   "/js/skill/view.js",
   "/js/trophies.js",
   "/js/util.js",
+  "/js/videos.js",
   "/js/warmup.js",
   "/js/warmup/model.js",
   "/js/week.js",

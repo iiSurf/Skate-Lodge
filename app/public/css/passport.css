@@ -8,6 +8,8 @@
 .closed { width: min(250px, 70vw); aspect-ratio: 0.71; position: relative; perspective: 1100px; --rx: 0deg; --ry: 0deg;
           transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.7s var(--spring); touch-action: pan-y; }
 .closed.held { transition: transform 0.12s ease-out; }
+/* The shake that shows it can be tilted (passport.js, hint). */
+.closed.hint, .page.hint { transition: transform 0.3s ease-in-out; }
 .under, .flyleaf, .cover, .cover-face, .cover-in { position: absolute; inset: 0; border-radius: 10px 16px 16px 10px; }
 .under, .flyleaf { inset: 4px 5px 4px 2px; background: repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,0.06) 11px 12px), var(--paper); box-shadow: 0 0 0 1px var(--paper-line); }
 .flyleaf, .cover { transform-origin: left center; }

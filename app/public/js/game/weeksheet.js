@@ -644,7 +644,11 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
     whole.setAttribute("aria-controls", "wk-more");
     const done = el("button", "btn wk-done", "Done");
     done.type = "button";
-    acts.append(whole, done);
+    /* The report card for the same week: each session, each skill, and what's next (the owner, 2026-12-22). */
+    const card = el("a", "btn wk-quiet", "See your report card");
+    card.href = `/sessions#report=${week.start}`;
+    card.addEventListener("click", () => document.querySelector("dialog.wk-dialog[open], dialog[open]")?.close());
+    acts.append(whole, card, done);
     body.append(more, acts);
     /* Said once to a screen reader as the sheet opens, with the final numbers: the scene is hidden from it, and the board's
        numbers count up on screen only (the screen-reader pass, 2026-12-13). */

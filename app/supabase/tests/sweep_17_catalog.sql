@@ -8,7 +8,8 @@
 -- download, each starting from ready_or_stop, check 3c) and its private coach-clips bucket; 0045's first_day table
 -- (own row only, behind account_ready()). 0046 adds no callable function (its three helpers are server-only, ready.sql
 -- row 48), and 0047 only replaces report_change. 0048: fresh_starts (own row, read only) and start_fresh() (the caller's
--- own rows only, behind account_ready() and a code from the last 5 minutes).
+-- own rows only, behind account_ready() and a code from the last 5 minutes). 0050: week_picks (own row, account_ready()),
+-- crowd_live and crowd_history (public numbers with no skater in them), and five gated by ready_or_stop.
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
 do $$ declare off text; begin
@@ -89,7 +90,7 @@ do $$ declare x text; begin
     select table_name, string_agg(privilege_type, ',' order by privilege_type) privs from information_schema.role_table_grants
      where table_schema = 'public' and grantee = 'authenticated' group by table_name) g
    where table_name not in ('aches', 'first_day', 'fresh_starts', 'ice_picks', 'journal_pages', 'jump_results', 'my_ice_choices', 'phone_settings', 'practice_entries', 'practice_plans',
-          'practice_sessions', 'programs', 'punch_cards', 'skates', 'skill_drills', 'warmups',
+          'practice_sessions', 'programs', 'punch_cards', 'skates', 'skill_drills', 'warmups', 'week_picks',
           'charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'office_logs')
       or (table_name in ('charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals') and privs <> 'SELECT')
       or (table_name = 'office_logs' and privs <> 'DELETE,SELECT');
@@ -145,20 +146,20 @@ end $$;
 do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')
-     and p.proname not in ('check_invite', 'rink_reports', 'shared_week', 'shops_live', 'signups_open');
-  if x is not null then raise exception 'TEST FAILED: SECURITY DEFINER functions callable by anon beyond the reviewed 5: %', x; end if;
+     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open');
+  if x is not null then raise exception 'TEST FAILED: SECURITY DEFINER functions callable by anon beyond the reviewed 7: %', x; end if;
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and not p.prosecdef and has_function_privilege('anon', p.oid, 'execute') and p.proname !~ '(_ok|_key|^json_|^passed_two_step$)'
      and p.proname <> 'name_key';
   if x is not null then raise exception 'TEST FAILED: invoker functions callable by anon beyond the pure validators: %', x;
   end if;
-  raise notice 'ok: anon can call 5 definers and pure validators only';
+  raise notice 'ok: anon can call 7 definers and pure validators only';
 end $$;
 do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
-      'account_ready','am_i_owner','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
+      'account_ready','am_i_owner','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
       'clip_access','clip_answer','clip_coaches','clip_delete','clip_detail','clip_note','clip_pending','clip_reply','clip_start','clips_for_coach',
       'my_clips','my_coach_clips','report_clip_note','report_clip_reply',
       'close_account','club_requests','club_roster','code_given_recently','coach_view','confirm_change','confirm_shop','create_my_profile','decide_club','delete_my_account','delete_under_13',
@@ -179,17 +180,17 @@ do $$ declare x text; begin
   raise notice 'ok: authenticated list matches the reviewed list';
 end $$;
 
--- 3c. Every callable definer (other than the 5 public-read ones) starts from a gate: ready_or_stop / account_ready / owner_check / am_i_owner / passed_two_step / uid check.
+-- 3c. Every callable definer (other than the 7 public-read ones) starts from a gate: ready_or_stop / account_ready / owner_check / am_i_owner / passed_two_step / uid check.
 do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
-     and p.proname not in ('check_invite', 'rink_reports', 'shared_week', 'shops_live', 'signups_open')
+     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open')
      and p.prosrc !~ '(ready_or_stop|account_ready|owner_check|passed_two_step|auth\.uid\(\) is null)';
   if x is not null then raise exception 'TEST FAILED: definer functions without a sign-in/two-step gate: %', x; end if;
   -- Functions that only need a uid (no aal2 / not-paused check). Each one is listed so a new one is noticed.
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
-     and p.proname not in ('check_invite', 'rink_reports', 'shared_week', 'shops_live', 'signups_open')
+     and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open')
      and p.prosrc !~ '(ready_or_stop|account_ready|owner_check|passed_two_step|code_given_recently)';
   if x is distinct from 'forget_all_phones' then raise exception 'TEST FAILED: gated by uid only (no aal2, no paused check): %', x; end if;
   raise notice 'ok: gates';

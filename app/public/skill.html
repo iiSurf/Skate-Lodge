@@ -32,25 +32,28 @@
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/poses.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/videos.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
   <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/schedule.js">
-  <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/practice/aches.js">
   <link rel="modulepreload" href="/js/practice/punch.js">
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
@@ -78,6 +81,12 @@
     <section class="card stack" id="waiting" hidden>
       <h2>This card is waiting for a coach to check it</h2>
       <p class="note">Every card is checked by a coach before skaters see it.</p>
+    </section>
+
+    <section class="card stack" id="videos" hidden>
+      <h2>Watch a coach</h2>
+      <p class="note">Pick the coach you like. Each opens on YouTube. Made by these coaches, not by Skate Lodge: your own coach comes first.</p>
+      <div id="videos-list"></div>
     </section>
 
     <div class="stack" id="page" hidden>
