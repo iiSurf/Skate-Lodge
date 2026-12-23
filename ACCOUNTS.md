@@ -1,6 +1,6 @@
 # Accounts without email
 
-**Status: built on the branch `club-code-signup`, not live.** The owner asked for this on 2026-12-22 instead of an email sender.
+**Status: live since 2026-12-22 (bda6a40). "Confirm email" still has to be switched off in both Supabase projects.** The owner asked for this on 2026-12-22 instead of an email sender.
 
 ## Making an account
 

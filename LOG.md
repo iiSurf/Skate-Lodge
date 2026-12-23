@@ -6396,3 +6396,7 @@ The owner said "Yes, push it" and "Yes, merge it" (c391239). The branch and `mai
 **Verified:** 1152 app tests, 0 failed (1142 pass, 9 skipped, 1 waiting for a drawing). All 67 database tests were run: 61 pass, and the other six are the ones that always fail in this local Postgres. The sign-up, reset, change, approval, invite and president's code screens in a browser at phone width with a pretend account. The new cards had no drawing: they reuse existing looks.
 
 **Not verified:** that Supabase's own projects let our function set a password (0057 stops and changes nothing if the rights are missing); a real sign-up or reset; an iPhone; a screen reader; two requests at the same instant. The fixes haven't had a second review.
+
+## 2026-12-22: club-code accounts and password codes are live
+
+The owner ran 0057 in both projects and approved the merge (bda6a40). The branch and `main` passed GitHub's checks. **Verified with no account:** all 292 live files match; the new-password card opens and closes; a club link leads to "Make an account" with its code filled in; and in both databases a made-up password code is refused, and strangers can't make codes or read the three new tables. **Not verified:** a real sign-up, approval or reset, an iPhone, and what the readiness check showed. **Still to do, by the owner:** switch "Confirm email" off in both projects. It was still on in both when checked, so a new account made now would wait for an email.
