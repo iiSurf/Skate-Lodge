@@ -14,6 +14,9 @@
       Each version of the site has its own list and version: the phone fetches the whole new set in the background, then
       switches to it and deletes the old one. A page opened after the switch gets only new files. A page already open
       may get a new file for something it loads later, as it would with no worker at all.
+      While a new version goes out, the site can hand out a new sw.js with an old file for a moment (seen 2026-12-22). So
+      every file has a fingerprint in SUMS, and one that doesn't match is asked for again, then the whole new version is
+      dropped: the phone keeps the one it has, whole, and tries again on a later page (the owner, 2026-12-22).
       On this computer (localhost) it asks the server first, so changes show at once while building.
 
    The off switch, for a bad day: set KEEP_FILES to false, run `npm run sw`, and deploy. Each phone picks up the new
@@ -253,6 +256,240 @@ const FILES = [
   "/warmup"
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
+const SUMS = {
+  "/account": "040be527ad4b371b",
+  "/apple-touch-icon.png": "565d76c465f4fec4",
+  "/club": "5d8d2c845735e2a4",
+  "/coach": "58495171afc72757",
+  "/css/app.css": "6f915c355d3e6d07",
+  "/css/firstday.css": "fe9a8e0d7b33c0f8",
+  "/css/fonts.css": "f4d1e39c0c3befb0",
+  "/css/frame.css": "d330794eaa71b29a",
+  "/css/game.css": "5418d992e1ba3333",
+  "/css/home.css": "a57291ee28589197",
+  "/css/journal.css": "c18b9de67b0135f8",
+  "/css/map.css": "905ede60c35b4d41",
+  "/css/music.css": "eac2e51752b8e9ab",
+  "/css/passport.css": "15d8475354525dcd",
+  "/css/profile.css": "49a314398be37256",
+  "/css/programs.css": "44a49ce19373d429",
+  "/css/sessions.css": "bb5c0332f4d328a8",
+  "/css/skates.css": "2e99f0e3aa291055",
+  "/css/skill.css": "3952d14c0e2356bc",
+  "/css/warmup.css": "cdbbfb6e20277137",
+  "/css/week.css": "35a89baab17106b4",
+  "/data/skills/index.json": "08babeb3a3faef31",
+  "/data/skills/lts-adult.json": "495f9e7215ad208d",
+  "/data/skills/lts-basic.json": "a07f1a678512b810",
+  "/data/skills/lts-freeskate.json": "226a88b6b90a6c4d",
+  "/data/videos.json": "e3e6ce088e41086d",
+  "/first-day": "f53a46d791fd93f4",
+  "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
+  "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
+  "/friends": "aeeb0b4a722abaa9",
+  "/home": "85bf03af65c2f513",
+  "/icon-192.png": "3a689fa9cccde48d",
+  "/icon-512.png": "d406db7965367afe",
+  "/icon.svg": "e8dee95ccc13c4c4",
+  "/icons/rink-night.svg": "9729072ec7d68468",
+  "/icons/rink-night.webmanifest": "c6451cf448183417",
+  "/icons/rink-seattle.svg": "21a5573d4e6ebc21",
+  "/icons/rink-seattle.webmanifest": "515c1ea45829ed5c",
+  "/icons/roof-night.svg": "1af0a19a875a0238",
+  "/icons/roof-night.webmanifest": "3f9fe7ffaf8ac00e",
+  "/icons/roof-seattle.svg": "d991f0008932e59b",
+  "/icons/roof-seattle.webmanifest": "ed7ca69d13d88ed2",
+  "/icons/smoke-night.svg": "e8dee95ccc13c4c4",
+  "/icons/smoke-night.webmanifest": "d2fb73944a1906d6",
+  "/icons/smoke-seattle.svg": "4a2577263203dc43",
+  "/icons/smoke-seattle.webmanifest": "b666de15aefeba47",
+  "/icons/snow-night.svg": "3787c4bfc3aa1e42",
+  "/icons/snow-night.webmanifest": "b61b3d3e29e69f12",
+  "/icons/snow-seattle.svg": "a90c5452b1039a02",
+  "/icons/snow-seattle.webmanifest": "29c4ac4856dca257",
+  "/icons/uwfs.svg": "b0ca5333a8e6fda3",
+  "/icons/uwfs.webmanifest": "ed8d0a2d3bd81e30",
+  "/img/blades/classic-bare.webp": "4b16d485059405a8",
+  "/img/blades/classic-due.webp": "02ded1ba01928441",
+  "/img/blades/classic-full.webp": "f06369a86d3f5ce6",
+  "/img/blades/classic-side.webp": "0bc15429d4e621bf",
+  "/img/blades/frame-bare.webp": "2bd9f1f583c20118",
+  "/img/blades/frame-due.webp": "0605901534dfe89b",
+  "/img/blades/frame-full.webp": "c2f9ee5258235619",
+  "/img/blades/frame-side.webp": "fc7066c65b2bd3fc",
+  "/img/journal-doodles.svg": "22061d880848188e",
+  "/": "ea81fb3912d6cfa0",
+  "/journal": "fec167eb0daac969",
+  "/js/account.js": "c198d91202fcea94",
+  "/js/account/age.js": "c0e961a3fe9ecff1",
+  "/js/account/auto.js": "882cf9a6a19cef60",
+  "/js/account/breach.js": "0e998e6f5e745978",
+  "/js/account/clear.js": "70e378873276ed37",
+  "/js/account/client.js": "81e64938dcc2a2e7",
+  "/js/account/coaches.js": "263f76a0bba4f8d8",
+  "/js/account/icon.js": "e88f20561b653aef",
+  "/js/account/look.js": "3d4ecb0b00789c05",
+  "/js/account/movein.js": "a418d4227e6f1cc9",
+  "/js/account/need.js": "5a60078fd0623428",
+  "/js/account/records.js": "0d3c16f28c448b6b",
+  "/js/account/season.js": "c3025c3ec818ba82",
+  "/js/account/stamps.js": "0f2aa4d7a2ecca50",
+  "/js/account/sync.js": "963f461bf7eaf586",
+  "/js/account/waiting.js": "fe4094236419769d",
+  "/js/account/wipe.js": "c66ca26c19f3db22",
+  "/js/celebrate/card.js": "9dbf0dc19ecab634",
+  "/js/celebrate/celebrate.js": "42d5acbbaf7aaff1",
+  "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
+  "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
+  "/js/club.js": "4f85e6dde751af85",
+  "/js/coach.js": "9750c2b737bb44fb",
+  "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
+  "/js/coachclip/coach.js": "939353b64b4edd57",
+  "/js/coachclip/send.js": "e103ee84aaacfb7c",
+  "/js/coachclip/view.js": "581c1723ca404cda",
+  "/js/crowd.js": "eef7bdda7939d5e7",
+  "/js/early.js": "24b32a6611b5268c",
+  "/js/firstday.js": "f461de8188bd0704",
+  "/js/firstday/model.js": "a3392afb04e007b1",
+  "/js/formmsg.js": "d87efc426ea7dccf",
+  "/js/frame.js": "3067cb311ca098e7",
+  "/js/frame/bar.js": "ed015ab729e1542f",
+  "/js/frame/cloud.js": "0eb80cfae6dadc63",
+  "/js/frame/icons.js": "91cb5a565246d56a",
+  "/js/frame/pages.js": "6aab2293a689e533",
+  "/js/fresh.js": "470be3f08dcb520f",
+  "/js/friends.js": "e317f0363cfcab2c",
+  "/js/friends/code.js": "531f48f7da6c6830",
+  "/js/friends/qr.js": "6b610cb4a8d92d18",
+  "/js/from-coach.js": "5747ec2d6e2c903a",
+  "/js/game/badges.js": "1e7806f736e7104c",
+  "/js/game/bell.js": "c6a01b216f10e543",
+  "/js/game/inboxcache.js": "b5353638e0383fcd",
+  "/js/game/kisscry.js": "fa662bd9d3264807",
+  "/js/game/rewards.js": "41038d170862e97b",
+  "/js/game/seasonsheet.js": "c0ef527995fbdd5e",
+  "/js/game/weeksheet.js": "a698bbee747da3e3",
+  "/js/game/xp.js": "8a55699c93916f39",
+  "/js/home.js": "45b8b40241d049ca",
+  "/js/home/after.js": "e4553f5cbc972fd9",
+  "/js/home/firstday.js": "b061228563d7175d",
+  "/js/home/hsguide.js": "f116291f7631b9ad",
+  "/js/home/logic.js": "2203ea2dde646237",
+  "/js/home/skates.js": "baf55ebcfae15aa8",
+  "/js/ice.js": "0d6d01676e39b6fa",
+  "/js/journal.js": "e1dd0a5c2bab53c8",
+  "/js/journal/look.js": "e41f4fcb1622ff83",
+  "/js/journal/model.js": "a3df3656f11d616b",
+  "/js/journal/store.js": "a3746bc00a9e0c40",
+  "/js/journal/sync.js": "720446fdb216d6f6",
+  "/js/jump/best.js": "5721b958dceadc94",
+  "/js/jump/clip.js": "99a2d7ee8aa0d45c",
+  "/js/jump/container.js": "d110ad1bcc10f4f9",
+  "/js/jump/draw.js": "9a9a152d9eb68bd1",
+  "/js/jump/history.js": "af2af9b7032f2018",
+  "/js/jump/integrity.js": "7a45a68d0bbeea18",
+  "/js/jump/status.js": "1b82cc214f6f83fa",
+  "/js/jump/strip.js": "16a483333c83a07a",
+  "/js/jump/tracker.js": "98f982608c75ffdc",
+  "/js/jump/turns.js": "4a5b4ca8fec5a0c2",
+  "/js/jumplab.js": "d62f6c537e45da7d",
+  "/js/look.js": "3c10bf916e4ca53f",
+  "/js/map.js": "df76861cbff173ba",
+  "/js/map/layout.js": "69543f34e33e816f",
+  "/js/map/night.js": "7c011d7fcb58bedc",
+  "/js/map/view.js": "ede6ac451f113dca",
+  "/js/music.js": "c6801ee6736ec582",
+  "/js/music/clean.js": "69717520c2f201c0",
+  "/js/music/model.js": "2f8b8864eb4223cb",
+  "/js/music/store.js": "19dd26d730d87b79",
+  "/js/myice.js": "52ca11b676fbb798",
+  "/js/passport.js": "f2fdfbdf2f4eec9b",
+  "/js/passport/checkin.js": "a8744a441ea57459",
+  "/js/passport/here.js": "7483f7991dba184e",
+  "/js/passport/moment.js": "f6ae068eb2a4a247",
+  "/js/passport/stamps.js": "0a29fe5f60639d08",
+  "/js/place.js": "095942b5847848bb",
+  "/js/practice.js": "f0cab3a38ee93569",
+  "/js/practice/aches.js": "00c4a52b89bf4ca2",
+  "/js/practice/cheer.js": "4a47fa6c9e85285b",
+  "/js/practice/log.js": "dc7a3e1857931e25",
+  "/js/practice/punch.js": "61458fb1c0efbb01",
+  "/js/practice/punchcard.js": "3009f072b2bd9723",
+  "/js/practice/skills.js": "afc80ea1cdd5dccc",
+  "/js/practice/stars.js": "9b54fbcffd5ea1df",
+  "/js/probe.js": "f56f0e938412d643",
+  "/js/profile.js": "bbb0b9f1d528b509",
+  "/js/profile/art.js": "f8457a28e68398d5",
+  "/js/program/plan.js": "95991491020b82c4",
+  "/js/programs.js": "6c5831859ef2f952",
+  "/js/push.js": "a396b7b628ccd187",
+  "/js/report/model.js": "38d6960ddd45531b",
+  "/js/report/picks.js": "3607fa3f6fc675f0",
+  "/js/report/picture.js": "7906d3c5e31c991c",
+  "/js/report/view.js": "05c2818fd5cf9cbd",
+  "/js/reports.js": "72dcbca81f355d6f",
+  "/js/review.js": "feefb4d2a31ac2d5",
+  "/js/safety/menu.js": "96892584522dee4b",
+  "/js/schedule.js": "457b463cf4d8d7dc",
+  "/js/season/model.js": "97535c4e6c3e09ad",
+  "/js/season/open.js": "6e783fc091cd35ba",
+  "/js/season/week.js": "b6a65cb6bf72d588",
+  "/js/season/weekopen.js": "080e1dfab79e978e",
+  "/js/sessions.js": "9ad99373f5ef8fe4",
+  "/js/sessions/model.js": "8cdca40e5d57ecc2",
+  "/js/shared.js": "a1d5dc7541c6f1c2",
+  "/js/shops.js": "97479274bd611db1",
+  "/js/shops/list.js": "5453edb326633323",
+  "/js/shops/logic.js": "fd22e4cc1062f101",
+  "/js/skates.js": "209873eb0640ce37",
+  "/js/skates/blade.js": "adf06f6bbb2b6e76",
+  "/js/skates/clock.js": "7d530159ba95f2bc",
+  "/js/skates/edges.js": "b0bb8314bef76180",
+  "/js/skates/model.js": "4092d5d82660cdb3",
+  "/js/skates/store.js": "9eacc315744d352e",
+  "/js/skates/ui.js": "1df61fe3e7bb4afa",
+  "/js/skill.js": "2040e3e49d5aa222",
+  "/js/skill/cards-free.js": "4219d92b45bbf84e",
+  "/js/skill/cards-more.js": "9e37c2344d66286f",
+  "/js/skill/cards.js": "ad46dd37cdf0abae",
+  "/js/skill/outfit.js": "c56cd11b32d4aa73",
+  "/js/skill/poses.js": "3922f7b6485b8a0d",
+  "/js/skill/skater.js": "0fce1f14d410323c",
+  "/js/skill/soft.js": "aef7ac2d8baed999",
+  "/js/skill/view.js": "3a0c1ab71beed6e7",
+  "/js/trophies.js": "cf942046feff4c01",
+  "/js/util.js": "a80aeea38036913f",
+  "/js/videos.js": "9e5a02965d2ef2a5",
+  "/js/warmup.js": "8b48bd31c6b22d2b",
+  "/js/warmup/model.js": "c8438d4f13937d01",
+  "/js/week.js": "2da055f66bbca7a0",
+  "/js/words.js": "7ea7594eeeeb970a",
+  "/jumplab": "ac6ccc51de1c2eab",
+  "/manifest.webmanifest": "78c015da52b9519c",
+  "/map": "ba1ed3b3c0fa4d88",
+  "/models/skater-1.bin": "97cc1107976a10fb",
+  "/music": "80e614b210694f4d",
+  "/passport": "92f823cd911b0970",
+  "/practice": "9b50a69de40e6d69",
+  "/privacy": "5a4fdc4006bcecc6",
+  "/probe": "daebc836d9b9d3e4",
+  "/profile": "f73b71ed2daf4aaa",
+  "/programs": "6661c62e45d0ae0f",
+  "/review": "c424d9c2fbbcabc7",
+  "/sessions": "80b5585677b01e4b",
+  "/shops": "bc69c806e1f3bb1c",
+  "/skates": "263c3e089ae3ac97",
+  "/skill": "f49ae54ada8afa57",
+  "/trophies": "86467e5e0c7ab940",
+  "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
+  "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",
+  "/vendor/mediapipe-1.2.3/wasm/vision_wasm_internal.js": "2aa5fd3fdd3d8208",
+  "/vendor/mediapipe-1.2.3/wasm/vision_wasm_internal.wasm": "225bc06c0f51a9cf",
+  "/vendor/qrcode-generator-2.0.4/qrcode.mjs": "ea91d7118a539528",
+  "/vendor/supabase-js-2.119.0/supabase.js": "a867edbcfb029370",
+  "/vendor/three-0.160.0/three.module.min.js": "3e690ac7d180b0aa",
+  "/warmup": "d84d157136d969c7"
+};
 // END FILES
 
 const WORDS = "A session you picked changed. Open Skate Lodge to see it.";
@@ -270,6 +507,16 @@ const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(self.location.hostnam
 /* Only a whole, plain answer from our own site is ever kept. */
 const keepable = (res) => Boolean(res) && res.status === 200 && res.type === "basic" && !res.redirected;
 
+/* Is this answer the very file this version lists? On this computer files change while building, so it isn't asked. */
+async function ours(path, res) {
+  if (LOCAL) return true;
+  const sum = new Uint8Array(await crypto.subtle.digest("SHA-256", await res.clone().arrayBuffer()));
+  return Array.from(sum.subarray(0, 8), (b) => b.toString(16).padStart(2, "0")).join("") === SUMS[path];
+}
+
+/* How long to wait before asking again for a file from another version, in milliseconds. */
+const AGAIN = [4000, 12000];
+
 self.addEventListener("install", (e) => {
   e.waitUntil(
     (async () => {
@@ -284,9 +531,16 @@ self.addEventListener("install", (e) => {
       const queue = FILES.slice();
       const one = async () => {
         for (let path = queue.shift(); path; path = queue.shift()) {
-          const res = await fetch(path, { cache: "reload", redirect: "error", priority: "low" });
-          if (!keepable(res)) throw new Error(`not kept: ${path}`);
-          await cache.put(path, res);
+          for (let turn = 0; ; turn++) {
+            const res = await fetch(path, { cache: "reload", redirect: "error", priority: "low" });
+            if (!keepable(res)) throw new Error(`not kept: ${path}`);
+            if (await ours(path, res)) {
+              await cache.put(path, res);
+              break;
+            }
+            if (turn === AGAIN.length) throw new Error(`from another version: ${path}`);
+            await new Promise((r) => setTimeout(r, AGAIN[turn]));
+          }
         }
       };
       await Promise.all(Array.from({ length: AT_ONCE }, one));
@@ -335,7 +589,10 @@ async function fromLibs(path, req, e) {
   const hit = LOCAL ? null : await libs.match(path);
   if (hit) return hit;
   const res = await fetch(req);
-  if (keepable(res)) e.waitUntil(libs.put(path, res.clone()));
+  if (keepable(res)) {
+    const copy = res.clone();
+    e.waitUntil(ours(path, copy).then((yes) => (yes ? libs.put(path, copy) : undefined)));
+  }
   return res;
 }
 
