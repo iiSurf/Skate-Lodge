@@ -734,7 +734,7 @@ async function renderHistory() {
    side by side. The bars are the turns Jump Lab counted, the middle of its range: height and time in the air aren't
    measured yet, so nothing here says they are. */
 export function lastSeven(jumps, jump, level) {
-  return jumps.filter((j) => j.jump === jump && j.level === level && j.measured?.turnsLow != null)
+  return jumps.filter((j) => sameJump(j, { jump, level }) && j.measured?.turnsLow != null)
     .sort((a, b) => new Date(a.when || a.savedAt) - new Date(b.when || b.savedAt)).slice(-7)
     .map((j) => ({ n: (j.measured.turnsLow + j.measured.turnsHigh) / 2, when: j.when || j.savedAt }));
 }
@@ -750,7 +750,7 @@ async function lastOnes() {
   }
   const picked = $("save-jump").value, newest = [...historyCache].filter((j) => j.measured?.turnsLow != null).sort((a, b) => new Date(b.when || b.savedAt) - new Date(a.when || a.savedAt))[0];
   const [jump, level] = picked && !$("step-save").hidden ? [picked, Number($("save-level").value)] : [newest?.jump, newest?.level];
-  const seven = jump ? lastSeven(historyCache, jump, picked === "waltz" ? newest?.level ?? level : level) : [];
+  const seven = jump ? lastSeven(historyCache, jump, level) : [];
   lastBox ||= el("section", "card stack");
   lastBox.hidden = seven.length < 2;
   if (!lastBox.isConnected) $("h-history").closest("section").before(lastBox);

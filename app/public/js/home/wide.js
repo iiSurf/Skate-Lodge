@@ -99,7 +99,10 @@ const long = (s) => {
 };
 /* Stars it, as Ice does: this browser's own picks, or the account's for a session skaters keep. */
 async function star(k, on) {
-  if (k.startsWith("shared:") && signedIn()) return (await gameCall("pick_shared", { p_session: k.slice(7), p_on: on }).catch(() => null))?.ok !== false;
+  if (k.startsWith("shared:") && signedIn()) {
+    const r = await gameCall("pick_shared", { p_session: k.slice(7), p_on: on }).catch(() => null);
+    return Boolean(r) && !r.error && r.ok !== false;
+  }
   try {
     const kept = JSON.parse(localStorage.getItem("skatelodge.picks.v1") || "[]"), set = new Set(Array.isArray(kept) ? kept : []);
     on ? set.add(k) : set.delete(k);
@@ -111,7 +114,8 @@ async function star(k, on) {
     return false;
   }
 }
-export function showNext({ next, rink, today, nowMin, picked, crowd }) {
+export function showNext(d) {
+  const { next, rink, today, nowMin, picked, crowd } = d;
   line.textContent = heroLine(next, today, nowMin);
   if (!next) return;
   const box = $("hm-next"), acts = el("div", "hw-acts"), k = keyOf(next), past = pastFor(crowd, next.rinkId, next.date, next.start), usual = BANDS[past?.rows?.[0]?.band];
@@ -121,6 +125,8 @@ export function showNext({ next, rink, today, nowMin, picked, crowd }) {
   const go = el("button", "btn btn--small hw-go");
   go.type = "button";
   let on = picked;
+  const note = el("p", "hm-what hw-note");
+  note.setAttribute("role", "status");
   const say = () => {
     go.textContent = on ? "★ You're going" : "I'm going";
     go.setAttribute("aria-pressed", String(on));
@@ -128,9 +134,12 @@ export function showNext({ next, rink, today, nowMin, picked, crowd }) {
   say();
   go.addEventListener("click", async () => {
     go.disabled = true;
-    if (await star(k, !on)) on = !on;
+    const ok = await star(k, !on);
+    if (ok) d.picked = on = !on;
+    note.textContent = ok ? "" : "That didn't save. Check your connection and try again.";
     go.disabled = false;
     say();
+    go.focus({ preventScroll: true });
   });
   acts.append(go, link("See the week", "/", "btn btn--small hw-see"));
   if (rink.address) {
@@ -140,7 +149,7 @@ export function showNext({ next, rink, today, nowMin, picked, crowd }) {
     a.setAttribute("aria-label", `Directions to ${rink.name}, in Maps`);
     acts.append(a);
   }
-  box.replaceChildren(eye, el("p", "hm-when", `${kindName(next.kind)}, ${fmtTime(next.start)}`), el("p", "hm-what", [rink.name, dayWord(next.date, today), long(next)].filter(Boolean).join(" · ")), acts, ...(usual ? [el("p", "hm-what hw-usual", `Last time: ${usual.say}`)] : []));
+  box.replaceChildren(eye, el("p", "hm-when", `${kindName(next.kind)}, ${fmtTime(next.start)}`), el("p", "hm-what", [rink.name, dayWord(next.date, today), long(next)].filter(Boolean).join(" · ")), acts, note, ...(usual ? [el("p", "hm-what hw-usual", `Last time: ${usual.say}`)] : []));
 }
 
 /* A friend online, as a row: who, and a button to write to them. */

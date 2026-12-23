@@ -487,5 +487,5 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 /* What only a wide window has (css/desktop.css draws it), put away when the window is made narrow or a tablet is turned
    upright. 1000 is WIDE in js/frame/side.js. */
 @media (max-width: 999.98px) {
-  :is(.side, .find-btn, .top-go, .is-wide, .v-wide, .hw-week, .hw-club, .hm-line, .cl-find, .cw-heads) { display: none !important; }
+  :is(.side, .find-btn, .top-go, .wk-choose, .is-wide, .v-wide, .hw-week, .hw-club, .hm-line, .cl-find, .cw-heads) { display: none !important; }
 }

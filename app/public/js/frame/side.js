@@ -63,7 +63,25 @@ export function sideGroups() {
   return [{ id: "top", name: "", pages: [page("home"), { id: "messages", name: "Messages", path: "/messages", icon: "bubble" }] }, ...groups];
 }
 
-let built = null;
+let built = null, shownFor = null;
+/* Signed in or out while a page stays open: the menu follows at once, and what was kept goes with the account (review,
+   2026-12-23). */
+export function resetSide() {
+  const user = readyAs();
+  if (!user || (shownFor && shownFor !== user)) {
+    try {
+      sessionStorage.removeItem(SIDE_KEY);
+    } catch {
+      /* no storage: nothing was kept */
+    }
+  }
+  if (!built || user === shownFor) return;
+  shownFor = user;
+  showMe(built, user, null);
+  if (user) ask(built, user, null);
+}
+globalThis.window?.addEventListener?.("pageshow", (e) => e.persisted && resetSide());
+
 export function sideMenu(nav, onId) {
   const wide = matchMedia(WIDE);
   const go = () => {
@@ -118,6 +136,7 @@ function build(nav, onId) {
   addFind();
   const mine = { me, count };
   const user = readyAs(), kept = keptSide(user);
+  shownFor = user;
   showMe(mine, user, kept);
   if (user) whenLoaded(() => (kept?.fresh ? null : ask(mine, user, kept)));
   return mine;

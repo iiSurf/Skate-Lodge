@@ -6475,3 +6475,15 @@ The owner said "Build, side menu". Everything here applies from 1000 pixels wide
 - **Replies beside the chat** uses the same read and send as the phone's thread page, so the database decides as before.
 - **The welcome page** is two links and words. It shows nobody's data.
 - **The eight weeks chart** is drawn from the practice log on this computer.
+
+## 2026-12-23: the desktop layout: built, not live
+
+**What changed**, from 1000 pixels wide:
+- **Every page** has the side menu and Find. Home, Ice, Messages, Practice, Jump Lab, Club and the welcome page follow the approved drawings. The pages that weren't drawn (Wardrobe, Passport, Trophies, Friends, Sessions, Skates, Shops, Warm-up, You, Profile, Pond, Skill, Coach, Reports, Start a club) use the same style: two columns where there's enough to show (`js/frame/columns.js`), card grids for lists, and one centred card for a single question.
+- **Different from the drawing, on purpose:** Jump Lab's drawing showed time in the air, height and a chart of heights. Jump Lab doesn't measure those yet, so the page shows what it does measure, and the chart compares counted turns. Practice keeps its star and "land 6 of 10" targets in place of the drawing's counters. Rink bars and day names come from real answers only.
+
+**A separate review** (a second agent, reading the code) found 12 problems, all fixed. The serious ones: a thread stayed on screen after its chat was blocked, left or shut; a club's channels, link and join requests stayed after leaving it; "I'm going" said it saved when it hadn't; the menu kept the name after signing out. The others: half-filled forms and half-written replies lost on resizing, "new replies" lines that stayed, filters carried from All ice to My ice, lost keyboard focus, and an extra button after narrowing. Trying it in a browser before that found another: narrowing the window left the side menu inside the phone's bottom bar.
+
+**Verified**, in a browser with a made-up signed-in skater: every page at 1440; six at 1000, 1180 and 1920; Home and Practice in the 14 other themes; replying beside a chat, finding a member, letting someone in, Find, resizing, leaving a club, losing a chat, signing out. At 390 wide, 16 pages were compared with `main`: 14 are the same pixel for pixel, and Wardrobe and My skates, whose 3D pictures vary from one run to the next on `main` too, have the same height and look the same. After the review's fixes, eight were compared again and match.
+
+**Not verified:** a real account, a real iPad, Safari or Firefox, a screen reader, a real jump clip in the wide Jump Lab, the rink map, music, programs and journal with real data in them, and blocking someone while their thread is open (the shared code was tried by losing a chat). The review's fixes haven't had a second review. Many sentences still say "this phone" on a computer.

@@ -89,3 +89,12 @@ test("the week calendar puts sessions at the same time side by side, and never l
 test("a wide window adds no HTML from text", () => {
   for (const f of ["frame/side", "frame/find", "frame/columns", "home/wide", "home/welcome", "practice/wide", "practice/weekcard", "ice/weekview", "messages/thread"]) assert.doesNotMatch(read(`js/${f}.js`), /innerHTML|insertAdjacentHTML|outerHTML/, f);
 });
+
+test("the review's privacy fixes stay (2026-12-23)", () => {
+  const ms = read("js/messages.js"), club = read("js/club.js"), acc = read("js/account.js"), wide = read("js/home/wide.js");
+  assert.match(ms, /if \(view === "list" \|\| view === "make"\) \{\s*closeSide\(\);/, "no thread stays beside a list");
+  assert.match(club, /\[shelf\.asks, shelf\.link, shelf\.rooms\]/, "nothing of a club you've left stays");
+  assert.match(acc, /function render\(\) \{\s*resetSide\(\);/, "the menu follows signing out");
+  assert.match(wide, /Boolean\(r\) && !r\.error && r\.ok !== false/, "a pick that didn't save isn't shown as saved");
+  assert.match(ms, /addEventListener\?\.\("change", resized\)/, "resizing keeps a half-filled form");
+});

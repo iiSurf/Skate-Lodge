@@ -39,14 +39,28 @@ let left = null, alone = null; // the list's column; a thread asked to open on i
 const side = besideThread({
   row: (m, next) => row(m, next, true),
   learn: (p) => Object.assign(people, p),
-  close: () => chat && (location.hash = placeOf({ chat: chat.id })),
-  wide: () => {
+  close: () => (chat ? (location.hash = placeOf({ chat: chat.id })) : closeSide()),
+  wide: async () => {
     alone = now.side;
-    move();
+    await move();
+    $("ms-h").focus({ preventScroll: true });
+  },
+  draft: (at) => draftOf(at.chat, at.thread),
+  /* Read in the pane: its "new replies" line goes, and the counts are asked for again. */
+  read: (thread) => {
+    if (!newIn.some((x) => x.id === thread)) return;
+    newIn = newIn.filter((x) => x.id !== thread);
+    if (chat && !$("chat").hidden) draw();
+    loadChats();
   },
   sent: () => refresh(),
 });
 $("main").append(side.box);
+/* Nothing of a thread stays beside a list or a form: blocked, left, deleted or shut (review, 2026-12-23). */
+const closeSide = () => {
+  side.clear();
+  document.body.classList.remove("ms-sided");
+};
 const column = () => {
   const on = isWide();
   document.body.classList.toggle("ms-cols", on);
@@ -85,6 +99,7 @@ const head = (over, title, back = null) => {
 const show = (view) => {
   /* Nothing of a chat stays on the page once it's left. */
   if (view === "list" || view === "make") {
+    closeSide();
     forgetPhotos();
     $("ms-log").replaceChildren();
     $("ms-people").hidden = true;
@@ -123,6 +138,7 @@ async function loadChats() {
 
 async function openList(said = "") {
   const mine = turn;
+  closeSide();
   if (said !== null) $("ms-said").textContent = said;
   if (chats) drawList();
   const r = await loadChats();
@@ -674,10 +690,14 @@ const drafts = new Map();
 let draft = { words: "" };
 const EMPTY = () => ({ words: "", photo: null, getting: 0, club: false, id: null, for: null, sending: false });
 const box = $("ms-words");
-function useDraft() {
-  const key = `${now.chat} ${now.thread || ""}`;
+/* The pane beside a chat (messages/thread.js) uses the same ones, so words follow a thread from one to the other. */
+function draftOf(chatId, thread) {
+  const key = `${chatId} ${thread || ""}`;
   if (!drafts.has(key)) drafts.set(key, EMPTY());
-  draft = drafts.get(key);
+  return drafts.get(key);
+}
+function useDraft() {
+  draft = draftOf(now.chat, now.thread);
   names = null;
   $("ms-names").hidden = true;
   fillBox();
@@ -1045,8 +1065,7 @@ async function move() {
   now = placeHere();
   const same = had && was.chat === now.chat && was.thread === now.thread;
   if (!same || !now.side) {
-    side.clear();
-    document.body.classList.remove("ms-sided");
+    closeSide();
   }
   if (now.friend) return openFriend(now.friend);
   if (now.make) {
@@ -1081,6 +1100,20 @@ async function move() {
 /* A wide window has room for a chat beside the list, so the page starts in one: the club's first channel, or the first
    friend you've written with. Only as the page opens, and never over something the list has to say. */
 let started = false;
+/* A window made wider or narrower, or a tablet turned: only the columns change, and a thread moves between its pane and
+   its own page. A form half filled in, an open sheet and where you'd scrolled to all stay (review, 2026-12-23). */
+function resized() {
+  column();
+  if (chats && left) fillList();
+  const showing = VIEWS.find((v) => v !== "list" && !$(v).hidden);
+  if (!left && showing) $("list").hidden = true;
+  if (showing !== "chat" || !chat) return;
+  const sheet = document.querySelector("dialog[open]");
+  if (sheet) return sheet.addEventListener("close", resized, { once: true });
+  const to = placeHere();
+  if ((to.thread || null) !== (now.thread || null) || (to.side || null) !== (now.side || null)) return move();
+  draw();
+}
 function first() {
   const go = !started && left && chats && chats.on !== false && !$("ms-said").textContent && !location.hash;
   started = true;
@@ -1090,7 +1123,7 @@ function first() {
   move();
 }
 window.addEventListener("hashchange", move);
-if (typeof matchMedia === "function") for (const q of [WIDE, ROOMY]) matchMedia(q).addEventListener?.("change", () => move());
+if (typeof matchMedia === "function") for (const q of [WIDE, ROOMY]) matchMedia(q).addEventListener?.("change", resized);
 $("ms-people").addEventListener("click", () => {
   if (!chat || document.querySelector("dialog[open]")) return;
   peopleSheet(chat, $("ms-people"), {
@@ -1125,7 +1158,10 @@ async function look(force = false) {
   try {
     if (now.make) return;
     if (now.friend) await openFriend(now.friend);
-    else if (now.chat && !chat) await refresh(); // it didn't open: try again
+    else if (now.chat && !chat) {
+      await refresh(); // it didn't open: try again
+      if (mine === turn) besideIt();
+    }
     else if (chat) {
       if (Date.now() - listed > (left ? 30000 : 60000)) {
         listed = Date.now();

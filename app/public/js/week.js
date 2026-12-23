@@ -801,6 +801,8 @@ document.addEventListener("click", (e) => {
   if (viewBtn) {
     state.view = viewBtn.dataset.view === "all" ? "all" : "mine";
     keepView();
+    /* In a wide window both views use the same filters: one set for All ice emptied My ice (review, 2026-12-23). */
+    if (isWide()) (state.rinks.clear(), state.kinds.clear());
     if (state.data) render();
     return;
   }
@@ -884,11 +886,14 @@ document.addEventListener("click", (e) => {
   render();
   /* Keep the focus on the control that was used, after the page is drawn again. */
   const again = document.querySelector(`[data-act="${act}"]${b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : ""}${b.dataset.id ? `[data-id="${CSS.escape(b.dataset.id)}"]` : ""}`);
-  if (again) again.focus();
+  /* "My picks" is one chip in a wide window, and turns into its opposite. */
+  const turned = !again && (act === "mine" || act === "all") && document.querySelector('.wk-kinds [data-act="mine"], .wk-kinds [data-act="all"]');
+  if (again || turned) (again || turned).focus();
 });
 
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => {
   document.getElementById("ice-card")?.close();
+  if (state.view === "mine") (state.rinks.clear(), state.kinds.clear());
   if (state.data) render();
 });
 load();

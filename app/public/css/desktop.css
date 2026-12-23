@@ -375,3 +375,4 @@ body { overflow-x: clip; }
   #plan-list .planrow-head { flex-wrap: wrap; }
   .hw-days { gap: 3px; } .hw-days span { width: 21px; } .hw-week-row { gap: 10px; }
 }
+.hw-note:empty { display: none; }

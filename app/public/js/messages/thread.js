@@ -8,7 +8,7 @@ import { ask } from "./api.js";
 import { rowsOf, repliesWords, say } from "./model.js";
 import { el, button } from "./el.js";
 
-/* page: { row(m, next, inThread), learn(people), close(), wide(), sent() } */
+/* page: { row(m, next, inThread), learn(people), close(), wide(), sent(), draft(at), read(thread) } */
 export function besideThread(page) {
   const box = el("aside", "ms-side"), top = el("div", "ms-side-top"), h = el("h2", null, "Replies"), log = el("div", "ms-side-log"), more = button("Show earlier replies", "btn btn--plain btn--small", () => load(true)), msg = el("p", "note"), form = el("form", "ms-side-form"), words = el("textarea"), send = el("button", "btn btn--small", "Send");
   h.tabIndex = -1;
@@ -27,9 +27,8 @@ export function besideThread(page) {
   form.append(words, send);
   box.append(top, log, msg, form);
 
-  let at = null, turn = 0, root = null, shown = [], rest = false, last = 0, read = 0, sending = false, line = Promise.resolve();
-  const drafts = new Map();
-  const draft = () => drafts.get(at.thread) || drafts.set(at.thread, { words: "", id: null, for: null }).get(at.thread);
+  let at = null, turn = 0, root = null, shown = [], rest = false, last = 0, read = 0, line = Promise.resolve();
+  const draft = () => page.draft(at);
   const inLine = (f) => (line = line.then(f, f));
 
   function draw(canWrite) {
@@ -37,9 +36,11 @@ export function besideThread(page) {
     const put = (key, sign, make) => {
       let n = had.get(key);
       if (!n || n.sign !== sign) {
+        const old = n;
         n = make();
         n.dataset.key = key;
         n.sign = sign;
+        if (old?.contains(document.activeElement)) setTimeout(() => log.querySelector(`[data-key="${CSS.escape(key)}"] button`)?.focus({ preventScroll: true }));
       }
       want.push(n);
     };
@@ -96,25 +97,31 @@ export function besideThread(page) {
   async function markRead() {
     if (!at || document.visibilityState !== "visible" || last <= read) return;
     const mine = turn, n = last, r = await gameCall("mark_chat_read", { p_chat: at.chat, p_seq: n, p_thread: at.thread }).catch(() => null);
-    if (mine === turn && r?.ok) read = Math.max(read, n);
+    if (mine !== turn || !r?.ok) return;
+    read = Math.max(read, n);
+    page.read(at.thread);
   }
 
   words.addEventListener("input", () => at && (draft().words = words.value));
   words.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     e.preventDefault();
     form.requestSubmit();
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = words.value.trim(), mine = turn, place = at, d = at && draft();
-    if (!at || !text || sending) return;
+    if (!at || !text || d.sending) return;
+    /* A photo, or posting as the club, chosen on the thread's own page: it's sent from there, where both can be seen. */
+    if (d.photo || d.club || d.getting) return page.wide();
+    const all = JSON.stringify([text, null, false]);
     /* The same number until it's through, so trying again never sends it twice. */
-    if (d.for !== text) (d.id = crypto.randomUUID()), (d.for = text);
-    sending = send.disabled = true;
+    if (d.for !== all) (d.id = crypto.randomUUID()), (d.for = all);
+    d.sending = send.disabled = true;
     msg.textContent = "";
     const r = await ask("send", { ...place, id: d.id, words: text });
-    sending = send.disabled = false;
+    d.sending = false;
+    if (mine === turn) send.disabled = false;
     if (r.ok) {
       d.for = null;
       if (d.words.trim() === text) d.words = "";
@@ -144,6 +151,7 @@ export function besideThread(page) {
       at = { chat, thread };
       box.hidden = false;
       words.value = draft().words;
+      send.disabled = Boolean(draft().sending);
       form.hidden = true;
       h.focus({ preventScroll: true });
       return load();

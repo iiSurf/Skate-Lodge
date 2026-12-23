@@ -100,6 +100,9 @@ function show(mine) {
   else {
     club = null;
     $("roster").hidden = $("run").hidden = $("history").hidden = true;
+    /* Nothing of a club you've left stays beside the list. */
+    for (const s of shelf ? [shelf.asks, shelf.link, shelf.rooms] : []) (s.hidden = true), s.replaceChildren();
+    drawnLink = null;
     view();
   }
 }
@@ -153,7 +156,7 @@ async function drawShelves() {
     const r = await gameCall("decide_asks", { p_club: id, p_yes: yes, p_no: no });
     from.disabled = false;
     s.said.textContent = !r?.ok ? "That didn't go through. Try again in a minute." : yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.";
-    if (!r?.ok || club?.id !== id) return;
+    if (!r?.ok || current !== id) return;
     await open(id);
     (s.asks.querySelector("button") || $("club-h")).focus({ preventScroll: true });
   };
