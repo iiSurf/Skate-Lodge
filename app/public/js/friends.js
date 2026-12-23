@@ -6,6 +6,9 @@ import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { codeFromHash } from "./friends/code.js";
 import { needWhy, explainNeed } from "./account/need.js";
+import { onWords, onRank, tellOnce } from "./account/online.js";
+import { headOf } from "./pond/heads.js";
+import { clean, DEFAULT } from "./skill/outfit.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.friendcode.v1";
@@ -35,6 +38,7 @@ const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", d
 /* A scanned code arrives after # (never sent to a server). Only an exact code is taken, kept in this tab only, and the
    address is cleaned at once. */
 const fromLink = codeFromHash(location.hash);
+let cardFor = /^#u=([a-z0-9_]{3,20})$/.exec(location.hash)?.[1] || null; // a friend's card, opened from Home or a pond
 if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
 try {
   if (fromLink) sessionStorage.setItem(PENDING, fromLink);
@@ -62,6 +66,10 @@ async function start() {
   const code = pending();
   if (code) return useCode(code);
   draw();
+  /* A card asked for by a link, or the one that was open before a reload or a visit to a pond. */
+  cardFor ||= history.state?.card || null;
+  if (cardFor) openCard(cardFor, false);
+  tellOnce($("tell")).catch(() => {});
 }
 
 /* The scanned code stays in the tab until use_friend_code answers, yes or a real no: with no answer (the signal
@@ -105,7 +113,7 @@ $("result-ok").addEventListener("click", async () => {
 });
 
 function draw() {
-  $("page").hidden = false;
+  $("page").hidden = !$("card").hidden; // a refresh never puts the list under an open card
   list("asked-me", data.asked_me, (p) => [
     button("Accept", "btn btn--small", async (e) => {
       e.currentTarget.disabled = true;
@@ -115,7 +123,7 @@ function draw() {
     }, `Accept ${p.username}`),
     dots(p, [{ label: "Decline", sub: "They aren't told.", icon: "×", run: async () => ((await gameCall("answer_request", { p_username: p.username, p_yes: false }))?.ok ? (refresh(), `You declined ${p.username}.`) : null) }]),
   ], (p) => p.title || "");
-  list("friends", data.friends, (p) => [dots(p, [{ label: "Remove friend", sub: "They aren't told.", icon: "−", run: async () => ((await gameCall("remove_friend", { p_username: p.username }))?.ok ? (refresh(), `${p.username} is no longer your friend.`) : null) }])], (p) => p.title || `Friends since ${day(p.since)}`, true);
+  drawFriends();
   list("i-asked", data.i_asked, (p) => [button("Cancel", "btn btn--plain btn--small", async () => {
     const r = await gameCall("cancel_request", { p_username: p.username });
     say(r?.ok ? `Your request to ${p.username} is cancelled.` : "That didn't go through. Try again in a minute.");
@@ -134,6 +142,130 @@ function draw() {
     : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it is your yes.";
   drawSharing();
 }
+
+/* ---------- who's on, newest first (0052): a tap opens their card ---------- */
+
+function drawFriends() {
+  const all = [...data.friends].sort((a, b) => onRank(a.on) - onRank(b.on) || a.username.localeCompare(b.username));
+  const now = all.filter((p) => p.on?.step === "now"), recent = all.filter((p) => p.on?.step !== "now" && onWords(p.on)), rest = all.filter((p) => !onWords(p.on));
+  const fill = (id, people) => {
+    $(id).hidden = !people.length;
+    $(`${id}-list`).replaceChildren(...people.map((p) => {
+      const on = p.on?.step === "now", row = button(null, "fr-row", () => openCard(p.username));
+      row.dataset.name = p.username;
+      const who = el("span", "sf-who", p.username), go = el("span", "fr-go", "›");
+      who.append(el("span", on ? "is-on" : null, onWords(p.on) || p.title || `Friends since ${day(p.since)}`));
+      go.setAttribute("aria-hidden", "true");
+      row.append(headOf(p, on), who, go);
+      return row;
+    }));
+  };
+  fill("on-now", now);
+  $("on-now-n").textContent = `· ${now.length}`;
+  fill("recent", recent);
+  fill("friends", rest);
+  $("friends-n").textContent = rest.length ? `· ${rest.length}` : "";
+  if (!all.length) {
+    $("friends").hidden = false;
+    $("friends-list").replaceChildren(el("p", "note", "No friends yet. Show your code to a skater you know, or ask by username."));
+  }
+  drawShown();
+}
+
+/* "Change this" turns it the other way at once, and says so. Not there while it's switched off for everyone. */
+function drawShown() {
+  const has = typeof data.show_online === "boolean";
+  $("shown").hidden = !has;
+  if (!has) return;
+  $("shown-words").textContent = data.show_online ? "Friends see when you're on, never where you are." : "Friends don't see when you're on.";
+  $("shown-change").textContent = data.show_online ? "Hide me" : "Show me";
+}
+$("shown-change").addEventListener("click", async () => {
+  const r = await gameCall("set_show_online", { p_show: !data.show_online });
+  if (!r?.ok) return ($("shown-words").textContent = "That didn't go through. Try again in a minute.");
+  data.show_online = r.shown;
+  $("tell").hidden = true;
+  drawShown();
+});
+$("tell").addEventListener("changed", () => refresh());
+
+/* ---------- a friend's card ---------- */
+
+let fig = null, wearing = null, asked = 0, opening = false;
+async function openCard(name, push = true) {
+  if (push && opening) return; // a second tap while the first is on its way
+  const mine = ++asked;
+  opening = true;
+  const c = await gameCall("friend_card", { p_username: name });
+  if (mine !== asked) return; // another card, or Back, came after
+  opening = false;
+  if (!c || c.error || !c.ok) {
+    /* No longer a friend: the list, with a line. No answer: their profile, which also has Remove, Block and Report. */
+    if (push && c?.ok !== false) return location.assign(`/profile#u=${encodeURIComponent(name)}`);
+    if (history.state?.card) history.replaceState(null, "");
+    closeCard(true);
+    return say(c?.ok === false ? `${name} isn't in your friends any more.` : "That didn't open. Try again in a minute.");
+  }
+  cardFor = c.username;
+  if (push) history.pushState({ card: c.username }, "");
+  $("page").hidden = true;
+  $("card").hidden = false;
+  $("fr-over").textContent = "Friends";
+  $("fr-h").textContent = c.username;
+  const back = button("← Friends", "btn btn--plain btn--small", () => closeCard());
+  const menu = () => openPersonMenu(c.username, more, [{ label: "Remove friend", sub: "They aren't told.", icon: "−",
+    run: async () => ((await gameCall("remove_friend", { p_username: c.username }))?.ok ? `${c.username} is no longer your friend.` : null) }], {
+    skaterName: c.skater_name,
+    onDone: (what) => {
+      if (what === "report") return;
+      closeCard();
+      refresh();
+    } });
+  const more = button("⋯", "btn btn--plain btn--small", menu, `More for ${c.username}`);
+  $("card-top").replaceChildren(back, more);
+  $("card-name").textContent = c.username;
+  $("card-skater").textContent = c.skater_name ? `Skater: ${c.skater_name}` : "";
+  $("card-skater").hidden = !c.skater_name;
+  const on = onWords(c.on), facts = $("card-facts");
+  facts.replaceChildren(...[on && el("span", c.on.step === "now" ? "is-on" : null, c.on.step === "now" ? `● ${on}` : on), c.level && el("span", null, `Level ${c.level}`), c.since && el("span", null, `Friends since ${day(c.since)}`)]
+    .filter(Boolean).flatMap((n, i) => (i ? [" · ", n] : [n])));
+  $("card-pond").href = `/pond#u=${encodeURIComponent(c.username)}`;
+  $("card-profile").href = `/profile#u=${encodeURIComponent(c.username)}`;
+  $("card-msg").textContent = "";
+  $("card-fig").setAttribute("aria-label", c.skater_name ? `${c.skater_name}, ${c.username}'s skater` : `${c.username}'s skater`);
+  scrollTo(0, 0);
+  $("card-name").focus({ preventScroll: true });
+  wearing = clean(c.outfit) || { ...DEFAULT };
+  if (fig) {
+    fig.fit();
+    fig.dress(wearing);
+  } else import("./skill/view.js").then((m) => { if (fig) fig.dress(wearing); else fig = m.skaterView($("card-fig"), wearing, { cam: [0, 1.05, 4.0], look: [0, 0.98, 0], ry: 0.45, drag: true, ice: false }); }).catch(() => ($("card-fig").hidden = true));
+}
+function closeCard(fromBack = false) {
+  if ($("card").hidden) return;
+  if (!fromBack && history.state?.card) return history.back(); // popstate closes it
+  const name = cardFor;
+  cardFor = null;
+  $("card").hidden = true;
+  $("page").hidden = false;
+  $("fr-over").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  $("fr-h").textContent = "Friends";
+  document.querySelector(`.fr-row[data-name="${name}"]`)?.focus();
+}
+addEventListener("popstate", (e) => {
+  if (e.state?.card) return openCard(e.state.card, false);
+  asked++;
+  opening = false;
+  closeCard(true);
+});
+/* Back to a page the phone kept whole: asked again, so someone who signed out leaves nothing behind. */
+addEventListener("pageshow", (e) => e.persisted && location.reload());
+
+/* Who's on changes while the page is open: asked again each minute, and when you come back to it, never under a finger
+   (not while a row has the focus). */
+const again = () => document.visibilityState === "visible" && data && !data.error && !$("page").hidden && !document.activeElement?.closest?.(".fr-row, input, #share") && refresh();
+setInterval(again, 60000);
+document.addEventListener("visibilitychange", again);
 
 /* ---------- sharing rinks (0036): a second yes, both ways, ended by either without the other being told ---------- */
 
@@ -168,21 +300,16 @@ async function drawSharing() {
   }));
 }
 
-function list(id, people, actions, sub, always = false) {
-  $(id).hidden = !always && !people.length;
+function list(id, people, actions, sub) {
+  $(id).hidden = !people.length;
   $(`${id}-n`).textContent = people.length ? `· ${people.length}` : "";
-  $(`${id}-list`).replaceChildren(...(people.length ? people.map((p) => {
+  $(`${id}-list`).replaceChildren(...people.map((p) => {
     const row = el("div", "sf-person");
-    /* A friend's name opens their profile (the username after #, never sent to a server). */
-    const who = el(id === "friends" ? "a" : "span", "sf-who", p.username);
-    if (id === "friends") {
-      who.href = `/profile#u=${encodeURIComponent(p.username)}`;
-      who.classList.add("fr-link");
-    }
+    const who = el("span", "sf-who", p.username);
     who.append(el("span", null, sub(p)));
     row.append(avatar(p), who, ...actions(p));
     return row;
-  }) : [el("p", "note", "No friends yet. Show your code to a skater you know, or ask by username.")]));
+  }));
 }
 
 function dots(p, extras) {
@@ -196,8 +323,16 @@ function say(text) {
 }
 
 async function refresh() {
-  data = await gameCall("my_friends");
-  if (data && !data.error) draw();
+  const d = await gameCall("my_friends");
+  if (d?.error) return; // no signal: what's here stays
+  if (!d) {
+    /* Signed out since: nothing of theirs stays on the screen. */
+    data = null;
+    for (const id of ["page", "card", "tell"]) $(id).hidden = true;
+    return explainNeed();
+  }
+  data = d;
+  draw();
 }
 
 /* ---------- asking by username: the same words whatever happened ---------- */

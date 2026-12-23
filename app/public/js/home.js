@@ -182,6 +182,9 @@ async function start() {
   }
 }
 
+/* Your skater on the pond and friends online: after everything the page is for, so they never slow it. */
+import("./home/pond.js").then((m) => m.start()).catch(() => {});
+
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
    account's records have come down below. */
 const toSetup = !signedIn() && setupIfNew();

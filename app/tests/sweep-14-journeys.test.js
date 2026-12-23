@@ -294,11 +294,11 @@ function backLink(html, cls, href, words) {
   assert.ok(a.inner.includes(HIDDEN_MARK("‹")), `${href} draws a ‹ hidden from screen readers`);
 }
 
-test("Home's buttons: Log today, Jump Lab, your lodge, Warm up, New ice session / End session and the blade card open what they say", () => {
+test("Home's buttons: Log today, Jump Lab, your pond, Warm up, New ice session / End session and the blade card open what they say", () => {
   const h = HTML["home.html"];
   assert.match(h, /class="hm-door hm-door--log" href="\/practice#log"[\s\S]*?<b>Log today<\/b>/);
   assert.match(h, /class="hm-door hm-door--jump" href="\/jumplab"[\s\S]*?<b>Jump Lab<\/b>/);
-  assert.match(h, /class="village" href="\/passport"[^>]*aria-label="Your lodge: open your rink passport"/);
+  assert.match(h, /class="village pond" href="\/pond"[^>]*aria-label="Your pond"/);
   const skates = SRC["js/home/skates.js"];
   assert.match(skates, /link\("", "sk-warm", "\/warmup"\);[\s\S]*?el\("span", null, "Warm up"\)/);
   assert.match(skates, /btn\("", "sk-go", startSession\);[\s\S]*?"New ice session"/);

@@ -394,6 +394,18 @@ select what, coalesce(ok, false) as ok from (values
       and not has_table_privilege('anon', 'public.skater_names_past', 'select, insert, update, delete')
       and not has_table_privilege('authenticated', 'public.skater_names_past', 'select, insert, update, delete')$q$) = 1),
   (57, 'Scheduled: past skater names are cleared after a day (0051)',
-    pg_temp.n($q$select count(*) from cron.job where jobname = 'forget-old-skater-names' and active$q$) = 1)
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'forget-old-skater-names' and active$q$) = 1),
+  -- Friends online and visiting a pond (0052).
+  (58, 'Last on and pond stickers: closed to skaters except through the server, and a friendship ending clears them (0052)',
+    pg_temp.n($q$select count(*) from unnest(array['last_on', 'pond_stickers']) t
+      where (select relrowsecurity from pg_catalog.pg_class where oid = ('public.' || t)::regclass)
+        and not has_table_privilege('anon', 'public.' || t, 'select, insert, update, delete')
+        and not has_table_privilege('authenticated', 'public.' || t, 'select, insert, update, delete')$q$) = 2
+    and pg_temp.n($q$select count(*) where exists (select 1 from pg_catalog.pg_trigger where tgname = 'on_friends_end' and not tgisinternal)
+      and not has_function_privilege('authenticated', 'public.online_step(uuid)', 'execute')
+      and not has_function_privilege('anon', 'public.i_am_on()', 'execute')
+      and not has_function_privilege('anon', 'public.friend_card(text)', 'execute')
+      and not has_function_privilege('anon', 'public.visit_pond(text)', 'execute')$q$) = 1),
+  (59, 'Scheduled: stickers older than 60 days cleared, once a day (0052)', pg_temp.n($q$select count(*) from cron.job where jobname = 'forget-old-stickers' and active$q$) = 1)
 ) as t(n, what, ok)
 order by n;

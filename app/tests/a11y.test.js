@@ -97,7 +97,7 @@ test("pictures are named or hidden: <img> has alt, an inline <svg> is aria-hidde
     }
   }
   /* The drawn scenes: the village on Home, and the week sheet's scene. */
-  assert.match(read("home.html"), /<a class="village" href="\/passport" aria-label="Your lodge: open your rink passport">\s*<svg [^>]*aria-hidden="true"/);
+  assert.match(read("home.html"), /<a class="village pond" href="\/pond" aria-label="Your pond">\s*<svg [^>]*aria-hidden="true"/);
   assert.match(SRC["js/game/weeksheet.js"], /class: "wk-scene", viewBox: "0 0 390 844", "aria-hidden": "true"/);
   assert.match(SRC["js/frame/icons.js"], /s\.setAttribute\("aria-hidden", "true"\);/, "the bar's icons are hidden: the names are beside them");
 });

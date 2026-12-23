@@ -544,7 +544,7 @@ $("signout-clear").addEventListener("click", async () => {
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
 const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks"];
-const DOWNLOAD_CALLS = [["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"]];
+const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"]];
 
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
@@ -563,13 +563,15 @@ async function download() {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   for (const [key, name] of DOWNLOAD_CALLS) {
     const { data, error } = await sb.rpc(name, name === "my_ice" ? { p_from: today, p_to: today } : {});
-    /* Past skater names (0051): left out, not failed, on a database that doesn't have them yet. */
-    if (name === "my_skater_names" && error?.code === "PGRST202") continue;
+    /* Past skater names (0051), last on and pond stickers (0052): left out, not failed, on a database that doesn't have them yet. */
+    if ((name === "my_skater_names" || name === "my_online_kept") && error?.code === "PGRST202") continue;
     if (error) throw new Error(error.message);
     /* my_ice answers for the Ice page, with other skaters' counts and suggestions: only this skater's own part. */
     all[key] = name === "my_ice"
       ? { count_me: data?.count_me ?? null, picks: data?.picks ?? [], my_changes_waiting: (data?.waiting || []).filter((c) => c.mine) }
       : data;
+    /* When friends were last on, and what their skaters wear, is theirs and not part of your file. */
+    if (name === "my_friends" && Array.isArray(data?.friends)) all[key] = { ...data, friends: data.friends.map(({ on, outfit, ...f }) => f) };
   }
   return all;
 }

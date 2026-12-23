@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: pond</title>
+  <meta name="description" content="Your pond with your skater on it, and your friends' ponds to visit.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script src="/js/early.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/pond.css">
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/account/need.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/pond/stickers.js">
+  <link rel="modulepreload" href="/js/account/client.js">
+  <link rel="modulepreload" href="/js/account/sync.js">
+  <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/practice/log.js">
+  <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/place.js">
+  <link rel="modulepreload" href="/js/program/plan.js">
+  <link rel="modulepreload" href="/js/shared.js">
+  <link rel="modulepreload" href="/js/schedule.js">
+  <link rel="modulepreload" href="/js/skates/model.js">
+  <link rel="modulepreload" href="/js/music/clean.js">
+  <link rel="modulepreload" href="/js/practice/aches.js">
+  <link rel="modulepreload" href="/js/practice/punch.js">
+  <link rel="modulepreload" href="/js/warmup/model.js">
+  <link rel="modulepreload" href="/js/season/model.js">
+  <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/ice.js">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/pond.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" id="pd-over">Home</p>
+        <h1 id="pd-h">Your pond</h1>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+
+  <main id="main" class="pd-page stack">
+    <section class="card stack" id="need" hidden>
+      <h2>Visiting needs an account</h2>
+      <p>Ponds are for friends, and friends are kept with your account.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+    <section class="card stack" id="nope" hidden>
+      <h2>This pond isn't open to you</h2>
+      <p>You can visit the ponds of your friends.</p>
+      <div class="cluster"><a class="btn" href="/friends">Your friends</a></div>
+    </section>
+
+    <div class="village pond pond--tall" id="pond" hidden>
+      <svg viewBox="0 -90 344 390" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g class="v-aurora"><path d="M0 60C60 20 130 86 200 40S300 40 344 20" stroke="#5ff2c9" stroke-width="16" opacity=".4"/><path d="M0 84C80 44 150 100 230 60S320 70 344 46" stroke="#b58cff" stroke-width="12" opacity=".38"/></g>
+        <g class="v-sparkle"><path d="M36 20l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M118 16l1.3 4 4 1.3-4 1.3-1.3 4-1.3-4-4-1.3 4-1.3z"/><path d="M252 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M306 34l1.3 4 4 1.3-4 1.3-1.3 4-1.3-4-4-1.3 4-1.3z"/></g>
+        <g class="v-peak"><path d="M20 150 96 62l24 30 42-54 92 112z"/><path d="M200 150l70-74 74 60v14z"/></g>
+        <path class="v-cap" d="M162 38l-21 27 14-3 9 8 12-9 11 5zM96 62 82 79l12-2 8 6 10-3zM270 76l-15 16 11-2 8 5 11-6z"/>
+        <path class="v-snow2" d="M0 142c70-18 130-4 190-12s110 4 154-2v172H0z"/>
+        <g class="v-pine2"><path d="M2 190l18-52 18 52z"/><path d="M306 190l18-52 18 52z"/></g>
+        <g transform="translate(40 118)"><rect class="v-wall" x="8" y="26" width="74" height="42"/><path class="v-roof" d="M0 30 45-4l45 34z"/><path class="v-snow" d="M8 24 45-4l37 28-14-4-12-8-11 4-13-6-12 10z"/><rect class="v-glow" x="18" y="38" width="15" height="13" rx="2"/><rect class="v-glow" x="57" y="38" width="15" height="13" rx="2"/><path class="v-roof" d="M38 68V48q7-8 14 0v20z"/></g><g transform="translate(214 118)"><rect class="v-wall" x="8" y="26" width="74" height="42"/><path class="v-roof" d="M0 30 45-4l45 34z"/><path class="v-snow" d="M8 24 45-4l37 28-14-4-12-8-11 4-13-6-12 10z"/><rect class="v-glow" x="18" y="38" width="15" height="13" rx="2"/><rect class="v-glow" x="57" y="38" width="15" height="13" rx="2"/><path class="v-roof" d="M38 68V48q7-8 14 0v20z"/></g>
+        <path class="v-snow" d="M0 184c80-10 150 4 220-2s90 2 124-2v120H0z"/>
+        <g class="v-pine"><path d="M-14 206l20-58 20 58z"/><path d="M318 206l20-58 20 58z"/></g>
+        <ellipse class="v-rim" cx="172" cy="238" rx="176" ry="52"/><ellipse class="v-ice" cx="172" cy="236" rx="166" ry="45"/>
+        <path class="v-glint" d="M58 232q50-20 104-2t112-6M104 258q60-10 130 0"/>
+        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.8"/><circle cx="80" cy="44" r="1.5"/><circle cx="110" cy="14" r="2"/><circle cx="222" cy="30" r="1.6"/><circle cx="290" cy="16" r="1.9"/><circle cx="320" cy="60" r="1.5"/><circle cx="50" cy="96" r="1.4"/><circle cx="246" cy="72" r="1.4"/></g>
+      </svg>
+      <span class="pd-ice" id="ice" aria-hidden="true"></span>
+      <canvas class="pd-figs" id="figs" role="img" aria-label="Your skater on your pond"></canvas>
+    </div>
+
+    <section class="card stack" id="leave" hidden>
+      <h2 id="leave-h">Leave a sticker</h2>
+      <div class="pd-leave" id="leave-row" role="group" aria-labelledby="leave-h"></div>
+      <p class="note" id="leave-msg" role="status">You see the pond as they left it. They get your sticker.</p>
+    </section>
+
+    <section class="card stack" id="mine" hidden>
+      <h2>Stickers from friends</h2>
+      <ul class="pd-left" id="mine-list"></ul>
+      <p class="note" id="mine-msg" role="status" tabindex="-1"></p>
+      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="sweep" hidden>Clear the ice</button></div>
+    </section>
+    <div class="cluster" id="go"></div>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Only your friends can visit your pond. A sticker is a picture, never words, and only you see who left it.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>
