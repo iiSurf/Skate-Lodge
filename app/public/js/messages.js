@@ -389,7 +389,12 @@ async function openChat() {
 }
 
 const nearEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
-const toEnd = () => window.scrollTo(0, document.documentElement.scrollHeight);
+/* To the exact end: told to go past it, an iPhone sometimes stays there, with the write box floating halfway up. With the
+   keyboard up it is told to go past, because there the extra room is what keeps the box above the keys. */
+const toEnd = () => {
+  const all = document.documentElement.scrollHeight, typing = (window.visualViewport?.height ?? innerHeight) < innerHeight - 120;
+  window.scrollTo(0, typing ? all : Math.max(0, all - innerHeight));
+};
 
 /* One look at a time, in the order asked for. Leaving a chat starts a new line. */
 let line = Promise.resolve();

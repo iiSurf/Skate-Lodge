@@ -61,7 +61,7 @@ export async function phoneSheet(t, opener) {
           msg.textContent = "Your browser didn't allow copying. Use one of the buttons above.";
         }
       }), msg,
-      note("Your calendar decides when to look again: often a few hours, and a day or more with Google. Google Calendar has to be added on a computer; then it's on your phone too. For a change today, look here."),
+      note("Your calendar decides when to look again: often a few hours, and a day or more with Google. Google Calendar has to be added on a computer, already signed in to Google; then it's on your phone too. For a change today, look here."),
       note("This link is yours alone. Anyone who has it can see the club's name, and what's on, when and where, but never who signed up. It stops if you leave the club."), pair);
     box.querySelector("a").focus();
   };

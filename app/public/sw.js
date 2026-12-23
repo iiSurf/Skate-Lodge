@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "46fcf1dcc7c9";
+const VERSION = "5e25931ee286";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -328,7 +328,7 @@ const SUMS = {
   "/css/home.css": "5f5af84c5cc78e44",
   "/css/journal.css": "c18b9de67b0135f8",
   "/css/map.css": "905ede60c35b4d41",
-  "/css/messages.css": "3888c6bbfeb4e52a",
+  "/css/messages.css": "cc6b872a19a32a26",
   "/css/music.css": "eac2e51752b8e9ab",
   "/css/passport.css": "15d8475354525dcd",
   "/css/pond.css": "5f612415e7eadba6",
@@ -475,7 +475,7 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "241d59b682a9e3e2",
+  "/js/messages.js": "370085fc6d534adf",
   "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "6b3f7178f5ed2e90",
   "/js/messages/el.js": "763d196ba462a233",
@@ -564,7 +564,7 @@ const SUMS = {
   "/js/team/model.js": "9002f8e2151db5cf",
   "/js/team/orders.js": "18eb3150e6274082",
   "/js/team/parts.js": "8a9f5058caabe192",
-  "/js/team/phone.js": "df95d0745a3b9af3",
+  "/js/team/phone.js": "5e249d5ccf838055",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",

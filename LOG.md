@@ -6654,3 +6654,22 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Not verified:** a post in a real channel on the testing project (the made-up club has three members), Google Calendar, a real iPhone, the live site signed in, and the hourly reminder job, which hasn't run yet.
 
 **Left behind:** one approved hour, "Test help", in the made-up club on the testing project. The rest of the test data is deleted.
+
+## 2026-12-23: what was left unchecked, tried in the iPhone simulator (branch `club-phone-fixes`, not pushed)
+
+**How:** the same made-up club on the testing project, with the owner's switch "Channels work from the first member" on for the test and off again after.
+
+**Worked:**
+- A fundraiser made and posted in `# general`. The other member saw the red 1, the card with its open places, and "Pick a time" opened the fundraiser. Called off, the card leaves the message.
+- A reminder set for 11:51 am was in that member's inbox at 11:51, and the bell's number went up. It was sent when a page opened, not by the hourly job.
+
+**Found and fixed:**
+- Holding a message on an iPhone could also select the thumbs-up in the sheet that opens, with Copy and Look Up over it.
+- A chat could open with the write box floating halfway up the screen. The page was told to scroll past its end, and an iPhone sometimes stayed there. It now goes to the exact end.
+- Google drops the calendar's link when nobody is signed in to Google. The sheet now says to be signed in first.
+
+**What could a stranger do with this?** Nothing new: only styles, scrolling and words changed.
+
+**Verified:** the app tests; the message sheet, a chat opened three times in a row, and typing and sending with the keyboard, in the simulator.
+
+**Not verified:** the hourly job's first run on GitHub (due about 12:12 pm Pacific; none by 11:55 am), an alert on a lock screen, a real iPhone, Google Calendar with a Google account, and the live site signed in (the simulator is signed out there, and only the owner signs in). The live site's first open there stayed on "Loading" for about 15 seconds once, and did not do it again; to be timed after the next release.
