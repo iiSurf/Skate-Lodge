@@ -67,3 +67,24 @@ The pieces: `app/supabase/migrations/0054_messages.sql` (who may do what), `app/
 4. Channels, announcements and forwarding.
 5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
 6. A second separate review of the whole, then a try with two real accounts on two phones.
+
+## Next: channels like Slack (planned 2026-12-22, not built)
+
+Drawn in `design/club-channels.jpg`, waiting for the owner. What was decided is in `ROADMAP.md`.
+
+**What could a stranger do with this?** Nothing: every part needs a club membership, checked by the database each time. What someone inside could try:
+
+| They try | What stops it |
+|---|---|
+| Finding a locked channel's name or members | It is left out of every list, count, alert and error for anyone not in it. Making a channel with the same name works, so a refusal never gives it away |
+| Reading what was said before being invited, or after leaving | Invited people read everything in it, as in open channels, and the sheet says so before inviting. Leaving or being removed ends it at once |
+| Taking words out of a locked channel | Nothing in it can be forwarded. A screenshot can't be stopped |
+| Inviting someone who blocked them | Refused with the same words as any other failure |
+| Using a locked channel to be alone with someone under 18 | Four people are needed, unless the owner has turned that club's switch on. **Where it is on, this is allowed**, by the owner's choice; reporting still works |
+| Filling everyone's phones with alerts | A daily limit on announcements and on @, and one waiting alert a chat, as now |
+| Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
+| Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
+| Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |
+| Posting a harmful photo | Report works on photos, and keeps the photo for the owner to see. **Not checked yet:** what US law asks a site to do when a photo of a child being abused is reported, which must be known before photos go live |
+
+**Order of work:** the board role and open channels anyone can make; locked channels; the message box with lists, @ and links; then photos, last, behind their own switch, with their own security review.

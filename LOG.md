@@ -6320,3 +6320,9 @@ The owner made the key in all three Doppler configs, ran 0054 in both projects (
 **Verified:** 1132 app tests, 0 failed (9 skipped, 1 waiting for a drawing). All 65 database tests were run: 59 pass, and the other six are the ones that always fail in this local Postgres. The clean-up was run on made-up clubs with one, two and three admins. The club page, the hand-over and the Reports page in a browser at phone width with a pretend account.
 
 **Not verified:** real accounts, a real iPhone, and two requests at the same instant (the local database has one connection). The review's fixes haven't had a second review.
+
+## 2026-12-22: channels like Slack: asked for, planned and drawn, not built
+
+**The owner asked for:** anyone in a club making channels; an executive board beside the president; locked channels made by either, seen only by the people invited; anyone posting announcements and sharing links; and controls above the keyboard for a photo, a bulleted list and @. Asked about an adult and someone under 18 alone in a locked channel, the owner chose "Follow each club's switch", so at UW Figure Skating it will be possible.
+
+**Made:** `design/club-channels.jpg` (script `design/messages/channels.mjs`, made-up names), the plan and its stranger question at the end of `MESSAGES.md`, and the details in ROADMAP under Suggested. **Not done:** no code. The `club-president` branch waits, unpushed, so the board can be added to it. **Not checked:** what the law asks of a site where people share photos.
