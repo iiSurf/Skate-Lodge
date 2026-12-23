@@ -87,6 +87,16 @@ test("the hourly job sends what's due with the job's secret, and says nothing", 
     assert.deepEqual(await call("Bearer a-long-made-up-job-secret"), { code: 200, body: '{"ok":true}' });
     assert.equal(asked.length, 0, "the secret is never sent on as a sign-in");
     assert.equal((await call("Bearer a-long-made-up-job-secreT")).code, 401);
+
+    /* The database's timer (0062): a ticket is checked with the database, and spent, before anything is sent. */
+    const T = "ab".repeat(32), spent = [];
+    globalThis.fetch = async (u, i) => (spent.push([String(u).split("/").pop(), i.body]), new Response(String(spent.length === 1), { status: 200 }));
+    assert.deepEqual(await call(`Ticket ${T}`), { code: 200, body: '{"ok":true}' });
+    assert.deepEqual(spent, [["take_push_ticket", `{"p_ticket":"${T}"}`]]);
+    assert.equal((await call(`Ticket ${T}`)).code, 401, "a second time");
+    const n = spent.length;
+    for (const bad of [`Ticket ${T}0`, `Ticket ${T.slice(1)}`, "Ticket ", `Ticket ${T.toUpperCase()}`, `Bearer ${T}`]) assert.equal((await call(bad)).code, 401, bad);
+    assert.equal(spent.length, n, "one of the wrong shape never reaches the database");
   } finally {
     globalThis.fetch = real;
     for (const k of Object.keys(process.env)) if (!(k in before)) delete process.env[k];

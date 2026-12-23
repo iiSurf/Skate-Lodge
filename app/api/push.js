@@ -105,8 +105,15 @@ export default async function handler(req, res) {
   const env = process.env;
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return send(res, 200, { ok: true });
   try {
-    /* The hourly job (reminders.yml), so a calendar reminder goes out even when nobody has the app open (0060). */
+    /* GitHub's job (reminders.yml): the spare for the database's timer below. GitHub often starts it hours late. */
     if (hasSecret(req, env.JOB_SECRET)) {
+      await flush(env);
+      return send(res, 200, { ok: true }, { "cache-control": "no-store" });
+    }
+    /* The database's own timer (0062), every 5 minutes when a reminder is due. Its ticket works once, for 2 minutes. */
+    const ticket = /^Ticket ([0-9a-f]{64})$/.exec(String(req.headers.authorization || ""));
+    if (ticket) {
+      if ((await rpc(env, "take_push_ticket", { p_ticket: ticket[1] })) !== true) return send(res, 401, { error: "Sign in first." });
       await flush(env);
       return send(res, 200, { ok: true }, { "cache-control": "no-store" });
     }

@@ -6766,3 +6766,15 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** GitHub's checks pass on the branch and on `main`; all 326 live files match the repository. The iPhone 17 simulator, which had opened the live Club page before this release, opened it three times after it with no "Loading" left on the screen (signed out).
 
 **Not verified:** the live site signed in, a real iPhone, and an update that arrives after this one, the first that will run the new code from the start. The hourly reminder job still had not run by 1:29 pm.
+
+## 2026-12-23: calendar reminders kept on time by the database (branch `reminder-timer`, not pushed; `0062` not run yet)
+
+**Decided by the owner:** "Yes, build it", after GitHub's hourly job had not run once and its other jobs were found to start up to 8 hours late.
+
+**What could a stranger do with this?** Send made-up tickets to `/api/push` and be refused; each well-formed one costs one question to the database, as a made-up sign-in already does. A real ticket is 32 random bytes, works once, for 2 minutes, and can only send alerts already owed.
+
+**Changed:** every 5 minutes the database checks whether a reminder is due and, only then, asks the site to send it (`0062`, with Supabase's pg_cron and pg_net). There is no secret for the owner to store: it makes a one-time ticket each time. A reminder over a day late stops ringing and waits for the next visit. GitHub's job stays as the spare. `ready.sql` has two new rows, 78 and 79.
+
+**Verified:** the new SQL test (made-up, used and old tickets refused; nothing readable by skaters; quiet when switched off, paused, not due or already sent), the other SQL tests (all but the known `sweep_18_anon_invite` gap), and 1341 app tests. A separate review, by reading, found nothing serious; two wordings were corrected.
+
+**Not verified:** a real ring. pg_net's part is a stand-in in the tests, written from its documentation. A real one needs `0062` in the live project and this branch merged. The testing project can't prove it: its tickets go to the live site, which refuses them.
