@@ -6624,3 +6624,13 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified:** the app tests and the database tests (one still fails on purpose, the guesses at invite codes). The pages in Chrome, phone and computer. In the iPhone simulator's own Calendar, with made-up dates from a test feed on this computer: the calendar was added with the right name, days and times, and emptied when the link ended.
 
 **Not verified:** Google Calendar, a real iPhone, how often either looks again, and the real `/api/club-dates` on Vercel with Supabase. That Google looks about once a day, and has to be added on a computer, comes from what people say online and from memory.
+
+## 2026-12-23: club life, the calendar link and Profile are live
+
+**Changed:** the owner ran `0060_club_life.sql` in both Supabase projects, reported both in, and asked for the merge. `club-life` is merged into `main` (`25142d4`).
+
+**Verified on the live site:** GitHub's checks passed. All 325 files match the repository. The calendar link's endpoint answers from the real database: an empty calendar for a made-up key, "not found" for something that isn't a key, and plain http is sent on to https.
+
+**Not verified:** any of it signed in on the live site, a real member's link in Apple or Google Calendar, and the hourly reminder job's first run.
+
+**Worth knowing:** Supabase shows a warning before running 0060 ("destructive operations", "without enabling Row Level Security"). "Run without RLS" is right, because the file turns it on itself; row 71 of `ready.sql` checks it.
