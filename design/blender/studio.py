@@ -99,7 +99,7 @@ def armature(sk):
     at = lambda M, p=(0, 0, 0): W((M @ np.append(p, 1.))[None, :3])[0]
     ends = dict(hips=((0, -.07, 0), (0, .04, 0)), torso=((0, 0, 0), (0, .48, 0)), neck=((0, 0, 0), (0, sk.b["neck"], .01)), head=((0, 0, 0), (0, .14, 0)))
     for n, _ in SIDES:
-        ends.update({n+"ua": ((0, 0, 0), (0, -.27, 0)), n+"fa": ((0, 0, 0), (0, -.245, 0)), n+"hand": ((0, 0, 0), (0, -.09, 0)), n+"th": ((0, 0, 0), (0, -.43, 0)), n+"shn": ((0, 0, 0), (0, -.33, 0)), n+"ft": ((0, 0, 0), (0, -.10, .08))})
+        ends.update({n+"ua": ((0, 0, 0), (0, -.27*sk.c["arms"], 0)), n+"fa": ((0, 0, 0), (0, -.245*sk.c["arms"], 0)), n+"hand": ((0, 0, 0), (0, -.09, 0)), n+"th": ((0, 0, 0), (0, -.43*sk.c["legs"], 0)), n+"shn": ((0, 0, 0), (0, -.33*sk.c["legs"], 0)), n+"ft": ((0, 0, 0), (0, -.10, .08))})
     par = dict(torso="hips", neck="torso", head="neck")
     for n in "lr": par.update({n+"ua": "torso", n+"fa": n+"ua", n+"hand": n+"fa", n+"th": "hips", n+"shn": n+"th", n+"ft": n+"shn"})
     for b in BONES:
@@ -167,6 +167,7 @@ class Model:
                 A /= A.sum(1, keepdims=True)
                 if p["name"] == "face":  # the head itself is one solid piece; only the neck bends
                     y = (X @ np.linalg.inv(sk.J["head"])[:3, :3].T + np.linalg.inv(sk.J["head"])[:3, 3])
+                    y = y * 1.1 / sk.hs
                     h = np.clip((y[:, 1] + .100) / .035, 0, 1); front = np.clip((y[:, 2] + .01)/.04, 0, 1); h = np.maximum(h, front*np.clip((y[:, 1] + .160)/.03, 0, 1))
                     H = np.zeros_like(A); H[:, BONES.index("head")] = 1
                     A = A*(1 - h[:, None]) + H*h[:, None]

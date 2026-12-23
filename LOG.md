@@ -6059,3 +6059,17 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **Not verified:** how smoothly it moves on an iPhone, the other 42 poses, the movements themselves (a coach still has to check them), and the new clothes with every colour a skater can pick.
 
 To make it again: run Blender in the background with `sheet.py -- HERO <folder>` (or LIA, KAI, NIA) for pictures and `pack.py -- LIA <folder>` for the phone's file; `in-app.html` shows the packed files.
+
+## 2026-12-22: the lunge put right, and three strengths of cute (branch `blender-skater`, not live)
+
+**The owner's notes:** the back skate in the lunge must rest on the inner side of the boot, never the blade or the toe pick; each person names their own skater; make the 3-D models cuter.
+
+**The lunge was wrong in the live skill card too** (Forward lunge, Basic 4, and Adult 6's lunge, which uses the same card). Its words already said the boot's side rests on the ice, but the pose stood on the toe pick, and the test only checked the skate's height. Now the leg is turned out, the inner side faces straight down, and the blade is 1.8 cm off the ice and the toe pick 3.6 cm. The words also say to keep both off it. The test now fails if the right blade touches or the boot isn't on its inner side. The cards still wait for a coach's check.
+
+**Cuter:** A is round 5, B and C have a bigger head, larger and lower eyes, fuller cheeks, softer limbs and shorter legs. The app's joints and poses still drive them. Shorter legs need the back leg a little lower in the lunge, so any pose with two feet on the ice needs measuring before B or C goes in.
+
+**What could a stranger do with this?** The lunge and the drawings: nothing. A skater's name is typed text, so if anyone else can see it, it could carry an insult or a phone number. Nothing is built until who sees it is decided.
+
+**Checked:** 1090 app tests, 0 failing (9 skipped, 1 to do). The lunge measured on the app's skater, and on the new one at all three strengths (`design/blender/check_lunge.py`): boot on the ice, blade 1.4 to 1.7 cm clear.
+
+**Not verified:** the other poses at B and C; anything on an iPhone; a coach's eye on the lunge.
