@@ -6221,3 +6221,7 @@ Also: "Download everything" no longer holds when your friends were last on or wh
 **Not verified:** two real accounts, a real iPhone, the two locks with two connections at once, the daily job (this Postgres has no scheduler; `ready.sql` row 59 checks it), and the review's fixes haven't had a second separate review.
 
 **Known limit:** a friend who watches the page can still see when you leave, because "Online now" goes out about six minutes later.
+
+## 2026-12-22: the pond, friends online and visiting are live
+
+The owner ran 0052 in both projects ("Done, both are in") and approved the merge (55bc4b2). The branch passed all three GitHub checks. **Verified on the live site:** all 276 files match; with no account, Home shows the 3-D skater, a tap opens your pond, and visiting a friend's pond asks for an account; the real database has the new functions and refuses all five that were tried without a sign-in. The browser noted one page-change animation cut short on the way from Home to the pond; the page opened normally. **Not verified:** two real accounts, a real iPhone, and what the readiness check showed (the owner didn't say).
