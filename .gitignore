@@ -16,3 +16,4 @@ clips/
 demo/node_modules/
 demo/.work/
 !demo/*.mp4
+__pycache__/

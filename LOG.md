@@ -6043,3 +6043,19 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 **GitHub's first run on the branch:** app and access tests passed; one database test failed because its list of functions a one-step sign-in may call did not have the two public counts. Reviewed (numbers only, open to everyone on purpose) and added. The change itself (0050) is the same.
 
 **Live (2026-12-22, merge 470387f):** the owner ran 0050 in both projects and said every readiness row is true in the real one, then said to merge. Checked on https://skate-lodge.vercel.app: the new version is served; 133 videos; "Watch a coach" opens a list of plain YouTube links from the plan and the skill page, with nothing loaded from YouTube; the report card opens; the crowd counts reach the schedule's data (empty, nobody has reported); the passport's shake goes left, right and still, and stays still with Reduce Motion (measured with a pretend account in the test browser). Signed out, both databases refuse who's checked in, sending a count, and the tables behind them. **Not verified:** a real check-in, count and "Show friends" between two real accounts; an iPhone; the first daily visit from Vercel, due 17:23 UTC on 2026-12-23.
+
+## 2026-12-22: the skater, drawn in Blender (round 5, branch `blender-skater`, not in the app)
+
+**Asked for (the owner):** "we need much better 3-D blender models. Our 3-D model is lacking appeal from many." The owner installed Blender 5.3.1.
+
+**What could a stranger do with this?** Nothing new: these are pictures and scripts, with made-up skaters. If it goes in the app, the skater is a file of our own, served from our own site, holding shapes and no one's data. The colours stay the choices they are today.
+
+**Made:** `design/blender/` sculpts the skater by script, so any change can be made again and nothing is drawn by hand. The body is one soft surface; the clothes are cut from that same surface, so they fit; the face is drawn onto the head; hair, hands, laced boots and blades are sculpted. Two builds, three outfits. It uses the app's own joints and all of the app's poses.
+
+**Checked:** 12 of the 52 poses looked at in Blender. Packed for a phone (`pack.py`) and drawn with the app's own copy of Three.js in Chromium: 316 to 388 KB each once compressed, about 39,000 to 46,000 triangles. Pictures: `design/skater-round5.jpg`.
+
+**Still rough:** the shoulder pinches a little when an arm is lifted, a strip of legging shows at the hip in a spiral, the boot tilts more than a real boot would when the toe points (it comes from the app's poses), and the knit on the toque is softer once packed.
+
+**Not verified:** how smoothly it moves on an iPhone, the other 40 poses, the movements themselves (a coach still has to check them), and the new clothes with every colour a skater can pick.
+
+To make it again: run Blender in the background with `sheet.py -- HERO <folder>` (or LIA, KAI, NIA) for pictures and `pack.py -- LIA <folder>` for the phone's file; `in-app.html` shows the packed files.
