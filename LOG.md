@@ -6092,3 +6092,11 @@ To make it again: run Blender in the background with `sheet.py -- HERO <folder>`
 **Checked:** 1095 app tests, 0 failing (9 skipped, 1 to do). In Blender, 81 skates near the ice across the poses, the furthest 0.6 cm from where it is meant to be. In the iPhone 17 simulator's Safari, 4 loads out of 4, 58 to 60 frames a second, with a pretend owner.
 
 **Not verified:** a real iPhone (the simulator uses the Mac's own speed). The very first try in the simulator, while it was still starting up, stayed on "Loading"; it didn't happen again and the cause was not found. No coach has checked the movements. Only 8 poses were looked at by eye at this size.
+
+## 2026-12-22: the new skater, the lunge and the Play fix are live
+
+The owner said to push and merge. `blender-skater` is merged into `main` (324cf74). GitHub's three checks passed (test, sql, access).
+
+**Checked on the live site:** the changed files are the same as ours, byte for byte. With a pretend owner in a desktop browser at phone size, the waltz jump card draws the new skater and plays, and the lunge card shows the back boot on its inner side.
+
+**Not verified:** a real iPhone, a real account, and a coach's check of either card.
