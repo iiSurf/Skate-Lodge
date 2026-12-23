@@ -6545,3 +6545,11 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified:** in Safari with a tab really asleep: 15.05 s before, 1.6 s after, and 0.05 s for the next one; on Practice the XP is there about 3 seconds after Save, 16 before. 1334 app tests, 0 failing.
 
 **Not verified:** a real iPhone; the live site signed in; two devices on one account; messages sent between two people.
+
+## 2026-12-23: the 15-second wait fix is live
+
+`sleepy-tab` was merged into `main` (e9b4c06) with the owner's OK. No database step.
+
+**Verified:** GitHub's checks passed on the branch and on `main`; the live site serves the new code (all 312 public files match); its pages open signed out at phone and computer widths with no errors of our own.
+
+**Not verified:** the fix on the live site signed in, or on a real iPhone. It was timed in the simulator against the testing project.
