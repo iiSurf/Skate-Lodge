@@ -6132,3 +6132,11 @@ The owner said to push and merge. `skater-everywhere` is merged into `main` (731
 **Checked:** 1100 app tests, 0 failing (9 skipped, 1 to do), with the real files passing their own check. A mixed update replayed for real in Chromium and in the iPhone 17 simulator's Safari, with try-out copies: the old file was refused three times, the old version stayed whole, and the phone moved to the new one by itself on the next page.
 
 **Not covered:** the very first visit, before a phone keeps any files, still takes whatever the site sends. An update already in progress on a phone with the older `sw.js` is checked too, since the new `sw.js` does its own fetching.
+
+## 2026-12-22: the check on updates is live
+
+The owner said to push and merge. `whole-updates` is merged into `main` (ed12133). GitHub's three checks passed (test, sql, access).
+
+**Checked on the live site:** all 260 files match ours. A fresh desktop browser kept all 226 files, each passing its fingerprint, and then opened pages with no signal.
+
+**Not verified:** an update on a real iPhone (the simulator's Safari was checked with try-out copies before the merge).
