@@ -70,3 +70,9 @@
 .fd-in { animation: fd-in 0.22s ease-out; }
 @keyframes fd-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fd-in { animation: none; } }
+
+/* Step 1, signed out: straight to a club (design/first-day-club.jpg, version A). */
+.fd-club { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 9px; padding: 14px 15px; }
+.fd-club[hidden] { display: none; }
+.fd-club p { grid-column: 1 / -1; margin: 0; font-size: 1.05rem; font-weight: 800; }
+.fd-club .btn { justify-content: center; min-height: 44px; padding: 8px; font-size: 0.98rem; text-align: center; }
