@@ -6254,3 +6254,11 @@ The first fix for number 1 was itself wrong (the kept set would never have shown
 ## 2026-12-22: the wardrobe is live
 
 The owner ran 0053 in both projects ("Done, both are in") and approved the merge (eb349b1). The branch passed GitHub's checks. **Verified on the live site, with no account:** all 281 files match; the wardrobe shows ten sets, a locked set can be looked at but not worn, and a hat saves on the phone; Home shows the skater; the real database has the new functions and refuses them without a sign-in. **Not verified:** wearing a set with a real account, a real iPhone, and what the readiness check showed (the owner didn't say).
+
+## 2026-12-22: messages: more asked for, planned and drawn, not built (branch `messages`)
+
+**The owner asked for**, in every chat: a time on each message, the weekday and date above each group "like slack", replies in a thread, forwarding, and reactions ("important as well").
+
+**Made:** `MESSAGES.md`, the plan: what a skater gets, what a stranger could do with this, how the locking works, what it does not hide, the library, three questions and the order of work. `design/messages.jpg`: eight screens (script in `design/messages/`), with made-up names, club and code. Suggested items are in ROADMAP under Suggested.
+
+**Checked today:** the library's versions, sizes and dates on the npm registry and jsDelivr, and its advisories in OSV (none). Its newest version came out today, so the plan uses the April one. **From search results, not checked further:** that ts-mls says it has had no formal audit, how message franking works, and how long Safari keeps a site's storage (reports disagree; it needs a real iPhone). **Not done:** nothing was downloaded and no code was written.

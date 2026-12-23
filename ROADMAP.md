@@ -367,6 +367,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Clubs and coaches, the details (the owner, 2026-11-30, chosen from options): a coach sees the lines a student turned on, day by day, at every age (the next day; never a rink, start time or session). Cue cards are the coach's own words, at most 3 cues of 80 characters, through the blocked-word check, kept in the club's history and reportable by the skater, with picks from a list offered too. Anyone a club admin invites may be a coach or an admin, at any age. Homework is skills and targets from the skill list with a due week, arriving as lines in the skater's plan and worth extra XP when done.
 - [ ] Chat in channels. Club admins create the channels. Asked for again by the owner, 2026-12-22, "like what slack does or what discord does", with announcements.
 - [ ] Chat text is encrypted, and only the people in a chat can read it, Skate Lodge included (the owner, 2026-12-22: "No, only the people in it"). So a report holds only what the reporter chooses to send, and losing a phone can lose the messages.
+- [ ] In every chat (the owner, 2026-12-22): a time on each message, and the weekday and date above the first message of each day, like Slack; reply in a thread; forward a message; react to a message. The plan is in `MESSAGES.md`.
 
 ### The outfit editor
 
@@ -688,6 +689,7 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 - Coming back on new accounts after being reported (the owner asked, 2026-11-30; the agent suggested three answers, and the owner chose "None of these yet"): keep a scrambled form of a closed account's email for a year, with Gmail's dots and +tags counted as the same address, so it can't sign up again; a 3-day settling-in period before a new account can send friend requests or visit ponds; and, after a report, offering "only clubmates and friends of friends may ask me". What already limits it: a new email, its confirmation, two-step sign-in and a username each time; invite-only sign-ups for now; no messages, and friends only by an accepted request.
 - Answered by the owner, 2026-12-22 (friends may message each other). It was: channels only, no private messages. (This was suggested when children were expected. The owner's own worry was bullying, which adults do too. Whether friends can message each other is now an open question.)
+- Messages, in `MESSAGES.md` (the agent, 2026-12-22), none answered yet: six reactions to choose from; from a chat between two friends, only your own words can be forwarded; a forward names its writer only to people in that channel; someone new in a channel reads from the day they join; libsodium 0.8.4 for the locking; a 24-character code that brings messages back on a new phone; two friends can compare a safety number.
 - A report button and a block button, everywhere one skater can see another.
 - Standard encryption (in transit and stored) with moderation, not the kind that hides messages from club admins.
 - Build chat last, after announcements and comments on homework.
