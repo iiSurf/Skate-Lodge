@@ -6073,3 +6073,22 @@ To make it again: run Blender in the background with `sheet.py -- HERO <folder>`
 **Checked:** 1090 app tests, 0 failing (9 skipped, 1 to do). The lunge measured on the app's skater, and on the new one at all three strengths (`design/blender/check_lunge.py`): boot on the ice, blade 1.4 to 1.7 cm clear.
 
 **Not verified:** the other poses at B and C; anything on an iPhone; a coach's eye on the lunge.
+
+## 2026-12-22: the new skater (B, cuter) on the waltz jump card (branch `blender-skater`, not live)
+
+**The owner chose B.** The new skater is on one card first, the waltz jump, for the owner to try on a phone. Every other card, and My skater on the profile, still draws today's skater.
+
+**What changed**
+- `skill/soft.js` reads one file of shapes (`models/skater-1.bin`, 373 KB sent) and moves it with the same joints and poses. It wears the skater's own seven colours. If the file can't be had, or is cut short, the card draws today's skater.
+- The file is fetched the first time a card needs it, not when the app is installed.
+- Shoulders, elbows, hips and knees bend round instead of pinching (a halfway joint at each).
+- Shorter legs would leave skates off the ice, so a foot near the ice is put back at the height its pose means.
+- The camera is a step further back on this card, so the hat stays clear of the words.
+
+**A bug found on the way, older than this work:** Play could stop at once with an error, because the browser's first frame can carry a time just before the tap. Fixed on every card, with a test that fails without the fix.
+
+**What could a stranger do with this?** Nothing: a file of shapes from our own site, the same for everyone, with no names in it. The card still shows only to the owner and coaches until a coach has checked it.
+
+**Checked:** 1095 app tests, 0 failing (9 skipped, 1 to do). In Blender, 81 skates near the ice across the poses, the furthest 0.6 cm from where it is meant to be. In the iPhone 17 simulator's Safari, 4 loads out of 4, 58 to 60 frames a second, with a pretend owner.
+
+**Not verified:** a real iPhone (the simulator uses the Mac's own speed). The very first try in the simulator, while it was still starting up, stayed on "Loading"; it didn't happen again and the cause was not found. No coach has checked the movements. Only 8 poses were looked at by eye at this size.

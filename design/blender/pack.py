@@ -5,7 +5,7 @@ import bpy, numpy as np, studio as S, looks
 from skater import Skater
 KEEP = dict(face=2600, top=4600, legs=2600, hair=3600, boot=1500, tongue=160, sole=420, hand=1100, mitten=500, toque=6500, pompom=900, tie=360, waistband=500, pull=60, laces=.30, eyelets=.4)
 who, dest = sys.argv[sys.argv.index("--") + 1:][:2]
-S.clear(); sk = Skater(getattr(looks, who)).build(); total = 0
+S.clear(); sk = Skater(dict(getattr(looks, who), cute=1)).build(); total = 0
 for p in sk.parts:
     if "blade" in p:
         ob, X = S.mblade(p["name"], np.eye(4), p["blade"][1], None)
@@ -37,5 +37,5 @@ for p in m.parts:
     if p.get("alpha") is not None: d.append(pad(np.round(np.asarray(p["alpha"])*255).astype("u1").tobytes())); q["fade"] = True
     assert len(X) < 65536; head["parts"].append(q); body += d
 h = json.dumps(head, separators=(",", ":")).encode(); h += b" " * (-len(h) % 4)
-raw = struct.pack("<I", len(h)) + h + b"".join(body); open(os.path.join(dest, who + ".skater"), "wb").write(raw)
+raw = struct.pack("<I", len(h)) + h + b"".join(body); open(os.path.join(dest, "skater-1.bin" if who == "NIA" else who + ".skater"), "wb").write(raw)
 print("PACKED", who, total, "triangles", len(raw)//1024, "KB,", len(zlib.compress(raw, 9))//1024, "KB sent")

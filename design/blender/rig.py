@@ -19,8 +19,54 @@ def mat(t, a=()):
     return M
 
 
+def half(Rb, R):
+    """Halfway between two turns."""
+    D = Rb.T @ R
+    c = np.clip((np.trace(D) - 1) / 2, -1, 1); a = np.arccos(c)
+    if a < 1e-6: return Rb
+    v = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]) / (2 * np.sin(a)); h = a / 2
+    K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return Rb @ (np.eye(3) + np.sin(h) * K + (1 - np.cos(h)) * K @ K)
+
+
+# Halfway joints: each turns half as far as the joint it helps, so a shoulder, elbow, hip or knee bends round, not pinched.
+HELP = {"torso": "hips", "lua": "torso", "rua": "torso", "lfa": "lua", "rfa": "rua", "lth": "hips", "rth": "hips", "lshn": "lth", "rshn": "rth"}
+
+
 def joints(b, q):
-    """Where every joint is for a build b in a pose q (angles in radians)."""
+    """Where every joint is for a build b in a pose q (angles in radians), with the skates where the pose means them."""
+    q = plant(b, q) if b.get("legs", 1) != 1 and not q.get("bind") else q
+    return bare(b, q)
+
+
+def ankle(b, q, n):
+    """How high an ankle is: only the leg's own turns matter."""
+    k, s = b.get("legs", 1), 1 if n == "l" else -1
+    R = rot((0, q.get("root", {}).get("ry", 0), -q.get("root", {}).get("lean", 0))) @ rot(q.get("hips", ()))
+    T = R @ rot(q.get(n+"th", ()))
+    v = R @ np.array([.075*s, -.04, 0]) + T @ np.array([0, -.43*k, 0]) + T @ rot(q.get(n+"shn", ())) @ np.array([0, -.33*k, 0])
+    return 1 - .76*(1 - k) + q.get("root", {}).get("y", 0)*k + v[1]
+
+
+def plant(b, q):
+    """Shorter legs, the same skates: a foot near the ice goes back to the height the pose was made for. The straighter leg
+    moves the whole skater; the other turns a little at the hip. The app does the same (soft.js)."""
+    full = dict(b, legs=1); q = dict(q); d = {}
+    for n in "lr":
+        turned = dict(q); t = list(q.get(n+"th", (0,))) + [0, 0, 0]; turned[n+"th"] = [t[0] + .01, t[1], t[2]]
+        want = ankle(full, q, n); d[n] = (want, (ankle(b, turned, n) - ankle(b, q, n)) / .01, np.clip((.46 - want) / .10, 0, 1))
+    near = [n for n in "lr" if d[n][2] > 0]
+    if not near: return q
+    s = min(near, key=lambda n: abs(d[n][1])); r = dict(q.get("root", {}))
+    r["y"] = r.get("y", 0) + (d[s][0] - ankle(b, q, s)) * d[s][2] / b["legs"]; q["root"] = r
+    for n in near:
+        if n != s and abs(d[n][1]) > .12:
+            t = list(q.get(n+"th", (0,))) + [0, 0, 0]
+            q[n+"th"] = [t[0] + np.clip((d[n][0] - ankle(b, q, n)) * d[n][2] / d[n][1], -.09, .09), t[1], t[2]]
+    return q
+
+
+def bare(b, q):
     r, k, a = q.get("root", {}), b.get("legs", 1), b.get("arms", 1)  # shorter legs drop the hips by as much, so the skates stay on the ice
     J = {"root": mat((r.get("x", 0), r.get("y", 0)*k, r.get("z", 0)), (0, r.get("ry", 0), -r.get("lean", 0)))}
     J["hips"] = J["root"] @ mat((0, 1.0 - .76*(1 - k), 0), q.get("hips", ()))
@@ -34,16 +80,13 @@ def joints(b, q):
         J[n+"th"] = J["hips"] @ mat((0.075 * s, -0.04, 0), q.get(n+"th", ()))
         J[n+"shn"] = J[n+"th"] @ mat((0, -0.43*k, 0), q.get(n+"shn", ()))
         J[n+"ft"] = J[n+"shn"] @ mat((0, -0.33*k, 0), q.get(n+"ft", ()))
+    for c, p in HELP.items():
+        Rp = J[p][:3, :3]; M = J[c].copy(); M[:3, :3] = Rp @ half(rot(BIND.get(c, ())), Rp.T @ J[c][:3, :3]); J[c+"H"] = M
     return J
 
 
 # The shape the body is sculpted in: arms half out and legs a little apart, so nothing melts together.
-BIND = {"lua": [0, 0, 1.05], "rua": [0, 0, -1.05], "lth": [0, 0, .07], "rth": [0, 0, -.07], "lft": [0, 0, -.07], "rft": [0, 0, .07]}
-
-
-def lunge(q, cute):
-    """The lunge for shorter legs: the back leg a little lower, so the boot still rests on the ice."""
-    return dict(q, rth=[q["rth"][0] - (0, .018, .040)[cute]] + q["rth"][1:])
+BIND = {"bind": True, "lua": [0, 0, 1.05], "rua": [0, 0, -1.05], "lth": [0, 0, .07], "rth": [0, 0, -.07], "lft": [0, 0, -.07], "rft": [0, 0, .07]}
 
 
 def poses():

@@ -2,10 +2,10 @@
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np, studio as S, looks
 from skater import Skater
-from rig import joints, poses, lunge
+from rig import joints, poses
 q = poses()["lunge"]; S.clear()
 for c in (0, 1, 2):
-    sk = Skater(dict(looks.NIA, cute=c)); sk.skate("l", 1); sk.skate("r", -1); J = joints(sk.b, lunge(q, c))
+    sk = Skater(dict(looks.NIA, cute=c)); sk.skate("l", 1); sk.skate("r", -1); J = joints(sk.b, q)
     out = {}
     for p in sk.parts:
         M = J[p["rigid"]]

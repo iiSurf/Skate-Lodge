@@ -5,7 +5,7 @@
 //
 // The list is every file the site publishes, except:
 //   - sw.js itself, hidden files, and licence or notice text files, which the app never asks for;
-//   - the big libraries in ON_DEMAND (Jump Lab's body tracking, the 3D library), which the phone keeps only the first time
+//   - the big libraries in ON_DEMAND (Jump Lab's body tracking, the 3D library, the 3D skater's shapes), which the phone keeps only the first time
 //     they're used;
 //   - the app icon pictures in NOT_KEPT (public/icons, made by tools/icons.mjs): 27 pictures, over a megabyte, that a phone
 //     asks for only when Skate Lodge is added to its Home Screen, so they come from the site then. The default icon's
@@ -20,7 +20,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
-const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//];
+const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//, /^models\//];
 const SKIP = [/^sw\.js$/, /(^|\/)\./, /\.(txt|md|map)$/i];
 const NOT_KEPT = [/^icons\/[^/]+\.png$/];
 

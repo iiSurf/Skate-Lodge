@@ -1,10 +1,21 @@
 """Puts skaters in Blender: meshes, how each point follows the joints, colours, light, and pictures."""
 import bpy, bmesh, numpy as np, math
 from mathutils import Matrix
-from rig import joints, BIND, SIDES
+from rig import joints, BIND, SIDES, HELP
 
 W = lambda X: np.stack([X[:, 0], -X[:, 2], X[:, 1]], 1)  # the app's space (y up) to Blender's (z up)
-BONES = ["hips", "torso", "neck", "head"] + [n+k for n in "lr" for k in ("ua", "fa", "hand", "th", "shn", "ft")]
+CORE = ["hips", "torso", "neck", "head"] + [n+k for n in "lr" for k in ("ua", "fa", "hand", "th", "shn", "ft")]
+BONES = CORE + [c+"H" for c in HELP]
+
+
+def share(A):
+    """Where a joint and its parent both pull, most of it goes to the halfway joint between them."""
+    A = A.copy()
+    for c, p in HELP.items():
+        i, j, k = BONES.index(p), BONES.index(c), BONES.index(c+"H")
+        m = np.minimum(A[:, i], A[:, j]) * .9
+        A[:, i] -= m; A[:, j] -= m; A[:, k] += 2*m
+    return A
 
 
 def clear():
@@ -102,7 +113,7 @@ def armature(sk):
         ends.update({n+"ua": ((0, 0, 0), (0, -.27*sk.c["arms"], 0)), n+"fa": ((0, 0, 0), (0, -.245*sk.c["arms"], 0)), n+"hand": ((0, 0, 0), (0, -.09, 0)), n+"th": ((0, 0, 0), (0, -.43*sk.c["legs"], 0)), n+"shn": ((0, 0, 0), (0, -.33*sk.c["legs"], 0)), n+"ft": ((0, 0, 0), (0, -.10, .08))})
     par = dict(torso="hips", neck="torso", head="neck")
     for n in "lr": par.update({n+"ua": "torso", n+"fa": n+"ua", n+"hand": n+"fa", n+"th": "hips", n+"shn": n+"th", n+"ft": n+"shn"})
-    for b in BONES:
+    for b in CORE:
         e = ad.edit_bones.new(b); e.head, e.tail = at(J[b], ends[b][0]), at(J[b], ends[b][1])
         if b in par: e.parent = ad.edit_bones[par[b]]
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -179,7 +190,7 @@ class Model:
                     side = np.tanh(X[:, 0]/.05); w = .80*t**.7
                     A[:, BONES.index("lth")] = w*(1+side)/2; A[:, BONES.index("rth")] = w*(1-side)/2; A[:, BONES.index("hips")] = 1 - w
                     k = np.clip(t/.45, 0, 1)[:, None]; A = A0*(1-k) + A*k  # at the waist it moves with the body, so no hip shows through
-            self.parts.append(dict(p, A=A))
+            self.parts.append(dict(p, A=A if p["rigid"] else share(A)))
 
     def put(self, q, M, at=(0, 0, 0), ry=0):
         """Place the skater in a pose q; M is its set of materials."""

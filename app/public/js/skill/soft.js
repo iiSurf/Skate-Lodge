@@ -1,0 +1,148 @@
+/* The new skater (the owner, 2026-12-22: "we need much better 3-D blender models"; "B, cuter"), sculpted by the scripts in
+   design/blender/ and packed into one small file of shapes. It has the joints and angles of the skater in skater.js, so
+   every pose works on both. The colours are the skater's own outfit. */
+import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+
+const FILE = "/models/skater-1.bin";
+const UP = { torso: "hips", neck: "torso", head: "neck" };
+for (const n of ["l", "r"]) Object.assign(UP, { [`${n}ua`]: "torso", [`${n}fa`]: `${n}ua`, [`${n}hand`]: `${n}fa`, [`${n}th`]: "hips", [`${n}shn`]: `${n}th`, [`${n}ft`]: `${n}shn` });
+
+/* ---------- the file ---------- */
+
+/* A header (how the skater is built, its joints, its parts), then each part's numbers. Throws if it isn't whole. */
+export function readModel(buf) {
+  const len = new DataView(buf).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
+  let at = 4 + len;
+  const take = (T, n) => {
+    const a = new T(buf, at, n);
+    at += Math.ceil(a.byteLength / 4) * 4;
+    return a;
+  };
+  const parts = head.parts.map((p) => {
+    const q = take(Uint16Array, p.n * 3), pos = new Float32Array(p.n * 3), g = new THREE.BufferGeometry();
+    for (let i = 0; i < pos.length; i++) pos[i] = p.lo[i % 3] + (q[i] / 65535) * p.size[i % 3];
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(take(Int8Array, p.n * 3), 3, true));
+    g.setAttribute("skinIndex", new THREE.BufferAttribute(take(Uint8Array, p.n * 4), 4));
+    g.setAttribute("skinWeight", new THREE.BufferAttribute(take(Uint8Array, p.n * 4), 4, true));
+    g.setIndex(new THREE.BufferAttribute(take(Uint16Array, p.t * 3), 1));
+    if (p.fade) { // the blush fades out at its edge
+      const f = take(Uint8Array, p.n), c = new Uint8Array(p.n * 4).fill(255);
+      for (let i = 0; i < p.n; i++) c[i * 4 + 3] = f[i];
+      g.setAttribute("color", new THREE.BufferAttribute(c, 4, true));
+    }
+    return { name: p.name, mat: p.mat, g };
+  });
+  return { head, parts };
+}
+
+let loading = null;
+/* The skater's shapes, fetched once. null if they can't be had in time: the page then shows the skater in skater.js. */
+export function loadModel(ms = 8000) {
+  loading ||= fetch(FILE, { signal: AbortSignal.timeout(ms) })
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then(readModel)
+    .catch(() => (loading = null));
+  return loading;
+}
+
+/* ---------- colours ---------- */
+
+const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
+const light = (c) => new THREE.Color(c).getHSL({}, THREE.SRGBColorSpace).l;
+function materials(o) {
+  const m = (color, roughness = 0.8, metalness = 0, more = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
+  const paleBoot = light(o.skates) > 0.5;
+  return {
+    skin: m(o.skin, 0.62), hair: m(o.hair, 0.55), brow: m(mix(o.hair, "#1b1210", 0.35), 0.9),
+    eye: m("#1d1517", 1), iris: m("#6d4329", 1), white: m("#ffffff", 1), mouth: m(mix(o.skin, "#8c2a26", 0.72), 0.8),
+    blush: m(mix(o.skin, "#f0604e", 0.7), 0.8, 0, { transparent: true, vertexColors: true, depthWrite: false }),
+    toque: m(o.toque, 0.95), pompom: m("#fff4e6", 1), top: m(o.jacket), zip: m(light(o.jacket) > 0.75 ? "#8a939c" : "#fbf6ec", 0.5, 0.2),
+    legs: m(o.pants, 0.82), gloves: m(o.gloves, 0.95), boot: m(o.skates, 0.38), lace: m(paleBoot ? "#cfd5db" : "#c9ced6", 0.9),
+    sole: m("#3a2a22", 0.5), steel: m("#b9c2cc", 0.4, 0.5), blade: m("#b4bfcb", 0.38, 0.55),
+  };
+}
+
+/* ---------- the skater ---------- */
+
+/* A skater from the shapes, with the same named joints as skater() in skater.js. Changing a joint's turn moves it. */
+export function softSkater(model, outfit, { edges = false } = {}) {
+  const { head, parts } = model, b = head.build, k = b.legs, a = b.arms;
+  const root = new THREE.Group(), p = { root, soft: { legs: k, build: b, helpers: [] } };
+  const place = { hips: [0, 1 - 0.76 * (1 - k), 0], torso: [0, 0.04, 0], neck: [0, 0.5, -0.008], head: [0, b.neck, 0.012] };
+  for (const [n, s] of [["l", 1], ["r", -1]]) Object.assign(place, {
+    [`${n}ua`]: [b.shx * s, b.shy, -0.006], [`${n}fa`]: [0, -0.27 * a, 0], [`${n}hand`]: [0, -0.245 * a, 0],
+    [`${n}th`]: [0.075 * s, -0.04, 0], [`${n}shn`]: [0, -0.43 * k, 0], [`${n}ft`]: [0, -0.33 * k, 0],
+  });
+  const bind = Object.fromEntries(head.bones.map((n) => [n, new THREE.Matrix4().fromArray(head.bind[n])]));
+  const turnOf = (n) => new THREE.Quaternion().setFromRotationMatrix(bind[UP[n]].clone().invert().multiply(bind[n]));
+  for (const n of head.bones) {
+    const j = new THREE.Bone(), of = n.endsWith("H") ? n.slice(0, -1) : null;
+    j.position.set(...place[of || n]);
+    (p[UP[of || n]] || root).add(j);
+    // A halfway joint turns half as far as the joint it helps, so a bend is round and not pinched.
+    if (of) p.soft.helpers.push([j, of, turnOf(of)]);
+    p[n] = j;
+  }
+  const skeleton = new THREE.Skeleton(head.bones.map((n) => p[n]), head.bones.map((n) => bind[n].clone().invert()));
+  const M = materials(outfit);
+  for (const { name, mat, g } of parts) {
+    const mesh = new THREE.SkinnedMesh(g, M[mat] || M.top);
+    mesh.name = name;
+    mesh.bind(skeleton, new THREE.Matrix4());
+    mesh.frustumCulled = false; // its box is the sculpting pose's, not this one's
+    root.add(mesh);
+  }
+  if (edges) for (const [n, s] of [["l", 1], ["r", -1]]) for (const [kind, side, color] of [["out", s, 0x2a7fc1], ["in", -s, 0xc8402f]]) {
+    const at = [];
+    for (let u = -0.11; u < 0.19; u += 0.012) at.push(new THREE.Vector3(side * 0.0036, -0.19 + 0.75 * (u - 0.04) ** 2 + 0.0015, u));
+    const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(at), 40, 0.0024, 5), new THREE.MeshBasicMaterial({ color }));
+    line.userData.edge = kind;
+    p[`${n}ft`].add(line);
+  }
+  return p;
+}
+
+/* ---------- posing ---------- */
+
+const E = new THREE.Euler(), Q = () => new THREE.Quaternion();
+const turn = (v = []) => Q().setFromEuler(E.set(v[0] || 0, v[1] || 0, v[2] || 0));
+/* How high an ankle is above the ice in a pose q, with legs k times the full length. */
+function ankle(q, n, k, more = 0) {
+  const s = n === "l" ? 1 : -1, t = q[`${n}th`] || [], R = turn([0, 0, -(q.root?.lean || 0)]).multiply(turn(q.hips));
+  const T = R.clone().multiply(turn([(t[0] || 0) + more, t[1], t[2]]));
+  const v = new THREE.Vector3(0.075 * s, -0.04, 0).applyQuaternion(R).add(new THREE.Vector3(0, -0.43 * k, 0).applyQuaternion(T))
+    .add(new THREE.Vector3(0, -0.33 * k, 0).applyQuaternion(T.multiply(turn(q[`${n}shn`]))));
+  return 1 - 0.76 * (1 - k) + (q.root?.y || 0) * k + v.y;
+}
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+/* The poses were made for longer legs. A foot near the ice goes back to the height its pose means: the straighter leg
+   moves the whole skater, and the other turns a little at the hip. Feet well off the ice are left alone. */
+export function plant(q, k) {
+  const out = { ...q, root: { ...(q.root || {}) } };
+  const near = [];
+  for (const n of ["l", "r"]) {
+    const want = ankle(q, n, 1), pull = clamp((0.46 - want) / 0.1, 0, 1);
+    if (pull) near.push({ n, want, pull, slope: (ankle(q, n, k, 0.01) - ankle(q, n, k)) / 0.01 });
+  }
+  if (!near.length) return out;
+  const main = near.reduce((x, y) => (Math.abs(y.slope) < Math.abs(x.slope) ? y : x));
+  out.root.y = (out.root.y || 0) + ((main.want - ankle(q, main.n, k)) * main.pull) / k;
+  for (const f of near) {
+    if (f === main || Math.abs(f.slope) <= 0.12) continue;
+    const t = q[`${f.n}th`] || [];
+    out[`${f.n}th`] = [(t[0] || 0) + clamp(((f.want - ankle(out, f.n, k)) * f.pull) / f.slope, -0.09, 0.09), t[1] || 0, t[2] || 0];
+  }
+  return out;
+}
+
+/* Put a soft skater in a pose; the root's height and turn too. */
+export function poseSoft(p, pose) {
+  const k = p.soft.legs, q = plant(pose, k);
+  for (const n of Object.keys(q)) if (n !== "root" && p[n]) p[n].rotation.set(q[n][0] || 0, q[n][1] || 0, q[n][2] || 0);
+  p.root.position.y = q.root.y * k;
+  p.root.rotation.set(0, q.root.ry || 0, -(q.root.lean || 0));
+  for (const [j, of, bound] of p.soft.helpers) j.quaternion.slerpQuaternions(bound, p[of].quaternion, 0.5);
+}

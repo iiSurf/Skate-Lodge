@@ -400,3 +400,14 @@ test("SK-14: the laces criss-cross up the boot", () => {
   assert.equal(turns.length, 6);
   for (let i = 1; i < turns.length; i++) assert.equal(Math.sign(turns[i]), -Math.sign(turns[i - 1]), `lace ${i} turns the other way from the one below`);
 });
+
+test("Play works when the first frame's clock is a little before the tap (2026-12-22)", async () => {
+  const p = await open("pre-free-skate.waltz-jump"), frames = [];
+  globalThis.requestAnimationFrame = (f) => frames.push(f);
+  p.byId.play.fire("click");
+  const t = performance.now();
+  assert.doesNotThrow(() => frames.shift()(t - 50));
+  assert.equal(p.byId.scrub.value, "0");
+  frames.shift()(t + 300);
+  assert.ok(Number(p.byId.scrub.value) > 0, "and the skater moves on");
+});

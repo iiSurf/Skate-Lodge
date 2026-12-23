@@ -1,6 +1,6 @@
 """One strength of cute per run: the group, a face, and the lunge from the side and from behind."""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
-import bpy, studio as S, looks; from skater import Skater; from rig import poses, lunge
+import bpy, studio as S, looks; from skater import Skater; from rig import poses
 q, dest, what = int(sys.argv[-3]), sys.argv[-2], sys.argv[-1]
 P = poses(); S.clear()
 P["easy"] = dict(P["stand"], torso=[.02, .16, -.03], head=[.02, .10, -.07], lua=[.15, 0, .42], lfa=[-1.0, 0, -.2], rua=[.12, 0, -.24], rfa=[-.30])
@@ -18,6 +18,6 @@ else:
     obs = m.put(P["stand"], M, ry=.25); S.shoot(f"{dest}/C{q}-{what}-face.png", (.1, top + .08, 1.95), (0, top - .02, 0), 72)
     for o in obs: bpy.data.objects.remove(o)
     if what == "LIA": raise SystemExit
-    m.put(lunge(P["lunge"], q), M, ry=1.4); S.shoot(f"{dest}/C{q}-{what}-lunge.png", (.3, .9, 5.0), (.0, .62, 0), 72)
+    m.put(P["lunge"], M, ry=1.4); S.shoot(f"{dest}/C{q}-{what}-lunge.png", (.3, .9, 5.0), (.0, .62, 0), 72)
     S.shoot(f"{dest}/C{q}-{what}-boot.png", (-1.05, .30, 1.6), (-.74, .10, .05), 74)
 print("done")
