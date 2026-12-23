@@ -6729,3 +6729,11 @@ The owner approved both drawings ("Yes, build both").
 **Verified:** 1336 tests pass (9 skipped, 1 waiting for a drawing). Every database test passes except `sweep_18_anon_invite`, which fails here in the same way without this change; CI runs it with its own setup. The new screens were used from start to finish with made-up members in a browser on this computer.
 
 **Not verified:** the two real databases, the live site, a real iPhone, two people changing the same thing at the same instant, and the daily clearing on its own timer (it was run by hand). The hourly reminder job still hadn't run by 12:51 pm.
+
+## 2026-12-23: club trophies, order payments and UWFS clothes are live
+
+The owner ran `0061` and the readiness check in both Supabase projects, then `club-rewards` was merged. It also brings the fix for the iPhone keyboard covering a chat.
+
+**Verified:** GitHub's checks pass on `main`, and all 326 files on the live site match the repository.
+
+**Not verified:** the new screens signed in on the live site, a real iPhone, and the first daily clearing of old orders on its own timer. The hourly reminder job had not run by 1:06 pm, 54 minutes after it was due. GitHub lists it as active. Its other scheduled jobs here have started hours late too (one due 14:17 UTC today started 19:58), so lateness is likely, not proven.
