@@ -6052,10 +6052,10 @@ Decided 2026-11-20 and 2026-12-01; the rules are `SECURITY.md` section 7. Builds
 
 **Made:** `design/blender/` sculpts the skater by script, so any change can be made again and nothing is drawn by hand. The body is one soft surface; the clothes are cut from that same surface, so they fit; the face is drawn onto the head; hair, hands, laced boots and blades are sculpted. Two builds, three outfits. It uses the app's own joints and all of the app's poses.
 
-**Checked:** 12 of the 52 poses looked at in Blender. Packed for a phone (`pack.py`) and drawn with the app's own copy of Three.js in Chromium: 316 to 388 KB each once compressed, about 39,000 to 46,000 triangles. Pictures: `design/skater-round5.jpg`.
+**Checked:** 10 of the 52 poses looked at in Blender. Packed for a phone (`pack.py`) and drawn with the app's own copy of Three.js in Chromium: 316 to 388 KB each once compressed, about 39,000 to 46,000 triangles. Pictures: `design/skater-round5.jpg`.
 
 **Still rough:** the shoulder pinches a little when an arm is lifted, a strip of legging shows at the hip in a spiral, the boot tilts more than a real boot would when the toe points (it comes from the app's poses), and the knit on the toque is softer once packed.
 
-**Not verified:** how smoothly it moves on an iPhone, the other 40 poses, the movements themselves (a coach still has to check them), and the new clothes with every colour a skater can pick.
+**Not verified:** how smoothly it moves on an iPhone, the other 42 poses, the movements themselves (a coach still has to check them), and the new clothes with every colour a skater can pick.
 
 To make it again: run Blender in the background with `sheet.py -- HERO <folder>` (or LIA, KAI, NIA) for pictures and `pack.py -- LIA <folder>` for the phone's file; `in-app.html` shows the packed files.
