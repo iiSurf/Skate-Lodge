@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "53693b1bfe15";
+const VERSION = "14848c4f1325";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -338,7 +338,7 @@ const SUMS = {
   "/css/sessions.css": "caee23306b61a312",
   "/css/skates.css": "2e99f0e3aa291055",
   "/css/skill.css": "3952d14c0e2356bc",
-  "/css/team.css": "5b5fa47d1ea51957",
+  "/css/team.css": "a297a4724673824b",
   "/css/wardrobe.css": "82debfd4b718abfa",
   "/css/warmup.css": "cdbbfb6e20277137",
   "/css/week.css": "35a89baab17106b4",
@@ -428,7 +428,7 @@ const SUMS = {
   "/js/frame/icons.js": "db8c1fb7c427c793",
   "/js/frame/pages.js": "934ef3027ca40aa3",
   "/js/frame/side.js": "a2661267956479b8",
-  "/js/fresh.js": "470be3f08dcb520f",
+  "/js/fresh.js": "d77692ff509b503e",
   "/js/friends.js": "421ff973010b48f5",
   "/js/friends/code.js": "da2c571e7f88847c",
   "/js/friends/qr.js": "6b610cb4a8d92d18",
