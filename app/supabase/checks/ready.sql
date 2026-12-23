@@ -493,6 +493,18 @@ select what, coalesce(ok, false) as ok from (values
   (73, 'Club life: channel cards, the inbox, and leaving a club know about it (0060)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'message_seen' and p.prosrc like '%message_card(%') or (p.proname = 'inbox_items' and p.prosrc like '%club_reminders%')
       or (p.proname = 'set_president' and p.prosrc like '%purchaser = false%') or (p.proname = 'club_roster' and p.prosrc like '%m.on_team%'))$q$) = 4
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname = 'on_member_gone_life' and t.tgenabled = 'O'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname = 'on_member_gone_life' and t.tgenabled = 'O'$q$) = 1),
+  -- Club rewards (0061).
+  (75, 'Club rewards: who came and who paid are closed to everyone, and nobody ticks themself (0061)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.relnamespace = 'public'::regnamespace and c.relrowsecurity and c.relname in ('club_visits', 'order_payments')
+      and not has_table_privilege('authenticated', c.oid, 'select') and not has_table_privilege('anon', c.oid, 'select')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint k where k.conrelid = to_regclass('public.club_visits') and pg_catalog.pg_get_constraintdef(k.oid) like '%by_user IS DISTINCT FROM user_id%'$q$) = 1),
+  (76, 'Club rewards: XP, trophies and the inbox know about club events (0061)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'xp_items' and p.prosrc like '%paid_visits(%') or (p.proname = 'badges_for' and p.prosrc like '%club-10%')
+      or (p.proname = 'progress_state' and p.prosrc like '%''event''%') or (p.proname = 'inbox_items' and p.prosrc like '%club_visits%'))$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname in ('on_hours_came', 'on_member_gone_sets') and t.tgenabled = 'O'$q$) = 2),
+  (77, 'Club rewards: an order clears 14 days after it closes, and only the owner opens the wardrobe to a club (0061)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'tidy_club_life' and p.prosrc like '%order_clears(%') or (p.proname = 'owner_club_sets' and p.prosrc like '%owner_check()%')
+      or (p.proname = 'wear_set' and p.prosrc like '%sets_from(%'))$q$) = 3)
 ) as t(n, what, ok)
 order by n;

@@ -6681,3 +6681,51 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified on the live site:** GitHub's checks passed and all 325 files match the repository. In the iPhone simulator, the first open of Profile after this release was ready in about 5 seconds, so the 15-second wait seen once this morning did not come back. Its cause is not known.
 
 **Not verified:** the live club pages and Messages signed in, a real iPhone, and Google Calendar with a Google account. The hourly reminder job had not run by 12:18 pm; its first run was due at 12:12, and GitHub can start these late.
+
+## 2026-12-23: messages between two people, on two simulated iPhones (branch `club-rewards`, not pushed)
+
+**How:** an iPhone 18 Pro Max and an iPhone 17 side by side, each a different made-up skater, on the real pages and the real database code on this computer. Not the testing project: the second phone is signed out there, and the test accounts' passwords are gone. A small bridge outside the repository stood in for signing in.
+
+**Worked:** both typing at once, a message arriving within about 6 seconds, the red 1, a reply, and a heart from one phone showing on the other.
+
+**Found and fixed: the keyboard got in the way of a chat.** While typing, the conversation could slide off the top, so a new message couldn't be seen. After sending, the write box could end up behind the keys. The chat is now as tall as what's left above the keyboard, and the box sits right on top of it.
+
+**What could a stranger do with this?** Nothing new: only the page's height and scrolling changed.
+
+**Not verified:** the same on the live site signed in, on a real iPhone, or with Skate Lodge opened from the Home Screen.
+
+## 2026-12-23: planned, not built: club trophies, UWFS clothes, clearing old orders (`design/club-rewards.jpg`, waiting for the owner's yes)
+
+**Planned (the agent's numbers, for the owner to change):** 40 XP for an event, the same as a new rink's stamp, and six trophies. One migration, `0061`.
+
+**What could a stranger do with this?**
+- **Make a club to collect XP.** The owner checks nobody by hand, so the database does: the club needs four members, as for channels; nobody ticks themself; XP for one event a day at most; only events that are over, and only for 14 days after; only people who were members on the day. Four friends could still make up events. XP buys only looks, so the harm is small.
+- **Join UW Figure Skating for the clothes.** The president accepts each member. Leaving takes off a set the skater's level hasn't unlocked. Which club it is comes from a switch only the owner has, never from a club's name, which anyone could type.
+- **See who was where.** Only the board sees who was ticked, and each skater sees their own.
+- **Lose an order's list.** The purchaser is shown the day it clears, and can get the list or give more time before then.
+
+**The hourly reminder job** still hadn't run by 12:35 pm, 23 minutes after it was due.
+
+## 2026-12-23: planned, not built: who ordered what, and who has paid (`design/order-payments.jpg`, waiting for the owner's yes)
+
+**Today:** the purchaser uploads a picture for each thing, and members see it with its price and sizes. Pictures work only in a club the owner has checked. The purchaser's screen shows how many of each size; who chose what is only in the file from "Get the list".
+
+**Planned (the agent's reading, for the owner to change):** the purchaser or president sees each person's things and sizes on the screen, and ticks Paid. Each member sees their own mark. The amount is kept with the tick, so an order changed afterwards shows what's still owed. After the 14 days, only the names and totals still unpaid stay, until they're ticked or 90 days after closing.
+
+**What could a stranger do with this?** Sizes, totals and who has paid are shown only to the purchaser, the president, and each person for themself. A purchaser could tick their own payment, so the tick names who made it and the club's history keeps it. A tick is only a note: no bank or card details are asked for or kept.
+
+## 2026-12-23: built on `club-rewards`: club trophies, who paid, clearing old orders, UWFS clothes (`0061_club_rewards.sql`)
+
+The owner approved both drawings ("Yes, build both").
+
+**What changed:** the board ticks who came once a calendar event is over, and approved fundraiser times count too. 40 XP for one event a day, six trophies, and a line in the inbox. The purchaser sees who ordered what, by person or by thing, and ticks Paid. An order is cleared 14 days after it closes, and its name, dates and counts stay. A switch on Reports, for the owner only, opens every wardrobe set to a club's members.
+
+**Added by the agent, not in the drawings:** the inbox line, and the button "Who ordered, and who paid" on the purchaser's screen.
+
+**What could a stranger do with this?** As planned in the two entries above, and in `TEAM.md`.
+
+**A separate review found seven things, all fixed:** a long event paid for its first day, so many that ended together paid many times over, and someone who joined partway got nothing; hours approved before a fresh start counted again; two sentences on the privacy page weren't true; the wardrobe switch couldn't be turned off while a club was paused; a set could be put on at the very moment the switch went off; and a receipt could wrongly say the day's limit was reached.
+
+**Verified:** 1336 tests pass (9 skipped, 1 waiting for a drawing). Every database test passes except `sweep_18_anon_invite`, which fails here in the same way without this change; CI runs it with its own setup. The new screens were used from start to finish with made-up members in a browser on this computer.
+
+**Not verified:** the two real databases, the live site, a real iPhone, two people changing the same thing at the same instant, and the daily clearing on its own timer (it was run by hand). The hourly reminder job still hadn't run by 12:51 pm.

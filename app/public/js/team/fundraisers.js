@@ -1,4 +1,5 @@
 /* Fundraisers: the list, one with its times to take, making one, and Who came? (design/club-life.jpg, screens 5, 6 and 9). */
+import { wasThere } from "./came.js";
 import { gameCall } from "../account/auto.js";
 import { ask } from "../messages/api.js";
 import { openPersonMenu } from "../safety/menu.js";
@@ -23,7 +24,7 @@ let open = null; // the time being taken: "fundraiser slot"
 export async function fundraiser(t) {
   const f = await t.call("fundraiser", { p_id: t.at.id }, false);
   if (!f) return;
-  const msg = said(), again = (words) => t.redraw(words);
+  const msg = said(), again = (words) => t.redraw(words), part = f.over ? await wasThere((await gameCall("event_came", { p_what: "fundraiser", p_ref: f.id }).catch(() => null))?.mine) : [];
   const times = f.slots.map((s) => {
     const left = f.people - s.taken, key = `${f.id} ${s.n}`, wide = open === key && !s.mine && left > 0 && !s.started, box = el("div", `tm-time${s.mine || wide ? " is-mine" : ""}`), top = el("div", "tm-timetop"), names = el("p", "tm-names");
     top.append(el("b", null, span(s.from, s.until)));
@@ -77,7 +78,7 @@ export async function fundraiser(t) {
   t.draw({ over: `Fundraiser · ${dayBrief(f.day)}`, title: f.name, back: "fundraisers",
     left: [card(el("p", null, `${clock(f.from)} to ${clock(f.until)} · ${f.place}`), f.details && el("p", "note tm-lines", f.details)),
       card(small(f.over ? "Times" : `Times · ${many(f.open, "place")} open`), ...times), msg, !f.over && note(f.can_type ? "Your club sees this name, and your username when they tap it. A first name is enough." : "Your club sees your username.")],
-    right: [...run, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && note(REMIND_NOTE), !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
+    right: [...run, ...part, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && note(REMIND_NOTE), !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
 }
 
 const LENGTHS = [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 hour 30"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]];

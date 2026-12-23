@@ -49,12 +49,18 @@ test("hours, money, sizes and places", () => {
 });
 
 test("the purchaser's file can't run a formula in a spreadsheet", () => {
-  const csv = m.sheetOfOrders([{ username: "axel_ina", side: "women", name: '=HYPERLINK("x")', size: "M, long", cents: 4200 }]);
-  assert.equal(csv.split("\r\n")[1], `axel_ina,Women's,"'=HYPERLINK(""x"")","M, long",42.00`);
+  const csv = m.sheetOfOrders([{ username: "axel_ina", side: "women", name: '=HYPERLINK("x")', size: "M, long", cents: 4200 }], [{ username: "axel_ina", total: 4200, paid: 4200 }]);
+  assert.equal(csv.split("\r\n")[1], `axel_ina,Women's,"'=HYPERLINK(""x"")","M, long",42.00,Yes`);
+});
+
+test("who has paid: nothing, part, all, or more than the order comes to now", () => {
+  const people = [{ username: "a", total: 8000, paid: null }, { username: "b", total: 8000, paid: 4200 }, { username: "c", total: 4200, paid: 4200 }, { username: "d", total: 0, paid: 3800 }];
+  assert.deepEqual(people.map(m.paidWord), ["No", "Part", "Yes", "Yes"]);
+  assert.deepEqual(m.paidSums(people), { paid: 3, paidCents: 12200, unpaid: 2, unpaidCents: 11800 });
 });
 
 test("every no the database can give has words of its own", () => {
-  const sql = read("supabase/migrations/0060_club_life.sql");
+  const sql = read("supabase/migrations/0060_club_life.sql") + read("supabase/migrations/0061_club_rewards.sql");
   const whys = new Set([...sql.matchAll(/'why', '(\w+)'/g)].map((x) => x[1]));
   assert.ok(whys.size > 10);
   const other = m.no("not a reason");

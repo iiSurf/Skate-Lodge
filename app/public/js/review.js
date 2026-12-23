@@ -202,18 +202,23 @@ async function loadPresidents() {
     const box = el("div", "stack rv-club"), who = el("span", "sf-who", c.name), msg = el("p", "note"), form = el("form", "fr-inrow"), name = el("input"), go = el("button", "btn btn--small", "Make president");
     who.append(el("span", null, `${c.president ? `President: ${c.president}` : "No president"} · ${c.members} ${c.members === 1 ? "member" : "members"}${c.paused ? " · Paused" : ""}`));
     msg.setAttribute("role", "status");
-    const line = el("label", "check"), on = el("input");
-    on.type = "checkbox";
-    on.checked = Boolean(c.open_small);
-    line.append(on, el("span", null, "Channels work from the first member (others need four)"));
-    on.addEventListener("change", async () => {
-      if (on.checked && !confirm(`Open ${c.name}'s channels from the first member? An adult and someone under 18 could then be the only two in them.`)) return (on.checked = false);
-      on.disabled = true;
-      const r = await gameCall("owner_small_club", { p_club: c.id, p_on: on.checked }).catch(() => null);
-      on.disabled = false;
-      if (!r?.ok) on.checked = !on.checked;
-      msg.textContent = r?.ok ? "Saved." : "That didn't go through. Try again in a minute.";
-    });
+    const toggle = (words, now, what, sure = null) => {
+      const line = el("label", "check"), on = el("input");
+      on.type = "checkbox";
+      on.checked = Boolean(now);
+      line.append(on, el("span", null, words));
+      on.addEventListener("change", async () => {
+        if (on.checked && sure && !confirm(sure)) return (on.checked = false);
+        on.disabled = true;
+        const r = await gameCall(what, { p_club: c.id, p_on: on.checked }).catch(() => null);
+        on.disabled = false;
+        if (!r?.ok) on.checked = !on.checked;
+        msg.textContent = r?.ok ? "Saved." : "That didn't go through. Try again in a minute.";
+      });
+      return line;
+    };
+    const line = toggle("Channels work from the first member (others need four)", c.open_small, "owner_small_club", `Open ${c.name}'s channels from the first member? An adult and someone under 18 could then be the only two in them.`);
+    const sets = toggle("Members can wear every set in the wardrobe", c.all_sets, "owner_club_sets");
     name.type = "text";
     name.maxLength = 20;
     name.required = true;
@@ -236,7 +241,7 @@ async function loadPresidents() {
     });
     const row = el("div", "sf-btns");
     row.append(clubButton(c, "owner_pause_club", !c.paused, c.paused ? "Undo pause" : "Pause", "btn btn--plain btn--small", msg), clubButton(c, "owner_check_club", false, "Not checked after all", "btn btn--plain btn--small", msg));
-    box.append(who, line, form, row, msg);
+    box.append(who, line, sets, form, row, msg);
     return box;
   }));
 }

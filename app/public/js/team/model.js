@@ -17,7 +17,7 @@ export const termWord = (t) => (TERMS.find(([id]) => id === t) || ["", ""])[1];
 
 /* ---------- where the page is: #c=club&v=view&id=thing ---------- */
 
-export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build"];
+export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought"];
 export function readPlace(hash) {
   const q = new URLSearchParams(String(hash || "").replace(/^#/, "")), num = (k) => (/^[1-9][0-9]{0,14}$/.test(q.get(k) || "") ? Number(q.get(k)) : null);
   const m = q.get("m");
@@ -127,13 +127,22 @@ export function slotsOf(from, until, each, people) {
 }
 export const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 
+/* A payment beside what the order comes to now: it may have changed since. */
+export const owes = (p) => Math.max(0, p.total - (p.paid || 0));
+export const paidWord = (p) => (!owes(p) ? "Yes" : p.paid ? "Part" : "No");
+/* The two sums at the top of the purchaser's list. */
+export function paidSums(people) {
+  const some = people.filter((p) => p.paid), short = people.filter((p) => owes(p));
+  return { paid: some.length, paidCents: some.reduce((n, p) => n + p.paid, 0), unpaid: short.length, unpaidCents: short.reduce((n, p) => n + owes(p), 0) };
+}
 /* The purchaser's list as a file any spreadsheet opens. A name that starts like a formula is kept as words. */
-export function sheetOfOrders(list) {
+export function sheetOfOrders(list, people = []) {
+  const paid = new Map(people.map((p) => [p.username, paidWord(p)]));
   const cell = (v) => {
     const t = String(v), s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
     return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
   };
-  return [["Skater", "Page", "Thing", "Size", "Price"], ...list.map((x) => [x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2)])].map((r) => r.map(cell).join(",")).join("\r\n");
+  return [["Skater", "Page", "Thing", "Size", "Price", "Paid"], ...list.map((x) => [x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2), paid.get(x.username) || "No"])].map((r) => r.map(cell).join(",")).join("\r\n");
 }
 
 /* ---------- words for what the database said no to ---------- */
@@ -149,6 +158,8 @@ const NO = {
   sizes: "Type up to 12 sizes, with commas between them: S, M, L.", ordered: "Someone has already chosen this, so it stays as it is.", pay: "Choose different words for how to pay.",
   photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
   waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You already have a time then, at another fundraiser.",
+  early: "Tick who came once it's over.", late: "It's more than 14 days since then, so the list has closed.", small: "Club trophies start once your club has four members.",
+  themself: "Someone else on the board ticks you.", ticked: "Someone has been ticked for coming, so its day and kind stay as they are.",
   signal: "No signal. Try again when you have one.", signin: "Sign in with your code first.",
 };
 /* An open channel takes messages from four members on (0056). */

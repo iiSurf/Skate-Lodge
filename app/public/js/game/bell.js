@@ -50,6 +50,8 @@ const ICONS = {
   level: { bg: "#fbf0d6", paths: ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"], fill: "#f4c04e" },
   /* A reminder set on a club's calendar (0060): a small calendar. */
   remind: { bg: "#e9f6ef", paths: ["M4 6h16v14H4z M4 10.5h16 M8.5 3.5v4 M15.5 3.5v4"], stroke: "#1f7a4f", width: 2.2 },
+  /* A club event you came to (0061): three heads. */
+  came: { bg: "#e1effa", paths: ["M12 5.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M6 20c0-4 2.5-6 6-6s6 2 6 6 M5 9.5a2 2 0 1 0 0 .1 M19 9.5a2 2 0 1 0 0 .1"], stroke: "#1d659f", width: 2 },
   club: { bg: "#e9f6ef", paths: ["M6 21V4M6 5h11l-2.5 3.5L17 12H6"], stroke: "#1f7a4f", width: 2.4 },
   password: { bg: "#fdeeee", paths: ["M6 11 h12 v9 h-12 z M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"], stroke: "#c8402f", width: 2.2 },
   badge: { bg: "#e9f6ef", paths: ["M12 3 l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"], fill: "#1f7a4f" },

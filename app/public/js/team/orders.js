@@ -1,4 +1,5 @@
-/* Team orders: choosing sizes, your order with how to pay, and the purchaser's own screens (design/club-life.jpg, screens 11 to 14).
+/* Team orders: choosing sizes, your order with how to pay, and the purchaser's own screens (design/club-life.jpg, screens 11 to 14),
+   who ordered what and who has paid (design/order-payments.jpg), and what stays once an order is cleared.
    Skate Lodge never takes or holds money. */
 import { gameCall } from "../account/auto.js";
 import { ask } from "../messages/api.js";
@@ -9,7 +10,7 @@ import { ringPush } from "../push.js";
 import { oneDate } from "./phone.js";
 import { channelsOf } from "./fundraisers.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
-import { closesWords, closesBrief, closesShort, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, many, no, SMALL_CLUB } from "./model.js";
+import { closesWords, closesBrief, closesShort, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, owes, paidSums, many, no, SMALL_CLUB } from "./model.js";
 import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard } from "./parts.js";
 
 const SIDES = [["women", "Women's"], ["men", "Men's"]];
@@ -36,15 +37,47 @@ function pictureOf(item) {
 export async function orders(t) {
   const r = await t.call("club_orders_list");
   if (!r) return;
-  const row = (o) => line({ kind: "registration", title: o.name, sub: `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, href: t.href(o.draft ? "build" : "order", o.id), end: o.sent ? pill("Sent", "is-good") : o.open ? pill("Open", "is-dark") : null });
+  const row = (o) => line({ kind: "registration", title: o.name, sub: o.cleared ? `Closed ${dayMonth(placeInTime(o.closes).day)} · ${many(o.people, "person", "people")}, ${many(o.count, "thing")}` : `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, href: t.href(o.draft ? "build" : "order", o.id), end: o.sent ? pill(o.open ? "Sent" : "You ordered", "is-good") : o.open ? pill("Open", "is-dark") : null });
   const open = r.list.filter((o) => o.open), draft = r.list.filter((o) => o.draft), past = r.list.filter((o) => !o.open && !o.draft);
   t.draw({ title: "Team orders", left: [card(small("Open now"), ...(open.length ? open.map(row) : [note("Nothing to order right now.")])), draft.length > 0 && card(small("Not open yet"), ...draft.map(row))],
-    right: [r.can_run && t.link("New order", "build"), past.length > 0 && card(small("Closed"), ...past.map(row)), note("Skate Lodge never takes the money.")] });
+    right: [r.can_run && t.link("New order", "build"), past.length > 0 && card(small("Past orders"), ...past.map(row)), note("Skate Lodge never takes the money.")] });
+}
+
+/* A small picture, a name, and what goes under it. */
+const thing = (item, sub) => {
+  const d = el("div", "tm-line"), w = el("span", "tm-words", item.name);
+  w.append(el("small", null, sub));
+  d.append(pictureOf(item), w);
+  return d;
+};
+const Side = (s) => (s === "women" ? "Women's" : "Men's");
+const dayOf = (at) => dayMonth(placeInTime(at).day);
+
+/* An order cleared after its 14 days: that it happened, the skater's own part, and for whoever runs orders, who still owes. */
+async function cleared(t, o) {
+  const r = o.can_run ? await t.call("order_list", { p_id: o.id }, false) : null;
+  if (o.can_run && !r) return;
+  const msg = said(), left = r?.people || [];
+  const rows = left.map((p) => {
+    const [row, box] = check(p.username, false, `${money(p.total)} · not paid yet`);
+    box.addEventListener("change", async () => {
+      if (!confirm(`Mark ${p.username} as paid? The name and amount go from this list for good.`)) return (box.checked = false);
+      if (await t.save(box, msg, "set_paid", { p_id: o.id, p_username: p.username, p_paid: true, p_total: p.total })) t.redraw(`${p.username} is marked as paid.`);
+      else if (t.why === "gone") t.redraw(no("gone"));
+      else box.checked = false;
+    });
+    return row;
+  });
+  t.draw({ over: `Closed ${dayOf(o.closes)}`, title: o.name, back: "orders",
+    left: [card(small(`Cleared on ${dayOf(o.cleared)}`), note(`The pictures, things, prices, sizes and payment words are gone. ${many(o.all, "person", "people")} ordered ${many(o.count, "thing")}.`)),
+      o.sent && card(small("Your payment"), o.due ? row2("Not marked as paid yet", money(o.due), true) : note("Nothing left to pay."))],
+    right: [o.can_run && card(small(left.length ? `Still to pay · ${many(left.length, "person", "people")}` : "Still to pay"), ...(rows.length ? rows : [note("Nobody.")])), msg, left.length > 0 && note("Each name goes once it's ticked, or 90 days after the order closed.")] });
 }
 
 async function load(t) {
   const o = await t.call("club_order", { p_id: t.at.id }, false);
   if (!o) return null;
+  if (o.cleared) return cleared(t, o), null;
   if (picks.order !== o.id) picks = { order: o.id, sizes: { ...o.mine }, side: null };
   /* What the purchaser changed since goes from the list. */
   for (const [id, size] of Object.entries(picks.sizes)) if (!o.items.find((i) => String(i.id) === id)?.sizes.includes(size)) delete picks.sizes[id];
@@ -101,8 +134,11 @@ export async function yours(t) {
   const o = await load(t);
   if (!o) return;
   const list = chosen(o), msg = said(), same = o.sent && list.length === Object.keys(o.mine).length && list.every((i) => o.mine[i.id] === i.size), box = el("div");
-  const things = card(...list.map((i) => row2(`${i.name} · ${sideWord(i.side)} ${i.size}`, money(i.cents))), list.length ? row2("Total", money(total(list)), true) : note("Nothing chosen."));
+  const things = card(...list.map((i) => thing(i, `${Side(i.side)} ${i.size} · ${money(i.cents)}`)), list.length ? row2("Total", money(total(list)), true) : note("Nothing chosen."));
   const pay = o.pay && card(small("How to pay"), wordsOf({ words: o.pay }), note(`Written by ${o.pay_by}${o.pay_job ? `, ${o.pay_job}` : ""} · ${dayMonth(placeInTime(o.pay_at).day)}`));
+  const mine = o.items.reduce((n, i) => n + (o.mine[i.id] ? i.cents : 0), 0), y = o.paid, short = mine - (y?.cents || 0);
+  const paid = (y || (o.sent && mine > 0)) && card(small("Your payment"), y && row2(`Marked paid by ${y.by || "the purchaser"}`, money(y.cents), true), short > 0 && row2(y ? "Still to pay" : "Not marked as paid yet", money(short), true), short < 0 && row2("More than your order now", money(-short), true),
+    note(y ? `${dayOf(y.at)}. Something wrong? Ask ${y.by || "the purchaser"}.` : "The purchaser marks it once your payment arrives."));
   const send = button(list.length ? (o.sent ? "Send the change" : "Send my order") : "Take my order back", "btn sf-wide", async () => {
     if (!(await t.save(send, msg, "send_order", { p_id: o.id, p_choices: Object.fromEntries(list.map((i) => [i.id, i.size])), p_total: total(list) }))) {
       if (t.why !== "changed") return;
@@ -119,7 +155,7 @@ export async function yours(t) {
   });
   box.append(remind);
   t.draw({ over: o.name, title: "Your order", back: ["order", o.id], left: [things, o.sent && el("p", "tm-sent", o.open && !same ? "You've changed it since you sent it. Send the change." : "Sent")],
-    right: [pay, o.open && !same && (list.length || o.sent) ? send : null, msg, note(`${o.open ? `Change it any time until ${closesShort(o.closes)}. ` : ""}Skate Lodge never takes the money.`), o.open && box] });
+    right: [pay, paid, o.open && !same && (list.length || o.sent) ? send : null, msg, note(`${o.open ? `Change it any time until ${closesShort(o.closes)}. ` : ""}Skate Lodge never takes the money.`), o.open && box] });
 }
 
 /* ---------- the purchaser ---------- */
@@ -130,6 +166,7 @@ export async function run(t) {
   if (!o) return;
   if (!o.can_run) return t.away();
   if (o.draft) return t.go("build", o.id);
+  if (o.cleared) return cleared(t, o);
   const quiet = (await rooms)?.find((c) => c.main)?.can_write === false; // too small for messages yet
   const msg = said(), [tell, on] = check("Tell # general it moved", true), at = placeInTime(o.closes), now = placeInTime(Date.now()), pick = el("form", "stack"), day = input("date", at.day < now.day ? now.day : at.day, { need: true, min: now.day }), time = input("time", at.time, { need: true }), set = el("button", "btn sf-wide", "Move it");
   const move = async (from, closes) => {
@@ -172,18 +209,63 @@ export async function run(t) {
     if (!confirm(`Close ${o.name} now? Nobody can order or change theirs after that, until you give it more time.`)) return;
     if (await t.save(e.currentTarget, msg, "move_order", { p_id: o.id, p_closes: null })) t.redraw();
   }));
-  foot.append(button("Get the list", "btn", async (e) => {
-    const r = await t.save(e.currentTarget, msg, "order_list", { p_id: o.id }, { again: true });
-    if (!r) return;
-    const a = el("a"), url = URL.createObjectURL(new Blob(["\ufeff", sheetOfOrders(r.list)], { type: "text/csv" }));
-    a.href = url;
-    a.download = `${o.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "order"}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    msg.textContent = "Saved to your device. It has people's sizes in it, so share it only with whoever places the order.";
-  }));
-  t.draw({ over: "Team purchaser", title: o.name, back: ["order", o.id], left: [card(small(o.open ? "Closes" : "Closed"), el("h3", null, closesWords(o.closes)), btns, pick, quiet ? note(SMALL_CLUB) : tell), msg],
-    right: [card(small(`${o.people} of ${o.members} ${o.people === 1 ? "has" : "have"} ordered`), ...counts), foot, t.link("Change the order", "build", o.id, "btn btn--plain sf-wide"), note("Sizes and who chose them are deleted 90 days after it closes.")] });
+  foot.append(listButton(t, o, msg));
+  const closes = card(small(o.open ? "Closes" : "Closed"), el("h3", null, closesWords(o.closes)), btns, pick, quiet ? note(SMALL_CLUB) : tell);
+  /* Closed: the day it clears comes first, and more time is a tap away (design/club-rewards.jpg, screen 6). */
+  const more = !o.open && button("Give more time", "btn btn--plain sf-wide", () => {
+    more.hidden = true;
+    closes.hidden = false;
+    btns.querySelector("button").focus();
+  });
+  closes.hidden = !o.open;
+  const clears = o.clears && card(small(`Clears on ${dayMonth(o.clears)}`), note("The pictures, prices, sizes and payment words are deleted early that day. Get the list first, or give people more time."));
+  t.draw({ over: o.open ? "Team purchaser" : `Closed ${dayMonth(at.day)}`, title: o.name, back: ["order", o.id], left: [clears, closes, msg, card(small(`${o.people} of ${o.members} ${o.people === 1 ? "has" : "have"} ordered`), ...counts)],
+    right: [t.link("Who ordered, and who paid", "bought", o.id), foot, more, t.link("Change the order", "build", o.id, "btn btn--plain sf-wide"), o.open && note("Pictures, prices and sizes are deleted 14 days after it closes.")] });
+}
+
+const listButton = (t, o, msg) => button("Get the list", "btn", async (e) => {
+  const r = await t.save(e.currentTarget, msg, "order_list", { p_id: o.id }, { again: true });
+  if (!r) return;
+  const a = el("a"), url = URL.createObjectURL(new Blob(["\ufeff", sheetOfOrders(r.list, r.people)], { type: "text/csv" }));
+  a.href = url;
+  a.download = `${o.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "order"}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  msg.textContent = "Saved to your device. It has people's sizes and payments in it, so share it only with whoever places the order.";
+});
+
+/* Who ordered what, in which size, and who has paid: by person, with the tick, or by thing (design/order-payments.jpg). */
+let shown = "person";
+export async function bought(t) {
+  const [o, r] = await Promise.all([t.call("club_order", { p_id: t.at.id }, false), t.call("order_list", { p_id: t.at.id }, false)]);
+  if (!o || !r) return;
+  if (!o.can_run) return t.away();
+  if (o.cleared) return cleared(t, o);
+  const msg = said(), sums = paidSums(r.people), item = new Map(o.items.map((i) => [i.id, i])), by = new Map(r.people.map((p) => [p.username, p]));
+  const person = (p) => {
+    const own = r.list.filter((x) => x.username === p.username), short = owes(p), done = !short && Boolean(p.paid), when = p.paid ? `Ticked by ${p.by || "someone who has left"}, ${dayOf(p.at)}` : null;
+    const words = done ? "Paid" : p.paid ? `Paid ${money(p.paid)}, ${money(short)} still to pay` : "Not paid yet";
+    const [row, box] = check(words, done, done && p.paid > p.total ? `${when}. That was ${money(p.paid)}, ${money(p.paid - p.total)} more than the order now` : when);
+    box.setAttribute("aria-label", `${p.username}: ${words}`);
+    box.addEventListener("change", async () => {
+      const ok = await t.save(box, msg, "set_paid", { p_id: o.id, p_username: p.username, p_paid: box.checked, p_total: p.total });
+      if (ok || t.why === "gone") return t.redraw(ok ? `${p.username} is ${box.checked ? "marked as paid" : "back to not paid"}.` : no("gone"));
+      box.checked = !box.checked;
+    });
+    return card(el("h3", null, p.username), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note("Took their order back.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."));
+  };
+  const each = (i) => {
+    const rows = r.list.filter((x) => x.item === i.id), sizes = i.sizes.filter((s) => o.counts[i.id]?.[s]).map((s) => `${s} ${o.counts[i.id][s]}`).join(" · ");
+    return card(thing(i, [Side(i.side), sizes || "none yet"].join(" · ")), ...rows.map((x) => {
+      const p = by.get(x.username), short = owes(p);
+      return line({ title: x.username, sub: x.size, end: pill(!short ? "Paid" : p.paid ? "Part paid" : "Not paid", short ? "" : "is-good") });
+    }));
+  };
+  const list = !r.people.length ? [card(note("Nobody has ordered yet."))] : shown === "person" ? r.people.map(person) : o.items.map(each);
+  const top = card(small(`${o.people} of ${o.members} ${o.people === 1 ? "has" : "have"} ordered`), row2("Paid", `${many(sums.paid, "person", "people")}, ${money(sums.paidCents)}`), row2("Not paid yet", `${many(sums.unpaid, "person", "people")}, ${money(sums.unpaidCents)}`, true));
+  const get = listButton(t, o, msg);
+  get.classList.add("sf-wide");
+  t.draw({ over: "Team purchaser", title: o.name, back: ["run", o.id], left: [seg([["person", "By person"], ["thing", "By thing"]], shown, (s) => ((shown = s), t.redraw()), "Show"), top, msg, ...list], right: [get, note("A tick is only your note that the money arrived. Skate Lodge never takes the money.")] });
 }
 
 let typed = null; // what's typed and not saved, while a thing is added
@@ -192,6 +274,7 @@ export async function build(t) {
   const o = id ? await t.call("club_order", { p_id: id }, false) : { items: [], draft: true, can_run: true, pay: "" };
   if (!o) return;
   if (!o.can_run) return t.away();
+  if (o.cleared) return cleared(t, o);
   if (typed && typed.id === id && id) Object.assign(o, typed.o);
   typed = null;
   const at = o.at || (id ? placeInTime(o.closes) : { day: plusDays(t.today(), 14), time: "21:00" }), f = el("form", "stack"), name = input("text", o.name, { max: 60, need: true, place: "Team jackets" }), day = input("date", at.day, { need: true }), time = input("time", at.time, { need: true }), pay = input("area", o.pay, { max: 600, place: "Please pay the total to the club's treasury account by…" }), msg = said(), go = el("button", "btn sf-wide", o.draft ? "Open it to the club" : "Save");

@@ -1,5 +1,5 @@
 /* Club life (TEAM.md; design/club-life.jpg, approved by the owner 2026-12-23): a club's calendar with reminders, fundraisers, volunteer
-   hours and team orders. The database decides who sees and does what, every time (0060_club_life.sql). Names and words only
+   hours and team orders. The database decides who sees and does what, every time (0060_club_life.sql, 0061_club_rewards.sql). Names and words only
    ever go on the page as text, and nothing here is kept on the phone. */
 import { gameCall } from "./account/auto.js";
 import { needWhy, explainNeed } from "./account/need.js";
@@ -10,10 +10,11 @@ import { readPlace, placeOf, placeInTime, no } from "./team/model.js";
 import { calendar, date, addDate } from "./team/calendar.js";
 import { fundraisers, fundraiser, makeFundraiser, came } from "./team/fundraisers.js";
 import { hours, addHours, approve, quarters } from "./team/hours.js";
-import { orders, order, yours, run, build } from "./team/orders.js";
+import { orders, order, yours, run, build, bought } from "./team/orders.js";
+import { attended } from "./team/came.js";
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build };
+const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended };
 const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
 const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
 let clubs = null, turn = 0, back = "/club", shownAt = null, held = null;

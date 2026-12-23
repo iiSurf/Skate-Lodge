@@ -388,13 +388,32 @@ async function openChat() {
   await refresh({ first: true });
 }
 
-const nearEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
-/* To the exact end: told to go past it, an iPhone sometimes stays there, with the write box floating halfway up. With the
-   keyboard up it is told to go past, because there the extra room is what keeps the box above the keys. */
-const toEnd = () => {
-  const all = document.documentElement.scrollHeight, typing = (window.visualViewport?.height ?? innerHeight) < innerHeight - 120;
-  window.scrollTo(0, typing ? all : Math.max(0, all - innerHeight));
-};
+/* An iPhone lays its keyboard over the page, then scrolls the page's visible part (visualViewport) down behind it, so the box hid
+   behind the keys or the chat went off the top. While the keys are up the chat is shorter by their height (--keys, messages.css),
+   and the box stays right above them (--lift: what the phone hasn't scrolled by itself yet). clientHeight, not innerHeight, which
+   an iPhone shrinks only sometimes. */
+const seen = window.visualViewport;
+let keys = 0;
+const tall = () => (keys ? seen.height : document.documentElement.clientHeight);
+const bottom = () => (keys ? document.querySelector("main").getBoundingClientRect().bottom + window.scrollY : document.documentElement.scrollHeight);
+const nearEnd = () => window.scrollY + tall() >= bottom() - 160;
+/* To the exact end: told to go past it, an iPhone sometimes stays there, with the write box floating halfway up. */
+const toEnd = () => window.scrollTo(0, Math.max(0, bottom() - tall()));
+function keysUp() {
+  const writing = $("ms-write").contains(document.activeElement) && seen.scale < 1.05;
+  const now = writing ? Math.round(document.documentElement.clientHeight - seen.height) : 0, up = now > 120 ? now : 0, put = (k, v) => document.body.style.setProperty(k, `${v}px`);
+  if (up !== keys) {
+    const end = !keys || nearEnd();
+    keys = up;
+    put("--keys", up);
+    if (end && !$("chat").hidden) toEnd();
+  }
+  put("--lift", Math.max(0, Math.round(keys - (keys && seen.offsetTop))));
+}
+if (seen) {
+  for (const e of ["resize", "scroll"]) seen.addEventListener(e, keysUp);
+  $("ms-write").addEventListener("focusout", () => setTimeout(keysUp, 300));
+}
 
 /* One look at a time, in the order asked for. Leaving a chat starts a new line. */
 let line = Promise.resolve();

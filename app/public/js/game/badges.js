@@ -19,6 +19,9 @@ const ICONS = {
   heart: '<path d="M38 60 C26 52 24 46 26 41 C28 37 34 37 38 42 C42 37 48 37 50 41 C52 46 50 52 38 60 Z" fill="#fff"/>',
   dumbbell: '<path d="M24 48h28M28 41v14M48 41v14M22 44v8M54 44v8" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>',
   flake: '<path d="M38 32v28M26 39l24 14M26 53l24-14M33 34l5 3 5-3M33 58l5-3 5 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  team: '<circle cx="38" cy="38" r="5.5" fill="#fff"/><circle cx="26" cy="42" r="4" fill="#fff"/><circle cx="50" cy="42" r="4" fill="#fff"/><path d="M28 60c0-8 4-13 10-13s10 5 10 13z M18 58c0-6 3-10 8-10M58 58c0-6-3-10-8-10" fill="#fff" stroke="#fff" stroke-width="2"/>',
+  hands: '<path d="M25 46h26v14H25z M29 46c0-12 18-12 18 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round"/><path d="M38 57c-4-3-5-5-4-6.5 1-1.5 3-1 4 .8 1-1.8 3-2.3 4-.8 1 1.5 0 3.5-4 6.5z" fill="#fff"/>',
+  flag: '<path d="M29 62V33" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M30 34h20l-5 7 5 7H30z" fill="#fff"/>',
   up: '<path d="M38 60V36M28 46l10-10 10 10" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
 };
 const INK = {
@@ -26,6 +29,8 @@ const INK = {
   teal: ["#127a73", "#0b524d"], coral: ["#c8402f", "#7d2216"], navy: ["#2c4466", "#0e2347"],
 };
 export const LOOKS = {
+  "club-1": ["medal", "teal", "team"], "club-5": ["shield", "blue", "team"], "club-10": ["cup", "gold", "team"],
+  "fund-1": ["medal", "berry", "hands"], "fund-5": ["cup", "berry", "hands"], "comp-1": ["shield", "coral", "flag"],
   "first-session": ["medal", "blue", "skate"], "sessions-5": ["medal", "green", "skate"], "sessions-10": ["medal", "teal", "skate"],
   "sessions-25": ["cup", "gold", "skate"], "hour-1": ["medal", "navy", "clock"], "hours-10": ["cup", "gold", "clock"],
   marathon: ["cup", "coral", "star"], "long-90": ["shield", "blue", "clock"],

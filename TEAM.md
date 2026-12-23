@@ -13,7 +13,8 @@
 | Approve hours (never your own) | | Yes | | Yes |
 | Set the quarter, the hours needed and who is on the competition team | | | | Yes |
 | Order clothes | Yes | Yes | Yes | Yes |
-| Make an order, move its deadline, see everyone's choices | | | Yes | Yes |
+| Make an order, move its deadline, see everyone's choices, mark who has paid | | | Yes | Yes |
+| Tick who came to a calendar event (never yourself) | | Yes | | Yes |
 
 A title is only words, so it gives no powers. The president ticks "Executive board" and "Team purchaser" for a member, beside the title.
 
@@ -25,6 +26,9 @@ A title is only words, so it gives no powers. The president ticks "Executive boa
 - **Reminders.** Each member picks their own for a date. If the date or deadline moves, the reminder moves with it.
 - **On a phone's calendar.** Each member can have one private link per club that their phone's calendar follows (`/api/club-dates`). It gives the club's name, and what, when and where, never who signed up. They can replace it or turn it off, and it stops when they leave. Any one date can also be added by itself, as a copy.
 - **Team orders.** Women's and men's pages, each item with a picture, sizes and a price; then a total and the purchaser's own words about paying. **Skate Lodge never takes or holds money.** A choice can be changed until the deadline, then it's locked. The purchaser can move the deadline later, which opens it again.
+
+- **Who came.** Once a calendar event is over, the board ticks who came. At a fundraiser, the times the board approves count. Each skater gets 40 XP, for one event a day, and it counts toward six trophies (`0061_club_rewards.sql`).
+- **Paid.** The purchaser or president ticks who has paid. It's only their note: Skate Lodge can't see the club's account. The amount is kept with the tick, so an order changed later shows what's still owed.
 
 ## What could a stranger do with this?
 
@@ -45,8 +49,11 @@ A stranger can do nothing: every part needs a membership, checked by the databas
 | Flooding the club | Limits a day on fundraisers, dates, orders and posts |
 | Reading a lock screen | Alerts say only that something on the club's calendar is coming up |
 | Staying after being removed | Every part checks membership each time |
+| Making up events to collect XP | A club needs four members. Nobody ticks themself. One event a day gives XP, only once it's over, and only for people who were members then. Ticks close after 14 days |
+| Marking their own order as paid | Only the purchaser and president can. If they mark their own, the president sees it in the club's history |
+| Naming a club after UW Figure Skating for the clothes | A switch only the owner has decides it, never a name |
 
-Sizes and names are deleted 90 days after an order closes. Approved hours stay for the school year.
+An order's pictures, things, prices and sizes are deleted 14 days after it closes; who ordered, and who still owes, after 90. Approved hours stay for the school year.
 
 ## Order of building
 
