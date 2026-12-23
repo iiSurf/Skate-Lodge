@@ -29,7 +29,7 @@ const THROUGH = {
   coach_clip_notes: "my_coach_clips",
   coach_clip_replies: "my_coach_clips",
   /* Club life (0060): times taken, hours, orders sent and reminders. */
-  fundraiser_places: "my_club_life", club_hours: "my_club_life", orders_sent: "my_club_life", order_choices: "my_club_life", club_reminders: "my_club_life",
+  fundraiser_places: "my_club_life", club_hours: "my_club_life", orders_sent: "my_club_life", order_choices: "my_club_life", club_reminders: "my_club_life", club_feeds: "my_club_life",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {

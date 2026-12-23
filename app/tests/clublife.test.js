@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import * as m from "../public/js/team/model.js";
 import handler from "../api/push.js";
+import dates from "../api/club-dates.js";
+import { clubIcs } from "../public/js/team/ics.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -89,6 +91,50 @@ test("the hourly job sends what's due with the job's secret, and says nothing", 
   assert.match(yml, /^    environment: refresh$/m);
   assert.doesNotMatch(yml, /uses:|pull_request|push:/);
   assert.match(yml, /-o \/dev\/null/, "the log is public: only whether it answered");
+});
+
+test("the calendar file: whole days, the club's times, midnight, and no way to add a line", () => {
+  const ics = clubIcs("Moss Creek, SC", [
+    { what: "date", ref: 1, title: "Dinner; bring\nBEGIN:VEVENT", day: "2026-12-26", last_day: null, at: "18:30:00", until: null, place: "Noodles, 1st Ave" },
+    { what: "date", ref: 2, title: "Classic", day: "2026-12-30", last_day: "2027-01-01", at: "08:00:00", until: null, place: null },
+    { what: "fundraiser", ref: 3, title: "Late sale", day: "2026-07-04", last_day: null, at: "22:00:00", until: "24:00:00", place: null },
+  ], { now: new Date("2026-12-23T20:00:00Z") });
+  for (const l of ["X-WR-CALNAME:Moss Creek\\, SC", "DTSTART:20261227T023000Z", "SUMMARY:Dinner\\; bring\\nBEGIN:VEVENT", "LOCATION:Noodles\\, 1st Ave", "DTSTART;VALUE=DATE:20261230", "DTEND;VALUE=DATE:20270102", "DTSTART:20260705T050000Z", "DTEND:20260705T070000Z", "UID:fundraiser-3@skate-lodge"]) assert.ok(ics.includes(`${l}\r\n`), l);
+  assert.equal(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT").length, 3);
+  assert.ok(ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
+});
+
+test("the link a phone follows: the same empty calendar for every key that opens nothing, and an error only when we're down", async () => {
+  const before = { ...process.env }, real = globalThis.fetch, k = "k".repeat(43), logs = [], said = console.error;
+  Object.assign(process.env, { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test" });
+  console.error = (...a) => logs.push(a.join(" "));
+  const call = async (url, method = "GET") => {
+    const res = { h: {}, setHeader(n, v) { this.h[n] = v; }, end(b) { this.body = String(b ?? ""); } };
+    await dates({ method, url, headers: {} }, res);
+    return res;
+  };
+  let asked = 0, answer = () => new Response("null");
+  globalThis.fetch = async (u, o) => (asked++, assert.match(String(u), /rpc\/club_feed$/), assert.equal(o.body, JSON.stringify({ p_key: k })), answer());
+  try {
+    for (const bad of ["", "?k=", "?k=short", `?k=${"k".repeat(42)}.`, `?k=${k}k`]) assert.equal((await call(`/api/club-dates${bad}`)).statusCode, 404);
+    assert.equal(asked, 0, "nothing that isn't a key reaches the database");
+    const none = await call(`/api/club-dates?k=${k}`);
+    assert.equal(none.statusCode, 200);
+    assert.ok(!none.body.includes("VEVENT"));
+    assert.equal(none.h["cache-control"], "private, no-store");
+    assert.match(none.h["content-type"], /^text\/calendar/);
+    answer = () => new Response(JSON.stringify({ name: "Moss", days: [{ what: "date", ref: 1, title: "Dinner", day: "2026-12-26", last_day: null, at: null, until: null, place: null }] }));
+    assert.match((await call(`/api/club-dates?k=${k}`)).body, /SUMMARY:Dinner/);
+    assert.equal((await call(`/api/club-dates?k=${k}`, "POST")).statusCode, 405);
+    answer = () => { throw new Error(`no answer for ${k}`); };
+    assert.equal((await call(`/api/club-dates?k=${k}`)).statusCode, 503, "the phone keeps what it has");
+    assert.ok(logs.length && !logs.join().includes(k), "the key is never logged");
+  } finally {
+    globalThis.fetch = real;
+    console.error = said;
+    for (const n of Object.keys(process.env)) if (!(n in before)) delete process.env[n];
+    Object.assign(process.env, before);
+  }
 });
 
 test("a due reminder rings with only its kind", () => {

@@ -1,6 +1,7 @@
 /* The club's calendar, one date, and the president's Add a date (design/club-life.jpg, screens 2 to 4). */
 import { el, button, hidden } from "../messages/el.js";
 import { KINDS, kindWord, monthDays, monthWord, plusMonths, plusDays, onDay, dayLong, whenWords, clock, placeOf, no } from "./model.js";
+import { phoneSheet, oneDate } from "./phone.js";
 import { card, small, note, line, field, input, pair, said, remindCard, REMIND_NOTE } from "./parts.js";
 
 /* What a line on the calendar says, and where it goes. */
@@ -45,7 +46,7 @@ export async function calendar(t) {
     return li;
   }));
   pick(chosen);
-  t.draw({ title: monthWord(month, today), left: [card(bar, grid), key], right: [list, r.can_edit && t.link("Add a date", "add-date"), !r.can_edit && note("Only the president adds or changes dates.")] });
+  t.draw({ title: monthWord(month, today), left: [card(bar, grid), key], right: [list, r.can_edit && t.link("Add a date", "add-date"), button("Add to my phone's calendar", "btn btn--plain sf-wide", (e) => phoneSheet(t, e.currentTarget)), !r.can_edit && note("Only the president adds or changes dates.")] });
 }
 
 export async function date(t) {
@@ -54,7 +55,7 @@ export async function date(t) {
   const c = card(el("h3", null, whenWords({ ...d, at: null })), d.at && el("p", null, clock(d.at)), d.place && el("p", null, d.place), d.details && el("p", "note tm-lines", d.details));
   const over = (d.last_day || d.day) < t.today();
   t.draw({ over: kindWord(d.kind), title: d.title, back: "calendar", left: [c, d.can_edit && t.link("Change or remove it", "add-date", d.id, "btn btn--plain sf-wide")],
-    right: over ? [note("This has been.")] : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), note(REMIND_NOTE)] });
+    right: over ? [note("This has been.")] : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), note(REMIND_NOTE), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
 }
 
 export async function addDate(t) {

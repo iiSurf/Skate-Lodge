@@ -23,6 +23,7 @@ A title is only words, so it gives no powers. The president ticks "Executive boa
 - **Hours.** After a fundraiser, the board marks who came and corrects the minutes. Only approved minutes count as served; the rest shows as waiting. A skater can also send in other volunteering for approval. Hours are kept as whole minutes, for one quarter each.
 - **Calendar.** The seven kinds in the owner's own calendar: Fundraisers, Team bonding, Registration deadlines, Collegiate, Team practice, Competitions, Other. Fundraisers and order deadlines appear by themselves.
 - **Reminders.** Each member picks their own for a date. If the date or deadline moves, the reminder moves with it.
+- **On a phone's calendar.** Each member can have one private link per club that their phone's calendar follows (`/api/club-dates`). It gives what, when and where, and no names. They can replace it or turn it off, and it stops when they leave. Any one date can also be added by itself, as a copy.
 - **Team orders.** Women's and men's pages, each item with a picture, sizes and a price; then a total and the purchaser's own words about paying. **Skate Lodge never takes or holds money.** A choice can be changed until the deadline, then it's locked. The purchaser can move the deadline later, which opens it again.
 
 ## What could a stranger do with this?
@@ -37,6 +38,7 @@ A stranger can do nothing: every part needs a membership, checked by the databas
 | Typing something unkind, or someone else's name | The blocked-word check; the username is one tap away; the board can clear it; it can be reported |
 | Sending people's money somewhere else | The "how to pay" words are shown with who wrote them and when they last changed, and a change is written in the club's history. Links are https only, shown in full, and ask before opening |
 | Seeing someone who blocked them | A taken place with no name, for the board too, until that time is over. Then the board sees it, because the hours need approving. The purchaser and president see every order |
+| Guessing or finding someone's calendar link | It is 43 random letters, one per member and club, and it only shows what, when and where. A wrong, old or ended link gives an empty calendar, always the same. If one gets out, the member replaces it |
 | Keeping a job by blocking the president | The president always sees who holds a job, and can take it away |
 | Learning someone's clothing size | Only the purchaser, the president and the person see an order |
 | Uploading a harmful picture | Pictures of clothes only, from the purchaser or president, redrawn as a plain picture on the way in, with a size limit, and reportable |

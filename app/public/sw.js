@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "fe21a7e1885c";
+const VERSION = "ddb15430b396";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -274,9 +274,11 @@ const FILES = [
   "/js/team/doors.js",
   "/js/team/fundraisers.js",
   "/js/team/hours.js",
+  "/js/team/ics.js",
   "/js/team/model.js",
   "/js/team/orders.js",
   "/js/team/parts.js",
+  "/js/team/phone.js",
   "/js/trophies.js",
   "/js/util.js",
   "/js/videos.js",
@@ -314,7 +316,7 @@ const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"
 const SUMS = {
   "/account": "cf0607e0306418c8",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "40262ba5236abb41",
+  "/club": "9d7cd18f74115e97",
   "/coach": "d1ee3a2f57addc1e",
   "/css/app.css": "66871bcf2c650ad0",
   "/css/club.css": "f73845392855620d",
@@ -450,7 +452,7 @@ const SUMS = {
   "/js/home/skates.js": "baf55ebcfae15aa8",
   "/js/home/welcome.js": "08f7c66481cbec4b",
   "/js/home/wide.js": "7270bf33f3bd3caa",
-  "/js/ice.js": "0d6d01676e39b6fa",
+  "/js/ice.js": "18014ee634746d36",
   "/js/ice/weekview.js": "d55fc89a938838b2",
   "/js/journal.js": "6865d5388d9e03e9",
   "/js/journal/look.js": "e41f4fcb1622ff83",
@@ -554,13 +556,15 @@ const SUMS = {
   "/js/start/name.js": "a7f6c895ff081cbf",
   "/js/team.js": "50fdbe7932b98aab",
   "/js/team/approve.js": "57789b54e05436e3",
-  "/js/team/calendar.js": "51b88b51aef8c53a",
+  "/js/team/calendar.js": "5bd7e3988de2df50",
   "/js/team/doors.js": "50712f9a79d06e49",
-  "/js/team/fundraisers.js": "f7d6577d34afca99",
+  "/js/team/fundraisers.js": "0a4ed44ca0b0ec5b",
   "/js/team/hours.js": "8f08529b779a0f40",
+  "/js/team/ics.js": "c58022aeaa2f20af",
   "/js/team/model.js": "5d466a78a849e9f3",
-  "/js/team/orders.js": "269746ee9fe18124",
+  "/js/team/orders.js": "bfc1ac8f55053d57",
   "/js/team/parts.js": "8a9f5058caabe192",
+  "/js/team/phone.js": "bb22e6d79da75fc3",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",
@@ -578,7 +582,7 @@ const SUMS = {
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
   "/practice": "340aa392e77ac357",
-  "/privacy": "dfcbfe7540ba96aa",
+  "/privacy": "d36e4328ef1e5240",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",
@@ -588,7 +592,7 @@ const SUMS = {
   "/skates": "eca6be8af3e7f0f2",
   "/skill": "96fb9790cf22ed6f",
   "/start": "11c4eed39a262916",
-  "/team": "245c9e951d9b85bb",
+  "/team": "fdd23a97389b4c94",
   "/trophies": "b753e0a287d9d9de",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
   "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",

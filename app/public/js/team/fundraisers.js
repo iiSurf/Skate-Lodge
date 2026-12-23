@@ -8,6 +8,7 @@ import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { dayLong, clock, span, slotsOf, many, no } from "./model.js";
 import { card, small, note, pill, line, field, input, select, pair, said, check, remindCard, REMIND_NOTE } from "./parts.js";
 import { approveList } from "./approve.js";
+import { oneDate } from "./phone.js";
 
 export async function fundraisers(t) {
   const r = await t.call("club_fundraisers_list");
@@ -76,7 +77,7 @@ export async function fundraiser(t) {
   t.draw({ over: `Fundraiser · ${dayLong(f.day)}`, title: f.name, back: "fundraisers",
     left: [card(el("p", null, `${clock(f.from)} to ${clock(f.until)} · ${f.place}`), f.details && el("p", "note tm-lines", f.details)),
       card(small(f.over ? "Times" : `Times · ${many(f.open, "place")} open`), ...times), msg, !f.over && note(f.can_type ? "Your club sees this name, and your username when they tap it. A first name is enough." : "Your club sees your username.")],
-    right: [...run, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && note(REMIND_NOTE)] });
+    right: [...run, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && note(REMIND_NOTE), !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
 }
 
 const LENGTHS = [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 hour 30"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]];

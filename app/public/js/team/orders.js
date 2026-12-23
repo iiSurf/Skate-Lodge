@@ -6,6 +6,7 @@ import { shrink, pictureUrl } from "../messages/pictures.js";
 import { wordsOf } from "../messages/words.js";
 import { uid } from "../util.js";
 import { ringPush } from "../push.js";
+import { oneDate } from "./phone.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { closesWords, closesShort, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, many, no } from "./model.js";
 import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard } from "./parts.js";
@@ -92,7 +93,7 @@ export async function order(t) {
   count();
   t.draw({ over: `${o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, title: o.name, back: "orders",
     left: [sides.length > 1 && seg(sides, picks.side, (s) => ((picks.side = s), t.redraw()), "Page"), things],
-    right: [sum, next, o.can_run && t.link("Run this order", "run", o.id, "btn btn--plain sf-wide"), note(o.open ? "Tap a size to choose it. Tap it again to take it off." : "This order has closed."), o.can_report && reportIt(t, o)] });
+    right: [sum, next, o.can_run && t.link("Run this order", "run", o.id, "btn btn--plain sf-wide"), note(o.open ? "Tap a size to choose it. Tap it again to take it off." : "This order has closed."), o.open && oneDate({ what: "order", ref: o.id, title: `${o.name} close`, day: placeInTime(o.closes).day, at: placeInTime(o.closes).time }), o.can_report && reportIt(t, o)] });
 }
 
 export async function yours(t) {

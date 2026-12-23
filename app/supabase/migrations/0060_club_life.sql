@@ -163,10 +163,21 @@ create index club_reminders_due on public.club_reminders (due_at) where sent_at 
 alter table public.push_sends add column reminders integer not null default 0 check (reminders between 0 and 1000);
 create index club_reminders_thing on public.club_reminders (what, ref);
 
+-- One member's own link to a club's calendar, for the calendar on their phone (api/club-dates.js). Kept as it is: it opens only
+-- what this same database holds, and the page has to be able to show it again.
+create table public.club_feeds (
+  user_id uuid not null references auth.users on delete cascade,
+  club_id bigint not null references public.clubs on delete cascade,
+  key text not null unique check (key ~ '^[A-Za-z0-9_-]{43}$'),
+  made_at timestamptz not null default now(),
+  primary key (user_id, club_id)
+);
+create index club_feeds_club on public.club_feeds (club_id);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['club_dates', 'club_fundraisers', 'fundraiser_places', 'message_cards', 'club_quarters', 'club_hours', 'club_orders', 'order_items', 'order_pictures', 'orders_sent', 'order_choices', 'club_reminders'] loop
+  foreach t in array array['club_feeds', 'club_dates', 'club_fundraisers', 'fundraiser_places', 'message_cards', 'club_quarters', 'club_hours', 'club_orders', 'order_items', 'order_pictures', 'orders_sent', 'order_choices', 'club_reminders'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
@@ -1635,6 +1646,54 @@ begin
 end;
 $$;
 
+-- ---------- the calendar on a phone ----------
+
+-- The caller's link, made the first time it's asked for. p_new: another one, and the old one stops.
+create function public.calendar_link(p_club bigint, p_new boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v text;
+begin
+  perform public.ready_or_stop();
+  -- Held, so someone being removed at the same moment doesn't keep a link.
+  perform 1 from public.club_members m where m.club_id = p_club and m.user_id = auth.uid() for share;
+  if not public.in_club_life(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  select f.key into v from public.club_feeds f where f.club_id = p_club and f.user_id = auth.uid();
+  if v is null or coalesce(p_new, false) then
+    if not public.safety_try('life', 400) then
+      return jsonb_build_object('ok', false, 'why', 'limit');
+    end if;
+    -- Two random ids, scrambled together: 256 bits, about 244 of them chance.
+    v := rtrim(translate(encode(sha256(convert_to(gen_random_uuid()::text || gen_random_uuid()::text, 'UTF8')), 'base64'), '+/', '-_'), '=');
+    insert into public.club_feeds as f (user_id, club_id, key) values (auth.uid(), p_club, v)
+      on conflict (user_id, club_id) do update set key = case when coalesce(p_new, false) then excluded.key else f.key end, made_at = case when coalesce(p_new, false) then now() else f.made_at end
+      returning f.key into v;
+  end if;
+  return jsonb_build_object('ok', true, 'key', v);
+end;
+$$;
+-- Off is always allowed, whatever else is switched off.
+create function public.stop_calendar_link(p_club bigint)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+begin
+  perform public.ready_or_stop();
+  delete from public.club_feeds f where f.club_id = p_club and f.user_id = auth.uid();
+  return jsonb_build_object('ok', true);
+end;
+$$;
+-- For api/club-dates.js only: what, when and where, or null for a key that opens nothing now. A phone can't sign in, so whose key it
+-- is stands in for that: still a member, their account open, the club running.
+create function public.club_feed(p_key text)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('name', c.name, 'days', coalesce((select jsonb_agg(jsonb_build_object('what', d.what, 'ref', d.ref, 'title', d.title, 'day', d.day, 'last_day', d.last_day, 'at', d.at, 'until', d.until, 'place', d.place) order by d.day, d.what, d.ref)
+      from (select * from public.club_days(f.club_id, public.la_today() - 60, public.la_today() + 400) x order by x.day limit 600) d), '[]'::jsonb))
+    from public.club_feeds f join public.club_members m on m.club_id = f.club_id and m.user_id = f.user_id join public.profiles p on p.id = f.user_id and p.closed_at is null
+      join public.clubs c on c.id = f.club_id and c.status = 'approved'
+    where f.key = p_key and public.club_life_on();
+$$;
+
 -- ---------- leaving, taking it with you, and tidying ----------
 
 -- Someone who leaves, or is removed: times still to come, their reminders there, and an order that hasn't closed.
@@ -1643,6 +1702,7 @@ returns trigger language plpgsql volatile security definer set search_path = '' 
 begin
   delete from public.fundraiser_places p using public.club_fundraisers f where f.id = p.fundraiser_id and f.club_id = old.club_id and p.user_id = old.user_id and public.slot_from(f, p.slot) > now();
   delete from public.club_reminders r where r.user_id = old.user_id and exists (select 1 from public.club_thing(r.what, r.ref) t where t.club_id = old.club_id);
+  delete from public.club_feeds f where f.club_id = old.club_id and f.user_id = old.user_id;
   delete from public.orders_sent s using public.club_orders o where o.id = s.order_id and o.club_id = old.club_id and s.user_id = old.user_id and o.closes_at > now();
   return null;
 end;
@@ -1661,7 +1721,8 @@ begin
     'orders', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'order', o.name, 'sent_at', s.at, 'things', (select jsonb_agg(jsonb_build_object('side', i.side, 'name', i.name, 'size', k.size, 'cents', i.cents) order by i.id)
         from public.order_choices k join public.order_items i on i.id = k.item_id where k.order_id = o.id and k.user_id = auth.uid())) order by s.at)
       from public.orders_sent s join public.club_orders o on o.id = s.order_id join public.clubs c on c.id = o.club_id where s.user_id = auth.uid()), '[]'::jsonb),
-    'reminders', coalesce((select jsonb_agg(jsonb_build_object('about', t.title, 'rings_at', r.due_at) order by r.due_at) from public.club_reminders r cross join lateral public.club_thing(r.what, r.ref) t where r.user_id = auth.uid()), '[]'::jsonb));
+    'reminders', coalesce((select jsonb_agg(jsonb_build_object('about', t.title, 'rings_at', r.due_at) order by r.due_at) from public.club_reminders r cross join lateral public.club_thing(r.what, r.ref) t where r.user_id = auth.uid()), '[]'::jsonb),
+    'calendar_links', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'made_at', f.made_at) order by f.made_at) from public.club_feeds f join public.clubs c on c.id = f.club_id where f.user_id = auth.uid()), '[]'::jsonb));
 end;
 $$;
 
@@ -1690,18 +1751,19 @@ declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('club_life_on', 'my_jobs', 'in_club_life', 'is_board', 'is_purchaser', 'la_at', 'day_words', 'minute_words',
       'school_year', 'clean_words', 'club_thing', 'history_kind', 'club_log', 'lead_at', 'move_reminders', 'my_reminders_on', 'club_days', 'slot_from', 'slots_in', 'places_open', 'message_card', 'stamp_cards', 'minutes_of', 'quarter_now', 'hours_to_look_at',
-      'order_open', 'hold_order', 'on_member_gone_life', 'tidy_club_life', 'push_due_reminders') loop
+      'order_open', 'hold_order', 'on_member_gone_life', 'tidy_club_life', 'push_due_reminders', 'club_feed') loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
   end loop;
   for f in select p.oid::regprocedure from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('set_jobs', 'set_team', 'club_life', 'club_calendar', 'club_date', 'save_club_date', 'remove_club_date',
       'set_reminder', 'club_fundraisers_list', 'fundraiser', 'save_fundraiser', 'end_fundraiser', 'take_time', 'free_time', 'post_fundraiser', 'my_hours', 'add_hours', 'take_back_hours', 'hours_waiting', 'decide_hours', 'set_quarter',
-      'team_hours', 'club_orders_list', 'club_order', 'order_list', 'save_order', 'move_order', 'remove_order', 'save_order_item', 'remove_order_item', 'set_order_picture', 'order_picture', 'send_order', 'report_order', 'my_club_life') loop
+      'team_hours', 'club_orders_list', 'club_order', 'order_list', 'save_order', 'move_order', 'remove_order', 'save_order_item', 'remove_order_item', 'set_order_picture', 'order_picture', 'send_order', 'report_order', 'my_club_life', 'calendar_link', 'stop_calendar_link') loop
     execute format('revoke execute on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
   end loop;
 end $$;
 grant execute on function public.my_club_life() to authenticated;
 grant execute on function public.push_due_reminders() to service_role;
+grant execute on function public.club_feed(text) to service_role;
 
 do $do$
 begin
