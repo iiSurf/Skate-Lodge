@@ -1,6 +1,6 @@
 # Messages: the plan
 
-**Status: built on the branch `messages`, 2026-12-22, not live yet.** What happened is in `LOG.md`. Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
+**Status: live since 2026-12-22.** Not yet tried with two real accounts. What happened is in `LOG.md`. Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
 
 ## What a skater gets
 
