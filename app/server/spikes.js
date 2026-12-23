@@ -42,7 +42,8 @@ export function overThreshold(counts) {
 }
 
 /* What the phone gets: the kind and a whole number, nothing else. */
-export const spikeMessage = (kind, n) => JSON.stringify({ kind: "spike", what: kind, n: Math.max(0, Math.min(1000000, Math.round(Number(n) || 0))) });
+/* A new club's alert (0058, api/push.js) can carry the club's name too. */
+export const spikeMessage = (kind, n, club) => JSON.stringify({ kind: "spike", what: kind, n: Math.max(0, Math.min(1000000, Math.round(Number(n) || 0))), ...(club ? { club } : {}) });
 
 /* The once-per-window claim: in one step in the database where it can (claim_job), else the last time and a new one. */
 async function claimKind(store, kind, now) {

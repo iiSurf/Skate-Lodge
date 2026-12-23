@@ -48,6 +48,7 @@ function svg(paths, { size = 24, stroke = null, fill = "none", width = 2.2 } = {
 const ICONS = {
   stamp: { bg: "#cfe6f7", paths: ["M12 2 L21 5 V11 C21 17 17 20 12 22 C7 20 3 17 3 11 V5 Z"], fill: "#1d659f" },
   level: { bg: "#fbf0d6", paths: ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"], fill: "#f4c04e" },
+  club: { bg: "#e9f6ef", paths: ["M6 21V4M6 5h11l-2.5 3.5L17 12H6"], stroke: "#1f7a4f", width: 2.4 },
   password: { bg: "#fdeeee", paths: ["M6 11 h12 v9 h-12 z M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"], stroke: "#c8402f", width: 2.2 },
   badge: { bg: "#e9f6ef", paths: ["M12 3 l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"], fill: "#1f7a4f" },
   ring: { bg: "#fde8e4", paths: ["M12 2 C13 7 18 9 18 15 A6 6 0 0 1 6 15 C6 11 9 10 9 6 C11 8 11 10 12 11 C13 8 12 5 12 2 Z"], fill: "#c8402f" },

@@ -21,6 +21,7 @@ import { iconOf, iconWords } from "./account/icon.js";
 import { afterSignIn } from "./home/hsguide.js";
 import { ringSweep } from "./coachclip/api.js";
 import { waitingClubCode, keepClubCode, CODE } from "./friends/code.js";
+import { waitingStart, forgetStart } from "./start/name.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -74,8 +75,10 @@ const away = () => showNeed("away", $("off"));
 function forgetWaitingCodes() {
   forgot = false;
   mailing = null; // and the wait for an emailed code
+  forgetStart(); // and a club half started
   try {
     for (const k of ["skatelodge.friendcode.v1", "skatelodge.clubcode.v1"]) sessionStorage.removeItem(k);
+    sessionStorage.removeItem("skatelodge.startclub.sent");
     localStorage.removeItem("skatelodge.clubcode.v1");
   } catch {}
 }
@@ -112,6 +115,27 @@ if (!sb) {
   });
 }
 
+/* Starting a club: the same two cards, as steps 2 and 3 of 3 (design/start-a-club.jpg). step 0: the page as always. */
+let stepShown = 0;
+function clubStep(step) {
+  if (step === stepShown) return;
+  stepShown = step;
+  document.body.classList.toggle("ac-starting", step > 0);
+  show("ac-steps", step > 0);
+  show("ac-over", step > 0);
+  show("ac-today", !step);
+  show("ac-sub", !step);
+  show("pf-club", step > 0);
+  say("ac-h", step === 2 ? "Keep it safe" : step === 3 ? "Your name here" : "You");
+  say("ac-over", step ? `Start a club · ${step} of 3` : "");
+  $("ac-steps").setAttribute("aria-label", `Step ${step} of 3`);
+  $("ac-steps").lastElementChild.classList.toggle("is-on", step === 3);
+  $("setup-p").dataset.usual ||= $("setup-p").textContent;
+  say("setup-p", step ? "Scan this with an authenticator app, or tap to open one on this phone. It keeps your club yours even if someone learns your password." : $("setup-p").dataset.usual);
+  say("setup-go", step ? "Next" : "Turn it on");
+  say("pf-go", step ? "Open my club" : "Save");
+}
+
 /* One screen at a time, drawn one after another (sign-in events can arrive close together). */
 function render() {
   drawing = drawing.then(draw, draw);
@@ -122,6 +146,7 @@ async function draw() {
   const { data, error: sessionError } = await sb.auth.getSession();
   const user = data.session?.user;
   for (const id of SCREENS) show(id, false);
+  clubStep(0);
   /* Someone signed in or out in another tab since the code was asked for: that wait is over, or its code would swap the account. */
   if (mailing && !sessionError && (user?.id || null) !== mailing.user) mailing = null;
   if (mailing && !(sessionError && !user)) {
@@ -152,7 +177,11 @@ async function draw() {
   const { data: level, error: levelError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (levelError && needWhy({ failed: true }) === "away") return away();
   if (fresh && level?.currentLevel === "aal2") return askCode();
-  if (level?.currentLevel !== "aal2") return level?.nextLevel === "aal2" ? askCode() : startSetup();
+  if (level?.currentLevel !== "aal2") {
+    if (level?.nextLevel === "aal2") return askCode();
+    if (waitingStart(user.id)) clubStep(2);
+    return startSetup();
+  }
   if (!recovering && recoveringFor(user.id)) recovering = true;
   if (recovering) {
     show("reset");
@@ -163,6 +192,7 @@ async function draw() {
   const { data: profile, error: profileError } = await sb.from("profiles").select("username, age_band, closed_at").eq("id", user.id).maybeSingle();
   if (profileError) return away();
   if (!profile) {
+    if (waitingStart(user.id)) clubStep(3);
     show("profile");
     return $("pf-name").focus();
   }
@@ -365,6 +395,10 @@ async function startSetup() {
   const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "Skate Lodge", friendlyName: `Skate Lodge ${Date.now()}` });
   if (error) return say("setup-msg", "Two-step sign-in couldn't be set up right now. Try again in a minute.");
   setupFactor = data.id;
+  /* On this phone, the authenticator app opens with the key already in it. */
+  const uri = String(data.totp.uri || "");
+  show("setup-open", uri.startsWith("otpauth://totp/"));
+  if (uri.startsWith("otpauth://totp/")) $("setup-open").href = uri;
   /* The QR code comes as an SVG picture; it's re-encoded so a # inside it can't cut the picture short. */
   const qr = String(data.totp.qr_code || "");
   const svg = qr.replace(/^data:image\/svg\+xml;[^,]*,/, "");
@@ -437,6 +471,12 @@ for (const id of ["setup-out", "code-out", "pf-out"]) {
 /* A club's link opened before having an account: its code is filled in, on the "Make an account" side, once. */
 let brought = false;
 function bringCode() {
+  /* Home's "I have a club's code". */
+  if (location.hash === "#code") {
+    history.replaceState(history.state, "", location.pathname + location.search);
+    $("tab-up").click();
+    if ($("up-month").offsetParent) $("up-month").focus();
+  }
   const { code } = waitingClubCode() || {};
   if (brought || !code) return;
   brought = true;
@@ -544,6 +584,13 @@ $("reset-out").addEventListener("click", () => {
 
 async function signedIn(user, profile) {
   me = { user, profile };
+  /* A club half started: its own page opens it. Once in each tab, as below. */
+  try {
+    if (waitingStart(user.id) && !sessionStorage.getItem("skatelodge.startclub.sent")) {
+      sessionStorage.setItem("skatelodge.startclub.sent", "1");
+      return location.replace("/start");
+    }
+  } catch {}
   /* A friend code or a club invite scanned before signing in waits in this tab: finish it on its own page. The club's
      waited unseen (bug hunt, 2026-12-04). */
   try {
@@ -743,7 +790,7 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "password_notices"];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "password_notices", "club_waits"];
 const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"]];
 
 async function download() {

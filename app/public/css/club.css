@@ -28,3 +28,35 @@
 .top-in:has(> .cl-back:not([hidden])) { justify-content: flex-start; }
 .top-in:has(> .cl-back) .top-acts { margin-left: auto; }
 .rv-photo { display: block; max-width: 100%; max-height: 60vh; border-radius: 12px; }
+
+/* Starting a club, and what waits for Skate Lodge's check (design/start-a-club.jpg, approved by the owner 2026-12-22). */
+.cl-steps { display: flex; gap: 8px; }
+.cl-steps[hidden] { display: none; }
+.cl-steps i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
+.cl-steps .is-on { background: var(--solid); }
+.cl-born { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cl-born > * { min-width: 0; width: 100%; }
+.cl-small { margin: 0 0 4px; color: var(--mute); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.cl-works + .cl-small { margin-top: 16px; }
+.cl-works { margin: 0; padding: 0; list-style: none; }
+.cl-works li { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.cl-works li + li { border-top: 1px solid var(--line-soft); }
+.cl-works small, .cl-go small { display: block; color: var(--mute); font-size: 0.85rem; font-weight: 500; }
+.cl-tick { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: #127a73; color: #fff; font-size: 0.85rem; font-style: normal; font-weight: 800; }
+.cl-tick--wait { background: #fbe9c4; }
+.cl-new { display: inline-block; padding: 4px 14px; border-radius: 99px; background: #fbe9c4; color: #6b4600; font-size: 0.9rem; font-weight: 800; }
+.cl-real { display: inline-flex; align-items: center; justify-self: center; align-self: center; gap: 8px; margin: 0 auto; padding: 3px 14px 3px 4px; border-radius: 99px; background: #d9f0ec; color: #0c4f4a; font-weight: 700; }
+.cl-real[hidden] { display: none; }
+.cl-code--box { padding: 10px; border-radius: 12px; background: var(--blue-soft); color: var(--navy); }
+#ready { scroll-margin-top: 100vh; } /* the page opens at its top, not at this part */
+.ac-starting :is(#look, #season-card, #first-day-card, .plain-steps, #profile > h2) { display: none; }
+.ac-starting #setup > :is(h2, p) { text-align: center; }
+.ac-starting #setup-qr { margin-inline: auto; }
+.ac-starting :is(#setup-go, #pf-go) { flex: 1 0 100%; }
+.rv-new + .rv-new { border-top: 1px solid var(--line-soft); }
+.rv-new { padding: 8px 0; }
+.rv-new summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; list-style: none; }
+.rv-new summary::-webkit-details-marker { display: none; }
+.rv-new .sf-who { flex: 1; }
+.rv-new[open] .rv-more { transform: rotate(90deg); }
+.rv-page { display: block; margin: 0 0 10px; overflow-wrap: anywhere; }

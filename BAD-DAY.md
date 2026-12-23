@@ -15,6 +15,7 @@ update public.kill_switches set enabled = false where name = '<name>';
 | Name | What stops |
 |---|---|
 | `signups` | New accounts, except with a club's code |
+| `club_starts` | Starting a new club, and the accounts made that way. Clubs already started keep working; pause one on the Reports page |
 | `club_code_signups` | New accounts with a club's code |
 | `rink_map` | The rink map; everyone's "I am here" is deleted at once |
 | `rink_map_everyone` | "Share with everyone" (already off) |

@@ -45,7 +45,7 @@ select public.make_friends(pg_temp.id('a1'), pg_temp.id('e1'));
 do $$
 declare c bigint;
 begin
-  insert into public.clubs (name) values ('Last Notes Test Club') returning id into c;
+  insert into public.clubs (name, status) values ('Last Notes Test Club', 'approved') returning id into c;
   insert into public.club_members (club_id, user_id, role) select c, pg_temp.id(n), 'skater' from unnest(array['a1', 'c1', 'e1', 'f1']) n;
 end;
 $$;

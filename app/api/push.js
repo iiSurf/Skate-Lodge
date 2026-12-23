@@ -8,6 +8,7 @@
 import { send } from "../server/http.js";
 import { checkKey } from "../server/store.js";
 import { vapidKeys, sendPush, sharpenMessage, NEW_MESSAGE } from "../server/webpush.js";
+import { spikeMessage } from "../server/spikes.js";
 
 /* Asked with the caller's own sign-in: only a ready account (two-step sign-in, a profile, not closed) may ring, and the
    database lets a flush through at most once every 5 seconds, whoever rings (public.push_ring, 0020). */
@@ -62,11 +63,12 @@ export async function flush(env = process.env, opts = {}) {
   if (!keys) return { sent: 0, off: true };
   const clock = opts.clock || Date.now;
   const deadline = clock() + (opts.budgetMs ?? FLUSH.budgetMs);
-  /* Session changes (0020), full blades with their minutes (0030), then new messages (0054). Each claimed once by the database. Asked side by
+  /* Session changes (0020), full blades with their minutes (0030), then new messages (0054), then new clubs, for the owner (0058). Each claimed once by the database. Asked side by
      side so two slow answers don't add up. */
-  const [ice, sharpen, words] = await Promise.all([rpc(env, "push_due"), rpc(env, "push_due_sharpen").catch(() => []), rpc(env, "push_due_messages").catch(() => [])]);
+  const [ice, sharpen, words, clubs] = await Promise.all([rpc(env, "push_due"), rpc(env, "push_due_sharpen").catch(() => []), rpc(env, "push_due_messages").catch(() => []), rpc(env, "push_due_clubs").catch(() => [])]);
   const phones = [...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : []),
-    ...(Array.isArray(words) ? words.map((p) => ({ ...p, message: NEW_MESSAGE })) : [])];
+    ...(Array.isArray(words) ? words.map((p) => ({ ...p, message: NEW_MESSAGE })) : []),
+    ...(Array.isArray(clubs) ? clubs.map((p) => ({ ...p, message: spikeMessage(p.what, p.n, p.club) })) : [])]; // the owner's phones only (0058)
   if (!phones.length) return { sent: 0 };
   let sent = 0, gone = 0, failed = 0, late = 0;
   const send = { timeoutMs: FLUSH.callMs, ...opts };

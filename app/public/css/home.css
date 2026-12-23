@@ -253,3 +253,7 @@ main.home { max-width: 560px; gap: 14px; }
 .hm-plan-more { margin: 2px 0 0 29px; font-size: 0.82rem; color: var(--mute); font-weight: 700; }
 .hm-phone { display: flex; gap: 8px; align-items: center; justify-content: center; margin: -4px 0 0; font-size: 0.85rem; font-weight: 700; color: var(--navy-2); }
 .hm-phone .ic { width: 16px; height: 16px; }
+
+/* Signed out: a club, or on your own (design/start-a-club.jpg). */
+.hm-join { display: grid; gap: 12px; }
+.hm-join[hidden] { display: none; }

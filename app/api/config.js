@@ -5,6 +5,7 @@
 import { send } from "../server/http.js";
 import { checkKey } from "../server/store.js";
 import { vapidKeys } from "../server/webpush.js";
+import { robotKeys } from "../server/start.js";
 
 export function accountsConfig(env = process.env) {
   /* This computer with no Supabase settings: made-up accounts for sending a jump to a coach (server/clips.js), so the
@@ -14,6 +15,9 @@ export function accountsConfig(env = process.env) {
   const url = new URL(env.SUPABASE_URL);
   if (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return { accounts: false };
   const out = { accounts: true, supabaseUrl: url.origin, publishableKey: checkKey(env.SUPABASE_PUBLISHABLE_KEY, "publishable") };
+  /* The robot check on Start a club: the half meant to be seen. */
+  const robot = robotKeys(env);
+  if (robot) out.robotKey = robot.site;
   /* The public half of the push key pair, for a phone turning on lock-screen alerts. Only when the pair is set and matches. */
   try {
     const keys = vapidKeys(env);

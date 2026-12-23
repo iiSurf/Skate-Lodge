@@ -36,6 +36,7 @@
   <link rel="modulepreload" href="/js/messages/pictures.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/account/pwcode.js">
+  <link rel="modulepreload" href="/js/push.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -86,11 +87,13 @@
     <section class="card stack fr-result" id="meet" hidden>
       <span id="meet-logo"></span>
       <h2 id="meet-h"></h2>
+      <p class="cl-real" id="meet-real" hidden><i class="cl-tick" aria-hidden="true">✓</i>Checked by Skate Lodge</p>
       <p class="note" id="meet-p"></p>
       <button type="button" class="btn sf-wide" id="meet-yes">Join</button>
       <button type="button" class="btn btn--plain sf-wide" id="meet-no">Not now</button>
       <p class="note" id="meet-msg" role="status"></p>
     </section>
+    <p class="note" id="meet-wait" hidden>Nobody in the club is told who you are or how old you are.</p>
 
     <section class="card stack fr-result" id="joined" hidden>
       <h2 id="joined-title"></h2>
@@ -104,6 +107,7 @@
       <p class="card" id="waiting" hidden></p>
 
       <nav class="card" id="run" aria-label="Running the club" hidden>
+        <a class="cl-go" id="go-check" href="#check"><b><span class="cl-new">New club</span></b><span class="note">What works now</span><span aria-hidden="true">›</span></a>
         <a class="cl-go" id="go-asks" href="#asks"><b>Asked to join</b><span class="cl-n" id="asks-n"></span></a>
         <a class="cl-go" href="#invite"><b>Invite people</b><span aria-hidden="true">›</span></a>
         <a class="cl-go" id="go-sign" href="#sign"><b>How the club signs its posts</b><span aria-hidden="true">›</span></a>
@@ -129,13 +133,12 @@
         <ul class="note" id="history-list"></ul>
       </section>
 
-      <form class="card stack" id="ask">
-        <h2>Start a new club</h2>
-        <p class="note">One person is enough to start. Skate Lodge looks at each new club first, and once it's approved, you're its president.</p>
-        <label class="field" for="ask-name"><span>The club's name</span></label>
-        <div class="fr-inrow"><input type="text" id="ask-name" maxlength="60" autocomplete="off" required><button type="submit" class="btn btn--small">Ask</button></div>
+      <section class="card stack" id="ask">
+        <h2>Start a club</h2>
+        <p class="note">One person is enough. You'll be its president.</p>
         <p class="note" id="ask-msg" aria-live="polite"></p>
-      </form>
+        <a class="btn sf-wide" href="/start">Start a club</a>
+      </section>
 
       <div class="cluster" id="leave-row" hidden><button type="button" class="btn btn--plain btn--small" id="leave">Leave this club</button></div>
         <p class="note" id="leave-msg" role="status"></p>
@@ -149,6 +152,35 @@
         <div class="cluster" id="invite-btns"></div>
         <p class="note" id="invite-msg" role="status"></p>
       </section>
+    </div>
+
+    <!-- design/start-a-club.jpg, screens 5 and 7. -->
+    <div class="stack" id="ready" hidden>
+      <section class="card stack fr-code" id="ready-link"></section>
+      <section class="card">
+        <h2 class="cl-small">Whenever you like</h2>
+        <a class="cl-go" href="#sign"><span aria-hidden="true">🏷️</span><b>Add your logo</b><span aria-hidden="true">›</span></a>
+        <a class="cl-go" href="/club"><span aria-hidden="true">⭐</span><b>Give people titles<small>Once they've joined</small></b><span aria-hidden="true">›</span></a>
+        <a class="cl-go" id="ready-hello" href="/messages"><span aria-hidden="true">#</span><b>Say hello in # general</b><span aria-hidden="true">›</span></a>
+      </section>
+    </div>
+
+    <div class="stack" id="check" hidden>
+      <p><span class="cl-new">New club</span></p>
+      <section class="card">
+        <h2 class="cl-small">Working now</h2>
+        <ul class="cl-works" id="works-now"></ul>
+        <h2 class="cl-small" id="works-h">After Skate Lodge checks your club</h2>
+        <ul class="cl-works" id="works-later"></ul>
+      </section>
+      <form class="stack" id="page-form">
+        <section class="card stack">
+          <label class="field"><span>Your club's own web page</span><input type="text" id="page-url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="200" required aria-describedby="page-note"></label>
+          <p class="note" id="page-note">Helps us check it's really you. Only Skate Lodge sees this.</p>
+        </section>
+        <p class="note" id="page-msg" role="status"></p>
+        <button type="submit" class="btn sf-wide">Send</button>
+      </form>
     </div>
 
     <form class="stack" id="asks" hidden>

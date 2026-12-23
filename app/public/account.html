@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/club.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -39,6 +40,7 @@
   <link rel="modulepreload" href="/js/home/hsguide.js">
   <link rel="modulepreload" href="/js/coachclip/api.js">
   <link rel="modulepreload" href="/js/friends/code.js">
+  <link rel="modulepreload" href="/js/start/name.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/season/open.js">
   <link rel="modulepreload" href="/js/season/model.js">
@@ -72,9 +74,10 @@
   <header class="top">
     <div class="top-in">
       <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1>You</h1>
-        <p class="top-sub">Keep your practice log and Jump Lab results on every device, so a new phone or a cleared browser loses nothing.</p>
+        <p class="top-eyebrow" id="ac-over" hidden></p>
+        <p class="top-eyebrow" id="ac-today" data-today></p>
+        <h1 id="ac-h">You</h1>
+        <p class="top-sub" id="ac-sub">Keep your practice log and Jump Lab results on every device, so a new phone or a cleared browser loses nothing.</p>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -82,6 +85,8 @@
 
   <main id="main">
     <p class="note" id="loading">Loading…</p>
+    <!-- Starting a club (design/start-a-club.jpg): steps 2 and 3 of 3, after /start. -->
+    <div class="cl-steps" id="ac-steps" role="img" hidden><i class="is-on"></i><i class="is-on"></i><i></i></div>
     <section class="card stack" id="off" hidden>
       <h2>Accounts aren't switched on here yet</h2>
       <p class="note">Your practice log and Jump Lab still work, kept on this phone.</p>
@@ -114,7 +119,7 @@
           </div>
         </fieldset>
         <div id="up-invite" class="stack" hidden>
-          <p class="note">Accounts open with your club's code. Its president has it. Or use an invite Skate Lodge sent you, with the email it's for.</p>
+          <p class="note">Accounts open with your club's code. Its president has it. Or use an invite Skate Lodge sent you, with the email it's for. No club here yet? <a href="/start">Start one</a>.</p>
           <label class="field"><span>Club code or invite</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
         </div>
         <label class="field"><span>Email</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
@@ -161,18 +166,19 @@
     <!-- Two-step sign-in: setting it up -->
     <section class="card stack" id="setup" hidden>
       <h2>Set up two-step sign-in</h2>
-      <p>Every Skate Lodge account uses it: a 6-digit code from an authenticator app on your phone, on top of your password. It keeps your account yours even if someone learns your password.</p>
+      <p id="setup-p">Every Skate Lodge account uses it: a 6-digit code from an authenticator app on your phone, on top of your password. It keeps your account yours even if someone learns your password.</p>
       <ol class="plain-steps">
         <li>Open an authenticator app (on an iPhone, the Passwords app works, or any authenticator app).</li>
-        <li>Scan this code with it, or type the key below it.</li>
+        <li>Scan this code with it, or tap Open my authenticator if it's on this phone, or type the key.</li>
         <li>Type the 6-digit code the app shows.</li>
       </ol>
       <img id="setup-qr" class="qr" alt="A QR code to add Skate Lodge to your authenticator app" width="200" height="200">
+      <a class="btn btn--plain" id="setup-open" hidden>Open my authenticator</a>
       <p class="note">Key: <code id="setup-secret"></code></p>
       <form id="form-setup" class="stack">
         <label class="field"><span>6-digit code</span><input type="text" id="setup-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
         <p class="note" id="setup-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Turn it on</button><button type="button" class="btn btn--plain btn--small" id="setup-out">Sign out</button></div>
+        <div class="cluster"><button type="submit" class="btn" id="setup-go">Turn it on</button><button type="button" class="btn btn--plain btn--small" id="setup-out">Sign out</button></div>
       </form>
     </section>
 
@@ -193,9 +199,9 @@
       <h2>Choose your username</h2>
       <form id="form-profile" class="stack">
         <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="pf-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
-        <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name. It can't be changed later.</p>
+        <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name. It can't be changed later. <span id="pf-club" hidden>Members see this, never your email or age.</span></p>
         <p class="note" id="pf-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Save</button><button type="button" class="btn btn--plain btn--small" id="pf-out">Sign out</button></div>
+        <div class="cluster"><button type="submit" class="btn" id="pf-go">Save</button><button type="button" class="btn btn--plain btn--small" id="pf-out">Sign out</button></div>
       </form>
     </section>
 

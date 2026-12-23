@@ -1,6 +1,6 @@
 /* The Club page (the owner's choices and approved drawings: design/clubs.html, 2026-11-30, and design/club-channels.jpg,
-   2026-12-22): your clubs, the roster (usernames, roles and titles), invites as a code and a QR, joining by code, asking for
-   a new club, and for the president: titles, one link for the whole club and who asked to join with it, how the club signs
+   2026-12-22): your clubs, the roster (usernames, roles and titles), invites as a code and a QR, joining by code, a
+   new club's own screens (design/start-a-club.jpg, 0058), and for the president: titles, one link for the whole club and who asked to join with it, how the club signs
    its posts, handing the club over, and its history. The database decides everything (0015_clubs.sql, 0055, 0056); names go
    on the page as text only. */
 
@@ -13,6 +13,7 @@ import { ask as askServer } from "./messages/api.js";
 import { logoOf, shrink } from "./messages/pictures.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { pwCodeForm, spaced } from "./account/pwcode.js";
+import { ringPush } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
@@ -34,6 +35,7 @@ const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", d
 
 /* An invite scanned from a QR arrives after # (never sent to a server): only an exact code is taken (friends/code.js). */
 const fromLink = joinFromHash(location.hash);
+const justMade = +(/^#ready=([1-9][0-9]{0,14})$/.exec(location.hash)?.[1] || 0); // from Start a club
 if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
 if (fromLink) keepClubCode(fromLink);
 
@@ -52,6 +54,11 @@ async function start() {
     }
     return explainNeed({ failed: Boolean(mine?.error) });
   }
+  if (justMade && mine.clubs?.some((c) => c.id === justMade)) {
+    current = justMade;
+    history.replaceState(null, "", `${location.pathname}#ready`);
+    return show(mine);
+  }
   const kept = waitingClubCode();
   if (kept) return meet(kept.code, kept.here);
   show(mine);
@@ -63,15 +70,16 @@ function show(mine) {
   if (mine.asked) {
     $("ask-msg").textContent = mine.asked.status === "pending"
       ? `You asked for "${mine.asked.name}". Skate Lodge will look at it soon.`
-      : `"${mine.asked.name}" wasn't approved. You can ask again.`;
+      : `"${mine.asked.name}" wasn't approved. You can start again.`;
   }
   $("club-tabs").replaceChildren(...(clubs.length > 1 ? clubs.map((c) => {
     const b = button(c.name, "btn btn--plain btn--small", () => open(c.id));
     b.dataset.id = c.id;
     return b;
   }) : []));
-  $("waiting").hidden = !mine.waiting?.length;
-  $("waiting").textContent = mine.waiting?.length ? `You asked to join ${mine.waiting.join(" and ")}. Its president will look at it soon.` : "";
+  const paused = mine.paused?.length ? `${mine.paused.join(" and ")} ${mine.paused.length > 1 ? "are" : "is"} paused while Skate Lodge looks into something. ` : "";
+  $("waiting").hidden = !mine.waiting?.length && !paused;
+  $("waiting").textContent = paused + (mine.waiting?.length ? `You asked to join ${mine.waiting.join(" and ")}. Its president will look at it soon.` : "");
   $("leave-row").hidden = !clubs.length;
   if (clubs.length) open(current && clubs.some((c) => c.id === current) ? current : clubs[0].id);
   else {
@@ -94,6 +102,7 @@ async function open(id) {
   $("coach-link").hidden = !["coach", "admin"].includes(r.role);
   const can = r.role === "admin" ? ["skater", "coach"] : r.role === "coach" ? ["skater"] : [];
   $("run").hidden = !can.length;
+  $("go-check").hidden = r.role !== "admin" || (r.checked !== false && r.grown !== false);
   $("go-asks").hidden = !r.asks?.length;
   $("asks-n").textContent = r.asks?.length || "";
   $("go-sign").hidden = r.role !== "admin";
@@ -103,9 +112,9 @@ async function open(id) {
   view();
 }
 
-/* ---------- the club's other screens: #invite, #asks, #sign ---------- */
+/* ---------- the club's other screens: #ready, #check, #invite, #asks, #sign ---------- */
 
-const PLACES = { invite: "Invite people", asks: "Asked to join", sign: "Club" };
+const PLACES = { ready: "Your club is ready", check: "Club", invite: "Invite people", asks: "Asked to join", sign: "Club" };
 let at = null;
 function view() {
   const want = location.hash.slice(1), can = club && (club.role === "admin" || (club.role === "coach" && want === "invite"));
@@ -119,6 +128,8 @@ function view() {
   $("club-today").hidden = Boolean(at);
   $("club-over").textContent = club?.name || "";
   $("club-h").textContent = at === "asks" ? `Asked to join · ${club.asks?.length || 0}` : at ? PLACES[at] : club?.name || "Club";
+  if (at === "ready") drawReady();
+  if (at === "check") drawCheck();
   if (at === "invite") drawLink();
   if (at === "asks") drawAsks();
   if (at === "sign") drawSign(was !== "sign");
@@ -270,12 +281,7 @@ async function drawLink() {
     box.replaceChildren(c, warn, msg, make, ...(l ? [el("p", "note", "The link you have now stops working."), button("Keep the one I have", "btn btn--plain sf-wide", () => ((remake = false), drawLink()))] : []));
     return;
   }
-  const url = clubLink(l.code), c = el("section", "card stack fr-code"), canvas = el("canvas", "fr-canvas"), row = el("div", "sf-btns"), set = el("section", "card");
-  canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "The club's link as a QR code");
-  row.append(button("Copy", "btn btn--plain", async () => {
-    msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it where the club already talks." : "This phone didn't let the page copy. Hold the link to copy it.";
-  }), ...(navigator.share ? [button("Share", "btn", () => navigator.share({ title: club.name, text: `Join ${club.name} on Skate Lodge`, url }).catch(() => {}))] : []));
+  const url = clubLink(l.code), c = el("section", "card stack fr-code"), canvas = linkCode(), row = shareRow(l.code, "Copy", msg), set = el("section", "card");
   c.append(el("h2", "sr", "The club's link"), canvas, el("p", "cl-link", url.replace(/^https?:\/\//, "")), el("p", "note sf-center", "Or type this code when making an account, or on the Club page:"), el("p", "cl-code", spaced(l.code)), row, msg);
   const line = (a, b) => {
     const p = el("p", "cl-set");
@@ -288,6 +294,61 @@ async function drawLink() {
   const { drawCode } = await import("./friends/qr.js");
   drawCode(canvas, l.code, "club");
 }
+
+function linkCode() {
+  const canvas = el("canvas", "fr-canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "The club's link as a QR code");
+  return canvas;
+}
+function shareRow(code, copy, msg) {
+  const url = clubLink(code), row = el("div", "sf-btns");
+  row.append(button(copy, "btn btn--plain", async () => {
+    msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it where the club already talks." : `This phone didn't let the page copy. Here it is: ${url.replace(/^https?:\/\//, "")}`;
+  }), ...(navigator.share ? [button("Share", "btn", () => navigator.share({ title: club.name, text: `Join ${club.name} on Skate Lodge`, url }).catch(() => {}))] : []));
+  return row;
+}
+
+/* ---------- a new club: ready to share, and what waits for Skate Lodge's check ---------- */
+
+async function drawReady() {
+  if (Number.isSafeInteger(club.general)) $("ready-hello").href = `/messages#c=${club.general}`;
+  const l = club.link, box = $("ready-link");
+  if (!l) return box.replaceChildren(el("p", "note", "Your link has run out."), button("Make a new one", "btn sf-wide", () => (location.hash = "#invite")));
+  const canvas = linkCode(), msg = el("p", "note");
+  msg.setAttribute("role", "status");
+  box.replaceChildren(el("h2", "sr", "Share the club's link"), canvas, el("p", "cl-code cl-code--box", spaced(l.code)), shareRow(l.code, "Copy link", msg), msg);
+  const { drawCode } = await import("./friends/qr.js");
+  drawCode(canvas, l.code, "club");
+}
+function drawCheck() {
+  const line = (mark, text, small) => {
+    const li = el("li"), i = el("i", mark === "✓" ? "cl-tick" : "cl-tick cl-tick--wait", mark), b = el("b", null, text);
+    i.setAttribute("aria-hidden", "true");
+    if (small) b.append(el("small", null, small));
+    li.append(i, b);
+    return li;
+  };
+  $("works-now").replaceChildren(line("✓", "Members, titles and channels"), line("✓", "Your link and code"), ...(club.checked ? [line("✓", "Locked channels")] : []));
+  $("works-h").textContent = club.checked ? "Once four people have joined" : "After Skate Lodge checks your club";
+  $("works-later").replaceChildren(line("⏳", "Members under 18", club.checked ? null : "And four people have joined"), ...(club.checked ? [] : [line("⏳", "Locked channels")]));
+  $("page-form").hidden = Boolean(club.checked);
+  $("page-url").value ||= (club.page || "").replace(/^https:\/\//, "");
+}
+$("ready").querySelector('a[href="/club"]').addEventListener("click", (e) => {
+  e.preventDefault();
+  history.replaceState(null, "", location.pathname);
+  view();
+});
+$("page-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const b = $("page-form").querySelector("button"), id = club.id;
+  b.disabled = true;
+  const r = await gameCall("set_club_page", { p_club: id, p_page: $("page-url").value });
+  b.disabled = false;
+  if (r?.ok && club?.id === id) club.page = r.page;
+  $("page-msg").textContent = r?.ok ? "Sent. Skate Lodge will look at it." : r?.why === "page" ? "That doesn't look like a web page. Try it like this: yourclub.org" : r?.why === "limit" ? "That's the most for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
+});
 
 /* ---------- who asked to join ---------- */
 
@@ -427,6 +488,7 @@ async function invite(role, myRole, opener) {
 /* A code from a link, or typed. The club's own link shows whose it is first, and joining is a tap; an invite for one
    person joins at once, unless it waited here through a sign-in in another tab (here is false), which asks first too. */
 async function meet(code, here = true) {
+  $("club-h").textContent = "Join a club";
   const r = await gameCall("see_club_link", { p_code: code });
   $("meet-msg").textContent = "";
   /* No answer, or too many tries: the code is kept, and nothing says it's dead. */
@@ -449,15 +511,20 @@ async function meet(code, here = true) {
   if (!r?.ok && here) return join(code);
   $("page").hidden = true;
   $("meet").hidden = false;
+  $("meet-real").hidden = !(r?.ok && r.checked);
+  $("meet-wait").hidden = !r?.wait;
+  $("meet-yes").hidden = false;
   $("meet-logo").replaceChildren(...(r?.ok ? [logoOf({ name: r.sign, logo: r.logo }, r.id, () => askServer("logo", { club: r.id, code }), "cl-logo--big")] : []));
   $("meet-h").textContent = r?.ok ? r.club : "You have a club invite";
   $("meet-p").textContent = `${r?.ok ? "You'll join as a skater. " : ""}Members see your username, never your email or age.`;
+  if (r?.wait) return notYet(r, code);
   $("meet-yes").textContent = r?.ok && r.ask ? "Ask to join" : "Join";
   $("meet-yes").onclick = async () => {
     if (!r?.ok) return ($("meet").hidden = true), join(code);
     $("meet-yes").disabled = true;
     const j = await gameCall("use_club_link", { p_code: code });
     $("meet-yes").disabled = false;
+    if (j?.why === "young") return meet(code, here);
     if (!j?.ok) return ($("meet-msg").textContent = j?.why === "limit" ? "That's the most tries for today." : j?.why === "code" ? "This link doesn't work any more. Ask the club for a new one." : "That didn't go through. Try again in a minute.");
     $("meet").hidden = true;
     $("joined").hidden = false;
@@ -470,8 +537,28 @@ async function meet(code, here = true) {
   $("meet-h").tabIndex = -1;
   $("meet-h").focus();
 }
+/* Someone under 18, at a club Skate Lodge hasn't checked. Nobody in the club is told (0058). */
+function notYet(r, code) {
+  $("meet-p").textContent = r.checked ? "This club is new. You can ask to join once a few more people have." : "This club is new. You can ask to join once Skate Lodge has checked it's real.";
+  const told = () => {
+    $("meet-yes").hidden = true;
+    $("meet-msg").textContent = "We'll tell you here when it's ready. Look for the bell.";
+  };
+  $("meet-yes").textContent = "Tell me when it's ready";
+  $("meet-yes").onclick = async () => {
+    $("meet-yes").disabled = true;
+    const w = await gameCall("wait_for_club", { p_code: code });
+    $("meet-yes").disabled = false;
+    if (!w?.ok) return ($("meet-msg").textContent = w?.why === "limit" ? "That's the most tries for today." : "That didn't go through. Try again in a minute.");
+    ringPush(); // the owner hears that someone waits, never who
+    told();
+  };
+  if (r.waiting) told();
+  $("meet-h").tabIndex = -1;
+  $("meet-h").focus();
+}
 $("meet-no").addEventListener("click", async () => {
-  $("meet").hidden = true;
+  $("meet").hidden = $("meet-wait").hidden = true;
   const mine = await gameCall("my_clubs");
   if (!mine || mine.error) return explainNeed({ failed: Boolean(mine?.error) });
   show(mine);
@@ -492,7 +579,7 @@ async function join(code) {
       : r.role === "admin" ? "You're its president." : `As a ${r.role}.`;
   } else {
     $("joined-title").textContent = "That invite didn't work";
-    $("joined-note").textContent = r?.why === "limit" ? "That's the most tries for today." : "Invites work once, for 7 days. Ask for a new one.";
+    $("joined-note").textContent = r?.why === "young" ? "This club is new, and Skate Lodge hasn't checked it yet. Keep the code and try it again in a few days." : r?.why === "limit" ? "That's the most tries for today." : "Invites work once, for 7 days. Ask for a new one.";
   }
   $("joined-ok").focus();
 }
@@ -514,24 +601,8 @@ $("join").addEventListener("submit", (e) => {
   meet(code);
 });
 
-/* ---------- asking for a club, and leaving ---------- */
+/* ---------- leaving ---------- */
 
-/* One request per tap: a second tap while the first is on its way sends nothing (as invite() does). */
-let asking = false;
-$("ask").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (asking) return;
-  asking = true;
-  const sendBtn = $("ask").querySelector('button[type="submit"]');
-  if (sendBtn) sendBtn.disabled = true;
-  const r = await gameCall("ask_for_club", { p_name: $("ask-name").value }).finally(() => {
-    asking = false;
-    if (sendBtn) sendBtn.disabled = false;
-  });
-  if (!r?.ok) return ($("ask-msg").textContent = r?.why || "That didn't go through. Try again in a minute.");
-  $("ask-name").value = "";
-  $("ask-msg").textContent = "Sent. Skate Lodge will look at it soon; it shows here once it's approved.";
-});
 $("leave").addEventListener("click", async () => {
   const c = clubs.find((x) => x.id === current);
   if (!c || !confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
