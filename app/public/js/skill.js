@@ -7,7 +7,7 @@ import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { skater, pose } from "./skill/skater.js";
 import { loadModel, softSkater, poseSoft } from "./skill/soft.js";
 import { myOutfit, localOutfit, DEFAULT } from "./skill/outfit.js";
-import { poseOf } from "./skill/poses.js";
+import { poseOf, poseOn } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
 import { loadVideos, videosFor, videoLinks } from "./videos.js";
@@ -21,14 +21,13 @@ const el = (tag, cls, text) => {
   return n;
 };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const lerp = (a, b, t) => a + (b - a) * t;
 
 let card = null, id = null;
 // The skater's own colours (My skater on the profile): this phone's copy at once, the account's once it answers.
 let outfit = localOutfit() || { ...DEFAULT };
 
-/* The new skater (skill/soft.js), one card first for the owner to try (2026-12-22). null: today's skater is drawn. */
-const NEW_SKATER = new Set(["pre-free-skate.waltz-jump"]);
+/* The skater's shapes (skill/soft.js; on every card since 2026-12-22). null: they couldn't be had, so the plain skater in
+   skill/skater.js is drawn. */
 let model = null;
 const makeSkater = (opts) => (model ? softSkater(model, outfit, opts) : skater(outfit, opts));
 const put = (p, q) => (p.soft ? poseSoft(p, q) : pose(p, q));
@@ -65,7 +64,7 @@ async function start() {
   } else {
     $("sk-sub").textContent = `Checked by ${card.checked.by}`;
   }
-  [{ outfit }, model] = await Promise.all([myOutfit(gameCall), NEW_SKATER.has(id) ? loadModel() : null]);
+  [{ outfit }, model] = await Promise.all([myOutfit(gameCall), loadModel()]);
   $("loading").hidden = true;
   $("page").hidden = false;
   tabs();
@@ -100,25 +99,7 @@ function tabs() {
 
 /* ---------- the skater ---------- */
 
-/* The skater at time t: joints blended between the keys around it; place, facing and height blended too. */
-const smooth = (f) => f * f * (3 - 2 * f);
-function poseAt(t) {
-  const K = card.keys;
-  let i = 0;
-  while (i < K.length - 2 && t > K[i + 1][0]) i++;
-  const [t0, p0, x0, z0, r0, h0, l0] = K[i], [t1, p1, x1, z1, r1, h1, l1] = K[i + 1];
-  const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1)));
-  const e = smooth(f);
-  const A = poseOf(p0), B = poseOf(p1), q = {};
-  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
-    if (k === "root") continue;
-    const a = A[k] || [], b = B[k] || [];
-    q[k] = [0, 1, 2].map((j) => lerp(a[j] || 0, b[j] || 0, e));
-  }
-  // Facing turns at an even pace between keys (a spin keeps spinning); height and crouch ease in and out.
-  q.root = { y: lerp((A.root || {}).y || 0, (B.root || {}).y || 0, e) + lerp(h0 || 0, h1 || 0, e), ry: lerp(r0, r1, f), lean: lerp(l0 || 0, l1 || 0, e) };
-  return { q, x: lerp(x0, x1, e), z: lerp(z0, z1, e) };
-}
+const poseAt = (t) => poseOn(card, t);
 const stepAt = (t) => [...card.steps].reverse().find((s) => t >= s[0]);
 let now = 0;
 let drawFrame = () => {};

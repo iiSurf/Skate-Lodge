@@ -6100,3 +6100,15 @@ The owner said to push and merge. `blender-skater` is merged into `main` (324cf7
 **Checked on the live site:** the changed files are the same as ours, byte for byte. With a pretend owner in a desktop browser at phone size, the waltz jump card draws the new skater and plays, and the lunge card shows the back boot on its inner side.
 
 **Not verified:** a real iPhone, a real account, and a coach's check of either card.
+
+## 2026-12-22: the new skater everywhere (branch `skater-everywhere`, not live)
+
+**The owner said "Yes, everywhere".** All 124 skill cards, their right-and-wrong pictures, My skater in the profile, and the ring on a profile now draw the new skater. If its file can't be had, they draw the plain one as before.
+
+**Skates no longer sink into the ice.** The poses pushed blades up to 5 cm through the ice, and more between poses (57 cm while getting up off the ice). Now a skate near the ice is as high as its pose means and never in the ice: both legs share the lift, the hip and knee bend a little, and the skate keeps its angle. A first version of this jerked by 30 cm in the lunge; measuring the whole motion, not only the poses, found it, and it was replaced.
+
+**What could a stranger do with this?** Nothing new: the same file for everyone, and a friend's ring already showed their seven colours.
+
+**Checked:** 1096 app tests, 0 failing (9 skipped, 1 to do). A new test plays all 124 cards, 201 moments each: no skate in the ice, no jerks. All 67 poses in the cards looked at from two sides. iPhone 17 simulator: four cards at 59 frames a second, and the profile. In a desktop browser: changing colours in the editor, and the plain skater when the file is blocked.
+
+**Not verified:** a real iPhone; a friend's ring with two real accounts; a coach's check of the movements. Sitting on the ice, the seat goes about 1 cm in.
