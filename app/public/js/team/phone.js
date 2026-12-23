@@ -32,7 +32,9 @@ export async function phoneSheet(t, opener) {
     const pair = el("div", "sf-btns");
     pair.append(button("Make a new link", "btn btn--plain", change("calendar_link", { p_club: t.club, p_new: true }, "Make a new link? The old one stops, so any calendar using it empties. Then add the new one.", (x) => (draw(x.key), (msg.textContent = "Here's your new link. The old one has stopped.")))),
       button("Turn it off", "btn btn--plain", change("stop_calendar_link", { p_club: t.club }, "Turn your link off? Any calendar using it empties.", () => (s.close(), t.say("Your calendar link is off.")))));
-    s.fill(el("h2", "ms-more", "On your phone's calendar"),
+    const box = el("div", "stack");
+    s.fill(el("h2", "ms-more", "On your phone's calendar"), box);
+    box.append(
       note(`Add it once, and ${t.name}'s dates, fundraisers and order deadlines show up there. When one moves, your calendar follows.`),
       link("Apple Calendar", `webcal://${at}`, "btn sf-wide"), google,
       button("Copy the link", "btn btn--plain sf-wide", async () => {
@@ -45,6 +47,7 @@ export async function phoneSheet(t, opener) {
       }), msg,
       note("Your calendar decides when to look again: often a few hours, and a day or more with Google. Google Calendar has to be added on a computer; then it's on your phone too. For a change today, look here."),
       note("This link is yours alone. Anyone who has it can see what's on, when and where, but never who signed up. It stops if you leave the club."), pair);
+    box.querySelector("a").focus();
   };
   draw(r.key);
 }

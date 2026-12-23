@@ -246,7 +246,7 @@ select pg_temp.act_as('a6');
 update t set k2 = public.calendar_link(t.club) ->> 'key';
 select pg_temp.want(t.k1 <> t.k2, 'each member has their own') from t;
 reset role;
-select pg_temp.want(r ->> 'name' = 'Life Club' and exists (select 1 from jsonb_array_elements(r -> 'days') d where d ->> 'title' = 'Autumn Classic') and r::text not like '%_cl%' and r::text not like '%Bring skates%', 'what, when and where, and nobody''s name') from (select public.club_feed(k1) r from t) x;
+select pg_temp.want(r ->> 'name' = 'Life Club' and exists (select 1 from jsonb_array_elements(r -> 'days') d where d ->> 'title' = 'Autumn Classic') and strpos(r::text, '_cl') = 0 and r::text not like '%Bring skates%', 'what, when and where, and nobody''s name') from (select public.club_feed(k1) r from t) x;
 select pg_temp.want(not exists (select 1 from jsonb_array_elements(public.club_feed(t.k1) -> 'days') d, jsonb_object_keys(d) k where k not in ('what', 'ref', 'title', 'day', 'last_day', 'at', 'until', 'place')), 'nothing more') from t;
 select pg_temp.want(public.club_feed(repeat('A', 43)) is null and public.club_feed(null) is null, 'a made-up key opens nothing');
 update public.clubs set status = 'paused' where id = (select club from t);
