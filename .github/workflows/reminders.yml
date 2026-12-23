@@ -1,4 +1,5 @@
-# Sends the calendar reminders members set for themselves (0060_club_life.sql), once an hour by calling the live site's /api/push.
+# Sends the calendar reminders members set for themselves (0060_club_life.sql), by calling the live site's /api/push.
+# - The spare since 0062: the database's own timer does this every 5 minutes. GitHub starts this one up to 8 hours late.
 # - The database decides what's due and claims each one once, so an extra run sends nothing twice. The answer says nothing.
 # - JOB_SECRET is refresh.yml's, from the same "refresh" environment, which only main may use. It goes in a header, never in an
 #   address or the log. No checkout, no code from the repo, and the workflow's own token can do nothing.

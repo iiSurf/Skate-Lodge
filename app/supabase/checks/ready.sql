@@ -505,6 +505,15 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname in ('on_hours_came', 'on_member_gone_sets') and t.tgenabled = 'O'$q$) = 2),
   (77, 'Club rewards: an order clears 14 days after it closes, and only the owner opens the wardrobe to a club (0061)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'tidy_club_life' and p.prosrc like '%order_clears(%') or (p.proname = 'owner_club_sets' and p.prosrc like '%owner_check()%')
-      or (p.proname = 'wear_set' and p.prosrc like '%sets_from(%'))$q$) = 3)
+      or (p.proname = 'wear_set' and p.prosrc like '%sets_from(%'))$q$) = 3),
+  -- The reminder timer (0062).
+  (78, 'Reminder timer: tickets are closed to everyone, and only the server can spend one (0062)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.push_tickets') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select') and not has_table_privilege('anon', c.oid, 'select')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('ring_reminders', 'take_push_ticket')
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')
+      and has_function_privilege('service_role', p.oid, 'execute') = (p.proname = 'take_push_ticket')$q$) = 2),
+  (79, 'Scheduled: reminders checked every 5 minutes, and the tool that rings the site is on (0062)',
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'ring-reminders' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1)
 ) as t(n, what, ok)
 order by n;
