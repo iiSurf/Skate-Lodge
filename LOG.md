@@ -6499,3 +6499,7 @@ The owner said yes to fixing the sentences that say "this phone" on a computer. 
 ## 2026-12-23: "this device" instead of "this phone": live
 
 The owner approved the push and the merge (f12dba7). The branch passed GitHub's checks first. **Verified on the live site, signed out:** all 308 files match; 20 pages open at 1440 and 390 wide with no sideways scroll; the offline part installs. **Not verified:** a real account, Safari, Firefox.
+
+## 2026-12-23: a full sweep of the code: findings only
+
+The owner asked for a full pass over the codebase for logic errors, bugs and slowness. Eight separate readers took one area each; the live site was timed signed out. The list, with how each was shown and what wasn't covered, is `SWEEP.md`. Nothing is fixed yet. Two of the serious ones came in with the desktop layout: the weekly celebration is blank on a computer, and "Choose my ice" can forget saved rinks. One reader's top finding (Practice after Back) didn't happen in Chrome when tried again, so it is listed lower.
