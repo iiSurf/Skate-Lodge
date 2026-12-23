@@ -29,14 +29,14 @@ export async function calendar(t) {
     return s;
   }), ...days.map((d) => {
     const on = onDay(r.days, d), out = !inMonth(d);
-    const b = button(String(+d.slice(8)), `tm-day${out ? " is-out" : ""}${d === today ? " is-today" : ""}`, () => (out ? ((kept = d), t.go("calendar", null, d.slice(0, 7))) : pick(d)), `${dayLong(d)}${d === today ? ", today" : ""}${on.length ? `: ${on.map((x) => x.title).join(", ")}` : ""}`);
+    const b = button(String(+d.slice(8)), `tm-day${out ? " is-out" : ""}${d === today ? " is-today" : ""}`, () => (out ? ((kept = d), t.go("calendar", null, null, d.slice(0, 7))) : pick(d)), `${dayLong(d)}${d === today ? ", today" : ""}${on.length ? `: ${on.map((x) => x.title).join(", ")}` : ""}`);
     b.dataset.day = d;
     const dots = hidden("", "tm-dots");
     dots.append(...on.slice(0, 3).map((x) => el("i", `tm-k-${x.kind}`)));
     b.append(dots);
     return b;
   }));
-  const turn = (n, text) => button(n < 0 ? "‹" : "›", "tm-turn", () => ((kept = null), t.go("calendar", null, plusMonths(month, n))), text);
+  const turn = (n, text) => button(n < 0 ? "‹" : "›", "tm-turn", () => ((kept = null), t.go("calendar", null, null, plusMonths(month, n))), text);
   const bar = el("div", "tm-monthbar"), key = el("ul", "tm-key");
   bar.append(turn(-1, "The month before"), el("b", null, monthWord(month, today)), turn(1, "The month after"));
   key.append(...KINDS.map(([k, many]) => {

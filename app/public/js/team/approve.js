@@ -8,14 +8,18 @@ import { card, note, said, field, input, lengthBoxes } from "./parts.js";
 export function approveList(t, people, none) {
   const rows = people.map((p) => ({ ...p, was: p.state === "waiting" ? null : p.minutes, min: p.state === "waiting" || !p.state ? p.asked : p.minutes, why: p.note || "" }));
   const list = el("section", "card tm-card"), msg = said(), go = button("", "btn sf-wide", async () => {
-    const items = todo().map((r) => ({ ...r.key, minutes: r.min, ...(r.why ? { why: r.why } : {}) }));
-    const r = await t.save(go, msg, "decide_hours", { p_club: t.club, p_items: items });
-    if (!r && !/changed/.test(msg.textContent)) return;
-    await t.redraw();
-    t.say(r ? `Done. ${r.n === 1 ? "1 person's hours count" : `${r.n} people's hours count`} now.` : "Something changed while you were looking. Here it is again.");
+    const items = todo().map((r) => ({ ...r.key, minutes: r.min, was: r.was, ...(r.why ? { why: r.why } : {}) }));
+    let n = 0;
+    for (let i = 0; i < items.length; i += 150) {
+      const r = await t.save(go, msg, "decide_hours", { p_club: t.club, p_items: items.slice(i, i + 150) }, { again: true });
+      if (!r) return t.why === "gone" || i ? t.redraw("Something changed while you were looking. Here it is again.") : null;
+      n += r.n;
+    }
+    go.disabled = true;
+    await t.redraw(`Done. ${n === 1 ? "1 person's hours count" : `${n} people's hours count`} now.`);
   });
   const todo = () => rows.filter((r) => !r.me && (r.was === null || r.was !== r.min));
-  const draw = () => {
+  const draw = (focus = null) => {
     list.replaceChildren(...rows.map((r) => {
       const d = el("div", "tm-line"), w = el("span", "tm-words", r.title), changed = r.min !== r.asked;
       w.append(el("small", null, r.sub));
@@ -26,6 +30,7 @@ export function approveList(t, people, none) {
       else {
         const b = button(text, `tm-pill tm-open ${r.min ? (changed ? "is-warn" : "is-good") : ""}`, () => fix(r, b), `${r.title}: ${text}. Correct it`);
         if (changed && r.min) b.append(hidden(" ✎"));
+        if (r === focus) queueMicrotask(() => b.focus({ preventScroll: true }));
         d.append(b);
       }
       return d;
@@ -46,7 +51,7 @@ export function approveList(t, people, none) {
       r.min = min;
       r.why = min > r.asked ? why.value.trim() : "";
       s.close();
-      draw();
+      setTimeout(() => draw(r), 0); // after the sheet has given the focus back
     };
     f.append(boxes, reason, no, ok, button(none, "btn btn--plain sf-wide", () => use(0)));
     f.addEventListener("submit", (e) => {

@@ -10,7 +10,7 @@ let term = null;
 export async function hours(t) {
   const r = await t.call("my_hours");
   if (!r) return;
-  const q = r.quarters.find((x) => x.term === term) || r.quarters.find((x) => x.term === r.now), list = q ? r.list.filter((x) => x.day >= q.starts && x.day <= q.ends) : r.list, msg = said(), team = r.on_team && q, left = team ? Math.max(0, q.needed - q.served) : 0;
+  const q = r.quarters.find((x) => x.term === term) || r.quarters.find((x) => x.term === r.now), within = (x, k) => x.day >= k.starts && x.day <= k.ends, list = q ? r.list.filter((x) => within(x, q)) : r.list, rest = q ? r.list.filter((x) => !r.quarters.some((k) => within(x, k))) : [], msg = said(), team = r.on_team && q, left = team ? Math.max(0, q.needed - q.served) : 0;
   const big = card(small(team ? "Left to do" : "Served and approved"), el("p", "tm-big", team ? (left ? hm(left) : "All done!") : hm(q ? q.served : list.reduce((n, x) => n + x.minutes, 0))));
   if (team && q.needed) {
     const m = el("div", "tm-meter"), served = Math.min(100, (q.served / q.needed) * 100), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -31,17 +31,18 @@ export async function hours(t) {
     big.append(m);
   }
   if (q) big.append(...(team ? [row2("Served and approved", hm(q.served))] : []), row2("Waiting for approval", hm(q.waiting)), ...(team ? [row2(`Needed by ${dayMonth(q.ends)}`, hm(q.needed))] : []));
-  const rows = list.map((x) => {
+  const row = (x) => {
     const w = [`${dayShort(x.day)}${x.from ? ` · ${span(x.from, x.until)}` : ""}`, x.state !== "waiting" && x.by ? `${x.state === "yes" ? "approved" : "looked at"} by ${x.by}` : null, x.note].filter(Boolean).join(" · ");
     const d = line({ title: x.what, sub: w, end: x.state === "waiting" ? pill(`Waiting · ${hm(x.asked)}`, "is-warn") : x.state === "yes" ? pill(hm(x.minutes), "is-good") : pill(x.own ? "Not approved" : "Didn't come") });
     if (x.state === "waiting" && x.own) d.append(button("×", "tm-x", async (e) => {
       if (await t.save(e.currentTarget, msg, "take_back_hours", { p_id: x.id })) t.redraw();
     }, `Take back ${x.what}`));
     return d;
-  });
+  };
+  const rows = list.map(row);
   t.draw({ over: [r.on_team ? "Competition team" : null, q && `${termWord(q.term)} quarter`].filter(Boolean).join(" · ") || t.name, title: "My hours",
     left: [r.quarters.length > 1 && seg(r.quarters.map((x) => [x.term, termWord(x.term)]), q.term, (v) => ((term = v), t.redraw()), "Quarter"), big, r.on_team && !q && note("The president hasn't set this quarter's hours yet.")],
-    right: [card(small(q ? "This quarter" : "This school year"), ...(rows.length ? rows : [note("Nothing yet. A time you take at a fundraiser shows here once it's over.")])), msg, t.link("Add other volunteering", "add-hours", null, "btn btn--plain sf-wide"),
+    right: [card(small(!q ? "This school year" : q.term === r.now ? "This quarter" : `${termWord(q.term)} quarter`), ...(rows.length ? rows : [note("Nothing yet. A time you take at a fundraiser shows here once it's over.")])), rest.length > 0 && card(small("Outside every quarter"), ...rest.map(row), note("The president hasn't set a quarter with these days in it, so they don't count toward one yet.")), msg, t.link("Add other volunteering", "add-hours", null, "btn btn--plain sf-wide"),
       r.board && t.link(r.to_approve ? `Hours to approve · ${r.to_approve}` : "Hours to approve", "approve", null, r.to_approve ? "btn sf-wide" : "btn btn--plain sf-wide"), r.board && t.link(r.president ? "Set the quarters and the team" : "How the team is doing", "quarters", null, "btn btn--plain sf-wide")] });
 }
 
@@ -82,8 +83,7 @@ export async function quarters(t) {
     const min = typedMinutes(h.value, m.value);
     if (min === null) return (msg.textContent = no("minutes"));
     if (!(await t.save(save, msg, "set_quarter", { p_club: t.club, p_term: r.term, p_starts: starts.value, p_ends: ends.value, p_needed: min }))) return;
-    await t.redraw();
-    t.say("Saved.");
+    await t.redraw("Saved.");
   });
   const people = r.team.map((p) => {
     const left = q ? Math.max(0, q.needed - p.served) : null, d = el("div", "tm-line"), w = el("span", "tm-words", p.username);

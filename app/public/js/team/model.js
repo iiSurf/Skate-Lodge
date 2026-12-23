@@ -141,6 +141,7 @@ const NO = {
   changed: "The order changed while you were choosing. Look it over again.", empty: "Add at least one thing first.", price: "Type a price, like 42 or 42.50.",
   sizes: "Type up to 12 sizes, with commas between them: S, M, L.", ordered: "Someone has already chosen this, so it stays as it is.", pay: "Choose different words for how to pay.",
   photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
+  waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You already have a time then, at another fundraiser.",
   signal: "No signal. Try again when you have one.", signin: "Sign in with your code first.",
 };
 export const no = (why) => NO[why] || "That didn't go through. Try again in a minute.";

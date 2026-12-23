@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "4a43ee66a046";
+const VERSION = "fe21a7e1885c";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -335,7 +335,7 @@ const SUMS = {
   "/css/sessions.css": "caee23306b61a312",
   "/css/skates.css": "2e99f0e3aa291055",
   "/css/skill.css": "3952d14c0e2356bc",
-  "/css/team.css": "f9ee3c159e309765",
+  "/css/team.css": "b9dc45c98fe9d499",
   "/css/wardrobe.css": "82debfd4b718abfa",
   "/css/warmup.css": "cdbbfb6e20277137",
   "/css/week.css": "35a89baab17106b4",
@@ -473,7 +473,7 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "c72ba51c23196629",
+  "/js/messages.js": "32d858dd0c435e59",
   "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "6b3f7178f5ed2e90",
   "/js/messages/el.js": "763d196ba462a233",
@@ -552,14 +552,14 @@ const SUMS = {
   "/js/skill/view.js": "802c5032205e65c0",
   "/js/start.js": "b66bb4bee3200dd6",
   "/js/start/name.js": "a7f6c895ff081cbf",
-  "/js/team.js": "ef140f9698e1daad",
-  "/js/team/approve.js": "d477bf0f629052ee",
-  "/js/team/calendar.js": "a35725b2f3dbe57e",
-  "/js/team/doors.js": "60838e9ef904ec2d",
-  "/js/team/fundraisers.js": "b4528b159466fa0c",
-  "/js/team/hours.js": "d29419fd0230a4bd",
-  "/js/team/model.js": "2d2382bd9576815c",
-  "/js/team/orders.js": "ed36a38b3b9130ce",
+  "/js/team.js": "50fdbe7932b98aab",
+  "/js/team/approve.js": "57789b54e05436e3",
+  "/js/team/calendar.js": "51b88b51aef8c53a",
+  "/js/team/doors.js": "50712f9a79d06e49",
+  "/js/team/fundraisers.js": "f7d6577d34afca99",
+  "/js/team/hours.js": "8f08529b779a0f40",
+  "/js/team/model.js": "5d466a78a849e9f3",
+  "/js/team/orders.js": "269746ee9fe18124",
   "/js/team/parts.js": "8a9f5058caabe192",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
@@ -578,7 +578,7 @@ const SUMS = {
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
   "/practice": "340aa392e77ac357",
-  "/privacy": "19d3fca4b10be576",
+  "/privacy": "dfcbfe7540ba96aa",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",
@@ -588,7 +588,7 @@ const SUMS = {
   "/skates": "eca6be8af3e7f0f2",
   "/skill": "96fb9790cf22ed6f",
   "/start": "11c4eed39a262916",
-  "/team": "5fb3f194a0822145",
+  "/team": "245c9e951d9b85bb",
   "/trophies": "b753e0a287d9d9de",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
   "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",

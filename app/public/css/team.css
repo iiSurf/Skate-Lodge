@@ -18,6 +18,10 @@
 .tm-card h3 { font-size: 1.2rem; }
 .tm-said:empty { display: none; }
 .tm-said { color: var(--navy); font-weight: 700; }
+#team-clubs:empty { display: none; }
+.tm-clubs { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+.tm-clubs a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 99px; background: var(--chip); color: var(--navy); font-weight: 800; text-decoration: none; }
+.tm-clubs a[aria-current] { background: var(--solid); color: var(--on-solid); }
 .tm-lines { white-space: pre-line; overflow-wrap: anywhere; }
 
 .tm-line { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font-weight: 700; text-align: left; text-decoration: none; }

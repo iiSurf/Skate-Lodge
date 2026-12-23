@@ -12,7 +12,7 @@ import { approveList } from "./approve.js";
 export async function fundraisers(t) {
   const r = await t.call("club_fundraisers_list");
   if (!r) return;
-  const row = (f) => line({ kind: "fundraiser", title: f.name, sub: `${dayLong(f.day)} · ${clock(f.from)} to ${clock(f.until)}`, href: t.href("fundraiser", f.id), end: f.over ? null : f.mine ? pill("You're in", "is-dark") : pill(f.open ? `${f.open} open` : "Full", f.open ? "is-good" : "") });
+  const row = (f) => line({ kind: "fundraiser", title: f.name, sub: `${dayLong(f.day)} · ${clock(f.from)} to ${clock(f.until)}`, href: t.href("fundraiser", f.id), end: f.over ? null : f.mine ? pill("You're in", "is-dark") : pill(f.open ? `${f.open} open` : "None open", f.open ? "is-good" : "") });
   const on = r.list.filter((f) => !f.over), past = r.list.filter((f) => f.over).reverse();
   t.draw({ title: "Fundraisers", left: [card(small("Coming up"), ...(on.length ? on.map(row) : [note(r.can_run ? "Nothing yet. Make the first one." : "Nothing coming up. The executive board makes these.")]))],
     right: [r.can_run && t.link("New fundraiser", "make-fundraiser"), past.length > 0 && card(small("Over"), ...past.map(row))] });
@@ -22,10 +22,7 @@ let open = null; // the time being taken: "fundraiser slot"
 export async function fundraiser(t) {
   const f = await t.call("fundraiser", { p_id: t.at.id }, false);
   if (!f) return;
-  const msg = said(), again = async (words) => {
-    await t.redraw();
-    t.say(words);
-  };
+  const msg = said(), again = (words) => t.redraw(words);
   const times = f.slots.map((s) => {
     const left = f.people - s.taken, key = `${f.id} ${s.n}`, wide = open === key && !s.mine && left > 0 && !s.started, box = el("div", `tm-time${s.mine || wide ? " is-mine" : ""}`), top = el("div", "tm-timetop"), names = el("p", "tm-names");
     top.append(el("b", null, span(s.from, s.until)));
@@ -118,8 +115,7 @@ export async function makeFundraiser(t) {
       if (sent.ok) ringPush();
       said = sent.ok ? "Made, and posted." : "It's made, but the post didn't go. Try Post it in a channel.";
     }
-    await t.go("fundraiser", r.id);
-    if (said) t.say(said);
+    t.go("fundraiser", r.id, said);
   });
   t.draw({ over: "Fundraisers", title: id ? "Change it" : "New fundraiser", back: id ? ["fundraiser", id] : "fundraisers", left: [form] });
 }

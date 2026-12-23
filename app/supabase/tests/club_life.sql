@@ -183,6 +183,54 @@ select pg_temp.want(pg_temp.no(public.send_order(t.o, '{}'), 'closed'), 'closed 
 select pg_temp.act_as('a1');
 select pg_temp.want((select count(*) = 1 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'action' = 'changed how to pay for Team jackets'), 'new words about paying are in the history') from t;
 
+-- ---------- what the separate review found (2026-12-23) ----------
+-- Closed now, then open again: the reminder is still there, and didn't ring in between.
+reset role;
+update public.club_reminders set due_at = now() - interval '1 hour', sent_at = null where what = 'order';
+select pg_temp.want(jsonb_typeof(public.push_due_reminders()) = 'array' and exists (select 1 from public.club_reminders where what = 'order' and sent_at is null), 'a closed order doesn''t ring');
+select pg_temp.act_as('a4');
+select pg_temp.want(pg_temp.ok(public.save_order(t.club, t.o, 'Team jackets', date_trunc('minute', x.closes_at), 'Pay the treasury account.', false)), 'closed, its words can still be put right') from t, lateral (select (public.club_order(t.o) ->> 'closes')::timestamptz closes_at) x;
+select pg_temp.want(pg_temp.ok(public.move_order(t.o, now() + interval '9 days')), 'open again') from t;
+select pg_temp.act_as('a5');
+select pg_temp.want(public.club_order(t.o) -> 'remind' ? 'day' and (public.club_order(t.o) #>> '{remind,day}')::timestamptz > now(), 'the reminder came along') from t;
+-- The hour moves on the same day: a reminder of one's own moves with it, and never lands after it.
+select pg_temp.want(pg_temp.ok(public.set_reminder('order', t.o, 'own', true, (public.club_order(t.o) ->> 'closes')::timestamptz - interval '30 minutes')), 'my own time') from t;
+select pg_temp.act_as('a4');
+select pg_temp.want(pg_temp.ok(public.move_order(t.o, (public.club_order(t.o) ->> 'closes')::timestamptz + interval '3 minutes')), 'a little later') from t;
+select pg_temp.act_as('a5');
+select pg_temp.want((public.club_order(t.o) #>> '{remind,own}')::timestamptz < (public.club_order(t.o) ->> 'closes')::timestamptz, 'still before it closes') from t;
+select pg_temp.want(pg_temp.no(public.send_order(t.o, jsonb_build_object(t.i1::text, 'M'), 1), 'changed') and pg_temp.ok(public.send_order(t.o, jsonb_build_object(t.i1::text, 'M', t.i2::text, 'L'), 8000)), 'only at the price on the screen') from t;
+reset role;
+select pg_temp.want(public.lead_at('morning', '2026-12-26', '06:00') = '2026-12-26 05:00 America/Los_Angeles'::timestamptz and public.lead_at('morning', '2026-12-26', null) = '2026-12-26 07:00 America/Los_Angeles'::timestamptz, 'that morning is before an early start');
+-- A busy channel doesn't use up reminders.
+insert into public.push_phones (user_id, endpoint, p256dh, auth) values (pg_temp.id('a5'), 'https://web.push.apple.com/life', 'B' || repeat('A', 86), repeat('A', 22));
+insert into public.push_sends (user_id, day, messages) values (pg_temp.id('a5'), pg_temp.today(), 900) on conflict (user_id, day) do update set messages = 900;
+update public.club_reminders set due_at = now() - interval '1 minute', sent_at = null where user_id = pg_temp.id('a5') and what = 'order' and lead = 'day';
+select pg_temp.want(jsonb_array_length(public.push_due_reminders()) = 1 and jsonb_array_length(public.push_due_reminders()) = 0, 'it rings once');
+-- Hours: a list twice over, an old list, and the history.
+select pg_temp.act_as('a2');
+select pg_temp.want(pg_temp.no(public.decide_hours(t.club, jsonb_build_array(jsonb_build_object('id', t.sent, 'minutes', 80), jsonb_build_object('id', t.sent, 'minutes', 70))), 'shape'), 'the same one twice') from t;
+select pg_temp.want(pg_temp.no(public.decide_hours(t.club, jsonb_build_array(jsonb_build_object('id', t.sent, 'minutes', 0, 'was', null))), 'gone') and pg_temp.no(public.decide_hours(t.club, jsonb_build_array(jsonb_build_object('id', t.sent, 'minutes', 0, 'was', 10))), 'gone'), 'an old list changes nothing') from t;
+select pg_temp.want(pg_temp.ok(public.decide_hours(t.club, jsonb_build_array(jsonb_build_object('id', t.sent, 'minutes', 80, 'was', 90), jsonb_build_object('f', t.past, 'slot', 0, 'username', 'ada_cl', 'minutes', 60)))), 'two things at once') from t;
+select pg_temp.act_as('a5');
+select pg_temp.want(pg_temp.ok(public.add_hours(t.club, 'Twice', pg_temp.today(), 20)) and pg_temp.ok(public.add_hours(t.club, 'Twice', pg_temp.today(), 20)), 'sent twice') from t;
+reset role;
+select pg_temp.want((select count(*) = 1 from public.club_hours where what = 'Twice'), 'is once');
+delete from public.club_hours where what = 'Twice';
+select pg_temp.want((select count(*) from public.club_history h, t where h.club_id = t.club and (h.action = 'decided hours for Food bank: ada_cl 1h 20m' or h.action = 'decided hours for Car wash: ada_cl 1h 00m')) = 2, 'each beside what it was for');
+insert into public.club_history (club_id, at, actor, action) select t.club, now() + interval '1 second', 'bea_cl', 'decided hours for x' from t, generate_series(1, 600);
+select pg_temp.act_as('a1');
+select pg_temp.want(pg_temp.ok(public.save_club_date(t.club, null, 'other', 'Meeting', pg_temp.today() + 3, null, null, null, null)), 'something else happens') from t;
+select pg_temp.want((select bool_or(h ->> 'action' = 'changed how to pay for Team jackets') and count(*) filter (where h ->> 'action' = 'decided hours for x') = 25 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h), 'a rush of hours hides nothing') from t;
+select pg_temp.want(pg_temp.no(public.set_quarter(t.club, 'spring', make_date(pg_temp.year_of(pg_temp.today()) + 1, 5, 1), make_date(pg_temp.year_of(pg_temp.today()) + 1, 7, 20), 60), 'day'), 'a quarter ends inside its school year') from t;
+-- Blocking the president keeps nobody a job.
+select pg_temp.act_as('a4');
+select pg_temp.want(pg_temp.ok(public.move_order(t.o)), 'closed once more') from t;
+select pg_temp.want(pg_temp.ok(to_jsonb(json_build_object('ok', public.block_user('pia_cl') is not null))), 'Pam blocks the president');
+select pg_temp.act_as('a1');
+select pg_temp.want((select count(*) = 1 from jsonb_array_elements(public.club_roster(t.club) -> 'members') m where m ->> 'username' = 'pam_cl') and not pg_temp.ok(public.set_jobs(t.club, 'pam_cl', true, true, false)) and pg_temp.ok(public.set_jobs(t.club, 'pam_cl', false, false, false)), 'and loses the job all the same') from t;
+select pg_temp.want((select count(*) = 0 from jsonb_array_elements(public.club_roster(t.club) -> 'members') m where m ->> 'username' = 'pam_cl'), 'then is out of sight') from t;
+
 -- ---------- your copy, switching off, handing over, leaving, tidying ----------
 select pg_temp.act_as('a5');
 select pg_temp.want(jsonb_array_length(r -> 'hours') = 2 and jsonb_array_length(r #> '{orders,0,things}') = 2 and jsonb_array_length(r -> 'times') = 2, 'your copy') from (select public.my_club_life() r) x;

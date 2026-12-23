@@ -34,7 +34,7 @@ export async function drawLife(club, still) {
   };
   $("doors").replaceChildren(
     door("🗓️", "Calendar", next ? `Next: ${next.title}, ${near(next.day < r.today ? r.today : next.day)}` : "Nothing coming up", "calendar"),
-    door("🙌", "Fundraisers", r.open ? `${many(r.open, "place")} still open` : r.fundraisers ? "Every place is taken" : "None coming up", "fundraisers"),
+    door("🙌", "Fundraisers", r.open ? `${many(r.open, "place")} still open` : r.fundraisers ? "No places open" : "None coming up", "fundraisers"),
     door("⏱️", "My hours", !h ? "Volunteer hours" : r.on_team ? (left ? `${hm(left)} left this quarter` : "Done this quarter") : `${hm(h.served)} this quarter`, "hours", r.to_approve),
     door("🧥", "Team orders", r.order ? `Closes ${dayMonth(placeInTime(r.order.closes).day)}` : "None open", "orders"));
   $("coming").replaceChildren(el("h2", "cl-small", "Coming up"), ...r.coming.map((d) => dateLine(club, d, true)));

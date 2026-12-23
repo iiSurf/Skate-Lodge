@@ -126,6 +126,7 @@ create index order_items_order on public.order_items (order_id);
 create table public.order_pictures (
   item_id bigint primary key references public.order_items on delete cascade,
   size integer not null,
+  by_user uuid references auth.users on delete set null,
   body text not null check (body ~ '^1\.[0-9]{1,3}\.[A-Za-z0-9_-]+$' and char_length(body) between 200 and 260000)
 );
 
@@ -158,6 +159,8 @@ create table public.club_reminders (
   unique (user_id, what, ref, lead)
 );
 create index club_reminders_due on public.club_reminders (due_at) where sent_at is null;
+-- Counted apart from messages, so a busy channel never uses up a skater's reminders.
+alter table public.push_sends add column reminders integer not null default 0 check (reminders between 0 and 1000);
 create index club_reminders_thing on public.club_reminders (what, ref);
 
 do $$
@@ -227,28 +230,53 @@ $$;
 
 -- What a reminder is about. No row: it's gone, or the order isn't open to the club yet.
 create function public.club_thing(p_what text, p_ref bigint)
-returns table (club_id bigint, title text, day date)
+returns table (club_id bigint, title text, day date, at time)
 language sql stable security definer set search_path = '' as $$
-  select d.club_id, d.title, d.day from public.club_dates d where p_what = 'date' and d.id = p_ref
-  union all select f.club_id, f.name, f.day from public.club_fundraisers f where p_what = 'fundraiser' and f.id = p_ref
-  union all select o.club_id, o.name, (o.closes_at at time zone 'America/Los_Angeles')::date from public.club_orders o where p_what = 'order' and o.id = p_ref and o.opened_at is not null;
+  select d.club_id, d.title, d.day, d.at from public.club_dates d where p_what = 'date' and d.id = p_ref
+  union all select f.club_id, f.name, f.day, f.starts from public.club_fundraisers f where p_what = 'fundraiser' and f.id = p_ref
+  union all select o.club_id, o.name, (o.closes_at at time zone 'America/Los_Angeles')::date, (o.closes_at at time zone 'America/Los_Angeles')::time from public.club_orders o where p_what = 'order' and o.id = p_ref and o.opened_at is not null;
 $$;
-create function public.lead_at(p_lead text, p_day date)
+-- Hours, and jobs and paying, keep places of their own in a club's history, so a rush of one can't push the others out.
+create function public.history_kind(p_action text)
+returns text language sql immutable set search_path = '' as $$
+  select case when p_action like 'decided hours for %' then 'hours'
+    when p_action like 'changed how to pay for %' or p_action like 'put % on the executive board' or p_action like 'took % off the executive board' or p_action like 'made % a team purchaser' or p_action like 'stopped % being a team purchaser' then 'trust'
+    else 'all' end;
+$$;
+create or replace function public.club_log(p_club bigint, p_action text)
+returns void
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+  insert into public.club_history (club_id, actor, action) values (p_club, public.name_of(auth.uid()), left(p_action, 200));
+  delete from public.club_history h where h.club_id = p_club and h.id in
+    (select x.id from (select k.id, row_number() over (partition by public.history_kind(k.action) order by k.at desc, k.id desc) as nth from public.club_history k where k.club_id = p_club) x where x.nth > 500);
+$$;
+
+create function public.lead_at(p_lead text, p_day date, p_at time)
 returns timestamptz language sql stable set search_path = '' as $$
-  select public.la_at(p_day - case p_lead when 'week' then 7 when 'day' then 1 else 0 end, time '07:00') where p_lead <> 'own';
+  -- That morning is 7:00, or an hour before something earlier than that.
+  select case when p_lead = 'morning' and p_at < time '08:00' then public.la_at(p_day, p_at) - interval '1 hour'
+    else public.la_at(p_day - case p_lead when 'week' then 7 when 'day' then 1 else 0 end, time '07:00') end where p_lead <> 'own';
 $$;
--- A day moved from p_was: its reminders move with it. One that is still to come rings again; one that rang already and is still past doesn't.
-create function public.move_reminders(p_what text, p_ref bigint, p_was date)
+-- A day or time moved: its reminders move with it. One that is still to come rings again; one that rang already and is still past
+-- doesn't. p_shift false (an order that had closed, open again) leaves a skater's own time where it was. A time of their own that
+-- would come after the thing itself becomes the day before.
+create function public.move_reminders(p_what text, p_ref bigint, p_was date, p_was_at time, p_shift boolean default true)
 returns void language plpgsql volatile security definer set search_path = '' as $$
 declare
-  v date := (select t.day from public.club_thing(p_what, p_ref) t);
+  t record;
 begin
-  if v is null or v is not distinct from p_was then
+  select * into t from public.club_thing(p_what, p_ref);
+  if not found or (t.day, t.at) is not distinct from (p_was, p_was_at) then
     return;
   end if;
   update public.club_reminders r set due_at = x.due, sent_at = case when x.due > now() then null else r.sent_at end
-    from (select q.id, coalesce(public.lead_at(q.lead, v), (((q.due_at at time zone 'America/Los_Angeles') + make_interval(days => v - p_was)) at time zone 'America/Los_Angeles')) as due
-      from public.club_reminders q where q.what = p_what and q.ref = p_ref) x
+    from (select z.id, case when z.lead = 'own' and z.due >= public.la_at(t.day, coalesce(t.at, time '23:59')) then public.lead_at('day', t.day, t.at) else z.due end as due
+      from (select q.id, q.lead, coalesce(public.lead_at(q.lead, t.day, t.at), case when p_shift then ((q.due_at at time zone 'America/Los_Angeles') + make_interval(days => t.day - p_was) + coalesce(t.at - p_was_at, interval '0')) at time zone 'America/Los_Angeles' else q.due_at end) as due
+        from public.club_reminders q where q.what = p_what and q.ref = p_ref) z) x
     where r.id = x.id;
 end;
 $$;
@@ -320,14 +348,15 @@ declare
 begin
   perform public.ready_or_stop();
   perform 1 from public.clubs c where c.id = p_club for no key update;
-  if public.my_role(p_club) is distinct from 'admin' or not public.in_club_life(p_club) or other is null or (other <> auth.uid() and public.is_blocked_between(auth.uid(), other)) then
+  if public.my_role(p_club) is distinct from 'admin' or not public.in_club_life(p_club) or other is null then
     return jsonb_build_object('ok', false);
   end if;
   if not public.safety_try('title', 100) then
     return jsonb_build_object('ok', false, 'why', 'limit');
   end if;
   select * into was from public.club_members m where m.club_id = p_club and m.user_id = other for no key update;
-  if not found then
+  -- A block either way stops giving a job, never taking one away: nobody keeps one by blocking the president.
+  if not found or (other <> auth.uid() and public.is_blocked_between(auth.uid(), other) and ((coalesce(p_board, false) and not was.board) or (coalesce(p_purchaser, false) and not was.purchaser) or (coalesce(p_team, false) and not was.on_team))) then
     return jsonb_build_object('ok', false);
   end if;
   -- The president can do both jobs already; only the team is a choice for them.
@@ -409,17 +438,19 @@ begin
     'short', (select c.short_name from public.clubs c where c.id = p_club), 'logo', (select c.logo_at from public.clubs c where c.id = p_club),
     'members', coalesce((select jsonb_agg(jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing, 'role', m.role, 'title', m.title,
         'me', m.user_id = auth.uid(), 'my_coach', exists (select 1 from public.coach_links l where l.coach = m.user_id and l.student = auth.uid()))
-        || case when me = 'admin' then jsonb_build_object('can_lock', m.can_lock, 'board', m.board, 'purchaser', m.purchaser, 'on_team', m.on_team) else '{}'::jsonb end
+        || case when me = 'admin' then jsonb_build_object('can_lock', m.can_lock) || case when public.club_life_on() then jsonb_build_object('board', m.board, 'purchaser', m.purchaser, 'on_team', m.on_team) else '{}'::jsonb end else '{}'::jsonb end
         order by m.role <> 'admin', m.title is null, (m.role = 'skater'), p.username)
       from public.club_members m join public.profiles p on p.id = m.user_id
-      where m.club_id = p_club and p.closed_at is null and (m.user_id = auth.uid() or not public.is_blocked_between(auth.uid(), m.user_id))), '[]'::jsonb),
+      -- The president always sees who holds a job, even across a block, so it can be taken away.
+      where m.club_id = p_club and p.closed_at is null and (m.user_id = auth.uid() or (me = 'admin' and (m.board or m.purchaser)) or not public.is_blocked_between(auth.uid(), m.user_id))), '[]'::jsonb),
     'link', case when me = 'admin' then (select jsonb_build_object('code', l.code, 'until', l.expires_at, 'most', l.most, 'used', case when public.club_checked(p_club) then l.used end, 'ask', l.ask)
       from public.club_links l where l.club_id = p_club and l.expires_at > now()) end,
     'asks', case when me = 'admin' then coalesce((select jsonb_agg(jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing, 'at', a.at) order by a.at, p.username)
       from public.club_asks a join public.profiles p on p.id = a.user_id and p.closed_at is null
       where a.club_id = p_club and a.no_at is null and (public.is_adult(a.user_id) or public.club_open_young(p_club)) and not public.is_blocked_between(auth.uid(), a.user_id)), '[]'::jsonb) end,
     'history', case when me = 'admin' then coalesce((select jsonb_agg(jsonb_build_object('at', h.at, 'actor', h.actor, 'action', h.action) order by h.at desc)
-        from (select * from public.club_history h where h.club_id = p_club order by h.at desc limit 50) h), '[]'::jsonb) end);
+        from (select k.*, row_number() over (partition by public.history_kind(k.action) order by k.at desc) as nth from public.club_history k where k.club_id = p_club) h
+        where h.nth <= case public.history_kind(h.action) when 'all' then 50 else 25 end), '[]'::jsonb) end);
 end;
 $$;
 
@@ -486,7 +517,7 @@ declare
   v_title text := public.clean_line(p_title, 60);
   v_place text := nullif(trim(coalesce(p_place, '')), '');
   v_details text := nullif(trim(coalesce(p_details, '')), '');
-  was date;
+  was public.club_dates;
   v_id bigint := p_id;
 begin
   perform public.ready_or_stop();
@@ -510,12 +541,12 @@ begin
     insert into public.club_dates (club_id, kind, title, day, last_day, at, place, details)
       values (p_club, p_kind, v_title, p_day, nullif(p_last, p_day), p_at, public.clean_line(v_place, 80), public.clean_words(v_details, 500)) returning id into v_id;
   else
-    select d.day into was from public.club_dates d where d.id = p_id and d.club_id = p_club for update;
+    select * into was from public.club_dates d where d.id = p_id and d.club_id = p_club for update;
     if not found then
       return jsonb_build_object('ok', false);
     end if;
     update public.club_dates d set kind = p_kind, title = v_title, day = p_day, last_day = nullif(p_last, p_day), at = p_at, place = public.clean_line(v_place, 80), details = public.clean_words(v_details, 500) where d.id = p_id;
-    perform public.move_reminders('date', p_id, was);
+    perform public.move_reminders('date', p_id, was.day, was.at);
   end if;
   perform public.club_log(p_club, case when p_id is null then 'added ' else 'changed ' end || v_title || ' on the calendar');
   return jsonb_build_object('ok', true, 'id', v_id);
@@ -558,7 +589,7 @@ begin
     delete from public.club_reminders r where r.user_id = auth.uid() and r.what = p_what and r.ref = p_ref and r.lead = p_lead;
     return jsonb_build_object('ok', true, 'remind', public.my_reminders_on(p_what, p_ref));
   end if;
-  due := coalesce(public.lead_at(p_lead, t.day), p_at);
+  due := coalesce(public.lead_at(p_lead, t.day, t.at), p_at);
   if due is null or due <= now() or due > now() + interval '800 days' then
     return jsonb_build_object('ok', false, 'why', 'past');
   end if;
@@ -584,24 +615,27 @@ begin
     return '[]'::jsonb;
   end if;
   with due as (
-    select r.id from public.club_reminders r where r.sent_at is null and r.due_at <= now() order by r.due_at limit 300 for update skip locked
+    -- One in a paused club, or about an order that has closed, waits where it is, and never uses up the 300.
+    select r.id from public.club_reminders r where r.sent_at is null and r.due_at <= now()
+        and exists (select 1 from public.club_thing(r.what, r.ref) t join public.club_members m on m.club_id = t.club_id and m.user_id = r.user_id join public.clubs c on c.id = t.club_id and c.status = 'approved')
+        and (r.what <> 'order' or exists (select 1 from public.club_orders o where o.id = r.ref and o.closes_at > now()))
+      order by r.due_at limit 300 for update skip locked
   ), marked as (
     update public.club_reminders r set sent_at = now() from due where r.id = due.id returning r.user_id, r.what, r.ref, r.lead, r.due_at
   )
   select coalesce(array_agg(distinct k.user_id), '{}') into who from marked k cross join lateral public.club_thing(k.what, k.ref) t
-    join public.club_members m on m.club_id = t.club_id and m.user_id = k.user_id join public.clubs c on c.id = t.club_id and c.status = 'approved'
     where t.day >= today or (k.lead = 'own' and k.due_at > now() - interval '1 day');
   if cardinality(who) = 0 then
     return '[]'::jsonb;
   end if;
   with counted as (
-    insert into public.push_sends as s (user_id, day, messages) select u, today, 1 from unnest(who) u
-    on conflict (user_id, day) do update set messages = least(s.messages + 1, 1000)
-    returning s.user_id, s.messages
+    insert into public.push_sends as s (user_id, day, reminders) select u, today, 1 from unnest(who) u
+    on conflict (user_id, day) do update set reminders = least(s.reminders + 1, 1000)
+    returning s.user_id, s.reminders
   )
   select coalesce(jsonb_agg(jsonb_build_object('endpoint', p.endpoint, 'p256dh', p.p256dh, 'auth', p.auth)), '[]'::jsonb) into out
   from counted c join public.push_phones p on p.user_id = c.user_id join public.profiles f on f.id = c.user_id and f.closed_at is null
-  where c.messages <= 20;
+  where c.reminders <= 20;
   return out;
 end;
 $$;
@@ -693,6 +727,7 @@ begin
       from public.club_reminders r cross join lateral public.club_thing(r.what, r.ref) t join public.club_members m on m.club_id = t.club_id and m.user_id = p_uid
       join public.clubs c on c.id = t.club_id and c.status = 'approved'
       where r.user_id = p_uid and r.due_at <= now() and r.due_at > now() - interval '14 days' and public.club_life_on()
+        and (r.what <> 'order' or r.sent_at is not null or exists (select 1 from public.club_orders o where o.id = r.ref and o.closes_at > now()))
   )
   select e.key, e.kind, e.title, e.detail, e.day from everything e order by e.day desc, e.key limit 50;
 end;
@@ -736,10 +771,11 @@ begin
     'slots', (select jsonb_agg(jsonb_build_object('n', s, 'from', f.starts + make_interval(mins => f.each * s), 'until', f.starts + make_interval(mins => f.each * (s + 1)), 'started', public.slot_from(f, s) <= now(),
         'taken', (select count(*) from public.fundraiser_places p where p.fundraiser_id = f.id and p.slot = s),
         'mine', exists (select 1 from public.fundraiser_places p where p.fundraiser_id = f.id and p.slot = s and p.user_id = me),
-        -- Once the day is past, only the people who run it see who was there. Someone either side of a block is a taken place with no name.
+        -- Once the day is past, only the people who run it see who was there. Someone either side of a block is a taken place with
+        -- no name, for the board too; once their time has ended they are in 'came', since their hours still need approving.
         'who', coalesce((select jsonb_agg(jsonb_build_object('name', coalesce(p.shown, u.username), 'username', u.username, 'me', p.user_id = me) order by p.at)
           from public.fundraiser_places p join public.profiles u on u.id = p.user_id and u.closed_at is null
-          where p.fundraiser_id = f.id and p.slot = s and (p.user_id = me or boss or (not over and not public.is_blocked_between(me, p.user_id)))), '[]'::jsonb)) order by s)
+          where p.fundraiser_id = f.id and p.slot = s and (p.user_id = me or ((boss or not over) and not public.is_blocked_between(me, p.user_id)))), '[]'::jsonb)) order by s)
       from generate_series(0, public.slots_in(f) - 1) s),
     'came', case when boss then coalesce((select jsonb_agg(jsonb_build_object('slot', p.slot, 'from', f.starts + make_interval(mins => f.each * p.slot), 'until', f.starts + make_interval(mins => f.each * (p.slot + 1)),
         'name', coalesce(p.shown, u.username), 'username', u.username, 'colour', u.avatar_colour, 'outfit', u.outfit, 'wearing', u.wearing, 'me', p.user_id = me, 'asked', f.each,
@@ -793,7 +829,7 @@ begin
       return jsonb_build_object('ok', false, 'why', 'taken');
     end if;
     update public.club_fundraisers x set name = v_name, place = v_place, details = public.clean_words(v_details, 300), day = p_day, starts = p_from, ends = p_until, each = p_each, people = p_people where x.id = p_id;
-    perform public.move_reminders('fundraiser', p_id, f.day);
+    perform public.move_reminders('fundraiser', p_id, f.day, f.starts);
     perform public.stamp_cards(p_id);
   end if;
   perform public.club_log(p_club, case when p_id is null then 'made the fundraiser ' else 'changed the fundraiser ' end || v_name);
@@ -854,6 +890,11 @@ begin
   if not public.safety_try('life', 400) then
     return jsonb_build_object('ok', false, 'why', 'limit');
   end if;
+  -- Nobody is in two places at once, so no hour counts twice.
+  if exists (select 1 from public.fundraiser_places p join public.club_fundraisers x on x.id = p.fundraiser_id where p.user_id = me and x.id <> p_id and x.day = f.day
+      and public.slot_from(x, p.slot) < public.slot_from(f, p_slot + 1) and public.slot_from(x, p.slot + 1) > public.slot_from(f, p_slot)) then
+    return jsonb_build_object('ok', false, 'why', 'busy');
+  end if;
   if not exists (select 1 from public.fundraiser_places p where p.fundraiser_id = p_id and p.slot = p_slot and p.user_id = me)
      and (select count(*) from public.fundraiser_places p where p.fundraiser_id = p_id and p.slot = p_slot) >= f.people then
     return jsonb_build_object('ok', false, 'why', 'full');
@@ -902,6 +943,10 @@ begin
   perform public.ready_or_stop();
   select f.club_id into v_club from public.club_fundraisers f where f.id = p_fundraiser;
   if v_club is null or not public.is_board(v_club) or not exists (select 1 from public.chats c where c.id = p_chat and c.club_id = v_club) or p_body is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  -- The same post sent twice is one post; another message's id is never turned into a post.
+  if exists (select 1 from public.messages m where m.id = p_id) and not exists (select 1 from public.message_cards k where k.message_id = p_id and k.fundraiser_id = p_fundraiser) then
     return jsonb_build_object('ok', false);
   end if;
   r := public.send_message(p_chat, p_id, p_body);
@@ -1000,8 +1045,15 @@ begin
   if p_minutes is null or p_minutes not between 1 and 1440 then
     return jsonb_build_object('ok', false, 'why', 'minutes');
   end if;
+  if (select count(*) from public.club_hours h where h.club_id = p_club and h.user_id = auth.uid() and h.state = 'waiting') >= 30 then
+    return jsonb_build_object('ok', false, 'why', 'waiting');
+  end if;
   if not public.safety_try('hours', 20) then
     return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  -- The same thing sent twice in two minutes is a double tap, or an answer that got lost on the way.
+  if exists (select 1 from public.club_hours h where h.club_id = p_club and h.user_id = auth.uid() and h.fundraiser_id is null and h.what = v and h.day = p_day and h.asked = p_minutes and h.state = 'waiting' and h.made_at > now() - interval '2 minutes') then
+    return jsonb_build_object('ok', true);
   end if;
   insert into public.club_hours (club_id, user_id, what, day, asked) values (p_club, auth.uid(), v, p_day, p_minutes);
   return jsonb_build_object('ok', true);
@@ -1042,8 +1094,9 @@ begin
           and not exists (select 1 from public.club_hours z where z.fundraiser_id = f.id and z.slot = p.slot and z.user_id = p.user_id)) x
       where f.club_id = p_club and f.day >= public.la_today() - 200 and x.n > 0), '[]'::jsonb),
     'sent', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'what', h.what, 'day', h.day, 'asked', h.asked, 'username', u.username, 'colour', u.avatar_colour, 'outfit', u.outfit, 'wearing', u.wearing, 'me', h.user_id = auth.uid()) order by h.day, h.id)
-      from (select * from public.club_hours h where h.club_id = p_club and h.state = 'waiting' order by h.day, h.id limit 200) h
-      join public.profiles u on u.id = h.user_id and u.closed_at is null join public.club_members m on m.club_id = p_club and m.user_id = h.user_id), '[]'::jsonb));
+      from (select x.* from public.club_hours x join public.club_members m on m.club_id = p_club and m.user_id = x.user_id join public.profiles v on v.id = x.user_id and v.closed_at is null
+        where x.club_id = p_club and x.state = 'waiting' order by x.day, x.id limit 200) h
+      join public.profiles u on u.id = h.user_id), '[]'::jsonb));
 end;
 $$;
 
@@ -1067,6 +1120,10 @@ declare
   h public.club_hours;
   yes integer := 0;
   names text[] := '{}';
+  about text;
+  seen text[] := '{}';
+  same boolean;
+  was integer;
 begin
   perform public.ready_or_stop();
   perform 1 from public.clubs c where c.id = p_club for no key update;
@@ -1111,8 +1168,24 @@ begin
       if who = me then
         raise exception 'own' using errcode = 'SL001';
       end if;
+      if v_f::text || ' ' || v_slot || ' ' || who = any (seen) or v_id::text = any (seen) then
+        raise exception 'shape' using errcode = 'SL001';
+      end if;
+      seen := seen || array_remove(array[v_f::text || ' ' || v_slot || ' ' || who, v_id::text], null);
       if v_min > v_asked and char_length(coalesce(v_why, '')) < 3 then
         raise exception 'reason' using errcode = 'SL001';
+      end if;
+      -- What the list on the screen said ("was": the minutes, or null for waiting). If someone else has decided since, nothing changes.
+      if i ? 'was' then
+        was := (select x.minutes from public.club_hours x where (x.id = v_id or (x.fundraiser_id = v_f and x.slot = v_slot and x.user_id = who)) and x.state <> 'waiting');
+        if was is distinct from (case when i ->> 'was' ~ '^[0-9]{1,4}$' then (i ->> 'was')::integer end) then
+          raise exception 'gone' using errcode = 'SL001';
+        end if;
+      end if;
+      same := exists (select 1 from public.club_hours x where (x.id = v_id or (x.fundraiser_id = v_f and x.slot = v_slot and x.user_id = who)) and x.state <> 'waiting' and x.minutes = v_min and x.note is not distinct from v_why);
+      yes := yes + (v_min > 0)::integer;
+      if same then
+        continue;
       end if;
       if v_id is not null then
         update public.club_hours x set minutes = v_min, state = case when v_min > 0 then 'yes' else 'no' end, decided_by = me, decided_at = now(), note = v_why where x.id = v_id;
@@ -1121,16 +1194,20 @@ begin
           values (p_club, who, v_f, v_slot, v_what, v_day, v_asked, v_min, case when v_min > 0 then 'yes' else 'no' end, me, now(), v_why)
           on conflict (fundraiser_id, slot, user_id) do update set minutes = excluded.minutes, state = excluded.state, decided_by = me, decided_at = now(), note = excluded.note;
       end if;
-      yes := yes + (v_min > 0)::integer;
-      -- Each one named in the history, as long as it fits; the hours themselves always keep who approved them.
+      -- Each one named in the history, beside what it was for; the hours themselves always keep who approved them.
+      if about is distinct from v_what and cardinality(names) > 0 then
+        perform public.club_log(p_club, 'decided hours for ' || left(about, 30) || ': ' || array_to_string(names, ', '));
+        names := '{}';
+      end if;
+      about := v_what;
       names := names || (public.name_of(who) || ' ' || case when v_min > 0 then public.minute_words(v_min) else 'none' end || case when v_min > v_asked then ' (more than ' || public.minute_words(v_asked) || ': ' || v_why || ')' else '' end);
       if cardinality(names) = 4 or char_length(array_to_string(names, ', ')) > 110 then
-        perform public.club_log(p_club, 'decided hours for ' || left(v_what, 30) || ': ' || array_to_string(names, ', '));
+        perform public.club_log(p_club, 'decided hours for ' || left(about, 30) || ': ' || array_to_string(names, ', '));
         names := '{}';
       end if;
     end loop;
     if cardinality(names) > 0 then
-      perform public.club_log(p_club, 'decided hours for ' || left(v_what, 30) || ': ' || array_to_string(names, ', '));
+      perform public.club_log(p_club, 'decided hours for ' || left(about, 30) || ': ' || array_to_string(names, ', '));
     end if;
   exception when sqlstate 'SL001' then
     return jsonb_build_object('ok', false, 'why', sqlerrm);
@@ -1150,7 +1227,7 @@ begin
   if public.my_role(p_club) is distinct from 'admin' or not public.in_club_life(p_club) or p_term is null or p_term not in ('autumn', 'winter', 'spring') then
     return jsonb_build_object('ok', false);
   end if;
-  if p_starts is null or p_ends is null or p_ends <= p_starts or p_ends > p_starts + 200 or p_starts < make_date(yr, 7, 1) or p_ends > make_date(yr + 1, 8, 31) then
+  if p_starts is null or p_ends is null or p_ends <= p_starts or p_ends > p_starts + 200 or p_starts < make_date(yr, 7, 1) or p_ends > make_date(yr + 1, 6, 30) then
     return jsonb_build_object('ok', false, 'why', 'day');
   end if;
   if p_needed is null or p_needed not between 0 and 30000 then
@@ -1250,7 +1327,7 @@ begin
     return jsonb_build_object('ok', false);
   end if;
   return jsonb_build_object('ok', true, 'id', o.id, 'club', o.club_id, 'name', o.name, 'closes', o.closes_at, 'open', public.order_open(o), 'draft', o.opened_at is null, 'can_run', boss,
-    'pictures', public.club_checked(o.club_id), 'remind', public.my_reminders_on('order', o.id),
+    'pictures', public.club_checked(o.club_id), 'can_report', o.opened_at is not null and coalesce(o.pay_by, o.made_by) <> me, 'remind', public.my_reminders_on('order', o.id),
     'pay', o.pay, 'pay_by', public.name_of(o.pay_by), 'pay_job', (select case when m.role = 'admin' then 'president' when m.purchaser then 'team purchaser' end from public.club_members m where m.club_id = o.club_id and m.user_id = o.pay_by), 'pay_at', o.pay_at,
     'items', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'side', i.side, 'name', i.name, 'cents', i.cents, 'sizes', to_jsonb(i.sizes), 'photo', i.photo_at) order by i.id) from public.order_items i where i.order_id = o.id), '[]'::jsonb),
     'sent', (select s.at from public.orders_sent s where s.order_id = o.id and s.user_id = me),
@@ -1318,6 +1395,10 @@ begin
   if not found then
     return jsonb_build_object('ok', false);
   end if;
+  -- The page sends the minute; "Close now" keeps the seconds. The same minute is the same time.
+  if date_trunc('minute', p_closes) = date_trunc('minute', o.closes_at) then
+    p_closes := o.closes_at;
+  end if;
   if (p_closes is distinct from o.closes_at or (coalesce(p_open, false) and o.opened_at is null)) and p_closes <= now() then
     return jsonb_build_object('ok', false, 'why', 'day');
   end if;
@@ -1335,7 +1416,7 @@ begin
     end if;
     if p_closes is distinct from o.closes_at then
       perform public.club_log(p_club, 'moved when ' || v_name || ' closes to ' || to_char(p_closes at time zone 'America/Los_Angeles', 'FMMonth FMDD, FMHH12:MI am'));
-      perform public.move_reminders('order', p_id, (o.closes_at at time zone 'America/Los_Angeles')::date);
+      perform public.move_reminders('order', p_id, (o.closes_at at time zone 'America/Los_Angeles')::date, (o.closes_at at time zone 'America/Los_Angeles')::time, o.closes_at > now());
     end if;
   end if;
   return jsonb_build_object('ok', true, 'id', p_id);
@@ -1361,10 +1442,10 @@ begin
   end if;
   update public.club_orders x set closes_at = coalesce(p_closes, now()) where x.id = p_id;
   if p_closes is null then
-    delete from public.club_reminders r where r.what = 'order' and r.ref = p_id and r.sent_at is null;
+    -- Its reminders are kept, in case it opens again, and don't ring while it's closed (push_due_reminders).
     perform public.club_log(o.club_id, 'closed the order ' || o.name);
   else
-    perform public.move_reminders('order', p_id, (o.closes_at at time zone 'America/Los_Angeles')::date);
+    perform public.move_reminders('order', p_id, (o.closes_at at time zone 'America/Los_Angeles')::date, (o.closes_at at time zone 'America/Los_Angeles')::time, o.closes_at > now());
     perform public.club_log(o.club_id, 'moved when ' || o.name || ' closes to ' || to_char(p_closes at time zone 'America/Los_Angeles', 'FMMonth FMDD, FMHH12:MI am'));
   end if;
   return jsonb_build_object('ok', true);
@@ -1486,7 +1567,7 @@ begin
   if not public.safety_try('orderpic', 80) then
     return jsonb_build_object('ok', false, 'why', 'limit');
   end if;
-  insert into public.order_pictures (item_id, size, body) values (p_item, char_length(p_body), p_body) on conflict (item_id) do update set size = excluded.size, body = excluded.body;
+  insert into public.order_pictures (item_id, size, by_user, body) values (p_item, char_length(p_body), auth.uid(), p_body) on conflict (item_id) do update set size = excluded.size, by_user = excluded.by_user, body = excluded.body;
   update public.order_items i set photo_at = clock_timestamp() where i.id = p_item;
   return jsonb_build_object('ok', true);
 end;
@@ -1502,7 +1583,7 @@ end;
 $$;
 
 -- p_choices: { "item": "size" }. All of it replaces what was sent before; nothing chosen takes the order back.
-create function public.send_order(p_id bigint, p_choices jsonb)
+create function public.send_order(p_id bigint, p_choices jsonb, p_total integer default null)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
@@ -1515,10 +1596,13 @@ begin
   if not found or o.opened_at is null or not public.in_club_life(o.club_id) or jsonb_typeof(p_choices) is distinct from 'object' then
     return jsonb_build_object('ok', false);
   end if;
-  if not public.order_open(o) then
+  -- By the clock now, not when this began: it may have waited while the purchaser closed it.
+  if o.closes_at <= clock_timestamp() then
     return jsonb_build_object('ok', false, 'why', 'closed');
   end if;
-  if exists (select 1 from jsonb_each_text(p_choices) c where not exists (select 1 from public.order_items i where i.order_id = p_id and i.id::text = c.key and c.value = any (i.sizes))) then
+  if exists (select 1 from jsonb_each_text(p_choices) c where not exists (select 1 from public.order_items i where i.order_id = p_id and i.id::text = c.key and c.value = any (i.sizes)))
+     -- The total on the skater's screen, so a price that moved while they were choosing is never agreed to unseen.
+     or p_total <> (select coalesce(sum(i.cents), 0) from public.order_items i where i.order_id = p_id and p_choices ? i.id::text) then
     return jsonb_build_object('ok', false, 'why', 'changed');
   end if;
   if not public.safety_try('life', 400) then
@@ -1544,7 +1628,10 @@ begin
   if not found or o.opened_at is null or not public.in_club_life(o.club_id) or coalesce(o.pay_by, o.made_by) is null or coalesce(o.pay_by, o.made_by) = auth.uid() then
     return jsonb_build_object('ok', false);
   end if;
-  return public.report_account(public.name_of(coalesce(o.pay_by, o.made_by)), 'other', left('Team order ' || o.id || ', ' || o.name || ': ' || coalesce(o.pay, ''), 200), false);
+  -- Whoever else put a picture in it is named, so the right person is looked at.
+  return public.report_account(public.name_of(coalesce(o.pay_by, o.made_by)), 'other', left('Team order ' || o.id || ', ' || o.name
+    || coalesce(' (pictures by ' || (select string_agg(distinct public.name_of(x.by_user), ', ') from public.order_pictures x join public.order_items i on i.id = x.item_id where i.order_id = o.id and x.by_user is not null) || ')', '')
+    || ': ' || coalesce(o.pay, ''), 200), false);
 end;
 $$;
 
@@ -1602,7 +1689,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('club_life_on', 'my_jobs', 'in_club_life', 'is_board', 'is_purchaser', 'la_at', 'day_words', 'minute_words',
-      'school_year', 'clean_words', 'club_thing', 'lead_at', 'move_reminders', 'my_reminders_on', 'club_days', 'slot_from', 'slots_in', 'places_open', 'message_card', 'stamp_cards', 'minutes_of', 'quarter_now', 'hours_to_look_at',
+      'school_year', 'clean_words', 'club_thing', 'history_kind', 'club_log', 'lead_at', 'move_reminders', 'my_reminders_on', 'club_days', 'slot_from', 'slots_in', 'places_open', 'message_card', 'stamp_cards', 'minutes_of', 'quarter_now', 'hours_to_look_at',
       'order_open', 'hold_order', 'on_member_gone_life', 'tidy_club_life', 'push_due_reminders') loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
   end loop;

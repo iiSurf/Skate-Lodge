@@ -6565,3 +6565,38 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified:** 1334 app tests, 0 failing. The new name was looked at in Chrome, signed out, at phone and computer widths. **Not verified:** signed in, or on a real phone.
 
 **Waiting for the owner:** a yes or changes to the drawing, and pictures of the record book. Today's skill lists came from a skate maker's blog and a competition manual, never from the book.
+
+## 2026-12-23: club life built (branch `club-life`, not pushed)
+
+**Asked for by the owner:** "Yes, build it", for the fifteen screens in `design/club-life.jpg`.
+
+**Built:** a page, `/team`, with four doors on the Club page.
+- **Calendar:** the president adds, changes and removes dates; every member sees them and sets their own reminders. Fundraisers and order deadlines appear by themselves.
+- **Fundraisers:** the board or the president makes one, with times to take, and posts it in a channel. The post shows how many places are open.
+- **Volunteer hours:** served, waiting and left, for each quarter. The board or the president approves them, never their own.
+- **Team orders:** women's and men's pages with pictures, sizes and prices, then the purchaser's own words about paying. The purchaser can move the deadline and save the list as a file.
+- The president's ticks: Executive board, Team purchaser, Competition team.
+- The database part is `0060_club_life.sql`, with an off switch, `club_life`. A new hourly job (`reminders.yml`) sends reminders when nobody has the app open.
+
+**What could a stranger do with this?** Nothing: every part asks for a membership first. What someone inside could try is in `TEAM.md`.
+
+**The separate review** (two reviewers, one for the database and one for the pages) found nobody could get in from outside or approve their own hours. It found about 30 things to put right. All are fixed except what is under "Left as it is". The main ones:
+- Blocking the president kept someone their job. Now the president can always take a job away.
+- One board member could push older lines out of the club's history. Hours, and jobs and paying, now have room of their own there.
+- An old list could undo another approver's decision. Now it's refused, and the new list is shown.
+- A new order could be made twice, and a second tap could save twice.
+- Closing an order lost its reminders, and its words couldn't be changed afterwards.
+- Hours on a day outside every quarter vanished from My hours.
+- A price could change between choosing and sending. Now the order is only taken at the price on the screen.
+
+**Left as it is:** a new date sent again after its answer was lost is there twice, and the president can remove one. A quarter has to end by June 30.
+
+**Chosen by the agent, for the owner to change:** the board can't see the name of someone who blocked them until that time is over, then sees it, because the hours still need approving. The purchaser and the president see everyone's order, even across a block.
+
+**Also fixed:** title badges on Club were hard to read in the Night ice look. An XP test failed now and then when two saves landed in the same millisecond; it was the test, not the app.
+
+**Verified:** the database tests, the app tests, and every flow clicked through in Chrome as made-up members against the real database code, at phone and computer widths, in four looks. One database test still fails on purpose (guesses at invite codes, a gap already written down).
+
+**Not verified:** a real iPhone or Safari, a reminder reaching a real lock screen, the two Supabase projects (0060 isn't in either yet), and the live site.
+
+**Waiting for the owner:** 0060 in both projects, then a yes to go live; and pictures of the record book for the skills.

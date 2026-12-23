@@ -14,8 +14,9 @@ import { orders, order, yours, run, build } from "./team/orders.js";
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build };
-const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, or it isn't open to you.";
-let clubs = null, turn = 0, back = "/club", shownAt = null;
+const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
+const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
+let clubs = null, turn = 0, back = "/club", shownAt = null, held = null;
 onlyFor("Club", () => {
   $("team-over").textContent = "";
   $("view").replaceChildren();
@@ -41,25 +42,36 @@ function screen(at, mine, name) {
       t.draw({ title: "Club", left: [el("p", "card", !r || r.error ? TROUBLE : GONE)] });
       return null;
     },
-    /* A change: the button rests while it goes, and a no is said beside it. */
-    async save(from, msg, what, args) {
+    /* A change: the button rests while it goes, and a no is said beside it. After a yes it stays at rest until the next
+       screen is drawn, so a second tap can't do it twice; again is for a button that is still needed. */
+    async save(from, msg, what, args, { again = false } = {}) {
+      if (from.disabled) return null;
       from.disabled = true;
+      t.why = null;
       msg.textContent = "";
       const r = await gameCall(what, args).catch(() => null);
-      from.disabled = false;
+      if (!r?.ok || again) from.disabled = false;
       if (r?.ok) return r;
+      t.why = r?.why || null;
       msg.textContent = no(r?.why);
       return null;
     },
     away: () => t.draw({ title: "Club", left: [el("p", "card", GONE)] }),
-    go(view, id = null, month = null) {
+    /* Only from the screen that is still showing: a slow answer never pulls anyone back. words: said once it's drawn. */
+    go(view, id = null, words = null, month = null) {
+      if (!here()) return null;
       const to = t.href(view, id, month);
-      if (location.hash === to) return show();
-      history.pushState(null, "", to);
-      return show();
+      if (location.hash !== to) history.pushState(null, "", to);
+      return show(false, words);
     },
-    redraw: () => (here() ? show(true) : null),
-    say: (words) => ($("team-said").textContent = words || ""),
+    redraw: (words = null) => (here() ? show(true, words) : null),
+    /* The same screen, by its new name: an order that has just been kept. */
+    rename(id) {
+      at.id = id;
+      if (here()) history.replaceState(null, "", t.href(at.view, id));
+      shownAt = placeOf(at);
+    },
+    say: (words) => here() && ($("team-said").textContent = words || ""),
     draw({ over = name, title, left = [], right = [], back: to = null }) {
       if (!here()) return;
       back = to ? t.href(...[].concat(to)) : "/club";
@@ -82,8 +94,26 @@ function screen(at, mine, name) {
   return t;
 }
 
-async function show(same = false) {
+/* Which club, for someone in more than one: on the four main screens. */
+function tabs(at) {
+  if (clubs.length < 2 || !["calendar", "fundraisers", "hours", "orders"].includes(at.view)) return null;
+  const nav = el("nav", "tm-clubs");
+  nav.setAttribute("aria-label", "Your clubs");
+  nav.append(...clubs.map((c) => {
+    const a = el("a", null, c.name);
+    a.href = placeOf({ club: c.id, view: at.view });
+    if (c.id === at.club) a.setAttribute("aria-current", "page");
+    return a;
+  }));
+  return nav;
+}
+/* The control last used, so drawing the same screen again gives the focus back to it. */
+$("view").addEventListener("focusin", (e) => (held = quiet(e.target)));
+
+async function show(same = false, words = null) {
   const mine = ++turn, at = readPlace(location.hash);
+  if (!same) for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  const inside = same && ($("view").contains(document.activeElement) || document.activeElement === document.body) && held;
   $("team-said").textContent = "";
   if (!clubs) {
     const r = await gameCall("my_clubs").catch(() => null);
@@ -98,11 +128,17 @@ async function show(same = false) {
     return;
   }
   at.club = club.id;
-  const y = window.scrollY;
+  const y = window.scrollY, nav = tabs(at);
+  $("team-clubs").replaceChildren(...(nav ? [nav] : []));
   await SCREENS[at.view](screen(at, mine, club.name));
   if (turn !== mine) return;
   const now = placeOf(at), first = shownAt === null;
-  if (same || shownAt === now) window.scrollTo(0, y);
+  if (words) $("team-said").textContent = words;
+  if (same || shownAt === now) {
+    window.scrollTo(0, y);
+    if (inside && !$("view").contains(document.activeElement) && !document.querySelector("dialog[open]"))
+      ([...$("view").querySelectorAll("button, a, input, select")].find((e) => !e.disabled && quiet(e) === inside) || $("team-h")).focus({ preventScroll: true });
+  }
   else {
     window.scrollTo(0, 0);
     if (!first) $("team-h").focus({ preventScroll: true });

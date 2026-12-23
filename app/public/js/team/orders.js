@@ -5,6 +5,7 @@ import { ask } from "../messages/api.js";
 import { shrink, pictureUrl } from "../messages/pictures.js";
 import { wordsOf } from "../messages/words.js";
 import { uid } from "../util.js";
+import { ringPush } from "../push.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { closesWords, closesShort, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, many, no } from "./model.js";
 import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard } from "./parts.js";
@@ -91,7 +92,7 @@ export async function order(t) {
   count();
   t.draw({ over: `${o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, title: o.name, back: "orders",
     left: [sides.length > 1 && seg(sides, picks.side, (s) => ((picks.side = s), t.redraw()), "Page"), things],
-    right: [sum, next, o.can_run && t.link("Run this order", "run", o.id, "btn btn--plain sf-wide"), note(o.open ? "Tap a size to choose it. Tap it again to take it off." : "This order has closed."), reportIt(t, o)] });
+    right: [sum, next, o.can_run && t.link("Run this order", "run", o.id, "btn btn--plain sf-wide"), note(o.open ? "Tap a size to choose it. Tap it again to take it off." : "This order has closed."), o.can_report && reportIt(t, o)] });
 }
 
 export async function yours(t) {
@@ -101,13 +102,14 @@ export async function yours(t) {
   const things = card(...list.map((i) => row2(`${i.name} · ${sideWord(i.side)} ${i.size}`, money(i.cents))), list.length ? row2("Total", money(total(list)), true) : note("Nothing chosen."));
   const pay = o.pay && card(small("How to pay"), wordsOf({ words: o.pay }), note(`Written by ${o.pay_by}${o.pay_job ? `, ${o.pay_job}` : ""} · ${dayMonth(placeInTime(o.pay_at).day)}`));
   const send = button(list.length ? (o.sent ? "Send the change" : "Send my order") : "Take my order back", "btn sf-wide", async () => {
-    if (!(await t.save(send, msg, "send_order", { p_id: o.id, p_choices: Object.fromEntries(list.map((i) => [i.id, i.size])) }))) {
-      if (/changed/.test(msg.textContent)) picks.order = null;
-      return;
+    if (!(await t.save(send, msg, "send_order", { p_id: o.id, p_choices: Object.fromEntries(list.map((i) => [i.id, i.size])), p_total: total(list) }))) {
+      if (t.why !== "changed") return;
+      /* What still fits stays chosen (load); what doesn't is named. */
+      const now = await gameCall("club_order", { p_id: o.id }).catch(() => null), lost = list.filter((i) => !now?.items?.find((x) => x.id === i.id)?.sizes.includes(i.size));
+      return t.redraw(now?.ok && lost.length ? `The order changed while you were choosing, so this came off yours: ${lost.map((i) => `${i.name}, ${i.size}`).join("; ")}. Look it over, then send it.` : "A price changed while you were choosing. Look it over, then send it.");
     }
     picks.order = null;
-    await t.redraw();
-    t.say(list.length ? "Sent. The purchaser has it." : "Taken back.");
+    await t.redraw(list.length ? "Sent. The purchaser has it." : "Taken back.");
   });
   const remind = button("Remind me before it closes", "btn btn--plain sf-wide", () => {
     box.replaceChildren(remindCard({ what: "order", id: o.id, day: placeInTime(o.closes).day, today: t.today(), remind: o.remind }));
@@ -127,16 +129,18 @@ export async function run(t) {
   if (o.draft) return t.go("build", o.id);
   const msg = said(), [tell, on] = check("Tell # general it moved", true), at = placeInTime(o.closes), now = placeInTime(Date.now()), pick = el("form", "stack"), day = input("date", at.day < now.day ? now.day : at.day, { need: true, min: now.day }), time = input("time", at.time, { need: true }), set = el("button", "btn sf-wide", "Move it");
   const move = async (from, closes) => {
+    const all = [...btns.children, set], rest = (off) => all.forEach((b) => b !== from && (b.disabled = off));
+    rest(true);
     const r = await t.save(from, msg, "move_order", { p_id: o.id, p_closes: closes });
-    if (!r) return;
+    if (!r) return rest(false);
     let words = `It closes ${closesWords(closes)} now.`;
     if (on.checked) {
       const club = await gameCall("club_roster", { p_club: t.club }).catch(() => null);
-      const sent = club?.general ? await ask("send", { chat: club.general, id: uid(), words: `${o.name}: you have more time. It closes ${closesWords(closes)}.` }) : null;
+      const sent = club?.general ? await ask("send", { chat: club.general, id: uid(), words: `${o.name}${Date.parse(closes) > Math.max(Date.parse(o.closes), Date.now()) ? ": you have more time. It closes" : " closes sooner now:"} ${closesWords(closes)}.` }) : null;
+      if (sent?.ok) ringPush();
       words += sent?.ok ? " #\u00a0general knows." : " The message to #\u00a0general didn't go.";
     }
-    await t.redraw();
-    t.say(words);
+    await t.redraw(words);
   };
   const later = (n) => (e) => {
     const from = Date.parse(o.closes) > Date.now() ? at.day : now.day, to = momentOf(plusDays(from, n), at.time);
@@ -165,7 +169,7 @@ export async function run(t) {
     if (await t.save(e.currentTarget, msg, "move_order", { p_id: o.id, p_closes: null })) t.redraw();
   }));
   foot.append(button("Get the list", "btn", async (e) => {
-    const r = await t.save(e.currentTarget, msg, "order_list", { p_id: o.id });
+    const r = await t.save(e.currentTarget, msg, "order_list", { p_id: o.id }, { again: true });
     if (!r) return;
     const a = el("a"), url = URL.createObjectURL(new Blob(["\ufeff", sheetOfOrders(r.list)], { type: "text/csv" }));
     a.href = url;
@@ -178,20 +182,28 @@ export async function run(t) {
     right: [card(small(`${o.people} of ${o.members} ${o.people === 1 ? "has" : "have"} ordered`), ...counts), foot, t.link("Change the order", "build", o.id, "btn btn--plain sf-wide"), note("Sizes and who chose them are deleted 90 days after it closes.")] });
 }
 
+let typed = null; // what's typed and not saved, while a thing is added
 export async function build(t) {
-  const { id } = t.at, o = id ? await t.call("club_order", { p_id: id }, false) : { items: [], draft: true, can_run: true, pay: "" };
+  let { id } = t.at;
+  const o = id ? await t.call("club_order", { p_id: id }, false) : { items: [], draft: true, can_run: true, pay: "" };
   if (!o) return;
   if (!o.can_run) return t.away();
-  const at = id ? placeInTime(o.closes) : { day: plusDays(t.today(), 14), time: "21:00" }, f = el("form", "stack"), name = input("text", o.name, { max: 60, need: true, place: "Team jackets" }), day = input("date", at.day, { need: true }), time = input("time", at.time, { need: true }), pay = input("area", o.pay, { max: 600, place: "Please pay the total to the club's treasury account by…" }), msg = said(), go = el("button", "btn sf-wide", o.draft ? "Open it to the club" : "Save");
+  if (typed && typed.id === id && id) Object.assign(o, typed.o);
+  typed = null;
+  const at = o.at || (id ? placeInTime(o.closes) : { day: plusDays(t.today(), 14), time: "21:00" }), f = el("form", "stack"), name = input("text", o.name, { max: 60, need: true, place: "Team jackets" }), day = input("date", at.day, { need: true }), time = input("time", at.time, { need: true }), pay = input("area", o.pay, { max: 600, place: "Please pay the total to the club's treasury account by…" }), msg = said(), go = el("button", "btn sf-wide", o.draft ? "Open it to the club" : "Save");
   go.type = "submit";
   const save = async (from, open) => {
     if (!name.reportValidity() || !day.reportValidity() || !time.reportValidity()) return null;
-    return t.save(from, msg, "save_order", { p_club: t.club, p_id: id, p_name: name.value, p_closes: momentOf(day.value, time.value), p_pay: pay.value, p_open: open });
+    /* The same minute sends the very time it closes, so "Close now" and its seconds aren't a change. */
+    const was = o.closes && placeInTime(o.closes), closes = was && was.day === day.value && was.time === time.value.slice(0, 5) ? o.closes : momentOf(day.value, time.value);
+    return t.save(from, msg, "save_order", { p_club: t.club, p_id: id, p_name: name.value, p_closes: closes, p_pay: pay.value, p_open: open }, { again: !open });
   };
   /* A new order is kept, for people who run orders only, as soon as its first thing is added. */
   const item = async (from, side, i = null) => {
     const r = o.draft ? await save(from, false) : { id };
-    if (r) itemSheet(t, r.id, side, i, from, o.pictures !== false);
+    if (!r) return;
+    if (!id) t.rename((id = r.id)); // kept once, however many things are added or given up on
+    itemSheet(t, id, side, i, from, o.pictures !== false, () => (typed = { id, o: { name: name.value, pay: pay.value, at: { day: day.value, time: time.value } } }));
   };
   const pages = SIDES.map(([s, word]) => {
     const list = o.items.filter((i) => i.side === s), c = card(small(`${word} page${list.length ? ` · ${many(list.length, "thing")}` : ""}`), ...list.map((i) => {
@@ -218,15 +230,18 @@ export async function build(t) {
   t.draw({ over: "Team orders", title: id ? o.name : "New order", back: id && !o.draft ? ["run", id] : "orders", left: [f] });
 }
 
-function itemSheet(t, orderId, side, i, opener, allowed) {
+function itemSheet(t, orderId, side, i, opener, allowed, keep) {
   const s = sheetOf(opener, i ? `Change ${i.name}` : "Add a thing"), f = el("form", "stack"), name = input("text", i?.name, { max: 50, need: true, place: "Crewneck, purple" }), price = input("text", i ? money(i.cents).slice(1) : "", { max: 8, mode: "decimal", need: true, place: "42" }), sizes = input("text", i ? i.sizes.join(", ") : "XS, S, M, L, XL", { max: 120, need: true }), file = input("file"), msg = said(), save = el("button", "btn sf-wide", "Save"), show = el("div", "tm-pickpic");
-  let itemId = i?.id || null, picture = null, preview = null, madeOrder = orderId;
+  let itemId = i?.id || null, picture = null, preview = null;
   file.accept = "image/*";
   file.hidden = true;
   save.type = "submit";
   const choose = button(i?.photo ? "Choose another picture" : "Choose a picture", "btn btn--plain", () => file.click());
   show.append(i ? pictureOf(i) : pictureOf({}), ...(allowed ? [choose, file] : []));
   file.addEventListener("change", async () => {
+    if (!file.files[0]) return;
+    save.disabled = true; // Save waits for the picture
+    msg.textContent = "Getting the picture ready…";
     try {
       picture = await shrink(file.files[0], { side: 900, most: 175000 });
       if (preview) URL.revokeObjectURL(preview);
@@ -239,18 +254,19 @@ function itemSheet(t, orderId, side, i, opener, allowed) {
     } catch {
       msg.textContent = no("photo");
     }
+    save.disabled = false;
   });
   const done = async () => {
     s.close();
-    if (t.at.id === madeOrder) await t.redraw();
-    else await t.go("build", madeOrder);
+    keep();
+    await t.redraw();
   };
   f.append(show, ...(allowed ? [note("A picture of the clothes, not of a person.")] : [note(no("unchecked"))]), field("Name", name), pair(field("Price in dollars", price), field("Sizes", sizes)), msg, save);
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const cents = typedCents(price.value);
     if (cents === null) return (msg.textContent = no("price"));
-    const r = await t.save(save, msg, "save_order_item", { p_order: orderId, p_item: itemId, p_side: side, p_name: name.value, p_cents: cents, p_sizes: typedSizes(sizes.value) });
+    const r = await t.save(save, msg, "save_order_item", { p_order: orderId, p_item: itemId, p_side: side, p_name: name.value, p_cents: cents, p_sizes: typedSizes(sizes.value) }, { again: true });
     if (!r) return;
     itemId = r.id;
     if (picture) {
