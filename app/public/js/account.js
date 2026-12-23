@@ -25,10 +25,31 @@ import { waitingClubCode } from "./friends/code.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["off", "out", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "phone-data", "my-coaches"];
+const SCREENS = ["off", "out", "mail", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "phone-data", "my-coaches"];
 
-/* Set only by the library's own event when a reset link's one-time code is used here, never by the address. */
+/* Set only by the library's own event when a new-password code or link is used here, never by the address. */
 let recovering = false;
+/* Waiting for the code in one of our emails: { kind: "signup", "recovery", or null when the skater only says they have one }.
+   A code rather than a link (2026-12-22): mail services that open every link to check it use the link up, and a link tapped
+   in Mail opens in Safari, not in the app on the Home Screen that asked for it. */
+let mailing = null;
+/* The account whose new password is still to be set, in this tab only: phones often reload a page after a visit to the
+   authenticator, and the emailed code is used up by then. */
+const NEWPW = "skatelodge.newpw";
+let saving = false;
+function setRecovering(id) {
+  recovering = Boolean(id);
+  try {
+    id ? sessionStorage.setItem(NEWPW, id) : sessionStorage.removeItem(NEWPW);
+  } catch {}
+}
+const recoveringFor = (id) => {
+  try {
+    return sessionStorage.getItem(NEWPW) === id;
+  } catch {
+    return false;
+  }
+};
 let signupsOpen = false;
 let setupFactor = null;
 let askedByTap = false; // the skater opened the move-in question with Sync now (askMoveIn)
@@ -45,6 +66,7 @@ const away = () => showNeed("away", $("off"));
 /* A friend's or club's code waiting in this tab goes with the account on any sign-out, so the next person to sign in here
    isn't joined with it (the separate review, 2026-12-04). "Sign out and clear this phone" did this already. */
 function forgetWaitingCodes() {
+  mailing = null; // and the wait for an emailed code
   try {
     for (const k of ["skatelodge.friendcode.v1", "skatelodge.clubcode.v1"]) sessionStorage.removeItem(k);
     localStorage.removeItem("skatelodge.clubcode.v1");
@@ -61,8 +83,9 @@ if (!sb) {
   show("first-day-card");
 } else {
   /* The library's advice: don't call it again from inside this callback; hand the work on instead. */
-  sb.auth.onAuthStateChange((event) => {
-    if (event === "PASSWORD_RECOVERY") recovering = true;
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") setRecovering(session?.user?.id);
+    if (event === "USER_UPDATED" && !saving) setRecovering(null); // the new password was set in another tab
     if (event === "SIGNED_OUT") {
       setupFactor = null;
       askedByTap = false;
@@ -92,12 +115,18 @@ async function draw() {
   const { data, error: sessionError } = await sb.auth.getSession();
   const user = data.session?.user;
   for (const id of SCREENS) show(id, false);
+  /* Someone signed in or out in another tab since the code was asked for: that wait is over, or its code would swap the account. */
+  if (mailing && !sessionError && (user?.id || null) !== mailing.user) mailing = null;
+  if (mailing && !(sessionError && !user)) {
+    show("mail");
+    return;
+  }
   if (!user) {
     me = null;
     /* The sign-in's access ran out and couldn't be renewed for want of signal: the library keeps the sign-in and
        answers with an error, which isn't "signed out". */
     if (sessionError && needWhy({ failed: true }) === "away") return away();
-    recovering = false;
+    setRecovering(null);
     /* A link from our email opened in a different browser from the one that asked for it: its code only works there. */
     const url = new URL(location.href);
     if (url.searchParams.has("code")) {
@@ -113,6 +142,7 @@ async function draw() {
   const { data: level, error: levelError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (levelError && needWhy({ failed: true }) === "away") return away();
   if (level?.currentLevel !== "aal2") return level?.nextLevel === "aal2" ? askCode() : startSetup();
+  if (!recovering && recoveringFor(user.id)) recovering = true;
   if (recovering) {
     show("reset");
     return $("reset-password").focus();
@@ -193,8 +223,77 @@ $("form-in").addEventListener("submit", async (e) => {
 $("forgot").addEventListener("click", async () => {
   const email = $("in-email").value.trim();
   if (!email) return say("in-msg", "Type your email above first.");
-  await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account` });
-  say("in-msg", "If that email has an account, a link to set a new password is on its way. Open it in this browser, on this phone. You'll need your 6-digit code too.");
+  if (!(await sendReset(email))) return say("in-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
+  say("in-msg", "");
+  askMail("recovery", email);
+});
+
+/* ---------- the code in our emails ---------- */
+
+/* True only for no signal. Anything else Supabase says is kept to ourselves, or it would tell which emails have accounts:
+   it only tries to send to those, so its own "couldn't send" (a 500, which the library names the same as no signal) does. */
+const unsent = (error) => error?.name === "AuthRetryableFetchError" && !error.status;
+const sendReset = async (email) => !unsent((await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account` }))?.error);
+
+function askMail(kind, email = "", fixed = false) {
+  const m = (mailing = { kind, user: me?.user?.id || null });
+  $("mail-email").value = email;
+  $("mail-email").readOnly = fixed;
+  $("mail-code").value = "";
+  say("mail-h", kind ? "Check your email" : "Your code from the email");
+  say("mail-why", kind === "signup" ? "We sent a 6-digit code to prove this email is yours. It works for an hour. Next, you'll set up two-step sign-in and choose your username."
+    : kind === "recovery" ? "If that email has an account, a 6-digit code to set a new password is on its way. It works for an hour. After it, you'll need the code from your authenticator app too."
+    : "Type the email it was sent to, and the 6-digit code in it.");
+  say("mail-msg", "");
+  show("mail-again", Boolean(kind));
+  $("mail-out").disabled = false;
+  waitToSend(m);
+  render().then(() => $(email ? "mail-code" : "mail-email").focus());
+}
+
+/* One email a minute to one person is Supabase's own limit. */
+function waitToSend(m) {
+  const b = $("mail-again");
+  b.disabled = true;
+  setTimeout(() => m === mailing && (b.disabled = false), 60000);
+}
+
+$("have-code").addEventListener("click", () => askMail(null, $("in-email").value.trim()));
+$("mail-out").addEventListener("click", () => {
+  mailing = null;
+  render();
+});
+$("mail-again").addEventListener("click", async () => {
+  const b = $("mail-again"), m = mailing, email = $("mail-email").value.trim();
+  if (!email || !m) return;
+  b.disabled = true;
+  $("mail-code").focus();
+  const sent = m.kind === "recovery" ? await sendReset(email)
+    : !unsent((await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${location.origin}/account` } }))?.error);
+  if (m !== mailing) return;
+  say("mail-msg", sent ? "Asked again. If a new email arrives, use the code in that one." : "Can't reach Skate Lodge right now. Check your signal and try again.");
+  if (sent) waitToSend(m);
+  else b.disabled = false;
+});
+
+$("form-mail").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!mailing || mailing.busy) return;
+  const m = mailing, email = $("mail-email").value.trim().toLowerCase(), token = $("mail-code").value.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(token)) return say("mail-msg", "Type the 6 digits in the email.");
+  m.busy = $("mail-out").disabled = true; // "Not now" would leave them half signed in
+  say("mail-msg", "Checking…");
+  let error = null;
+  for (const type of m.kind ? [m.kind] : ["recovery", "signup"]) {
+    ({ error } = await sb.auth.verifyOtp({ email, token, type }));
+    if (!error || unsent(error)) break;
+  }
+  m.busy = $("mail-out").disabled = false;
+  if (m !== mailing) return;
+  $("mail-code").value = "";
+  if (error) return say("mail-msg", unsent(error) ? "Can't reach Skate Lodge right now. Check your signal and try again." : "That code didn't work, or it has run out. Only the newest one works.");
+  mailing = null;
+  render();
 });
 
 /* ---------- two-step sign-in ---------- */
@@ -307,9 +406,8 @@ $("form-up").addEventListener("submit", async (e) => {
   const data = { birth_year: String(born.y), birth_month: String(born.m), ...(code ? { invite: code } : {}) };
   const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
-  say("up-msg", error
-    ? "That didn't work. Check the email, then try again."
-    : "Nearly done: open the link in the email we sent, in this browser, to prove it's yours. Then set up two-step sign-in and choose your username.");
+  say("up-msg", error ? "That didn't work. Check the email, then try again." : "");
+  if (!error) askMail("signup", email);
 });
 
 /* ---------- the username and age question, once, after two-step sign-in ---------- */
@@ -339,14 +437,16 @@ $("form-reset").addEventListener("submit", async (e) => {
   const seen = await breachCount(pw);
   if (seen === null) return say("reset-msg", "The password check isn't available right now. Try again in a minute.");
   if (seen > 0) return say("reset-msg", "That password has turned up in known data breaches. Choose another.");
+  saving = true;
   const { error } = await sb.auth.updateUser({ password: pw });
+  saving = false;
   $("reset-password").value = "";
-  if (error) return say("reset-msg", "That didn't work. Ask for a new link and try again.");
+  if (error) return say("reset-msg", "That didn't work. Ask for a new code and try again.");
   /* Anyone who knew the old password is signed out everywhere else. */
   await keepOnlyThisPhone();
   await sb.auth.signOut({ scope: "others" });
   say("reset-msg", "Saved. Every other device has been signed out.");
-  recovering = false;
+  setRecovering(null);
   setTimeout(render, 1500);
 });
 
@@ -477,10 +577,8 @@ $("sync").addEventListener("click", async () => {
 $("change-password").addEventListener("click", async () => {
   const { data } = await sb.auth.getUser();
   if (!data.user?.email) return;
-  await sb.auth.resetPasswordForEmail(data.user.email, { redirectTo: `${location.origin}/account` });
-  /* The link works only in the browser that asked for it (PKCE, account/client.js): it used to say "on any device" (bug
-     hunt, 2026-12-04). */
-  say("leave-msg", "A link to set a new password is on its way to your email. Open it in this browser, on this phone; you'll need your code too.");
+  if (!(await sendReset(data.user.email))) return say("leave-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
+  askMail("recovery", data.user.email, true);
 });
 
 $("form-invite").addEventListener("submit", async (e) => {
@@ -656,7 +754,7 @@ setUpWipe({
 async function drawSharing() {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const { data, error } = await sb.rpc("my_ice", { p_from: today, p_to: today });
-  if (error || !data || typeof data.count_me !== "boolean") return show("sharing", false);
+  if (mailing || error || !data || typeof data.count_me !== "boolean") return show("sharing", false);
   $("count-me").checked = data.count_me;
   /* Counting starts at 18 (the owner, 2026-12-02); the database refuses it below that too. */
   const adult = data.may_count === true;
@@ -689,7 +787,7 @@ async function drawAlerts() {
   /* A push address the phone renewed is saved again first, so the switch shows the truth (second look, 2026-12-05). */
   const renewed = await renewAlerts().catch(() => "later");
   const st = await pushState().catch(() => null);
-  if (!st || !st.key) return show("alerts", false);
+  if (mailing || !st || !st.key) return show("alerts", false);
   $("push-on").checked = st.saved;
   $("push-on").disabled = !st.on && !st.saved;
   const ask = renewed === "ask" && st.on && !st.saved;
@@ -713,7 +811,7 @@ $("push-on").addEventListener("change", async (e) => {
 
 async function drawBlocked() {
   const { data, error } = await sb.rpc("my_blocks");
-  if (error || !Array.isArray(data) || !data.length) return show("blocked", false);
+  if (mailing || error || !Array.isArray(data) || !data.length) return show("blocked", false);
   $("blocked-list").replaceChildren(...data.map((b) => {
     const row = document.createElement("div");
     row.className = "sf-person";

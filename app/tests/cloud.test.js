@@ -334,7 +334,7 @@ test("after a save, Practice and Jump Lab say \"Saved to your account\" once it 
 test("a No on the You page is remembered for that account, and signing out and clearing removes it", async () => {
   const page = src("js/account.js");
   assert.match(page, /\$\("movein-no"\)[\s\S]{0,250}rememberNotNow\(me\.user\.id\);/);
-  assert.match(page, /onAuthStateChange\([\s\S]{0,400}if \(event === "SIGNED_IN" \|\| event === "SIGNED_OUT" \|\| event === "MFA_CHALLENGE_VERIFIED"\) setTimeout\(\(\) => dispatchEvent\(new Event\(CHANGED\)\), 0\);/, "signing in or out in this tab: the cloud looks again");
+  assert.match(page, /onAuthStateChange\([\s\S]{0,700}if \(event === "SIGNED_IN" \|\| event === "SIGNED_OUT" \|\| event === "MFA_CHALLENGE_VERIFIED"\) setTimeout\(\(\) => dispatchEvent\(new Event\(CHANGED\)\), 0\);/, "signing in or out in this tab: the cloud looks again");
   const { PHONE_KEYS } = await import("../public/js/account/clear.js");
   assert.ok(PHONE_KEYS.includes(C.SAID_NO_KEY));
 });
