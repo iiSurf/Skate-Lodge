@@ -58,8 +58,9 @@ export async function start() {
   await settled();
   const wearing = localWorn();
   import("../pond/figures.js").then((m) => {
+    const k = Math.min(1, ($("hm-skater").clientWidth || 1208) / 1208); // closer together in a smaller window
     view = isWide()
-      ? m.pondView($("hm-skater"), [{ outfit: wearing, x: 1.35, z: 0, rx: 0.9, rz: 0.3, from: 0.7, rest: 0.75 }, { outfit: beside || undefined, x: 3.5, z: -0.1, rx: 0.7, rz: 0.3, from: 0.2, rest: 0.25 }], { far: 6.2, look: 1.02 })
+      ? m.pondView($("hm-skater"), [{ outfit: wearing, x: 1.35 * k, z: 0, rx: 0.9 * k, rz: 0.3, from: 0.7, rest: 0.75 }, { outfit: beside || undefined, x: 3.5 * k, z: -0.1, rx: 0.7 * k, rz: 0.3, from: 0.2, rest: 0.25 }], { far: 6.2, look: 1.02 })
       : m.pondView($("hm-skater"), [{ outfit: wearing, x: 0.05, z: 0, rx: 0.5, rz: 0.28, from: 0.7, rest: 0.75 }], { far: 5.3, look: 0.9 });
     return myOutfit(gameCall);
   }).then((mine) => {

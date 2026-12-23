@@ -299,7 +299,8 @@ body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; marg
 .is-cols:not(:has(> .cols-right > :not([hidden]))) > .cols-left { grid-column: 1 / -1; width: min(760px, 100%); margin-inline: auto; }
 .is-cols:not(:has(> .cols-left > :not([hidden]))) > .cols-right { grid-column: 1 / -1; width: min(760px, 100%); margin-inline: auto; }
 .is-cols:not(:has(> .cols-left > :not([hidden]))) > .cols-left, .is-cols:not(:has(> .cols-right > :not([hidden]))) > .cols-right { display: none; }
-.top-go { background: #fff; color: #0e6560; box-shadow: none; }
+.top-go { box-shadow: none; }
+:root:is([data-theme="iceberry"], [data-theme="purplegold"], [data-theme="aurora"], :not([data-theme])) .top-go { background: #fff; color: #0e6560; }
 .bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; text-align: center; }
 .bars > span { display: grid; gap: 3px; justify-items: center; }
 .bars-in { width: 100%; height: 104px; display: flex; align-items: flex-end; }
@@ -361,3 +362,16 @@ main.wd-page { max-width: 1210px; } .wd-tabs { width: min(560px, 100%); margin-i
 .is-cols .ss-sum { padding: 16px 10px; }
 .desk .closed { max-width: 290px; } #book { width: min(720px, 100%); margin-inline: auto; }
 .is-cols #step-replay .stage { border-radius: 18px; }
+/* A tilted card (Journal's look) never makes the page wider than the window. */
+body { overflow-x: clip; }
+
+/* ---------- A tablet on its side, or a small laptop ---------- */
+.is-cols > * > *, main.home > * { min-width: 0; }
+@media (max-width: 1239.98px) {
+  :is([data-cols], .is-cols):not([hidden]) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .pr-tiles ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bars { gap: 6px; } .bars small { white-space: normal; line-height: 1.15; }
+  main.home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #plan-list .planrow-head { flex-wrap: wrap; }
+  .hw-days { gap: 3px; } .hw-days span { width: 21px; } .hw-week-row { gap: 10px; }
+}

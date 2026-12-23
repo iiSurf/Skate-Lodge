@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "3b78276059c0";
+const VERSION = "d25af3fedd27";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -303,10 +303,10 @@ const SUMS = {
   "/coach": "d1ee3a2f57addc1e",
   "/css/app.css": "45e372b7e0179d40",
   "/css/club.css": "759030af3b8117cd",
-  "/css/desktop.css": "1e03345f6c63fd62",
+  "/css/desktop.css": "8672d64d107191ed",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "d330794eaa71b29a",
+  "/css/frame.css": "19a88969931d499c",
   "/css/game.css": "5418d992e1ba3333",
   "/css/home.css": "efed90f09bf328b4",
   "/css/journal.css": "c18b9de67b0135f8",
@@ -405,7 +405,7 @@ const SUMS = {
   "/js/frame/bar.js": "ed015ab729e1542f",
   "/js/frame/cloud.js": "0eb80cfae6dadc63",
   "/js/frame/columns.js": "05a23955f476e7fa",
-  "/js/frame/find.js": "a5a7ee14fec70b15",
+  "/js/frame/find.js": "3977bc34602b642b",
   "/js/frame/icons.js": "db8c1fb7c427c793",
   "/js/frame/pages.js": "214f35866131ce39",
   "/js/frame/side.js": "c4fad3b271ce89f1",
@@ -427,7 +427,7 @@ const SUMS = {
   "/js/home/firstday.js": "53e0060ecca807fc",
   "/js/home/hsguide.js": "f116291f7631b9ad",
   "/js/home/logic.js": "2203ea2dde646237",
-  "/js/home/pond.js": "d55f2d0eba93190e",
+  "/js/home/pond.js": "94a3fa32154b3a84",
   "/js/home/scene.js": "56c9b0c585c1a78f",
   "/js/home/skates.js": "baf55ebcfae15aa8",
   "/js/home/welcome.js": "08f7c66481cbec4b",

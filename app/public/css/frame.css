@@ -483,3 +483,9 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .look-opt:has(input[value="candy"]) .look-sw { --a: #ff6fae; --b: #c9f1e4; --f: radial-gradient(circle at 15% 20%, #fff0b8 0 9px, transparent 10px), #fff5fb; border-radius: 22px; }
 .look-opt:has(input[value="neon"]) .look-sw { --a: #4ff0ff; --b: #ff4fd8; --f: linear-gradient(180deg, #170a2e, #3b0f52); }
 .look-opt:has(input[value="journal"]) .look-sw { --a: #b93e27; --b: #33291f; --f: repeating-linear-gradient(180deg, #fbf6ea 0 7px, #e8dcc2 7px 8px); }
+
+/* What only a wide window has (css/desktop.css draws it), put away when the window is made narrow or a tablet is turned
+   upright. 1000 is WIDE in js/frame/side.js. */
+@media (max-width: 999.98px) {
+  :is(.side, .find-btn, .top-go, .is-wide, .v-wide, .hw-week, .hw-club, .hm-line, .cl-find, .cw-heads) { display: none !important; }
+}

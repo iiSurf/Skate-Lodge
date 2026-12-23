@@ -39,6 +39,7 @@ async function load() {
 export async function openFind(opener) {
   if (document.querySelector("dialog[open]")) return;
   const d = el("dialog", "find-box"), label = el("label", "find-in"), box = el("input"), list = el("ul", "find-list"), said = el("p", "sr"), none = el("p", "note", "Type a page, a skill or a rink.");
+  d.setAttribute("aria-label", "Find");
   box.type = "search";
   box.autocomplete = "off";
   box.spellcheck = false;
@@ -46,7 +47,6 @@ export async function openFind(opener) {
   box.placeholder = "Find a page, a skill or a rink";
   label.append(el("span", "sr", "Find a page, a skill or a rink"), box);
   said.setAttribute("role", "status");
-  d.setAttribute("aria-label", "Find");
   d.append(label, list, none, said);
   let found = [];
   const draw = () => {
