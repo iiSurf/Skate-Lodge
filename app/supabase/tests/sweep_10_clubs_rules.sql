@@ -132,13 +132,15 @@ do $$
 declare c bigint := (select v::bigint from kept where k = 'A');
 begin
   if public.leave_club(c) ->> 'ok' = 'true' then raise exception 'TEST FAILED: last admin left while others remain'; end if;
-  insert into kept values ('adm2', public.make_club_invite(c, 'admin') ->> 'code');
+  insert into kept values ('adm2', public.make_club_invite(c, 'coach') ->> 'code');
 end;
 $$;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000a104');
 select public.use_club_invite(v) from kept where k = 'adm2';
 select pg_temp.act_as('00000000-0000-0000-0000-00000000a101');
-select public.make_club_invite((select v::bigint from kept where k = 'A'), 'admin') ;
+select public.make_club_invite((select v::bigint from kept where k = 'A'), 'coach');
+-- One president to a club (0055), who hands it over before leaving.
+select public.hand_over_club((select v::bigint from kept where k = 'A'), 'sw10_admintwo');
 reset role;
 insert into kept select 'late', code from public.club_invites where made_by = '00000000-0000-0000-0000-00000000a101' and used_at is null limit 1;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000a101');

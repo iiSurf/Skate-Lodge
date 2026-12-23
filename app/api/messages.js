@@ -5,7 +5,7 @@
 import { send } from "../server/http.js";
 import { act, Refused } from "../server/messages.js";
 
-const MAX_BODY = 32 * 1024;
+const MAX_BODY = 900 * 1024; // a photo; words are held to 2000 letters in server/messages.js
 
 async function readJson(req) {
   if (Number(req.headers["content-length"]) > MAX_BODY) throw new Refused(413, "big");

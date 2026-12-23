@@ -1,11 +1,11 @@
 # Messages: the plan
 
-**Status: live since 2026-12-22.** Not yet tried with two real accounts. What happened is in `LOG.md`. Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
+**Status: live since 2026-12-22, not yet tried with two real accounts. The last part, channels like Slack, is built on the branch `club-president` and not live.** What happened is in `LOG.md`. Club channels and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
 
 ## What a skater gets
 
 - **Sign in and everything is there**, on any phone, with no code to keep (the owner). Someone new in a channel can read all of it from the start (the owner).
-- **Channels** in a club, made by its admins, and **Announcements**, where only admins write.
+- **Channels** in a club. Until the last part below goes live: made by the president, with **Announcements**, where only the president writes.
 - **Messages between two friends** who both accepted. Never between an adult and someone under 18.
 - **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
 - **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
@@ -42,7 +42,7 @@ Nothing directly: every chat needs an accepted friend or a club membership, chec
 | Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody |
 | An admin deleting the channel, or removing the reader, so it can't be reported | What the reader had seen can still be reported for 14 days |
 | Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it |
-| Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages |
+| Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages. The owner can open one club's channels from its first member, and has chosen to for UW Figure Skating (2026-12-22): there, an adult and a teen could be the only two |
 | Staying after being removed | Checked on every request, so it ends at once |
 | Stealing the database | The words are locked with a key that isn't in it |
 | Taking a phone | Words aren't kept on the phone. Signing out ends it |
@@ -67,3 +67,41 @@ The pieces: `app/supabase/migrations/0054_messages.sql` (who may do what), `app/
 4. Channels, announcements and forwarding.
 5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
 6. A second separate review of the whole, then a try with two real accounts on two phones.
+
+## Channels like Slack (built 2026-12-22, not live)
+
+Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). What was decided is in `ROADMAP.md`. The pieces: `app/supabase/migrations/0056_club_channels.sql`, `app/server/picture.js` (cleans a photo), and `js/messages/` (`words.js`, `channel.js`, `pictures.js`).
+
+**What could a stranger do with this?** Nothing: every part needs a club membership, checked by the database each time. What someone inside could try:
+
+| They try | What stops it |
+|---|---|
+| Finding a locked channel's name or members | It is left out of every list, count, alert and error for anyone not in it. Making a channel with the same name works, so a refusal never gives it away |
+| Reading what was said before being invited, or after leaving | Invited people read everything in it, as in open channels, and the sheet says so before inviting. Leaving or being removed ends it at once |
+| Taking words out of a locked channel | Nothing in it can be forwarded. A screenshot can't be stopped |
+| Inviting someone who blocked them | Refused with the same words as any other failure |
+| Using a locked channel to be alone with someone under 18 | Four people are needed, unless the owner has turned that club's switch on. **Where it is on, this is allowed**, by the owner's choice; reporting still works |
+| Posting as the club | Only the president can, checked by the database when it is sent. The club's history keeps who sent it, and a report reaches the real person |
+| Filling everyone's phones with alerts | A daily limit on posts as the club and on @, and one waiting alert a chat, as now |
+| Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
+| Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
+| Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |
+| Posting a harmful photo | Report works on photos, and keeps the photo for the owner to see. The law's part is below |
+| Guessing a club's link, or passing it on | Ten random letters, and a limit on tries. By default the president says yes to each person, and everyone joins as a skater. It shows the club's name and logo, never who is in it |
+| Coming back after being removed or told no | The link gives the same answer as a new ask, and the president isn't asked again. Someone removed needs a one-person invite. Someone told no can ask again after 30 days |
+| Finding out who wrote a post from the club | Members are only ever given the club's name, in the chat, after reporting it, and in their own download |
+| Using up everyone's photo space | A limit for one person (about 40 MB), one club (125 MB) and the whole site (250 MB) |
+| Claiming to be on the board | Only the president gives a title, and "President" can't be given at all |
+
+## If someone reports a photo of a child being abused
+
+Read on 2026-12-22 from US law (18 U.S.C. 2258A, at law.cornell.edu) and missingkids.org. **This isn't legal advice.**
+
+- A service that learns of what appears to be child sexual abuse material must report it to NCMEC's CyberTipline **as soon as reasonably possible**: report.cybertip.org, or 1-800-843-5678.
+- What was reported must be kept for **one year**, in a secure place few people can reach.
+- There is no duty to look through what people post.
+- Knowingly not reporting can be fined, up to $600,000 the first time for a smaller service.
+
+On Reports, a reported photo stays closed until the owner taps it. Under it are the steps, and a button that keeps a locked copy for a year.
+
+**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and how one registers with NCMEC. Photos stay switched off until the owner has read this and decides.

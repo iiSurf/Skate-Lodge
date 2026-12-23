@@ -45,14 +45,16 @@ insert into public.clubs (name, status) values ('Hunt Test FSC', 'approved');
 insert into kept select 'club', id::text from public.clubs where name = 'Hunt Test FSC';
 insert into public.club_members (club_id, user_id, role)
   select (select v::bigint from kept where k = 'club'), pg_temp.u(m.n), m.role
-  from (values ('01', 'admin'), ('02', 'admin'), ('03', 'coach'), ('15', 'coach'), ('05', 'skater'), ('06', 'skater'), ('07', 'skater')) m(n, role);
+  from (values ('01', 'admin'), ('02', 'coach'), ('03', 'coach'), ('15', 'coach'), ('05', 'skater'), ('06', 'skater'), ('07', 'skater')) m(n, role);
 
 -- ---------- SOC-1: an invite ends with its maker's place in the club ----------
 select pg_temp.act_as(pg_temp.u('01'));
 do $$
 declare c bigint := (select v::bigint from kept where k = 'club');
 begin
-  insert into kept values ('a_admin', public.make_club_invite(c, 'admin') ->> 'code'), ('a_skater', public.make_club_invite(c, 'skater') ->> 'code');
+  insert into kept values ('a_admin', public.make_club_invite(c, 'coach') ->> 'code'), ('a_skater', public.make_club_invite(c, 'skater') ->> 'code');
+  -- One president to a club (0055): A hands it to B.
+  if not (public.hand_over_club(c, 'hu_admin_b') ->> 'ok')::boolean then raise exception 'TEST FAILED: not handed over'; end if;
 end;
 $$;
 select pg_temp.act_as(pg_temp.u('15'));
@@ -68,7 +70,7 @@ do $$
 declare c bigint := (select v::bigint from kept where k = 'club');
 begin
   insert into kept values ('b_skater', public.make_club_invite(c, 'skater') ->> 'code');
-  if not (public.remove_member(c, 'hu_admin_a') ->> 'ok')::boolean then raise exception 'TEST FAILED: an admin couldn''t remove an admin'; end if;
+  if not (public.remove_member(c, 'hu_admin_a') ->> 'ok')::boolean then raise exception 'TEST FAILED: the new president couldn''t remove the old one'; end if;
 end;
 $$;
 reset role;

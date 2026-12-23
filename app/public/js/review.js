@@ -5,6 +5,7 @@
 import { gameCall } from "./account/auto.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { ask } from "./messages/api.js";
+import { pictureUrl } from "./messages/pictures.js";
 
 const $ = (id) => document.getElementById(id);
 const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", name: "A bad skater name", other: "Something else" };
@@ -114,8 +115,9 @@ function reported(username, n) {
       const q = el("div", "sf-quote");
       for (const m of items) {
         const p = el("p", null, `${m.from}, ${new Date(m.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: ${said(m)}${m.forwarded ? ` [forwarded from ${m.forwarded.from}: ${said(m.forwarded)}]` : ""}`);
+        if (m.official) p.append(" [posted as the club]");
         if (m.picked) p.prepend(el("b", null, "Reported · "));
-        q.append(p);
+        q.append(p, ...[m.photo && photo(m.id), m.forwarded?.photo && photo(m.forwarded.photo_id || m.forwarded.id)].filter(Boolean));
       }
       return q;
     }), note);
@@ -125,7 +127,44 @@ function reported(username, n) {
   return box;
 }
 
-/* New clubs wait here for a yes (SECURITY.md: a new club and its first admin are approved by the owner). */
+/* A reported photo stays closed until it's asked for. The law's part (MESSAGES.md): if it looks like a child is being
+   sexually abused or exploited, it must be reported to NCMEC, and kept for a year. */
+function photo(id) {
+  const box = el("div", "stack"), note = el("p", "note", "Opening it is written down."), open = el("button", "btn btn--plain btn--small", "Open the photo"), steps = el("details"), keep = el("button", "btn btn--plain btn--small", "Keep a locked copy for a year");
+  open.type = keep.type = "button";
+  note.setAttribute("role", "status");
+  open.addEventListener("click", async () => {
+    open.disabled = true;
+    const r = await ask("reported-photo", { id });
+    open.disabled = false;
+    if (!r.ok || !r.jpeg) return (note.textContent = "It couldn't be opened. It may be deleted already.");
+    const i = new Image(), url = pictureUrl(r.jpeg);
+    i.alt = "The reported photo";
+    i.className = "rv-photo";
+    i.src = url;
+    i.addEventListener("load", () => URL.revokeObjectURL(url));
+    open.replaceWith(i);
+    note.textContent = "Opened, and written down.";
+  });
+  const go = el("a", null, "report.cybertip.org");
+  go.href = "https://report.cybertip.org";
+  go.target = "_blank";
+  go.rel = "noopener noreferrer";
+  const p = el("p", "note", "Don't save it to this phone, share it or send it to anyone. First keep the locked copy with the button below. Then report it right away at ");
+  p.append(go, " (or 1-800-843-5678). The law asks for the report as soon as possible, and for the copy to be kept for a year. After that, pause the account.");
+  steps.append(el("summary", null, "If it shows a child being abused or exploited"), p, keep);
+  keep.addEventListener("click", async () => {
+    if (!confirm("Keep a locked copy of this photo for a year? Do this only for a report to NCMEC.")) return;
+    keep.disabled = true;
+    const r = await gameCall("owner_keep_photo", { p_id: id });
+    keep.disabled = Boolean(r?.ok);
+    note.textContent = r?.ok ? "Kept, locked, for a year. Now report it." : "It couldn't be kept. Try again in a minute.";
+  });
+  box.append(open, steps, note);
+  return box;
+}
+
+/* New clubs wait here for a yes (SECURITY.md: a new club and its first president are approved by the owner). */
 async function loadClubs() {
   const list = await gameCall("club_requests");
   if (!Array.isArray(list)) return;
@@ -138,9 +177,10 @@ async function loadClubs() {
       const b = el("button", `btn btn--small ${cls}`, label);
       b.type = "button";
       b.addEventListener("click", async () => {
-        if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its admin?` : `Decline ${c.name}?`)) return;
+        if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its president?` : `Decline ${c.name}?`)) return;
         await gameCall("decide_club", { p_id: c.id, p_yes: yes });
         loadClubs();
+        loadPresidents();
       });
       return b;
     };
@@ -149,5 +189,52 @@ async function loadClubs() {
   }));
 }
 
+/* Every club, who runs it, and the owner's two tools for it (the owner, 2026-12-22; 0055). */
+async function loadPresidents() {
+  const list = await gameCall("owner_clubs").catch(() => null);
+  if (!Array.isArray(list)) return;
+  $("clubs").hidden = !list.length;
+  $("clubs-list").replaceChildren(...list.map((c) => {
+    const box = el("div", "stack rv-club"), who = el("span", "sf-who", c.name), msg = el("p", "note"), form = el("form", "fr-inrow"), name = el("input"), go = el("button", "btn btn--small", "Make president");
+    who.append(el("span", null, `${c.president ? `President: ${c.president}` : "No president"} · ${c.members} ${c.members === 1 ? "member" : "members"}`));
+    msg.setAttribute("role", "status");
+    const line = el("label", "check"), on = el("input");
+    on.type = "checkbox";
+    on.checked = Boolean(c.open_small);
+    line.append(on, el("span", null, "Channels work from the first member (others need four)"));
+    on.addEventListener("change", async () => {
+      if (on.checked && !confirm(`Open ${c.name}'s channels from the first member? An adult and someone under 18 could then be the only two in them.`)) return (on.checked = false);
+      on.disabled = true;
+      const r = await gameCall("owner_small_club", { p_club: c.id, p_on: on.checked }).catch(() => null);
+      on.disabled = false;
+      if (!r?.ok) on.checked = !on.checked;
+      msg.textContent = r?.ok ? "Saved." : "That didn't go through. Try again in a minute.";
+    });
+    name.type = "text";
+    name.maxLength = 20;
+    name.required = true;
+    name.autocomplete = "off";
+    name.setAttribute("autocapitalize", "none");
+    name.placeholder = "Member's username";
+    name.setAttribute("aria-label", `A new president for ${c.name}: a member's username`);
+    go.type = "submit";
+    go.setAttribute("aria-label", `Make president of ${c.name}`);
+    form.append(name, go);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const n = name.value.trim();
+      if (!n || !confirm(`Make ${n} the president of ${c.name}?${c.president ? ` ${c.president} stops being president.` : ""}`)) return;
+      go.disabled = true;
+      const r = await gameCall("owner_name_president", { p_club: c.id, p_username: n }).catch(() => null);
+      go.disabled = false;
+      if (r?.ok) return loadPresidents();
+      msg.textContent = r && !r.error ? c.members ? "That didn't work. They have to be a member of the club already." : "That didn't work. Check the username." : "That didn't go through. Try again in a minute.";
+    });
+    box.append(who, line, form, msg);
+    return box;
+  }));
+}
+
 load();
 loadClubs();
+loadPresidents();

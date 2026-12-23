@@ -1,4 +1,4 @@
-/* Messages, on the server (MESSAGES.md; 0054_messages.sql). The words are locked here before they are stored and unlocked
+/* Messages, on the server (MESSAGES.md; 0054_messages.sql, 0056_club_channels.sql). The words, photos and club logos are locked here before they are stored and unlocked
    here after the database has said who may read them. The key is only in Doppler and this server's settings, never in the
    database, so a copy of the database alone shows no words.
 
@@ -6,6 +6,7 @@
    uses the server's own database key. Nothing here logs a word, a name, a token or a chat's number. */
 
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { cleanJpeg } from "./picture.js";
 import { checkKey, DB_TIMEOUT_MS } from "./store.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -33,7 +34,8 @@ export function messageKeys(env = process.env) {
   }
   return keys;
 }
-/* Tied to its chat and the one message it was written for: locked words copied anywhere else don't open. */
+/* Tied to its chat and the one message it was written for: locked words copied anywhere else don't open. A photo's chat is
+   "photo 12" and a logo's "logo", so neither ever opens as the other, or as words. */
 const tie = (number, chat, id) => Buffer.from(`skate-lodge message|${number}|${chat}|${id}`);
 
 export function lock(keys, chat, id, words) {
@@ -41,12 +43,15 @@ export function lock(keys, chat, id, words) {
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", key, iv, { authTagLength: 16 });
   c.setAAD(tie(number, chat, id));
-  const shut = Buffer.concat([c.update(words, "utf8"), c.final()]);
+  const shut = Buffer.concat([Buffer.isBuffer(words) ? c.update(words) : c.update(words, "utf8"), c.final()]);
   return `1.${number}.${Buffer.concat([iv, c.getAuthTag(), shut]).toString("base64url")}`;
 }
 
 /* The words, or null when they can't be opened (changed, moved, or a key this server doesn't have). */
 export function unlock(keys, chat, id, body) {
+  return unlockBytes(keys, chat, id, body)?.toString("utf8") ?? null;
+}
+export function unlockBytes(keys, chat, id, body) {
   const m = /^1\.(\d{1,3})\.([A-Za-z0-9_-]+)$/.exec(String(body || ""));
   const key = m && keys.get(m[1]);
   if (!key) return null;
@@ -56,7 +61,7 @@ export function unlock(keys, chat, id, body) {
     const d = createDecipheriv("aes-256-gcm", key, all.subarray(0, 12), { authTagLength: 16 });
     d.setAAD(tie(m[1], chat, id));
     d.setAuthTag(all.subarray(12, 28));
-    return Buffer.concat([d.update(all.subarray(28)), d.final()]).toString("utf8");
+    return Buffer.concat([d.update(all.subarray(28)), d.final()]);
   } catch {
     return null;
   }
@@ -103,6 +108,7 @@ function opened(keys, m, chat = m?.chat) {
   if (body) Object.assign(rest, words(chat, m.id, body));
   if (forwarded) {
     const { body: b, id, chat: from, ...f } = forwarded;
+    if (f.photo) f.photo_id = id;
     rest.forwarded = b ? { ...f, ...words(from, id, b) } : f;
   }
   return rest;
@@ -118,8 +124,23 @@ const uuid = (v) => {
 };
 const maybe = (v, check) => (v == null ? null : check(v));
 
-/* One ask from the page: read, send, mine (for "Download everything") or reported (the owner only; the database checks,
-   and writes down that it was opened before it answers). */
+/* A picture from the page, as our own fresh copy, or refused. */
+function picture(v, limits) {
+  const file = typeof v === "string" && /^[A-Za-z0-9+/]+={0,2}$/.test(v) ? cleanJpeg(Buffer.from(v, "base64"), limits) : null;
+  if (!file) throw new Refused(400, "photo");
+  return file;
+}
+const LOGO = { bytes: 80000, side: 256 };
+const jpeg = (bytes) => (bytes ? { ok: true, jpeg: bytes.toString("base64") } : { ok: false });
+
+/* Who was @'d: "@glide_owl", but not the end of an email address. The database keeps only people who can read the chat. */
+export function atNames(words) {
+  return [...new Set([...String(words || "").matchAll(/(?<![A-Za-z0-9_.@/-])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_@])/g)].map((m) => m[1].toLowerCase()))].slice(0, 10);
+}
+
+/* One ask from the page: read, send, photo, logo, sign (the president: the club's short name and logo), mine (for "Download
+   everything"), or reported and reported-photo (the owner only; the database checks, and writes down that it was opened
+   before it answers). */
 export async function act(env, token, body) {
   const keys = messageKeys(env);
   const db = asCaller(env, token);
@@ -131,9 +152,25 @@ export async function act(env, token, body) {
     }
     case "send": {
       const chat = chatId(body.chat), id = uuid(body.id), forward = maybe(body.forward, uuid), words = tidy(body.words);
-      if (!words && !forward) throw new Refused(400, "words");
+      const photo = body.photo == null ? null : picture(body.photo);
+      if (!words && !forward && !photo) throw new Refused(400, "words");
       if ([...words].length > LONGEST) throw new Refused(400, "long");
-      const r = await db("send_message", { p_chat: chat, p_id: id, p_body: words ? lock(keys, chat, id, words) : null, p_thread: maybe(body.thread, uuid), p_forward: forward });
+      const r = await db("send_message", { p_chat: chat, p_id: id, p_body: words ? lock(keys, chat, id, words) : null, p_thread: maybe(body.thread, uuid), p_forward: forward,
+        p_at: atNames(words), p_official: body.as_club === true, p_photo: photo ? lock(keys, `photo ${chat}`, id, photo) : null });
+      return { ok: r?.ok === true, why: r?.why };
+    }
+    case "photo":
+    case "reported-photo": {
+      const id = uuid(body.id), r = await db(body.do === "photo" ? "read_photo" : "owner_photo", { p_id: id });
+      return r?.ok ? jpeg(unlockBytes(keys, `photo ${r.chat}`, id, r.body)) : { ok: false };
+    }
+    case "logo": {
+      const club = chatId(body.club), shut = await db("club_logo", { p_club: club, p_code: typeof body.code === "string" ? body.code.slice(0, 20) : null });
+      return shut ? jpeg(unlockBytes(keys, "logo", club, shut)) : { ok: false };
+    }
+    case "sign": {
+      const club = chatId(body.club), logo = body.logo == null || body.logo === "" ? body.logo : lock(keys, "logo", club, picture(body.logo, LOGO));
+      const r = await db("set_club_sign", { p_club: club, p_short: String(body.short || "").slice(0, 60), p_logo: logo ?? null });
       return { ok: r?.ok === true, why: r?.why };
     }
     case "mine": {

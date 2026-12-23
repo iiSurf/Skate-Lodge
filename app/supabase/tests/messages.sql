@@ -32,8 +32,8 @@ grant all on ch to public;
 grant execute on function pg_temp.lk(text), pg_temp.mid(integer) to public;
 create function pg_temp.c(x text) returns bigint language sql as $$ select id from ch where k = x $$;
 grant execute on function pg_temp.c(text) to public;
-insert into ch select 'news', id from public.chats where name = 'announcements' and club_id = (select id from public.clubs where name = 'Message Test Club');
-select pg_temp.want(pg_temp.c('news') is not null, 'an approved club gets Announcements');
+insert into ch select 'news', id from public.chats where name = 'general' and main and club_id = (select id from public.clubs where name = 'Message Test Club');
+select pg_temp.want(pg_temp.c('news') is not null, 'an approved club gets # general');
 
 -- ---------- two friends ----------
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a1');
@@ -99,16 +99,15 @@ select pg_temp.want(not (public.send_message(pg_temp.c('at'), pg_temp.mid(90), p
 -- ---------- channels ----------
 do $$ declare club bigint := (public.my_chats() #>> '{clubs,0,id}')::bigint; begin
   insert into ch values ('club', club);
-  insert into ch select 'gen', (public.make_channel(club, '# General') ->> 'chat')::bigint;
+  insert into ch select 'gen', (public.make_channel(club, '# Chatter') ->> 'chat')::bigint;
   insert into ch select 'car', (public.make_channel(club, 'car pools') ->> 'chat')::bigint;
-  perform pg_temp.want(public.make_channel(club, 'general') ->> 'why' = 'taken' and public.make_channel(club, '<b>') ->> 'why' = 'name' and public.make_channel(club, 'announcements') ->> 'why' = 'taken', 'names');
+  perform pg_temp.want(public.make_channel(club, 'chatter') ->> 'why' = 'taken' and public.make_channel(club, '<b>') ->> 'why' = 'name' and public.make_channel(club, 'general') ->> 'why' = 'taken', 'names');
 end $$;
 select pg_temp.want((public.send_message(pg_temp.c('gen'), pg_temp.mid(10), pg_temp.lk('early')) ->> 'ok')::boolean, 'in general');
-select pg_temp.want((public.send_message(pg_temp.c('news'), pg_temp.mid(11), pg_temp.lk('news')) ->> 'ok')::boolean, 'an admin announces');
+select pg_temp.want((public.send_message(pg_temp.c('news'), pg_temp.mid(11), pg_temp.lk('news')) ->> 'ok')::boolean, 'the president writes in general');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054e1');
-select pg_temp.want(public.make_channel(pg_temp.c('club'), 'mine') = '{"ok": false}' and public.delete_channel(pg_temp.c('gen')) = '{"ok": false}', 'only admins make or delete one');
-select pg_temp.want(not (public.send_message(pg_temp.c('news'), pg_temp.mid(90), pg_temp.lk('x')) ->> 'ok')::boolean
-  and not (public.send_message(pg_temp.c('news'), pg_temp.mid(90), pg_temp.lk('x'), pg_temp.mid(11)) ->> 'ok')::boolean, 'only admins announce, threads too');
+select pg_temp.want(public.delete_channel(pg_temp.c('gen')) = '{"ok": false}', 'not theirs to delete');
+select pg_temp.want(not (public.send_message(pg_temp.c('news'), pg_temp.mid(90), pg_temp.lk('x'), p_official => true) ->> 'ok')::boolean, 'only the president posts as the club');
 select pg_temp.want((public.react(pg_temp.mid(11), 'party', true) ->> 'ok')::boolean, 'anyone in the club reacts');
 select pg_temp.want((public.send_message(pg_temp.c('gen'), pg_temp.mid(12), pg_temp.lk('cam')) ->> 'ok')::boolean, 'a member writes');
 reset role;
@@ -123,7 +122,7 @@ select pg_temp.want(public.send_message(pg_temp.c('car'), pg_temp.mid(90), null,
 select pg_temp.want(public.send_message(pg_temp.c('car'), pg_temp.mid(90), pg_temp.lk('mine'), null, pg_temp.mid(2)) ->> 'why' = 'forward', 'not even your own words');
 select pg_temp.want(public.send_message(pg_temp.c('ab'), pg_temp.mid(90), null, null, pg_temp.mid(20)) ->> 'why' = 'forward', 'nor a forward of a forward');
 do $$ declare f jsonb := public.read_chat(pg_temp.c('car')) #> '{messages,0,forwarded}'; begin
-  if f ->> 'from' <> 'cam_msg' or f ->> 'channel' <> 'general' or f ->> 'body' <> pg_temp.lk('cam') then raise exception 'TEST FAILED: the forward %', f; end if; end $$;
+  if f ->> 'from' <> 'cam_msg' or f ->> 'channel' <> 'chatter' or f ->> 'body' <> pg_temp.lk('cam') then raise exception 'TEST FAILED: the forward %', f; end if; end $$;
 reset role;
 delete from public.club_members where user_id = '00000000-0000-0000-0000-0000000054a1' and club_id = pg_temp.c('club');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a1');
@@ -174,9 +173,9 @@ select pg_temp.want(not exists (select 1 from public.message_reports), 'dismisse
 -- ---------- alerts: once for each chat until read ----------
 truncate public.message_alerts;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a1');
-select public.send_message(pg_temp.c('news'), pg_temp.mid(40), pg_temp.lk('one')), public.send_message(pg_temp.c('news'), pg_temp.mid(41), pg_temp.lk('two')), public.send_message(pg_temp.c('gen'), pg_temp.mid(42), pg_temp.lk('quiet'));
+select public.send_message(pg_temp.c('news'), pg_temp.mid(40), pg_temp.lk('one'), p_official => true), public.send_message(pg_temp.c('news'), pg_temp.mid(41), pg_temp.lk('two'), p_official => true), public.send_message(pg_temp.c('gen'), pg_temp.mid(42), pg_temp.lk('quiet'));
 reset role;
-select pg_temp.want((select array_agg(p.username order by p.username) from public.message_alerts l join public.profiles p on p.id = l.user_id) = array['cam_msg', 'fin_msg', 'tia_msg'], 'the club, once each, not the blocked one, not for a plain channel message');
+select pg_temp.want((select array_agg(p.username order by p.username) from public.message_alerts l join public.profiles p on p.id = l.user_id) = array['ben_msg', 'cam_msg', 'fin_msg', 'tia_msg'], 'the club, once each, the blocked one too, not for a plain channel message');
 
 -- ---------- limits, the switch, two-step sign-in ----------
 insert into public.messages (id, chat_id, sender, body) select pg_temp.mid(100 + n), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000054e1', pg_temp.lk('many') from generate_series(1, 60) n;

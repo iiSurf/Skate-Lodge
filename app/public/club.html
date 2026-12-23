@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/pond.css">
+  <link rel="stylesheet" href="/css/club.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -29,13 +31,18 @@
   <link rel="modulepreload" href="/js/coachclip/api.js">
   <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/friends/code.js">
+  <link rel="modulepreload" href="/js/pond/heads.js">
+  <link rel="modulepreload" href="/js/messages/api.js">
+  <link rel="modulepreload" href="/js/messages/pictures.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -57,9 +64,11 @@
 <body>
   <header class="top">
     <div class="top-in">
+      <a class="top-btn cl-back" id="club-back" href="/club" aria-label="Back to the club" hidden><span aria-hidden="true">‹</span></a>
       <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1 id="club-h">Club</h1>
+        <p class="top-eyebrow" id="club-over" hidden></p>
+        <p class="top-eyebrow" id="club-today" data-today></p>
+        <h1 id="club-h" tabindex="-1">Club</h1>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -69,8 +78,17 @@
     <p class="note" id="loading">Loading…</p>
     <section class="card stack" id="need" hidden>
       <h2 id="need-h">Clubs need an account</h2>
-      <p id="need-p">You join a club with your account, using a code from its admin, so it's the same on every phone.</p>
+      <p id="need-p">You join a club with your account, using a code from its president or a coach, so it's the same on every phone.</p>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <section class="card stack fr-result" id="meet" hidden>
+      <span id="meet-logo"></span>
+      <h2 id="meet-h"></h2>
+      <p class="note" id="meet-p"></p>
+      <button type="button" class="btn sf-wide" id="meet-yes">Join</button>
+      <button type="button" class="btn btn--plain sf-wide" id="meet-no">Not now</button>
+      <p class="note" id="meet-msg" role="status"></p>
     </section>
 
     <section class="card stack fr-result" id="joined" hidden>
@@ -82,17 +100,20 @@
     <div class="stack" id="page" hidden>
       <div class="cluster" id="club-tabs" role="group" aria-label="Your clubs"></div>
 
+      <p class="card" id="waiting" hidden></p>
+
+      <nav class="card" id="run" aria-label="Running the club" hidden>
+        <a class="cl-go" id="go-asks" href="#asks"><b>Asked to join</b><span class="cl-n" id="asks-n"></span></a>
+        <a class="cl-go" href="#invite"><b>Invite people</b><span aria-hidden="true">›</span></a>
+        <a class="cl-go" id="go-sign" href="#sign"><b>How the club signs its posts</b><span aria-hidden="true">›</span></a>
+      </nav>
+
       <section class="card stack" id="roster" hidden>
         <h2>Members <span class="note" id="roster-n"></span></h2>
-        <div id="roster-list"></div>
+        <div class="cl-people" id="roster-list"></div>
+        <p class="note">Everyone joins as a skater. Only the president gives a title.</p>
         <p class="note" id="roster-msg" aria-live="polite"></p>
         <div class="cluster"><a class="btn btn--small" href="/messages">Channels</a><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
-      </section>
-
-      <section class="card stack" id="invite" hidden>
-        <h2 id="invite-h">Invite</h2>
-        <p class="note">A code for one person, used once, for 7 days.</p>
-        <div class="cluster" id="invite-btns"></div>
       </section>
 
       <form class="card stack" id="join">
@@ -109,7 +130,7 @@
 
       <form class="card stack" id="ask">
         <h2>Start a new club</h2>
-        <p class="note">Skate Lodge looks at each new club before anyone can join it.</p>
+        <p class="note">One person is enough to start. Skate Lodge looks at each new club first, and once it's approved, you're its president.</p>
         <label class="field" for="ask-name"><span>The club's name</span></label>
         <div class="fr-inrow"><input type="text" id="ask-name" maxlength="60" autocomplete="off" required><button type="submit" class="btn btn--small">Ask</button></div>
         <p class="note" id="ask-msg" aria-live="polite"></p>
@@ -118,10 +139,42 @@
       <div class="cluster" id="leave-row" hidden><button type="button" class="btn btn--plain btn--small" id="leave">Leave this club</button></div>
         <p class="note" id="leave-msg" role="status"></p>
     </div>
+
+    <div class="stack" id="invite" hidden>
+      <div class="stack" id="link"></div>
+      <section class="card stack">
+        <h2>Invite one person</h2>
+        <p class="note">A code for one person, used once, for 7 days. A coach joins this way.</p>
+        <div class="cluster" id="invite-btns"></div>
+        <p class="note" id="invite-msg" role="status"></p>
+      </section>
+    </div>
+
+    <form class="stack" id="asks" hidden>
+      <button type="submit" class="btn sf-wide" id="asks-yes">Let them in</button>
+      <section class="card cl-people" id="asks-list"></section>
+      <button type="button" class="btn btn--plain sf-wide" id="asks-no" hidden>Say no</button>
+      <p class="note" id="asks-msg" role="status"></p>
+      <p class="note">Untick anyone you don't know. They aren't told why.</p>
+    </form>
+
+    <form class="stack" id="sign" hidden>
+      <section class="card stack">
+        <h2>How the club signs its posts</h2>
+        <div class="cl-signrow"><span id="sign-logo"></span><button type="button" class="btn btn--plain" id="sign-pick">Choose a logo</button><input type="file" id="sign-file" accept="image/*" aria-label="Choose a logo" hidden></div>
+        <button type="button" class="linkish" id="sign-off" hidden>Take the logo away</button>
+        <label class="field" for="sign-short"><span>Short name</span></label>
+        <div class="fr-inrow"><input type="text" id="sign-short" maxlength="12" autocomplete="off"></div>
+      </section>
+      <p class="note">Only you, as president, can post as the club. Members see the club's name, not yours. If you hand the club over, this goes with it.</p>
+      <p class="note">Use a logo only if the club lets you.</p>
+      <p class="note" id="sign-msg" role="status"></p>
+      <button type="submit" class="btn sf-wide" id="sign-save">Save</button>
+    </form>
   </main>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · Members see usernames and roles, never emails, ages or where you skate.</p>
+    <p><a href="/privacy">Privacy</a> · Members see usernames, roles and titles, never emails, ages or where you skate.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

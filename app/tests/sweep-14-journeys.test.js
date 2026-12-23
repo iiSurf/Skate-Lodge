@@ -162,20 +162,20 @@ test("friend and club codes: what a QR carries is what the page reads, and the w
     assert.equal(C.codeFromHash(new URL(C.clubLink(code, "https://skate-lodge.vercel.app")).hash), null);
   }
   const keyOf = (file, name) => new RegExp(`const ${name} = "([^"]+)"`).exec(SRC[file])?.[1];
-  const friend = keyOf("js/friends.js", "PENDING"), club = keyOf("js/club.js", "PENDING");
+  const friend = keyOf("js/friends.js", "PENDING"), club = C.CLUB_WAIT;
   assert.ok(friend && club && friend !== club);
   /* account.js (sign-in), the sign-out cleaners and the pages must use the same two keys. */
-  assert.ok(SRC["js/account.js"].includes(`getItem("${friend}")`) && SRC["js/account.js"].includes(`getItem("${club}")`));
+  assert.ok(SRC["js/account.js"].includes(`getItem("${friend}")`) && SRC["js/account.js"].includes("waitingClubCode()"));
   assert.ok(SRC["js/account.js"].includes(`"${friend}", "${club}"`), "forgetWaitingCodes clears both");
   assert.ok(SRC["js/account/clear.js"].includes(`"${friend}"`) && SRC["js/account/clear.js"].includes(`"${club}"`), "clear this phone clears both");
   /* After sign-in each key goes to the page that finishes it. */
   assert.match(SRC["js/account.js"], new RegExp(`getItem\\("${friend}"\\)\\) return location\\.replace\\("/friends"\\)`));
-  assert.match(SRC["js/account.js"], new RegExp(`getItem\\("${club}"\\)\\) return location\\.replace\\("/club"\\)`));
+  assert.match(SRC["js/account.js"], /waitingClubCode\(\)[\s\S]{0,220}return location\.replace\("\/club"\)/);
 });
 
 test("a signed-out visitor with a waiting code is told they will come back, and the card sends them to the account page", () => {
   assert.match(HTML["friends.html"], /id="signin"[\s\S]*?you'll come back here[\s\S]*?href="\/account"/);
-  assert.match(SRC["js/club.js"], /Sign in, and you'll come back here to finish joining/);
+  assert.match(SRC["js/club.js"], /Sign in or make an account, and you'll come straight back here/);
   assert.match(HTML["club.html"], /id="need"[\s\S]*?href="\/account"/);
 });
 

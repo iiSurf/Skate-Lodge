@@ -1,6 +1,6 @@
-/* Messages (MESSAGES.md; design/messages.jpg and screens 6 to 8 of design/friends-pond-chat.jpg, approved by the owner
-   2026-12-22): a club's channels and announcements, and chats between two friends. The database decides who sees and
-   writes what (0054_messages.sql). Words and names only ever go on the page as text, and nothing is kept on the phone. */
+/* Messages (MESSAGES.md; design/messages.jpg, design/club-channels.jpg and screens 6 to 8 of design/friends-pond-chat.jpg,
+   approved by the owner 2026-12-22): a club's channels, open and locked, with posts from the club itself, and chats between
+   two friends. The database decides who sees and writes what (0054_messages.sql, 0056_club_channels.sql). Words and names only ever go on the page as text, and nothing is kept on the phone. */
 
 import { gameCall, signedInAs } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
@@ -9,28 +9,14 @@ import { headOf } from "./pond/heads.js";
 import { ringSweep } from "./coachclip/api.js";
 import { ringPush } from "./push.js";
 import { ask } from "./messages/api.js";
-import { REACTIONS, readPlace, placeOf, time, shortWhen, rowsOf, repliesWords, say } from "./messages/model.js";
+import { REACTIONS, readPlace, placeOf, time, shortWhen, rowsOf, repliesWords, say, linkOf, inList, toggleList, nextLine, atPart, putIn } from "./messages/model.js";
+import { el, button, hidden, sheetOf } from "./messages/el.js";
+import { wordsOf as drawWords, photoOf, forgetPhotos } from "./messages/words.js";
+import { shrink, logoOf } from "./messages/pictures.js";
+import { drawMake, peopleSheet, roleWords } from "./messages/channel.js";
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
-};
-const button = (text, cls, onClick, label) => {
-  const b = el("button", cls, text);
-  b.type = "button";
-  if (label) b.setAttribute("aria-label", label);
-  b.addEventListener("click", onClick);
-  return b;
-};
-const hidden = (text, cls = null) => {
-  const s = el("span", cls, text);
-  s.setAttribute("aria-hidden", "true");
-  return s;
-};
-const VIEWS = ["list", "chat", "forward", "report"];
+const VIEWS = ["list", "chat", "make", "forward", "report"];
 const EMOJI = Object.fromEntries(REACTIONS.map(([k, e]) => [k, e])), NAMES = Object.fromEntries(REACTIONS.map(([k, , n]) => [k, n]));
 const CLOSED = "You can't open this chat. You may have left the club, or you aren't friends any more.";
 const OFF = "Messages are switched off for now. Nothing is lost.";
@@ -50,6 +36,14 @@ const head = (over, title, back = null) => {
   if (back) $("ms-back").href = back;
 };
 const show = (view) => {
+  /* Nothing of a chat stays on the page once it's left. */
+  if (view === "list" || view === "make") {
+    forgetPhotos();
+    $("ms-log").replaceChildren();
+    $("ms-people").hidden = true;
+    shown = [];
+    root = null;
+  }
   $("loading").hidden = Boolean(view);
   $("need").hidden = true;
   for (const v of VIEWS) $(v).hidden = v !== view;
@@ -57,7 +51,10 @@ const show = (view) => {
   $("ms-foot").hidden = view !== "list";
 };
 const channelName = (n) => `# ${n}`;
-const chatTitle = (c) => (c.with ? c.with : c.admins_only ? "Announcements" : channelName(c.name));
+const chatTitle = (c) => (c.with ? c.with : c.locked ? c.name : channelName(c.name));
+/* The club as it signs its posts: its short name and logo. */
+const clubName = () => chat?.sign?.name || "The club";
+const clubLogo = () => logoOf(chat.sign, chat.club_id, () => ask("logo", { club: chat.club_id }));
 
 /* Nothing came: signed out, or no signal, a paused account, no username. */
 function cantOpen() {
@@ -95,8 +92,6 @@ const badge = (n) => {
 function drawList() {
   head(chats.clubs?.length === 1 ? chats.clubs[0].name : "", "Messages");
   show("list");
-  /* A refresh never takes the box a skater is typing in. */
-  if (document.activeElement?.closest?.(".ms-new form")) return;
   const at = document.activeElement?.closest?.("#list a")?.getAttribute("href");
   if (chats.on === false) return $("list").replaceChildren(el("p", "card", OFF));
   const out = [];
@@ -116,10 +111,13 @@ function drawList() {
   };
   for (const c of chats.clubs || []) {
     if (chats.clubs.length > 1) out.push(el("p", "ms-club", c.name));
-    const news = c.channels.filter((x) => x.admins_only), rest = c.channels.filter((x) => !x.admins_only);
-    if (news.length) out.push(card("From the club", ...news.map((x) => row(placeOf({ chat: x.id }), "Announcements", x.new, hidden("📣")))));
-    if (rest.length) out.push(card("Channels", ...rest.map((x) => row(placeOf({ chat: x.id }), channelName(x.name), x.new))));
-    if (c.admin) out.push(newChannel(c)); // the same one each time, so a name half typed stays
+    const open = c.channels.filter((x) => !x.locked), locked = c.channels.filter((x) => x.locked);
+    const rows = (list, icon) => list.map((x) => row(placeOf({ chat: x.id }), icon ? x.name : channelName(x.name), x.new, icon ? hidden(icon) : null));
+    if (open.length) out.push(card("Channels", ...rows(open)));
+    if (locked.length) out.push(card("Locked · only people invited", ...rows(locked, "🔒")));
+    const make = el("a", "btn btn--plain ms-wide", "+ New channel");
+    make.href = `#n=${c.id}`;
+    out.push(make);
   }
   const friends = (chats.friends || []).filter((f) => f.can_write || f.chat);
   const dms = card("Direct messages · friends", ...friends.map((f) => {
@@ -192,44 +190,19 @@ function closedSheet(name, opener, channel = null) {
   d.showModal();
 }
 
-/* Club admins only: the database checks again. */
-const makers = new Map();
-function newChannel(club) {
-  if (makers.has(club.id)) return makers.get(club.id);
-  const box = el("div", "ms-new");
-  makers.set(club.id, box);
-  const start = () => {
-    const f = el("form", "card stack"), label = el("label", "field"), name = el("input"), msg = el("p", "note"), row = el("div", "fr-inrow"), go = el("button", "btn btn--small", "Make it");
-    name.type = "text";
-    name.maxLength = 24;
-    name.required = true;
-    name.autocomplete = "off";
-    name.setAttribute("autocapitalize", "none");
-    name.placeholder = "carpools";
-    label.append(el("span", null, "The channel's name"), name);
-    msg.setAttribute("role", "status");
-    msg.textContent = `Everyone in ${club.name} can read and write in it.`;
-    go.type = "submit";
-    row.append(go, button("Cancel", "btn btn--plain btn--small", () => {
-      box.replaceChildren(open);
-      open.focus();
-    }));
-    f.append(label, msg, row);
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      go.disabled = true;
-      const r = await gameCall("make_channel", { p_club: club.id, p_name: name.value }).catch(() => null);
-      go.disabled = false;
-      if (!r?.ok) return (msg.textContent = r?.why ? say(r.why) : "That didn't go through. Try again in a minute.");
-      box.replaceChildren(open);
-      location.hash = placeOf({ chat: r.chat });
-    });
-    box.replaceChildren(f);
-    name.focus();
-  };
-  const open = button("+ New channel (admins)", "btn btn--plain ms-wide", start);
-  box.append(open);
-  return box;
+async function openMake() {
+  const mine = turn;
+  show(null);
+  if (!chats) await loadChats();
+  if (mine !== turn) return;
+  if (!chats) return cantOpen();
+  const club = chats.clubs?.find((c) => c.id === now.make);
+  if (!club) return location.replace("/messages");
+  head(club.name, "New channel", "/messages");
+  show("make");
+  window.scrollTo(0, 0);
+  drawMake($("make"), club, { here: () => mine === turn, made: (id) => ((chats = null), location.replace(placeOf({ chat: id }))) });
+  $("make").querySelector("input")?.focus();
 }
 
 /* ---------- a chat, or one of its threads ---------- */
@@ -251,7 +224,7 @@ async function openFriend(name) {
 
 /* What the list already knows about a chat, for its name before it loads. */
 function known(id) {
-  for (const c of chats?.clubs || []) for (const x of c.channels) if (x.id === id) return { ...x, club: c.name };
+  for (const c of chats?.clubs || []) for (const x of c.channels) if (x.id === id) return { ...x, club: c.name, club_id: c.id };
   const f = chats?.friends?.find((x) => x.chat === id);
   return f ? { id, with: f.username } : null;
 }
@@ -265,7 +238,8 @@ async function openChat() {
   stamp = null;
   last = read = 0;
   $("ms-log").replaceChildren();
-  $("ms-news").hidden = true;
+  $("ms-people").hidden = true;
+  forgetPhotos();
   $("ms-said").textContent = $("ms-msg").textContent = "";
   /* Nothing of the last chat stays while this one loads: words typed then went to the wrong place (review, 2026-12-22). */
   const k = known(now.chat);
@@ -326,7 +300,6 @@ async function load({ first = !chat } = {}) {
   draw();
   if (end) toEnd();
   markRead();
-  if (first) news();
   return true;
 }
 
@@ -340,7 +313,8 @@ async function markRead() {
 function dress() {
   const f = chat.with && chats?.friends?.find((x) => x.username === chat.with);
   if (now.thread) head(chatTitle(chat), "Thread", placeOf({ chat: chat.id }));
-  else head(chat.with ? onWords(f?.on) || "Friend" : chat.club, chatTitle(chat), "/messages");
+  else head(chat.with ? onWords(f?.on) || "Friend" : chat.locked ? `🔒 Locked · ${chat.people} ${chat.people === 1 ? "person" : "people"}` : chat.club, chatTitle(chat), "/messages");
+  $("ms-people").hidden = Boolean(chat.with || now.thread);
   $("ms-over").classList.toggle("ms-on", !now.thread && f?.on?.step === "now");
 }
 function draw() {
@@ -348,8 +322,9 @@ function draw() {
   const where = chat.with ? chat.with : chatTitle(chat);
   $("ms-lock").hidden = Boolean(now.thread) || more;
   $("ms-lock").textContent = "";
-  $("ms-lock").append(hidden(chat.with ? "🔒 " : "👥 "), chat.with
+  $("ms-lock").append(hidden(chat.with || chat.locked ? "🔒 " : "👥 "), chat.with
     ? `Only you and ${chat.with} see this chat. Skate Lodge opens a message only if one of you reports it.`
+    : chat.locked ? `${chat.people === 1 ? "Only you" : `Only the ${chat.people} people in here`} can see this channel. The president isn't let in unless invited. Skate Lodge opens a message only if someone reports it.`
     : `Everyone in ${chat.club} can read this, and so can anyone who joins later. Skate Lodge opens a message only if someone reports it.`);
   $("ms-older-row").hidden = !more;
   $("ms-unseen").replaceChildren(...(now.thread ? [] : newIn).map((t) => {
@@ -362,8 +337,9 @@ function draw() {
   $("ms-hint").textContent = now.thread ? (chat.with ? `Only you and ${chat.with} can read this thread.` : `Everyone in ${where} can read this thread.`)
     : shown.length ? "Hold a message to react, reply or do more." : chat.can_write ? "No messages yet. Say hello!" : "Nothing yet.";
   $("ms-write").hidden = !chat.can_write;
+  tools();
   const shut = chat.with && !chat.can_write ? "One of you is 18 or over and the other is under 18, so this chat is closed to new messages. You can still read it."
-    : chat.small ? "A club's channels take new messages once it has four members." : "";
+    : chat.small ? (chat.locked ? "This channel opens for messages once four people are in it." : "A club's channels take new messages once it has four members.") : "";
   $("ms-shut").hidden = !shut;
   $("ms-shut").textContent = shut;
   $("ms-words").placeholder = now.thread ? "Reply in thread" : `Message ${where}`;
@@ -388,7 +364,7 @@ function draw() {
     d.append(el("span", null, text));
     return d;
   };
-  const one = (m, next) => put(m.id, JSON.stringify([m, next, chat.with, chat.admins_only, people[m.from], m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
+  const one = (m, next) => put(m.id, JSON.stringify([m, next, chat.with, m.official && chat.sign, people[m.from], m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
   if (root) {
     for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
     if (shown.length) put("replies", String(replies), () => {
@@ -406,7 +382,7 @@ function draw() {
 const dayOf = (m) => ((d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`)(new Date(m.at));
 
 const personOf = (name) => ({ username: name, ...(people[name] || {}) });
-const wordsOf = (m) => el("p", "ms-words", m.broken ? "This message can't be opened." : m.words);
+const wordsOf = (m) => drawWords(m, chats?.me || (shown.find((x) => x.mine && x.from) || {}).from);
 const when = (m) => {
   const t = el("time", null, time(m.at));
   t.dateTime = m.at;
@@ -415,7 +391,7 @@ const when = (m) => {
 function quote(f, label = "Forwarded") {
   const q = el("div", "ms-fwd");
   if (f.gone) q.append(el("p", "note", "The forwarded message was deleted."));
-  else q.append(el("p", "ms-fwd-from", [label, f.from && `${f.from} in ${channelName(f.channel)}`, f.at && shortWhen(f.at)].filter(Boolean).join(" · ")), wordsOf(f));
+  else q.append(el("p", "ms-fwd-from", [label, f.from && `${f.from} in ${channelName(f.channel)}`, f.at && shortWhen(f.at)].filter(Boolean).join(" · ")), ...[f.words != null || f.broken ? wordsOf(f) : null, f.photo ? photoOf(f.photo_id || f.id, f.from || "a channel") : null].filter(Boolean));
   return q;
 }
 function reactions(m) {
@@ -444,16 +420,16 @@ function threadLink(m) {
 function row(m, next) {
   const mine = m.mine, dm = Boolean(chat.with);
   const r = el("div", `ms-m${dm ? " ms-dm" : ""}${dm && mine ? " is-mine" : ""}${next ? " is-next" : ""}`);
-  const name = mine ? "You" : m.from;
+  const name = m.official ? clubName() : mine ? "You" : m.from;
   if (m.gone) {
     const w = el("div", "ms-w ms-gone");
-    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from} deleted a message` : "This message was deleted"), ...[threadLink(m)].filter(Boolean));
+    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from || clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m)].filter(Boolean));
     if (!dm) r.append(el("span", "ms-nohead"));
     r.append(w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
     const admins = m.gone === "hidden" && chat.admin;
     if (m.can_report || admins) {
-      const more = button(null, "ms-opt", () => sheet(m, more), admins ? `Delete a message you don't see, ${time(m.at)}` : `Report or block: ${m.from} deleted a message`);
+      const more = button(null, "ms-opt", () => sheet(m, more), admins ? `Delete a message you don't see, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.from || clubName()} deleted a message`);
       more.append(hidden("⋯"));
       w.append(more);
       holdable(r, w, () => sheet(m, more));
@@ -463,25 +439,21 @@ function row(m, next) {
   const w = el("div", "ms-w");
   const options = button(null, "ms-opt", () => sheet(m, options), `React, reply and more: ${name}, ${time(m.at)}`);
   options.append(hidden("☺"));
-  const body = [m.words != null || m.broken ? wordsOf(m) : null, m.forwarded ? quote(m.forwarded) : null];
+  const body = [m.words != null || m.broken ? wordsOf(m) : null, m.photo ? photoOf(m.id, name) : null, m.forwarded ? quote(m.forwarded) : null];
   if (dm) {
     const bubble = el("div", "ms-bub");
     bubble.append(el("span", "sr", `${name}:`), ...body.filter(Boolean));
     w.append(bubble, ...[reactions(m), threadLink(m)].filter(Boolean), when(m), options);
-  } else if (chat.admins_only && !now.thread) {
-    r.classList.add("is-news");
-    const k = el("p", "ms-k");
-    k.append(hidden("📣 "), `Announcement · ${name} · `, when(m));
-    w.append(k, ...[...body, reactions(m), threadLink(m)].filter(Boolean), options);
   } else {
     if (next) w.append(el("span", "sr", `${name}, `), when(m));
     else {
       const top = el("p", "ms-who");
-      top.append(el("b", null, name), " ", when(m));
+      top.append(el("b", null, name), " ", ...(m.official ? [el("span", "ms-official", "Official"), " "] : []), when(m));
       w.append(top);
     }
     w.append(...[...body, reactions(m), threadLink(m)].filter(Boolean), options);
-    r.append(next ? el("span", "ms-nohead") : headOf(personOf(m.from)));
+    if (m.official) r.classList.add("is-club");
+    r.append(next ? el("span", "ms-nohead") : m.official ? clubLogo() : headOf(personOf(m.from)));
   }
   r.append(w);
   holdable(r, w, () => sheet(m, options));
@@ -563,7 +535,7 @@ function sheet(m, opener) {
     const acts = [];
     if (!chat.with || chat.can_write) acts.push(pick);
     if (!now.thread && (chat.can_write || m.replies)) acts.push(act("💬", chat.can_write ? "Reply in thread" : "Open the thread", () => go({ chat: chat.id, thread: m.id })));
-    if (!chat.with && !m.forwarded) acts.push(act("➡️", "Forward", () => go({ ...now, forward: m.id })));
+    if (!chat.with && !chat.locked && !m.forwarded) acts.push(act("➡️", "Forward", () => go({ ...now, forward: m.id })));
     if (m.words) acts.push(act("📋", "Copy the words", async () => {
       d.close();
       const ok = await navigator.clipboard?.writeText(m.words).then(() => true, () => false);
@@ -578,13 +550,13 @@ function sheet(m, opener) {
   const rest = () => {
     /* Written by someone hidden from this admin by a block or a pause: no name and no words, but it can still go. */
     if (m.gone === "hidden") {
-      box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "A message you don't see"), el("p", "note", "You and its writer don't see each other's messages, or their account is paused. As an admin you can still delete it."),
-        act("‹", "Close", () => d.close()), act("🗑️", "Delete, as an admin", () => remove("Delete this message for everyone?")));
+      box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "A message you don't see"), el("p", "note", "You and its writer don't see each other's messages, or their account is paused. As president you can still delete it."),
+        act("‹", "Close", () => d.close()), act("🗑️", "Delete, as president", () => remove("Delete this message for everyone?")));
       box.classList.add("ms-quiet");
       return box.querySelector(".ms-act").focus();
     }
     box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("⚐", "Report this message", () => go({ ...now, report: m.id })),
-      act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }), () => {
+      ...(m.official || !m.from ? [] : [act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }), () => {
         ringSweep();
         if (!chat?.with) return refresh();
         history.replaceState(null, "", "/messages");
@@ -592,7 +564,7 @@ function sheet(m, opener) {
         now = {};
         chat = chats = null;
         openList(`${m.from} is blocked. You can unblock them on your account page.`);
-      })), ...(isAdmin && !m.gone ? [act("🗑️", "Delete, as an admin", () => remove(`Delete ${m.from}'s message for everyone?`))] : []));
+      }))]), ...(isAdmin && !m.gone ? [act("🗑️", "Delete, as president", () => remove(`Delete ${m.official ? "the club" : m.from}'s message for everyone?`))] : []));
     box.classList.add("ms-quiet");
     box.querySelector(".ms-act").focus();
   };
@@ -627,43 +599,203 @@ function sheet(m, opener) {
    same until it's through, so sending again after a lost answer never sends it twice. */
 const drafts = new Map();
 let draft = { words: "" };
+const EMPTY = () => ({ words: "", photo: null, getting: 0, club: false, id: null, for: null, sending: false });
 const box = $("ms-words");
 function useDraft() {
   const key = `${now.chat} ${now.thread || ""}`;
-  if (!drafts.has(key)) drafts.set(key, { words: "", id: null, for: null, sending: false });
+  if (!drafts.has(key)) drafts.set(key, EMPTY());
   draft = drafts.get(key);
+  names = null;
+  $("ms-names").hidden = true;
   fillBox();
 }
 function fillBox() {
   if (box.value !== draft.words) box.value = draft.words;
-  $("ms-send").disabled = Boolean(draft.sending);
+  $("ms-send").disabled = Boolean(draft.sending || draft.getting);
   box.style.setProperty("height", "auto");
   if (box.value) box.style.setProperty("height", `${Math.min(box.scrollHeight, 160)}px`);
+  tools();
 }
 box.addEventListener("input", () => {
   draft.words = box.value;
   fillBox();
+  pickName();
+});
+
+/* ---------- the row above the keyboard: photo, list, @ and link; and who it's sent as ---------- */
+
+function tools() {
+  const channel = Boolean(chat && !chat.with);
+  $("ms-photo").hidden = !(channel && chat.photos);
+  $("ms-at").hidden = !channel;
+  $("ms-bullets").setAttribute("aria-pressed", String(inList(box.value, box.selectionStart ?? 0)));
+  const as = $("ms-as"), sign = JSON.stringify([channel && chat.as_club, chat?.sign, draft.club]);
+  as.hidden = !(channel && chat.as_club);
+  if (!as.hidden && as.sign !== sign) {
+    const me = chats?.me || "Yourself", had = as.contains(document.activeElement);
+    const one = (club, picture, name) => {
+      const b = button(null, club ? "is-club" : null, () => {
+        draft.club = club;
+        tools();
+      });
+      b.setAttribute("aria-pressed", String(draft.club === club));
+      b.append(picture, el("span", null, name), ...(draft.club === club ? [hidden("✓")] : []));
+      return b;
+    };
+    as.replaceChildren(hidden("Send as"), one(false, headOf(personOf(me)), me), one(true, clubLogo(), clubName()));
+    as.sign = sign;
+    if (had) as.querySelector('[aria-pressed="true"]').focus();
+  }
+  const pic = $("ms-pic");
+  pic.hidden = !draft.photo;
+  if (pic.photo !== draft.photo) {
+    pic.photo = draft.photo;
+    pic.replaceChildren();
+    if (draft.photo) {
+      const i = new Image();
+      i.alt = "The photo you're sending";
+      i.src = `data:image/jpeg;base64,${draft.photo}`;
+      pic.append(i, button("✕", null, () => {
+        draft.photo = null;
+        fillBox();
+        $("ms-photo").focus();
+      }, "Take the photo out"));
+    }
+  }
+}
+/* A tap on these keeps the keyboard up. */
+for (const id of ["ms-bullets", "ms-at", "ms-names", "ms-as"]) $(id).addEventListener("pointerdown", (e) => document.activeElement === box && e.preventDefault());
+document.addEventListener("selectionchange", () => {
+  if (document.activeElement !== box) return;
+  $("ms-bullets").setAttribute("aria-pressed", String(inList(box.value, box.selectionStart)));
+  pickName();
+});
+const putWords = ({ text, at }) => {
+  if (text.length > box.maxLength) return;
+  draft.words = box.value = text;
+  fillBox();
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(at, at);
+};
+$("ms-bullets").addEventListener("click", () => putWords(toggleList(box.value, box.selectionStart, box.selectionEnd)));
+box.addEventListener("beforeinput", (e) => {
+  if (e.inputType !== "insertLineBreak" && e.inputType !== "insertParagraph") return;
+  const on = box.selectionStart === box.selectionEnd && nextLine(box.value, box.selectionStart);
+  if (!on) return;
+  e.preventDefault();
+  putWords(on);
+});
+
+box.addEventListener("blur", () => setTimeout(() => $("ms-names").contains(document.activeElement) || ($("ms-names").hidden = true), 150));
+$("ms-names").addEventListener("focusout", (e) => $("ms-names").contains(e.relatedTarget) || e.relatedTarget === box || ($("ms-names").hidden = true));
+
+/* @ : the channel's people whose name starts like that. */
+let names = null;
+async function pickName() {
+  const list = $("ms-names"), part = chat && !chat.with ? atPart(box.value, box.selectionStart) : null;
+  if (part === null) return (list.hidden = true);
+  if (!names) {
+    const mine = turn, id = chat.id;
+    names = gameCall("channel_people", { p_chat: id }).then((r) => (r?.ok ? r.people : []), () => []);
+    if (!(await names).length) names = null;
+    if (mine !== turn || chat?.id !== id || !names) return;
+  }
+  const all = await names, still = atPart(box.value, box.selectionStart);
+  if (still === null || !all) return (list.hidden = true);
+  const hits = all.filter((p) => !p.me && p.username.toLowerCase().startsWith(still.toLowerCase())).slice(0, 5);
+  $("ms-names-said").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "person" : "people"} to choose from` : "";
+  list.hidden = !hits.length;
+  list.replaceChildren(...hits.map((p) => {
+    const b = button(null, null, () => {
+      const at = box.selectionStart, n = atPart(box.value, at) ?? "";
+      list.hidden = true;
+      putWords(putIn(box.value, at - n.length - 1, at, `@${p.username} `));
+      list.hidden = true;
+    }, `@${p.username}, ${roleWords(p)}`);
+    b.append(headOf(p), el("span", null, p.username), el("small", null, roleWords(p)));
+    return b;
+  }));
+}
+$("ms-at").addEventListener("click", () => {
+  putWords(putIn(box.value, box.selectionStart, box.selectionEnd, "@"));
+  pickName();
+});
+
+$("ms-link").addEventListener("click", () => {
+  const from = box.selectionStart, to = box.selectionEnd, s = sheetOf($("ms-link"), "Add a link"), f = el("form", "stack"), label = el("label", "field"), i = el("input"), msg = el("p", "note", "People see where it goes before it opens."), row = el("div", "sf-btns"), go = el("button", "btn", "Add it");
+  i.type = "text";
+  i.inputMode = "url";
+  i.maxLength = 1000;
+  i.autocomplete = "off";
+  i.setAttribute("autocapitalize", "none");
+  i.placeholder = "https://";
+  label.append(el("span", null, "The link"), i);
+  msg.setAttribute("role", "status");
+  go.type = "submit";
+  row.append(button("Cancel", "btn btn--plain", s.close), go);
+  f.append(label, msg, row);
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const typed = i.value.trim(), u = linkOf(/^[a-z][a-z0-9+.-]*:/i.test(typed) ? typed : `https://${typed}`);
+    if (!u) return (msg.textContent = "Use a whole address that starts with https://");
+    s.close();
+    putWords(putIn(box.value, from, to, `${u.href} `));
+  });
+  s.fill(el("h2", "ms-more", "Add a link"), f);
+});
+
+$("ms-photo").addEventListener("click", () => $("ms-file").click());
+$("ms-file").addEventListener("change", async () => {
+  const [file] = $("ms-file").files, d = draft, mine = (d.pick = (d.pick || 0) + 1);
+  $("ms-file").value = "";
+  if (!file) return;
+  d.getting = mine;
+  fillBox();
+  $("ms-msg").textContent = "Getting the photo ready…";
+  try {
+    const photo = await shrink(file);
+    if (mine !== d.pick) return;
+    d.photo = photo;
+    if (d === draft) $("ms-msg").textContent = "";
+  } catch {
+    if (mine !== d.pick) return;
+    if (d === draft) $("ms-msg").textContent = say("photo");
+  }
+  d.getting = 0;
+  if (d === draft) fillBox();
 });
 /* A real keyboard sends with Enter (Shift and Enter for a new line); a phone's Return is a new line. */
 box.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (e.key === "Escape" && !$("ms-names").hidden) return ($("ms-names").hidden = true);
+  if (e.key === "Enter" && !e.isComposing && !$("ms-names").hidden && atPart(box.value, box.selectionStart)) {
+    e.preventDefault();
+    return $("ms-names").querySelector("button")?.click();
+  }
+  if (e.key !== "Enter" || inList(box.value, box.selectionStart) || e.shiftKey || e.isComposing || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   e.preventDefault();
   $("ms-write").requestSubmit();
 });
 $("ms-write").addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = draft, words = d.words.trim(), place = { chat: now.chat, thread: now.thread || null };
-  if (!chat || !words || d.sending) return;
-  const name = chatTitle(chat);
-  if (d.for !== words) (d.id = crypto.randomUUID()), (d.for = words);
+  if (!chat || (!words && !d.photo) || d.sending || d.getting) return;
+  /* Written as the club by someone who has just stopped being its president: never sent under their own name unasked. */
+  if (d.club && !chat.as_club) {
+    d.club = false;
+    return ($("ms-msg").textContent = "You can't post as the club any more. Send again to post as yourself.");
+  }
+  const name = chatTitle(chat), photo = d.photo, club = d.club, all = JSON.stringify([words, photo, club]);
+  if (d.for !== all) (d.id = crypto.randomUUID()), (d.for = all);
   d.sending = true;
   fillBox();
   $("ms-msg").textContent = "";
-  const r = await ask("send", { ...place, id: d.id, words });
+  const r = await ask("send", { ...place, id: d.id, words, ...(photo ? { photo } : {}), ...(club ? { as_club: true } : {}) });
   d.sending = false;
   if (r.ok) {
     d.for = null;
     if (d.words.trim() === words) d.words = ""; // words typed while it was on its way stay
+    if (d.photo === photo) d.photo = null;
+    d.club = false; // back to yourself each time, so nothing goes out as the club by accident
   }
   const here = d === draft && !$("chat").hidden;
   if (d === draft) fillBox();
@@ -696,23 +828,6 @@ $("ms-older").addEventListener("click", async () => {
   b.disabled = false;
 });
 
-/* The club's newest announcement stands above its channels for two weeks. */
-async function news() {
-  const mine = turn;
-  if (chat.with || chat.admins_only || now.thread) return;
-  if (!chats) await loadChats();
-  const c = chats?.clubs?.find((x) => x.channels.some((y) => y.id === chat?.id)), a = c?.channels.find((x) => x.admins_only);
-  if (!a || mine !== turn) return;
-  const r = await ask("read", { chat: a.id }), m = r.ok && r.messages.findLast((x) => x.words);
-  if (!m || mine !== turn || Date.now() - new Date(m.at) > 14 * 86400000) return;
-  const end = nearEnd(), n = $("ms-news"), k = el("span", "ms-k");
-  k.append(hidden("📣 "), "Announcement · club admin");
-  n.href = placeOf({ chat: a.id });
-  n.replaceChildren(k, el("span", "ms-news-words", m.words));
-  n.hidden = false;
-  if (end) toEnd();
-}
-
 /* ---------- forward ---------- */
 
 const found = (id) => (root?.id === id ? root : shown.find((m) => m.id === id));
@@ -721,14 +836,14 @@ async function openForward() {
   const mine = turn, m = found(now.forward), f = $("forward"), { chat: from, thread } = now, back = placeOf({ chat: from, thread });
   if (!chats) await loadChats();
   if (mine !== turn) return;
-  if (!m || m.gone || chat.with) return location.replace(back);
+  if (!m || m.gone || chat.with || chat.locked) return location.replace(back);
   head(chatTitle(chat), "Forward", back);
   const what = el("section", "card"), to = el("fieldset", "card ms-to"), line = el("input"), msg = el("p", "note"), go = el("button", "btn ms-wide", "Forward");
-  what.append(quote({ ...m, from: m.mine ? "You" : m.from, channel: chat.name }, null));
+  what.append(quote({ ...m, photo_id: m.id, from: m.official ? clubName() : m.mine ? "You" : m.from, channel: chat.name }, null));
   to.append(el("legend", "fr-k", "Send to"));
   const places = [
-    ...(chats?.clubs || []).flatMap((c) => c.channels.filter((x) => x.can_write && x.id !== from).map((x) => ({ chat: x.id, name: x.admins_only ? "Announcements" : channelName(x.name), under: chats.clubs.length > 1 ? c.name : null }))),
-    ...(chats?.friends || []).filter((x) => x.can_write).map((x) => ({ chat: x.chat, friend: x.username, name: x.username, head: x })),
+    ...(chats?.clubs || []).filter((c) => !m.photo || c.id === chat.club_id).flatMap((c) => c.channels.filter((x) => x.can_write && x.id !== from).map((x) => ({ chat: x.id, name: x.locked ? `🔒 ${x.name}` : channelName(x.name), under: chats.clubs.length > 1 ? c.name : null }))),
+    ...(m.photo ? [] : chats?.friends || []).filter((x) => x.can_write).map((x) => ({ chat: x.chat, friend: x.username, name: x.username, head: x })),
   ];
   const picked = () => places.filter((p) => p.box.checked);
   const title = () => {
@@ -776,7 +891,7 @@ async function openForward() {
     sessionNote = n.length === 1 ? `Forwarded to ${n[0].name}.` : `Forwarded to ${n.length} chats.`;
     location.replace(back);
   };
-  f.replaceChildren(what, to, el("p", "note", "Only chats you can already write in are listed. Announcements isn't, unless you're an admin."), line, msg, go);
+  f.replaceChildren(what, to, el("p", "note", `Only chats you can already write in are listed.${m.photo ? " A photo stays in its club." : ""}`), line, msg, go);
   title();
   show("forward");
   window.scrollTo(0, 0);
@@ -799,9 +914,11 @@ async function openReport() {
   const mine = turn, dm = Boolean(chat.with);
   head("Messages", "Report a message", back);
   const what = el("section", "card ms-to"), why = el("fieldset", "card ms-to"), p = el("div", "ms-reported");
-  p.append(el("b", null, `${m.from} · ${shortWhen(m.at)}`), ...[m.gone ? el("p", "note", "The message they deleted.") : null, m.words != null || m.broken ? wordsOf(m) : null, m.forwarded ? quote(m.forwarded) : null].filter(Boolean));
+  const who = m.official || !m.from ? clubName() : m.from, club = m.official || !m.from;
+  p.append(el("b", null, `${who} · ${shortWhen(m.at)}`), ...[m.gone ? el("p", "note", "The message they deleted.") : null, m.words != null || m.broken ? wordsOf(m) : null, m.photo && !m.gone ? photoOf(m.id, who) : null, m.forwarded ? quote(m.forwarded) : null].filter(Boolean));
   const [five, before] = tick("checkbox", "And the 5 messages before it"), [also, block] = tick("checkbox", `Also block ${m.from}`);
-  block.checked = true;
+  block.checked = !club;
+  also.hidden = club;
   what.append(el("h2", "fr-k", "We'll open"), p, five);
   why.append(el("legend", "fr-k", "What's wrong?"), ...REASONS.map(([v, t]) => tick("radio", t, v)[0]));
   const msg = el("p", "note", "Nothing else in the chat is opened. They aren't told who reported it."), row = el("div", "sf-btns"), go = el("button", "btn", "Send report");
@@ -842,6 +959,10 @@ async function move() {
   now = readPlace(location.hash);
   const same = had && was.chat === now.chat && was.thread === now.thread;
   if (now.friend) return openFriend(now.friend);
+  if (now.make) {
+    chat = null;
+    return openMake();
+  }
   if (!now.chat) {
     chat = null;
     if (was.chat || was.friend) window.scrollTo(0, 0);
@@ -865,6 +986,19 @@ async function move() {
   await openChat();
 }
 window.addEventListener("hashchange", move);
+$("ms-people").addEventListener("click", () => {
+  if (!chat || document.querySelector("dialog[open]")) return;
+  peopleSheet(chat, $("ms-people"), {
+    changed: () => ((names = null), refresh()),
+    left: (said) => {
+      history.replaceState(null, "", "/messages");
+      turn++;
+      now = {};
+      chat = chats = null;
+      openList(said);
+    },
+  });
+});
 $("ms-back").addEventListener("click", (e) => {
   e.preventDefault();
   /* Goes back rather than on, so the phone's own Back never opens what was just left. */
@@ -884,6 +1018,7 @@ async function look(force = false) {
   looked = Date.now();
   const mine = turn;
   try {
+    if (now.make) return;
     if (now.friend) await openFriend(now.friend);
     else if (now.chat && !chat) await refresh(); // it didn't open: try again
     else if (chat) {

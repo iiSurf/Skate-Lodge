@@ -27,6 +27,33 @@ export function clubLink(code, origin = location.origin) {
   if (!ORIGIN.test(String(origin))) throw new Error("not our site");
   return `${origin}/club#join=${c}`;
 }
+/* A club's code waiting for a sign-in: in this tab, and on this phone for a day, because the email that finishes a new
+   account opens another tab. Any sign-out forgets it. */
+export const CLUB_WAIT = "skatelodge.clubcode.v1";
+/* Where storage is switched off, asking for it throws, so it's only asked for inside try. */
+export function keepClubCode(code, { tab, phone, now = Date.now() } = {}) {
+  if (!CODE.test(code || "")) return;
+  try {
+    (tab ?? sessionStorage).setItem(CLUB_WAIT, code);
+    (phone ?? localStorage).setItem(CLUB_WAIT, JSON.stringify({ code, at: now }));
+  } catch {}
+}
+/* { code, here }: here is true when it was opened in this very tab. */
+export function waitingClubCode({ tab, phone, now = Date.now() } = {}) {
+  try {
+    const t = (tab ?? sessionStorage).getItem(CLUB_WAIT);
+    if (CODE.test(t || "")) return { code: t, here: true };
+    const p = JSON.parse((phone ?? localStorage).getItem(CLUB_WAIT) || "null");
+    if (CODE.test(p?.code || "") && now - p.at >= 0 && now - p.at < 86400000) return { code: p.code, here: false };
+  } catch {}
+  return null;
+}
+export function forgetClubCode({ tab, phone } = {}) {
+  try {
+    (tab ?? sessionStorage).removeItem(CLUB_WAIT);
+    (phone ?? localStorage).removeItem(CLUB_WAIT);
+  } catch {}
+}
 export function joinFromHash(hash) {
   const m = /^#join=([A-HJ-NP-Z2-9]{10})$/.exec(String(hash || ""));
   return m ? m[1] : null;

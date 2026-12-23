@@ -20,6 +20,7 @@ import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
 import { afterSignIn } from "./home/hsguide.js";
 import { ringSweep } from "./coachclip/api.js";
+import { waitingClubCode } from "./friends/code.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
@@ -46,6 +47,7 @@ const away = () => showNeed("away", $("off"));
 function forgetWaitingCodes() {
   try {
     for (const k of ["skatelodge.friendcode.v1", "skatelodge.clubcode.v1"]) sessionStorage.removeItem(k);
+    localStorage.removeItem("skatelodge.clubcode.v1");
   } catch {}
 }
 
@@ -356,7 +358,12 @@ async function signedIn(user, profile) {
      waited unseen (bug hunt, 2026-12-04). */
   try {
     if (sessionStorage.getItem("skatelodge.friendcode.v1")) return location.replace("/friends");
-    if (sessionStorage.getItem("skatelodge.clubcode.v1")) return location.replace("/club");
+    /* Once in each tab, so a Club page that can't load never keeps anyone from their account. */
+    const { code } = waitingClubCode() || {};
+    if (code && sessionStorage.getItem("skatelodge.clubcode.sent") !== code) {
+      sessionStorage.setItem("skatelodge.clubcode.sent", code);
+      return location.replace("/club");
+    }
   } catch {}
   say("hello", `Hello, ${profile.username}`);
   say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two-step sign-in on`);

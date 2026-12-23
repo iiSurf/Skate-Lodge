@@ -107,7 +107,7 @@ test("the address: refuses other methods, no sign-in and big bodies, and logs no
   try {
     assert.equal((await ask({ method: "GET" })).statusCode, 405);
     assert.equal((await ask({ body: { do: "read", chat: 1 } })).statusCode, 401);
-    assert.equal((await ask({ headers: { authorization: `Bearer ${TOKEN}`, "content-length": "99999" } })).statusCode, 413);
+    assert.equal((await ask({ headers: { authorization: `Bearer ${TOKEN}`, "content-length": "9999999" } })).statusCode, 413);
     const { out } = await withDb({ send_message: new Response("no", { status: 500 }) }, () => ask({ headers: { authorization: `Bearer ${TOKEN}` }, body: { do: "send", chat: 7, id: A, words: "private thing" } }));
     assert.equal(out.statusCode, 500);
     assert.equal(out.headers["cache-control"], "no-store");

@@ -34,6 +34,8 @@ const LEFT_OUT = {
   messages: "what you wrote comes through /api/messages, which unlocks it (messages/api.js, allMine)",
   chats: "which chats you're in shows in the messages you wrote",
   message_reactions: "taps on other people's messages", chat_reads: "how far you've read, a number", thread_reads: "the same, for a thread", message_alerts: "gone once read",
+  club_asks: "a club you asked to join, on your Club page until it's answered", chat_people: "the channels you're in show in the messages you wrote", message_mentions: "who was @'d, by name, in the words",
+  message_photos: "files to look at, not data: the file says which of your messages had one", kept_photos: "kept because the law asks, and only then",
   message_reports: "a copy held with a report; your reports are in the file",
 };
 

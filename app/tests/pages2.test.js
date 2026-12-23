@@ -9,13 +9,13 @@ const js = (f) => read(`js/${f}`);
 
 test("block or report from ⋯ tells the page, which redraws", () => {
   const menu = js("safety/menu.js");
-  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null \} = \{\}\)/);
+  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null, note: about = null \} = \{\}\)/);
   assert.match(menu, /if \(changed && onDone\) onDone\(changed\);/);
   assert.match(menu, /changed = "block";\s*done\(`\$\{name\} is blocked\./);
   assert.match(menu, /changed = box\.checked \? "block" : "report";/);
   assert.match(menu, /if \(said\) changed = "extra";/);
   assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}\)/);
-  assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\) \}\)/);
+  assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
   assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*row\.remove\(\);/);
   assert.match(js("profile.js"), /onDone: \(what\) => \{\s*if \(what === "block"\) location\.replace\(back\.href\);/);
 });
@@ -36,9 +36,9 @@ test("Club: one invite per tap, the joined club opens, a dropped signal says so,
   assert.match(c, /const joined = \(mine\.clubs \|\| \[\]\)\.find\(\(c\) => joinedId != null && c\.id === joinedId\);\s*if \(joined\) current = joined\.id;/);
   assert.match(c, /\$\("joined-ok"\)\.addEventListener\("click", async \(\) => \{[\s\S]{0,200}if \(!mine \|\| mine\.error\) return explainNeed/);
   assert.match(c, /await gameCall\("leave_club"[\s\S]{0,600}if \(!mine \|\| mine\.error\) \{/);
-  assert.match(c, /if \(why === "account" && waiting && CODE\.test\(waiting\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
+  assert.match(c, /if \(why === "account" && waitingClubCode\(\)\) \{\s*\$\("need-h"\)\.textContent = "Sign in to join the club";/);
   assert.match(read("club.html"), /<h2 id="need-h">Clubs need an account<\/h2>/);
-  assert.match(js("account.js"), /if \(sessionStorage\.getItem\("skatelodge\.clubcode\.v1"\)\) return location\.replace\("\/club"\);/, "signing in comes back to Club");
+  assert.match(js("account.js"), /waitingClubCode\(\)[\s\S]{0,220}return location\.replace\("\/club"\);/, "signing in comes back to Club");
   /* Any sign-out lets go of a waiting code, so the next person to sign in in this tab isn't joined with it (the separate
      review, 2026-12-04). */
   assert.match(js("account.js"), /if \(event === "SIGNED_OUT"\) \{[^}]*forgetWaitingCodes\(\);/);
@@ -55,7 +55,7 @@ test("Coach: targets the log can record, the Pacific week, one send per tap, tru
   assert.match(c, /once\(\$\("hw"\), async/);
   assert.match(c, /once\(\$\("cue"\), async/);
   assert.doesNotMatch(c, /Added to \$\{student\}'s plan/);
-  assert.match(read("coach.html"), /An admin's invite adds a member only\./);
+  assert.match(read("coach.html"), /A president's invite adds a member only\./);
 });
 
 test("Profile: Remove friend only for a friend, back to where you came from, an outfit waits with no signal, true words", () => {
