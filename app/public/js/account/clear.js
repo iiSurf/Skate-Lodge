@@ -5,7 +5,7 @@
 
 /* What this phone keeps of a skater outside Jump Lab: the practice log, its draft and damaged copy, the last rink, where
    the last sync got to, what was still waiting to be sent (waiting.js), a "No" to moving the log in (frame/cloud.js), and
-   the switch to be asked again (movein.js). Also the sessions starred on the Ice page, the avatar's outfit, the bell's
+   the switch to be asked again (movein.js). Also the sessions starred on the Ice page, the avatar's outfit and name, the bell's
    last count, the planned programs (programs.js; a signed-in skater's are in the account too), when each small record last changed
    here (stamps.js), and each skill's ticked drills, which it used to leave behind while saying "cleared" (bug hunt,
    2026-12-03). Kept on purpose: the colour theme, the app icon chosen for this phone's Home Screen (icon.v1, 2026-12-11),
@@ -15,7 +15,7 @@
    skater's own words. Sore spots and planned rest days (practice/aches.js, aches.v1; a signed-in skater's are in the account too, 0038) go too, and so do
    punch cards and passes (practice/punch.js, punch.v1) and warm-up routines and the ones finished (warmup/model.js,
    warmup.v1; both in the account too, 0040), with a routine left running (warmup.run.v1). */
-export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.programs.refreshed.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1", "skatelodge.aches.v1", "skatelodge.punch.v1", "skatelodge.warmup.v1", "skatelodge.warmup.run.v1", "skatelodge.season.seen.v1", "skatelodge.week.seen.v1", "skatelodge.after.v1", "skatelodge.firstday.v1", "skatelodge.weekpicks.v1"];
+export const PHONE_KEYS = ["skatelodge.practice.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.skatername.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.programs.refreshed.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1", "skatelodge.aches.v1", "skatelodge.punch.v1", "skatelodge.warmup.v1", "skatelodge.warmup.run.v1", "skatelodge.season.seen.v1", "skatelodge.week.seen.v1", "skatelodge.after.v1", "skatelodge.firstday.v1", "skatelodge.weekpicks.v1"];
 /* One key per skill (skill.js): every key that starts with one of these. */
 export const PHONE_PREFIXES = ["skatelodge.drills.v1."];
 /* In this tab only (sessionStorage): the bell's inbox, and a friend's or club's code waiting for a sign-in, which the next

@@ -184,7 +184,7 @@ After you skate:
 - [ ] A weekly progress report card: sessions, times, what was worked on, what still needs work, and what's next (the owner, 2026-12-22). Drawn in `design/last-notes.html`; the owner said "Yes, build it" the same day. The weekly celebration stays.
 - [ ] Coach videos on the skill cards (the owner, 2026-12-22): buttons that open a trusted coach's YouTube video of that skill, more than one where there are more, so a skater picks the teacher they like. The owner's channels: @CoachJulia, @nextedgetutorials, @IceEdgeAcademy, @hashtagjimmy.
 - [ ] A much better 3-D skater, made in Blender (the owner, 2026-12-22: "Our 3-D model is lacking appeal from many"). A rendered picture is approved before it goes in the app. Drawn 2026-12-22 (round 5): `design/skater-round5.jpg`, made by the scripts in `design/blender/`. Waiting for the owner's yes.
-- [ ] Each person names their own skater (the owner, 2026-12-22: "the user will choose the name of their skater"). The names on earlier drawings were only labels. To settle before it is built: who else sees the name.
+- [ ] Each person names their own skater (the owner, 2026-12-22: "the user will choose the name of their skater"). The names on earlier drawings were only labels. Friends see it too (the owner, 2026-12-22: "Friends too"); clubmates who aren't friends don't.
 - [ ] The 3-D skater is cuter (the owner, 2026-12-22: "can we make the 3-D models cuter?"). Three strengths drawn side by side in `design/skater-round6.jpg`. Chosen the same day: B ("B, cuter"). On every skill card and the profile (the owner, 2026-12-22: "Yes, everywhere").
 - [x] Phones keep a file only if it belongs to the new version, so an update is never a mix of old and new files (suggested by the agent; the owner, 2026-12-22: "Yes, add it"). `public/sw.js`.
 - [ ] A forward lunge rests on the inner side of the back boot, with that blade and toe pick off the ice: a blade there would turn the skater and a toe pick would stop them (the owner, 2026-12-22).
@@ -520,6 +520,8 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - [x] A limit on anonymous invite checks stays a known gap for now (moved from Suggested). It belongs outside the database (Supabase's or Vercel's own rate limits, or the check moved into a server function that sees the visitor's address): inside it every visitor looks the same, so one limit for everyone would let one stranger stop sign-ups. Its sweep check is in `sweep_18_anon_invite.sql`, run in CI as a warning only.
 
 ## Suggested (waiting for a yes or no)
+
+- A longer list of blocked words, for usernames, club names and skater names alike (the agent, 2026-12-22, from the separate review of skater names). The list has 11 on purpose, so ordinary words aren't refused; some common insults aren't on it, and a word split into two long pieces passes.
 
 
 - A Sessions icon that doesn't look like Practice's (the agent, 2026-12-13, at the owner's ask after the simulator check): three options drawn in `design/sessions-icon.html` (picture `design/sessions-icon.png`): A, a stack of dated cards in green; B, a calendar with a check in indigo (close to Ice's calendar); C, a clock with a list in cyan. The app's icon stays as it is until the owner picks.

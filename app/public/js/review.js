@@ -6,7 +6,7 @@ import { gameCall } from "./account/auto.js";
 import { showNeed, needWhy } from "./account/need.js";
 
 const $ = (id) => document.getElementById(id);
-const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", other: "Something else" };
+const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", name: "A bad skater name", other: "Something else" };
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -55,6 +55,8 @@ function card(a) {
     c.append(row);
   }
   for (const note of a.notes || []) c.append(el("p", "sf-quote", `"${note}"`));
+  if (a.skater_names?.length) c.append(el("p", "sf-quote", `Skater names reported: ${a.skater_names.join(", ")}`));
+  if (a.skater_names?.length) c.append(el("p", "note", a.skater_name ? `Its name now: ${a.skater_name}` : "It has no name now."));
   if (a.first) c.append(el("p", "note", `First report ${day(a.first)} · newest ${day(a.newest)}`));
 
   const acts = el("div", "cluster");
@@ -78,6 +80,7 @@ function card(a) {
   /* "Seems under 13" deletes at once, paused or not: a paused card offered only Reopen, which clears the reports, so the
      account waited 30 days (bug hunt, 2026-12-04). delete_under_13 works on a paused account too. */
   const under13 = () => act("Delete now (under 13)", "btn--warn", "delete_under_13", `Delete ${a.username} and everything in it now? This can't be undone.`);
+  if (a.skater_name) acts.append(act("Take the name down", "", "take_down_skater_name", `Take down the skater name ${a.skater_name}? ${a.username} can choose another. The reports stay until you dismiss them.`));
   if (a.paused) {
     if (a.reasons?.["under-13"]) acts.append(under13());
     acts.append(act("Reopen", "btn--plain", "reopen_account", `Reopen ${a.username}? Their reports are cleared.`));

@@ -13,6 +13,7 @@ const read = (f) => readFileSync(new URL(f, root), "utf8");
 
 /* Read through a my_* function the download calls: the table, and the function that reads it for the skater. */
 const THROUGH = {
+  skater_names_past: "my_skater_names",
   crowd_now: "my_here_now", crowd_limits: "my_here_now", checkin_shares: "my_here_now",
   sharpen_alerts: "my_skate_extras",
   shop_suggestions: "my_skate_extras",

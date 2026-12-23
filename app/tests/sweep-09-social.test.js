@@ -6,7 +6,7 @@ const PROFILE = read("public/js/profile.js");
 const FRIENDS = read("public/js/friends.js");
 
 test("BUG: removing a friend from their profile leaves that profile on screen (onDone only reacts to block)", () => {
-  const m = /openPersonMenu\(p\.username, dots, extras, \{ onDone: \(what\) => \{([\s\S]*?)\} \}\)\);/.exec(PROFILE);
+  const m = /openPersonMenu\(p\.username, dots, extras, \{ onDone: \(what\) => \{([\s\S]*?)\}, skaterName: p\.skater_name \}\)\);/.exec(PROFILE);
   assert.ok(m, "menu call found");
   assert.ok(/extra/.test(m[1]), "profile.js should leave or reload after 'extra' (Remove friend), not only after 'block'");
 });
