@@ -1,6 +1,6 @@
 # Emails from Skate Lodge
 
-**Status: the page that takes the code is live (2026-12-22). The sender isn't set up yet.** The services' rules below were read on their own pages on 2026-12-22.
+**Status: set aside by the owner, 2026-12-22. There is no email sender, because a domain costs money: accounts open with a club's code, and a forgotten password takes a code from the president (`ACCOUNTS.md`). If a sender is ever wanted, set `EMAILS` to true in `app/public/js/account.js`, put Resend back in `privacy.html`, and follow this.** The services' rules below were read on their own pages on 2026-12-22.
 
 Skate Lodge sends two emails: a 6-digit code to prove an email is yours when you make an account, and one to set a new password. Supabase writes them. Until it has a sender of ours, they reach only the owner, 2 an hour.
 

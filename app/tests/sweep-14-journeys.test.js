@@ -175,7 +175,7 @@ test("friend and club codes: what a QR carries is what the page reads, and the w
 
 test("a signed-out visitor with a waiting code is told they will come back, and the card sends them to the account page", () => {
   assert.match(HTML["friends.html"], /id="signin"[\s\S]*?you'll come back here[\s\S]*?href="\/account"/);
-  assert.match(SRC["js/club.js"], /Sign in or make an account, and you'll come straight back here/);
+  assert.match(SRC["js/club.js"], /Make an account, or sign in if you have one, and you'll come straight back here/);
   assert.match(HTML["club.html"], /id="need"[\s\S]*?href="\/account"/);
 });
 

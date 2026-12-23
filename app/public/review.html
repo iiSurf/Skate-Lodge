@@ -21,6 +21,7 @@
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/account/pwcode.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/messages/api.js">
   <link rel="modulepreload" href="/js/messages/pictures.js">
@@ -74,6 +75,12 @@
     <section class="card stack" id="clubs" hidden>
       <h2>Clubs</h2>
       <div class="stack" id="clubs-list"></div>
+    </section>
+    <section class="card stack" id="pw">
+      <h2>Forgotten password</h2>
+      <p class="note">A club's president can do this for their own members. Use this for presidents, and for skaters with no club.</p>
+      <form class="fr-inrow" id="pw-form"><input type="text" id="pw-name" aria-label="Username" placeholder="Username" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" required><button type="submit" class="btn btn--small">Next</button></form>
+      <div class="stack" id="pw-out"></div>
     </section>
     <p class="note" id="summary" aria-live="polite" hidden></p>
     <div class="stack" id="accounts"></div>

@@ -12,6 +12,7 @@ import { headOf } from "./pond/heads.js";
 import { ask as askServer } from "./messages/api.js";
 import { logoOf, shrink } from "./messages/pictures.js";
 import { needWhy, explainNeed } from "./account/need.js";
+import { pwCodeForm, spaced } from "./account/pwcode.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
@@ -46,8 +47,8 @@ async function start() {
     /* An invite scanned while signed out waits in this tab: say so, and signing in comes back here (account.js) to
        finish (bug hunt, 2026-12-04). */
     if (why === "account" && waitingClubCode()) {
-      $("need-h").textContent = "Sign in to join the club";
-      $("need-p").textContent = "Your invite is waiting. Sign in or make an account, and you'll come straight back here.";
+      $("need-h").textContent = "Join your club";
+      $("need-p").textContent = "The club's code is ready. Make an account, or sign in if you have one, and you'll come straight back here.";
     }
     return explainNeed({ failed: Boolean(mine?.error) });
   }
@@ -161,6 +162,8 @@ function member(m, myRole) {
     const extras = myRole === "admin" ? [{
       label: m.title ? "Change their title" : "Give them a title", sub: "Vice President, Treasurer, Captain, or your own words.", icon: "✎", form: (kit) => titleForm(m, kit),
     }, {
+      label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "⚿", form: () => pwCodeForm(m.username, club.id),
+    }, {
       label: "Remove from the club", sub: "Their coaching here ends too.", icon: "−",
       run: async () => {
         const r = await gameCall("remove_member", { p_club: current, p_username: m.username });
@@ -273,7 +276,7 @@ async function drawLink() {
   row.append(button("Copy", "btn btn--plain", async () => {
     msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it where the club already talks." : "This phone didn't let the page copy. Hold the link to copy it.";
   }), ...(navigator.share ? [button("Share", "btn", () => navigator.share({ title: club.name, text: `Join ${club.name} on Skate Lodge`, url }).catch(() => {}))] : []));
-  c.append(el("h2", "sr", "The club's link"), canvas, el("p", "cl-link", url.replace(/^https?:\/\//, "")), row, msg);
+  c.append(el("h2", "sr", "The club's link"), canvas, el("p", "cl-link", url.replace(/^https?:\/\//, "")), el("p", "note sf-center", "Or type this code when making an account, or on the Club page:"), el("p", "cl-code", spaced(l.code)), row, msg);
   const line = (a, b) => {
     const p = el("p", "cl-set");
     p.append(el("span", null, a), el("span", null, b));

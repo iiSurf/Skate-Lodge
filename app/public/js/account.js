@@ -20,12 +20,12 @@ import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
 import { afterSignIn } from "./home/hsguide.js";
 import { ringSweep } from "./coachclip/api.js";
-import { waitingClubCode } from "./friends/code.js";
+import { waitingClubCode, keepClubCode, CODE } from "./friends/code.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["off", "out", "mail", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "phone-data", "my-coaches"];
+const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "phone-data", "my-coaches"];
 
 /* Set only by the library's own event when a new-password code or link is used here, never by the address. */
 let recovering = false;
@@ -36,9 +36,15 @@ let mailing = null;
 /* The account whose new password is still to be set, in this tab only: phones often reload a page after a visit to the
    authenticator, and the emailed code is used up by then. */
 const NEWPW = "skatelodge.newpw";
+/* Whether Skate Lodge has an email sender (EMAIL.md). Without one, a forgotten password takes a code from the club's president
+   instead (the owner, 2026-12-22; ACCOUNTS.md), and nobody is told to wait for an email that won't come. */
+const EMAILS = false;
+let forgot = false; // the "Set a new password" card is open, signed out
 let saving = false;
+let fresh = false; // "Change my password": the authenticator's code is asked for again
 function setRecovering(id) {
   recovering = Boolean(id);
+  if (!id) fresh = false;
   try {
     id ? sessionStorage.setItem(NEWPW, id) : sessionStorage.removeItem(NEWPW);
   } catch {}
@@ -66,6 +72,7 @@ const away = () => showNeed("away", $("off"));
 /* A friend's or club's code waiting in this tab goes with the account on any sign-out, so the next person to sign in here
    isn't joined with it (the separate review, 2026-12-04). "Sign out and clear this phone" did this already. */
 function forgetWaitingCodes() {
+  forgot = false;
   mailing = null; // and the wait for an emailed code
   try {
     for (const k of ["skatelodge.friendcode.v1", "skatelodge.clubcode.v1"]) sessionStorage.removeItem(k);
@@ -121,6 +128,8 @@ async function draw() {
     show("mail");
     return;
   }
+  if (user) forgot = false;
+  if (forgot) return show("newpw");
   if (!user) {
     me = null;
     /* The sign-in's access ran out and couldn't be renewed for want of signal: the library keeps the sign-in and
@@ -136,11 +145,13 @@ async function draw() {
     }
     await prepareSignUp();
     show("phone-data");
-    return show("out");
+    show("out");
+    return bringCode();
   }
   /* aal1: the password only. aal2: the password and the code. Nothing in the account opens before aal2. */
   const { data: level, error: levelError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (levelError && needWhy({ failed: true }) === "away") return away();
+  if (fresh && level?.currentLevel === "aal2") return askCode();
   if (level?.currentLevel !== "aal2") return level?.nextLevel === "aal2" ? askCode() : startSetup();
   if (!recovering && recoveringFor(user.id)) recovering = true;
   if (recovering) {
@@ -222,10 +233,56 @@ $("form-in").addEventListener("submit", async (e) => {
 
 $("forgot").addEventListener("click", async () => {
   const email = $("in-email").value.trim();
+  if (!EMAILS) {
+    forgot = true;
+    for (const id of ["np-code", "np-password"]) $(id).value = "";
+    $("np-email").value = email;
+    say("np-msg", "");
+    await render();
+    return $("np-h").focus();
+  }
   if (!email) return say("in-msg", "Type your email above first.");
   if (!(await sendReset(email))) return say("in-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
   say("in-msg", "");
   askMail("recovery", email);
+});
+
+/* ---------- a forgotten password, with a code from the club's president (0057) ---------- */
+
+$("np-out").addEventListener("click", () => {
+  forgot = false;
+  $("np-password").value = "";
+  render();
+});
+let changing = false; // saving: "Not now" waits, so nothing changes unseen
+$("form-newpw").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (changing) return;
+  const email = $("np-email").value.trim().toLowerCase(), code = $("np-code").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), password = $("np-password").value;
+  if (!CODE.test(code)) return say("np-msg", "The code is 10 letters and numbers.");
+  const weak = passwordProblem(password, { email });
+  if (weak) return say("np-msg", weak);
+  changing = $("np-out").disabled = true;
+  try {
+    say("np-msg", "Checking your password hasn't turned up in a data breach…");
+    const seen = await breachCount(password);
+    if (seen === null) return say("np-msg", "The password check isn't available right now. Try again in a minute.");
+    if (seen > 0) return say("np-msg", "That password has turned up in known data breaches. Choose another.");
+    say("np-msg", "Saving…");
+    const { data, error } = await sb.rpc("use_password_code", { p_email: email, p_code: code, p_password: password });
+    if (error) return say("np-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
+    /* A code works once, so if an earlier answer was lost on the way, a second try is refused though the password is saved.
+       Signing in with it tells. */
+    const { error: no } = await sb.auth.signInWithPassword({ email, password });
+    if (data !== true && no) return say("np-msg", "That didn't work. Check the email and the code. A code works once, for a day, and a newer one replaces it.");
+    $("np-password").value = $("np-code").value = "";
+    forgot = false;
+    if (no) $("in-email").value = email;
+    await render();
+    if (no) say("in-msg", "Your new password is saved. Sign in with it.");
+  } finally {
+    changing = $("np-out").disabled = false;
+  }
 });
 
 /* ---------- the code in our emails ---------- */
@@ -335,6 +392,7 @@ $("form-setup").addEventListener("submit", async (e) => {
 
 function askCode() {
   say("code-why", recovering ? "Before you set a new password, type the 6-digit code from your authenticator app." : "Type the 6-digit code from your authenticator app.");
+  $("code-out").textContent = fresh ? "Not now" : "Sign out";
   show("code");
   $("code-input").focus();
 }
@@ -344,13 +402,15 @@ $("form-code").addEventListener("submit", async (e) => {
   const code = $("code-input").value.replace(/\s/g, "");
   if (!/^\d{6}$/.test(code)) return say("code-msg", "Type the 6 digits your authenticator app shows.");
   say("code-msg", "Checking…");
-  const { data: list } = await sb.auth.mfa.listFactors();
+  const { data: list, error: down } = await sb.auth.mfa.listFactors();
+  if (down) return say("code-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
   const factor = list?.totp?.[0];
   if (!factor) return render();
   const { data, error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
   $("code-input").value = "";
   if (error) return say("code-msg", "That code didn't work. The code changes every 30 seconds: type the newest one.");
   say("code-msg", "");
+  fresh = false;
   /* Signed in: with "Ask at every sign-in" on, a "Not now" from before is forgotten, so the log is asked about again.
      The user is the one this code was accepted for, from the answer itself. */
   afterSignIn(); /* the Home Screen guide, once more on the next Home */
@@ -360,6 +420,12 @@ $("form-code").addEventListener("submit", async (e) => {
 
 for (const id of ["setup-out", "code-out", "pf-out"]) {
   $(id).addEventListener("click", async () => {
+    if (id === "code-out" && fresh) {
+      setRecovering(null);
+      $("code-input").value = "";
+      say("code-msg", "");
+      return render();
+    }
     setupFactor = null;
     await sb.auth.signOut({ scope: "local" });
     render();
@@ -367,6 +433,16 @@ for (const id of ["setup-out", "code-out", "pf-out"]) {
 }
 
 /* ---------- making an account ---------- */
+
+/* A club's link opened before having an account: its code is filled in, on the "Make an account" side, once. */
+let brought = false;
+function bringCode() {
+  const { code } = waitingClubCode() || {};
+  if (brought || !code) return;
+  brought = true;
+  $("up-code").value = `${code.slice(0, 5)}-${code.slice(5)}`;
+  $("tab-up").click();
+}
 
 /* The invite box shows only while sign-ups are closed. The database decides either way. */
 async function prepareSignUp() {
@@ -378,7 +454,7 @@ async function prepareSignUp() {
 
 $("form-up").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const code = signupsOpen ? "" : $("up-code").value.trim().toUpperCase();
+  const code = signupsOpen ? "" : $("up-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
   /* The age first, asked neutrally (the FTC's COPPA FAQ): month and year typed freely. Under 13, nothing is sent, and
      this phone remembers the answer so it can't simply be changed. The database checks it again. */
   const born = bornFrom($("up-month").value, $("up-year").value);
@@ -390,6 +466,7 @@ $("form-up").addEventListener("submit", async (e) => {
     return showYoung();
   }
   const email = $("up-email").value.trim().toLowerCase(), password = $("up-password").value;
+  if ($("up-email2").value.trim().toLowerCase() !== email) return say("up-msg", "The two emails aren't the same. Check them.");
   const weak = passwordProblem(password, { email });
   if (weak) return say("up-msg", weak);
   if (!signupsOpen) {
@@ -403,11 +480,17 @@ $("form-up").addEventListener("submit", async (e) => {
   if (seen === null) return say("up-msg", "The password check isn't available right now. Try again in a minute.");
   if (seen > 0) return say("up-msg", `That password has turned up in ${seen.toLocaleString()} known data breaches, so it's easy to guess. Choose another.`);
   say("up-msg", "Making your account…");
+  /* Kept before asking, in case the answer is lost: the club's own page finishes joining, once two-step sign-in and a username
+     are done. */
+  if (CODE.test(code)) keepClubCode(code);
   const data = { birth_year: String(born.y), birth_month: String(born.m), ...(code ? { invite: code } : {}) };
-  const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
+  const { data: made, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
-  say("up-msg", error ? "That didn't work. Check the email, then try again." : "");
-  if (!error) askMail("signup", email);
+  /* The same words for every refusal. */
+  if (error) return say("up-msg", unsent(error) ? "The answer didn't come back. Check your signal, then try signing in with this email and password: your account may be made." : "That didn't work. If you already have an account, sign in instead. If not, check the code and the email.");
+  say("up-msg", "");
+  if (made?.session) return render();
+  askMail("signup", email);
 });
 
 /* ---------- the username and age question, once, after two-step sign-in ---------- */
@@ -441,13 +524,20 @@ $("form-reset").addEventListener("submit", async (e) => {
   const { error } = await sb.auth.updateUser({ password: pw });
   saving = false;
   $("reset-password").value = "";
-  if (error) return say("reset-msg", "That didn't work. Ask for a new code and try again.");
+  if (error) return say("reset-msg", "That didn't work. Choose a password you haven't used here before, and check your signal.");
   /* Anyone who knew the old password is signed out everywhere else. */
   await keepOnlyThisPhone();
   await sb.auth.signOut({ scope: "others" });
   say("reset-msg", "Saved. Every other device has been signed out.");
   setRecovering(null);
   setTimeout(render, 1500);
+});
+
+$("reset-out").addEventListener("click", () => {
+  setRecovering(null);
+  $("reset-password").value = "";
+  say("reset-msg", "");
+  render();
 });
 
 /* ---------- signed in ---------- */
@@ -577,6 +667,11 @@ $("sync").addEventListener("click", async () => {
 $("change-password").addEventListener("click", async () => {
   const { data } = await sb.auth.getUser();
   if (!data.user?.email) return;
+  if (!EMAILS) {
+    /* A fresh code from the authenticator first, so an unlocked phone left on a bench isn't enough. */
+    recovering = fresh = true; // in memory only: a reload ends it, never skips the code
+    return render();
+  }
   if (!(await sendReset(data.user.email))) return say("leave-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
   askMail("recovery", data.user.email, true);
 });
@@ -648,7 +743,7 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Fresh Ice, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks"];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "password_notices"];
 const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"]];
 
 async function download() {

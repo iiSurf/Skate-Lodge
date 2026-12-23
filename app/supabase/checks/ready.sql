@@ -433,6 +433,13 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', 'public.runs_channel(uuid, bigint)', 'execute')
       and not has_table_privilege('authenticated', 'public.message_photos', 'select')
       and not has_table_privilege('authenticated', 'public.chat_people', 'select')
-      and not exists (select 1 from public.clubs c where c.status = 'approved' and not exists (select 1 from public.chats g where g.club_id = c.id and g.main and g.name = 'general' and g.ended_at is null))$q$) = 1)
+      and not exists (select 1 from public.clubs c where c.status = 'approved' and not exists (select 1 from public.chats g where g.club_id = c.id and g.main and g.name = 'general' and g.ended_at is null))$q$) = 1),
+  (65, 'A club''s code opens sign-up, and a forgotten password without email (0057)',
+    pg_temp.n($q$select count(*) where has_function_privilege('anon', 'public.use_password_code(text, text, text)', 'execute')
+      and not has_function_privilege('anon', 'public.make_password_code(text, bigint)', 'execute')
+      and not has_function_privilege('anon', 'public.club_code_opens(text, uuid)', 'execute')
+      and not has_table_privilege('authenticated', 'public.password_codes', 'select')
+      and has_table_privilege('auth.users', 'update') and has_table_privilege('auth.sessions', 'delete')
+      and extensions.crypt('a', extensions.gen_salt('bf', 4)) like '$2a$04$%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;
