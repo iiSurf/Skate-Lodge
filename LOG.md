@@ -6778,3 +6778,11 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** the new SQL test (made-up, used and old tickets refused; nothing readable by skaters; quiet when switched off, paused, not due or already sent), the other SQL tests (all but the known `sweep_18_anon_invite` gap), and 1341 app tests. A separate review, by reading, found nothing serious; two wordings were corrected.
 
 **Not verified:** a real ring. pg_net's part is a stand-in in the tests, written from its documentation. A real one needs `0062` in the live project and this branch merged. The testing project can't prove it: its tickets go to the live site, which refuses them.
+
+## 2026-12-23: the reminder timer is live
+
+`reminder-timer` was merged into `main` (`9f38f18`) with the owner's OK, after the owner ran `0062` and `ready.sql` in both Supabase projects.
+
+**Verified:** GitHub's checks pass on the branch and on `main`, the live files match the repository, and the live site refuses a made-up ticket.
+
+**Not verified:** a real reminder arriving on a phone with the app closed. If one doesn't come, look at `cron.job_run_details` (did the timer run) and `net._http_response` (what the site answered) in Supabase.
