@@ -312,24 +312,47 @@ export async function whenIdle(work) {
   }
 }
 
-/* One tab at a time too: two syncing at once each brought down the same jumps (sweep 3, 2026-12-23). A tab the phone has
-   put to sleep mid-sync mustn't stop the others for good, so after 15 seconds the work goes ahead without waiting. */
+/* One tab at a time too: two syncing at once each brought down the same jumps (sweep 3, 2026-12-23). A tab the phone puts
+   to sleep mid-sync keeps its turn for as long as it is open, and every save elsewhere then waited 15 seconds (seen in
+   iPhone Safari the same day). So a tab that waits asks "there?" every half second, the one syncing answers, and with no
+   answer for a second and a half the waiting one takes the turn. An awake one gets 15 seconds at most, as before. */
+const TURN = "skatelodge-sync";
 async function alone(work) {
   const locks = globalThis.navigator?.locks;
   if (typeof locks?.request !== "function") return work();
-  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
-  let began = false;
+  const line = typeof globalThis.BroadcastChannel === "function" ? new BroadcastChannel(TURN) : null;
+  const stop = new AbortController(), from = Date.now();
+  let mine = null, heard = from, looked = from, timer = 0;
+  if (line) line.onmessage = (e) => {
+    if (e.data === "there?" && mine) line.postMessage("here");
+    else if (e.data === "here") heard = Date.now();
+  };
+  const run = () => {
+    clearInterval(timer);
+    mine = (async () => work())();
+    return mine;
+  };
+  timer = setInterval(() => {
+    const now = Date.now();
+    /* This tab was asleep itself: it gives the other a fresh chance to answer. */
+    if (now - looked > 2000) heard = now;
+    looked = now;
+    if (now - from > 15000 || (line && now - heard > 1500)) return stop.abort();
+    line?.postMessage("there?");
+  }, 500);
   try {
-    return await locks.request("skatelodge-sync", { signal: stop.signal }, () => {
-      began = true;
-      clearTimeout(timer);
-      return work();
-    });
+    return await locks.request(TURN, { signal: stop.signal }, run);
   } catch (err) {
-    if (began) throw err;
-    return work();
+    /* Its turn was taken while it slept, or the work itself failed: either way the work's own answer is the answer. */
+    if (mine) return await mine;
+    try {
+      return await locks.request(TURN, { steal: true }, run);
+    } catch {
+      return await (mine || work());
+    }
   } finally {
-    clearTimeout(timer);
+    clearInterval(timer);
+    line?.close();
   }
 }
 

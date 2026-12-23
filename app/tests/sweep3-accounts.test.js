@@ -1069,3 +1069,66 @@ test("re-check 7: a timed session deleted elsewhere isn't brought back by saving
     assert.match(msg.textContent, /was deleted/);
   }
 });
+
+/* ---------- one tab at a time, and a tab the phone put to sleep (seen in iPhone Safari, 2026-12-23) ---------- */
+
+/* The browser's locks, as the standard says: one holder, a line behind it, giving up by signal, and taking by force. */
+function lockKeeper() {
+  let holder = null;
+  const line = [];
+  const next = () => { if (!holder && line.length) line.shift()(); };
+  return {
+    request: (name, opts, work) => new Promise((done, failed) => {
+      const begin = () => {
+        const me = (holder = { lost: () => failed(new DOMException("taken", "AbortError")) });
+        Promise.resolve().then(work).then(done, failed).finally(() => { if (holder === me) { holder = null; next(); } });
+      };
+      if (opts.steal) { holder?.lost(); return begin(); }
+      opts.signal?.addEventListener("abort", () => {
+        const i = line.indexOf(begin);
+        if (i >= 0) { line.splice(i, 1); failed(new DOMException("gave up", "AbortError")); }
+      });
+      line.push(begin);
+      next();
+    }),
+  };
+}
+
+test("a tab asleep in the middle of a sync doesn't hold up a save here: its turn is taken in seconds, not 15", async () => {
+  net.locks = lockKeeper();
+  try {
+    let wake;
+    const asleep = net.locks.request("skatelodge-sync", {}, () => new Promise((r) => (wake = r)));
+    const gone = asleep.catch((e) => e.name);
+    const from = Date.now();
+    assert.equal(await sync.whenIdle(async () => "saved"), "saved");
+    assert.ok(Date.now() - from < 4000, `${Date.now() - from} ms`);
+    assert.equal(await gone, "AbortError");
+    wake();
+    const again = Date.now();
+    await sync.whenIdle(async () => {});
+    assert.ok(Date.now() - again < 200, "and the next one doesn't wait at all");
+  } finally {
+    delete net.locks;
+  }
+});
+
+test("a tab that is awake and syncing keeps its turn, and one whose turn was taken still gives its own answer", async () => {
+  net.locks = lockKeeper();
+  const other = await import(new URL("../public/js/account/sync.js?tab=2", import.meta.url).href);
+  const order = [];
+  try {
+    const first = other.whenIdle(async () => { order.push("a"); await tick(2600); order.push("a done"); return "a"; });
+    await tick(20);
+    const second = sync.whenIdle(async () => { order.push("b"); return "b"; });
+    assert.deepEqual([await first, await second], ["a", "b"]);
+    assert.deepEqual(order, ["a", "a done", "b"]);
+    const slept = other.whenIdle(async () => { await tick(60); return "mine"; });
+    await tick(10);
+    net.locks.request("skatelodge-sync", { steal: true }, async () => {});
+    assert.equal(await slept, "mine");
+    await assert.rejects(other.whenIdle(async () => { throw new Error("no signal"); }), /no signal/);
+  } finally {
+    delete net.locks;
+  }
+});

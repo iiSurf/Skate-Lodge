@@ -161,6 +161,8 @@ main.ss { gap: 12px; padding-top: 6px; }
 .rc-row > b { overflow-wrap: anywhere; min-width: 0; }
 .rc-v { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; text-align: right; font-size: 0.88rem; font-weight: 600; color: var(--mute); }
 .rc-up { color: #1d6b34; font-weight: 800; }
+/* The dark themes: the green words were too dark to read on their cards (seen on the iPhone in Neon, 2026-12-23). */
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.ss-fact b small:not(.ss-quiet), .rc-up) { color: #6ee7a8; }
 .rc-k { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
 .rc-list { display: grid; }
 .rc-pick { text-align: left; min-height: 46px; padding: 8px 4px; border: 0; border-top: 1px solid var(--line-soft); background: none; font: inherit; color: inherit; cursor: pointer; }

@@ -6529,3 +6529,19 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified live, signed out:** every public file matches the repository; 20 pages open at 390 and 1440 with no errors from our own code (Start a club shows four lines from Cloudflare's robot check, and Chrome reports one skipped page animation when a new visitor is sent to Home). Layout shift on a slowed phone: Home 0.80 to 0, Ice 0.42 to 0.04, Practice 0.004; Wardrobe 0.10 and a skill's page 0.09 are now the highest.
 
 **Not verified:** anything signed in with a real account, a real iPhone, Safari. The rows of `ready.sql` were read by the owner, not by the agent. Old rows in `cron.job_run_details` should be gone after a day.
+
+## 2026-12-23: the iPhone check found a 15-second wait after saving (branch `sleepy-tab`, not live)
+
+**Checked on the iPhone 18 Pro Max simulator, in Safari:** this week's code served from this computer with the testing project, signed in as the made-up sim_skater (still signed in from before; nothing typed). Home, Ice, Practice, Sessions, Messages, Club, Friends, Jump Lab and You all open with the real testing database and 0059. A session was logged, edited and deleted; the XP and the week's count followed. The four sessions made for this were deleted.
+
+**Found and fixed:**
+- **A save could take 15 seconds or more to reach the account, live since this morning.** The sweep (D4) made tabs take turns to sync. iPhone Safari puts a background tab to sleep, and one that slept mid-sync kept its turn, so every sync in every other tab waited out the 15-second limit. Nothing was lost; the XP and "Saved to your account" came late or not at all. A waiting tab now asks the one syncing whether it is awake, and takes over after a second and a half with no answer. An awake one keeps its turn, up to 15 seconds as before.
+- In the dark looks (Night ice, Pixel, Neon): the line under "Show my code" on Friends and the green words on a session and the report card were too dark to read.
+
+**Why the tests missed it:** they ran with a pretend lock that never made anyone wait. Two new tests use one that behaves like a browser's; both fail on the old code.
+
+**What could a stranger do with this?** Nothing new: the question and its answer pass only between this site's own tabs in one browser, and carry no data.
+
+**Verified:** in Safari with a tab really asleep: 15.05 s before, 1.6 s after, and 0.05 s for the next one; on Practice the XP is there about 3 seconds after Save, 16 before. 1334 app tests, 0 failing.
+
+**Not verified:** a real iPhone; the live site signed in; two devices on one account; messages sent between two people.

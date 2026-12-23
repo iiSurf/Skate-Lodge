@@ -147,6 +147,7 @@
   .seg [role="tab"][aria-selected="true"], .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
   .cl-chip[aria-pressed="true"], .lr li.here .lr-lv, .status-in, .fr-show, .os-tab[aria-pressed="true"],
   .sk-tabs button[aria-selected="true"], .sk-play) { color: var(--on-solid); }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .fr-show span span { color: var(--on-solid); }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .status-slow .btn--plain { color: var(--on-solid); border-color: var(--on-solid); }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.tr-av, .av, .lr-pick, .sf-av, .pr-face) { --c: var(--av-dark); }
 /* Things that keep their own light surface in every theme (the passport's paper, the trophy room's wood, the outfit and

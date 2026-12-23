@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "322ff47560e6";
+const VERSION = "b04b5310675d";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -310,7 +310,7 @@ const SUMS = {
   "/css/desktop.css": "1c210666eee16243",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "7b88a9a142a2cb69",
+  "/css/frame.css": "4f3fee96b442b4d7",
   "/css/game.css": "5418d992e1ba3333",
   "/css/home.css": "5f5af84c5cc78e44",
   "/css/journal.css": "c18b9de67b0135f8",
@@ -321,7 +321,7 @@ const SUMS = {
   "/css/pond.css": "5f612415e7eadba6",
   "/css/profile.css": "d4ce358346f2bb5d",
   "/css/programs.css": "44a49ce19373d429",
-  "/css/sessions.css": "bb5c0332f4d328a8",
+  "/css/sessions.css": "caee23306b61a312",
   "/css/skates.css": "2e99f0e3aa291055",
   "/css/skill.css": "3952d14c0e2356bc",
   "/css/wardrobe.css": "82debfd4b718abfa",
@@ -387,7 +387,7 @@ const SUMS = {
   "/js/account/records.js": "45163875cb08488e",
   "/js/account/season.js": "ec4899104522e2ec",
   "/js/account/stamps.js": "232f19be3bd8a7c4",
-  "/js/account/sync.js": "30afbf195fdbc184",
+  "/js/account/sync.js": "64b3ebb2787e16da",
   "/js/account/waiting.js": "9b9526979f232a83",
   "/js/account/wipe.js": "94a926b879a2c4c6",
   "/js/celebrate/card.js": "9dbf0dc19ecab634",
