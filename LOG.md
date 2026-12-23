@@ -6355,3 +6355,19 @@ The owner made the key in all three Doppler configs, ran 0054 in both projects (
 ## 2026-12-22: club presidents and channels are live
 
 The owner ran 0055 and 0056 in both projects ("Done, both are in") and approved the merge (df21bbb). The branch and `main` passed GitHub's checks. **Verified on the live site, with no account:** all 291 files match; a club link says to sign in and that the invite is waiting; the server refuses reading, sending, posting as the club, logos and photos with no sign-in and with a made-up one; both databases have the new functions and refuse all seven tried, and all five new tables tried. **Not verified:** any of it with a real account or a real iPhone, a real alert, that UW Figure Skating exists as a club with its switch on, and what the readiness check showed (the owner didn't say). **Still to do before UWFS can join:** open sign-ups and set up an email sender. Photos stay switched off.
+
+## 2026-12-22: the email sender: chosen, and our side built (branch `email-codes`, not live)
+
+**The owner asked:** "set up the email sender next".
+
+**Chosen:** Resend's free plan (3,000 emails a month, 100 a day), as Supabase's sender. Read today on their own pages: Resend sends to other people only from a domain we own, and Supabase won't let a newer free project change its emails until it has a sender of its own. **Waiting for the owner:** which domain, and buying it. The steps are in `EMAIL.md`.
+
+**What changed:** the emails will hold a 6-digit code instead of a link, because some mail services open links to check them, and a link opens outside the Home Screen app. The You page has a "Check your email" card for it, after making an account, "Forgot your password?" and "Change my password", and an "I have a code from an email" button. It still works with the old links. Two emails are in `app/supabase/emails/`. The privacy page names Resend.
+
+**What could a stranger do with this?** The table is in `EMAIL.md`. Still open: someone could use up the day's 100 emails, so a robot check should come before sign-ups open to everyone.
+
+**A separate security review** found no way to set a new password without the authenticator's code. Fixed from it: a broken sender would have shown which emails have accounts; a waiting card could swap the account after someone signed in from another tab; "Set a new password" stuck in other tabs, or lost on a reload; "Not now" while a code was being checked; untrue words from "Send it again"; other cards appearing underneath; and clearer warnings in the emails. Left: someone calling Supabase directly could still tell which emails have accounts while the sender is failing.
+
+**Verified:** all app tests (0 failed, 1 waiting for a drawing), and the card in a browser at phone width against a pretend sign-in service. That Supabase accepts an emailed code after a request made this way was read in its source, not tried.
+
+**Not verified:** a real email, a real code, the real settings, an iPhone, a screen reader. The fixes haven't had a second review. The new card had no drawing: it reuses the authenticator card's look.

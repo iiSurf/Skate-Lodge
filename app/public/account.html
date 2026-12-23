@@ -101,6 +101,7 @@
         <div class="cluster">
           <button type="submit" class="btn">Sign in</button>
           <button type="button" class="btn btn--plain btn--small" id="forgot">Forgot your password?</button>
+          <button type="button" class="btn btn--plain btn--small" id="have-code">I have a code from an email</button>
         </div>
       </form>
 
@@ -128,6 +129,19 @@
         <p>Skate Lodge accounts aren't available to you yet.</p>
         <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this phone. They need no account and keep everything on the phone.</p>
       </div>
+    </section>
+
+    <!-- The code we email, to prove an email is yours or to set a new password -->
+    <section class="card stack" id="mail" hidden>
+      <h2 id="mail-h" tabindex="-1">Check your email</h2>
+      <p id="mail-why">Type the 6-digit code we emailed you.</p>
+      <form id="form-mail" class="stack">
+        <label class="field"><span>Email</span><input type="email" id="mail-email" autocomplete="email" required maxlength="254"></label>
+        <label class="field"><span>6-digit code from the email</span><input type="text" id="mail-code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="mail-why mail-msg" maxlength="7" required></label>
+        <p class="note" id="mail-msg" aria-live="polite"></p>
+        <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="btn btn--plain btn--small" id="mail-again">Send it again</button><button type="button" class="btn btn--plain btn--small" id="mail-out">Not now</button></div>
+      </form>
+      <p class="note">Nothing after a few minutes? Look in junk mail. If you already have an account, sign in or ask for a new password instead. Nobody from Skate Lodge will ever ask you to send them a code or read it out. If the email has a link and no code, open the link in this browser.</p>
     </section>
 
     <!-- Two-step sign-in: setting it up -->

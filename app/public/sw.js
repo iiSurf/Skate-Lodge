@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "e5f35392146c";
+const VERSION = "b25e5c133d8e";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -280,7 +280,7 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "868cfee1d1405e77",
+  "/account": "b867b5f3b385e692",
   "/apple-touch-icon.png": "565d76c465f4fec4",
   "/club": "5b8b411e797f5f23",
   "/coach": "101f19d970fd4a70",
@@ -347,11 +347,11 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/": "ea81fb3912d6cfa0",
   "/journal": "fec167eb0daac969",
-  "/js/account.js": "8537d9d97cef9b95",
+  "/js/account.js": "54745e7387a78be2",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "882cf9a6a19cef60",
   "/js/account/breach.js": "0e998e6f5e745978",
-  "/js/account/clear.js": "d22ac80583f0fc13",
+  "/js/account/clear.js": "67ebb42fb1527481",
   "/js/account/client.js": "81e64938dcc2a2e7",
   "/js/account/coaches.js": "263f76a0bba4f8d8",
   "/js/account/icon.js": "e88f20561b653aef",
@@ -516,7 +516,7 @@ const SUMS = {
   "/passport": "e1cc95cadc57dd6c",
   "/pond": "a59fbac9d2d52cd4",
   "/practice": "0c36047ad2c97c3d",
-  "/privacy": "1bc2447e9277478f",
+  "/privacy": "825b390eadeca7fe",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "20c7f0dac7479fde",
   "/programs": "6661c62e45d0ae0f",

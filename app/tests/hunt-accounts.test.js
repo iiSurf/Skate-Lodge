@@ -745,13 +745,15 @@ test("AC-6: the You page back on screen with no signal says the account can't be
   }
 });
 
-test("AC-7: \"Change my password\" says to open the link in this browser, where it works", async () => {
+test("AC-7: \"Change my password\" asks for the code in the email, which works anywhere, for this account's own email", async () => {
   freshPhone();
   keepSignIn("u1");
   synced();
   const els = await openYouPage(account({ tables: { profiles: [profileRow("u1")] }, rpc: { am_i_owner: false } }));
   await els["change-password"].fire("click");
-  assert.match(els["leave-msg"].textContent, /in this browser, on this phone/);
+  assert.equal(els.mail.hidden, false);
+  assert.equal(els["mail-email"].readOnly, true);
+  assert.match(els["mail-why"].textContent, /6-digit code to set a new password/);
   assert.doesNotMatch(els["leave-msg"].textContent, /any device/);
 });
 
