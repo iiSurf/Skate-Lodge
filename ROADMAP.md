@@ -405,6 +405,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Skaters who come to a club's event or fundraiser get a trophy and XP (the owner, 2026-12-23). The board ticks who came to a calendar event ("Board ticks who came"); at a fundraiser, the times the board already approves count. Every club, with nothing for the owner to approve ("what if 1500 clubs are created? That would be a lot of work for me").
 - [ ] A team order's pictures, items, prices and payment words are cleared 14 days after it closes, to save space, and a short record that it happened stays. Moving the closing date starts the 14 days again (the owner, 2026-12-23).
 
+- [ ] A check that marks whether a club member has sent their payment for a team order (the owner, 2026-12-23), beside who ordered what and in which size. Skate Lodge still never takes or holds money.
+
 ### The outfit editor
 
 - [x] The owner's own clothing designs as clothes for the 3-D skater, and as unlocks (the owner, 2026-12-22): the ten crewneck and jogger sets in "UW Figure Skating Sweats Part Two" (in the owner's `resources/` folder; the file itself is never committed).

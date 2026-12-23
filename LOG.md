@@ -6705,3 +6705,11 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 - **Lose an order's list.** The purchaser is shown the day it clears, and can get the list or give more time before then.
 
 **The hourly reminder job** still hadn't run by 12:35 pm, 23 minutes after it was due.
+
+## 2026-12-23: planned, not built: who ordered what, and who has paid (`design/order-payments.jpg`, waiting for the owner's yes)
+
+**Today:** the purchaser uploads a picture for each thing, and members see it with its price and sizes. Pictures work only in a club the owner has checked. The purchaser's screen shows how many of each size; who chose what is only in the file from "Get the list".
+
+**Planned (the agent's reading, for the owner to change):** the purchaser or president sees each person's things and sizes on the screen, and ticks Paid. Each member sees their own mark. The amount is kept with the tick, so an order changed afterwards shows what's still owed. After the 14 days, only the names and totals still unpaid stay, until they're ticked or 90 days after closing.
+
+**What could a stranger do with this?** Sizes, totals and who has paid are shown only to the purchaser, the president, and each person for themself. A purchaser could tick their own payment, so the tick names who made it and the club's history keeps it. A tick is only a note: no bank or card details are asked for or kept.
