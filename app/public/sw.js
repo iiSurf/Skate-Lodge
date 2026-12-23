@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "18c05128a7d8";
+const VERSION = "3699a0e68298";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -248,6 +248,8 @@ const FILES = [
   "/js/skill/skater.js",
   "/js/skill/soft.js",
   "/js/skill/view.js",
+  "/js/start.js",
+  "/js/start/name.js",
   "/js/trophies.js",
   "/js/util.js",
   "/js/videos.js",
@@ -273,6 +275,7 @@ const FILES = [
   "/shops",
   "/skates",
   "/skill",
+  "/start",
   "/trophies",
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs",
   "/vendor/supabase-js-2.119.0/supabase.js",
@@ -281,17 +284,17 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "c2bb20cf237f7af6",
+  "/account": "59fc0d49d67a946e",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "54ba3934cdfd6d7e",
+  "/club": "a1ab38e348a0d789",
   "/coach": "101f19d970fd4a70",
   "/css/app.css": "45e372b7e0179d40",
-  "/css/club.css": "3b4f72dd184f3dcb",
+  "/css/club.css": "759030af3b8117cd",
   "/css/firstday.css": "fe9a8e0d7b33c0f8",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "d330794eaa71b29a",
   "/css/game.css": "5418d992e1ba3333",
-  "/css/home.css": "6200cd685a901276",
+  "/css/home.css": "efed90f09bf328b4",
   "/css/journal.css": "c18b9de67b0135f8",
   "/css/map.css": "905ede60c35b4d41",
   "/css/messages.css": "a43b13a0a53dff0d",
@@ -315,7 +318,7 @@ const SUMS = {
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
   "/friends": "f1ad81117570a2f3",
-  "/home": "ac1f70a1556c635f",
+  "/home": "3c4d0a654acbff86",
   "/icon-192.png": "3a689fa9cccde48d",
   "/icon-512.png": "d406db7965367afe",
   "/icon.svg": "e8dee95ccc13c4c4",
@@ -348,11 +351,11 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/": "ea81fb3912d6cfa0",
   "/journal": "fec167eb0daac969",
-  "/js/account.js": "69e7842c1d711bb4",
+  "/js/account.js": "4424f456b7427e89",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "882cf9a6a19cef60",
   "/js/account/breach.js": "be7f06fdc46e4a0e",
-  "/js/account/clear.js": "67ebb42fb1527481",
+  "/js/account/clear.js": "e5a6a990af7a948a",
   "/js/account/client.js": "81e64938dcc2a2e7",
   "/js/account/coaches.js": "263f76a0bba4f8d8",
   "/js/account/icon.js": "e88f20561b653aef",
@@ -371,7 +374,7 @@ const SUMS = {
   "/js/celebrate/celebrate.js": "42d5acbbaf7aaff1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
-  "/js/club.js": "e94478828dad25c6",
+  "/js/club.js": "4b4af1c4d579c57f",
   "/js/coach.js": "9750c2b737bb44fb",
   "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
   "/js/coachclip/coach.js": "939353b64b4edd57",
@@ -386,21 +389,21 @@ const SUMS = {
   "/js/frame/bar.js": "ed015ab729e1542f",
   "/js/frame/cloud.js": "0eb80cfae6dadc63",
   "/js/frame/icons.js": "91cb5a565246d56a",
-  "/js/frame/pages.js": "5b04e6bf8ccc7de3",
+  "/js/frame/pages.js": "214f35866131ce39",
   "/js/fresh.js": "470be3f08dcb520f",
   "/js/friends.js": "846da3ad4143d7be",
   "/js/friends/code.js": "da2c571e7f88847c",
   "/js/friends/qr.js": "6b610cb4a8d92d18",
   "/js/from-coach.js": "5747ec2d6e2c903a",
   "/js/game/badges.js": "1e7806f736e7104c",
-  "/js/game/bell.js": "2600a8994c72aebe",
+  "/js/game/bell.js": "23a9a22aa409c378",
   "/js/game/inboxcache.js": "b5353638e0383fcd",
   "/js/game/kisscry.js": "0d2c8107d0f6e4e7",
   "/js/game/rewards.js": "2386937a77622987",
   "/js/game/seasonsheet.js": "c0ef527995fbdd5e",
   "/js/game/weeksheet.js": "a698bbee747da3e3",
   "/js/game/xp.js": "8a55699c93916f39",
-  "/js/home.js": "8d4e21cd3956cf1a",
+  "/js/home.js": "58fa8a4f6115f773",
   "/js/home/after.js": "e4553f5cbc972fd9",
   "/js/home/firstday.js": "b061228563d7175d",
   "/js/home/hsguide.js": "f116291f7631b9ad",
@@ -470,7 +473,7 @@ const SUMS = {
   "/js/report/picture.js": "7906d3c5e31c991c",
   "/js/report/view.js": "05c2818fd5cf9cbd",
   "/js/reports.js": "72dcbca81f355d6f",
-  "/js/review.js": "ed0969c6a8972981",
+  "/js/review.js": "bedb970b0add0c47",
   "/js/safety/menu.js": "9ad118697e630497",
   "/js/schedule.js": "457b463cf4d8d7dc",
   "/js/season/model.js": "97535c4e6c3e09ad",
@@ -501,6 +504,8 @@ const SUMS = {
   "/js/skill/skater.js": "da220799c6c04e1b",
   "/js/skill/soft.js": "02967806b784c954",
   "/js/skill/view.js": "802c5032205e65c0",
+  "/js/start.js": "746d9e6cc6e3cc45",
+  "/js/start/name.js": "a7f6c895ff081cbf",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",
@@ -518,15 +523,16 @@ const SUMS = {
   "/passport": "e1cc95cadc57dd6c",
   "/pond": "a59fbac9d2d52cd4",
   "/practice": "0c36047ad2c97c3d",
-  "/privacy": "c6f7f617ed901583",
+  "/privacy": "1095446a8718285d",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "20c7f0dac7479fde",
   "/programs": "6661c62e45d0ae0f",
-  "/review": "5b0a2f0d531beff2",
+  "/review": "c36571f994776935",
   "/sessions": "80b5585677b01e4b",
   "/shops": "bc69c806e1f3bb1c",
   "/skates": "263c3e089ae3ac97",
   "/skill": "3bec9fedf03c0057",
+  "/start": "8c2a5c924f7c2bc1",
   "/trophies": "99a0fc2bd0344c68",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
   "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",
@@ -668,16 +674,20 @@ const SPIKE_WORDS = {
   failed_reads: "rink calendars failed to read in 6 hours",
   map_starts: "\"I am here\" starts today",
   asks: "friend, code and share asks today",
+  new_clubs: "new clubs to check",
+  waiting_clubs: "new clubs have skaters under 18 waiting",
 };
+/* A new club (0058): its name, in the letters a club's name can have, when the alert is about one. */
+const clubName = (said) => (/^(new|waiting)_clubs$/.test(said.what) && said.n === 1 && typeof said.club === "string" && /^[A-Za-z0-9][A-Za-z0-9 '&.-]{1,59}$/.test(said.club) ? said.club : null);
 function spike(said) {
   if (!said || said.kind !== "spike" || typeof said.what !== "string" || !Object.hasOwn(SPIKE_WORDS, said.what)) return null;
-  return Number.isInteger(said.n) && said.n >= 0 && said.n <= 1000000 ? { what: said.what, n: said.n } : null;
+  return Number.isInteger(said.n) && said.n >= 0 && said.n <= 1000000 ? { what: said.what, n: said.n, club: clubName(said) } : null;
 }
 self.addEventListener("push", (e) => {
   const said = pushSaid(e);
   const s = spike(said);
   if (s) {
-    e.waitUntil(self.registration.showNotification("Skate Lodge: worth a look", { body: `${s.n} ${SPIKE_WORDS[s.what]}.`, icon: "/icon-192.png", tag: `spike-${s.what}`, renotify: true }));
+    e.waitUntil(self.registration.showNotification(s.club ? `New club: ${s.club}` : "Skate Lodge: worth a look", { body: s.club ? (s.what === "new_clubs" ? "Have a look when you can" : "Skaters under 18 are waiting") : `${s.n} ${SPIKE_WORDS[s.what]}.`, icon: "/icon-192.png", tag: `spike-${s.what}`, renotify: true }));
     return;
   }
   /* A new message (0054_messages.sql): { kind: "message" } and nothing else, so the lock screen never shows a word or a name. */

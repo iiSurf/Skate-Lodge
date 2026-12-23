@@ -21,7 +21,7 @@ declare
     -- Messages (0054): half of each chat is someone else's, and the privacy page says Start fresh keeps them.
     'chats', 'messages', 'message_reactions', 'chat_reads', 'thread_reads', 'message_alerts', 'message_reports',
     -- Channels (0056).
-    'club_asks', 'chat_people', 'message_mentions', 'message_photos', 'password_codes', 'password_notices', 'club_code_accounts'];
+    'club_asks', 'chat_people', 'message_mentions', 'message_photos', 'password_codes', 'password_notices', 'club_code_accounts', 'club_waits', 'start_tickets'];
   body text := (select prosrc from pg_catalog.pg_proc where oid = 'public.start_fresh()'::regprocedure);
   missed text;
 begin

@@ -188,6 +188,7 @@ import("./home/pond.js").then((m) => m.start()).catch(() => {});
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
    account's records have come down below. */
 const toSetup = !signedIn() && setupIfNew();
+$("hm-join").hidden = toSetup || signedIn();
 if (!toSetup) {
   start();
   /* On an iPhone in Safari: how to add Skate Lodge to the Home Screen, on first use and once after the first sign-in. */

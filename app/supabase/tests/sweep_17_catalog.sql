@@ -91,8 +91,8 @@ do $$ declare x text; begin
      where table_schema = 'public' and grantee = 'authenticated' group by table_name) g
    where table_name not in ('aches', 'first_day', 'fresh_starts', 'ice_picks', 'journal_pages', 'jump_results', 'my_ice_choices', 'phone_settings', 'practice_entries', 'practice_plans',
           'practice_sessions', 'programs', 'punch_cards', 'skates', 'skill_drills', 'warmups', 'week_picks',
-          'charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'office_logs', 'password_notices')
-      or (table_name in ('charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'password_notices') and privs <> 'SELECT')
+          'charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'office_logs', 'password_notices', 'club_waits')
+      or (table_name in ('charms', 'level_rewards', 'orgs', 'rinks', 'sessions', 'source_checks', 'inbox_read', 'profiles', 'reported_sessions', 'rink_stamps', 'weekly_goals', 'password_notices', 'club_waits') and privs <> 'SELECT')
       or (table_name = 'office_logs' and privs <> 'DELETE,SELECT');
   if x is not null then raise exception 'TEST FAILED: authenticated table grants outside the reviewed list: %', x; end if;
   raise notice 'ok: table grants match the reviewed list';
@@ -159,7 +159,7 @@ do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
-      'account_ready','am_i_owner','make_password_code','use_password_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
+      'account_ready','am_i_owner','start_club','set_club_page','wait_for_club','owner_check_club','owner_pause_club','make_password_code','use_password_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
       'clip_access','clip_answer','clip_coaches','clip_delete','clip_detail','clip_note','clip_pending','clip_reply','clip_start','clips_for_coach',
       'my_clips','my_coach_clips','report_clip_note','report_clip_reply',
       'close_account','club_requests','club_roster','code_given_recently','coach_view','confirm_change','confirm_shop','create_my_profile','decide_club','delete_my_account','delete_under_13',

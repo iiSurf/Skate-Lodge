@@ -23,6 +23,7 @@ The owner said "start building" on 2026-11-22. Build in the order of `BUILD.md`,
   - **Set aside:** chosen not to do, with the reason.
 - `SECURITY.md` holds the project's security rules, as boxes to tick. Read it before planning or building anything, and tick a box only when its rule is in place and has been checked.
 - `LOG.md` records what was planned, what was decided, what changed, and what was not verified, oldest first.
+- `CLUBS.md` is how anyone starts a club, what waits for the owner's check, and the robot check.
 - `ACCOUNTS.md` is how accounts open with a club's code and how a forgotten password works, with no email. `EMAIL.md` is how emails would be sent, if there is ever a sender (set aside).
 - `design/` holds sneak peeks: single pages drawn for inspiration. They are not the app, and every name and number in them is made up.
 

@@ -179,7 +179,8 @@ async function loadClubs() {
       b.type = "button";
       b.addEventListener("click", async () => {
         if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its president?` : `Decline ${c.name}?`)) return;
-        await gameCall("decide_club", { p_id: c.id, p_yes: yes });
+        const r = await gameCall("decide_club", { p_id: c.id, p_yes: yes });
+        if (r?.why === "taken") alert(TAKEN);
         loadClubs();
         loadPresidents();
       });
@@ -194,10 +195,12 @@ async function loadClubs() {
 async function loadPresidents() {
   const list = await gameCall("owner_clubs").catch(() => null);
   if (!Array.isArray(list)) return;
-  $("clubs").hidden = !list.length;
-  $("clubs-list").replaceChildren(...list.map((c) => {
+  drawNew(list.filter((c) => c.checked === false));
+  const known = list.filter((c) => c.checked !== false);
+  $("clubs").hidden = !known.length;
+  $("clubs-list").replaceChildren(...known.map((c) => {
     const box = el("div", "stack rv-club"), who = el("span", "sf-who", c.name), msg = el("p", "note"), form = el("form", "fr-inrow"), name = el("input"), go = el("button", "btn btn--small", "Make president");
-    who.append(el("span", null, `${c.president ? `President: ${c.president}` : "No president"} · ${c.members} ${c.members === 1 ? "member" : "members"}`));
+    who.append(el("span", null, `${c.president ? `President: ${c.president}` : "No president"} · ${c.members} ${c.members === 1 ? "member" : "members"}${c.paused ? " · Paused" : ""}`));
     msg.setAttribute("role", "status");
     const line = el("label", "check"), on = el("input");
     on.type = "checkbox";
@@ -231,7 +234,52 @@ async function loadPresidents() {
       if (r?.ok) return loadPresidents();
       msg.textContent = r && !r.error ? c.members ? "That didn't work. They have to be a member of the club already." : "That didn't work. Check the username." : "That didn't go through. Try again in a minute.";
     });
-    box.append(who, line, form, msg);
+    const row = el("div", "sf-btns");
+    row.append(clubButton(c, "owner_pause_club", !c.paused, c.paused ? "Undo pause" : "Pause", "btn btn--plain btn--small", msg), clubButton(c, "owner_check_club", false, "Not checked after all", "btn btn--plain btn--small", msg));
+    box.append(who, line, form, row, msg);
+    return box;
+  }));
+}
+
+const TAKEN = "A checked club already has that name. Only one of them can be checked.";
+/* Pause and Checked (0058). The list is drawn again after each. */
+function clubButton(c, call, on, text, cls, msg) {
+  const b = el("button", cls, text);
+  b.type = "button";
+  b.setAttribute("aria-label", `${text}: ${c.name}`);
+  b.addEventListener("click", async () => {
+    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? If anyone under 18 is in it, it's paused too, until you check it again.`)) return;
+    b.disabled = true;
+    const r = await gameCall(call, { p_club: c.id, p_on: on }).catch(() => null);
+    b.disabled = false;
+    if (r?.ok) return loadPresidents();
+    msg.textContent = r?.why === "taken" ? TAKEN : r?.why === "young" ? "Someone under 18 is in this club, so check it first." : "That didn't go through. Try again in a minute.";
+  });
+  return b;
+}
+/* New clubs, those with someone waiting first; the first one open. */
+function drawNew(list) {
+  list.sort((a, b) => Boolean(a.paused) - Boolean(b.paused) || b.waiting - a.waiting || String(a.at).localeCompare(String(b.at)));
+  $("new-clubs").hidden = $("new-clubs-note").hidden = !list.length;
+  $("new-clubs-h").textContent = `New clubs · ${list.length}`;
+  $("new-clubs-list").replaceChildren(...list.map((c, i) => {
+    const box = el("details", "rv-new"), sum = el("summary"), who = el("span", "sf-who", c.name), msg = el("p", "note"), row = el("div", "sf-btns");
+    box.open = i === 0;
+    msg.setAttribute("role", "status");
+    who.append(el("span", null, [`by ${c.by || "someone who left"}`, `${c.members} ${c.members === 1 ? "member" : "members"}`, ...(c.waiting ? [`${c.waiting} waiting`] : []), ...(c.page ? [] : ["no web page yet"]), ...(c.paused ? ["paused"] : [])].join(" · ")));
+    sum.append(who, el("span", "rv-more", "›"));
+    sum.lastChild.setAttribute("aria-hidden", "true");
+    box.append(sum);
+    /* The address the president typed, shown whole. Opened only on a tap, by this phone, never by our server. */
+    if (/^https:\/\/[^\s]+$/.test(c.page || "")) {
+      const a = el("a", "rv-page", `${c.page.replace(/^https:\/\//, "")} ↗`);
+      a.href = c.page;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer nofollow";
+      box.append(a);
+    }
+    row.append(clubButton(c, "owner_pause_club", !c.paused, c.paused ? "Undo pause" : "Pause", "btn btn--plain", msg), clubButton(c, "owner_check_club", true, "Checked ✓", "btn", msg));
+    box.append(row, msg);
     return box;
   }));
 }

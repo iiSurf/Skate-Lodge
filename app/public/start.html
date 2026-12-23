@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skate Lodge: start a club</title>
+  <meta name="description" content="Start your skating club on Skate Lodge.">
+  <meta name="theme-color" content="#f3f7fb">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skate Lodge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="/js/look.js"></script>
+  <script src="/js/fresh.js"></script>
+  <script src="/js/early.js"></script>
+  <script type="module" src="/js/frame.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/club.css">
+  <link rel="modulepreload" href="/js/frame/pages.js">
+  <link rel="modulepreload" href="/js/frame/bar.js">
+  <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/account/client.js">
+  <link rel="modulepreload" href="/js/account/breach.js">
+  <link rel="modulepreload" href="/js/account/age.js">
+  <link rel="modulepreload" href="/js/account/need.js">
+  <link rel="modulepreload" href="/js/start/name.js">
+  <link rel="modulepreload" href="/js/push.js">
+  <link rel="modulepreload" href="/js/account/sync.js">
+  <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/practice/log.js">
+  <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/place.js">
+  <link rel="modulepreload" href="/js/program/plan.js">
+  <link rel="modulepreload" href="/js/shared.js">
+  <link rel="modulepreload" href="/js/schedule.js">
+  <link rel="modulepreload" href="/js/skates/model.js">
+  <link rel="modulepreload" href="/js/music/clean.js">
+  <link rel="modulepreload" href="/js/practice/aches.js">
+  <link rel="modulepreload" href="/js/practice/punch.js">
+  <link rel="modulepreload" href="/js/warmup/model.js">
+  <link rel="modulepreload" href="/js/season/model.js">
+  <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/ice.js">
+  <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
+  <script type="module" src="/js/start.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="top-words">
+        <p class="top-eyebrow" id="st-over" hidden></p>
+        <p class="top-eyebrow" id="st-today" data-today></p>
+        <h1 id="st-h">Start a club</h1>
+      </div>
+      <div class="top-acts"></div>
+    </div>
+  </header>
+
+  <!-- design/start-a-club.jpg, approved by the owner 2026-12-22: screens 2 and 6. -->
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="need" hidden>
+      <h2>Clubs need an account</h2>
+      <p>Accounts aren't switched on here yet.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+
+    <form class="stack" id="form-start" hidden>
+      <section class="card stack">
+        <label class="field"><span>Club's name</span><input type="text" id="st-name" maxlength="60" autocomplete="organization" required></label>
+        <p class="note">You'll be its president. You can hand it over later.</p>
+      </section>
+      <p class="note" id="st-msg" role="status"></p>
+      <button type="submit" class="btn sf-wide" id="st-go">Start it</button>
+    </form>
+
+    <section class="card stack" id="asked" hidden>
+      <h2 id="asked-h" tabindex="-1"></h2>
+      <p>Skate Lodge checks it first. Once that's done, it shows on your Club page and you're its president.</p>
+      <div class="cluster"><a class="btn" href="/club">OK</a></div>
+    </section>
+
+    <div class="cl-steps" id="steps" role="img" aria-label="Step 1 of 3" hidden><i class="is-on"></i><i></i><i></i></div>
+    <form class="stack" id="form-new" hidden>
+      <section class="card stack">
+        <fieldset class="field">
+          <legend>When were you born?</legend>
+          <div class="cl-born">
+            <select id="nu-month" aria-label="Month" required><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+            <input type="text" id="nu-year" aria-label="Year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="bday-year" placeholder="Year">
+          </div>
+        </fieldset>
+        <label class="field"><span>Club's name</span><input type="text" id="nu-club" maxlength="60" autocomplete="organization" required></label>
+        <label class="field"><span>Email</span><input type="email" id="nu-email" autocomplete="email" required maxlength="254"></label>
+        <label class="field"><span>Email again</span><input type="email" id="nu-email2" autocomplete="off" required maxlength="254"></label>
+        <label class="field"><span>Password</span><input type="password" id="nu-password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="nu-pw-note"></label>
+        <p class="note" id="nu-pw-note">At least 10 characters. A few words together works well.</p>
+        <div id="robot"></div>
+        <p class="note" id="robot-msg" role="status">Loading the robot check…</p>
+        <label class="check"><input type="checkbox" id="nu-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
+      </section>
+      <p class="note" id="nu-msg" role="status"></p>
+      <button type="submit" class="btn sf-wide" id="nu-go">Next</button>
+      <p class="note sf-center">Have an account? <a href="/account">Sign in</a>, then start your club from the Club page.</p>
+    </form>
+
+    <section class="card stack" id="young" hidden>
+      <h2>Skate Lodge accounts aren't available to you yet</h2>
+      <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this phone. They need no account and keep everything on the phone.</p>
+    </section>
+    <section class="card stack" id="closed" hidden>
+      <h2>Sign in to start a club</h2>
+      <p>New accounts can't start clubs yet. If you have an account, sign in and start yours from the Club page.</p>
+      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+    </section>
+  </main>
+  <footer>
+    <p><a href="/privacy">Privacy</a> · Without an account, Cloudflare checks here that you're not a robot.</p>
+  </footer>
+  <nav class="tabbar" aria-label="Pages"></nav>
+</body>
+</html>

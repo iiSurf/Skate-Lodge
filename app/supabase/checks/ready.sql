@@ -440,6 +440,13 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('anon', 'public.club_code_opens(text, uuid)', 'execute')
       and not has_table_privilege('authenticated', 'public.password_codes', 'select')
       and has_table_privilege('auth.users', 'update') and has_table_privilege('auth.sessions', 'delete')
-      and extensions.crypt('a', extensions.gen_salt('bf', 4)) like '$2a$04$%'$q$) = 1)
+      and extensions.crypt('a', extensions.gen_salt('bf', 4)) like '$2a$04$%'$q$) = 1),
+  (66, 'Anyone can start a club, and a new one waits to be checked (0058)',
+    pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.start_club(text)', 'execute')
+      and not has_function_privilege('anon', 'public.start_club(text)', 'execute')
+      and not has_function_privilege('authenticated', 'public.make_start_ticket()', 'execute')
+      and has_function_privilege('service_role', 'public.make_start_ticket()', 'execute')
+      and exists (select 1 from pg_trigger t where t.tgname = 'on_member_age' and t.tgenabled = 'O')
+      and exists (select 1 from public.kill_switches k where k.name = 'club_starts')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

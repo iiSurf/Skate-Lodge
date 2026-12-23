@@ -36,7 +36,7 @@ if (!process.env.SUPABASE_URL) process.env.SKATE_LODGE_LOCAL = "1";
 
 const vercel = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
 /* The same headers as production, minus the two that only make sense over https. */
-const headers = vercel.headers[0].headers
+const headersFor = (path) => vercel.headers.filter((r) => new RegExp(`^${r.source}$`).test(path)).flatMap((r) => r.headers) // a later rule wins, as on Vercel
   .filter((h) => h.key !== "Strict-Transport-Security")
   .map((h) => (h.key === "Content-Security-Policy" ? { ...h, value: h.value.replace(/;\s*upgrade-insecure-requests/, "") } : h));
 
@@ -45,8 +45,6 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const CLIPS = process.argv.includes("--clips") ? normalize(join(root, "..", "clips")) + "/" : null;
 
 createServer(async (req, res) => {
-  for (const h of headers) res.setHeader(h.key, h.value);
-  res.setHeader("Cache-Control", "no-store");
   /* A malformed address ("/%") threw here, outside any try, and the unhandled error stopped the whole server (bug hunt,
      2026-12-04). */
   let path;
@@ -56,6 +54,8 @@ createServer(async (req, res) => {
     res.statusCode = 400;
     return res.end("Bad address");
   }
+  for (const h of headersFor(path)) res.setHeader(h.key, h.value);
+  res.setHeader("Cache-Control", "no-store");
   if (CLIPS && path.startsWith("/__demo/")) {
     /* Made-up demo data for trying the app on this computer (tools/demo/). Never in public/, so never on the live site. */
     const demo = { "/__demo/": "seed.html", "/__demo/seed.js": "seed.js", "/__demo/menu": "menu.html", "/__demo/menu.js": "menu.js", "/__demo/cards": "cards.html", "/__demo/cards.js": "cards.js", "/__demo/map": "map.html", "/__demo/map.js": "map.js" }[path];

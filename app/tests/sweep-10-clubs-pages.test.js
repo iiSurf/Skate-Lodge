@@ -10,9 +10,9 @@ test("BUG: 'See your club' after joining finds the club by name, but club names 
 });
 
 test("BUG: asking for a club has no one-send-per-tap guard (two quick taps send two requests)", () => {
-  const src = read("js/club.js");
-  const ask = src.slice(src.indexOf('$("ask").addEventListener'), src.indexOf('$("leave").addEventListener'));
-  assert.match(ask, /busy|asking|disabled/, "the ask form needs a guard like invite() and the homework form have");
+  const src = read("js/start.js"); // clubs start on their own page now (0058)
+  const ask = src.slice(src.indexOf("async function startIt"), src.indexOf('$("form-start").addEventListener'));
+  assert.match(ask, /if \(starting\) return;[\s\S]*disabled = true/, "the ask form needs a guard like invite() and the homework form have");
 });
 
 test("BUG: coach.js names the student after the await from the global, so a tap on another student meanwhile gives a wrong 'Sent to'", () => {
