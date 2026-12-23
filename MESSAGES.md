@@ -81,7 +81,8 @@ Drawn in `design/club-channels.jpg`, waiting for the owner. What was decided is 
 | Taking words out of a locked channel | Nothing in it can be forwarded. A screenshot can't be stopped |
 | Inviting someone who blocked them | Refused with the same words as any other failure |
 | Using a locked channel to be alone with someone under 18 | Four people are needed, unless the owner has turned that club's switch on. **Where it is on, this is allowed**, by the owner's choice; reporting still works |
-| Filling everyone's phones with alerts | A daily limit on announcements and on @, and one waiting alert a chat, as now |
+| Posting as the club | Only the president can, checked by the database when it is sent. The club's history keeps who sent it, and a report reaches the real person |
+| Filling everyone's phones with alerts | A daily limit on posts as the club and on @, and one waiting alert a chat, as now |
 | Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
 | Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
 | Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |
