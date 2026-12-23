@@ -38,7 +38,10 @@ The threats, worst first:
 - [ ] Statuses are choices from a menu, never typed.
 - [ ] "Who is on the ice" follows the same rules: each skater turns it on for themselves. Changed by the owner, 2026-12-22: everyone sees a rough number with no names, and a skater may show friends, or friends and clubmates, that they are checked in and since when. It is off until tapped at each check-in, ends within 3 hours, leaves no list, and clubmates is only between accounts of 18 and over.
 - [ ] A skater's private calendar address holds session times and rinks only, no names. It is a long random secret that the skater can throw away and replace.
-- [ ] There are no messages between skaters, and a visitor to a pond can only leave stickers. If messages are ever added, they come with block, report, and a limit, and never reach someone who has not accepted a request.
+- [ ] A visitor to a pond can only leave stickers.
+- [ ] Messages (the owner, 2026-12-22) are only between accepted friends, or in a club's channels between its members. An adult and someone under 18 can't direct message each other, and the server decides that, not the page. Every message has block and report, and there is a limit a day. A block ends the chat both ways at once.
+- [ ] Only the people in a chat can read it: messages are locked on the phone with a well-tested library, never our own cipher, and the server only keeps what it can't read. Alerts never show the words. A report sends only what the reporter picks, and says so first.
+- [ ] Being online, and last on, is shown to friends only, in rough steps ("2 hours ago", "over a week ago"), with a switch that hides it, off to start for under 18. It never says where, and is never kept as a history.
 
 ## 2. Accounts and signing in
 

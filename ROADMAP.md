@@ -262,7 +262,9 @@ All of this is the owner's (2026-11-16).
 - [ ] The status can be set by itself from what the skater chose to work on in their session.
 - [ ] Only skaters who are sharing where they are, at a rink, can see the other skaters who are sharing with everyone. If you are not sharing, you do not see them.
 - [ ] What is shared is "I am here" at a rink, never an exact position, and only while at a rink.
-- [ ] No messages between friends for now. Friends already have an easy way to talk: they text each other.
+- [ ] Friends see who is online, and when each was last on (the owner, 2026-12-22). The friends list puts who is on now first, then the most recent. Tapping a friend opens their card, with their profile and a visit to their pond. "On, with a switch" (chosen from options): adults are shown to friends from the start and told so once, with a switch to hide it; under 18 it starts off. It never says where anyone is.
+- [ ] The skater's own 3-D skater is on their pond on Home, in place of the drawn figure, and friends can visit (the owner, 2026-12-22).
+- [ ] Friends can message each other (the owner, 2026-12-22, chosen from options: "Friends only"). Both must have accepted. Adults and under-18s can't direct message each other. Block and Report on every message. This replaces "No messages between friends for now".
 - [ ] Visitors to a pond leave stickers, and that is all. Keep it simple.
 - [ ] Sticker packs with different themes and colors, unlocked by reaching certain levels.
 - [ ] Tracings as stickers: a figure eight, a three-turn, a heart, a star, a spiral, laid on the ice like marks a blade left. They give the look of etching into the pond with nothing to check, because every tracing is one we drew. (The agent's idea; the owner left adding it to the agent, 2026-11-16.)
@@ -362,10 +364,12 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A coach view: assign homework and see students' progress.
 - [ ] The look of clubs and coaches (the owner approved the drawing, 2026-11-30, `design/clubs.html`): the club page with members and roles, ⋯ for profile, Block and Report, and invites as a skater or a coach; an invite as a code and QR, once, for 7 days; the coach's lesson card from turned-on lines; homework (a skill, a target, a week) and a cue card (picks or the coach's words, 80 characters); the student's cue card and homework lines in tonight's plan with +15 XP; "What my coach sees" switches, all off at first, and Unlink.
 - [ ] Clubs and coaches, the details (the owner, 2026-11-30, chosen from options): a coach sees the lines a student turned on, day by day, at every age (the next day; never a rink, start time or session). Cue cards are the coach's own words, at most 3 cues of 80 characters, through the blocked-word check, kept in the club's history and reportable by the skater, with picks from a list offered too. Anyone a club admin invites may be a coach or an admin, at any age. Homework is skills and targets from the skill list with a due week, arriving as lines in the skater's plan and worth extra XP when done.
-- [ ] Chat in channels. Club admins create the channels.
-- [ ] Chat text is encrypted.
+- [ ] Chat in channels. Club admins create the channels. Asked for again by the owner, 2026-12-22, "like what slack does or what discord does", with announcements.
+- [ ] Chat text is encrypted, and only the people in a chat can read it, Skate Lodge included (the owner, 2026-12-22: "No, only the people in it"). So a report holds only what the reporter chooses to send, and losing a phone can lose the messages.
 
 ### The outfit editor
+
+- [ ] The owner's own clothing designs as clothes for the 3-D skater, and as unlocks (the owner, 2026-12-22): the ten crewneck and jogger sets in "UW Figure Skating Sweats Part Two" (in the owner's `resources/` folder; the file itself is never committed).
 
 - [ ] The outfit editor (the owner approved the drawing, `design/outfit.html`, and all three suggestions, 2026-12-01): "My skater" on your own profile, a tab for each piece (toque, jacket, pants, gloves, skates) plus skin and hair, and one set of 16 colours for every piece; 8 skin tones and 8 hair colours; Undo and Save. Every colour is free from the start; new pieces (a dress, a scarf, sparkly skates, leggings) come later with the dress studio, unlocked by levels. Saved on the server with the profile, which keeps only colours from the set, so friends see your skater on your profile and every skill card plays in your own colours on any phone you sign in on. With no account, the colours stay on the phone.
 
@@ -520,6 +524,10 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - [x] A limit on anonymous invite checks stays a known gap for now (moved from Suggested). It belongs outside the database (Supabase's or Vercel's own rate limits, or the check moved into a server function that sees the visitor's address): inside it every visitor looks the same, so one limit for everyone would let one stranger stop sign-ups. Its sweep check is in `sweep_18_anon_invite.sql`, run in CI as a warning only.
 
 ## Suggested (waiting for a yes or no)
+
+- The look of friends online, the pond, the wardrobe and chat in `design/friends-pond-chat.jpg`, and the ten sets with their levels (2 to 25) in `design/wardrobe-sets.jpg` (the agent, 2026-12-22).
+- A numbers card on the owner's Reports page: on now, today, this week, new this week, all accounts (the agent, 2026-12-22). For now `app/supabase/checks/people.sql` counts them.
+- Everyone gets the sets with a Skate Lodge mark, and members of UW Figure Skating get them with the club's logo (the agent, 2026-12-22).
 
 - A longer list of blocked words, for usernames, club names and skater names alike (the agent, 2026-12-22, from the separate review of skater names). The list has 11 on purpose, so ordinary words aren't refused; some common insults aren't on it, and a word split into two long pieces passes.
 
@@ -679,7 +687,7 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 ### Clubs and safety
 
 - Coming back on new accounts after being reported (the owner asked, 2026-11-30; the agent suggested three answers, and the owner chose "None of these yet"): keep a scrambled form of a closed account's email for a year, with Gmail's dots and +tags counted as the same address, so it can't sign up again; a 3-day settling-in period before a new account can send friend requests or visit ponds; and, after a report, offering "only clubmates and friends of friends may ask me". What already limits it: a new email, its confirmation, two-step sign-in and a username each time; invite-only sign-ups for now; no messages, and friends only by an accepted request.
-- Channels only, no private messages. (This was suggested when children were expected. The owner's own worry was bullying, which adults do too. Whether friends can message each other is now an open question.)
+- Answered by the owner, 2026-12-22 (friends may message each other). It was: channels only, no private messages. (This was suggested when children were expected. The owner's own worry was bullying, which adults do too. Whether friends can message each other is now an open question.)
 - A report button and a block button, everywhere one skater can see another.
 - Standard encryption (in transit and stored) with moderation, not the kind that hides messages from club admins.
 - Build chat last, after announcements and comments on homework.
@@ -773,7 +781,8 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 - Would the clubs and rinks you know want an 'ice wanted' page and a free rink desk account, and how should a rink prove it speaks for the rink?
 - Should a rink desk's fixes and same-day notices wait for a coach or club admin of that rink to approve them, as planned, or go live at once? Going live at once would change the Decided rule that a shared update needs someone else's yes.
 - Apple sign-in needs Apple's paid developer account (about $99 a year), even on a website. Pay for it, or launch with email and Google?
-- Chat encryption: the kind only the people in a chat can read would stop admins from moderating. Which matters more?
+- (Answered, 2026-12-22: only the people in a chat can read it.) Chat encryption: the kind only the people in a chat can read would stop admins from moderating. Which matters more?
+- Which clothes may carry the UW Figure Skating logo, and for whom: everyone, or only members of that club? "Huskies", "Washington" and the block W are the University's trademarks and stay out until there is a written yes.
 - Who checks the privacy policy?
 - How is the hosted AI coach paid for?
 - Is Vercel the host?
