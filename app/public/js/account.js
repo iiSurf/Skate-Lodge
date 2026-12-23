@@ -573,6 +573,8 @@ async function download() {
     /* When friends were last on, and what their skaters wear, is theirs and not part of your file. */
     if (name === "my_friends" && Array.isArray(data?.friends)) all[key] = { ...data, friends: data.friends.map(({ on, outfit, wearing, ...f }) => f) };
   }
+  /* What you wrote, unlocked by the server (0054). Other people's messages are theirs. */
+  all.messages = await (await import("./messages/api.js")).allMine();
   return all;
 }
 

@@ -42,6 +42,7 @@
 .fr-card p { margin: 0; }
 .fr-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fr-acts .btn { text-align: center; justify-content: center; }
+.fr-acts .fr-msg { grid-column: 1 / -1; }
 
 /* Visiting. */
 main.pd-page { max-width: 560px; }

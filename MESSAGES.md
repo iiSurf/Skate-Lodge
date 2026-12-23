@@ -1,0 +1,69 @@
+# Messages: the plan
+
+**Status: built on the branch `messages`, 2026-12-22, not live yet.** What happened is in `LOG.md`. Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
+
+## What a skater gets
+
+- **Sign in and everything is there**, on any phone, with no code to keep (the owner). Someone new in a channel can read all of it from the start (the owner).
+- **Channels** in a club, made by its admins, and **Announcements**, where only admins write.
+- **Messages between two friends** who both accepted. Never between an adult and someone under 18.
+- **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
+- **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
+- **Forward** (the owner) a channel's message to any chat you can already write in, with a line of your own if you like. Messages between two friends can't be forwarded at all, by either of them.
+- **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥. Tap your own again to take it back.
+- **Copy and delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Club admins can delete any message in their channels.
+- **An alert** says only "New message in Skate Lodge", never the words or the name.
+
+## Who can read a message
+
+**The people in the chat, and Skate Lodge's server** (the owner, 2026-12-22: "Just sign in, like Slack"). This replaces the same day's "only the people in it", which needed a code to save and a library to download.
+
+- **The app shows a chat only to the people in it.** The database checks this on every request, whatever the page asks for.
+- **Words are locked before they are stored**, with a key kept in Doppler and the server's settings, never in the database. So a copy of the database alone shows no words.
+- **Skate Lodge could read them**, because its server holds that key. The app and the privacy page say so in plain words. The rule: a message is opened only when someone in the chat reports it, and only that message and, if they tick it, the five before it. There is no page for browsing chats, and each opening is written down.
+- **Skate Lodge also sees** who is in which chat, and when each message was sent.
+
+## What a stranger could do with this
+
+Nothing directly: every chat needs an accepted friend or a club membership, checked each time. What someone could try:
+
+| They try | What stops it |
+|---|---|
+| Reading a chat they aren't in, by changing a number in a request | The database gives out a chat only to its members, and refuses the same way whether or not it exists |
+| An adult writing to a young skater alone | The server refuses, from both accounts' ages. If one friend turns 18 before the other, the chat closes to new messages |
+| Using a thread, a reaction or a forward to get around that | All go through the same check as a message |
+| Forwarding private words | The server refuses to forward from a chat between friends. Nothing can stop a screenshot |
+| Making up a forward ("look what they said") | The server copies the original itself. The page only says which message |
+| Learning about a channel through a forward | Its name and the writer's show only to people who can read that channel. Anyone else sees "Forwarded" |
+| Joining a channel to read old words | Only a club admin's invite lets anyone in. The channel says that new members can read everything |
+| Lying in a report | The server opens the stored message itself, so the words can't be changed |
+| Flooding a chat | A limit a minute and a day. Reactions and forwards count |
+| Writing something that runs on another phone | Words are only ever put on the page as text. Links aren't made tappable at first |
+| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody |
+| An admin deleting the channel, or removing the reader, so it can't be reported | What the reader had seen can still be reported for 14 days |
+| Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it |
+| Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages |
+| Staying after being removed | Checked on every request, so it ends at once |
+| Stealing the database | The words are locked with a key that isn't in it |
+| Taking a phone | Words aren't kept on the phone. Signing out ends it |
+
+## How it is built
+
+1. **Sending:** the page gives the words to a function on our server. It locks them with Node's own AES-256-GCM, tied to its chat and that one message, so locked words moved anywhere else don't open, and stores them through a database function that checks who is asking.
+2. **Reading:** the same function asks the database for the messages as that skater, so the database's rules decide, then unlocks them.
+3. **The key** has a number, so it can be changed later without losing old messages. **Losing the key loses every message**, so Doppler keeps it, and it is never deleted while messages use it.
+4. **A switch** turns all messages off at once, like the others.
+5. **No library.** Everything used is already part of Node and Supabase.
+
+New messages arrive by asking every 4 seconds, only while the chat is on screen (every 15 after three quiet minutes). Supabase's live connection could replace this later.
+
+The pieces: `app/supabase/migrations/0054_messages.sql` (who may do what), `app/server/messages.js` and `app/api/messages.js` (the lock), `app/tools/messages-key.mjs` (makes the key), `app/public/messages.html` with `js/messages.js` and `js/messages/` (the page).
+
+## Order of work
+
+1. The database: chats, messages, threads, reactions, forwards, limits, block, report, the switch. Tests that try to break in.
+2. The server function that locks and unlocks. The owner makes one new key in Doppler.
+3. Messages between friends, with dates, times, reactions and threads. (Channels were built in the same step, so the separate review covered both, before anything went live.)
+4. Channels, announcements and forwarding.
+5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
+6. A second separate review of the whole, then a try with two real accounts on two phones.

@@ -230,6 +230,7 @@ async function openCard(name, push = true) {
   facts.replaceChildren(...[on && el("span", c.on.step === "now" ? "is-on" : null, c.on.step === "now" ? `● ${on}` : on), c.level && el("span", null, `Level ${c.level}`), c.since && el("span", null, `Friends since ${day(c.since)}`)]
     .filter(Boolean).flatMap((n, i) => (i ? [" · ", n] : [n])));
   $("card-pond").href = `/pond#u=${encodeURIComponent(c.username)}`;
+  $("card-message").href = `/messages#u=${encodeURIComponent(c.username)}`;
   $("card-profile").href = `/profile#u=${encodeURIComponent(c.username)}`;
   $("card-msg").textContent = "";
   $("card-fig").setAttribute("aria-label", c.skater_name ? `${c.skater_name}, ${c.username}'s skater` : `${c.username}'s skater`);

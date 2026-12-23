@@ -124,6 +124,7 @@ globalThis.alert = () => {};
 globalThis.confirm = () => true;
 globalThis.fetch = async (url) => {
   if (!net.online) throw new TypeError("Failed to fetch");
+  if (url === "/api/messages") return { ok: true, json: async () => ({ ok: true, messages: [{ id: "m1", seq: 4, at: "2026-12-22T12:00:00Z", words: "See you there", in: "#general in Rink Club" }] }) };
   if (url === "/api/config") return { ok: true, json: async () => ({ accounts: true, supabaseUrl: "https://abcdefghij.supabase.co", publishableKey: "sb_publishable_x" }) };
   return { ok: false, json: async () => ({}), text: async () => "" };
 };
@@ -133,7 +134,7 @@ globalThis.fetch = async (url) => {
 /* Tables of rows for one signed-in user, who sees only their own rows. onQuery(table, op, q) runs before each query (a
    test can hold one there); refuse(table, row) says when a row breaks one of the table's rules, as Postgres would. */
 function account({ user = "u1", tables = {}, onQuery = async () => {}, refuse = () => false, rpc = {}, aal = "aal2" } = {}) {
-  const state = { session: { user: { id: user, email: `${user}@example.com`, created_at: "2026-01-01T00:00:00Z" } }, aal, aalError: false, sessionError: false, profileError: false, subs: [], calls: [], signedOutAt: null };
+  const state = { session: { user: { id: user, email: `${user}@example.com`, created_at: "2026-01-01T00:00:00Z" }, access_token: "a.b.c" }, aal, aalError: false, sessionError: false, profileError: false, subs: [], calls: [], signedOutAt: null };
   const emit = (ev) => state.subs.forEach((f) => f(ev, state.session));
   const from = (t) => {
     const q = { op: "select", filters: [], range: null, one: false, payload: null, opts: null };
@@ -837,6 +838,7 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
     await els.download.fire("click");
     const file = JSON.parse(await blobs[0].text());
     for (const k of ["profiles", "practice_sessions", "jump_results", "rink_stamps", "friends", "clubs", "coaching", "students", "blocks", "picks", "fresh_ice", "inbox", "reports", "programs", "journal_pages", "skates", "skate_extras", "rink_sharing", "coach_clips"]) assert.ok(k in file, k);
+    assert.deepEqual(file.messages, [{ at: "2026-12-22T12:00:00Z", words: "See you there", in: "#general in Rink Club" }], "what you wrote, unlocked (0054)");
     assert.deepEqual(file.skater_names, rpc.my_skater_names, "your skater's past names still kept (0051)");
     assert.deepEqual(file.here_now, rpc.my_here_now, "who can see you're here, and your count (0050)");
     assert.deepEqual(file.coach_clips, rpc.my_coach_clips, "the jumps sent to a coach, their notes and the replies (0044)");

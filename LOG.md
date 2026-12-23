@@ -6254,3 +6254,51 @@ The first fix for number 1 was itself wrong (the kept set would never have shown
 ## 2026-12-22: the wardrobe is live
 
 The owner ran 0053 in both projects ("Done, both are in") and approved the merge (eb349b1). The branch passed GitHub's checks. **Verified on the live site, with no account:** all 281 files match; the wardrobe shows ten sets, a locked set can be looked at but not worn, and a hat saves on the phone; Home shows the skater; the real database has the new functions and refuses them without a sign-in. **Not verified:** wearing a set with a real account, a real iPhone, and what the readiness check showed (the owner didn't say).
+
+## 2026-12-22: messages: more asked for, planned and drawn, not built (branch `messages`)
+
+**The owner asked for**, in every chat: a time on each message, the weekday and date above each group "like slack", replies in a thread, forwarding, and reactions ("important as well").
+
+**Made:** `MESSAGES.md`, the plan: what a skater gets, what a stranger could do with this, how the locking works, what it does not hide, the library, three questions and the order of work. `design/messages.jpg`: eight screens (script in `design/messages/`), with made-up names, club and code. Suggested items are in ROADMAP under Suggested.
+
+**Checked today:** the library's versions, sizes and dates on the npm registry and jsDelivr, and its advisories in OSV (none). Its newest version came out today, so the plan uses the April one. **From search results, not checked further:** that ts-mls says it has had no formal audit, how message franking works, and how long Safari keeps a site's storage (reports disagree; it needs a real iPhone). **Not done:** nothing was downloaded and no code was written.
+
+**The owner's answers, the same day.** The look: yes, with Report "more in a discreet place", because beside replies and reactions it "kind of sets a downer feeling". Forwarding: "only messages in channels", never direct messages. New members: "Everything before too". The code to save was "odd as we have a supabase database to store messages", so the agent explained what it was for and asked again who can unlock messages: "Just sign in, like Slack". That replaces "No, only the people in it".
+
+**Changed to match:** `MESSAGES.md` is rewritten around a key held by the server: no code, no library, nothing to download. The cost, said plainly in the plan and later in the app: Skate Lodge could read messages. `ROADMAP.md`, `SECURITY.md` and `CLAUDE.md` say the same. In `design/messages.jpg`, Report and Block moved behind a small ⋯ (screens 2 and 7), and the screen with the code is gone. **Not done:** no code is written.
+
+## 2026-12-22: messages, built and reviewed (branch `messages`, not live)
+
+The owner said "Yes, build it" to messages as redrawn. This is part 3 of 3.
+
+**What could a stranger do with this?** Nothing directly: every chat needs an accepted friend or a club membership, checked by the database on every request. The table in `MESSAGES.md` lists what someone inside could try, and what stops it.
+
+**What changed:** a new page, `/messages`: club channels, Announcements, and chats between friends, with a time on every message, the weekday and date above each day, threads, six reactions, forwarding from channels only, copy, delete, and Report and Block behind a small ⋯. It opens from Friends, a friend's card and the club page. Words are locked by the server before they are stored. Reported messages open on the Reports page, and each opening is written down. "Download everything" includes your own messages, and the privacy page has a Messages section. Database change: `0054_messages.sql`. It needs a new key, `MESSAGES_KEY`, made by `app/tools/messages-key.mjs`. Pictures: `design/messages-built.jpg` and `design/messages-built-reports.jpg` (made-up names).
+
+**Different from the plan:** friends' messages and channels were built in one step, not friends first. Both were reviewed before anything goes live.
+
+**Two separate reviews.** The page review found 20 faults, all fixed. The worst: on a slow signal, words typed for a thread could go to the whole channel, and a message that failed could be lost. The security review found no way for a stranger to read a chat, and ten problems, all changed:
+1. Deleting, unfriending or blocking made a message impossible to report. It can now be reported after all three.
+2. An adult and a teen could be alone in a two-person club's channel. Channels now take new messages only with four or more members (the agent's rule, in ROADMAP under Suggested).
+3. Sending and blocking at the same moment could make the database cancel one of them. Both now take their locks in the same order.
+4. One member could make a channel slow for everyone. Threads stop at 500 replies and the counting is limited.
+5. Locked words could be reused in another chat after the first was deleted. The lock now includes the chat.
+6. A second report erased the first one's reason and note.
+7. Someone who left a club couldn't delete their own messages.
+8. A deleted account's words stayed in reports about other people.
+9. A block showed itself in channels.
+10. The club's history could name a writer hidden from that admin.
+
+**A second security look at those fixes** found seven more, two of them made by the fixes. All changed:
+1. The four-member rule applied only to clubs with both ages, so it told an admin that someone was under 18. It now applies to every club.
+2. Someone who blocked a club's admin could write in a channel without the admin seeing it. Admins now see an empty place they can delete.
+3. An admin could delete the channel to destroy the evidence. It can now be reported for 14 days, and so can what someone saw before being removed from the club (the agent noticed that one).
+4. Many messages sent at once could pass the 20-a-minute limit.
+5. Taking back a reaction, and deleting an account, could still wait in a ring with a message being sent. Account deletion now takes its locks first, in all three places.
+6. A forward with no added line couldn't be reported once the chat closed.
+7. Someone who left a club could learn a writer's name by reporting a later message.
+Four sentences on the privacy page weren't true, and were rewritten.
+
+**Verified:** 1132 app tests, 0 failed (9 skipped, 1 waiting for a drawing). All 64 database tests were run: 58 pass, and the other six are the ones that always fail in this local Postgres (`messages.sql` holds the break-in tests). In a browser at phone width with pretend accounts: every screen, each of the worst page faults replayed, no signal, slow signal, 120 messages, four looks, and 320 wide. With 25,000 replies in one channel, reading it took 35 ms in the local database.
+
+**Not verified:** two real accounts, a real iPhone, a real alert, a screen reader, the real key, a separate look at the fixes from the second look, and two people sending and blocking at the same instant (the local database has one connection).

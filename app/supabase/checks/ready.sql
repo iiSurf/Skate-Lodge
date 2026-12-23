@@ -412,6 +412,15 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.wear_set(text)', 'execute')
       and not has_function_privilege('anon', 'public.wear_set(text)', 'execute')
       and not has_column_privilege('authenticated', 'public.profiles', 'wearing', 'update')
-      and public.set_level('signature') = 2 and public.set_level('archive') = 25$q$) = 1)
+      and public.set_level('signature') = 2 and public.set_level('archive') = 25$q$) = 1),
+  -- Messages (0054).
+  (61, 'Messages: tables closed to everyone, reading and writing only through the server''s checks (0054)',
+    pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.read_chat(bigint, uuid, bigint)', 'execute')
+      and not has_function_privilege('anon', 'public.read_chat(bigint, uuid, bigint)', 'execute')
+      and not has_function_privilege('authenticated', 'public.can_read_chat(uuid, bigint)', 'execute')
+      and not has_table_privilege('authenticated', 'public.messages', 'select')
+      and not has_table_privilege('authenticated', 'public.message_reports', 'select')$q$) = 1),
+  (62, 'Scheduled: ended chats deleted after 60 days, deleted words after 14 (0054)',
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'tidy-messages' and active$q$) = 1)
 ) as t(n, what, ok)
 order by n;

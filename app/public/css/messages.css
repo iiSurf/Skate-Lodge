@@ -1,0 +1,123 @@
+/* Messages (design/messages.jpg, approved by the owner 2026-12-22). Colours are the theme's own, so every look has its own. */
+.ms-back { font-size: 1.9rem; line-height: 1; padding-bottom: 4px; }
+.top-in:has(> .ms-back:not([hidden])) { justify-content: flex-start; }
+.top-in:has(> .ms-back) .top-acts { margin-left: auto; }
+#ms-h:focus { outline: none; }
+.ms-on::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #35c27a; }
+#ms-said:empty, #ms-msg:empty { display: none; }
+
+/* The list. */
+.ms-card { display: grid; gap: 4px; }
+.ms-club { margin: 6px 0 0; font-weight: 800; font-size: 1.1rem; }
+.ms-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 7px 0; border-top: 1px solid var(--line-soft); color: inherit; text-decoration: none; font-weight: 700; }
+h2 + .ms-row { border-top: 0; }
+.ms-row .sf-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ms-n { min-width: 26px; padding: 2px 8px; border-radius: 99px; background: #c8402f; color: #fff; font-size: 0.85rem; font-weight: 800; text-align: center; }
+.ms-wide { width: 100%; }
+
+/* A chat fills the screen: no bottom bar, the words box at the bottom. */
+body.ms-in { padding-bottom: 0; }
+body.ms-in .tabbar { display: none; }
+body.ms-in .top { position: sticky; top: 0; z-index: 6; background-color: var(--floor); }
+body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 110px - env(safe-area-inset-top)); }
+#chat { flex: 1; display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 680px; margin: 0 auto; }
+#chat[hidden] { display: none; }
+#ms-log { display: flex; flex-direction: column; gap: 9px; }
+.ms-lock { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--blue-soft); font-size: 0.92rem; }
+.ms-day { display: flex; align-items: center; gap: 9px; margin: 5px 0 1px; font-weight: 800; font-size: 0.84rem; color: var(--navy-2); }
+.ms-day::before, .ms-day::after { content: ""; flex: 1; height: 1.5px; background: var(--line); }
+.ms-day span { background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; padding: 3px 13px; }
+.ms-day--plain span { background: none; border: 0; padding: 3px 0; color: var(--mute); }
+
+.ms-m { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 9px; }
+.ms-m .pd-head, .ms-m .pd-head > .sf-av, .ms-m .pd-head canvas { width: 38px; height: 38px; }
+.ms-m .pd-head canvas { border-width: 2px; }
+.ms-m .pd-head > .sf-av { font-size: 0.95rem; }
+.ms-w { position: relative; padding: 8px 13px 9px; border-radius: 16px; background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 0.2s; }
+.is-held .ms-w { transform: scale(0.98); }
+.is-next { margin-top: -3px; }
+.ms-who, .ms-words, .ms-fwd p, .ms-gone p { margin: 0; }
+.ms-who b { font-size: 0.94rem; }
+.ms-words { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ms-m time, .ms-last { color: var(--mute); font-size: 0.82rem; font-weight: 500; }
+.is-next:not(.ms-dm) .ms-w > time { float: right; margin: 3px 0 0 10px; }
+.ms-gone { background: none; border: 1.5px dashed var(--line); }
+
+.ms-re { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.ms-re button { position: relative; min-width: 42px; padding: 2px 10px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--floor); color: var(--navy); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+.ms-re button::after { content: ""; position: absolute; inset: -8px -3px; }
+.ms-re button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-deep); }
+.ms-thread { display: flex; align-items: center; gap: 6px; min-height: 34px; margin-top: 6px; color: var(--blue-deep); font-size: 0.9rem; text-decoration: none; }
+.ms-m .ms-thread .pd-head, .ms-m .ms-thread .pd-head > .sf-av, .ms-m .ms-thread .pd-head canvas { width: 24px; height: 24px; }
+.ms-m .ms-thread .pd-head > .sf-av { font-size: 0.7rem; }
+.ms-last { margin-left: auto; }
+.ms-fwd { margin-top: 6px; padding: 7px 11px; border-left: 4px solid #a48be0; border-radius: 0 12px 12px 0; background: var(--floor); color: var(--navy); font-size: 0.95rem; }
+.ms-fwd:first-child { margin-top: 0; }
+.ms-fwd .ms-fwd-from { color: var(--mute); font-size: 0.84rem; font-weight: 700; }
+
+/* Between friends: yours on the right. */
+.ms-dm { display: block; }
+.ms-dm .ms-w { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; max-width: 82%; padding: 0; background: none; }
+.ms-dm.is-mine .ms-w { align-items: flex-end; margin-left: auto; }
+.ms-bub { padding: 9px 14px; border-radius: 16px; background: var(--card); }
+.is-mine .ms-bub { background: var(--solid); color: var(--on-solid); }
+.ms-dm .ms-re { margin: -5px 8px 0; z-index: 1; }
+.ms-dm .ms-re button { background: var(--card); }
+.ms-dm time { margin: 2px 6px 0; }
+.ms-dm .ms-thread { gap: 8px; padding: 0 6px; }
+
+.ms-dm .ms-gone { padding: 6px 12px; }
+
+/* Announcements stand out. */
+.is-news { display: block; }
+.is-news .ms-w, .ms-news { border-left: 6px solid var(--gold-fill); background: var(--card); border-radius: 16px; }
+.ms-news { display: grid; gap: 2px; padding: 11px 14px; color: inherit; text-decoration: none; }
+.ms-news[hidden] { display: none; }
+.ms-k { margin: 0; color: var(--mute); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; }
+.ms-news-words, .is-news .ms-words { font-weight: 700; overflow-wrap: anywhere; }
+.ms-news-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+
+/* The way in for a keyboard, a mouse or a screen reader: out of sight on a phone, where you hold the message. */
+.ms-opt { position: absolute; top: -8px; right: 8px; width: 34px; height: 30px; padding: 0; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); color: var(--navy); font-size: 1.05rem; line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; }
+.ms-opt:focus-visible { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .ms-w:hover > .ms-opt { opacity: 1; pointer-events: auto; } }
+
+.ms-unseen { display: block; margin-top: 6px; padding: 9px 14px; border-radius: 14px; background: var(--blue-soft); color: var(--blue-deep); font-weight: 700; text-decoration: none; }
+.ms-write { position: sticky; bottom: 0; z-index: 5; margin: auto 0 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); }
+.ms-write .note { margin: 0 0 6px; padding: 6px 12px; border-radius: 12px; background: var(--card); }
+.ms-box { display: flex; align-items: flex-end; gap: 8px; padding: 6px 7px 6px 6px; border: 2px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
+.ms-box:focus-within { border-color: var(--blue); }
+.ms-box textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 160px; padding: 9px 10px; border: 0; background: none; color: inherit; resize: none; outline: none; }
+.ms-box textarea::placeholder { color: var(--mute); opacity: 1; }
+.ms-box button { flex: none; width: 48px; height: 40px; margin-bottom: 2px; border: 0; border-radius: 14px; background: var(--solid); color: var(--on-solid); font-size: 1.3rem; font-weight: 800; cursor: pointer; }
+.ms-box button:disabled { opacity: 0.5; }
+
+/* Hold a message. */
+.ms-sheet .bell-in { position: relative; gap: 0; }
+.ms-dots { position: absolute; top: 2px; right: 10px; width: 44px; height: 40px; border: 0; background: none; color: var(--mute); font-size: 1.5rem; font-weight: 800; cursor: pointer; }
+.ms-pick { display: flex; justify-content: space-between; gap: 6px; margin: 26px 0 10px; }
+.ms-pick button { width: 50px; height: 50px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--chip); font-size: 1.65rem; line-height: 1; cursor: pointer; }
+.ms-pick button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
+.ms-act { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 4px; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.ms-act > span:first-child { width: 28px; text-align: center; font-size: 1.15rem; }
+.ms-quiet .ms-act { color: var(--navy-2); font-weight: 600; }
+.ms-more { margin: 8px 0 10px; font-size: 1.05rem; }
+
+/* Forward and report. */
+#forward, #report { max-width: 560px; margin: 0 auto; }
+.ms-to { margin: 0; border: 0; min-width: 0; }
+.ms-to legend { float: left; width: 100%; padding: 0; }
+.ms-to legend + * { clear: both; }
+.ms-pickto { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--line-soft); font-weight: 700; cursor: pointer; }
+.ms-to legend + .ms-pickto { border-top: 0; }
+#report > .ms-pickto { border-top: 0; }
+.ms-pickto .sf-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ms-pickto .pd-head, .ms-pickto .pd-head > .sf-av, .ms-pickto .pd-head canvas { width: 38px; height: 38px; }
+.ms-pickto input { flex: none; width: 24px; height: 24px; accent-color: var(--solid); }
+.ms-reported { padding: 8px 0; }
+.ms-line { width: 100%; padding: 13px 15px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; }
+
+@media (prefers-reduced-motion: reduce) { .ms-w { transition: none; } .is-held .ms-w { transform: none; } }
+.ms-closed { padding: 0 4px; color: var(--mute); }
+.ms-closed summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.ms-sheet { overflow-y: auto; }
