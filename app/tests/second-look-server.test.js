@@ -142,6 +142,6 @@ test("the Supabase store asks claim_job with the server's key, the name and the 
 
 test("Club: a refused leave says why and keeps the club on screen", () => {
   const src = readFileSync(new URL("../public/js/club.js", import.meta.url), "utf8");
-  assert.match(src, /const r = await gameCall\("leave_club", \{ p_club: current \}\);\s*if \(!r \|\| r\.error \|\| r\.ok === false\) \{\s*\$\("leave-msg"\)\.textContent = r\?\.why/);
+  assert.match(src, /const r = await gameCall\("leave_club", \{ p_club: c\.id \}\);\s*if \(!r \|\| r\.error \|\| r\.ok === false\) \{\s*\$\("leave-msg"\)\.textContent = about\(c, r\?\.why/);
   assert.match(readFileSync(new URL("../public/club.html", import.meta.url), "utf8"), /id="leave-msg" role="status"/);
 });

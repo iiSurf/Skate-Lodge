@@ -69,6 +69,7 @@ async function drawRinks(body) {
   try {
     week = await loadWeek();
   } catch {
+    if (step !== "rinks") return; // skipped meanwhile: the next step is on screen
     body.replaceChildren();
     say(body, "Rinks couldn't load just now. Skip this step, and choose your ice later in Ice.");
     return;

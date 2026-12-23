@@ -11,8 +11,8 @@
       once and the app opens with no signal. It keeps only the files in the list below: every file the site publishes,
       the same for everyone, except the big libraries in LIB_DIRS, which are kept the first time they're used. Never
       anything from /api, Supabase or any other site; nothing but plain GETs; never a redirect, an error or part of a file.
-      Each version of the site has its own list and version: the phone fetches the whole new set in the background, then
-      switches to it and deletes the old one. A page opened after the switch gets only new files. A page already open
+      Each version of the site has its own list and version: the phone gathers the whole new set in the background (what
+      changed and every page from the site, the rest from the copies it has), then switches to it and deletes the old one. A page opened after the switch gets only new files. A page already open
       may get a new file for something it loads later, as it would with no worker at all.
       While a new version goes out, the site can hand out a new sw.js with an old file for a moment (seen 2026-12-22). So
       every file has a fingerprint in SUMS, and one that doesn't match is asked for again, then the whole new version is
@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "95b58778d916";
+const VERSION = "322ff47560e6";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -144,6 +144,7 @@ const FILES = [
   "/js/friends.js",
   "/js/friends/code.js",
   "/js/friends/qr.js",
+  "/js/friends/same.js",
   "/js/from-coach.js",
   "/js/game/badges.js",
   "/js/game/bell.js",
@@ -159,6 +160,7 @@ const FILES = [
   "/js/home/hsguide.js",
   "/js/home/logic.js",
   "/js/home/pond.js",
+  "/js/home/room.js",
   "/js/home/scene.js",
   "/js/home/skates.js",
   "/js/home/welcome.js",
@@ -197,6 +199,7 @@ const FILES = [
   "/js/music.js",
   "/js/music/clean.js",
   "/js/music/model.js",
+  "/js/music/read.js",
   "/js/music/store.js",
   "/js/myice.js",
   "/js/passport.js",
@@ -215,6 +218,7 @@ const FILES = [
   "/js/practice/log.js",
   "/js/practice/punch.js",
   "/js/practice/punchcard.js",
+  "/js/practice/room.js",
   "/js/practice/skills.js",
   "/js/practice/stars.js",
   "/js/practice/weekcard.js",
@@ -299,19 +303,19 @@ const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"
 const SUMS = {
   "/account": "2357b84a301a4193",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "6141cb01f0b0b604",
+  "/club": "4866880dfb410f37",
   "/coach": "d1ee3a2f57addc1e",
-  "/css/app.css": "45e372b7e0179d40",
+  "/css/app.css": "66871bcf2c650ad0",
   "/css/club.css": "759030af3b8117cd",
-  "/css/desktop.css": "8248b04036881de4",
+  "/css/desktop.css": "1c210666eee16243",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "406caa144db13845",
+  "/css/frame.css": "7b88a9a142a2cb69",
   "/css/game.css": "5418d992e1ba3333",
-  "/css/home.css": "efed90f09bf328b4",
+  "/css/home.css": "5f5af84c5cc78e44",
   "/css/journal.css": "c18b9de67b0135f8",
   "/css/map.css": "905ede60c35b4d41",
-  "/css/messages.css": "a43b13a0a53dff0d",
+  "/css/messages.css": "3888c6bbfeb4e52a",
   "/css/music.css": "eac2e51752b8e9ab",
   "/css/passport.css": "15d8475354525dcd",
   "/css/pond.css": "5f612415e7eadba6",
@@ -331,8 +335,8 @@ const SUMS = {
   "/first-day": "67dbf73a2969f97c",
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
-  "/friends": "bdaa16212daf4b2e",
-  "/home": "a9a4c7ed5c4ffcac",
+  "/friends": "ebcf8627d21ab8ec",
+  "/home": "fdac52a6d9ef5d2f",
   "/icon-192.png": "3a689fa9cccde48d",
   "/icon-512.png": "d406db7965367afe",
   "/icon.svg": "e8dee95ccc13c4c4",
@@ -365,40 +369,40 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/img/welcome-spiral.webp": "fa37aa73a58d0c66",
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
-  "/": "696e8821eadf8ba6",
+  "/": "6fbdd67bc64ed628",
   "/journal": "c64ee243d810b800",
-  "/js/account.js": "0817b9f314b0d09b",
+  "/js/account.js": "6c7d5b7950108c6e",
   "/js/account/age.js": "c0e961a3fe9ecff1",
-  "/js/account/auto.js": "882cf9a6a19cef60",
+  "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "be7f06fdc46e4a0e",
-  "/js/account/clear.js": "93f714d93b793f2f",
+  "/js/account/clear.js": "3d6d701eb0b909c8",
   "/js/account/client.js": "81e64938dcc2a2e7",
-  "/js/account/coaches.js": "263f76a0bba4f8d8",
+  "/js/account/coaches.js": "e08282a1137d36bb",
   "/js/account/icon.js": "e88f20561b653aef",
   "/js/account/look.js": "3d4ecb0b00789c05",
   "/js/account/movein.js": "344eea4735815864",
   "/js/account/need.js": "5a60078fd0623428",
   "/js/account/online.js": "6115aa77e627475b",
   "/js/account/pwcode.js": "d4c336590595084e",
-  "/js/account/records.js": "0d3c16f28c448b6b",
+  "/js/account/records.js": "45163875cb08488e",
   "/js/account/season.js": "ec4899104522e2ec",
-  "/js/account/stamps.js": "0f2aa4d7a2ecca50",
-  "/js/account/sync.js": "69889adbd0cad673",
-  "/js/account/waiting.js": "fe4094236419769d",
+  "/js/account/stamps.js": "232f19be3bd8a7c4",
+  "/js/account/sync.js": "30afbf195fdbc184",
+  "/js/account/waiting.js": "9b9526979f232a83",
   "/js/account/wipe.js": "94a926b879a2c4c6",
   "/js/celebrate/card.js": "9dbf0dc19ecab634",
   "/js/celebrate/celebrate.js": "1ee02a2fc2a93dc1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
-  "/js/club.js": "f8de57518bafe075",
+  "/js/club.js": "4c7d94f9078b2e7b",
   "/js/coach.js": "9750c2b737bb44fb",
   "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
   "/js/coachclip/coach.js": "939353b64b4edd57",
-  "/js/coachclip/send.js": "ea4bb65c600a0769",
-  "/js/coachclip/view.js": "581c1723ca404cda",
+  "/js/coachclip/send.js": "6e98768129cf8f4f",
+  "/js/coachclip/view.js": "ffcc97a29e2f4e37",
   "/js/crowd.js": "eef7bdda7939d5e7",
   "/js/early.js": "24b32a6611b5268c",
-  "/js/firstday.js": "fac2125cbae46fb9",
+  "/js/firstday.js": "7c4511754f1c0eb0",
   "/js/firstday/model.js": "a3392afb04e007b1",
   "/js/formmsg.js": "d87efc426ea7dccf",
   "/js/frame.js": "96ce76bc67af1b5e",
@@ -408,11 +412,12 @@ const SUMS = {
   "/js/frame/find.js": "3977bc34602b642b",
   "/js/frame/icons.js": "db8c1fb7c427c793",
   "/js/frame/pages.js": "214f35866131ce39",
-  "/js/frame/side.js": "91351064fd438e24",
+  "/js/frame/side.js": "1f5e56b8147c58f7",
   "/js/fresh.js": "470be3f08dcb520f",
-  "/js/friends.js": "846da3ad4143d7be",
+  "/js/friends.js": "421ff973010b48f5",
   "/js/friends/code.js": "da2c571e7f88847c",
   "/js/friends/qr.js": "6b610cb4a8d92d18",
+  "/js/friends/same.js": "79591216fc7fbed2",
   "/js/from-coach.js": "5747ec2d6e2c903a",
   "/js/game/badges.js": "1e7806f736e7104c",
   "/js/game/bell.js": "23a9a22aa409c378",
@@ -420,79 +425,82 @@ const SUMS = {
   "/js/game/kisscry.js": "a395c5c68535318c",
   "/js/game/rewards.js": "2386937a77622987",
   "/js/game/seasonsheet.js": "c0ef527995fbdd5e",
-  "/js/game/weeksheet.js": "a698bbee747da3e3",
+  "/js/game/weeksheet.js": "27d0e8f2a6056058",
   "/js/game/xp.js": "8a55699c93916f39",
-  "/js/home.js": "eca24e1fb3a29637",
+  "/js/home.js": "935e43e828ef5d0c",
   "/js/home/after.js": "e4553f5cbc972fd9",
-  "/js/home/firstday.js": "53e0060ecca807fc",
+  "/js/home/firstday.js": "753c685549528aaa",
   "/js/home/hsguide.js": "f116291f7631b9ad",
   "/js/home/logic.js": "2203ea2dde646237",
-  "/js/home/pond.js": "94a3fa32154b3a84",
+  "/js/home/pond.js": "b2f4436cc5c7bb80",
+  "/js/home/room.js": "7da50855cec23c95",
   "/js/home/scene.js": "56c9b0c585c1a78f",
   "/js/home/skates.js": "baf55ebcfae15aa8",
   "/js/home/welcome.js": "08f7c66481cbec4b",
-  "/js/home/wide.js": "3f1932e7a83010ca",
+  "/js/home/wide.js": "7270bf33f3bd3caa",
   "/js/ice.js": "0d6d01676e39b6fa",
-  "/js/ice/weekview.js": "6e5c3bd71b1fa58e",
-  "/js/journal.js": "d9ac6b4ed4d69732",
+  "/js/ice/weekview.js": "d55fc89a938838b2",
+  "/js/journal.js": "6865d5388d9e03e9",
   "/js/journal/look.js": "e41f4fcb1622ff83",
-  "/js/journal/model.js": "a3df3656f11d616b",
+  "/js/journal/model.js": "7a5abf1ec96cef92",
   "/js/journal/store.js": "a3746bc00a9e0c40",
   "/js/journal/sync.js": "720446fdb216d6f6",
-  "/js/jump/best.js": "5721b958dceadc94",
+  "/js/jump/best.js": "590d0477a67175bd",
   "/js/jump/clip.js": "861c1bfe26873df5",
   "/js/jump/container.js": "d110ad1bcc10f4f9",
   "/js/jump/draw.js": "9a9a152d9eb68bd1",
-  "/js/jump/history.js": "af2af9b7032f2018",
+  "/js/jump/history.js": "b34ebbc114c2825f",
   "/js/jump/integrity.js": "7a45a68d0bbeea18",
   "/js/jump/status.js": "1b82cc214f6f83fa",
   "/js/jump/strip.js": "16a483333c83a07a",
-  "/js/jump/tracker.js": "98f982608c75ffdc",
+  "/js/jump/tracker.js": "96ed20ce7b29be89",
   "/js/jump/turns.js": "4a5b4ca8fec5a0c2",
-  "/js/jumplab.js": "c6806c9d71e10d52",
+  "/js/jumplab.js": "d0cdb530d93afda1",
   "/js/look.js": "3c10bf916e4ca53f",
-  "/js/map.js": "10aacfda44f507b8",
+  "/js/map.js": "879991a82a5e36ed",
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "cc39d4c1034996d2",
-  "/js/messages/api.js": "95ec80300ec40f9e",
+  "/js/messages.js": "031f0c9e0877f923",
+  "/js/messages/api.js": "70a31ed9026b04ee",
   "/js/messages/channel.js": "6b3f7178f5ed2e90",
   "/js/messages/el.js": "763d196ba462a233",
   "/js/messages/model.js": "134ea8ae8a24e930",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
-  "/js/messages/thread.js": "f784d7bed820aa81",
+  "/js/messages/thread.js": "f6a0014bcebadbd2",
   "/js/messages/words.js": "a7ddf50da7942232",
-  "/js/music.js": "d2912950c91d7faa",
+  "/js/music.js": "ce1355104ba3cc7b",
   "/js/music/clean.js": "69717520c2f201c0",
   "/js/music/model.js": "2f8b8864eb4223cb",
-  "/js/music/store.js": "19dd26d730d87b79",
+  "/js/music/read.js": "35df33d3fd172087",
+  "/js/music/store.js": "0774d504fc2ec1e3",
   "/js/myice.js": "52ca11b676fbb798",
-  "/js/passport.js": "12974c55c561eddd",
+  "/js/passport.js": "1bea32f37b95861f",
   "/js/passport/checkin.js": "a8744a441ea57459",
   "/js/passport/here.js": "7483f7991dba184e",
   "/js/passport/moment.js": "f6ae068eb2a4a247",
   "/js/passport/stamps.js": "0a29fe5f60639d08",
   "/js/place.js": "095942b5847848bb",
   "/js/pond.js": "323d0b6cada30f3d",
-  "/js/pond/figures.js": "f1ba2c947d6f3fa8",
+  "/js/pond/figures.js": "ff515942b6532fdb",
   "/js/pond/heads.js": "c71464a2415b7608",
   "/js/pond/stickers.js": "e1fbdb8f3c859d51",
-  "/js/practice.js": "8ec62280da097185",
+  "/js/practice.js": "b3f2cc4bac7da5e7",
   "/js/practice/aches.js": "00c4a52b89bf4ca2",
   "/js/practice/cheer.js": "4a47fa6c9e85285b",
   "/js/practice/log.js": "dc7a3e1857931e25",
   "/js/practice/punch.js": "61458fb1c0efbb01",
-  "/js/practice/punchcard.js": "3009f072b2bd9723",
+  "/js/practice/punchcard.js": "b31f67256bab4b8e",
+  "/js/practice/room.js": "cb3c358633bbdc20",
   "/js/practice/skills.js": "afc80ea1cdd5dccc",
   "/js/practice/stars.js": "9b54fbcffd5ea1df",
   "/js/practice/weekcard.js": "1bb00dfcd4209f0e",
   "/js/practice/wide.js": "5ec7b9fc4b5c937b",
   "/js/probe.js": "f56f0e938412d643",
-  "/js/profile.js": "27b8097d0fff517d",
+  "/js/profile.js": "badefe8c68a2d8e7",
   "/js/profile/art.js": "f8457a28e68398d5",
   "/js/program/plan.js": "95991491020b82c4",
-  "/js/programs.js": "74a9b401dc6f3200",
+  "/js/programs.js": "ff8903526bca9983",
   "/js/push.js": "e8fda85e153ee3bf",
   "/js/report/model.js": "38d6960ddd45531b",
   "/js/report/picks.js": "3607fa3f6fc675f0",
@@ -506,20 +514,20 @@ const SUMS = {
   "/js/season/open.js": "6e783fc091cd35ba",
   "/js/season/week.js": "b6a65cb6bf72d588",
   "/js/season/weekopen.js": "080e1dfab79e978e",
-  "/js/sessions.js": "ee71bb69c70608e9",
+  "/js/sessions.js": "0aec6a3a88d0a58e",
   "/js/sessions/model.js": "8cdca40e5d57ecc2",
   "/js/shared.js": "a1d5dc7541c6f1c2",
-  "/js/shops.js": "45bcd3eac2658f5a",
+  "/js/shops.js": "fad8e99bc195048f",
   "/js/shops/list.js": "5453edb326633323",
-  "/js/shops/logic.js": "fd22e4cc1062f101",
-  "/js/skates.js": "209873eb0640ce37",
+  "/js/shops/logic.js": "90167c33ae9b8d1e",
+  "/js/skates.js": "8a1d20b55c1f3a2c",
   "/js/skates/blade.js": "adf06f6bbb2b6e76",
   "/js/skates/clock.js": "7d530159ba95f2bc",
   "/js/skates/edges.js": "b0bb8314bef76180",
   "/js/skates/model.js": "4092d5d82660cdb3",
-  "/js/skates/store.js": "9eacc315744d352e",
+  "/js/skates/store.js": "e90cba3077d23d70",
   "/js/skates/ui.js": "1df61fe3e7bb4afa",
-  "/js/skill.js": "c8867ebe8064d32b",
+  "/js/skill.js": "4aee82f06c429efc",
   "/js/skill/cards-free.js": "4219d92b45bbf84e",
   "/js/skill/cards-more.js": "9e37c2344d66286f",
   "/js/skill/cards.js": "ad46dd37cdf0abae",
@@ -536,25 +544,25 @@ const SUMS = {
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",
   "/js/wardrobe.js": "f2eff21de4d094d9",
-  "/js/warmup.js": "8b48bd31c6b22d2b",
+  "/js/warmup.js": "f92712bb50dc7861",
   "/js/warmup/model.js": "c8438d4f13937d01",
-  "/js/week.js": "497236dfd43e3454",
+  "/js/week.js": "8524e06aadd7bdba",
   "/js/words.js": "7ea7594eeeeb970a",
   "/jumplab": "731d4fd70cd35726",
   "/manifest.webmanifest": "78c015da52b9519c",
   "/map": "55567af8b6f73e57",
-  "/messages": "349ddc7def95d901",
+  "/messages": "2daf4c26e2bd4d88",
   "/models/skater-1.bin": "97cc1107976a10fb",
-  "/music": "7341d924cd78faa4",
+  "/music": "f191827e8f1c441e",
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
-  "/practice": "aa98938720f700a8",
+  "/practice": "340aa392e77ac357",
   "/privacy": "55c72bd962251ccc",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "f42553fb760e0b76",
-  "/programs": "2bf3fb405018fdcd",
-  "/review": "285447865c3b5cab",
-  "/sessions": "c1341233eb1ec69d",
+  "/programs": "f7b587ffe716dbc8",
+  "/review": "b69d253acb2b8917",
+  "/sessions": "1c87f1214a1fda64",
   "/shops": "2fe3dd3938610b17",
   "/skates": "eca6be8af3e7f0f2",
   "/skill": "96fb9790cf22ed6f",
@@ -594,6 +602,22 @@ async function ours(path, res) {
   return Array.from(sum.subarray(0, 8), (b) => b.toString(16).padStart(2, "0")).join("") === SUMS[path];
 }
 
+/* The kept copy of a file that is already the one this version lists, or null: from this version's own set when an earlier
+   try was cut off, else from an older set. A page from an older set is never used again: it keeps the headers it was served
+   with (the content security policy). On this computer nothing is, because files there change with no new version. */
+async function already(path, cache, older) {
+  if (LOCAL) return null;
+  try {
+    for (const c of /\.[a-z0-9]+$/i.test(path) ? [cache, ...older] : [cache]) {
+      const res = await c.match(path);
+      if (res && (await ours(path, res))) return { res, here: c === cache };
+    }
+  } catch {
+    /* Its kept files can't be read: ask the site. */
+  }
+  return null;
+}
+
 /* How long to wait before asking again for a file from another version, in milliseconds. */
 const AGAIN = [4000, 12000];
 
@@ -609,8 +633,15 @@ self.addEventListener("install", (e) => {
          Chrome it only moved the overlap onto the next page.) The very first install starts after the page has loaded
          (frame.js). */
       const queue = FILES.slice();
+      const names = await caches.keys().catch(() => []);
+      const older = await Promise.all(names.filter((n) => n.startsWith("skate-lodge-") && !n.startsWith("skate-lodge-libs") && n !== APP).map((n) => caches.open(n))).catch(() => []);
       const one = async () => {
         for (let path = queue.shift(); path; path = queue.shift()) {
+          const kept = await already(path, cache, older);
+          if (kept) {
+            if (!kept.here) await cache.put(path, kept.res);
+            continue;
+          }
           for (let turn = 0; ; turn++) {
             const res = await fetch(path, { cache: "reload", redirect: "error", priority: "low" });
             if (!keepable(res)) throw new Error(`not kept: ${path}`);
@@ -652,6 +683,15 @@ self.addEventListener("fetch", (e) => {
   else if (!url.search && LIB_DIRS.some((d) => url.pathname.startsWith(d))) e.respondWith(fromLibs(url.pathname, req, e));
 });
 
+/* A kept file, or nothing when there is none or this device's kept files can't be read: then the site answers. */
+async function fromCache(name, path) {
+  try {
+    return await (await caches.open(name)).match(path);
+  } catch {
+    return undefined;
+  }
+}
+
 async function fromKept(path, req) {
   if (LOCAL) {
     try {
@@ -660,18 +700,17 @@ async function fromKept(path, req) {
       /* no server: use the kept copy */
     }
   }
-  const hit = await (await caches.open(APP)).match(path);
+  const hit = await fromCache(APP, path);
   return hit || fetch(req);
 }
 
 async function fromLibs(path, req, e) {
-  const libs = await caches.open(LIBS);
-  const hit = LOCAL ? null : await libs.match(path);
+  const hit = LOCAL ? null : await fromCache(LIBS, path);
   if (hit) return hit;
   const res = await fetch(req);
   if (keepable(res)) {
     const copy = res.clone();
-    e.waitUntil(ours(path, copy).then((yes) => (yes ? libs.put(path, copy) : undefined)));
+    e.waitUntil(ours(path, copy).then(async (yes) => (yes ? (await caches.open(LIBS)).put(path, copy) : undefined)).catch(() => {}));
   }
   return res;
 }
@@ -692,12 +731,12 @@ function sharpenMinutes(said) {
 /* Spike alerts, to the owner's phones only (server/spikes.js, 0043): { kind: "spike", what, n }. Only a known kind and a
    whole number are read; the words are the worker's own, and never say who. */
 const SPIKE_WORDS = {
-  signups: "new accounts in 6 hours",
-  reports: "reports filed in 6 hours",
-  under13: "reports of an account under 13 in 6 hours",
-  blocks: "blocks in 6 hours",
-  proposals: "schedule and shop suggestions in 6 hours",
-  failed_reads: "rink calendars failed to read in 6 hours",
+  signups: "new accounts lately",
+  reports: "reports filed lately",
+  under13: "new reports of an account under 13",
+  blocks: "blocks lately",
+  proposals: "schedule and shop suggestions lately",
+  failed_reads: "rink calendars failed to read lately",
   map_starts: "\"I am here\" starts today",
   asks: "friend, code and share asks today",
   new_clubs: "new clubs to check",

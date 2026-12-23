@@ -5,7 +5,7 @@
    your username and your picks of sessions skaters keep. Nothing new is sent anywhere. Built with text, never HTML. */
 
 import { todayISO, addDays } from "./util.js";
-import { fmtTime, kindName } from "./ice.js";
+import { fmtTime, kindName, toMin } from "./ice.js";
 import { joinBlocks, todayIn, minutesIn } from "./schedule.js";
 import { fromShared } from "./shared.js";
 import { cleanLog } from "./practice/log.js";
@@ -15,9 +15,9 @@ import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs } from "./home/skates.js";
 import { maybeGuide } from "./home/hsguide.js";
-import { showFirstDay, setupIfNew, signedIn } from "./home/firstday.js";
+import { showFirstDay, setupIfNew, signedIn, placed } from "./home/firstday.js";
 import { MY_ICE } from "./myice.js";
-import { isWide, WIDE } from "./frame/side.js";
+import { isWide, WIDE, askOnce } from "./frame/side.js";
 import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek, keyOf } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
@@ -28,7 +28,7 @@ const el = (tag, cls, text) => {
 };
 const $ = (id) => document.getElementById(id);
 /* What a wide window adds (home/wide.js), fetched only for one; made wide later, it's fetched then. */
-let wide = null, lastNext = null;
+let wide = null, lastNext = null, loads = 0;
 const onWide = (f) => {
   if (isWide()) (wide ||= import("./home/wide.js")).then(f).catch(() => {});
 };
@@ -51,15 +51,19 @@ function monday(today, offsetWeeks) {
   return addDays(today, -back + 7 * offsetWeeks);
 }
 
-/* This week and next, calendar sessions and sessions skaters keep, with this phone's picks and the account's. */
-async function loadIce(today) {
-  const starts = [monday(today, 0), monday(today, 1)];
-  const weeks = await Promise.all(starts.map(async (start) => {
+/* This week and next, calendar sessions and sessions skaters keep, asked for all at once. Next week failing on its own
+   leaves this one. got is what has come so far: { weeks, shared, server }; server is the account's own picks of kept
+   sessions, or null. */
+let got = null;
+async function loadWeeks(starts) {
+  const week = async (start) => {
     const res = await fetch(`/api/week?start=${encodeURIComponent(start)}`, { headers: { accept: "application/json" } });
     if (!res.ok) throw new Error(String(res.status));
     return res.json();
-  }));
-  const from = starts[0], to = addDays(starts[1], 6);
+  };
+  return (await Promise.all([week(starts[0]), week(starts[1]).catch(() => null)])).filter(Boolean);
+}
+async function loadKept(from, to) {
   const [shared, ice] = await Promise.all([
     (async () => {
       try {
@@ -73,21 +77,50 @@ async function loadIce(today) {
     })(),
     gameCall("my_ice", { p_from: from, p_to: to }).catch(() => null),
   ]);
+  return { shared, server: ice && !ice.error && Array.isArray(ice.picks) ? new Set(ice.picks) : null };
+}
+/* What has come, with this browser's picks as they are now. */
+function iceNow() {
   const rinks = new Map();
   const sessions = [];
-  for (const w of weeks) {
+  for (const w of got.weeks) {
     for (const r of Array.isArray(w.rinks) ? w.rinks : []) rinks.set(r.id, r);
     sessions.push(...joinBlocks(Array.isArray(w.sessions) ? w.sessions : []));
   }
-  sessions.push(...shared);
+  sessions.push(...got.shared);
   const stored = readJSON("skatelodge.picks.v1", []);
   const local = new Set((Array.isArray(stored) ? stored : []).filter((k) => typeof k === "string").slice(0, 500));
-  const server = ice && !ice.error && Array.isArray(ice.picks) ? new Set(ice.picks) : null;
+  const server = got.server;
   const isPick = (k) => (server && k.startsWith("shared:") ? server.has(k.slice(7)) : local.has(k));
   /* The rinks and kinds of ice chosen in My ice (or the first-day setup) count too (design/first-day.html). */
   const mine = readJSON(MY_ICE, []);
   const chosen = new Set((Array.isArray(mine) ? mine : []).filter((k) => typeof k === "string").slice(0, 200));
-  return { rinks, sessions, isPick, chosen, crowd: weeks[0]?.crowd };
+  return { rinks, sessions, isPick, chosen, crowd: got.weeks[0]?.crowd, maybeMore: signedIn() || chosen.size > 0 || [...local].some((k) => k.startsWith("shared:")) };
+}
+/* Draws Your next ice from what has come. part: the account's answers aren't here yet, so "none" isn't said while they could
+   still bring one. Nothing is drawn again when it would say the same: the card is read out, and may hold the focus. */
+function drawNext({ part = false } = {}) {
+  if (!got) return;
+  const { rinks, sessions, isPick, chosen, crowd, maybeMore } = iceNow();
+  iceIs({ rinks, sessions, isPick });
+  const now = new Date(), today = todayIn(ZONE, now), nowMin = minutesIn(ZONE, now), next = nextPicked(sessions, isPick, today, nowMin, chosen);
+  if (!next && part && maybeMore) return;
+  const rink = (next && rinks.get(next.rinkId)) || { name: "A rink" }, picked = Boolean(next && isPick(keyOf(next)));
+  const says = JSON.stringify([next && keyOf(next), rink, today, picked]);
+  if (lastNext?.says === says) return void (lastNext.nowMin = nowMin);
+  showNext(next, rinks, today);
+  lastNext = { next, rink, today, nowMin, picked, crowd, says };
+  onWide((m) => m.showNext(lastNext));
+}
+/* The minutes pass while Home stays open: "opens in 20 minutes" counts down, and a session that has ended, or a new day,
+   gives the card its next one (sweep 3, 2026-12-23). */
+function tick() {
+  if (document.visibilityState === "hidden" || !lastNext) return;
+  const now = new Date(), today = todayIn(ZONE, now), nowMin = minutesIn(ZONE, now), { next } = lastNext;
+  if (today !== lastNext.today && got?.starts[0] !== monday(today, 0)) return void start();
+  if (today !== lastNext.today || (next && next.date === today && toMin(next.end) <= nowMin)) return drawNext();
+  lastNext.nowMin = nowMin;
+  onWide((m) => m.sayLine(lastNext));
 }
 
 /* "Your next ice" is a heading to a screen reader (its rotor jumps by headings), drawn as the small line it is. */
@@ -173,17 +206,25 @@ async function start() {
   showTarget(day);
   showCounts(day);
   onWide((m) => m.start());
-  myName().then((me) => {
+  askOnce("name", myName).then((me) => {
     if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);
   }).catch(() => {});
+  const mine = ++loads, starts = [monday(iceDay, 0), monday(iceDay, 1)];
+  const kept = loadKept(starts[0], addDays(starts[1], 6));
   try {
-    const { rinks, sessions, isPick, chosen, crowd } = await loadIce(iceDay);
-    iceIs({ rinks, sessions, isPick });
-    const nowMin = minutesIn(ZONE, now), next = nextPicked(sessions, isPick, iceDay, nowMin, chosen);
-    showNext(next, rinks, iceDay);
-    lastNext = { next, rink: (next && rinks.get(next.rinkId)) || { name: "A rink" }, today: iceDay, nowMin, picked: Boolean(next && isPick(keyOf(next))), crowd };
-    onWide((m) => m.showNext(lastNext));
+    const weeks = await loadWeeks(starts);
+    if (mine !== loads) return;
+    /* The rinks' own sessions show as soon as they're here; the account's part follows. */
+    const old = got?.starts[0] === starts[0] ? got : { shared: [], server: null };
+    got = { starts, weeks, shared: old.shared, server: old.server };
+    drawNext({ part: true });
+    const more = await kept;
+    if (mine !== loads) return;
+    Object.assign(got, more);
+    drawNext();
   } catch {
+    if (mine !== loads) return;
+    lastNext = null;
     const box = $("hm-next");
     box.replaceChildren(nextEyebrow(), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this device."));
     const a = el("a", "btn btn--small btn--plain hm-go", "Try Ice");
@@ -200,6 +241,7 @@ import("./home/pond.js").then((m) => m.start()).catch(() => {});
 /* A wide window shows the welcome page first; its "Look around" goes to the same setup. */
 const toSetup = !signedIn() && setupIfNew(isWide() ? () => import("./home/welcome.js").then((m) => m.showWelcome()).catch(() => location.replace("/first-day")) : undefined);
 $("hm-join").hidden = toSetup || signedIn();
+placed("join");
 if (!toSetup) {
   start();
   /* On an iPhone in Safari: how to add Skate Lodge to the Home Screen, on first use and once after the first sign-in. */
@@ -209,27 +251,27 @@ if (!toSetup) {
     /* The page works without it; the You page has the same steps. */
   }
 }
-/* Your skates and sessions saved on another phone come down when Home opens, and the card follows. */
-autoSync({ onChanged: () => {
+/* What this browser keeps has changed: the cards that show it follow, Your next ice with them (sweep 3, 2026-12-23). */
+function follow(fresh) {
   showSkates();
   showFirstDay();
   showCounts(todayISO(new Date()));
-  onWide((m) => m.start());
-} }).then((r) => {
+  drawNext();
+  onWide((m) => m.start({ fresh }));
+}
+/* Your skates, sessions and picks saved on another phone come down when Home opens, and the card follows. */
+autoSync({ onChanged: () => follow(true) }).then((r) => {
   if (r && !r.ask && signedIn() && !toSetup) setupIfNew();
 }).catch(() => {});
 /* Back from a page where a session was saved brought Home back from the browser's cache with the old counts and next ice
    (bug hunt, 2026-12-04). */
 addEventListener("pageshow", (e) => e.persisted && start());
-/* Skates, the clock or the log changed in another tab (or brought down from the account): the card follows. */
+/* Skates, the clock, the log or a pick changed in another tab (or brought down from the account): the card follows. */
 addEventListener("storage", (e) => {
-  if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday)\.v1$/.test(e.key)) {
-    showSkates();
-    showFirstDay();
-    showCounts(todayISO(new Date()));
-    onWide((m) => m.start());
-  }
+  if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday|picks)\.v1$/.test(e.key)) follow(false);
 });
+document.addEventListener("visibilitychange", tick);
+setInterval(tick, 60000).unref?.();
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => !toSetup && onWide((m) => {
   m.start();
   if (lastNext) m.showNext(lastNext);

@@ -4,8 +4,8 @@
    something is waiting (waiting.js, frame.js). */
 
 import { getClient } from "./client.js";
-import { syncNow, whenIdle, lastSync, pushAllowed } from "./sync.js";
-import { noteChange, noteTry, stopTrying, somethingWaiting } from "./waiting.js";
+import { syncNow, whenIdle, lastSync, pushAllowed, noSignal, refusedBefore } from "./sync.js";
+import { noteChange, noteTry, stopTrying, somethingWaiting, readWaiting } from "./waiting.js";
 import { storedSession } from "../frame/cloud.js";
 
 async function readyClient() {
@@ -50,9 +50,12 @@ async function once() {
     let r;
     try {
       r = await reach.syncNow(sb);
-    } catch {
-      /* The account was reached, and the sync stopped: the cloud says so instead of blaming signal. */
-      noteTry("account");
+    } catch (err) {
+      /* The account was reached, and the sync stopped: the cloud says so instead of blaming signal. When it was the
+         signal that went, after the page had opened, it says that (sweep 3, 2026-12-23). */
+      noteTry(noSignal(err) ? "signal" : "account");
+      /* What did come down before it stopped is shown. */
+      if (err?.came > 0) listener?.({ down: err.came });
       return null;
     }
     /* The skater hasn't said yes to moving this phone's data into this account: only the You page can ask. */
@@ -85,28 +88,32 @@ export function autoSync({ onChanged } = {}) {
 }
 
 /* A save on this phone: it waits until the account has it, and a sync starts a moment later. Resolves to true once
-   the account has it and nothing else is waiting, so the page can say "Saved to your account" (the owner, 2026-12-03). */
+   the account has it and nothing newer is waiting, so the page can say "Saved to your account" (the owner, 2026-12-03).
+   Not when the account wouldn't take it: anything refused that wasn't already refused when this was saved counts as this
+   save. What was refused before it doesn't, or no later save would ever be "Saved" (sweep 3, 2026-12-23). */
 let timer = 0;
 let told = [];
 export function syncSoon(opts) {
   noteChange();
   clearTimeout(timer);
+  const before = refusedBefore();
   return new Promise((resolve) => {
-    told.push(resolve);
+    told.push((r, sent) => resolve(sent && !(r.refused || []).some((k) => !before.has(k))));
     timer = setTimeout(async () => {
       const waitingOn = told;
       told = [];
       const r = await autoSync(opts);
-      const sent = Boolean(r && !r.ask) && !somethingWaiting();
-      for (const tell of waitingOn) tell(sent);
+      const w = readWaiting(), sent = Boolean(r && !r.ask) && (!w.at || w.why === "account");
+      for (const tell of waitingOn) tell(r, sent);
     }, 1500);
   });
 }
 
 /* Sends what's waiting, from any page (frame.js). Not more than every 20 seconds, except when the signal has just come
-   back (force). Nothing at all when nothing is waiting. */
+   back or the skater asks (force): then what the account wouldn't take is tried too. Nothing at all when nothing is
+   waiting. */
 export async function sendWaiting({ force = false, now = Date.now() } = {}) {
-  if (!somethingWaiting()) return null;
+  if (force ? !readWaiting().at : !somethingWaiting()) return null;
   if (!force) {
     let last = 0;
     try {

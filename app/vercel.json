@@ -6,7 +6,7 @@
   "cleanUrls": true,
   "functions": {
     "api/push.js": { "maxDuration": 30 },
-    "api/refresh.js": { "maxDuration": 60 }
+    "api/refresh.js": { "maxDuration": 120 }
   },
   "crons": [{ "path": "/api/week", "schedule": "23 17 * * *" }],
   "trailingSlash": false,

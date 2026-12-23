@@ -16,6 +16,7 @@
   <script src="/js/look.js"></script>
   <script src="/js/fresh.js"></script>
   <script src="/js/early.js"></script>
+  <script src="/js/home/room.js"></script>
   <script type="module" src="/js/frame.js"></script>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
@@ -80,6 +81,7 @@
       <div class="top-words">
         <p class="top-eyebrow" data-today></p>
         <h1 id="hm-hello">&nbsp;</h1>
+        <p class="hm-line" id="hm-line">&nbsp;</p>
       </div>
       <div class="top-acts"></div>
     </div>
@@ -109,6 +111,9 @@
       <p class="hm-eyebrow" role="heading" aria-level="2">Your next ice</p>
       <p class="hm-what">Looking at your picks…</p>
     </section>
+    <!-- A wide window only, filled in by js/home/wide.js. -->
+    <section class="hw-week" id="hm-week"></section>
+    <section class="hw-club" id="hm-club" hidden></section>
 
     <!-- Tonight's plan (design/first-day.html, the owner's yes 2026-12-13): three lines of Practice's plan; a tap opens it. -->
     <a class="hm-plan" id="hm-plan" href="/practice" hidden></a>

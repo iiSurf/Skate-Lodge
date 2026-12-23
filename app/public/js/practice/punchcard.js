@@ -119,6 +119,8 @@ export async function punchChoice(box, rink) {
 
 /* ---------- the card on Practice ---------- */
 
+/* Every change is made to the cards kept now, not to the copy drawn: another tab, or Home's End session, may have used a
+   punch since (sweep 3, 2026-12-23). */
 export function mountPunch() {
   let data = readPunch();
   let kind = "punch";
@@ -139,11 +141,11 @@ export function mountPunch() {
       row.append(el("span", s.warn ? "note warn" : "note", statusWords(c, now)));
       row.append(el("span", "note", `Bought ${longDay(c.bought)}${c.price != null ? ` · ${money(c.price)}` : ""}`));
       const acts = el("div", "cluster");
-      if (c.kind === "punch" && !s.done) acts.append(button("Used one", "btn btn--small", () => save(punch(data, c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
-      if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(button("Undo a punch", "btn btn--plain btn--small", () => save(punch(data, c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`));
+      if (c.kind === "punch" && !s.done) acts.append(button("Used one", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
+      if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(button("Undo a punch", "btn btn--plain btn--small", () => save(punch(readPunch(), c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`));
       acts.append(button("Remove", "btn btn--plain btn--small", () => {
         if (!confirm(`Remove this ${c.kind === "pass" ? "pass" : "punch card"} at ${rinkName(c.rink)}, here and in your account?`)) return;
-        save(removeCard(data, c.id));
+        save(removeCard(readPunch(), c.id));
         $("punch-msg").textContent = "Removed.";
       }, `Remove the card at ${rinkName(c.rink)}`));
       row.append(acts);
@@ -189,9 +191,10 @@ export function mountPunch() {
     if (kind === "punch" && !(punches >= 1 && punches <= MAX_PUNCHES)) return msg(`A punch card has 1 to ${MAX_PUNCHES} punches.`);
     const price = parsePrice($("pc-price").value);
     if (price === undefined) return msg("Write the price as a number, like 120 or 12.50, up to $10,000.");
-    if (data.cards.length >= MAX_CARDS) return msg(`You can keep ${MAX_CARDS} cards. Remove an old one first.`);
+    const now = readPunch();
+    if (now.cards.length >= MAX_CARDS) return msg(`You can keep ${MAX_CARDS} cards. Remove an old one first.`);
     const card = { id: uid(), rink, kind, punches: kind === "punch" ? punches : 0, used: 0, until, bought, price };
-    save(addCard(data, card));
+    save(addCard(now, card));
     msg("");
     $("punch-msg").textContent = "Added.";
     $("pc-until").value = "";

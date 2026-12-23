@@ -264,6 +264,9 @@
 .top-words { display: grid; gap: 2px; min-width: 0; }
 .top-eyebrow { font-size: 0.9rem; font-weight: 700; color: var(--mute); }
 .top-eyebrow:empty { display: none; }
+/* Today's date is written by frame.js: its line is there from the start. */
+.top-eyebrow[data-today]:empty { display: block; }
+.top-eyebrow[data-today]:empty::before { content: "\a0"; }
 .top h1 { font-size: clamp(1.8rem, 7vw, 2.3rem); overflow-wrap: anywhere; }
 .top-sub { color: var(--mute); font-size: 0.94rem; margin-top: 4px; max-width: 62ch; }
 .top-extra { max-width: 1120px; margin: 14px auto 0; }
@@ -487,5 +490,5 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 /* What only a wide window has (css/desktop.css draws it), put away when the window is made narrow or a tablet is turned
    upright. 1000 is WIDE in js/frame/side.js. */
 @media (max-width: 999.98px) {
-  :is(.side, .find-btn, .top-go, .wk-choose, .is-wide, .v-wide, .hw-week, .hw-club, .hm-line, .cl-find, .cw-heads) { display: none !important; }
+  :is(.side, .find-btn, .top-go, .iw-choose, .is-wide, .v-wide, .hw-week, .hw-club, .hm-line, .cl-find, .cw-heads) { display: none !important; }
 }

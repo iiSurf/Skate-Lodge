@@ -7,15 +7,16 @@ import { explainNeed } from "./account/need.js";
 import { onWords } from "./account/online.js";
 import { headOf } from "./pond/heads.js";
 import { ringSweep } from "./coachclip/api.js";
-import { ringPush } from "./push.js";
-import { ask } from "./messages/api.js";
+import { inTime, ringPush } from "./push.js";
+import { ask, readBack } from "./messages/api.js";
 import { REACTIONS, readPlace, placeOf, time, shortWhen, rowsOf, repliesWords, say, linkOf, inList, toggleList, nextLine, atPart, putIn } from "./messages/model.js";
 import { el, button, hidden, sheetOf } from "./messages/el.js";
 import { wordsOf as drawWords, photoOf, forgetPhotos } from "./messages/words.js";
 import { shrink, logoOf } from "./messages/pictures.js";
 import { drawMake, peopleSheet, roleWords } from "./messages/channel.js";
 import { besideThread } from "./messages/thread.js";
-import { isWide, WIDE, sayUnread } from "./frame/side.js";
+import { isWide, WIDE, sayUnread, resetSide } from "./frame/side.js";
+import { storedSession } from "./frame/cloud.js";
 
 const $ = (id) => document.getElementById(id);
 const VIEWS = ["list", "chat", "make", "forward", "report"];
@@ -53,7 +54,15 @@ const side = besideThread({
     if (chat && !$("chat").hidden) draw();
     loadChats();
   },
-  sent: () => refresh(),
+  /* Opened wide, or closed, while it was on its way. The pane reads its own thread. */
+  sent: (d, r) => {
+    if (![...drafts.values()].includes(d)) return;
+    if (d === draft) fillBox();
+    if (r.ok) return chat && refresh({});
+    if (d === draft && !$("chat").hidden) $("ms-msg").textContent = say(r.why);
+    else if (!side.shows(d)) $($("chat").hidden ? "ms-said" : "ms-msg").textContent = "Your reply didn't go through. It's still in the box in its thread.";
+  },
+  mine: () => stillMe(),
 });
 $("main").append(side.box);
 /* Nothing of a thread stays beside a list or a form: blocked, left, deleted or shut (review, 2026-12-23). */
@@ -125,8 +134,54 @@ function cantOpen() {
   return explainNeed({ failed: Boolean(signedInAs()) });
 }
 
+/* Who this page is showing things to. Signed out, or signed in as someone else, in another tab: nothing of theirs stays
+   here, half-written words included (sweep, 2026-12-23). Read on this device alone, so losing the signal clears nothing. */
+const skater = () => {
+  const s = storedSession();
+  return s?.ready ? s.user : null;
+};
+let owner = skater();
+const plainBox = $("ms-words").getAttribute("aria-label"); // before it names a chat
+const needCard = $("need").cloneNode(true); // its own words, before any "no signal" ones
+function stillMe() {
+  const is = skater();
+  if (is === owner) return true;
+  const had = owner;
+  owner = is;
+  if (!had) return true; // signed in since: nothing was here
+  turn++;
+  line = Promise.resolve();
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  closeSide();
+  now = {};
+  chat = chats = names = alone = stamp = null;
+  newIn = [];
+  people = {};
+  sessionNote = "";
+  drafts.clear();
+  draft = EMPTY();
+  head("", "Messages");
+  show("list");
+  fillBox();
+  for (const id of ["list", "make", "forward", "report", "ms-unseen", "ms-lock", "ms-hint", "ms-shut", "ms-said", "ms-msg", "ms-names", "ms-names-said", "ms-as"]) $(id).replaceChildren();
+  $("ms-as").sign = null;
+  $("ms-words").placeholder = "";
+  $("ms-words").setAttribute("aria-label", plainBox);
+  $("list").hidden = $("ms-foot").hidden = true;
+  if (left) left.querySelector(".ms-find input").value = "";
+  history.replaceState(null, "", "/messages");
+  resetSide();
+  $("need").replaceWith(needCard.cloneNode(true));
+  if (is) move();
+  else explainNeed();
+  return false;
+}
+window.addEventListener("storage", (e) => (!e.key || e.key.startsWith("sb-")) && stillMe());
+window.addEventListener("pageshow", (e) => e.persisted && stillMe());
+
 async function loadChats() {
-  const r = await gameCall("my_chats").catch(() => ({ error: true }));
+  const r = await inTime(gameCall("my_chats"), 15000).catch(() => ({ error: true }));
+  if (!stillMe()) return null;
   if (r && !r.error) {
     chats = r;
     if (left) fillList();
@@ -247,12 +302,13 @@ function closedSheet(name, opener, channel = null) {
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     go.disabled = true;
-    const about = pick?.value || name;
+    const about = pick?.value || name, mine = turn;
     const r = await gameCall("report_closed_chat", { p_username: about, p_chat: channel?.id ?? null, p_reason: f.querySelector('input[name="ms-why"]:checked')?.value }).catch(() => null);
     go.disabled = false;
     if (!r?.ok) return (msg.textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
     ringSweep();
     d.close();
+    if (!stillMe() || mine !== turn) return; // signed out, or somewhere else by now
     $("ms-said").textContent = `Thank you. Your report about ${about} went to Skate Lodge.`;
   });
   d.append(f);
@@ -282,10 +338,14 @@ async function openMake() {
 
 /* ---------- a chat, or one of its threads ---------- */
 
+let finding = -1; // the turn that is already asking
 async function openFriend(name) {
   const mine = turn;
-  const r = await gameCall("chat_with", { p_username: name }).catch(() => ({ error: true }));
-  if (mine !== turn) return;
+  if (finding === mine) return;
+  finding = mine;
+  const r = await inTime(gameCall("chat_with", { p_username: name }), 15000).catch(() => ({ error: true }));
+  if (finding === mine) finding = -1;
+  if (!stillMe() || mine !== turn) return;
   if (!r || r.error) return cantOpen();
   if (!r.ok) {
     history.replaceState(null, "", "/messages");
@@ -338,10 +398,10 @@ const refresh = (opts) => {
   return inLine(() => load(opts));
 };
 
-const PAGES = 5; // of 50, the most read again when something changes
 async function load({ first = !chat } = {}) {
-  const mine = turn, place = { chat: now.chat, thread: now.thread || null }, r = await ask("read", place);
-  if (mine !== turn) return false;
+  /* Everything on the page is read again, back to its oldest message, so nothing deleted stays and nothing is skipped. */
+  const mine = turn, r = await readBack({ chat: now.chat, thread: now.thread || null }, shown);
+  if (!stillMe() || mine !== turn) return false;
   if (!r.ok) {
     /* No signal while a chat is open: it stays as it was, and the next look tries again. */
     if (r.why && r.why !== "off") {
@@ -355,22 +415,12 @@ async function load({ first = !chat } = {}) {
     openList(r.why === "off" ? OFF : CLOSED);
     return false;
   }
-  /* Everything on the page is read again, back to its oldest message, so nothing deleted stays and nothing is skipped. */
-  const oldest = shown[0]?.seq ?? Infinity;
-  let list = r.messages, rest = r.more;
-  for (let n = 1; n < PAGES && rest && list[0].seq > oldest; n++) {
-    const older = await ask("read", { ...place, before: list[0].seq });
-    if (mine !== turn || !older.ok) return false;
-    list = [...older.messages, ...list];
-    rest = older.more;
-    Object.assign(people, older.people);
-  }
   const end = first || nearEnd();
   chat = r.chat;
   stamp = r.stamp;
   root = r.root;
-  shown = list;
-  more = rest;
+  shown = r.messages;
+  more = r.more;
   last = r.last;
   newIn = r.threads || [];
   Object.assign(people, r.people);
@@ -426,6 +476,7 @@ function draw() {
   $("ms-write").hidden = !chat.can_write;
   tools();
   const shut = chat.with && !chat.can_write ? "One of you is 18 or over and the other is under 18, so this chat is closed to new messages. You can still read it."
+    : chat.unchecked && !chat.can_write ? "Nobody can write here until Skate Lodge has checked the club again." // from 0059 on
     : chat.small ? (chat.locked ? "This channel opens for messages once four people are in it." : "A club's channels take new messages once it has four members.") : "";
   $("ms-shut").hidden = !shut;
   $("ms-shut").textContent = shut;
@@ -578,6 +629,7 @@ async function react(m, e, on, from = null) {
   if (from) from.disabled = true;
   const r = await gameCall("react", { p_id: m.id, p_emoji: e, p_on: on }).catch(() => null);
   if (from) from.disabled = false;
+  if (!stillMe()) return;
   if (!r?.ok) return ($("ms-msg").textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
   await refresh();
 }
@@ -645,8 +697,12 @@ function sheet(m, opener, inThread = false) {
       return box.querySelector(".ms-act").focus();
     }
     box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("⚐", "Report this message", () => go({ ...here, report: m.id })),
-      ...(m.official || !m.from ? [] : [act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }), () => {
-        ringSweep();
+      ...(m.official || !m.from ? [] : [act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }).then((r) => (r?.ok && ringSweep(), r)), () => {
+        /* A thread its blocked writer started can't be read any more: back to its chat. */
+        if (now.thread && chat && !chat.admin && root?.from === m.from) {
+          sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
+          return location.replace(placeOf({ chat: chat.id }));
+        }
         if (!chat?.with) return refresh();
         history.replaceState(null, "", "/messages");
         turn++;
@@ -663,13 +719,15 @@ function sheet(m, opener, inThread = false) {
     msg.setAttribute("role", "status");
     const yes = button(label, "btn", async () => {
       yes.disabled = true;
-      const r = await run().catch(() => null);
+      const mine = turn, r = await run().catch(() => null);
+      if (!stillMe()) return;
       if (!r?.ok) {
         yes.disabled = false;
         return (msg.textContent = "That didn't go through. Try again in a minute.");
       }
       to = $("ms-h");
       d.close();
+      if (mine !== turn) return chat && refresh(); // another chat by now
       then();
     });
     const row = el("div", "sf-btns");
@@ -871,7 +929,7 @@ box.addEventListener("keydown", (e) => {
 $("ms-write").addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = draft, words = d.words.trim(), place = { chat: now.chat, thread: now.thread || null };
-  if (!chat || (!words && !d.photo) || d.sending || d.getting) return;
+  if (!chat || (!words && !d.photo) || d.sending || d.getting || !stillMe()) return;
   /* Written as the club by someone who has just stopped being its president: never sent under their own name unasked. */
   if (d.club && !chat.as_club) {
     d.club = false;
@@ -890,8 +948,10 @@ $("ms-write").addEventListener("submit", async (e) => {
     if (d.photo === photo) d.photo = null;
     d.club = false; // back to yourself each time, so nothing goes out as the club by accident
   }
+  if (![...drafts.values()].includes(d)) return; // someone else is signed in by now
   const here = d === draft && !$("chat").hidden;
   if (d === draft) fillBox();
+  if (side.shows(d)) side.refill();
   if (!r.ok) {
     if (here) return ($("ms-msg").textContent = say(r.why));
     const said = `Your message in ${name} didn't go through. It's still in the box there.`;
@@ -909,7 +969,7 @@ $("ms-older").addEventListener("click", async () => {
   b.disabled = true;
   await inLine(async () => {
     const mine = turn, r = await ask("read", { chat: now.chat, thread: now.thread || null, before: shown[0].seq });
-    if (mine !== turn) return;
+    if (!stillMe() || mine !== turn) return;
     if (!r.ok) return ($("ms-msg").textContent = "Can't reach the earlier messages. Try again in a minute.");
     const from = document.documentElement.scrollHeight - window.scrollY;
     shown = [...r.messages, ...shown];
@@ -939,10 +999,11 @@ async function openForward() {
     ...(m.photo ? [] : chats?.friends || []).filter((x) => x.can_write).map((x) => ({ chat: x.chat, friend: x.username, name: x.username, head: x })),
   ];
   const picked = () => places.filter((p) => p.box.checked);
+  let sending = false;
   const title = () => {
     const n = picked();
     go.textContent = !n.length ? "Forward" : n.length === 1 ? `Forward to ${n[0].name}` : `Forward to ${n.length} chats`;
-    go.disabled = !n.length;
+    go.disabled = !n.length || sending;
   };
   for (const p of places) {
     const l = el("label", "ms-pickto"), who = el("span", "sf-who", p.name);
@@ -965,18 +1026,24 @@ async function openForward() {
   go.type = "submit";
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const n = picked();
-    if (!n.length || go.disabled) return;
-    go.disabled = true;
+    const n = picked(), words = line.value.trim();
+    if (!n.length || sending || !stillMe()) return;
+    go.disabled = sending = true;
     let failed = null;
-    for (const p of n) {
-      if (!p.chat) p.chat = (await gameCall("chat_with", { p_username: p.friend }).catch(() => null))?.chat;
-      const r = p.chat ? await ask("send", { chat: p.chat, id: p.id, words: line.value.trim(), forward: m.id }) : { ok: false, why: "server" };
-      if (r.ok) {
-        p.box.checked = false;
-        p.box.disabled = true;
-      } else failed = r.why || "forward";
-    }
+    /* Four at a time, each to its own chat with its own number. */
+    const queue = [...n];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let p; (p = queue.shift()); ) {
+        if (!p.chat) p.chat = (await gameCall("chat_with", { p_username: p.friend }).catch(() => null))?.chat;
+        if (!stillMe()) return;
+        const r = p.chat ? await ask("send", { chat: p.chat, id: p.id, words, forward: m.id }) : { ok: false, why: "server" };
+        if (r.ok) {
+          p.box.checked = false;
+          p.box.disabled = true;
+        } else failed = r.why || "forward";
+      }
+    }));
+    sending = false;
     ringPush();
     if (mine !== turn) return;
     title();
@@ -1025,7 +1092,7 @@ async function openReport() {
     go.disabled = false;
     if (!r?.ok) return (msg.textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
     if (block.checked) ringSweep();
-    if (mine !== turn) return;
+    if (!stillMe() || mine !== turn) return;
     const said = `Thank you. Your report went to Skate Lodge${block.checked ? `, and ${m.from} is blocked. You can unblock them on your account page.` : "."}`;
     if (block.checked && dm) {
       history.replaceState(null, "", "/messages");
@@ -1035,7 +1102,9 @@ async function openReport() {
       return openList(said);
     }
     sessionNote = said;
-    location.replace(back);
+    /* A thread they started can't be read any more, so back to its chat. */
+    const thread = now.thread || now.side;
+    location.replace(block.checked && thread && !chat.admin && found(thread)?.from === m.from ? placeOf({ chat: now.chat }) : back);
   };
   f.replaceChildren(what, why, msg, also, row);
   show("report");
@@ -1067,7 +1136,13 @@ async function move() {
   if (!same || !now.side) {
     closeSide();
   }
-  if (now.friend) return openFriend(now.friend);
+  if (now.friend) {
+    /* The last chat goes at once, with its box: words typed now would have nowhere to go. */
+    chat = null;
+    head("", "Messages", "/messages");
+    show(null);
+    return openFriend(now.friend);
+  }
   if (now.make) {
     chat = null;
     return openMake();
@@ -1092,10 +1167,14 @@ async function move() {
     besideIt();
     $("ms-msg").textContent = sessionNote;
     sessionNote = "";
-    return refresh();
+    return refresh({}); // the pane has just read its own
   }
+  const mine = turn;
   await openChat();
   besideIt();
+  if (mine !== turn || !chat || !sessionNote) return;
+  $("ms-msg").textContent = sessionNote;
+  sessionNote = "";
 }
 /* A wide window has room for a chat beside the list, so the page starts in one: the club's first channel, or the first
    friend you've written with. Only as the page opens, and never over something the list has to say. */
@@ -1151,6 +1230,7 @@ $("ms-back").addEventListener("click", (e) => {
 let touched = Date.now(), looked = 0, listed = Date.now(), looking = false;
 for (const t of ["pointerdown", "keydown", "scroll"]) window.addEventListener(t, () => (touched = Date.now()), { passive: true });
 async function look(force = false) {
+  if (document.visibilityState === "visible" && !stillMe()) return;
   if (looking || document.visibilityState !== "visible" || (!force && Date.now() - looked < (!now.chat && !now.friend && chats ? 30000 : Date.now() - touched < 180000 ? 4000 : 15000))) return;
   looking = true;
   looked = Date.now();
@@ -1167,10 +1247,17 @@ async function look(force = false) {
         listed = Date.now();
         await loadChats();
         if (mine === turn && chat && !$("chat").hidden) dress();
+        /* A fourth member opens a channel without a word in it, so its number doesn't change. */
+        const k = mine === turn && chat && !chat.with && known(chat.id);
+        if (k && Boolean(k.can_write) !== Boolean(chat.can_write)) await refresh();
+        if (mine !== turn) return;
       }
       markRead();
-      const s = await gameCall("chat_stamp", { p_chat: chat.id });
-      if (mine === turn && !s?.error && s !== stamp) await refresh();
+      /* One that never answers doesn't stop the next look. */
+      const s = await inTime(gameCall("chat_stamp", { p_chat: chat.id }), 10000);
+      if (mine !== turn || s?.error) return;
+      if (s !== stamp) await refresh();
+      else if (side.open && !(side.stamp >= s)) await side.refresh(); // the pane missed a read
     } else await openList(null);
   } catch {
     /* No signal: the next look tries again. */

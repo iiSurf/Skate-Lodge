@@ -73,7 +73,7 @@ function setup({ programs, hash = "" }) {
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.confirm = () => true;
   globalThis.window = globalThis;
-  globalThis.Audio = class { constructor() { this.paused = true; } addEventListener() {} pause() {} load() {} removeAttribute() {} play() { return Promise.resolve(); } };
+  globalThis.Audio = class { constructor() { this.paused = true; } addEventListener() {} pause() {} load() {} removeAttribute() {} play() { return Promise.resolve(); } set src(v) { this.duration = 90; setTimeout(() => this.onloadedmetadata?.()); } };
   globalThis.URL.createObjectURL = () => "blob:x";
   globalThis.URL.revokeObjectURL = noop;
   return { store, get };

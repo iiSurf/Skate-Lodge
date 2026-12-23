@@ -77,20 +77,20 @@ export function weekGrid(days, sessions, ctx) {
   const { from, to } = hoursFor(sessions);
   const hour = (h) => `${h % 12 || 12} ${h % 24 < 12 ? "am" : "pm"}`;
   const going = (s) => !s.pending && !s.cancelled && ctx.isPick(ctx.keyOf(s));
-  return html`<div class="wk" data-from="${from}" data-to="${to}">
-    <div class="wk-hours" aria-hidden="true">${Array.from({ length: to - from }, (_, i) => html`<span data-top="${i * 60}">${hour(from + i)}</span>`)}</div>
+  return html`<div class="iw" data-from="${from}" data-to="${to}">
+    <div class="iw-hours" aria-hidden="true">${Array.from({ length: to - from }, (_, i) => html`<span data-top="${i * 60}">${hour(from + i)}</span>`)}</div>
     ${days.map((date) => {
       const list = sessions.filter((s) => s.date === date), past = date < ctx.today;
-      return html`<section class="wk-day ${date === ctx.today ? "is-today" : ""} ${past ? "is-past" : ""}" aria-label="${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}${date === ctx.today ? ", today" : ""}">
-        <button type="button" class="wk-date" data-act="open-day" data-id="${date}" aria-label="Open ${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}" ${past ? "disabled" : ""}><small>${fmtDate(date, { weekday: "short" })}</small><b>${Number(date.slice(8))}</b></button>
-        <div class="wk-body">
-          ${list.length ? "" : html`<p class="wk-none">${past ? "" : "No ice here"}</p>`}
+      return html`<section class="iw-day ${date === ctx.today ? "is-today" : ""} ${past ? "is-past" : ""}" aria-label="${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}${date === ctx.today ? ", today" : ""}">
+        <button type="button" class="iw-date" data-act="open-day" data-id="${date}" aria-label="Open ${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}" ${past ? "disabled" : ""}><small>${fmtDate(date, { weekday: "short" })}</small><b>${Number(date.slice(8))}</b></button>
+        <div class="iw-body">
+          ${list.length ? "" : html`<p class="iw-none">${past ? "" : "No ice here"}</p>`}
           ${lanes(list, going).sort((a, b) => a.start - b.start || a.lane - b.lane).map((x) => {
             const at = html`data-top="${x.start - from * 60}" data-long="${x.end - x.start}" data-lane="${x.lane}" data-of="${x.of}"`;
-            if (x.more) return html`<button type="button" class="wk-s wk-more" data-act="open-day" data-id="${date}" ${at} aria-label="${x.more} more on ${fmtDate(date, { weekday: "long" })}: open the day">+${x.more}</button>`;
+            if (x.more) return html`<button type="button" class="iw-s iw-more" data-act="open-day" data-id="${date}" ${at} aria-label="${x.more} more on ${fmtDate(date, { weekday: "long" })}: open the day">+${x.more}</button>`;
             const s = x.s, rink = ctx.rinkOf.get(s.rinkId) || { name: "A rink" }, on = going(s), over = date === ctx.today && x.end <= ctx.nowMin;
             const state = s.cancelled ? "Cancelled" : s.pending ? "Suggested, waiting" : on ? "★ You're going" : "";
-            return html`<button type="button" class="wk-s ${on ? "is-pick" : ""} ${s.cancelled ? "is-off" : ""} ${s.pending ? "is-wait" : ""} ${over ? "is-over" : ""}" data-act="open" data-key="${s.pending ? `wait:${s.id}` : ctx.keyOf(s)}" data-rk="${rink.color || ""}" ${at}
+            return html`<button type="button" class="iw-s ${on ? "is-pick" : ""} ${s.cancelled ? "is-off" : ""} ${s.pending ? "is-wait" : ""} ${over ? "is-over" : ""}" data-act="open" data-key="${s.pending ? `wait:${s.id}` : ctx.keyOf(s)}" data-rk="${rink.color || ""}" ${at}
               aria-label="${fmtRange(s.start, s.end)}, ${kindName(s.kind)} at ${rink.name}${state ? `. ${state.replace("★ ", "")}` : ""}${over ? ". Finished" : ""}"><b>${short(s.start)} ${kindName(s.kind)}</b><span>${state || rink.name}</span></button>`;
           })}
         </div>
@@ -101,7 +101,7 @@ export function weekGrid(days, sessions, ctx) {
 
 /* The grid's places, from its numbers. */
 export function placeGrid(root) {
-  const wk = root.querySelector(".wk");
+  const wk = root.querySelector(".iw");
   if (!wk) return;
   wk.style.setProperty("--tall", `${(Number(wk.dataset.to) - Number(wk.dataset.from)) * HOUR}px`);
   wk.style.setProperty("--hour", `${HOUR}px`);

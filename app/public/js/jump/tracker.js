@@ -37,8 +37,8 @@ async function download(path, onBytes) {
 }
 
 /* onProgress(doneMB, totalMB) while the files download. The first time is about 24 MB; after that the phone keeps them, so
-   it is quick. The tracking code (WebAssembly) is downloaded here first so the phone keeps it; MediaPipe then loads it from
-   the phone's own copy. A second call while the first is still loading (a double tap, or "Try again" while it is slow)
+   it is quick. The tracking code (WebAssembly) is downloaded here so the phone keeps it, and handed to MediaPipe, which
+   read all of it a second time by itself (sweep 3, 2026-12-23). A second call while the first is still loading (a double tap, or "Try again" while it is slow)
    waits for the same download instead of starting another, and hears its progress too (bug hunt, 2026-12-04). If loading
    fails, the next call starts over. */
 export async function loadTracker({ onProgress } = {}) {
@@ -56,18 +56,36 @@ async function load() {
   const report = () => {
     for (const fn of listeners) fn(got.reduce((a, b) => a + b, 0) / 1e6, total / 1e6);
   };
-  const [, modelBytes] = await Promise.all(FILES.map((f, k) => download(f.path, (n) => ((got[k] = Math.min(n, f.size)), report()))));
+  const [code, modelBytes] = await Promise.all(FILES.map((f, k) => download(f.path, (n) => ((got[k] = Math.min(n, f.size)), report()))));
   const model = await checkedModel(modelBytes);
   const files = await FilesetResolver.forVisionTasks(`${BASE}/wasm`);
-  landmarker = await PoseLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetBuffer: model, delegate: "CPU" },
-    runningMode: "VIDEO",
-    numPoses: 3,
-    minPoseDetectionConfidence: 0.3,
-    minPosePresenceConfidence: 0.3,
-    minTrackingConfidence: 0.3,
-  });
+  const [failed] = await handOver(code);
+  try {
+    landmarker = await Promise.race([failed, PoseLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetBuffer: model, delegate: "CPU" },
+      runningMode: "VIDEO",
+      numPoses: 3,
+      minPoseDetectionConfidence: 0.3,
+      minPosePresenceConfidence: 0.3,
+      minTrackingConfidence: 0.3,
+    })]);
+  } finally {
+    globalThis.Module = undefined;
+  }
   return landmarker;
+}
+
+/* MediaPipe starts its code with the global Module's instantiateWasm when there is one. That can't say it failed, so the
+   promise returned (in a list, so it isn't waited for) does. Code that won't compile is left to MediaPipe to read itself. */
+async function handOver(code) {
+  let bad;
+  const failed = new Promise((_, reject) => (bad = reject));
+  failed.catch(() => {});
+  try {
+    const module = await WebAssembly.compile(code);
+    globalThis.Module = { instantiateWasm: (imports, ready) => void WebAssembly.instantiate(module, imports).then(ready).catch(bad) };
+  } catch {}
+  return [failed];
 }
 
 /* Show exactly the frame at time t. */

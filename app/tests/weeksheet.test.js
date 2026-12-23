@@ -151,7 +151,7 @@ test("the kind of week and its line, the same in all four looks", () => {
       const f = weekFacts(tt, r);
       assert.doesNotMatch(`${weekLine(f, look)} ${headline(look, f.kind)}`, /lantern/i, `${look} ${f.kind}`);
     }
-  assert.deepEqual(line(t(), R({ streak: 1 })), ["first", "Your first closed ring. This is how streaks start."]);
+  assert.deepEqual(line(t(), R({ streak: 1 })), ["first", "Ring closed. This is how streaks start."]);
   assert.deepEqual(line(t({ sessions: 2 }), R({ count: 2, met: false, streak: 0 })), ["close", "So close. Two sessions is a real week of skating."]);
   assert.deepEqual(line(t({ sessions: 1 }), R({ count: 1, met: false, streak: 5, freezes: 1 })), ["one", "One session still counts. Next week, two?"], "a freeze held it, as drawn on B's small week");
   assert.deepEqual(line(t({ sessions: 0 }), R({ count: 0, met: false, streak: 5, freezes: 1 })), ["freeze", "Your freeze kept your 5 weeks safe. Back at it Monday?"]);

@@ -92,6 +92,7 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
   };
   const dress = (i, outfit) => {
     const p = on[i];
+    if (!p) return; // drawn for one, in a window made wide since: the next visit draws both
     p.outfit = outfit;
     if (model === undefined) return;
     if (p.sk) {

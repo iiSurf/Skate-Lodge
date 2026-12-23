@@ -6,7 +6,7 @@
 
 import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
-import { syncNow, whenIdle, lastSync, pushAllowed, localCounts, allRows, startedFresh } from "./account/sync.js";
+import { syncNow, whenIdle, lastSync, pushAllowed, localCounts, allRows, startedFresh, noSignal } from "./account/sync.js";
 import { wipe, setUpWipe } from "./account/wipe.js";
 import { autoSync } from "./account/auto.js";
 import { resetSide } from "./frame/side.js";
@@ -569,10 +569,10 @@ $("form-reset").addEventListener("submit", async (e) => {
   if (error) return say("reset-msg", "That didn't work. Choose a password you haven't used here before, and check your signal.");
   /* Anyone who knew the old password is signed out everywhere else. */
   await keepOnlyThisPhone();
-  await sb.auth.signOut({ scope: "others" });
-  say("reset-msg", "Saved. Every other device has been signed out.");
+  const { error: still } = (await sb.auth.signOut({ scope: "others" }).catch((error) => ({ error }))) || {};
+  say("reset-msg", still ? "Saved, but your other devices may still be signed in. When you have signal, tap Sign out on every device." : "Saved. Every other device has been signed out.");
   setRecovering(null);
-  setTimeout(render, 1500);
+  setTimeout(render, still ? 6000 : 1500);
 });
 
 $("reset-out").addEventListener("click", () => {
@@ -664,6 +664,9 @@ function syncedWords(r) {
   return `${base} ${n} couldn't be saved to your account (the account wouldn't take ${r.skipped === 1 ? "it" : "them"}), so ${r.skipped === 1 ? "it stays" : "they stay"} on this device only.`;
 }
 
+/* No signal, on a page opened with some, used to read "Not signed in" (sweep 3, 2026-12-23). */
+const stoppedWords = (err) => (noSignal(err) ? "Can't reach your account right now. What's on this device goes there when you have signal." : "Sync stopped: " + err.message);
+
 async function firstSync() {
   try {
     const r = await syncNow(sb, { firstTime: true, onStep: (t) => say("sync-msg", t) });
@@ -673,7 +676,7 @@ async function firstSync() {
     /* The log here is this account's now: no old "Not now" may hide the question from anyone later. */
     forgetAllNotNow();
   } catch (err) {
-    say("sync-msg", "Sync stopped: " + err.message);
+    say("sync-msg", stoppedWords(err));
   }
 }
 
@@ -708,7 +711,7 @@ $("sync").addEventListener("click", async () => {
     if (r.ask) await askMoveIn({ force: true });
     else say("sync-msg", syncedWords(r));
   } catch (err) {
-    say("sync-msg", "Sync stopped: " + err.message);
+    say("sync-msg", stoppedWords(err));
   }
   $("sync").disabled = false;
 });
@@ -739,8 +742,10 @@ $("signout").addEventListener("click", async () => {
 });
 $("signout-all").addEventListener("click", async () => {
   await forgetEverywhere();
-  await sb.auth.signOut({ scope: "global" });
-  render();
+  /* Without signal the library keeps this sign-in, and nothing said so (sweep 3, 2026-12-23). */
+  const { error } = (await sb.auth.signOut({ scope: "global" }).catch((e) => ({ error: e }))) || {};
+  await render();
+  if (error && me) say("leave-msg", "That didn't go through, so you're still signed in here and on your other devices. Try again when you have signal.");
 });
 
 /* This phone's own parts, for clearing it (account/clear.js). */
@@ -760,7 +765,11 @@ function phoneParts() {
 $("signout-clear").addEventListener("click", async () => {
   /* "They stay in your account" only when this phone's log was moved in; otherwise they're gone for good. */
   const movedIn = pushAllowed(lastSync(), me?.user?.id);
-  if (!confirm(movedIn
+  /* What the account wouldn't take, or that is from before a fresh start, is only here (sweep 3, 2026-12-23). */
+  const onlyHere = () => (movedIn && Number(lastSync()?.only)) || 0, told = onlyHere();
+  const gone = (n) => `${n === 1 ? "1 record isn't" : `${n} records aren't`} in your account, only on this device, so ${n === 1 ? "it'll" : "they'll"} be gone for good.`;
+  if (told && !confirm(`Sign out, and remove your practice log, Jump Lab results and journal from this device? ${gone(told)} The rest stays in your account. Clips kept only on this device, and your program music, are deleted too.`)) return;
+  if (!told && !confirm(movedIn
     ? "Sign out, and remove your practice log, Jump Lab results and journal from this device? They stay in your account. Clips kept only on this device, and your program music, are deleted too."
     : "Sign out, and remove the practice log, Jump Lab results and journal on this device? They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.")) return;
   /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). Saves still on their
@@ -771,6 +780,8 @@ $("signout-clear").addEventListener("click", async () => {
       await autoSync();
       return !somethingWaiting();
     },
+    /* That sync may have found more the account won't take, which the first question didn't say. */
+    stillClear: () => onlyHere() <= told || confirm(`${gone(onlyHere())} Sign out and clear this device anyway?`),
     signOut: async () => {
       /* A sync already running (this page starts one each time it draws) finishes first: it used to write the
          account's log and jumps back onto the phone after it said "cleared" (bug hunt, 2026-12-04). And none starts
@@ -793,6 +804,9 @@ $("signout-clear").addEventListener("click", async () => {
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
 const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "password_notices", "club_waits"];
+/* The order each table is read in, by what makes a row one of a kind: pages of 1,000 without an order can miss a row or
+   hold it twice (sweep 3, 2026-12-23). The rest are one row a skater. */
+const DOWNLOAD_ORDER = { practice_sessions: ["id"], practice_entries: ["session_id", "position"], jump_results: ["id"], rink_stamps: ["rink_id"], office_logs: ["id"], weekly_goals: ["from_week"], reported_sessions: ["session_id"], inbox_read: ["key"], programs: ["id"], journal_pages: ["program_id", "day"], skill_drills: ["skill_id"], password_notices: ["id"], club_waits: ["club_id"] };
 const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"]];
 
 async function download() {
@@ -807,7 +821,7 @@ async function download() {
       all[t] = r.data;
       continue;
     }
-    all[t] = await allRows((a, b) => sb.from(t).select("*").range(a, b));
+    all[t] = await allRows((a, b) => (DOWNLOAD_ORDER[t] || []).reduce((q, by) => q.order(by), sb.from(t).select("*")).range(a, b));
   }
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   for (const [key, name] of DOWNLOAD_CALLS) {
@@ -895,10 +909,16 @@ setUpWipe({
 
 /* ---------- sharing: "count me" (phase 5), off until the skater turns it on ---------- */
 
+/* Signed out, or another account signed in, while a card's answer was on its way: the card isn't drawn (sweep 3,
+   2026-12-23: blocked names showed on the signed-out page). */
+const isStill = (who) => Boolean(who) && me?.user?.id === who && !mailing;
+
 async function drawSharing() {
+  const who = me?.user?.id;
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const { data, error } = await sb.rpc("my_ice", { p_from: today, p_to: today });
-  if (mailing || error || !data || typeof data.count_me !== "boolean") return show("sharing", false);
+  if (!isStill(who)) return;
+  if (error || !data || typeof data.count_me !== "boolean") return show("sharing", false);
   $("count-me").checked = data.count_me;
   /* Counting starts at 18 (the owner, 2026-12-02); the database refuses it below that too. */
   const adult = data.may_count === true;
@@ -921,6 +941,7 @@ $("count-me").addEventListener("change", async (e) => {
 /* ---------- lock-screen alerts on this phone (0020; the owner chose fixed words, 2026-12-02) ---------- */
 
 async function drawAlerts() {
+  const who = me?.user?.id;
   const support = pushSupport();
   if (support === "no") return show("alerts", false);
   if (support === "home-screen") {
@@ -931,7 +952,8 @@ async function drawAlerts() {
   /* A push address the phone renewed is saved again first, so the switch shows the truth (second look, 2026-12-05). */
   const renewed = await renewAlerts().catch(() => "later");
   const st = await pushState().catch(() => null);
-  if (mailing || !st || !st.key) return show("alerts", false);
+  if (!isStill(who)) return;
+  if (!st || !st.key) return show("alerts", false);
   $("push-on").checked = st.saved;
   $("push-on").disabled = !st.on && !st.saved;
   const ask = renewed === "ask" && st.on && !st.saved;
@@ -954,8 +976,10 @@ $("push-on").addEventListener("change", async (e) => {
 /* ---------- blocked accounts: the only list of blocks, and only your own ---------- */
 
 async function drawBlocked() {
+  const who = me?.user?.id;
   const { data, error } = await sb.rpc("my_blocks");
-  if (mailing || error || !Array.isArray(data) || !data.length) return show("blocked", false);
+  if (!isStill(who)) return;
+  if (error || !Array.isArray(data) || !data.length) return show("blocked", false);
   $("blocked-list").replaceChildren(...data.map((b) => {
     const row = document.createElement("div");
     row.className = "sf-person";

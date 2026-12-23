@@ -59,7 +59,7 @@ export async function makeStage(clip, { getUrl = null, label = null } = {}) {
   const canvas = el("canvas");
   const tag = el("span", "cc-tag");
   box.append(canvas, tag);
-  const state = { at: from, bones: true, strokes: [], playing: false, timer: 0, video: null, total: from + pts.frames.length, refreshed: 0 };
+  const state = { at: from, bones: true, strokes: [], playing: false, timer: 0, video: null, total: from + pts.frames.length, refreshed: 0, run: 0 };
 
   let video = null;
   if (clip.kind === "video" && getUrl) {
@@ -154,24 +154,32 @@ export async function makeStage(clip, { getUrl = null, label = null } = {}) {
     video?.pause();
     stage.onPlay?.(false);
   }
-  function play(speed = 0.25) {
+  async function play(speed = 0.25) {
     if (state.playing) return pause();
+    const run = ++state.run, on = () => state.playing && run === state.run;
     state.playing = true;
     stage.onPlay?.(true);
-    if (state.at >= state.total - 1) state.at = video ? 0 : from;
+    /* From the start again after the end. The video must be there before it plays: left at its last frame, the first new
+       frame was the end again, and Play took three taps (sweep 3, 2026-12-23). */
+    if (state.at >= state.total - 1) await seek(stage.first);
+    if (!on()) return;
     if (video) {
       video.playbackRate = speed;
+      /* The file can run out before the last frame counted, so its end is the end too. Either way it stops on the last
+         frame, or the next Play would only play what was left. */
+      const over = () => on() && (pause(), seek(state.total - 1));
+      video.onended = over;
       const onFrame = (_n, meta) => {
-        if (!state.playing) return;
+        if (!on()) return;
         const i = Math.round(meta.mediaTime * fps);
-        if (i >= state.total - 1) return pause();
+        if (i >= state.total - 1) return over();
         state.at = i;
         paint();
         stage.onFrame?.(i);
         video.requestVideoFrameCallback(onFrame);
       };
       if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(onFrame);
-      video.play().catch(pause);
+      video.play().catch(() => on() && pause());
     } else {
       state.timer = setInterval(() => {
         if (state.at >= state.total - 1) return pause();

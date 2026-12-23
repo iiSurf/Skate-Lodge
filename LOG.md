@@ -6507,3 +6507,15 @@ The owner asked for a full pass over the codebase for logic errors, bugs and slo
 ## 2026-12-23: fixing the sweep's 70 findings: the plan
 
 The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code at a time, with a test for each fix that can have one; all database changes in one file, 0059, which the owner runs in both projects before the merge. The app has to work with and without 0059. **What could a stranger do with this?** Mostly less than now. The parts to watch: a kept place on a club's code must open that one code to that one account and nobody else; tries given back for a failed clip must not make unlimited uploads; a sync that takes the account's newer copy must never take another person's; clearing messages on sign-out must clear drafts too. These get a separate review.
+
+## 2026-12-23: the sweep's 70 findings: fixed, not live
+
+**What changed:** all 70 in `SWEEP.md`, on branch `sweep3-fixes`. The largest: sync compares times, so an older copy never goes over a newer one, and runs its reads together; a club's full code opens for people who already hold a place; two-club presidents act on the club they see; messages, friends and clubs clear when someone signs out in another tab; the weekly sheet and "Choose my ice" work on a computer again; Home, Ice, Practice and Messages no longer jump as they load. Database changes are in one file, 0059.
+
+**What it does when run:** 0059 also removes any friendship that has a block between the two people, as blocking should have done, and with it their chat.
+
+**Separate reviews:** three, by agents that hadn't written the part they read: 0059 (four low findings, all fixed), sync and sign-out (eight, fixed, then read again: seven smaller, fixed), and messages, clips and the server (eight, fixed). The last round of fixes in sync and Practice, and the second round in clubs, clips and the calendar job, had tests but no further review.
+
+**Verified:** app tests: 1332 tests, 1322 pass, 0 fail (9 skipped, 1 waiting for a drawing); every SQL test in a local Postgres with 0059, except the known gap (`sweep_18_anon_invite`), and running it twice or without 0058 changes nothing; 1,500 random runs of the final sync with three devices, wrong clocks, lost answers and full accounts, no fault; 18 pages opened signed in with a made-up skater at 1440 and 390 with no page errors. Layout shift on a slowed-down phone, local copy: Home 0.80 to 0.04 at most, Ice 0.42 to 0.04, Practice 0.22 to 0.02, Messages 0.16 to 0.04. Reading 200 saved jumps: 273 ms to 4 ms on this Mac.
+
+**Not verified:** a real account, a real iPhone, Safari, two real requests at the same instant, 0059 on the real projects, Vercel's 120 seconds for the calendar job, a real clip in Jump Lab, speed signed in on the real database.

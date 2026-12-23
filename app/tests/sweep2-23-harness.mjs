@@ -251,6 +251,8 @@ export const STUBS = {
     const H = () => globalThis.__jl.history;
     export async function saveJump(record, clip) { const db = H(), id = db.next++; db.jumps.push({ ...record, id, hasClip: !!clip }); if (clip) db.clips.set(id, clip); return id; }
     export async function listJumps() { return H().jumps.map((j) => ({ ...j })).sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1)); }
+    export async function listJumpHeads() { return (await listJumps()).map(({ points, ...j }) => ({ ...j, bodyFrames: points?.frames?.filter((f) => f?.length).length || 0 })); }
+    export async function getJump(id) { const j = H().jumps.find((x) => x.id === id); return j ? { ...j } : null; }
     export async function deleteJump(id) { const db = H(), kept = db.jumps.find((j) => j.id === id); db.jumps = db.jumps.filter((j) => j.id !== id); db.clips.delete(id); return kept ? { ...kept } : null; }
     export async function deleteAll() { H().jumps = []; H().clips.clear(); }
     export async function keepStorage() { return true; }

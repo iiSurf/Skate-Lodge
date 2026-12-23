@@ -4,6 +4,8 @@
 .top-in:has(> .ms-back) .top-acts { margin-left: auto; }
 #ms-h:focus { outline: none; }
 .ms-on::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #35c27a; }
+/* Signed in, the foot comes with the list, so it isn't pushed down by it (js/home/room.js). */
+:root[data-room~="in"] #main:has(> #loading:not([hidden])) ~ #ms-foot { display: none; }
 #ms-said:empty, #ms-msg:empty { display: none; }
 
 /* The list. */

@@ -8,7 +8,8 @@ import { html, uid, todayISO, keepFocus } from "./util.js";
 import * as P from "./program/plan.js";
 import * as C from "./music/clean.js";
 import * as M from "./music/model.js";
-import { getMusic, putMusic, dropMusic, dropAllMusic, pruneMusic, musicIds, lengthOf } from "./music/store.js";
+import { getMusic, putMusic, dropMusic, dropAllMusic, pruneMusic, musicIds } from "./music/store.js";
+import { readMusic } from "./music/read.js";
 import { autoSync, syncSoon } from "./account/auto.js";
 import { lastNotes } from "./journal/model.js";
 import { noteCard } from "./journal/look.js";
@@ -66,6 +67,12 @@ async function tidy() {
   } catch {
     /* tried again next time */
   }
+}
+/* The programs as they are kept now. Another tab may have changed them, and while music plays this page doesn't follow:
+   saving its own older list put the other tab's changes back (sweep 3, 2026-12-23). So every change starts here. */
+function catchUp() {
+  const list = load();
+  if (readOk) state.list = list;
 }
 function save() {
   try {
@@ -618,6 +625,7 @@ function askAfter(p, stoppedAt) {
    (account/records.js), so a count made at the rink never makes this phone's plan win over a newer one. */
 function countRun(result) {
   const d = $("mr-after");
+  catchUp();
   const p = state.list.find((x) => x.id === d?.dataset.p);
   if (p) {
     const next = P.cleanProgram({ ...p, runs: C.addRun(p.runs, todayISO(), result) });
@@ -632,18 +640,6 @@ function countRun(result) {
 
 /* ---------- choosing music ---------- */
 
-async function shapeOf(file) {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    const c = new Ctx();
-    const buf = await c.decodeAudioData(await file.arrayBuffer());
-    c.close?.();
-    return { peaks: P.peaksOf(buf.getChannelData(0)), sec: buf.duration };
-  } catch {
-    return null;
-  }
-}
-
 async function chooseFile(target, file) {
   state.msg = "";
   if (target === "new" && FULL()) return (state.msg = FULL_MSG()), render();
@@ -651,24 +647,30 @@ async function chooseFile(target, file) {
   if (problem) return (state.msg = problem), render();
   state.msg = "Reading your music…";
   render();
-  const shape = await shapeOf(file);
-  const sec = shape?.sec || (await lengthOf(file));
-  if (!sec) return (state.msg = "This device couldn't read that file as music. Try an MP3, M4A or WAV."), render();
+  const { problem: unread, sec, peaks } = await readMusic(file);
+  if (unread) return (state.msg = unread), render();
   if (target === "new") {
     if (sec < P.LIMITS.lengthMin || sec > P.LIMITS.lengthMax) return (state.msg = "Program music is between 20 seconds and 10 minutes long, and this file isn't."), render();
-    state.fresh = { file, sec: Math.round(sec), name: C.fileName(String(file.name).replace(/\.[A-Za-z0-9]{2,4}$/, "")).slice(0, 60), peaks: shape?.peaks || [] };
+    state.fresh = { file, sec: Math.round(sec), name: C.fileName(String(file.name).replace(/\.[A-Za-z0-9]{2,4}$/, "")).slice(0, 60), peaks: peaks || [] };
     state.msg = "";
     return render();
   }
-  const p = state.list.find((x) => x.id === target);
-  if (!p) return;
   try {
-    await putMusic(p.id, file, sec);
+    if (!state.list.some((x) => x.id === target)) return;
+    await putMusic(target, file, sec);
   } catch {
     return (state.msg = "This device is out of room for that file. Free some space and try again."), render();
   }
+  catchUp();
+  const p = state.list.find((x) => x.id === target);
+  if (!p) {
+    /* Deleted in another tab meanwhile, so its music goes too. */
+    await dropMusic(target).catch(() => {});
+    state.msg = "";
+    return go(null);
+  }
   const note = M.lengthNote(p.music.file?.sec, Math.round(sec));
-  const next = { ...p, music: { ...p.music, file: { name: C.fileName(file.name), sec: Math.round(sec) } }, peaks: shape?.peaks || p.peaks };
+  const next = { ...p, music: { ...p.music, file: { name: C.fileName(file.name), sec: Math.round(sec) } }, peaks: peaks || p.peaks };
   const len = Math.round(sec);
   if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - p.lengthSec) > 1) next.lengthSec = len;
   change(next);
@@ -684,6 +686,7 @@ async function chooseFile(target, file) {
 async function makeFresh() {
   const f = state.fresh;
   if (!f) return;
+  catchUp();
   if (FULL()) return (state.msg = FULL_MSG()), render();
   const name = C.fileName($("fresh-name")?.value || "") || "My program";
   const kind = $("fresh-kind")?.value || "free";
@@ -694,6 +697,7 @@ async function makeFresh() {
     return (state.msg = "This device is out of room for that file. Free some space and try again."), render();
   }
   state.fresh = null;
+  catchUp();
   if (!change({ ...p, peaks: f.peaks, music: { ...p.music, file: { name: C.fileName(f.file.name), sec: f.sec } } })) {
     /* The program wasn't kept, so neither is its music. */
     await dropMusic(p.id).catch(() => {});
@@ -706,6 +710,7 @@ async function makeFresh() {
 /* ---------- taps ---------- */
 
 function setChoice(name, v) {
+  catchUp();
   const p = cur();
   if (!p) return;
   const n = Number(v);
@@ -721,6 +726,10 @@ function onClick(ev) {
   if (set) return setChoice(set.dataset.set, set.dataset.v);
   const b = ev.target.closest("[data-act]");
   if (!b || b.disabled) return;
+  if (["save-marks", "play-section", "drop-section"].includes(b.dataset.act)) {
+    catchUp();
+    if (!cur()) return go(null); // deleted in another tab
+  }
   const p = cur();
   switch (b.dataset.act) {
     case "list": return go(null);
@@ -857,5 +866,12 @@ autoSync({
     render();
   },
 });
-/* Back from writing in the journal (Safari keeps the page as it was): the note to next time may be new. */
-addEventListener("pageshow", (ev) => ev.persisted && !state.mode && readNotes().then(render));
+/* Back to a page the browser kept as it was: the note to next time may be new, and the programs and music too. */
+addEventListener("pageshow", async (ev) => {
+  if (!ev.persisted || state.mode) return;
+  catchUp();
+  readHash();
+  state.has = await musicIds();
+  await readNotes();
+  if (!state.mode) render();
+});

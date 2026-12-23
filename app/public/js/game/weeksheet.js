@@ -60,8 +60,9 @@ export function lookFor(monday) {
 
 /* What the sheet needs to know about the week. ring: season/week.js's ringFor(), or null (signed out, or the account
    can't be reached), when the ring counts the log's sessions against the usual goal of 3 and the run is weeks in a row
-   with a session. kind is one of: closed, first (the first closed ring), close (two or more, not closed), one, freeze
-   (no sessions, a freeze held the run), none, sofar (this week, not closed yet). */
+   with a session. kind is one of: closed, first (one closed ring in a row: the first ever or a run starting again,
+   so its words suit both), close (two or more, not closed), one, freeze (no sessions, a freeze held the run), none,
+   sofar (this week, not closed yet). */
 export function weekFacts(t, ring) {
   const goal = Math.max(1, ring?.goal || DEFAULT_GOAL);
   const count = Math.max(0, ring ? ring.count ?? t.sessions : t.sessions);
@@ -91,7 +92,7 @@ const CLOSED = {
 export function weekLine(f, look = "lanterns") {
   switch (f.kind) {
     case "closed": return (CLOSED[look] || CLOSED.lanterns)(f.streak);
-    case "first": return "Your first closed ring. This is how streaks start.";
+    case "first": return "Ring closed. This is how streaks start.";
     case "close": return `So close. ${cap(word(f.count))} sessions is a real week of skating.`;
     case "one": return "One session still counts. Next week, two?";
     case "freeze": return `Your freeze kept your ${many(f.streak, "week")} safe. Back at it Monday?`;
@@ -105,8 +106,8 @@ export function weekLine(f, look = "lanterns") {
 
 /* Each look's own headline, by the kind of week. "\n" is a line break as drawn. */
 const HEADS = {
-  podium: { closed: "Take a bow", first: "Your first bow", close: "Flowers for you", one: "A rose for you", freeze: "Your spot is saved", none: "Take a breath", sofar: "Warming up" },
-  lanterns: { closed: "The whole pond\ncame out for you", first: "Your first lantern\nis lit", close: "The pond\nis glowing", one: "You still\nlit a lantern",
+  podium: { closed: "Take a bow", first: "Take a bow", close: "Flowers for you", one: "A rose for you", freeze: "Your spot is saved", none: "Take a breath", sofar: "Warming up" },
+  lanterns: { closed: "The whole pond\ncame out for you", first: "Your lantern\nis lit", close: "The pond\nis glowing", one: "You still\nlit a lantern",
     freeze: "A frost lantern\nkept your string", none: "A quiet night\non the pond", sofar: "The lanterns\nare going up" },
   didit: { closed: "You did\nit!", first: "You did\nit!", close: "So\nclose!", one: "You showed\nup!", freeze: "Still\ngoing!", none: "Rest\ncounts!", sofar: "Keep\ngoing!" },
   scores: { closed: "The scores are in", first: "The scores are in", close: "Every score counts", one: "Every score counts", freeze: "Your streak is safe", none: "A rest week on the board", sofar: "The scores so far" },
@@ -342,7 +343,7 @@ function lanterns(sc, f, t) {
     s(g, "rect", { x: x - (big ? 9 : 8), y: y - (big ? 11 : 10), width: big ? 18 : 16, height: big ? 23 : 20, rx: big ? 7 : 6, fill: big ? "#ffd36b" : i % 3 === 2 ? "#ff8f5a" : "#ffb24a" });
   }
   for (let i = lit; i < slots; i++) use(sc, "flake", xs[i] - 9, stringY(xs[i]) + 8, 18, 18);
-  const bits = [f.streak ? `${many(f.streak, "week")} in a row${f.held ? ", kept" : ""}` : "Your first lantern is waiting",
+  const bits = [f.streak ? `${many(f.streak, "week")} in a row${f.held ? ", kept" : ""}` : "Your lantern is waiting",
     f.held ? "a freeze held it" : f.freezes ? `${many(f.freezes, "freeze")} left` : null].filter(Boolean);
   s(sc, "text", { x: 195, y: 478, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#ffe2a8" }).textContent = bits.join(" · ");
   /* the village: lit windows, quieter on a small week but still lit */

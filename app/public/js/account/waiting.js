@@ -8,6 +8,8 @@
    - sessions, jumps, programs, pages: ids deleted here, sent before anything is brought down, so a deletion made with no
      signal is never undone by the next sync. A cleared plan (plan: true) is the same. A journal page's id is its
      program's id and its day (journal/model.js), never what was written.
+   - kept: nothing new waits, only records the account wouldn't take at the last sync. The cloud goes on saying so, and
+     every sync tries them again, but no page starts a sync only for them. Left out when it isn't so.
    Only ids and times: never what was logged. "Sign out and clear this phone" removes it. */
 
 import { WAITING_KEY, CHANGED } from "../frame/cloud.js";
@@ -31,6 +33,7 @@ export function clean(w) {
     /* Why the last try didn't send it: "signal" (the account couldn't be reached) or "account" (it was reached, and
        didn't take it). The cloud's words say which (frame/cloud.js), so a refusal is never blamed on signal. */
     why: o.why === "signal" || o.why === "account" ? o.why : null,
+    ...(o.kept === true && typeof o.at === "string" ? { kept: true } : {}),
   };
 }
 
@@ -60,7 +63,10 @@ function write(w, storage) {
 }
 
 /* Whether any page should try sending now. */
-export const somethingWaiting = (storage = globalThis.localStorage) => Boolean(readWaiting(storage).at);
+export function somethingWaiting(storage = globalThis.localStorage) {
+  const w = readWaiting(storage);
+  return Boolean(w.at) && !w.kept;
+}
 
 /* A change was saved on this phone. A deletion also notes what was deleted, and for which account (`user`: the account
    this phone last synced with). With no such account, nothing of it is in an account, so only the time is noted. A
@@ -70,6 +76,7 @@ export function noteChange({ session, jump, program, page, plan = false, user = 
   const deleting = Boolean(user && (session || jump || program || page || plan));
   if (deleting && w.user !== user) w = { ...w, user, sessions: [], jumps: [], programs: [], pages: [], plan: false };
   w.at = now;
+  delete w.kept;
   if (deleting && session) w.sessions = ids([...w.sessions, session]);
   if (deleting && jump) w.jumps = ids([...w.jumps, jump]);
   if (deleting && program) w.programs = ids([...w.programs, program]);
@@ -82,7 +89,8 @@ export function noteChange({ session, jump, program, page, plan = false, user = 
    from every page. Deletions stay until that account syncs, and the regular sync on opening Practice or Jump Lab sends
    any saves then. */
 export function stopTrying(storage = globalThis.localStorage) {
-  write({ ...readWaiting(storage), at: null, why: null }, storage);
+  const { kept, ...w } = readWaiting(storage);
+  write({ ...w, at: null, why: null }, storage);
 }
 
 /* A try that didn't send it, and why ("signal" or "account"). */
@@ -94,13 +102,15 @@ export function noteTry(why, storage = globalThis.localStorage) {
 /* A sync that began at `startedAt`, with `sent` (what was waiting when it began) succeeded for `user`. Forgets what it
    sent, and keeps anything changed while it ran. Deletions noted for another account stay for that account. With
    `refused` (the account turned down a deletion), it keeps waiting, so every page tries again and the cloud says the
-   account didn't take it. */
-export function settle({ sent, startedAt, user, refused = false }, storage = globalThis.localStorage) {
+   account didn't take it. With `kept` (it wouldn't take some records), the cloud says the same, without the trying. */
+export function settle({ sent, startedAt, user, refused = false, kept = false }, storage = globalThis.localStorage) {
   const now = readWaiting(storage);
   const changedSince = now.at && now.at > startedAt && now.at <= nowIso();
-  const at = changedSince ? now.at : refused ? now.at || startedAt : null;
-  const why = changedSince || !refused ? null : "account";
-  if (now.user !== user) return write({ ...now, at, why }, storage);
+  const at = changedSince ? now.at : refused || kept ? now.at || startedAt : null;
+  const why = changedSince || !at ? null : "account";
+  const only = kept && !refused && !changedSince ? { kept: true } : {};
+  delete now.kept;
+  if (now.user !== user) return write({ ...now, at, why, ...only }, storage);
   const gone = (list, done) => list.filter((x) => !done.includes(x));
   write({
     at,
@@ -111,5 +121,6 @@ export function settle({ sent, startedAt, user, refused = false }, storage = glo
     pages: gone(now.pages, sent.pages || []),
     plan: now.plan && !sent.plan,
     why,
+    ...only,
   }, storage);
 }

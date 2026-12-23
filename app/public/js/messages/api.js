@@ -1,10 +1,11 @@
 /* Asking /api/messages (server/messages.js), which locks and unlocks the words. Everything without words in it goes
    straight to the database with gameCall. */
 import { clipToken } from "../coachclip/api.js";
+import { inTime } from "../push.js";
 
 export async function ask(what, body = {}) {
   try {
-    const token = await clipToken();
+    const token = await inTime(clipToken(), 10000);
     if (!token || token.startsWith("local:")) return { ok: false, why: "signin" };
     const r = await fetch("/api/messages", {
       method: "POST",
@@ -18,6 +19,42 @@ export async function ask(what, body = {}) {
   } catch {
     return { ok: false, why: "signal" };
   }
+}
+
+/* The newest messages, and every older one already on the page read again, so a deleted or hidden one goes and none is
+   dropped (sweep, 2026-12-23). The older reads start from places already known, so they run side by side; where they don't
+   meet, the gap is read too. The stamp is the oldest of them all: a change that lands in the middle is looked at again. */
+export async function readBack(place, shown = []) {
+  const n = shown.length, oldest = shown[0]?.seq ?? Infinity, from = [];
+  /* Every 40, so ten new messages still leave no gap. */
+  for (let i = n; n > 50 && i > 50; ) from.push(shown[(i -= 40)].seq);
+  const pages = [];
+  const older = async (before) => {
+    const r = await ask("read", { ...place, before });
+    pages.push({ before, r });
+    return r;
+  };
+  const newest = ask("read", place), queue = from;
+  const rest = Promise.all(Array.from({ length: 5 }, async () => {
+    while (queue.length) if (!(await older(queue.shift())).ok) queue.length = 0;
+  }));
+  const r = await newest;
+  if (!r.ok) return r;
+  await rest;
+  const bad = pages.find((p) => !p.r.ok);
+  if (bad) return bad.r;
+  let list = r.messages, low = list[0]?.seq ?? 0, more = r.more;
+  const first = low, reach = (p) => (p.r.more ? p.r.messages[0].seq : -Infinity);
+  while (more && low > oldest) {
+    const p = pages.filter((x) => x.before >= low && reach(x) < low).sort((a, b) => reach(a) - reach(b))[0]?.r ?? (await older(low));
+    if (!p.ok) return p;
+    list = [...p.messages.filter((m) => m.seq < low), ...list];
+    low = p.messages[0]?.seq ?? low;
+    more = p.more;
+  }
+  /* Only as far back as the page already was. */
+  const keep = Math.min(oldest, first), messages = list.filter((m) => m.seq >= keep);
+  return { ...r, messages, more: more || messages.length < list.length, stamp: Math.min(r.stamp, ...pages.map((p) => p.r.stamp)), people: Object.assign({}, ...pages.map((p) => p.r.people), r.people) };
 }
 
 /* Everything you wrote, for "Download everything". Throws if any part doesn't come, so a file is never quietly short. */

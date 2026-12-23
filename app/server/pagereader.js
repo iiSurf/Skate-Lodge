@@ -149,7 +149,7 @@ function minutes(r, mer) {
 
 /* Finds a time range in a line. Returns { start, end, rest } with "HH:MM" times and the line without the range, or null.
    A range with no am or pm anywhere is read only when it is clearly on a 24-hour clock ("18:00-19:15", "06:00-07:00").
-   A range ending at midnight ends at 23:59. Overnight ranges are not read. */
+   A range ending at midnight, or at "12:00am" after an afternoon or evening start, ends at 23:59. Overnight ranges are not read. */
 export function findRange(line) {
   const text = String(line).slice(0, 500);
   /* The first range that reads as times: "Ages 6-12, 3pm - 5pm" passes over "6-12". */
@@ -185,6 +185,7 @@ function readRange(m, line) {
     e = minutes(b, "");
   }
   if (s === null || e === null || s === undefined || e === undefined) return null;
+  if (e === 0 && b.mer === "am" && s >= 12 * 60) e = 24 * 60;
   if (e === 24 * 60) e = 23 * 60 + 59;
   if (e <= s) return null;
   const hhmm = (n) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;

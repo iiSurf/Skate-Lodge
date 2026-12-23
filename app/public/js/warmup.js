@@ -36,14 +36,20 @@ const read = (key) => {
 /* ---------- the record ---------- */
 
 let data = W.cleanWarmup(read(W.WARMUP_KEY));
+/* Every change is made to what is kept now, not to the copy read when the page opened: another tab may have changed it
+   since (sweep 3, 2026-12-23). In a private window nothing is kept, so the page's own copy goes on. */
+let kept = true;
+const latest = () => (kept ? (data = W.cleanWarmup(read(W.WARMUP_KEY))) : data);
 function save(next) {
   data = W.cleanWarmup(next);
   try {
     localStorage.setItem(W.WARMUP_KEY, JSON.stringify(data));
+    kept = true;
     stamp("warmup");
     syncSoon({ onChanged: reload });
     return true;
   } catch {
+    kept = false;
     return false;
   }
 }
@@ -70,7 +76,7 @@ function drawPick() {
         acts.append(button("Change", "btn btn--plain btn--small", () => edit(r), `Change ${W.routineName(r)}`));
         acts.append(button("Delete", "btn btn--plain btn--small", () => {
           if (!confirm(`Delete "${W.routineName(r)}", here and in your account?`)) return;
-          save(W.removeRoutine(data, r.id));
+          save(W.removeRoutine(latest(), r.id));
           drawPick();
         }, `Delete ${W.routineName(r)}`));
       }
@@ -145,6 +151,7 @@ $("mk-add").addEventListener("click", () => {
 clearOnChange($("make"), $("mk-msg"));
 $("mk-save").addEventListener("click", () => {
   if (!draft.steps.length) return ($("mk-msg").textContent = "Add at least one move.");
+  latest();
   const isNew = !data.routines.some((r) => r.id === draft.id);
   if (isNew && data.routines.length >= W.MAX_ROUTINES) return ($("mk-msg").textContent = `You can keep ${W.MAX_ROUTINES} routines of your own. Delete one first.`);
   const r = { ...draft, name: W.cleanName(draft.name) };
@@ -271,7 +278,7 @@ function finish() {
   sleep();
   show(false);
   $("pick").hidden = true;
-  const saved = save(W.markDone(data, { date: today(), kind: r.kind, routine: r.id, sec: Math.max(1, Math.min(3600, sec)) }));
+  const saved = save(W.markDone(latest(), { date: today(), kind: r.kind, routine: r.id, sec: Math.max(1, Math.min(3600, sec)) }));
   $("finish-line").textContent = `${W.routineName(r)}: ${W.length(sec)}. ${r.kind === "warm" ? "You're warm. Enjoy the ice." : "All done. Well skated."}${saved ? " Saved for today." : ""}`;
   $("finish").hidden = false;
   $("finish-h").focus?.();
@@ -340,3 +347,6 @@ drawPick();
 })();
 autoSync({ onChanged: reload });
 addEventListener("storage", (e) => e.key === W.WARMUP_KEY && reload());
+/* Back can show the page as it was left, and not every browser says what changed in between (sweep 3, 2026-12-23). The
+   routine being made stays as it is. */
+addEventListener("pageshow", (e) => e.persisted && kept && reload());

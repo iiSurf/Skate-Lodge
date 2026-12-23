@@ -379,6 +379,27 @@ export function forgetOlder(at, user, { changed = false, used = new Set(), stora
 
 /* ---------- the sync ---------- */
 
+/* Requests that don't wait for each other, at most `most` at once: asked one after another, a sync took seconds on a slow
+   signal (sweep 3, 2026-12-23). Answers in the order given. When one fails, no more start, and the error is thrown once
+   those on their way are done, so nothing is written after the sync has stopped. */
+export async function together(jobs, most = 6) {
+  const out = [];
+  let next = 0, wrong = null;
+  const lane = async () => {
+    while (next < jobs.length && !wrong) {
+      const i = next++;
+      try {
+        out[i] = await jobs[i]();
+      } catch (error) {
+        wrong ||= { error };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(most, jobs.length) }, lane));
+  if (wrong) throw wrong.error;
+  return out;
+}
+
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 /* A table the database doesn't have yet (PostgREST's PGRST205, or Postgres's 42P01). */
 const tableMissing = (e) => Boolean(e) && (e.code === "PGRST205" || e.code === "42P01");
@@ -392,9 +413,10 @@ const storedTime = (answer, sent) => {
 
 /* sb: the Supabase client; user: the account's id; since: when the last sync with this account began (an ISO time, ""
    when everything goes); gone: program ids deleted here and waiting; deletedNow(): the ids deleted here by now;
-   stillHere(): throws if this phone signed out meanwhile. Resolves to { up, down, skipped, sentPrograms }. */
+   stillHere(): throws if this phone signed out meanwhile. Resolves to { up, down, skipped, before, sentPrograms,
+   refused }: refused names each record skipped, with the time of the copy the account wouldn't take. */
 export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, fresh = null, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
-  const out = { up: 0, down: 0, skipped: 0, before: 0, sentPrograms: [] };
+  const out = { up: 0, down: 0, skipped: 0, before: 0, sentPrograms: [], refused: [] };
   const lift = fresh?.lift || ((iso) => iso);
   /* Times this phone kept for another account mean nothing for this one (stamps.js). A record that never asks "move it
      in?" (count: false) mustn't move into this account by itself either when the phone was last used with another
@@ -413,7 +435,14 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   for (const part of chunks([...gone], 100)) {
     if (!(await sb.from("programs").delete().eq("user_id", user).in("id", part)).error) out.sentPrograms.push(...part);
   }
-  const listed = check(await sb.from("programs").select("id, updated_at, runs").range(0, 999));
+  /* Everything the account has of these, asked for together. */
+  const records = docs(storage, today);
+  const [programsAnswer, drillsAnswer, ...answers] = await together([
+    () => sb.from("programs").select("id, updated_at, runs").range(0, 999),
+    () => sb.from("skill_drills").select("skill_id, done, updated_at").range(0, 999),
+    ...records.map((d) => () => sb.from(d.table).select("*").maybeSingle()),
+  ]);
+  const listed = check(programsAnswer);
   const remote = new Map(listed.map((r) => [r.id, ms(r.updated_at)]));
   const remoteRuns = new Map(listed.map((r) => [r.id, cleanRuns(r.runs)]));
   const local = readPrograms(storage);
@@ -428,28 +457,30 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   const runs = runsPlan({ local, remoteRuns, plan, gone });
   const pushed = [];
   const stored = new Map();
-  for (const id of plan.push) {
+  await together(plan.push.map((id) => async () => {
     const p = local.find((x) => x.id === id);
     if (fresh?.before(p.updated)) {
       out.before++;
-      continue;
+      return;
     }
     const row = programRow({ ...p, updated: lift(p.updated), runs: mergeRuns(p.runs, remoteRuns.get(id)) });
     const answer = await sb.from("programs").upsert({ user_id: user, ...row }, { onConflict: "user_id,id" }).select("updated_at");
     if (rowRefused(answer) || answer.error?.code === "54000") {
       out.skipped++;
-      continue;
+      out.refused.push(`program:${id}@${p.updated}`);
+      return;
     }
     check(answer);
     pushed.push(id);
     stored.set(id, storedTime(answer, row.updated_at));
     out.up++;
-  }
+  }), 4);
   /* Run-throughs counted here, sent alone: the program's time stays as it is. */
   for (const [id, list] of runs.send) {
     const answer = await sb.from("programs").update({ runs: list }).eq("user_id", user).eq("id", id);
     if (rowRefused(answer)) {
       out.skipped++;
+      out.refused.push(`runs:${id}@${list.length}`);
       continue;
     }
     check(answer);
@@ -481,13 +512,11 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   onStep?.("Saving your choices to your account…");
   const stamps = readStamps(storage, user);
   const small = [];
-  for (const d of docs(storage, today)) {
-    const answer = await sb.from(d.table).select("*").maybeSingle();
-    if (d.optional && tableMissing(answer.error)) continue;
-    const row = check(answer);
-    small.push({ d, name: d.name, row, value: d.read() });
-  }
-  const drillRows = check(await sb.from("skill_drills").select("skill_id, done, updated_at").range(0, 999));
+  records.forEach((d, i) => {
+    if (d.optional && tableMissing(answers[i].error)) return;
+    small.push({ d, name: d.name, row: check(answers[i]), value: d.read() });
+  });
+  const drillRows = check(drillsAnswer);
   const drillIds = new Set([...drillSkills(storage), ...drillRows.map((r) => r.skill_id).filter((s) => SKILL.test(s))]);
   for (const s of drillIds) {
     const key = DRILLS_PREFIX + s;
@@ -507,14 +536,14 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
     });
   }
   const sameStamp = (name, local) => ms(readStamps(storage, user)[name]) === local;
-  for (const { d, name, row, value } of small) {
+  await together(small.map(({ d, name, row, value }) => async () => {
     const local = ms(stamps[name]);
     /* Not this account's: the account's copy replaces it here, or none at all, so it can't go up at a later sync. */
     if (d.count === false && otherAccount) {
       stillHere();
       d.write(d.fromRow(row));
       if (row) stamp(name, new Date(ms(row.updated_at)).toISOString(), storage);
-      continue;
+      return;
     }
     let act = docAction(local, row ? ms(row.updated_at) : null, d.has(value));
     let send = value;
@@ -528,12 +557,13 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       const answer = await sb.from(d.table).upsert({ user_id: user, ...d.toRow(send), updated_at: safeTime(at) }, { onConflict: d.conflict || "user_id" }).select("updated_at");
       if (rowRefused(answer) || answer.error?.code === "54000") {
         out.skipped++;
-        continue;
+        out.refused.push(`${name}@${local}`);
+        return;
       }
       check(answer);
       out.up++;
       /* Changed here while this sync ran: the change here stays, and goes next time. */
-      if (!sameStamp(name, local)) continue;
+      if (!sameStamp(name, local)) return;
       stillHere();
       if (act === "merge") {
         d.write(send);
@@ -541,12 +571,12 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       }
       stamp(name, storedTime(answer, safeTime(at)), storage);
     } else if (act === "pull") {
-      if (!sameStamp(name, local)) continue;
+      if (!sameStamp(name, local)) return;
       stillHere();
       d.write(d.fromRow(row));
       stamp(name, new Date(ms(row.updated_at)).toISOString(), storage);
       out.down++;
     }
-  }
+  }), 4);
   return out;
 }

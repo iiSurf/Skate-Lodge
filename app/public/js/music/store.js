@@ -87,15 +87,29 @@ export async function dropAllMusic() {
   await run("readwrite", (s) => s.clear());
 }
 
-/* The music's length, read by the browser itself. */
-export function lengthOf(blob) {
+/* The music's length, read by the browser itself from the file's header: 0 when it isn't music it can play, and null when
+   it doesn't say in time. */
+export function lengthOf(blob, ms = 10000) {
   return new Promise((resolve) => {
     const a = new Audio();
     const url = URL.createObjectURL(blob);
-    const done = (v) => (URL.revokeObjectURL(url), resolve(v));
+    const done = (v) => {
+      clearTimeout(timer);
+      a.onloadedmetadata = a.ondurationchange = a.onerror = null;
+      URL.revokeObjectURL(url);
+      resolve(v);
+    };
+    const timer = setTimeout(done, ms, null);
+    const known = () => Number.isFinite(a.duration) && a.duration > 0 && done(a.duration);
     a.preload = "metadata";
-    a.onloadedmetadata = () => done(Number.isFinite(a.duration) ? a.duration : 0);
+    a.onloadedmetadata = () => {
+      if (known()) return;
+      /* A recording may not say its length: going past its end finds it. */
+      a.ondurationchange = known;
+      a.currentTime = 1e7;
+    };
     a.onerror = () => done(0);
     a.src = url;
+    a.load?.();
   });
 }

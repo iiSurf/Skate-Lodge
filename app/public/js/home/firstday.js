@@ -89,6 +89,12 @@ function showLeft(card) {
   box.hidden = false;
 }
 
+/* A part is drawn, or won't be shown: the room held for it since before the page was drawn (home/room.js) is given back. */
+export function placed(...parts) {
+  const root = document.documentElement, held = (root?.getAttribute?.("data-room") || "").split(" ");
+  if (held.some((x) => parts.includes(x))) root.setAttribute("data-room", held.filter((x) => !parts.includes(x)).join(" "));
+}
+
 let skills = null;
 async function showPlan(log) {
   const box = $("hm-plan");
@@ -127,7 +133,8 @@ export function showFirstDay() {
   const log = readLog();
   const done = doneNow(log);
   showLeft(leftCard(readFirstDay(), done));
-  showPlan(log).catch(() => {});
+  showPlan(log).catch(() => {}).finally(() => placed("plan"));
   const line = $("hm-phone");
   if (line) line.hidden = signedIn() || !(done.rinks || done.skates || done.skills);
+  placed("left", "phone");
 }
