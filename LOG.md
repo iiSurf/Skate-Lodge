@@ -6681,3 +6681,15 @@ The owner said "Yes, fix them all". Branch `sweep3-fixes`, one part of the code 
 **Verified on the live site:** GitHub's checks passed and all 325 files match the repository. In the iPhone simulator, the first open of Profile after this release was ready in about 5 seconds, so the 15-second wait seen once this morning did not come back. Its cause is not known.
 
 **Not verified:** the live club pages and Messages signed in, a real iPhone, and Google Calendar with a Google account. The hourly reminder job had not run by 12:18 pm; its first run was due at 12:12, and GitHub can start these late.
+
+## 2026-12-23: messages between two people, on two simulated iPhones (branch `club-rewards`, not pushed)
+
+**How:** an iPhone 18 Pro Max and an iPhone 17 side by side, each a different made-up skater, on the real pages and the real database code on this computer. Not the testing project: the second phone is signed out there, and the test accounts' passwords are gone. A small bridge outside the repository stood in for signing in.
+
+**Worked:** both typing at once, a message arriving within about 6 seconds, the red 1, a reply, and a heart from one phone showing on the other.
+
+**Found and fixed: the keyboard got in the way of a chat.** While typing, the conversation could slide off the top, so a new message couldn't be seen. After sending, the write box could end up behind the keys. The chat is now as tall as what's left above the keyboard, and the box sits right on top of it.
+
+**What could a stranger do with this?** Nothing new: only the page's height and scrolling changed.
+
+**Not verified:** the same on the live site signed in, on a real iPhone, or with Skate Lodge opened from the Home Screen.
