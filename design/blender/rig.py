@@ -50,7 +50,7 @@ def ankle(b, q, n):
 
 def plant(b, q):
     """Shorter legs, the same skates: a foot near the ice goes back to the height the pose was made for. The straighter leg
-    moves the whole skater; the other turns a little at the hip. The app does the same (soft.js)."""
+    moves the whole skater; the other turns a little at the hip. The app has its own, smoother version (plant in soft.js)."""
     full = dict(b, legs=1); q = dict(q); d = {}
     for n in "lr":
         turned = dict(q); t = list(q.get(n+"th", (0,))) + [0, 0, 0]; turned[n+"th"] = [t[0] + .01, t[1], t[2]]

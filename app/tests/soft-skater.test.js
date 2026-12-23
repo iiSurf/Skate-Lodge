@@ -10,7 +10,7 @@ const PUB = new URL("../public/", import.meta.url).href;
 register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { return n(s.startsWith("/vendor/") ? ${JSON.stringify(PUB)} + s.slice(1) : s, c); }`)}`);
 const { readModel, softSkater, poseSoft, loadModel } = await import("../public/js/skill/soft.js");
 const { skater, pose, POSES } = await import("../public/js/skill/skater.js");
-const { poseOf } = await import("../public/js/skill/poses.js");
+const { poseOf, poseOn } = await import("../public/js/skill/poses.js");
 const { DEFAULT } = await import("../public/js/skill/outfit.js");
 const { CARDS } = await import("../public/js/skill/cards.js");
 const THREE = await import("/vendor/three-0.160.0/three.module.min.js");
@@ -32,22 +32,52 @@ test("the file is whole: every part has finite points, whole triangles and weigh
   }
 });
 
-test("a foot near the ice is as high as in the skater the poses were made on, in every pose", () => {
+/* The lowest point of a skate (its blade, boot and laces), in centimetres above the ice. */
+const parts = (p, side) => { const out = []; p.root.traverse((m) => m.isSkinnedMesh && m.name.endsWith(`.${side}`) && !/mitten/.test(m.name) && out.push(m)); return out; };
+const low = (p, side) => {
+  let l = Infinity;
+  const v = new THREE.Vector3();
+  p.root.updateMatrixWorld(true);
+  for (const m of parts(p, side)) for (let i = 0; i < m.geometry.attributes.position.count; i += 3) l = Math.min(l, m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).y);
+  return l * 100;
+};
+
+test("a skate near the ice is as high as in the skater the poses were made on, or on the ice where that one sank into it", () => {
   const a = skater(DEFAULT), b = softSkater(model, DEFAULT);
   let near = 0;
   for (const name of names) {
     const q = poseOf(name);
     pose(a, q);
     a.root.position.y = q.root?.y || 0;
+    a.root.updateMatrixWorld(true);
     poseSoft(b, q);
-    for (const f of ["lft", "rft"]) {
-      const want = y(a[f]), is = y(b[f]);
-      if (want > 27) continue; // standing, an ankle is 20 cm up: this is a skate within about 7 cm of the ice
+    for (const side of ["l", "r"]) {
+      const was = new THREE.Box3().setFromObject(a[`${side}ft`], true).min.y * 100, is = low(b, side);
+      if (was > 6) continue;
       near++;
-      assert.ok(Math.abs(want - is) < 1, `${name} ${f}: meant ${want.toFixed(1)} cm, is ${is.toFixed(1)} cm`);
+      assert.ok(is > -0.8, `${name} ${side}: ${is.toFixed(1)} cm, in the ice`);
+      assert.ok(Math.abs(is - Math.max(0, was)) < 1.5, `${name} ${side}: meant ${was.toFixed(1)} cm, is ${is.toFixed(1)} cm`);
     }
   }
-  assert.ok(names.length >= 40 && near >= 50, `${names.length} poses, ${near} feet`);
+  assert.ok(names.length >= 40 && near >= 60, `${names.length} poses, ${near} skates`);
+});
+
+test("no skate goes into the ice at any moment of any card, and nothing jerks", () => {
+  const p = softSkater(model, DEFAULT), v = new THREE.Vector3();
+  const heights = (q) => {
+    poseSoft(p, q);
+    p.root.updateMatrixWorld(true);
+    return ["l", "r"].map((n) => model.under[n].reduce((l, u) => Math.min(l, v.copy(u).applyMatrix4(p[`${n}ft`].matrixWorld).y), Infinity) * 100);
+  };
+  for (const [id, card] of Object.entries(CARDS)) {
+    let last = null;
+    for (let i = 0; i <= 200; i++) {
+      const y = heights(poseOn(card, i / 200).q);
+      assert.ok(Math.min(...y) > -0.3, `${id} at ${i / 200}: ${Math.min(...y).toFixed(1)} cm`);
+      if (last) assert.ok(Math.max(Math.abs(y[0] - last[0]), Math.abs(y[1] - last[1])) < 22, `${id} at ${i / 200}: a skate jumps from ${last.map((x) => x.toFixed(1))} to ${y.map((x) => x.toFixed(1))} cm`);
+      last = y;
+    }
+  }
 });
 
 test("standing, the blades touch the ice, and the outfit's colours are the skater's own", () => {

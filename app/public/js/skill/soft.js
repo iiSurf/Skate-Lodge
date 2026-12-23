@@ -34,7 +34,28 @@ export function readModel(buf) {
     }
     return { name: p.name, mat: p.mat, g };
   });
-  return { head, parts };
+  return { head, parts, under: undersides(head, parts) };
+}
+
+/* The points of each skate that can touch the ice, seen from its ankle: the furthest ones in a spread of directions. */
+function undersides(head, parts) {
+  const out = {}, v = new THREE.Vector3();
+  for (const n of ["l", "r"]) {
+    const from = new THREE.Matrix4().fromArray(head.bind[`${n}ft`]).invert(), foot = head.bones.indexOf(`${n}ft`), pts = [];
+    for (const { name, g } of parts) {
+      if (!name.endsWith(`.${n}`)) continue;
+      const { position: p, skinIndex: b, skinWeight: w } = g.attributes;
+      for (let i = 0; i < p.count; i++) if (b.getX(i) === foot && w.getX(i) > 0.9) pts.push(v.fromBufferAttribute(p, i).applyMatrix4(from).clone());
+    }
+    const keep = new Set();
+    for (let i = 0; i < 90 && pts.length; i++) { // directions evenly over the ball, all but the ones straight up
+      const y = 0.6 - (1.6 * (i + 0.5)) / 90, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+      v.set(r * Math.cos(a), y, r * Math.sin(a));
+      keep.add(pts.reduce((x, p) => (p.dot(v) > x.dot(v) ? p : x)));
+    }
+    out[n] = [...keep];
+  }
+  return out;
 }
 
 let loading = null;
@@ -69,7 +90,7 @@ function materials(o) {
 /* A skater from the shapes, with the same named joints as skater() in skater.js. Changing a joint's turn moves it. */
 export function softSkater(model, outfit, { edges = false } = {}) {
   const { head, parts } = model, b = head.build, k = b.legs, a = b.arms;
-  const root = new THREE.Group(), p = { root, soft: { legs: k, build: b, helpers: [] } };
+  const root = new THREE.Group(), p = { root, soft: { legs: k, build: b, helpers: [], under: model.under } };
   const place = { hips: [0, 1 - 0.76 * (1 - k), 0], torso: [0, 0.04, 0], neck: [0, 0.5, -0.008], head: [0, b.neck, 0.012] };
   for (const [n, s] of [["l", 1], ["r", -1]]) Object.assign(place, {
     [`${n}ua`]: [b.shx * s, b.shy, -0.006], [`${n}fa`]: [0, -0.27 * a, 0], [`${n}hand`]: [0, -0.245 * a, 0],
@@ -106,41 +127,78 @@ export function softSkater(model, outfit, { edges = false } = {}) {
 
 /* ---------- posing ---------- */
 
-const E = new THREE.Euler(), Q = () => new THREE.Quaternion();
-const turn = (v = []) => Q().setFromEuler(E.set(v[0] || 0, v[1] || 0, v[2] || 0));
-/* How high an ankle is above the ice in a pose q, with legs k times the full length. */
-function ankle(q, n, k, more = 0) {
-  const s = n === "l" ? 1 : -1, t = q[`${n}th`] || [], R = turn([0, 0, -(q.root?.lean || 0)]).multiply(turn(q.hips));
-  const T = R.clone().multiply(turn([(t[0] || 0) + more, t[1], t[2]]));
-  const v = new THREE.Vector3(0.075 * s, -0.04, 0).applyQuaternion(R).add(new THREE.Vector3(0, -0.43 * k, 0).applyQuaternion(T))
-    .add(new THREE.Vector3(0, -0.33 * k, 0).applyQuaternion(T.multiply(turn(q[`${n}shn`]))));
-  return 1 - 0.76 * (1 - k) + (q.root?.y || 0) * k + v.y;
-}
+const E = new THREE.Euler();
+const turn = (v = []) => new THREE.Quaternion().setFromEuler(E.set(v[0] || 0, v[1] || 0, v[2] || 0));
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
-/* The poses were made for longer legs. A foot near the ice goes back to the height its pose means: the straighter leg
-   moves the whole skater, and the other turns a little at the hip. Feet well off the ice are left alone. */
-export function plant(q, k) {
-  const out = { ...q, root: { ...(q.root || {}) } };
-  const near = [];
+/* One leg in a pose, with legs k times the full length: how high its ankle is, and how its skate is turned. The hip and
+   knee can bend a little more (dh, dk) than the pose says. */
+function leg(q, n, k, dh = 0, dk = 0) {
+  const s = n === "l" ? 1 : -1, t = q[`${n}th`] || [], c = q[`${n}shn`] || [], v = new THREE.Vector3();
+  const R = turn([0, 0, -(q.root?.lean || 0)]); // which way the skater faces doesn't change a height
+  let y = (q.root?.y || 0) * k + v.set(0, 1 - 0.76 * (1 - k), 0).applyQuaternion(R).y;
+  y += v.set(0.075 * s, -0.04, 0).applyQuaternion(R.multiply(turn(q.hips))).y;
+  R.multiply(turn([(t[0] || 0) + dh, t[1], t[2]]));
+  y += v.set(0, -0.43 * k, 0).applyQuaternion(R).y;
+  R.multiply(turn([(c[0] || 0) + dk, c[1], c[2]]));
+  y += v.set(0, -0.33 * k, 0).applyQuaternion(R).y;
+  return { y, shin: R };
+}
+/* How far a skate turned like this goes through the ice, its ankle at height y: 0 when it doesn't. */
+function sunk(foot, y, pts) {
+  const v = new THREE.Vector3();
+  return -pts.reduce((low, p) => Math.min(low, y + v.copy(p).applyQuaternion(foot).y), 0);
+}
+
+/* The poses were made for longer legs, and some pushed a skate up to 5 cm through the ice. Here a skate near the ice is
+   as high as its pose means, and never in the ice. Both legs share the lift, the straighter one more, since it can bend
+   the least; what is left is made up at the hip and knee, and the skate keeps its angle. Skates well off the ice are left
+   alone. Every step is smooth, so nothing jerks as a skill plays. */
+export function plant(q, k, under) {
+  const out = { ...q, root: { ...(q.root || {}) } }, feet = [];
+  let sum = 0, all = 0, most = 0;
   for (const n of ["l", "r"]) {
-    const want = ankle(q, n, 1), pull = clamp((0.46 - want) / 0.1, 0, 1);
-    if (pull) near.push({ n, want, pull, slope: (ankle(q, n, k, 0.01) - ankle(q, n, k)) / 0.01 });
+    const full = leg(q, n, 1), foot = full.shin.clone().multiply(turn(q[`${n}ft`])), want = full.y + sunk(foot, full.y, under[n]);
+    const pull = clamp((0.46 - full.y) / 0.14, 0, 1), now = leg(q, n, k), slope = (leg(q, n, k, 0.01).y - now.y) / 0.01;
+    const w = pull / (slope * slope + 0.01);
+    feet.push({ n, foot, want, pull });
+    sum += w * (want - now.y);
+    all += w;
+    most = Math.max(most, pull);
   }
-  if (!near.length) return out;
-  const main = near.reduce((x, y) => (Math.abs(y.slope) < Math.abs(x.slope) ? y : x));
-  out.root.y = (out.root.y || 0) + ((main.want - ankle(q, main.n, k)) * main.pull) / k;
-  for (const f of near) {
-    if (f === main || Math.abs(f.slope) <= 0.12) continue;
-    const t = q[`${f.n}th`] || [];
-    out[`${f.n}th`] = [(t[0] || 0) + clamp(((f.want - ankle(out, f.n, k)) * f.pull) / f.slope, -0.09, 0.09), t[1] || 0, t[2] || 0];
+  if (!most) return out;
+  out.root.y = (out.root.y || 0) + ((sum / all) * most) / k;
+  let deepest = 0;
+  for (const f of feet) {
+    let dh = 0, dk = 0;
+    for (let i = 0; f.pull && i < 6; i++) {
+      const y = leg(out, f.n, k, dh, dk).y, gap = f.want - y;
+      const a = (leg(out, f.n, k, dh + 0.01, dk).y - y) / 0.01, b = (leg(out, f.n, k, dh, dk + 0.01).y - y) / 0.01;
+      const step = gap / (a * a + b * b + 0.004);
+      dh = clamp(dh + step * a, -0.6, 0.6);
+      dk = clamp(dk + step * b, -Math.max(0, out[`${f.n}shn`]?.[0] || 0), 0.9); // a knee never bends backwards
+    }
+    dh *= f.pull;
+    dk *= f.pull;
+    const t = q[`${f.n}th`] || [], c = q[`${f.n}shn`] || [], end = leg(out, f.n, k, dh, dk);
+    out[`${f.n}th`] = [(t[0] || 0) + dh, t[1] || 0, t[2] || 0];
+    out[`${f.n}shn`] = [(c[0] || 0) + dk, c[1] || 0, c[2] || 0];
+    if (f.pull) {
+      // The skate keeps the angle its pose gives it.
+      const own = turn(q[`${f.n}ft`]), kept = end.shin.clone().invert().multiply(f.foot);
+      E.setFromQuaternion(own.slerp(kept, f.pull));
+      out[`${f.n}ft`] = [E.x, E.y, E.z];
+    }
+    const now = end.shin.clone().multiply(turn(out[`${f.n}ft`]));
+    deepest = Math.max(deepest, sunk(now, end.y, under[f.n]));
   }
+  out.root.y += deepest / k;
   return out;
 }
 
 /* Put a soft skater in a pose; the root's height and turn too. */
 export function poseSoft(p, pose) {
-  const k = p.soft.legs, q = plant(pose, k);
+  const k = p.soft.legs, q = plant(pose, k, p.soft.under);
   for (const n of Object.keys(q)) if (n !== "root" && p[n]) p[n].rotation.set(q[n][0] || 0, q[n][1] || 0, q[n][2] || 0);
   p.root.position.y = q.root.y * k;
   p.root.rotation.set(0, q.root.ry || 0, -(q.root.lean || 0));

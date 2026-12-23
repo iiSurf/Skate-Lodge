@@ -2,6 +2,7 @@
    head and shoulders in a profile's ring. It turns slowly only when asked, and stands still with Reduce Motion. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { skater, pose, POSES } from "./skater.js";
+import { loadModel, softSkater, poseSoft } from "./soft.js";
 
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -21,7 +22,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
   camera.position.set(...cam);
   camera.lookAt(...look);
-  let sk = null, turn = ry, held = null, running = false;
+  let sk = null, turn = ry, held = null, running = false, model, wearing = outfit;
 
   const fit = () => {
     const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
@@ -34,12 +35,16 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     r.render(s, camera);
   };
   const dress = (o) => {
+    wearing = o;
+    if (model === undefined) return; // still being fetched: dressed as soon as it's here
     if (sk) {
       s.remove(sk.root);
-      sk.root.traverse((m) => { m.geometry?.dispose(); m.material?.dispose?.(); });
+      // The new skater's shapes are kept for the next outfit; only its colours and joints are made again.
+      sk.root.traverse((m) => { if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
     }
-    sk = skater(o);
-    pose(sk, stance);
+    sk = model ? softSkater(model, o) : skater(o);
+    if (model) poseSoft(sk, stance);
+    else pose(sk, stance);
     s.add(sk.root);
     draw();
   };
@@ -63,7 +68,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   }
   fit();
   addEventListener("resize", () => { fit(); draw(); });
-  dress(outfit);
+  loadModel().then((m) => { model = m; dress(wearing); });
   if (spin && !reduce()) {
     running = true;
     tick();
@@ -73,5 +78,5 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
 
 /* Head and shoulders, for the ring on a profile. */
 export function headView(canvas, outfit) {
-  return skaterView(canvas, outfit, { cam: [0, 1.76, 1.15], look: [0, 1.7, 0], ry: 0.2, ice: false });
+  return skaterView(canvas, outfit, { cam: [0, 1.74, 1.45], look: [0, 1.7, 0], ry: 0.2, ice: false });
 }
