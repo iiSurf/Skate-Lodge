@@ -138,7 +138,7 @@ test("full blades ring the account's own phones, with only a kind and the minute
   const env = { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test", VAPID_PUBLIC_KEY: pair.publicKey, VAPID_PRIVATE_KEY: pair.privateKey };
   const ice = phone(), full = { ...phone(), endpoint: APPLE + "full", minutes: 1510, name: "never sent" };
   const real = globalThis.fetch;
-  globalThis.fetch = async (url) => new Response(String(url).endsWith("/push_due") ? JSON.stringify([ice]) : /push_due_(messages|clubs)$/.test(String(url)) ? "[]" : String(url).endsWith("/push_due_sharpen") ? JSON.stringify([full]) : "", { status: 200 });
+  globalThis.fetch = async (url) => new Response(String(url).endsWith("/push_due") ? JSON.stringify([ice]) : /push_due_(messages|clubs|reminders)$/.test(String(url)) ? "[]" : String(url).endsWith("/push_due_sharpen") ? JSON.stringify([full]) : "", { status: 200 });
   const sent = [];
   try {
     const r = await flush(env, { transport: async (url, o) => (sent.push({ url, length: o.body.length }), { status: 201 }) });
@@ -150,8 +150,8 @@ test("full blades ring the account's own phones, with only a kind and the minute
   /* The sharpen message is longer than the session one: each phone got its own kind. */
   const len = (u) => sent.find((x) => x.url === u).length;
   assert.equal(len(full.endpoint) - len(ice.endpoint), sharpenMessage(1510).length - MESSAGE.length);
-  /* A database without 0030, 0054 or 0058 yet still sends the session alerts. */
-  globalThis.fetch = async (url) => (/push_due_(sharpen|messages|clubs)$/.test(String(url)) ? new Response("", { status: 404 }) : new Response(JSON.stringify([ice]), { status: 200 }));
+  /* A database without 0030, 0054, 0058 or 0060 yet still sends the session alerts. */
+  globalThis.fetch = async (url) => (/push_due_(sharpen|messages|clubs|reminders)$/.test(String(url)) ? new Response("", { status: 404 }) : new Response(JSON.stringify([ice]), { status: 200 }));
   try {
     assert.equal((await flush(env, { transport: async () => ({ status: 201 }) })).sent, 1);
   } finally {

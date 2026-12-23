@@ -1,0 +1,26 @@
+# Sends the calendar reminders members set for themselves (0060_club_life.sql), once an hour by calling the live site's /api/push.
+# - The database decides what's due and claims each one once, so an extra run sends nothing twice. The answer says nothing.
+# - JOB_SECRET is refresh.yml's, from the same "refresh" environment, which only main may use. It goes in a header, never in an
+#   address or the log. No checkout, no code from the repo, and the workflow's own token can do nothing.
+# - Times are UTC: 12 minutes past each hour from about 6 am to 10 pm in Seattle, summer and winter. GitHub can run late.
+name: calendar-reminders
+on:
+  schedule:
+    - cron: "12 0-6,13-23 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    environment: refresh
+    timeout-minutes: 2
+    steps:
+      - name: Ask the site to send what is due
+        env:
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          if [ -z "$JOB_SECRET" ]; then echo "JOB_SECRET is not set for this repository yet; nothing to do."; exit 0; fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -X POST \
+            -H "Authorization: Bearer $JOB_SECRET" https://skate-lodge.vercel.app/api/push)
+          echo "The site answered $code."
+          [ "$code" = "200" ]

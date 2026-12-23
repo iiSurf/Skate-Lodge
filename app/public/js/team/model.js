@@ -1,0 +1,146 @@
+/* Club life's words and sums (0060_club_life.sql, TEAM.md): days, times, hours and minutes, money, and where the page is.
+   No page code, so it can be tested. A club's times are the Pacific ones its rink keeps, wherever the phone is. */
+
+export const ZONE = "America/Los_Angeles";
+export const KINDS = [
+  ["fundraiser", "Fundraisers", "Fundraiser"],
+  ["bonding", "Team bonding", "Team bonding"],
+  ["registration", "Registration deadlines", "Registration deadline"],
+  ["collegiate", "Collegiate", "Collegiate"],
+  ["practice", "Team practice", "Practice"],
+  ["competition", "Competitions", "Competition"],
+  ["other", "Other", "Other"],
+];
+export const kindWord = (k) => (KINDS.find(([id]) => id === k) || KINDS[6])[2];
+export const TERMS = [["autumn", "Autumn"], ["winter", "Winter"], ["spring", "Spring"]];
+export const termWord = (t) => (TERMS.find(([id]) => id === t) || ["", ""])[1];
+
+/* ---------- where the page is: #c=club&v=view&id=thing ---------- */
+
+export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build"];
+export function readPlace(hash) {
+  const q = new URLSearchParams(String(hash || "").replace(/^#/, "")), num = (k) => (/^[1-9][0-9]{0,14}$/.test(q.get(k) || "") ? Number(q.get(k)) : null);
+  const m = q.get("m");
+  return { club: num("c"), view: VIEWS.includes(q.get("v")) ? q.get("v") : "calendar", id: num("id"), month: /^20\d\d-(0[1-9]|1[0-2])$/.test(m || "") ? m : null };
+}
+export const placeOf = ({ club, view, id, month }) => `#${club ? `c=${club}&` : ""}v=${view}${id ? `&id=${id}` : ""}${month ? `&m=${month}` : ""}`;
+
+/* ---------- days and times ---------- */
+
+const noon = (iso) => new Date(`${iso}T12:00:00Z`);
+const said = (iso, o) => noon(iso).toLocaleDateString("en-US", { timeZone: "UTC", ...o });
+export const dayLong = (iso) => said(iso, { weekday: "long", month: "long", day: "numeric" });
+export const dayShort = (iso) => said(iso, { month: "short", day: "numeric" });
+export const dayMonth = (iso) => said(iso, { month: "long", day: "numeric" });
+export const weekday = (iso) => said(iso, { weekday: "long" });
+export const monthWord = (month, today) => said(`${month}-01`, { month: "long", ...(month.slice(0, 4) === String(today).slice(0, 4) ? {} : { year: "numeric" }) });
+export function plusDays(iso, n) {
+  const d = noon(iso);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+export const daysTo = (from, to) => Math.round((noon(to) - noon(from)) / 86400000);
+export const plusMonths = (month, n) => {
+  const d = noon(`${month}-01`);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 7);
+};
+/* "10 am", "6:30 pm" from the database's "10:00:00"; full keeps the minutes: "10:00". */
+export function clock(t, { full = false, half = true } = {}) {
+  const [h, m] = String(t).split(":").map(Number);
+  return `${h % 12 || 12}${m || full ? `:${String(m).padStart(2, "0")}` : ""}${half ? (h % 24 < 12 ? " am" : " pm") : ""}`;
+}
+/* "10:00 to 11:00": the short way a list of times is written. */
+export const span = (a, b) => `${clock(a, { full: true, half: false })} to ${clock(b, { full: true, half: false })}`;
+export const minutesIn = (t) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t || "");
+  return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+};
+/* The days of one thing on the calendar, in words. */
+export function whenWords(d) {
+  if (d.last_day) return `${daysTo(d.day, d.last_day) === 1 ? `${weekday(d.day)} and ${weekday(d.last_day)}` : `${weekday(d.day)} to ${weekday(d.last_day)}`}, ${dayMonth(d.day)} to ${d.day.slice(0, 7) === d.last_day.slice(0, 7) ? Number(d.last_day.slice(8)) : dayMonth(d.last_day)}`;
+  return `${dayLong(d.day)}${d.at ? ` · ${clock(d.at)}${d.until ? ` to ${clock(d.until)}` : ""}` : ""}`;
+}
+
+/* A moment as the club's own day and time, and back. The hour that happens twice in November is the first one. */
+export function placeInTime(moment) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+    .formatToParts(new Date(moment)).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+export function momentOf(day, time) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "") || !/^\d{2}:\d{2}/.test(time || "")) return null;
+  const want = Date.parse(`${day}T${time.slice(0, 5)}:00Z`);
+  if (Number.isNaN(want)) return null;
+  for (const off of [7, 8]) {
+    const at = want + off * 3600000, p = placeInTime(at);
+    if (p.day === day && p.time === time.slice(0, 5)) return new Date(at).toISOString();
+  }
+  return new Date(want + 7 * 3600000).toISOString(); // the hour March skips: an hour later on the clock
+}
+export const closesWords = (moment) => {
+  const p = placeInTime(moment);
+  return `${dayLong(p.day)}, ${clock(p.time)}`;
+};
+export const closesShort = (moment, now = Date.now()) => {
+  const p = placeInTime(moment);
+  return `${daysTo(placeInTime(now).day, p.day) < 7 ? weekday(p.day) : dayLong(p.day)}, ${clock(p.time)}`;
+};
+
+/* When each kind of reminder rings (lead_at in the database): 7 in the morning. */
+export const LEADS = [["week", "A week before", 7], ["day", "The day before", 1], ["morning", "That morning", 0]];
+
+/* ---------- a month as six rows at most, Sunday first ---------- */
+
+export function monthDays(month) {
+  const first = `${month}-01`, start = plusDays(first, -noon(first).getUTCDay()), last = plusDays(`${plusMonths(month, 1)}-01`, -1), n = Math.ceil((daysTo(start, last) + 1) / 7) * 7;
+  return Array.from({ length: n }, (_, i) => plusDays(start, i));
+}
+export const onDay = (list, day) => list.filter((d) => d.day <= day && (d.last_day || d.day) >= day);
+
+/* ---------- hours and minutes, and money ---------- */
+
+export const hm = (min) => `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}m`;
+/* What's typed in the hours and minutes boxes, as minutes, or null. */
+export function typedMinutes(h, m) {
+  const a = String(h ?? "").trim() || "0", b = String(m ?? "").trim() || "0";
+  return /^\d{1,3}$/.test(a) && /^\d{1,2}$/.test(b) && Number(b) < 60 ? Number(a) * 60 + Number(b) : null;
+}
+export const money = (cents) => `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
+export function typedCents(v) {
+  const m = /^\$?\s*(\d{1,4})(?:\.(\d{1,2}))?$/.exec(String(v ?? "").trim());
+  return m ? Number(m[1]) * 100 + Number((m[2] || "0").padEnd(2, "0")) : null;
+}
+export const typedSizes = (v) => [...new Set(String(v ?? "").split(/[,\n]+/).map((s) => s.trim()).filter(Boolean))];
+
+/* How many times and places a new fundraiser makes, or null when its times don't fit. */
+export function slotsOf(from, until, each, people) {
+  const n = (minutesIn(until) - minutesIn(from)) / each;
+  return Number.isInteger(n) && n > 0 && n <= 48 && people > 0 ? { times: n, places: n * people } : null;
+}
+export const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+
+/* The purchaser's list as a file any spreadsheet opens. A name that starts like a formula is kept as words. */
+export function sheetOfOrders(list) {
+  const cell = (v) => {
+    const t = String(v), s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+    return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+  };
+  return [["Skater", "Page", "Thing", "Size", "Price"], ...list.map((x) => [x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2)])].map((r) => r.map(cell).join(",")).join("\r\n");
+}
+
+/* ---------- words for what the database said no to ---------- */
+
+const NO = {
+  words: "Choose different words there.", kind: "Choose what kind of date it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
+  past: "That time has gone. Pick a later one.", many: "That's a lot of reminders. Take some off first.", people: "Check how many people, and how long each time is.",
+  times: "Those times don't divide evenly. Change when it ends, or how long each time is.", taken: "Someone has taken a time, so the day and times stay as they are.",
+  started: "That time has already started.", name: "Use a name, up to 30 letters.", full: "Someone just took the last place. Pick another time.",
+  minutes: "Check the hours and minutes.", own: "Your own time needs someone else on the board, or the president.", reason: "More than the time itself needs a reason.",
+  gone: "Something changed while you were looking. Here it is again.", overlap: "Those days are already in another quarter.", closed: "This order has closed.",
+  changed: "The order changed while you were choosing. Look it over again.", empty: "Add at least one thing first.", price: "Type a price, like 42 or 42.50.",
+  sizes: "Type up to 12 sizes, with commas between them: S, M, L.", ordered: "Someone has already chosen this, so it stays as it is.", pay: "Choose different words for how to pay.",
+  photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
+  signal: "No signal. Try again when you have one.", signin: "Sign in with your code first.",
+};
+export const no = (why) => NO[why] || "That didn't go through. Try again in a minute.";

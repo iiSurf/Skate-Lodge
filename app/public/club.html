@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/pond.css">
   <link rel="stylesheet" href="/css/club.css">
+  <link rel="stylesheet" href="/css/team.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -40,14 +41,19 @@
   <link rel="modulepreload" href="/js/account/pwcode.js">
   <link rel="modulepreload" href="/js/push.js">
   <link rel="modulepreload" href="/js/friends/same.js">
+  <link rel="modulepreload" href="/js/team/doors.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/messages/el.js">
+  <link rel="modulepreload" href="/js/team/model.js">
+  <link rel="modulepreload" href="/js/team/calendar.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/team/parts.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -110,6 +116,10 @@
 
       <p class="card" id="waiting" hidden data-col="full"></p>
       <section class="card stack" id="paused" aria-label="Paused clubs" hidden data-col="full"></section>
+
+      <!-- design/club-life.jpg, screen 1 (0060). -->
+      <nav class="tm-doors" id="doors" aria-label="Club life" hidden data-col="full"></nav>
+      <section class="card" id="coming" hidden></section>
 
       <nav class="card" id="run" aria-label="Running the club" hidden data-col="right">
         <a class="cl-go" id="go-check" href="#check"><b><span class="cl-new">New club</span></b><span class="note">What works now</span><span aria-hidden="true">›</span></a>

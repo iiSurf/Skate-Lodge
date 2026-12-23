@@ -9,6 +9,7 @@ import { headOf } from "./pond/heads.js";
 import { ringSweep } from "./coachclip/api.js";
 import { inTime, ringPush } from "./push.js";
 import { ask, readBack } from "./messages/api.js";
+import { dayLong, clock, placeOf as teamPlace } from "./team/model.js";
 import { REACTIONS, readPlace, placeOf, time, shortWhen, rowsOf, repliesWords, say, linkOf, inList, toggleList, nextLine, atPart, putIn } from "./messages/model.js";
 import { el, button, hidden, sheetOf } from "./messages/el.js";
 import { wordsOf as drawWords, photoOf, forgetPhotos } from "./messages/words.js";
@@ -532,6 +533,18 @@ function quote(f, label = "Forwarded") {
   else q.append(el("p", "ms-fwd-from", [label, f.from && `${f.from} in ${channelName(f.channel)}`, f.at && shortWhen(f.at)].filter(Boolean).join(" · ")), ...[f.words != null || f.broken ? wordsOf(f) : null, f.photo ? photoOf(f.photo_id || f.id, f.from || "a channel") : null].filter(Boolean));
   return q;
 }
+/* A fundraiser posted by the club's board (0060; design/club-life.jpg, screen 7), with the places open as of the last look. */
+function fundraiserCard(c) {
+  const d = el("div", "ms-card"), name = el("b"), at = `/team${teamPlace({ club: c.club, view: "fundraiser", id: c.id })}`;
+  name.append(hidden("🙌 "), c.name);
+  d.append(name, el("p", null, dayLong(c.day)), el("p", null, `${clock(c.from)} to ${clock(c.until)} · ${c.place}`), el("span", `tm-pill${c.open ? " is-good" : ""}`, c.over ? "It's over" : c.open ? `${c.open} of ${c.total} places open` : "Every place is taken"));
+  if (!c.over) {
+    const a = el("a", "btn sf-wide", c.open ? "Pick a time" : "See the times");
+    a.href = at;
+    d.append(a);
+  }
+  return d;
+}
 function reactions(m) {
   if (!m.reactions?.length) return null;
   const r = el("div", "ms-re");
@@ -577,7 +590,7 @@ function row(m, next, inThread = false) {
   const w = el("div", "ms-w");
   const options = button(null, "ms-opt", () => sheet(m, options, inThread), `React, reply and more: ${name}, ${time(m.at)}`);
   options.append(hidden("☺"));
-  const body = [m.words != null || m.broken ? wordsOf(m) : null, m.photo ? photoOf(m.id, name) : null, m.forwarded ? quote(m.forwarded) : null];
+  const body = [m.words != null || m.broken ? wordsOf(m) : null, m.photo ? photoOf(m.id, name) : null, m.forwarded ? quote(m.forwarded) : null, m.card ? fundraiserCard(m.card) : null];
   if (dm) {
     const bubble = el("div", "ms-bub");
     bubble.append(el("span", "sr", `${name}:`), ...body.filter(Boolean));

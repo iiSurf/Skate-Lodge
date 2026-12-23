@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "be5b7148da66";
+const VERSION = "4a43ee66a046";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -51,6 +51,7 @@ const FILES = [
   "/css/sessions.css",
   "/css/skates.css",
   "/css/skill.css",
+  "/css/team.css",
   "/css/wardrobe.css",
   "/css/warmup.css",
   "/css/week.css",
@@ -267,6 +268,15 @@ const FILES = [
   "/js/skill/view.js",
   "/js/start.js",
   "/js/start/name.js",
+  "/js/team.js",
+  "/js/team/approve.js",
+  "/js/team/calendar.js",
+  "/js/team/doors.js",
+  "/js/team/fundraisers.js",
+  "/js/team/hours.js",
+  "/js/team/model.js",
+  "/js/team/orders.js",
+  "/js/team/parts.js",
   "/js/trophies.js",
   "/js/util.js",
   "/js/videos.js",
@@ -293,6 +303,7 @@ const FILES = [
   "/skates",
   "/skill",
   "/start",
+  "/team",
   "/trophies",
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs",
   "/vendor/supabase-js-2.119.0/supabase.js",
@@ -303,10 +314,10 @@ const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"
 const SUMS = {
   "/account": "cf0607e0306418c8",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "4866880dfb410f37",
+  "/club": "40262ba5236abb41",
   "/coach": "d1ee3a2f57addc1e",
   "/css/app.css": "66871bcf2c650ad0",
-  "/css/club.css": "759030af3b8117cd",
+  "/css/club.css": "f73845392855620d",
   "/css/desktop.css": "1c210666eee16243",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
@@ -324,6 +335,7 @@ const SUMS = {
   "/css/sessions.css": "caee23306b61a312",
   "/css/skates.css": "2e99f0e3aa291055",
   "/css/skill.css": "3952d14c0e2356bc",
+  "/css/team.css": "f9ee3c159e309765",
   "/css/wardrobe.css": "82debfd4b718abfa",
   "/css/warmup.css": "cdbbfb6e20277137",
   "/css/week.css": "35a89baab17106b4",
@@ -371,7 +383,7 @@ const SUMS = {
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
   "/": "6fbdd67bc64ed628",
   "/journal": "c64ee243d810b800",
-  "/js/account.js": "054cf0c13698d435",
+  "/js/account.js": "b1a2a53252638937",
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "be7f06fdc46e4a0e",
@@ -394,7 +406,7 @@ const SUMS = {
   "/js/celebrate/celebrate.js": "1ee02a2fc2a93dc1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
-  "/js/club.js": "4c7d94f9078b2e7b",
+  "/js/club.js": "2cdca21b6ed778ad",
   "/js/coach.js": "9750c2b737bb44fb",
   "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
   "/js/coachclip/coach.js": "939353b64b4edd57",
@@ -409,9 +421,9 @@ const SUMS = {
   "/js/frame/bar.js": "ed015ab729e1542f",
   "/js/frame/cloud.js": "b3076fe6c4a0e8aa",
   "/js/frame/columns.js": "05a23955f476e7fa",
-  "/js/frame/find.js": "5e024acb19cc145c",
+  "/js/frame/find.js": "8688a72847a7ccaf",
   "/js/frame/icons.js": "db8c1fb7c427c793",
-  "/js/frame/pages.js": "e71928f74ecc7981",
+  "/js/frame/pages.js": "934ef3027ca40aa3",
   "/js/frame/side.js": "a2661267956479b8",
   "/js/fresh.js": "470be3f08dcb520f",
   "/js/friends.js": "421ff973010b48f5",
@@ -420,7 +432,7 @@ const SUMS = {
   "/js/friends/same.js": "79591216fc7fbed2",
   "/js/from-coach.js": "5747ec2d6e2c903a",
   "/js/game/badges.js": "1e7806f736e7104c",
-  "/js/game/bell.js": "23a9a22aa409c378",
+  "/js/game/bell.js": "875dfb3b145ac831",
   "/js/game/inboxcache.js": "b5353638e0383fcd",
   "/js/game/kisscry.js": "a395c5c68535318c",
   "/js/game/rewards.js": "2386937a77622987",
@@ -461,8 +473,8 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "031f0c9e0877f923",
-  "/js/messages/api.js": "70a31ed9026b04ee",
+  "/js/messages.js": "c72ba51c23196629",
+  "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "6b3f7178f5ed2e90",
   "/js/messages/el.js": "763d196ba462a233",
   "/js/messages/model.js": "134ea8ae8a24e930",
@@ -540,6 +552,15 @@ const SUMS = {
   "/js/skill/view.js": "802c5032205e65c0",
   "/js/start.js": "b66bb4bee3200dd6",
   "/js/start/name.js": "a7f6c895ff081cbf",
+  "/js/team.js": "ef140f9698e1daad",
+  "/js/team/approve.js": "d477bf0f629052ee",
+  "/js/team/calendar.js": "a35725b2f3dbe57e",
+  "/js/team/doors.js": "60838e9ef904ec2d",
+  "/js/team/fundraisers.js": "b4528b159466fa0c",
+  "/js/team/hours.js": "d29419fd0230a4bd",
+  "/js/team/model.js": "2d2382bd9576815c",
+  "/js/team/orders.js": "ed36a38b3b9130ce",
+  "/js/team/parts.js": "8a9f5058caabe192",
   "/js/trophies.js": "e7873ae0f331ae08",
   "/js/util.js": "a80aeea38036913f",
   "/js/videos.js": "9e5a02965d2ef2a5",
@@ -551,13 +572,13 @@ const SUMS = {
   "/jumplab": "731d4fd70cd35726",
   "/manifest.webmanifest": "78c015da52b9519c",
   "/map": "55567af8b6f73e57",
-  "/messages": "2daf4c26e2bd4d88",
+  "/messages": "e780c89acddbd18c",
   "/models/skater-1.bin": "97cc1107976a10fb",
   "/music": "f191827e8f1c441e",
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
   "/practice": "340aa392e77ac357",
-  "/privacy": "55c72bd962251ccc",
+  "/privacy": "19d3fca4b10be576",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",
@@ -567,6 +588,7 @@ const SUMS = {
   "/skates": "eca6be8af3e7f0f2",
   "/skill": "96fb9790cf22ed6f",
   "/start": "11c4eed39a262916",
+  "/team": "5fb3f194a0822145",
   "/trophies": "b753e0a287d9d9de",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
   "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",
@@ -760,6 +782,11 @@ self.addEventListener("push", (e) => {
     e.waitUntil(self.registration.showNotification("Skate Lodge", { body: "New message in Skate Lodge", icon: "/icon-192.png", tag: "message", renotify: true }));
     return;
   }
+  /* A reminder on a club's calendar (0060_club_life.sql): never which date, or whose. */
+  if (said && said.kind === "clubdate") {
+    e.waitUntil(self.registration.showNotification("Skate Lodge", { body: "Something on your club's calendar is coming up", icon: "/icon-192.png", tag: "clubdate", renotify: true }));
+    return;
+  }
   const min = sharpenMinutes(said);
   if (min === null) {
     e.waitUntil(self.registration.showNotification("Skate Lodge", { body: WORDS, icon: "/icon-192.png", tag: "ice", renotify: true }));
@@ -796,11 +823,11 @@ self.addEventListener("pushsubscriptionchange", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  /* The week, My skates for full blades, Messages, or the Reports page for the owner's spike alerts (the owner, 2026-12-13:
-     "The Reports page"): only one of these four, whatever the alert says. The page itself still shows nothing to anyone but
-     the owner. */
+  /* The week, My skates for full blades, Messages, the club's calendar, or the Reports page for the owner's spike alerts (the
+     owner, 2026-12-13: "The Reports page"): only one of these, whatever the alert says. That last page itself still shows
+     nothing to anyone but the owner. */
   const tag = String(e.notification.tag || "");
-  const to = tag === "sharpen" ? "/skates" : tag === "message" ? "/messages" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
+  const to = tag === "sharpen" ? "/skates" : tag === "message" ? "/messages" : tag === "clubdate" ? "/team" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find((c) => new URL(c.url).origin === self.location.origin);
     if (open) {

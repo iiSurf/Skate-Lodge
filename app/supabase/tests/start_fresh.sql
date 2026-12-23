@@ -19,6 +19,8 @@ declare
     'phone_settings', 'push_phones', 'push_rings', 'push_sends', 'rink_map_limits', 'crowd_limits', 'rink_share_asks', 'rink_shares', 'safety_tries',
     'session_changes', 'shared_sessions', 'shop_reports', 'shop_suggestions', 'listed_shops', 'signup_ages', 'staff',
     -- Messages (0054): half of each chat is someone else's, and the privacy page says Start fresh keeps them.
+    -- A club's records (0060): hours the board approved, times taken and orders sent belong with the club.
+    'club_fundraisers', 'club_hours', 'club_orders', 'club_reminders', 'fundraiser_places', 'orders_sent',
     'chats', 'messages', 'message_reactions', 'chat_reads', 'thread_reads', 'message_alerts', 'message_reports',
     -- Channels (0056).
     'club_asks', 'chat_people', 'message_mentions', 'message_photos', 'password_codes', 'password_notices', 'club_code_accounts', 'club_waits', 'start_tickets'];

@@ -28,6 +28,8 @@ const THROUGH = {
   coach_clips: "my_coach_clips",
   coach_clip_notes: "my_coach_clips",
   coach_clip_replies: "my_coach_clips",
+  /* Club life (0060): times taken, hours, orders sent and reminders. */
+  fundraiser_places: "my_club_life", club_hours: "my_club_life", orders_sent: "my_club_life", order_choices: "my_club_life", club_reminders: "my_club_life",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {
@@ -38,6 +40,7 @@ const LEFT_OUT = {
   message_reactions: "taps on other people's messages", chat_reads: "how far you've read, a number", thread_reads: "the same, for a thread", message_alerts: "gone once read",
   club_asks: "a club you asked to join, on your Club page until it's answered", chat_people: "the channels you're in show in the messages you wrote", message_mentions: "who was @'d, by name, in the words",
   message_photos: "files to look at, not data: the file says which of your messages had one", kept_photos: "kept because the law asks, and only then",
+  message_cards: "the words beside it come through /api/messages", club_fundraisers: "the club's, not the skater's: it holds who made it", club_orders: "the club's: it holds who made it and wrote how to pay",
   message_reports: "a copy held with a report; your reports are in the file",
 };
 

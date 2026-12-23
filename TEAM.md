@@ -1,6 +1,6 @@
 # Club life: fundraisers, volunteer hours, a calendar and team orders
 
-**Status: a plan and a drawing (`design/club-life.jpg`), 2026-12-23. Nothing here is built.** The owner asked for all four parts the same day. `ROADMAP.md` says which details are the owner's and which are the agent's suggestions.
+**Status: built on the branch `club-life`, 2026-12-23, from the drawing (`design/club-life.jpg`) the owner approved the same day ("Yes, build it").** The database is `0060_club_life.sql`; the page is `/team`. `ROADMAP.md` says which details are the owner's and which are the agent's suggestions.
 
 ## Who can do what
 

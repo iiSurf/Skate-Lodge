@@ -16,6 +16,7 @@ import { needWhy, explainNeed } from "./account/need.js";
 import { pwCodeForm, spaced } from "./account/pwcode.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
+import { drawLife, clearLife } from "./team/doors.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
@@ -111,6 +112,7 @@ function show(mine) {
 function noClub() {
   club = null;
   $("roster").hidden = $("run").hidden = $("history").hidden = true;
+  clearLife();
   /* Nothing of a club you've left stays beside the list. */
   for (const s of shelf ? [shelf.asks, shelf.link, shelf.rooms] : []) (s.hidden = true), s.replaceChildren();
   drawnLink = null;
@@ -253,6 +255,7 @@ async function open(id) {
   $("history").hidden = !r.history;
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
   drawShelves();
+  drawLife(id, () => current === id);
   view();
 }
 
@@ -316,7 +319,7 @@ function member(m, myRole) {
   row.append(av, who);
   if (!m.me) {
     const extras = myRole === "admin" ? [{
-      label: m.title ? "Change their title" : "Give them a title", sub: "Vice President, Treasurer, Captain, or your own words.", icon: "✎", form: (kit) => titleForm(m, kit, { id, name }),
+      label: "Title and jobs", sub: "A title like Treasurer, and who helps run fundraisers, hours and orders.", icon: "✎", form: (kit) => titleForm(m, kit, { id, name }),
     }, {
       label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "⚿", form: () => pwCodeForm(m.username, id),
     }, {
@@ -366,6 +369,16 @@ function titleForm(m, { close, did }, { id, name }) {
   box.addEventListener("input", mark);
   mark();
   words.append(el("small", null, "For the people who help run the club"));
+  /* The jobs (0060; design/club-life.jpg, screen 15): not offered while the database has no word of them. */
+  const jobs = "board" in m ? [["board", "Executive board", "Make fundraisers, approve hours"], ["purchaser", "Team purchaser", "Run team orders, move deadlines"], ["on_team", "Competition team", "Has hours to do each quarter"]].map(([k, text, sub]) => {
+    const l = el("label", "cl-set"), w = el("span", null, text), i = el("input");
+    w.append(el("small", null, sub));
+    i.type = "checkbox";
+    i.checked = Boolean(m[k]);
+    l.append(w, i);
+    return { k, l, i };
+  }) : [], job = (k) => jobs.find((j) => j.k === k)?.i.checked, who = el("div", "tm-job");
+  who.append(headOf(m), ...(m.title ? [el("span", "cl-role cl-role--title", m.title)] : []));
   tick.type = "checkbox";
   tick.checked = Boolean(m.can_lock);
   lock.append(words, tick);
@@ -373,7 +386,9 @@ function titleForm(m, { close, did }, { id, name }) {
   save.type = "submit";
   const send = async (title, can, from) => {
     from.disabled = true;
-    const r = await gameCall("set_title", { p_club: id, p_username: m.username, p_title: title, p_can_lock: can });
+    let r = (title.trim() || null) === (m.title || null) && can === Boolean(m.can_lock) ? { ok: true } : await gameCall("set_title", { p_club: id, p_username: m.username, p_title: title, p_can_lock: can });
+    if (r?.ok) [m.title, m.can_lock] = [title.trim() || null, can];
+    if (r?.ok && jobs.some((j) => j.i.checked !== Boolean(m[j.k]))) r = await gameCall("set_jobs", { p_club: id, p_username: m.username, p_board: job("board"), p_purchaser: job("purchaser"), p_team: job("on_team") });
     from.disabled = false;
     if (!r?.ok) return (msg.textContent = TITLE_NO[r?.why] || "That didn't go through. Try again in a minute.");
     did();
@@ -382,7 +397,7 @@ function titleForm(m, { close, did }, { id, name }) {
     e.preventDefault();
     send(box.value, tick.checked, save);
   });
-  f.append(label, picks, lock, msg, save);
+  f.append(who, label, picks, ...jobs.map((j) => j.l), lock, ...(jobs.length ? [el("p", "note", "A title is only words. These ticks are what give someone the job.")] : []), msg, save);
   if (m.title) f.append(button("Take the title away", "btn btn--plain sf-wide", (e) => send("", tick.checked, e.currentTarget)));
   f.append(button("Cancel", "btn btn--plain sf-wide", close));
   return [f];

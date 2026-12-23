@@ -19,6 +19,7 @@ update public.kill_switches set enabled = false where name = '<name>';
 | `club_code_signups` | New accounts with a club's code |
 | `rink_map` | The rink map; everyone's "I am here" is deleted at once |
 | `rink_map_everyone` | "Share with everyone" (already off) |
+| `club_life` | Club calendars, fundraisers, volunteer hours, team orders and their pictures and reminders |
 | `shared_updates` | Shared schedule updates |
 | `shop_suggestions` | Shop suggestions |
 | `push` | Lock-screen alerts |
@@ -26,6 +27,7 @@ update public.kill_switches set enabled = false where name = '<name>';
 | `spike_alerts` | The owner's alerts when sign-ups, reports, blocks and the like jump (on) |
 
 - **Files kept on phones:** set `KEEP_FILES` to `false` in `app/public/sw.js`, run `npm run sw` in `app/`, and deploy. Each phone deletes its kept files on its next page. Deleting `sw.js` does not work.
+- **One team order's picture or words** (a report names the order's number): `delete from public.order_pictures where item_id in (select id from public.order_items where order_id = <number>);`, then `update public.club_orders set pay = null where id = <number>;` if its words are the trouble.
 - **The whole site:** in Vercel, roll back to the last good deployment, or pause the project.
 - **One account:** `close_account('<username>')` pauses it (the account's own data stays until it is deleted).
 

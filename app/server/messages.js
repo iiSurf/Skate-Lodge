@@ -35,7 +35,7 @@ export function messageKeys(env = process.env) {
   return keys;
 }
 /* Tied to its chat and the one message it was written for: locked words copied anywhere else don't open. A photo's chat is
-   "photo 12" and a logo's "logo", so neither ever opens as the other, or as words. */
+   "photo 12", a logo's "logo" and a team order's "order", so none ever opens as the other, or as words. */
 const tie = (number, chat, id) => Buffer.from(`skate-lodge message|${number}|${chat}|${id}`);
 
 export function lock(keys, chat, id, words) {
@@ -131,6 +131,7 @@ function picture(v, limits) {
   return file;
 }
 const LOGO = { bytes: 80000, side: 256 };
+const CLOTHES = { bytes: 180000, side: 900 };
 const jpeg = (bytes) => (bytes ? { ok: true, jpeg: bytes.toString("base64") } : { ok: false });
 
 /* Who was @'d: "@glide_owl", but not the end of an email address. The database keeps only people who can read the chat. */
@@ -138,7 +139,7 @@ export function atNames(words) {
   return [...new Set([...String(words || "").matchAll(/(?<![A-Za-z0-9_.@/-])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_@])/g)].map((m) => m[1].toLowerCase()))].slice(0, 10);
 }
 
-/* One ask from the page: read, send, photo, logo, sign (the president: the club's short name and logo), mine (for "Download
+/* One ask from the page: read, send, photo, logo, sign (the president: the club's short name and logo), order-picture and order-photo (clothes in a team order), mine (for "Download
    everything"), or reported and reported-photo (the owner only; the database checks, and writes down that it was opened
    before it answers). */
 export async function act(env, token, body) {
@@ -155,6 +156,11 @@ export async function act(env, token, body) {
       const photo = body.photo == null ? null : picture(body.photo);
       if (!words && !forward && !photo) throw new Refused(400, "words");
       if ([...words].length > LONGEST) throw new Refused(400, "long");
+      /* A fundraiser's card in one of its club's channels (0060): the words and the card, or neither. */
+      if (body.fundraiser != null) {
+        const r = await db("post_fundraiser", { p_fundraiser: chatId(body.fundraiser), p_chat: chat, p_id: id, p_body: lock(keys, chat, id, words) });
+        return { ok: r?.ok === true, why: r?.why };
+      }
       const r = await db("send_message", { p_chat: chat, p_id: id, p_body: words ? lock(keys, chat, id, words) : null, p_thread: maybe(body.thread, uuid), p_forward: forward,
         p_at: atNames(words), p_official: body.as_club === true, p_photo: photo ? lock(keys, `photo ${chat}`, id, photo) : null });
       return { ok: r?.ok === true, why: r?.why };
@@ -172,6 +178,15 @@ export async function act(env, token, body) {
       const club = chatId(body.club), logo = body.logo == null || body.logo === "" ? body.logo : lock(keys, "logo", club, picture(body.logo, LOGO));
       const r = await db("set_club_sign", { p_club: club, p_short: String(body.short || "").slice(0, 60), p_logo: logo ?? null });
       return { ok: r?.ok === true, why: r?.why };
+    }
+    /* A thing in a team order (0060): its picture, locked for that one thing. */
+    case "order-picture": {
+      const item = chatId(body.item), r = await db("set_order_picture", { p_item: item, p_body: body.picture ? lock(keys, "order", item, picture(body.picture, CLOTHES)) : "" });
+      return { ok: r?.ok === true, why: r?.why };
+    }
+    case "order-photo": {
+      const item = chatId(body.item), shut = await db("order_picture", { p_item: item });
+      return shut ? jpeg(unlockBytes(keys, "order", item, shut)) : { ok: false };
     }
     case "mine": {
       const list = await db("my_messages", { p_after: body.after == null || body.after === 0 ? 0 : chatId(body.after) });

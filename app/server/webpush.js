@@ -100,6 +100,8 @@ export const MESSAGE = JSON.stringify({ kind: "ice" });
 
 /* A new message (0054_messages.sql): the kind, and nothing else. Never the words, the name or the chat. */
 export const NEW_MESSAGE = JSON.stringify({ kind: "message" });
+/* A reminder on a club's calendar (0060_club_life.sql): the kind only, never the date, the club or what it is. */
+export const CLUB_DATE = JSON.stringify({ kind: "clubdate" });
 
 /* Full blades (0030_sharpen_push.sql): the kind, and the minutes on them as a whole number. Nothing else. */
 export const sharpenMessage = (minutes) => JSON.stringify({ kind: "sharpen", minutes: Math.max(0, Math.min(100000, Math.round(Number(minutes) || 0))) });
