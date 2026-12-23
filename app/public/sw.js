@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d23e914bcde7";
+const VERSION = "9f896d965c08";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -287,7 +287,7 @@ const SUMS = {
   "/css/home.css": "6200cd685a901276",
   "/css/journal.css": "c18b9de67b0135f8",
   "/css/map.css": "905ede60c35b4d41",
-  "/css/messages.css": "ec966608516136bd",
+  "/css/messages.css": "8b01297a54fdc208",
   "/css/music.css": "eac2e51752b8e9ab",
   "/css/passport.css": "15d8475354525dcd",
   "/css/pond.css": "5f612415e7eadba6",
@@ -421,9 +421,9 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "d145903e5793cfd2",
+  "/js/messages.js": "d8323fe169a322ea",
   "/js/messages/api.js": "164d30ad0e677061",
-  "/js/messages/model.js": "fdfc64b98bdb1fec",
+  "/js/messages/model.js": "158848259a96ab48",
   "/js/music.js": "c6801ee6736ec582",
   "/js/music/clean.js": "69717520c2f201c0",
   "/js/music/model.js": "2f8b8864eb4223cb",
@@ -458,7 +458,7 @@ const SUMS = {
   "/js/report/picture.js": "7906d3c5e31c991c",
   "/js/report/view.js": "05c2818fd5cf9cbd",
   "/js/reports.js": "72dcbca81f355d6f",
-  "/js/review.js": "7cf798616ddf5aec",
+  "/js/review.js": "b7a2f5cf4b5b31ee",
   "/js/safety/menu.js": "6d1eb8399539548e",
   "/js/schedule.js": "457b463cf4d8d7dc",
   "/js/season/model.js": "97535c4e6c3e09ad",
@@ -500,13 +500,13 @@ const SUMS = {
   "/jumplab": "ac6ccc51de1c2eab",
   "/manifest.webmanifest": "78c015da52b9519c",
   "/map": "ba1ed3b3c0fa4d88",
-  "/messages": "dfc28ae39edf8841",
+  "/messages": "4bc489f7c1df7385",
   "/models/skater-1.bin": "97cc1107976a10fb",
   "/music": "80e614b210694f4d",
   "/passport": "e1cc95cadc57dd6c",
   "/pond": "a59fbac9d2d52cd4",
   "/practice": "0c36047ad2c97c3d",
-  "/privacy": "5b8a6acec8f538b2",
+  "/privacy": "b1e3adc6c73d4ae4",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "20c7f0dac7479fde",
   "/programs": "6661c62e45d0ae0f",

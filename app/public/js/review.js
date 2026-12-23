@@ -109,7 +109,7 @@ function reported(username, n) {
     const r = await ask("reported", { username });
     b.disabled = false;
     if (!r.ok) return (note.textContent = "They couldn't be opened. Try again in a minute.");
-    const said = (m) => (m.broken ? "(can't be opened)" : m.words || "");
+    const said = (m) => (m.broken ? "(can't be opened)" : `${m.words || ""}${m.deleted ? " (deleted)" : ""}`);
     box.replaceChildren(...r.reports.map((items) => {
       const q = el("div", "sf-quote");
       for (const m of items) {

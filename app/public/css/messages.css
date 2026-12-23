@@ -18,7 +18,7 @@ h2 + .ms-row { border-top: 0; }
 /* A chat fills the screen: no bottom bar, the words box at the bottom. */
 body.ms-in { padding-bottom: 0; }
 body.ms-in .tabbar { display: none; }
-body.ms-in .top { position: sticky; top: 0; z-index: 6; }
+body.ms-in .top { position: sticky; top: 0; z-index: 6; background-color: var(--floor); }
 body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 110px - env(safe-area-inset-top)); }
 #chat { flex: 1; display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 680px; margin: 0 auto; }
 #chat[hidden] { display: none; }
@@ -82,6 +82,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-opt:focus-visible { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .ms-w:hover > .ms-opt { opacity: 1; pointer-events: auto; } }
 
+.ms-unseen { display: block; margin-top: 6px; padding: 9px 14px; border-radius: 14px; background: var(--blue-soft); color: var(--blue-deep); font-weight: 700; text-decoration: none; }
 .ms-write { position: sticky; bottom: 0; z-index: 5; margin: auto 0 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); }
 .ms-write .note { margin: 0 0 6px; padding: 6px 12px; border-radius: 12px; background: var(--card); }
 .ms-box { display: flex; align-items: flex-end; gap: 8px; padding: 6px 7px 6px 6px; border: 2px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
@@ -117,3 +118,6 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-line { width: 100%; padding: 13px 15px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; }
 
 @media (prefers-reduced-motion: reduce) { .ms-w { transition: none; } .is-held .ms-w { transform: none; } }
+.ms-closed { padding: 0 4px; color: var(--mute); }
+.ms-closed summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.ms-sheet { overflow-y: auto; }

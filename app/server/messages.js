@@ -33,20 +33,20 @@ export function messageKeys(env = process.env) {
   }
   return keys;
 }
-/* Tied to the one message it was written for: locked words copied onto another message don't open. */
-const tie = (number, id) => Buffer.from(`skate-lodge message|${number}|${id}`);
+/* Tied to its chat and the one message it was written for: locked words copied anywhere else don't open. */
+const tie = (number, chat, id) => Buffer.from(`skate-lodge message|${number}|${chat}|${id}`);
 
-export function lock(keys, id, words) {
+export function lock(keys, chat, id, words) {
   const [number, key] = keys.entries().next().value;
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", key, iv, { authTagLength: 16 });
-  c.setAAD(tie(number, id));
+  c.setAAD(tie(number, chat, id));
   const shut = Buffer.concat([c.update(words, "utf8"), c.final()]);
   return `1.${number}.${Buffer.concat([iv, c.getAuthTag(), shut]).toString("base64url")}`;
 }
 
 /* The words, or null when they can't be opened (changed, moved, or a key this server doesn't have). */
-export function unlock(keys, id, body) {
+export function unlock(keys, chat, id, body) {
   const m = /^1\.(\d{1,3})\.([A-Za-z0-9_-]+)$/.exec(String(body || ""));
   const key = m && keys.get(m[1]);
   if (!key) return null;
@@ -54,7 +54,7 @@ export function unlock(keys, id, body) {
   if (all.length < 29) return null;
   try {
     const d = createDecipheriv("aes-256-gcm", key, all.subarray(0, 12), { authTagLength: 16 });
-    d.setAAD(tie(m[1], id));
+    d.setAAD(tie(m[1], chat, id));
     d.setAuthTag(all.subarray(12, 28));
     return Buffer.concat([d.update(all.subarray(28)), d.final()]).toString("utf8");
   } catch {
@@ -93,17 +93,17 @@ function asCaller(env, token) {
 }
 
 /* One row from the database, its words opened. What can't be opened says so, and the rest of the chat still shows. */
-function opened(keys, m) {
+function opened(keys, m, chat = m?.chat) {
   if (!m || typeof m !== "object") return null;
-  const { body, forwarded, ...rest } = m;
-  const words = (id, b) => {
-    const w = unlock(keys, id, b);
+  const { body, forwarded, chat: _, ...rest } = m;
+  const words = (where, id, b) => {
+    const w = unlock(keys, where, id, b);
     return w === null ? { broken: true } : { words: w };
   };
-  if (body) Object.assign(rest, words(m.id, body));
+  if (body) Object.assign(rest, words(chat, m.id, body));
   if (forwarded) {
-    const { body: b, id, ...f } = forwarded;
-    rest.forwarded = b ? { ...f, ...words(id, b) } : f;
+    const { body: b, id, chat: from, ...f } = forwarded;
+    rest.forwarded = b ? { ...f, ...words(from, id, b) } : f;
   }
   return rest;
 }
@@ -126,14 +126,14 @@ export async function act(env, token, body) {
   switch (body?.do) {
     case "read": {
       const r = await db("read_chat", { p_chat: chatId(body.chat), p_thread: maybe(body.thread, uuid), p_before: maybe(body.before, chatId) });
-      if (!r?.ok) return { ok: false };
-      return { ...r, root: opened(keys, r.root), messages: r.messages.map((m) => opened(keys, m)) };
+      if (!r?.ok) return { ok: false, ...(r?.why === "off" ? { why: "off" } : {}) };
+      return { ...r, root: opened(keys, r.root, body.chat), messages: r.messages.map((m) => opened(keys, m, body.chat)) };
     }
     case "send": {
-      const id = uuid(body.id), forward = maybe(body.forward, uuid), words = tidy(body.words);
+      const chat = chatId(body.chat), id = uuid(body.id), forward = maybe(body.forward, uuid), words = tidy(body.words);
       if (!words && !forward) throw new Refused(400, "words");
       if ([...words].length > LONGEST) throw new Refused(400, "long");
-      const r = await db("send_message", { p_chat: chatId(body.chat), p_id: id, p_body: words ? lock(keys, id, words) : null, p_thread: maybe(body.thread, uuid), p_forward: forward });
+      const r = await db("send_message", { p_chat: chat, p_id: id, p_body: words ? lock(keys, chat, id, words) : null, p_thread: maybe(body.thread, uuid), p_forward: forward });
       return { ok: r?.ok === true, why: r?.why };
     }
     case "mine": {

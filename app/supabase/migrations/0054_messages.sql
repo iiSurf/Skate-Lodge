@@ -36,7 +36,8 @@ create table public.messages (
   -- Null once the account is gone; the words go with it (on_message_writer_gone).
   sender uuid references auth.users on delete set null,
   at timestamptz not null default clock_timestamp(),
-  -- Locked: "1.<which key>.<letters>". Null once deleted.
+  -- Locked: "1.<which key>.<letters>". A deleted message shows to nobody, and its words are wiped 14 days later: until then
+  -- the person it was sent to can still report it.
   body text check (body ~ '^1\.[0-9]{1,3}\.[A-Za-z0-9_-]+$' and char_length(body) between 40 and 12000),
   -- The message this replies to, in the same chat. Threads are one deep.
   parent uuid references public.messages on delete cascade,
@@ -46,6 +47,8 @@ create table public.messages (
   gone_at timestamptz
 );
 create index messages_chat on public.messages (chat_id, seq desc);
+create index messages_top on public.messages (chat_id, seq desc) where parent is null;
+create index messages_gone on public.messages (gone_at) where gone_at is not null and (body is not null or fwd is not null);
 create index messages_parent on public.messages (parent, seq) where parent is not null;
 create index messages_fwd on public.messages (fwd) where fwd is not null;
 create index messages_sender on public.messages (sender, at desc);
@@ -66,6 +69,13 @@ create table public.chat_reads (
   primary key (chat_id, user_id)
 );
 create index chat_reads_user on public.chat_reads (user_id);
+create table public.thread_reads (
+  root uuid not null references public.messages on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  seq bigint not null default 0,
+  primary key (root, user_id)
+);
+create index thread_reads_user on public.thread_reads (user_id);
 
 -- One alert waiting for each chat until it's read, so a busy chat buzzes a phone once.
 create table public.message_alerts (
@@ -94,9 +104,10 @@ alter table public.chats enable row level security;
 alter table public.messages enable row level security;
 alter table public.message_reactions enable row level security;
 alter table public.chat_reads enable row level security;
+alter table public.thread_reads enable row level security;
 alter table public.message_alerts enable row level security;
 alter table public.message_reports enable row level security;
-revoke all on public.chats, public.messages, public.message_reactions, public.chat_reads, public.message_alerts, public.message_reports
+revoke all on public.chats, public.messages, public.message_reactions, public.chat_reads, public.thread_reads, public.message_alerts, public.message_reports
   from public, anon, authenticated;
 
 alter table public.safety_tries drop constraint safety_tries_kind_check;
@@ -118,6 +129,24 @@ end;
 $$;
 create trigger on_message_writer_gone before update of sender on public.messages for each row
   when (old.sender is not null and new.sender is null) execute function public.on_message_writer_gone();
+
+-- And from reports about other people, where it was one of the messages before.
+create function public.on_profile_gone_reports()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.message_reports r where jsonb_path_exists(r.items, '$[*].**.uid ? (@ == $u)', jsonb_build_object('u', old.id))
+    and not exists (select 1 from jsonb_array_elements(r.items) i where i ->> 'uid' is distinct from old.id::text);
+  update public.message_reports r set items = (select jsonb_agg(case when i -> 'forwarded' ->> 'uid' = old.id::text then i || '{"forwarded": null}' else i end order by n)
+      from jsonb_array_elements(r.items) with ordinality e(i, n) where i ->> 'uid' is distinct from old.id::text)
+    where jsonb_path_exists(r.items, '$[*].**.uid ? (@ == $u)', jsonb_build_object('u', old.id));
+  return null;
+end;
+$$;
+create trigger on_profile_gone_reports after delete on public.profiles for each row execute function public.on_profile_gone_reports();
 
 -- A friendship's end closes the chat; being friends again opens it.
 create function public.on_friends_chat()
@@ -181,6 +210,19 @@ as $$
       where m.club_id = c.club_id and m.user_id = p_uid)));
 $$;
 
+-- An adult and someone under 18 can't be alone in a chat by way of a club: with both in it, its channels take new messages
+-- only while it has four or more members (the separate review, 2026-12-22).
+create function public.club_big_enough(p_club bigint)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(*) >= 4 or count(distinct p.age_band = '18+') < 2 from public.club_members m
+    join public.profiles p on p.id = m.user_id and p.closed_at is null where m.club_id = p_club;
+$$;
+
 -- Between two friends, both 18 or over, or both under. In Announcements, only the club's admins.
 create function public.can_write_chat(p_uid uuid, p_chat bigint)
 returns boolean
@@ -192,7 +234,8 @@ as $$
   select public.can_read_chat(p_uid, p_chat) and exists (select 1 from public.chats c where c.id = p_chat and case
     when c.club_id is null then
       (select count(*) = 2 and count(distinct p.age_band = '18+') = 1 from public.profiles p where p.id in (c.a, c.b))
-    else not c.admins_only or exists (select 1 from public.club_members m where m.club_id = c.club_id and m.user_id = p_uid and m.role = 'admin')
+    else public.club_big_enough(c.club_id)
+      and (not c.admins_only or exists (select 1 from public.club_members m where m.club_id = c.club_id and m.user_id = p_uid and m.role = 'admin'))
   end);
 $$;
 
@@ -209,7 +252,7 @@ as $$
 $$;
 
 -- One message as p_uid sees it, words still locked.
-create function public.message_seen(p_uid uuid, m public.messages)
+create function public.message_seen(p_uid uuid, m public.messages, p_hidden uuid[])
 returns jsonb
 language sql
 stable
@@ -217,26 +260,72 @@ security definer
 set search_path = ''
 as $$
   select jsonb_build_object('id', m.id, 'seq', m.seq, 'at', m.at, 'mine', m.sender is not distinct from p_uid, 'parent', m.parent)
-    || case when m.gone_at is not null then '{"gone": "deleted"}'::jsonb
-            when not public.shown_to(p_uid, m.sender) then '{"gone": "hidden"}'::jsonb
+    || case when m.gone_at is not null then case when m.sender <> p_uid and (m.body is not null or m.fwd is not null)
+                then jsonb_build_object('gone', 'deleted', 'can_report', true, 'from', (select p.username from public.profiles p where p.id = m.sender)) else '{"gone": "deleted"}'::jsonb end
             else jsonb_build_object('from', (select p.username from public.profiles p where p.id = m.sender), 'body', m.body,
               'reactions', coalesce((select jsonb_agg(jsonb_build_object('e', r.emoji, 'n', r.n, 'mine', r.mine) order by r.n desc, r.emoji)
                 from (select x.emoji, count(*) n, bool_or(x.user_id = p_uid) mine from public.message_reactions x
-                      where x.message_id = m.id and public.shown_to(p_uid, x.user_id) group by x.emoji) r), '[]'::jsonb),
+                      where x.message_id = m.id and x.user_id <> all (p_hidden) group by x.emoji) r), '[]'::jsonb),
               'forwarded', case when m.forwarded then coalesce((
-                select case when o.gone_at is not null or not public.shown_to(p_uid, o.sender) then '{"gone": true}'::jsonb
-                  else jsonb_build_object('id', o.id, 'body', o.body)
+                select case when o.gone_at is not null or o.sender is null or o.sender = any (p_hidden) then '{"gone": true}'::jsonb
+                  else jsonb_build_object('id', o.id, 'chat', o.chat_id, 'body', o.body)
                     -- Who wrote it and where, only for someone who can read that channel.
                     || case when public.can_read_chat(p_uid, o.chat_id) then jsonb_build_object('at', o.at,
                          'from', (select p.username from public.profiles p where p.id = o.sender),
                          'channel', (select c.name from public.chats c where c.id = o.chat_id)) else '{}'::jsonb end end
                 from public.messages o where o.id = m.fwd), '{"gone": true}'::jsonb) end)
        end
+    -- A thread holds at most 500 replies (send_message), so this stays quick.
     || case when m.parent is null then jsonb_build_object('replies', (
+         with q as materialized (select z.sender, z.at, z.seq from public.messages z where z.parent = m.id and z.gone_at is null and z.sender <> all (p_hidden))
          select case when count(*) = 0 then null else jsonb_build_object('n', count(*), 'last', max(q.at),
-           'who', (select jsonb_agg(w.username) from (select p.username from public.messages z join public.profiles p on p.id = z.sender
-              where z.parent = m.id and z.gone_at is null and public.shown_to(p_uid, z.sender) group by p.username order by min(z.seq) limit 3) w)) end
-         from public.messages q where q.parent = m.id and q.gone_at is null and public.shown_to(p_uid, q.sender))) else '{}'::jsonb end;
+           'who', (select jsonb_agg(p.username order by w.s) from (select sender, min(seq) s from q group by sender order by 2 limit 3) w join public.profiles p on p.id = w.sender)) end
+         from q)) else '{}'::jsonb end;
+$$;
+
+-- Whose words p_uid is never shown: a block either way, and paused accounts. Worked out once for each ask.
+create function public.hidden_from(p_uid uuid)
+returns uuid[]
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(array_agg(x.id), '{}') from (
+    select b.blocked as id from public.blocks b where b.user_id = p_uid union select b.user_id from public.blocks b where b.blocked = p_uid
+    union select p.id from public.profiles p where p.closed_at is not null) x where x.id <> p_uid;
+$$;
+
+-- The threads in a chat that are p_uid's (they wrote in it, or it's a chat between friends) with replies they haven't seen.
+create function public.new_in_threads(p_uid uuid, p_chat bigint, p_hidden uuid[])
+returns table (root uuid, n bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select q.parent, count(*) from (select z.parent, z.sender, z.seq, z.gone_at from public.messages z
+      where z.chat_id = p_chat and z.parent is not null order by z.seq desc limit 1000) q
+    where q.gone_at is null and q.sender <> p_uid and q.sender <> all (p_hidden)
+      and q.seq > coalesce((select t.seq from public.thread_reads t where t.root = q.parent and t.user_id = p_uid), 0)
+      and ((select c.club_id from public.chats c where c.id = p_chat) is null
+        or exists (select 1 from public.messages w where (w.id = q.parent or w.parent = q.parent) and w.sender = p_uid))
+      and not exists (select 1 from public.messages w where w.id = q.parent and w.sender = any (p_hidden))
+    group by q.parent;
+$$;
+
+-- How many messages in a chat p_uid hasn't seen, up to 100.
+create function public.new_in_chat(p_uid uuid, p_chat bigint, p_since timestamptz, p_hidden uuid[])
+returns bigint
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select least(100, (select count(*) from (select x.sender, x.gone_at, x.at from public.messages x where x.chat_id = p_chat and x.parent is null
+        and x.seq > coalesce((select r.seq from public.chat_reads r where r.chat_id = p_chat and r.user_id = p_uid), 0) order by x.seq desc limit 300) y
+      where y.gone_at is null and y.sender <> p_uid and y.sender <> all (p_hidden) and y.at >= p_since)
+    + coalesce((select sum(t.n) from public.new_in_threads(p_uid, p_chat, p_hidden) t), 0));
 $$;
 
 -- ---------- reading ----------
@@ -252,30 +341,33 @@ as $$
 declare
   me uuid := auth.uid();
   grown boolean;
+  hide uuid[];
 begin
   perform public.ready_or_stop();
   if not public.messages_on() then
     return '{"on": false}'::jsonb;
   end if;
   select p.age_band = '18+' into grown from public.profiles p where p.id = me;
+  hide := public.hidden_from(me);
   return jsonb_build_object('on', true,
     'clubs', coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'name', k.name, 'admin', m.role = 'admin',
         'channels', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'admins_only', c.admins_only,
-            'can_write', not c.admins_only or m.role = 'admin', 'new', n.new) order by c.admins_only desc, c.name)
-          from public.chats c, lateral (select count(*) as new from (select 1 from public.messages x where x.chat_id = c.id and x.gone_at is null
-              and x.sender <> me and x.seq > coalesce((select r.seq from public.chat_reads r where r.chat_id = c.id and r.user_id = me), 0)
-              and x.at >= m.since and public.shown_to(me, x.sender) limit 100) y) n
-          where c.club_id = k.id), '[]'::jsonb)) order by k.name)
-      from public.club_members m join public.clubs k on k.id = m.club_id and k.status = 'approved' where m.user_id = me), '[]'::jsonb),
+            'can_write', big.ok and (not c.admins_only or m.role = 'admin'), 'new', public.new_in_chat(me, c.id, m.since, hide)) order by c.admins_only desc, c.name)
+          from public.chats c where c.club_id = k.id), '[]'::jsonb)) order by k.name)
+      from public.club_members m join public.clubs k on k.id = m.club_id and k.status = 'approved', lateral (select public.club_big_enough(k.id) ok) big
+      where m.user_id = me), '[]'::jsonb),
     'friends', coalesce((select jsonb_agg(jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing,
-        'on', public.online_step(p.id), 'chat', c.id, 'can_write', (p.age_band = '18+') = grown, 'last', l.at, 'new', coalesce(n.new, 0))
-        order by l.at desc nulls last, p.username)
-      from public.friends f join public.profiles p on p.id = case when f.a = me then f.b else f.a end and p.closed_at is null
+        'on', public.online_step(p.id), 'chat', c.id, 'can_write', (p.age_band = '18+') = grown, 'last', l.at,
+        'new', case when c.id is null then 0 else public.new_in_chat(me, c.id, '-infinity', hide) end) order by l.at desc nulls last, p.username)
+      from public.friends f join public.profiles p on p.id = case when f.a = me then f.b else f.a end
       left join public.chats c on c.a = f.a and c.b = f.b
       left join lateral (select x.at from public.messages x where x.chat_id = c.id and x.gone_at is null order by x.seq desc limit 1) l on true
-      left join lateral (select count(*) as new from (select 1 from public.messages x where x.chat_id = c.id and x.gone_at is null and x.sender <> me
-          and x.seq > coalesce((select r.seq from public.chat_reads r where r.chat_id = c.id and r.user_id = me), 0) limit 100) y) n on true
-      where (f.a = me or f.b = me) and not public.is_blocked_between(f.a, f.b)), '[]'::jsonb));
+      where (f.a = me or f.b = me) and p.id <> all (hide)), '[]'::jsonb),
+    -- Chats that closed with words from the other person in them: nobody can read them, but they can still be reported.
+    'closed', coalesce((select jsonb_agg(p.username order by p.username) from public.chats c
+      join public.profiles p on p.id = case when c.a = me then c.b else c.a end
+      where (c.a = me or c.b = me) and (c.ended_at is not null or p.id = any (hide))
+        and exists (select 1 from public.messages x where x.chat_id = c.id and x.sender = p.id and x.body is not null)), '[]'::jsonb));
 end;
 $$;
 
@@ -293,7 +385,10 @@ declare
   v bigint;
 begin
   perform public.ready_or_stop();
-  if not public.messages_on() or other is null or other = me or not public.are_friends(me, other) or public.is_blocked_between(me, other)
+  if not public.messages_on() then
+    return '{"ok": false, "why": "off"}'::jsonb;
+  end if;
+  if other is null or other = me or not public.are_friends(me, other) or public.is_blocked_between(me, other)
      or exists (select 1 from public.profiles p where p.id = other and p.closed_at is not null) then
     return jsonb_build_object('ok', false);
   end if;
@@ -324,35 +419,45 @@ set search_path = ''
 as $$
 declare
   me uuid := auth.uid();
+  hide uuid[];
   c record;
   ids uuid[];
 begin
   perform public.ready_or_stop();
-  if not public.messages_on() or p_chat is null or not public.can_read_chat(me, p_chat) then
+  if not public.messages_on() then
+    return '{"ok": false, "why": "off"}'::jsonb;
+  end if;
+  if p_chat is null or not public.can_read_chat(me, p_chat) then
     return jsonb_build_object('ok', false);
   end if;
+  hide := public.hidden_from(me);
   select * into c from public.chats x where x.id = p_chat;
-  if p_thread is not null and not exists (select 1 from public.messages m where m.id = p_thread and m.chat_id = p_chat and m.parent is null) then
+  if p_thread is not null and not exists (select 1 from public.messages m where m.id = p_thread and m.chat_id = p_chat and m.parent is null
+      and (m.sender is null or m.sender <> all (hide))) then
     return jsonb_build_object('ok', false);
   end if;
-  -- A deleted message stays only while it has replies under it.
+  -- Someone hidden is left out with nothing in their place, so a block doesn't show. A deleted message keeps its place while
+  -- it has replies, and for 14 days for everyone but its writer, who may want to report it.
   select array_agg(y.id) into ids from (select m.id from public.messages m
     where m.chat_id = p_chat and m.parent is not distinct from p_thread and (p_before is null or m.seq < p_before)
-      and (m.gone_at is null or exists (select 1 from public.messages q where q.parent = m.id and q.gone_at is null))
+      and (m.sender is null or m.sender <> all (hide))
+      and (m.gone_at is null or ((m.body is not null or m.fwd is not null) and m.sender <> me) or exists (select 1 from public.messages q where q.parent = m.id and q.gone_at is null and q.sender <> all (hide)))
     order by m.seq desc limit 51) y;
   return jsonb_build_object('ok', true, 'stamp', c.stamp, 'more', coalesce(cardinality(ids), 0) > 50,
     'chat', jsonb_build_object('id', c.id, 'name', c.name, 'admins_only', c.admins_only, 'can_write', public.can_write_chat(me, p_chat),
+      'small', c.club_id is not null and not public.club_big_enough(c.club_id),
       'club', (select k.name from public.clubs k where k.id = c.club_id),
       'admin', c.club_id is not null and exists (select 1 from public.club_members m where m.club_id = c.club_id and m.user_id = me and m.role = 'admin'),
       'with', (select p.username from public.profiles p where p.id = case when c.a = me then c.b else c.a end and c.club_id is null)),
-    'root', (select public.message_seen(me, m) from public.messages m where m.id = p_thread),
-    'last', (select coalesce(max(m.seq), 0) from public.messages m where m.chat_id = p_chat),
-    'messages', coalesce((select jsonb_agg(public.message_seen(me, m) order by m.seq) from public.messages m where m.id = any (ids[1:50])), '[]'::jsonb),
+    'root', (select public.message_seen(me, m, hide) from public.messages m where m.id = p_thread),
+    'last', (select coalesce(max(m.seq), 0) from public.messages m where m.chat_id = p_chat and m.parent is not distinct from p_thread),
+    'threads', case when p_thread is null and p_before is null then
+      coalesce((select jsonb_agg(jsonb_build_object('id', t.root, 'n', t.n)) from (select * from public.new_in_threads(me, p_chat, hide) limit 5) t), '[]'::jsonb) else '[]'::jsonb end,
+    'messages', coalesce((select jsonb_agg(public.message_seen(me, m, hide) order by m.seq) from public.messages m where m.id = any (ids[1:50])), '[]'::jsonb),
     -- The pictures of whoever is on the page.
     'people', coalesce((select jsonb_object_agg(p.username, jsonb_build_object('colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing))
-      from public.profiles p where p.closed_at is null and p.id in (
-        select m.sender from public.messages m where (m.id = any (ids[1:50]) or m.parent = any (ids[1:50]) or m.id = p_thread) and m.gone_at is null)
-        and public.shown_to(me, p.id)), '{}'::jsonb));
+      from public.profiles p where p.id <> all (hide) and p.id in (
+        select m.sender from public.messages m where (m.id = any (ids[1:50]) or m.parent = any (ids[1:50]) or m.id = p_thread) and m.gone_at is null)), '{}'::jsonb));
 end;
 $$;
 
@@ -370,7 +475,7 @@ begin
 end;
 $$;
 
-create function public.mark_chat_read(p_chat bigint, p_seq bigint)
+create function public.mark_chat_read(p_chat bigint, p_seq bigint, p_thread uuid default null)
 returns jsonb
 language plpgsql
 volatile
@@ -379,16 +484,24 @@ set search_path = ''
 as $$
 declare
   me uuid := auth.uid();
+  top bigint;
 begin
   perform public.ready_or_stop();
-  if p_chat is null or p_seq is null or not public.can_read_chat(me, p_chat) then
+  if p_chat is null or p_seq is null or not public.can_read_chat(me, p_chat)
+     or (p_thread is not null and not exists (select 1 from public.messages m where m.id = p_thread and m.chat_id = p_chat and m.parent is null)) then
     return jsonb_build_object('ok', false);
   end if;
-  insert into public.chat_reads as r (chat_id, user_id, seq)
-    values (p_chat, me, least(p_seq, (select coalesce(max(m.seq), 0) from public.messages m where m.chat_id = p_chat)))
-    on conflict (chat_id, user_id) do update set seq = greatest(r.seq, excluded.seq);
-  delete from public.message_alerts l where l.user_id = me and l.chat_id = p_chat
-    and not exists (select 1 from public.messages m where m.chat_id = p_chat and m.seq > p_seq and m.gone_at is null and m.sender is distinct from me);
+  select least(p_seq, coalesce(max(m.seq), 0)) into top from public.messages m where m.chat_id = p_chat and m.parent is not distinct from p_thread;
+  if p_thread is null then
+    insert into public.chat_reads as r (chat_id, user_id, seq) values (p_chat, me, top)
+      on conflict (chat_id, user_id) do update set seq = greatest(r.seq, excluded.seq);
+  else
+    insert into public.thread_reads as r (root, user_id, seq) values (p_thread, me, top)
+      on conflict (root, user_id) do update set seq = greatest(r.seq, excluded.seq);
+  end if;
+  if public.new_in_chat(me, p_chat, '-infinity', public.hidden_from(me)) = 0 then
+    delete from public.message_alerts l where l.user_id = me and l.chat_id = p_chat;
+  end if;
   return jsonb_build_object('ok', true);
 end;
 $$;
@@ -407,21 +520,29 @@ declare
   c record;
 begin
   perform public.ready_or_stop();
-  if not public.messages_on() or p_chat is null or p_id is null then
+  if not public.messages_on() then
+    return '{"ok": false, "why": "off"}'::jsonb;
+  end if;
+  if p_chat is null or p_id is null or not public.can_write_chat(me, p_chat) then
     return jsonb_build_object('ok', false);
   end if;
-  -- One at a time in each chat, so the order everyone sees is the order they were written in.
-  select * into c from public.chats x where x.id = p_chat for update;
-  if not found or not public.can_write_chat(me, p_chat) then
-    return jsonb_build_object('ok', false);
+  if (select count(*) from public.messages m where m.sender = me and m.at > now() - interval '1 minute') >= 20 and not exists (select 1 from public.messages m where m.id = p_id) then
+    return jsonb_build_object('ok', false, 'why', 'slow');
   end if;
-  -- Held until the message is down: a friendship or membership ending at the same moment comes after it or stops it.
+  -- The friendship or membership is held first, then the chat: a block or a goodbye takes them in the same order, so neither
+  -- ever waits for the other in a ring. One ending at the same moment comes after this message, or stops it.
+  select * into c from public.chats x where x.id = p_chat;
   if c.club_id is null then
     perform 1 from public.friends f where f.a = c.a and f.b = c.b for key share;
   else
     perform 1 from public.club_members m where m.club_id = c.club_id and m.user_id = me for share;
   end if;
   if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  -- One at a time in each chat, so the order everyone sees is the order they were written in; and asked again now it's held.
+  perform 1 from public.chats x where x.id = p_chat for no key update;
+  if not found or not public.can_write_chat(me, p_chat) then
     return jsonb_build_object('ok', false);
   end if;
   -- The same message sent again after a lost answer is already here.
@@ -440,8 +561,8 @@ begin
         and public.can_read_chat(me, m.chat_id) and public.shown_to(me, m.sender)) then
     return jsonb_build_object('ok', false, 'why', 'forward');
   end if;
-  if (select count(*) from public.messages m where m.sender = me and m.at > now() - interval '1 minute') >= 20 then
-    return jsonb_build_object('ok', false, 'why', 'slow');
+  if p_thread is not null and (select count(*) from public.messages m where m.parent = p_thread) >= 500 then
+    return jsonb_build_object('ok', false, 'why', 'full');
   end if;
   if not public.safety_try('message', 500) then
     return jsonb_build_object('ok', false, 'why', 'limit');
@@ -496,7 +617,8 @@ begin
 end;
 $$;
 
--- Your own message, or any in a channel of a club you're an admin of. The words are wiped, here and wherever it was forwarded.
+-- Your own message anywhere, or any in a channel of a club you're an admin of. It goes at once, here and wherever it was
+-- forwarded, and its words are wiped after 14 days (tidy_messages), so deleting first never stops a report.
 create function public.delete_message(p_id uuid)
 returns jsonb
 language plpgsql
@@ -509,17 +631,21 @@ declare
   m record;
 begin
   perform public.ready_or_stop();
-  select x.id, x.sender, x.chat_id, k.club_id, k.name into m from public.messages x join public.chats k on k.id = x.chat_id
-    where x.id = p_id and x.gone_at is null for update of x;
-  if not found or not public.can_read_chat(me, m.chat_id) or not (m.sender = me or (m.club_id is not null and public.my_role(m.club_id) = 'admin')) then
+  select x.id, x.sender, x.chat_id, k.club_id, k.name into m from public.messages x join public.chats k on k.id = x.chat_id where x.id = p_id and x.gone_at is null;
+  if not found or not (m.sender = me or (m.club_id is not null and public.can_read_chat(me, m.chat_id) and public.my_role(m.club_id) = 'admin')) then
     return jsonb_build_object('ok', false);
   end if;
-  update public.messages x set body = null, fwd = null, gone_at = now() where x.id = p_id;
+  -- The chats first, in order, then the message: the same way round as sending.
+  perform 1 from public.chats x where x.id = m.chat_id or x.id in (select f.chat_id from public.messages f where f.fwd = p_id) order by x.id for no key update;
+  update public.messages x set gone_at = now() where x.id = p_id and x.gone_at is null;
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
   delete from public.message_reactions r where r.message_id = p_id;
   update public.chats x set stamp = x.stamp + 1
     where x.id = m.chat_id or x.id in (select f.chat_id from public.messages f where f.fwd = p_id);
   if m.sender is distinct from me then
-    perform public.club_log(m.club_id, 'deleted a message by ' || public.name_of(m.sender) || ' in #' || m.name);
+    perform public.club_log(m.club_id, 'deleted a message' || case when public.shown_to(me, m.sender) then ' by ' || public.name_of(m.sender) else '' end || ' in #' || m.name);
   end if;
   return jsonb_build_object('ok', true);
 end;
@@ -584,8 +710,50 @@ $$;
 
 -- ---------- reporting ----------
 
--- Only the message picked, and the five before it if the skater ticked that. The person is reported as anywhere else
--- (report_account), with their block, limit and reasons.
+-- One message as a report keeps it: still locked, with what's needed to open it.
+create function public.report_item(x public.messages, p_picked boolean)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object('id', x.id, 'chat', x.chat_id, 'uid', x.sender, 'from', public.name_of(x.sender), 'at', x.at, 'body', x.body, 'picked', p_picked, 'deleted', x.gone_at is not null,
+    'forwarded', (select jsonb_build_object('id', o.id, 'chat', o.chat_id, 'uid', o.sender, 'body', o.body, 'from', public.name_of(o.sender)) from public.messages o where o.id = x.fwd and o.body is not null));
+$$;
+
+-- The person is reported as anywhere else (report_account: their block, limit and reasons), and the messages are kept with
+-- it. A new report never replaces "seems under 13" or loses an earlier note.
+create function public.keep_report(p_reported uuid, p_reason text, p_block boolean, p_items jsonb)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  old_reason text;
+  old_note text;
+  r jsonb;
+begin
+  if p_reason is null or p_reason not in ('under-13', 'unkind', 'pretending', 'other') then
+    return jsonb_build_object('ok', false, 'why', 'reason');
+  end if;
+  select a.reason, a.note into old_reason, old_note from public.account_reports a where a.reporter = me and a.reported = p_reported;
+  r := public.report_account((select p.username from public.profiles p where p.id = p_reported), case when old_reason = 'under-13' then old_reason else p_reason end, old_note, p_block);
+  if not coalesce((r ->> 'ok')::boolean, false) then
+    return r;
+  end if;
+  insert into public.message_reports as t (reporter, reported, items) values (me, p_reported, p_items)
+    on conflict (reporter, reported) do update set at = now(), items = (select jsonb_agg(z.i order by z.n) from (
+      select i, n from jsonb_array_elements(excluded.items || t.items) with ordinality e(i, n) order by n limit 60) z);
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- Only the message picked, and the five before it if the skater ticked that. Being in the chat is enough, or having been:
+-- a message can be reported after it was deleted, after the friendship ended, after a block, and after leaving the club.
 create function public.report_message(p_id uuid, p_reason text, p_before boolean default false, p_block boolean default true)
 returns jsonb
 language plpgsql
@@ -597,27 +765,42 @@ declare
   me uuid := auth.uid();
   m public.messages;
   v_items jsonb;
-  r jsonb;
 begin
   perform public.ready_or_stop();
-  select * into m from public.messages x where x.id = p_id and x.gone_at is null;
-  if not found or m.sender is null or m.sender = me or not public.can_read_chat(me, m.chat_id) or not public.shown_to(me, m.sender) then
+  select * into m from public.messages x where x.id = p_id;
+  if not found or m.sender is null or m.sender = me or (m.body is null and m.fwd is null) or not exists (select 1 from public.chats c where c.id = m.chat_id and (me in (c.a, c.b)
+      or exists (select 1 from public.club_members k where k.club_id = c.club_id and k.user_id = me)
+      or exists (select 1 from public.chat_reads h where h.chat_id = c.id and h.user_id = me))) then
     return jsonb_build_object('ok', false);
   end if;
-  select jsonb_agg(jsonb_build_object('id', x.id, 'from', public.name_of(x.sender), 'at', x.at, 'body', x.body, 'picked', x.id = p_id,
-      'forwarded', (select jsonb_build_object('id', o.id, 'body', o.body, 'from', public.name_of(o.sender)) from public.messages o where o.id = x.fwd and o.gone_at is null)) order by x.seq)
-    into v_items from (select * from public.messages y where y.id = p_id
+  select jsonb_agg(public.report_item(x, x.id = p_id) order by x.seq) into v_items from (select * from public.messages y where y.id = p_id
       union all
       (select * from public.messages y where coalesce(p_before, false) and y.chat_id = m.chat_id and y.parent is not distinct from m.parent
         and y.seq < m.seq and y.gone_at is null and public.shown_to(me, y.sender) order by y.seq desc limit 5)) x;
-  r := public.report_account((select p.username from public.profiles p where p.id = m.sender), p_reason, null, p_block);
-  if not coalesce((r ->> 'ok')::boolean, false) then
-    return r;
+  return public.keep_report(m.sender, p_reason, p_block, v_items);
+end;
+$$;
+
+-- A chat that closed: the last ten messages the other person wrote in it. The skater isn't shown them again.
+create function public.report_closed_chat(p_username text, p_reason text)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  other uuid := public.account_of(p_username);
+  v_items jsonb;
+begin
+  perform public.ready_or_stop();
+  select jsonb_agg(public.report_item(x, true) order by x.seq) into v_items from (select y.* from public.messages y join public.chats c on c.id = y.chat_id
+    where c.a = least(me, other) and c.b = greatest(me, other) and y.sender = other and other <> me and y.body is not null order by y.seq desc limit 10) x;
+  if v_items is null then
+    return jsonb_build_object('ok', false);
   end if;
-  insert into public.message_reports as t (reporter, reported, items) values (me, m.sender, v_items)
-    on conflict (reporter, reported) do update set at = now(), items = (select jsonb_agg(z.i order by z.n) from (
-      select i, n from jsonb_array_elements(excluded.items || t.items) with ordinality e(i, n) order by n limit 60) z);
-  return jsonb_build_object('ok', true);
+  return public.keep_report(other, p_reason, true, v_items);
 end;
 $$;
 
@@ -640,7 +823,7 @@ begin
   perform public.owner_check();
   target := public.account_of(p_username);
   -- Each report on its own, never who sent it.
-  select jsonb_agg(r.items order by r.at desc) into v from public.message_reports r where r.reported = target;
+  select jsonb_agg((select jsonb_agg(i - 'uid' #- '{forwarded,uid}' order by n) from jsonb_array_elements(r.items) with ordinality e(i, n)) order by r.at desc) into v from public.message_reports r where r.reported = target;
   if v is null then
     return jsonb_build_object('ok', false);
   end if;
@@ -676,7 +859,7 @@ set search_path = ''
 as $$
 begin
   perform public.ready_or_stop();
-  return coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'seq', x.seq, 'at', x.at, 'body', x.body, 'forwarded', x.forwarded, 'reply', x.parent is not null,
+  return coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'chat', x.chat_id, 'seq', x.seq, 'at', x.at, 'body', x.body, 'was_forwarded', x.forwarded, 'reply', x.parent is not null,
       'in', case when c.club_id is null then 'a chat with ' || public.name_of(case when c.a = auth.uid() then c.b else c.a end)
         else '#' || c.name || ' in ' || (select k.name from public.clubs k where k.id = c.club_id) end) order by x.seq)
     from (select * from public.messages m where m.sender = auth.uid() and m.gone_at is null and m.seq > coalesce(p_after, 0) order by m.seq limit 500) x
@@ -722,8 +905,8 @@ begin
 end;
 $$;
 
--- Chats whose friendship ended 60 days ago, once a day.
-create function public.forget_ended_chats()
+-- Once a day: chats whose friendship ended 60 days ago, and the words of messages deleted 14 days ago.
+create function public.tidy_messages()
 returns void
 language sql
 volatile
@@ -731,29 +914,33 @@ security definer
 set search_path = ''
 as $$
   delete from public.chats c where c.ended_at < now() - interval '60 days';
+  update public.messages m set body = null, fwd = null where m.gone_at < now() - interval '14 days' and (m.body is not null or m.fwd is not null);
 $$;
 
 -- ---------- who may call what ----------
 
 revoke execute on function public.on_message_writer_gone(), public.on_friends_chat(), public.on_club_approved(), public.messages_on(),
-  public.can_read_chat(uuid, bigint), public.can_write_chat(uuid, bigint), public.shown_to(uuid, uuid), public.message_seen(uuid, public.messages),
-  public.push_due_messages(), public.forget_ended_chats() from public, anon, authenticated;
+  public.can_read_chat(uuid, bigint), public.can_write_chat(uuid, bigint), public.shown_to(uuid, uuid), public.message_seen(uuid, public.messages, uuid[]),
+  public.on_profile_gone_reports(), public.club_big_enough(bigint), public.hidden_from(uuid), public.new_in_threads(uuid, bigint, uuid[]),
+  public.new_in_chat(uuid, bigint, timestamptz, uuid[]), public.report_item(public.messages, boolean), public.keep_report(uuid, text, boolean, jsonb),
+  public.push_due_messages(), public.tidy_messages() from public, anon, authenticated;
 grant execute on function public.push_due_messages() to service_role;
 revoke execute on function public.my_chats(), public.chat_with(text), public.read_chat(bigint, uuid, bigint), public.chat_stamp(bigint),
-  public.mark_chat_read(bigint, bigint), public.send_message(bigint, uuid, text, uuid, uuid), public.react(uuid, text, boolean),
+  public.mark_chat_read(bigint, bigint, uuid), public.send_message(bigint, uuid, text, uuid, uuid), public.react(uuid, text, boolean),
   public.delete_message(uuid), public.make_channel(bigint, text), public.delete_channel(bigint), public.report_message(uuid, text, boolean, boolean),
-  public.open_reported_messages(text), public.reported_message_counts(), public.my_messages(bigint) from public, anon;
+  public.report_closed_chat(text, text), public.open_reported_messages(text), public.reported_message_counts(), public.my_messages(bigint) from public, anon;
 grant execute on function public.my_chats() to authenticated;
 grant execute on function public.chat_with(text) to authenticated;
 grant execute on function public.read_chat(bigint, uuid, bigint) to authenticated;
 grant execute on function public.chat_stamp(bigint) to authenticated;
-grant execute on function public.mark_chat_read(bigint, bigint) to authenticated;
+grant execute on function public.mark_chat_read(bigint, bigint, uuid) to authenticated;
 grant execute on function public.send_message(bigint, uuid, text, uuid, uuid) to authenticated;
 grant execute on function public.react(uuid, text, boolean) to authenticated;
 grant execute on function public.delete_message(uuid) to authenticated;
 grant execute on function public.make_channel(bigint, text) to authenticated;
 grant execute on function public.delete_channel(bigint) to authenticated;
 grant execute on function public.report_message(uuid, text, boolean, boolean) to authenticated;
+grant execute on function public.report_closed_chat(text, text) to authenticated;
 grant execute on function public.open_reported_messages(text) to authenticated;
 grant execute on function public.reported_message_counts() to authenticated;
 grant execute on function public.my_messages(bigint) to authenticated;
@@ -763,7 +950,7 @@ begin
   if exists (select 1 from pg_catalog.pg_available_extensions where name = 'pg_cron') then
     begin
       execute 'create extension if not exists pg_cron';
-      execute $cron$select cron.schedule('forget-ended-chats', '29 10 * * *', 'select public.forget_ended_chats()')$cron$;
+      execute $cron$select cron.schedule('tidy-messages', '29 10 * * *', 'select public.tidy_messages()')$cron$;
     exception when others then
       raise warning 'Clearing ended chats after 60 days could not be scheduled (%). Switch on pg_cron (Integrations, Cron) and run this file''s last block again.', sqlerrm;
     end;

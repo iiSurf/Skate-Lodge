@@ -1,6 +1,6 @@
 # Messages: the plan
 
-**Status: a plan, 2026-12-22. Nothing here is built.** Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
+**Status: built on the branch `messages`, 2026-12-22, not live yet.** What happened is in `LOG.md`. Club channels, announcements and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
 
 ## What a skater gets
 
@@ -45,19 +45,21 @@ Nothing directly: every chat needs an accepted friend or a club membership, chec
 
 ## How it is built
 
-1. **Sending:** the page gives the words to a function on our server. It locks them with Node's own AES-256-GCM, tied to that chat, sender and message, and stores them through a database function that checks who is asking.
+1. **Sending:** the page gives the words to a function on our server. It locks them with Node's own AES-256-GCM, tied to that one message, so locked words moved to another message don't open, and stores them through a database function that checks who is asking.
 2. **Reading:** the same function asks the database for the messages as that skater, so the database's rules decide, then unlocks them.
 3. **The key** has a number, so it can be changed later without losing old messages. **Losing the key loses every message**, so Doppler keeps it, and it is never deleted while messages use it.
 4. **A switch** turns all messages off at once, like the others.
 5. **No library.** Everything used is already part of Node and Supabase.
 
-Not decided: whether new messages arrive by themselves while a chat is open by asking every few seconds, or through Supabase's live connection. Suggested: ask every few seconds at first, only while the chat is on screen.
+New messages arrive by asking every 4 seconds, only while the chat is on screen (every 15 after three quiet minutes). Supabase's live connection could replace this later.
+
+The pieces: `app/supabase/migrations/0054_messages.sql` (who may do what), `app/server/messages.js` and `app/api/messages.js` (the lock), `app/tools/messages-key.mjs` (makes the key), `app/public/messages.html` with `js/messages.js` and `js/messages/` (the page).
 
 ## Order of work
 
 1. The database: chats, messages, threads, reactions, forwards, limits, block, report, the switch. Tests that try to break in.
 2. The server function that locks and unlocks. The owner makes one new key in Doppler.
-3. Messages between friends, with dates, times, reactions and threads. Then a separate review, before any channel.
+3. Messages between friends, with dates, times, reactions and threads. (Channels were built in the same step, so the separate review covered both, before anything went live.)
 4. Channels, announcements and forwarding.
 5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
 6. A second separate review of the whole, then a try with two real accounts on two phones.

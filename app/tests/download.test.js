@@ -33,7 +33,7 @@ const THROUGH = {
 const LEFT_OUT = {
   messages: "what you wrote comes through /api/messages, which unlocks it (messages/api.js, allMine)",
   chats: "which chats you're in shows in the messages you wrote",
-  message_reactions: "taps on other people's messages", chat_reads: "how far you've read, a number", message_alerts: "gone once read",
+  message_reactions: "taps on other people's messages", chat_reads: "how far you've read, a number", thread_reads: "the same, for a thread", message_alerts: "gone once read",
   message_reports: "a copy held with a report; your reports are in the file",
 };
 

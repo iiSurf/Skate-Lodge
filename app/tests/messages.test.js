@@ -26,22 +26,23 @@ async function withDb(answers, run) {
 }
 
 test("locked words open only with their key and on their own message", () => {
-  const keys = messageKeys(env), shut = lock(keys, A, "See you at 11:30 ⛸️");
+  const keys = messageKeys(env), shut = lock(keys, 7, A, "See you at 11:30 ⛸️");
   assert.match(shut, /^1\.1\.[A-Za-z0-9_-]+$/);
-  assert.equal(unlock(keys, A, shut), "See you at 11:30 ⛸️");
-  assert.notEqual(lock(keys, A, "same"), lock(keys, A, "same"));
-  assert.equal(unlock(keys, B, shut), null, "moved to another message");
-  assert.equal(unlock(messageKeys({ MESSAGES_KEY: key(1) }), A, shut), null, "another key");
+  assert.equal(unlock(keys, 7, A, shut), "See you at 11:30 ⛸️");
+  assert.notEqual(lock(keys, 7, A, "same"), lock(keys, 7, A, "same"));
+  assert.equal(unlock(keys, 7, B, shut), null, "moved to another message");
+  assert.equal(unlock(keys, 8, A, shut), null, "moved to another chat");
+  assert.equal(unlock(messageKeys({ MESSAGES_KEY: key(1) }), 7, A, shut), null, "another key");
   const last = shut.at(-1) === "A" ? "Q" : "A", bent = shut.slice(0, 12) + (shut[12] === "A" ? "B" : "A") + shut.slice(13);
-  assert.equal(unlock(keys, A, bent), null, "one letter changed");
-  for (const bad of ["", null, "1.1.", "plain", `1.9.${shut.slice(4)}`, shut.slice(0, -4) + last]) assert.equal(unlock(keys, A, bad), null);
+  assert.equal(unlock(keys, 7, A, bent), null, "one letter changed");
+  for (const bad of ["", null, "1.1.", "plain", `1.9.${shut.slice(4)}`, shut.slice(0, -4) + last]) assert.equal(unlock(keys, 7, A, bad), null);
 });
 
 test("a new key locks new words and the old one still opens old ones", () => {
-  const old = messageKeys(env), shut = lock(old, A, "before");
+  const old = messageKeys(env), shut = lock(old, 7, A, "before");
   const both = messageKeys({ MESSAGES_KEY: `${key(2)},${env.MESSAGES_KEY}` });
-  assert.equal(unlock(both, A, shut), "before");
-  assert.match(lock(both, A, "after"), /^1\.2\./);
+  assert.equal(unlock(both, 7, A, shut), "before");
+  assert.match(lock(both, 7, A, "after"), /^1\.2\./);
 });
 
 test("no key, a short key, or the same number twice: nothing runs", () => {
@@ -62,7 +63,7 @@ test("sending: the database gets locked words, with the caller's own sign-in and
   assert.equal(calls[0].headers.authorization, `Bearer ${TOKEN}`);
   assert.equal(calls[0].headers.apikey, "sb_publishable_x");
   assert.ok(!JSON.stringify(calls).includes("secret words") && !JSON.stringify(calls).includes("sb_secret"));
-  assert.equal(unlock(messageKeys(env), A, calls[0].args.p_body), "secret words");
+  assert.equal(unlock(messageKeys(env), 7, A, calls[0].args.p_body), "secret words");
 });
 
 test("sending: empty, too long and odd shapes never reach the database", async () => {
@@ -74,14 +75,14 @@ test("sending: empty, too long and odd shapes never reach the database", async (
 });
 
 test("the longest message in the widest letters fits what the database takes", () => {
-  assert.ok(lock(messageKeys(env), A, "🎉".repeat(2000)).length <= 12000);
+  assert.ok(lock(messageKeys(env), 7, A, "🎉".repeat(2000)).length <= 12000);
 });
 
 test("reading: words opened, locked ones never sent on, a broken one doesn't stop the rest", async () => {
   const keys = messageKeys(env);
   const rows = [
-    { id: A, seq: 1, from: "glide_owl", body: lock(keys, A, "hello"), forwarded: { id: B, from: "toe_pixel", body: lock(keys, B, "first said") } },
-    { id: B, seq: 2, from: "toe_pixel", body: lock(keys, A, "moved") },
+    { id: A, seq: 1, from: "glide_owl", body: lock(keys, 7, A, "hello"), forwarded: { id: B, chat: 3, from: "toe_pixel", body: lock(keys, 3, B, "first said") } },
+    { id: B, seq: 2, from: "toe_pixel", body: lock(keys, 7, A, "moved") },
     { id: B, seq: 3, gone: "deleted" },
     { id: A, seq: 4, body: null, from: "x", forwarded: { gone: true } },
   ];
@@ -122,7 +123,7 @@ test("the address: refuses other methods, no sign-in and big bodies, and logs no
 });
 
 /* ---------- the page ---------- */
-const { readPlace, placeOf, rowsOf, dayWords, time, laidOver, REACTIONS } = await import("../public/js/messages/model.js");
+const { readPlace, placeOf, rowsOf, dayWords, time, REACTIONS } = await import("../public/js/messages/model.js");
 const { readFileSync } = await import("node:fs");
 const file = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -141,13 +142,6 @@ test("a day above each day's first message, midnight starts a new one, and quick
   assert.deepEqual(rows.map((r) => (r.m ? `${r.m.id}${r.next ? "+" : ""}` : r.day)), ["Sunday, December 20", "1", "Yesterday · Monday, December 21", "2", "Today · Tuesday, December 22", "3", "4+", "5", "6"]);
   assert.match(dayWords(new Date(2025, 0, 2), now), /2025/);
   assert.equal(time(at(22, 17, 2), "en-US"), "5:02 pm");
-});
-
-test("a fresh look replaces its own stretch, so a deleted message goes and older ones stay", () => {
-  const m = (...n) => n.map((seq) => ({ seq }));
-  assert.deepEqual(laidOver(m(1, 2, 3, 4, 5), m(3, 5, 6), true), m(1, 2, 3, 5, 6));
-  assert.deepEqual(laidOver(m(1, 2), m(2), false), m(2));
-  assert.deepEqual(laidOver(m(1), [], false), []);
 });
 
 test("the same six reactions on the page and in the database; Report sits away from them", () => {

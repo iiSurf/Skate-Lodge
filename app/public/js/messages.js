@@ -2,14 +2,14 @@
    2026-12-22): a club's channels and announcements, and chats between two friends. The database decides who sees and
    writes what (0054_messages.sql). Words and names only ever go on the page as text, and nothing is kept on the phone. */
 
-import { gameCall } from "./account/auto.js";
-import { needWhy, explainNeed } from "./account/need.js";
+import { gameCall, signedInAs } from "./account/auto.js";
+import { explainNeed } from "./account/need.js";
 import { onWords } from "./account/online.js";
 import { headOf } from "./pond/heads.js";
 import { ringSweep } from "./coachclip/api.js";
 import { ringPush } from "./push.js";
 import { ask } from "./messages/api.js";
-import { REACTIONS, readPlace, placeOf, time, shortWhen, rowsOf, laidOver, repliesWords, say } from "./messages/model.js";
+import { REACTIONS, readPlace, placeOf, time, shortWhen, rowsOf, repliesWords, say } from "./messages/model.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -33,11 +33,14 @@ const hidden = (text, cls = null) => {
 const VIEWS = ["list", "chat", "forward", "report"];
 const EMOJI = Object.fromEntries(REACTIONS.map(([k, e]) => [k, e])), NAMES = Object.fromEntries(REACTIONS.map(([k, , n]) => [k, n]));
 const CLOSED = "You can't open this chat. You may have left the club, or you aren't friends any more.";
+const OFF = "Messages are switched off for now. Nothing is lost.";
+const TROUBLE = "Can't reach your account. This is how it looked a moment ago.";
 
 let chats = null; // my_chats, the newest answer
 let now = {}; // where the page is: readPlace's answer
 let chat = null; // the open chat: { id, name, with, can_write, … }
-let shown = [], root = null, people = {}, more = false, stamp = null, read = 0; // what's on the page
+let shown = [], root = null, people = {}, more = false, stamp = null, last = 0, read = 0, newIn = []; // what's on the page
+let keepY = 0; // where the chat was, for coming back from Forward or Report
 let turn = 0; // goes up with every move, so a late answer never lands on another chat
 
 const head = (over, title, back = null) => {
@@ -47,13 +50,20 @@ const head = (over, title, back = null) => {
   if (back) $("ms-back").href = back;
 };
 const show = (view) => {
-  $("loading").hidden = true;
+  $("loading").hidden = Boolean(view);
+  $("need").hidden = true;
   for (const v of VIEWS) $(v).hidden = v !== view;
   document.body.classList.toggle("ms-in", view === "chat");
   $("ms-foot").hidden = view !== "list";
 };
 const channelName = (n) => `# ${n}`;
 const chatTitle = (c) => (c.with ? c.with : c.admins_only ? "Announcements" : channelName(c.name));
+
+/* Nothing came: signed out, or no signal, a paused account, no username. */
+function cantOpen() {
+  $("loading").hidden = true;
+  return explainNeed({ failed: Boolean(signedInAs()) });
+}
 
 async function loadChats() {
   const r = await gameCall("my_chats").catch(() => ({ error: true }));
@@ -65,15 +75,15 @@ async function loadChats() {
 
 async function openList(said = "") {
   const mine = turn;
-  $("ms-said").textContent = said;
+  if (said !== null) $("ms-said").textContent = said;
   if (chats) drawList();
   const r = await loadChats();
   if (mine !== turn) return;
   if (!r || r.error) {
-    if (chats) return ($("ms-said").textContent = "Can't reach your account. This is how it looked a moment ago.");
-    $("loading").hidden = true;
-    return explainNeed({ failed: Boolean(r?.error) });
+    if (chats) return ($("ms-said").textContent = TROUBLE);
+    return cantOpen();
   }
+  if ($("ms-said").textContent === TROUBLE) $("ms-said").textContent = "";
   drawList();
 }
 
@@ -86,8 +96,9 @@ function drawList() {
   head(chats.clubs?.length === 1 ? chats.clubs[0].name : "", "Messages");
   show("list");
   /* A refresh never takes the box a skater is typing in. */
-  if (document.activeElement?.closest?.(".ms-new")) return;
-  if (chats.on === false) return $("list").replaceChildren(el("p", "card", "Messages are switched off for now. Nothing is lost."));
+  if (document.activeElement?.closest?.(".ms-new form")) return;
+  const at = document.activeElement?.closest?.("#list a")?.getAttribute("href");
+  if (chats.on === false) return $("list").replaceChildren(el("p", "card", OFF));
   const out = [];
   const row = (href, name, n, picture = null, under = null, on = false) => {
     const a = el("a", "ms-row");
@@ -108,9 +119,9 @@ function drawList() {
     const news = c.channels.filter((x) => x.admins_only), rest = c.channels.filter((x) => !x.admins_only);
     if (news.length) out.push(card("From the club", ...news.map((x) => row(placeOf({ chat: x.id }), "Announcements", x.new, hidden("📣")))));
     if (rest.length) out.push(card("Channels", ...rest.map((x) => row(placeOf({ chat: x.id }), channelName(x.name), x.new))));
-    if (c.admin) out.push(newChannel(c));
+    if (c.admin) out.push(newChannel(c)); // the same one each time, so a name half typed stays
   }
-  const friends = (chats.friends || []).filter((f) => f.can_write);
+  const friends = (chats.friends || []).filter((f) => f.can_write || f.chat);
   const dms = card("Direct messages · friends", ...friends.map((f) => {
     const on = f.on?.step === "now";
     return row(f.chat ? placeOf({ chat: f.chat }) : `#u=${f.username}`, f.username, f.new, headOf(f, on), onWords(f.on), on);
@@ -123,12 +134,58 @@ function drawList() {
     dms.append(p);
   }
   out.push(dms);
+  if (chats.closed?.length) {
+    const c = el("details", "ms-closed");
+    c.open = Boolean($("list").querySelector(".ms-closed[open]"));
+    c.append(el("summary", null, "Closed chats"), el("p", "note", "Nobody can read these any more, and they're deleted 60 days after they close. You can still report one."),
+      ...chats.closed.map((n) => {
+        const l = el("div", "ms-row");
+        l.append(el("span", "sf-who", n), button("Report", "btn btn--plain btn--small", (e) => closedSheet(n, e.currentTarget), `Report ${n}`));
+        return l;
+      }));
+    out.push(c);
+  }
   $("list").replaceChildren(...out);
+  if (at) [...$("list").querySelectorAll("a")].find((a) => a.getAttribute("href") === at)?.focus({ preventScroll: true });
+}
+
+/* Reporting someone whose chat with you has closed. */
+function closedSheet(name, opener) {
+  const d = el("dialog", "bell-sheet ms-sheet"), f = el("form", "bell-in"), why = el("fieldset", "ms-to"), msg = el("p", "note", "Skate Lodge opens the last 10 messages they wrote to you, and nothing else. They're blocked too, and aren't told."), row = el("div", "sf-btns"), go = el("button", "btn", "Send report");
+  d.setAttribute("aria-labelledby", "ms-closed-h");
+  const h = el("h2", "ms-more", `Report ${name}`);
+  h.id = "ms-closed-h";
+  why.append(el("legend", "fr-k", "What's wrong?"), ...REASONS.map(([v, t]) => tick("radio", t, v)[0]));
+  msg.setAttribute("role", "status");
+  go.type = "submit";
+  row.append(button("Cancel", "btn btn--plain", () => d.close()), go);
+  f.append(el("div", "bell-grab"), h, why, msg, row);
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    go.disabled = true;
+    const r = await gameCall("report_closed_chat", { p_username: name, p_reason: f.querySelector('input[name="ms-why"]:checked')?.value }).catch(() => null);
+    go.disabled = false;
+    if (!r?.ok) return (msg.textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
+    ringSweep();
+    d.close();
+    $("ms-said").textContent = `Thank you. Your report about ${name} went to Skate Lodge.`;
+  });
+  d.append(f);
+  d.addEventListener("click", (e) => e.target === d && d.close());
+  d.addEventListener("close", () => {
+    d.remove();
+    opener.focus();
+  });
+  document.body.append(d);
+  d.showModal();
 }
 
 /* Club admins only: the database checks again. */
+const makers = new Map();
 function newChannel(club) {
+  if (makers.has(club.id)) return makers.get(club.id);
   const box = el("div", "ms-new");
+  makers.set(club.id, box);
   const start = () => {
     const f = el("form", "card stack"), label = el("label", "field"), name = el("input"), msg = el("p", "note"), row = el("div", "fr-inrow"), go = el("button", "btn btn--small", "Make it");
     name.type = "text";
@@ -152,6 +209,7 @@ function newChannel(club) {
       const r = await gameCall("make_channel", { p_club: club.id, p_name: name.value }).catch(() => null);
       go.disabled = false;
       if (!r?.ok) return (msg.textContent = r?.why ? say(r.why) : "That didn't go through. Try again in a minute.");
+      box.replaceChildren(open);
       location.hash = placeOf({ chat: r.chat });
     });
     box.replaceChildren(f);
@@ -168,18 +226,22 @@ async function openFriend(name) {
   const mine = turn;
   const r = await gameCall("chat_with", { p_username: name }).catch(() => ({ error: true }));
   if (mine !== turn) return;
-  if (!r || r.error) {
-    $("loading").hidden = true;
-    return explainNeed({ failed: Boolean(r?.error) });
-  }
+  if (!r || r.error) return cantOpen();
   if (!r.ok) {
     history.replaceState(null, "", "/messages");
     now = {};
-    return openList(r.why === "ages" ? "Messages are only between friends who are both 18 or over, or both under 18." : "You can only message your friends.");
+    return openList(r.why === "off" ? OFF : r.why === "ages" ? "Messages are only between friends who are both 18 or over, or both under 18." : "You can only message your friends.");
   }
   history.replaceState(null, "", `/messages${placeOf({ chat: r.chat })}`);
   now = readPlace(location.hash);
   openChat();
+}
+
+/* What the list already knows about a chat, for its name before it loads. */
+function known(id) {
+  for (const c of chats?.clubs || []) for (const x of c.channels) if (x.id === id) return { ...x, club: c.name };
+  const f = chats?.friends?.find((x) => x.chat === id);
+  return f ? { id, with: f.username } : null;
 }
 
 async function openChat() {
@@ -189,60 +251,78 @@ async function openChat() {
   root = null;
   people = {};
   stamp = null;
-  read = 0;
+  last = read = 0;
   $("ms-log").replaceChildren();
   $("ms-news").hidden = true;
   $("ms-said").textContent = $("ms-msg").textContent = "";
-  draft.reset();
+  /* Nothing of the last chat stays while this one loads: words typed then went to the wrong place (review, 2026-12-22). */
+  const k = known(now.chat);
+  if (now.thread) head(k ? chatTitle(k) : "", "Thread", placeOf({ chat: now.chat }));
+  else head(k?.club, k ? chatTitle(k) : "Messages", "/messages");
+  show(null);
+  useDraft();
   if (!chats) loadChats().then(() => mine === turn && chat && dress());
-  if (!(await refresh({ first: true })) || mine !== turn) return;
-  toEnd();
-  news();
+  await refresh({ first: true });
 }
 
 const nearEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
 const toEnd = () => window.scrollTo(0, document.documentElement.scrollHeight);
 
-let refreshing = null;
-function refresh(opts) {
-  return (refreshing ||= load(opts).finally(() => (refreshing = null)));
-}
-async function load({ first = false } = {}) {
-  const mine = turn, r = await ask("read", { chat: now.chat, thread: now.thread || null });
+/* One look at a time, in the order asked for. Leaving a chat starts a new line. */
+let line = Promise.resolve();
+const inLine = (f) => (line = line.then(f, f));
+const refresh = (opts) => inLine(() => load(opts));
+
+const PAGES = 5; // of 50, the most read again when something changes
+async function load({ first = !chat } = {}) {
+  const mine = turn, place = { chat: now.chat, thread: now.thread || null }, r = await ask("read", place);
   if (mine !== turn) return false;
   if (!r.ok) {
     /* No signal while a chat is open: it stays as it was, and the next look tries again. */
-    if (r.why && !first) return false;
-    if (r.why) {
-      $("loading").hidden = true;
-      if (needWhy() === "account") return explainNeed({}), false;
-      $("ms-said").textContent = "Can't reach your messages right now. Check your signal and try again.";
+    if (r.why && r.why !== "off") {
+      if (first) cantOpen();
       return false;
     }
     turn++;
     now = {};
     chat = null;
     history.replaceState(null, "", "/messages");
-    openList(CLOSED);
+    openList(r.why === "off" ? OFF : CLOSED);
     return false;
+  }
+  /* Everything on the page is read again, back to its oldest message, so nothing deleted stays and nothing is skipped. */
+  const oldest = shown[0]?.seq ?? Infinity;
+  let list = r.messages, rest = r.more;
+  for (let n = 1; n < PAGES && rest && list[0].seq > oldest; n++) {
+    const older = await ask("read", { ...place, before: list[0].seq });
+    if (mine !== turn || !older.ok) return false;
+    list = [...older.messages, ...list];
+    rest = older.more;
+    Object.assign(people, older.people);
   }
   const end = first || nearEnd();
   chat = r.chat;
   stamp = r.stamp;
   root = r.root;
-  shown = laidOver(shown, r.messages, r.more);
-  if (first || shown[0]?.seq === r.messages[0]?.seq) more = r.more;
+  shown = list;
+  more = rest;
+  last = r.last;
+  newIn = r.threads || [];
   Object.assign(people, r.people);
-  $("ms-said").textContent = "";
   if (now.forward || now.report) return true;
   show("chat");
   draw();
   if (end) toEnd();
-  if (document.visibilityState === "visible" && r.last > read) {
-    read = r.last;
-    gameCall("mark_chat_read", { p_chat: chat.id, p_seq: r.last }).catch(() => (read = 0));
-  }
+  markRead();
+  if (first) news();
   return true;
+}
+
+/* Said to the server once it has really been on the screen; asked again if it didn't get through. */
+async function markRead() {
+  if (!chat || document.visibilityState !== "visible" || last <= read || now.forward || now.report) return;
+  const mine = turn, n = last, r = await gameCall("mark_chat_read", { p_chat: chat.id, p_seq: n, p_thread: now.thread || null }).catch(() => null);
+  if (mine === turn && r?.ok) read = Math.max(read, n);
 }
 
 function dress() {
@@ -260,10 +340,20 @@ function draw() {
     ? `Only you and ${chat.with} see this chat. Skate Lodge opens a message only if one of you reports it.`
     : `Everyone in ${chat.club} can read this, and so can anyone who joins later. Skate Lodge opens a message only if someone reports it.`);
   $("ms-older-row").hidden = !more;
+  $("ms-unseen").replaceChildren(...(now.thread ? [] : newIn).map((t) => {
+    const a = el("a", "ms-unseen", `${t.n} new ${t.n === 1 ? "reply" : "replies"} in a thread`);
+    a.prepend(hidden("💬 "));
+    a.href = placeOf({ chat: chat.id, thread: t.id });
+    return a;
+  }));
   $("ms-hint").hidden = !now.thread && shown.length > 5;
   $("ms-hint").textContent = now.thread ? (chat.with ? `Only you and ${chat.with} can read this thread.` : `Everyone in ${where} can read this thread.`)
     : shown.length ? "Hold a message to react, reply or do more." : chat.can_write ? "No messages yet. Say hello!" : "Nothing yet.";
   $("ms-write").hidden = !chat.can_write;
+  const shut = chat.with && !chat.can_write ? "One of you is 18 or over and the other is under 18, so this chat is closed to new messages. You can still read it."
+    : chat.small ? "This club has someone under 18 and fewer than four members, so its channels take no new messages until more people join." : "";
+  $("ms-shut").hidden = !shut;
+  $("ms-shut").textContent = shut;
   $("ms-words").placeholder = now.thread ? "Reply in thread" : `Message ${where}`;
   $("ms-words").setAttribute("aria-label", $("ms-words").placeholder);
 
@@ -280,22 +370,23 @@ function draw() {
     }
     want.push(n);
   };
-  const line = (text) => {
+  const replies = Math.max(root?.replies?.n || 0, shown.length);
+  const dayLine = (text) => {
     const d = el("p", "ms-day");
     d.append(el("span", null, text));
     return d;
   };
   const one = (m, next) => put(m.id, JSON.stringify([m, next, chat.with, chat.admins_only, people[m.from], m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
   if (root) {
-    for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => line(r.day));
-    if (shown.length) put("replies", String(shown.length), () => {
-      const d = line(repliesWords(shown.length));
+    for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
+    if (shown.length) put("replies", String(replies), () => {
+      const d = dayLine(repliesWords(replies));
       d.classList.add("ms-day--plain");
       return d;
     });
     const first = new Date(root.at).toDateString();
-    for (const r of rowsOf(shown)) if (r.m) one(r.m, r.next); else if (new Date(shown.find((m) => r.key === dayOf(m)).at).toDateString() !== first) put(r.key, r.day, () => line(r.day));
-  } else for (const r of rowsOf(shown)) r.m ? one(r.m, r.next) : put(r.key, r.day, () => line(r.day));
+    for (const r of rowsOf(shown)) if (r.m) one(r.m, r.next); else if (new Date(shown.find((m) => r.key === dayOf(m)).at).toDateString() !== first) put(r.key, r.day, () => dayLine(r.day));
+  } else for (const r of rowsOf(shown)) r.m ? one(r.m, r.next) : put(r.key, r.day, () => dayLine(r.day));
   const keep = new Set(want);
   for (const n of [...log.children]) if (!keep.has(n)) n.remove();
   want.forEach((n, i) => log.children[i] !== n && log.insertBefore(n, log.children[i] || null));
@@ -344,9 +435,16 @@ function row(m, next) {
   const name = mine ? "You" : m.from;
   if (m.gone) {
     const w = el("div", "ms-w ms-gone");
-    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : "This message was deleted"), ...[threadLink(m)].filter(Boolean));
+    w.append(el("p", "note", m.can_report ? `${m.from} deleted a message` : "This message was deleted"), ...[threadLink(m)].filter(Boolean));
     if (!dm) r.append(el("span", "ms-nohead"));
     r.append(w);
+    /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
+    if (m.can_report) {
+      const more = button(null, "ms-opt", () => sheet(m, more), `Report or block: ${m.from} deleted a message`);
+      more.append(hidden("⋯"));
+      w.append(more);
+      holdable(r, w, () => sheet(m, more));
+    }
     return r;
   }
   const w = el("div", "ms-w");
@@ -408,13 +506,8 @@ async function react(m, e, on, from = null) {
   if (from) from.disabled = true;
   const r = await gameCall("react", { p_id: m.id, p_emoji: e, p_on: on }).catch(() => null);
   if (from) from.disabled = false;
-  if (!r?.ok) return ($("ms-msg").textContent = $("ms-said").textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
-  await again();
-}
-/* The chat as it is after something was done here, even if a look was already on its way. */
-async function again() {
-  await refreshing;
-  return refresh();
+  if (!r?.ok) return ($("ms-msg").textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
+  await refresh();
 }
 
 /* ---------- hold a message ---------- */
@@ -470,20 +563,20 @@ function sheet(m, opener) {
   };
   /* The quiet rest, out of the way of the fun (the owner, 2026-12-22). */
   const rest = () => {
-    box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", "Back", main), act("⚐", "Report this message", () => go({ ...now, report: m.id })),
+    box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("⚐", "Report this message", () => go({ ...now, report: m.id })),
       act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }), () => {
         ringSweep();
-        if (!chat?.with) return again();
+        if (!chat?.with) return refresh();
         history.replaceState(null, "", "/messages");
         turn++;
         now = {};
         chat = chats = null;
         openList(`${m.from} is blocked. You can unblock them on your account page.`);
-      })), ...(isAdmin ? [act("🗑️", "Delete, as an admin", () => remove(`Delete ${m.from}'s message for everyone?`))] : []));
+      })), ...(isAdmin && !m.gone ? [act("🗑️", "Delete, as an admin", () => remove(`Delete ${m.from}'s message for everyone?`))] : []));
     box.classList.add("ms-quiet");
     box.querySelector(".ms-act").focus();
   };
-  const remove = (words) => sure(words, "Its words are wiped, here and anywhere it was forwarded.", "Delete", () => gameCall("delete_message", { p_id: m.id }), again);
+  const remove = (words) => sure(words, "It goes at once, here and anywhere it was forwarded. Its words are wiped 14 days later, in case someone reports it.", "Delete", () => gameCall("delete_message", { p_id: m.id }), () => refresh());
   const sure = (words, note, label, run, then) => {
     const msg = el("p", "note", note);
     msg.setAttribute("role", "status");
@@ -505,72 +598,82 @@ function sheet(m, opener) {
   };
   document.body.append(d);
   d.showModal();
-  main(); // after opening, which would put the focus on the small dots
+  (m.gone ? rest : main)(); // after opening, which would put the focus on the small dots
 }
 
 /* ---------- writing ---------- */
 
-/* One number for each message until it's through, so sending again after a lost answer never sends it twice. */
-const draft = {
-  id: null,
-  for: null,
-  number(key) {
-    if (this.for !== key) (this.id = crypto.randomUUID()), (this.for = key);
-    return this.id;
-  },
-  reset() {
-    this.id = this.for = null;
-    $("ms-words").value = "";
-    grow();
-  },
-};
+/* What's in the box, for each chat and thread, kept while this page is open and never on the phone. Its number stays the
+   same until it's through, so sending again after a lost answer never sends it twice. */
+const drafts = new Map();
+let draft = { words: "" };
 const box = $("ms-words");
-const grow = () => {
+function useDraft() {
+  const key = `${now.chat} ${now.thread || ""}`;
+  if (!drafts.has(key)) drafts.set(key, { words: "", id: null, for: null, sending: false });
+  draft = drafts.get(key);
+  fillBox();
+}
+function fillBox() {
+  if (box.value !== draft.words) box.value = draft.words;
+  $("ms-send").disabled = Boolean(draft.sending);
   box.style.setProperty("height", "auto");
   if (box.value) box.style.setProperty("height", `${Math.min(box.scrollHeight, 160)}px`);
-};
-box.addEventListener("input", grow);
+}
+box.addEventListener("input", () => {
+  draft.words = box.value;
+  fillBox();
+});
 /* A real keyboard sends with Enter (Shift and Enter for a new line); a phone's Return is a new line. */
 box.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   e.preventDefault();
   $("ms-write").requestSubmit();
 });
-let sending = false;
 $("ms-write").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const words = box.value.trim(), mine = turn, place = { ...now };
-  if (!words || sending) return;
-  sending = true;
-  $("ms-send").disabled = true;
+  const d = draft, words = d.words.trim(), place = { chat: now.chat, thread: now.thread || null };
+  if (!chat || !words || d.sending) return;
+  const name = chatTitle(chat);
+  if (d.for !== words) (d.id = crypto.randomUUID()), (d.for = words);
+  d.sending = true;
+  fillBox();
   $("ms-msg").textContent = "";
-  const r = await ask("send", { chat: place.chat, thread: place.thread || null, id: draft.number(words), words });
-  sending = false;
-  $("ms-send").disabled = false;
-  if (mine !== turn) return r.ok && ringPush();
-  if (!r.ok) return ($("ms-msg").textContent = say(r.why));
-  /* Words typed while it was on its way stay. */
-  if (box.value.trim() === words) draft.reset();
-  else draft.for = null;
-  box.focus({ preventScroll: true });
+  const r = await ask("send", { ...place, id: d.id, words });
+  d.sending = false;
+  if (r.ok) {
+    d.for = null;
+    if (d.words.trim() === words) d.words = ""; // words typed while it was on its way stay
+  }
+  const here = d === draft && !$("chat").hidden;
+  if (d === draft) fillBox();
+  if (!r.ok) {
+    if (here) return ($("ms-msg").textContent = say(r.why));
+    const said = `Your message in ${name} didn't go through. It's still in the box there.`;
+    return ($($("chat").hidden ? "ms-said" : "ms-msg").textContent = said);
+  }
   ringPush();
-  await again();
-  if (mine === turn) toEnd();
+  if (!here) return;
+  box.focus({ preventScroll: true });
+  await refresh();
+  if (d === draft && !$("chat").hidden) toEnd();
 });
 
 $("ms-older").addEventListener("click", async () => {
-  const mine = turn, first = shown[0], b = $("ms-older");
+  const b = $("ms-older");
   b.disabled = true;
-  const r = await ask("read", { chat: now.chat, thread: now.thread || null, before: first.seq });
+  await inLine(async () => {
+    const mine = turn, r = await ask("read", { chat: now.chat, thread: now.thread || null, before: shown[0].seq });
+    if (mine !== turn) return;
+    if (!r.ok) return ($("ms-msg").textContent = "Can't reach the earlier messages. Try again in a minute.");
+    const from = document.documentElement.scrollHeight - window.scrollY;
+    shown = [...r.messages, ...shown];
+    more = r.more;
+    Object.assign(people, r.people);
+    if (!$("chat").hidden) draw();
+    window.scrollTo(0, document.documentElement.scrollHeight - from);
+  });
   b.disabled = false;
-  if (mine !== turn) return;
-  if (!r.ok) return ($("ms-said").textContent = "Can't reach the earlier messages. Try again in a minute.");
-  const from = document.documentElement.scrollHeight - window.scrollY;
-  shown = [...r.messages, ...shown.filter((m) => m.seq >= first.seq)];
-  more = r.more;
-  Object.assign(people, r.people);
-  draw();
-  window.scrollTo(0, document.documentElement.scrollHeight - from);
 });
 
 /* The club's newest announcement stands above its channels for two weeks. */
@@ -663,20 +766,20 @@ let sessionNote = ""; // said on the chat after coming back from forward or repo
 /* ---------- report ---------- */
 
 const REASONS = [["unkind", "It's unkind"], ["pretending", "Pretending to be someone"], ["under-13", "Seems under 13"], ["other", "Something else"]];
+function tick(type, text, value) {
+  const l = el("label", "ms-pickto"), i = el("input");
+  i.type = type;
+  if (type === "radio") (i.name = "ms-why"), (i.value = value), (i.required = true);
+  l.append(el("span", "sf-who", text), i);
+  return [l, i];
+}
 async function openReport() {
   const m = found(now.report), f = $("report"), back = placeOf({ chat: now.chat, thread: now.thread });
-  if (!m || m.gone || m.mine) return location.replace(back);
+  if (!m || (m.gone && !m.can_report) || m.mine) return location.replace(back);
   const mine = turn, dm = Boolean(chat.with);
   head("Messages", "Report a message", back);
-  const tick = (type, text, value) => {
-    const l = el("label", "ms-pickto"), i = el("input");
-    i.type = type;
-    if (type === "radio") (i.name = "ms-why"), (i.value = value), (i.required = true);
-    l.append(el("span", "sf-who", text), i);
-    return [l, i];
-  };
   const what = el("section", "card ms-to"), why = el("fieldset", "card ms-to"), p = el("div", "ms-reported");
-  p.append(el("b", null, `${m.from} · ${shortWhen(m.at)}`), ...[m.words != null || m.broken ? wordsOf(m) : null, m.forwarded ? quote(m.forwarded) : null].filter(Boolean));
+  p.append(el("b", null, `${m.from} · ${shortWhen(m.at)}`), ...[m.gone ? el("p", "note", "The message they deleted.") : null, m.words != null || m.broken ? wordsOf(m) : null, m.forwarded ? quote(m.forwarded) : null].filter(Boolean));
   const [five, before] = tick("checkbox", "And the 5 messages before it"), [also, block] = tick("checkbox", `Also block ${m.from}`);
   block.checked = true;
   what.append(el("h2", "fr-k", "We'll open"), p, five);
@@ -714,53 +817,65 @@ async function openReport() {
 async function move() {
   const was = now, had = chat;
   turn++;
-  refreshing = null;
+  line = Promise.resolve();
   document.querySelector("dialog[open]")?.close();
   now = readPlace(location.hash);
   const same = had && was.chat === now.chat && was.thread === now.thread;
   if (now.friend) return openFriend(now.friend);
   if (!now.chat) {
     chat = null;
+    if (was.chat || was.friend) window.scrollTo(0, 0);
     return openList();
   }
   if (now.forward || now.report) {
     /* Opened from a chat already on the page; an old address with nothing behind it goes to the chat. */
     if (!same) return location.replace(placeOf({ chat: now.chat, thread: now.thread }));
+    if (!was.forward && !was.report) keepY = window.scrollY;
     return now.forward ? openForward() : openReport();
   }
   if (same) {
     show("chat");
     draw();
-    toEnd();
+    fillBox();
+    window.scrollTo(0, keepY);
     $("ms-msg").textContent = sessionNote;
-    if (!chat.can_write) $("ms-said").textContent = sessionNote;
     sessionNote = "";
-    return again();
+    return refresh();
   }
   await openChat();
 }
 window.addEventListener("hashchange", move);
 $("ms-back").addEventListener("click", (e) => {
-  if (new URL($("ms-back").href).hash) return;
   e.preventDefault();
-  history.pushState(null, "", "/messages");
+  /* Goes back rather than on, so the phone's own Back never opens what was just left. */
+  const { hash } = new URL($("ms-back").href);
+  if (hash) return location.replace(hash);
+  history.replaceState(null, "", "/messages");
   move();
 });
 
 /* While a chat is on the screen: "anything new?" every 4 seconds, and every 15 once nobody has touched the page for
    three minutes. The list looks every 30. Nothing at all while the page is hidden. */
-let touched = Date.now(), looked = 0, looking = false;
+let touched = Date.now(), looked = 0, listed = Date.now(), looking = false;
 for (const t of ["pointerdown", "keydown", "scroll"]) window.addEventListener(t, () => (touched = Date.now()), { passive: true });
 async function look(force = false) {
-  if (looking || document.visibilityState !== "visible" || (!force && Date.now() - looked < (!chat ? 30000 : Date.now() - touched < 180000 ? 4000 : 15000))) return;
+  if (looking || document.visibilityState !== "visible" || (!force && Date.now() - looked < (!now.chat && !now.friend && chats ? 30000 : Date.now() - touched < 180000 ? 4000 : 15000))) return;
   looking = true;
   looked = Date.now();
   const mine = turn;
   try {
-    if (chat) {
+    if (now.friend) await openFriend(now.friend);
+    else if (now.chat && !chat) await refresh(); // it didn't open: try again
+    else if (chat) {
+      if (Date.now() - listed > 60000) {
+        listed = Date.now();
+        await loadChats();
+        if (mine === turn && chat && !$("chat").hidden) dress();
+      }
+      markRead();
       const s = await gameCall("chat_stamp", { p_chat: chat.id });
       if (mine === turn && !s?.error && s !== stamp) await refresh();
-    } else if (chats && !now.chat && !now.friend) await openList($("ms-said").textContent);
+    } else await openList(null);
   } catch {
     /* No signal: the next look tries again. */
   } finally {

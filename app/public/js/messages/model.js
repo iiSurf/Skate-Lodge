@@ -48,14 +48,6 @@ export function rowsOf(messages, now = new Date()) {
   return rows;
 }
 
-/* What the page has, with the newest page of the chat laid over it: what the server no longer sends in that stretch is
-   gone (deleted), and older messages already shown stay. */
-export function laidOver(have, fresh, more) {
-  if (!fresh.length) return more ? have : [];
-  const from = fresh[0].seq;
-  return [...(more ? have.filter((m) => m.seq < from) : []), ...fresh];
-}
-
 export const repliesWords = (n) => `${n} ${n === 1 ? "reply" : "replies"}`;
 
 /* Words for what the server said no to. */
@@ -63,8 +55,10 @@ const SAY = {
   slow: "That's a lot of messages at once. Wait a minute, then send again.",
   limit: "That's the most for today. Try again tomorrow.",
   long: `Messages can be up to ${LONGEST} characters.`,
+  full: "This thread is full. Start a new message instead.",
   forward: "That message can't be forwarded.",
   signin: "Sign in with your code first.",
+  off: "Messages are switched off for now. Your words are still here.",
   signal: "No signal. Your words are still here: try again when you have one.",
   server: "That didn't go through. Your words are still here: try again in a minute.",
   name: "Use 2 to 24 letters, numbers and dashes.",

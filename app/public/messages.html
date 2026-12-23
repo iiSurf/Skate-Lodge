@@ -90,14 +90,18 @@
       <a class="ms-news" id="ms-news" hidden></a>
       <div class="cluster" id="ms-older-row" hidden><button type="button" class="btn btn--plain btn--small" id="ms-older">Show earlier messages</button></div>
       <div id="ms-log" role="log" aria-labelledby="ms-h"></div>
+      <div id="ms-unseen"></div>
       <p class="note" id="ms-hint" hidden></p>
-      <form class="ms-write" id="ms-write" hidden>
-        <p class="note" id="ms-msg" role="status"></p>
+      <div class="ms-write">
+      <p class="note" id="ms-shut" hidden></p>
+      <p class="note" id="ms-msg" role="status"></p>
+      <form id="ms-write" hidden>
         <div class="ms-box">
           <textarea id="ms-words" rows="1" maxlength="2000" enterkeyhint="enter" aria-label="Your message"></textarea>
           <button type="submit" id="ms-send" aria-label="Send"><span aria-hidden="true">↑</span></button>
         </div>
       </form>
+      </div>
     </section>
 
     <form class="stack" id="forward" hidden></form>
