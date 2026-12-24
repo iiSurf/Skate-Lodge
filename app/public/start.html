@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/club.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -59,19 +60,21 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/start.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="st-body" data-view="in">
+  <header class="top rk-top rk-std st-top">
+    <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i><svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg></div>
+    <div class="rk-you st-a" aria-hidden="true"><img id="st-a" alt="" decoding="async"></div>
+    <div class="rk-you st-b" aria-hidden="true"><img id="st-b" alt="" decoding="async"></div>
+    <div class="rk-you st-c" aria-hidden="true"><img id="st-c" alt="" decoding="async"></div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" id="st-over" hidden></p>
-        <p class="top-eyebrow" id="st-today" data-today></p>
-        <h1 id="st-h">Start a club</h1>
-      </div>
+      <a class="rk-back" href="/club"><span aria-hidden="true">‹</span><span class="sr">Club</span></a>
+      <div class="top-words"><p class="top-eyebrow" id="st-over" hidden></p></div>
       <div class="top-acts"></div>
     </div>
+    <h1 class="st-big" id="st-h">Start <br>a club</h1>
   </header>
 
-  <!-- design/start-a-club.jpg, approved by the owner 2026-12-22: screens 2 and 6. -->
+  <!-- design/new-look-more-club.jpg, the owner's yes 2026-12-24; the steps, design/start-a-club.jpg, screens 2 and 6. -->
   <main id="main">
     <p class="note" id="loading">Loading…</p>
     <section class="card stack" id="need" hidden>
@@ -81,12 +84,12 @@
     </section>
 
     <form class="stack" id="form-start" hidden>
-      <section class="card stack">
-        <label class="field"><span>Club's name</span><input type="text" id="st-name" maxlength="60" autocomplete="organization" required></label>
-        <p class="note">You'll be its president. You can hand it over later.</p>
+      <section class="card stack st-card">
+        <label class="field"><span>Its name</span><input type="text" id="st-name" maxlength="60" autocomplete="organization" aria-describedby="st-note" required></label>
+        <button type="submit" class="btn sf-wide" id="st-go">Start it</button>
+        <p class="note" id="st-msg" role="status"></p>
+        <p class="note" id="st-note">You'll be its president.</p>
       </section>
-      <p class="note" id="st-msg" role="status"></p>
-      <button type="submit" class="btn sf-wide" id="st-go">Start it</button>
     </form>
 
     <section class="card stack" id="asked" hidden>

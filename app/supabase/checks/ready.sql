@@ -586,6 +586,10 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'my_students' and p.prosrc like '%when sh.sessions then%' and p.prosrc like '%when sh.landed then%')
       or (p.proname = 'friend_profile' and p.prosrc like '%p.jumps_shown and public.are_friends(me, other)%') or (p.proname = 'landed_jumps' and not has_function_privilege('authenticated', p.oid, 'execute'))
       or (p.proname = 'show_jumps' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 4
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.profiles') and a.attname = 'jumps_shown' and a.attnotnull$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.profiles') and a.attname = 'jumps_shown' and a.attnotnull$q$) = 1),
+  -- The open times on the fundraisers' list (0074).
+  (95, 'Fundraisers: the list says how many places each time has left, never who took them (0074)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_fundraisers_list' and p.prosrc like '%generate_series(0, public.slots_in(f) - 1)%'
+      and p.prosrc not like '%shown%' and p.prosrc like '%not public.in_club_life(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

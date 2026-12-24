@@ -1,0 +1,17 @@
+/* Privacy (design/new-look-more-club.jpg, the owner's yes 2026-12-24): four plain promises, then every word, a tap each. */
+.pv-top { --rk: 318px; }
+.pv-big { position: relative; max-width: 1320px; margin: 14px auto 0; padding-left: 4px; color: #fff; font-size: 3.7rem; font-weight: 740; letter-spacing: -0.055em; line-height: 0.95; } .top .pv-big { width: 100%; }
+@media (max-width: 999px) { .pv-big { width: min-content; } .top .pv-big { width: min-content; margin-left: 0; } }
+.pv-you { right: 2px; height: 236px; }
+.pv-main { gap: 22px; }
+.pv-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pv-tiles li { display: grid; align-content: space-between; gap: 18px; min-height: 142px; padding: 16px; } .pv-tiles b { font-size: 1.13rem; font-weight: 720; letter-spacing: -0.03em; line-height: 1.16; text-wrap: balance; }
+.pv-row + .pv-row { border-top: 1px solid var(--line-soft); }
+.pv-row summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 18px; list-style: none; cursor: pointer; } .pv-row summary::-webkit-details-marker { display: none; }
+.pv-row h3 { margin: 0; font-size: 1.07rem; font-weight: 680; letter-spacing: -0.02em; }
+.pv-row summary::after { content: ""; flex: none; width: 9px; height: 9px; border: solid var(--mute); border-width: 0 2.2px 2.2px 0; transform: rotate(-45deg); } .pv-row[open] summary::after { transform: rotate(45deg) translate(-2px, -2px); }
+.pv-row .prose { max-width: 760px; margin: 0; padding: 2px 18px 20px; } .pv-row summary:focus-visible { outline-offset: -4px; border-radius: 22px; }
+@media (min-width: 1000px) {
+  .pv-big { font-size: 5.2rem; } .pv-you { right: 16%; height: 262px; }
+  .pv-tiles { grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+}

@@ -16,6 +16,8 @@ import { attended } from "./team/came.js";
 import { clubNames, called, beside, inFull, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
+/* How tall the top is, and what it is: the night rink, a band with the month, or the plain one (css/rink.css, css/team.css). */
+const TOPS = { rink: "top rk-top rk-std", month: "top rk-top rk-band" };
 const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended, finish };
 const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
 const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
@@ -82,15 +84,18 @@ function screen(at, mine, name) {
       shownAt = placeOf(at);
     },
     say: (words) => here() && ($("team-said").textContent = words || ""),
-    /* scene: how the band is drawn (css/team.css): "hours" and "finish" are the night rink, "take" a big day; hero: what's in it. */
+    /* scene: how the band is drawn (css/team.css): "hours" and "finish" are the night rink, "rink" the same
+       with a big number, "month" a band, "take" a big day; hero: what's in it. */
     draw({ over = name, title, left = [], right = [], back: to = null, scene = "", hero = [] }) {
       if (!here()) return;
       back = to ? t.href(...[].concat(to)) : "/club";
       $("team-back").href = back;
       $("team-back").setAttribute("aria-label", to ? "Back" : "Back to the club");
+      $("team-back").classList.toggle("is-in", Boolean(to)); // a computer's menu already goes to the club
       $("team-over").textContent = over;
       $("team-h").textContent = title;
       document.body.dataset.scene = scene;
+      document.querySelector("header").className = TOPS[scene] || "top";
       $("team-hero").replaceChildren(...hero.filter(Boolean));
       document.title = `Skate Lodge: ${title}`;
       const sides = [left, right].map((kids) => {

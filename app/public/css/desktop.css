@@ -80,7 +80,7 @@ body.has-tabbar:has(.status:not([hidden])) { padding-bottom: 170px; }
 
 /* ---------- Home: the village across the top behind the big time, cards in threes (design/new-look-mix-computer.jpg) ---------- */
 :is(.village, .wel) .v-top { fill: #fff; }
-:root[data-theme="aurora"] :is(main.home .village, .pd-page .village, .fr-vil, .wel) { --v-snow: #f1f6fc; --v-snow2: #dce8f6; --v-pine: #2f6b80; --v-pine2: #3f7f93; --v-wall: #f3e6cd; --v-roof: #2b2a5e; --v-glow: #ffd766; --v-ice: #c4dcfb; --v-ice2: #ffffff; background: linear-gradient(180deg, #141a4e, #2b3c96 52%, #7f9fe0); }
+:root[data-theme="aurora"] :is(main.home .village, .fr-vil, .wel) { --v-snow: #f1f6fc; --v-snow2: #dce8f6; --v-pine: #2f6b80; --v-pine2: #3f7f93; --v-wall: #f3e6cd; --v-roof: #2b2a5e; --v-glow: #ffd766; --v-ice: #c4dcfb; --v-ice2: #ffffff; background: linear-gradient(180deg, #141a4e, #2b3c96 52%, #7f9fe0); }
 :root[data-theme="aurora"] .v-wide .v-peak { fill: #6f8fd4; opacity: 1; }
 .v-wide .v-rim { stroke: none; fill: #fff; }
 .v-wide .v-glint { stroke-width: 4; }
@@ -106,7 +106,7 @@ html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); r
 
 main.home { max-width: 1320px; padding-top: calc(var(--hero) + 20px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: stretch; }
 main.home .village { position: absolute; top: 0; left: var(--side); right: 0; height: var(--hero); aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; transform: none; box-shadow: none; }
-:is(main.home .village, .pd-page .village:has(.v-wide))::before, :is(main.home .village, .pd-page .village:has(.v-wide)) > svg:not(.v-wide) { display: none; }
+main.home .village::before, :is(main.home .village, .pd-full:has(.v-wide)) > svg:not(.v-wide) { display: none; }
 /* The words' side of the village is in the theme's own night, so white reads on it in every theme. */
 main.home .village::after { content: ""; position: absolute; inset: 0 34% 0 0; background: linear-gradient(90deg, var(--night-b), color-mix(in srgb, var(--night-b) 88%, transparent) 46%, transparent); }
 main.home .village::before { content: none; }
@@ -346,13 +346,8 @@ body[data-view="log"] .pr-more { grid-template-columns: 1fr; }
 /* ---------- The other pages ---------- */
 /* One thing to do on the page: in the middle, at a width that's easy to read. */
 main > :is(#need, #signin, #result, #nope, #off, #none, #waiting, #setup), #form-start, #form-new, #steps, #asked, #young, #closed { width: min(680px, 100%); margin-inline: auto; }
-main.pd-page { max-width: 1210px; } .pond--tall:has(.v-wide) { aspect-ratio: 1148 / 520; }
-.pd-page .village > svg.v-wide { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pd-page .pd-ice { left: 22%; right: 22%; }
-.pd-page #leave-row { max-width: 640px; }
 #kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #room:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-.desk .closed { max-width: 290px; } #book { width: min(720px, 100%); margin-inline: auto; }
 /* A tilted card (Journal's look) never makes the page wider than the window. */
 body { overflow-x: clip; }
 

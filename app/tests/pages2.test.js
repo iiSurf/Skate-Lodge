@@ -127,5 +127,5 @@ test("the stamp sheet and the privacy page say what is kept and who sees it", ()
   assert.doesNotMatch(p, /14 to 17/);
   assert.doesNotMatch(p, /Who can see it:<\/strong> only you/);
   assert.doesNotMatch(p, /when sharing features come later/);
-  for (const h of ["Friends and your profile", "Clubs and coaches", "Shared rink schedules and alerts", "Blocking and reporting"]) assert.match(p, new RegExp(`<h2>${h}</h2>`));
+  for (const h of ["Friends and your profile", "Clubs and coaches", "Shared rink schedules and alerts", "Blocking and reporting"]) assert.match(p, new RegExp(`<summary><h3>${h}</h3></summary>`));
 });

@@ -10,8 +10,10 @@ import { ringPush } from "../push.js";
 import { oneDate } from "./phone.js";
 import { channelsOf } from "./fundraisers.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
-import { closesWords, closesBrief, closesShort, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, owes, paidSums, many, no, SMALL_CLUB } from "./model.js";
-import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard } from "./parts.js";
+import { duo } from "../club/duo.js";
+import { garment } from "./garment.js";
+import { closesWords, closesBrief, closesShort, clock, daysTo, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, owes, paidSums, many, no, SMALL_CLUB } from "./model.js";
+import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard, part, list, row, words, soft, solid, jelly, go, bigOn } from "./parts.js";
 
 const SIDES = [["women", "Women's"], ["men", "Men's"]];
 const sideWord = (s) => (s === "women" ? "women's" : "men's");
@@ -20,7 +22,8 @@ let picks = { order: null, sizes: {}, side: null }; // what's chosen and not sen
 const pictures = new Map();
 function pictureOf(item) {
   const box = el("span", "tm-pic");
-  box.append(hidden("🧥"));
+  box.dataset.t = (Number(item.id) || 0) % 5;
+  box.append(garment(item.name));
   if (!item.photo) return box;
   const k = `${item.id} ${item.photo}`;
   if (!pictures.has(k)) pictures.set(k, ask("order-photo", { item: item.id }).then((r) => (r.ok && r.jpeg ? pictureUrl(r.jpeg) : null)).catch(() => null).then((u) => (u || pictures.delete(k), u)));
@@ -37,10 +40,11 @@ function pictureOf(item) {
 export async function orders(t) {
   const r = await t.call("club_orders_list");
   if (!r) return;
-  const row = (o) => line({ kind: "order", title: o.name, sub: o.cleared ? `Closed ${dayMonth(placeInTime(o.closes).day)} · ${many(o.people, "person", "people")}, ${many(o.count, "thing")}` : `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, href: t.href(o.draft ? "build" : "order", o.id), end: o.sent ? pill(o.open ? "Sent" : "You ordered", "is-good") : o.open ? pill("Open", "is-dark") : null });
-  const open = r.list.filter((o) => o.open), draft = r.list.filter((o) => o.draft), past = r.list.filter((o) => !o.open && !o.draft);
-  t.draw({ title: "Team orders", left: [card(small("Open now"), ...(open.length ? open.map(row) : [note("Nothing to order right now.")])), draft.length > 0 && card(small("Not open yet"), ...draft.map(row))],
-    right: [r.can_run && t.link("New order", "build"), past.length > 0 && card(small("Past orders"), ...past.map(row)), note("Skate Lodge never takes the money.")] });
+  const line1 = (o) => row(jelly("shirt", o.open ? "club" : "ink"), words(o.name, o.cleared ? `Closed ${dayMonth(placeInTime(o.closes).day)} · ${many(o.people, "person", "people")}, ${many(o.count, "thing")}` : `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesBrief(o.closes)}`),
+    o.sent ? soft(o.open ? "Sent" : "You ordered") : o.open ? solid("Open") : go(), { href: t.href(o.draft ? "build" : "order", o.id) });
+  const open = r.list.filter((o) => o.open), draft = r.list.filter((o) => o.draft), past = r.list.filter((o) => !o.open && !o.draft), [big] = bigOn(String(open.length), `${open.length === 1 ? "order" : "orders"} open`, true);
+  t.draw({ over: "", title: "Team orders", scene: "rink", hero: [...duo(t.club), big], left: [open.length ? list(...open.map(line1)) : note("Nothing to order right now."), draft.length > 0 && part("Not open yet", null, list(...draft.map(line1)))],
+    right: [r.can_run && t.link("New order", "build"), past.length > 0 && part("Past orders", null, list(...past.map(line1))), note("Skate Lodge never takes the money.")] });
 }
 
 /* A small picture, a name, and what goes under it. */
@@ -91,20 +95,54 @@ const reportIt = (t, o) => button("Report this order", "linkish tm-report", asyn
   t.say(r?.ok ? "Thanks for telling us." : no(r?.why));
 });
 
+/* What's chosen, compared with what was sent. */
+const unchanged = (o, list) => o.sent && list.length === Object.keys(o.mine).length && list.every((i) => o.mine[i.id] === i.size);
+/* The button that sends an order, a change to it, or takes it back; then what comes next is its own page, with how to pay. */
+function sendButton(t, o, msg, chosenNow) {
+  const send = button("Send my order", "btn sf-wide", async () => {
+    const list = chosenNow();
+    if (!(await t.save(send, msg, "send_order", { p_id: o.id, p_choices: Object.fromEntries(list.map((i) => [i.id, i.size])), p_total: total(list) }))) {
+      if (t.why !== "changed") return;
+      /* What still fits stays chosen (load); what doesn't is named. */
+      const now = await gameCall("club_order", { p_id: o.id }).catch(() => null), lost = list.filter((i) => !now?.items?.find((x) => x.id === i.id)?.sizes.includes(i.size));
+      return t.redraw(now?.ok && lost.length ? `The order changed while you were choosing, so this came off yours: ${lost.map((i) => `${i.name}, ${i.size}`).join("; ")}. Look it over, then send it.` : "A price changed while you were choosing. Look it over, then send it.");
+    }
+    picks.order = null;
+    if (list.length) await t.go("yours", o.id, "Sent. The purchaser has it.");
+    else await t.redraw("Taken back.");
+  });
+  const draw = () => {
+    const list = chosenNow();
+    send.textContent = list.length ? (o.sent ? "Send the change" : "Send my order") : "Take my order back";
+    send.hidden = !o.open || unchanged(o, list) || (!list.length && !o.sent);
+  };
+  draw();
+  return [send, draw];
+}
+/* The day, and the hour too once it's close. */
+const closesOn = (o, today) => {
+  const p = placeInTime(o.closes), n = daysTo(today, p.day);
+  return !o.open ? `Closed ${dayMonth(p.day)}` : n < 2 ? `Closes ${n < 1 ? "today" : "tomorrow"}, ${clock(p.time)}` : `Closes ${dayMonth(p.day)}`;
+};
+
 export async function order(t) {
   const o = await load(t);
   if (!o) return;
   const sides = SIDES.filter(([s]) => o.items.some((i) => i.side === s));
   picks.side = sides.some(([s]) => s === picks.side) ? picks.side : sides[0]?.[0];
-  const things = el("section", "card tm-card"), sum = el("p", "tm-row tm-sum"), next = t.link(o.open ? "Next" : "Your order", "yours", o.id);
+  const msg = said(), things = el("div", "tm-items"), [sum, n] = bigOn("$0", closesOn(o, t.today())), mine = t.link(o.sent ? "Your order, and how to pay" : "Your order", "yours", o.id, "btn btn--card sf-wide"), [send, again] = sendButton(t, o, msg, () => chosen(o)), hint = note(o.open ? "Tap a size to choose it." : "This order has closed.");
+  sum.setAttribute("role", "status");
   const count = () => {
     const c = chosen(o);
-    sum.replaceChildren(el("span", null, many(c.length, "thing")), el("b", null, money(total(c))));
-    next.hidden = !c.length && !o.sent;
+    n.textContent = money(total(c));
+    sum.firstChild.dataset.long = Math.min(n.textContent.length, 6);
+    again();
+    mine.hidden = !o.sent;
+    hint.hidden = o.open && c.length > 0;
   };
   const draw = () => {
     things.replaceChildren(...o.items.filter((i) => i.side === picks.side).map((i) => {
-      const d = el("div", "tm-item"), w = el("div"), sizes = el("div", "tm-sizes"), size = () => (o.open ? picks.sizes : o.mine)[i.id];
+      const d = el("section", "lk-card tm-item"), w = el("div"), top = el("p", "tm-item-top"), sizes = el("div", "tm-sizes"), size = () => (o.open ? picks.sizes : o.mine)[i.id];
       sizes.setAttribute("role", "group");
       sizes.setAttribute("aria-label", `${i.name}: size`);
       sizes.append(...i.sizes.map((s) => {
@@ -118,44 +156,35 @@ export async function order(t) {
         b.disabled = !o.open;
         return b;
       }));
-      w.append(el("b", null, i.name), el("span", "tm-price", money(i.cents)), sizes);
+      top.append(el("b", null, i.name), el("span", null, money(i.cents)));
+      w.append(top, sizes);
       d.append(pictureOf(i), w);
       return d;
     }));
   };
   draw();
   count();
-  t.draw({ over: `${o.open ? "Closes" : "Closed"} ${closesBrief(o.closes)}`, title: o.name, back: "orders",
+  t.draw({ over: "", title: o.name, back: "orders", scene: "rink", hero: [...duo(t.club), sum],
     left: [sides.length > 1 && seg(sides, picks.side, (s) => ((picks.side = s), t.redraw()), "Page"), things],
-    right: [sum, next, o.can_run && t.link("Run this order", "run", o.id, "btn btn--plain sf-wide"), note(o.open ? "Tap a size to choose it. Tap it again to take it off." : "This order has closed."), o.open && oneDate({ what: "order", ref: o.id, title: `${o.name} close`, day: placeInTime(o.closes).day, at: placeInTime(o.closes).time }), o.can_report && reportIt(t, o)] });
+    right: [hint, send, msg, mine, o.can_run && t.link("Run this order", "run", o.id, "btn btn--card sf-wide"), o.open && oneDate({ what: "order", ref: o.id, title: `${o.name} close`, day: placeInTime(o.closes).day, at: placeInTime(o.closes).time }), o.can_report && reportIt(t, o)] });
 }
 
 export async function yours(t) {
   const o = await load(t);
   if (!o) return;
-  const list = chosen(o), msg = said(), same = o.sent && list.length === Object.keys(o.mine).length && list.every((i) => o.mine[i.id] === i.size), box = el("div");
+  const list = chosen(o), msg = said(), same = unchanged(o, list), box = el("div"), [send] = sendButton(t, o, msg, () => list);
   const things = card(...list.map((i) => thing(i, `${Side(i.side)} ${i.size} · ${money(i.cents)}`)), list.length ? row2("Total", money(total(list)), true) : note("Nothing chosen."));
   const pay = o.pay && card(small("How to pay"), wordsOf({ words: o.pay }), note(`Written by ${t.full(o.pay_by)}${o.pay_job ? `, ${o.pay_job}` : ""} · ${dayMonth(placeInTime(o.pay_at).day)}`));
   const mine = o.items.reduce((n, i) => n + (o.mine[i.id] ? i.cents : 0), 0), y = o.paid, short = mine - (y?.cents || 0);
   const paid = (y || (o.sent && mine > 0)) && card(small("Your payment"), y && row2(`Marked paid by ${y.by ? t.who(y.by) : "the purchaser"}`, money(y.cents), true), short > 0 && row2(y ? "Still to pay" : "Not marked as paid yet", money(short), true), short < 0 && row2("More than your order now", money(-short), true),
     note(y ? `${dayOf(y.at)}. Something wrong? Ask ${y.by ? t.who(y.by) : "the purchaser"}.` : "The purchaser marks it once your payment arrives."));
-  const send = button(list.length ? (o.sent ? "Send the change" : "Send my order") : "Take my order back", "btn sf-wide", async () => {
-    if (!(await t.save(send, msg, "send_order", { p_id: o.id, p_choices: Object.fromEntries(list.map((i) => [i.id, i.size])), p_total: total(list) }))) {
-      if (t.why !== "changed") return;
-      /* What still fits stays chosen (load); what doesn't is named. */
-      const now = await gameCall("club_order", { p_id: o.id }).catch(() => null), lost = list.filter((i) => !now?.items?.find((x) => x.id === i.id)?.sizes.includes(i.size));
-      return t.redraw(now?.ok && lost.length ? `The order changed while you were choosing, so this came off yours: ${lost.map((i) => `${i.name}, ${i.size}`).join("; ")}. Look it over, then send it.` : "A price changed while you were choosing. Look it over, then send it.");
-    }
-    picks.order = null;
-    await t.redraw(list.length ? "Sent. The purchaser has it." : "Taken back.");
-  });
   const remind = button("Remind me before it closes", "btn btn--plain sf-wide", () => {
     box.replaceChildren(remindCard({ what: "order", id: o.id, day: placeInTime(o.closes).day, today: t.today(), remind: o.remind }));
     box.querySelector("button")?.focus({ preventScroll: true });
   });
   box.append(remind);
   t.draw({ over: o.name, title: "Your order", back: ["order", o.id], left: [things, o.sent && el("p", "tm-sent", o.open && !same ? "You've changed it since you sent it. Send the change." : "Sent")],
-    right: [pay, paid, o.open && !same && (list.length || o.sent) ? send : null, msg, note(`${o.open ? `Change it any time until ${closesShort(o.closes)}. ` : ""}Skate Lodge never takes the money.`), o.open && box] });
+    right: [pay, paid, send, msg, note(`${o.open ? `Change it any time until ${closesShort(o.closes)}. ` : ""}Skate Lodge never takes the money.`), o.open && box] });
 }
 
 /* ---------- the purchaser ---------- */

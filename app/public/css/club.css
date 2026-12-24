@@ -76,3 +76,18 @@
 .cl-hours-top b { color: var(--ring-b); font-size: 1.95rem; font-weight: 740; letter-spacing: -0.05em; line-height: 1; } .cl-hours-top b small { font-size: 1.05rem; font-weight: 680; letter-spacing: -0.02em; }
 .cl-hours .lk-meter { height: 11px; }
 #roster-h:focus { outline: none; }
+
+/* Start a club, on the whole night rink (design/new-look-more-club.jpg, the owner's yes 2026-12-24). */
+.st-big { position: relative; max-width: 1320px; margin: 10px auto 0; padding-left: 4px; } .st-top h1.st-big { width: 100%; font-size: 4.7rem; font-weight: 740; letter-spacing: -0.055em; line-height: 0.93; } .st-body[data-view="in"] .st-big { max-width: 1320px; }
+.st-body[data-view="in"] .st-top { height: max(660px, 100vh); height: max(660px, 100svh); } .st-body[data-view="in"] .st-top .hm-floor { height: 330px; } .st-body[data-view="in"] .st-top .hm-rink::before { inset: 0 0 300px; } .st-top .hm-edge { bottom: 210px; height: 110px; }
+.st-body[data-view="in"] main { position: relative; z-index: 3; margin-top: -334px; } .st-body[data-view="in"] #loading { visibility: hidden; } .st-body[data-view="in"] footer { display: none; }
+.st-card { gap: 13px; padding: 20px 18px 18px; border-radius: 34px; } .st-card .btn { min-height: 60px; border-radius: 30px; font-size: 1.12rem; } .st-card :is(#st-msg:empty) { display: none; }
+.st-a, .st-b, .st-c { bottom: auto; top: calc(var(--st) + 236px); height: 226px; } .st-a { left: 1%; } .st-b { left: 50%; translate: -50% 0; height: 238px; } .st-c { right: 0; height: 216px; }
+.st-body[data-view="other"] .st-top { height: auto; padding-bottom: 24px; border-radius: 0 0 36px 36px; background: var(--night); } .st-body[data-view="other"] .st-top :is(.hm-floor, .hm-edge, .rk-you) { display: none; } .st-body[data-view="other"] .st-top .hm-rink { border-radius: inherit; } .st-body[data-view="other"] .st-top .hm-rink::before { inset: 0; }
+.st-body[data-view="other"] .st-top h1.st-big { font-size: 2.5rem; line-height: 1; }
+@media (max-width: 999px) { .st-top h1.st-big { margin-left: 0; } } .st-body[data-view="other"] .st-big br { display: none; }
+@media (min-width: 1000px) {
+  .st-body[data-view="in"] .st-top { height: 620px; } .st-body[data-view="in"] .st-top h1.st-big { font-size: 6.6rem; } .st-body[data-view="in"] main { margin-top: -350px; justify-items: start; } .st-body[data-view="in"] #form-start { width: 440px; margin-inline: 0; justify-self: start; } .st-big br { display: none; }
+  .st-a, .st-b, .st-c { top: 150px; } .st-a { left: 46%; height: 300px; } .st-b { left: 72%; height: 316px; } .st-c { right: 3%; height: 296px; }
+  .st-body[data-view="other"] .st-top { border-radius: 0; }
+}

@@ -7319,3 +7319,27 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,482 JavaScript tests: 1,472 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. A new database test tries to see another coach's students, a student who shares nothing, and jumps that aren't shown; `ready.sql` has a row for the script. The five pages photographed on a phone and a computer size with made-up skaters, and most of them in Night ice.
 
 **Not checked:** a coach's real clip in the new screen; sending homework or a cue card from the new sheets to a real account; a real iPhone; VoiceOver; the Pixel and Neon looks.
+
+## 2026-12-24: Passport, the pond, the club's pages, Start a club and Privacy in the new look (branch `finish-list`)
+
+**Planned** (`design/new-look-more-out.jpg`, `new-look-more-club.jpg`, `new-look-more-desk.jpg`): the last pages in the old look change how they look. A fundraiser's times go on the list, each with its places left, so the list needs one more thing from the database. **What could a stranger do with this?** Nothing: `club_fundraisers_list` still answers only a member of the club. A time says how many places are open and whether one is yours, never who took the others; that stays on the fundraiser's own page with its checks. The second skater on a club's pages is someone the club's own list already shows you, drawn on your device.
+
+**Built, Passport** (`passport.html`, `js/passport.js`, `css/passport.css`): the closed passport on its table. A tap opens it, "Close it" shuts it. Your stamps in a row under it, then the rinks still to skate.
+
+**Built, the pond** (`pond.html`, `js/pond.js`, `css/pond.css`): the night valley fills a phone's screen, with your skater on the ice, the stickers around them, and Wardrobe and Visit at the bottom. On a friend's pond the six stickers are there instead.
+
+**Built, the club's calendar** (`js/team/calendar.js`): the month, then what's coming up, looking up to 30 days ahead so the end of a month isn't empty. A tap on a day shows that day. On a computer each day says what's on.
+
+**Built, Fundraisers** (`js/team/fundraisers.js`): how many times are open as the big number, and each fundraiser's times to tap. A tap opens that time, ready to take.
+
+**Built, Team orders** (`js/team/orders.js`, `js/team/garment.js`): the total on top, counting as sizes are tapped. "Send my order" is on the same page now, then comes how to pay. A thing with no photo is drawn from its name, in its colour when the name says one.
+
+**Built, Start a club, Privacy and Reports** (`start.html`, `privacy.html`, `review.html`): a name and a tap on the whole night rink; four plain promises, then every word as before, a tap each; Reports has the new top with its number.
+
+**Database:** `0074_times_open.sql` (not yet run in either project). Until it is, a fundraiser on the list is one line with how many places are open, as now.
+
+**Decided by the agent, to look at:** the drawing's first promise, "No trackers watching you", says "No ads, and no tracking you". A YouTube video a skater taps, and Cloudflare's robot check on Start a club, are other companies' code, so "no trackers" would have promised too much. Reports had no drawing of its own.
+
+**Checked:** 1,491 JavaScript tests: 1,481 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Database tests for the new times, from inside and outside the club; `ready.sql` has a row for the script. All the pages photographed on a phone and a computer size with made-up skaters, and most in Night ice or Neon. With real taps on a made-up club: an order chosen, sent, reopened and changed; a time opened from the list; a day, the next month and back.
+
+**Not checked:** a real check-in with a stamp landing in the new Passport; Start a club without an account, with the real robot check; Reports with real reports in it; a real iPhone; VoiceOver.

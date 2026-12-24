@@ -96,8 +96,9 @@ test("every page with a \"needs an account\" card shows it through the check", (
     assert.equal(direct, f === "passport" ? 1 : 0, `${f} shows #need only through showNeed (Passport's own need() for its other reasons)`);
   }
   const passport = readFileSync(new URL("../public/js/passport.js", import.meta.url), "utf8");
-  assert.match(passport, /if \(!sb\) return needWhy\(\) === "away" \? showNeed\("away"\) : need\(/);
-  assert.match(passport, /if \(profileError\) return showNeed\("away"\);\s*if \(!profile\) return need\("Choose your username first\."\);/);
+  assert.match(passport, /if \(!sb\) return needWhy\(\) === "away" \? away\(\) : need\(/);
+  assert.match(passport, /if \(profileError\) return away\(\);\s*if \(!profile\) return need\("Choose your username first\."\);/);
+  assert.match(passport, /function away\(\) \{[^}]*showNeed\("away"\);/, "the same words as everywhere else, with the closed book above them");
   const review = readFileSync(new URL("../public/js/review.js", import.meta.url), "utf8");
   assert.ok(!/needWhy\(\{ failed/.test(review), "a non-owner's call fails too: not \"away\" for that");
 });

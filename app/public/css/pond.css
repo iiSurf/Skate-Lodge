@@ -25,16 +25,49 @@
 
 /* A friend's card. */
 
-/* Visiting. */
-main.pd-page { max-width: 560px; }
-.pond--tall { aspect-ratio: 344 / 390; }
-.pd-leave { display: flex; flex-wrap: wrap; gap: 6px; }
-.pd-leave button { flex: 1 0 44px; min-height: 52px; padding: 0; font-size: 1.7rem; line-height: 1; border: 2px solid transparent; border-radius: 14px; background: none; cursor: pointer; }
-.pd-leave button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
-.pd-left { list-style: none; margin: 0; padding: 0; }
-.pd-left li { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line-soft); }
-.pd-left li:first-child { border-top: 0; }
-.pd-left .pd-em { font-size: 1.5rem; }
+/* The pond's own page: the valley at night fills the screen (design/new-look-more-out.jpg, the owner's yes 2026-12-24). */
+.pd-top { --rk: clamp(500px, calc(100svh - 158px - var(--st)), 800px); color: #fff; overflow: hidden; }
+.rk-top > .pd-full.village { --v-snow: #f3f8ff; --v-snow2: #dbe6f8; --v-pine: #1c4a5c; --v-pine2: #2c5f78; --v-wall: #7a4a2c; --v-roof: #4a2b1a; --v-glow: #ffd766; --v-ice: #a9d3f4; --v-ice2: #fff;
+  position: absolute; z-index: 0; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; transform: none; box-shadow: none; overflow: hidden; background: linear-gradient(180deg, var(--night-a), var(--night-b) 26%, var(--night-c) 62%, color-mix(in srgb, var(--night-c) 60%, #fff)); }
+.pd-full.village::before { content: none; } .pd-full .v-aurora { fill: none; stroke-linecap: round; }
+.pd-full .v-top { fill: #fff; } .pd-full .v-peak { fill: color-mix(in srgb, var(--night-c) 56%, var(--night-b)); opacity: 1; } .pd-full .v-rim { fill: #fff; stroke: none; } .pd-full .v-glint { stroke-width: 3; } .pd-lake { fill: url(#pd-g); }
+/* The snow runs into the page under it. */
+.pd-full::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: linear-gradient(180deg, transparent, var(--ice-c)); }
+.pd-top h1 { overflow-wrap: anywhere; } @media (max-width: 999px) { [data-at="friend"] .pd-top h1 { font-size: 1.45rem; } }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .pd-full { border-radius: 0 0 36px 36px; } :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .pd-full::after { content: none; } .pd-sub { margin: 1px 0 0; font-size: 1.06rem; font-weight: 640; letter-spacing: -0.015em; color: rgba(255, 255, 255, 0.92); }
+.pd-go { display: flex; gap: 11px; } .pd-go:empty, .pd-go[hidden] { display: none; }
+.rk-top > .pd-go, .rk-top > .pd-tray { position: absolute; z-index: 3; bottom: 16px; left: max(18px, calc(50% - 262px)); right: max(18px, calc(50% - 262px)); }
+.pd-btn { flex: 1; min-width: 0; min-height: 60px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 99px; background: var(--solid); color: var(--on-solid); font-size: 1.1rem; font-weight: 680; letter-spacing: -0.02em; text-decoration: none; box-shadow: 0 12px 26px color-mix(in srgb, var(--solid) 30%, transparent); }
+header.pd-top > .pd-go a.pd-btn.pd-btn { color: var(--on-solid); } header.pd-top > .pd-go a.pd-btn.pd-btn--card { color: var(--solid); }
+.pd-btn .ic { flex: none; width: 23px; height: 23px; } .pd-btn--card { background: var(--card); color: var(--solid); box-shadow: var(--shadow); }
+/* The six stickers to leave, on a card at the edge of the ice. */
+.pd-tray { padding: 13px 14px 12px; border-radius: 28px; background: var(--card); color: var(--navy); box-shadow: 0 14px 34px rgba(10, 18, 60, 0.24); } .pd-tray[hidden] { display: none; }
+.pd-tray h2 { margin: 0 4px 6px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
+.pd-leave { display: flex; gap: 4px; }
+.pd-leave button { flex: 1 1 0; min-width: 0; height: 54px; padding: 0; font-size: 1.85rem; line-height: 1; border: 0; border-radius: 18px; background: none; cursor: pointer; }
+.pd-leave button[aria-pressed="true"] { background: var(--blue-soft); box-shadow: inset 0 0 0 2.5px var(--solid); }
+.pd-full .pd-st { font-size: 2.35rem; }
+@media (max-width: 999px) {
+  .pd-full .pd-st1 { left: 18%; bottom: 30%; transform: translate(-50%, -50%) rotate(-12deg); } .pd-full .pd-st2 { left: 82%; bottom: 27%; transform: translate(-50%, -50%) rotate(9deg); } .pd-full .pd-st3 { left: 25%; bottom: 18%; transform: translate(-50%, -50%) rotate(6deg); } .pd-full .pd-st4 { left: 74%; bottom: 17%; transform: translate(-50%, -50%) rotate(-6deg); }
+  .pd-full .pd-st5 { left: 11%; bottom: 23%; } .pd-full .pd-st6 { left: 90%; bottom: 21%; } .pd-full .pd-st7 { left: 50%; bottom: 13%; } .pd-full .pd-st8 { left: 36%; bottom: 14.5%; }
+  .pd-full .pd-st9 { left: 63%; bottom: 13.5%; } .pd-full .pd-st10 { left: 30%; bottom: 26%; } .pd-full .pd-st11 { left: 70%; bottom: 29%; } .pd-full .pd-st12 { left: 84%; bottom: 15.5%; }
+  /* The tray covers the front of a friend's ice, so there the stickers lie further back. */
+  [data-at="friend"] .pd-ice { bottom: 9%; }
+}
+main.pd-page { max-width: 560px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 14px; } .pd-page > * { margin: 0; } .pd-say { padding: 0 6px; }
+.pd-left { list-style: none; margin: 0; padding: 4px 16px; } .pd-left[hidden] { display: none; }
+.pd-left li { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line-soft); }
+.pd-left li:first-child { border-top: 0; } .pd-left li > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.3; } .pd-left b { display: block; font-size: 1.06rem; font-weight: 680; letter-spacing: -0.02em; overflow-wrap: anywhere; } .pd-left small { color: var(--mute); font-size: 0.93rem; }
+.pd-left .pd-em { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--chip); font-size: 1.6rem; } .pd-when { flex: none; color: var(--mute); font-size: 0.93rem; }
+#mine-msg { margin: 0 6px; } #mine-msg:empty { display: none; }
+@media (min-width: 1000px) {
+  .pd-top { --rk: clamp(440px, 62vh, 620px); } .pd-top h1 { font-size: 2.4rem; } .pd-full .pd-ice { left: 22%; right: 22%; } .pd-full .pd-st { font-size: 1.9rem; }
+  .pd-full .pd-st1 { left: 66%; bottom: 9.5%; } .pd-full .pd-st2 { left: 43%; bottom: 6%; } .pd-full .pd-st3 { left: 75%; bottom: 7%; } .pd-full .pd-st4 { left: 58%; bottom: 4.5%; } .pd-full .pd-st5 { left: 82%; bottom: 10%; } .pd-full .pd-st6 { left: 50%; bottom: 3.8%; }
+  .pd-full .pd-st7 { left: 68%; bottom: 3.8%; } .pd-full .pd-st8 { left: 37%; bottom: 9%; } .pd-full .pd-st9 { left: 61%; bottom: 13%; } .pd-full .pd-st10 { left: 72%; bottom: 12.5%; } .pd-full .pd-st11 { left: 79%; bottom: 4.5%; } .pd-full .pd-st12 { left: 35%; bottom: 4%; }
+  .rk-top > .pd-go { left: max(32px, calc((100% - 1320px) / 2 + 32px)); right: auto; bottom: 58px; } .rk-top > .pd-go .pd-btn { min-width: 170px; }
+  .rk-top > .pd-tray { width: 330px; left: max(32px, calc((100% - 1320px) / 2 + 32px)); right: auto; bottom: 46px; }
+  main.pd-page { max-width: 820px; }
+}
 /* A sticker just left drops onto the ice; it's simply there with Reduce Motion. */
 .pd-new .pd-st1 { animation: pd-drop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); }
 @keyframes pd-drop { from { transform: translate(-50%, -220%) scale(1.5); opacity: 0; } }
