@@ -17,7 +17,7 @@ reset role;
 -- Pia runs the club, Bea is on the board, Pam buys, Cam coaches, Ada skates, Yan skates and is 16; Tess and Uma (17) ask; Zed is in another club.
 update public.kill_switches set enabled = true where name in ('club_life', 'messages', 'signups');
 insert into auth.users (id, email) select pg_temp.id(x), 'cn.' || x || '@example.com' from unnest(array['a1','a2','a3','a4','a5','a6','b1','b2','c1']) x;
-insert into public.profiles (id, username, age_band, adult_from) select pg_temp.id(x), n, a, '2008-01-01'
+insert into public.profiles (id, username, age_band) select pg_temp.id(x), n, a
   from (values ('a1','pia_cn','18+'),('a2','bea_cn','18+'),('a3','pam_cn','18+'),('a4','cam_cn','18+'),('a5','ada_cn','18+'),('a6','yan_cn','13-17'),('b1','tess_cn','18+'),('b2','uma_cn','13-17'),('c1','zed_cn','18+')) v(x, n, a);
 update public.kill_switches set enabled = false where name = 'signups';
 create temp table t (club bigint, other bigint, code text, open_code text);
