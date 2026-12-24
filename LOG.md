@@ -7189,8 +7189,8 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 
 ## 2026-12-24: is yesterday's list done?
 
-**The owner** asked before the next sweep, and added two notes: 10 XP for each page opened for the first time, and profile pictures as headshots in rounder squares or an uploaded image. Both are in ROADMAP.md. Nothing is built.
+**The owner** asked before the next sweep, and added two notes: 10 XP for each page opened for the first time, and profile pictures as headshots, or an uploaded image, in squares instead of circles. Both are in ROADMAP.md. Nothing is built.
 
-**What was found by looking at the code and the live site:** done: the glass menu bar that closes to circles. Partly done: the new design (eleven pages have it, about eighteen don't), Jump Lab through the app (on the skill cards, not elsewhere), the checklists (gone through, not finished). Not started: the tutorial, the fourth sweep, the two simulators through every feature, the National Dynamic Warm-Up. Waiting for the owner: the rink map's switch, which can't be read from outside.
+**What was found by looking at the code and the live site:** done: the glass menu bar that closes to circles. Partly done: the new design (eleven pages have it, nineteen don't), Jump Lab through the app (on the skill cards, not elsewhere), the checklists (gone through, not finished). Not started: the tutorial, the fourth sweep, the two simulators through every feature, the National Dynamic Warm-Up. Waiting for the owner: the rink map's switch, which can't be read from outside.
 
-**Does the menu load first?** Timed on the live site, six pages, on a fast connection and on a slowed one with a slowed processor: the menu appears within about 10 milliseconds of the page's first drawing on the slow one, and at most about 120 later on the fast one. **Not checked:** a real phone at a rink.
+**Does the menu load first?** Timed on the live site, six pages, on a fast connection and on a slowed one with a slowed processor: the menu appears within about 20 milliseconds of the page's first drawing on the slow one, and at most about 120 later on the fast one. **Not checked:** a real phone at a rink.
