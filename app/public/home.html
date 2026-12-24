@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: home</title>
-  <meta name="description" content="Blade time, a new ice session, your next ice, today's note, and a quick way to log or measure a jump.">
+  <meta name="description" content="Your next ice, tonight's skills, what's coming up, your club and your pond, at a glance.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -28,6 +28,7 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
@@ -43,7 +44,10 @@
   <link rel="modulepreload" href="/js/home/skates.js">
   <link rel="modulepreload" href="/js/home/hsguide.js">
   <link rel="modulepreload" href="/js/home/firstday.js">
+  <link rel="modulepreload" href="/js/home/hero.js">
+  <link rel="modulepreload" href="/js/home/rings.js">
   <link rel="modulepreload" href="/js/myice.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/home/logic.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -54,14 +58,24 @@
   <link rel="modulepreload" href="/js/skates/blade.js">
   <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/home/after.js">
+  <link rel="modulepreload" href="/js/frame/go.js">
   <link rel="modulepreload" href="/js/account/icon.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/practice/tonight.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
+  <link rel="modulepreload" href="/js/home/tiles.js">
+  <link rel="modulepreload" href="/js/crowd.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/frame/ring.js">
+  <link rel="modulepreload" href="/js/team/model.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skates/edges.js">
   <link rel="modulepreload" href="/js/practice/stars.js">
   <link rel="modulepreload" href="/js/practice/aches.js">
   <link rel="modulepreload" href="/js/practice/punchcard.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/reports.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/practice/punch.js">
@@ -69,54 +83,69 @@
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/formmsg.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/home.js"></script>
 </head>
 <body>
-  <header class="top">
+  <!-- The night rink (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): your next ice, big, and your own skater,
+       drawn by js/home/hero.js. -->
+  <header class="top hm-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+      <span class="hm-you" id="hm-you"><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"></span>
+    </div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1 id="hm-hello">&nbsp;</h1>
-        <p class="hm-line" id="hm-line">&nbsp;</p>
-      </div>
+      <div class="top-words"><h1 id="hm-hello">&nbsp;</h1></div>
       <div class="top-acts"></div>
+    </div>
+    <div class="hm-now">
+      <div class="hm-next" id="hm-next" aria-live="polite"></div>
+      <div class="hm-ice" id="hm-ice"></div>
     </div>
   </header>
 
   <main id="main" class="home">
-    <!-- Signed out only (design/start-a-club.jpg, screen 1). -->
-    <div class="hm-join" id="hm-join" hidden>
-      <section class="card stack">
-        <h2 class="sf-center">Skate with a club?</h2>
-        <p class="note sf-center">Channels, ice times and who's skating, all in one place. Free.</p>
-        <a class="btn sf-wide" href="/start">Start a club</a>
-        <a class="btn btn--plain sf-wide" href="/account#code">I have a club's code</a>
-      </section>
-      <section class="card stack">
-        <h2>On your own?</h2>
-        <p class="note">Your practice log and Jump Lab work without an account.</p>
-      </section>
-    </div>
-    <!-- The first-day setup's "One step left" (design/first-day.html): while a skipped step is still empty, until Not now. -->
-    <section class="hm-left" id="hm-left" aria-label="First-day setup" hidden></section>
-    <!-- Blade time (draft 12, "The studio", the owner's pick, 2026-12-09) and New ice session, filled in by js/home/skates.js. -->
-    <section class="sk-card sk-studio" id="hm-blade" aria-label="Blade time"></section>
-    <div id="hm-ice" class="sk-ice"></div>
-
-    <section class="hm-next" id="hm-next" aria-live="polite">
-      <p class="hm-eyebrow" role="heading" aria-level="2">Your next ice</p>
-      <p class="hm-what">Looking at your picks…</p>
+    <section class="hm-rings lk-card" aria-labelledby="hm-rings-h">
+      <div class="lk-h"><h2 id="hm-rings-h">Your rings</h2><a href="/trophies">Trophies</a></div>
+      <div class="hm-rings-in" id="hm-rings-in"></div>
     </section>
-    <!-- A wide window only, filled in by js/home/wide.js. -->
-    <section class="hw-week" id="hm-week"></section>
-    <section class="hw-club" id="hm-club" hidden></section>
-
-    <!-- Tonight's plan (design/first-day.html, the owner's yes 2026-12-13): three lines of Practice's plan; a tap opens it. -->
-    <a class="hm-plan" id="hm-plan" href="/practice" hidden></a>
-    <p class="hm-phone" id="hm-phone" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Kept on this device only</p>
+    <!-- Tonight's skills, and for a new skater "Start here", as pictures (js/home/firstday.js). -->
+    <section class="hm-skills" id="hm-skills" aria-label="Tonight's skills" hidden></section>
+    <section class="hm-start" id="hm-start" aria-label="Start here" hidden></section>
+    <!-- Signed out only (design/start-a-club.jpg, screen 1). -->
+    <section class="hm-join card" id="hm-join" hidden>
+      <h2>Skate with a club?</h2>
+      <div class="hm-join-acts"><a class="btn" href="/start">Start a club</a><a class="btn btn--plain" href="/account#code">I have a club's code</a></div>
+    </section>
+    <section class="hm-coming" id="hm-coming" aria-label="Coming up" hidden></section>
+    <section class="hm-club" id="hm-club" aria-label="Your club" hidden></section>
+    <section class="hm-on lk-card" id="hm-on" aria-labelledby="hm-on-h" hidden>
+      <div class="lk-h"><h2 id="hm-on-h">On now</h2><a href="/friends">Friends</a></div>
+      <div class="hm-on-in"><div class="hm-on-row" id="hm-on-row"></div><p id="hm-on-words"></p><a class="hm-on-say" id="hm-on-say" href="/messages" aria-label="Messages"></a></div>
+    </section>
+    <section class="hm-tools" aria-labelledby="hm-tools-h">
+      <div class="lk-h"><h2 id="hm-tools-h">Tools</h2><button type="button" id="hm-all" aria-haspopup="dialog">All</button></div>
+      <ul class="lk-card lk-tools">
+        <li><a href="/jumplab"><span class="jelly" data-c="jumplab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span>Jump Lab</a></li>
+        <li><a href="/warmup"><span class="jelly" data-c="warmup"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14v-3.5M10 3h4M12 3v4M18 8l1.5-1.5"/></svg></span>Warm-up</a></li>
+        <li><a href="/music"><span class="jelly" data-c="music"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="17.5" r="3"/><path d="M11 17.5V4l8 2.5v4L11 8"/></svg></span>Music</a></li>
+        <li><a href="/coach"><span class="jelly" data-c="coach"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5M5 6l2 3"/></svg></span>Coach</a></li>
+        <li><a href="/sessions"><span class="jelly" data-c="sessions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"/><path d="M9 8.5V12l2.3 1.6"/><path d="M18 8h3.5M18 12h3.5M18 16h3.5"/></svg></span>Sessions</a></li>
+        <li><a href="/journal"><span class="jelly" data-c="journal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span>Journal</a></li>
+        <li><a href="/passport"><span class="jelly" data-c="passport"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg></span>Passport</a></li>
+        <li><a href="/map"><span class="jelly" data-c="map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><rect x="7" y="9" width="10" height="6" rx="3"/><path d="M12 9v6"/></svg></span>Rink map</a></li>
+      </ul>
+    </section>
+    <div class="hm-two">
+      <section class="hm-half" id="hm-blade" aria-label="Blade time"></section>
+      <a class="hm-half hm-card" id="hm-level" href="/trophies" hidden></a>
+    </div>
+    <section class="hm-tell card stack" id="hm-tell" hidden></section>
 
     <!-- Your pond (design/friends-pond-chat.jpg, approved 2026-12-22): your own 3-D skater, drawn over the picture by
          js/pond/figures.js once the page has settled, and the stickers friends left. -->
@@ -139,37 +168,19 @@
       <canvas class="pd-figs" id="hm-skater" aria-hidden="true"></canvas>
       <span class="village-tag">Your pond</span>
     </a>
-    <section class="hm-tell card stack" id="hm-tell" hidden></section>
-    <section class="hm-on" id="hm-on" aria-labelledby="hm-on-h" hidden>
-      <h2 id="hm-on-h">Friends online</h2>
-      <div class="hm-on-row" id="hm-on-row"></div>
-      <p class="note" id="hm-on-words"></p>
-    </section>
 
     <!-- The journal look's taped target card (design/journal.html); only that look shows it, and only with a jump target. -->
     <section class="hm-goal" id="hm-goal" hidden>
-      <p class="hm-eyebrow" role="heading" aria-level="2">Your target</p>
+      <h2>Your target</h2>
       <p class="hm-goal-what" id="hm-goal-what"></p>
       <div class="hm-ticks" id="hm-ticks" aria-hidden="true"></div>
       <p class="hm-goal-left" id="hm-goal-left"></p>
     </section>
     <figure class="hm-note">
-      <figcaption>Today's note</figcaption>
+      <figcaption class="sr">Today's note</figcaption>
       <blockquote id="hm-note-words"></blockquote>
     </figure>
-
-    <div class="hm-doors">
-      <a class="hm-door hm-door--log" href="/practice#log">
-        <span class="hm-door-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
-        <b>Log today</b><span>After you skate</span>
-      </a>
-      <a class="hm-door hm-door--jump" href="/jumplab">
-        <span class="hm-door-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/><path d="M8 9.5v5l4-2.5z"/></svg></span>
-        <b>Jump Lab</b><span>Measure a jump</span>
-      </a>
-    </div>
-
-    <div class="hm-counts" id="hm-counts" role="group" aria-label="From your practice log"></div>
+    <p class="hm-phone" id="hm-phone" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Kept on this device only</p>
   </main>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

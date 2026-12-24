@@ -9,7 +9,8 @@ body.rm-page {
   --line: #33427a; --line-soft: #25336a; --blue: #5ee0c1; --blue-deep: #8ff0d8; --blue-soft: #1d4b52;
   --solid: #5ee0c1; --on-solid: #0d1530; --shadow: 0 8px 22px rgba(0, 0, 0, 0.28); --av-dark: #3a4486;
   --coral: #ff8a78; --coral-soft: #4a2230; --red: #ff7a6e;
-  --bar-glass: rgba(24, 35, 74, 0.94); --bar-glass-2: rgba(24, 35, 74, 0.9); --bar-mute: #8f9cc8; --bar-dark: 1;
+  --night-a: #04081a; --night-b: #101944; --night-c: #26498f; --night-d: rgba(94, 224, 193, 0.28); --track: var(--chip); --lift: #33427a;
+  --bar-a: rgba(30, 43, 88, 0.72); --bar-b: rgba(20, 30, 66, 0.66); --bar-ink: var(--navy); --bar-on: var(--blue-deep); --bar-lens: rgba(255, 255, 255, 0.1); --bar-rim: rgba(255, 255, 255, 0.4);
   --glass-shadow: rgba(0, 0, 0, 0.4); --scrim: rgba(0, 0, 0, 0.55);
   /* The map's own. */
   --rm-ink: #eef2ff; --rm-mute: #a3b0d6; --rm-accent: #5ee0c1; --rm-on-accent: #0d1530;
@@ -97,7 +98,7 @@ body.rm-page dialog.bell-sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 .rm-tap:focus-visible .rm-name { text-decoration: underline; }
 
 /* ---------- farther rinks ---------- */
-.rm-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rm-mute); margin: 4px 4px 8px; }
+.rm-label { font-size: 0.9rem; font-weight: 650; color: var(--rm-mute); margin: 4px 4px 8px; }
 .rm-label[hidden] { display: none; }
 .rm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .rm-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 99px; border: 2px solid var(--line-soft); background: var(--card); color: var(--rm-ink); font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }

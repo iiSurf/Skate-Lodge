@@ -34,7 +34,7 @@
 .cl-steps[hidden] { display: none; }
 .cl-steps i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
 .cl-steps .is-on { background: var(--solid); }
-.cl-small { margin: 0 0 4px; color: var(--mute); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.cl-small { margin: 0 0 4px; color: var(--mute); font-size: 0.9rem; font-weight: 650; }
 .cl-works + .cl-small { margin-top: 16px; }
 .cl-works { margin: 0; padding: 0; list-style: none; }
 .cl-works li { display: flex; align-items: center; gap: 12px; min-height: 46px; }

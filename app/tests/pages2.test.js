@@ -87,8 +87,8 @@ test("the frame closes open sheets when the page is left, and lights a friend's 
   assert.match(f, /const current = pageForPath\(location\.pathname \+ location\.hash\);/);
 });
 
-test("Home's Log today opens Practice on the log, and Home is fresh after Back", () => {
-  assert.match(read("home.html"), /class="hm-door hm-door--log" href="\/practice#log"/);
+test("The After skating sheet's Practice link opens on the log, and Home is fresh after Back", () => {
+  assert.match(js("home/after.js"), /"\/practice#log"/);
   const p = js("practice.js");
   assert.match(p, /changed\(\);\s*openOnLog\(\);/);
   assert.match(p, /if \(location\.hash !== "#log"\) return;/);

@@ -1,24 +1,28 @@
-/* Home (the redesign, approved by the owner 2026-12-03, design/looks.html): blade time and New ice session (draft 12, the
-   owner's pick, 2026-12-09, home/skates.js), your next picked ice, three small counts from your practice log, the village,
-   the note of the day, and two big doors (Log today and Jump Lab). Everything shown
-   is read from this phone (picks, the practice log) or from the same public week the Ice page shows; signed in, also
-   your username and your picks of sessions skaters keep. Nothing new is sent anywhere. Built with text, never HTML. */
+/* Home (the new look, the owner's yes 2026-12-23, design/new-look-mix-home.jpg and -computer.jpg): your next ice, big, over a
+   night rink with your own skater (home/hero.js); three rings; tonight's skills as pictures (home/firstday.js); what's
+   coming up, your club and your level (home/club.js); every tool; your blades (home/skates.js); your pond; and the note of
+   the day. Everything shown is read from this phone (picks, the practice log), from the same public week the Ice page
+   shows, or, signed in, from what the Club page, Messages and Trophies ask for too. Nothing new is sent anywhere. Built
+   with text, never HTML. */
 
 import { todayISO, addDays } from "./util.js";
-import { fmtTime, kindName, toMin } from "./ice.js";
+import { toMin } from "./ice.js";
 import { joinBlocks, todayIn, minutesIn } from "./schedule.js";
 import { fromShared } from "./shared.js";
 import { cleanLog } from "./practice/log.js";
 import { getClient } from "./account/client.js";
-import { gameCall, myName, autoSync } from "./account/auto.js";
+import { gameCall, autoSync } from "./account/auto.js";
 import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
-import { refresh as showSkates, iceIs } from "./home/skates.js";
+import { refresh as showSkates, iceIs, endNow } from "./home/skates.js";
 import { maybeGuide } from "./home/hsguide.js";
-import { showFirstDay, setupIfNew, signedIn, placed } from "./home/firstday.js";
+import { showFirstDay, setupIfNew, signedIn, placed, tonightNow, doneNow, clubIs } from "./home/firstday.js";
+import { heroIs, drawHero, showSkater, drawFace } from "./home/hero.js";
+import { showRings } from "./home/rings.js";
 import { MY_ICE } from "./myice.js";
-import { isWide, WIDE, askOnce } from "./frame/side.js";
-import { weekTarget, greeting, noteOfDay, notesForToday, nextPicked, dayWord, streakDays, minutesThisMonth, hoursWord, sessionsThisWeek, keyOf } from "./home/logic.js";
+import { isWide, WIDE } from "./frame/side.js";
+import { localWorn } from "./skill/outfit.js";
+import { weekTarget, noteOfDay, notesForToday, nextPicked, laterIce, keyOf } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -97,8 +101,26 @@ function iceNow() {
   const chosen = new Set((Array.isArray(mine) ? mine : []).filter((k) => typeof k === "string").slice(0, 200));
   return { rinks, sessions, isPick, chosen, crowd: got.weeks[0]?.crowd, maybeMore: signedIn() || chosen.size > 0 || [...local].some((k) => k.startsWith("shared:")) };
 }
-/* Draws Your next ice from what has come. part: the account's answers aren't here yet, so "none" isn't said while they could
-   still bring one. Nothing is drawn again when it would say the same: the card is read out, and may hold the focus. */
+/* The last next ice this tab showed, so coming back to Home has its time there at once, before the week has loaded. Not
+   when it has ended, or was a star taken off since. */
+const LAST = "skatelodge.nextice.v1";
+function lastShown() {
+  try {
+    const k = JSON.parse(sessionStorage.getItem(LAST) || "null"), now = new Date(), today = todayIn(ZONE, now), nowMin = minutesIn(ZONE, now);
+    if (!k?.next || k.next.date < today || (k.next.date === today && toMin(k.next.end) <= nowMin)) return null;
+    if (k.starred && !readJSON("skatelodge.picks.v1", []).includes(keyOf(k.next))) return null;
+    return { next: k.next, rink: k.rink, today, nowMin, picked: k.picked, crowd: null };
+  } catch {
+    return null;
+  }
+}
+
+/* A new skater, with nothing set up and nothing logged: "Welcome". */
+const firstDay = () => !Object.values(doneNow()).some(Boolean);
+const readLog = () => cleanLog(readJSON("skatelodge.practice.v1", null));
+
+/* Draws your next ice from what has come. part: the account's answers aren't here yet, so "none" isn't said while they could
+   still bring one. */
 function drawNext({ part = false } = {}) {
   if (!got) return;
   const { rinks, sessions, isPick, chosen, crowd, maybeMore } = iceNow();
@@ -106,77 +128,47 @@ function drawNext({ part = false } = {}) {
   const now = new Date(), today = todayIn(ZONE, now), nowMin = minutesIn(ZONE, now), next = nextPicked(sessions, isPick, today, nowMin, chosen);
   if (!next && part && maybeMore) return;
   const rink = (next && rinks.get(next.rinkId)) || { name: "A rink" }, picked = Boolean(next && isPick(keyOf(next)));
-  const says = JSON.stringify([next && keyOf(next), rink, today, picked]);
-  if (lastNext?.says === says) return void (lastNext.nowMin = nowMin);
-  showNext(next, rinks, today);
-  lastNext = { next, rink, today, nowMin, picked, crowd, says };
-  onWide((m) => m.showNext(lastNext));
+  lastNext = { next, rink, today, nowMin, picked, crowd };
+  try {
+    sessionStorage.setItem(LAST, JSON.stringify({ next, rink: { name: rink.name, address: rink.address }, picked, starred: picked && !next.shared }));
+  } catch {
+    /* looked for again next time */
+  }
+  heroIs(lastNext, { first: firstDay(), picked: onPick });
+  const later = laterIce(sessions, isPick, next, chosen);
+  club?.then((m) => m.iceComing(later, rinks, today)).catch(() => {});
+  skater();
 }
-/* The minutes pass while Home stays open: "opens in 20 minutes" counts down, and a session that has ended, or a new day,
-   gives the card its next one (sweep 3, 2026-12-23). */
+/* Starred, or not, from the sheet on Home: the account's own list follows, and the next one is found again. */
+function onPick(k, on) {
+  if (got?.server && k.startsWith("shared:")) on ? got.server.add(k.slice(7)) : got.server.delete(k.slice(7));
+  drawNext();
+}
+/* The minutes pass while Home stays open: "In 20 minutes" counts down, and a session that has ended, or a new day, gives
+   its place to the next one (sweep 3, 2026-12-23). */
 function tick() {
-  if (document.visibilityState === "hidden" || !lastNext) return;
+  if (document.visibilityState === "hidden") return;
+  if (!lastNext) return drawHero();
   const now = new Date(), today = todayIn(ZONE, now), nowMin = minutesIn(ZONE, now), { next } = lastNext;
   if (today !== lastNext.today && got?.starts[0] !== monday(today, 0)) return void start();
   if (today !== lastNext.today || (next && next.date === today && toMin(next.end) <= nowMin)) return drawNext();
   lastNext.nowMin = nowMin;
-  onWide((m) => m.sayLine(lastNext));
+  drawHero();
 }
 
-/* "Your next ice" is a heading to a screen reader (its rotor jumps by headings), drawn as the small line it is. */
-function nextEyebrow() {
-  const p = el("p", "hm-eyebrow", "Your next ice");
-  p.setAttribute("role", "heading");
-  p.setAttribute("aria-level", "2");
-  return p;
+/* Your three rings: what this phone knows at once, then the account's week and your club's hours. */
+const facts = { week: null, goal: null, hours: null };
+function rings() {
+  showRings({ sessions: readLog().sessions, today: todayISO(new Date()), skills: tonightNow(), ...facts });
 }
 
-function showNext(next, rinks, today) {
-  const box = $("hm-next");
-  box.replaceChildren();
-  box.append(nextEyebrow());
-  if (!next) {
-    box.append(el("p", "hm-when hm-when--none", "No ice picked yet"));
-    box.append(el("p", "hm-what", "Tap the star on a session in Ice, and your next one shows here."));
-    const a = el("a", "btn btn--small hm-go", "Find ice");
-    a.href = "/";
-    box.append(a);
-    return;
-  }
-  const rink = rinks.get(next.rinkId) || { name: "A rink" };
-  const when = el("p", "hm-when");
-  when.append(el("span", null, dayWord(next.date, today) + " "), el("span", null, fmtTime(next.start)));
-  box.append(when, el("p", "hm-what", `${kindName(next.kind)} · ${rink.name}`));
-  if (rink.address) {
-    const a = el("a", "btn btn--small hm-go", "Directions");
-    a.setAttribute("aria-label", `Directions to ${rink.name}, in Maps`);
-    a.href = "https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address);
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    box.append(a);
-  } else {
-    const a = el("a", "btn btn--small hm-go", "See the week");
-    a.href = "/";
-    box.append(a);
-  }
-}
-
-/* Each opens the page behind its number (the owner, 2026-12-22): the days you skated, this month, this week. */
-function showCounts(today) {
-  const log = cleanLog(readJSON("skatelodge.practice.v1", null));
-  const streak = streakDays(log.sessions, today), week = sessionsThisWeek(log.sessions, today);
-  const items = [
-    [streak, streak === 1 ? "day in a row" : "days in a row", "/sessions#days"],
-    [hoursWord(minutesThisMonth(log.sessions, today)), "this month", "/sessions#month"],
-    [week, week === 1 ? "session this week" : "sessions this week", "/sessions#week"],
-  ];
-  const box = $("hm-counts");
-  box.replaceChildren(...items.map(([n, words, to]) => {
-    const d = el("a", "hm-count");
-    d.href = to;
-    d.append(el("b", null, String(n)), " ", el("span", null, words));
-    return d;
-  }));
+/* Your skater on the night rink (a phone only: a wide window has the pond there), in what you wear. The account's clothes
+   come a moment after the page, and only when they differ is anything drawn again. */
+let worn = null;
+function skater() {
+  if (isWide() || !worn) return;
+  const day = todayISO(new Date());
+  showSkater(worn, readLog().sessions.some((s) => s.date === day)).catch(() => {});
 }
 
 /* The journal's target card: the first jump target in tonight's plan, ticked off from the best session this week. */
@@ -196,19 +188,19 @@ function showTarget(today) {
 }
 
 async function start() {
-  const now = new Date();
-  const day = todayISO(now), iceDay = todayIn(ZONE, now);
-  $("hm-hello").textContent = greeting(now.getHours());
-  const skatedToday = cleanLog(readJSON("skatelodge.practice.v1", null)).sessions.some((s) => s.date === day);
+  const now = new Date(), day = todayISO(now), iceDay = todayIn(ZONE, now), skatedToday = readLog().sessions.some((s) => s.date === day);
   $("hm-note-words").textContent = noteOfDay(day, notesForToday(WORDS.any.lines, skatedToday));
+  if (!lastNext) {
+    const old = lastShown();
+    if (old) heroIs(old, { first: false, picked: onPick });
+  }
   showSkates();
   showFirstDay();
   showTarget(day);
-  showCounts(day);
+  rings();
+  skater();
   onWide((m) => m.start());
-  askOnce("name", myName).then((me) => {
-    if (me && me.username) $("hm-hello").textContent = greeting(new Date().getHours(), me.username);
-  }).catch(() => {});
+  askClub();
   const mine = ++loads, starts = [monday(iceDay, 0), monday(iceDay, 1)];
   const kept = loadKept(starts[0], addDays(starts[1], 6));
   try {
@@ -225,16 +217,34 @@ async function start() {
   } catch {
     if (mine !== loads) return;
     lastNext = null;
-    const box = $("hm-next");
-    box.replaceChildren(nextEyebrow(), el("p", "hm-what", "Schedules couldn't load just now. Your picks are safe on this device."));
-    const a = el("a", "btn btn--small btn--plain hm-go", "Try Ice");
-    a.href = "/";
-    box.append(a);
+    heroIs({ failed: true }, { first: false, picked: onPick });
+    skater();
   }
 }
 
-/* Your skater on the pond and friends online: after everything the page is for, so they never slow it. */
-import("./home/pond.js").then((m) => m.start()).catch(() => {});
+/* What's coming up, your club and your level: signed in, asked once the page itself is drawn. */
+let club = null;
+function askClub(fresh = false) {
+  club ||= import("./home/club.js");
+  club.then((m) => m.start((t) => {
+    if ("club" in t) clubIs(t.club);
+    Object.assign(facts, "hours" in t ? { hours: t.hours } : { week: t.week, goal: t.goal });
+    rings();
+  }, { fresh })).catch(() => placed("club"));
+}
+
+/* Your skater on the pond, friends who are on now, and what you wear by the account: after everything the page is for, so
+   they never slow it. */
+worn = localWorn();
+import("./home/pond.js").then((m) => {
+  m.start();
+  return m.outfitNow();
+}).then((mine) => {
+  worn = mine.worn;
+  showFirstDay();
+  skater();
+  if (!isWide()) return drawFace(worn);
+}).catch(() => {});
 
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
    account's records have come down below. */
@@ -251,13 +261,15 @@ if (!toSetup) {
     /* The page works without it; the You page has the same steps. */
   }
 }
-/* What this browser keeps has changed: the cards that show it follow, Your next ice with them (sweep 3, 2026-12-23). */
+/* What this browser keeps has changed: everything that shows it follows (sweep 3, 2026-12-23). */
 function follow(fresh) {
+  worn = localWorn();
   showSkates();
   showFirstDay();
-  showCounts(todayISO(new Date()));
+  rings();
   drawNext();
-  onWide((m) => m.start({ fresh }));
+  skater();
+  if (fresh) askClub(true);
 }
 /* Your skates, sessions and picks saved on another phone come down when Home opens, and the card follows. */
 autoSync({ onChanged: () => follow(true) }).then((r) => {
@@ -268,14 +280,21 @@ autoSync({ onChanged: () => follow(true) }).then((r) => {
 addEventListener("pageshow", (e) => e.persisted && start());
 /* Skates, the clock, the log or a pick changed in another tab (or brought down from the account): the card follows. */
 addEventListener("storage", (e) => {
-  if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday|picks)\.v1$/.test(e.key)) follow(false);
+  if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday|picks|outfit|wearing)\.v1(\.draft)?$/.test(e.key)) follow(false);
 });
 document.addEventListener("visibilitychange", tick);
 setInterval(tick, 60000).unref?.();
-if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => !toSetup && onWide((m) => {
-  m.start();
-  if (lastNext) m.showNext(lastNext);
-}));
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => {
+  if (toSetup) return;
+  onWide((m) => m.start());
+  skater();
+});
+$("hm-all").addEventListener("click", () => dispatchEvent(new Event("skatelodge:all")));
+/* The skate button on another page, "End session": it's ended here. */
+if (location.hash === "#end" && !toSetup) {
+  history.replaceState(null, "", "/home");
+  endNow();
+}
 
 /* The season just finished, or else the week just finished: its sheet, once (season/open.js, season/weekopen.js). */
 import("./season/open.js").then((m) => m.maybeShowSeason() || import("./season/weekopen.js").then((w) => w.maybeShowWeek())).catch(() => {});

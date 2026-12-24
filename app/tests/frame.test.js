@@ -8,27 +8,27 @@ import { PAGES, GROUPS, DEFAULT_FAVS, FAV_COUNT, readFavs, pageForPath, activeTa
 
 const PUBLIC = new URL("../public/", import.meta.url);
 
-test("the default four are Home, Ice, Practice and Jump Lab, as drawn", () => {
-  assert.deepEqual(DEFAULT_FAVS, ["home", "ice", "practice", "jumplab"]);
+test("the default three beside the skate button are Home, Ice and Practice, as drawn (design/new-look-mix-home.jpg)", () => {
+  assert.deepEqual(DEFAULT_FAVS, ["home", "ice", "practice"]);
   assert.equal(DEFAULT_FAVS.length, FAV_COUNT);
 });
 
-test("a stored list is used only when it is four known, different pages", () => {
-  assert.deepEqual(readFavs(JSON.stringify(["coach", "club", "ice", "friends"])), ["coach", "club", "ice", "friends"]);
+test("a stored list is used only when it is three known, different pages", () => {
+  assert.deepEqual(readFavs(JSON.stringify(["coach", "club", "ice"])), ["coach", "club", "ice"]);
   assert.deepEqual(readFavs(null), DEFAULT_FAVS);
   assert.deepEqual(readFavs("not json"), DEFAULT_FAVS);
   assert.deepEqual(readFavs(JSON.stringify({ a: 1 })), DEFAULT_FAVS);
-  assert.deepEqual(readFavs(JSON.stringify(["ice", "practice"])), DEFAULT_FAVS, "too few");
-  assert.deepEqual(readFavs(JSON.stringify(["ice", "practice", "jumplab", "coach", "club"])), DEFAULT_FAVS, "too many");
-  assert.deepEqual(readFavs(JSON.stringify(["ice", "ice", "practice", "jumplab"])), DEFAULT_FAVS, "a repeat");
-  assert.deepEqual(readFavs(JSON.stringify(["ice", "practice", "jumplab", "javascript:alert(1)"])), DEFAULT_FAVS, "an unknown page");
-  assert.deepEqual(readFavs(JSON.stringify(["ice", "practice", "jumplab", { id: "coach" }])), DEFAULT_FAVS, "not a name");
+  assert.deepEqual(readFavs(JSON.stringify(["ice", "club"])), DEFAULT_FAVS, "too few");
+  assert.deepEqual(readFavs(JSON.stringify(["ice", "practice", "jumplab", "coach"])), DEFAULT_FAVS, "too many");
+  assert.deepEqual(readFavs(JSON.stringify(["ice", "ice", "jumplab"])), DEFAULT_FAVS, "a repeat");
+  assert.deepEqual(readFavs(JSON.stringify(["ice", "jumplab", "javascript:alert(1)"])), DEFAULT_FAVS, "an unknown page");
+  assert.deepEqual(readFavs(JSON.stringify(["ice", "jumplab", { id: "coach" }])), DEFAULT_FAVS, "not a name");
 });
 
 test("the returned list is a copy, so changing it can't change the default", () => {
   const a = readFavs(null);
   a.push("coach");
-  assert.equal(DEFAULT_FAVS.length, 4);
+  assert.equal(DEFAULT_FAVS.length, 3);
 });
 
 test("paths name their page, in every form the site serves", () => {
@@ -43,11 +43,11 @@ test("paths name their page, in every form the site serves", () => {
   assert.equal(pageForPath("/nowhere"), null);
 });
 
-test("the bar lights the page when it's one of your four, and All otherwise", () => {
+test("the bar lights the page when it's one of your three, and All otherwise", () => {
   assert.equal(activeTab("/practice", DEFAULT_FAVS), "practice");
   assert.equal(activeTab("/", DEFAULT_FAVS), "ice");
   assert.equal(activeTab("/club", DEFAULT_FAVS), "all");
-  assert.equal(activeTab("/club", ["club", "ice", "practice", "jumplab"]), "club");
+  assert.equal(activeTab("/club", ["club", "ice", "practice"]), "club");
   assert.equal(activeTab("/nowhere", DEFAULT_FAVS), "all");
 });
 
@@ -74,7 +74,7 @@ test("every page with the new top bar loads the look first, and the frame", () =
   for (const f of pages) {
     const html = readFileSync(new URL(f, PUBLIC), "utf8");
     assert.ok(!html.includes("sitenav") || f === "probe.html", `${f} still has the old row of page buttons`);
-    if (!html.includes('<header class="top">')) continue;
+    if (!/<header class="top[" ]/.test(html)) continue;
     withTop++;
     const look = html.indexOf('src="/js/look.js"'), css = html.indexOf('href="/css/app.css"');
     assert.ok(look > 0 && look < css, `${f}: the look is set before the styles`);
@@ -123,19 +123,20 @@ test("Sessions and Warm-up are menu pages of their own, with icons from the set 
     assert.match(icons, new RegExp(`\\n  ${p.icon}: \\[`), `${p.id}: its icon "${p.icon}" is drawn`);
     assert.ok(css.includes(`:is(.all-tile, .tab)[data-page="${p.id}"]`), `${p.id}: its colour`);
   }
-  /* They can be one of the four in the bar too, like any page. */
-  assert.deepEqual(readFavs(JSON.stringify(["home", "sessions", "warmup", "practice"])), ["home", "sessions", "warmup", "practice"]);
+  /* They can be one of the three in the bar too, like any page. */
+  assert.deepEqual(readFavs(JSON.stringify(["home", "sessions", "warmup"])), ["home", "sessions", "warmup"]);
   assert.equal(activeTab("/warmup", DEFAULT_FAVS), "all");
-  assert.equal(activeTab("/sessions", ["sessions", "ice", "practice", "jumplab"]), "sessions");
+  assert.equal(activeTab("/sessions", ["sessions", "ice", "practice"]), "sessions");
 });
 
-test("favourites stored on phones before the regrouping still read as they were", () => {
-  /* Every page that could be picked before (2026-12-12) is still known by the same id, so no phone loses its four. */
+test("a list of four kept from before the new look gives the default three, and every page it could name is still known", () => {
+  /* Every page that could be picked before (2026-12-12) is still known by the same id. The bar has three and the skate button now (2026-12-23), and nothing ever let a
+     skater choose, so an old four simply reads as the default. */
   const before = ["home", "ice", "passport", "practice", "music", "jumplab", "coach", "skates", "trophies", "friends", "map", "club", "account", "privacy"];
   for (const id of before) assert.ok(page(id), id);
-  assert.deepEqual(readFavs(JSON.stringify(["map", "club", "music", "privacy"])), ["map", "club", "music", "privacy"]);
+  assert.deepEqual(readFavs(JSON.stringify(["map", "club", "music", "privacy"])), DEFAULT_FAVS);
   assert.deepEqual(readFavs(JSON.stringify(["home", "ice", "practice", "jumplab"])), DEFAULT_FAVS);
-  assert.deepEqual(DEFAULT_FAVS, ["home", "ice", "practice", "jumplab"], "the bar's default stays");
+  assert.deepEqual(DEFAULT_FAVS, ["home", "ice", "practice"], "the bar's default");
 });
 
 test("the rows follow how many pages each group has", () => {
@@ -187,8 +188,8 @@ test("the page you're on is named in its own colour, dark enough to read on the 
     assert.ok(contrast(ink) >= 4.5, `${p.id}: ${ink} is ${contrast(ink).toFixed(2)} to 1`);
     assert.ok(contrast(ink, "#f3e9dc") >= 4.5, `${p.id}: ${ink} on Cabin's cream`);
   }
-  assert.match(css, /\.tab\[aria-current="page"\] \{ color: var\(--c-ink\); \}/);
-  assert.doesNotMatch(css, /tab-pill \{[^}]*background/, "no pill behind the page you're on");
+  /* On the glass bar the page you're on is in the theme's one strong colour, over a lens of light (the new look, 2026-12-23). */
+  assert.match(css, /\.tab:is\(\[aria-current="page"\], \.is-on\) \{ color: var\(--bar-on\); \}/);
 });
 
 const scroll = (ys, maxY = 2000) => ys.reduce((s, y) => barStep(s, y, maxY), BAR_START);
@@ -215,8 +216,8 @@ test("a page too short to scroll, or the bounce past either end, never moves the
 
 test("a tap on the bar, and the page you go to, show the full bar with its names", () => {
   const js = readFileSync(new URL("js/frame.js", PUBLIC), "utf8");
-  assert.match(js, /nav\.addEventListener\("click", full\)/);
-  assert.match(js, /nav\.addEventListener\("focusin", full\)/);
+  assert.match(js, /if \(!nav\.classList\.contains\("is-small"\) \|\| !e\.target\.closest\("\.tab"\)\) return;\s+e\.preventDefault\(\);[\s\S]{0,60}full\(\);/, "the first tap on the small circle only opens the menu");
+  assert.match(js, /nav\.addEventListener\("focusin", \(e\) => e\.target\.matches\(":focus-visible"\)[^\n]*full\(\)\)/, "a keyboard or a screen reader opens it");
   assert.match(js, /if \(e\.persisted\) full\(\)/, "Back shows the full bar");
   assert.match(js, /\{ passive: true \}/, "scrolling is never held up");
 });
@@ -225,7 +226,7 @@ test("every page asks for the bar's code up front, runs it before the Supabase l
   const pages = readdirSync(PUBLIC).filter((f) => f.endsWith(".html"));
   for (const f of pages) {
     const html = readFileSync(new URL(f, PUBLIC), "utf8");
-    if (!html.includes('<header class="top">')) continue;
+    if (!/<header class="top[" ]/.test(html)) continue;
     const frame = html.indexOf('<script type="module" src="/js/frame.js"></script>');
     assert.ok(frame > 0, `${f}: the frame`);
     for (const part of ["/js/frame/pages.js", "/js/frame/bar.js", "/js/frame/cloud.js", "/js/frame/icons.js"]) assert.ok(html.includes(`<link rel="modulepreload" href="${part}">`), `${f}: ${part} up front`);

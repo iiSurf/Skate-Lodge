@@ -28,7 +28,7 @@
 .wk-more small { font-size: 13px; font-weight: 700; color: var(--mute); }
 .wk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .wk-tiles b { display: block; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wk-tiles small { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.wk-tiles small { font-size: 12px; font-weight: 650; }
 .wk-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-weight: 700; font-size: 15px; }
 .wk-ico { width: 20px; height: 20px; vertical-align: -4px; margin-right: 3px; }
 

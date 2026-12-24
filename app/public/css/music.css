@@ -57,7 +57,7 @@
 
 /* 6 · a section */
 .mr-pick { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; }
-.mr-pick span { font-size: 0.78rem; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: 0.06em; }
+.mr-pick span { font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 .mr-pick select { min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); padding: 6px 10px; font: inherit; background: var(--card); color: var(--navy); }
 .mr-saved { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 4px 0; }
 
@@ -80,7 +80,7 @@
 .mr-bar .mr-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px; background: #7fe0d6; }
 .mr-bar .mr-tick { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; margin-left: -2px; }
 .mr-nextup { width: 100%; background: #232b4d; border-radius: 20px; padding: 16px; display: grid; gap: 6px; text-align: left; }
-.mr-nextup .mr-k { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.1em; color: #b4bbd8; text-transform: uppercase; }
+.mr-nextup .mr-k { font-size: 0.9rem; font-weight: 650; color: #b4bbd8; }
 .mr-nextup .mr-e { display: flex; gap: 10px; align-items: center; font-size: 1.45rem; font-weight: 800; }
 .mr-nextup .mr-e.mr-small { font-size: 1.15rem; }
 .mr-nextup .pg-num { width: 32px; height: 32px; flex: none; }
@@ -103,5 +103,5 @@
 .mr-link { color: var(--blue-deep, #0e6560); font-weight: 700; text-decoration: underline; cursor: pointer; }
 button.mr-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; }
 .mr-linkcard { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.mr-sh { margin: 6px 2px -4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.mr-sh { margin: 6px 2px -4px; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 .sg-dlg h2[tabindex="-1"]:focus { outline: none; }

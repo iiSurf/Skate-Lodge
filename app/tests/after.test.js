@@ -83,7 +83,7 @@ test("the sheet saves once, through the existing steps, and asks nothing new", (
   assert.match(home, /if \(!saved\) return opener\?\.isConnected && opener\.focus\(\);/, "Back gives the focus back to End session");
   assert.match(home, /\$\("hm-ice"\)\.querySelector\("\.sk-saved"\)\?\.focus\(\);/, "after Save, to the line saying it's saved");
   assert.doesNotMatch(home, /Add what you practiced/, "the sheet took that step");
-  assert.match(home, /const warm = link\("", "sk-warm", "\/warmup"\);/);
+  assert.match(home, /\["warm", "Warm up", "\/warmup"\]/);
   assert.match(src("js/skates/ui.js"), /h\.autofocus = true;/, "the focus moves into the sheet, to its heading");
   assert.match(src("css/app.css"), /@media \(prefers-reduced-motion: reduce\) \{ dialog\.sg-dlg\[open\] \{ animation: none !important; \} \}/, "the sheet doesn't rise for Reduce Motion");
   assert.match(src("css/skates.css"), /@media \(prefers-reduced-motion: reduce\) \{\s*\.sk-go, \.sk-round, \.sk-warm \{ transition: none; \}/);
@@ -100,7 +100,7 @@ test("Save in the sheet ends with Practice's kiss and cry, once, with the same n
   assert.match(js, /await showKissAndCry\(\{ numbers, when: \[day, session\.rink\?\.name\]\.filter\(Boolean\)\.join\(" · "\), who: auto\.myName\(\), pbName, progress: auto\.myProgress\(session\.id\) \}\);/);
   /* Once: only on the saved path of the sheet's close, which runs once per sheet; Back (nothing saved) returns first. */
   assert.equal((home.match(/showScoreboard\(/g) || []).length, 1);
-  assert.match(home, /done: \(saved\) => \{\s*if \(!saved\) return opener\?\.isConnected && opener\.focus\(\);[\s\S]{0,300}showScoreboard\(saved\)/);
+  assert.match(home, /done: \(saved\) => \{\s*if \(!saved\) return opener\?\.isConnected && opener\.focus\(\);[\s\S]{0,420}showScoreboard\(saved\)/);
   assert.match(js, /d\.addEventListener\("close", \(\) => done\(saved\)\);/);
   /* Its styles are on Home now, and the full-blade alert waits for it to close. */
   assert.match(src("home.html"), /<link rel="stylesheet" href="\/css\/game\.css">/);

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { myRinks } from "../public/js/shops/logic.js";
+import { whenWord } from "../public/js/home/logic.js";
 import { leftCard, readFirstDay, stepsDone, shouldStart } from "../public/js/firstday/model.js";
 import { storedSession } from "../public/js/frame/cloud.js";
 import * as Side from "../public/js/frame/side.js";
@@ -162,10 +163,9 @@ const roomOf = (o, tab = {}) => {
 const token = (aal) => ({ user: { id: "u1" }, access_token: `a.${btoa(JSON.stringify({ aal }))}.c` });
 
 test("C1: the room held on Home agrees with the rules the page itself follows", () => {
-  const now = Date.parse(NOON), day = "2026-12-20", at = "2026-12-20T20:00:00.000Z";
+  const day = "2026-12-20", at = "2026-12-20T20:00:00.000Z";
   const pair = { id: "p1", kind: "classic", limitMin: 600, startMin: 590, since: { at, day } };
   const logs = [null, { schema: 1, plan: { bookedMin: 60, items: [{ skillId: "a.b", target: null }] }, sessions: [] }, { schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [{ id: "s1", date: "2026-12-22", minutes: 30, skates: "p1", entries: [], savedAt: "2026-12-22T20:00:00.000Z" }] }];
-  let seenDue = 0;
   for (const first of [null, { seen: true }, { seen: true, notNow: true }]) for (const mine of [null, ["r1|public"]]) for (const skates of [null, { schema: 1, current: "p1", pairs: [pair] }]) for (const log of logs) for (const who of [null, "aal1", "aal2"]) {
     const o = Object.fromEntries(Object.entries({ "skatelodge.firstday.v1": first, "skatelodge.myice.v1": mine, "skatelodge.skates.v1": skates, "skatelodge.practice.v1": log, "sb-abc-auth-token": who && token(who) }).filter(([, v]) => v));
     const room = roomOf(o), s = store(o), kept = S.cleanSkates(skates), clean = cleanLog(log), done = stepsDone({ choices: mine || [], skates: kept, log: clean }), signed = Boolean(storedSession(s)?.ready), why = JSON.stringify(o);
@@ -173,14 +173,9 @@ test("C1: the room held on Home agrees with the rules the page itself follows", 
     assert.equal(room.includes("left"), Boolean(leftCard(readFirstDay(s), done)), why);
     assert.equal(room.includes("join"), !signed && !shouldStart(readFirstDay(s), done), why);
     assert.equal(room.includes("phone"), !signed && Object.values(done).some(Boolean), why);
-    assert.equal(room.includes("plan"), clean.plan.items.length > 0, why);
-    const p = S.currentPair(kept), state = p && S.pairView(kept, p, clean.sessions).state;
-    assert.equal(room.includes("due"), state === "due", why);
-    assert.equal(room.includes("pair"), Boolean(p) && state !== "due", why);
-    if (state === "due") seenDue++;
+    assert.equal(room.includes("plan"), clean.plan.items.length > 0 || !leftCard(readFirstDay(s), done), why);
   }
-  assert.ok(seenDue > 0 && now > 0);
-  assert.deepEqual(roomOf({}), []);
+  assert.deepEqual(roomOf({}), ["plan"], "tonight's skills, or the line to Practice");
   const tab = (friends) => ({ "skatelodge.side.v1": { user: "u1", friends } });
   assert.ok(roomOf({ "sb-abc-auth-token": token("aal2") }).includes("friends"));
   assert.ok(!roomOf({ "sb-abc-auth-token": token("aal2") }, tab(false)).includes("friends"), "no friends: no room kept for them");
@@ -191,7 +186,7 @@ test("C1, C2: Home and Ice say what's coming before the first drawing, and every
     const html = read(f), at = html.indexOf('<script src="/js/home/room.js"></script>');
     assert.ok(at > 0 && at < html.indexOf('type="module"') && at < html.indexOf('rel="stylesheet"'), f);
   }
-  const code = ["js/home.js", "js/home/firstday.js", "js/home/pond.js", "js/home/wide.js"].map(read).join("\n");
+  const code = ["js/home.js", "js/home/firstday.js", "js/home/pond.js", "js/home/club.js"].map(read).join("\n");
   for (const part of ["join", "left", "phone", "plan", "club", "friends"]) assert.match(code, new RegExp(`placed\\((?:"[a-z]+", )*"${part}"`), part);
   assert.match(read("index.html"), /<main id="main" class="is-waiting"/);
   assert.match(read("css/app.css"), /#main\.is-waiting \{ min-height: 100vh;/);
@@ -200,7 +195,7 @@ test("C1, C2: Home and Ice say what's coming before the first drawing, and every
 
 test("B14: Your next ice follows a pick made in another tab or brought down from the account", () => {
   const h = read("js/home.js");
-  assert.match(h, /\(skates\|clock\|practice\|myice\|firstday\|picks\)\\\.v1\$\/\.test\(e\.key\)\) follow\(false\)/);
+  assert.match(h, /\(skates\|clock\|practice\|myice\|firstday\|picks|outfit|wearing\)\\\.v1(\\\.draft)?\$\/\.test\(e\.key\)\) follow\(false\)/);
   assert.match(h, /autoSync\(\{ onChanged: \(\) => follow\(true\) \}\)/);
   const follow = h.slice(h.indexOf("function follow("), h.indexOf("/* Your skates, sessions and picks"));
   assert.match(follow, /drawNext\(\);/);
@@ -211,16 +206,18 @@ test("D11: a friend can't be dressed on a pond drawn for one", () => {
 });
 
 test("D12: the minutes to your ice are said again as they pass", async () => {
-  const was = globalThis.document;
-  globalThis.document = { getElementById: () => null };
-  const { heroLine } = await import("../public/js/home/wide.js").finally(() => (was ? (globalThis.document = was) : delete globalThis.document));
-  const next = { date: "2026-12-23", start: "18:00", end: "19:00" };
-  assert.match(heroLine(next, "2026-12-23", 17 * 60 + 20), /in 40 minutes/);
-  assert.match(heroLine(next, "2026-12-23", 17 * 60 + 59), /in 1 minute\b/);
+  const next = { date: "2026-12-23", start: "18:00", end: "19:00" }, at = (min, today = "2026-12-23") => whenWord(next, today, min);
+  assert.equal(at(17 * 60 + 20), "In 40 minutes");
+  assert.equal(at(17 * 60 + 59), "In 1 minute");
+  assert.equal(at(18 * 60 + 5), "On now");
+  assert.equal(at(9 * 60), "Tonight");
+  assert.equal(at(9 * 60, "2026-12-22"), "Tomorrow");
+  assert.equal(at(9 * 60, "2026-12-20"), "Wednesday");
+  assert.equal(whenWord({ ...next, start: "12:00", end: "13:00" }, "2026-12-23", 9 * 60), "Today");
   const h = read("js/home.js");
   assert.match(h, /setInterval\(tick, 60000\)/);
   assert.match(h, /addEventListener\("visibilitychange", tick\)/);
-  assert.match(h, /m\.sayLine\(lastNext\)/);
+  assert.match(h, /lastNext\.nowMin = nowMin;\s+drawHero\(\);/);
 });
 
 test("D12: the side menu's picture is drawn again after a change of outfit", () => {
@@ -246,7 +243,7 @@ test("one question to the account is asked once a minute for the whole page; no 
   await new Promise((r) => setTimeout(r));
   await askOnce("t2", bad, { now: 2 });
   assert.equal(fails, 2);
-  for (const f of ["js/home/wide.js", "js/frame/side.js"]) assert.equal(read(f).match(/askOnce\("(chats|progress)"/g).length, 2, f);
+  for (const f of ["js/home/club.js", "js/frame/side.js"]) assert.equal(read(f).match(/askOnce\("(chats|progress)"/g).length, 2, f);
   assert.match(read("js/home/pond.js"), /Date\.now\(\) - askedAt >= 60000 && friends\(\)/);
 });
 

@@ -19,7 +19,7 @@
 .pr-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; z-index: 1; }
 .pr-chip { background: rgba(255, 255, 255, 0.92); border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 800; font-size: 0.9rem; color: var(--navy); text-decoration: none; min-height: 36px; cursor: pointer; }
 .pr-sec { display: grid; gap: 8px; text-align: left; }
-.pr-sec h3 { margin: 0; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.pr-sec h3 { margin: 0; font-size: 0.9rem; color: var(--mute); }
 .pr-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .pr-pick { padding: 0; border: 3px solid transparent; border-radius: 12px; overflow: hidden; background: none; cursor: pointer; height: 56px; touch-action: manipulation; }
 .pr-pick svg { width: 100%; height: 100%; display: block; }

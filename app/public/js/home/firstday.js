@@ -1,9 +1,9 @@
-/* Home's part of the first-day setup (design/first-day.html, the owner's yes 2026-12-13, "with the Tonight's plan card
-   on Home"):
+/* Home's part of the first-day setup (design/first-day.html, the owner's yes 2026-12-13; as pictures since the new look,
+   design/new-look-mix-home.jpg, 2026-12-23):
    - the setup opens by itself once, for a skater with nothing set up yet (firstday/model.js); signed in, only after
      the account's records have come down, so a new phone never offers it to someone who already has them;
-   - "One step left": while a step the skater skipped is still empty, until it's done or Not now;
-   - Tonight's plan: up to three lines of the plan Practice keeps; a tap opens Practice;
+   - "Start here": while a step the skater skipped is still empty, until it's done or Not now;
+   - Tonight's skills: the plan Practice keeps, each skill a picture that opens its card;
    - signed out, one quiet line saying it's all on this phone.
    Read from this phone only; nothing is sent from here except a Not now (the setup's own record). DOM calls only. */
 
@@ -12,7 +12,12 @@ import { readSkates } from "../skates/store.js";
 import { loadSkills } from "../practice/skills.js";
 import { signedInAs } from "../account/auto.js";
 import { MY_ICE } from "../myice.js";
-import { FIRST_DAY_KEY, readFirstDay, writeFirstDay, stepsDone, shouldStart, leftCard, shortTarget } from "../firstday/model.js";
+import { FIRST_DAY_KEY, readFirstDay, writeFirstDay, stepsDone, stepsLeft, shouldStart, leftCard } from "../firstday/model.js";
+import { tonight } from "../practice/tonight.js";
+import { localOutfit, localWorn } from "../skill/outfit.js";
+import { picturesFor } from "../skill/pictures.js";
+import { showTiles, planTiles, startTiles, skillPic } from "./tiles.js";
+import { todayISO } from "../util.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -60,33 +65,28 @@ export function setupIfNew(open = () => location.replace("/first-day")) {
    sync went through. */
 export const signedIn = () => Boolean(signedInAs());
 
-function showLeft(card) {
-  const box = $("hm-left");
+/* "Start here": a picture for each step still empty, then your skater's clothes and a club, until it's done or Not now.
+   club: true once the account says you're in one. */
+let inClub = false;
+export function clubIs(c) {
+  inClub = Boolean(c);
+  showFirstDay();
+}
+function showStart(card, done) {
+  const box = $("hm-start");
   if (!box) return;
-  if (!card) {
-    box.hidden = true;
-    box.replaceChildren();
-    return;
-  }
-  const ring = el("span", "hm-ring");
-  ring.style.setProperty("--p", String(Math.round((100 * card.done) / card.of)));
-  ring.append(el("span", null, `${card.done}/${card.of}`));
-  ring.setAttribute("aria-hidden", "true");
-  const words = el("div", "hm-left-words");
-  words.append(el("b", null, card.title), el("span", null, card.line));
-  const add = el("a", "hm-left-add", "Add ›");
-  add.href = `/first-day#${card.step}`;
-  add.setAttribute("aria-label", `${card.title}: ${card.line}. ${card.done} of ${card.of} done. Add`);
-  const no = el("button", "hm-left-no", "Not now");
+  box.hidden = !card;
+  if (!card) return box.replaceChildren();
+  const top = el("div", "lk-h"), no = el("button", null, "Not now"), list = el("ul", "hm-tiles");
   no.type = "button";
   no.addEventListener("click", () => {
     writeFirstDay({ notNow: true });
-    showLeft(null);
+    showFirstDay();
   });
-  const acts = el("div", "hm-left-acts");
-  acts.append(add, no);
-  box.replaceChildren(ring, words, acts);
-  box.hidden = false;
+  top.append(el("h2", null, "Start here"), no);
+  list.setAttribute("aria-label", `${card.title}: ${card.done} of ${card.of} done`);
+  box.replaceChildren(top, list);
+  showTiles(list, startTiles(stepsLeft(done), { dressed: Boolean(localOutfit()), inClub }), localWorn());
 }
 
 /* A part is drawn, or won't be shown: the room held for it since before the page was drawn (home/room.js) is given back. */
@@ -96,45 +96,50 @@ export function placed(...parts) {
 }
 
 let skills = null;
-async function showPlan(log) {
-  const box = $("hm-plan");
+/* Tonight's skills as pictures, each with how far it is. Nothing picked, and no "Start here" to say so: one line to Practice. */
+async function showPlan(lines, starting) {
+  const box = $("hm-skills");
   if (!box) return;
-  const items = log.plan.items.slice(0, 3);
-  if (!items.length) {
-    box.hidden = true;
-    return;
-  }
-  if (!skills) {
+  box.hidden = !lines.length && starting;
+  if (box.hidden) return;
+  if (!skills && lines.length) {
     try {
       skills = (await loadSkills()).skills;
     } catch {
       skills = new Map();
     }
   }
-  const top = el("div", "hm-plan-top");
-  top.append(el("p", "hm-eyebrow", "Tonight's plan"), el("span", "hm-plan-open", "Open ›"));
-  const ul = el("ul");
-  for (const it of items) {
-    const s = skills.get(it.skillId);
-    const li = el("li");
-    li.append(el("i", null), el("b", null, s ? s.name.split(" (")[0] : it.skillId));
-    if (it.target) li.append(el("span", null, shortTarget(it.target)));
-    ul.append(li);
+  const top = el("div", "lk-h"), all = el("a", null, "Practice");
+  all.href = "/practice";
+  top.append(el("h2", null, "Tonight's skills"), all);
+  if (!lines.length) {
+    const p = skillPic("pre-free-skate.waltz-jump", 0), a = el("a", "lk-card lk-ln"), w = el("span", "lk-words");
+    a.href = "/practice";
+    w.append(el("b", null, "Pick tonight's skills"), el("small", null, "Each one lands here as a picture"));
+    a.append(p.pic, w);
+    box.replaceChildren(top, a);
+    return void picturesFor([p], localWorn()).catch(() => {});
   }
-  const more = log.plan.items.length - items.length;
-  box.replaceChildren(top, ul);
-  if (more > 0) box.append(el("p", "hm-plan-more", `and ${more} more`));
-  box.setAttribute("aria-label", `Tonight's plan: ${log.plan.items.length} ${log.plan.items.length === 1 ? "skill" : "skills"}. Open Practice`);
-  box.hidden = false;
+  const list = el("ul", "hm-tiles");
+  box.replaceChildren(top, list);
+  showTiles(list, planTiles(lines, skills), localWorn());
 }
 
-/* Draws the two cards and the line from what this phone has now. */
+/* The plan as it stands now, with today's tries (practice/tonight.js): the rings count it too. */
+export function tonightNow(log = readLog(), today = todayISO(new Date())) {
+  return tonight(log.plan, log.sessions, cleanLog({ schema: 1, sessions: [readJSON("skatelodge.practice.v1.draft", null)].filter(Boolean) }).sessions[0] || null, today);
+}
+
+/* Draws them from what this phone has now; nothing is drawn again when it would be the same, so a picture never blinks. */
+let said = "";
 export function showFirstDay() {
-  const log = readLog();
-  const done = doneNow(log);
-  showLeft(leftCard(readFirstDay(), done));
-  showPlan(log).catch(() => {}).finally(() => placed("plan"));
+  const log = readLog(), done = doneNow(log), card = leftCard(readFirstDay(), done), lines = tonightNow(log), worn = JSON.stringify(localWorn());
+  const says = JSON.stringify([card, lines, worn, inClub]);
   const line = $("hm-phone");
   if (line) line.hidden = signedIn() || !(done.rinks || done.skates || done.skills);
-  placed("left", "phone");
+  placed("phone");
+  if (says === said) return;
+  said = says;
+  showStart(card, done);
+  showPlan(lines, Boolean(card)).catch(() => {}).finally(() => placed("left", "plan"));
 }

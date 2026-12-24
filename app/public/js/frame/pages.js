@@ -1,7 +1,7 @@
 /* Every page a skater can reach, for the bottom bar and the "All" sheet (the redesign, approved by the owner 2026-12-03:
    design/looks.html and design/screens.html). Pure, with no page code, so it can be tested.
 
-   Which four pages sit in the bar is kept on this phone only. Whatever is read back is checked against this list: an
+   Which three pages sit in the bar is kept on this phone only. Whatever is read back is checked against this list: an
    unknown page is dropped and a bad list becomes the default, so a changed value can never add a link. */
 
 export const GROUPS = [
@@ -33,15 +33,17 @@ export const PAGES = [
   { id: "privacy", name: "Privacy", path: "/privacy", icon: "shield", group: "you" },
 ];
 
-export const DEFAULT_FAVS = ["home", "ice", "practice", "jumplab"];
-export const FAV_COUNT = 4;
+/* Three and All, with the skate button between them (the new look, the owner, 2026-12-23, design/new-look-mix-home.jpg).
+   Jump Lab, the old fourth, is in the All sheet, on Home's tools, on Practice and on every skill. */
+export const DEFAULT_FAVS = ["home", "ice", "practice"];
+export const FAV_COUNT = 3;
 export const FAVS_KEY = "skatelodge.menu.v1";
 
 const byId = new Map(PAGES.map((p) => [p.id, p]));
 export const page = (id) => byId.get(id) || null;
 
-/* The four favourites from what this phone stored: a JSON list of known, different page ids, exactly four of them.
-   Anything else gives the default four. */
+/* The favourites from what this phone stored: a JSON list of known, different page ids, exactly three of them. Anything
+   else (the four of before, too) gives the default three. */
 export function readFavs(raw) {
   let list;
   try {
@@ -77,7 +79,7 @@ export function isYouPage(path) {
   return String(path || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "") === "/account";
 }
 
-/* The bar lights the page you're on when it's one of your four, and "All" for any other page. */
+/* The bar lights the page you're on when it's one of your three, and "All" for any other page. */
 export function activeTab(path, favs) {
   const id = pageForPath(path);
   return id && favs.includes(id) ? id : "all";

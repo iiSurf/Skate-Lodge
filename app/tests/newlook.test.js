@@ -1,0 +1,92 @@
+/* The new look (the owner's yes, 2026-12-23, design/new-look-mix-*.jpg): the numbers and words behind Home's big time,
+   rings, tonight's pictures, what's coming up and the club's lines. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { tonight, tonightWords } from "../public/js/practice/tonight.js";
+import { laterIce, lasts, hoursNice, keyOf } from "../public/js/home/logic.js";
+import { ringLines } from "../public/js/home/rings.js";
+import { comingUp, newest, agoWords, channelToShow } from "../public/js/home/club.js";
+import { cleanLog } from "../public/js/practice/log.js";
+
+const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+const DAY = "2026-12-23", at = (d, t = "20:00") => `${d}T${t}:00.000Z`;
+const entry = (skillId, tries, stars = 0, target = null) => ({ skillId, tries, stars, target, note: "" });
+const log = (o) => cleanLog({ schema: 1, plan: { bookedMin: 60, items: [] }, sessions: [], ...o });
+
+test("tonight's skills: today's saved sessions and the one being written add up, and other days don't count", () => {
+  const L = log({
+    plan: { bookedMin: 60, items: [{ skillId: "a.jump", target: { landed: 6, of: 10 } }, { skillId: "a.spin", target: { stars: 4 } }, { skillId: "a.new", target: null }, { skillId: "a.old", target: null }] },
+    sessions: [
+      { id: "s1", date: DAY, minutes: 30, savedAt: at(DAY), entries: [entry("a.jump", { landed: 3, fell: 1 })] },
+      { id: "s2", date: "2026-12-20", minutes: 30, savedAt: at("2026-12-20"), entries: [entry("a.jump", { landed: 9 }), entry("a.old", null, 5)] },
+    ],
+  });
+  const draft = cleanLog({ schema: 1, sessions: [{ id: "d", date: DAY, minutes: 10, savedAt: at(DAY), entries: [entry("a.jump", { landed: 1, fell: 2 }), entry("a.spin", null, 4)] }] }).sessions[0];
+  const [jump, spin, fresh, old] = tonight(L.plan, L.sessions, draft, DAY);
+  assert.deepEqual([jump.landed, jump.tries, jump.done], [4, 7, false]);
+  assert.equal(tonightWords(jump), "4 of 10");
+  assert.deepEqual([spin.done, spin.part, tonightWords(spin)], [true, 1, "Done"]);
+  assert.deepEqual([fresh.fresh, tonightWords(fresh)], [true, "New"]);
+  assert.deepEqual([old.fresh, tonightWords(old)], [false, "Not yet"], "logged before, not today");
+  assert.deepEqual(tonight(L.plan, L.sessions, { ...draft, date: "2026-12-22" }, DAY)[1].done, false, "a draft from yesterday isn't tonight's");
+  assert.deepEqual(tonight(null, null, null, DAY), []);
+});
+
+test("a skill's ring is full only once its target is met", () => {
+  const L = log({ plan: { bookedMin: 60, items: [{ skillId: "a.jump", target: { landed: 6, of: 10 } }] }, sessions: [{ id: "s1", date: DAY, minutes: 30, savedAt: at(DAY), entries: [entry("a.jump", { landed: 5, fell: 5 })] }] });
+  const [x] = tonight(L.plan, L.sessions, null, DAY);
+  assert.ok(!x.done && x.part < 1 && x.part > 0.8);
+});
+
+test("what's after your next ice: the ones you starred, and one a day of the kinds you follow", () => {
+  const s = (date, start, end, kind = "freestyle", rinkId = "r1") => ({ rinkId, date, start, end, kind });
+  const next = s(DAY, "18:00", "19:00"), star = s("2026-12-24", "06:00", "07:00", "public"), list = [next, star, s("2026-12-24", "18:00", "19:00"), s("2026-12-25", "18:00", "19:00"), s("2026-12-25", "20:00", "21:00"), { ...s("2026-12-26", "18:00", "19:00"), cancelled: true }, s("2026-12-27", "18:00", "19:00", "hockey")];
+  const got = laterIce(list, (k) => k === keyOf(star), next, new Set(["r1|freestyle"]));
+  assert.deepEqual(got.map((x) => `${x.date} ${x.start}`), ["2026-12-24 06:00", "2026-12-25 18:00"]);
+  assert.deepEqual(laterIce(list, () => true, null), [], "no next ice, nothing after it");
+  assert.equal(lasts(s(DAY, "18:00", "19:15")), "1 h 15 min");
+  assert.equal(lasts(s(DAY, "19:00", "18:00")), "");
+});
+
+test("club hours read as skaters say them: 7½, never 7.5 h 0 m", () => {
+  assert.deepEqual([0, 30, 60, 75, 450, 440, 600, -5].map(hoursNice), ["0", "½", "1", "1¼", "7½", "7.3", "10", "0"]);
+});
+
+test("the rings: the account's week counts when it knows of more; without club hours the middle ring is days in a row", () => {
+  const sessions = [{ date: "2026-12-22" }, { date: DAY }], base = { sessions, today: DAY };
+  assert.deepEqual(ringLines(base).map((r) => [r.n, r.of]), [["2", "3"], ["2", null], ["0", null]]);
+  const full = ringLines({ ...base, week: { sessions: 3, off_ice: 1 }, goal: 5, hours: { club: 1, needed: 600, served: 450 }, skills: [{ done: true }, { done: false }] });
+  assert.deepEqual(full.map((r) => [r.n, r.of]), [["4", "5"], ["7½", "10"], ["1", "2"]]);
+  assert.match(full[1].href, /^\/team#/);
+  assert.equal(ringLines({ ...base, hours: { club: 1, needed: 0, served: 0 } })[1].words, "Days in a row", "a club that asks for no hours");
+});
+
+test("coming up: your ice and the club's dates in one list, soonest first, and the club's always get a place", () => {
+  const ice = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"].map((date) => ({ date, start: "18:15", kind: "freestyle", rinkId: "r1" }));
+  const club = { id: 1, coming: [{ what: "date", ref: 5, kind: "practice", title: "Team practice", day: "2026-12-28", at: "07:30:00", place: "Rink B" }, { what: "order", ref: 6, title: "Jackets close", day: "2026-12-26", at: "22:00:00" }, { what: "date", ref: 4, kind: "bonding", title: "Old", day: "2026-12-20" }] };
+  const rows = comingUp({ ice, rinks: new Map([["r1", { name: "Rink A" }]]), club, today: DAY });
+  assert.deepEqual(rows.map((r) => r.title), ["Freestyle", "Freestyle", "Jackets close", "Team practice"]);
+  assert.equal(rows[2].small, "Order closes");
+  assert.deepEqual(comingUp({ today: DAY }), []);
+});
+
+test("the club's newest line: words you can still read, and never kept in the browser", () => {
+  assert.equal(newest({ messages: [{ words: "Hi" }, { words: "Practice  moved\nto 8:15", at: at(DAY) }, { gone: true, words: "x" }] }).text, "Practice moved to 8:15");
+  assert.equal(newest({ messages: [{ photo: true }] }).text, "A photo");
+  assert.equal(newest({ messages: [{ broken: true }] }), null);
+  assert.equal(newest(null), null);
+  assert.equal(channelToShow([{ id: 1, main: true }, { id: 2, new: 3 }]).id, 2);
+  assert.equal(channelToShow([{ id: 1 }, { id: 2, main: true }]).id, 2);
+  const now = Date.parse(at(DAY));
+  assert.deepEqual([0, 5, 180, 1500].map((m) => agoWords(new Date(now - m * 60000).toISOString(), now)), ["Just now", "5 min ago", "3 h ago", "Yesterday"]);
+  const js = read("js/home/club.js"), kept = js.slice(js.indexOf("sessionStorage.setItem"), js.indexOf("sessionStorage.setItem") + 260);
+  assert.doesNotMatch(kept, /last|words|text/, "no message's words in this tab's storage");
+});
+
+test("what the new look keeps goes when you sign out", async () => {
+  const { PHONE_KEYS, TAB_KEYS, PICTURES } = await import("../public/js/account/clear.js"), { STORE } = await import("../public/js/skill/pictures.js"), { FACE_KEY } = await import("../public/js/frame/face.js");
+  assert.ok(PHONE_KEYS.includes(FACE_KEY));
+  for (const k of ["skatelodge.homeclub.v1", "skatelodge.nextice.v1"]) assert.ok(TAB_KEYS.includes(k), k);
+  assert.equal(PICTURES, STORE);
+});

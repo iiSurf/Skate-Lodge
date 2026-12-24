@@ -5,7 +5,8 @@
 :root {
   /* Frost, the default theme (the owner, 2026-12-03): light, airy and calm, one bright blue for what you can tap. Other
      themes change these in frame.css. The names are older than the themes: --navy is the ink, --blue the accent. */
-  --font: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+  /* The phone's own lettering (the new look, the owner 2026-12-23: design/new-look-mix-*.jpg), which also has no crossed zero. */
+  --font: -apple-system, system-ui, "Segoe UI", Roboto, "Atkinson Hyperlegible Next", sans-serif;
   --navy: #13284a;
   --navy-2: #34507a;
   --mute: #5c7090;
@@ -27,12 +28,12 @@
   --coral: #c8402f;
   --coral-soft: #fbe5e1;
   --red: #d9382c;
-  --shadow: 0 6px 18px rgba(30, 70, 120, 0.08);
-  --bar-glass: rgba(255, 255, 255, 0.62);
-  --bar-glass-2: rgba(255, 255, 255, 0.4);
-  --bar-mute: #5c7090;
+  --shadow: 0 8px 26px rgba(27, 37, 80, 0.07);
   --scrim: rgba(14, 35, 71, 0.45);
-  --r: 18px;
+  /* A switch's groove and its raised part. */
+  --track: var(--chip);
+  --lift: var(--card);
+  --r: 26px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: light;
 }
@@ -44,8 +45,8 @@ body { margin: 0; min-height: 100vh; background: var(--floor); color: var(--navy
 :where(input, select, textarea) { font: inherit; }
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
-h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; }
-h2, h3 { font-weight: 700; line-height: 1.2; }
+h1 { font-weight: 740; letter-spacing: -0.035em; line-height: 1.05; }
+h2, h3 { font-weight: 720; letter-spacing: -0.025em; line-height: 1.2; }
 a { color: var(--blue-deep); text-underline-offset: 3px; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
@@ -69,18 +70,18 @@ button { font: inherit; color: inherit; }
 /* Sideways on a phone, keep clear of the camera cut-out and rounded corners. */
 main { max-width: 1120px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); display: grid; gap: 16px; }
 
-.card { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+.card { background: var(--card); border: 0; border-radius: var(--r); padding: 17px 18px; box-shadow: var(--shadow); }
 .dim { color: var(--navy-2); }
 .note { color: var(--mute); font-size: 0.94rem; }
 .stack { display: grid; gap: 10px; }
 .cluster { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* Buttons: navy with a red offset shadow, and a plain outline kind. */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--solid); color: var(--on-solid); font-weight: 700; box-shadow: 0 4px 12px rgba(30, 70, 120, 0.14); cursor: pointer; text-decoration: none; transition: transform 0.18s var(--spring), box-shadow 0.18s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 11px 21px; border: 0; border-radius: 99px; background: var(--solid); color: var(--on-solid); font-weight: 690; letter-spacing: -0.01em; box-shadow: none; cursor: pointer; text-decoration: none; transition: transform 0.18s var(--spring), box-shadow 0.18s; }
 .btn:active { transform: scale(0.97); box-shadow: none; }
 .btn--plain { background: var(--chip); color: var(--navy); border: 0; box-shadow: none; }
 .btn--plain:active { transform: scale(0.97); box-shadow: none; }
-.btn--small { min-height: 40px; padding: 8px 12px; font-size: 0.95rem; }
+.btn--small { min-height: 40px; padding: 8px 15px; font-size: 0.95rem; }
 /* A switched-off button looks it: no colour, no shadow, no press. It looked fully on and did nothing when tapped
    (simulator test, 2026-12-05). */
 .btn:disabled { background: var(--chip); color: var(--mute); box-shadow: none; cursor: not-allowed; transform: none; opacity: 0.75; }
@@ -88,9 +89,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px max(16px, env(safe-area-
 main > #loading { min-height: 9rem; margin: 0; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 13px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--navy); font-weight: 600; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
-.seg button { min-height: 44px; padding: 8px 14px; border: 0; background: transparent; font-weight: 700; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.seg { display: inline-flex; gap: 2px; border: 0; border-radius: 17px; padding: 4px; background: var(--track); color: var(--navy-2); }
+.seg button { flex: 1; min-height: 40px; padding: 7px 15px; border: 0; border-radius: 13px; background: transparent; font-weight: 670; letter-spacing: -0.01em; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--lift); color: var(--navy); box-shadow: 0 2px 8px rgba(27, 37, 80, 0.12); }
 
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--rk, var(--blue)); border: 1.5px solid rgba(14, 35, 71, 0.25); flex: none; }
 
@@ -107,7 +108,7 @@ body[data-ice-view="mine"] .sess .acts { display: none; }
 body[data-ice-view="mine"] .sess { padding-top: 10px; padding-bottom: 10px; }
 .mi-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .mi-day { display: grid; justify-items: center; gap: 1px; min-height: 64px; padding: 6px 0 7px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--navy); font: inherit; cursor: pointer; }
-.mi-day small { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.mi-day small { font-size: 0.72rem; font-weight: 650; color: var(--mute); }
 .mi-day b { font-size: 1.15rem; line-height: 1.1; }
 .mi-day i { width: 6px; height: 6px; border-radius: 50%; }
 .mi-day i.on { background: var(--blue); }
@@ -121,7 +122,7 @@ body[data-ice-view="mine"] .sess { padding-top: 10px; padding-bottom: 10px; }
 .mi-first { text-align: center; display: grid; gap: 10px; justify-items: center; border-style: dashed; }
 .mi-first h2 { margin: 0; font-size: 1.15rem; }
 .mi-first p { margin: 0; color: var(--navy-2); }
-.mi-rinks-h { margin: 8px 2px -4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.mi-rinks-h { margin: 8px 2px -4px; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 .mi-rinks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
 .mi-rink { flex: none; width: 150px; scroll-snap-align: start; display: grid; gap: 2px; align-content: start; background: var(--card); border: 1.5px solid var(--line); border-top: 5px solid var(--rk, var(--blue)); border-radius: 14px; padding: 8px 10px 10px; }
 .mi-rink b { font-size: 0.95rem; line-height: 1.2; }
@@ -133,12 +134,12 @@ body[data-ice-view="mine"] .sess { padding-top: 10px; padding-bottom: 10px; }
 .mi-name { font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
 .filters { display: grid; gap: 12px; }
-.filters .label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.filters .label { font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 
 /* A day, then its sessions. */
 .days { display: grid; gap: 22px; }
 .day h2 { font-size: 1.2rem; margin-bottom: 10px; display: flex; gap: 10px; align-items: baseline; }
-.day h2 .today { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-deep); }
+.day h2 .today { font-size: 0.9rem; font-weight: 650; color: var(--blue-deep); }
 .sessions { display: grid; gap: 10px; }
 @media (min-width: 760px) { .sessions { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } }
 
@@ -203,7 +204,7 @@ progress { width: 100%; height: 14px; accent-color: var(--navy); }
 .field-row > .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .field-row > .field input { min-width: 0; }
 .field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
-.field > span, .field > legend { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); padding: 0; }
+.field > span, .field > legend { font-size: 0.9rem; font-weight: 650; color: var(--mute); padding: 0; }
 .field select, .field input[type="text"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); width: 100%; }
 .chip[aria-checked="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
@@ -259,7 +260,7 @@ html.celebrating, html.celebrating body { background: #0b1d3d; }
 .jumprow { background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; justify-items: start; }
 
 /* ---------- account ---------- */
-.seg [role="tab"][aria-selected="true"] { background: var(--navy); color: #fff; }
+.seg [role="tab"][aria-selected="true"] { background: var(--lift); color: var(--navy); box-shadow: 0 2px 8px rgba(27, 37, 80, 0.12); }
 .field input[type="email"], .field input[type="password"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); width: 100%; }
 .prose { max-width: 760px; }
 .qr { width: 200px; height: 200px; background: var(--card); border-radius: 12px; padding: 8px; border: 1.5px solid var(--line); }
@@ -444,7 +445,7 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 .sg { background: var(--card); border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
 .sg h2 { margin: 0; font-size: 1.2rem; }
 .sg-sub { margin: -6px 0 0; color: var(--mute); font-size: 0.94rem; }
-.sg .label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin-bottom: -4px; }
+.sg .label { font-size: 0.9rem; font-weight: 650; color: var(--mute); margin-bottom: -4px; }
 .sg .label .note { text-transform: none; letter-spacing: 0; font-weight: 600; }
 .sg-seg { display: grid; grid-template-columns: 1fr 1fr; }
 .sg-seg button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -497,7 +498,7 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 
 /* Send a jump to your coach (coachclip/*.js; drawing design/coach-clip.html). No animation here. */
 .cc-h { font-size: 1.35rem; margin: 0; }
-.cc-lab { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); margin: 0; }
+.cc-lab { font-size: 0.9rem; font-weight: 650; color: var(--mute); margin: 0; }
 .cc-sheet .bell-in { gap: 11px; }
 .cc-sheet--tall { max-height: 92dvh; }
 /* Rows keep their own height: Safari shrank a picture or a menu to nothing to fit a long sheet (2026-12-23). */

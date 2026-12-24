@@ -96,9 +96,9 @@ test("skipping all three steps stores only the setup's own record, and Home neve
   assert.deepEqual(Object.keys(p.items).sort(), ["skatelodge.firstday.v1", "skatelodge.stamps.v1", "skatelodge.waiting.v1"].sort());
   const { setupIfNew, showFirstDay } = await import(`../public/js/home/firstday.js?run=${++n}`);
   assert.equal(setupIfNew(), false);
-  const left = p.get("hm-left");
+  const left = p.get("hm-start");
   showFirstDay();
-  assert.match(left.textContent, /Three steps left/);
+  assert.match(left.textContent, /Start here/);
   assert.equal(left.hidden, false);
 });
 

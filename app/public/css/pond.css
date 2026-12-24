@@ -17,14 +17,9 @@
 .pd-head canvas.is-in { opacity: 1; }
 .pd-dot { width: 17px; height: 17px; border-radius: 50%; background: #1f9d57; border: 3px solid var(--card); align-self: end; justify-self: end; margin: 0 -3px -3px 0; z-index: 1; }
 
-.hm-on { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
-.hm-on h2 { margin: 0 0 8px; font-size: 1.1rem; }
-.hm-on p { margin: 8px 0 0; }
-.hm-on-row { display: flex; gap: 12px; }
-.hm-on-row a { border-radius: 50%; }
 
 /* The friends list: a whole row is the button. */
-.fr-k { margin: 0; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.fr-k { margin: 0; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 .fr-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fr-row:first-child { border-top: 0; }
 .fr-row .sf-who { flex: 1; }

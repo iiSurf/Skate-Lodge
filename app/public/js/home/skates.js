@@ -1,19 +1,20 @@
-/* Home's blade card and New ice session (the owner, 2026-12-09: draft 12, "The studio"; "the ice blade time is recorded
-   and added at the end of each ice session. With the option to subtract or add minutes at the end"). The blade is the
-   progress bar: it fills as you skate, up to your own limit, and turns into draft 19's coral blade at the limit, with
-   the two things to do. Everything here is read from and kept on this phone (skates go to the account like the settings);
+/* Home's blade card and New ice session (the owner, 2026-12-09: "the ice blade time is recorded and added at the end of
+   each ice session. With the option to subtract or add minutes at the end"; drawn small in the new look, 2026-12-23).
+   At your own limit the blade turns coral, with the two things to do. Everything here is read from and kept on this phone (skates go to the account like the settings);
    the clock's start never leaves the phone. Built with DOM calls, never HTML strings. */
 
 import * as S from "../skates/model.js";
 import * as C from "../skates/clock.js";
-import { readSkates, writeSkates, readClock, writeClock, clearClock, readLog } from "../skates/store.js";
+import { readSkates, writeSkates, readClock, clearClock, readLog } from "../skates/store.js";
 import { bladePicture } from "../skates/blade.js";
-import { el, btn, link, counter, longDay, sheet } from "../skates/ui.js";
+import { el, btn, link, longDay, sheet } from "../skates/ui.js";
 import { keyOf } from "./logic.js";
 import { toMin } from "../ice.js";
 import { todayIn, minutesIn } from "../schedule.js";
 import { openAfter, showScoreboard } from "./after.js";
 import { icon } from "../frame/icons.js";
+import { startIce } from "../frame/go.js";
+import { drawHero } from "./hero.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,87 +37,62 @@ function rinkFor(clock) {
 
 /* ---------- the blade card ---------- */
 
+/* Small, beside your level (the new look, 2026-12-23): the blade, a bar for the hours on it, and where that is of your own
+   limit. A tap opens My skates; at the limit it turns coral and opens what to do about it. */
 function showCard() {
-  const box = $("hm-blade");
-  const skates = readSkates();
-  const pair = S.currentPair(skates);
-  box.replaceChildren();
-  box.className = "sk-card sk-studio";
-  if (!pair) {
-    const top = el("div", "sk-split");
-    top.append(el("p", "sk-eb", "Blade time"));
-    box.append(top, el("p", "sk-lead", "Count the time on your blades, and know when to sharpen."), bladePicture("classic", 0));
-    box.append(link("Set up your skates", "btn sk-line sk-wide", "/skates#setup"));
-    return null;
-  }
-  const v = S.pairView(skates, pair, readLog().sessions);
-  if (v.state === "due") {
-    box.className = "sk-card sk-ember";
-    const top = el("div", "sk-split");
-    top.append(el("p", "sk-eb sk-eb--due", "Time to sharpen"), el("span", "sk-chip sk-chip--due", `${Math.round(pair.limitMin / 60)} h reached`));
-    const row = el("div", "sk-split sk-end");
-    row.append(counter(v.min), el("span", "sk-dim", v.over ? `${S.hm(v.over)} over` : "Right at your limit"));
-    const acts = el("div", "sk-row2");
-    acts.append(link("Find a skate shop", "btn btn--warn", "/shops"), link("I got them sharpened", "btn sk-line", "/skates#sharpened"));
-    box.append(top, bladePicture(pair.kind, 100, { due: true }), row, acts);
-    return v;
-  }
-  const a = el("a", "sk-cardlink");
-  a.href = "/skates";
-  a.setAttribute("aria-label", `Blade time: ${S.hm(v.min)} of ${Math.round(pair.limitMin / 60)} hours, ${S.STATE_WORDS[v.state].toLowerCase()}. Open My skates.`);
-  const top = el("div", "sk-split");
-  top.append(el("p", "sk-eb", "Blade time"), el("span", `sk-chip sk-chip--${v.state}`, S.STATE_WORDS[v.state]));
-  const row = el("div", "sk-split sk-end");
-  row.append(counter(v.min), el("span", "sk-dim", `of ${Math.round(pair.limitMin / 60)} h · ${S.hm(v.left)} left`));
-  a.append(top, row, bladePicture(pair.kind, v.pct));
-  box.append(a);
-  return v;
+  const box = $("hm-blade"), skates = readSkates(), pair = S.currentPair(skates), v = pair && S.pairView(skates, pair, readLog().sessions), due = v?.state === "due";
+  const kind = pair?.kind || "classic", bar = el("span", "lk-meter"), fill = el("i"), of = pair ? Math.round(pair.limitMin / 60) : 0;
+  let a;
+  if (due) a = btn("", "hm-card hm-card--due", () => openAlert(v));
+  else a = link("", "hm-card", pair ? "/skates" : "/skates#setup");
+  const words = el("span", "hm-card-words"), say = !pair ? "Add your skates" : due ? "Time to sharpen" : `${Math.floor(v.min / 60)} of ${of} hours`, then = !pair ? "Know when to sharpen" : due ? (v.over ? `${S.hm(v.over)} over` : "At your limit") : `Sharpen in ${S.hm(v.left)}`;
+  fill.style.setProperty("--p", `${pair ? v.pct : 0}%`);
+  bar.dataset.c = due ? "due" : "blade";
+  bar.append(fill);
+  words.append(el("b", null, say), el("small", null, then));
+  a.append(el("b", "hm-card-h", "Blades"), bladePicture(kind, 0, { due }), ...(pair ? [bar] : []), words);
+  if (pair) a.setAttribute("aria-label", due ? `Blades: time to sharpen, ${then.toLowerCase()}` : `Blades: ${S.hm(v.min)} of ${of} hours, ${S.STATE_WORDS[v.state].toLowerCase()}. Open My skates`);
+  box.replaceChildren(a);
+  return v || null;
 }
 
 /* ---------- New ice session ---------- */
 
+/* On a phone the skate button in the menu starts it (frame/go.js); in a wide window these three are on the village. While
+   the clock runs, both show how to end it. */
 function showIce(saved = null) {
-  const box = $("hm-ice");
-  box.replaceChildren();
-  const clock = readClock();
+  const box = $("hm-ice"), clock = readClock(), row = el("div", "hm-acts");
   if (clock) {
-    box.className = "sk-onice";
-    const words = el("div", "sk-onice-words");
-    words.append(el("b", null, `On the ice since ${C.sinceWords(clock)}`), el("span", null, "Phone in your bag. End it when you step off."));
-    const acts = el("div", "sk-onice-acts");
-    const endBtn = btn("End session", "btn", () => openEnd(clock, endBtn));
-    acts.append(endBtn, btn("Cancel", "btn btn--plain", () => openCancel()));
-    box.append(words, acts);
-    return;
+    const endBtn = btn("End session", "btn hm-end", () => openEnd(clock, endBtn));
+    row.append(endBtn, btn("Cancel it", "btn btn--plain", () => openCancel()));
+    box.replaceChildren(row);
+    return drawHero();
   }
-  box.className = "sk-ice";
-  /* Warm up sits before New ice session, the step right before it (the owner, 2026-12-13), and Past sessions after it
-     (the owner, 2026-12-22: "right next to starting a new ice session"). */
-  const row = el("div", "sk-gorow");
-  const warm = link("", "sk-warm", "/warmup");
-  warm.append(icon("warm"), el("span", null, "Warm up"));
-  const go = btn("", "sk-go", startSession);
-  go.append(el("i", null, "+"), el("span", null, "New ice session"));
-  const past = link("", "sk-warm sk-past", "/sessions");
-  past.append(icon("sessions"), el("span", null, "Past sessions"));
-  row.append(warm, go, past);
-  box.append(row);
+  const go = btn("", "btn hm-go", () => startIce((t) => box.append(el("p", "sk-saved", t))) && box.querySelector(".hm-end")?.focus({ preventScroll: true }));
+  go.append(icon("skate"), "Start");
+  const more = [["warm", "Warm up", "/warmup"], ["sessions", "Sessions", "/sessions"]].map(([pic, name, href]) => {
+    const a = link("", "btn btn--plain", href);
+    a.append(icon(pic), name);
+    return a;
+  });
+  row.classList.add("is-wide");
+  row.append(go, ...more);
+  box.replaceChildren(row);
   if (saved) {
     const done = el("p", "sk-saved");
     done.setAttribute("role", "status");
     done.tabIndex = -1;
     done.append(`Saved: ${S.hm(saved.minutes)} on the ice${saved.skates ? ", added to your blades" : ""}.`);
     box.append(done);
-  } else box.append(el("p", "sk-hint", "Warm up off the ice first, then tap New ice session as you step on."));
-}
-
-function startSession() {
-  const skates = readSkates();
-  if (!writeClock(C.startClock(skates.current))) {
-    $("hm-ice").append(el("p", "sk-hint", "This browser isn't letting anything be kept (a private window does this)."));
-    return;
   }
-  showIce();
+  drawHero();
+}
+/* The skate button starts and cancels the clock, and asks for the end, from any page (frame/go.js). */
+addEventListener("skatelodge:clock", () => refresh());
+addEventListener("skatelodge:end", endNow);
+export function endNow() {
+  const clock = readClock();
+  if (clock) openEnd(clock, $("hm-ice").querySelector(".hm-end"));
 }
 
 function openCancel() {
@@ -125,7 +101,7 @@ function openCancel() {
   acts.append(btn("Keep it running", "btn btn--plain", () => d.close()), btn("Cancel it", "btn btn--warn", () => {
     clearClock();
     d.close();
-    showIce();
+    dispatchEvent(new Event("skatelodge:clock"));
   }));
   in_.append(acts);
   d.showModal();
@@ -139,6 +115,7 @@ function openEnd(clock, opener) {
     rink: rinkFor(clock),
     done: (saved) => {
       if (!saved) return opener?.isConnected && opener.focus();
+      dispatchEvent(new Event("skatelodge:clock")); // the skate button's gold ring goes out
       const v = refresh(saved);
       $("hm-ice").querySelector(".sk-saved")?.focus();
       /* Then the kiss and cry, once, as after Practice's Save; closing it comes back to Home (and the full-blade alert,

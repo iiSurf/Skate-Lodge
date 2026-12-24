@@ -89,12 +89,128 @@
 :root:is([data-theme="aurora"], [data-theme="nightice"]) .v-aurora { display: inline; }
 :root[data-theme="purplegold"] .v-sparkle { display: inline; fill: #f2cf6b; }
 
-main.home { max-width: 560px; gap: 14px; }
+/* ---------- The new look (the owner's yes, 2026-12-23): design/new-look-mix-home.jpg on a phone; css/desktop.css has the
+   computer's (design/new-look-mix-computer.jpg) ---------- */
+main.home { max-width: 560px; gap: 24px; padding-top: 10px; }
+main.home > * { min-width: 0; }
+main.home > [hidden] { display: none; }
+.hm-list, .hm-tiles, .hm-rl { list-style: none; margin: 0; padding: 0; }
+.hm-list li + li .lk-ln::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--line-soft); }
+.lk-ln:focus-visible { outline-offset: -4px; border-radius: 28px; }
 
+/* The night rink: a dark sky with three lights, and the ice, which fades into the page. --ice-c is the page's own top. */
+:root { --ice-a: #8fb0f2; --ice-b: #bcd2f9; --ice-c: #eaf2fe; }
+:root[data-theme="cabin"] { --ice-a: #caa097; --ice-b: #e2cbc7; --ice-c: #f8f1e6; }
+:root[data-theme="sunrise"] { --ice-a: #d4a197; --ice-b: #e8ccc7; --ice-c: #fff3ec; }
+:root[data-theme="snowglobe"] { --ice-a: #a9a9e2; --ice-b: #d1d1ef; --ice-c: #eeecfa; }
+:root[data-theme="evergreen"] { --ice-a: #91b4a4; --ice-b: #c4d6ce; --ice-c: #eef4ee; }
+:root[data-theme="bold"] { --ice-a: #90a8ee; --ice-b: #c3d0f6; --ice-c: #f7f8fb; }
+:root[data-theme="iceberry"] { --ice-a: #8cb4c2; --ice-b: #c1d7de; --ice-c: #f2f6f8; }
+:root[data-theme="purplegold"] { --ice-a: #b2a0cf; --ice-b: #d5cbe5; --ice-c: #f3ecfb; }
+:root[data-theme="seattle"] { --ice-a: #8cb8b4; --ice-b: #c1d9d7; --ice-c: #eef6f3; }
+:root[data-theme="nightice"] { --ice-a: #637cae; --ice-b: #1c356b; --ice-c: #0d1530; }
+:root[data-theme="journal"] { --ice-a: #bea796; --ice-b: #dccfc6; --ice-c: #fbf6ea; }
+:root[data-theme="pixel"] { --ice-a: #6e77b6; --ice-b: #2c3577; --ice-c: #1c1f3f; }
+:root[data-theme="rinklines"] { --ice-a: #94b1dd; --ice-b: #c5d5ed; --ice-c: #f4f8fb; }
+:root[data-theme="candy"] { --ice-a: #d59fbe; --ice-b: #e8cbdc; --ice-c: #fff5fb; }
+:root[data-theme="neon"] { --ice-a: #8559ab; --ice-b: #3d1367; --ice-c: #170a2e; }
+.hm-top { --st: max(env(safe-area-inset-top), 10px); height: calc(var(--st) + 432px); margin: 0; padding: calc(var(--st) + 6px) max(18px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); border-radius: 0; overflow: hidden; background: var(--ice-c); }
+.hm-rink { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hm-rink::before { content: ""; position: absolute; inset: 0 0 88px; background: radial-gradient(90% 46% at 50% 100%, var(--night-c), transparent 74%), radial-gradient(70% 42% at 90% 8%, var(--night-d), transparent), linear-gradient(180deg, var(--night-a), var(--night-b) 60%, var(--night-c) 135%); }
+:root[data-theme="purplegold"] .hm-rink::before { background: radial-gradient(circle at 18% 30%, rgba(242, 207, 107, 0.75) 0 1.2px, transparent 1.8px) 0 0 / 46px 38px, radial-gradient(90% 46% at 50% 100%, var(--night-c), transparent 74%), linear-gradient(180deg, var(--night-a), var(--night-b) 60%, var(--night-c) 135%); }
+.hm-beam { position: absolute; top: -60px; left: 50%; width: 190px; height: 560px; margin-left: -95px; opacity: 0.4; background: linear-gradient(180deg, rgba(207, 220, 255, 0.75), rgba(207, 220, 255, 0) 88%); clip-path: polygon(46% 0, 54% 0, 88% 100%, 12% 100%); -webkit-mask: linear-gradient(90deg, transparent 8%, #000 50%, transparent 92%); mask: linear-gradient(90deg, transparent 8%, #000 50%, transparent 92%); transform-origin: 50% 0; }
+.hm-beam:nth-child(1) { transform: translateX(-120px) rotate(-17deg); } .hm-beam:nth-child(2) { transform: translateX(120px) rotate(18deg); } .hm-beam:nth-child(3) { transform: translateX(10px); }
+.hm-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 114px; }
+.hm-floor::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.34) 22px, var(--ice-a) 27px, var(--ice-b) 60px, var(--ice-c)); }
+.hm-edge { position: absolute; left: 0; right: 0; bottom: 6px; width: 100%; height: 60px; }
+.hm-edge path { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+.hm-top > :not(.hm-rink) { position: relative; z-index: 1; }
+.hm-top > :is(.top-in, .hm-now) { max-width: 520px; margin-inline: auto; }
+.hm-top .top-in { align-items: center; min-height: 44px; }
+.hm-top h1 { font-size: 1.2rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; }
+
+/* Your own skater, gliding in, and a faint reflection in the ice. */
+.hm-you { --tall: min(236px, 60vw); position: absolute; right: max(12px, calc(50% - 262px)); bottom: 31px; height: var(--tall); }
+.hm-you[data-pic="night-land"] { --tall: min(264px, 67vw); right: max(24px, calc(50% - 240px)); } .hm-you[data-pic="night-cheer"] { --tall: min(270px, 69vw); right: max(34px, calc(50% - 230px)); }
+.hm-you img { display: block; height: 100%; width: auto; opacity: 0; }
+.hm-you img.is-in { opacity: 1; animation: hm-glide 0.95s cubic-bezier(0.16, 0.84, 0.3, 1) both; }
+.hm-you .hm-under { position: absolute; left: 0; top: calc(100% - 7px); transform: scaleY(-1); -webkit-mask: linear-gradient(0deg, rgba(0, 0, 0, 0.26), transparent 26%); mask: linear-gradient(0deg, rgba(0, 0, 0, 0.26), transparent 26%); }
+@keyframes hm-glide { from { translate: -84px 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hm-you img.is-in { animation: none; } }
+
+/* The big time, and what it is. */
+.hm-now { padding-top: 8px; }
+.hm-tap { display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 20px; }
+.hm-tap:active .hm-big { opacity: 0.86; }
+.hm-big { display: block; font-size: clamp(5rem, 31.4vw, 8.2rem); font-weight: 720; line-height: 0.86; letter-spacing: -0.065em; white-space: nowrap; margin-left: -0.03em; font-variant-numeric: lining-nums; }
+.hm-big[data-long="5"] { font-size: clamp(4.4rem, 27vw, 7.2rem); }
+.hm-big small { margin-left: 0.36em; font-size: 1.6rem; font-weight: 650; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.72); }
+.hm-big--words.hm-big { font-size: clamp(3.3rem, 18.6vw, 4.7rem); line-height: 0.96; letter-spacing: -0.06em; } .hm-big--words > span { display: block; }
+.hm-sub { display: block; max-width: 58%; margin-top: 15px; font-size: 1.02rem; line-height: 1.34; color: rgba(255, 255, 255, 0.8); }
+.hm-sub b { display: block; font-size: 1.08rem; font-weight: 660; letter-spacing: -0.015em; color: #fff; }
+.hm-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 18px; padding: 8px 22px 8px 18px; border-radius: 99px; background: #fff; font-size: 1.05rem; font-weight: 690; letter-spacing: -0.015em; text-decoration: none; }
+.hm-pill .ic { width: 23px; height: 23px; }
+.hm-ice { margin-top: 14px; }
+.hm-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-acts .btn { display: inline-flex; align-items: center; gap: 9px; }
+.hm-acts .ic { width: 22px; height: 22px; }
+.hm-now .sk-saved { max-width: 15.5rem; margin: 0; background: rgba(255, 255, 255, 0.17); color: #fff; }
+body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-acts { display: grid; justify-items: start; max-width: 11rem; }
+
+/* Your three rings. */
+.hm-rings { padding: 16px 12px 16px 17px; min-height: 148px; }
+.hm-rings .lk-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } .hm-rings .lk-h a { display: none; }
+.hm-rings-in { display: flex; align-items: center; gap: 15px; min-height: 116px; }
+.hm-rings-in > .rg { flex: none; width: 110px; height: 110px; }
+.hm-rl { flex: 1; min-width: 0; display: grid; }
+.hm-rl a { display: flex; align-items: baseline; gap: 7px; min-height: 38px; padding: 3px 0; color: inherit; text-decoration: none; }
+.hm-rn { flex: 0 0 3.85rem; font-size: 1.68rem; font-weight: 730; letter-spacing: -0.055em; line-height: 1.15; white-space: nowrap; font-variant-numeric: lining-nums; }
+.hm-rn i { font-style: normal; font-size: 1.08rem; letter-spacing: -0.03em; }
+.hm-rn[data-c="a"] { color: var(--ring-a); } .hm-rn[data-c="b"] { color: var(--ring-b); } .hm-rn[data-c="c"] { color: var(--ring-c); }
+.hm-rw { min-width: 0; color: var(--navy-2); font-size: clamp(0.86rem, 3.9vw, 1rem); font-weight: 650; letter-spacing: -0.02em; }
+
+/* Skills as pictures, in a row you can push along. */
+.hm-tiles { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; }
+.hm-tiles::-webkit-scrollbar { display: none; }
+.hm-tiles li { flex: 0 0 118px; min-width: 0; scroll-snap-align: start; }
+.hm-tile { display: block; color: inherit; text-decoration: none; border-radius: 24px; }
+.hm-tile b { margin: 8px 3px 0; font-size: 0.98rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.18; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hm-tile small { display: block; margin: 1px 3px 0; color: var(--mute); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-tile .sk-pic { height: 126px; }
+.hm-tile:active .sk-pic { transform: scale(0.97); }
+.hm-skills .lk-card .sk-pic { flex: 0 0 66px; height: 66px; border-radius: 19px; } .hm-skills .lk-card { padding: 14px 16px; }
+
+/* Signed out: a club (design/start-a-club.jpg). */
+.hm-join { display: grid; gap: 14px; padding: 20px; text-align: center; }
+.hm-join-acts { display: grid; gap: 8px; } .hm-join .btn { width: 100%; text-align: center; }
+
+/* Who's on now: in the club's card on a phone, a line of faces. */
+.hm-on { padding: 0; } .hm-on .lk-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } .hm-on .lk-h a { display: none; }
+.hm-on-in { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 10px 12px 10px 16px; }
+.hm-on-row { display: flex; } .hm-on-row[hidden] { display: none; }
+.hm-on-row a { border-radius: 50%; } .hm-on-row a + a { margin-left: -11px; }
+.hm-on-row .pd-head, .hm-on-row .pd-head > :is(.sf-av, canvas) { width: 42px; height: 42px; } .hm-on-row .pd-head canvas { border: 2.5px solid var(--card); } .hm-on-row .pd-dot { width: 13px; height: 13px; border-width: 2.5px; margin: 0; }
+#hm-on-words { flex: 1; min-width: 0; margin: 0; font-weight: 670; letter-spacing: -0.015em; }
+.hm-on-say { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--blue-deep); border-radius: 50%; } .hm-on-say .ic { width: 25px; height: 25px; }
+.hm-club + .hm-on:not([hidden]) { margin-top: -12px; }
+
+/* Blades and your level, side by side. */
+.hm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .hm-two:has(> #hm-level[hidden]) { grid-template-columns: 1fr; }
+.hm-half { min-width: 0; display: grid; }
+.hm-card { display: grid; grid-template-rows: auto 1fr auto auto; gap: 9px; width: 100%; min-height: 146px; padding: 16px 17px 15px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.hm-card-h, #hm-level > b { font-size: 1.05rem; font-weight: 690; letter-spacing: -0.02em; }
+.hm-card .blade { align-self: center; margin: 0 -4px; } .hm-two:has(> #hm-level[hidden]) .blade { max-width: 220px; justify-self: center; width: 100%; }
+.hm-card-words b, #hm-level small, .hm-card-words small { font-size: 0.93rem; font-weight: 500; color: var(--mute); }
+.hm-card-words b { display: block; } .hm-card-words small { display: none; }
+.hm-card--due .hm-card-words b { color: var(--coral); font-weight: 700; }
+#hm-level[hidden] { display: none; }
+#hm-level > .ic { width: 46px; height: 46px; justify-self: center; align-self: center; color: #c98a00; stroke-width: 1.9; }
+
+/* Your pond. */
 /* The village, with its tag. */
-.village { position: relative; display: block; aspect-ratio: 344 / 300; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2) 92%, var(--v-snow) 92%); box-shadow: var(--shadow); color: var(--navy); text-decoration: none; }
+.village { position: relative; display: block; aspect-ratio: 344 / 246; border-radius: 28px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2) 92%, var(--v-snow) 92%); box-shadow: var(--shadow); color: var(--navy); text-decoration: none; }
 .village svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.village-tag { position: absolute; left: 12px; bottom: 10px; padding: 4px 11px; border-radius: 999px; background: var(--v-tag); font-weight: 800; font-size: 0.82rem; }
+.village-tag { position: absolute; left: 14px; top: 12px; padding: 4px 11px; border-radius: 999px; background: var(--v-tag); font-weight: 800; font-size: 0.82rem; }
 .v-snow { fill: var(--v-snow); } .v-snow2 { fill: var(--v-snow2); } .v-pine { fill: var(--v-pine); } .v-pine2 { fill: var(--v-pine2); }
 .v-wall { fill: var(--v-wall); } .v-roof { fill: var(--v-roof); } .v-glow { fill: var(--v-glow); }
 .v-peak { fill: var(--v-pine2); opacity: 0.8; } .v-cap { fill: #fff; opacity: 0.95; }
@@ -110,56 +226,15 @@ main.home { max-width: 560px; gap: 14px; }
 .v-sparkle path:nth-child(2n) { animation-delay: 0.9s; } .v-sparkle path:nth-child(3n) { animation-delay: 1.8s; }
 @media (prefers-reduced-motion: reduce) { .v-smoke, .v-flakes circle, .v-sparkle path { animation: none !important; } }
 
-/* Today's note. */
-.hm-note { margin: 0; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 12px 16px; box-shadow: var(--shadow); }
-.hm-note figcaption { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
-.hm-note blockquote { margin: 4px 0 0; font-size: 1.05rem; font-weight: 600; line-height: 1.4; min-height: 2.8em; }
-/* Room is kept for the note and for Your next ice before they're filled in, so Log today and Jump Lab don't move down
-   under a finger as the page settles (simulator test, 2026-12-05). */
 
-/* Your next ice. */
-.hm-next { display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: center; min-height: 7.75rem; gap: 2px 12px; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
-.hm-eyebrow { grid-column: 1 / -1; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
-.hm-when { grid-column: 1; font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
-.hm-when--none { font-size: 1.25rem; }
-.hm-what { grid-column: 1; color: var(--mute); }
-.hm-go { grid-column: 2; grid-row: 2 / span 2; border-radius: 999px; }
+/* The note of the day, and where it's all kept: two quiet lines at the end. */
+.hm-note { margin: 0 14px; text-align: center; }
+.hm-note blockquote { margin: 0; color: var(--navy-2); font-size: 1rem; font-weight: 600; line-height: 1.42; min-height: 2.84em; }
+.hm-phone { display: flex; gap: 8px; align-items: center; justify-content: center; margin: -10px 0 0; font-size: 0.88rem; font-weight: 650; color: var(--mute); }
+.hm-phone .ic { width: 16px; height: 16px; }
 
-/* The two big doors. */
-.hm-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.hm-door { display: grid; align-content: end; gap: 2px; min-height: 120px; padding: 14px; border-radius: 20px; text-decoration: none; color: var(--navy); }
-.hm-door b { font-size: 1.1rem; }
-.hm-door > span:last-child { font-size: 0.9rem; opacity: 0.8; }
-.hm-door-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.7); margin-bottom: 6px; }
-.hm-door--log { background: var(--blue-soft); color: var(--blue-deep); }
-.hm-door--jump { background: #fde3df; color: #9a3326; }
-:root[data-theme="cabin"] .hm-door--log { background: #2e5d48; color: #fff; }
-:root[data-theme="cabin"] .hm-door--jump { background: #e9b04a; color: #3a2a20; }
-:root[data-theme="cabin"] .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
-/* Strong doors in the six themes: the door's own colour, and its words checked for contrast on it. */
-:root[data-theme="aurora"] .hm-door--log { background: #13807a; color: #fff; }
-:root[data-theme="aurora"] .hm-door--jump { background: #6544b8; color: #fff; }
-:root[data-theme="sunrise"] .hm-door--log { background: #3b1f3f; color: #fff; }
-:root[data-theme="sunrise"] .hm-door--jump { background: #f2a23a; color: #3b1f3f; }
-:root[data-theme="snowglobe"] .hm-door--log { background: #5050c8; color: #fff; }
-:root[data-theme="snowglobe"] .hm-door--jump { background: #c94478; color: #fff; }
-:root[data-theme="evergreen"] .hm-door--log { background: #1f6b4d; color: #fff; }
-:root[data-theme="evergreen"] .hm-door--jump { background: #b9520c; color: #fff; }
-:root[data-theme="bold"] .hm-door--log { background: #2ec4a0; color: #06302a; }
-:root[data-theme="bold"] .hm-door--jump { background: #ff7a66; color: #3a0d06; }
-:root[data-theme="iceberry"] .hm-door--log { background: #0f3b57; color: #fff; }
-:root[data-theme="iceberry"] .hm-door--jump { background: #c42f62; color: #fff; }
-:root[data-theme="purplegold"] .hm-door--log { background: #4b2e83; color: #fff; }
-:root[data-theme="purplegold"] .hm-door--jump { background: linear-gradient(135deg, #f2dfae, #d9bf72); color: #2a1850; }
-:root[data-theme="purplegold"] .hm-next { border: 2px solid #e8d3a2; }
-:root[data-theme="seattle"] .hm-door--log { background: #1d5a45; color: #fff; }
-:root[data-theme="seattle"] .hm-door--jump { background: linear-gradient(135deg, #7fe0c8, #3fb0a6); color: #0f3836; }
-:root[data-theme="nightice"] .hm-door--log { background: linear-gradient(135deg, #5ee0c1, #3aa9d8); color: #0d1530; }
-:root[data-theme="journal"] .hm-door--log { background: #cfe5d0; color: #23402b; transform: rotate(-1.2deg); }
-:root[data-theme="journal"] .hm-door--jump { background: #f6d9a8; color: #4a3014; transform: rotate(1.4deg); }
-:root[data-theme="journal"] .hm-door-ic { background: rgba(255, 255, 255, 0.55); }
-/* The journal's Home: the village taped in like a photo, the note of the day on a sticky note in ink, Your next ice in a
-   dashed box (design/journal.html). The tilts are still, so there is nothing to turn off for Reduce Motion. */
+/* The journal's Home: the village taped in like a photo, the note of the day on a sticky note in ink, your target on a taped
+   card (design/journal.html). The tilts are still, so there is nothing to turn off for Reduce Motion. */
 :root[data-theme="journal"] .village { border: 8px solid #fffdf8; border-bottom-width: 12px; border-radius: 6px; transform: rotate(-1deg); overflow: visible; box-shadow: 0 6px 14px rgba(60, 40, 20, 0.18); }
 :root[data-theme="journal"] .village svg { border-radius: 2px; }
 :root[data-theme="journal"] .village::before { content: ""; position: absolute; z-index: 2; top: -16px; left: 50%; width: 84px; height: 24px; margin-left: -42px; background: rgba(240, 160, 160, 0.72); transform: rotate(-4deg); }
@@ -167,56 +242,24 @@ main.home { max-width: 560px; gap: 14px; }
 :root[data-theme="journal"] .hm-note::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #c9452d; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
 :root[data-theme="journal"] .hm-note figcaption { color: #6a5418; }
 :root[data-theme="journal"] .hm-note blockquote { font-family: var(--hand); font-weight: 400; font-size: 1.25rem; color: #24357a; }
+:root[data-theme="journal"] .hm-note { margin: 0; text-align: left; padding: 18px 16px 12px; }
 .hm-goal { display: none; }
 :root[data-theme="journal"] .hm-goal:not([hidden]) { display: grid; gap: 4px; position: relative; background: #fffdf8; padding: 18px 16px 14px; border-radius: 2px; transform: rotate(-0.6deg); box-shadow: 0 6px 12px rgba(60, 40, 20, 0.14); }
 :root[data-theme="journal"] .hm-goal::before { content: ""; position: absolute; top: -10px; left: 40%; width: 80px; height: 22px; background: rgba(240, 160, 160, 0.72); transform: rotate(3deg); }
+.hm-goal h2 { margin: 0; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 .hm-goal-what { font-weight: 800; font-size: 1.1rem; }
 .hm-ticks { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .hm-ticks span { width: 24px; height: 24px; border: 2px solid #33291f; border-radius: 4px; position: relative; }
 .hm-ticks span.on::after { content: "✓"; position: absolute; inset: -6px 0 0 3px; color: #b93e27; font-family: var(--hand); font-size: 1.4rem; line-height: 1; }
 .hm-goal-left { font-family: var(--hand); font-size: 1.2rem; color: #24357a; }
-:root[data-theme="journal"] .hm-next { border: 2px dashed #c9b994; border-radius: 12px; transform: rotate(-0.5deg); box-shadow: none; }
-:root[data-theme="nightice"] .hm-door--jump { background: linear-gradient(135deg, #b49cff, #7c6cf0); color: #0d1530; }
-:root[data-theme="pixel"] .hm-door--log { background: #3fa56b; color: #12142a; border: 3px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
-:root[data-theme="pixel"] .hm-door--jump { background: #a8432a; color: #f4f4e8; border: 3px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
-:root[data-theme="pixel"] :is(.hm-door b, .village-tag) { font-family: var(--pixel); text-transform: uppercase; }
+
+:root[data-theme="pixel"] .village-tag { font-family: var(--pixel); text-transform: uppercase; }
 :root[data-theme="pixel"] .village { border: 4px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
 /* Hard edges on the village's shapes, like a pixel picture. */
 :root[data-theme="pixel"] .village svg { shape-rendering: crispEdges; }
-:root[data-theme="pixel"] :is(.hm-next, .hm-count) { border: 3px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
-:root[data-theme="rinklines"] .hm-door { background: #fff; color: var(--navy); border: 2px solid var(--line-soft); }
-:root[data-theme="rinklines"] .hm-door--log { border-top: 6px solid #2457ad; }
-:root[data-theme="rinklines"] .hm-door--jump { border-top: 6px solid #d4372c; }
 /* The village inside the boards: round ends, like a rink seen from above. */
 :root[data-theme="rinklines"] .village { border: 3px solid #c9d8e4; border-radius: 48px; }
-:root[data-theme="rinklines"] .hm-next { border-left: 6px solid #d4372c; }
-:root[data-theme="candy"] .hm-door--log { background: #c9f1e4; color: #3f2a47; border-radius: 30px; }
-:root[data-theme="candy"] .hm-door--jump { background: #e3d6ff; color: #3f2a47; border-radius: 30px; }
-:root[data-theme="candy"] :is(.village, .hm-next) { border-radius: 30px; }
-:root[data-theme="candy"] :is(.hm-door b, .hm-what) { font-family: var(--round); }
-:root[data-theme="neon"] .hm-door { background: rgba(255, 255, 255, 0.05); color: var(--navy); }
-:root[data-theme="neon"] .hm-door--log { border: 2px solid #4ff0ff; box-shadow: 0 0 12px rgba(79, 240, 255, 0.35); }
-:root[data-theme="neon"] .hm-door--jump { border: 2px solid #ff4fd8; box-shadow: 0 0 12px rgba(255, 79, 216, 0.4); }
 :root[data-theme="neon"] .village { border: 2px solid #ff4fd8; box-shadow: 0 0 18px rgba(255, 79, 216, 0.5); }
-:root[data-theme="neon"] :is(.hm-next, .hm-count) { border: 2px solid #4ff0ff; box-shadow: 0 0 12px rgba(79, 240, 255, 0.3); }
-:root:is([data-theme="aurora"], [data-theme="sunrise"], [data-theme="snowglobe"], [data-theme="evergreen"], [data-theme="iceberry"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .hm-door-ic { background: rgba(255, 255, 255, 0.2); }
-:root[data-theme="bold"] .hm-door-ic { background: rgba(255, 255, 255, 0.45); }
-/* Bold blocks: your next ice in cobalt, the counts in sunshine. */
-:root[data-theme="bold"] .hm-next { background: #2456e6; border-color: #2456e6; color: #fff; }
-:root[data-theme="bold"] .hm-next :is(.hm-eyebrow, .hm-what) { color: #dfe8ff; }
-:root[data-theme="bold"] .hm-next a:not(.btn) { color: #fff; }
-:root[data-theme="bold"] .hm-next .btn { background: #fff; color: #1a3fb0; }
-:root[data-theme="bold"] .hm-count { background: #ffd84d; border-color: #ffd84d; }
-:root[data-theme="bold"] .hm-count span { color: #111c33; }
-
-/* Three small counts. */
-.hm-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.hm-count { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px 6px; text-align: center; display: grid; gap: 0; box-shadow: var(--shadow); color: inherit; text-decoration: none; touch-action: manipulation; }
-.hm-count:active { background: var(--chip); }
-.hm-count:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.hm-count span::after { content: " ›" / ""; font-weight: 800; }
-.hm-count b { font-size: 1.3rem; }
-.hm-count span { font-size: 0.8rem; color: var(--mute); font-weight: 600; }
 
 /* The Home Screen guide (js/home/hsguide.js, design/screens.html): three numbered steps in a sheet. */
 .hsg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -228,51 +271,13 @@ main.home { max-width: 560px; gap: 14px; }
 .hsg-app { width: 40px; height: 40px; border-radius: 23%; box-shadow: 0 2px 6px rgba(20, 36, 61, 0.25); }
 .hsg-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-/* The first-day setup on Home (design/first-day.html, the owner's yes 2026-12-13). "One step left": a soft violet card
-   with a ring of how many steps are done. Its colours are its own, so they hold in every theme. */
-.hm-left { display: flex; align-items: center; gap: 11px; background: #ece6fa; color: #1d2342; border: 1px solid #d9cff5; border-radius: var(--r); padding: 12px 14px 12px 16px; box-shadow: var(--shadow); }
-.hm-ring { --p: 0; width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(#6544b8 0 calc(var(--p) * 1%), #d9cff5 0 100%); }
-.hm-ring span { width: 30px; height: 30px; border-radius: 50%; background: #ece6fa; display: grid; place-items: center; font-size: 0.7rem; font-weight: 800; color: #5a3aa8; }
-.hm-left-words { display: grid; min-width: 0; }
-.hm-left-words b { font-size: 0.95rem; }
-.hm-left-words span { font-size: 0.82rem; color: #3a4266; }
-.hm-left-acts { margin-left: auto; display: grid; justify-items: end; }
-.hm-left-add { font-weight: 800; font-size: 0.9rem; color: #5a3aa8; text-decoration: none; padding: 6px 0 2px 8px; white-space: nowrap; }
-.hm-left-no { border: 0; background: none; font: inherit; font-size: 0.78rem; font-weight: 700; color: #4f5878; padding: 2px 0 4px 8px; cursor: pointer; white-space: nowrap; }
-:is(.hm-left-add, .hm-left-no):focus-visible { outline: 3px solid #6544b8; outline-offset: 2px; border-radius: 6px; }
-
-/* Tonight's plan: three lines, a tap opens Practice. */
-.hm-plan { display: block; min-width: 0; background: var(--card); color: var(--navy); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); text-decoration: none; }
-.hm-plan-top { display: flex; justify-content: space-between; align-items: baseline; }
-.hm-plan-open { font-size: 0.85rem; font-weight: 800; color: var(--blue-deep); }
-.hm-plan ul { list-style: none; margin: 6px 0 0; padding: 0; }
-.hm-plan li { display: flex; gap: 9px; align-items: center; font-size: 0.97rem; padding: 3px 0; }
-.hm-plan li i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--line); flex: none; }
-.hm-plan li b { font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hm-plan li span { margin-left: auto; font-size: 0.82rem; color: var(--mute); font-weight: 700; white-space: nowrap; }
-.hm-plan-more { margin: 2px 0 0 29px; font-size: 0.82rem; color: var(--mute); font-weight: 700; }
-.hm-phone { display: flex; gap: 8px; align-items: center; justify-content: center; margin: -4px 0 0; font-size: 0.85rem; font-weight: 700; color: var(--navy-2); }
-.hm-phone .ic { width: 16px; height: 16px; }
-
-/* Signed out: a club, or on your own (design/start-a-club.jpg). */
-.hm-join { display: grid; gap: 12px; }
-.hm-join[hidden] { display: none; }
 
 /* Room held for each part from the first drawing, so nothing jumps as it's filled in. js/home/room.js says which parts are
    coming (data-room), and home.js takes each name off once its part is drawn or turns out not to be shown. */
 :root[data-room~="join"] .hm-join[hidden] { display: grid !important; }
 :root[data-room~="phone"] .hm-phone[hidden] { display: flex !important; }
-:root[data-room~="left"] .hm-left[hidden] { display: flex !important; min-height: 80px; }
-:root[data-room~="plan"] .hm-plan[hidden] { --row: 32px; --top: 53px; display: block !important; min-height: calc(var(--top) + var(--row)); }
-:root[data-room~="plan2"] .hm-plan[hidden] { min-height: calc(var(--top) + 2 * var(--row)); }
-:root[data-room~="plan3"] .hm-plan[hidden] { min-height: calc(var(--top) + 3 * var(--row)); }
-:root[data-room~="plan4"] .hm-plan[hidden] { min-height: calc(var(--top) + 3 * var(--row) + 22px); }
-:root[data-room~="friends"] .hm-on[hidden] { display: block !important; min-height: 142px; }
-/* The blade card: its picture's shape, and the height of its words. */
-#hm-blade:empty::before { content: ""; aspect-ratio: 1080 / 336; margin: 0 -8px; }
-#hm-blade:empty::after { content: ""; height: 137px; }
-:root[data-room~="pair"] #hm-blade:empty::after { height: 67px; }
-:root[data-room~="due"] #hm-blade:empty::after { height: 143px; }
-#hm-ice:empty { min-height: 121px; }
-:root[data-room~="clock"] #hm-ice:empty { min-height: 135px; }
-.hm-counts:empty { min-height: 92px; }
+:root[data-room~="left"] .hm-start[hidden], :root[data-room~="plan"] .hm-skills[hidden] { display: block !important; min-height: 218px; }
+:root[data-room~="club"] .hm-club[hidden] { display: block !important; min-height: 176px; }
+#hm-blade:empty { min-height: 146px; }
+
+@media (max-width: 999.98px) { .hm-on.is-none { display: none; } }
