@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "dbb3851fac58";
+const VERSION = "b6ab51594d5b";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -353,12 +353,12 @@ const SUMS = {
   "/apple-touch-icon.png": "565d76c465f4fec4",
   "/club": "06cf77902bbea572",
   "/coach": "73db5cc434e5fb33",
-  "/css/app.css": "4cc7fc13af9bb1d9",
+  "/css/app.css": "2fbc37a650e913cb",
   "/css/club.css": "fc11b8c9bc36df7f",
-  "/css/desktop.css": "3117927924982c1d",
+  "/css/desktop.css": "2459bb2d56e76a5e",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "ef823baa2dbbe076",
+  "/css/frame.css": "85d628137035acf8",
   "/css/game.css": "5418d992e1ba3333",
   "/css/home.css": "a33c660bf21ae566",
   "/css/journal.css": "5cf390a471ceb2d8",
@@ -367,14 +367,14 @@ const SUMS = {
   "/css/music.css": "af408c77a7c00e2d",
   "/css/passport.css": "15d8475354525dcd",
   "/css/pond.css": "b7f9ebbd3f1f5cbf",
-  "/css/practice.css": "91eb0e441a6f4eba",
+  "/css/practice.css": "67c0a8adc5a67d24",
   "/css/profile.css": "e9b315edb40730be",
   "/css/programs.css": "44a49ce19373d429",
   "/css/rink.css": "118b0463e3af0e47",
   "/css/sessions.css": "45a4ca7834e186d2",
   "/css/shows.css": "257b5b15875e0e61",
   "/css/skates.css": "b3bccbb311e4ad7c",
-  "/css/skill.css": "c7e2019951bf0445",
+  "/css/skill.css": "d31feca370f90f63",
   "/css/team.css": "dd669b898f638afe",
   "/css/wardrobe.css": "82debfd4b718abfa",
   "/css/warmup.css": "cdbbfb6e20277137",

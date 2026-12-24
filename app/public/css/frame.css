@@ -127,8 +127,8 @@
 
 /* In the dark themes (Night ice, Pixel, Neon) the ink is light, so the places that put white words on the ink colour get the
    theme's dark instead (--on-solid, the dark the theme puts on its solid colour). */
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.chip[aria-pressed="true"], .chip[aria-checked="true"], .seg button[aria-pressed="true"],
-  .seg [role="tab"][aria-selected="true"], .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.chip[aria-pressed="true"], .chip[aria-checked="true"],
+  .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
   .cl-chip[aria-pressed="true"], .lr li.here .lr-lv, .status-in, .fr-show, .os-tab[aria-pressed="true"],
   .sk-tabs button[aria-selected="true"], .sk-play) { color: var(--on-solid); }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .fr-show span span { color: var(--on-solid); }
@@ -182,7 +182,7 @@
   --page-bg: radial-gradient(circle at 50% 600px, transparent 0 54px, rgba(42, 99, 192, 0.14) 55px 58px, transparent 59px) 0 0 / 100% 1200px,
     linear-gradient(180deg, transparent 0 299px, rgba(42, 99, 192, 0.14) 299px 305px, transparent 305px 597px, rgba(212, 55, 44, 0.14) 597px 603px,
       transparent 603px 895px, rgba(42, 99, 192, 0.14) 895px 901px, transparent 901px) 0 0 / 100% 1200px,
-    #f4f8fb;
+    linear-gradient(#f4f8fb, #f4f8fb);
 }
 :root[data-theme="rinklines"] .card { border: 2px solid var(--line-soft); }
 :root[data-theme="candy"] {
@@ -197,7 +197,7 @@
     radial-gradient(circle at calc(100% + 30px) 520px, #fff0b8 0 90px, transparent 91px),
     radial-gradient(circle at 10% 1040px, #ebe2ff 0 100px, transparent 101px),
     radial-gradient(circle at 95% 1500px, #c9f1e4 0 80px, transparent 81px),
-    #fff5fb;
+    linear-gradient(#fff5fb, #fff5fb);
 }
 :root[data-theme="candy"] .top h1 { font-family: var(--round); font-weight: 800; }
 :root[data-theme="neon"] {
@@ -242,6 +242,7 @@
 
 /* Safari colours the strip behind the clock with the page's background colour, so that is the night's own dark (simulator
    test, 2026-12-05). The picture on top still fills the page. */
+/* --page-bg's last layer covers everything: the band's colour below it only shows when the page is pulled past its end. */
 body { background: var(--page-bg, linear-gradient(var(--floor), var(--floor))); background-color: var(--night-a); }
 
 /* ---------- The top bar: the date, the page name, the bell and You ---------- */
@@ -260,7 +261,7 @@ body { background: var(--page-bg, linear-gradient(var(--floor), var(--floor))); 
 .top .seg { color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.17); }
 .top .seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
 .top :is(.btn, .chip):not(.btn--plain) { background: #fff; color: #12162b; border-color: #fff; }
-.top .btn--plain { background: rgba(255, 255, 255, 0.17); color: #fff; }
+.top .btn--plain { background: rgba(255, 255, 255, 0.17); color: #fff; } :root[data-theme="candy"] .top .btn--plain { background: rgba(255, 255, 255, 0.1); }
 .top-extra { max-width: 1120px; margin: 16px auto 0; }
 .top-acts { display: flex; gap: 8px; align-items: center; flex: none; }
 .top-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--chip); color: var(--navy); display: grid; place-items: center; cursor: pointer; text-decoration: none; flex: none; }

@@ -109,9 +109,9 @@ main > #loading { min-height: 9rem; margin: 0; }
 .id { flex: 0 0 calc(100% / 7); min-width: 44px; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 66px; padding: 7px 0 8px; border: 0; border-radius: 24px; background: none; color: #fff; font: inherit; cursor: pointer; scroll-snap-align: start; }
 .id small { font-size: 0.8rem; font-weight: 560; opacity: 0.86; } .id b { font-size: 1.22rem; font-weight: 720; letter-spacing: -0.02em; line-height: 1.15; }
 .id[aria-pressed="true"] { background: #fff; color: #12162b; } .id[aria-pressed="true"] small { opacity: 1; }
-.ic-next { position: relative; display: block; width: 100%; min-height: 158px; padding: 16px 20px 18px; border: 0; border-radius: 28px; overflow: hidden; text-align: left; color: var(--on-solid); font: inherit; cursor: pointer; background: linear-gradient(155deg, color-mix(in srgb, var(--solid) 82%, #fff), var(--solid) 58%, color-mix(in srgb, var(--solid) 84%, #000)); box-shadow: 0 14px 30px color-mix(in srgb, var(--solid) 26%, transparent); }
+.ic-next { position: relative; display: block; width: 100%; min-height: 158px; padding: 16px 20px 18px; border: 0; border-radius: 28px; overflow: hidden; text-align: left; color: var(--on-solid); font: inherit; cursor: pointer; background: linear-gradient(155deg, var(--solid), color-mix(in srgb, var(--solid) 82%, #000)); box-shadow: 0 14px 30px color-mix(in srgb, var(--solid) 26%, transparent); }
 .ic-words { position: relative; z-index: 1; display: grid; justify-items: start; max-width: 70%; font-size: 1.05rem; letter-spacing: -0.015em; line-height: 1.3; }
-.ic-words b { margin-top: 10px; font-weight: 700; } .ic-where { font-weight: 600; opacity: 0.9; }
+.ic-words b { margin-top: 10px; font-weight: 700; } .ic-where { font-weight: 600; }
 .ic-soon { font-weight: 700; margin-bottom: 3px; }
 .ic-big { margin-left: -0.05em; font-size: clamp(3.7rem, 18vw, 4.6rem); font-weight: 760; letter-spacing: -0.055em; line-height: 0.9; font-variant-numeric: tabular-nums; } .ic-big small { margin-left: 0.3em; font-size: 0.3em; font-weight: 700; letter-spacing: -0.02em; opacity: 0.85; }
 .ic-pic { position: absolute; right: 6px; bottom: 6px; width: 40%; height: 88%; } .ic-pic img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; opacity: 0; transition: opacity 0.25s; } .ic-pic img.is-in { opacity: 1; }
@@ -123,7 +123,7 @@ main > #loading { min-height: 9rem; margin: 0; }
 .ir-star { flex: none; width: 56px; height: 58px; display: grid; place-items: center; border: 0; background: none; color: var(--mute); cursor: pointer; } .ir-star svg { width: 25px; height: 25px; }
 .ir-star[aria-pressed="true"] { color: var(--blue); }
 .lk-words small.ir-ask { color: var(--coral); font-weight: 650; }
-.ir-ln.is-over { opacity: 0.55; } .ir-ln.is-off :is(.ir-t, .lk-words b) { text-decoration: line-through; }
+.ir-ln.is-over { opacity: 0.74; } .ir-ln.is-off :is(.ir-t, .lk-words b) { text-decoration: line-through; }
 .ir-none { padding: 24px 20px; display: grid; gap: 12px; justify-items: center; text-align: center; } .ir-none p { margin: 0; font-size: 1.1rem; font-weight: 670; }
 .ir-past { justify-self: start; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--mute); font: 620 0.96rem var(--font); cursor: pointer; }
 .ir-sec { display: grid; gap: 10px; } .ir-sec > .lk-h { margin-bottom: 1px; } .ir-filters { padding: 16px; }
@@ -178,7 +178,7 @@ dialog.sg-dlg.iw-card { padding: 18px max(16px, env(safe-area-inset-right)) calc
 
 .sess { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 8px 10px; background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid var(--rk, var(--blue)); border-radius: var(--r); padding: 12px 12px 12px 14px; }
 .sess.is-pick { border-color: var(--gold-fill); box-shadow: inset 0 0 0 1px var(--gold-fill); }
-.sess.is-over { opacity: 0.55; }
+.sess.is-over { opacity: 0.74; }
 .sess .info { display: grid; gap: 2px; min-width: 0; }
 .sess .time { font-weight: 800; font-size: 1.15rem; }
 .sess .kind { font-weight: 700; }
@@ -354,7 +354,7 @@ button, .btn, input[type="checkbox"], input[type="radio"], select, a { touch-act
 /* The bell (signed in only) and its inbox, approved 2026-11-30. */
 .band-in { position: relative; }
 .bell-btn { position: absolute; top: -4px; right: 0; width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.12); display: grid; place-items: center; cursor: pointer; }
-.bell-dot { position: absolute; top: -5px; right: -5px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold-fill); color: var(--navy); font-size: 12px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--band); }
+.bell-dot { position: absolute; top: -5px; right: -5px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold-fill); color: #12162b; font-size: 12px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--band); }
 .bell-btn.ring svg { animation: bell-ring 0.9s ease-in-out 0.4s 2; transform-origin: 50% 20%; }
 @keyframes bell-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 dialog.bell-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 85dvh; background: transparent; color: var(--navy); }
@@ -439,7 +439,7 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sf-who span.cl-role { display: inline-block; }
 .cl-role { display: inline-block; font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: var(--floor); color: var(--mute); }
 .cl-role--admin { background: var(--gold-soft); color: var(--gold-text); }
-.cl-role--coach { background: var(--blue-soft); color: var(--blue-deep); }
+.cl-role--coach, .sf-who span.cl-role--coach { background: var(--blue-soft); color: var(--navy); }
 .cl-lines { display: grid; gap: 4px; }
 .cl-line { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line-soft); padding-top: 6px; font-size: 0.95rem; }
 .cl-line b { font-weight: 700; overflow-wrap: anywhere; }

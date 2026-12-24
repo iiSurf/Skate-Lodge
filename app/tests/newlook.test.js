@@ -175,3 +175,11 @@ test("the finish line: its trophy has its own picture, its confetti rests for Re
   for (const f of ["js/club/rink.js", "js/club/rooms.js", "js/messages/newest.js", "js/frame/meter.js"]) assert.doesNotMatch(read(f), /innerHTML|insertAdjacentHTML|outerHTML|raw\(|sessionStorage/, f);
   assert.doesNotMatch(read("js/club/rooms.js"), /localStorage/, "a message's words are never kept");
 });
+
+/* Measured on every new screen in all 15 themes (2026-12-23): what was too faint, kept from coming back. */
+test("themes: every page background ends in a layer of its own, and nothing picked or counted disappears in the dark ones", () => {
+  const frame = read("css/frame.css"), app = read("css/app.css");
+  for (const [, layers] of frame.matchAll(/--page-bg: ([^;]+);/g)) assert.match(layers, /\)( [^()]*)?$/, `a flat colour at the end is overruled by body's own: ${layers.slice(-40)}`);
+  assert.doesNotMatch(frame.slice(frame.indexOf(":root:is([data-theme=\"nightice\"]"), frame.indexOf("{ color: var(--on-solid); }")), /\.seg /, "a picked part of a switch sits on the lift colour, in the page's ink");
+  assert.match(app, /\.bell-dot \{[^}]*color: #12162b/, "the bell's number is on gold in every theme");
+});

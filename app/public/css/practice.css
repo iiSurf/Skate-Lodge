@@ -9,7 +9,7 @@
 .pl-ln:not(:first-child)::before { left: 18px; right: 18px; }
 .pl-play { position: absolute; right: 5px; bottom: 5px; width: 21px; height: 21px; display: grid; place-items: center; padding-left: 1px; border-radius: 50%; background: #1f45ff; color: #fff; font-size: 0.55rem; }
 .pl-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; } .pl-dots i { width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--solid) 17%, var(--card)); } .pl-dots i.is-on { background: var(--solid); }
-.pl-stars { display: flex; gap: 3px; margin-top: 3px; } .pl-stars i { font-style: normal; font-size: 1.12rem; line-height: 1.1; color: #e39b1f; }
+.pl-stars { display: flex; gap: 3px; margin-top: 3px; } .pl-stars i { font-style: normal; font-size: 1.12rem; line-height: 1.1; color: #c08200; } :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .pl-stars i { color: #f0b43c; }
 .pl-meter { width: 118px; margin-top: 8px; }
 .pl-cues { color: var(--coral) !important; font-weight: 620; }
 .pl-ln .is-done { color: var(--ring-a); }

@@ -10,7 +10,7 @@ body:has(> .tabbar) { padding-left: var(--side); }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03)), linear-gradient(180deg, var(--night-b) -60%, var(--night-b) 60%), var(--night-a); transition: none; }
 .tabbar:empty { height: auto; }
 .tab, .go-btn { display: none; }
-.side { --ink: #f4f6ff; --dim: rgba(255, 255, 255, 0.72); --hold: rgba(255, 255, 255, 0.13); min-height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 20px 14px 14px; color: var(--ink); }
+.side { --ink: #f4f6ff; --dim: rgba(255, 255, 255, 0.8); --hold: rgba(255, 255, 255, 0.13); min-height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 20px 14px 14px; color: var(--ink); }
 .side a { color: inherit; text-decoration: none; }
 .side-brand { display: flex; align-items: center; gap: 11px; padding: 0 6px 8px; font-size: 1.22rem; font-weight: 730; letter-spacing: -0.03em; }
 .side-brand img { border-radius: 11px; }
@@ -228,7 +228,7 @@ body[data-ice-view="mine"] .weeknav, :root:not([data-room~="all"]) body:not([dat
 .iw-s b, .iw-s span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
 .iw-s:hover { filter: brightness(0.96); } .iw-s:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; z-index: 2; }
 .iw-s.is-pick { background: #1d2342; color: #fff; } .iw-s.is-pick span { color: #ffd98a; font-weight: 700; }
-.iw-s.is-off b { text-decoration: line-through; } .iw-s.is-over { opacity: 0.6; }
+.iw-s.is-off b { text-decoration: line-through; } .iw-s.is-over { opacity: 0.78; }
 .iw-s.is-wait { border-style: dashed; border-width: 1.5px 1.5px 1.5px 5px; border-color: var(--rk, var(--blue)); background: var(--card); }
 .iw-more { border-left-width: 0; background: var(--chip); font-weight: 800; align-items: center; justify-content: center; padding: 2px; }
 dialog.sg-dlg.iw-card { margin: auto; max-width: none; width: min(520px, calc(100% - 40px)); padding: 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--navy); box-shadow: 0 24px 70px rgba(10, 20, 50, 0.35); }
