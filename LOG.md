@@ -6978,3 +6978,13 @@ On the branch `club-names`, with `0064`. Not pushed.
 **Verified:** all tests pass but the one known to wait for a drawing (choosing your four favourites). Every one of the 132 skills has a card; six have no coach video and say so. In Safari's own engine on this Mac: with UW Figure Skating chosen, the profile, home and skill pages all hand over that icon, and choosing it then opening the page again does too; and a coach's video picked on the card played for 13 seconds under the page's real rules. On the simulated iPhone (iOS 27.2), signed out: the card opens, its tabs fit, and YouTube's player loads.
 
 **Not verified:** a real Add to Dock (the owner's Mac); the video playing on an iPhone, because the simulator stays at "loading" even with YouTube's plain player and none of our rules; and the cards themselves, which no coach has checked.
+
+## 2026-12-23: the skill cards, the Dock icon, the record book lists and the Kraken calendar are live
+
+The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said to push and merge. `skills-kraken` passed all three checks on GitHub (tests, database, access) and was merged into `main` as `1f96f3e`.
+
+**Verified on the live site, signed out:** all 329 files match the repository. `/skill` lists all 132 cards in 19 levels; the waltz jump card opens, and a coach's video plays on it. Only the skill page may hold YouTube's player (`/skill/` and `/skill.html` lead to it). Choosing the UW Figure Skating icon reopens the page with that icon in place. No errors on the four pages opened. A stranger asking for a calendar read is refused (401).
+
+**The Kraken calendar:** the last six runs, all the old way (a browser), were four that worked, one the rink's page stopped, and one that ran out of time. The direct read has not run from the live site yet: GitHub starts it three times a day, some hours late.
+
+**Not verified:** the direct read from Vercel's servers; a coach video on a real iPhone; a real Add to Dock.
