@@ -3,7 +3,7 @@
    Everything here comes from the database (my_progress, my_badges); the page only draws it. The color of your ring and your
    title are picked in Edit profile. */
 
-import { myProgress, gameCall } from "./account/auto.js";
+import { myProgress, gameCall, autoSync } from "./account/auto.js";
 import { drawRoad, wordsOf, artOf } from "./game/road.js";
 import { xpTo } from "./game/rewards.js";
 import { badgeArt, progressText } from "./game/badges.js";
@@ -28,6 +28,8 @@ async function start() {
   road();
   drawFresh();
   lay();
+  /* A jump landed on another device comes down, and joins its shelf. */
+  autoSync({ onChanged: () => badges && shelf() }).catch(() => {});
   matchMedia(WIDE).addEventListener?.("change", () => (road(), lay()));
   /* A new phone hasn't heard what you wear yet: the sets are drawn on you, not on the lodge's colours. */
   if (!knowsWorn()) myOutfit(gameCall).then(road).catch(() => {});
@@ -197,7 +199,7 @@ async function drawRoom() {
   asking = gameCall("my_badges");
   const b = await asking;
   asking = null;
-  if (!Array.isArray(b)) return ($("room").textContent = "Your badges couldn't be loaded right now.");
+  if (!Array.isArray(b)) return ($("room").textContent = "Your badges couldn't be loaded right now."), shelf();
   badges = b;
   drawNewest();
   const FIRST = ["On the ice", "Jumps and skills", "Rinks and habits"], place = (g) => (FIRST.indexOf(g) + 1 || 9);
@@ -212,7 +214,10 @@ async function drawRoom() {
       </button>`)}</div>`)}</section>`;
   })}`);
   for (const btn of document.querySelectorAll(".tr-badge")) btn.addEventListener("click", () => openBadge(btn.dataset.id, btn));
+  shelf();
 }
+/* The jumps landed on film (game/jumpshelf.js), first in the room. */
+const shelf = () => import("./game/jumpshelf.js").then((m) => m.jumpShelf($("room"), localWorn())).catch(() => {});
 /* The newest one stands lit at the top of the room; before the first, the one that's nearest. */
 function drawNewest() {
   const got = badges.filter((x) => x.earned).sort((x, y) => (x.earned < y.earned ? 1 : x.earned > y.earned ? -1 : 0)), x = got[0] || [...badges].sort((x, y) => y.progress / y.goal - x.progress / x.goal)[0];

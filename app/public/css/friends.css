@@ -65,6 +65,12 @@
 .fr-page[data-mate] .rk-you { right: max(26px, calc(50% - 240px)); height: 256px; bottom: 14px; }
 .fr-cups { display: flex; justify-content: space-around; padding: 20px 14px 18px; } .fr-cups svg { width: 62px; height: 68px; }
 
+/* The jumps a friend shows: their skater doing each. */
+.fr-page .fr-jumps[hidden] { display: none; } .fr-jumps ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 11px; margin: 0; padding: 0; list-style: none; }
+.fr-jumps a { display: grid; color: inherit; text-decoration: none; } .fr-jumps b { margin: 8px 4px 0; font-size: 1rem; font-weight: 670; letter-spacing: -0.015em; }
+.fr-jumps .sk-pic { height: 136px; } .fr-jumps canvas { position: absolute; left: 50%; bottom: -5px; width: 122px; height: 144px; translate: -50% 0; opacity: 0; } .fr-jumps canvas.is-in { opacity: 1; }
+.fr-jumps a:active .sk-pic { transform: scale(0.97); } .fr-jumps a:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 4px; border-radius: 24px; }
+
 @media (min-width: 1000px) {
   .fr-page .rk-top, .fr-page.is-quiet:not([data-mate]) .rk-top { --rk: 388px; padding: 20px max(32px, calc((100% - 1320px) / 2 + 32px)) 0; }
   .fr-page:not([data-mate]) .hm-rink { display: none; }
@@ -87,5 +93,5 @@
   .fr-tiles { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 20px 16px; } .fr-pic { height: 152px; } .fr-pic img { height: 130px; }
   .fr-page[data-mate] .rk-top { --rk: 372px; } .fr-page[data-mate] .fr-acts { top: 272px; } .fr-page[data-mate] .top-in { max-width: none; row-gap: 26px; } .fr-page[data-mate] h1 { font-size: 3.6rem; } .fr-page[data-mate] h1[data-long="2"] { font-size: 2.9rem; }
   .fr-page .fr-sub { max-width: none; font-size: 1.2rem; } .fr-page[data-mate] .rk-you { right: auto; left: 56%; height: 300px; }
-  .fr-mate { grid-template-columns: 1fr 1fr; align-items: start; gap: var(--gap); } .fr-mate > #mate-msg { grid-column: 1 / -1; } .fr-mate > #mate-more { grid-row: span 2; }
+  .fr-mate { grid-template-columns: 1fr 1fr; align-items: start; gap: var(--gap); } .fr-mate > #mate-msg { grid-column: 1 / -1; } .fr-mate > #mate-more { grid-row: span 2; } .fr-mate > #mate-jumps { grid-column: 1 / -1; order: 1; } .fr-jumps ul { grid-template-columns: repeat(7, minmax(0, 150px)); }
 }

@@ -11,6 +11,10 @@ import { picturesIn } from "../skill/pictures.js";
 import { badgeArt } from "../game/badges.js";
 import { artNode } from "../profile/art.js";
 import { icon } from "../frame/icons.js";
+import { SHELF, JUMPS, cardFor } from "../jump/tiles.js";
+import { moving } from "../skill/moving.js";
+import { cardHref } from "../skill/link.js";
+import { drawShowMine } from "./jumps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -116,6 +120,7 @@ export function drawMate({ c, whole }, { still, gone }) {
   };
   nums([[c.level, "level"]]);
   $("mate-cups").hidden = true;
+  drawJumps([]);
 
   const since = friend ? row("heart", "jumplab", `Friends since ${new Date(c.since).toLocaleDateString(undefined, { month: "long", day: "numeric" })}`) : null;
   $("mate-more").replaceChildren(...(since ? [since] : []));
@@ -130,7 +135,32 @@ export function drawMate({ c, whole }, { still, gone }) {
     $("mate-cups").replaceChildren(...cups.map((id) => artNode(String(badgeArt(id, "")), "")));
     $("mate-cups").setAttribute("aria-label", `${cups.length} of ${name}'s badges`);
     $("mate-cups").hidden = !cups.length;
+    const jumps = SHELF.filter((k) => Array.isArray(p.jumps) && p.jumps.includes(k));
+    drawJumps(jumps, dressedAs(p.outfit, p.wearing) || { ...DEFAULT });
+    if (friend) drawShowMine($("mate-more"), { still, say, row, theirs: jumps.length > 0 });
   });
+}
+
+/* ---------- the jumps they've landed in Jump Lab (0073): names only, and only once they turned it on ---------- */
+
+let playing = [];
+function drawJumps(jumps, outfit) {
+  for (const p of playing.splice(0)) p?.stop();
+  const pics = [];
+  $("mate-jumps-in").replaceChildren(...jumps.map((k, i) => {
+    const li = el("li"), a = el("a"), pic = el("span", "sk-pic"), c = el("canvas");
+    a.href = cardHref(cardFor(k));
+    pic.dataset.t = String([0, 4, 1, 3, 2][i % 5]);
+    c.setAttribute("aria-hidden", "true");
+    pic.append(c);
+    a.append(pic, el("b", null, JUMPS[k]));
+    li.append(a);
+    pics.push([c, { card: cardFor(k), off: (i * 0.29) % 1 }]);
+    return li;
+  }));
+  $("mate-jumps").hidden = !jumps.length;
+  if (!globalThis.caches) return;
+  for (const [c, o] of pics) moving(c, { ...o, outfit, light: "day", shelf: "mate-jumps" }).then((p) => (c.isConnected ? playing.push(p) : p?.stop())).catch(() => {});
 }
 
 /* ---------- sharing rinks (0036): a second yes, both ways, ended by either without the other being told ---------- */
@@ -156,10 +186,11 @@ async function drawShare(name, { still, say }) {
     if (!still()) return;
     say(a?.ok ? said : SAID[a?.why] || "That didn't go through. Try again in a minute.");
     await drawShare(name, { still, say });
-    $("mate-more").querySelector(".lk-switch")?.focus();
+    $("mate-more").querySelector('[data-k="rinks"] .lk-switch')?.focus();
   });
   r.append(s);
-  $("mate-more").querySelector("label")?.remove();
+  r.dataset.k = "rinks";
+  $("mate-more").querySelector('[data-k="rinks"]')?.remove();
   $("mate-more").prepend(r);
   $("mate-more").hidden = false;
 }

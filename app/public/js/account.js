@@ -29,10 +29,10 @@ import { waitingStart, forgetStart } from "./start/name.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "go-who", "phone-data", "my-coaches"];
+const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "phone-data", "my-coaches"];
 /* What a signed-in skater's page is made of. It stays on the screen while the same skater's sign-in is looked at again, as
    it is each time the app comes back, so the page doesn't blink or jump to its top. */
-const KEEP = ["home", "ac-card", "in", "owner", "install", "leave", "blocked", "sharing", "alerts", "seen", "go-who", "my-coaches"];
+const KEEP = ["home", "ac-card", "in", "owner", "install", "leave", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "my-coaches"];
 const bare = () => KEEP.forEach((id) => show(id, false));
 
 /* Set only by the library's own event when a new-password code or link is used here, never by the address. */

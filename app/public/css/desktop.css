@@ -124,8 +124,9 @@ main.home > .hm-coming { order: 5; grid-row: span 2; } main.home > .hm-club { or
 main.home > .hm-two { display: contents; } #hm-blade { order: 7; } main.home #hm-level { display: none; }
 main.home > .hm-on { order: 8; }
 main.home > .hm-tools { display: none; }
-main.home > .hm-tell { order: 9; grid-column: 1 / -1; } main.home > .hm-goal { order: 10; } main.home > .hm-note { order: 11; grid-column: 1 / -1; } main.home > .hm-phone { order: 12; grid-column: 1 / -1; }
-main.home > :is(.hm-skills, .hm-start, .hm-coming, .hm-club) { padding: 18px 22px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); }
+main.home > .hm-tell { order: 9; grid-column: 1 / -1; } main.home > .hm-goal { order: 10; } main.home > .hm-jump { order: 11; } main.home > .hm-note { order: 11; grid-column: 1 / -1; } main.home > .hm-jump:not([hidden]) ~ .hm-note { grid-column: span 2; align-self: center; } main.home > .hm-phone { order: 12; grid-column: 1 / -1; }
+main.home > :is(.hm-skills, .hm-start, .hm-coming, .hm-club, .hm-jump) { padding: 18px 22px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); }
+.hm-jc { background: none; box-shadow: none; border-radius: 0; } .hm-jp { border-radius: 22px; overflow: hidden; }
 main.home :is(.hm-coming, .hm-club) .lk-card { background: none; box-shadow: none; border-radius: 0; margin: 0 -16px -8px; }
 main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; margin: 0 2px 12px; overflow: visible; } main.home .lk-h a { display: inline-flex; }
 .hm-skills .lk-card.lk-ln { box-shadow: none; background: var(--floor); }

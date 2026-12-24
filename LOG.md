@@ -7343,3 +7343,19 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,491 JavaScript tests: 1,481 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Database tests for the new times, from inside and outside the club; `ready.sql` has a row for the script. All the pages photographed on a phone and a computer size with made-up skaters, and most in Night ice or Neon. With real taps on a made-up club: an order chosen, sent, reopened and changed; a time opened from the list; a day, the next month and back.
 
 **Not checked:** a real check-in with a stamp landing in the new Passport; Start a club without an account, with the real robot check; Reports with real reports in it; a real iPhone; VoiceOver.
+
+## 2026-12-24: Jump Lab on Home, in the trophy room and on a friend's page (branch `finish-list`)
+
+**Planned** (`design/new-look-more-jump.jpg` and its film `jump-lab-moving.mp4`): your own skater doing your jumps, with the skeleton, in three more places. **What could a stranger do with this?** Nothing: a stranger gets no answer at all. A friend sees the names of jumps you landed only after you turn it on, and a clubmate who isn't a friend never does. The database decides both, not the page. No video, turns, day or number of tries is in the answer. Home and the trophy room read only what Jump Lab keeps on the device.
+
+**Built, Home** (`js/home/jump.js`): "Your last jump", moving, with its name, day, how it went and the turns. A tap opens it in Jump Lab. With no saved jump it isn't there.
+
+**Built, the trophy room** (`js/game/jumpshelf.js`): a gold picture for each jump landed on film, with the day of the first one, and the rest in the dark, "Not yet". A gold one opens that jump; a dark one opens its skill card.
+
+**Built, a friend's page** (`js/friends/mate.js`, `js/friends/jumps.js`): "Landed in Jump Lab", their own skater doing each one, and the switch "Show mine to friends". The same switch is on Profile: "Friends see jumps I land". Privacy says what it shows.
+
+**Decided by the agent, to look at:** the drawing had six jumps and left out the Lutz. The shelf has all seven, so a landed Lutz isn't missing from it.
+
+**Checked:** 1,497 JavaScript tests: 1,487 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Photographed on a phone and a computer size, and the shelf in Night ice. The pictures really move, and the switch was turned on and off on both pages against a made-up database with the new script in it.
+
+**Not checked:** a real iPhone; VoiceOver; a jump from a real clip.

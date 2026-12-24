@@ -256,3 +256,14 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 #hm-blade:empty { min-height: 146px; }
 
 @media (max-width: 999.98px) { .hm-on.is-none { display: none; } }
+
+/* The jump saved last in Jump Lab, your own skater doing it (design/new-look-more-jump.jpg). */
+.hm-jump[hidden], .hm-jn[hidden] { display: none; }
+.hm-jc { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); min-height: 190px; overflow: hidden; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); color: inherit; text-decoration: none; }
+.hm-jc:active { transform: scale(0.985); } .hm-jc:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 3px; }
+.hm-jp { position: relative; min-width: 0; background: linear-gradient(180deg, var(--night-a) 0, color-mix(in srgb, var(--night-c) 60%, var(--night-b)) 67%, var(--ice-a) 67.4%, var(--ice-b)); }
+.hm-jp canvas { position: absolute; left: 50%; bottom: -4px; width: 176px; height: 205px; translate: -50% 0; opacity: 0; } .hm-jp canvas.is-in { opacity: 1; }
+.hm-jw { display: grid; align-content: center; justify-items: start; min-width: 0; padding: 16px 14px 16px 19px; }
+.hm-jw > b { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; } .hm-jw small { margin-top: 3px; color: var(--mute); font-size: 0.98rem; }
+.hm-jn { margin-top: 9px; font-weight: 700; letter-spacing: -0.03em; } .hm-jn b { font-size: 3.3rem; font-weight: 740; letter-spacing: -0.06em; line-height: 1; } .hm-jn i { margin-left: 5px; font-size: 1.24rem; font-style: normal; }
+.hm-jw em { margin-top: 9px; color: var(--blue-deep); font-size: 1.02rem; font-style: normal; font-weight: 670; }

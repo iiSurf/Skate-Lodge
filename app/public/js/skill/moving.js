@@ -28,6 +28,7 @@ async function sheetFor({ card, size, light, bones, outfit, shelf }) {
         const b = await booth.sheet({ card, w, h, n: N, across: ACROSS, light, bones }, outfit);
         booth.rest();
         await store?.put(key, new Response(b, { headers: { "content-type": b.type } })).catch(() => {});
+        if (shelf) await dropOthers(store, at, `${at}${wornName(outfit)}/`).catch(() => {});
         return b;
       });
       const img = new Image(), url = URL.createObjectURL(blob);
@@ -38,6 +39,14 @@ async function sheetFor({ card, size, light, bones, outfit, shelf }) {
     sheets.get(key).catch(() => sheets.delete(key));
   }
   return sheets.get(key);
+}
+
+/* A friend's jumps: only the friend looked at last has theirs kept, by the clothes and never by whose they are. */
+async function dropOthers(store, at, mine) {
+  for (const r of (await store?.keys()) || []) {
+    const was = new URL(r.url).pathname;
+    if (was.startsWith(at) && !was.startsWith(mine)) await store.delete(r);
+  }
 }
 
 /* Plays a jump in a canvas, at the size the page gives it. card: the jump's skill card; off: how far round the loop it
