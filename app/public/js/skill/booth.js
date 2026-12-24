@@ -18,6 +18,9 @@ const LIGHTS = {
 const CHEER = { from: "stand", lua: [0, 0, 2.45], lfa: [-0.35], rua: [0, 0, -2.45], rfa: [-0.35], head: [-0.22, 0], torso: [-0.08, 0], root: { y: 0 } };
 const BIG = 1100, WHOLE = { fov: 27, cam: [0, 0.9, 6.4], look: [0, 1, 0] };
 
+/* The skeleton's lines over a moving skater, joint to joint, as Jump Lab draws them over you. */
+const BONES = [["neck", "hips"], ["neck", "lua", "lfa", "lhand"], ["neck", "rua", "rfa", "rhand"], ["hips", "lth", "lshn", "lft"], ["hips", "rth", "rshn", "rft"]], JOINTS = [...new Set(BONES.flat())];
+
 const blobOf = (c) => new Promise((done, no) => c.toBlob((b) => (b ? done(b) : no(new Error("no picture"))), "image/webp", 0.9));
 let one = null;
 export async function drawer() {
@@ -25,24 +28,34 @@ export async function drawer() {
   if (one) return one;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setPixelRatio(1);
-  const draw = (o, outfit, size, eye) => {
-    const s = new THREE.Scene(), [sky, ...rest] = LIGHTS[o.light || "day"];
+  const room = (light) => {
+    const s = new THREE.Scene(), [sky, ...rest] = LIGHTS[light || "day"];
     s.add(new THREE.HemisphereLight(...sky));
     for (const [colour, n, at] of rest) {
       const l = new THREE.DirectionalLight(colour, n);
       l.position.set(...at);
       s.add(l);
     }
+    return s;
+  };
+  const undo = (sk) => sk.root.traverse((m) => { if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
+  const draw = (o, outfit, size, eye) => {
+    const s = room(o.light);
     const sk = model ? softSkater(model, outfit) : skater(outfit), q = { root: { y: 0 }, ...(o.cheer ? poseOf(CHEER) : o.card ? poseOn(CARDS[o.card], o.t).q : poseOf(o.pose || "stand")) };
     (model ? poseSoft : poseHard)(sk, q);
-    sk.root.rotation.y = o.ry || 0;
-    s.add(sk.root);
+    const turned = new THREE.Group();
+    turned.rotation.y = o.ry || 0;
+    turned.position.x = o.along || 0;
+    sk.root.rotation.y = 0;
+    if (o.tip) sk.root.rotation.x = -o.tip; // lying back, or down on the floor
+    if (o.boots) sk.root.traverse((m) => { if (m.userData.mat === "steel" || m.userData.mat === "blade") m.visible = false; }); // off the ice
+    s.add(turned.add(sk.root));
     const cam = new THREE.PerspectiveCamera(eye.fov, 1, 0.05, 50);
     cam.position.set(...eye.cam);
     cam.lookAt(...eye.look);
     r.setSize(size, size, false);
     r.render(s, cam);
-    sk.root.traverse((m) => { if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
+    undo(sk);
   };
   one = {
     async take(o, outfit) {
@@ -66,6 +79,47 @@ export async function drawer() {
       const blob = await blobOf(u);
       await new Promise((done) => setTimeout(done)); // a long list never holds up a tap
       return blob;
+    },
+    /* A whole jump as one sheet of small pictures, in rows (skill/moving.js plays them). o: { card, w, h, n, across, light,
+       bones }. */
+    async sheet({ card, w, h, n, across, light, bones }, outfit) {
+      await looksReady(outfit);
+      const s = room(light), sk = model ? softSkater(model, outfit) : skater(outfit), cam = new THREE.PerspectiveCamera(29, w / h, 0.05, 50), at = new THREE.Vector3();
+      const u = document.createElement("canvas"), g = u.getContext("2d");
+      u.width = w * across;
+      u.height = h * Math.ceil(n / across);
+      s.add(sk.root);
+      cam.position.set(0, 1.28, 5.25);
+      cam.lookAt(0, 1.27, 0);
+      g.lineCap = g.lineJoin = "round";
+      g.lineWidth = Math.max(2, h / 88);
+      for (let i = 0; i < n; i++) {
+        const { q } = poseOn(CARDS[card], i / (n - 1)), x = (i % across) * w, y = Math.floor(i / across) * h;
+        (model ? poseSoft : poseHard)(sk, q);
+        sk.root.rotation.y = 0.5 + (q.root?.ry || 0);
+        sk.root.updateMatrixWorld(true);
+        r.setSize(w, h, false);
+        r.render(s, cam);
+        g.drawImage(r.domElement, x, y);
+        if (bones && model) {
+          const to = Object.fromEntries(JOINTS.map((k) => (sk[k].getWorldPosition(at).project(cam), [k, [x + ((at.x + 1) / 2) * w, y + ((1 - at.y) / 2) * h]])));
+          g.strokeStyle = "#5ff0cc";
+          for (const line of BONES) {
+            g.beginPath();
+            line.forEach((k, j) => g[j ? "lineTo" : "moveTo"](...to[k]));
+            g.stroke();
+          }
+          g.fillStyle = "#fff";
+          for (const k of JOINTS) {
+            g.beginPath();
+            g.arc(...to[k], Math.max(2, h / 84), 0, 7);
+            g.fill();
+          }
+        }
+        if (i % 4 === 3) await new Promise((done) => setTimeout(done)); // never holds up a tap
+      }
+      undo(sk);
+      return blobOf(u);
     },
     async face(outfit) {
       await looksReady(outfit);

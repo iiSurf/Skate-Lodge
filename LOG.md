@@ -7281,3 +7281,21 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,468 JavaScript tests: 1,458 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The map used in a page joined to a throwaway database, on a phone and a computer size: opening rinks, dragging, zooming, the list, checking in at a made-up location, the status, Stop, blocking a friend and stopping with the map's answers cut off, opening with no signal and its coming back, and no 3-D. The setup from start to finish, the hello, and all eight stops of the tour, on both sizes.
 
 **Not checked:** a real iPhone; VoiceOver; the map at a real rink, or its switch in the real project; the hello from a real first sign-up; these pages in every theme. No database script changed. Nothing is pushed.
+
+## 2026-12-24: Warm-up, Sessions and Jump Lab in the new look (branch `finish-list`)
+
+**Planned** (`design/new-look-more-train.jpg`, `-jump.jpg`, `-desk.jpg`): three pages change how they look. **What could a stranger do with this?** Nothing new. No new page, table or call. What is kept, and who sees it, is what it was: a clip stays on the device unless the skater sends it to their own coach, and a timed session's hours are the skater's alone.
+
+**Built, Warm-up** (`warmup.html`, `js/warmup.js`, `js/skill/moves.js`): your own skater shows every one of the 38 moves, each with its words. The routine runs over the whole screen.
+
+**Built, Sessions** (`sessions.html`, `js/sessions.js`, `js/report/view.js`): the week, month or year as gold bars on the night rink, then the sessions week by week, each with its rink and what was worked on.
+
+**Built, Jump Lab** (`jumplab.html`, `js/jumplab.js`, `js/jump/`, `css/jumplab.css`): your jumps are the page, a picture each. "Film a jump" goes one screen at a time: find the jump, tap yourself, then the replay with the number of turns, how it went, Coach and Save. A tap on a saved jump plays it again. Your skater does your last jump on the rink with the skeleton drawn on them, moving (`js/skill/moving.js`); it is drawn once on the device and kept there. With Reduce Motion it is one still picture.
+
+**Decided by the agent, to look at:** the big number is the nearest half turn, since that is as fine as Jump Lab counts; the range it counted is one tap away. The drawing's "¾ turn" can't be said. The controls sit under the video, not over it as drawn, so they never hide a skater's feet.
+
+**Corrected:** the tour said Jump Lab shows "how high and how long". It measures neither, so it now says "Watch it slowly and count your turns."
+
+**Checked:** 1,476 JavaScript tests: 1,466 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The three pages photographed on a phone and a computer size with made-up sessions and jumps. Jump Lab from choosing a clip to the result, with a made-up clip and a stand-in for the body tracker.
+
+**Not checked:** Jump Lab's new screens with a real clip and the real tracker; a real iPhone; VoiceOver; the three pages in every theme.

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/sessions.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -46,6 +47,7 @@
   <link rel="modulepreload" href="/js/season/weekopen.js">
   <link rel="modulepreload" href="/js/report/view.js">
   <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/home/rings.js">
   <link rel="modulepreload" href="/js/skates/clock.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -58,11 +60,13 @@
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="modulepreload" href="/js/skill/link.js">
   <link rel="modulepreload" href="/js/report/model.js">
+  <link rel="modulepreload" href="/js/frame/ring.js">
+  <link rel="modulepreload" href="/js/team/model.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/sessions.js"></script>
 </head>
-<body>
+<body class="ss-body">
   <!-- The marks drawn once (design/session-history.html): skills, journal, run-throughs, aches, the chart and the lock. -->
   <svg width="0" height="0" class="ss-defs" aria-hidden="true" focusable="false">
     <defs>
@@ -75,14 +79,17 @@
     </defs>
   </svg>
 
-  <header class="top">
+  <header class="top rk-top rk-band" id="ss-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" id="ss-eb">Practice</p>
-        <h1 id="ss-title">Sessions</h1>
-      </div>
+      <a class="rk-back is-in" id="ss-back" href="/sessions" hidden><span aria-hidden="true">‹</span><span class="sr">Sessions</span></a>
+      <div class="top-words"><h1 id="ss-title" tabindex="-1">Sessions</h1></div>
       <div class="top-acts"></div>
     </div>
+    <div class="rk-in ss-hero" id="ss-hero"></div>
   </header>
 
   <main id="main" class="ss">

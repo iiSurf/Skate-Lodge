@@ -116,6 +116,7 @@ export function softSkater(model, outfit, { edges = false } = {}) {
   for (const { name, mat, g } of parts) {
     const mesh = new THREE.SkinnedMesh(g, M[mat] || M.top);
     mesh.name = name;
+    mesh.userData.mat = mat;
     if (set && (name === "zip" || name === "pull")) mesh.visible = false;
     mesh.bind(skeleton, new THREE.Matrix4());
     mesh.frustumCulled = false; // its box is the sculpting pose's, not this one's
@@ -205,7 +206,7 @@ export function plant(q, k, under) {
 
 /* Put a soft skater in a pose; the root's height and turn too. */
 export function poseSoft(p, pose) {
-  const k = p.soft.legs, q = plant(pose, k, p.soft.under);
+  const k = p.soft.legs, q = pose.root?.free ? pose : plant(pose, k, p.soft.under); // "free": off its feet, on the floor
   for (const n of Object.keys(q)) if (n !== "root" && p[n]) p[n].rotation.set(q[n][0] || 0, q[n][1] || 0, q[n][2] || 0);
   p.root.position.y = q.root.y * k;
   p.root.rotation.set(0, q.root.ry || 0, -(q.root.lean || 0));

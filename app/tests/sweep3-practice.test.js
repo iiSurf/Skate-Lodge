@@ -447,13 +447,14 @@ test("B5: Warm-up changes what is kept now, not the copy it read, and Back keeps
   const theirs = { ...mine, id: "r2", name: "From the other tab" };
   const p = await open("warmup", { store: new Map([[W.WARMUP_KEY, JSON.stringify(W.saveRoutine(W.emptyWarmup(), mine))]]) });
   p.store.set(W.WARMUP_KEY, JSON.stringify(W.saveRoutine(W.saveRoutine(W.emptyWarmup(), mine), theirs)));
-  await buttons(p.$("list-warm"), "Delete")[0].click();
+  await buttons(p.$("others")).find((b) => /Mine/.test(b.textContent)).click(); // on top now, with its own Change and Delete
+  await buttons(p.$("wu-own"), "Delete")[0].click();
   assert.deepEqual(p.json(W.WARMUP_KEY).routines.map((r) => r.id), ["r2"]);
   p.$("mk-name").value = "Half typed";
   await p.$("mk-name").fire("input");
   p.store.set(W.WARMUP_KEY, JSON.stringify(W.saveRoutine(W.cleanWarmup(p.json(W.WARMUP_KEY)), { ...mine, id: "r3", name: "Third one" })));
   await p.back();
-  assert.match(p.$("list-warm").textContent, /Third one/);
+  assert.match(p.$("others").textContent, /Third one/);
   assert.equal(p.$("mk-name").value, "Half typed");
   p.$("mk-move").value = W.MOVES[0][0];
   p.$("mk-sec").value = "30";

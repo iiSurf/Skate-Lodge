@@ -1,5 +1,6 @@
-/* The warm-up and cool-down page (ROADMAP, decided): pick a routine, follow it with the step timer, make your own from a
-   fixed list of moves and seconds. A finished routine is saved with its day. Saved to the account when signed in
+/* The warm-up and cool-down page (ROADMAP, decided; design/new-look-more-train.jpg and -desk.jpg, the owner's yes
+   2026-12-24): one routine at a time, the National Dynamic Warm-Up first, with your own skater doing every move; follow it
+   with the step timer; make your own from a fixed list of moves and seconds. A finished routine is saved with its day. Saved to the account when signed in
    (warmup/model.js, account/records.js, 0040), with this phone's copy for when there is no signal. DOM calls only, never
    HTML strings: a routine's name is the skater's own typed text. */
 
@@ -7,6 +8,8 @@ import * as W from "./warmup/model.js";
 import { autoSync, syncSoon } from "./account/auto.js";
 import { stamp } from "./account/stamps.js";
 import { clearOnChange } from "./formmsg.js";
+import { icon } from "./frame/icons.js";
+import { yourPictures } from "./skill/pictures.js";
 
 const RUN_KEY = "skatelodge.warmup.run.v1";
 const $ = (id) => document.getElementById(id);
@@ -55,44 +58,111 @@ function save(next) {
 }
 function reload() {
   data = W.cleanWarmup(read(W.WARMUP_KEY));
-  if (!run) drawPick();
+  drawPick();
 }
 
-/* ---------- the lists ---------- */
+/* ---------- the routine on top, its moves, and the others ---------- */
+
+let picked = W.BUILT_IN[0].id;
+const current = () => W.routine(data, picked) || W.BUILT_IN[0];
+const pic = (id, i) => {
+  const box = el("span", "sk-pic"), img = el("img");
+  box.dataset.t = String(i % 5);
+  box.setAttribute("aria-hidden", "true");
+  img.alt = "";
+  box.append(img);
+  return [box, { img, id: `warm-${id}` }];
+};
+const short = (s) => W.amount(s).split(",")[0];
+const drawn = new Map(); // what each part of the page last showed, so a look at the account doesn't draw it all again
+const changed = (part, what) => {
+  const is = JSON.stringify(what);
+  if (drawn.get(part) === is) return false;
+  drawn.set(part, is);
+  return true;
+};
 
 function drawPick() {
-  const now = today();
-  for (const kind of ["warm", "cool"]) {
-    const list = W.allRoutines(data).filter((r) => r.kind === kind);
-    $(`list-${kind}`).replaceChildren(...list.map((r) => {
-      const box = el("div", "wu-routine");
-      const own = !r.id.startsWith("b-");
-      box.append(el("strong", null, W.routineName(r)));
-      box.append(el("span", "note", `${W.howLong(r)} · ${r.steps.length} ${r.steps.length === 1 ? "move" : "moves"}`));
-      box.append(el("span", "note", r.steps.map((s) => W.move(s.move).name).join(" · ")));
-      if (r.from) box.append(el("span", "note", r.from));
-      const acts = el("div", "cluster");
-      acts.append(button("Start", "btn btn--small", () => start(r), `Start ${W.routineName(r)}`));
-      if (own) {
-        acts.append(button("Change", "btn btn--plain btn--small", () => edit(r), `Change ${W.routineName(r)}`));
-        acts.append(button("Delete", "btn btn--plain btn--small", () => {
-          if (!confirm(`Delete "${W.routineName(r)}", here and in your account?`)) return;
-          save(W.removeRoutine(latest(), r.id));
-          drawPick();
-        }, `Delete ${W.routineName(r)}`));
-      }
-      box.append(acts);
-      return box;
+  const r = current(), day = today(), own = !r.id.startsWith("b-"), n = r.steps.length;
+  const [big, unit] = W.bigLength(W.totalSec(r));
+  put("wu-n", big);
+  $("wu-n").dataset.long = String(big.length);
+  put("wu-u", unit);
+  put("wu-many", String(n));
+  put("wu-many-u", n === 1 ? "move" : "moves");
+  put("wu-name", W.routineName(r));
+  put("wu-h", `${n} ${n === 1 ? "move" : "moves"}`);
+  put("wu-done", r.kind === "warm" ? "Warmed up today" : "Cooled down today");
+  $("wu-done").hidden = !W.doneToday(data, day, r.kind);
+  put("wu-from", r.from || "");
+  $("wu-from").hidden = !r.from;
+  if (changed("moves", r)) {
+    const pics = [];
+    $("wu-moves").replaceChildren(...r.steps.map((s, i) => {
+      const li = el("li", "wu-mv"), m = W.move(s.move), [box, p] = pic(s.move, i);
+      pics.push(p);
+      li.append(box, el("b", null, m.name), el("em", null, short(s)), el("p", null, m.how));
+      return li;
     }));
-    if (W.doneToday(data, now, kind)) $(`list-${kind}`).prepend(el("p", "wu-done", kind === "warm" ? "Warmed up today." : "Cooled down today."));
+    const [a, b] = W.showing(r);
+    yourPictures([{ img: $("wu-you"), id: `warm-${a}-night` }, { img: $("wu-you2"), id: `warm-${b}-night` }, ...pics]);
+    $("wu-own").hidden = !own;
+    $("wu-own").replaceChildren(...(own ? [
+      button("Change", "btn btn--card", () => edit(current()), `Change ${W.routineName(r)}`),
+      button("Delete", "btn btn--card", () => {
+        if (!confirm(`Delete "${W.routineName(r)}", here and in your account?`)) return;
+        save(W.removeRoutine(latest(), r.id));
+        pick(W.BUILT_IN[0].id);
+      }, `Delete ${W.routineName(r)}`),
+    ] : []));
   }
-  const days = W.recent(data, now);
-  $("done-list").replaceChildren(...(days.length ? days.map((d) => {
-    const r = W.routine(data, d.routine);
-    const day = d.date === now ? "Today" : new Date(d.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
-    return el("p", "note", `${day}: ${r ? W.routineName(r) : d.kind === "warm" ? "A warm-up" : "A cool-down"}, ${W.length(d.sec)}`);
-  }) : [el("p", "note", "Nothing finished in the last 7 days yet.")]));
+  const others = W.allRoutines(data).filter((x) => x.id !== r.id);
+  if (changed("others", others)) $("others").replaceChildren(...others.map((x) => {
+    const b = button("", "lk-ln", () => pick(x.id, true)), j = el("span", "jelly jelly--s"), words = el("span", "lk-words"), end = el("span", "lk-end is-mute");
+    j.dataset.c = x.kind === "warm" ? "warmup" : "passport";
+    j.append(icon(x.kind === "warm" ? "warm" : "flake"));
+    words.append(el("b", null, W.routineName(x)), el("small", null, `${W.howLong(x)}${x.kind === "warm" ? "" : ", after you step off"}`));
+    end.append(icon("go"));
+    b.append(j, words, end);
+    return b;
+  }));
+  const days = W.recent(data, day);
+  $("done").hidden = !days.length;
+  $("done-list").replaceChildren(...days.map((d) => {
+    const x = W.routine(data, d.routine), at = new Date(d.date + "T12:00:00"), row = el("div", "lk-ln"), date = el("span", "lk-date"), words = el("span", "lk-words");
+    date.append(el("small", null, at.toLocaleDateString(undefined, { weekday: "short" })), String(at.getDate()));
+    words.append(el("b", null, x ? W.routineName(x) : d.kind === "warm" ? "Warm-up" : "Cool-down"));
+    if (d.date === day) words.append(el("small", null, "Today"));
+    row.append(date, words, el("span", "lk-end", W.length(d.sec)));
+    return row;
+  }));
 }
+/* Another routine takes the top of the page. */
+function pick(id, look = false) {
+  picked = id;
+  drawPick();
+  if (!look) return;
+  scrollTo(0, 0);
+  $("wu-start").focus({ preventScroll: true });
+}
+
+/* "See all": the moves as a list with how to do each. A computer has the words beside the pictures already. */
+function see() {
+  const all = location.hash === "#moves";
+  document.body.classList.toggle("is-all", all);
+  $("wu-less").hidden = !all;
+}
+$("wu-all").addEventListener("click", () => {
+  location.hash = "moves";
+  scrollTo(0, 0);
+});
+$("wu-less").addEventListener("click", () => {
+  history.replaceState(null, "", location.pathname);
+  see();
+  scrollTo(0, 0);
+  $("wu-all").focus({ preventScroll: true });
+});
+addEventListener("hashchange", see);
 
 /* ---------- make your own ---------- */
 
@@ -102,37 +172,50 @@ function newDraft(kind = "warm") {
 }
 function edit(r) {
   draft = { id: r.id, name: r.name, kind: r.kind, steps: r.steps.map((s) => ({ ...s })) };
-  $("make").open = true;
+  openMake();
+}
+function openMake() {
+  $("make").hidden = false;
+  $("make-open").hidden = true;
   drawDraft();
   $("make").scrollIntoView({ block: "start" });
+  $("h-make").focus({ preventScroll: true });
 }
+function closeMake() {
+  $("make").hidden = true;
+  $("make-open").hidden = false;
+}
+$("make-open").addEventListener("click", openMake);
 function drawDraft() {
   if (!draft) draft = newDraft();
   for (const b of $("mk-kinds").children) b.setAttribute("aria-pressed", String(b.dataset.k === draft.kind));
   $("mk-name").value = draft.name;
   $("mk-name").placeholder = draft.kind === "warm" ? "My warm-up" : "My cool-down";
+  const pics = [];
   $("mk-steps").replaceChildren(...draft.steps.map((s, i) => {
-    const li = el("li");
-    const name = `${W.move(s.move).name}, ${s.sec} s`;
-    li.append(el("span", null, name));
+    const li = el("li"), m = W.move(s.move), name = `${m.name}, ${W.length(s.sec)}`, [box, p] = pic(s.move, i), words = el("span", "lk-words");
+    pics.push(p);
+    words.append(el("b", null, m.name), el("small", null, W.length(s.sec)));
     const swap = (j) => {
       if (j < 0 || j >= draft.steps.length) return;
       [draft.steps[i], draft.steps[j]] = [draft.steps[j], draft.steps[i]];
       drawDraft();
     };
     li.append(
+      box, words,
       button("↑", "btn btn--plain btn--small", () => swap(i - 1), `Move ${name} up`),
       button("↓", "btn btn--plain btn--small", () => swap(i + 1), `Move ${name} down`),
       button("×", "btn btn--plain btn--small", () => (draft.steps.splice(i, 1), drawDraft()), `Take out ${name}`),
     );
     return li;
   }));
+  if (pics.length) yourPictures(pics);
   const total = draft.steps.reduce((n, s) => n + s.sec, 0);
-  $("mk-total").textContent = draft.steps.length ? `${draft.steps.length} of ${W.MAX_STEPS} moves · ${W.length(total)}` : "Add moves one at a time, in the order you'll do them.";
+  $("mk-total").textContent = draft.steps.length ? `${draft.steps.length} of ${W.MAX_STEPS} moves · ${W.length(total)}` : "";
   $("mk-add").disabled = draft.steps.length >= W.MAX_STEPS;
 }
 $("mk-kinds").replaceChildren(...W.KINDS.map(([k, t]) => {
-  const b = button(t, "chip", () => {
+  const b = button(t, "", () => {
     draft.kind = k;
     drawDraft();
   });
@@ -158,15 +241,16 @@ $("mk-save").addEventListener("click", () => {
   const r = { ...draft, name: W.cleanName(draft.name) };
   if (!save(W.saveRoutine(data, r))) return ($("mk-msg").textContent = "This browser isn't letting this be kept (a private window does this).");
   draft = newDraft(r.kind);
-  $("make").open = false;
+  closeMake();
   drawDraft();
-  drawPick();
+  pick(r.id, true);
 });
 $("mk-cancel").addEventListener("click", () => {
   draft = newDraft();
   $("mk-msg").textContent = "";
-  $("make").open = false;
+  closeMake();
   drawDraft();
+  $("make-open").focus();
 });
 
 /* ---------- the step timer ---------- */
@@ -205,18 +289,19 @@ function keepRun() {
   } catch {}
 }
 
-function show(running) {
-  $("pick").hidden = running;
-  $("wu-top").hidden = running;
-  $("run").hidden = !running;
+/* Over the whole page: the pictures below stay as they are, out of reach. */
+function show(what) {
+  for (const id of ["run", "finish"]) $(id).hidden = id !== what;
+  document.body.classList.toggle("wu-on", Boolean(what));
+  $("pick").inert = $("wu-top").inert = Boolean(what);
 }
 
 function start(r) {
   routineNow = r;
   run = W.startTimer(r, Date.now());
   lastI = -1;
-  $("finish").hidden = true;
-  show(true);
+  segments();
+  show("run");
   keepRun();
   wake();
   loop();
@@ -237,11 +322,24 @@ const put = (id, text) => {
   if (n.textContent !== text) n.textContent = text;
 };
 
-/* The focus goes where the eye goes: Pause when a routine starts, the routine's Start when it ends, so VoiceOver doesn't
-   fall back to the top of the page when the button that had the focus is hidden. */
-function focusStart(r) {
-  const b = r && [...document.querySelectorAll("#pick button")].find((x) => x.getAttribute("aria-label") === `Start ${W.routineName(r)}`);
-  b?.focus({ preventScroll: true });
+/* The focus goes where the eye goes: Pause when a routine starts, Start when it ends, so VoiceOver doesn't fall back to
+   the top of the page when the button that had the focus is hidden. */
+const focusStart = () => $("wu-start").focus({ preventScroll: true });
+
+/* A part of the bar for each move; the one you're on fills as its time goes. */
+function segments() {
+  $("run-bar").replaceChildren(...run.steps.map(() => {
+    const s = el("span");
+    s.append(el("i"));
+    return s;
+  }));
+}
+/* The move you're on, and the next one drawn ahead of time so it's there when you are. */
+function pictures(i) {
+  const at = (k) => `warm-${run.steps[k].move}-night`, list = [{ img: $("run-pic"), id: at(i) }, { img: $("run-pic2"), id: at(i) }];
+  for (const { img } of list) img.classList.remove("is-in");
+  if (run.steps[i + 1]) list.push({ img: new Image(), id: at(i + 1) });
+  yourPictures(list);
 }
 
 function drawRun() {
@@ -250,24 +348,25 @@ function drawRun() {
   run = W.tick(run, now);
   if (W.finished(run)) return finish();
   const s = run.steps[run.i], m = W.move(s.move);
-  put("run-count", `${routineNow.kind === "warm" ? "Warm-up" : "Cool-down"} · move ${run.i + 1} of ${run.steps.length}`);
+  put("run-count", `${run.i + 1} of ${run.steps.length}`);
   put("run-move", m.name);
   put("run-how", m.how);
   /* A counted move shows its number and waits for Done; a timed one counts down. */
-  const count = W.counted(s);
+  const count = W.counted(s), big = String(count ? s.n : W.secLeft(run, now));
   $("run").toggleAttribute("data-count", count);
   $("run-skip").hidden = count;
-  put("run-secs", String(count ? s.n : W.secLeft(run, now)));
+  put("run-secs", big);
   put("run-of", count ? s.of : "seconds");
   $("run-secs").classList.toggle("wu-paused", run.paused);
-  $("run-bar").style.width = `${Math.round(W.fraction(run, now) * 1000) / 10}%`;
+  [...$("run-bar").children].forEach((x, i) => x.firstChild.style.setProperty("--w", `${i < run.i ? 100 : i > run.i || count ? 0 : Math.round(W.fraction(run, now) * 1000) / 10}%`));
   put("run-switch", count ? "" : run.paused ? "Paused" : W.switchNow(run, now) ? "Switch sides" : "");
   const after = run.steps[run.i + 1];
-  put("run-next", after ? `Next: ${W.move(after.move).name}, ${W.amount(after)}` : "Last move");
+  put("run-next", after ? `Next: ${W.move(after.move).name}, ${short(after)}` : "Last move");
   put("run-pause", count ? "Done" : run.paused ? "Go on" : "Pause");
   $("run-back").disabled = run.i === 0 && W.secLeft(run, now) >= s.sec - 2;
   if (run.i !== lastI) {
     lastI = run.i;
+    pictures(run.i);
     $("run-say").textContent = `${m.name}, ${W.amount(s)}. ${m.how}`;
     try {
       navigator.vibrate?.(150);
@@ -277,26 +376,27 @@ function drawRun() {
 
 function finish() {
   clearInterval(timer);
-  const r = routineNow, sec = W.doneSec(run);
+  const r = routineNow, sec = Math.max(1, Math.min(3600, W.doneSec(run))), [big, unit] = W.bigLength(sec);
   run = null;
   keepRun();
   sleep();
-  show(false);
-  $("pick").hidden = true;
-  const saved = save(W.markDone(latest(), { date: today(), kind: r.kind, routine: r.id, sec: Math.max(1, Math.min(3600, sec)) }));
-  $("finish-line").textContent = `${W.routineName(r)}: ${W.length(sec)}. ${r.kind === "warm" ? "You're warm. Enjoy the ice." : "All done. Well skated."}${saved ? " Saved for today." : ""}`;
-  $("finish").hidden = false;
-  $("finish-h").focus?.();
+  const saved = save(W.markDone(latest(), { date: today(), kind: r.kind, routine: r.id, sec }));
+  drawPick();
+  put("finish-n", big);
+  put("finish-u", unit);
+  put("finish-h", r.kind === "warm" ? "You're warm" : "All done");
+  put("finish-line", `${r.kind === "warm" ? "Enjoy the ice." : "Well skated."}${saved ? "" : " This browser isn't letting this be kept (a private window does this)."}`);
+  yourPictures(["finish-pic", "finish-pic2"].map((id) => ({ img: $(id), id: "night-cheer" })));
+  show("finish");
+  $("finish-h").focus();
 }
 
-$("finish-h").tabIndex = -1;
 $("finish-ok").addEventListener("click", () => {
-  $("finish").hidden = true;
-  $("pick").hidden = false;
-  $("wu-top").hidden = false;
-  drawPick();
-  focusStart(routineNow);
+  show(null);
+  scrollTo(0, 0);
+  focusStart();
 });
+$("wu-start").addEventListener("click", () => start(current()));
 $("run-pause").addEventListener("click", () => {
   const now = Date.now();
   const counted = W.counted(run.steps[W.tick(run, now).i]);
@@ -321,16 +421,17 @@ $("run-stop").addEventListener("click", () => {
   run = null;
   keepRun();
   sleep();
-  show(false);
+  show(null);
   drawPick();
-  focusStart(routineNow);
+  focusStart();
 });
 
 /* ---------- start ---------- */
 
 draft = newDraft();
 drawDraft();
-drawPick();
+for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.ic));
+see();
 /* A routine left running on this phone, less than an hour ago: carry on (a pause keeps it as it was). */
 (() => {
   const kept = read(RUN_KEY);
@@ -345,12 +446,15 @@ drawPick();
     return;
   }
   routineNow = r;
+  picked = r.id;
   /* Steps from the routine itself, never from what was kept. */
   run = { steps: r.steps.map((s) => ({ ...s })), i: t.i, spent: t.spent, since: t.since, paused: Boolean(t.paused) };
-  show(true);
+  segments();
+  show("run");
   if (!run.paused) wake();
   loop();
 })();
+drawPick();
 autoSync({ onChanged: reload });
 addEventListener("storage", (e) => e.key === W.WARMUP_KEY && reload());
 /* Back can show the page as it was left, and not every browser says what changed in between (sweep 3, 2026-12-23). The

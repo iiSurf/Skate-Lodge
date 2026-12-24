@@ -170,6 +170,7 @@ test("D13: a save the browser refuses says why, even while the step's own error 
 /* ---------- Jump Lab's page ---------- */
 
 const IDS = new Set([...readFileSync(new URL("jumplab.html", PUBLIC), "utf8").matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+const listeners = {};
 async function jumpLab({ jumps = [] } = {}) {
   const lists = {
     "[data-speed]": ["1", "0.25"].map((s) => Object.assign(new El("button"), { dataset: { speed: s } })),
@@ -177,6 +178,7 @@ async function jumpLab({ jumps = [] } = {}) {
   };
   const doc = makeDocument({ ids: IDS, lists });
   makeWindow();
+  globalThis.addEventListener = (t, fn) => (listeners[t] = fn);
   globalThis.fetch = async () => { throw new TypeError("no signal"); };
   for (const id of ["step-find", "step-who", "step-replay", "step-result", "step-save", "status", "history-clear", "send-coach", "cc-kept"]) doc.getElementById(id).hidden = true;
   globalThis.__jl = { tracker: { pose: (k) => madeUpPose(k) }, history: { jumps, clips: new Map(), next: jumps.length + 1 }, forgot: [] };
@@ -279,8 +281,10 @@ test("D13: Jump Lab says something when a save is refused with no reason, and na
 
 test("C6: Your jumps is drawn from heads, and a jump's card reads its points when tapped", async () => {
   const $ = await jumpLab({ jumps: [savedJump(1)] });
-  const row = $("history").children[0];
-  const card = buttonNamed(row, /Milestone card/);
+  location.hash = $("history").children[0].children[0].href;
+  await listeners.hashchange();
+  await until(() => $("saved").children[1]?.children.length, "the jump's own page");
+  const card = buttonNamed($("saved").children[1], /Milestone card/);
   assert.ok(card, "a head says a body was found");
   await card.click();
   $("ghost-pick").value = "1";

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/warmup.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -31,11 +32,19 @@
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/formmsg.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -53,91 +62,114 @@
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/warmup.js"></script>
 </head>
-<body>
-  <header class="top" id="wu-top">
+<body class="wu-page">
+  <header class="top rk-top" id="wu-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
+    <span class="rk-you" aria-hidden="true"><img id="wu-you" alt="" decoding="async"></span>
+    <span class="rk-you rk-you2" aria-hidden="true"><img id="wu-you2" alt="" decoding="async"></span>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow"><a class="wu-back" href="/practice"><span aria-hidden="true">‹</span> Practice</a></p>
-        <h1>Warm-up and cool-down</h1>
-        <p class="top-sub">A short timed routine off the ice: before you step on, and after you step off.</p>
-      </div>
+      <a class="wu-back" href="/practice"><span aria-hidden="true">‹</span><span class="sr">Practice</span></a>
+      <button type="button" class="wu-back" id="wu-less" aria-label="Back to the warm-up" hidden><span aria-hidden="true">‹</span></button>
+      <div class="top-words"><h1>Warm-up</h1></div>
       <div class="top-acts"></div>
     </div>
+    <div class="wu-hero">
+      <p class="wu-n"><b id="wu-n"></b> <span id="wu-u"></span></p>
+      <p class="wu-many" aria-hidden="true"><b id="wu-many"></b> <span id="wu-many-u"></span></p>
+      <h2 class="wu-name" id="wu-name"></h2>
+      <p class="wu-done" id="wu-done" hidden></p>
+    </div>
+    <button type="button" class="btn wu-go" id="wu-start"><span data-ic="play" aria-hidden="true"></span> Start</button>
   </header>
 
   <main id="main">
-    <!-- The routine running: big and plain, for a phone propped up by the boards. -->
-    <section class="card stack wu-run" id="run" hidden aria-labelledby="run-move">
-      <p class="wu-count" id="run-count"></p>
-      <h2 class="wu-move" id="run-move"></h2>
-      <p class="wu-how" id="run-how"></p>
-      <p class="wu-secs" id="run-secs" aria-hidden="true"></p>
-      <p class="wu-of" id="run-of" aria-hidden="true"></p>
-      <div class="wu-bar" aria-hidden="true"><i id="run-bar"></i></div>
-      <p class="wu-switch" id="run-switch" role="status"></p>
-      <p class="note" id="run-next"></p>
-      <div class="wu-acts">
-        <button type="button" class="btn btn--plain" id="run-back">Back</button>
-        <button type="button" class="btn" id="run-pause">Pause</button>
-        <button type="button" class="btn btn--plain" id="run-skip">Next</button>
+    <div class="wu-cols" id="pick">
+      <section class="wu-moves-box" aria-labelledby="wu-h">
+        <div class="lk-h"><h2 id="wu-h"></h2><button type="button" id="wu-all">See all</button></div>
+        <ul class="wu-moves" id="wu-moves"></ul>
+        <p class="note wu-from" id="wu-from" hidden></p>
+        <div class="wu-own" id="wu-own" hidden></div>
+      </section>
+
+      <div class="wu-side">
+        <section aria-labelledby="h-others">
+          <div class="lk-h"><h2 id="h-others">Others</h2><button type="button" id="make-open">Make your own</button></div>
+          <div class="lk-card" id="others"></div>
+        </section>
+
+        <section id="make" hidden aria-labelledby="h-make">
+          <h2 class="lk-h" id="h-make" tabindex="-1">Make your own</h2>
+          <div class="lk-card wu-make">
+            <div class="seg" role="group" aria-label="Before or after skating" id="mk-kinds"></div>
+            <label class="field"><span>Name (optional)</span><input type="text" id="mk-name" maxlength="40" autocomplete="off" placeholder="My warm-up"></label>
+            <ol class="wu-steps" id="mk-steps" aria-label="Moves"></ol>
+            <div class="wu-add">
+              <label class="field"><span>Move</span><select id="mk-move"></select></label>
+              <label class="field"><span>How long</span><select id="mk-sec"></select></label>
+              <button type="button" class="btn btn--plain" id="mk-add">Add</button>
+            </div>
+            <p class="note" id="mk-total"></p>
+            <p class="note" id="mk-msg" role="alert"></p>
+            <div class="wu-two">
+              <button type="button" class="btn btn--plain" id="mk-cancel">Cancel</button>
+              <button type="button" class="btn" id="mk-save">Save</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="done" hidden aria-labelledby="h-done">
+          <h2 class="lk-h" id="h-done">The last 7 days</h2>
+          <div class="lk-card" id="done-list"></div>
+        </section>
+
+        <p class="note wu-care">Go gently, and stop any move that hurts.</p>
       </div>
-      <button type="button" class="btn btn--plain btn--small" id="run-stop">Stop</button>
+    </div>
+
+    <!-- The routine running: the picture, the count and the words, big and plain, for a phone propped up by the boards. -->
+    <section class="wu-run" id="run" hidden aria-labelledby="run-move">
+      <div class="hm-rink" aria-hidden="true">
+        <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+        <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+      </div>
+      <div class="wu-bar" id="run-bar" aria-hidden="true"></div>
+      <p class="wu-where"><span id="run-count"></span><span id="run-next"></span></p>
+      <p class="wu-secs" aria-hidden="true"><b id="run-secs"></b> <span id="run-of"></span></p>
+      <div class="wu-what">
+        <h2 class="wu-move" id="run-move"></h2>
+        <p class="wu-how" id="run-how"></p>
+        <p class="wu-switch" id="run-switch" role="status"></p>
+      </div>
+      <span class="wu-pic" aria-hidden="true"><img id="run-pic" alt="" decoding="async"><img id="run-pic2" alt="" decoding="async"></span>
+      <div class="wu-acts">
+        <button type="button" class="wu-round" id="run-back" aria-label="Back a move"><span data-ic="back" aria-hidden="true"></span></button>
+        <button type="button" class="btn" id="run-pause">Pause</button>
+        <button type="button" class="wu-round" id="run-skip" aria-label="Next move"><span data-ic="go" aria-hidden="true"></span></button>
+        <button type="button" class="wu-round" id="run-stop" aria-label="Stop"><span data-ic="close" aria-hidden="true"></span></button>
+      </div>
       <p class="sr" id="run-say" aria-live="polite"></p>
     </section>
 
-    <section class="card stack" id="finish" hidden aria-labelledby="finish-h">
-      <h2 id="finish-h">Done</h2>
-      <p class="cheer" id="finish-line"></p>
-      <button type="button" class="btn" id="finish-ok">Back to the routines</button>
+    <section class="wu-run wu-fin" id="finish" hidden aria-labelledby="finish-h">
+      <div class="hm-rink" aria-hidden="true">
+        <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+        <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+      </div>
+      <p class="wu-secs"><b id="finish-n"></b> <span id="finish-u"></span></p>
+      <div class="wu-what">
+        <h2 class="wu-move" id="finish-h" tabindex="-1"></h2>
+        <p class="wu-how" id="finish-line"></p>
+      </div>
+      <span class="wu-pic" aria-hidden="true"><img id="finish-pic" alt="" decoding="async"><img id="finish-pic2" alt="" decoding="async"></span>
+      <div class="wu-acts"><button type="button" class="btn" id="finish-ok">Done</button></div>
     </section>
-
-    <div class="stack" id="pick">
-      <section class="card stack" aria-labelledby="h-warm">
-        <h2 id="h-warm">Before you step on</h2>
-        <div class="stack" id="list-warm"></div>
-      </section>
-
-      <section class="card stack" aria-labelledby="h-cool">
-        <h2 id="h-cool">After you step off</h2>
-        <div class="stack" id="list-cool"></div>
-      </section>
-
-      <p class="note">Go gently, and stop any move that hurts. Your coach may have a routine of their own for you: you can make it below.</p>
-
-      <section class="card stack" aria-labelledby="h-make">
-        <h2 id="h-make">Make your own</h2>
-        <details class="adder" id="make">
-          <summary class="btn btn--plain btn--small" id="make-open">New routine</summary>
-          <div class="stack">
-            <span class="label" id="mk-kind-l">Before or after skating</span>
-            <div class="cluster" role="group" aria-labelledby="mk-kind-l" id="mk-kinds"></div>
-            <label class="field"><span>Name (optional)</span><input type="text" id="mk-name" maxlength="40" autocomplete="off" placeholder="My warm-up"></label>
-            <ol class="stack wu-steps" id="mk-steps" aria-label="Moves"></ol>
-            <div class="cluster">
-              <label class="field"><span>Move</span><select id="mk-move"></select></label>
-              <label class="field"><span>Seconds</span><select id="mk-sec"></select></label>
-            </div>
-            <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="mk-add">Add this move</button></div>
-            <p class="note" id="mk-total"></p>
-            <p class="note" id="mk-msg" role="alert"></p>
-            <div class="cluster">
-              <button type="button" class="btn" id="mk-save">Save the routine</button>
-              <button type="button" class="btn btn--plain btn--small" id="mk-cancel">Cancel</button>
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="card stack" aria-labelledby="h-done">
-        <h2 id="h-done">The last 7 days</h2>
-        <div class="stack" id="done-list"></div>
-        <p class="note">Saved to your account when you're signed in, with a copy on this device. Only you see it.</p>
-      </section>
-    </div>
   </main>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · Your routines and the days you finished one are kept on this device, and in your account if you have one. Only you see them.</p>
+    <p><a href="/privacy">Privacy</a> · Kept on this device, and in your account if you have one. Only you see it.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

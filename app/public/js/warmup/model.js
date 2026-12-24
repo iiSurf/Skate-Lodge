@@ -134,6 +134,18 @@ export function length(sec) {
 /* How much of a move: "30 s", or "8 each way". And a whole routine: "7 min 30 s", or "About 8 min" when its moves are counted. */
 export const amount = (s) => (counted(s) ? `${s.n} ${s.of}` : length(s.sec));
 export const howLong = (r) => (r.steps.some(counted) ? `About ${Math.round(totalSec(r) / 60)} min` : length(totalSec(r)));
+/* A length as one big number and its word: ["8", "min"], ["6½", "min"], ["45", "seconds"]. */
+export function bigLength(sec) {
+  if (sec < 60) return [String(sec), sec === 1 ? "second" : "seconds"];
+  const half = Math.round(sec / 30), m = Math.floor(half / 2);
+  return [`${m}${half % 2 ? "½" : ""}`, "min"];
+}
+/* The two moves that show a routine best, for the top of the page: the big ones first. */
+const BEST = ["leg-kicks", "jacks", "skater-hops", "leg-swing-front", "arm-circles", "walking-lunges", "lunges", "quad", "hamstring", "balance", "breathe"];
+export function showing(r) {
+  const has = [...new Set(r.steps.map((s) => s.move))], best = [...BEST.filter((m) => has.includes(m)), ...has];
+  return [best[0], best.find((m) => m !== best[0]) || best[0]];
+}
 export function routineName(r) {
   if (r.name) return r.name;
   return r.kind === "warm" ? "My warm-up" : "My cool-down";

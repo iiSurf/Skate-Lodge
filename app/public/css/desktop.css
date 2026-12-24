@@ -326,11 +326,6 @@ body[data-view="log"] .pr-main { grid-template-columns: minmax(0, 1.25fr) minmax
 body[data-view="log"] .pr-more { grid-template-columns: 1fr; }
 .pr-more[data-in="skills"] > * { grid-column: 1 / -1; }
 
-/* Jump Lab (6-jump-lab.jpg). */
-main:has(#step-replay:not([hidden])) #step-pick { padding: 0 4px; border: 0; background: none; box-shadow: none; }
-main:has(#step-replay:not([hidden])) #step-pick > :not(#clip-facts, #video) { display: none; }
-#history { display: grid; gap: 10px; }
-
 /* Club (7-club.jpg). */
 #roster > h2 { grid-row: 1; } #roster { position: relative; }
 .cl-find { width: 230px; min-height: 40px; padding: 7px 14px; border: 1.5px solid var(--line); border-radius: 13px; background: var(--chip); color: inherit; font: inherit; position: absolute; top: 12px; right: 16px; margin: 0; }
@@ -350,20 +345,17 @@ main:has(#step-replay:not([hidden])) #step-pick > :not(#clip-facts, #video) { di
 
 /* ---------- The other pages ---------- */
 /* One thing to do on the page: in the middle, at a width that's easy to read. */
-main > :is(#need, #signin, #result, #nope, #off, #none, #waiting, #setup, #finish, #run), #form-start, #form-new, #steps, #asked, #young, #closed { width: min(680px, 100%); margin-inline: auto; }
+main > :is(#need, #signin, #result, #nope, #off, #none, #waiting, #setup), #form-start, #form-new, #steps, #asked, #young, #closed { width: min(680px, 100%); margin-inline: auto; }
 main.pd-page { max-width: 1210px; } .pond--tall:has(.v-wide) { aspect-ratio: 1148 / 520; }
 .pd-page .village > svg.v-wide { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pd-page .pd-ice { left: 22%; right: 22%; }
 .pd-page #leave-row { max-width: 640px; }
-#sh-list, #pick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-#sh-list > .card { height: 100%; } #pick > .note { grid-column: 1 / -1; }
+#sh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+#sh-list > .card { height: 100%; }
 #sh-suggest { width: auto; justify-self: start; }
 #kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #room:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-.ss-week > .btn { justify-self: start; }
-.is-cols .ss-sum { padding: 16px 10px; }
 .desk .closed { max-width: 290px; } #book { width: min(720px, 100%); margin-inline: auto; }
-.is-cols #step-replay .stage { border-radius: 18px; }
 /* A tilted card (Journal's look) never makes the page wider than the window. */
 body { overflow-x: clip; }
 

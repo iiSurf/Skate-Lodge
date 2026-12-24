@@ -5,10 +5,11 @@
 
 import { CARDS } from "./cards.js";
 import { localWorn, knowsWorn, myOutfit } from "./outfit.js";
+import { moveScene } from "./moves.js";
 import { keptFace, keepFace } from "../frame/face.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
-const DRAWN = 1; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+const DRAWN = 2; // one more whenever a picture is drawn differently, so the kept ones are drawn again
 
 /* The moment that shows a skill best, where it isn't the usual one, and the side it's seen from. */
 const H = Math.PI / 2;
@@ -18,6 +19,12 @@ const STILL = {
   "basic-4.fwd-crossovers": [0.45, H * 0.6],
   "basic-5.fo-three-turn": [0.3, 0.7],
   "pre-free-skate.waltz-jump": [0.5, 0.5],
+  /* Every full turn looks the same in the air, so each of these shows what sets it apart: the swing, the pick, the edge. */
+  "free-skate-2.salchow": [0.47, 0.95],
+  "free-skate-1.toe-loop": [0.21, H * 0.72],
+  "free-skate-4.flip": [0.24, H * 0.95],
+  "free-skate-5.lutz": [0.12, -H * 0.85],
+  "free-skate-6.beginning-axel": [0.41, 0.7],
 };
 /* Where to look on a card: a jump in the air, a spin once it's spinning, anything else a little past the middle. */
 export function stillOf(id) {
@@ -51,6 +58,8 @@ export const sceneOf = (id) => {
   if (SCENES[id]) return SCENES[id];
   /* "head-wave": your headshot in a pose from the profile pictures (heads.js), on a clear background: the tour's guide. */
   if (/^head-[a-z]+$/.test(id)) return { head: id.slice(5) };
+  const m = moveScene(id);
+  if (m) return m;
   const s = stillOf(id);
   return s ? { card: id, t: s[0], ry: s[1], max: 360 } : { pose: "glideL", ry: H * 0.75, max: 360 };
 };
@@ -142,6 +151,13 @@ export async function picturesIn(shelf, list) {
 /* list: [{ img, id }]. Each <img> gets its picture and the class "is-in": the kept ones at once, the rest one after another
    as they're drawn. An <img> given another id meanwhile keeps the later one. */
 let line = Promise.resolve();
+/* Work that shares the one drawing surface, after what's being drawn already (moving.js). */
+export const inLine = (work) => {
+  const mine = line.then(work);
+  line = mine.catch(() => {});
+  return mine;
+};
+export { open as openStore };
 export async function picturesFor(list, outfit) {
   const left = [];
   await Promise.all(list.map(async ({ img, id }) => {
@@ -206,7 +222,7 @@ function show(img, url) {
 /* Friends' skaters and clubmates', off this device: nobody is signed in (account.js). Your own stay, as your clothes do. */
 export async function dropOthers() {
   const store = globalThis.caches && (await open());
-  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-pictures-(friends|mate)\//.test(new URL(r.url).pathname)) await store.delete(r);
+  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-pictures-(friends|mate|jumps)\//.test(new URL(r.url).pathname)) await store.delete(r);
 }
 
 /* Every picture off this device: signing out and clearing it (account/clear.js). */

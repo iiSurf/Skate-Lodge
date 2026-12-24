@@ -251,5 +251,5 @@ test("a row's first line agrees with timed or typed: a timed session without tim
   assert.equal(M.whenLine({ timed: true, minutes: 0 }), "Under a minute on the clock");
   assert.equal(M.whenLine({ timed: true, minutes: 60 }), "Counted by New ice session");
   assert.equal(M.whenLine({ timed: false, minutes: 45 }), "Logged, no times");
-  assert.match(readFileSync(new URL("../public/js/sessions.js", import.meta.url), "utf8"), /"ss-t", M\.whenLine\(s\)/);
+  assert.match(readFileSync(new URL("../public/js/sessions.js", import.meta.url), "utf8"), /"ss-lock", M\.whenLine\(s\)/);
 });

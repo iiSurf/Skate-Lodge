@@ -14,7 +14,7 @@ export const STOPS = [
   { path: "/", face: "back", on: [".ir-star", "main > *"], wide: [".iw-s", ".iw-choose", "main > *"], title: "Star your ice", words: "Hear about it if it moves." },
   { path: "/practice", face: "cheer", try: true, on: ["#plan-list"], title: "Landed one? Tap it", words: "Go on, try." },
   { path: "/practice", face: "land", on: [".go-btn"], wide: [".top-go", ".side"], title: "Start a session", words: "It counts your ice and your blades." },
-  { path: "/jumplab", face: "spin", on: ["#step-pick", "main > *"], title: "Film a jump", words: "See how high and how long." },
+  { path: "/jumplab", face: "spin", on: ["#step-pick", "main > *"], title: "Film a jump", words: "Watch it slowly and count your turns." },
   { path: "/club", face: "snow", on: ["#doors", "#need", "#join", "main > :not([hidden])"], title: "Your team", words: "Chat, dates and sign-ups." },
   { path: "/trophies", face: "cheer", on: ["#tr-lv", "main > :not([hidden])"], wide: ["#road", "main > :not([hidden])"], title: "Every skate counts", words: "XP, levels and clothes to win." },
 ];
