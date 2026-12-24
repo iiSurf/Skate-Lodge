@@ -42,6 +42,7 @@
   <link rel="modulepreload" href="/js/push.js">
   <link rel="modulepreload" href="/js/friends/same.js">
   <link rel="modulepreload" href="/js/team/doors.js">
+  <link rel="modulepreload" href="/js/club/names.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -102,6 +103,11 @@
       <h2 id="meet-h"></h2>
       <p class="cl-real" id="meet-real" hidden><i class="cl-tick" aria-hidden="true">✓</i>Checked by Skate Lodge</p>
       <p class="note" id="meet-p"></p>
+      <!-- design/club-names.jpg, screen 1 (0064). -->
+      <div class="stack cl-name" id="meet-as" hidden>
+        <label class="field"><span>Your name for this club</span><input type="text" id="meet-name" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="meet-name-note meet-msg"></label>
+        <p class="note" id="meet-name-note"></p>
+      </div>
       <button type="button" class="btn sf-wide" id="meet-yes">Join</button>
       <button type="button" class="btn btn--plain sf-wide" id="meet-no">Not now</button>
       <p class="note" id="meet-msg" role="status"></p>
@@ -111,7 +117,9 @@
     <section class="card stack fr-result" id="joined" hidden>
       <h2 id="joined-title"></h2>
       <p class="note" id="joined-note"></p>
-      <div class="cluster"><button type="button" class="btn" id="joined-ok">See your club</button></div>
+      <p id="joined-next" hidden>Next, three quick steps: your rinks, your skates and tonight's skills. Skip any of them.</p>
+      <a class="btn sf-wide" id="joined-setup" href="/first-day" hidden>Next: set up your skating</a>
+      <button type="button" class="btn sf-wide" id="joined-ok">See your club</button>
     </section>
 
     <div class="stack" id="page" data-cols hidden>
@@ -119,6 +127,14 @@
 
       <p class="card" id="waiting" hidden data-col="full"></p>
       <section class="card stack" id="paused" aria-label="Paused clubs" hidden data-col="full"></section>
+      <!-- For a member the club has no name for yet, and for changing one's own (0064). -->
+      <form class="card stack cl-name" id="my-name" hidden data-col="full">
+        <h2 id="my-name-h" tabindex="-1">What's your name?</h2>
+        <label class="field"><span id="my-name-for">Your name for this club</span><input type="text" id="my-name-in" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="my-name-note my-name-msg"></label>
+        <p class="note" id="my-name-note"></p>
+        <div class="cluster"><button type="submit" class="btn btn--small">Save</button><button type="button" class="btn btn--plain btn--small" id="my-name-no" hidden>Cancel</button></div>
+        <p class="note" id="my-name-msg" role="status"></p>
+      </form>
 
       <!-- design/club-life.jpg, screen 1 (0060). -->
       <nav class="tm-doors" id="doors" aria-label="Club life" hidden data-col="full"></nav>
@@ -136,7 +152,7 @@
         <div class="cl-people" id="roster-list"></div>
         <p class="note">Everyone joins as a skater. Only the president gives a title.</p>
         <p class="note" id="roster-msg" aria-live="polite"></p>
-        <div class="cluster"><a class="btn btn--small" href="/messages">Channels</a><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
+        <div class="cluster"><a class="btn btn--small" href="/messages">Channels</a><button type="button" class="btn btn--plain btn--small" id="rename" hidden>Change my name</button><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
       </section>
 
       <form class="card stack" id="join" data-col="right">
@@ -179,6 +195,7 @@
         <h2 class="cl-small">Whenever you like</h2>
         <a class="cl-go" href="#sign"><span aria-hidden="true">🏷️</span><b>Add your logo</b><span aria-hidden="true">›</span></a>
         <a class="cl-go" href="/club"><span aria-hidden="true">⭐</span><b>Give people titles<small>Once they've joined</small></b><span aria-hidden="true">›</span></a>
+        <a class="cl-go" id="ready-setup" href="/first-day" hidden><span aria-hidden="true">⛸️</span><b>Set up your own skating<small>Your rinks, your skates and tonight's skills</small></b><span aria-hidden="true">›</span></a>
         <a class="cl-go" id="ready-hello" href="/messages"><span aria-hidden="true">#</span><b>Say hello in # general</b><span aria-hidden="true">›</span></a>
       </section>
     </div>
@@ -203,7 +220,7 @@
 
     <form class="stack" id="asks" hidden>
       <button type="submit" class="btn sf-wide" id="asks-yes">Let them in</button>
-      <p class="note">Only let in people you know. Anyone who was passed the club's code can ask, and their email isn't checked. If you don't know a username, ask in your group chat whose it is.</p>
+      <p class="note">Only let in people you know. Anyone who was passed the club's code can ask, and can type any name. Not sure? Ask in your group chat.</p>
       <section class="card cl-people" id="asks-list"></section>
       <button type="button" class="btn btn--plain sf-wide" id="asks-no" hidden>Say no</button>
       <p class="note" id="asks-msg" role="status"></p>
@@ -226,7 +243,7 @@
   </main>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · Members see usernames, roles and titles, never emails, ages or where you skate.</p>
+    <p><a href="/privacy">Privacy</a> · Members see names, usernames, roles and titles, never emails, ages or where you skate.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

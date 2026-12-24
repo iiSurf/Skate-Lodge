@@ -24,6 +24,8 @@ let open = null; // the time being taken: "fundraiser slot"
 export async function fundraiser(t) {
   const f = await t.call("fundraiser", { p_id: t.at.id }, false);
   if (!f) return;
+  /* The club's own name for you is filled in (0064); without one, an adult types a name here, as before. */
+  const called = t.held.mine, typing = f.can_type && !called, HERE = called ? `You show here as ${f.can_type ? called : called.split(" ")[0]}.` : "Your club sees your username here.";
   const msg = said(), again = (words) => t.redraw(words), part = f.over ? await wasThere((await gameCall("event_came", { p_what: "fundraiser", p_ref: f.id }).catch(() => null))?.mine) : [];
   const times = f.slots.map((s) => {
     const left = f.people - s.taken, key = `${f.id} ${s.n}`, wide = open === key && !s.mine && left > 0 && !s.started, box = el("div", `tm-time${s.mine || wide ? " is-mine" : ""}`), top = el("div", "tm-timetop"), names = el("p", "tm-names");
@@ -41,11 +43,12 @@ export async function fundraiser(t) {
     }
     s.who.forEach((w, i) => {
       if (i) names.append(" · ");
-      if (w.me) return names.append(w.name);
-      const b = button(w.name, "linkish", () => openPersonMenu(w.username, b, f.can_run && !s.started ? [{
-        label: "Take them off this time", sub: `${f.name}, ${span(s.from, s.until)}`, icon: "−", sure: { title: `Take ${w.username} off this time?`, words: "The place opens again. The club's history keeps that you did it.", yes: "Take them off" },
-        run: async () => ((await gameCall("free_time", { p_id: f.id, p_slot: s.n, p_username: w.username }))?.ok ? `${w.username} is off that time.` : null),
-      }] : [], { onDone: () => t.redraw() }), `${w.name}, username ${w.username}: more`);
+      const name = t.who(w.username, w.name);
+      if (w.me) return names.append(!f.can_type && called ? called.split(" ")[0] : name);
+      const b = button(name, "linkish", () => openPersonMenu(w.username, b, f.can_run && !s.started ? [{
+        label: "Take them off this time", sub: `${f.name}, ${span(s.from, s.until)}`, icon: "−", sure: { title: `Take ${t.full(w.username)} off this time?`, words: "The place opens again. The club's history keeps that you did it.", yes: "Take them off" },
+        run: async () => ((await gameCall("free_time", { p_id: f.id, p_slot: s.n, p_username: w.username }))?.ok ? `${t.full(w.username)} is off that time.` : null),
+      }] : [], { onDone: () => t.redraw() }), `${name}, username ${w.username}: more`);
       names.append(b);
     });
     const more = s.taken - s.who.length;
@@ -56,10 +59,10 @@ export async function fundraiser(t) {
     if (wide) {
       const g = el("form", "stack"), name = input("text", "", { max: 30, need: true, place: "A first name is enough" }), go = el("button", "btn sf-wide", "Take this time");
       go.type = "submit";
-      g.append(...(f.can_type ? [field("Name to show", name)] : [note("Your club sees your username here.")]), go);
+      g.append(...(typing ? [field("Name to show", name)] : [note(HERE)]), go);
       g.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!(await t.save(go, msg, "take_time", { p_id: f.id, p_slot: s.n, p_name: f.can_type ? name.value : null }))) return;
+        if (!(await t.save(go, msg, "take_time", { p_id: f.id, p_slot: s.n, p_name: typing ? name.value : null }))) return;
         open = null;
         await again(`You're on ${span(s.from, s.until)}.`);
       });
@@ -77,7 +80,7 @@ export async function fundraiser(t) {
     })] : [];
   t.draw({ over: `Fundraiser · ${dayBrief(f.day)}`, title: f.name, back: "fundraisers",
     left: [card(el("p", null, `${clock(f.from)} to ${clock(f.until)} · ${f.place}`), f.details && el("p", "note tm-lines", f.details)),
-      card(small(f.over ? "Times" : `Times · ${many(f.open, "place")} open`), ...times), msg, !f.over && note(f.can_type ? "Your club sees this name, and your username when they tap it. A first name is enough." : "Your club sees your username.")],
+      card(small(f.over ? "Times" : `Times · ${many(f.open, "place")} open`), ...times), msg, !f.over && note(typing ? "Your club sees this name, and your username when they tap it. A first name is enough." : HERE)],
     right: [...run, ...part, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && note(REMIND_NOTE), !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
 }
 
@@ -151,5 +154,5 @@ export async function came(t) {
   if (!f) return;
   if (!f.can_run) return t.away();
   t.draw({ over: `Fundraiser · ${dayBrief(f.day)}`, title: "Who came?", back: ["fundraiser", f.id],
-    left: f.came.length ? approveList(t, f.came.map((p) => ({ ...p, title: p.name, sub: `${p.name === p.username ? "" : `${p.username} · `}${span(p.from, p.until)}`, key: { f: f.id, slot: p.slot, username: p.username } })), "Didn't come") : [card(note("Nobody's time has ended yet."))] });
+    left: f.came.length ? approveList(t, f.came.map((p) => ({ ...p, title: t.who(p.username, p.name), sub: `${t.who(p.username, p.name) === p.username ? "" : `${p.username} · `}${span(p.from, p.until)}`, key: { f: f.id, slot: p.slot, username: p.username } })), "Didn't come") : [card(note("Nobody's time has ended yet."))] });
 }

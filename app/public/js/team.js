@@ -12,6 +12,7 @@ import { fundraisers, fundraiser, makeFundraiser, came } from "./team/fundraiser
 import { hours, addHours, approve, quarters } from "./team/hours.js";
 import { orders, order, yours, run, build, bought } from "./team/orders.js";
 import { attended } from "./team/came.js";
+import { clubNames, called, beside, inFull, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended };
@@ -28,6 +29,11 @@ function screen(at, mine, name) {
   const here = () => turn === mine;
   const t = {
     at, club: at.club, name,
+    /* The club's names (0064), here once the first answer is: what to call someone, with the username small beside it. */
+    held: NO_NAMES,
+    who: (username, other) => called(t.held, username, other),
+    small: (username, ...more) => [beside(t.held, username), ...more].filter(Boolean).join(" · "),
+    full: (username) => inFull(t.held, username),
     today: () => placeInTime(Date.now()).day,
     href: (view, id = null, month = null) => placeOf({ club: at.club, view, id, month }),
     link(text, view, id = null, cls = "btn sf-wide") {
@@ -37,7 +43,8 @@ function screen(at, mine, name) {
     },
     /* The answer, or null with the reason already on the page. */
     async call(what, args = {}, withClub = true) {
-      const r = await gameCall(what, withClub ? { p_club: at.club, ...args } : args).catch(() => null);
+      const [r, held] = await Promise.all([gameCall(what, withClub ? { p_club: at.club, ...args } : args).catch(() => null), at.club ? clubNames(at.club) : NO_NAMES]);
+      t.held = held;
       if (!here()) return null;
       if (r?.ok && (withClub || !r.club || r.club === at.club)) return r;
       t.draw({ title: "Club", left: [el("p", "card", !r || r.error ? TROUBLE : GONE)] });

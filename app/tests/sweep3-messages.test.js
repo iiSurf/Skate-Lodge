@@ -790,3 +790,45 @@ test("a save of who may ask that never answers lets the next one through", async
     globalThis.setTimeout = wait;
   }
 });
+
+/* ---------- names in a club (0064; design/club-names.jpg) ---------- */
+
+test("0064: asking to join needs a name, sends it with the code, and leads on to the setup", async () => {
+  const account = clubAccount(), code = "ABCDEFGH23";
+  Object.assign(account.rpc, { see_club_link: () => ({ ok: true, id: 2, club: "Beta Club", sign: "Beta", logo: null, ask: true, in: false, checked: true }), use_club_link: ({ p_name }) => (/\d/.test(p_name) ? { ok: false, why: "name" } : { ok: true, id: 2, club: "Beta Club", joined: false }) });
+  const p = await openClub({ account, hash: `#join=${code}` });
+  await until(() => !p.$("meet").hidden, "the club");
+  assert.equal(p.$("meet-as").hidden, false);
+  p.$("meet-yes").click();
+  await tick(20);
+  assert.match(p.$("meet-msg").textContent, /Type the name/);
+  assert.ok(!names().includes("use_club_link"), "nothing is asked without one");
+  p.$("meet-name").value = "Eddy 2";
+  p.$("meet-yes").click();
+  await until(() => /Use letters/.test(p.$("meet-msg").textContent), "a no");
+  p.$("meet-name").value = "  Eddy Flores ";
+  p.$("meet-yes").click();
+  await until(() => !p.$("joined").hidden, "asked");
+  assert.deepEqual(A.log.filter((x) => x.name === "use_club_link").map((x) => [x.p_code, x.p_name]), [[code, "Eddy 2"], [code, "Eddy Flores"]]);
+  await until(() => !p.$("joined-setup").hidden, "the setup");
+  assert.match(p.$("joined-setup").href, /\/first-day#rinks$/);
+});
+
+test("0064: the members page shows names with usernames, asks a member without one, and still works when names can't be had", async () => {
+  const account = clubAccount();
+  let mine = null;
+  Object.assign(account.rpc, { club_names: () => ({ ok: true, mine, names: { rowan: "Rowan Ito", ...(mine ? { me_skater: mine } : {}) }, asks: {} }), set_club_name: ({ p_name }) => ({ ok: true, name: (mine = p_name) }) });
+  const p = await openClub({ account });
+  assert.match(p.$("roster-list").textContent, /Rowan Ito.*rowan/);
+  p.button("More for Rowan Ito (rowan)");
+  assert.equal(p.$("my-name").hidden, false);
+  assert.equal(p.$("rename").hidden, true);
+  p.$("my-name-in").value = "Mika Sol";
+  p.$("my-name").requestSubmit();
+  await until(() => p.$("my-name").hidden, "saved");
+  assert.equal(A.log.find((x) => x.name === "set_club_name").p_name, "Mika Sol");
+  await until(() => /Mika Sol/.test(p.$("roster-list").textContent), "my name");
+  const q = await openClub();
+  assert.match(q.$("roster-list").textContent, /rowan/);
+  assert.equal(q.$("my-name").hidden, true, "a database from before isn't asked again and again");
+});

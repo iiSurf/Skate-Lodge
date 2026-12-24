@@ -32,7 +32,7 @@ export async function hours(t) {
   }
   if (q) big.append(...(team ? [row2("Served and approved", hm(q.served))] : []), row2("Waiting for approval", hm(q.waiting)), ...(team ? [row2(`Needed by ${dayMonth(q.ends)}`, hm(q.needed))] : []));
   const row = (x) => {
-    const w = [`${dayShort(x.day)}${x.from ? ` · ${span(x.from, x.until)}` : ""}`, x.state !== "waiting" && x.by ? `${x.state === "yes" ? "approved" : "looked at"} by ${x.by}` : null, x.note].filter(Boolean).join(" · ");
+    const w = [`${dayShort(x.day)}${x.from ? ` · ${span(x.from, x.until)}` : ""}`, x.state !== "waiting" && x.by ? `${x.state === "yes" ? "approved" : "looked at"} by ${t.who(x.by)}` : null, x.note].filter(Boolean).join(" · ");
     const d = line({ title: x.what, sub: w, end: x.state === "waiting" ? pill(`Waiting · ${hm(x.asked)}`, "is-warn") : x.state === "yes" ? pill(hm(x.minutes), "is-good") : pill(x.own ? "Not approved" : "Didn't come") });
     if (x.state === "waiting" && x.own) d.append(button("×", "tm-x", async (e) => {
       if (await t.save(e.currentTarget, msg, "take_back_hours", { p_id: x.id })) t.redraw();
@@ -64,7 +64,7 @@ export async function approve(t) {
   if (!r) return;
   t.draw({ over: "Volunteer hours", title: "To approve", back: "hours",
     left: [card(small("Fundraisers"), ...(r.fundraisers.length ? r.fundraisers.map((f) => line({ kind: "fundraiser", title: f.name, sub: dayMonth(f.day), href: t.href("came", f.id), end: pill(`${f.n} to look at`, "is-warn") })) : [note("Nothing waiting.")]))],
-    right: [small("Sent in by skaters"), ...(r.sent.length ? approveList(t, r.sent.map((x) => ({ ...x, title: x.what, sub: `${x.username} · ${dayShort(x.day)}`, state: "waiting", key: { id: x.id } })), "Not approved") : [card(note("Nothing waiting."))])] });
+    right: [small("Sent in by skaters"), ...(r.sent.length ? approveList(t, r.sent.map((x) => ({ ...x, title: x.what, sub: [t.who(x.username), t.small(x.username, dayShort(x.day))].join(" · "), state: "waiting", key: { id: x.id } })), "Not approved") : [card(note("Nothing waiting."))])] });
 }
 
 export async function quarters(t) {
@@ -86,8 +86,8 @@ export async function quarters(t) {
     await t.redraw("Saved.");
   });
   const people = r.team.map((p) => {
-    const left = q ? Math.max(0, q.needed - p.served) : null, d = el("div", "tm-line"), w = el("span", "tm-words", p.username);
-    w.append(el("small", null, q ? `${hm(p.served)} of ${hm(q.needed)}${p.waiting ? ` · ${hm(p.waiting)} waiting` : ""}` : "No hours set yet"));
+    const left = q ? Math.max(0, q.needed - p.served) : null, d = el("div", "tm-line"), w = el("span", "tm-words", t.who(p.username));
+    w.append(el("small", null, t.small(p.username, q ? `${hm(p.served)} of ${hm(q.needed)}${p.waiting ? ` · ${hm(p.waiting)} waiting` : ""}` : "No hours set yet")));
     d.append(headOf(p), w, ...(q ? [left ? pill(`${hm(left)} left`, left > q.needed / 2 ? "is-warn" : "") : pill("Done", "is-good")] : []));
     return d;
   });
@@ -100,7 +100,7 @@ async function teamSheet(t, opener) {
   const r = await gameCall("club_roster", { p_club: t.club }).catch(() => null);
   opener.disabled = false;
   if (!r?.ok) return t.say(no());
-  const s = sheetOf(opener, "Who's on the competition team"), f = el("form", "stack"), msg = said(), save = el("button", "btn sf-wide", "Save"), rows = r.members.map((m) => [m.username, ...check(m.username, m.on_team, m.title)]);
+  const s = sheetOf(opener, "Who's on the competition team"), f = el("form", "stack"), msg = said(), save = el("button", "btn sf-wide", "Save"), rows = r.members.map((m) => [m.username, ...check(t.who(m.username), m.on_team, t.small(m.username, m.title))]);
   save.type = "submit";
   f.append(...rows.map(([, l]) => l), msg, save);
   f.addEventListener("submit", async (e) => {

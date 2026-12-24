@@ -59,10 +59,10 @@ async function cleared(t, o) {
   if (o.can_run && !r) return;
   const msg = said(), left = r?.people || [];
   const rows = left.map((p) => {
-    const [row, box] = check(p.username, false, `${money(p.total)} · not paid yet`);
+    const [row, box] = check(t.who(p.username), false, t.small(p.username, `${money(p.total)} · not paid yet`));
     box.addEventListener("change", async () => {
-      if (!confirm(`Mark ${p.username} as paid? The name and amount go from this list for good.`)) return (box.checked = false);
-      if (await t.save(box, msg, "set_paid", { p_id: o.id, p_username: p.username, p_paid: true, p_total: p.total })) t.redraw(`${p.username} is marked as paid.`);
+      if (!confirm(`Mark ${t.full(p.username)} as paid? The name and amount go from this list for good.`)) return (box.checked = false);
+      if (await t.save(box, msg, "set_paid", { p_id: o.id, p_username: p.username, p_paid: true, p_total: p.total })) t.redraw(`${t.who(p.username)} is marked as paid.`);
       else if (t.why === "gone") t.redraw(no("gone"));
       else box.checked = false;
     });
@@ -135,10 +135,10 @@ export async function yours(t) {
   if (!o) return;
   const list = chosen(o), msg = said(), same = o.sent && list.length === Object.keys(o.mine).length && list.every((i) => o.mine[i.id] === i.size), box = el("div");
   const things = card(...list.map((i) => thing(i, `${Side(i.side)} ${i.size} · ${money(i.cents)}`)), list.length ? row2("Total", money(total(list)), true) : note("Nothing chosen."));
-  const pay = o.pay && card(small("How to pay"), wordsOf({ words: o.pay }), note(`Written by ${o.pay_by}${o.pay_job ? `, ${o.pay_job}` : ""} · ${dayMonth(placeInTime(o.pay_at).day)}`));
+  const pay = o.pay && card(small("How to pay"), wordsOf({ words: o.pay }), note(`Written by ${t.full(o.pay_by)}${o.pay_job ? `, ${o.pay_job}` : ""} · ${dayMonth(placeInTime(o.pay_at).day)}`));
   const mine = o.items.reduce((n, i) => n + (o.mine[i.id] ? i.cents : 0), 0), y = o.paid, short = mine - (y?.cents || 0);
-  const paid = (y || (o.sent && mine > 0)) && card(small("Your payment"), y && row2(`Marked paid by ${y.by || "the purchaser"}`, money(y.cents), true), short > 0 && row2(y ? "Still to pay" : "Not marked as paid yet", money(short), true), short < 0 && row2("More than your order now", money(-short), true),
-    note(y ? `${dayOf(y.at)}. Something wrong? Ask ${y.by || "the purchaser"}.` : "The purchaser marks it once your payment arrives."));
+  const paid = (y || (o.sent && mine > 0)) && card(small("Your payment"), y && row2(`Marked paid by ${y.by ? t.who(y.by) : "the purchaser"}`, money(y.cents), true), short > 0 && row2(y ? "Still to pay" : "Not marked as paid yet", money(short), true), short < 0 && row2("More than your order now", money(-short), true),
+    note(y ? `${dayOf(y.at)}. Something wrong? Ask ${y.by ? t.who(y.by) : "the purchaser"}.` : "The purchaser marks it once your payment arrives."));
   const send = button(list.length ? (o.sent ? "Send the change" : "Send my order") : "Take my order back", "btn sf-wide", async () => {
     if (!(await t.save(send, msg, "send_order", { p_id: o.id, p_choices: Object.fromEntries(list.map((i) => [i.id, i.size])), p_total: total(list) }))) {
       if (t.why !== "changed") return;
@@ -226,13 +226,19 @@ export async function run(t) {
 const listButton = (t, o, msg) => button("Get the list", "btn", async (e) => {
   const r = await t.save(e.currentTarget, msg, "order_list", { p_id: o.id }, { again: true });
   if (!r) return;
-  const a = el("a"), url = URL.createObjectURL(new Blob(["\ufeff", sheetOfOrders(r.list, r.people)], { type: "text/csv" }));
+  const a = el("a"), url = URL.createObjectURL(new Blob(["\ufeff", sheetOfOrders(r.list, r.people, t.held.names)], { type: "text/csv" }));
   a.href = url;
   a.download = `${o.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "order"}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   msg.textContent = "Saved to your device. It has people's sizes and payments in it, so share it only with whoever places the order.";
 });
+
+const nameOver = (t, username) => {
+  const h = el("h3", null, t.who(username)), small = t.small(username);
+  if (small) h.append(" ", el("small", "tm-user", small));
+  return h;
+};
 
 /* Who ordered what, in which size, and who has paid: by person, with the tick, or by thing (design/order-payments.jpg). */
 let shown = "person";
@@ -243,22 +249,22 @@ export async function bought(t) {
   if (o.cleared) return cleared(t, o);
   const msg = said(), sums = paidSums(r.people), item = new Map(o.items.map((i) => [i.id, i])), by = new Map(r.people.map((p) => [p.username, p]));
   const person = (p) => {
-    const own = r.list.filter((x) => x.username === p.username), short = owes(p), done = !short && Boolean(p.paid), when = p.paid ? `Ticked by ${p.by || "someone who has left"}, ${dayOf(p.at)}` : null;
+    const own = r.list.filter((x) => x.username === p.username), short = owes(p), done = !short && Boolean(p.paid), when = p.paid ? `Ticked by ${p.by ? t.who(p.by) : "someone who has left"}, ${dayOf(p.at)}` : null;
     const words = done ? "Paid" : p.paid ? `Paid ${money(p.paid)}, ${money(short)} still to pay` : "Not paid yet";
     const [row, box] = check(words, done, done && p.paid > p.total ? `${when}. That was ${money(p.paid)}, ${money(p.paid - p.total)} more than the order now` : when);
-    box.setAttribute("aria-label", `${p.username}: ${words}`);
+    box.setAttribute("aria-label", `${t.full(p.username)}: ${words}`);
     box.addEventListener("change", async () => {
       const ok = await t.save(box, msg, "set_paid", { p_id: o.id, p_username: p.username, p_paid: box.checked, p_total: p.total });
-      if (ok || t.why === "gone") return t.redraw(ok ? `${p.username} is ${box.checked ? "marked as paid" : "back to not paid"}.` : no("gone"));
+      if (ok || t.why === "gone") return t.redraw(ok ? `${t.who(p.username)} is ${box.checked ? "marked as paid" : "back to not paid"}.` : no("gone"));
       box.checked = !box.checked;
     });
-    return card(el("h3", null, p.username), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note("Took their order back.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."));
+    return card(nameOver(t, p.username), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note("Took their order back.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."));
   };
   const each = (i) => {
     const rows = r.list.filter((x) => x.item === i.id), sizes = i.sizes.filter((s) => o.counts[i.id]?.[s]).map((s) => `${s} ${o.counts[i.id][s]}`).join(" · ");
     return card(thing(i, [Side(i.side), sizes || "none yet"].join(" · ")), ...rows.map((x) => {
       const p = by.get(x.username), short = owes(p);
-      return line({ title: x.username, sub: x.size, end: pill(!short ? "Paid" : p.paid ? "Part paid" : "Not paid", short ? "" : "is-good") });
+      return line({ title: t.who(x.username), sub: t.small(x.username, x.size), end: pill(!short ? "Paid" : p.paid ? "Part paid" : "Not paid", short ? "" : "is-good") });
     }));
   };
   const list = !r.people.length ? [card(note("Nobody has ordered yet."))] : shown === "person" ? r.people.map(person) : o.items.map(each);

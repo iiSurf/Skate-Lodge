@@ -1,6 +1,7 @@
 /* A channel's people, and making a new one (design/club-channels.jpg, screens 2 and 3). The database decides who may
    (0056_club_channels.sql); a locked channel is never shown, or said to exist, to anyone outside it. */
 import { gameCall } from "../account/auto.js";
+import { clubNames, called, beside, inFull } from "../club/names.js";
 import { headOf } from "../pond/heads.js";
 import { say } from "./model.js";
 import { el, button, hidden, sheetOf } from "./el.js";
@@ -12,12 +13,12 @@ const pill = (p) => el("span", `cl-role cl-role--${p.role !== "admin" && p.title
 
 /* People to tick, from the club's roster, leaving out `not`. picked() gives the names. */
 async function choose(club, not, changed) {
-  const r = await gameCall("club_roster", { p_club: club }).catch(() => null);
+  const [r, held] = await Promise.all([gameCall("club_roster", { p_club: club }).catch(() => null), clubNames(club)]);
   if (!r?.ok) return null;
   const rows = r.members.filter((m) => !m.me && !not.includes(m.username)).map((m) => {
-    const l = el("label", "ms-pickto"), who = el("span", "sf-who", m.username), i = el("input");
+    const l = el("label", "ms-pickto"), who = el("span", "sf-who", called(held, m.username)), i = el("input");
     const under = el("span");
-    under.append(pill(m));
+    under.append(beside(held, m.username) ? `${m.username} · ` : "", pill(m));
     who.append(under);
     i.type = "checkbox";
     i.value = m.username;
@@ -101,16 +102,16 @@ export async function peopleSheet(chat, opener, { changed, left }) {
     s.fill(el("h2", "ms-more", title), el("p", "note", note), msg, row);
   };
   async function main() {
-    const r = await gameCall("channel_people", { p_chat: chat.id }).catch(() => null);
+    const [r, held] = await Promise.all([gameCall("channel_people", { p_chat: chat.id }).catch(() => null), clubNames(chat.club_id)]);
     if (!s.open()) return;
     msg.textContent = "";
     if (!r?.ok) return s.fill(el("h2", "ms-more", "In this channel"), el("p", "note", "Can't reach your account. Try again in a minute."), button("Close", "btn btn--plain ms-wide", s.close));
     const rows = r.people.map((p) => {
-      const l = el("div", "ms-who-row"), who = el("span", "sf-who", p.username), under = el("span");
-      under.append(p.me ? "You · " : "", pill(p), p.made ? " · made it" : "");
+      const l = el("div", "ms-who-row"), who = el("span", "sf-who", called(held, p.username)), under = el("span");
+      under.append(beside(held, p.username) ? `${p.username} · ` : "", p.me ? "You · " : "", pill(p), p.made ? " · made it" : "");
       who.append(under);
       l.append(headOf(p), who);
-      if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${p.username}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
+      if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${inFull(held, p.username)}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
       return l;
     });
     const h = el("h2", "ms-more", `In this channel · ${r.people.length}`);

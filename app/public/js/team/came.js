@@ -42,12 +42,12 @@ export async function attended(t) {
   count();
   const rows = r.people.map((p) => {
     if (p.me) {
-      const row = el("div", "tm-check"), w = el("span", "tm-words", `${p.username} (you)`);
-      w.append(el("small", null, p.came ? "Someone else on the board ticked you" : "Someone else on the board ticks you"));
+      const row = el("div", "tm-check"), w = el("span", "tm-words", `${t.who(p.username)} (you)`);
+      w.append(el("small", null, t.small(p.username, p.came ? "Someone else on the board ticked you" : "Someone else on the board ticks you")));
       row.append(tick(p.came), w);
       return row;
     }
-    const [row, box] = check(p.username, p.came);
+    const [row, box] = check(t.who(p.username), p.came, t.small(p.username));
     box.addEventListener("change", () => (now.set(p.username, box.checked), count()));
     return row;
   });

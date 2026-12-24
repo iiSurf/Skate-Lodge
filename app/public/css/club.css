@@ -60,3 +60,5 @@
 .rv-new .sf-who { flex: 1; }
 .rv-new[open] .rv-more { transform: rotate(90deg); }
 .rv-page { display: block; margin: 0 0 10px; overflow-wrap: anywhere; }
+/* The box for one's name in the club (0064; design/club-names.jpg, screen 1). */
+.cl-name { width: 100%; text-align: left; }

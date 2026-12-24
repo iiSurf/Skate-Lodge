@@ -23,7 +23,7 @@ export function approveList(t, people, none) {
     list.replaceChildren(...rows.map((r) => {
       const d = el("div", "tm-line"), w = el("span", "tm-words", r.title), changed = r.min !== r.asked;
       w.append(el("small", null, r.sub));
-      if (r.was !== null && r.by) w.append(el("small", null, `${r.was ? "Approved" : "Decided"} by ${r.by}${r.why ? `: ${r.why}` : ""}`));
+      if (r.was !== null && r.by) w.append(el("small", null, `${r.was ? "Approved" : "Decided"} by ${t.who(r.by)}${r.why ? `: ${r.why}` : ""}`));
       const text = r.min ? hm(r.min) : none;
       d.append(headOf(r), w);
       if (r.me) d.append(el("span", "tm-pill", r.was === null ? "Yours" : text));

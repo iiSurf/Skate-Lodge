@@ -136,13 +136,13 @@ export function paidSums(people) {
   return { paid: some.length, paidCents: some.reduce((n, p) => n + p.paid, 0), unpaid: short.length, unpaidCents: short.reduce((n, p) => n + owes(p), 0) };
 }
 /* The purchaser's list as a file any spreadsheet opens. A name that starts like a formula is kept as words. */
-export function sheetOfOrders(list, people = []) {
+export function sheetOfOrders(list, people = [], names = new Map()) {
   const paid = new Map(people.map((p) => [p.username, paidWord(p)]));
   const cell = (v) => {
     const t = String(v), s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
     return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
   };
-  return [["Skater", "Page", "Thing", "Size", "Price", "Paid"], ...list.map((x) => [x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2), paid.get(x.username) || "No"])].map((r) => r.map(cell).join(",")).join("\r\n");
+  return [["Name", "Skater", "Page", "Thing", "Size", "Price", "Paid"], ...list.map((x) => [names.get(x.username) || "", x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2), paid.get(x.username) || "No"])].map((r) => r.map(cell).join(",")).join("\r\n");
 }
 
 /* ---------- words for what the database said no to ---------- */

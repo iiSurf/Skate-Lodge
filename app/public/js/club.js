@@ -5,7 +5,7 @@
    on the page as text only. */
 
 import { isWide, WIDE } from "./frame/side.js";
-import { gameCall } from "./account/auto.js";
+import { gameCall, myProfile, autoSync } from "./account/auto.js";
 import { ringSweep } from "./coachclip/api.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { joinFromHash, clubLink, keepClubCode, waitingClubCode, forgetClubCode, CODE } from "./friends/code.js";
@@ -17,6 +17,7 @@ import { pwCodeForm, spaced } from "./account/pwcode.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
+import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
@@ -111,7 +112,7 @@ function show(mine) {
 }
 function noClub() {
   club = null;
-  $("roster").hidden = $("run").hidden = $("history").hidden = true;
+  $("roster").hidden = $("run").hidden = $("history").hidden = $("my-name").hidden = true;
   clearLife();
   /* Nothing of a club you've left stays beside the list. */
   for (const s of shelf ? [shelf.asks, shelf.link, shelf.rooms] : []) (s.hidden = true), s.replaceChildren();
@@ -136,13 +137,13 @@ function shelves() {
     $("roster").querySelector("h2").after(find);
     const heads = el("div", "cw-heads");
     heads.setAttribute("aria-hidden", "true");
-    heads.append(el("span", null, "Skater"), el("span", null, "Title"));
+    heads.append(el("span", null, "Skater"), el("span", null, "Username and title"));
     $("roster-list").before(heads);
     said.setAttribute("role", "status");
     shelf = { find, said, asks: card(), link: card(), rooms: card() };
     gameCall("my_friends").then((r) => {
       onNow = new Set((r?.friends || []).filter((f) => f.on?.step === "now").map((f) => f.username));
-      if (onNow.size && club) $("roster-list").replaceChildren(...club.members.map((m) => member(m, club.role)));
+      if (onNow.size && club) drawRoster();
       siftMembers();
     }).catch(() => {});
   }
@@ -175,7 +176,9 @@ async function drawShelves() {
   s.asks.hidden = !asks.length;
   s.asks.replaceChildren(cardHead(`Asked to join · ${asks.length}`, asks.length > 1 ? button("Let all in", "linkish", (e) => answer(asks.map((p) => p.username), [], e.currentTarget)) : null), ...asks.map((p) => {
     const row = el("div", "cw-ask");
-    row.append(headOf(p), el("b", null, p.username), button("No", "btn btn--plain btn--small", (e) => answer([], [p.username], e.currentTarget), `Say no to ${p.username}`), button("Let in", "btn btn--small", (e) => answer([p.username], [], e.currentTarget), `Let ${p.username} in`));
+    const name = club.held.asks.get(p.username), who = el("b", null, name || p.username), call = name ? `${name} (${p.username})` : p.username;
+    if (name) who.append(el("small", null, p.username));
+    row.append(headOf(p), who, button("No", "btn btn--plain btn--small", (e) => answer([], [p.username], e.currentTarget), `Say no to ${call}`), button("Let in", "btn btn--small", (e) => answer([p.username], [], e.currentTarget), `Let ${p.username} in`));
     return row;
   }), el("p", "note", "Only let in people you know. They aren't told if you say no."));
   const l = club.link;
@@ -220,7 +223,7 @@ const markTab = () => [...$("club-tabs").children].forEach((b) => b.setAttribute
 async function open(id) {
   current = id;
   markTab();
-  const r = await gameCall("club_roster", { p_club: id });
+  const [r, held] = await Promise.all([gameCall("club_roster", { p_club: id }), clubNames(id, { fresh: true })]);
   if (current !== id) return;
   $("roster-msg").textContent = $("leave-msg").textContent = "";
   if (!r?.ok) {
@@ -239,11 +242,12 @@ async function open(id) {
     remake = false;
     for (const n of [$("invite-msg"), $("asks-msg"), shelf?.said]) if (n) n.textContent = "";
   }
-  club = { ...r, id };
+  club = { ...r, id, held };
   document.title = `Skate Lodge: ${r.name}`;
   $("roster").hidden = false;
   $("roster-n").textContent = `· ${r.members.length}`;
-  $("roster-list").replaceChildren(...r.members.map((m) => member(m, r.role)));
+  drawRoster();
+  drawMyName();
   $("coach-link").hidden = !["coach", "admin"].includes(r.role);
   const can = r.role === "admin" ? ["skater", "coach"] : r.role === "coach" ? ["skater"] : [];
   $("run").hidden = !can.length;
@@ -307,14 +311,20 @@ $("club-back").addEventListener("click", (e) => {
   open(current);
 });
 
+/* The database's order: the president, then titles, then everyone else, who are by the name that shows. */
+function drawRoster() {
+  const { members, role, held } = club, rest = (m) => m.role === "skater" && !m.title;
+  const list = [...members.filter((m) => !rest(m)), ...members.filter(rest).sort((a, b) => called(held, a.username).localeCompare(called(held, b.username), undefined, { sensitivity: "base" }))];
+  $("roster-list").replaceChildren(...list.map((m) => member(m, role)));
+}
 function member(m, myRole) {
-  const { id, name } = club; // the club this row is of, whichever tab is tapped later
-  const row = el("div", "sf-person"), av = headOf(m, onNow.has(m.username));
-  const who = el(m.me ? "span" : "a", "sf-who fr-link", m.username);
+  const { id, name, held } = club; // the club this row is of, whichever tab is tapped later
+  const row = el("div", "sf-person"), av = headOf(m, onNow.has(m.username)), full = inFull(held, m.username), small = beside(held, m.username);
+  const who = el(m.me ? "span" : "a", "sf-who fr-link", called(held, m.username));
   if (!m.me) who.href = `/profile#u=${encodeURIComponent(m.username)}`;
   const sub = el("span", null, "");
   const pill = m.title && m.role !== "admin" ? el("span", "cl-role cl-role--title", m.title) : el("span", `cl-role cl-role--${m.role}`, ROLE[m.role] || m.role);
-  sub.append(...(m.me ? [document.createTextNode("You · ")] : []), pill, ...(m.title && m.role === "coach" ? [document.createTextNode(" · Coach")] : []), ...(m.my_coach ? [document.createTextNode(" · your coach")] : []));
+  sub.append(...(small ? [document.createTextNode(`${small} · `)] : []), ...(m.me ? [document.createTextNode("You · ")] : []), pill, ...(m.title && m.role === "coach" ? [document.createTextNode(" · Coach")] : []), ...(m.my_coach ? [document.createTextNode(" · your coach")] : []));
   who.append(sub);
   row.append(av, who);
   if (!m.me) {
@@ -324,23 +334,23 @@ function member(m, myRole) {
       label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "⚿", form: () => pwCodeForm(m.username, id),
     }, {
       label: "Remove from the club", sub: "Their coaching here ends too.", icon: "−",
-      sure: { title: `Remove ${m.username} from ${name}?`, words: "Their coaching there ends too. The club's link won't let them back in, only an invite of their own.", yes: "Remove" },
+      sure: { title: `Remove ${full} from ${name}?`, words: "Their coaching there ends too. The club's link won't let them back in, only an invite of their own.", yes: "Remove" },
       run: async () => {
         const r = await gameCall("remove_member", { p_club: id, p_username: m.username });
         if (!r?.ok) return null;
         ringSweep(); // their coaching here ends, and any clips sent within it
         reopen(id);
-        return `${m.username} is no longer in ${name}.`;
+        return `${full} is no longer in ${name}.`;
       },
     }, {
       label: "Make them the president", sub: "They run the club, and you stop.", icon: "★",
-      sure: { title: `Make ${m.username} the president of ${name}?`, words: "They'll run the club: invites, titles, posts as the club and members. You stay in it, but only they can give it back.", yes: "Make them president" },
+      sure: { title: `Make ${full} the president of ${name}?`, words: "They'll run the club: invites, titles, posts as the club and members. You stay in it, but only they can give it back.", yes: "Make them president" },
       run: async () => {
         const r = await gameCall("hand_over_club", { p_club: id, p_username: m.username });
-        return r?.ok ? `${m.username} is the president of ${name} now.` : null;
+        return r?.ok ? `${full} is the president of ${name} now.` : null;
       },
     }] : [];
-    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current), note: extras.length ? "They aren't told if you remove, block or report them." : null }), `More for ${m.username}`);
+    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current), note: extras.length ? "They aren't told if you remove, block or report them." : null }), `More for ${full}`);
     row.append(dots);
   }
   return row;
@@ -402,6 +412,66 @@ function titleForm(m, { close, did }, { id, name }) {
   f.append(button("Cancel", "btn btn--plain sf-wide", close));
   return [f];
 }
+
+/* ---------- my own name in the club (0064) ---------- */
+
+/* What typing it means, with a line more for someone under 18. */
+function nameNote(at) {
+  at.textContent = NAME_NOTE;
+  myProfile().then((p) => p && p.age_band !== "18+" && (at.textContent = `${NAME_NOTE} ${YOUNG_NOTE}`)).catch(() => {});
+}
+function badName(box, msg, why) {
+  msg.textContent = NAME_NO[why] || "That didn't go through. Try again in a minute.";
+  box.focus();
+}
+let renaming = null; // the club whose name is being changed
+function drawMyName() {
+  const { id, name, held } = club, ask = held.mine === null, form = $("my-name"), was = form.dataset.club;
+  if (renaming !== id) renaming = null;
+  $("rename").hidden = !held.mine;
+  form.hidden = !ask && renaming !== id;
+  if (form.hidden) return;
+  form.dataset.club = id;
+  $("my-name-h").textContent = ask ? "What's your name?" : "Change my name";
+  $("my-name-for").textContent = clubs.length > 1 ? `Your name for ${name}` : "Your name for this club";
+  $("my-name-no").hidden = ask;
+  if (was !== String(id)) {
+    $("my-name-in").value = held.mine || "";
+    $("my-name-msg").textContent = "";
+    nameNote($("my-name-note"));
+  }
+}
+function closeMyName() {
+  renaming = null;
+  delete $("my-name").dataset.club;
+  drawMyName();
+}
+$("rename").addEventListener("click", () => {
+  renaming = club.id;
+  drawMyName();
+  $("my-name").scrollIntoView({ block: "center" });
+  $("my-name-in").focus();
+});
+$("my-name-no").addEventListener("click", () => {
+  closeMyName();
+  $("rename").focus();
+});
+$("my-name").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { id, name } = club, save = $("my-name").querySelector('[type="submit"]'), typed = $("my-name-in").value.trim();
+  if (!typed) return badName($("my-name-in"), $("my-name-msg"), "empty");
+  save.disabled = true;
+  const r = await gameCall("set_club_name", { p_club: id, p_name: typed }).catch(() => null);
+  save.disabled = false;
+  if (!r?.ok) return club?.id === id ? badName($("my-name-in"), $("my-name-msg"), r?.why) : null;
+  if (current !== id) return;
+  delete $("my-name").dataset.club;
+  renaming = null;
+  await open(id);
+  if (club?.id !== id) return;
+  $("roster-msg").textContent = `${name} calls you ${r.name} now.`;
+  $("rename").focus({ preventScroll: true });
+});
 
 /* ---------- one link for the whole club ---------- */
 
@@ -475,6 +545,10 @@ function shareRow(code, copy, msg) {
 
 async function drawReady() {
   if (Number.isSafeInteger(club.general)) $("ready-hello").href = `/messages#c=${club.general}`;
+  (setup ||= setupStep()).then((step) => {
+    $("ready-setup").hidden = !step;
+    if (step) $("ready-setup").href = `/first-day#${step}`;
+  });
   const l = club.link, box = $("ready-link");
   if (!l) return box.replaceChildren(el("p", "note", "Your link has run out."), button("Make a new one", "btn sf-wide", () => (location.hash = "#invite")));
   const canvas = linkCode(), msg = el("p", "note");
@@ -528,12 +602,12 @@ function drawAsks() {
     return n <= 0 ? "asked today" : n === 1 ? "asked yesterday" : `asked ${n} days ago`;
   };
   $("asks-list").replaceChildren(...(club.asks || []).map((p) => {
-    const l = el("label", "cl-ask"), i = el("input"), who = el("span", "sf-who", p.username);
+    const l = el("label", "cl-ask"), i = el("input"), name = club.held.asks.get(p.username), who = el("span", "sf-who", name || p.username);
     i.type = "checkbox";
     i.value = p.username;
     i.checked = had.get(p.username) ?? true;
     i.addEventListener("change", asksWords);
-    who.append(el("span", null, since(p.at)));
+    who.append(el("span", null, `${name ? p.username : "No name given"} · ${since(p.at)}`));
     l.append(headOf(p), who, i);
     return l;
   }));
@@ -662,6 +736,25 @@ async function invite(id, role, myRole, opener) {
 
 /* ---------- joining ---------- */
 
+/* The first-day setup, for someone whose code took them past it (firstday/model.js). Read from this device once the account's
+   records have had a moment to come down, so someone with it all on another phone isn't asked. */
+async function setupStep() {
+  try {
+    const [{ afterJoining, readFirstDay }, { doneNow }] = await Promise.all([import("./firstday/model.js"), import("./home/firstday.js"), Promise.race([autoSync().catch(() => {}), new Promise((r) => setTimeout(r, 2500))])]);
+    return afterJoining(readFirstDay(), doneNow());
+  } catch {
+    return null;
+  }
+}
+let setup = null; // asked for while the join card is read, so it's here once it's needed
+async function offerSetup() {
+  const step = await (setup ||= setupStep());
+  $("joined-setup").hidden = $("joined-next").hidden = !step;
+  $("joined-ok").classList.toggle("btn--plain", Boolean(step));
+  if (step) $("joined-setup").href = `/first-day#${step}`;
+  if (!$("joined").hidden) (step ? $("joined-setup") : $("joined-ok")).focus();
+}
+
 /* A code from a link, or typed. The club's own link shows whose it is first, and joining is a tap; an invite for one
    person joins at once, unless it waited here through a sign-in in another tab (here is false), which asks first too. */
 async function meet(code, here = true) {
@@ -677,6 +770,7 @@ async function meet(code, here = true) {
     const mine = await gameCall("my_clubs");
     return mine && !mine.error ? show(mine) : explainNeed({ failed: true });
   }
+  setup ||= setupStep();
   $("page").hidden = true;
   $("meet").hidden = false;
   $("meet-real").hidden = !(r?.ok && r.checked);
@@ -684,29 +778,36 @@ async function meet(code, here = true) {
   $("meet-yes").hidden = false;
   $("meet-logo").replaceChildren(...(r?.ok ? [logoOf({ name: r.sign, logo: r.logo }, r.id, () => askServer("logo", { club: r.id, code }), "cl-logo--big")] : []));
   $("meet-h").textContent = r?.ok ? r.club : "You have a club invite";
-  $("meet-p").textContent = `${r?.ok ? "You'll join as a skater. " : ""}Members see your username, never your email or age.`;
+  $("meet-p").textContent = r?.ok ? "You'll join as a skater." : "Members see your username, never your email or age.";
+  $("meet-as").hidden = !r?.ok || Boolean(r.wait);
+  if (!$("meet-as").hidden) nameNote($("meet-name-note"));
   if (r?.wait) return notYet(r, code);
   $("meet-yes").textContent = r?.ok && r.ask ? "Ask to join" : "Join";
   $("meet-yes").onclick = async () => {
     if (!r?.ok) return ($("meet").hidden = true), join(code);
+    const name = $("meet-name").value.trim();
+    if (!name) return badName($("meet-name"), $("meet-msg"), "empty");
     $("meet-yes").disabled = true;
-    const j = await gameCall("use_club_link", { p_code: code });
+    const j = await gameCall("use_club_link", { p_code: code, p_name: name });
     $("meet-yes").disabled = false;
     if (j?.why === "young") return meet(code, here);
+    if (j?.why === "name") return badName($("meet-name"), $("meet-msg"), "name");
     if (!j?.ok) return ($("meet-msg").textContent = j?.why === "limit" ? "That's the most tries for today." : j?.why === "code" ? "This link doesn't work any more. Ask the club for a new one." : "That didn't go through. Try again in a minute.");
     $("meet").hidden = true;
     $("joined").hidden = false;
     joinedId = j.joined ? j.id : null;
     $("joined-title").textContent = j.joined ? `You're in ${j.club}` : `You asked to join ${j.club}`;
     $("joined-note").textContent = j.joined ? "As a skater." : "Its president will look at it soon. The club shows here once you're in.";
-    $("joined-ok").textContent = j.joined ? "See your club" : "OK";
-    $("joined-ok").focus();
+    $("joined-ok").textContent = j.joined ? "See your club" : "Not now";
+    await offerSetup();
+    if ($("joined-setup").hidden && !j.joined) $("joined-ok").textContent = "OK";
   };
   $("meet-h").tabIndex = -1;
   $("meet-h").focus();
 }
+$("meet-name").addEventListener("keydown", (e) => e.key === "Enter" && !e.isComposing && !$("meet-yes").disabled && $("meet-yes").click());
 function waits(r, again) {
-  $("page").hidden = $("meet-real").hidden = $("meet-wait").hidden = true;
+  $("page").hidden = $("meet-real").hidden = $("meet-wait").hidden = $("meet-as").hidden = true;
   $("meet").hidden = $("meet-yes").hidden = false;
   $("meet-logo").replaceChildren();
   $("meet-h").textContent = "Your invite is waiting";
@@ -717,9 +818,14 @@ function waits(r, again) {
 /* Someone under 18, at a club Skate Lodge hasn't checked. Nobody in the club is told (0058). */
 function notYet(r, code) {
   $("meet-p").textContent = r.checked ? "This club is new. You can ask to join once a few more people have." : "This club is new. You can ask to join once Skate Lodge has checked it's real.";
-  const told = () => {
+  const told = async () => {
     $("meet-yes").hidden = true;
     $("meet-msg").textContent = "We'll tell you here when it's ready. Look for the bell.";
+    const step = await (setup ||= setupStep());
+    if (!step || $("meet").hidden) return;
+    $("meet-yes").hidden = false;
+    $("meet-yes").textContent = "Next: set up your skating";
+    $("meet-yes").onclick = () => (location.href = `/first-day#${step}`);
   };
   $("meet-yes").textContent = "Tell me when it's ready";
   $("meet-yes").onclick = async () => {
@@ -764,7 +870,10 @@ async function join(code, again = false) {
     $("joined-title").textContent = "That invite didn't work";
     $("joined-note").textContent = r?.why === "young" ? "This club is new, and Skate Lodge hasn't checked it yet. Keep the code and try it again in a few days." : r?.why === "limit" ? "That's the most tries for today." : again ? "It may have worked just before the signal went. See your club to check. If you aren't in it, ask for a new one." : "Invites work once, for 7 days. Ask for a new one.";
   }
+  $("joined-setup").hidden = $("joined-next").hidden = true;
+  $("joined-ok").classList.remove("btn--plain");
   $("joined-ok").focus();
+  if (r?.ok) await offerSetup();
 }
 /* "See your club" opens the club just joined, not the one open before (bug hunt, 2026-12-04). With no signal now, it
    says so: a null answer hid the whole page. */
