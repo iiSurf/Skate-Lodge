@@ -924,8 +924,8 @@ function planPage() {
   const taps = new Map(), drawn = [];
   const el = (tag, cls, text) => ({ tag, text, append() {}, setAttribute() {}, addEventListener() {} });
   const list = { replaceChildren: (...rows) => drawn.push(rows.length) }, booked = {};
-  const page = new Function("env", `const { cleanLog, KEY, DRAFT, wideWeek, keepFocus, $, el, tag, button, watchButton, starRow, say, stamp, forgetPlan, renderAdder } = env;
-    const videos = null; let focusNext = null;
+  const page = new Function("env", `const { cleanLog, KEY, DRAFT, wideWeek, keepFocus, $, el, tag, button, cardButton, starRow, say, stamp, forgetPlan, renderAdder } = env;
+    let focusNext = null;
     ${code("practice.js", "let known = null;", "let log = load(), skills")}
     let log = load(), draft = { id: "d" };
     const skill = (id) => ({ name: id, level: "", federation: "" }), isJump = () => false;
@@ -935,7 +935,7 @@ function planPage() {
     renderPlan();
     return { save, log: () => log, set: (f) => (f(log), save()) };`)({
     cleanLog, KEY: PRACTICE, DRAFT: `${PRACTICE}.draft`, wideWeek() {}, keepFocus: (draw) => draw(), $: (id) => (id === "plan-list" ? list : booked), el, tag: (b) => b,
-    button: (text, cls, fn, label) => (taps.set(label, fn), el("button")), watchButton: () => null, starRow: (n, set) => (taps.set("stars", set), el("div")), say() {}, stamp() {}, forgetPlan() {},
+    button: (text, cls, fn, label) => (taps.set(label, fn), el("button")), cardButton: () => null, starRow: (n, set) => (taps.set("stars", set), el("div")), say() {}, stamp() {}, forgetPlan() {},
     renderAdder: () => drawn.push("adder"),
   });
   return { ...page, taps, drawn };

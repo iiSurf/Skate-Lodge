@@ -56,7 +56,8 @@ test("a ticket only after a pass, asked for once each, and nothing about the vis
 
 test("only /start may load the robot check, and its rule is the usual one with that added", () => {
   const rules = JSON.parse(read("vercel.json")).headers.map((h) => [h.source, h.headers.find((x) => x.key === "Content-Security-Policy")?.value]).filter(([, v]) => v);
-  assert.deepEqual(rules.map(([s]) => s), ["/(.*)", "/start"]);
+  assert.deepEqual(rules.map(([s]) => s), ["/(.*)", "/start", "/skill"]);
+  assert.ok(!rules[2][1].includes("cloudflare"), "/skill has its own one addition (skillcard.test.js)");
   assert.ok(!rules[0][1].includes("cloudflare"));
   assert.equal(rules[1][1].replace(" https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com", ""), rules[0][1]);
   const js = readdirSync(new URL("../public/js/", import.meta.url), { recursive: true }).filter((f) => String(f).endsWith(".js") && read(`public/js/${f}`).includes("challenges.cloudflare.com"));

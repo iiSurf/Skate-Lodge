@@ -12,10 +12,11 @@ import { execFileSync } from "node:child_process";
 import { Readable } from "node:stream";
 import {
   SEASON, patternDay, krakenName, KRAKEN_NAMES, lineRanges, freestylePattern, readFreestyleWeek, readPublicSpecials,
-  KRAKEN_SOURCES, krakenSource, readPageSource, checkCalendarRows, checkPost, saveCalendarPost, calendarWanted, PROBLEMS,
-  KRAKEN_LIMITS, POST_LIMITS, MIN_GAP_MS, coveredDays,
+  KRAKEN_SOURCES, krakenSource, readPageSource, checkCalendarRows, checkPost, saveCalendarPost, readCalendars, PROBLEMS,
+  KRAKEN_LIMITS, POST_LIMITS, MIN_GAP_MS, LATELY_MS, coveredDays, feedUrl, feedRows, readFeed, FEED_LIMITS,
 } from "../server/kraken.js";
 import { fileStore } from "../server/store.js";
+import { safeFetch } from "../server/fetcher.js";
 import { runRefresh, MIN_GAP_MS as REFRESH_GAP } from "../server/refresh.js";
 import handler from "../api/kraken-calendar.js";
 import { KIND_IDS } from "../public/js/ice.js";
@@ -227,7 +228,7 @@ const neverFetch = async (url) => {
   throw new Error("the calendar job fetched " + url);
 };
 
-test("the calendar job reads the two pages only while the page_reader switch is on, and never the browser's calendars", async () => {
+test("the calendar job reads the two pages only while the page_reader switch is on, and never the calendars", async () => {
   const off = tempStore(ALL_SOURCES(), { pageReader: false });
   const net = pagesNet();
   const r1 = await runRefresh({ store: off.store, fetch: neverFetch, pageFetch: net.fetch, now: NOW });
@@ -252,7 +253,7 @@ test("the calendar job reads the two pages only while the page_reader switch is 
   assert.ok(week.sessions.some((s) => s.sourceId === "kraken-freestyle-week" && s.title === "Aspire freestyle"));
   assert.ok(week.sessions.some((s) => s.sourceId === "kraken-public-specials" && s.title === "Sensory-friendly skate"));
   assert.equal(week.checks["kraken-freestyle-week"].ok, true);
-  assert.equal(week.checks["kraken-public-calendar"], undefined, "the browser's calendars are not touched by this job");
+  assert.equal(week.checks["kraken-public-calendar"], undefined, "the calendars have a job of their own");
   on.done();
 });
 
@@ -302,7 +303,7 @@ test("the page sources fill only the days the dated calendar did not show, and s
   assert.ok(week.some((s) => s.sourceId === "kraken-freestyle-calendar"));
 
   /* The next calendar job gives the same, and a failed browser run later doesn't bring the covered days back. */
-  const later = () => new Date(NOW().getTime() + MIN_GAP_MS + REFRESH_GAP + 1000);
+  const later = () => new Date(NOW().getTime() + LATELY_MS + REFRESH_GAP + 1000);
   await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", problem: "blocked" }] }, now: later });
   const r = await runRefresh({ store, fetch: neverFetch, pageFetch: pagesNet().fetch, now: later });
   assert.ok(r.results.find((x) => x.source === "kraken-freestyle-week").yielded > 0);
@@ -410,12 +411,10 @@ test("saving a post: the switch, the ten-minute gap, approved sources only, and 
 
   const off = tempStore(ALL_SOURCES(), { pageReader: false });
   assert.deepEqual(await saveCalendarPost({ store: off.store, body: post, now: NOW }), { saved: false, reason: "The page reader is switched off." });
-  assert.equal(await calendarWanted(off.store), false);
   assert.equal((await off.store.week("2026-12-13", "2026-12-19")).sessions.length, 0);
   off.done();
 
   const { store, done } = tempStore();
-  assert.equal(await calendarWanted(store), true);
   const r = await saveCalendarPost({ store, body: post, now: NOW });
   assert.equal(r.saved, true);
   assert.deepEqual(r.results.map((x) => [x.source, x.ok]), [["kraken-public-calendar", true], ["kraken-freestyle-calendar", true]]);
@@ -428,7 +427,7 @@ test("saving a post: the switch, the ten-minute gap, approved sources only, and 
   assert.equal(again.saved, false);
   assert.match(again.reason, /ten minutes/);
 
-  const later = () => new Date(NOW().getTime() + MIN_GAP_MS + 1000);
+  const later = () => new Date(NOW().getTime() + LATELY_MS + 1000);
   const blocked = await saveCalendarPost({ store, body: { calendars: [{ name: "public", problem: "blocked" }, { name: "freestyle", ...WK, rows: [{ date: "2026-12-14", time: "1:00pm - 2:00pm", title: "Hockey" }] }] }, now: later });
   assert.deepEqual(blocked.results.map((x) => x.ok), [false, false]);
   week = await store.week("2026-12-13", "2026-12-19");
@@ -441,7 +440,6 @@ test("saving a post: the switch, the ten-minute gap, approved sources only, and 
   const unapproved = tempStore([sourceRow("kraken-public-calendar", { approved: false }), sourceRow("kraken-freestyle-calendar", { termsChecked: null })]);
   const u = await saveCalendarPost({ store: unapproved.store, body: post, now: NOW });
   assert.ok(u.results.every((x) => x.skipped));
-  assert.equal(await calendarWanted(unapproved.store), false);
   unapproved.done();
 
   const elsewhere = tempStore([sourceRow("kraken-public-calendar", { url: "https://example.com/" }), sourceRow("kraken-freestyle-calendar", { rinkId: "kent" })]);
@@ -449,6 +447,243 @@ test("saving a post: the switch, the ten-minute gap, approved sources only, and 
   assert.ok(e.results.every((x) => !x.ok && /not the one written/.test(x.message)));
   assert.equal((await elsewhere.store.week("2026-12-13", "2026-12-19")).sessions.length, 0);
   elsewhere.done();
+});
+
+/* ---------- The calendars, straight from the rink's site ---------- */
+
+/* A made-up answer in the shape the rink's site gives: times in UTC, eight hours ahead of the rink in December. */
+const utc = (date, time) => {
+  const m = /^(\d+):(\d+)([ap])m$/.exec(time);
+  return new Date(Date.parse(`${date}T00:00:00Z`) + (((+m[1] % 12) + (m[3] === "p" ? 12 : 0) + 8) * 60 + +m[2]) * 60000).toISOString().replace(".000Z", "Z");
+};
+const events = (rows) => rows.filter((r) => r.time.includes(" - ")).map((r) => ({
+  url: "https://example.com/made-up", title: r.title, start: utc(r.date, r.time.split(" - ")[0]), end: utc(r.date, r.time.split(" - ")[1]), sportId: 30, color: "#123456",
+}));
+const FEEDS = { public: events(ROWS.public), freestyle: events(ROWS.freestyle) };
+const feedNet = (answers = FEEDS) => {
+  const calls = [];
+  const fetch = async (url, opts) => {
+    calls.push({ url, opts });
+    const name = url === feedUrl("public", TODAY) ? "public" : url === feedUrl("freestyle", TODAY) ? "freestyle" : null;
+    if (!name) throw new Error("fetched something else: " + url);
+    return { text: typeof answers[name] === "string" ? answers[name] : JSON.stringify(answers[name]) };
+  };
+  return { calls, fetch };
+};
+const PUBLIC_ROW = sourceRow("kraken-public-calendar");
+
+test("the calendar's address is the rink's own, written in the code, for six weeks from this week's Sunday", () => {
+  assert.equal(feedUrl("public", "2026-12-16"), "https://www.krakencommunityiceplex.com/Umbraco/api/DaySmartCalendarApi/GetEventsAsync?start=2026-12-13T00:00:00-08:00&end=2027-01-24T00:00:00-08:00&variant=2");
+  assert.match(feedUrl("freestyle", "2026-12-19"), /start=2026-12-13T.*&variant=1$/);
+  for (const [c, d] of [["hockey", TODAY], ["constructor", TODAY], ["public", "today"], ["public", "2026-12-13&x=1"]]) assert.throws(() => feedUrl(c, d), /Not a calendar/);
+});
+
+test("the calendar's answer: the rink's clock, our own names, and nothing that isn't a session", () => {
+  const { rows, counts, days } = feedRows(JSON.stringify(FEEDS.public), PUBLIC_ROW, "public", { today: TODAY });
+  assertClean(rows);
+  /* The same sessions the browser's rows give. */
+  assert.deepEqual(brief(rows), brief(checkCalendarRows(ROWS.public, PUBLIC_ROW, "public", { today: TODAY }).rows));
+  assert.ok(counts.hidden >= 2 && counts.outside === 1);
+  assert.ok(days.includes("2026-12-12"));
+
+  const one = (over, today = TODAY) => feedRows(JSON.stringify([...FEEDS.public, { title: "Public Skate", start: "2026-12-20T20:00:00Z", end: "2026-12-20T21:00:00Z", ...over }]), PUBLIC_ROW, "public", { today });
+  const base = rows.length;
+  assert.equal(brief(one({}).rows).at(-1), "2026-12-20 12:00-13:00 public Public skate");
+  assert.equal(brief(one({ start: "2026-12-21T06:30:00Z", end: "2026-12-21T08:00:00Z" }).rows).at(-1), "2026-12-20 22:30-23:59 public Public skate", "ending at midnight");
+  for (const [why, over] of Object.entries({
+    "past midnight": { end: "2026-12-21T09:00:00Z" }, "all day": { start: "2026-12-20T08:00:00Z", end: "2026-12-21T08:00:00Z" }, "no end": { end: null },
+    "a time that isn't UTC": { start: "2026-12-20T12:00:00" }, "a day that isn't real": { start: "2026-13-40T20:00:00Z" }, "backwards": { end: "2026-12-20T19:00:00Z" },
+    "a title that isn't words": { title: { toString: "Public Skate" } }, "a very long title": { title: "Public Skate " + "x".repeat(FEED_LIMITS.title) }, "a kind we don't show": { title: "Hockey Public Skate" },
+  })) assert.equal(one(over).rows.length, base, why);
+
+  /* Summer: seven hours, not eight. */
+  const july = feedRows(JSON.stringify([{ title: "Public Skate", start: "2026-07-04T19:00:00Z", end: "2026-07-04T20:30:00Z" }]), PUBLIC_ROW, "public", { today: "2026-07-01" });
+  assert.deepEqual(brief(july.rows), ["2026-07-04 12:00-13:30 public Public skate"]);
+});
+
+test("an answer in another shape is refused whole, in our own words", () => {
+  const read = (x) => () => feedRows(typeof x === "string" ? x : JSON.stringify(x), PUBLIC_ROW, "public", { today: TODAY });
+  const SECRET = "SECRET WORDS";
+  for (const bad of ["<html>" + SECRET, "", { events: FEEDS.public }, null, 7, FEEDS.public.map((e) => ({ ...e, start: e.start.replace("Z", "") })), FEEDS.public.map(() => null), [...FEEDS.public, ...FEEDS.public.map(() => SECRET)]]) {
+    assert.throws(read(bad), (err) => /calendar has changed/.test(err.message) && !err.message.includes(SECRET));
+  }
+  assert.throws(read([]), /no sessions to keep/);
+  assert.throws(read(FEEDS.public.map((e) => ({ ...e, title: "Hockey" }))), /no sessions to keep/);
+  assert.throws(read(Array(FEED_LIMITS.events + 1).fill(FEEDS.public[0])), /too many/);
+  /* The rink's own clock sent as if it were UTC: the sessions would show eight hours early. */
+  const early = (list) => JSON.stringify(list.map((e) => ({ ...e, start: new Date(Date.parse(e.start) - 8 * 3600e3).toISOString(), end: new Date(Date.parse(e.end) - 8 * 3600e3).toISOString() })));
+  assert.throws(read(early(FEEDS.public)), /calendar has changed/);
+  assert.throws(() => feedRows(early(FEEDS.freestyle), sourceRow("kraken-freestyle-calendar"), "freestyle", { today: TODAY }), /calendar has changed/);
+});
+
+/* Sessions every day from `from` for `n` days, six a day. */
+const daily = (from, n, title) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from + "T12:00:00Z") + i * 864e5).toISOString().slice(0, 10))
+  .flatMap((date) => ["8:00am - 8:30am", "8:30am - 9:00am", "9:00am - 9:30am", "1:00pm - 1:30pm", "1:30pm - 2:00pm", "2:00pm - 2:30pm"].map((time) => ({ date, time, title })));
+const LAST = "2027-01-16";
+const mine = async (store, id) => (await store.sessionsOf(id, TODAY));
+const at = (h) => () => new Date(NOW().getTime() + h * 3600e3);
+
+test("both calendars are read from the rink's site, one after the other, and kept", async () => {
+  const off = tempStore(ALL_SOURCES(), { pageReader: false });
+  assert.deepEqual(await readCalendars({ store: off.store, fetch: neverFetch, now: NOW }), { read: false, spare: false, reason: "The page reader is switched off.", results: [] });
+  off.done();
+
+  const { store, done } = tempStore();
+  const net = feedNet();
+  let open = 0;
+  const r = await readCalendars({ store, now: NOW, fetch: async (...a) => {
+    assert.equal(++open, 1, "never two requests at once");
+    await new Promise((ok) => setTimeout(ok, 5));
+    open--;
+    return net.fetch(...a);
+  } });
+  assert.deepEqual([r.read, r.spare, r.results.map((x) => [x.source, x.ok])], [true, false, [["kraken-public-calendar", true], ["kraken-freestyle-calendar", true]]]);
+  assert.deepEqual(net.calls.map((c) => c.url), [feedUrl("public", TODAY), feedUrl("freestyle", TODAY)]);
+  for (const { opts } of net.calls) {
+    assert.deepEqual([opts.accept, opts.onlyHosts, opts.maxRedirects, opts.headers, opts.maxBytes, opts.timeoutMs], [["application/json"], ["www.krakencommunityiceplex.com"], 0, {}, FEED_LIMITS.maxBytes, FEED_LIMITS.timeoutMs]);
+  }
+  assertClean([...(await mine(store, "kraken-public-calendar")), ...(await mine(store, "kraken-freestyle-calendar"))]);
+  /* Two reads and the browser's post fit in the function's five minutes. */
+  assert.ok(2 * FEED_LIMITS.timeoutMs <= 0.7 * 1000 * JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).functions["api/kraken-calendar.js"].maxDuration);
+  const again = await readCalendars({ store, fetch: neverFetch, now: () => new Date(NOW().getTime() + 60000) });
+  assert.deepEqual([again.read, again.spare], [false, false]);
+  assert.match(again.reason, /ten minutes/);
+  done();
+
+  const unapproved = tempStore([sourceRow("kraken-public-calendar", { approved: false }), sourceRow("kraken-freestyle-calendar", { termsChecked: null })]);
+  const u = await readCalendars({ store: unapproved.store, fetch: neverFetch, now: NOW });
+  assert.ok(!u.spare && u.results.every((x) => x.skipped));
+  unapproved.done();
+});
+
+test("the browser goes only when the site gave nothing that could be read, and leaves the calendar that was read alone", async () => {
+  const { store, done } = tempStore();
+  const good = { public: events(daily(TODAY, 35, "Public Skate")), freestyle: FEEDS.freestyle };
+  const r = await readCalendars({ store, now: NOW, fetch: feedNet({ ...good, freestyle: "<html>SECRET" }).fetch });
+  assert.deepEqual([r.spare, r.results.map((x) => x.ok)], [true, [true, false]]);
+  assert.ok(!JSON.stringify([r, await store.week(TODAY, LAST)]).includes("SECRET"));
+  const before = await store.checkOf("kraken-public-calendar");
+  assert.equal(before.coveredTo, LAST);
+  /* Minutes later the browser posts both: four weeks of one, and trouble with the other. */
+  const post = await saveCalendarPost({ store, now: at(0.2), body: { calendars: [{ name: "public", ...WK, rows: ROWS.public }, { name: "freestyle", ...WK, rows: ROWS.freestyle }] } });
+  assert.deepEqual(post.results.map((x) => [x.ok, x.skipped === true]), [[true, true], [true, false]]);
+  assert.deepEqual(await store.checkOf("kraken-public-calendar"), before);
+  assert.equal((await mine(store, "kraken-public-calendar")).length, 35 * 6);
+  assert.ok((await mine(store, "kraken-freestyle-calendar")).length > 0);
+
+  /* An answer with nothing for us is still an answer: the browser would see the same, and the last sessions stay. */
+  const none = await readCalendars({ store, now: at(8), fetch: feedNet({ public: "[]", freestyle: events([{ date: "2026-12-20", time: "1:00pm - 2:00pm", title: "Hockey" }]) }).fetch });
+  assert.deepEqual([none.spare, none.results.map((x) => x.ok)], [false, [false, false]]);
+  assert.equal((await mine(store, "kraken-public-calendar")).length, 35 * 6);
+  done();
+});
+
+test("a calendar covers the days up to its last session, and the weekly page fills the ones not posted yet", async () => {
+  const { store, done } = tempStore();
+  await runRefresh({ store, fetch: neverFetch, pageFetch: pagesNet().fetch, now: NOW });
+  const pattern = (await mine(store, "kraken-freestyle-week")).map((s) => s.date);
+  assert.ok(pattern.some((d) => d > "2027-01-10"));
+  /* Posted up to Sunday January 10: the pattern keeps the week after it, now and at every later look. */
+  const net = feedNet({ ...FEEDS, freestyle: events(daily(TODAY, 29, "Open Freestyle | Drop-in")) });
+  for (const h of [0, 8, 16]) {
+    await readCalendars({ store, now: at(h), fetch: net.fetch });
+    await runRefresh({ store, fetch: neverFetch, pageFetch: pagesNet().fetch, now: at(h + 1) });
+    assert.equal((await store.checkOf("kraken-freestyle-calendar")).coveredTo, "2027-01-10");
+    assert.deepEqual((await mine(store, "kraken-freestyle-week")).map((s) => s.date), pattern.filter((d) => d > "2027-01-10"), `after ${h} hours`);
+  }
+  done();
+});
+
+test("renamed sessions don't wipe the schedule at the first look, only when the next one agrees", async () => {
+  const { store, done } = tempStore();
+  await readCalendars({ store, now: NOW, fetch: feedNet({ ...FEEDS, freestyle: events(daily(TODAY, 35, "Open Freestyle | Drop-in")) }).fetch });
+  const renamed = feedNet({ ...FEEDS, freestyle: events([...daily(TODAY, 35, "FS One | Drop-in"), { date: "2026-12-20", time: "6:00am - 7:00am", title: "Ice Dance & Testing" }]) });
+  const first = await readCalendars({ store, now: at(8), fetch: renamed.fetch });
+  assert.deepEqual([first.spare, first.results[1].ok], [false, false]);
+  assert.match(first.results[1].message, /Far fewer sessions/);
+  assert.equal((await mine(store, "kraken-freestyle-calendar")).length, 35 * 6);
+  /* A look that failed in between neither agrees nor forgets, and its note fits the column. */
+  await readCalendars({ store, now: at(12), fetch: feedNet({ ...FEEDS, freestyle: "nothing" }).fetch });
+  assert.equal((await mine(store, "kraken-freestyle-calendar")).length, 35 * 6);
+  const note = (await store.checkOf("kraken-freestyle-calendar")).message;
+  assert.match(note, /^The rink's calendar has changed.*Far fewer sessions/);
+  assert.ok(note.length <= 300);
+  assert.equal((await readCalendars({ store, now: at(16), fetch: renamed.fetch })).results[1].ok, true);
+  assert.equal((await mine(store, "kraken-freestyle-calendar")).length, 1);
+  done();
+});
+
+test("the browser, sent for one calendar, is not the second look at the other", async () => {
+  const { store, done } = tempStore();
+  await readCalendars({ store, now: NOW, fetch: feedNet({ ...FEEDS, freestyle: events(daily(TODAY, 35, "Open Freestyle | Drop-in")) }).fetch });
+  const renamed = [{ date: "2026-12-20", time: "6:00am - 7:00am", title: "Ice Dance & Testing" }];
+  const r = await readCalendars({ store, now: at(8), fetch: feedNet({ public: "nothing", freestyle: events([...daily(TODAY, 35, "FS One | Drop-in"), ...renamed]) }).fetch });
+  assert.deepEqual([r.spare, r.results.map((x) => x.ok)], [true, [false, false]]);
+  const post = await saveCalendarPost({ store, now: at(8.1), body: { calendars: [{ name: "public", ...WK, rows: ROWS.public }, { name: "freestyle", ...WK, rows: renamed }] } });
+  assert.deepEqual(post.results.map((x) => [x.ok, x.skipped === true]), [[true, false], [true, true]]);
+  assert.equal((await mine(store, "kraken-freestyle-calendar")).length, 35 * 6);
+  done();
+});
+
+test("one slow answer doesn't cost the fifth week: the browser's four weeks leave the later sessions as they were", async () => {
+  const { store, done } = tempStore();
+  await readCalendars({ store, now: NOW, fetch: feedNet({ ...FEEDS, freestyle: events(daily(TODAY, 35, "Open Freestyle | Drop-in")) }).fetch });
+  const slow = await readCalendars({ store, now: at(8), fetch: async () => { throw new Error("That address took too long to answer."); } });
+  assert.deepEqual([slow.spare, slow.results.map((x) => x.ok)], [true, [false, false]]);
+  const shown = daily(TODAY, 28, "Open Freestyle | Drop-in").filter((r) => r.date <= coveredDays(WK, TODAY).to);
+  const post = await saveCalendarPost({ store, now: at(8.1), body: { calendars: [{ name: "freestyle", ...WK, rows: shown }] } });
+  assert.equal(post.results[0].ok, true);
+  assert.equal((await mine(store, "kraken-freestyle-calendar")).length, 35 * 6);
+  assert.equal((await store.checkOf("kraken-freestyle-calendar")).coveredTo, LAST);
+  done();
+});
+
+test("the rink off the reader's list, or our own database failing: the browser doesn't go, and its rows aren't saved", async () => {
+  const { store, done } = tempStore();
+  const off = await readCalendars({ store, allowlist: [], fetch: neverFetch, now: NOW });
+  assert.deepEqual([off.spare, off.results.map((x) => x.ok)], [false, [false, false]]);
+  const post = await saveCalendarPost({ store, allowlist: [], now: NOW, body: { calendars: [{ name: "public", ...WK, rows: ROWS.public }] } });
+  assert.equal(post.saved, false);
+  assert.match(post.reason, /not on the list/);
+  assert.equal((await mine(store, "kraken-public-calendar")).length, 0);
+  store.replaceSessions = async () => { throw new Error("The database answered 503."); };
+  const broken = await readCalendars({ store, now: at(1), fetch: feedNet().fetch });
+  assert.deepEqual([broken.spare, broken.results.map((x) => x.ok)], [false, [false, false]]);
+  done();
+});
+
+test("a calendar saved while the weekly page was still coming: nothing shows twice", async () => {
+  const { store, done } = tempStore();
+  const pages = pagesNet();
+  await runRefresh({ store, fetch: neverFetch, now: NOW, pageFetch: async (url, opts) => {
+    await readCalendars({ store, now: NOW, fetch: feedNet({ ...FEEDS, freestyle: events(daily(TODAY, 35, "Open Freestyle | Drop-in")) }).fetch });
+    return pages.fetch(url, opts);
+  } });
+  assert.equal((await mine(store, "kraken-freestyle-week")).length, 0);
+  assert.equal((await mine(store, "kraken-freestyle-calendar")).length, 35 * 6);
+  done();
+});
+
+test("only the source, the site and the kind of answer written in the code are ever read", async () => {
+  const { store, done } = tempStore();
+  const args = { store, today: TODAY, at: NOW().toISOString(), now: NOW() };
+  let calls = 0;
+  const count = async () => (calls++, { text: "[]" });
+  for (const src of [sourceRow("kraken-public-calendar", { url: "https://example.com/" }), sourceRow("kraken-public-calendar", { rinkId: "kent" }), sourceRow("kraken-freestyle-week"), { ...PUBLIC_ROW, id: "constructor" }]) {
+    await assert.rejects(readFeed(src, { ...args, fetch: count }), /not the one written|knows/);
+  }
+  await assert.rejects(readFeed(PUBLIC_ROW, { ...args, fetch: count, allowlist: [] }), /not on the list/, "a rink taken off the list is not read at all");
+  assert.equal(calls, 0);
+
+  /* Through the real fetcher, with a pretend network: a redirect, a page instead of data, and a flood are refused. */
+  const via = (res) => readFeed(PUBLIC_ROW, { ...args, fetch: (u, o) => safeFetch(u, { ...o, transport: async (url, { headers }) => (assert.deepEqual(Object.keys(headers).sort(), ["accept", "accept-encoding", "user-agent"]), res) }) });
+  const body = (t) => Readable.from([Buffer.from(t)]);
+  await assert.rejects(via({ status: 302, headers: { location: "https://www.krakencommunityiceplex.com/other" }, body: body("") }), /redirects/);
+  await assert.rejects(via({ status: 200, headers: { "content-type": "text/html" }, body: body("<html>") }), /Not the kind of file/);
+  await assert.rejects(via({ status: 200, headers: { "content-type": "application/json" }, body: body("x".repeat(FEED_LIMITS.maxBytes + 1)) }), /too big/);
+  assert.equal((await store.sessionsOf("kraken-public-calendar", TODAY)).length, 0);
+  assert.ok((await via({ status: 200, headers: { "content-type": "application/json; charset=utf-8" }, body: body(JSON.stringify(FEEDS.public)) })).kept > 0);
+  done();
 });
 
 /* ---------- The endpoint ---------- */
@@ -462,7 +697,7 @@ function call(method, { secret, body, type = "application/json", raw } = {}) {
   return { req, res };
 }
 
-test("the endpoint: the job's secret, GET says whether to visit, POST checks and saves", async () => {
+test("the endpoint: the job's secret, a read that says whether the browser should go, and a post that is checked and saved", async () => {
   const SECRET = "made-up-test-secret-0123456789";
   const old = process.env.JOB_SECRET;
   process.env.JOB_SECRET = SECRET;
@@ -473,15 +708,18 @@ test("the endpoint: the job's secret, GET says whether to visit, POST checks and
   try {
     const run = async (method, opts) => {
       const { req, res } = call(method, opts);
-      await handler(req, res, { store });
+      await handler(req, res, { store, fetch: async () => { throw new Error("no network here"); } });
       return { status: res.statusCode, body: JSON.parse(res.body), headers: res.headers };
     };
     assert.equal((await run("POST", { body: { calendars: [{ name: "public", ...WK, rows: ROWS.public }] } })).status, 401);
     assert.equal((await run("POST", { secret: "wrong-secret-0123456789", body: {} })).status, 401);
     assert.equal((await run("DELETE", { secret: SECRET })).status, 405);
-    const get = await run("GET", { secret: SECRET });
-    assert.deepEqual(get.body, { on: true });
-    assert.equal(get.headers["cache-control"], "no-store");
+    assert.equal((await run("GET", { secret: SECRET })).status, 405);
+    assert.equal((await run("POST", { body: { read: true } })).status, 401);
+    const read = await run("POST", { secret: SECRET, body: { read: true } });
+    assert.deepEqual([read.status, read.body.read, read.body.spare, read.headers["cache-control"]], [200, true, true, "no-store"]);
+    assert.deepEqual(read.body.results.map((x) => x.ok), [false, false], "this pretend network has nothing to give");
+    for (const odd of [{ read: "yes" }, { read: true, url: "https://example.com/" }, null]) assert.equal((await run("POST", { secret: SECRET, body: odd })).status, 400);
     assert.equal((await run("POST", { secret: SECRET, raw: "{not json" })).status, 400);
     assert.equal((await run("POST", { secret: SECRET, body: {}, type: "text/plain" })).status, 400);
     assert.equal((await run("POST", { secret: SECRET, raw: "x".repeat(POST_LIMITS.bytes + 1) })).status, 400);
@@ -514,6 +752,9 @@ test("the workflow follows refresh.yml's rules", () => {
   assert.doesNotMatch(WORKFLOW, /pull_request|push:/, "only on a schedule or by hand");
   /* The secret appears only in the two steps that talk to our site, as an environment variable. */
   const secretLines = WORKFLOW.split("\n").filter((l) => l.includes("secrets."));
+  assert.match(WORKFLOW, /on=\$\(jq -r 'if \.spare == true then "true" else "false" end' read\.json/, "the browser goes only when the site says so");
+  assert.match(WORKFLOW, /if \[ "\$on" = false \] && \[ "\$\{held:-0\}" != 0 \]; then echo "::warning /, "a calendar held back is never quiet");
+  assert.match(WORKFLOW, /jq -c '\{read, calendars: \[\.results\[\]\? \| \{source, ok\}\]\}'/);
   assert.deepEqual(secretLines.map((l) => l.trim()), ["JOB_SECRET: ${{ secrets.JOB_SECRET }}", "JOB_SECRET: ${{ secrets.JOB_SECRET }}"]);
   /* Three jobs: only "ask" and "send" have the environment and the secret; only "browse" installs anything or opens a page. */
   const job = (name, next) => WORKFLOW.slice(WORKFLOW.indexOf(`\n  ${name}:\n`), next ? WORKFLOW.indexOf(`\n  ${next}:\n`) : undefined);

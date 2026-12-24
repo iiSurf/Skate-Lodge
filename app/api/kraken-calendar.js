@@ -1,14 +1,17 @@
-/* /api/kraken-calendar: the rows the Kraken rink's two calendar pages showed a real browser, sent by the scheduled workflow
-   .github/workflows/kraken-calendar.yml. Only a caller with the job's secret gets in ("Authorization: Bearer <secret>", the
-   same JOB_SECRET as /api/refresh). Everyone else gets 401 and nothing runs.
+/* /api/kraken-calendar: the Kraken rink's two calendars, by the scheduled workflow .github/workflows/kraken-calendar.yml.
+   Only a caller with the job's secret gets in ("Authorization: Bearer <secret>", the same JOB_SECRET as /api/refresh).
+   Everyone else gets 401 and nothing runs.
 
-   GET:  { on }: whether the browser should visit at all (the page_reader switch is on and a calendar source is approved).
-   POST: { calendars: [{ name: "public" | "freestyle", rows: [{ date, time, title }] } or { name, problem }] }, at most
-         512 KB. Every row is checked by server/kraken.js before anything is saved; see checkCalendarRows. The answer
-         says only whether each calendar was saved, with counts and our own short reasons, never the rows. */
+   POST { read: true }: our server reads both from the rink's own site (readCalendars) and saves them. The answer's `spare`
+         says whether the browser on GitHub should go instead. The site can take over a minute to answer, so this function has
+         five minutes (vercel.json).
+   POST { calendars: [{ name: "public" | "freestyle", rows: [{ date, time, title }] } or { name, problem }] }, at most
+         512 KB: what that browser saw. Every row is checked by server/kraken.js before anything is saved; see
+         checkCalendarRows.
+   The answers say only whether each calendar was saved, with counts and our own short reasons, never the rows. */
 
 import { createStore } from "../server/store.js";
-import { saveCalendarPost, calendarWanted, checkPost, POST_LIMITS } from "../server/kraken.js";
+import { saveCalendarPost, readCalendars, checkPost, POST_LIMITS } from "../server/kraken.js";
 import { send, hasSecret } from "../server/http.js";
 
 const NO_STORE = { "cache-control": "no-store" };
@@ -40,18 +43,18 @@ export function readJson(req, limit = POST_LIMITS.bytes) {
   });
 }
 
-export default async function handler(req, res, { store } = {}) {
-  if (req.method !== "POST" && req.method !== "GET") return send(res, 405, { error: "Use POST." }, { allow: "POST, GET", ...NO_STORE });
+export default async function handler(req, res, { store, fetch } = {}) {
+  if (req.method !== "POST") return send(res, 405, { error: "Use POST." }, { allow: "POST", ...NO_STORE });
   if (!hasSecret(req, process.env.JOB_SECRET)) return send(res, 401, { error: "Not allowed." }, NO_STORE);
   try {
     const s = store || createStore();
-    if (req.method === "GET") return send(res, 200, { on: await calendarWanted(s) }, NO_STORE);
     let body;
     try {
       body = await readJson(req);
     } catch (err) {
       return send(res, 400, { error: err.message }, NO_STORE);
     }
+    if (body && body.read === true && Object.keys(body).length === 1) return send(res, 200, await readCalendars({ store: s, ...(fetch ? { fetch } : {}) }), NO_STORE);
     try {
       checkPost(body);
     } catch (err) {

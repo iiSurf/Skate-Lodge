@@ -1,19 +1,23 @@
-# Reads the Kraken Community Iceplex's two calendar pages in a real browser a few times a day, and sends the rows they
-# showed to the live site's /api/kraken-calendar (ROADMAP.md, the Kraken terms note, 2026-12-13; LOG.md, the plan the same
-# day). The rink gave full read permission in writing, covering the calendars DaySmart fills in on its own pages.
-# - The pages are opened as a visitor on a phone would: Chromium from Playwright at one pinned version, installed here only
-#   (never an app dependency), a fresh profile each run (no cookies kept), no sign-in, no key, the browser's own name.
-#   Our code asks no data address for anything: the page loads its own calendar. The script only taps the calendar's own
-#   Week and next buttons and reads the words shown. It never follows a link, fills a form or downloads a file.
-# - A robot check, a refusal or a calendar that doesn't fill in stops the job; it is reported, never got around.
-# - At most two pages a run, four weeks each, with a pause between steps. Three runs a day at uneven minutes, never at
-#   midnight in Seattle (08:00 UTC): about 6:17 am, 12:43 pm and 6:29 pm.
+# Reads the Kraken Community Iceplex's two calendars a few times a day (ROADMAP.md, Rink schedules, 2026-12-13 and
+# 2026-12-23). The rink gave full read permission in writing, and wrote again that its calendar's address is public and may
+# be used.
+# - First, "ask": our live site reads both calendars from the rink's own site (/api/kraken-calendar, server/kraken.js). It
+#   answers whether the spare is needed, which is only when the rink's site gave nothing that could be read. With the
+#   page_reader switch off nothing is read and nothing is opened.
+# - The spare, "browse" and "send": a real browser opens the rink's two calendar pages and sends the rows they showed to the
+#   live site.
+#   - The pages are opened as a visitor on a phone would: Chromium from Playwright at one pinned version, installed here only
+#     (never an app dependency), a fresh profile each run (no cookies kept), no sign-in, no key, the browser's own name.
+#     The page loads its own calendar. The script only taps the calendar's own Week and next buttons and reads the words
+#     shown. It never follows a link, fills a form or downloads a file.
+#   - A robot check, a refusal or a calendar that doesn't fill in stops the job; it is reported, never got around.
+#   - At most two pages a run, four weeks each, with a pause between steps.
+# - Three runs a day at uneven minutes, never at midnight in Seattle (08:00 UTC): about 6:17 am, 12:43 pm and 6:29 pm.
 # - Three jobs (the review, 2026-12-13): "ask" and "send" run in the "refresh" environment, which only main may use, and
 #   hold JOB_SECRET (as in refresh.yml: from Doppler's gh-refresh config) in an environment variable, never in an address
 #   or the log; neither installs anything. "browse" has no environment and no secret at all: it alone installs Playwright
 #   and opens the rink's pages, and hands its rows to "send" as a one-day artifact. The server checks those rows as
 #   untrusted. No checkout, no code from the repo, and the workflow's own token can do nothing.
-# - The site decides whether to read: with the page_reader switch off, the first step says so and nothing is opened.
 # - The log is public: only whether it ran and whether each calendar was saved, never rows, counts or messages.
 name: kraken-calendar
 on:
@@ -30,23 +34,31 @@ jobs:
   ask:
     runs-on: ubuntu-latest
     environment: refresh
-    timeout-minutes: 2
+    timeout-minutes: 6
     outputs:
       on: ${{ steps.ask.outputs.on }}
     steps:
-      - name: Ask the site whether to read
+      - name: Have the site read the calendars
         id: ask
         env:
           JOB_SECRET: ${{ secrets.JOB_SECRET }}
         run: |
           if [ -z "$JOB_SECRET" ]; then echo "JOB_SECRET is not set for this repository yet; nothing to do."; echo "on=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          code=$(curl -sS -o ask.json -w '%{http_code}' --max-time 30 -H "Authorization: Bearer $JOB_SECRET" https://skate-lodge.vercel.app/api/kraken-calendar)
+          # The rink's site can take over a minute for each calendar.
+          code=$(curl -sS -o read.json -w '%{http_code}' --max-time 290 -X POST \
+            -H "Authorization: Bearer $JOB_SECRET" -H "content-type: application/json" \
+            --data '{"read":true}' https://skate-lodge.vercel.app/api/kraken-calendar)
           echo "The site answered $code."
-          on=$(jq -r 'if .on == true then "true" else "false" end' ask.json 2>/dev/null || echo false)
+          jq -c '{read, calendars: [.results[]? | {source, ok}]}' read.json 2>/dev/null || echo "The answer wasn't readable."
+          on=$(jq -r 'if .spare == true then "true" else "false" end' read.json 2>/dev/null || echo false)
           [ "$code" = "200" ] || on=false
-          rm -f ask.json
+          held=$(jq -r '[.results[]? | select(.ok == false and .skipped != true)] | length' read.json 2>/dev/null || echo 0)
+          rm -f read.json
           echo "on=$on" >> "$GITHUB_OUTPUT"
-          if [ "$on" = true ]; then echo "Reading is on."; else echo "Reading is off; nothing is opened."; fi
+          if [ "$on" = true ]; then echo "The rink's site gave nothing that could be read: the browser goes."; else echo "The browser isn't needed."; fi
+          # Never quiet when the site answered and a calendar still wasn't saved.
+          if [ "$on" = false ] && [ "${held:-0}" != 0 ]; then echo "::warning title=Kraken calendar::A calendar wasn't saved, and its last sessions are kept. If this is here again tomorrow, the rink may have renamed its sessions."; fi
+          [ "$code" = "200" ]
   browse:
     needs: ask
     if: needs.ask.outputs.on == 'true'

@@ -23,7 +23,11 @@ test("is_skill lists exactly the skills on the skill lists, each once", () => {
     }
   };
   for (const f of readdirSync(dir)) walk(JSON.parse(readFileSync(new URL(f, dir), "utf8")));
-  const listed = [...body("is_skill").matchAll(/'([a-z0-9.-]+)'/g)].map((m) => m[1]);
+  // The newest script that sets the list (0065, the record book's skills).
+  const at = new URL("../supabase/migrations/", import.meta.url);
+  const newest = readdirSync(at).sort().map((f) => readFileSync(new URL(f, at), "utf8")).filter((s) => /function public\.is_skill\(/.test(s)).at(-1);
+  const from = newest.indexOf("function public.is_skill(");
+  const listed = [...newest.slice(from, newest.indexOf("$$;", from)).matchAll(/'([a-z0-9.-]+)'/g)].map((m) => m[1]);
   assert.ok(ids.length > 100);
   assert.equal(new Set(listed).size, listed.length);
   assert.deepEqual([...listed].sort(), [...ids].sort());

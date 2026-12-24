@@ -7,15 +7,20 @@
    - Part C, the rink's plain pages, opened by our server through the page reader (pagereader.js): the weekly freestyle
      times on its Freestyle & Classes page, laid out as dated sessions inside the season, and the dated special skates on
      its Public Skating page. Run by the calendar job (refresh.js) for sources with via = 'page'.
-   - Part A, the rink's two calendar pages, which fill themselves from DaySmart after they load. A real browser on GitHub
-     (.github/workflows/kraken-calendar.yml) opens them as a visitor would and sends the rows it saw to
-     /api/kraken-calendar. Those rows are untrusted: checkCalendarRows checks every one.
+   - Part A, the rink's two calendars (sources with via = 'browser': a page that fills itself in after it loads), by a job of
+     their own three times a day (.github/workflows/kraken-calendar.yml, /api/kraken-calendar). Our server asks the rink's
+     own site for them at the address those pages use (readCalendars), which the rink told the owner is public and may be
+     used (2026-12-23). It is on the rink's site, takes no key, and is written here in the code. The spare: when the site
+     doesn't answer, a real browser on GitHub opens the pages as a visitor would and sends the rows it saw. Both kinds of
+     row are untrusted: every one is checked.
 
    Either way, a session's title is always our own name from KRAKEN_NAMES, never the page's words, and a page or a post that
    gives nothing usable keeps the last good sessions (the caller throws, and the job records a short fixed reason). */
 
 import { pageParts } from "./htmltext.js";
-import { findRange, findDate, fetchPage, PAGE_LIMITS, PAGE_HOSTS } from "./pagereader.js";
+import { findRange, findDate, fetchPage, allowedHosts, PAGE_LIMITS, PAGE_HOSTS, USER_AGENT } from "./pagereader.js";
+import { safeFetch } from "./fetcher.js";
+import { localParts } from "./google.js";
 import { KIND_IDS, isTime, toMin } from "../public/js/ice.js";
 import { addDays } from "../public/js/util.js";
 import { finishRows, todayIn, DAYS_AHEAD } from "../public/js/schedule.js";
@@ -287,8 +292,10 @@ export async function readPageSource(src, { store, today, now = new Date(), fetc
   if (covered && !covered.except.size && covered.from <= today && covered.to >= last) return { rows: [], counts: { yielded: true, kept: 0 } };
   const html = await fetchPage(entry.url, { allowlist, now, ...(fetch ? { fetch } : {}) });
   const { rows, counts } = entry.read(html, src, { today });
-  if (!covered) return { rows, counts };
-  const kept = rows.filter((r) => !isCovered(r.date, covered));
+  /* Asked again: a calendar may have been saved while the page was coming, and its days must not show twice. */
+  const since = entry.yieldsTo ? await coveredBy(store, entry.yieldsTo, today) : null;
+  if (!since) return { rows, counts };
+  const kept = rows.filter((r) => !isCovered(r.date, since));
   return { rows: kept, counts: { ...counts, kept: kept.length, yielded: rows.length - kept.length } };
 }
 
@@ -320,15 +327,21 @@ const pageOf = (calendarId) => Object.keys(KRAKEN_SOURCES).find((id) => KRAKEN_S
 
 /* The weeks a run showed with nothing in them though sessions are known there (the last save's, or the page source's). Its
    data may not have loaded, so the first time those sessions are kept; when the run before found the same week empty, it's
-   taken as empty. Returns { kept: the calendar's own rows to keep, weeks: the Sundays to look at again }. */
-async function emptiedWeeks(store, id, cal, covered, today) {
-  if (!store.sessionsOf) return { kept: [], weeks: [] };
-  const shown = new Set(cal.rows.map((r) => sundayOf(r.date)));
+   taken as empty. Returns { kept: the calendar's own rows to keep, weeks: the Sundays to look at again, fewer: whether the
+   weeks that did show something hold under a third of the sessions known there, later: the calendar's own rows after the
+   days this run showed }. Far fewer sessions happens when the rink renames them, so it's believed only when the last run
+   that got an answer saw the same (the separate review, 2026-12-23). `days`: the dates that showed anything, ours or not. */
+const FEWER = "Far fewer sessions than last time, so the last ones are kept until the next look agrees.";
+async function emptiedWeeks(store, id, rows, days, covered, today) {
+  if (!store.sessionsOf) return { kept: [], weeks: [], fewer: false, later: [] };
+  const shown = new Set(days.map(sundayOf));
   const pageId = pageOf(id);
   const [mine, pages, check] = await Promise.all([store.sessionsOf(id, today), pageId ? store.sessionsOf(pageId, today) : [], store.checkOf ? store.checkOf(id) : null]);
   const before = new Set(emptyWeeks(check));
   const doubted = (r) => isCovered(r.date, covered) && !shown.has(sundayOf(r.date)) && !before.has(sundayOf(r.date));
-  return { kept: mine.filter(doubted), weeks: [...new Set([...mine, ...pages].filter(doubted).map((r) => sundayOf(r.date)))].sort() };
+  const known = mine.filter((r) => isCovered(r.date, covered) && shown.has(sundayOf(r.date))).length;
+  const fewer = known >= 12 && rows.length < known / 3 && !String(check?.message || "").includes(FEWER);
+  return { fewer, later: mine.filter((r) => r.date > covered.to), kept: mine.filter(doubted), weeks: [...new Set([...mine, ...pages].filter(doubted).map((r) => sundayOf(r.date)))].sort() };
 }
 
 /* Right after a browser calendar is saved: the page source's sessions on the days it covered go at once, not at the next
@@ -341,7 +354,123 @@ async function trimPageSource(store, calendarId, covered, today) {
   if (kept.length !== rows.length) await store.replaceSessions(pageId, today, kept);
 }
 
-/* ---------- Part A: the rows the browser saw ---------- */
+/* ---------- Part A: the calendars, straight from the rink's own site ---------- */
+
+/* The address the two calendar pages fill themselves from, seen by opening them as a visitor (2026-12-23). The number is
+   the page's own: 1 on the freestyle calendar, 2 on the public one. No other address, number or site is ever asked. */
+const FEED_PATH = "/Umbraco/api/DaySmartCalendarApi/GetEventsAsync";
+const FEED_VARIANT = Object.freeze({ public: 2, freestyle: 1 });
+/* The site answers at once for a month someone has looked at lately, and took 69 seconds for two nobody had (2026-12-23). */
+export const FEED_LIMITS = Object.freeze({ maxBytes: 2 * 1024 * 1024, timeoutMs: 100 * 1000, events: 4000, title: 150 });
+/* Six weeks from this week's Sunday, as the page asks for a month: that always holds the DAYS_AHEAD days kept. The answer
+   comes in whole months and in UTC, so the exact hour asked from doesn't matter. */
+export function feedUrl(calendar, today) {
+  if (!Object.hasOwn(FEED_VARIANT, calendar) || !isRealDate(today)) throw new Error("Not a calendar the reader knows.");
+  const from = sundayOf(today);
+  return `https://${KRAKEN_HOST}${FEED_PATH}?start=${from}T00:00:00-08:00&end=${addDays(from, 42)}T00:00:00-08:00&variant=${FEED_VARIANT[calendar]}`;
+}
+
+const FEED_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.0{1,7})?Z$/;
+const OFF_LIST = "That address is not on the list of sites that may be read.";
+const CHANGED = "The rink's calendar has changed: its answer was not in the expected shape.";
+const NOTHING = "The calendar showed no sessions to keep, so the last ones are kept.";
+
+/* The answer as our rows: [{ title, start, end }] in UTC, anything else on an event ignored. An event whose times can't be
+   read is left out, and more than a tenth of them means the calendar has changed. Returns { rows, counts, days }: days are
+   the dates that showed anything at all, ours or not. */
+export function feedRows(text, source, calendar, { today }) {
+  if (!isRealDate(today)) throw new Error("Not a day to read from.");
+  let events;
+  try {
+    events = JSON.parse(text);
+  } catch {
+    throw new Error(CHANGED);
+  }
+  if (!Array.isArray(events)) throw new Error(CHANGED);
+  if (events.length > FEED_LIMITS.events) throw new Error("This does not look like the rink's schedule: too many events.");
+  const c = new Rows(source, today);
+  const days = [];
+  let unread = 0;
+  for (const e of events) {
+    const ok = e && typeof e === "object" && typeof e.title === "string" && FEED_TIME.test(e.start) && FEED_TIME.test(e.end);
+    const s = ok ? localParts(e.start, ZONE) : null;
+    let f = ok ? localParts(e.end, ZONE) : null;
+    if (!s || !f) {
+      unread++;
+      continue;
+    }
+    /* A session that ends at midnight ends at 11:59 pm here, as in google.js. Any other that runs into the next day is
+       left out. */
+    if (s.time !== "00:00" && f.time === "00:00" && f.date === addDays(s.date, 1)) f = { date: s.date, time: "23:59" };
+    days.push(s.date);
+    c.add(s.date, s.time, s.date === f.date ? f.time : "", e.title.length <= FEED_LIMITS.title ? krakenName(e.title, calendar) : null);
+  }
+  if (unread > events.length / 10) throw new Error(CHANGED);
+  /* Times that stop being UTC would put sessions eight hours early: the mornings land before 5 am, and the freestyle at 6
+     am lands at 10 the night before. Nobody skates then, so more than a tenth there means the calendar has changed. (They
+     are true UTC on both sides of the clock change: October and November were compared, 2026-12-23.) */
+  const odd = (r) => r.start < "05:00" || (calendar === "freestyle" && r.start >= "22:00");
+  if (c.rows.filter(odd).length > c.rows.length / 10) throw new Error(CHANGED);
+  c.counts.skipped += unread;
+  return { ...c.done(NOTHING), days };
+}
+
+/* Reads one calendar and saves it. Throws a plain reason, never the answer's own words, and then the last good sessions
+   stay. The error's `unread` says the site gave nothing that could be read, which is when the browser may do better; not
+   when it answered with nothing for us, when the rink is off the list, or when it's our own database that failed. */
+export async function readFeed(src, { store, today, at, now = new Date(), fetch = safeFetch, allowlist = PAGE_HOSTS }) {
+  const { calendar } = krakenSource(src, "browser");
+  /* Taking the rink off the reader's list turns this off with its pages. */
+  if (!allowedHosts(allowlist, now).includes(KRAKEN_HOST)) throw new Error(OFF_LIST);
+  let read;
+  try {
+    const { text } = await fetch(feedUrl(calendar, today), {
+      accept: ["application/json"],
+      maxBytes: FEED_LIMITS.maxBytes,
+      timeoutMs: FEED_LIMITS.timeoutMs,
+      maxRedirects: 0,
+      onlyHosts: [KRAKEN_HOST],
+      userAgent: USER_AGENT,
+      headers: {},
+    });
+    read = feedRows(text, src, calendar, { today });
+  } catch (err) {
+    const message = String(err && err.message ? err.message : err);
+    throw Object.assign(new Error(message), { unread: message !== NOTHING });
+  }
+  const { rows, counts, days } = read;
+  await saveCalendar(store, src.id, { rows, days, covered: { from: today, to: addDays(today, DAYS_AHEAD - 1) }, asPosted: true, today, at });
+  return counts;
+}
+
+/* Keeps one calendar's rows, records which days it covered, and moves the page source out of their way. `days`: the dates
+   that showed anything. `asPosted`: the rink may have posted only so far ahead, so the calendar covers the days up to its
+   last session, and the page source fills the ones after. Without it (the browser's four weeks), the calendar's own later
+   sessions stay as they were, or one slow answer would cost the fifth week (the separate review, 2026-12-23). */
+async function saveCalendar(store, id, { rows, days, covered, asPosted = false, today, at }) {
+  const { kept, later, weeks: emptied, fewer } = await emptiedWeeks(store, id, rows, days, covered, today);
+  if (fewer) throw new Error(FEWER);
+  const all = finishRows([...rows, ...kept, ...(asPosted ? [] : later)]);
+  if (asPosted || later.length) covered = { from: covered.from, to: all.at(-1).date };
+  const weeks = emptied.filter((w) => w <= covered.to);
+  await store.replaceSessions(id, today, all);
+  await store.recordCheck(id, { lastTried: at, lastOk: at, ok: true, found: rows.length, message: emptyNote(weeks), coveredFrom: covered.from, coveredTo: covered.to });
+  const old = new Set(kept.map((r) => sundayOf(r.date)));
+  await trimPageSource(store, id, { ...covered, except: new Set(weeks.filter((w) => !old.has(w))) }, today);
+}
+
+/* After a read that failed: the reason is recorded first, and what the next look must agree with stays named (the empty
+   weeks, and far fewer sessions). Cut so the whole fits the column's 300. The database may be what failed: then nothing more
+   can be saved. */
+export async function calendarFailed(store, id, at, message) {
+  await (async () => {
+    const before = store.checkOf ? await store.checkOf(id) : null;
+    const notes = [message !== FEWER && String(before?.message || "").includes(FEWER) ? FEWER : "", emptyNote(emptyWeeks(before))].filter(Boolean);
+    await store.recordCheck(id, { lastTried: at, ok: false, message: notes.length ? [message.slice(0, 100), ...notes].join(" ") : message });
+  })().catch(() => {});
+}
+
+/* ---------- Part A, the spare: the rows the browser saw ---------- */
 
 export const POST_LIMITS = { bytes: 512 * 1024, rowsPerCalendar: 1500, time: 40, title: 150 };
 /* What the browser may report instead of rows. Saved as our own sentence, never its words. */
@@ -377,7 +506,7 @@ export function checkCalendarRows(rows, source, calendar, { today }) {
     }
     c.add(date, r.start, r.end, krakenName(title, calendar));
   }
-  return c.done("The calendar showed no sessions to keep, so the last ones are kept.");
+  return c.done(NOTHING);
 }
 
 /* The body of a post: { calendars: [{ name: "public" | "freestyle", from, weeks, rows: [...] } or { name, problem }] },
@@ -419,29 +548,63 @@ export function coveredDays(cal, today) {
   return { from: today, to: to < last ? to : last };
 }
 
-/* Whether the browser should visit at all: the switch is on and at least one calendar source is approved with terms read. */
-export async function calendarWanted(store) {
-  if (!(await store.switchOn(SWITCH))) return false;
-  const sources = await store.sources();
-  return sources.some((s) => s.via === "browser" && s.approved && s.termsChecked && Object.hasOwn(KRAKEN_SOURCES, s.id));
+/* Reads both calendars from the rink's site, one after the other, so it is never asked twice at once. Never throws for one
+   calendar: its reason is recorded and the other is still read. Returns { read, spare, results }: spare says whether the
+   browser should go, which is when the switch is on and the site gave nothing that could be read. */
+export const READ_JOB = "kraken_read";
+export async function readCalendars({ store, fetch, allowlist, now = () => new Date() }) {
+  if (!(await store.switchOn(SWITCH))) return { read: false, spare: false, reason: "The page reader is switched off.", results: [] };
+  const refused = await claim(store, now(), READ_JOB);
+  if (refused) return { read: false, spare: false, reason: refused, results: [] };
+  const results = [];
+  let spare = false;
+  for (const src of await store.sources()) {
+    if (src.via !== "browser" || !Object.hasOwn(KRAKEN_SOURCES, src.id)) continue;
+    if (!src.approved || !src.termsChecked) {
+      results.push({ source: src.id, ok: false, skipped: true, message: "Not approved, or its site's terms have not been read." });
+      continue;
+    }
+    const at = now().toISOString();
+    try {
+      const counts = await readFeed(src, { store, today: todayIn(ZONE, now()), at, now: now(), ...(fetch ? { fetch } : {}), ...(allowlist ? { allowlist } : {}) });
+      results.push({ source: src.id, ok: true, ...counts });
+    } catch (err) {
+      const message = String(err && err.message ? err.message : err).slice(0, 300);
+      await calendarFailed(store, src.id, at, message);
+      if (err && err.unread) spare = true;
+      results.push({ source: src.id, ok: false, message });
+    }
+  }
+  return { read: true, spare, results };
 }
 
-async function claim(store, now) {
+/* Whether the site answered for a calendar within the last hour: it was saved, or what it showed was held back. The browser
+   starts within minutes of being asked for, sent by the other calendar's trouble, so it would only see the same again, and
+   must not count as the next look. */
+export const LATELY_MS = 60 * 60 * 1000;
+async function readLately(store, id, now) {
+  const c = store.checkOf ? await store.checkOf(id).catch(() => null) : null;
+  const lately = (at) => now - Date.parse(at || "") < LATELY_MS;
+  return lately(c?.lastOk) || (lately(c?.lastTried) && [FEWER, NOTHING].some((m) => c.message?.startsWith(m)));
+}
+
+async function claim(store, now, job = JOB) {
   if (store.claimRun) {
-    const got = await store.claimRun(JOB, MIN_GAP_MS).catch(() => null);
+    const got = await store.claimRun(job, MIN_GAP_MS).catch(() => null);
     if (got === true) return "";
     if (got === false) return "It ran less than ten minutes ago.";
   }
-  const last = await store.lastRun(JOB);
+  const last = await store.lastRun(job);
   if (last && now - new Date(last) < MIN_GAP_MS) return "It ran less than ten minutes ago.";
-  await store.setLastRun(JOB, now.toISOString());
+  await store.setLastRun(job, now.toISOString());
   return "";
 }
 
 /* Saves what the browser saw. Each calendar is saved, or its last good sessions are kept with a short fixed reason. */
-export async function saveCalendarPost({ store, body, now = () => new Date() }) {
+export async function saveCalendarPost({ store, body, allowlist = PAGE_HOSTS, now = () => new Date() }) {
   const calendars = checkPost(body);
   if (!(await store.switchOn(SWITCH))) return { saved: false, reason: "The page reader is switched off." };
+  if (!allowedHosts(allowlist, now()).includes(KRAKEN_HOST)) return { saved: false, reason: OFF_LIST };
   const refused = await claim(store, now());
   if (refused) return { saved: false, reason: refused };
   const sources = new Map((await store.sources()).map((s) => [s.id, s]));
@@ -457,25 +620,19 @@ export async function saveCalendarPost({ store, body, now = () => new Date() }) 
         continue;
       }
       krakenSource(src, "browser");
+      if (await readLately(store, id, now())) {
+        results.push({ source: id, ok: true, skipped: true, message: "The rink's site answered for this one already." });
+        continue;
+      }
       if (cal.problem) throw new Error(PROBLEMS[cal.problem]);
       const covered = coveredDays(cal, today);
       const { rows, counts } = checkCalendarRows(cal.rows, src, cal.name, { today });
       if (rows.some((r) => !isCovered(r.date, covered))) throw new Error("The rows fall outside the weeks the calendar showed.");
-      const { kept, weeks } = await emptiedWeeks(store, id, cal, covered, today);
-      await store.replaceSessions(id, today, finishRows([...rows, ...kept]));
-      await store.recordCheck(id, { lastTried: at, lastOk: at, ok: true, found: rows.length, message: emptyNote(weeks), coveredFrom: covered.from, coveredTo: covered.to });
-      const old = new Set(kept.map((r) => sundayOf(r.date)));
-      await trimPageSource(store, id, { ...covered, except: new Set(weeks.filter((w) => !old.has(w))) }, today);
+      await saveCalendar(store, id, { rows, days: cal.rows.map((r) => r.date), covered, today, at });
       results.push({ source: id, ok: true, ...counts });
     } catch (err) {
       const message = String(err && err.message ? err.message : err).slice(0, 300);
-      /* The weeks still to look at again stay named. The database may be what failed: then nothing more can be saved. */
-      if (src) {
-        await (async () => {
-          const note = emptyNote(emptyWeeks(store.checkOf ? await store.checkOf(id) : null));
-          await store.recordCheck(id, { lastTried: at, ok: false, message: note ? `${message.slice(0, 150)} ${note}` : message });
-        })().catch(() => {});
-      }
+      if (src) await calendarFailed(store, id, at, message);
       results.push({ source: id, ok: false, message });
     }
   }

@@ -15,7 +15,7 @@ import { readSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp, later } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
-import { loadVideos, watchButton } from "./videos.js";
+import { cardButton, cardName } from "./skill/link.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
@@ -212,13 +212,6 @@ function syncDraft() {
 
 /* ---------- tonight's plan ---------- */
 
-/* Coach videos for the plan's skills (videos.js), a moment after the page. */
-let videos = [];
-loadVideos().then((v) => {
-  videos = v;
-  if (skills && v.length && log?.plan.items.length) renderPlan();
-});
-
 function renderPlan() {
   $("booked").value = String(log.plan.bookedMin);
   const list = $("plan-list");
@@ -252,8 +245,7 @@ function renderPlan() {
     );
     head.append(name, moves);
     row.append(head, targetEditor(it));
-    const watch = watchButton(videos, it.skillId, what.split(" (")[0]);
-    if (watch) row.append(tag(watch, `plan|${it.skillId}|watch`));
+    if (s) row.append(tag(cardButton(it.skillId, what.split(" (")[0]), `plan|${it.skillId}|card`));
     return row;
   }));
 }
@@ -339,7 +331,7 @@ function renderAdder() {
   box.replaceChildren(...level.skillIds.map((id) => {
     const s = skill(id), row = el("div", "addrow");
     const planned = log.plan.items.some((it) => it.skillId === id);
-    row.append(el("span", null, s.name + (s.bonus ? " (optional)" : "")));
+    row.append(cardName(id, s.name, s.name + (s.bonus ? " (optional)" : "")));
     const b = tag(button(planned ? "Added" : "Add", "btn btn--small" + (planned ? " btn--plain" : ""), () => {
       if (planned) return;
       takeOthers();
@@ -770,7 +762,7 @@ function renderSkills() {
     if (pct !== null) bits.push(`${pct}% landed (${st.tries.landed} of ${totalTries(st.tries)})`);
     if (st.lastStars) bits.push(`last: ${STAR_NAMES[st.lastStars].toLowerCase()}`);
     if (st.targets) bits.push(`targets met ${st.met} of ${st.targets}`);
-    row.append(el("strong", null, k ? k.name : st.skillId), el("span", "note", bits.join(" · ")));
+    row.append(k ? cardName(st.skillId, k.name) : el("strong", null, st.skillId), el("span", "note", bits.join(" · ")));
     return row;
   }));
 }

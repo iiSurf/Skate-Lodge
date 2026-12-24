@@ -1,5 +1,9 @@
 /* Skill cards (the owner approved the drawing, 2026-12-01, design/skill-card.html). */
-.sk-unchecked { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--gold-soft); color: var(--gold-text); font-weight: 700; font-size: 0.9rem; }
+/* Every card, by level (/skill on its own). */
+.sk-level { border-top: 1px solid var(--line-soft); }
+.sk-level summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; font-weight: 800; cursor: pointer; }
+.sk-level ul { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
+.sk-level a { display: flex; align-items: center; min-height: 44px; }
 .sk-tabs { display: flex; gap: 6px; overflow-x: auto; }
 .sk-tabs button { font: inherit; font-size: 0.9rem; font-weight: 800; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--navy); white-space: nowrap; cursor: pointer; touch-action: manipulation; min-height: 40px; }
 .sk-tabs button[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }

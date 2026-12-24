@@ -107,17 +107,27 @@ const post = (weeks) => ({ calendars: [{ name: "freestyle", from: SUN[0], weeks:
 const dates = async (store, id) => [...new Set((await store.sessionsOf(id, SUN[0])).map((r) => r.date))].sort();
 const readThePage = (store) => readPageSource(krakenRow(PAGE), { store, today: SUN[0], now: NOW(), fetch: async () => ({ text: FREESTYLE }) });
 
+/* Each run a little over an hour after the last: one that comes sooner leaves a calendar just read alone (LATELY_MS). */
+const hourly = () => {
+  let n = 0;
+  return () => {
+    const when = NOW().getTime() + n++ * 61 * 60000;
+    return () => new Date(when);
+  };
+};
+
 test("B15: a week that had sessions and comes back empty keeps them, and goes when the next run agrees", async () => {
   const { store, done } = krakenStore();
+  const next = hourly();
   try {
-    const save = (weeks) => saveCalendarPost({ store, body: post(weeks), now: NOW });
+    const save = (weeks) => saveCalendarPost({ store, body: post(weeks), now: next() });
     await save([0, 1, 2, 3]);
     assert.equal((await save([0, 2, 3])).results[0].ok, true);
     assert.deepEqual(await dates(store, CAL), SUN, "the empty week's sessions are kept");
     /* The page doesn't show that week a second time while its own sessions stand. */
     assert.ok((await readThePage(store)).rows.every((r) => r.date > "2027-01-30"));
     /* A run that couldn't read in between is neither agreement nor forgetting. */
-    await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", problem: "blocked" }] }, now: NOW });
+    await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", problem: "blocked" }] }, now: next() });
     assert.deepEqual(await dates(store, CAL), SUN);
     await save([0, 2, 3]);
     assert.deepEqual(await dates(store, CAL), [SUN[0], SUN[2], SUN[3]], "empty twice: taken as empty");
@@ -134,17 +144,18 @@ test("B15: a week that had sessions and comes back empty keeps them, and goes wh
 
 test("B15: an empty week the rink's own page has sessions for stays with the page until the next run agrees", async () => {
   const { store, done } = krakenStore();
+  const next = hourly();
   try {
     await store.replaceSessions(PAGE, SUN[0], (await readThePage(store)).rows);
     const inWeek = async () => (await dates(store, PAGE)).filter((d) => d >= SUN[1] && d < SUN[2]);
     const had = await inWeek();
     assert.ok(had.length > 0);
-    await saveCalendarPost({ store, body: post([0, 2, 3]), now: NOW });
+    await saveCalendarPost({ store, body: post([0, 2, 3]), now: next() });
     assert.deepEqual(await inWeek(), had);
     assert.deepEqual((await dates(store, PAGE)).filter((d) => d < SUN[1]), [], "a week the calendar showed is the calendar's");
     const again = [...new Set((await readThePage(store)).rows.map((r) => r.date))].filter((d) => d < "2027-01-31");
     assert.deepEqual(again, had, "the calendar job fills that week and no other");
-    await saveCalendarPost({ store, body: post([0, 2, 3]), now: NOW });
+    await saveCalendarPost({ store, body: post([0, 2, 3]), now: next() });
     assert.deepEqual(await inWeek(), []);
   } finally {
     done();

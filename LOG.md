@@ -6905,3 +6905,76 @@ On the branch `club-names`, with `0064`. Not pushed.
 **Verified:** GitHub's checks passed on the branch. All 328 live files match the repository. On the live site, signed out: the sign-up form asks the new question and opens after an answer, and three pages were each counted once, with nothing but words from the list in what was sent. The live site refuses a visit from another site, one from no site, a made-up word and a broken request. The real project has the new functions and refuses them to a stranger.
 
 **Not verified:** a real sign-up or joining on a phone, a member giving their name on the live site, and the totals themselves, which only the owner can read (`app/supabase/checks/people.sql`). One made-up visitor of today is this check.
+
+## 2026-12-23: what's left, the record book, and the Kraken rink's second email
+
+**Asked by the owner:** whether everything on the lists is done, a check of our skills against the Learn to Skate USA record book, and whether we use the API the Kraken rink wrote about.
+
+**Found:** not everything is done. `ROADMAP.md` now starts with one list of what's still open, made by searching the code. The record book was read page by page: Adult is missing eight skills, one skill is in the wrong level, and eleven programs aren't in the app (`ROADMAP.md`, Decided, Clubs). The Kraken calendar is read by a browser on GitHub, not from an API. The rink's page gets its calendar from the rink's own site, with no key (`ROADMAP.md`, Suggested, Rink schedules).
+
+**Changed:** notes only. No code.
+
+**Not verified:** each feature on the list by hand; whether the book is the newest edition; the rink's address from our server.
+
+## 2026-12-23: the skill lists match the record book, and the Kraken calendar is read straight from the rink's site
+
+**Asked by the owner:** "Yes, both": the corrected skill lists, and the Kraken rink's calendar read directly, now that the rink has written that its API is public.
+
+**What could a stranger do with this?**
+- Skills: nothing new. They are lists in the app, and the database takes only a skill that is on its own copy of the list.
+- The calendar: nobody can choose what is asked. The address is written in the code, on the rink's own site, with no key and no redirects. Only the scheduled job, which holds the job's secret, can start a read, at most once every ten minutes.
+- If the rink's site were broken into, or simply changed, it could try to send a page, a flood, strange words or wrong times. Only names from our own list are shown, and an answer in another shape keeps the last good sessions.
+
+**Changed, skills:** Basic has 46 skills, Adult 38 and Free Skate 48, in the book's order. Eight adult skills are new. The mohawk moved to Basic 6 and kept its id, so no record changes. Two new cards were drawn: forward swing rolls, and two-foot turns round a circle both ways. The other new skills share the card of the same Basic or Free Skate skill. Free Skate 1's bonus card is now two waltz jumps. Coach videos were matched to the new skills by their titles. The database's list is `0065_record_book.sql`, with row 85 in `ready.sql`.
+
+**Changed, the calendar:** `/api/kraken-calendar` now reads both calendars itself (`readCalendars` in `server/kraken.js`), for five weeks instead of four. The browser on GitHub goes only when the rink's site gave nothing that could be read. The function may take five minutes, because the rink's site took 69 seconds to answer for two months nobody had looked at lately, and under a second for this month and next.
+
+**The separate review** found no way to send the request elsewhere or to get the site's own words saved. What it found was fixed, with a test for each:
+- The spare browser could replace a calendar just read well with its own shorter one. A calendar read within the last hour is now left alone.
+- Claiming all five weeks took the weekly page's times away on days the rink hasn't posted yet. A calendar now covers the days up to its last session.
+- If the rink renamed its sessions, almost all of them would have vanished, with the job saying all was well. A drop to under a third is now believed only when the next look agrees.
+- Times that stopped being UTC could have passed for freestyle.
+- The weekly page could show sessions twice if a calendar was saved while it was still loading.
+- Two checks in the new database test proved nothing, because they ran after the limit of ten lines a week.
+
+**A second look** at the reworked read found five smaller gaps, also fixed with tests:
+- One slow answer sent the browser, and its four weeks cost the fifth. The later sessions now stay.
+- The browser, sent for one calendar, could count as the "next look" that confirms a sudden drop in the other, minutes later. It no longer does.
+- With the rink off the reader's list, or our own database failing, the browser was sent anyway. It isn't now, and its rows aren't saved while the rink is off the list.
+- A failed look in between made the job forget it was waiting for a second one.
+- A calendar that was held back looked healthy on GitHub. The job now shows a warning there.
+
+**Verified:** 1368 app tests and every database test pass (all but the known `sweep_18_anon_invite` gap). The finished code read both calendars from the rink's site into a scratch file: 98 public and 441 freestyle sessions, and up to December 27 exactly the ones the live site shows (20 and 44). October and November were compared, so the times are right on both sides of the clock change. The job's shell was run with seven pretend answers: it sends the browser only when it should, and none of the rink's words reach its public log. The new cards and lists were looked at in a made-up copy.
+
+**Not verified:** the read from Vercel's own servers, which the rink's site might treat differently; whether the new cards are right, which a coach has to say; and what the site does on a cold early morning.
+
+## 2026-12-23: skill cards for every skater, coach videos that play on the card, and the icon in the Dock
+
+**Asked by the owner:** "Skating skill cards should not be something that only I or a coach has access to, it is for the skater as well so they can view the 3-D model, watch the skating video from a youtube coach or from what a figure skating coach sends to the skater all on one card." And a bug: adding Skate Lodge to a computer's Dock always gave the house with the chimney smoke, never the chosen UW Figure Skating icon.
+
+**Plan:** open the cards to everyone and say plainly on each that a coach hasn't checked it; one card with tabs that fit a phone (the skill, on the ice, videos, drills), with the videos beside the skater on a computer; a coach's YouTube video plays on the card itself; a way in from tonight's plan, the skill lists and your skills, and a page of every card. The coach's own filmed video, decided 2026-12-01, comes next, with its own plan and review.
+
+**What could a stranger do with this?**
+- Cards: nothing. They are our own fixed words and drawings, the same for everyone.
+- YouTube on the card: the player is YouTube's page in a box. It could try to follow the skater, move the page or ask for the camera. So nothing of it loads before the skater taps a video; it is YouTube's own privacy-enhanced address; only the skill page may hold it, and only that one address; the box can't move our page and gets no camera, microphone or place. Only the 133 videos from the owner's four coaches are ever offered. YouTube still learns that someone at this address watched that video, as it does when it opens in its own tab, and the privacy page says so.
+- The icon: only a name from our own list of nine is ever used, as before.
+
+**Why the Dock never got the chosen icon:** a Mac's Safari reads the app's description (the manifest, which names the icon) the moment it meets that line in the page, before any script can change it. Our script changed it afterwards, which works on an iPhone and never on a Mac. Found by asking Safari's own engine on this Mac which icon it had taken.
+
+**Changed:**
+- Every skill card opens for everyone, with or without an account. A line above the tabs says when no coach has checked it.
+- The card's tabs are The skill, On the ice, Videos and Drills. On a computer the videos sit beside the skater instead, always open.
+- A coach's YouTube video plays on the card. "Open it on YouTube" is still there under it.
+- Ways in: "See how it's done" on each skill in tonight's plan and in the weekly report; the skill's name in the skill lists and under Your skills; and `/skill` alone, a page of every card by level.
+- The skill page alone may hold YouTube's player (`vercel.json`); the privacy page says what YouTube sees.
+- The app's description line is now written by the page's first script with the chosen icon already in it, on every page but the hidden test page `probe.html`. On a computer, a click on an icon opens the page again so the browser sees it, but never over something typed or a step of signing in, and never while going through the icons with the keyboard: then there is a button.
+- On a computer the words are about the Dock or taskbar, with the steps for Safari and for Chrome or Edge, and how to change the icon of one already added (Apple's own way: its Settings, General), with a button that saves the icon's picture.
+- `design/coach-shows.jpg`: a drawing of how a coach films a skill for their own students, for the owner's yes. Not built.
+
+**The separate review** found no way for YouTube's player to reach our page and nothing loading before a tap, and seven other problems, all fixed: choosing an icon wiped a half-typed form; a playing video started over when the window crossed 1000 pixels (turning an iPad would too); wrong words inside the Dock's own copy; a reload at every arrow key; finished homework shown as current under the skill's name; the "not checked" line was too far down; and three sentences that weren't quite true.
+
+**Found on the simulated iPhone:** asking YouTube to start by itself left its player stuck, with a play button that did nothing. It's no longer asked: pick a coach, then press play.
+
+**Verified:** all tests pass but the one known to wait for a drawing (choosing your four favourites). Every one of the 132 skills has a card; six have no coach video and say so. In Safari's own engine on this Mac: with UW Figure Skating chosen, the profile, home and skill pages all hand over that icon, and choosing it then opening the page again does too; and a coach's video picked on the card played for 13 seconds under the page's real rules. On the simulated iPhone (iOS 27.2), signed out: the card opens, its tabs fit, and YouTube's player loads.
+
+**Not verified:** a real Add to Dock (the owner's Mac); the video playing on an iPhone, because the simulator stays at "loading" even with YouTube's plain player and none of our rules; and the cards themselves, which no coach has checked.
