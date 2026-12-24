@@ -7075,3 +7075,13 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **Drawn** (`design/new-look/mix.html`, `mix.css`, `mix.js`): Home as one page (night rink, three rings, tonight's skills, what's coming up, the club, every tool, blades, level, the pond); Ice, Practice, a skill with Jump Lab, and Club, each with more on it than B had; the computer's Home and Practice with today's side menu, village and columns; and a brand new skater's first Home, which hadn't been drawn before. Pictures: `design/new-look-mix-home.jpg`, `design/new-look-mix-pages.jpg`, `design/new-look-mix-computer.jpg`.
 
 **Not decided, and not built:** nothing in the app changed. The pictures wait for the owner's yes. Messages, Friends, Trophies, Music, Profile and the rest aren't drawn, and neither is the look by day or how the 15 themes would color it. The contrast of the words hasn't been measured on the drawings; it gets measured when it is built.
+
+## 2026-12-23: the fundraiser hours tracker, in the new look
+
+**The owner, on the mixed drawings:** "looks great! Do we have fundraiser hours tracker part of it?"
+
+**Looked up in the code:** the live app has My hours, taking a time at a fundraiser, approval by the board or the president, and the hours a quarter needs, which only the president can set. The finish line, the trophy and XP for reaching it, and the board setting it aren't built. In the new drawings the hours were only the gold ring on Home and the bar on Club.
+
+**Drawn:** `design/new-look-mix-hours.jpg`: your hours with your skater gliding to a flag, taking a time at a fundraiser, crossing the line, and the president's and board's page. Only approved hours fill the line in gold; waiting ones are lighter. The cheering skater is the app's own model in a new pose.
+
+**Not built.** Letting the board set the hours, and the trophy with XP, each need a change in the database.
