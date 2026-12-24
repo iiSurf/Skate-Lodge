@@ -88,7 +88,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-who :is(.cl-role, .ms-official) { font-size: 0.8rem; font-weight: 690; padding: 1px 8px; border-radius: 99px; }
 .ms-who .cl-role { background: color-mix(in srgb, #7a4fd6 13%, var(--card)); color: #5b34b5; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .ms-who .cl-role { background: color-mix(in srgb, #7a4fd6 34%, var(--card)); color: #e6dbff; }
-.ms-official { background: var(--gold-soft); color: var(--gold-text); } .ms-row .ms-official { margin-right: 3px; padding: 1px 7px; border-radius: 99px; font-size: 0.74rem; font-weight: 690; }
+.ms-official { background: var(--gold-soft); color: var(--gold-text); } .ms-row .lk-words .ms-official { display: inline; margin-right: 3px; padding: 1px 7px; border-radius: 99px; font-size: 0.74rem; font-weight: 690; }
 .ms-line { display: flex; align-items: flex-end; gap: 7px; max-width: 100%; min-width: 0; } .is-mine .ms-line { flex-direction: row-reverse; }
 .ms-line > time { flex: none; margin-bottom: 5px; font-size: 0.78rem; }
 .ms-bub { min-width: 0; max-width: 285px; padding: 11px 15px 12px; border-radius: 22px 22px 22px 7px; background: var(--card); box-shadow: 0 5px 16px rgba(27, 37, 80, 0.07); font-size: 1.06rem; line-height: 1.34; }

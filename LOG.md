@@ -7135,3 +7135,44 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **What could a stranger do with this?** To be settled before the code. The newest line must come through the same check as opening the chat, and never be kept in the browser. "On now" on the ice shows only friends who already show as on, and never where they are. The switches that move to Profile keep the values people chose.
 
 **Checked:** each picture was looked at after drawing, and the overlaps found were fixed. **Not checked:** anything in the app, since nothing in it changed.
+
+## 2026-12-24: Messages, Friends, Trophies, Music and Profile are built in the new look (not live)
+
+**The owner:** "Yes, build it", to the four drawings of 2026-12-23. On the branch `look-rest`, on this computer only.
+
+**What could a stranger do with this?** Settled before the code:
+- The newest line in the list goes through the same check as opening the chat, so it is never a line that person couldn't read. At most the first 90 characters are sent, they are kept only while the page is open, and looking at the list marks nothing as read.
+- "On now" on the ice shows only friends who already show as on, and never where they are.
+- The two switches that moved to Profile keep the values people chose.
+- A friend's page is held in memory only while it's open. The drawing of a friend's skater is kept on the device by the clothes in it, with no name, and goes at sign-out.
+- My code never shows a live code by itself. "Add as a friend" on a clubmate uses the ask that was already there, which answers the same whatever the reason.
+- Profile clears the last skater's details when someone signs out or changes. Music files still never leave the device.
+
+**Built:** all five pages, phone and computer, as drawn. The smaller screens that weren't drawn (making a channel, forwarding, reporting, who's in a channel, making an account) follow the same style. New in the database: `0069_newest_lines.sql`. Without it the list works and shows no newest lines.
+
+**What moved, with the owner's yes:** a friend's card and profile are one page. "Friends see when I'm on" and "Who can add me" are on Profile. Title and color are on Edit profile, with one color for the ring and behind your face. A chat's photo, list, link and @ are behind one plus.
+
+**Not in the drawings, added:** "Skate Lodge opens a message only if it's reported" at the start of a chat; "Everyone in # general can read this" on a thread; an Official mark in the list; on Friends, a list of who you share rinks with, each with End, shown only while the rink map is on.
+
+**Found while building:** the box in a chat had stopped staying above the keyboard, because the new look used the name `--lift` for a color and the chat used it for a height. Renamed, with a test.
+
+**The separate review** found no way in, no message that could reach the wrong chat and no way to put code on a page. The newest lines matched what opening the chat shows in nine made-up worlds (about 2,900 pairs). It found 13 smaller things:
+1. A member named like the club could pass for the club in the list. Only the club's own posts are marked Official now.
+2. A friend who had removed or blocked you could open again from what the page kept. The page asks again now.
+3. A thread opened quickly could lose the faces and places of who's in the channel.
+4. A message that was only a photo or a link couldn't be held on a phone, so it couldn't be reported.
+5. Sharing rinks no longer said what a yes means. It does again, beside the yes, and there is one place to end it.
+6. That Skate Lodge could open a reported message was behind a tap. It's on the page.
+7. Deleted or blocked words stayed in the list beside the chat until the next read.
+8. After signing out in another tab, friends' names stayed at the top of the page until it reloaded.
+9. A late answer for the last person could set the next person's choices on Profile.
+10. At the day's limit of profiles, the page said "a minute" and not "tomorrow".
+11. Friends' skaters stayed on the device after a plain sign-out.
+12. Profile could show your skater in old clothes after a change on another device.
+13. Half-written words were said to be lost after a visit to the friend's page. In the simulator, Safari's Back kept them. A full reload still loses them, on purpose: drafts are never stored.
+
+The first 12 are fixed, each with a test (number 12's reads the code, and doesn't draw the skater).
+
+**Checked:** 1,443 JavaScript tests (1,433 pass, none fail, 9 skipped, 1 marked to do). Every database test on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since an earlier sweep. The contrast of the words in all 15 themes. Pictures of every page and sheet, phone and computer. By touch in the iPhone simulator: the list, a chat with the keyboard up, the plus, sending, holding a message and a photo, a reply in a thread, Friends, a friend's page, Profile, Edit profile, Trophies, and a program played from its cover with sound.
+
+**Not checked:** a real iPhone; VoiceOver; forwarding, reporting and making a channel by touch; anything in the testing or the real project, where `0069` hasn't been run; anything signed in on the live site. In the simulator, 14 letters typed by the tool in the first quarter second after the keyboard opens lose some. A record of each key showed the page changing nothing, and a bare text box loses one too.
