@@ -104,7 +104,8 @@ test("no style=\"\" attributes on the passport (the security policy refuses them
 test("the passport's and the game's styles don't reuse a class the site's shared styles already define", () => {
   const classes = (f) => {
     const css = readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    return new Set([...css.matchAll(/(?:^|[},\s])\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+    /* A shared button under one of the passport's own classes (.pp-top .btn) is only a shared button in that place. */
+    return new Set([...css.replace(/[^{},]*\.pp-[^{},]*(?=[{,])/g, " ").matchAll(/(?:^|[},\s])\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
   };
   const shared = classes("../public/css/app.css");
   for (const f of ["../public/css/passport.css", "../public/css/game.css"]) {

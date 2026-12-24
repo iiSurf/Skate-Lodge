@@ -3,7 +3,8 @@
 
 :root { --side: 232px; --gap: 18px; }
 body, body.has-tabbar { padding-bottom: 40px; }
-body:has(> .tabbar) { padding-left: var(--side); }
+body:has(> .tabbar) { padding-left: var(--side); --xp10-side: calc(var(--side) / 2); }
+.xp10-pop { top: 18px; bottom: auto; }
 
 /* ---------- The side menu: the same <nav> as the bottom bar, on the theme's own night ---------- */
 .tabbar, .tabbar.is-small, .tabbar.is-away { visibility: visible; left: 0; top: 0; bottom: 0; transform: none; width: var(--side); height: auto; padding: 0; display: block; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.3) transparent; pointer-events: auto;
@@ -25,7 +26,7 @@ body:has(> .tabbar) { padding-left: var(--side); }
 .side :focus-visible { outline: 3px solid var(--c1, #7cc4ff); outline-offset: 0; }
 .side-n { margin-left: auto; min-width: 26px; padding: 1px 8px; border-radius: 99px; background: #d3303f; color: #fff; font-size: 0.8rem; font-weight: 800; text-align: center; }
 .side-me { margin-top: auto; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 9px; border-radius: 18px; background: var(--hold); }
-.side-pic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #e2ecf8; color: #1d2342; font-weight: 800; }
+.side-pic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 30%; background: #e2ecf8; color: #1d2342; font-weight: 800; }
 .side-pic img { width: 100%; height: 100%; }
 .side-words { min-width: 0; line-height: 1.2; }
 .side-words b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -37,7 +38,7 @@ body:has(> .tabbar) { padding-left: var(--side); }
 .side-a[data-page="jumplab"] { --c1: #ff7aa0; }
 .side-a[data-page="coach"] { --c1: #ffa55e; }
 .side-a[data-page="home"] { --c1: #ffd166; }
-.side-a[data-page="trophies"] { --c1: #ffdd55; }
+.side-a[data-page="trophies"] { --c1: #ffdd55; } .side-a[data-page="explore"] { --c1: #7cc4ff; }
 .side-a[data-page="friends"] { --c1: #ffb766; }
 .side-a[data-page="club"] { --c1: #f6c56d; }
 .side-a[data-page="skates"] { --c1: #9ab7e0; }
@@ -79,7 +80,7 @@ body.has-tabbar:has(.status:not([hidden])) { padding-bottom: 170px; }
 
 /* ---------- Home: the village across the top behind the big time, cards in threes (design/new-look-mix-computer.jpg) ---------- */
 :is(.village, .wel) .v-top { fill: #fff; }
-:root[data-theme="aurora"] :is(main.home .village, .pd-page .village, .fr-vil, .wel) { --v-snow: #f1f6fc; --v-snow2: #dce8f6; --v-pine: #2f6b80; --v-pine2: #3f7f93; --v-wall: #f3e6cd; --v-roof: #2b2a5e; --v-glow: #ffd766; --v-ice: #c4dcfb; --v-ice2: #ffffff; background: linear-gradient(180deg, #141a4e, #2b3c96 52%, #7f9fe0); }
+:root[data-theme="aurora"] :is(main.home .village, .fr-vil, .wel) { --v-snow: #f1f6fc; --v-snow2: #dce8f6; --v-pine: #2f6b80; --v-pine2: #3f7f93; --v-wall: #f3e6cd; --v-roof: #2b2a5e; --v-glow: #ffd766; --v-ice: #c4dcfb; --v-ice2: #ffffff; background: linear-gradient(180deg, #141a4e, #2b3c96 52%, #7f9fe0); }
 :root[data-theme="aurora"] .v-wide .v-peak { fill: #6f8fd4; opacity: 1; }
 .v-wide .v-rim { stroke: none; fill: #fff; }
 .v-wide .v-glint { stroke-width: 4; }
@@ -105,7 +106,7 @@ html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); r
 
 main.home { max-width: 1320px; padding-top: calc(var(--hero) + 20px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: stretch; }
 main.home .village { position: absolute; top: 0; left: var(--side); right: 0; height: var(--hero); aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; transform: none; box-shadow: none; }
-:is(main.home .village, .pd-page .village:has(.v-wide))::before, :is(main.home .village, .pd-page .village:has(.v-wide)) > svg:not(.v-wide) { display: none; }
+main.home .village::before, :is(main.home .village, .pd-full:has(.v-wide)) > svg:not(.v-wide) { display: none; }
 /* The words' side of the village is in the theme's own night, so white reads on it in every theme. */
 main.home .village::after { content: ""; position: absolute; inset: 0 34% 0 0; background: linear-gradient(90deg, var(--night-b), color-mix(in srgb, var(--night-b) 88%, transparent) 46%, transparent); }
 main.home .village::before { content: none; }
@@ -123,8 +124,9 @@ main.home > .hm-coming { order: 5; grid-row: span 2; } main.home > .hm-club { or
 main.home > .hm-two { display: contents; } #hm-blade { order: 7; } main.home #hm-level { display: none; }
 main.home > .hm-on { order: 8; }
 main.home > .hm-tools { display: none; }
-main.home > .hm-tell { order: 9; grid-column: 1 / -1; } main.home > .hm-goal { order: 10; } main.home > .hm-note { order: 11; grid-column: 1 / -1; } main.home > .hm-phone { order: 12; grid-column: 1 / -1; }
-main.home > :is(.hm-skills, .hm-start, .hm-coming, .hm-club) { padding: 18px 22px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); }
+main.home > .hm-tell { order: 9; grid-column: 1 / -1; } main.home > .hm-goal { order: 10; } main.home > .hm-jump { order: 11; } main.home > .hm-note { order: 11; grid-column: 1 / -1; } main.home > .hm-jump:not([hidden]) ~ .hm-note { grid-column: span 2; align-self: center; } main.home > .hm-phone { order: 12; grid-column: 1 / -1; }
+main.home > :is(.hm-skills, .hm-start, .hm-coming, .hm-club, .hm-jump) { padding: 18px 22px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); }
+.hm-jc { background: none; box-shadow: none; border-radius: 0; } .hm-jp { border-radius: 22px; overflow: hidden; }
 main.home :is(.hm-coming, .hm-club) .lk-card { background: none; box-shadow: none; border-radius: 0; margin: 0 -16px -8px; }
 main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; margin: 0 2px 12px; overflow: visible; } main.home .lk-h a { display: inline-flex; }
 .hm-skills .lk-card.lk-ln { box-shadow: none; background: var(--floor); }
@@ -132,7 +134,7 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 .hm-tiles li { flex: 1 1 118px; max-width: 170px; }
 .hm-rings { padding: 18px 16px 18px 20px; } .hm-rings-in { gap: 16px; min-height: 150px; } .hm-rings-in > .rg { width: clamp(100px, 8.2vw, 126px); height: clamp(100px, 8.2vw, 126px); }
 .hm-rw { font-size: clamp(0.86rem, 1vw, 1rem); }
-.hm-on { padding: 18px 22px; } .hm-on-in { min-height: 48px; padding: 0; } .hm-on-row .pd-head, .hm-on-row .pd-head > :is(.sf-av, canvas) { width: 46px; height: 46px; }
+.hm-on { padding: 18px 22px; } .hm-on-in { min-height: 48px; padding: 0; } .hm-on-row .pd-head { --hs: 50px; }
 .hm-card { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center; gap: 8px 18px; min-height: 104px; padding: 16px 22px; }
 .hm-card .hm-card-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hm-card .blade { grid-row: 1 / span 2; max-width: none !important; margin: 0; } .hm-card .hm-card-words { grid-column: 2; } .hm-card .lk-meter { grid-column: 2; grid-row: 2; }
@@ -257,7 +259,7 @@ body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))):has(> .top)
 body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))) footer { display: none; }
 body:is(.ms-cols, :where(:has(#ms-log):has(#loading:not([hidden])))) .top h1, body.ms-cols.ms-in .top h1 { font-size: 1.68rem; line-height: 1.12; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ms-cols .top-eyebrow { font-size: 0.94rem; }
-.ms-cols .ms-jewel :is(.jelly, .pd-head, .pd-head > .sf-av, .pd-head canvas) { width: 48px; height: 48px; } .ms-cols .ms-jewel .jelly { border-radius: 16px; }
+.ms-cols .ms-jewel .jelly { width: 48px; height: 48px; } .ms-cols .ms-jewel .pd-head { --hs: 54px; } .ms-cols .ms-jewel .jelly { border-radius: 16px; }
 body.ms-cols #ms-back { display: none; }
 body.ms-cols:is(.ms-alone, :has(#make:not([hidden]), #forward:not([hidden]), #report:not([hidden]))) #ms-back:not([hidden]) { display: grid; }
 body.ms-cols #need { max-width: 620px; }
@@ -325,11 +327,6 @@ body[data-view="log"] .pr-main { grid-template-columns: minmax(0, 1.25fr) minmax
 body[data-view="log"] .pr-more { grid-template-columns: 1fr; }
 .pr-more[data-in="skills"] > * { grid-column: 1 / -1; }
 
-/* Jump Lab (6-jump-lab.jpg). */
-main:has(#step-replay:not([hidden])) #step-pick { padding: 0 4px; border: 0; background: none; box-shadow: none; }
-main:has(#step-replay:not([hidden])) #step-pick > :not(#clip-facts, #video) { display: none; }
-#history { display: grid; gap: 10px; }
-
 /* Club (7-club.jpg). */
 #roster > h2 { grid-row: 1; } #roster { position: relative; }
 .cl-find { width: 230px; min-height: 40px; padding: 7px 14px; border: 1.5px solid var(--line); border-radius: 13px; background: var(--chip); color: inherit; font: inherit; position: absolute; top: 12px; right: 16px; margin: 0; }
@@ -337,7 +334,7 @@ main:has(#step-replay:not([hidden])) #step-pick > :not(#clip-facts, #video) { di
 #roster-list .sf-who { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 #go-asks { display: none; }
 .cw-ask { display: flex; align-items: center; gap: 10px; } .cw-ask b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .cw-ask b small { display: block; color: var(--mute); font-size: 0.85rem; font-weight: 400; }
-.cw-ask .pd-head, .cw-ask .pd-head > .sf-av, .cw-ask .pd-head canvas { width: 38px; height: 38px; } .cw-ask .pd-head canvas { border-width: 2px; }
+.cw-ask .pd-head { --hs: 46px; }
 .cw-link { display: flex; gap: 16px; align-items: center; } .cw-link canvas { width: 116px; height: 116px; flex: none; margin: 0; }
 #page > .cols-right > [hidden] { display: none; } #page > .cols-right > .note:empty { display: none; }
 #club-tabs:empty { display: none; }
@@ -349,23 +346,9 @@ main:has(#step-replay:not([hidden])) #step-pick > :not(#clip-facts, #video) { di
 
 /* ---------- The other pages ---------- */
 /* One thing to do on the page: in the middle, at a width that's easy to read. */
-main > :is(#need, #signin, #result, #nope, #off, #none, #waiting, #setup, #finish, #run), #form-start, #form-new, #steps, #asked, #young, #closed { width: min(680px, 100%); margin-inline: auto; }
-main.pd-page { max-width: 1210px; } .pond--tall:has(.v-wide) { aspect-ratio: 1148 / 520; }
-.pd-page .village > svg.v-wide { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pd-page .pd-ice { left: 22%; right: 22%; }
-.pd-page #leave-row { max-width: 640px; }
-main.wd-page { max-width: 1210px; } .wd-tabs { width: min(560px, 100%); margin-inline: auto; }
-.wd-page #page { width: 100%; } .wd-grid { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
-.wd-page #t-own { width: min(760px, 100%); margin-inline: auto; }
-#sh-list, #pick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-#sh-list > .card { height: 100%; } #pick > .note { grid-column: 1 / -1; }
-#sh-suggest { width: auto; justify-self: start; }
+main > :is(#need, #signin, #result, #nope, #off, #none, #waiting, #setup), #form-start, #form-new, #steps, #asked, #young, #closed { width: min(680px, 100%); margin-inline: auto; }
 #kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #room:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-.ss-week > .btn { justify-self: start; }
-.is-cols .ss-sum { padding: 16px 10px; }
-.desk .closed { max-width: 290px; } #book { width: min(720px, 100%); margin-inline: auto; }
-.is-cols #step-replay .stage { border-radius: 18px; }
 /* A tilted card (Journal's look) never makes the page wider than the window. */
 body { overflow-x: clip; }
 

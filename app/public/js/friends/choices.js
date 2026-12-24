@@ -2,6 +2,7 @@
    you're on, never where (0052), and who may ask to be your friend (0013). The database decides both. */
 import { gameCall } from "../account/auto.js";
 import { inTime } from "../push.js";
+import { shownNow, setShown, WORDS as JUMP_WORDS } from "./jumps.js";
 
 const $ = (id) => document.getElementById(id);
 const WORDS = { anyone: "Anyone", fof: "Friends of friends", nobody: "Nobody" };
@@ -20,6 +21,7 @@ export async function drawChoices(still) {
   data = d;
   $("show-on").checked = d.show_online === true;
   drawWho();
+  drawLanded(still);
 }
 /* Under 18, "Anyone" is never what the database does (may_ask), so it is never shown chosen (bug hunt, 2026-12-04). */
 function drawWho() {
@@ -33,6 +35,21 @@ function drawWho() {
     ? "Your QR code works whatever you choose here: showing it is your yes."
     : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it is your yes.";
 }
+
+/* The jumps you've landed in Jump Lab, for your friends to see (friends/jumps.js). Not there before script 0073. */
+async function drawLanded(still) {
+  const now = await shownNow();
+  if (!still()) return;
+  $("landed").hidden = now === null;
+  $("show-landed").checked = now === true;
+}
+$("show-landed").addEventListener("change", async (e) => {
+  e.target.disabled = true;
+  const kept = await setShown(e.target.checked);
+  e.target.disabled = false;
+  if (kept === null) e.target.checked = !e.target.checked;
+  $("landed-msg").textContent = kept === null ? JUMP_WORDS.failed : kept ? "Only their names. Never video." : "Friends don't see them.";
+});
 
 $("show-on").addEventListener("change", async (e) => {
   const on = e.target.checked;

@@ -1,53 +1,51 @@
-/* A journal for each program (design/program-journal.html, approved by the owner 2026-12-12): the journal page, the
-   planner's Journal tab, and the note to next time in the music room and on the Rink tab. In the Journal look, pages
-   are taped in, the skater's own words are in handwriting, and the note to next time is a pinned sticky note. Nothing
-   here moves, so there is nothing to turn off for Reduce Motion. */
+/* A journal for each program (design/program-journal.html, approved by the owner 2026-12-12; its look is
+   design/new-look-more-gear.jpg, the owner's yes 2026-12-24): the journal page, the planner's Journal tab, and the note to
+   next time in the music room and on the Rink tab. In the Journal look, the skater's own words are in handwriting and the
+   note to next time is a pinned sticky note. Nothing here moves, so there is nothing to turn off for Reduce Motion. */
 
-#main.jn { display: grid; gap: 12px; }
-.jn-back { justify-self: start; }
-.jn-h { margin: 0; font-size: 1.05rem; }
-.jn-card { display: grid; gap: 8px; }
-.jn-sh { margin: 6px 2px -4px; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
-.jn-go { width: 100%; min-height: 54px; font-size: 1.12rem; border-radius: 18px; }
-.jn-saved-note { margin: -4px 2px 0; font-size: 0.86rem; }
+#main.jn { display: grid; gap: 18px; padding-top: 20px; }
+.jn-page-body h1 { outline: none; }
+.jn-sub { margin: 4px 0 0; color: rgba(255, 255, 255, 0.86); font-size: 1.12rem; font-weight: 600; } .jn-sub[hidden] { display: none; }
+.jn-card { display: grid; gap: 8px; padding: 16px 18px; } .jn-card .note { margin: 0; }
+.jn-saved-note { margin: -6px 6px 0; }
+.jn-del { min-height: 44px; margin-left: 6px; padding: 0 4px; border: 0; background: none; color: #a8322b; font: 650 0.94rem/1.2 var(--font); cursor: pointer; }
 
-/* the day's run-throughs */
-.jn-today { display: flex; gap: 10px; align-items: center; background: var(--chip); border-radius: 14px; padding: 9px 12px; font-size: 0.9rem; }
-.jn-today b { display: block; font-size: 0.98rem; }
-.jn-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--card); display: grid; place-items: center; font-weight: 800; flex: none; }
+:root[data-theme="nightice"] .jn-del, :root[data-theme="pixel"] .jn-del, :root[data-theme="neon"] .jn-del { color: #ffa79e; }
 
-/* five faces of our own */
-.jn-faces { display: flex; justify-content: space-between; gap: 4px; }
-.jn-facebtn { flex: 1; display: grid; justify-items: center; gap: 3px; min-height: 72px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 0.76rem; font-weight: 800; color: var(--mute); cursor: pointer; border-radius: 14px; }
-.jn-facebtn .jn-face { width: 46px; height: 46px; }
-.jn-facebtn[aria-pressed="true"] { color: var(--navy); }
-.jn-face .jn-fbg { stroke: #9aa3bd; stroke-width: 2.5; fill: #f4f7fb; }
-.jn-face.jn-f1 .jn-fbg { fill: #e6e9f2; }
-.jn-face.jn-f2 .jn-fbg { fill: #eceff6; }
-.jn-face.jn-f4 .jn-fbg { fill: #e2f4f1; }
-.jn-face.jn-f5 .jn-fbg { fill: #d6f0ec; }
-.jn-face .jn-eye { fill: #1d2342; }
-.jn-face .jn-mouth { fill: none; stroke: #1d2342; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.jn-face.jn-f5 .jn-mouth { fill: #fff; }
-.jn-face .jn-spark { stroke: #13807a; stroke-width: 2.4; stroke-linecap: round; }
-.jn-facebtn[aria-pressed="true"] .jn-fbg, .jn-face.on .jn-fbg { stroke: var(--solid); stroke-width: 3.5; }
+/* the last days, on the night band */
+.jn-days { display: flex; justify-content: flex-start; gap: 10px; margin-top: 14px; } .jn-days[hidden] { display: none; }
+.jn-days a { flex: 1; max-width: 76px; display: grid; justify-items: center; gap: 6px; color: rgba(255, 255, 255, 0.84); font-size: 0.82rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.jn-tile { width: 100%; max-width: 62px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 20px; background: rgba(255, 255, 255, 0.14); } .jn-tile .ic { width: 24px; height: 24px; } .jn-tile .jn-face { font-size: 1.9rem; }
+.jn-days a[aria-current="page"] { color: #fff; } .jn-days a[aria-current="page"] .jn-tile { background: #fff; color: #12162b; }
+.jn-days a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 20px; }
 
-/* each element: good, shaky, not today */
-.jn-el { display: grid; grid-template-columns: 26px 1fr; gap: 5px 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
-.jn-el:last-of-type { border-bottom: 0; }
-.jn-el b { font-size: 0.96rem; }
-.jn-three { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-.jn-m { min-height: 40px; border: 1.5px solid var(--line); border-radius: 11px; background: var(--card); color: var(--navy-2); font: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer; padding: 4px 2px; }
-.jn-m-good[aria-pressed="true"] { background: #13807a; border-color: #13807a; color: #fff; }
-.jn-m-shaky[aria-pressed="true"] { background: #fbe9c4; border-color: #d99a1e; color: #5c3f00; }
-.jn-m-not[aria-pressed="true"] { background: #e6e9f2; border-color: #8f98b3; color: #2c3350; }
-.jn-more { min-height: 40px; border: 0; background: none; padding: 6px 0; font: inherit; font-size: 0.88rem; font-weight: 700; color: var(--mute); text-align: left; cursor: pointer; }
+/* five faces */
+.jn-face { display: inline-block; font-size: 1.8rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.jn-faces { display: flex; justify-content: space-between; gap: 6px; padding: 14px; }
+.jn-facebtn { flex: 1; max-width: 92px; min-height: 62px; display: grid; place-items: center; border: 0; border-radius: 21px; background: var(--chip); cursor: pointer; } .jn-facebtn .jn-face { font-size: 2rem; }
+.jn-facebtn[aria-pressed="true"] { background: var(--solid); box-shadow: 0 7px 16px rgba(31, 69, 255, 0.3); }
+
+/* each element: good, shaky, or skipped today */
+.jn-el { gap: 11px; padding: 10px 15px; }
+.jn-bar { flex: none; align-self: stretch; width: 6px; min-height: 36px; border-radius: 3px; }
+.jn-three { flex: none; display: flex; gap: 5px; }
+.jn-m { min-height: 44px; min-width: 44px; padding: 0 11px; border: 0; border-radius: 16px; background: var(--chip); color: var(--navy); font: 650 0.92rem/1 var(--font); cursor: pointer; }
+.jn-m-good[aria-pressed="true"] { background: #0d7a55; color: #fff; }
+.jn-m-shaky[aria-pressed="true"] { background: #ffd98a; color: #4a3200; }
+.jn-m-not[aria-pressed="true"] { background: #5d6785; color: #fff; }
+.jn-more { width: 100%; min-height: 50px; border: 0; background: none; color: var(--blue-deep); font: 650 1rem/1.2 var(--font); cursor: pointer; }
+@media (max-width: 380px) { .jn-m { padding: 0 8px; font-size: 0.86rem; } }
+
+/* the page's own words, once written */
+.jn-read { display: grid; gap: 10px; justify-items: start; width: 100%; padding: 17px 19px; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.jn-says { font-size: 1.1rem; line-height: 1.42; white-space: pre-line; overflow-wrap: anywhere; }
+.jn-edit { display: inline-flex; align-items: center; gap: 6px; color: var(--blue-deep); font-weight: 660; } .jn-edit .ic { width: 17px; height: 17px; }
 
 /* the diary page */
 .jn-starts { display: flex; flex-wrap: wrap; gap: 6px; }
 .jn-start[aria-pressed="true"] { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
-.jn-lined textarea { display: block; width: 100%; min-height: 236px; resize: vertical; border: 1.5px solid var(--line); border-radius: 14px; padding: 6px 12px; font: inherit; font-size: 1rem; line-height: 26px; color: var(--navy);
-  background-color: var(--card); background-image: repeating-linear-gradient(180deg, transparent 0 25px, var(--line-soft) 25px 26px); background-attachment: local; background-position: 0 6px; }
+.jn-lined textarea { display: block; width: 100%; min-height: 236px; resize: vertical; border: 0; border-radius: 28px; box-shadow: var(--shadow); padding: 14px 18px; font: inherit; font-size: 1.05rem; line-height: 26px; color: var(--navy);
+  background-color: var(--card); background-image: repeating-linear-gradient(180deg, transparent 0 25px, var(--line-soft) 25px 26px); background-attachment: local; background-position: 0 14px; }
 .jn-count { margin: -6px 2px 0; text-align: right; font-size: 0.8rem; color: var(--mute); font-variant-numeric: tabular-nums; }
 .jn-nextnote input[type="text"] { background: #fff7d1; border-color: #e9cf6c; color: #33291f; }
 
@@ -60,7 +58,7 @@
 .jn-cheer p { margin: 0; font-family: var(--hand, Noteworthy, "Bradley Hand", "Marker Felt", cursive); color: #2f4fa8; font-size: 1.22rem; line-height: 1.3; }
 .jn-sum { display: grid; gap: 6px; }
 .jn-sumline { display: flex; gap: 8px; align-items: center; }
-.jn-sumline .jn-face { width: 36px; height: 36px; }
+.jn-sumline .jn-face { font-size: 2.1rem; }
 .jn-tally { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--chip); border-radius: 12px; padding: 8px 12px; font-weight: 800; }
 .jn-tally small { color: var(--mute); font-weight: 600; }
 .jn-tally big { font-size: 1.3rem; white-space: nowrap; }
@@ -77,22 +75,17 @@
 .jn-key .k-good { background: #13807a; } .jn-key .k-shaky { background: #c98a12; } .jn-key .k-not { background: #8f98b3; }
 
 /* a page in a list */
-.jn-page { display: grid; gap: 6px; color: inherit; text-decoration: none; }
-.jn-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.jn-date { font-size: 1rem; }
-.jn-fw .jn-face { width: 30px; height: 30px; display: block; }
-.jn-ex { color: var(--navy-2); font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.jn-quiet { color: var(--mute); font-style: italic; }
-.jn-nx { justify-self: start; font-size: 0.86rem; color: #5c4700; background: #fff7d1; border-radius: 8px; padding: 2px 8px; overflow-wrap: anywhere; }
-.jn-runs { font-size: 0.8rem; font-weight: 700; color: var(--mute); }
-.jn-empty { display: grid; gap: 6px; }
+.jn-list { display: block; }
+.jn-page { align-items: flex-start; gap: 14px; padding-block: 14px; } .jn-page .lk-words { display: grid; gap: 6px; justify-items: start; }
+.jn-ex { font-size: 1rem; font-weight: 500; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.jn-quiet { color: var(--mute); }
+.jn-nx { font-size: 0.9rem; font-weight: 600; color: #5c4700; background: #fff3c2; border-radius: 10px; padding: 3px 10px; overflow-wrap: anywhere; }
+.jn-fw { flex: none; }
 
 /* how each element has gone, on the planner's Journal tab */
-.jn-list { display: grid; gap: 12px; }
-.jn-elrow { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 8px; align-items: center; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--line-soft); color: inherit; text-decoration: none; }
-.jn-elrow:last-child { border-bottom: 0; }
-.jn-elrow .jn-dots { gap: 3px; flex-wrap: nowrap; }
-.jn-elrow .jn-dot { width: 12px; height: 12px; }
+.jn-elrow { min-height: 56px; }
+.jn-elrow .jn-dots { gap: 4px; flex-wrap: nowrap; margin-left: auto; }
+.jn-elrow .jn-dot { width: 13px; height: 13px; }
 
 /* the note to next time */
 .jn-note { position: relative; background: #fff7d1; border: 1.5px solid #e9cf6c; border-radius: 16px; padding: 10px 12px; display: grid; gap: 3px; color: #33291f; }
@@ -112,23 +105,21 @@
 .jn-said span { overflow-wrap: anywhere; }
 
 /* which program */
-.jn-pick { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; color: inherit; text-decoration: none; }
-.jn-pick b { font-size: 1.06rem; }
-.jn-len { font-weight: 800; color: var(--navy-2); }
-.jn-pick .note { grid-column: 1 / -1; margin: 0; }
+.jn-pick .jn-face { font-size: 1.9rem; }
+.jn-none { display: grid; justify-items: center; gap: 12px; padding: 28px 22px; text-align: center; } .jn-none h2 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 720; letter-spacing: -0.03em; } .jn-none .btn { width: 100%; max-width: 320px; }
 
 /* the music room's line under "How was that run-through?" */
 .jn-write { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 2px dashed var(--solid); border-radius: 16px; padding: 10px 14px; font-weight: 800; color: var(--blue-deep, var(--navy)); background: var(--card); text-decoration: none; }
 .jn-write small { display: block; font-weight: 600; color: var(--mute); font-size: 0.82rem; }
 
-/* ---------- the Journal look: taped-in pages, the skater's words in handwriting, a pinned note ---------- */
-:root[data-theme="journal"] .jn-page { background: #fff; border: 0; border-radius: 3px; box-shadow: 0 6px 14px rgba(60, 40, 20, 0.14); position: relative; transform: rotate(-0.8deg); margin-top: 6px; }
-:root[data-theme="journal"] .jn-page:nth-child(even) { transform: rotate(0.7deg); }
-:root[data-theme="journal"] .jn-page::before { content: ""; position: absolute; top: -10px; left: 18px; width: 70px; height: 20px; background: rgba(240, 170, 170, 0.75); transform: rotate(-5deg); }
-:root[data-theme="journal"] .jn-page:nth-child(even)::before { left: auto; right: 20px; background: rgba(150, 200, 230, 0.75); transform: rotate(4deg); }
-:root[data-theme="journal"] .jn-date { font-family: var(--hand); font-weight: 400; font-size: 1.25rem; color: #22324f; }
-:root[data-theme="journal"] .jn-ex, :root[data-theme="journal"] .jn-nx { font-family: var(--hand); color: #2f4fa8; font-size: 1.06rem; line-height: 1.3; }
-:root[data-theme="journal"] .jn-nx { background: none; padding: 0; }
+/* ---------- the Journal look: the skater's words in handwriting, a pinned note ---------- */
+:root[data-theme="journal"] :is(.jn-ex, .jn-nx, .jn-says) { font-family: var(--hand); color: #2f4fa8; font-size: 1.1rem; line-height: 1.3; }
+:root[data-theme="journal"] .jn-nx { background: var(--card); padding: 0; }
 :root[data-theme="journal"] .jn-note { background: #fff3a8; border: 0; border-radius: 2px; box-shadow: 0 6px 12px rgba(60, 40, 20, 0.15); transform: rotate(1.4deg); margin-top: 8px; }
 :root[data-theme="journal"] .jn-note b { font-family: var(--hand); font-weight: 400; color: #2f4fa8; font-size: 1.2rem; }
 :root[data-theme="journal"] .jn-pin { display: block; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #d2553c; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.2); }
+
+@media (min-width: 1000px) {
+  .jn-page-body #main.jn { max-width: 860px; margin-inline: 0; }
+  .jn-days a { flex: 0 0 76px; }
+}

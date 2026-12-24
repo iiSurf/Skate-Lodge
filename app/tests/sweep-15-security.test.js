@@ -95,7 +95,7 @@ test("the stamp (rink name, date, id) stays inert SVG whatever the rink is calle
 
 test("the badge picture and the journal faces, dots and note card stay inert with hostile names", () => {
   inert(badgeArt("first-session", H), ["svg", "g", "path", "circle", "rect", "polygon", "line", "ellipse", "text"]);
-  inert(face(3), ["svg", "circle", "path"]);
+  inert(face(3), ["span"]);
   const program = cleanProgram({ id: "p1", name: H, elements: [{ id: "e1", name: H, type: "jump" }, { id: "e2", name: H, type: "spin" }] });
   assert.ok(program, "a hostile name is kept as text, not refused");
   inert(dots(program, { marks: { e1: "good" } }), ["span"]);

@@ -149,7 +149,7 @@ test("pages that draw themselves again keep the focus", () => {
   assert.match(SRC["js/sessions.js"], /addEventListener\("hashchange", \(\) => \{[\s\S]{0,320}title\.focus\(/);
   assert.match(SRC["js/warmup.js"], /\$\("run-pause"\)\.focus\(/);
   assert.match(SRC["js/warmup.js"], /put\("run-switch", /, "the switch line is written only when it changes");
-  assert.match(SRC["js/wardrobe.js"], /\$\("os-tabs"\)\.querySelector\(`\[aria-pressed="true"\]`\)\?\.focus\(\);/);
+  assert.match(SRC["js/wardrobe.js"], /=== held\[1\]\)\?\.focus\(\{ preventScroll: true \}\)/);
   assert.match(SRC["js/skates/ui.js"], /onPick\(k\);\s*box\.querySelector\('\[aria-checked="true"\]'\)\?\.focus\(\);/);
   /* Programs' full screen isn't a <dialog>: everything behind it is made inert while it's open. */
   assert.match(SRC["js/programs.js"], /behind\(\)\.forEach\(\(n\) => \(n\.inert = true\)\);/);
@@ -170,5 +170,5 @@ test("the week sheet and the kiss and cry say their results once, in words, not 
 test("touch areas reach 44 points without changing the look", () => {
   const css = read("css/app.css");
   assert.match(css, /:where\(button\.btn--small, a\.btn--small, button\.chip, button\.linkish\)::after \{ content: ""; position: absolute; inset: -3px 0; \}/);
-  assert.match(css, /:where\(\.sk-back, \.wu-back, \.sh-site\)::after \{ content: ""; position: absolute; inset: -13px -4px; \}/);
+  assert.match(css, /:where\(\.sk-back, \.wu-back\)::after \{ content: ""; position: absolute; inset: -13px -4px; \}/);
 });

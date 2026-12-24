@@ -15,7 +15,7 @@ export const HOLLOWS = ["3/8", "7/16", "1/2", "9/16", "5/8", "11/16", "3/4", "7/
 export const COLORS = ["white", "black", "tan", "navy", "lilac", "teal"];
 export const COLOR_NAMES = { white: "White", black: "Black", tan: "Tan", navy: "Navy", lilac: "Lilac", teal: "Teal" };
 /* Most skaters sharpen every 20 to 35 hours (the owner); any whole hour from 10 to 60 can be set. */
-export const LIMIT_HOURS = [20, 25, 30, 35];
+export const LIMIT_HOURS = [15, 20, 25, 30, 35];
 export const MAX = {
   pairs: 10, boots: 60, sharpenings: 300, name: 40, shop: 60, bladeMin: 100 * 60, bootMin: 5000 * 60,
   /* Boot work and notes on fit (0037): each list has a limit a pair and in all, and a note a length. */
@@ -23,7 +23,7 @@ export const MAX = {
 };
 /* Boot work: what was done, and to which boot. */
 export const WORK_KINDS = ["heat", "punch"];
-export const WORK_NAMES = { heat: "Heat-moulded", punch: "Punched out" };
+export const WORK_NAMES = { heat: "Heat-molded", punch: "Punched out" };
 export const SIDES = ["both", "left", "right"];
 export const SIDE_NAMES = { both: "Both boots", left: "Left boot", right: "Right boot" };
 /* "Getting dull" from 70% of the limit. */
@@ -90,7 +90,7 @@ function cleanSharpening(s) {
   return { id: s.id, pairId: s.pairId, at: at.at, day: at.day, min: int(s.min, 0, MAX.bladeMin, 0), shop: str(s.shop, MAX.shop), hollow: HOLLOWS.includes(s.hollow) ? s.hollow : "" };
 }
 
-/* Heat-moulded or punched out, on a pair and the boots on it then ("" for none), on a day, by someone (optional). */
+/* Heat-molded or punched out, on a pair and the boots on it then ("" for none), on a day, by someone (optional). */
 function cleanWork(w) {
   if (!w || typeof w !== "object" || !isId(w.id) || !isId(w.pairId) || !(w.bootId === "" || isId(w.bootId))) return null;
   if (!WORK_KINDS.includes(w.kind) || !SIDES.includes(w.side) || !isDay(w.day) || !isStamp(w.at)) return null;
@@ -308,7 +308,7 @@ const newest = (a, b) => (a.day !== b.day ? (a.day < b.day ? 1 : -1) : a.at < b.
 export const workNewest = (skates, pairId = null) => skates.work.filter((w) => !pairId || w.pairId === pairId).sort(newest);
 export const notesNewest = (skates, pairId = null) => skates.notes.filter((n) => !pairId || n.pairId === pairId).sort(newest);
 
-/* Heat-moulded or punched out, on a day up to today, for the boots on that pair now. Unchanged when the pair is gone,
+/* Heat-molded or punched out, on a day up to today, for the boots on that pair now. Unchanged when the pair is gone,
    the day is odd or later than today, or the pair's or the whole list is full. */
 export function addWork(skates, pairId, { id, kind, side = "both", day, who = "" }, now = Date.now()) {
   if (!skates.pairs.some((p) => p.id === pairId) || !isDay(day) || day > dayOf(now)) return skates;

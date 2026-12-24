@@ -187,6 +187,9 @@ function showTarget(today) {
   }).catch(() => {});
 }
 
+/* The jump saved last in Jump Lab. */
+const lastJump = () => void import("./home/jump.js").then((m) => m.showJump(localWorn())).catch(() => {});
+
 async function start() {
   const now = new Date(), day = todayISO(now), iceDay = todayIn(ZONE, now), skatedToday = readLog().sessions.some((s) => s.date === day);
   $("hm-note-words").textContent = noteOfDay(day, notesForToday(WORDS.any.lines, skatedToday));
@@ -201,6 +204,7 @@ async function start() {
   skater();
   onWide((m) => m.start());
   askClub();
+  lastJump();
   const mine = ++loads, starts = [monday(iceDay, 0), monday(iceDay, 1)];
   const kept = loadKept(starts[0], addDays(starts[1], 6));
   try {
@@ -243,6 +247,7 @@ import("./home/pond.js").then((m) => {
   worn = mine.worn;
   showFirstDay();
   skater();
+  if (!toSetup) lastJump();
   if (!isWide()) return drawFace(worn);
 }).catch(() => {});
 
@@ -269,6 +274,7 @@ function follow(fresh) {
   rings();
   drawNext();
   skater();
+  lastJump();
   if (fresh) askClub(true);
 }
 /* Your skates, sessions and picks saved on another phone come down when Home opens, and the card follows. */

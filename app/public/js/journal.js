@@ -1,4 +1,5 @@
-/* The journal page (design/program-journal.html, approved by the owner 2026-12-12; the plan in LOG.md the same day).
+/* The journal page (design/program-journal.html, approved by the owner 2026-12-12; the plan in LOG.md the same day; its look
+   is design/new-look-more-gear.jpg, the owner's yes 2026-12-24).
    After skating a program: how it went (a face for the day, each element good, shaky or not today, and the day's
    run-throughs from the music room), then a diary page and a note to next time. Also one element over time, and the
    list of programs when none is chosen. Pages are saved on this phone as the skater taps and types
@@ -8,7 +9,7 @@ import { html, todayISO, keepFocus } from "./util.js";
 import * as P from "./program/plan.js";
 import * as J from "./journal/model.js";
 import { journalStore as store } from "./journal/store.js";
-import { face, dots, pageCard } from "./journal/look.js";
+import { face, dots, ic } from "./journal/look.js";
 import { WORDS } from "./words.js";
 import { autoSync, syncSoon, forgetPage } from "./account/auto.js";
 import { cleanLog } from "./practice/log.js";
@@ -61,7 +62,6 @@ async function loadPages() {
 }
 const cur = () => state.list.find((p) => p.id === state.cur) || null;
 const stored = () => (state.page ? state.pages.find((x) => x.id === state.page.id) || null : null);
-const NUMS = (p) => new Map(P.ordered(p).map((e, i) => [e.id, i + 1]));
 const tClass = (e) => `t-${P.typeOf(e.type).id}`;
 
 /* ---------- the address: #p=<id>&d=<day>&v=write&el=<element>&from=<music|programs|practice> ---------- */
@@ -212,10 +212,28 @@ function showNewer() {
 
 /* ---------- drawing ---------- */
 
-function setHeader(title, sub) {
+/* The night band: the name, the way back, and (for one program) its last days, each with its face. */
+function setHeader(title, sub, { back = null, days = null } = {}) {
   $("jn-title").textContent = title;
   $("jn-sub").textContent = sub;
+  $("jn-sub").hidden = !sub;
   document.title = `Skate Lodge: ${title}`;
+  $("jn-back").hidden = !back;
+  if (back) ($("jn-back").href = back.href), ($("jn-back-to").textContent = back.words);
+  $("jn-days").hidden = !days;
+  if (days) $("jn-days").innerHTML = String(html`${dayStrip(days)}`);
+}
+/* The last five days with a page, today and the day being read among them, oldest first. */
+function dayStrip(p) {
+  const today = todayISO(), pages = J.pagesOf(state.pages, p.id);
+  const all = [...new Set([today, state.day, ...pages.map((x) => x.day)])].sort().reverse();
+  const five = all.slice(0, 5);
+  if (!five.includes(state.day)) five[4] = state.day;
+  return html`${five.sort().map((d) => {
+    const x = d === state.day ? state.page : pages.find((y) => y.day === d), on = d === state.day;
+    const words = `${d === today ? "Today" : J.longDay(d)}${x?.feel ? `, felt ${J.feelWord(x.feel).toLowerCase()}` : ""}`;
+    return html`<a href="${hashFor({ d }) || "#"}" data-day="${d}" aria-label="${words}" aria-current="${on ? "page" : "false"}"><span class="jn-tile" aria-hidden="true">${x?.feel ? face(x.feel) : ic(d === today ? "pen" : "page")}</span><span aria-hidden="true">${d === today ? "Today" : J.monthDay(d)}</span></a>`;
+  })}`;
 }
 
 function render() {
@@ -232,68 +250,66 @@ function showMsg() {
   const m = $("jn-msg");
   if (m) (m.textContent = state.msg), (m.hidden = !state.msg);
 }
-const pageTitle = () => (state.day === todayISO() ? "Today's journal" : "Journal page");
-/* Today's date is already above the title; another day's is named. */
-const daySub = (p) => (state.day === todayISO() ? p.name : `${p.name} · ${J.longDay(state.day)}`);
-
 /* No program chosen: which one did you skate? */
 function renderPick() {
-  setHeader("Journal", "Which program did you skate?");
+  setHeader("Journal", state.list.length ? "Which one did you skate?" : "");
   const count = (p) => state.pages.filter((x) => x.program === p.id).length;
   main.innerHTML = String(html`
     ${state.ok ? "" : html`<p class="note warn">This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.</p>`}
-    ${state.list.length ? state.list.map((p) => {
+    ${state.list.length ? html`<div class="lk-card jn-programs">${state.list.map((p) => {
       const n = count(p), last = J.pagesOf(state.pages, p.id)[0];
-      return html`<a class="card jn-pick" href="${hashFor({ p: p.id, d: state.day, from: "practice" })}">
-        <b>${p.name}</b><span class="jn-len">${P.fmtTime(p.lengthSec)}</span>
-        <span class="note">${P.kindName(p.kind)} · ${n ? `${n} ${n === 1 ? "page" : "pages"}, the last on ${J.shortDay(last.day)}` : "no pages yet"}</span>
+      return html`<a class="lk-ln jn-pick" href="${hashFor({ p: p.id, d: state.day, from: "practice" })}">
+        <span class="jelly" data-c="journal" aria-hidden="true">${ic("path")}</span>
+        <span class="lk-words"><b>${p.name}</b><small>${n ? `${n} ${n === 1 ? "page" : "pages"}, last on ${J.shortDay(last.day)}` : "No pages yet"}</small></span>
+        ${last?.feel ? face(last.feel) : html`<span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span>`}
       </a>`;
-    }) : html`<section class="card stack"><h2 class="jn-h">No programs yet</h2>
-      <p class="note">Each program has its own journal. Plan one in Programs, or start one with just its music in the Music room.</p>
-      <div class="cluster"><a class="btn btn--small" href="/programs">Programs</a><a class="btn btn--plain btn--small" href="/music">Music room</a></div></section>`}`);
+    })}</div>` : html`<div class="lk-card jn-none"><span class="jelly" data-c="journal" aria-hidden="true">${ic("page")}</span><h2>Each program has a journal</h2>
+      <a class="btn" href="/programs">Start a program</a><a class="btn btn--plain" href="/music">Music room</a></div>`}`);
 }
 
 /* Step 1: how it went. */
 function renderHow(p) {
-  setHeader(pageTitle(), daySub(p));
-  const page = state.page, els = P.ordered(p), back = backTo(p);
+  setHeader(p.name, "", { back: backTo(p), days: p });
+  const page = state.page, els = P.ordered(p);
   const r = J.runsOn(p.runs, state.day);
-  /* Long programs fold after three, unless something below is already marked. */
-  const fold = els.length > 4 && !state.more && !els.slice(3).some((e) => page.marks[e.id]);
-  const shown = fold ? els.slice(0, 3) : els;
+  /* Long programs fold after five, unless something below is already marked. */
+  const fold = els.length > 6 && !state.more && !els.slice(5).some((e) => page.marks[e.id]);
+  const shown = fold ? els.slice(0, 5) : els;
   const hidden = els.slice(shown.length);
+  /* "Skip" for not today: a word short enough to stand beside the other two. */
+  const word = (m) => (m.id === "not" ? html`Skip<span class="sr-only">: ${m.word.toLowerCase()}</span>` : m.word);
   main.innerHTML = String(html`
-    <a class="btn btn--plain btn--small jn-back" href="${back.href}"><span aria-hidden="true">‹</span> ${back.words}</a>
     ${msg()}
-    ${r ? html`<div class="jn-today"><span class="jn-ic" aria-hidden="true">♪</span><span><b>${r.all} ${r.all === 1 ? "run-through" : "run-throughs"} ${state.day === todayISO() ? "today" : "that day"}</b>${J.runsDetail(r)}</span></div>` : ""}
-    <section class="card jn-card" aria-labelledby="h-feel">
-      <h2 class="jn-h" id="h-feel">How did it feel?</h2>
-      <div class="jn-faces" role="group" aria-labelledby="h-feel">
-        ${J.FEELS.map((f) => html`<button type="button" class="jn-facebtn" data-act="feel" data-n="${f.n}" aria-pressed="${page.feel === f.n}">${face(f.n)}<span>${f.word}</span></button>`)}
+    <section aria-labelledby="h-feel">
+      <h2 class="lk-h" id="h-feel">How did it feel?</h2>
+      <div class="lk-card jn-faces" role="group" aria-labelledby="h-feel">
+        ${J.FEELS.map((f) => html`<button type="button" class="jn-facebtn" data-act="feel" data-n="${f.n}" aria-pressed="${page.feel === f.n}" aria-label="${f.word}">${face(f.n)}</button>`)}
       </div>
     </section>
-    <section class="card jn-card" aria-labelledby="h-els">
-      <h2 class="jn-h" id="h-els">Each element</h2>
-      ${els.length ? shown.map((e, i) => html`<div class="jn-el">
-        <span class="pg-num ${tClass(e)}">${i + 1}</span><b id="el-${e.id}">${e.name}</b>
+    <section aria-labelledby="h-els">
+      <h2 class="lk-h" id="h-els">The elements</h2>
+      <div class="lk-card">
+      ${els.length ? shown.map((e) => html`<div class="lk-ln jn-el">
+        <span class="jn-bar ${tClass(e)}" aria-hidden="true"></span><b class="lk-words" id="el-${e.id}">${e.name}</b>
         <div class="jn-three" role="group" aria-labelledby="el-${e.id}">
-          ${J.MARKS.map((m) => html`<button type="button" class="jn-m jn-m-${m.id}" data-act="mark" data-id="${e.id}" data-m="${m.id}" aria-pressed="${page.marks[e.id] === m.id}">${m.word}</button>`)}
+          ${J.MARKS.map((m) => html`<button type="button" class="jn-m jn-m-${m.id}" data-act="mark" data-id="${e.id}" data-m="${m.id}" aria-pressed="${page.marks[e.id] === m.id}">${word(m)}</button>`)}
         </div>
-      </div>`) : html`<p class="note">No elements planned yet. Add them in <a href="/programs#p=${enc(p.id)}">Programs</a> and they'll show here.</p>`}
-      ${hidden.length ? html`<button type="button" class="jn-more" data-act="more">${hidden.length} more: ${hidden.map((e) => e.name).join(", ")} <span aria-hidden="true">▾</span></button>` : ""}
+      </div>`) : html`<a class="lk-ln" href="/programs#p=${enc(p.id)}"><span class="lk-words"><b>Add its elements in Programs</b><small>Then mark each one here</small></span><span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span></a>`}
+      ${hidden.length ? html`<button type="button" class="lk-ln jn-more" data-act="more">${hidden.length} more</button>` : ""}
+      </div>
     </section>
-    <button type="button" class="btn jn-go" data-act="write">Next: write about it <span aria-hidden="true">›</span></button>
-    <p class="note jn-saved-note">Saved on this device as you tap. ${state.day === todayISO() ? "Skip anything you like." : ""}</p>
-    ${stored() ? html`<button type="button" class="btn btn--plain btn--small jn-back" data-act="delete">Delete this page</button>` : ""}`);
+    ${r ? html`<div class="lk-card lk-ln jn-today"><span class="jelly jelly--s" data-c="music" aria-hidden="true">${ic("note")}</span><span class="lk-words"><b>${r.all} ${r.all === 1 ? "run-through" : "run-throughs"} ${state.day === todayISO() ? "today" : "that day"}</b><small>${J.runsDetail(r)}</small></span></div>` : ""}
+    ${page.words || page.next ? html`<button type="button" class="lk-card jn-read" data-act="write">${page.words ? html`<span class="jn-says">${page.words}</span>` : ""}${page.next ? html`<span class="jn-nx">Next time: ${page.next}</span>` : ""}<span class="jn-edit">${ic("pen")}Edit</span></button>`
+      : html`<button type="button" class="btn jn-go" data-act="write">${ic("pen")}Write about it</button>`}
+    <p class="note jn-saved-note">Saved as you tap.${stored() ? html` <button type="button" class="jn-del" data-act="delete">Delete this page</button>` : ""}</p>`);
 }
 
 /* Step 2: the diary page. */
 function renderWrite(p) {
-  setHeader(pageTitle(), daySub(p));
+  setHeader(state.day === todayISO() ? "Today's page" : J.shortDay(state.day), "", { back: { href: hashFor({ v: "" }) || "/journal", words: "How it went" } });
   const page = state.page;
   const used = (s) => page.words.includes(`${s}:`);
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small jn-back" data-act="how"><span aria-hidden="true">‹</span> How it went</button>
     ${msg()}
     <div class="jn-starts" role="group" aria-label="Start a line">
       ${J.STARTS.map((s, i) => html`<button type="button" class="chip jn-start" data-act="start" data-i="${i}" aria-pressed="${used(s)}">${s}</button>`)}
@@ -301,32 +317,28 @@ function renderWrite(p) {
     <label class="jn-lined"><span class="sr-only">Your diary page</span><textarea id="jn-words" rows="9" placeholder="Write as much or as little as you like.">${page.words}</textarea></label>
     <p class="jn-count" id="jn-count">${countWords(page.words)}</p>
     <label class="field jn-nextnote"><span>A note to next time</span><input type="text" id="jn-next" maxlength="${J.LIMITS.next}" value="${page.next}" autocomplete="off" placeholder="One thing to remember"></label>
-    <p class="note">Shown to you before you skate ${p.name} again.</p>
     <button type="button" class="btn jn-go" data-act="save">${state.day === todayISO() ? "Save today's page" : "Save this page"}</button>`);
 }
 const countWords = (s) => `${Array.from(s).length.toLocaleString("en-US")} of ${J.LIMITS.words.toLocaleString("en-US")}`;
 
 /* One element over time. */
 function renderElement(p, e) {
-  const n = NUMS(p).get(e.id);
   const h = J.history(state.pages, p.id, e.id);
-  setHeader(`${n} · ${e.name}`, `${p.name} · ${h.days.length ? `your last ${h.days.length} ${h.days.length === 1 ? "page" : "pages"}` : "no pages mark it yet"}`);
+  setHeader(e.name, h.days.length ? `Good on ${h.good} of ${h.days.length}` : "Not marked yet", { back: { href: journalOf(p), words: "Journal" } });
   const wrote = J.linesAbout(state.pages, p.id, e.name);
   const notes = J.linesAbout(state.pages, p.id, e.name, { field: "next" });
   const SIGN = { good: "✓", shaky: "~", not: "–" };
   const WORD = { good: "good", shaky: "shaky", not: "not today" };
   const row = (x) => html`<a class="jn-said" href="${hashFor({ p: p.id, d: x.day, el: "", from: "programs" })}"><small>${J.monthDay(x.day)}</small><span>${x.line}</span></a>`;
   main.innerHTML = String(html`
-    <a class="btn btn--plain btn--small jn-back" href="${journalOf(p)}"><span aria-hidden="true">‹</span> Journal</a>
-    <section class="card jn-card" aria-label="${e.name}, page by page">
+    <section class="lk-card jn-card" aria-label="${e.name}, page by page">
       ${h.days.length ? html`<ol class="jn-strip">${h.days.map((d) => html`<li><span class="jn-dot jn-${d.mark}" aria-hidden="true">${SIGN[d.mark]}</span><span>${J.monthDay(d.day).replace(" ", "\n")}</span><span class="sr-only">: ${WORD[d.mark]}</span></li>`)}</ol>
-        <p class="note">Oldest on the left. Good on ${h.good} of your last ${h.days.length} ${h.days.length === 1 ? "page" : "pages"}.</p>`
-      : html`<p class="note">No page marks the ${e.name} yet. After you skate ${p.name}, mark it Good, Shaky or Not today.</p>`}
+`
+      : html`<p class="note">After you skate ${p.name}, mark it and it shows here.</p>`}
     </section>
-    <p class="jn-sh">What you wrote about it</p>
-    <section class="card jn-card">${wrote.length ? wrote.map(row) : html`<p class="note">Nothing yet. Lines you write that name the ${e.name} show here.</p>`}</section>
-    <p class="jn-sh">Your notes to next time</p>
-    <section class="card jn-card">${notes.length ? notes.map(row) : html`<p class="note">None yet that name the ${e.name}.</p>`}</section>`);
+    <section><h2 class="lk-h">What you wrote</h2>
+    <div class="lk-card jn-card">${wrote.length ? wrote.map(row) : html`<p class="note">Lines that name the ${e.name} show here.</p>`}</div></section>
+    ${notes.length ? html`<section><h2 class="lk-h">Notes to next time</h2><div class="lk-card jn-card">${notes.map(row)}</div></section>` : ""}`);
 }
 
 /* ---------- saved ---------- */
@@ -379,6 +391,7 @@ async function onClick(ev) {
       const n = Number(b.dataset.n);
       edit({ feel: state.page.feel === n ? 0 : n });
       main.querySelectorAll('[data-act="feel"]').forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.n) === state.page.feel)));
+      $("jn-days").innerHTML = String(html`${dayStrip(p)}`);
       return;
     }
     case "mark": {
@@ -392,7 +405,6 @@ async function onClick(ev) {
     }
     case "more": state.more = true; return render();
     case "write": await flush(); return go({ v: "write" });
-    case "how": await flush(); return go({ v: "" });
     case "start": {
       const t = $("jn-words"), s = J.STARTS[Number(b.dataset.i)];
       if (!t || !s) return;
@@ -437,6 +449,15 @@ function typed() {
 }
 
 keepFocus(main, $("jn-title"));
+/* A day in the band, and Back from the diary page, change what's shown here without loading the page again. What's
+   typed is saved first. */
+document.querySelector(".top")?.addEventListener("click", async (ev) => {
+  const day = ev.target.closest?.("[data-day]"), back = ev.target.closest?.("#jn-back");
+  if (!day && !(back && cur() && state.view === "write")) return;
+  ev.preventDefault();
+  await flush();
+  go(day ? { d: day.dataset.day, v: "" } : { v: "" });
+});
 main.addEventListener("click", onClick);
 main.addEventListener("input", (ev) => {
   if (ev.target.id === "jn-words") typed();

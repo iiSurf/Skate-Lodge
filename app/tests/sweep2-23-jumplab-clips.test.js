@@ -19,6 +19,7 @@ async function openPage({ jumps = [] } = {}) {
   };
   const doc = makeDocument({ ids: IDS, lists });
   makeWindow();
+  globalThis.addEventListener = (t, fn) => (listeners[t] = fn);
   for (const id of ["step-find", "step-who", "step-replay", "step-result", "step-save", "status", "status-slow", "status-bar", "history-clear", "save-when-note", "send-coach", "cc-kept"]) doc.getElementById(id).hidden = true;
   globalThis.__jl = { tracker: { pose: (k) => madeUpPose(k) }, history: { jumps: jumps.map((j) => ({ ...j })), clips: new Map(), next: Math.max(0, ...jumps.map((j) => j.id)) + 1 }, forgot: [] };
   await import(new URL(`js/jumplab.js?page=${++loads}`, PUBLIC).href);
@@ -57,6 +58,14 @@ async function trackAndSave($) {
   await $("save-form").dispatch("submit");
   await tick(20);
 }
+/* A tap on a jump's picture opens it, with what was sent beside its replay (2026-12-24). */
+const listeners = {};
+async function openRow($, li) {
+  location.hash = li.children[0].href;
+  await listeners.hashchange();
+  await until(() => $("saved").children[1]?.children.length, "the jump's own page");
+  return $("saved").children[1];
+}
 const sendFromSheet = async () => {
   const dialog = dialogs().at(-1);
   await until(() => buttonNamed(dialog, /^Send to rowan_edges$/), "the send sheet");
@@ -65,12 +74,12 @@ const sendFromSheet = async () => {
   await tick(950); // the sheet closes itself
 };
 
-test("Send to your coach from the save step: the jump goes, and its row in Your jumps then says so", async () => {
+test("Coach from the save step: the jump goes, and its row in Your jumps then says so", async () => {
   const server = makeServer();
   try {
     const $ = await openPage();
     await trackAndSave($);
-    assert.equal($("send-coach").hidden, false, "linked with a coach, so Send to your coach shows after Save");
+    assert.equal($("send-coach").hidden, false, "linked with a coach, so Coach stands beside Save");
     await $("send-coach").click();
     await sendFromSheet();
     const { clips } = await server.as("glidepenguin", { do: "list" });
@@ -106,8 +115,10 @@ test("BUG: 23-f deleting a jump that was sent leaves its clip with the coach, an
   try {
     assert.equal((await server.as("glidepenguin", { do: "start", coach: "rowan_edges", kind: "skeleton", facts: FACTS("s1"), points: savedJump(1).points })).ok, true);
     const $ = await openPage({ jumps: [savedJump(1, { syncId: "s1" })] });
-    await until(() => buttonNamed($("history"), /^Watch or delete$/), "the sent row");
-    await buttonNamed($("history"), /^Delete$/).click();
+    await until(() => /Sent to rowan_edges/.test($("history").allText), "the sent row");
+    const side = await openRow($, $("history").children[0]);
+    await until(() => buttonNamed(side, /^Watch or delete$/), "its own way to the clip");
+    await buttonNamed(side, /^Delete$/).click();
     await tick(20);
     const left = (await server.as("glidepenguin", { do: "list" })).clips.length;
     const offers = [...buttons($("history")), ...buttons($("cc-kept"))].map((b) => b.textContent).filter((t) => /Watch or delete|Delete from/.test(t));

@@ -70,12 +70,14 @@
   <link rel="modulepreload" href="/js/frame/ring.js">
   <link rel="modulepreload" href="/js/team/model.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skates/edges.js">
   <link rel="modulepreload" href="/js/practice/stars.js">
   <link rel="modulepreload" href="/js/practice/aches.js">
   <link rel="modulepreload" href="/js/practice/punchcard.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/reports.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/music/clean.js">
@@ -128,6 +130,14 @@
     <section class="hm-on lk-card" id="hm-on" aria-labelledby="hm-on-h" hidden>
       <div class="lk-h"><h2 id="hm-on-h">On now</h2><a href="/friends">Friends</a></div>
       <div class="hm-on-in"><div class="hm-on-row" id="hm-on-row"></div><p id="hm-on-words"></p><a class="hm-on-say" id="hm-on-say" href="/messages" aria-label="Messages"></a></div>
+    </section>
+    <!-- The jump saved last in Jump Lab, your skater doing it (js/home/jump.js, design/new-look-more-jump.jpg). -->
+    <section class="hm-jump" id="hm-jump" aria-labelledby="hm-jump-h" hidden>
+      <div class="lk-h"><h2 id="hm-jump-h">Your last jump</h2><a href="/jumplab">Jump Lab</a></div>
+      <a class="hm-jc" id="hm-jump-go" href="/jumplab">
+        <span class="hm-jp"><canvas id="hm-jump-you" aria-hidden="true"></canvas></span>
+        <span class="hm-jw"><b id="hm-jump-name"></b><small id="hm-jump-day"></small><span class="hm-jn" id="hm-jump-n"><b></b> <i></i></span><em>Watch it again</em></span>
+      </a>
     </section>
     <section class="hm-tools" aria-labelledby="hm-tools-h">
       <div class="lk-h"><h2 id="hm-tools-h">Tools</h2><button type="button" id="hm-all" aria-haspopup="dialog">All</button></div>

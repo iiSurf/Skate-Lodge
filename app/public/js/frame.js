@@ -294,6 +294,28 @@ function countThis() {
   else window.addEventListener("load", go, { once: true });
 }
 
+/* 10 XP the first time a signed-in skater opens this page (frame/opened.js). */
+function thankThem() {
+  const go = () => {
+    if (storedSession()?.ready) import("./frame/opened.js").then((m) => m.thankForOpening()).catch(() => {});
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
+/* The tour goes on where it was when it turned to this page (tour.js); on every other page this is one read. */
+function keepTouring() {
+  const go = () => {
+    try {
+      if (sessionStorage.getItem("skatelodge.tour.at") != null) import("./tour.js").then((m) => m.goOn()).catch(() => {});
+    } catch {
+      /* no storage: no tour */
+    }
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
 function sendWhenYouCan() {
   const go = (force) => {
     if (waiting()) import("./account/auto.js").then((m) => m.sendWaiting({ force })).catch(() => {});
@@ -490,6 +512,8 @@ function start() {
   sayImOn();
   renewAlertsWhenNoted();
   countThis();
+  thankThem();
+  keepTouring();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);
   topbar(current);

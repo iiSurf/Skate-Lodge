@@ -76,5 +76,7 @@ test("the review's fixes stay: loose cloth follows the pose, closed pictures res
   assert.match(read("public/js/skill/prints.js"), /transformed \+= normal \* float/);
   assert.match(read("public/js/skill/view.js"), /!document\.hidden && canvas\.clientWidth/);
   assert.match(SQL, /pg_advisory_xact_lock_shared\(hashtextextended\('start_fresh:' \|\| me::text, 0\)\)/);
-  assert.match(read("public/js/wardrobe.js"), /trying === id && \$\("try"\)\.open/);
+  /* What's saved is what was on when Wear it was tapped, not what's tried on while it saves (2026-12-24). */
+  assert.match(read("public/js/wardrobe.js"), /const want = \{ outfit: clean\(now\.outfit\), set: now\.set \};/);
+  assert.match(read("public/js/wardrobe.js"), /saved = \{ \.\.\.saved, set: want\.set \}/);
 });

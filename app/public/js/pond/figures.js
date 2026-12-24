@@ -3,8 +3,10 @@
    Motion they hold a glide. It rests while it's off the screen or the app is behind another. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { loadModel, softSkater, poseSoft } from "../skill/soft.js";
+import { looksReady, hasLook } from "../skill/looks.js";
 import { skater, pose, POSES } from "../skill/skater.js";
-import { poseOn } from "../skill/poses.js";
+import { poseOn, poseOf } from "../skill/poses.js";
+import { headShot } from "../skill/heads.js";
 import { CARDS } from "../skill/cards.js";
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -90,11 +92,12 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
     camera.updateProjectionMatrix();
     draw();
   };
-  const dress = (i, outfit) => {
+  const dress = (i, outfit, tried = false) => {
     const p = on[i];
     if (!p) return; // drawn for one, in a window made wide since: the next visit draws both
     p.outfit = outfit;
     if (model === undefined) return;
+    if (model && outfit && !tried && !hasLook(outfit)) return void looksReady(outfit).then(() => p.outfit === outfit && dress(i, outfit, true));
     if (p.sk) {
       s.remove(p.sk.root);
       drop(p.sk);
@@ -142,15 +145,20 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
 
 /* Pictures of many skaters, drawn one after another by one surface (a phone allows only a few 3-D surfaces at once): head
    and shoulders, or the whole skater. list: [{ canvas, outfit }]; each canvas gets a plain picture and the class "is-in". */
+const headOf = (outfit, size) => {
+  const { pose: q, ry, cam, look } = headShot(outfit);
+  return { w: size, h: size, eye: cam, at: look, turn: ry, pose: poseOf(q) };
+};
 const SHOTS = {
-  head: { w: 156, h: 156, eye: [0, 1.74, 1.45], look: 1.7, turn: 0.2 },
   whole: { w: 260, h: 330, eye: [0, 1.05, 4], look: 0.98, turn: 0.45 },
+  set: { w: 260, h: 340, eye: [0, 1.06, 4.15], look: 1.0, turn: -0.4, pose: poseOf("glideL") },
+  near: { w: 240, h: 240, eye: [0, 1.735, 1.62], look: 1.665, turn: 0.22 },
+  close: { w: 240, h: 240, eye: [0, 1.7, 1.15], look: 1.665, turn: 0.12 },
 };
 let booth = null;
 export async function portraits(list, how = "head") {
-  const shot = SHOTS[how];
   if (!list.length) return;
-  const model = await loadModel();
+  const coming = list.map((x) => looksReady(x.outfit)), model = await loadModel();
   if (!booth) {
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     const s = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
@@ -158,17 +166,18 @@ export async function portraits(list, how = "head") {
     booth = { r, s, camera, kept: new Map() };
   }
   const { r, s, camera, kept } = booth;
-  for (const { canvas, outfit } of list) {
-    const key = how + JSON.stringify(outfit);
+  for (const [i, { canvas, outfit }] of list.entries()) {
+    const key = how + JSON.stringify(outfit), shot = SHOTS[how] || headOf(outfit, how === "big" ? 420 : 200);
     let pic = kept.get(key);
     if (!pic) {
+      await coming[i]; // each as soon as its own hair is here
       const sk = make(model, outfit);
-      put(model, sk, POSES.stand);
+      put(model, sk, shot.pose || POSES.stand);
       sk.root.rotation.y = shot.turn;
       r.setSize(shot.w, shot.h, false);
       camera.aspect = shot.w / shot.h;
       camera.position.set(...shot.eye);
-      camera.lookAt(0, shot.look, 0);
+      camera.lookAt(...(shot.at || [0, shot.look, 0]));
       camera.updateProjectionMatrix();
       s.add(sk.root);
       r.render(s, camera);

@@ -207,6 +207,8 @@ test("BUG: 23-g a replay that can't open (the clip was deleted a moment ago) lea
 
 /* ---------- the coach's page ---------- */
 
+/* A jump sent to the coach is a picture to tap, with the student's name and the jump under it. */
+const jumpSent = ($, jump = "") => $("cc-inbox-list").find((n) => n.tagName === "BUTTON" && n.allText.includes("glidepenguin") && n.allText.includes(jump));
 async function coachWithClips(server, jumps) {
   const ids = [];
   for (const [ref, jump] of jumps) ids.push((await server.as("glidepenguin", { do: "start", coach: "rowan_edges", kind: "skeleton", facts: FACTS(ref, jump), points: POINTS })).id);
@@ -218,7 +220,7 @@ test("BUG: 23-c the coach's Send back stays live for 1.5 s after a note went: a 
   try {
     await coachWithClips(server, [["c-1", "salchow"]]);
     const $ = await coachPage(server);
-    await buttonNamed($("cc-inbox-list"), /^Watch$/).click();
+    await jumpSent($).click();
     await buttonNamed($("cc-watch"), /^Write cues$/).click();
     await buttonNamed($("cc-watch"), /^Look up$/).click();
     const back = buttonNamed($("cc-watch"), /^Send back to glidepenguin$/);
@@ -237,10 +239,10 @@ test("BUG: 23-d the coach taps Watch on one clip, then on another: the slower an
     const [salchow] = await coachWithClips(server, [["d-1", "salchow"], ["d-2", "waltz"]]);
     server.delay.detail = (b) => (b.id === salchow ? 60 : 0);
     const $ = await coachPage(server);
-    const watch = (label) => $("cc-inbox-list").find((n) => n.tagName === "BUTTON" && n.attrs["aria-label"] === label);
-    const first = watch("Watch glidepenguin's Salchow").click();
+    const watch = (jump) => jumpSent($, jump);
+    const first = watch("Salchow").click();
     await tick(5);
-    await watch("Watch glidepenguin's Waltz jump").click();
+    await watch("Waltz jump").click();
     await first;
     await tick(10);
     const shown = $("cc-watch").find((n) => n.tagName === "H2")?.textContent;
@@ -255,7 +257,7 @@ test("BUG: 23-j three picked cues plus the coach's own words go as four, and the
   try {
     await coachWithClips(server, [["j-1", "salchow"]]);
     const $ = await coachPage(server);
-    await buttonNamed($("cc-inbox-list"), /^Watch$/).click();
+    await jumpSent($).click();
     await buttonNamed($("cc-watch"), /^Write cues$/).click();
     for (const p of [/^Knees bent on landing$/, /^Arms in fast$/, /^Look up$/]) await buttonNamed($("cc-watch"), p).click();
     const own = $("cc-watch").find((n) => n.tagName === "INPUT" && n.attrs["aria-label"] === "Or your own words");
@@ -275,7 +277,7 @@ test("BUG: 23-h the coach's Draw on it / Write cues draws the note screen and dr
   try {
     await coachWithClips(server, [["h-1", "salchow"]]);
     const $ = await coachPage(server);
-    await buttonNamed($("cc-inbox-list"), /^Watch$/).click();
+    await jumpSent($).click();
     const write = buttonNamed($("cc-watch"), /^Write cues$/);
     write.focus();
     await write.click();
@@ -302,7 +304,7 @@ test("BUG: 23-l Got it tells the skater \"rowan_edges sees that you've got it\",
     assert.equal((await server.as("rowan_edges", { do: "detail", id: s.id })).clip.note.answer, "got-it", "the answer is kept and sent to the coach's page");
     const $ = await coachPage(server);
     const inbox = $("cc-inbox-list").allText;
-    await buttonNamed($("cc-inbox-list"), /^Watch$/).click();
+    await jumpSent($).click();
     const shown = `${inbox} | ${$("cc-watch").allText}`;
     assert.match(shown, /got it/i, `the coach's inbox and replay say: ${shown}`);
   } finally {

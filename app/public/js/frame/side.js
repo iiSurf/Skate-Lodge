@@ -9,7 +9,7 @@ import { storedSession } from "./cloud.js";
 
 export const WIDE = "(min-width: 1000px)";
 export const isWide = () => typeof matchMedia === "function" && matchMedia(WIDE).matches;
-export const SIDE_KEY = "skatelodge.side.v1";
+export const SIDE_KEY = "skatelodge.side.v2";
 const FRESH_MS = 2 * 60 * 1000;
 
 const el = (tag, cls, text) => {
@@ -206,11 +206,15 @@ async function ask(parts, user, kept) {
     showMe(parts, user, facts);
     if (facts.picture) return;
     /* Your skater's head, drawn once for this tab, then kept as a small picture. */
-    const [{ myOutfit }, { portraits }] = await Promise.all([import("../skill/outfit.js"), import("../pond/figures.js")]);
+    const [{ myOutfit }, { portraits }, { behindOf }] = await Promise.all([import("../skill/outfit.js"), import("../pond/figures.js"), import("../skill/lookbook.js")]);
     const mine = await myOutfit(gameCall), canvas = document.createElement("canvas");
     if (!mine?.worn) return;
     await portraits([{ canvas, outfit: mine.worn }]);
     if (readyAs() !== user || !canvas.width) return;
+    const c = canvas.getContext("2d");
+    c.globalCompositeOperation = "destination-over";
+    c.fillStyle = behindOf(mine.worn);
+    c.fillRect(0, 0, canvas.width, canvas.height);
     facts.picture = canvas.toDataURL("image/png");
     facts.worn = wornNow();
     facts.friends = keptSide(user)?.friends;

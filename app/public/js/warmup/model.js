@@ -12,7 +12,7 @@ export const MAX_STEPS = 20;
 export const MAX_DONE = 1000;
 export const MAX_NAME = 40;
 
-/* [id, name, how, one side at a time]. Our own plain words. The ids are checked by the database too (0040). */
+/* [id, name, how, one side at a time]. Our own plain words. The ids are checked by the database too (0040, 0071). */
 export const MOVES = [
   ["march", "March in place", "Lift your knees and swing your arms. Easy pace.", false],
   ["walk", "Walk slowly", "Walk around and let your breathing settle.", false],
@@ -32,6 +32,15 @@ export const MOVES = [
   ["heel-raises", "Heel raises", "Rise up onto your toes, then lower slowly.", false],
   ["twists", "Standing twists", "Arms in front, turn your shoulders gently side to side.", false],
   ["balance", "Balance on one foot", "Stand tall on one foot, free knee lifted, arms out.", true],
+  ["neck-rolls", "Neck rolls", "Slow and easy: ear toward shoulder, chin toward chest, and round. Then the other way.", false],
+  ["toe-heel", "Toes and heels", "Rise onto your toes, then rock back onto your heels.", false],
+  ["knee-hugs", "Knee hugs", "Walk forward. Each step, hug the other knee up to your chest.", false],
+  ["quad-pulls", "Heel pulls", "Walk forward. Each step, catch the other foot behind you and draw the heel in.", false],
+  ["glute-pulls", "Shin pulls", "Walk forward. Each step, lift the other shin across you with both hands.", false],
+  ["walking-lunges", "Walking lunges", "Take a long step and sink until both knees bend. Step through into the next one.", false],
+  ["leg-kicks", "Straight leg kicks", "Walk forward and kick one straight leg up toward your hands, then the other.", false],
+  ["grapevine", "Grapevine", "Travel sideways: step out, cross behind, step out, cross in front.", false],
+  ["skips", "Skips", "Skip forward, light and tall, with your arms swinging.", false],
   ["calf", "Calf stretch", "Hands on a wall, one leg back with the heel down.", true],
   ["quad", "Thigh stretch", "Stand on one foot and hold the other ankle behind you.", true],
   ["hamstring", "Back of the leg stretch", "One heel forward, toes up, and lean forward from the hips.", true],
@@ -48,8 +57,17 @@ const MOVE = new Map(MOVES.map(([id, name, how, sides]) => [id, { id, name, how,
 export const move = (id) => MOVE.get(id) || null;
 
 const step = (m, sec) => ({ move: m, sec });
+/* A move done a number of times, or for a distance: it waits for a tap. Only in built-in routines. */
+const count = (m, n, of, sec) => ({ move: m, sec, n, of });
+const YARDS = "yards, about 10 big steps";
+export const counted = (s) => Boolean(s?.n);
 /* The built-in routines, 5 to 8 minutes each. Their ids start with "b-" so a skater's own can't take one. */
 export const BUILT_IN = [
+  /* The National Dynamic Warm-Up that Learn to Skate USA's record book sets out: its fifteen moves in its order, with its
+     amounts, in our own words (the owner, 2026-12-23). Its moves are counted, so its seconds are only about how long. */
+  { id: "b-warm-national", name: "National Dynamic Warm-Up", kind: "warm", from: "The moves and amounts in the Learn to Skate USA record book", steps: [step("jog", 60), count("neck-rolls", 8, "each way", 45), count("twists", 8, "each side", 30),
+    count("ankle-circles", 8, "each way, each foot", 45), count("toe-heel", 10, "times", 30), count("knee-hugs", 4, "each leg", 30), count("quad-pulls", 4, "each leg", 30), count("glute-pulls", 4, "each leg", 30),
+    count("walking-lunges", 4, "each leg", 45), count("leg-kicks", 8, "kicks", 30), count("high-knees", 10, YARDS, 15), count("butt-kicks", 10, YARDS, 15), count("grapevine", 10, "yards each way", 30), count("skips", 10, YARDS, 15), count("jacks", 10, "times", 15)] },
   { id: "b-warm-quick", name: "Quick warm-up", kind: "warm", steps: [step("march", 60), step("arm-circles", 30), step("leg-swing-front", 30), step("leg-swing-side", 30), step("hip-circles", 30), step("ankle-circles", 30), step("squats", 30), step("high-knees", 30), step("twists", 30)] },
   { id: "b-warm-jumps", name: "Jump day warm-up", kind: "warm", steps: [step("jog", 60), step("jacks", 30), step("arm-circles", 30), step("leg-swing-front", 30), step("leg-swing-side", 30), step("lunges", 45), step("squats", 30), step("skater-hops", 30), step("two-foot-hops", 30), step("balance", 45), step("twists", 30)] },
   { id: "b-cool-quick", name: "Quick cool-down", kind: "cool", steps: [step("walk", 45), step("calf", 45), step("quad", 45), step("hamstring", 45), step("hip-flexor", 45), step("shoulder", 30), step("breathe", 45)] },
@@ -113,6 +131,21 @@ export function length(sec) {
   const m = Math.floor(sec / 60), s = sec % 60;
   return m ? (s ? `${m} min ${s} s` : `${m} min`) : `${s} s`;
 }
+/* How much of a move: "30 s", or "8 each way". And a whole routine: "7 min 30 s", or "About 8 min" when its moves are counted. */
+export const amount = (s) => (counted(s) ? `${s.n} ${s.of}` : length(s.sec));
+export const howLong = (r) => (r.steps.some(counted) ? `About ${Math.round(totalSec(r) / 60)} min` : length(totalSec(r)));
+/* A length as one big number and its word: ["8", "min"], ["6½", "min"], ["45", "seconds"]. */
+export function bigLength(sec) {
+  if (sec < 60) return [String(sec), sec === 1 ? "second" : "seconds"];
+  const half = Math.round(sec / 30), m = Math.floor(half / 2);
+  return [`${m}${half % 2 ? "½" : ""}`, "min"];
+}
+/* The two moves that show a routine best, for the top of the page: the big ones first. */
+const BEST = ["leg-kicks", "jacks", "skater-hops", "leg-swing-front", "arm-circles", "walking-lunges", "lunges", "quad", "hamstring", "balance", "breathe"];
+export function showing(r) {
+  const has = [...new Set(r.steps.map((s) => s.move))], best = [...BEST.filter((m) => has.includes(m)), ...has];
+  return [best[0], best.find((m) => m !== best[0]) || best[0]];
+}
 export function routineName(r) {
   if (r.name) return r.name;
   return r.kind === "warm" ? "My warm-up" : "My cool-down";
@@ -135,11 +168,11 @@ export function startTimer(r, now) {
   return { steps: r.steps.map((s) => ({ ...s })), i: 0, spent: 0, since: now, paused: false };
 }
 const spentNow = (t, now) => t.spent + (t.paused ? 0 : Math.max(0, now - t.since));
-/* Moves on past steps whose time is up. */
+/* Moves on past steps whose time is up. A counted move waits for its tap, however long it takes. */
 export function tick(t, now) {
   let { i, spent } = t;
   let ms = spentNow(t, now);
-  while (i < t.steps.length && ms >= t.steps[i].sec * 1000) {
+  while (i < t.steps.length && !counted(t.steps[i]) && ms >= t.steps[i].sec * 1000) {
     ms -= t.steps[i].sec * 1000;
     i++;
   }
@@ -158,11 +191,16 @@ export function fraction(t, now) {
 }
 export const pause = (t, now) => (t.paused ? t : { ...tick(t, now), paused: true });
 export const resume = (t, now) => (t.paused ? { ...t, paused: false, since: now } : t);
-export const next = (t, now) => ({ ...t, i: Math.min(t.steps.length, tick(t, now).i + 1), spent: 0, since: now });
+/* A counted move keeps the time it really took, up to 10 minutes. */
+export function next(t, now) {
+  const at = tick(t, now);
+  const steps = counted(at.steps[at.i]) ? at.steps.map((s, i) => (i === at.i ? { ...s, sec: Math.min(600, Math.max(1, Math.round(at.spent / 1000))) } : s)) : t.steps;
+  return { ...t, steps, i: Math.min(t.steps.length, at.i + 1), spent: 0, since: now };
+}
 export const back = (t, now) => ({ ...t, i: Math.max(0, tick(t, now).i - (spentNow(t, now) < 3000 ? 1 : 0)), spent: 0, since: now });
 /* "Switch sides" for a one-sided move once half its time has gone. */
 export function switchNow(t, now) {
-  if (finished(t)) return false;
+  if (finished(t) || counted(t.steps[t.i])) return false;
   return Boolean(move(t.steps[t.i].move)?.sides) && fraction(t, now) >= 0.5;
 }
 /* The seconds a routine actually took the skater through: every step reached, counted whole. */

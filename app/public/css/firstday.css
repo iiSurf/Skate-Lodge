@@ -1,78 +1,67 @@
-/* The first-day setup (design/first-day.html, the owner's yes 2026-12-13). Colours from the theme: in Aurora, the
-   default, --blue is the teal of the drawing. */
+/* The first-day setup (design/first-setup.jpg, the owner's yes 2026-12-24): a band of night with the question, big tiles to
+   tap, and one button. "You're in!" at the end is in tour.css. */
 
 .fd { min-height: 100vh; }
-.fd-main { max-width: 560px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
-.fd-steps { display: flex; gap: 6px; padding: 0 2px; margin-top: 10px; }
-.fd-steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
-.fd-steps i.on { background: var(--blue); }
-.fd-stepn { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 800; color: var(--mute); padding: 0 2px; }
-.fd-skip { border: 0; background: none; font: inherit; font-weight: 800; color: var(--blue-deep); padding: 10px 2px 10px 14px; margin: -10px 0; cursor: pointer; }
-.fd-skip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
-.fd-q { margin: 0; font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
-.fd-q:focus { outline: none; }
-.fd-sub { margin: -6px 0 0; color: var(--navy-2); font-size: 0.95rem; }
-.fd-body { display: grid; gap: 12px; }
-.fd-msg { margin: 0; }
+.fd[data-step="in"] :is(.fd-band, .fd-main, .fd-foot) { visibility: hidden; }
 
-/* Chips: picked ones in the accent's soft colour with a tick, as drawn. */
-.fd-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-.fd-chips .chip, .fd-chip { min-height: 38px; padding: 5px 12px; font-size: 0.9rem; font-weight: 700; }
-.fd .chip:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-deep); }
-.fd .chip:is([aria-pressed="true"], [aria-checked="true"])::before { content: "✓"; font-weight: 800; }
+/* ---------- the question ---------- */
+.fd-band { position: relative; overflow: hidden; padding: calc(16px + env(safe-area-inset-top)) 22px 26px; border-radius: 0 0 38px 38px; color: #fff; background: var(--night); }
+.fd-in { position: relative; max-width: 560px; margin: 0 auto; }
+.fd-steps { display: flex; gap: 7px; } .fd-steps i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); } .fd-steps i.on { background: #fff; }
+.fd-skip { display: block; min-width: 60px; min-height: 44px; margin: 5px -8px 0 auto; padding: 8px; border: 0; border-radius: 22px; background: none; color: #fff; font: 680 1.08rem/1.2 var(--font); text-align: right; cursor: pointer; }
+.fd-skip:focus-visible { outline: 3px solid #fff; }
+.fd-q { margin: 6px 0 0; color: #fff; font-size: clamp(2.9rem, 14.4vw, 3.7rem); font-weight: 760; letter-spacing: -0.065em; line-height: 1; } .fd-q span { display: block; } .fd-q:focus { outline: none; }
+.fd-blade { display: block; width: min(100%, 350px); height: auto; margin: -4px auto -6px; filter: drop-shadow(0 14px 16px rgba(3, 5, 30, 0.5)); } .fd-blade[hidden] { display: none; }
 
-/* Step 1: a card a rink. */
-.fd-rink { display: grid; gap: 9px; }
-.fd-rink-h { display: flex; align-items: center; gap: 10px; }
-.fd-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rk, var(--blue)); flex: none; }
-.fd-rink-h b { font-size: 1.03rem; }
-.fd-pill { margin-left: auto; font-size: 0.75rem; font-weight: 800; color: var(--blue-deep); background: var(--blue-soft); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-.fd-sub-link { font-size: 0.82rem; font-weight: 700; color: var(--blue-deep); margin-top: -6px; }
-.fd-rink--shut .fd-sub-link, .fd-rink--shut > .note { margin-top: -8px; }
-.fd-plus { margin-left: auto; width: 40px; height: 40px; margin-block: -8px; border: 0; border-radius: 12px; background: none; color: var(--blue-deep); font: inherit; font-size: 1.5rem; font-weight: 800; cursor: pointer; }
-.fd-morerinks { display: flex; justify-content: space-between; align-items: center; width: 100%; font: inherit; color: var(--navy); text-align: left; cursor: pointer; padding: 12px 15px; }
-.fd-chev { font-size: 1.4rem; color: var(--blue-deep); font-weight: 800; line-height: 1; }
+/* ---------- the answers ---------- */
+.fd-main { max-width: 600px; margin: 0 auto; padding: 20px 18px calc(150px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+.fd-body { display: grid; gap: 14px; } .fd-msg { margin: 0; }
+.fd-h { margin: 10px 6px -3px; font-size: 1.26rem; font-weight: 720; letter-spacing: -0.035em; }
+.fd-tick { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; } .fd-tick .ic { width: 20px; height: 20px; stroke-width: 3; }
+.fd-main :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
-/* Step 2: the two blades side by side, then the two questions. */
-.fd-blades { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.fd-blades .sk-kind { justify-items: center; text-align: center; padding: 8px 8px 10px; }
-.fd-blades .sk-kind[aria-checked="true"] { background: var(--blue-soft); }
-.fd-blades .sk-kind > span:not(.sk-tick) { font-size: 0.8rem; }
-.fd-blades .sk-kind-pic { aspect-ratio: 600 / 260; }
-.fd-form { display: grid; gap: 8px; }
-.fd-label { margin: 4px 0 0; font-size: 0.9rem; font-weight: 800; }
-.fd-done { display: grid; gap: 6px; justify-items: start; }
+/* Your rinks: a tile each. */
+.fd-rinks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fd-rink { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; min-height: 136px; padding: 15px 16px; border: 0; border-radius: 26px; color: #fff; font: inherit; text-align: left; cursor: pointer; background: linear-gradient(155deg, var(--a), var(--b)); }
+.fd-rink::before { content: ""; position: absolute; inset: auto 0 0; height: 74%; opacity: 0.32; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 184 98' preserveAspectRatio='none' fill='none' stroke='%23fff' stroke-width='2.6'%3E%3Cpath d='M0 69c42-20 76 14 113-8 24-15 38-34 71-41'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.fd-rink b { position: relative; display: block; padding-right: 6px; font-size: 1.22rem; font-weight: 720; letter-spacing: -0.04em; line-height: 1.08; } .fd-rink small { position: relative; display: block; margin: 3px 34px 0 0; font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
+.fd-rink .fd-tick { position: absolute; right: 13px; bottom: 13px; background: rgba(255, 255, 255, 0.24); } .fd-rink[aria-pressed="true"] .fd-tick { background: #fff; color: var(--b); }
+.fd-rink:active { transform: scale(0.975); }
+.fd-rink { --a: #2f6bff; --b: #1a3fbe; } .fd-rink[data-t="1"] { --a: #12858c; --b: #0c545f; } .fd-rink[data-t="2"] { --a: #0f8767; --b: #0a5f4a; } .fd-rink[data-t="3"] { --a: #7a4fd6; --b: #4d2a9c; } .fd-rink[data-t="4"] { --a: #c4531f; --b: #8f3610; } .fd-rink[data-t="5"] { --a: #cf356c; --b: #8d1f49; } .fd-rink[data-t="6"] { --a: #35689f; --b: #1f4470; } .fd-rink[data-t="7"] { --a: #a86a08; --b: #744605; }
 
-/* Step 3: levels in a row that scrolls, then the skills to tick. */
-.fd-levels { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
-.fd-levels::-webkit-scrollbar { display: none; }
-.fd-levels .chip { flex: none; }
-.fd-skills { display: grid; padding-top: 4px; padding-bottom: 4px; }
-.fd-sk { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line-soft); }
-.fd-sk:first-child { border-top: 0; }
-.fd-tick { flex: 1; display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 8px 2px; border: 0; background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
-.fd-tick b { font-size: 0.98rem; }
-.fd-box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); flex: none; display: grid; place-items: center; font-size: 0.85rem; font-weight: 800; color: #fff; }
-.fd-tick[aria-checked="true"] .fd-box { background: var(--blue); border-color: var(--blue); }
-.fd-tag { flex: none; border: 0; font: inherit; font-size: 0.8rem; font-weight: 800; color: var(--blue-deep); background: var(--blue-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
-.fd-tag--add { color: var(--mute); background: var(--chip); }
-.fd-target { align-items: center; font-weight: 700; }
-.fd-target .num { width: 4.5em; }
+/* Your blades. */
+.fd-kinds { display: flex; } .fd-kinds button { min-height: 48px; font-size: 1.04rem; }
+.fd-chips { display: flex; flex-wrap: wrap; gap: 9px; } .fd-chips .chip { min-height: 48px; padding: 8px 17px; border: 0; background: var(--card); box-shadow: 0 5px 14px rgba(27, 37, 80, 0.07); font-size: 1rem; font-weight: 660; letter-spacing: -0.015em; }
+.fd-chips .chip[aria-checked="true"] { background: var(--solid); color: var(--on-solid); }
+.fd-chips--even { flex-wrap: nowrap; gap: 7px; } .fd-chips--even .chip { flex: 1; justify-content: center; padding-inline: 2px; white-space: nowrap; }
 
-/* The foot: the main button, and signed out, one quiet line. */
-.fd-foot { position: fixed; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; padding: 30px 16px calc(24px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto;
-  background: linear-gradient(180deg, transparent, var(--floor) 28px); }
-.fd-next { width: 100%; min-height: 50px; font-size: 1.02rem; }
-.fd-phone { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--navy-2); }
-.fd-phone .ic { width: 16px; height: 16px; }
+/* What you're learning: a row of levels, then your own skater doing each skill. */
+.fd-levels { flex-wrap: nowrap; overflow-x: auto; margin: -4px -18px; padding: 4px 18px 10px; scrollbar-width: none; } .fd-levels::-webkit-scrollbar { display: none; } .fd-levels .chip { flex: none; }
+.fd-skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 11px; }
+.fd-sk { display: grid; align-content: start; gap: 8px; padding: 0; border: 0; background: none; color: var(--navy); font: inherit; text-align: left; cursor: pointer; } .fd-sk .sk-pic { height: 136px; } .fd-sk:active .sk-pic { transform: scale(0.97); }
+.fd-sk b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
+.fd-sk .fd-tick { position: absolute; right: 8px; bottom: 8px; width: 31px; height: 31px; background: rgba(18, 22, 43, 0.14); color: #12162b; } .fd-sk .fd-tick .ic { width: 17px; height: 17px; } .fd-sk[aria-pressed="true"] .fd-tick { background: var(--solid); color: var(--on-solid); }
+
+/* ---------- the foot: the one button and, signed out, one quiet line ---------- */
+.fd-foot { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; max-width: 600px; margin: 0 auto; padding: 34px 18px calc(22px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, var(--floor) 34px); }
+.fd-next { width: 100%; min-height: 62px; border-radius: 31px; font-size: 1.16rem; }
+.fd-phone { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0; font-size: 0.92rem; font-weight: 640; color: var(--navy-2); } .fd-phone[hidden] { display: none; } .fd-phone .ic { width: 16px; height: 16px; }
+
+/* Signed out: straight to a club (design/first-day-club.jpg, version A). */
+.fd-club { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 10px; padding: 16px; } .fd-club[hidden] { display: none; }
+.fd-club p { grid-column: 1 / -1; margin: 0 2px; font-size: 1.16rem; font-weight: 720; letter-spacing: -0.03em; } .fd-club .btn { justify-content: center; min-height: 48px; padding: 8px; text-align: center; }
+
+/* ---------- a computer: the question at the left, the answers beside it ---------- */
+@media (min-width: 1000px) {
+  .fd { display: grid; grid-template-columns: minmax(380px, 38vw) 1fr; min-height: 100vh; }
+  .fd-band { position: sticky; top: 0; height: 100vh; padding: 44px 48px; border-radius: 0 44px 44px 0; } .fd-in { height: 100%; margin: 0; } .fd-q { margin-top: 12vh; font-size: min(4.9rem, 5vw); } .fd-skip { font-size: 1.12rem; }
+  .fd-blade { width: min(100%, 440px); margin: 5vh 0 0; }
+  .fd-main { width: 100%; max-width: 900px; padding: 56px 48px 170px; align-content: start; gap: 22px; } .fd-rinks { grid-template-columns: repeat(3, 1fr); gap: 16px; } .fd-rink { min-height: 150px; } .fd-skills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 18px; } .fd-sk .sk-pic { height: 168px; } .fd-sk b { font-size: 1.02rem; }
+  .fd-levels { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; } .fd-kinds { max-width: 460px; } .fd-chips--even { max-width: 520px; }
+  .fd-foot { left: 38vw; max-width: none; margin: 0; padding: 40px 48px 36px; justify-items: start; } .fd-next { width: min(420px, 100%); }
+}
 
 /* Each step comes in gently; not for Reduce Motion. */
-.fd-in { animation: fd-in 0.22s ease-out; }
-@keyframes fd-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .fd-in { animation: none; } }
-
-/* Step 1, signed out: straight to a club (design/first-day-club.jpg, version A). */
-.fd-club { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 9px; padding: 14px 15px; }
-.fd-club[hidden] { display: none; }
-.fd-club p { grid-column: 1 / -1; margin: 0; font-size: 1.05rem; font-weight: 800; }
-.fd-club .btn { justify-content: center; min-height: 44px; padding: 8px; font-size: 0.98rem; text-align: center; }
+.fd-come { animation: fd-come 0.28s ease-out; }
+@keyframes fd-come { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .fd-come { animation: none; } }

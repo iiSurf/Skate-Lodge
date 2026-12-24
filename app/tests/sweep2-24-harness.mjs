@@ -56,7 +56,7 @@ export function setup({ hash = "", store = {}, week = null, failSet = false } = 
   Object.defineProperty(storage, "length", { get: () => Object.keys(items).length });
   const store_ = new Proxy(storage, { ownKeys: () => Object.keys(items), getOwnPropertyDescriptor: (t, k) => (k in items ? { value: items[k], enumerable: true, configurable: true } : Reflect.getOwnPropertyDescriptor(t, k)), get: (t, k) => (k in t ? t[k] : items[k]) });
   const nav = [];
-  globalThis.document = { getElementById: get, createElement: (t) => new El(t), body: new El("body"), documentElement: new El("html") };
+  globalThis.document = { getElementById: get, createElement: (t) => new El(t), createElementNS: (_n, t) => new El(t), body: new El("body"), documentElement: new El("html") };
   globalThis.localStorage = store_;
   globalThis.sessionStorage = store_;
   globalThis.location = { hash, href: "/first-day", pathname: "/first-day", replace: (u) => nav.push(u) };

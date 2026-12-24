@@ -7,6 +7,7 @@
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { skater, pose } from "./skill/skater.js";
 import { loadModel, softSkater, poseSoft } from "./skill/soft.js";
+import { looksReady } from "./skill/looks.js";
 import { myOutfit, localWorn } from "./skill/outfit.js";
 import { poseOf, poseOn } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
@@ -246,7 +247,7 @@ async function yours() {
 
 /* beside: next to Practice's list on a computer, where the numbers, the coach and the videos are all it has. */
 let beside = false, ready = null;
-const dressed = () => (ready ||= Promise.all([myOutfit(gameCall), loadModel()]).then(([o, m]) => ((outfit = o.worn), (model = m))));
+const dressed = () => (ready ||= Promise.all([myOutfit(gameCall).then((o) => looksReady(o.worn).then(() => o)), loadModel()]).then(([o, m]) => ((outfit = o.worn), (model = m))));
 
 async function start() {
   id = cardFromHash(location.hash);

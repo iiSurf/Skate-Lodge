@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/programs.css">
   <link rel="stylesheet" href="/css/journal.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
@@ -59,22 +60,24 @@
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script type="module" src="/js/programs.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="pg-page">
+  <header class="top rk-top rk-band">
+    <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1 id="pg-title">Programs</h1>
-        <p class="top-sub" id="pg-sub">Draw your path on the rink, place each element, and set when it happens in your music.</p>
-      </div>
+      <a class="rk-back is-in" id="pg-back" href="/programs" hidden><span aria-hidden="true">‹</span><span class="sr">Programs</span></a>
+      <div class="top-words"><h1 id="pg-title" tabindex="-1">Programs</h1></div>
       <div class="top-acts"></div>
     </div>
-    <div class="top-extra" id="pg-views" hidden>
-      <div class="seg pg-seg" role="group" aria-label="Show">
-        <button type="button" data-view="rink" aria-pressed="true">Rink</button>
-        <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
-        <button type="button" data-view="watch" aria-pressed="false">Watch</button>
-        <button type="button" data-view="journal" aria-pressed="false">Journal</button>
+    <div class="rk-in">
+      <p class="rk-big pg-big" id="pg-big" hidden><b id="pg-n"></b><span id="pg-sub"></span></p>
+      <div id="pg-views" hidden>
+        <p class="pg-what" id="pg-what"></p>
+        <div class="seg pg-seg" role="group" aria-label="Show">
+          <button type="button" data-view="rink" aria-pressed="true">Rink</button>
+          <button type="button" data-view="timeline" aria-pressed="false">Music</button>
+          <button type="button" data-view="watch" aria-pressed="false">Watch</button>
+          <button type="button" data-view="journal" aria-pressed="false">Journal</button>
+        </div>
       </div>
     </div>
   </header>
@@ -82,7 +85,7 @@
     <p class="note">Loading your programs…</p>
   </main>
   <footer>
-    <p>Signed in, your programs and their journals are kept in your account too, so they come back on a new device. Signed out, they stay on this device only. Only you read your journal. Your music always stays on this device. The planner never claims an event's rules: the length and the elements are whatever you enter. Base values are the BASE column of the ISU's Scale of Values for 2026-27 (ISU Communication 2786), only for elements we can match to it plainly. Your coach and your event's own rules come first.</p>
+    <p><a href="/privacy">Privacy</a> · Your music stays on this device. Base values: the ISU's Scale of Values for 2026-27 (ISU Communication 2786). Your coach and your event's own rules come first.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

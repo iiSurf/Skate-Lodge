@@ -181,7 +181,7 @@ test("C1: the room held on Home agrees with the rules the page itself follows", 
     assert.equal(room.includes("plan"), clean.plan.items.length > 0 || !leftCard(readFirstDay(s), done), why);
   }
   assert.deepEqual(roomOf({}), ["plan"], "tonight's skills, or the line to Practice");
-  const tab = (friends) => ({ "skatelodge.side.v1": { user: "u1", friends } });
+  const tab = (friends) => ({ "skatelodge.side.v2": { user: "u1", friends } });
   assert.ok(roomOf({ "sb-abc-auth-token": token("aal2") }).includes("friends"));
   assert.ok(!roomOf({ "sb-abc-auth-token": token("aal2") }, tab(false)).includes("friends"), "no friends: no room kept for them");
 });
@@ -316,15 +316,15 @@ test("D10: Shops asks for the rinks' own week, whatever day it is here", () => {
   assert.doesNotMatch(s, /getDay\(\)/);
 });
 
-test("B13: one look at the map that fails keeps the map and End now, and the next good one clears what was said", () => {
+test("B13: one look at the map that fails keeps the map and Stop, and the next good one clears what was said", () => {
   const m = read("js/map.js"), load = m.slice(m.indexOf("async function load()"), m.indexOf("function draw()"));
-  const keep = load.indexOf("if (map && m?.error && Date.now() - goodAt < 5 * EVERY)");
-  assert.ok(keep > 0 && keep < load.indexOf('$("page").hidden = true;\n    return explainNeed({ failed: Boolean(m?.error) })'));
-  assert.ok(load.indexOf('$("need").hidden = true;') < load.indexOf('$("page").hidden = false;') && load.includes('$("need").hidden = true;'));
+  const keep = load.indexOf("if (map && m && Date.now() - goodAt < 5 * EVERY)");
+  assert.ok(keep > 0 && keep < load.indexOf("showNone();\n    over = !m;"));
+  assert.ok(load.indexOf('$("need").hidden = true;') < load.indexOf("  draw();\n") && load.includes('$("need").hidden = true;'));
 });
 
 test("C13: the map, the passport and Shops ask for what they need together", () => {
-  assert.match(read("js/map.js"), /gameCall\("my_rink_sharing"\), ready\]/);
+  assert.match(read("js/map.js"), /gameCall\("my_rink_sharing"\), [^\n]*facts\(\)\]\)/);
   const p = read("js/passport.js"), start = p.slice(p.indexOf("async function start()"), p.indexOf("function need("));
   assert.ok(start.indexOf("places = rinkPlaces(), kept = askStamps()") < start.indexOf('sb.from("profiles")') && start.includes("askStamps()"));
   const s = read("js/shops.js");

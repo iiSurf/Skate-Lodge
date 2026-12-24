@@ -13,6 +13,7 @@ const read = (f) => readFileSync(new URL(f, root), "utf8");
 
 /* Read through a my_* function the download calls: the table, and the function that reads it for the skater. */
 const THROUGH = {
+  pages_opened: "my_pages_opened",
   skater_names_past: "my_skater_names",
   last_on: "my_online_kept", pond_stickers: "my_online_kept",
   crowd_now: "my_here_now", crowd_limits: "my_here_now", checkin_shares: "my_here_now",
@@ -89,4 +90,16 @@ test("0034 reads only the caller's own rows, stops before two-step sign-in, and 
   assert.match(sql, /revoke execute on function public\.my_skate_extras\(\) from public, anon;/);
   assert.match(read("supabase/checks/ready.sql"), /\(35, '"Download everything" includes/);
   assert.match(read("../.github/workflows/ci.yml"), /supabase\/tests\/download\.sql/);
+});
+
+/* What the database tells the page about other people so it can draw them isn't the skater's own record: it's taken out by
+   running the page's own lines on a made-up answer (a friend's clothes; a coach's student's clothes and last 7 days, the
+   separate review, 2026-12-24). */
+test("the file holds who your friends and students are, never what they wear, when they were on or how they practiced", () => {
+  const js = read("public/js/account.js"), body = js.slice(js.indexOf("async function download()"), js.indexOf('$("download").addEventListener'));
+  const lines = [...body.matchAll(/^ {4}(if \(name === "my_(?:friends|students)" && .*;)$/gm)].map((m) => m[1]);
+  assert.equal(lines.length, 2);
+  const run = new Function("name", "data", `const key = "k", all = { k: data }; ${lines.join("\n")} return all.k;`);
+  assert.deepEqual(run("my_students", [{ username: "jj_teen", colour: "#111", since: "2026-12-01", club: "Test", outfit: { hair: "#000" }, wearing: "rink", week: { sessions: 2, landed: 8, tries: 12 } }]), [{ username: "jj_teen", since: "2026-12-01", club: "Test" }]);
+  assert.deepEqual(run("my_friends", { friends: [{ username: "larkloop", since: "x", on: "now", outfit: {}, wearing: null }], adult: true }), { friends: [{ username: "larkloop", since: "x" }], adult: true });
 });

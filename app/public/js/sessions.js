@@ -1,5 +1,5 @@
-/* Sessions (the owner, 2026-12-12: "a page of finished session history with all of the stats"; the drawing
-   design/session-history.html, approved 2026-12-13). Three views of one page:
+/* Sessions (the owner, 2026-12-12: "a page of finished session history with all of the stats"; drawn anew in
+   design/new-look-more-train.jpg and -desk.jpg, the owner's yes 2026-12-24). Three views of one page:
    /sessions           every session, newest first by week, with a week, month or year summary
    /sessions#s=<id>    one session opened: its times (only you see them), the blade time it added, skills, the journal
                        page, run-throughs and aches, with Edit and Delete
@@ -33,6 +33,8 @@ import { drawReport } from "./report/view.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { columns } from "./frame/columns.js";
 import { WEEK_PICKS_KEY } from "./report/picks.js";
+import { icon } from "./frame/icons.js";
+import { GOAL } from "./home/rings.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -60,7 +62,7 @@ const syncSoon = () => import("./account/auto.js").then((m) => m.syncSoon()).cat
 
 /* ---------- what's kept ---------- */
 
-const state = { period: "month", shown: 20, skills: null, pages: [], more: false, month: null };
+const state = { period: "week", goal: GOAL, shown: 20, skills: null, pages: [], more: false, month: null };
 let log, skates, aches, programs, colors, got;
 /* What the page draws from, as text: whether any of it changed since it was drawn. */
 const SHOWN = [PRACTICE_KEY, ACHES_KEY, WEEK_PICKS_KEY, S.SKATES_KEY, PROGRAMS_KEY];
@@ -114,79 +116,79 @@ statsBtn.append(mark("chart"));
 statsBtn.firstChild.setAttribute("class", "ic");
 document.querySelector(".top-acts")?.prepend(statsBtn);
 
-function header(view, title) {
-  const eb = $("ss-eb");
-  if (view === "list") eb.replaceChildren("Practice");
-  else {
-    /* The arrow is drawn only: a screen reader hears "Sessions, link". */
-    const back = link("", "ss-back", "/sessions"), arrow = el("span", null, "‹");
-    arrow.setAttribute("aria-hidden", "true");
-    back.append(arrow, " Sessions");
-    eb.replaceChildren(back);
-  }
+/* The night at the top: the page's name, the way back, and one huge number. view "list" is the rink on a computer. */
+function header(view, title, ...hero) {
+  $("ss-back").hidden = view === "list";
+  $("ss-top").classList.toggle("rk-std", view === "list");
   $("ss-title").textContent = title;
+  $("ss-hero").dataset.view = view;
+  $("ss-hero").replaceChildren(...hero);
   statsBtn.hidden = view !== "list";
   document.title = `Skate Lodge: ${title}`;
+}
+function big([n, words]) {
+  const p = el("p", "rk-big");
+  p.append(el("b", null, n), " ", words);
+  return p;
 }
 
 /* ---------- 1. every session ---------- */
 
-function drawList() {
-  main.classList.remove("is-cols");
-  header("list", "Sessions");
-  const out = [];
-  if (!log.sessions.length) {
-    const card = el("div", "card stack");
-    card.append(el("p", null, "No sessions yet."), el("p", "note", "Tap New ice session on Home when you step on the ice, or log a session in Practice after you skate. Each one shows up here with everything you recorded in it."));
-    const acts = el("div", "ss-two");
-    acts.append(link("Practice", "btn btn--plain", "/practice#log"), link("Home", "btn", "/home"));
-    card.append(acts);
-    main.replaceChildren(card);
-    return;
-  }
-  /* Week, month or year. */
+/* The time on the ice, a bar for each day (or week, or month), and how many sessions. */
+function listHero() {
   const seg = el("div", "seg ss-seg");
   seg.setAttribute("role", "group");
-  seg.setAttribute("aria-label", "Summary for");
+  seg.setAttribute("aria-label", "Show");
   for (const [v, t] of M.PERIODS) {
     const b = btn(t, null, () => {
       state.period = v;
       history.replaceState(null, "", `#${v}`); // so drawing again, and Back, keep it
       drawList();
       /* Drawn again: the focus stays on the period just chosen (the screen-reader pass, 2026-12-13). */
-      main.querySelector('.ss-seg [aria-pressed="true"]')?.focus();
+      $("ss-hero").querySelector('[aria-pressed="true"]')?.focus();
     });
     b.setAttribute("aria-pressed", String(state.period === v));
     seg.append(b);
   }
-  const sum = M.summary(log.sessions, state.period, today());
-  const box = el("div", "card ss-sum");
-  const cell = (big, small, cls = "") => {
-    const d = el("div", cls);
-    d.append(el("b", null, big), el("span", null, small));
-    return d;
-  };
-  box.append(cell(String(sum.count), sum.count === 1 ? "session" : "sessions"), cell(M.hm(sum.minutes), "on the ice"));
-  const wide = el("div", "ss-wide");
-  if (sum.rink) {
-    const b = el("b", "ss-sm");
-    b.append(dot(colors.get(sum.rink.name)), sum.rink.name);
-    wide.append(b, el("span", null, `most skated · ${sum.rink.count} of ${sum.count}`));
-  } else wide.append(el("b", "ss-sm", sum.count ? "No rink named" : `Nothing yet this ${state.period}`), el("span"));
-  box.append(wide);
-  out.push(seg, box, weekCard(), seasonCard());
+  const sum = M.summary(log.sessions, state.period, today()), days = M.bars(log.sessions, state.period, today());
+  const chart = el("div", "ss-bars"), most = Math.max(1, ...days.map((d) => d.minutes));
+  chart.dataset.n = String(days.length);
+  chart.setAttribute("role", "img");
+  chart.setAttribute("aria-label", days.filter((d) => d.minutes).map((d) => `${d.name}: ${M.brief(d.minutes)}`).join(", ") || "Nothing yet");
+  chart.append(...days.map((d) => {
+    const x = el("span", d.minutes ? "is-on" : ""), i = el("i");
+    i.style.setProperty("--h", `${d.minutes ? Math.max(8, Math.round((100 * d.minutes) / most)) : 0}%`);
+    x.append(i, d.label);
+    return x;
+  }));
+  const words = state.period === "week" ? `${sum.count} of ${state.goal} this week` : `${M.countWords(sum.count, "session")} this ${state.period}`;
+  return [seg, big(M.bigTime(sum.minutes)), chart, el("p", "rk-gold", words)];
+}
 
+function drawList() {
+  main.classList.remove("is-cols");
+  header("list", "Sessions", ...listHero());
+  if (!log.sessions.length) {
+    const card = el("div", "lk-card ss-none"), acts = el("div", "ss-two");
+    acts.append(link("Log one", "btn btn--plain", "/practice#log"), link("Home", "btn", "/home"));
+    card.append(el("h2", null, "No sessions yet"), el("p", null, "Start one on Home when you step on the ice."), acts);
+    main.replaceChildren(card);
+    return;
+  }
+  const weeks = el("div", "ss-weeks");
   let left = state.shown;
   for (const w of M.byWeek(log.sessions, today())) {
     if (left <= 0) break;
-    const head = el("div", "ss-wk");
-    head.append(el("h2", null, w.label), el("span", null, `${M.countWords(w.sessions.length, "session")} · ${M.hm(w.minutes)}`));
-    out.push(head);
-    for (const s of w.sessions.slice(0, left)) out.push(row(s));
+    const part = el("section"), head = el("div", "lk-h"), card = el("div", "lk-card");
+    head.append(el("h2", null, w.label), el("span", "ss-wk", M.brief(w.minutes)));
+    card.append(...w.sessions.slice(0, left).map(row));
+    part.append(head, card);
+    weeks.append(part);
     left -= w.sessions.length;
   }
+  const rest = [];
   if (log.sessions.length > state.shown) {
-    out.push(btn("Show older sessions", "ss-older", () => {
+    rest.push(btn("Show older sessions", "ss-older", () => {
       const was = main.querySelectorAll("a.ss-row").length;
       state.shown += 40;
       drawList();
@@ -194,51 +196,62 @@ function drawList() {
       main.querySelectorAll("a.ss-row")[was]?.focus();
     }));
   }
-  main.replaceChildren(...out);
-  /* A wide window: the sessions, with the totals, your week and your season beside them. */
-  if (!isWide()) return;
-  main.querySelector(".ss-seg").dataset.col = "full";
-  for (const n of main.querySelectorAll(":scope > :is(.ss-sum, .ss-season)")) n.dataset.col = "right";
-  columns(main);
+  main.replaceChildren(doors(), weeks, ...rest);
 }
-if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => draw());
 
-/* The week sheet (season/weekopen.js): this week so far, and each past week with a session in it, the last eight. */
-function weekCard() {
-  const now = W.weekFrom(today());
-  const card = el("div", "card stack ss-season ss-week");
-  const head = el("div", "ss-season-h");
-  head.append(el("h2", null, "Your week"), el("span", null, now.span));
-  const acts = el("div", "cluster");
-  const open = (w) => btn(W.weekLabel(w, today()), "btn btn--plain", () => openWeek(w, today()).catch(() => {}));
-  acts.append(open(now), ...W.weeksWithSessions(log.sessions, today()).filter((w) => w.start !== now.start).slice(0, 8).map(open));
-  /* The report card: this week's, or last week's while this one has nothing in it yet. */
+/* The report card: this week's, or last week's while this one has nothing in it yet. The season: this one, or a list
+   when there are past ones. */
+function doors() {
+  const acts = el("div", "ss-two ss-doors"), now = W.weekFrom(today());
   const has = (w) => log.sessions.some((s) => s.date >= w.start && s.date <= w.end);
   const report = !has(now) && has(W.weekBefore(today())) ? W.weekBefore(today()) : now;
-  const rc = link(`Report card: ${W.weekLabel(report, today()).toLowerCase()}`, "btn", `#report=${report.start}`);
-  card.append(head, rc, el("p", "note", "Or see the week's celebration:"), acts);
-  return card;
+  const rc = link("", "btn", `#report=${report.start}`), se = btn("", "btn btn--card", () => openSeasons());
+  rc.append(icon("page"), "Report card");
+  se.append(icon("star"), "Season");
+  acts.append(rc, se);
+  return acts;
 }
 
 function drawWeekReport(day) {
+  main.classList.remove("is-cols");
   const week = W.weekFrom(day, today());
-  header("report", `Report card · ${W.weekLabel(week, today()).toLowerCase()}`);
-  main.replaceChildren(...drawReport(week, { log, colors, skills: state.skills, skillName, today: today(), syncSoon }));
+  const parts = drawReport(week, { log, colors, skills: state.skills, skillName, today: today(), syncSoon, hero: (card) => {
+    const nums = el("div", "ss-nums2");
+    for (const [n, t] of [[card.count, card.count === 1 ? "session" : "sessions"], [card.skills.length, card.skills.length === 1 ? "skill" : "skills"]]) {
+      const d = el("span");
+      d.append(el("b", null, String(n)), ` ${t}`);
+      nums.append(d);
+    }
+    header("report", W.weekLabel(week, today()), big(M.bigTime(card.minutes)), nums);
+  } });
+  /* The week's celebration (season/weekopen.js), any time again. */
+  const again = btn("", "btn btn--card", () => openWeek(week, today()).catch(() => {}));
+  again.append(icon("star"), "Celebrate the week");
+  again.dataset.col = "right";
+  main.replaceChildren(...parts, again);
+  if (isWide()) columns(main);
 }
 
-/* The season sheet (season/open.js): this season so far, and each past season with a session in it. */
-function seasonCard() {
-  const month = readMonth();
-  const seasons = Z.seasonsWithSessions(log.sessions, month, today());
-  const now = Z.seasonOf(today(), month);
-  const card = el("div", "card stack ss-season");
-  const head = el("div", "ss-season-h");
-  head.append(el("h2", null, "Your season"), el("span", null, now.span));
-  const acts = el("div", "cluster");
-  const open = (se) => btn(se.start === now.start ? "Season so far" : `${se.name} season`, se.start === now.start ? "btn" : "btn btn--plain", () => openSeason(se, today()).catch(() => {}));
-  acts.append(open(now), ...seasons.filter((se) => se.start !== now.start).slice(0, 10).map(open));
-  card.append(head, acts);
-  return card;
+/* The season sheet (season/open.js): this season so far, or first which one, when there are past seasons with a session. */
+function openSeasons() {
+  const month = readMonth(), now = Z.seasonOf(today(), month);
+  const past = Z.seasonsWithSessions(log.sessions, month, today()).filter((se) => se.start !== now.start).slice(0, 10);
+  const open = (se) => openSeason(se, today()).catch(() => {});
+  if (!past.length) return open(now);
+  const { d, in_ } = sheet("Your seasons");
+  const list = el("div", "lk-card");
+  list.append(...[now, ...past].map((se) => {
+    const b = btn("", "lk-ln", () => {
+      d.close();
+      open(se);
+    }), words = el("span", "lk-words"), end = el("span", "lk-end is-mute");
+    words.append(el("b", null, se === now ? "This season" : `${se.name} season`), el("small", null, se.span));
+    end.append(icon("go"));
+    b.append(words, end);
+    return b;
+  }));
+  in_.append(list, btn("Close", "btn btn--plain", () => d.close()));
+  d.showModal();
 }
 
 const dot = (color) => {
@@ -248,69 +261,36 @@ const dot = (color) => {
   return i;
 };
 
-/* A mark with a number: ✓ skills, the journal's page, ♫ run-throughs, ! aches. */
-function chip(kind, n, words) {
-  const c = el("span", `ss-m ss-m--${kind}`);
-  c.append(mark(kind), String(n));
-  c.setAttribute("aria-label", words);
-  c.setAttribute("role", "img");
-  return c;
+/* What was worked on, in a few words: the tries landed, or the first two skills, or the skates. */
+function worked(s) {
+  const tries = s.entries.reduce((n, e) => n + (e.tries ? totalTries(e.tries) : 0), 0), landed = s.entries.reduce((n, e) => n + (e.tries?.landed || 0), 0);
+  if (tries) return `${landed} of ${tries} landed`;
+  if (s.entries.length) return s.entries.slice(0, 2).map((e, i) => (i ? skillName(e.skillId).toLowerCase() : skillName(e.skillId))).join(", ") + (s.entries.length > 2 ? ` +${s.entries.length - 2}` : "");
+  return s.skates ? pairName(s.skates) : M.whenLine(s);
 }
-
 function row(s) {
-  const a = el("a", "ss-row");
+  const a = el("a", "lk-ln ss-row"), bar = el("i", "lk-bar"), day = el("span", "lk-date"), words = el("span", "lk-words"), { wd, n } = M.dayParts(s.date);
   a.href = `#s=${encodeURIComponent(s.id)}`;
   const c = colors.get(s.rink?.name);
-  if (c) a.style.setProperty("--c", c);
-  const { wd, n } = M.dayParts(s.date);
-  const day = el("div", "ss-day");
-  day.append(el("small", null, wd), el("b", null, String(n)));
-  const what = el("div", "ss-what");
-  what.append(el("span", "ss-t", M.whenLine(s)));
-  const w = el("span", "ss-w");
-  w.append(el("span", null, s.rink?.name || "No rink named"), el("span", null, s.skates ? pairName(s.skates) : "No skates named"));
-  what.append(w);
-  const r = got.get(s.id);
-  const marks = el("span", "ss-marks");
-  if (s.entries.length) marks.append(chip("sk", s.entries.length, M.countWords(s.entries.length, "skill")));
-  if (r.pages.length) marks.append(chip("jn", r.pages.length, M.countWords(r.pages.length, "journal page")));
-  if (r.runs.all) marks.append(chip("mu", r.runs.all, M.countWords(r.runs.all, "run-through")));
-  if (r.aches.length) marks.append(chip("ac", r.aches.length, M.countWords(r.aches.length, "sore spot")));
-  if (marks.childNodes.length) what.append(marks);
-  const min = el("div", "ss-min");
-  min.append(M.hm(s.minutes), el("small", null, s.timed ? "timed" : "typed"));
-  a.append(day, what, min);
+  if (c) bar.style.setProperty("--c", c);
+  day.append(el("small", null, wd), String(n));
+  words.append(el("b", null, s.rink?.name || "On the ice"), el("small", null, worked(s)));
+  a.append(day, bar, words, el("span", "lk-end", M.brief(s.minutes)));
   return a;
 }
 
 /* ---------- 2. one session ---------- */
 
 function drawOne(s) {
-  header("one", M.titleDay(s.date, today()));
-  const r = got.get(s.id);
-  const out = [];
-
-  const hero = el("section", "ss-hero");
-  hero.setAttribute("aria-label", "The session");
-  hero.append(el("p", "ss-when", [s.rink?.name || "No rink named", s.timed ? "counted by New ice session" : "logged after"].join(" · ")));
-  const big = el("div", "ss-big");
-  big.append(el("b", null, M.hm(s.minutes)), el("span", null, "on the ice"));
-  hero.append(big);
-  if (s.startedAt) {
-    const tm = el("div", "ss-tm");
-    const side = (word, iso) => {
-      const d = el("div");
-      d.append(el("small", null, word), el("b", null, M.clockTime(iso)));
-      return d;
-    };
-    const arrow = el("i", null, "→");
-    arrow.setAttribute("aria-hidden", "true");
-    tm.append(side("Started", s.startedAt), arrow, side("Ended", s.endedAt));
-    const lock = el("p", "ss-lock");
-    lock.append(mark("lock"), "Only you see these times.");
-    hero.append(tm, lock);
-  }
-  out.push(hero);
+  main.classList.remove("is-cols");
+  const r = got.get(s.id), out = [], hero = [big(M.bigTime(s.minutes)), el("p", "ss-at", s.rink?.name || "No rink named")];
+  const range = M.timeRange(s);
+  if (range) {
+    const p = el("p", "ss-lock");
+    p.append(mark("lock"), el("b", null, range), " Only you see these times.");
+    hero.push(p);
+  } else hero.push(el("p", "ss-lock", M.whenLine(s)));
+  header("one", M.titleDay(s.date, today()), ...hero);
 
   /* Skates, the blade time it added, and the session's note. */
   const facts = el("div", "card ss-facts");
@@ -386,6 +366,10 @@ function drawOne(s) {
   msg.setAttribute("aria-live", "polite");
   out.push(msg);
   main.replaceChildren(...out);
+  /* A wide window: the skates and the skills, with everything else beside them. */
+  if (!isWide()) return;
+  for (const n of [jn, two, acts, msg]) n.dataset.col = "right";
+  columns(main);
 }
 
 function section(kind, title, aside = "") {
@@ -512,20 +496,17 @@ function openEdit(s) {
 /* ---------- 3. the days you skated ---------- */
 
 function drawDays() {
-  header("days", "Days in a row");
   const now = today(), run = streakDays(log.sessions, now), best = M.bestRun(log.sessions, now);
   const first = log.sessions.reduce((a, s) => (s.date < a ? s.date : a), now).slice(0, 7), last = now.slice(0, 7);
   const month = state.month && state.month >= first && state.month <= last ? state.month : last;
   const cal = M.monthDays(log.sessions, month, now);
-  const tiles = el("div", "ss-tiles");
-  const tile = (big, small) => {
-    const t = el("div", "ss-tile");
-    t.append(el("b", null, String(big)), el("span", null, small));
-    tiles.append(t);
-  };
-  tile(run, run === 1 ? "day in a row" : "days in a row");
-  tile(best.days, "longest ever");
-  tile(cal.skated, `${cal.skated === 1 ? "day" : "days"} in ${M.monthName(month).split(" ")[0]}`);
+  const nums = el("div", "ss-nums2");
+  for (const [n, t] of [[best.days, "longest"], [cal.skated, `in ${M.monthName(month).split(" ")[0]}`]]) {
+    const x = el("span");
+    x.append(el("b", null, String(n)), ` ${t}`);
+    nums.append(x);
+  }
+  header("days", "Days in a row", big([String(run), run === 1 ? "day in a row" : "days in a row"]), nums);
   const skatedToday = log.sessions.some((s) => s.date === now);
   const says = !log.sessions.length ? "Each day with a session is marked here. Your first one starts the count."
     : skatedToday ? "Today counts already." : run ? "Not today yet: a session today adds one." : "A session today starts a new count.";
@@ -576,27 +557,24 @@ function drawDays() {
   }
   table.append(thead, tbody);
   card.append(head, table);
-  main.replaceChildren(tiles, el("p", "note", says), card);
+  main.replaceChildren(el("p", "note ss-says", says), card);
 }
 
 /* ---------- 4. your ice time ---------- */
 
 function drawStats() {
-  header("stats", "Your ice time");
+  main.classList.remove("is-cols");
   const st = M.iceStats(log.sessions, today(), { pairName });
-  const out = [];
-  const tiles = el("div", "ss-tiles");
-  const tile = (big, small) => {
-    const t = el("div", "ss-tile");
-    t.append(el("b", null, big), el("span", null, small));
-    tiles.append(t);
-  };
-  tile(M.hours(st.total), st.since ? `since ${M.shortDate(st.since)}${st.since.slice(0, 4) === today().slice(0, 4) ? "" : ` ${st.since.slice(0, 4)}`}` : "on the ice");
-  tile(String(st.count), st.count === 1 ? "session" : "sessions");
-  tile(st.usual ? M.hm(st.usual) : "–", "usual length");
-  out.push(tiles);
+  const out = [], sums = el("div", "ss-nums2");
+  for (const [n, t] of [[String(st.count), st.count === 1 ? "session" : "sessions"], [st.usual ? M.brief(st.usual) : "–", "is usual"]]) {
+    const x = el("span");
+    x.append(el("b", null, n), ` ${t}`);
+    sums.append(x);
+  }
+  const since = st.since ? `since ${M.shortDate(st.since)}${st.since.slice(0, 4) === today().slice(0, 4) ? "" : ` ${st.since.slice(0, 4)}`}` : "on the ice";
+  header("stats", "Your ice time", big([M.hours(st.total), since]), sums);
   if (!st.count) {
-    out.push(el("p", "note", "Your ice time shows here once you've saved a session with minutes on the ice."));
+    out.push(el("p", "note", "Your ice time shows here after your first session."));
     main.replaceChildren(...out);
     return;
   }
@@ -616,7 +594,7 @@ function drawStats() {
     labels.append(t);
   }
   chart.append(grid, svg("line", { x1: 22, y1: 130, x2: 330, y2: 130, class: "ss-base" }), labels);
-  const bars = svg("g", { class: "ss-bars" });
+  const bars = svg("g", { class: "ss-cols" });
   st.week.forEach((w, i) => {
     const h = Math.max(w.minutes ? 2 : 0, 130 - y(w.minutes));
     const rect = svg("rect", { x: 28 + i * 25, y: 130 - h, width: 18, height: h, rx: 4, class: i === st.week.length - 1 ? "on" : "" });
@@ -669,6 +647,9 @@ function drawStats() {
   len.append(row);
   out.push(len);
   main.replaceChildren(...out);
+  if (!isWide()) return;
+  for (const n of out.slice(1)) n.dataset.col = "right";
+  columns(main);
 }
 
 /* Bars across, each with its name before it and its hours after it. */
@@ -750,4 +731,12 @@ Promise.allSettled([
   loadSkills().then((k) => (state.skills = k)),
   readPages(),
 ]).then(draw);
-import("./account/auto.js").then((m) => m.autoSync({ onChanged: draw })).catch(() => {});
+import("./account/auto.js").then((m) => {
+  m.autoSync({ onChanged: draw });
+  /* Your own weekly goal, when you've set one. */
+  return m.myProgress().then((p) => {
+    if (!p?.goal || p.goal === state.goal) return;
+    state.goal = p.goal;
+    if ($("ss-hero").dataset.view === "list") draw();
+  });
+}).catch(() => {});

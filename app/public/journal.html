@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/programs.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/journal.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -56,22 +57,24 @@
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script type="module" src="/js/journal.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="jn-page-body">
+  <header class="top rk-top rk-band">
+    <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1 id="jn-title">Journal</h1>
-        <p class="top-sub" id="jn-sub">How it went, after you skate a program</p>
-      </div>
+      <a class="rk-back is-in" id="jn-back" href="/journal" hidden><span aria-hidden="true">‹</span><span class="sr" id="jn-back-to">Journal</span></a>
+      <div class="top-words"><h1 id="jn-title" tabindex="-1">Journal</h1></div>
       <div class="top-acts"></div>
+    </div>
+    <div class="rk-in">
+      <p class="jn-sub" id="jn-sub">Which one did you skate?</p>
+      <nav class="jn-days" id="jn-days" aria-label="Your pages" hidden></nav>
     </div>
   </header>
   <main id="main" aria-live="polite">
     <p class="note">Opening your journal…</p>
   </main>
   <footer>
-    <p>Only you read your journal: no friend, club or coach sees it. Signed in, each page is kept in your account with its program, so a new device loses none of it; signed out, it stays on this device only. A page keeps the day and when you last changed it, never the rink, and words only, no pictures or video. Deleting a page deletes it, and deleting a program deletes its journal.</p>
+    <p><a href="/privacy">Privacy</a> · Only you read your journal: no friend, club or coach sees it.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

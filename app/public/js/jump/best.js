@@ -9,17 +9,21 @@ export const sameJump = (a, b) => a.jump === b.jump && levelOf(a.jump, a.level) 
 /* In how many frames a body was found: a head has only the number, a whole jump has its points (jump/history.js). */
 export const bodiesIn = (j) => j.bodyFrames ?? (j.points?.frames?.filter((f) => f?.length).length || 0);
 
+/* How good a jump is, smallest first: landed, then counted clearly, then how close to what was tried. */
+const rank = (j) => [j.outcome === "landed" ? 0 : 1, j.measured?.clear ? 0 : 1, j.measured?.turns != null ? Math.abs(j.measured.turns - j.tried) : 9];
+const order = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+/* Whether a jump beats every one of the others outright: "Your best yet". */
+export const betterThan = (j, others) => others.every((o) => order(rank(j), rank(o)) < 0);
+
 /* Your best of each jump and level: a landed one first; then one whose count was clear and closest to what you tried;
    then the newest. */
 export function bestOfEach(jumps) {
   const best = new Map();
-  const rank = (j) => [j.outcome === "landed" ? 0 : 1, j.measured?.clear ? 0 : 1, j.measured?.turns != null ? Math.abs(j.measured.turns - j.tried) : 9];
   for (const j of jumps) {
     if (!bodiesIn(j)) continue;
     const key = `${j.jump}-${levelOf(j.jump, j.level)}`, cur = best.get(key);
-    const a = rank(j), b = cur && rank(cur);
-    const better = !cur || a[0] < b[0] || (a[0] === b[0] && (a[1] < b[1] || (a[1] === b[1] && (a[2] < b[2] || (a[2] === b[2] && j.savedAt > cur.savedAt)))));
-    if (better) best.set(key, j);
+    const by = cur ? order(rank(j), rank(cur)) : -1;
+    if (by < 0 || (by === 0 && j.savedAt > cur.savedAt)) best.set(key, j);
   }
   return [...best.values()];
 }

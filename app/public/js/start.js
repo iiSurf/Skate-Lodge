@@ -15,6 +15,14 @@ import { ringPush } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
 const say = (id, text) => ($(id).textContent = text);
+/* "in": the whole night rink with one card on it. "other": a short top, for the steps and for words. */
+const view = (v) => (document.body.dataset.view = v);
+/* Three skaters on the ice: yours, and two made-up ones. */
+const OTHERS = [["st-a", "out-2", { toque: "#1f7a4f", jacket: "#1f7a4f", pants: "#1b1c3a", gloves: "#f4f4f0", skates: "#f4f4f0", skin: "#f0c7a8", hair: "#a0662c" }], ["st-c", "out-0", { toque: "#a03a6a", jacket: "#d9508a", pants: "#3b2f6b", gloves: "#f4c04e", skates: "#f4f4f0", skin: "#7c4e33", hair: "#1e1611" }]];
+import("./skill/pictures.js").then((m) => {
+  m.yourPictures([{ img: $("st-b"), id: "night-stand" }]);
+  m.picturesIn("start", OTHERS.map(([to, id, outfit]) => ({ img: $(to), id, outfit })));
+}).catch(() => {});
 
 const NO = {
   off: "Starting a club is switched off for now. Try again another day.",
@@ -31,12 +39,12 @@ async function begin() {
   const { data } = sb ? await sb.auth.getSession() : { data: null };
   const user = data?.session?.user;
   $("loading").hidden = true;
-  if (!sb || (!user && needWhy() === "away")) return explainNeed({ failed: true });
+  if (!sb || (!user && needWhy() === "away")) return view("other"), explainNeed({ failed: true });
   if (!user) return signedOut();
   const mine = await gameCall("my_clubs");
-  if (mine?.error) return explainNeed({ failed: true });
+  if (mine?.error) return view("other"), explainNeed({ failed: true });
   /* Signed in, but the code or the username is still to do: the account page has both. */
-  if (!mine) return needWhy({ failed: false }) === "away" ? explainNeed({ failed: true }) : location.replace("/account");
+  if (!mine) return needWhy({ failed: false }) === "away" ? (view("other"), explainNeed({ failed: true })) : location.replace("/account");
   $("form-start").hidden = false;
   const name = waitingStart(user.id);
   if (!name) return $("st-name").focus();
@@ -58,6 +66,7 @@ async function startIt(name) {
   if (!r?.ok) return say("st-msg", NO[r?.why] || "That didn't go through. Look on your Club page before you try again.");
   ringPush(); // the owner's phone, if alerts are on
   if (r.id) return location.replace(`/club#ready=${r.id}`);
+  view("other");
   $("form-start").hidden = true;
   $("asked").hidden = false;
   say("asked-h", `You asked for ${r.club}`);
@@ -78,12 +87,12 @@ function tooYoung() {
 
 let config = {}, widget = null, robot = null; // robot: Cloudflare's pass, good once and for 5 minutes
 async function signedOut() {
+  view("other");
   config = await fetch("/api/config").then((r) => r.json()).catch(() => ({}));
   if (isYoung()) return tooYoung();
   if (!config.robotKey) return ($("closed").hidden = false);
   say("st-over", "Start a club · 1 of 3");
   $("st-over").hidden = false;
-  $("st-today").hidden = true;
   say("st-h", "Your club and you");
   $("steps").hidden = $("form-new").hidden = false;
 }

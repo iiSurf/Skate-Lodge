@@ -175,9 +175,10 @@ export function makeDocument({ ids = null, lists = {} } = {}) {
 export function makeWindow({ search = "", pathname = "/jumplab" } = {}) {
   globalThis.window = globalThis;
   globalThis.location = { search, pathname, hash: "", href: `http://local${pathname}${search}` };
+  globalThis.history = { state: null, pushState(s) { this.state = s; }, replaceState(s) { this.state = s; }, back() { this.state = null; } };
   globalThis.innerHeight = 800;
   globalThis.devicePixelRatio = 2;
-  globalThis.addEventListener = () => {};
+  globalThis.addEventListener = globalThis.removeEventListener = () => {};
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 1);
   globalThis.confirm = () => true;

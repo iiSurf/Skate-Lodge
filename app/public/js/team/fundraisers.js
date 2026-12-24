@@ -1,4 +1,5 @@
-/* Fundraisers: the list, one with its times to take, making one, and Who came? (design/new-look-mix-hours.jpg, screen 2; design/club-life.jpg, screens 6 and 9). */
+/* Fundraisers: the list with its open times (design/new-look-more-club.jpg), one with its times to take, making one, and Who
+   came? (design/new-look-mix-hours.jpg, screen 2; design/club-life.jpg, screens 6 and 9). */
 import { wasThere } from "./came.js";
 import { gameCall } from "../account/auto.js";
 import { ask } from "../messages/api.js";
@@ -8,17 +9,46 @@ import { uid } from "../util.js";
 import { headOf } from "../pond/heads.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { dayBrief, clock, span, slotsOf, many, no, hoursBig, hoursShort, SMALL_CLUB } from "./model.js";
-import { card, small, note, field, input, select, pair, said, check, remindCard, part, list, row, words, ends, soft, solid, tools } from "./parts.js";
+import { duo } from "../club/duo.js";
+import { card, small, note, field, input, select, pair, said, check, remindCard, part, list, row, words, ends, soft, solid, tools, jelly, go, bigOn } from "./parts.js";
 import { saleRow } from "./hours.js";
 import { approveList } from "./approve.js";
 import { oneDate } from "./phone.js";
 
+/* A fundraiser coming up, with its times to tap: each opens the fundraiser at that time. Before script 0074 the list doesn't
+   say its times, so it's one line with how many places are open. */
+const SHOWN = 6;
+function saleCard(t, f) {
+  if (!f.times) return list(saleRow(t, f));
+  const c = el("section", "lk-card tm-sale"), top = el("a", "tm-sale-top"), w = el("span", "tm-words"), times = el("div", "tm-tiles"), tile = (cls, big, under, say, n = null) => {
+    const a = el("a", `tm-tile ${cls}`.trim());
+    a.href = t.href("fundraiser", f.id);
+    a.setAttribute("aria-label", `${f.name}, ${say}`);
+    a.append(el("b", null, big), el("small", null, under));
+    a.addEventListener("click", () => (open = n == null ? null : `${f.id} ${n}`));
+    return a;
+  };
+  top.href = t.href("fundraiser", f.id);
+  top.addEventListener("click", () => (open = null));
+  w.append(el("b", null, f.name), el("small", null, f.place));
+  top.append(w, el("span", "tm-sale-day", dayBrief(f.day)));
+  const all = f.times.length > SHOWN ? f.times.slice(0, SHOWN - 1) : f.times;
+  times.dataset.n = Math.min(f.times.length, 3);
+  times.append(...all.map((s) => {
+    const words = s.mine ? "You're on" : s.started ? "Started" : s.open ? `${s.open} open` : "Full", at = clock(s.from);
+    return tile(s.mine ? "is-mine" : s.started || !s.open ? "is-full" : "", at, words, `${at}: ${words}`, s.n);
+  }), ...(all.length < f.times.length ? [tile("is-full", `+${f.times.length - all.length}`, "more times", `${f.times.length - all.length} more times`)] : []));
+  c.append(top, times);
+  return c;
+}
 export async function fundraisers(t) {
-  const r = await t.call("club_fundraisers_list");
+  const [r, h] = await Promise.all([t.call("club_fundraisers_list"), gameCall("my_hours", { p_club: t.club }).catch(() => null)]);
   if (!r) return;
-  const on = r.list.filter((f) => !f.over), past = r.list.filter((f) => f.over).reverse();
-  t.draw({ title: "Fundraisers", left: [part("Coming up", null, on.length ? list(...on.map((f) => saleRow(t, f))) : note(r.can_run ? "Nothing yet. Make the first one." : "Nothing coming up. The executive board makes these."))],
-    right: [r.can_run && t.link("New fundraiser", "make-fundraiser"), past.length > 0 && part("Over", null, list(...past.map((f) => saleRow(t, f, ends(f.mine ? "You came" : "", "is-mute")))))] });
+  const on = r.list.filter((f) => !f.over), past = r.list.filter((f) => f.over).reverse(), places = on.reduce((n, f) => n + f.open, 0), q = (h?.quarters || []).find((x) => x.term === h.now);
+  const [big] = bigOn(String(places), `${places === 1 ? "time" : "times"} open`, true);
+  t.draw({ over: "", title: "Fundraisers", scene: "rink", hero: [...duo(t.club, "out-1"), big], left: on.length ? on.map((f) => saleCard(t, f)) : [note(r.can_run ? "Nothing yet. Make the first one." : "Nothing coming up. The executive board makes these.")],
+    right: [r.can_run && t.link("New fundraiser", "make-fundraiser"), list(row(jelly("flag", "music"), words("My hours", q?.needed ? `${hoursBig(q.served)[0]} of ${hoursBig(q.needed)[0]} this quarter` : "What you've given"), go(), { href: t.href("hours") })),
+      past.length > 0 && part("Over", null, list(...past.map((f) => saleRow(t, f, ends(f.mine ? "You came" : "", "is-mute")))))] });
 }
 
 let open = null; // the time that's open: "fundraiser slot"

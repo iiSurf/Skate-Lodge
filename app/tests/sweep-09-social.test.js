@@ -18,6 +18,6 @@ test("BUG: a scanned friend code is dropped from the tab before use_friend_code 
   assert.ok(i > j, "the code should be removed only after the call answered (ok or a real refusal)");
 });
 
-test("safety menu offers Block and Report on the map's tap-a-rink sheet", () => {
-  assert.match(read("public/js/map.js"), /openPersonMenu\(p\.username, opener, \[\], \{ open/);
+test("safety menu offers Block and Report on everyone the rink map shows", () => {
+  assert.match(read("public/js/map.js"), /openPersonMenu\(p\.username, opener, \[\], \{ onDone/);
 });

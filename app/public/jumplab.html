@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
+  <link rel="stylesheet" href="/css/jumplab.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -39,7 +41,10 @@
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/jump/best.js">
+  <link rel="modulepreload" href="/js/jump/tiles.js">
   <link rel="modulepreload" href="/js/coachclip/send.js">
+  <link rel="modulepreload" href="/js/home/tiles.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -49,7 +54,16 @@
   <link rel="modulepreload" href="/js/coachclip/view.js">
   <link rel="modulepreload" href="/js/jump/strip.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/frame/ring.js">
+  <link rel="modulepreload" href="/js/practice/tonight.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/schedule.js">
@@ -68,131 +82,171 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/jumplab.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="jl-page" data-view="list">
+  <header class="top rk-top" id="jl-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
+    <span class="rk-you" aria-hidden="true"><canvas id="jl-you"></canvas></span>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1>Jump Lab</h1>
-        <p class="top-sub">Replay a jump slowly with the skeleton drawn over you, and keep a history of your jumps. Your clip stays on your device unless you send it to your coach.</p>
-      </div>
+      <a class="rk-back" id="jl-home" href="/practice"><span aria-hidden="true">‹</span><span class="sr">Practice</span></a>
+      <button type="button" class="rk-back" id="jl-back" aria-label="Back" hidden><span aria-hidden="true">‹</span></button>
+      <div class="top-words"><h1 id="jl-title" tabindex="-1">Jump Lab</h1></div>
       <div class="top-acts"></div>
+    </div>
+    <p class="jl-n"><b id="jl-n">0</b> <span id="jl-u">jumps</span></p>
+    <div class="jl-pick" id="step-pick">
+      <label class="btn filebtn"><input type="file" id="file" accept="video/*" class="sr"><span data-ic="clip" aria-hidden="true"></span> Film a jump</label>
     </div>
   </header>
 
-  <main id="main" data-cols>
-    <section class="card stack" id="step-pick" aria-labelledby="h-pick">
-      <h2 id="h-pick">1. Choose a clip</h2>
-      <p class="note">Film at 60 frames a second, from the side, with your whole body in the picture and as large as you can. Keep the phone still: rest it on the boards or a tripod. A clip of a few seconds around one jump works best.</p>
-      <label class="btn filebtn"><input type="file" id="file" accept="video/*" class="sr">Choose a clip</label>
-      <p class="note">After you choose, your iPhone may take a moment to prepare the clip before Jump Lab gets it: a small circle fills on the clip while it does. Shorter clips are quicker.</p>
-      <p class="result" id="clip-facts" aria-live="polite"></p>
-      <video id="video" class="offstage" muted playsinline preload="auto"></video>
-    </section>
+  <main id="main">
+    <p class="result jl-facts" id="clip-facts" aria-live="polite"></p>
+    <video id="video" class="offstage" muted playsinline preload="auto"></video>
 
-    <section class="card stack" id="step-find" aria-labelledby="h-find" hidden>
-      <h2 id="h-find">2. Find the jump</h2>
-      <p class="note">Slide to just before you take off. Jump Lab measures up to 8 seconds from there.</p>
+    <section class="jl-step" id="step-find" aria-label="Find the jump" hidden>
       <div class="stage"><canvas id="find-canvas"></canvas></div>
       <label class="slider"><span class="sr">Where to start</span><input type="range" id="find-at" min="0" max="1000" value="0" step="1"></label>
+      <p class="jl-say">Slide to just before you take off.</p>
+      <button type="button" class="btn" id="find-go">Start here</button>
       <p class="note" id="find-window"></p>
-      <div class="cluster"><button type="button" class="btn" id="find-go">Start here</button></div>
     </section>
 
-    <section class="card stack" id="step-who" aria-labelledby="h-who" hidden>
-      <h2 id="h-who">3. Tap yourself</h2>
-      <p class="note" id="who-note">Looking for people in the picture…</p>
+    <section class="jl-step" id="step-who" aria-label="Tap yourself" hidden>
       <div class="stage"><canvas id="who-canvas" class="tappable"></canvas></div>
+      <p class="jl-say" id="who-note">Looking for people in the picture…</p>
     </section>
 
-    <section class="card stack" id="step-replay" aria-labelledby="h-replay" hidden>
-      <h2 id="h-replay">4. Replay</h2>
-      <div class="stage"><canvas id="replay-canvas"></canvas></div>
-      <label class="slider"><span class="sr">Frame</span><input type="range" id="replay-at" min="0" max="1" value="0" step="1"></label>
-      <div class="cluster">
-        <button type="button" class="btn btn--small" id="replay-play">Play</button>
-        <button type="button" class="btn btn--plain btn--small" id="replay-back" aria-label="One frame back">◀ Frame</button>
-        <button type="button" class="btn btn--plain btn--small" id="replay-fwd" aria-label="One frame forward">Frame ▶</button>
-      </div>
-      <div class="cluster">
-        <div class="seg" role="group" aria-label="Speed">
-          <button type="button" data-speed="1" aria-label="Full speed" aria-pressed="false">1×</button>
-          <button type="button" data-speed="0.5" aria-label="Half speed" aria-pressed="false">½×</button>
-          <button type="button" data-speed="0.25" aria-label="Quarter speed" aria-pressed="true">¼×</button>
-          <button type="button" data-speed="0.125" aria-label="Eighth speed" aria-pressed="false">⅛×</button>
-        </div>
-        <button type="button" class="chip" id="replay-bones" aria-pressed="true">Skeleton</button>
-      </div>
-      <label class="field"><span>Ghost</span>
-        <select id="ghost-pick"><option value="">None</option></select>
-      </label>
-      <p class="note" id="ghost-note">Lay one of your saved jumps over this one, in gold, lined up at takeoff. Save a jump first and it appears here.</p>
-      <p class="note" id="replay-frame"></p>
-    </section>
-
-    <section class="card stack" id="step-result" aria-labelledby="h-result" hidden data-col="right">
-      <h2 id="h-result">What Jump Lab measured</h2>
-      <dl class="facts" id="facts"></dl>
-      <p class="note">Jump Lab is still being tested. It never decides that a jump was under-rotated: that call is yours and your coach's.</p>
-    </section>
-
-    <section class="card stack" id="step-save" aria-labelledby="h-save" hidden data-col="right">
-      <h2 id="h-save">Save it to your history</h2>
-      <form id="save-form" class="stack">
-        <div class="field-row">
-          <label class="field"><span>Jump</span>
-            <select id="save-jump" required>
-              <option value="">Choose…</option>
-              <option value="waltz">Waltz jump</option>
-              <option value="toe-loop">Toe loop</option>
-              <option value="salchow">Salchow</option>
-              <option value="loop">Loop</option>
-              <option value="flip">Flip</option>
-              <option value="lutz">Lutz</option>
-              <option value="axel">Axel</option>
-              <option value="other">Another jump</option>
-            </select>
-          </label>
-          <label class="field"><span>Tried</span>
-            <select id="save-level">
-              <option value="1">Single</option>
-              <option value="2">Double</option>
-              <option value="3">Triple</option>
-              <option value="4">Quad</option>
-            </select>
-          </label>
-        </div>
-        <fieldset class="field">
-          <legend>How did it go?</legend>
-          <div class="cluster" id="save-outcome" role="radiogroup">
-            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="landed">Landed</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="two-footed">Two-footed</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="stepped-out">Stepped out</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="under-rotated">Under-rotated</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="popped">Popped</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-outcome="fell">Fell</button>
+    <div class="jl-jump">
+      <section class="jl-play" id="step-replay" aria-label="Replay" hidden>
+        <div class="stage"><canvas id="replay-canvas"></canvas></div>
+        <div class="jl-over">
+          <div class="jl-tools">
+            <button type="button" id="replay-back" aria-label="One frame back">‹</button>
+            <button type="button" id="replay-fwd" aria-label="One frame forward">›</button>
+            <button type="button" id="replay-bones" aria-pressed="true">Skeleton</button>
+            <label class="jl-ghost"><span class="sr">Ghost: one of your saved jumps laid over this one</span><select id="ghost-pick"><option value="">Ghost</option></select></label>
           </div>
-        </fieldset>
-        <div class="field-row">
-          <label class="field"><span>When</span><input type="datetime-local" id="save-when" min="2000-01-02T00:00" max="2099-12-31T00:00"></label>
-          <label class="field"><span>Where</span><select id="save-rink"></select></label>
+          <div class="jl-bar">
+            <button type="button" class="jl-go" id="replay-play">Play</button>
+            <input type="range" id="replay-at" min="0" max="1" value="0" step="1" aria-label="Frame">
+            <div class="jl-speed" role="group" aria-label="Speed">
+              <button type="button" data-speed="1" aria-label="Full speed" aria-pressed="false">1×</button>
+              <button type="button" data-speed="0.5" aria-label="Half speed" aria-pressed="false">½×</button>
+              <button type="button" data-speed="0.25" aria-label="Quarter speed" aria-pressed="true">¼×</button>
+              <button type="button" data-speed="0.125" aria-label="Eighth speed" aria-pressed="false">⅛×</button>
+            </div>
+          </div>
         </div>
-        <p class="note warn" id="save-when-note" hidden>Your device didn't pass along when this clip was filmed, so set the day and time you skated: it goes on your milestone card.</p>
-        <label class="field" id="save-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="save-rink-other" maxlength="80" hidden placeholder="The rink's name" autocomplete="off"></label>
-        <label class="field"><span>Note (optional)</span><input type="text" id="save-note" maxlength="200" autocomplete="off"></label>
-        <label class="check"><input type="checkbox" id="save-clip"> Keep the clip on this device too</label>
-        <p class="note" id="save-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn" id="save-go">Save</button><button type="button" class="btn btn--plain" id="send-coach" hidden>Send to your coach</button></div>
-      </form>
-    </section>
+        <p class="sr" id="replay-frame"></p>
+      </section>
 
-    <section class="stack" aria-labelledby="h-history" data-col="right">
-      <h2 id="h-history">Your jumps</h2>
-      <div class="save-line" data-save-line hidden></div>
-      <div id="history" class="stack"><p class="note">Nothing saved yet.</p></div>
-      <div id="cc-kept" class="stack" hidden></div>
-      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="history-clear" hidden>Delete everything Jump Lab keeps on this device</button></div>
-    </section>
+      <div class="jl-side">
+        <section id="step-result" aria-labelledby="h-result" hidden>
+          <h2 class="sr" id="h-result">What Jump Lab measured</h2>
+          <div class="jl-turns">
+            <p class="jl-big"><b id="turns-n"></b> <span id="turns-u"></span></p>
+            <p class="jl-what"><span id="turns-name"></span> <em id="turns-best"></em></p>
+          </div>
+          <p class="note jl-ghosted" id="ghost-note" hidden></p>
+          <details class="lk-card jl-more">
+            <summary>How it was measured</summary>
+            <dl class="facts" id="facts"></dl>
+            <p class="note">Jump Lab is still being tested. It never decides that a jump was under-rotated: that call is yours and your coach's.</p>
+          </details>
+        </section>
+
+        <section id="step-save" aria-labelledby="h-save" hidden>
+          <h2 class="sr" id="h-save">Save it to your jumps</h2>
+          <form id="save-form" class="jl-form">
+            <div class="jl-which">
+              <label><span class="sr">Which jump</span>
+                <select id="save-jump" required>
+                  <option value="">Which jump?</option>
+                  <option value="waltz">Waltz jump</option>
+                  <option value="toe-loop">Toe loop</option>
+                  <option value="salchow">Salchow</option>
+                  <option value="loop">Loop</option>
+                  <option value="flip">Flip</option>
+                  <option value="lutz">Lutz</option>
+                  <option value="axel">Axel</option>
+                  <option value="other">Another jump</option>
+                </select>
+              </label>
+              <label><span class="sr">Tried</span>
+                <select id="save-level">
+                  <option value="1">Single</option>
+                  <option value="2">Double</option>
+                  <option value="3">Triple</option>
+                  <option value="4">Quad</option>
+                </select>
+              </label>
+            </div>
+            <fieldset class="field">
+              <legend>How did it go?</legend>
+              <div class="jl-chips" id="save-outcome" role="radiogroup">
+                <button type="button" role="radio" aria-checked="false" data-outcome="landed">Landed</button>
+                <button type="button" role="radio" aria-checked="false" data-outcome="two-footed">Two-footed</button>
+                <button type="button" role="radio" aria-checked="false" data-outcome="stepped-out">Stepped out</button>
+                <button type="button" role="radio" aria-checked="false" data-outcome="under-rotated">Under-rotated</button>
+                <button type="button" role="radio" aria-checked="false" data-outcome="popped">Popped</button>
+                <button type="button" role="radio" aria-checked="false" data-outcome="fell">Fell</button>
+              </div>
+            </fieldset>
+            <div class="jl-two"><button type="button" class="btn btn--card" id="send-coach" hidden><span data-ic="whistle" aria-hidden="true"></span> Coach</button><button type="submit" class="btn" id="save-go">Save</button></div>
+            <p class="note" id="save-msg" aria-live="polite"></p>
+            <details class="lk-card jl-more" id="save-more">
+              <summary>When, where and a note</summary>
+              <div class="field-row">
+                <label class="field"><span>When</span><input type="datetime-local" id="save-when" min="2000-01-02T00:00" max="2099-12-31T00:00"></label>
+                <label class="field"><span>Where</span><select id="save-rink"></select></label>
+              </div>
+              <p class="note warn" id="save-when-note" hidden>Your device didn't pass along when this clip was filmed, so set the day and time you skated: it goes on your milestone card.</p>
+              <label class="field" id="save-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="save-rink-other" maxlength="80" hidden placeholder="The rink's name" autocomplete="off"></label>
+              <label class="field"><span>Note</span><input type="text" id="save-note" maxlength="200" autocomplete="off"></label>
+              <label class="lk-ln"><span class="lk-words"><b>Keep the clip</b><small>On this device only</small></span><input type="checkbox" class="lk-switch" id="save-clip"></label>
+            </details>
+          </form>
+        </section>
+        <section class="lk-card jl-last" id="last-ones" aria-label="Next to your last ones" hidden></section>
+      </div>
+    </div>
+
+    <div class="jl-jump" id="saved" hidden></div>
+
+    <div class="jl-list">
+      <section class="jl-mine" aria-labelledby="h-history">
+        <div class="lk-h"><h2 id="h-history">Your jumps</h2><button type="button" id="history-all" hidden>See all</button></div>
+        <div class="save-line" data-save-line hidden></div>
+        <ul class="jl-tiles" id="history"></ul>
+        <p class="note" id="history-note"></p>
+      </section>
+      <div class="jl-from">
+        <section id="cc-notes" aria-labelledby="h-notes" hidden>
+          <div class="lk-h jl-wide"><h2 id="h-notes">From your coach</h2></div>
+          <div class="lk-card" id="cc-lines"></div>
+        </section>
+        <div id="cc-kept" class="stack" hidden></div>
+        <div class="lk-card">
+          <button type="button" class="lk-ln" id="how-open"><span class="jelly jelly--s" data-c="jumplab" data-ic="clip" aria-hidden="true"></span><span class="lk-words"><b>How to film</b><small>60 frames a second, from the side</small></span><span class="lk-end" aria-hidden="true">›</span></button>
+        </div>
+        <button type="button" class="jl-clear" id="history-clear" hidden>Delete everything Jump Lab keeps on this device</button>
+      </div>
+    </div>
+
+    <dialog class="bell-sheet" id="how-dialog" aria-labelledby="how-title">
+      <div class="bell-in">
+        <h2 id="how-title">How to film</h2>
+        <ol class="jl-how">
+          <li><b>60 frames a second</b><span>Settings, Camera, Record Video: 60 fps, HDR off.</span></li>
+          <li><b>From the side</b><span>Your whole body, as large as you can.</span></li>
+          <li><b>Phone still</b><span>On the boards or a tripod, or a friend holds it.</span></li>
+          <li><b>One jump</b><span>A clip of a few seconds. Longer ones take a while to get ready.</span></li>
+        </ol>
+        <button type="button" class="btn" id="how-close">Got it</button>
+      </div>
+    </dialog>
 
     <dialog id="rate-dialog" aria-labelledby="rate-title">
       <form method="dialog" class="stack">
@@ -225,7 +279,7 @@
   </div>
 
   <footer>
-    <p>Jump Lab runs on your device. Your clips stay in this browser and are never sent anywhere, unless you choose to send one to your own coach. Once you're signed in and your history is moved into your account, it's kept there too, with its skeleton points. Body tracking uses Google's MediaPipe (Apache 2.0 licence), served from Skate Lodge.</p>
+    <p><a href="/privacy">Privacy</a> · Your clips stay on this device, unless you send one to your coach. Signed in, your jumps are kept in your account too, with their skeletons and never the video. Body tracking: Google's MediaPipe (Apache 2.0).</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

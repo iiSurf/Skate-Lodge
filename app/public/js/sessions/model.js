@@ -124,6 +124,36 @@ export function summary(sessions, period, today) {
   return { count: these.length, minutes: these.reduce((n, s) => n + s.minutes, 0), rink: top ? { name: top[0], count: top[1] } : null };
 }
 
+/* The same week, month or year as bars: a day each, a week each (named by its first day in the month), or a month each. */
+export function bars(sessions, period, today) {
+  const sum = (from, to) => sessions.reduce((n, s) => n + (s.date >= from && s.date <= to && s.date <= today ? s.minutes : 0), 0);
+  if (period === "week") {
+    return ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((name, i) => {
+      const day = addDays(weekOf(today), i);
+      return { label: name[0], name, minutes: sum(day, day) };
+    });
+  }
+  if (period === "year") {
+    return Array.from({ length: 12 }, (_, i) => {
+      const m = `${today.slice(0, 4)}-${pad(i + 1)}`, name = asDate(`${m}-01`).toLocaleDateString("en-US", { month: "long" });
+      return { label: name[0], name, minutes: sum(`${m}-01`, `${m}-31`) };
+    });
+  }
+  const month = today.slice(0, 7), out = [];
+  for (let from = `${month}-01`; from.slice(0, 7) === month; from = addDays(weekOf(from), 7)) {
+    const end = addDays(weekOf(from), 6), to = end.slice(0, 7) === month ? end : `${month}-31`;
+    out.push({ label: String(Number(from.slice(8))), name: `From ${shortDate(from)}`, minutes: sum(from, to) });
+  }
+  return out;
+}
+/* Time on the ice as one big number and its words: ["2:55", "on the ice"], ["45", "minutes on the ice"]. */
+export function bigTime(min) {
+  const m = Math.max(0, Math.round(min || 0));
+  if (m < 60) return [String(m), m === 1 ? "minute on the ice" : "minutes on the ice"];
+  return m >= 6000 ? [String(Math.round(m / 60)), "hours on the ice"] : [`${Math.floor(m / 60)}:${pad(m % 60)}`, "on the ice"];
+}
+/* "1h", "1h 10m", "45m": the end of a row. */
+export const brief = (min) => hm(min).replace(/ 00m$/, "").replace(/ 0(\dm)$/, " $1");
 /* A colour for each rink, the most skated first, from a fixed set of our own (the drawing's blue, orange and green). */
 export const RINK_COLORS = ["#2f7fe0", "#e08a2f", "#3aa55b", "#8a5ad6", "#d6457a", "#2aa3a3", "#9a7b4f"];
 export function rinkColors(sessions) {

@@ -61,6 +61,14 @@ select pg_temp.want(public.club_life(t.club) -> 'next' = jsonb_build_object('nam
 select pg_temp.want(pg_temp.ok(public.take_time(fr.g, 1, 'Kit')), 'a time on the later one') from fr;
 select pg_temp.want(public.club_life(t.club) -> 'next' = jsonb_build_object('name', 'Skate swap', 'day', pg_temp.today() + 9, 'at', '11:00:00', 'mine', true), 'your own time first') from t;
 select pg_temp.want(l #>> '{list,0,my_from}' is null and (l #>> '{list,0,each}')::integer = 60 and l #>> '{list,1,my_from}' = '11:00:00', 'and in the list') from (select public.club_fundraisers_list(club) l from t) x;
+-- Each time's places, for the list's own tiles (0074): how many are open and whether one is yours, and never who.
+select pg_temp.want(jsonb_array_length(l #> '{list,0,times}') = 3 and l #> '{list,1,times,1}' = jsonb_build_object('n', 1, 'from', '11:00:00', 'started', false, 'open', 1, 'mine', true)
+  and l #> '{list,1,times,0,open}' = '2'::jsonb and l::text not like '%Kit%', 'the times on the list') from (select public.club_fundraisers_list(club) l from t) x;
+select pg_temp.act_as('a4');
+select pg_temp.want(l #> '{list,1,times,1,mine}' = 'false'::jsonb and l::text not like '%Kit%', 'someone else''s time is only a place gone') from (select public.club_fundraisers_list(club) l from t) x;
+select pg_temp.act_as('c1');
+select pg_temp.want(public.club_fundraisers_list(t.club) = jsonb_build_object('ok', false), 'and nothing for another club') from t;
+select pg_temp.act_as('a5');
 
 -- ---------- crossing the line ----------
 select pg_temp.act_as('a2');

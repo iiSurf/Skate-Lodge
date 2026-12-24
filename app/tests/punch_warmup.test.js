@@ -8,6 +8,7 @@ import * as W from "../public/js/warmup/model.js";
 
 const src = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const sql = readFileSync(new URL("../supabase/migrations/0040_punch_warmup.sql", import.meta.url), "utf8");
+const moves = readFileSync(new URL("../supabase/migrations/0071_warmup_moves.sql", import.meta.url), "utf8");
 const card = { id: "c1", rink: "kent", kind: "punch", punches: 10, used: 0, until: "", bought: "2026-12-01", price: null };
 const name = (id) => ({ kent: "Kent Valley" })[id] || "a rink no longer listed";
 
@@ -82,7 +83,7 @@ test("prices: typed as dollars, kept as whole cents, up to $10,000", () => {
 });
 
 test("the built-in routines are 5 to 8 minutes, from the list of moves, with seconds from the list", () => {
-  assert.equal(W.BUILT_IN.filter((r) => r.kind === "warm").length, 2);
+  assert.equal(W.BUILT_IN.filter((r) => r.kind === "warm").length, 3);
   assert.equal(W.BUILT_IN.filter((r) => r.kind === "cool").length, 2);
   for (const r of W.BUILT_IN) {
     assert.ok(W.totalSec(r) >= 300 && W.totalSec(r) <= 480, `${r.name}: ${W.totalSec(r)} s`);
@@ -90,10 +91,36 @@ test("the built-in routines are 5 to 8 minutes, from the list of moves, with sec
     for (const s of r.steps) assert.ok(W.move(s.move) && W.SECONDS.includes(s.sec), `${r.name}: ${s.move} ${s.sec}`);
   }
   /* The database knows the same moves, and nothing else. */
-  const inSql = [...sql.match(/warmup_move_ok[\s\S]*?in \(([\s\S]*?)\);/)[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+  const inSql = [...moves.match(/warmup_move_ok[\s\S]*?in \(([\s\S]*?)\);/)[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
   assert.deepEqual(inSql, W.MOVES.map((m) => m[0]));
   assert.match(sql, /not in \('15', '20', '30', '45', '60', '90', '120'\)/);
   assert.deepEqual(W.SECONDS, [15, 20, 30, 45, 60, 90, 120]);
+});
+
+test("the National Dynamic Warm-Up: fifteen moves, counted ones wait for a tap and keep the time they took", () => {
+  const r = W.BUILT_IN.find((x) => x.id === "b-warm-national");
+  assert.equal(r.steps.length, 15);
+  assert.equal(new Set(r.steps.map((s) => s.move)).size, 15);
+  assert.equal(r.steps.filter(W.counted).length, 14, "only the jog is timed");
+  assert.equal(W.howLong(r), "About 8 min");
+  assert.equal(W.howLong(W.BUILT_IN.find((x) => x.id === "b-cool-quick")), "5 min");
+  assert.equal(W.amount(r.steps[0]), "1 min");
+  assert.equal(W.amount(r.steps[1]), "8 each way");
+  let t = W.tick(W.startTimer(r, 0), 60000);
+  assert.equal(t.i, 1);
+  t = W.tick(t, 1000000);
+  assert.equal(t.i, 1, "a counted move waits, however long it takes");
+  assert.ok(!W.switchNow(t, 1000000));
+  t = W.tick(W.startTimer(r, 0), 60000);
+  t = W.next(t, 85000);
+  assert.equal(t.i, 2);
+  assert.equal(W.doneSec(t), 85, "a minute of jogging and 25 seconds of neck rolls");
+  assert.equal(r.steps[1].sec, 45, "the routine itself doesn't change");
+  t = W.back(t, 86000);
+  assert.equal(t.i, 1);
+  /* A skater's own routine has only seconds: a count from anywhere else is dropped. */
+  const own = W.saveRoutine(W.emptyWarmup(), { id: "r1", name: "", kind: "warm", steps: [{ move: "grapevine", sec: 30, n: 10, of: "<b>" }] });
+  assert.deepEqual(own.routines[0].steps, [{ move: "grapevine", sec: 30 }]);
 });
 
 test("a skater's own routine: fixed moves and seconds, the name cleaned and capped, never a built-in id", () => {

@@ -11,6 +11,7 @@ import { gameCall } from "../account/auto.js";
 import { clipCall, upload, sayShow } from "./api.js";
 import { PICKS } from "./cues.js";
 import { secondsOf, thumb } from "./shown.js";
+import { icon } from "../frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -52,11 +53,12 @@ async function list() {
   $("cs-new").hidden = !r?.on || !students.length || !skills.size;
   $("cs-made").hidden = !shows.length;
   $("cs-list").replaceChildren(...shows.map((s) => {
-    const row = el("div", "cs-row"), words = el("span"), open = button("Open", "btn btn--plain btn--small", () => openShow(s));
-    const who = !s.students.length ? "nobody sees it now" : students.length > 2 && s.students.length === students.length ? `all ${students.length} students` : s.students.join(", ");
+    const row = button("", "lk-ln cs-shown", () => openShow(s)), words = el("span", "lk-words"), end = el("span", "lk-end is-mute");
+    const who = !s.students.length ? "Nobody sees it now" : students.length > 2 && s.students.length === students.length ? `all ${students.length} students` : s.students.join(", ");
     words.append(el("b", null, nameOf(s.skill)), el("small", null, `${secondsOf(s.seconds)} · ${who}`));
-    open.setAttribute("aria-label", `Open your video of ${nameOf(s.skill)}`);
-    row.append(thumb(s), words, open);
+    end.setAttribute("aria-hidden", "true");
+    end.append(icon("go"));
+    row.append(thumb(s), words, end);
     return row;
   }));
 }

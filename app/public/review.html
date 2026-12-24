@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/club.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -57,14 +58,14 @@
   <script type="module" src="/js/review.js"></script>
 </head>
 <body>
-  <header class="top">
+  <header class="top rk-top rk-band">
+    <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1>Reports</h1>
-      </div>
+      <a class="rk-back" href="/profile"><span aria-hidden="true">‹</span><span class="sr">Profile</span></a>
+      <div class="top-words"><h1>Reports</h1></div>
       <div class="top-acts"></div>
     </div>
+    <div class="rk-in"><p class="rk-big" id="summary" aria-live="polite" hidden></p></div>
   </header>
 
   <main id="main" data-cols>
@@ -94,7 +95,6 @@
       <form class="fr-inrow" id="pw-form"><input type="text" id="pw-name" aria-label="Username" placeholder="Username" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" required><button type="submit" class="btn btn--small">Next</button></form>
       <div class="stack" id="pw-out"></div>
     </section>
-    <p class="note" id="summary" aria-live="polite" hidden></p>
     <div class="stack" id="accounts"></div>
     <section class="card stack" id="shows" hidden>
       <h2>Coaches' videos reported</h2>

@@ -17,7 +17,7 @@ test("block or report from ⋯ tells the page, which redraws", () => {
   assert.match(menu, /if \(said && changed !== "block"\) changed = "extra";/);
   assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}/);
   assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
-  assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*row\.remove\(\);/);
+  assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*students = students\.filter\(\(x\) => x !== s\);\s*lostStudent\(s\.username\);[\s\S]{0,120}show\("home"\);/);
   assert.match(js("friends/mate.js"), /onDone: \(what\) => \{\s*if \(what === "report"\) return;\s*seen\.delete\(name\);\s*gone\(what\);/);
 });
 
@@ -66,9 +66,9 @@ test("Profile: Remove friend only for a friend, back to where you came from, an 
   assert.match(js("friends.js"), /\/club/, "a clubmate opened from Club goes back there");
   assert.match(js("profile.js"), /if \(friendName\) location\.replace\(`\/friends#u=\$\{friendName\}`\);/, "an old link to a friend's profile opens their page");
   assert.match(js("profile.js"), /nameIt\(signedIn, why === "away"\);/);
-  assert.match(js("wardrobe.js"), /\$\("os-save"\)\.disabled = away \|\| /);
-  assert.match(js("wardrobe.js"), /if \(!o \|\| away\) return;/);
-  assert.match(js("wardrobe.js"), /Your friends and clubmates see it on your profile\./);
+  assert.match(js("wardrobe.js"), /can = !away && /);
+  assert.match(js("wardrobe.js"), /if \(busy \|\| !want\.outfit \|\| away\) return;/);
+  assert.match(js("wardrobe.js"), /Friends and clubmates see it\./);
   assert.match(read("profile.html"), /Only your friends and clubmates see your profile/);
   assert.doesNotMatch(read("friends.html"), /shows your username, colour and title, nothing/);
 });
@@ -127,5 +127,5 @@ test("the stamp sheet and the privacy page say what is kept and who sees it", ()
   assert.doesNotMatch(p, /14 to 17/);
   assert.doesNotMatch(p, /Who can see it:<\/strong> only you/);
   assert.doesNotMatch(p, /when sharing features come later/);
-  for (const h of ["Friends and your profile", "Clubs and coaches", "Shared rink schedules and alerts", "Blocking and reporting"]) assert.match(p, new RegExp(`<h2>${h}</h2>`));
+  for (const h of ["Friends and your profile", "Clubs and coaches", "Shared rink schedules and alerts", "Blocking and reporting"]) assert.match(p, new RegExp(`<summary><h3>${h}</h3></summary>`));
 });

@@ -565,6 +565,31 @@ select what, coalesce(ok, false) as ok from (values
   -- The newest line of each chat, for the list on Messages (0069).
   (90, 'Messages: each chat''s newest line comes only through the check that opens the chat (0069)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'newest_lines' and p.prosrc like '%public.can_read_chat(me, c.id)%' and p.prosrc like '%public.ready_or_stop()%'
-      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
+  -- 10 XP for each page opened for the first time (0070).
+  (91, 'Pages opened: 10 XP each, once, from the database''s own list, and closed to everyone else (0070)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.pages_opened') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('page_opened', 'my_pages_opened') and p.prosrc like '%public.ready_or_stop()%'
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'xp_items' and p.prosrc like '%public.pages_opened%') or (p.proname = 'progress_state' and p.prosrc like '%in (''finish'', ''page'')%')
+      or (p.proname = 'my_progress' and p.prosrc like '%not in (''finish'', ''page'')%') or (p.proname = 'start_fresh' and p.prosrc like '%public.pages_opened%'))$q$) = 4),
+  -- The National Dynamic Warm-Up's moves (0071).
+  (92, 'Warm-ups: the nine new moves can be saved, and nothing outside the list (0071)',
+    pg_temp.n($q$select count(*) where public.warmup_move_ok('"grapevine"') and public.warmup_move_ok('"march"') and not public.warmup_move_ok('"backflip"')$q$) = 1),
+  -- Hair, eyes, makeup and beards (0072).
+  (93, 'Your skater''s look: hair and makeup can be saved, only from the lists (0072)',
+    pg_temp.n($q$select count(*) where public.look_ok('{"hair":"curls","lips":"#b3264a"}') and not public.look_ok('{"hair":"mohawk"}') and not public.look_ok('{"note":"hi"}') and not public.look_ok('{}')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'outfit_ok' and p.prosrc like '%public.look_ok(%') or (p.proname = 'my_outfit' and p.prosrc like '%''looks'', true%'))$q$) = 2),
+  -- Students as their own skaters, and landed jumps for friends (0073).
+  (94, 'Coach: a student''s last 7 days follow their own switches; landed jumps show to friends only once turned on (0073)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'my_students' and p.prosrc like '%when sh.sessions then%' and p.prosrc like '%when sh.landed then%')
+      or (p.proname = 'friend_profile' and p.prosrc like '%p.jumps_shown and public.are_friends(me, other)%') or (p.proname = 'landed_jumps' and not has_function_privilege('authenticated', p.oid, 'execute'))
+      or (p.proname = 'show_jumps' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.profiles') and a.attname = 'jumps_shown' and a.attnotnull$q$) = 1),
+  -- The open times on the fundraisers' list (0074).
+  (95, 'Fundraisers: the list says how many places each time has left, never who took them (0074)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_fundraisers_list' and p.prosrc like '%generate_series(0, public.slots_in(f) - 1)%'
+      and p.prosrc not like '%shown%' and p.prosrc like '%not public.in_club_life(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

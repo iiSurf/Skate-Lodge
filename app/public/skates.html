@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/skates.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -60,7 +61,7 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/skates.js"></script>
 </head>
-<body>
+<body class="skt-page" data-view="home">
   <!-- One skate of our own, drawn once, for the shelf of boots. Its colours come from --boot and --lace. -->
   <svg width="0" height="0" class="sk-defs" aria-hidden="true" focusable="false">
     <defs>
@@ -93,90 +94,98 @@
     </defs>
   </svg>
 
-  <header class="top">
+  <header class="top rk-top rk-std" id="sk-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow"><a class="sk-back" href="/home"><span aria-hidden="true">‹</span> Home</a></p>
-        <h1 id="sk-title">My skates</h1>
-        <p class="top-sub" id="sk-sub">The time on your blades and boots, counted from your ice sessions.</p>
-      </div>
+      <a class="rk-back is-in" id="sk-back" href="/skates" hidden><span aria-hidden="true">‹</span><span class="sr">My skates</span></a>
+      <div class="top-words"><h1 id="sk-title" tabindex="-1">My skates</h1></div>
       <div class="top-acts"></div>
     </div>
+    <div class="rk-in skt-hero" id="sk-hero"></div>
   </header>
 
-  <main id="main">
+  <main id="main" class="skt">
     <!-- Set up your skates (draft 11 and page A, the owner's pick, 2026-12-09). Also for another pair. -->
-    <form class="card stack sk-setup" id="setup" hidden novalidate>
-      <h2 id="setup-h">Set up your skates</h2>
-      <p class="sk-q" id="kind-l">Which blades are on your skates?</p>
-      <div class="sk-opts" role="radiogroup" aria-labelledby="kind-l" id="kinds"></div>
-      <p class="note">Pick the one that looks like yours. You can change it any time.</p>
-      <label class="field"><span>Blades <span class="sk-opt-word">(optional)</span></span><input id="su-blades" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>
-      <label class="field"><span>Boots <span class="sk-opt-word">(optional)</span></span><input id="su-boots" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>
-      <p class="sk-q" id="color-l">Boot colour, for your shelf</p>
-      <div class="cluster" role="radiogroup" aria-labelledby="color-l" id="su-colors"></div>
+    <form class="skt-setup" id="setup" hidden novalidate>
+      <h2 class="lk-h" id="kind-l">Which blades?</h2>
+      <div class="sk-opts skt-kinds" role="radiogroup" aria-labelledby="kind-l" id="kinds"></div>
+      <h2 class="lk-h" id="limit-l">Sharpen every</h2>
+      <div class="cluster" role="radiogroup" aria-labelledby="limit-l" id="su-limits"></div>
+      <p class="note">Use what your sharpener or coach says. Most skaters pick 20 to 35.</p>
       <fieldset class="sk-hm">
-        <legend>Time on these blades since they were sharpened</legend>
+        <legend>Time on them since they were sharpened</legend>
         <label><input id="su-bh" type="number" inputmode="numeric" min="0" max="100" value="0" aria-label="Hours on the blades"><span>h</span></label>
         <label><input id="su-bm" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Minutes on the blades"><span>m</span></label>
       </fieldset>
-      <fieldset class="sk-hm">
-        <legend>Time in these boots so far (a guess is fine)</legend>
-        <label><input id="su-oh" type="number" inputmode="numeric" min="0" max="5000" value="0" aria-label="Hours in the boots"><span>h</span></label>
-        <label><input id="su-om" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Minutes in the boots"><span>m</span></label>
-      </fieldset>
-      <p class="sk-q" id="limit-l">Sharpen every</p>
-      <div class="cluster" role="radiogroup" aria-labelledby="limit-l" id="su-limits"></div>
-      <p class="note">Most skaters sharpen every 20 to 35 hours. Use what your sharpener or coach says.</p>
+      <details class="skt-more">
+        <summary>Names and boots</summary>
+        <div class="stack">
+          <label class="field"><span>Blades <span class="sk-opt-word">(optional)</span></span><input id="su-blades" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>
+          <label class="field"><span>Boots <span class="sk-opt-word">(optional)</span></span><input id="su-boots" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>
+          <p class="sk-q" id="color-l">Boot color, for your shelf</p>
+          <div class="cluster" role="radiogroup" aria-labelledby="color-l" id="su-colors"></div>
+          <fieldset class="sk-hm">
+            <legend>Time in these boots so far (a guess is fine)</legend>
+            <label><input id="su-oh" type="number" inputmode="numeric" min="0" max="5000" value="0" aria-label="Hours in the boots"><span>h</span></label>
+            <label><input id="su-om" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Minutes in the boots"><span>m</span></label>
+          </fieldset>
+        </div>
+      </details>
       <p class="sk-msg" id="su-msg" role="alert"></p>
-      <div class="sk-row2">
-        <button type="button" class="btn btn--plain" id="su-cancel">Cancel</button>
+      <div class="skt-acts">
         <button type="submit" class="btn" id="su-save">Save my skates</button>
+        <button type="button" class="btn btn--card" id="su-cancel">Cancel</button>
       </div>
     </form>
 
-    <!-- My skates (page B): each pair, its blade, and its sharpenings. -->
-    <section class="stack" id="pairs" aria-label="Your pairs" hidden></section>
+    <!-- The page itself (design/new-look-more-gear.jpg): one button, then a row for each part, which opens on its own. -->
+    <div class="skt-do" id="sk-do" hidden></div>
+    <p class="note" id="time-msg" aria-live="polite"></p>
 
-    <!-- Ice time by hand (the owner, 2026-12-12), for time New ice session didn't count. Saved as a session. -->
-    <div class="stack" id="time-box" hidden>
-      <button type="button" class="btn sk-line" id="add-time">+ Add ice time</button>
-      <p class="note" id="time-msg" aria-live="polite">For time on the ice New ice session didn't count. It's added to the blades and kept in Sessions.</p>
+    <div class="lk-card" id="sk-rows" hidden>
+      <button type="button" class="lk-ln" id="add-time"><span class="jelly jelly--s" data-c="ice" data-ic="plus" aria-hidden="true"></span><span class="lk-words"><b>Add ice time</b></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></button>
+      <a class="lk-ln" href="#sharpenings"><span class="jelly jelly--s" data-c="map" data-ic="spark" aria-hidden="true"></span><span class="lk-words"><b>Sharpenings</b><small id="row-sharps"></small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></a>
+      <a class="lk-ln" href="#bootwork"><span class="jelly jelly--s" data-c="warmup" data-ic="wrench" aria-hidden="true"></span><span class="lk-words"><b>Boot work</b><small id="row-work"></small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></a>
+      <a class="lk-ln" href="#fit"><span class="jelly jelly--s" data-c="music" data-ic="pen" aria-hidden="true"></span><span class="lk-words"><b>Notes on fit</b><small id="row-notes"></small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></a>
+      <a class="lk-ln" href="#myboots"><span class="jelly jelly--s" data-c="passport" data-ic="skate" aria-hidden="true"></span><span class="lk-words"><b>My boots</b><small id="row-boots"></small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></a>
     </div>
 
-    <section class="stack" id="sharps-box" aria-labelledby="sharps-h" hidden>
-      <h2 class="sk-sh" id="sharps-h">Sharpenings</h2>
-      <div class="card sk-list" id="sharps"></div>
-      <p class="note" id="sharps-avg"></p>
+    <section class="skt-part" id="sharps-box" data-part="sharpenings" aria-labelledby="sharps-h" hidden>
+      <div class="lk-h"><h2 id="sharps-h">Sharpenings</h2><span id="sharps-avg"></span></div>
+      <div class="lk-card" id="sharps"></div>
     </section>
-
-    <div class="sk-row2" id="more" hidden>
-      <button type="button" class="btn btn--plain" id="add-pair">+ Another pair</button>
-      <a class="btn btn--plain" href="/shops">Skate shops</a>
-    </div>
 
     <!-- Boots I've worn (page C): a shelf of every pair, each with its hours and minutes. -->
-    <section class="stack" id="boots" aria-labelledby="boots-h" hidden>
-      <h2 class="sk-sh" id="boots-h">Boots I've worn</h2>
-      <div class="sk-total"><span>All my time in skates</span><b id="boots-total"></b></div>
+    <section class="skt-part" id="boots" data-part="myboots" aria-labelledby="boots-h" hidden>
+      <div class="lk-h"><h2 id="boots-h">My boots</h2><span id="boots-total"></span></div>
       <div class="sk-shelf" id="shelf"></div>
-      <button type="button" class="btn sk-line" id="new-boots">+ New boots</button>
-      <p class="note">New boots start at 0 and the old pair moves down the shelf. There's no limit on boots: the hours are just for fun.</p>
+      <button type="button" class="btn btn--card" id="new-boots">+ New boots</button>
     </section>
 
-    <!-- The skate bench's last two parts (ROADMAP): boot work, and notes on fit. Lists in the sharpenings' look. -->
-    <section class="stack" id="work-box" aria-labelledby="work-h" hidden>
-      <h2 class="sk-sh" id="work-h">Boot work</h2>
-      <div class="card sk-list" id="work"></div>
-      <button type="button" class="btn sk-line" id="add-work">+ Heat-moulded or punched out</button>
+    <!-- The skate bench's last two parts (ROADMAP): boot work, and notes on fit. -->
+    <section class="skt-part" id="work-box" data-part="bootwork" aria-labelledby="work-h" hidden>
+      <h2 class="lk-h" id="work-h">Boot work</h2>
+      <div class="lk-card" id="work"></div>
+      <button type="button" class="btn btn--card" id="add-work">+ Boot work</button>
     </section>
 
-    <section class="stack" id="notes-box" aria-labelledby="notes-h" hidden>
-      <h2 class="sk-sh" id="notes-h">Notes on fit</h2>
-      <div class="card sk-list" id="notes"></div>
-      <button type="button" class="btn sk-line" id="add-note">+ A note on fit</button>
+    <section class="skt-part" id="notes-box" data-part="fit" aria-labelledby="notes-h" hidden>
+      <h2 class="lk-h" id="notes-h">Notes on fit</h2>
+      <div class="lk-card" id="notes"></div>
+      <button type="button" class="btn btn--card" id="add-note">+ Note</button>
       <p class="note">Only you see these notes. They're never shared, not even with your coach.</p>
     </section>
+
+    <!-- The pairs you aren't in, this pair's own settings, another pair, and the shops. -->
+    <div class="lk-card" id="more" hidden>
+      <div id="pairs" role="group" aria-label="Your other pairs"></div>
+      <button type="button" class="lk-ln" id="sk-change"><span class="jelly jelly--s" data-c="quiet" data-ic="pen" aria-hidden="true"></span><span class="lk-words"><b id="change-b">Change these skates</b><small id="row-change"></small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></button>
+      <button type="button" class="lk-ln" id="add-pair"><span class="jelly jelly--s" data-c="skates" data-ic="skate" aria-hidden="true"></span><span class="lk-words"><b>Another pair</b></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></button>
+      <a class="lk-ln" href="/shops"><span class="jelly jelly--s" data-c="jumplab" data-ic="pin" aria-hidden="true"></span><span class="lk-words"><b>Skate shops</b></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></a>
+    </div>
   </main>
 
   <footer>

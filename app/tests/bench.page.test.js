@@ -159,7 +159,7 @@ function withPair() {
   return new Map([[S.SKATES_KEY, JSON.stringify(s)]]);
 }
 
-test("boot work: add heat-moulded or punched out with the boot, the day and who; listed newest first; removed", async () => {
+test("boot work: add heat-molded or punched out with the boot, the day and who; listed newest first; removed", async () => {
   markup = 0;
   const p = await openPage(withPair());
   assert.equal(p.$("work-box").hidden, false);
@@ -184,7 +184,7 @@ test("boot work: add heat-moulded or punched out with the boot, the day and who;
   const kept = p.skates().work;
   assert.equal(kept.length, 1);
   assert.deepEqual([kept[0].kind, kept[0].side, kept[0].day, kept[0].bootId], ["punch", "left", "2025-03-04", "b1"]);
-  assert.match(p.$("work").textContent, /March 4, 2025Punched out · left boot · <img src=x onerror=alert\(1\)>/, "who did it shows as the words typed");
+  assert.match(p.$("work").textContent, /March 4, 2025: Punched outLeft boot · <img src=x onerror=alert\(1\)>/, "who did it shows as the words typed");
 
   /* Added again with today's day: newest first. And the second sheet offers who did it before. */
   p.$("add-work").click();
@@ -192,7 +192,7 @@ test("boot work: add heat-moulded or punched out with the boot, the day and who;
   assert.ok(find(again, (n) => n.tagName === "OPTION" && n.value === "<img src=x onerror=alert(1)>"), "who did it before is offered");
   button(again, "Save").click();
   assert.deepEqual(S.workNewest(p.skates()).map((w) => w.kind), ["heat", "punch"]);
-  assert.match(p.$("work").children[0].textContent, /Heat-moulded · both boots/);
+  assert.match(p.$("work").children[0].textContent, /Heat-moldedBoth boots/);
 
   find(p.$("work").children[0], (n) => n.className === "sk-x").click();
   button(p.body.children.at(-1), "Remove it").click();

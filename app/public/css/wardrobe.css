@@ -1,22 +1,93 @@
-/* The wardrobe (design/friends-pond-chat.jpg, screen 5, and design/wardrobe-sets.jpg; approved by the owner 2026-12-22). */
-main.wd-page { max-width: 560px; }
-.wd-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.wd-tabs .btn { justify-content: center; text-align: center; }
-.wd-tabs .btn[aria-pressed="true"] { background: var(--blue); color: #fff; }
-#wd-msg:empty { display: none; }
-.wd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.wd-set { display: grid; justify-items: center; gap: 1px; padding: 8px 6px 12px; border: 2px solid transparent; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: center; cursor: pointer; }
-.wd-set canvas { width: 100%; max-width: 150px; aspect-ratio: 260 / 330; opacity: 0; }
-.wd-set canvas.is-in { opacity: 1; }
-.wd-set b { line-height: 1.2; }
-.wd-set span { color: var(--mute); font-size: 0.9rem; }
-.wd-set.is-on { border-color: var(--blue); }
-.wd-set.is-on span { font-weight: 800; color: var(--navy); }
-.wd-set.is-locked canvas.is-in { filter: grayscale(0.75); opacity: 0.5; }
-.wd-hats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.wd-hats[hidden] { display: none; }
-.wd-hat { display: grid; justify-items: center; gap: 2px; padding: 4px 0 6px; border: 2px solid transparent; border-radius: 14px; background: none; color: inherit; font: inherit; font-size: 0.8rem; cursor: pointer; }
-.wd-hat canvas { width: 100%; max-width: 68px; aspect-ratio: 1; border-radius: 50%; background: #dcebf8; }
-.wd-hat[aria-pressed="true"] { border-color: var(--blue); font-weight: 800; }
-.wd-sheet .os-stage { height: min(46vh, 380px); }
-.wd-sheet .os-btns { margin-top: 12px; }
+/* The wardrobe and Your look (design/new-look-more-out.jpg, design/skater-look.jpg; the owner's yes 2026-12-24). */
+.wd-page .rk-top { --rk: 442px; }
+.rk-top > .wd-c { position: absolute; z-index: 1; left: 50%; top: 0; bottom: 14px; width: min(100%, 560px); height: calc(100% - 14px); transform: translateX(-50%); touch-action: pan-y; cursor: grab; }
+.wd-page .top-in, .wd-page .wd-on { pointer-events: none; } .wd-page .top-in :is(a, button) { pointer-events: auto; }
+.wd-on { margin: 3px 0 0 3px; line-height: 1.25; } .wd-on b { display: block; font-size: 1.16rem; font-weight: 680; letter-spacing: -0.02em; max-width: 46%; } .wd-on span { font-size: 0.95rem; color: rgba(255, 255, 255, 0.86); }
+.wd-glass { border: 0; border-radius: 99px; background: rgba(12, 18, 64, 0.62); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font: 670 0.97rem/1.2 var(--font); letter-spacing: -0.01em; }
+.rk-top > .wd-to, .rk-top > .wd-hat-sw { position: absolute; z-index: 3; right: max(18px, calc(50% - 280px)); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px 6px 13px; cursor: pointer; }
+.rk-top > .wd-to { bottom: 52px; } .wd-to .ic { width: 20px; height: 20px; } .rk-top > :is(.wd-to, .wd-hat-sw)[hidden] { display: none; }
+.rk-top > .wd-hat-sw { bottom: 88px; padding: 5px 6px 5px 16px; }
+.wd-go { display: flex; gap: 10px; } .wd-go[hidden] { display: none; }
+.rk-top > .wd-go { position: absolute; z-index: 5; left: max(18px, calc(50% - 280px)); right: max(18px, calc(50% - 280px)); bottom: -28px; }
+.wd-page h1 { white-space: nowrap; } .wd-page .top-words { flex: 1; }
+.top .wd-go .btn { flex: 1; min-height: 58px; font-size: 1.15rem; background: var(--solid); color: var(--on-solid); box-shadow: 0 12px 26px color-mix(in srgb, var(--solid) 34%, transparent); }
+.top .wd-go .btn[data-state="on"]:disabled { opacity: 1; background: var(--card); color: #137a5e; box-shadow: var(--shadow); } :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .top .wd-go .btn[data-state="on"]:disabled { color: #6fe3c2; }
+.top .wd-go .btn[data-state="no"]:disabled { opacity: 1; background: var(--card); color: var(--mute); box-shadow: var(--shadow); }
+.wd-undo { flex: none; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--card); color: var(--navy); box-shadow: var(--shadow); display: grid; place-items: center; cursor: pointer; } .wd-undo[hidden] { display: none; } .wd-undo .ic { width: 24px; height: 24px; }
+.wd-page main { padding-top: 48px; gap: 0; }
+.wd-msg { margin: 0 6px 14px; font-weight: 650; } .wd-msg:empty { display: none; }
+.wd-seg { display: flex; margin-bottom: 18px; }
+.wd-sec:not(.is-on), .wd-sec > .lk-h { display: none; }
+
+/* A picture, with its name under it. */
+.wd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 11px; }
+.wd-pics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px 10px; } .wd-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; } .wd-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.wd-set, .wd-pic { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.2; cursor: pointer; }
+.wd-set canvas, .wd-pic canvas { display: block; width: 100%; border-radius: 26px; background: var(--b, #dfe8ff); }
+.wd-set canvas { aspect-ratio: 260 / 340; } .wd-pic canvas { aspect-ratio: 1; border-radius: 22px; }
+.wd-five .wd-pic canvas { border-radius: 19px; } .wd-three .wd-pic canvas { border-radius: 28px; }
+.wd-set:nth-child(6n + 2) { --b: #ffe5e1; } .wd-set:nth-child(6n + 3) { --b: #e0f3ec; } .wd-set:nth-child(6n + 4) { --b: #efe6ff; } .wd-set:nth-child(6n + 5) { --b: #fdf0d8; } .wd-set:nth-child(6n) { --b: #ffe5f0; }
+.wd-set b { margin: 7px 3px 0; text-align: left; font-size: 0.97rem; font-weight: 690; letter-spacing: -0.02em; } .wd-set small { margin: 0 3px; text-align: left; font-size: 0.88rem; color: var(--mute); }
+.wd-pic b { margin: 5px -4px 0; text-align: center; font-size: 0.86rem; font-weight: 650; letter-spacing: -0.015em; }
+.wd-set.is-locked canvas { filter: grayscale(0.85) opacity(0.62); }
+:is(.wd-set, .wd-pic)[aria-pressed="true"] canvas { outline: 3px solid var(--blue); outline-offset: 2.5px; } :is(.wd-set, .wd-pic)[aria-pressed="true"] b { color: var(--blue-deep); }
+:is(.wd-set, .wd-pic):focus-visible { outline: none; } :is(.wd-set, .wd-pic):focus-visible canvas { outline: 3px solid var(--navy); outline-offset: 2.5px; }
+
+/* Colors. */
+.wd-row.wd-full { display: block; padding: 14px 16px 16px; } .wd-row.wd-full b { display: block; margin-bottom: 11px; }
+.wd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 9px 16px; } .wd-row + .wd-row { border-top: 1px solid var(--line-soft); } .wd-row > b { font-size: 1.04rem; font-weight: 680; letter-spacing: -0.02em; }
+.wd-dots { display: flex; justify-content: flex-end; gap: 9px; } .wd-full .wd-dots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.wd-dot { position: relative; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(14, 22, 60, 0.18); cursor: pointer; }
+.wd-dot::after { content: ""; position: absolute; inset: -5px; } /* a bigger place to tap */
+.wd-full .wd-dot { width: 100%; height: auto; aspect-ratio: 1; }
+.wd-dot.is-none { background: linear-gradient(135deg, transparent calc(50% - 1.2px), #d3303f calc(50% - 1.2px) calc(50% + 1.2px), transparent calc(50% + 1.2px)), var(--card); }
+.wd-dot[aria-pressed="true"] { outline: 3px solid var(--blue); outline-offset: 2.5px; } .wd-dot:focus-visible { outline: 3px solid var(--navy); outline-offset: 2.5px; }
+.wd-haircol { justify-content: space-between; margin: 0 2px 18px; } .wd-haircol .wd-dot { width: 36px; height: 36px; }
+.wd-card { margin-top: 20px; } .wd-switch { cursor: pointer; } .wd-slot .seg button { min-height: 38px; padding: 5px 13px; }
+.wd-eyes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; justify-items: center; }
+.wd-eye { width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 63% 33%, #fff 0 13%, transparent 14.5%), radial-gradient(circle, #15100f 0 35%, transparent 37%), radial-gradient(circle, color-mix(in srgb, var(--c) 76%, #fff), var(--c) 68%); box-shadow: inset 0 0 0 2px rgba(14, 16, 40, 0.24); }
+.wd-eye[aria-pressed="true"] { outline: 3.5px solid var(--blue); outline-offset: 3px; } .wd-eye:focus-visible { outline: 3.5px solid var(--navy); outline-offset: 3px; }
+
+/* Your look, on a phone: the five parts along the foot of the picture, and Wear it always in reach. */
+.wd-tabs { display: flex; padding: 4px; } .wd-tabs[hidden] { display: none; }
+.rk-top > .wd-tabs { position: absolute; z-index: 4; left: max(13px, calc(50% - 280px)); right: max(13px, calc(50% - 280px)); bottom: 22px; }
+.wd-tabs button { flex: 1 1 auto; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-size: 0.95rem; cursor: pointer; } .wd-tabs button[aria-pressed="true"] { background: #fff; color: #12162b; } .wd-tabs button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.wd-back[hidden] { display: none; }
+@media (max-width: 999px) { .wd-page:not([data-view="clothes"]) h1 { font-size: 1.5rem; } }
+@media (max-width: 999px) {
+  .wd-page[data-view="look"] main { padding-top: 18px; padding-bottom: 96px; }
+  .wd-page[data-view="look"] .tabbar { display: none; }
+  .wd-page[data-view="look"] .rk-top { z-index: 6; }
+  .wd-page[data-view="look"] .rk-top > .wd-go { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom) * 0.6); }
+  .wd-page[data-view="look"] .wd-haircol { order: 2; }
+}
+
+/* Your picture. */
+.rk-top > .wd-c[hidden], .wd-big[hidden], #picture[hidden] { display: none; }
+.wd-big { display: grid; place-items: center; } .rk-top > .wd-big { position: absolute; z-index: 1; left: 0; right: 0; bottom: 32px; }
+.wd-big canvas { width: 176px; height: 176px; border-radius: 30%; background: var(--b); box-shadow: 0 18px 40px rgba(4, 6, 30, 0.4); }
+.wd-page[data-view="picture"] .rk-top { --rk: 312px; } .wd-page[data-view="picture"] main { padding-top: 22px; }
+#picture { display: grid; gap: 26px; } #picture .lk-h { margin: 0 6px 12px; }
+.wd-poses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px 14px; padding: 17px 15px 15px; } .wd-poses .wd-pic canvas { border-radius: 30%; }
+.wd-behinds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 9px; padding: 18px 16px; } .wd-behinds .wd-dot { width: 100%; height: auto; aspect-ratio: 1; border-radius: 32%; }
+
+/* A computer: your skater down the left, everything to choose on the right. */
+@media (min-width: 1000px) {
+  .wd-page { --stage: clamp(400px, 38vw, 560px); } .wd-page:has(> .tabbar) { padding-left: calc(var(--side) + var(--stage)); }
+  .wd-page .rk-top { position: fixed; z-index: 4; left: var(--side); top: 0; bottom: 0; width: var(--stage); height: 100vh; height: 100dvh; margin: 0; padding: 22px 0 0; }
+  .wd-page .rk-top > .top-in { max-width: none; padding-inline: 28px 22px; } .wd-page h1 { font-size: 2.2rem; }
+  .wd-page .wd-on { padding: 0 28px; } .wd-on b { font-size: 1.35rem; }
+  .rk-top > .wd-c { top: 70px; bottom: 60px; width: 100%; height: calc(100% - 130px); }
+  .rk-top > .wd-go { left: 28px; right: 28px; bottom: 28px; } .rk-top > .wd-to, .rk-top > .wd-hat-sw { right: 28px; bottom: 108px; }
+  .wd-page main { max-width: 1040px; padding: 28px 34px 30px; } .wd-page footer { max-width: 1040px; }
+  .wd-seg, .rk-top > .wd-tabs { display: none; }
+  .wd-page .wd-sec, .wd-page .wd-sec > .lk-h { display: block; } .wd-page .wd-sec + .wd-sec { margin-top: 28px; }
+  .wd-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .wd-pics { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 14px 12px; }
+  .wd-colors { display: grid; grid-template-columns: 1fr 1fr; } .wd-row.wd-full { border: 0; }
+  #look:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px 22px; } #look .wd-sec { margin: 0; } #l-hair, #l-beard { grid-column: 1 / -1; }
+  #l-hair { display: flex !important; flex-direction: column; } #l-hair .wd-haircol { order: 3; justify-content: flex-start; gap: 14px; margin: 16px 0 0; }
+  #l-makeup { grid-row: span 2; } .wd-card { margin-top: 16px; } #look .wd-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } #l-makeup .wd-dots { gap: 7px; } #l-makeup .wd-dot { width: 30px; height: 30px; }
+  .wd-slot .seg button { padding: 5px 10px; font-size: 0.94rem; } .wd-row { padding-inline: 13px; gap: 8px; } .wd-eye { width: 56px; height: 56px; }
+  .wd-page[data-view="picture"] .rk-top { --rk: auto; } .rk-top > .wd-big { inset: 0; } .wd-big canvas { width: 300px; height: 300px; }
+  .wd-page[data-view="picture"] main { max-width: 720px; padding-top: 34px; } .wd-poses { gap: 22px; padding: 24px; } .wd-poses .wd-pic b { font-size: 0.98rem; } .wd-behinds { gap: 16px; padding: 24px; }
+}

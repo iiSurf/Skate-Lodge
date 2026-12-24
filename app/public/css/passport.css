@@ -3,10 +3,18 @@
 
 :root { --paper: #fffaf0; --paper-line: #eadfc8; --leather: #17305a; --gold: #f4c04e; --gold-deep: #c9962b; }
 
-/* ---------- the cover, at the front desk ---------- */
-.desk { overflow: hidden; background: linear-gradient(#6b4a2e, #553820); border-radius: var(--r); padding: 26px 0 22px; display: grid; justify-items: center; perspective: 1100px; }
+/* ---------- the desk: dark wood under the light (design/new-look-more-out.jpg, the owner's yes 2026-12-24) ---------- */
+.pp-body { background-color: #1b1009; }
+.pp-top { height: auto; padding-bottom: 0; background: none; color: #fff; }
+.rk-top > .pp-wood { position: absolute; z-index: 0; inset: 0 0 31px; overflow: hidden; background: radial-gradient(80% 60% at 50% 60%, #8a5a35, #4d2f1a 78%); }
+.pp-wood::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(92deg, transparent 0 74px, rgba(42, 23, 10, 0.22) 74px 76px), linear-gradient(180deg, rgba(27, 16, 9, 0.88), transparent 200px); }
+.pp-in { display: grid; justify-items: center; }
+.pp-big { justify-self: start; margin-top: 6px; font-size: 1.5rem; font-weight: 660; letter-spacing: -0.03em; white-space: nowrap; } .pp-big b { display: inline-block; margin-right: 1px; }
+.desk { display: grid; justify-items: center; margin: 12px 0 -14px; perspective: 1100px; } .desk[hidden] { display: none; }
+
+/* ---------- the cover ---------- */
 .closed { width: min(250px, 70vw); aspect-ratio: 0.71; position: relative; perspective: 1100px; --rx: 0deg; --ry: 0deg;
-          transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.7s var(--spring); touch-action: pan-y; }
+          transform: rotateZ(-3deg) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.7s var(--spring); touch-action: pan-y; }
 .closed.held { transition: transform 0.12s ease-out; }
 /* The shake that shows it can be tilted (passport.js, hint). */
 .closed.hint, .page.hint { transition: transform 0.3s ease-in-out; }
@@ -21,7 +29,7 @@
          background: radial-gradient(120% 80% at 30% 20%, rgba(255,255,255,0.10), transparent 60%),
                      repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 5px), var(--leather);
          box-shadow: inset 10px 0 0 rgba(0,0,0,0.18), inset 12px 0 0 rgba(255,255,255,0.05), 0 18px 28px rgba(0,0,0,0.35);
-         display: grid; justify-items: center; align-content: space-between; padding: 30px 18px 22px 26px; text-align: center; }
+         display: grid; justify-items: center; align-content: center; gap: 26px; padding: 22px 16px 26px 26px; text-align: center; }
 .cover-in { transform: rotateY(180deg); background: linear-gradient(90deg, #22457c, var(--leather)); }
 .cover:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 /* Light crosses the gold every few seconds, as it would on a desk by a window. */
@@ -33,14 +41,13 @@
 .foil { font-weight: 800; letter-spacing: 0.2em; font-size: 13px;
         background: linear-gradient(100deg, #c9962b, #f4c04e 30%, #fff3c4 45%, #f4c04e 60%, #c9962b); background-size: 250% 100%;
         background-position: calc(50% + var(--sh, 0) * 40%) 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
-.foil.big { font-size: 30px; letter-spacing: 0.12em; line-height: 1.05; }
+.foil.big { font-size: 29px; letter-spacing: 0.12em; line-height: 1.05; }
 .cover svg.emblem { width: 96px; height: 96px; }
-.owner { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 5px 12px 5px 5px; color: #fff; font-size: 14px; }
-.cover-hint { color: #f3e2c4; font-size: 15px; margin: 14px 0 0; }
 
 /* ---------- the stamp page ---------- */
 .pp-stage { perspective: 1000px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-#book { overflow-x: clip; margin: 0 -16px; padding: 0 16px; }
+.pp-book { width: min(100%, 420px); margin: 14px 0 16px; } .pp-book[hidden] { display: none; }
+@media (max-width: 999px) { .pp-book { overflow-x: clip; width: calc(100% + 32px); max-width: 452px; margin-inline: -16px; padding: 0 16px; } }
 .page { position: relative; transform-style: preserve-3d; --rx: 0deg; --ry: 0deg; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.7s var(--spring); }
 .held .page { transition: transform 0.12s ease-out; }
 /* A page going over, on the spine at its left edge; its shade deepens halfway. */
@@ -58,9 +65,11 @@
 .arrive .stamp { animation: settle-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) calc(0.1s + var(--i, 0) * 0.16s) backwards; }
 .arrive .pp-count, .arrive .slot.empty .art { animation: fade-in 0.4s ease-out calc(0.35s + var(--i, 0) * 0.16s) backwards; }
 .arrive .sheen { visibility: visible; animation: cross 1s ease-in-out 0.75s both; }
-.pp-turn { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--mute); }
+.pp-turn { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; }
+.pp-nav { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0; border: 0; border-radius: 99px; background: rgba(27, 16, 9, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); color: #fff; font: 660 0.97rem/1 var(--font); cursor: pointer; } .pp-nav[hidden] { display: none; } .pp-nav:disabled { opacity: 0.4; } .pp-nav .ic { width: 20px; height: 20px; }
+.pp-shut { padding: 0 20px; }
 .slot.blank { visibility: hidden; }
-.paper { position: relative; background: repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,0.045) 11px 12px), var(--paper);
+.paper { position: relative; color: var(--navy); background: repeating-radial-gradient(circle at 50% 46%, transparent 0 11px, rgba(201,150,43,0.045) 11px 12px), var(--paper);
          border: 2px solid var(--paper-line); border-radius: var(--r); padding: 14px 14px 16px; box-shadow: 0 10px 22px rgba(14,35,71,0.16); }
 .paper.thunk { animation: thunk 0.6s ease-out; }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2px solid var(--paper-line); padding-bottom: 10px; margin-bottom: 10px; }
@@ -101,12 +110,20 @@
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .here { font-size: 19px; font-weight: 700; }
 
-/* ---------- the plain avatar ---------- */
-.av { width: var(--s, 40px); height: var(--s, 40px); border-radius: 50%; background: var(--c, var(--navy)); color: var(--ink, #fff);
-      display: inline-grid; place-items: center; font-weight: 800; font-size: calc(var(--s, 40px) * 0.46); line-height: 1; flex: none;
-      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12); }
-.av--28 { --s: 28px; }
-.av--22 { --s: 22px; }
+/* ---------- checking in, and every stamp under the book ---------- */
+.pp-body[data-view="need"] .pp-wood { bottom: 0; } .pp-body[data-view="need"] .pp-in { padding-bottom: 44px; } .pp-body[data-view="need"] .desk { margin-top: 26px; }
+.pp-ci { position: relative; z-index: 4; width: 100%; } .pp-ci[hidden] { display: none; }
+.pp-top .btn.pp-go:not(.btn--plain) { width: 100%; min-height: 62px; gap: 10px; background: var(--solid); color: var(--on-solid); font-size: 1.15rem; box-shadow: 0 12px 26px color-mix(in srgb, var(--solid) 34%, transparent); } .pp-go .ic { width: 23px; height: 23px; }
+.pp-yes { display: grid; grid-template-columns: 1fr auto; gap: 12px 10px; padding: 18px; color: var(--navy); } .pp-yes[hidden] { display: none; } .pp-yes .here { grid-column: 1 / -1; margin: 0; }
+.pp-top .pp-yes .btn { min-height: 52px; } .pp-top .pp-yes .btn:not(.btn--plain) { background: var(--solid); color: var(--on-solid); } .top .pp-yes .btn--plain { background: var(--chip); color: var(--navy); }
+.pp-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 24px; } .pp-main > * { margin: 0; }
+.pp-say { margin: -8px 6px 0; } .pp-say:empty { display: none; }
+.pp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 11px; margin: 0; padding: 0; list-style: none; }
+.pp-tile, .pp-gaps li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.22; text-align: left; }
+.pp-tile { cursor: pointer; } .pp-pic { display: grid; place-items: center; aspect-ratio: 1; border-radius: 26px; background: var(--paper); }
+.pp-tile .stamp { display: block; width: 82%; transform: rotate(var(--tilt, 0deg)); } .pp-tile .stamp svg { display: block; width: 100%; height: auto; overflow: visible; }
+:is(.pp-tile, .pp-gaps) b { margin: 7px 4px 0; font-size: 0.97rem; font-weight: 690; letter-spacing: -0.02em; overflow-wrap: anywhere; } .pp-tile small { margin: 0 4px; font-size: 0.89rem; color: var(--mute); }
+.pp-gaps .pp-pic { position: relative; background: var(--chip); } .pp-gaps .pp-pic::before { content: ""; width: 66%; aspect-ratio: 1; border: 2.5px dashed color-mix(in srgb, var(--mute) 46%, transparent); border-radius: 50%; } .pp-gaps b { color: var(--mute); font-weight: 640; }
 
 /* ---------- one stamp up close ---------- */
 dialog.sheet-dlg { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 480px; background: transparent; color: var(--navy); }
@@ -122,7 +139,7 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
 .sheet .done { display: block; margin: 14px 0 0 auto; }
 
 @keyframes gleam { 0%, 55% { transform: translateX(-110%); } 90%, 100% { transform: translateX(110%); } }
-@keyframes lift { 0% { transform: none; } 45% { transform: rotateX(10deg) scale(1.06); } 100% { transform: translateX(6%) scale(1.14); } }
+@keyframes lift { 0% { transform: rotateZ(-3deg); } 45% { transform: rotateX(10deg) scale(1.06); } 100% { transform: translateX(6%) scale(1.14); } }
 @keyframes hinge { 0% { transform: rotateY(0); z-index: 3; } 46% { z-index: 3; } 46.1% { z-index: 1; } 100% { transform: rotateY(-172deg); z-index: 1; } }
 @keyframes hinge-leaf { 0% { transform: rotateY(0); } 85% { opacity: 1; } 100% { transform: rotateY(-170deg); opacity: 0; } }
 @keyframes turn { 0% { transform: translateZ(1px) rotateY(0); } 50% { transform: translateZ(1px) rotateY(-88deg) skewY(-5deg); } 100% { transform: translateZ(1px) rotateY(-180deg); } }
@@ -145,7 +162,7 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
 @media (prefers-reduced-motion: reduce) {
   .gleam, .sheen { display: none; }
   .closed.opening, .closed.opening .cover, .closed.opening .flyleaf, .paper.leaf, .arrive .stamp, .arrive .pp-count, .arrive .slot.empty .art, .slot.new .stamp, .slot.new .art::after, .slot.new .puff, .slot.landed .stamp, .slot.landed .art::after, .slot.landed .puff, .paper.thunk, .stamp-toast, dialog.sheet-dlg[open] .sheet { animation: none !important; }
-  .page, .closed { transform: none !important; transition: none !important; }
+  .page, .closed { transform: none !important; transition: none !important; } .closed { transform: rotateZ(-3deg) !important; }
 }
 
 /* Level 8's reward: a foil shine that slides as the stamp is dragged. Off with Reduce Motion, and the
@@ -195,3 +212,12 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
         visibility: hidden; /* until its moment, so opening the dialog never focuses it and scrolls to it */ }
 .m-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .m-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+
+/* ---------- a computer: the number and the button beside the book ---------- */
+@media (min-width: 1000px) {
+  .pp-top { padding: 20px max(32px, calc((100% - 1320px) / 2 + 32px)) 34px; } .rk-top > .pp-wood { inset: 0; } .pp-top h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; }
+  .pp-in { grid-template: "n book" auto "ci book" 1fr / minmax(300px, 1fr) minmax(0, auto); gap: 18px 40px; justify-items: start; align-items: start; }
+  .pp-big { grid-area: n; font-size: 1.9rem; } .pp-big b { font-size: 8.4rem; } .pp-ci { grid-area: ci; max-width: 330px; }
+  .desk { grid-area: book; width: 262px; margin: -28px 12vw 8px 0; } .closed { width: 262px; } .pp-book { grid-area: book; width: min(780px, 56vw); margin: 4px 0 0; } .pp-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pp-main { padding-top: 30px; } .pp-tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 16px; }
+}

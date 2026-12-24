@@ -103,7 +103,7 @@ async function until(cond, what = "the page", ms = 5000) {
 
 class El {
   constructor(tag = "div", id = null) {
-    Object.assign(this, { tagName: tag.toUpperCase(), id, hidden: false, textContent: "", className: "", value: "", disabled: false, checked: false, children: [], listeners: {}, attrs: {}, dataset: {}, style: {}, files: [] });
+    Object.assign(this, { tagName: tag.toUpperCase(), id, hidden: false, textContent: "", className: "", value: "", disabled: false, checked: false, children: [], listeners: {}, attrs: {}, dataset: {}, style: { setProperty() {} }, files: [] });
     this.classList = { set: new Set(), add: (c) => this.classList.set.add(c), remove: (c) => this.classList.set.delete(c), contains: (c) => this.classList.set.has(c) };
     this.parentElement = { clientWidth: 360 };
     this.width = 0;
@@ -179,7 +179,9 @@ globalThis.HTMLVideoElement = HTMLVideoElement;
 globalThis.window = globalThis;
 globalThis.innerHeight = 800;
 globalThis.devicePixelRatio = 2;
-globalThis.addEventListener = () => {};
+const winOn = {};
+globalThis.addEventListener = (t, fn) => (winOn[t] = fn);
+globalThis.removeEventListener = () => {};
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 1);
 globalThis.confirm = () => true;
@@ -291,7 +293,16 @@ const fact = (term) => {
   return k < 0 ? null : kids[k + 1].allText;
 };
 const row = (text) => $("history").children.find((r) => r.allText.includes(text));
-const hasCardButton = (r) => !!r.find((n) => n.textContent === "Milestone card");
+/* A tap on a jump's picture opens it (#jump=<id>), with everything about it beside its replay (2026-12-24). */
+async function openRow(r) {
+  globalThis.location = { hash: "" };
+  await winOn.hashchange();
+  location.hash = r.children[0].href;
+  await winOn.hashchange();
+  await until(() => $("saved").children[1]?.children.length, "the jump's own page");
+  return $("saved").children[1];
+}
+const hasCardButton = async (r) => !!(await openRow(r)).find((n) => n.textContent === "Milestone card");
 
 const savedJump = (id, { jump = "salchow", level = 1, outcome = "landed", when = "2026-11-30T18:00", savedAt = "2026-11-30T18:05:00.000Z", syncId = "s" + id } = {}) => ({
   id, savedAt, syncId, jump, level, tried: level, outcome, note: "", when, rink: null,
@@ -366,7 +377,7 @@ test("JL-3: a first landed jump already in the practice log isn't celebrated aga
 test("JL-4: every landed jump keeps its milestone card, and only the first one's says First landed", async () => {
   const label = async (r) => {
     jl.celebrations.length = 0;
-    r.find((n) => n.textContent === "Milestone card").click();
+    (await openRow(r)).find((n) => n.textContent === "Milestone card").click();
     await new Promise((go) => setTimeout(go, 50));
     return jl.celebrations.at(-1)?.card?.label;
   };
@@ -376,14 +387,14 @@ test("JL-4: every landed jump keeps its milestone card, and only the first one's
   await trackOne();
   await save({ jump: "salchow", when: "2026-12-04T18:00" });
   assert.equal(jl.history.jumps.length, 2);
-  assert.equal(hasCardButton(row("Dec 4")), true, "a later landed jump can make its card again (the plan of 2026-11-26)");
+  assert.equal(await hasCardButton(row("Dec 4")), true, "a later landed jump can make its card again (the plan of 2026-11-26)");
   assert.equal(await label(row("Nov 30")), "FIRST LANDED", "Monday's, the first");
   assert.equal(await label(row("Dec 4")), "LANDED", "Friday's is the second landed salchow");
   /* The practice log had it landed the day before: no Jump Lab jump is the first. A landing logged later doesn't change it. */
   jl = await openPage({ jumps: [savedJump(1)], practice: [practiceDay("2026-11-29", 1)] });
-  assert.equal(await label(row("Single salchow")), "LANDED");
+  assert.equal(await label(row("Salchow")), "LANDED");
   jl = await openPage({ jumps: [savedJump(1)], practice: [practiceDay("2026-12-02", 1)] });
-  assert.equal(await label(row("Single salchow")), "FIRST LANDED");
+  assert.equal(await label(row("Salchow")), "FIRST LANDED");
 });
 
 test("JL-5: When keeps to the years the account takes (2000 to 2099), so one jump can't stop every sync", async () => {
@@ -424,7 +435,7 @@ test("JL-7: the ghost of a deleted or replaced jump stops being drawn when the m
     await $("replay-fwd").click();
     await tick(10);
     assert.ok(!$("replay-canvas").strokes.includes(GOLD), `${how}: the ghost is no longer drawn`);
-    assert.match($("ghost-note").textContent, /^Lay one of your saved jumps over this one/, how);
+    assert.equal($("ghost-note").textContent, "", how);
   }
 });
 
@@ -529,7 +540,7 @@ test("JL-13: one tracked jump is saved once, however often Save is tapped, until
   assert.equal(jl.history.jumps.length, 1);
   assert.equal($("save-go").disabled, true);
   /* Saved with the wrong jump, then deleted: it can be saved again without tracking it again. */
-  await row("Single toe loop").find((n) => n.textContent === "Delete").click();
+  await (await openRow(row("Toe loop"))).find((n) => n.textContent === "Delete").click();
   await tick(10);
   assert.equal(jl.history.jumps.length, 0);
   assert.equal($("save-go").disabled, false);
@@ -564,8 +575,8 @@ test("JL-15: Another jump is never celebrated as a first, and is named Other dou
   assert.equal(jl.celebrations.length, 0);
   assert.equal($("save-msg").textContent, "Saved on this device.");
   const r = $("history").children[0];
-  assert.equal(r.children[0].textContent, "Other double jump");
-  assert.equal(hasCardButton(r), false);
+  assert.match(r.allText, /^Other double jump /);
+  assert.equal(await hasCardButton(r), false);
 });
 
 test("JL-16: after tracking (or a failure), tapping someone in step 3 tracks again, and a double tap tracks once", async () => {
@@ -623,7 +634,7 @@ test("JL-19: a window at more than 60 frames a second keeps to 480 frames, all t
 test("JL-20: deleting an old jump uses the sync id a sync gave it after the list was drawn", async () => {
   const jl = await openPage({ jumps: [{ ...savedJump(3), syncId: undefined }] });
   jl.history.jumps[0].syncId = "given-by-a-sync"; // the sync keeps it on the phone; the list on screen is older
-  await row("Single salchow").find((n) => n.textContent === "Delete").click();
+  await (await openRow(row("Salchow"))).find((n) => n.textContent === "Delete").click();
   await tick(10);
   assert.deepEqual(jl.forgot, ["given-by-a-sync"]);
   assert.equal(jl.history.jumps.length, 0);

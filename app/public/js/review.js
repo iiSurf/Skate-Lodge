@@ -33,9 +33,7 @@ async function load() {
   if (!v || v.error || !Array.isArray(v.accounts)) return showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"
   const open = v.accounts.filter((a) => !a.paused).length;
   $("summary").hidden = false;
-  $("summary").textContent = v.accounts.length
-    ? `${open} ${open === 1 ? "account" : "accounts"} with open reports. You see how many skaters reported and why, never who.`
-    : "No open reports.";
+  $("summary").replaceChildren(el("b", null, String(open)), `${open === 1 ? "account" : "accounts"} with open reports`);
   $("accounts").replaceChildren(...v.accounts.map(card));
   $("done").hidden = !v.done?.length;
   $("done-list").replaceChildren(...(v.done || []).map((d) => el("li", null, `${day(d.at)} · ${d.action} ${d.username}`)));

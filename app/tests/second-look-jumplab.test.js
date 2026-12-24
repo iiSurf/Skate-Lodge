@@ -99,7 +99,7 @@ async function until(cond, what = "the page", ms = 5000) {
 
 class El {
   constructor(tag = "div", id = null) {
-    Object.assign(this, { tagName: tag.toUpperCase(), id, hidden: false, textContent: "", className: "", value: "", disabled: false, checked: false, children: [], listeners: {}, attrs: {}, dataset: {}, style: {}, files: [] });
+    Object.assign(this, { tagName: tag.toUpperCase(), id, hidden: false, textContent: "", className: "", value: "", disabled: false, checked: false, children: [], listeners: {}, attrs: {}, dataset: {}, style: { setProperty() {} }, files: [] });
     this.classList = { set: new Set(), add: (c) => this.classList.set.add(c), remove: (c) => this.classList.set.delete(c), contains: (c) => this.classList.set.has(c) };
     this.parentElement = { clientWidth: 360 };
     this.width = 0;
@@ -175,7 +175,9 @@ globalThis.HTMLVideoElement = HTMLVideoElement;
 globalThis.window = globalThis;
 globalThis.innerHeight = 800;
 globalThis.devicePixelRatio = 2;
-globalThis.addEventListener = () => {};
+const winOn = {};
+globalThis.addEventListener = (t, fn) => (winOn[t] = fn);
+globalThis.removeEventListener = () => {};
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 1);
 globalThis.confirm = () => true;
@@ -287,7 +289,16 @@ const fact = (term) => {
   return k < 0 ? null : kids[k + 1].allText;
 };
 const row = (text) => $("history").children.find((r) => r.allText.includes(text));
-const hasCardButton = (r) => !!r.find((n) => n.textContent === "Milestone card");
+/* A tap on a jump's picture opens it (#jump=<id>), with everything about it beside its replay (2026-12-24). */
+async function openRow(r) {
+  globalThis.location = { hash: "" };
+  await winOn.hashchange();
+  location.hash = r.children[0].href;
+  await winOn.hashchange();
+  await until(() => $("saved").children[1]?.children.length, "the jump's own page");
+  return $("saved").children[1];
+}
+const hasCardButton = async (r) => !!(await openRow(r)).find((n) => n.textContent === "Milestone card");
 
 const savedJump = (id, { jump = "salchow", level = 1, outcome = "landed", when = "2026-11-30T18:00", savedAt = "2026-11-30T18:05:00.000Z", syncId = "s" + id } = {}) => ({
   id, savedAt, syncId, jump, level, tried: level, outcome, note: "", when, rink: null,
@@ -321,7 +332,7 @@ test("03-b: of two landed waltz jumps saved earlier under different levels, only
   ] });
   const label = async (r) => {
     jl.celebrations.length = 0;
-    r.find((n) => n.textContent === "Milestone card").click();
+    (await openRow(r)).find((n) => n.textContent === "Milestone card").click();
     await tick(50);
     return jl.celebrations.at(-1)?.card?.label;
   };

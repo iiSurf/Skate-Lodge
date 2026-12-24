@@ -29,10 +29,10 @@ import { waitingStart, forgetStart } from "./start/name.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "go-who", "phone-data", "my-coaches"];
+const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "phone-data", "my-coaches"];
 /* What a signed-in skater's page is made of. It stays on the screen while the same skater's sign-in is looked at again, as
    it is each time the app comes back, so the page doesn't blink or jump to its top. */
-const KEEP = ["home", "ac-card", "in", "owner", "install", "leave", "blocked", "sharing", "alerts", "seen", "go-who", "my-coaches"];
+const KEEP = ["home", "ac-card", "in", "owner", "install", "leave", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "my-coaches"];
 const bare = () => KEEP.forEach((id) => show(id, false));
 
 /* Set only by the library's own event when a new-password code or link is used here, never by the address. */
@@ -819,7 +819,7 @@ const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "pra
 /* The order each table is read in, by what makes a row one of a kind: pages of 1,000 without an order can miss a row or
    hold it twice (sweep 3, 2026-12-23). The rest are one row a skater. */
 const DOWNLOAD_ORDER = { practice_sessions: ["id"], practice_entries: ["session_id", "position"], jump_results: ["id"], rink_stamps: ["rink_id"], office_logs: ["id"], weekly_goals: ["from_week"], reported_sessions: ["session_id"], inbox_read: ["key"], programs: ["id"], journal_pages: ["program_id", "day"], skill_drills: ["skill_id"], password_notices: ["id"], club_waits: ["club_id"] };
-const DOWNLOAD_CALLS = [["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"], ["club_life", "my_club_life"], ["coach_videos", "my_coach_videos"]];
+const DOWNLOAD_CALLS = [["pages_opened", "my_pages_opened"], ["online_and_pond", "my_online_kept"], ["friends", "my_friends"], ["clubs", "my_clubs"], ["coaching", "my_coaching"], ["students", "my_students"], ["blocks", "my_blocks"], ["picks", "my_ice"], ["fresh_ice", "my_fresh_ice"], ["inbox", "my_inbox"], ["reports", "my_reports"], ["skate_extras", "my_skate_extras"], ["rink_sharing", "my_rink_sharing"], ["coach_clips", "my_coach_clips"], ["here_now", "my_here_now"], ["skater_names", "my_skater_names"], ["club_life", "my_club_life"], ["coach_videos", "my_coach_videos"]];
 
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
@@ -838,8 +838,8 @@ async function download() {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   for (const [key, name] of DOWNLOAD_CALLS) {
     const { data, error } = await sb.rpc(name, name === "my_ice" ? { p_from: today, p_to: today } : {});
-    /* Past skater names (0051), last on and pond stickers (0052), club life (0060), coaches' videos (0066): left out, not failed, on a database that doesn't have them yet. */
-    if ((name === "my_skater_names" || name === "my_online_kept" || name === "my_club_life" || name === "my_coach_videos") && error?.code === "PGRST202") continue;
+    /* Past skater names (0051), last on and pond stickers (0052), club life (0060), coaches' videos (0066), pages opened (0070): left out, not failed, on a database that doesn't have them yet. */
+    if ((name === "my_skater_names" || name === "my_online_kept" || name === "my_club_life" || name === "my_coach_videos" || name === "my_pages_opened") && error?.code === "PGRST202") continue;
     if (error) throw new Error(error.message);
     /* my_ice answers for the Ice page, with other skaters' counts and suggestions: only this skater's own part. */
     all[key] = name === "my_ice"
@@ -847,6 +847,8 @@ async function download() {
       : data;
     /* When friends were last on, and what their skaters wear, is theirs and not part of your file. */
     if (name === "my_friends" && Array.isArray(data?.friends)) all[key] = { ...data, friends: data.friends.map(({ on, outfit, wearing, ...f }) => f) };
+    /* So is what a coach's students wear and practiced, which they can stop showing at any time (0073; the separate review, 2026-12-24). */
+    if (name === "my_students" && Array.isArray(data)) all[key] = data.map(({ username, since, club }) => ({ username, since, club }));
   }
   /* What you wrote, unlocked by the server (0054). Other people's messages are theirs. */
   all.messages = await (await import("./messages/api.js")).allMine();

@@ -47,7 +47,7 @@ const stars = (n) => {
   return s;
 };
 
-/* ctx: { log, colors, skills (the lists or null), skillName(id), today, syncSoon() }. Returns the page's parts. */
+/* ctx: { log, colors, skills (the lists or null), skillName(id), today, syncSoon(), hero(card) }. Returns the page's parts. */
 export function drawReport(week, ctx) {
   const card = reportCard(week, { sessions: ctx.log.sessions, picks: readPicks(), today: ctx.today });
   const out = [];
@@ -74,29 +74,21 @@ export function drawReport(week, ctx) {
     a.setAttribute("aria-label", `${before ? "Earlier" : "Later"}: ${label}`);
     nav.append(a);
   }
+  nav.dataset.col = "full";
   if (older || newer) out.push(nav);
 
-  const sum = el("div", "card rc-sum");
-  for (const [n, t] of [[String(card.count), card.count === 1 ? "session" : "sessions"], [M.hm(card.minutes), "on the ice"], [String(card.skills.length), card.skills.length === 1 ? "skill" : "skills"]]) {
-    const d = el("div");
-    d.append(el("b", null, n), el("span", null, t));
-    sum.append(d);
-  }
-  out.push(sum);
+  ctx.hero(card); // the week's numbers, over the night at the top
 
   /* Each session, with its times when it was timed. */
   const ses = part("Sessions");
   if (!card.count) ses.append(el("p", "note", card.soFar ? "None yet this week." : "None this week. Weeks off count as rest."));
   for (const s of card.sessions) {
-    const a = link("", "rc-ses", `#s=${encodeURIComponent(s.id)}`);
-    const c = ctx.colors.get(s.rink?.name);
-    if (c) a.style.setProperty("--c", c);
-    const { wd, n } = M.dayParts(s.date);
-    const day = el("span", "rc-day");
-    day.append(el("small", null, wd), el("b", null, String(n)));
-    const what = el("span", "rc-what");
-    what.append(el("b", null, s.startedAt ? `${M.clockTime(s.startedAt)} – ${M.clockTime(s.endedAt)}` : "No times: logged after"), el("small", null, s.rink?.name || "No rink named"));
-    a.append(day, what, el("b", "rc-min", M.hm(s.minutes)));
+    const a = link("", "lk-ln rc-ses", `#s=${encodeURIComponent(s.id)}`), bar = el("i", "lk-bar"), c = ctx.colors.get(s.rink?.name);
+    if (c) bar.style.setProperty("--c", c);
+    const { wd, n } = M.dayParts(s.date), day = el("span", "lk-date"), what = el("span", "lk-words");
+    day.append(el("small", null, wd), String(n));
+    what.append(el("b", null, s.rink?.name || "On the ice"), el("small", null, s.startedAt ? `${M.clockTime(s.startedAt)} – ${M.clockTime(s.endedAt)}` : "Logged after"));
+    a.append(day, bar, what, el("span", "lk-end", M.brief(s.minutes)));
     ses.append(a);
   }
   if (card.sessions.some((s) => s.startedAt)) ses.append(el("p", "note", "Only you see these times."));
@@ -124,6 +116,7 @@ export function drawReport(week, ctx) {
 
   if (card.needs.length) {
     const nd = part("Still needs work");
+    nd.dataset.col = "right";
     for (const k of card.needs) {
       const row = el("div", "rc-row");
       row.append(el("b", null, ctx.skillName(k.skillId)), el("span", "rc-v", k.why));
@@ -138,6 +131,7 @@ export function drawReport(week, ctx) {
 
   if (card.said.length) {
     const sd = part(card.soFar ? "You said you'd work on" : "You'd said you'd work on");
+    sd.dataset.col = "right";
     for (const k of card.said) {
       const row = el("div", "rc-row");
       row.append(el("b", null, ctx.skillName(k.skillId)), el("span", k.done ? "rc-v rc-up" : "rc-v", k.done ? "✓ worked on it" : card.soFar ? "not yet" : "not this time, and that's fine"));
@@ -149,16 +143,19 @@ export function drawReport(week, ctx) {
   const msg = el("p", "note");
   msg.setAttribute("aria-live", "polite");
   if (card.count) {
-    out.push(btn("Save as a picture", "btn btn--plain", async () => {
+    const save = btn("Save as a picture", "btn btn--card", async () => {
       const { saveReportPicture } = await import("./picture.js");
       msg.textContent = await saveReportPicture(card, week, ctx.skillName).catch(() => "The picture couldn't be made.");
-    }), msg);
+    });
+    save.dataset.col = msg.dataset.col = "right";
+    out.push(save, msg);
   }
   return out;
 }
 
 function nextCard(card, ctx) {
   const c = el("section", "card ss-sec");
+  c.dataset.col = "right";
   const going = card.next.week <= ctx.today;
   c.append(el("h2", null, going ? "This week I want to…" : "Next week I want to…"));
   const picked = new Set(card.next.picked);

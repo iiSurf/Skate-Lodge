@@ -4,6 +4,7 @@
    saved with the profile; with no account it stays on this phone. No three.js here, so tests can read it. */
 
 import { setOf } from "./setlist.js";
+import { cleanLook } from "./lookbook.js";
 import { storedSession } from "../frame/cloud.js";
 
 export const SET = ["#c8402f", "#e8833a", "#f4c04e", "#f2e3b3", "#1f7a4f", "#127a73", "#9fd3f5", "#2a7fc1",
@@ -14,9 +15,9 @@ export const PIECES = [["toque", "Toque"], ["jacket", "Jacket"], ["pants", "Pant
 
 // Plain names for screen readers, in the order of each set.
 export const NAMES = {
-  set: ["red", "orange", "gold", "cream", "green", "teal", "sky blue", "blue", "navy", "purple", "lilac", "pink", "white", "grey", "charcoal", "black"],
+  set: ["red", "orange", "gold", "cream", "green", "teal", "sky blue", "blue", "navy", "purple", "lilac", "pink", "white", "gray", "charcoal", "black"],
   skin: ["skin tone 1, lightest", "skin tone 2", "skin tone 3", "skin tone 4", "skin tone 5", "skin tone 6", "skin tone 7", "skin tone 8, deepest"],
-  hair: ["blond", "golden", "light brown", "auburn", "brown", "black", "grey", "red"],
+  hair: ["blond", "golden", "light brown", "auburn", "brown", "black", "gray", "red"],
 };
 
 // The lodge's own colours, until a skater chooses.
@@ -28,7 +29,7 @@ export const nameOf = (piece, colour) => {
   return (piece === "skin" ? NAMES.skin : piece === "hair" ? NAMES.hair : NAMES.set)[i] || colour;
 };
 
-/* A copy with only the seven pieces, each from its set; anything else gives null. */
+/* A copy with only the seven pieces, each from its set, and the look if there is one (lookbook.js); anything else gives null. */
 export function clean(o) {
   if (!o || typeof o !== "object" || Array.isArray(o)) return null;
   const out = {};
@@ -36,7 +37,12 @@ export function clean(o) {
     if (typeof o[k] !== "string" || !setFor(k).includes(o[k])) return null;
     out[k] = o[k];
   }
-  return Object.keys(o).length === PIECES.length ? out : null;
+  if ("look" in o) {
+    const look = cleanLook(o.look);
+    if (!look) return null;
+    out.look = look;
+  }
+  return Object.keys(o).length === Object.keys(out).length ? out : null;
 }
 
 const KEY = "skatelodge.outfit.v1";
@@ -131,10 +137,10 @@ export async function myOutfit(gameCall) {
   const r = gameCall ? await gameCall("my_outfit").catch(() => null) : null;
   const mine = clean(r?.outfit), here = Boolean(r) && typeof r === "object" && !r.error;
   if (mine) saveLocal(mine);
-  /* canName and canWear: false until the database knows about names (0051) and sets (0053), so the page never offers what
-     can't be saved. */
-  const canName = here && "name" in r, canWear = here && "wearing" in r;
+  /* canName, canWear and canLook: false until the database knows about names (0051), sets (0053) and looks (0072), so the
+     page never offers what can't be saved. */
+  const canName = here && "name" in r, canWear = here && "wearing" in r, canLook = here && r.looks === true;
   if (canWear) saveWorn(r.wearing);
   const outfit = mine || localOutfit() || { ...DEFAULT }, wearing = canWear ? setOf(r.wearing)?.id || null : null;
-  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
+  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, canLook, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
 }

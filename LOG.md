@@ -7194,3 +7194,186 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **What was found by looking at the code and the live site:** done: the glass menu bar that closes to circles. Partly done: the new design (eleven pages have it, nineteen don't), Jump Lab through the app (on the skill cards, not elsewhere), the checklists (gone through, not finished). Not started: the tutorial, the fourth sweep, the two simulators through every feature, the National Dynamic Warm-Up. Waiting for the owner: the rink map's switch, which can't be read from outside.
 
 **Does the menu load first?** Timed on the live site, six pages, on a fast connection and on a slowed one with a slowed processor: the menu appears within about 20 milliseconds of the page's first drawing on the slow one, and at most about 120 later on the fast one. **Not checked:** a real phone at a rink.
+
+## 2026-12-24: 10 XP for each new page, and the National Dynamic Warm-Up (branch `finish-list`)
+
+**The owner:** "Yes, finish it first": this list before the next bug sweep.
+
+**Plan, 10 XP:** the first time a signed-in skater opens each of 23 pages, 10 XP, once per account: 230 in all. A small "+10 XP" shows at the top of the page and goes by itself. It counts beside the day's limit of 300, like the finish line's 150, so looking around never uses up what a first practice would earn, and a Fresh Ice day doesn't double it.
+
+**What could a stranger do with this?** Without an account, nothing. The database has its own list of the 23 pages and its own number, 10; a device sends only a page's name. Someone signed in could say they opened all 23 without looking, and get the same 230 they'd get by looking, once. Nobody else can see which pages you've opened: not friends, not a club. What's new to keep is each page's name and the day it was first opened. It's told on the Privacy page, it's in "Download everything", and it goes with Start fresh and with the account.
+
+**Plan, the warm-up:** the warm-up in the record book the owner sent, as a ready routine on the Warm-up page: the same fifteen moves in the same order with the same amounts, in our own words. Some are counted (8 each way) or measured (10 yards) and not timed, so a routine's step can be a count now: the screen shows the number and waits for a tap.
+
+**What could a stranger do with this?** Nothing new. A routine stays the skater's own record. The database takes only moves and amounts from its own list, as before.
+
+**Built, 10 XP** (`0070_pages_opened.sql`, `js/frame/opened.js`): the table, two functions, and the XP. The page says which page it is about a second after it opens, only when signed in, and asks once a page and day at most. Without a signal it tries again next time. The small "+10 XP" isn't on the screen yet: its look is in the tour's drawing, which waits for the owner's yes. Until then the XP is counted without a word.
+
+**Built, the warm-up** (`js/warmup/model.js`, `0071_warmup_moves.sql`): the National Dynamic Warm-Up, first on the Warm-up page. Fifteen moves, about 8 minutes. The jog is timed; the other fourteen show their number and wait for Done. The time saved for the day is the time it really took. Nine new moves can also go into a skater's own routines.
+
+**Drawn, nothing built:** every page still in the old look except Reports to review, which only the owner sees. `design/first-tour.jpg`, `design/first-faces.jpg`, `design/first-setup.jpg`, and `design/new-look-more-train.jpg`, `-gear`, `-out`, `-club`, `-jump` and `-desk`. New in them: the skater acts out each warm-up move, in boots with no blades; Jump Lab shows on Home, as a shelf in the trophy room, and on a friend's page as the names of jumps landed, off until each skater turns it on. Uploading a photo of yourself isn't drawn: photos of people are only for a club's channels (2026-12-22), and some members are under 18.
+
+**Checked:** 1,449 JavaScript tests: 1,439 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Every database test on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since an earlier sweep. The whole warm-up tapped through in a page, Back included. The 10 XP in a page joined to a throwaway database: opening Warm-up wrote one row and gave 10 XP; opening it again, and again after the phone forgot, gave nothing more.
+
+**Not checked:** a real iPhone; VoiceOver; the testing and the real project, where `0070` and `0071` haven't been run. The four short promises on the drawn Privacy page have to be held against that page's full words before they are built. Nothing is pushed.
+
+## 2026-12-24: the owner's review of the drawings (branch `finish-list`)
+
+**The owner** looked at the nine drawings and sent changes; they are in ROADMAP.md, under Decided. The agent takes the rest of the drawings as agreed. The rink map and the hair and faces needed new drawings first.
+
+**Built, the "+10 XP"** (`js/frame/thanks.js`, `css/frame.css`): the first time a signed-in skater opens a page, a small card drops in at the top with their skater's face, "Thanks for looking", how many of the 23 pages they've seen, and the 10 counting up with a few sparks. It goes by itself after about four seconds, takes no taps, says itself once to a screen reader, and waits if a sheet is open. With Reduce Motion it only fades.
+
+**What could a stranger do with this?** Nothing new. It shows only what the server answered to that skater about their own page; no name or typed text is in it.
+
+**Drawn, nothing built:**
+
+- `design/skater-hair.jpg`: 18 hairstyles on the app's real 3-D skater, made by `design/blender/hair.py`. The pictures the owner collected were used for the shapes of hair only. They are of real people, so they are not in the repository, and no face was copied. Every style has a second shape that tucks under the hat; four were looked at with the hat on (long, crown braid, French braids, twists).
+- `design/skater-look.jpg`: choosing hair, eyes, makeup, a beard and extras. Everyone gets every choice.
+- `design/rink-map-night.jpg`: the rink map as a small 3-D Puget Sound at night. The shores are drawn by hand and simplified, no map company is asked for anything, and rinks that nearly touch are eased apart so each can be tapped.
+- `design/first-setup.jpg`: "What are you learning?" in place of "What are you on?".
+- `design/new-look-more-train.jpg` and `-desk.jpg`: the words for each warm-up move, on the list and while warming up.
+- `design/new-look/move.html`: the skeletons moving on Home, Trophies and a friend's page, filmed to `design/jump-lab-moving.mp4` (videos are never in the repository, so the film is on the owner's computer only). They were still pictures in the first drawing. A saved jump keeps its body points, frame by frame, so your own can move as you did. A friend's page would show the 3-D skater doing the jump from its skill card, since your body points aren't shown to friends.
+
+**To settle before the hair and faces are built:** the allowed choices have to be on the database's list too (a new script), and the files are big for a phone (up to about 600 KB for twists and curls), so they need to be made smaller and fetched only when worn.
+
+**Checked:** 1,450 JavaScript tests: 1,440 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The +10 XP on four pages joined to a throwaway database, phone and computer sizes: it comes once, counts to 10, goes, and doesn't come back on a reload; no page errors. With Reduce Motion, it shows without moving.
+
+**Not checked:** a real iPhone; VoiceOver itself (the words are there for it); the +10 XP over an open sheet, and on the 23rd page; the testing and the real project, where `0070` and `0071` haven't been run. No database script changed, so the database tests weren't run again. Nothing is pushed.
+
+## 2026-12-24: building everything drawn: the gold "+10 XP", the Wardrobe and square profile pictures (branch `finish-list`)
+
+**The owner:** "Everything is beautiful! The only odd thing is the +10 XP animation, its the only odd ball out. Saying Thanks for looking is too much". The agent takes that as a yes to building every drawing, in the order on the task list, with the "+10 XP" made plain.
+
+**Changed, the "+10 XP"** (`js/frame/plusxp.js`): the card with the face, the words and the count is gone. Only a gold "+10 XP" pops and goes.
+
+**Built, the Wardrobe** (`wardrobe.html`, `js/wardrobe.js`, `js/skill/lookbook.js`, `js/skill/looks.js`, `0072_looks.sql`): clothes, colors, hair (18 styles), eyes, makeup, beards and extras on one page, with your skater beside the choices. Every choice is open to every skater. The hair files were made much smaller, and a style is fetched only when somebody on the page wears it.
+
+**Built, square profile pictures** (`js/skill/heads.js`, `/wardrobe#picture`): your skater's headshot in one of 8 poses, on one of 8 colors, in a rounded square wherever a face shows: the top button, the side menu, Friends, Messages, the club, the pond and the team page. Someone who never chose gets a color that follows from their clothes. "Your picture" is in Edit profile.
+
+**What could a stranger do with this?** Very little. Hair, makeup, the pose and the color are choices from fixed lists; no typed words, no pictures from anyone's device. The database has the same lists and refuses anything else, so a made-up value can't reach another skater's screen. They are kept with the outfit, so exactly the people who could already see your skater's clothes see them. Uploading a photo of yourself isn't built.
+
+**Checked:** the Wardrobe, Your picture, Messages, Friends, the club, Edit profile and Home, photographed on a phone and a computer size, joined to a throwaway database with made-up skaters. A test holds the page's lists against the database's. The outfit and catalog database tests on a copy built from nothing.
+
+**Not checked:** a real iPhone; VoiceOver; `0072` in the testing and the real project; the "+10 XP" filmed again in its last place.
+
+## 2026-12-24: the new rink map, first-day setup, the tour and Explore (branch `finish-list`)
+
+**Planned, the rink map** (`design/rink-map-night.jpg`): the picture changes, the rules about who is seen don't. **What could a stranger do with this?** Try to see where somebody skates. So the database still decides everything (`rink_map()`, `who_is_here()`, `who_checked_in()`, none of them changed): nobody is shown to someone who isn't sharing, only friends who agreed both ways are, "since" only for a skater who chose to show it, and the place is a rink, never a point. Location is read once, at the tap on "I'm at the rink", and isn't kept.
+
+**Built, the rink map** (`map.html`, `js/map.js`, `js/map/`, `css/map.css`, `models/sound.bin`, made by `tools/sound.mjs`): a small 3-D Puget Sound at night made of our own shapes, with every rink where it is, to drag, pinch and tap. A tapped rink opens its ice, with your friends' own skaters on it doing what they said they're working on. The plain list is one tap away, and takes over on a device that can't draw 3-D. The old flat map's drawing code is gone.
+
+**Reviewed separately** (an agent that only read the code). It found no way to see more than the rules allow before you check in, and nothing kept or sent that shouldn't be. It found twelve problems, all fixed:
+
+- After Stop, a block, or the end time, friends could stay on the screen if the next look didn't get through. Now the page clears by itself at once.
+- A slow answer from before Stop could put people back. Now only the newest look may draw.
+- After a phone woke with no signal, the map and Stop didn't come back. Now it keeps trying.
+- Going Back to the page after signing out could show the old map. Now it's asked again.
+- The rest: "since" going away after a minute; a map stuck zoomed in on a turned tablet; messages hidden on a phone's rink screen; six or more friends at one rink breaking its picture; memory not given back; the keyboard's place lost in three spots; a double tap opening two rinks.
+
+**Built, first-day setup** (`first-day.html`, `js/firstday.js`): "Where do you skate?", "Your blades" and "What are you learning?", with big tiles, one button, and "You're in!" at the end with the tour. A tap on a rink takes the ice a figure skater goes to there, and the tile says which. Goals for a skill are no longer asked here; Practice has them. 15 hours is one of the choices for sharpening, as drawn, also on My skates.
+
+**Built, the tour** (`js/tour.js`, `js/tour/plan.js`, `css/tour.css`): eight stops on the real pages, each with one part lit and a few words, and Skip on every one. It's offered once, on a new account's first look at Home or at the end of the setup, and is on the Explore page any time.
+
+**Built, Explore** (`explore.html`, `js/explore.js`): every page that counts, in color once you've opened it, with "+10" on the others. It's in the All menu and the side menu.
+
+**What could a stranger do with these?** Nothing new. The tour saves nothing: the page behind it can't be pressed, and the skill to try is the tour's own. Explore asks only for the skater's own list of opened pages. The setup keeps what it kept before, the same way.
+
+**Checked:** 1,468 JavaScript tests: 1,458 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The map used in a page joined to a throwaway database, on a phone and a computer size: opening rinks, dragging, zooming, the list, checking in at a made-up location, the status, Stop, blocking a friend and stopping with the map's answers cut off, opening with no signal and its coming back, and no 3-D. The setup from start to finish, the hello, and all eight stops of the tour, on both sizes.
+
+**Not checked:** a real iPhone; VoiceOver; the map at a real rink, or its switch in the real project; the hello from a real first sign-up; these pages in every theme. No database script changed. Nothing is pushed.
+
+## 2026-12-24: Warm-up, Sessions and Jump Lab in the new look (branch `finish-list`)
+
+**Planned** (`design/new-look-more-train.jpg`, `-jump.jpg`, `-desk.jpg`): three pages change how they look. **What could a stranger do with this?** Nothing new. No new page, table or call. What is kept, and who sees it, is what it was: a clip stays on the device unless the skater sends it to their own coach, and a timed session's hours are the skater's alone.
+
+**Built, Warm-up** (`warmup.html`, `js/warmup.js`, `js/skill/moves.js`): your own skater shows every one of the 38 moves, each with its words. The routine runs over the whole screen.
+
+**Built, Sessions** (`sessions.html`, `js/sessions.js`, `js/report/view.js`): the week, month or year as gold bars on the night rink, then the sessions week by week, each with its rink and what was worked on.
+
+**Built, Jump Lab** (`jumplab.html`, `js/jumplab.js`, `js/jump/`, `css/jumplab.css`): your jumps are the page, a picture each. "Film a jump" goes one screen at a time: find the jump, tap yourself, then the replay with the number of turns, how it went, Coach and Save. A tap on a saved jump plays it again. Your skater does your last jump on the rink with the skeleton drawn on them, moving (`js/skill/moving.js`); it is drawn once on the device and kept there. With Reduce Motion it is one still picture.
+
+**Decided by the agent, to look at:** the big number is the nearest half turn, since that is as fine as Jump Lab counts; the range it counted is one tap away. The drawing's "¾ turn" can't be said. The controls sit under the video, not over it as drawn, so they never hide a skater's feet.
+
+**Corrected:** the tour said Jump Lab shows "how high and how long". It measures neither, so it now says "Watch it slowly and count your turns."
+
+**Checked:** 1,476 JavaScript tests: 1,466 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The three pages photographed on a phone and a computer size with made-up sessions and jumps. Jump Lab from choosing a clip to the result, with a made-up clip and a stand-in for the body tracker.
+
+**Not checked:** Jump Lab's new screens with a real clip and the real tracker; a real iPhone; VoiceOver; the three pages in every theme.
+
+## 2026-12-24: My skates, Skate shops, Programs, Journal and Coach in the new look (branch `finish-list`)
+
+**Planned** (`design/new-look-more-gear.jpg`): five pages change how they look. Coach needs two new facts from the database: what each student's skater wears, and each one's last 7 days. **What could a stranger do with this?** Nothing: `my_students` still answers only for students linked to the coach who asks. The counts follow each student's own switches, stop at yesterday, and never say a day, a time or a rink. The same script holds the switch for showing landed jumps to friends (for the next step): off until the skater turns it on, accepted friends only, names of jumps and nothing else.
+
+**Built, My skates and Skate shops** (`skates.html`, `shops.html`, `css/skates.css`): the blade on the night rink with its hours as the big number, and each part behind one row. Shops near your rinks first, each with its own site's address beside the link.
+
+**Built, Programs** (`programs.html`, `js/programs.js`): each program is its own drawing on the ice. A new one starts in a sheet. Inside one, the rink, the music, the watching and its journal are as they were, with bigger tools.
+
+**Built, Journal** (`journal.html`, `js/journal.js`, `js/journal/look.js`): the last five days as faces on the night band, five faces to tap, and Good, Shaky or Skip beside each element. "Skip" is kept as "not today", as before.
+
+**Built, Coach** (`coach.html`, `js/coach.js`, `css/coach.css`): the students as faces; the jumps sent to watch as pictures of each student's own skater; Homework, A cue card and Show a skill in one place, each asking who it's for; and a student's own page with their days.
+
+**Database:** `0073_shared_jumps.sql` (not yet run in either project). Until it is, Coach works as before, with letters for faces and no counts.
+
+**Decided by the agent, to look at:** the drawing's "This week" on Coach says "Last 7 days", because a coach sees nothing of today and a calendar week would be empty every Monday.
+
+**Checked:** 1,482 JavaScript tests: 1,472 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. A new database test tries to see another coach's students, a student who shares nothing, and jumps that aren't shown; `ready.sql` has a row for the script. The five pages photographed on a phone and a computer size with made-up skaters, and most of them in Night ice.
+
+**Not checked:** a coach's real clip in the new screen; sending homework or a cue card from the new sheets to a real account; a real iPhone; VoiceOver; the Pixel and Neon looks.
+
+## 2026-12-24: Passport, the pond, the club's pages, Start a club and Privacy in the new look (branch `finish-list`)
+
+**Planned** (`design/new-look-more-out.jpg`, `new-look-more-club.jpg`, `new-look-more-desk.jpg`): the last pages in the old look change how they look. A fundraiser's times go on the list, each with its places left, so the list needs one more thing from the database. **What could a stranger do with this?** Nothing: `club_fundraisers_list` still answers only a member of the club. A time says how many places are open and whether one is yours, never who took the others; that stays on the fundraiser's own page with its checks. The second skater on a club's pages is someone the club's own list already shows you, drawn on your device.
+
+**Built, Passport** (`passport.html`, `js/passport.js`, `css/passport.css`): the closed passport on its table. A tap opens it, "Close it" shuts it. Your stamps in a row under it, then the rinks still to skate.
+
+**Built, the pond** (`pond.html`, `js/pond.js`, `css/pond.css`): the night valley fills a phone's screen, with your skater on the ice, the stickers around them, and Wardrobe and Visit at the bottom. On a friend's pond the six stickers are there instead.
+
+**Built, the club's calendar** (`js/team/calendar.js`): the month, then what's coming up, looking up to 30 days ahead so the end of a month isn't empty. A tap on a day shows that day. On a computer each day says what's on.
+
+**Built, Fundraisers** (`js/team/fundraisers.js`): how many times are open as the big number, and each fundraiser's times to tap. A tap opens that time, ready to take.
+
+**Built, Team orders** (`js/team/orders.js`, `js/team/garment.js`): the total on top, counting as sizes are tapped. "Send my order" is on the same page now, then comes how to pay. A thing with no photo is drawn from its name, in its colour when the name says one.
+
+**Built, Start a club, Privacy and Reports** (`start.html`, `privacy.html`, `review.html`): a name and a tap on the whole night rink; four plain promises, then every word as before, a tap each; Reports has the new top with its number.
+
+**Database:** `0074_times_open.sql` (not yet run in either project). Until it is, a fundraiser on the list is one line with how many places are open, as now.
+
+**Decided by the agent, to look at:** the drawing's first promise, "No trackers watching you", says "No ads, and no tracking you". A YouTube video a skater taps, and Cloudflare's robot check on Start a club, are other companies' code, so "no trackers" would have promised too much. Reports had no drawing of its own.
+
+**Checked:** 1,491 JavaScript tests: 1,481 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Database tests for the new times, from inside and outside the club; `ready.sql` has a row for the script. All the pages photographed on a phone and a computer size with made-up skaters, and most in Night ice or Neon. With real taps on a made-up club: an order chosen, sent, reopened and changed; a time opened from the list; a day, the next month and back.
+
+**Not checked:** a real check-in with a stamp landing in the new Passport; Start a club without an account, with the real robot check; Reports with real reports in it; a real iPhone; VoiceOver.
+
+## 2026-12-24: Jump Lab on Home, in the trophy room and on a friend's page (branch `finish-list`)
+
+**Planned** (`design/new-look-more-jump.jpg` and its film `jump-lab-moving.mp4`): your own skater doing your jumps, with the skeleton, in three more places. **What could a stranger do with this?** Nothing: a stranger gets no answer at all. A friend sees the names of jumps you landed only after you turn it on, and a clubmate who isn't a friend never does. The database decides both, not the page. No video, turns, day or number of tries is in the answer. Home and the trophy room read only what Jump Lab keeps on the device.
+
+**Built, Home** (`js/home/jump.js`): "Your last jump", moving, with its name, day, how it went and the turns. A tap opens it in Jump Lab. With no saved jump it isn't there.
+
+**Built, the trophy room** (`js/game/jumpshelf.js`): a gold picture for each jump landed on film, with the day of the first one, and the rest in the dark, "Not yet". A gold one opens that jump; a dark one opens its skill card.
+
+**Built, a friend's page** (`js/friends/mate.js`, `js/friends/jumps.js`): "Landed in Jump Lab", their own skater doing each one, and the switch "Show mine to friends". The same switch is on Profile: "Friends see jumps I land". Privacy says what it shows.
+
+**Decided by the agent, to look at:** the drawing had six jumps and left out the Lutz. The shelf has all seven, so a landed Lutz isn't missing from it.
+
+**Checked:** 1,497 JavaScript tests: 1,487 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Photographed on a phone and a computer size, and the shelf in Night ice. The pictures really move, and the switch was turned on and off on both pages against a made-up database with the new script in it.
+
+**Not checked:** a real iPhone; VoiceOver; a jump from a real clip.
+
+## 2026-12-24: Every page checked again in the new look, and the separate review (branch `finish-list`)
+
+**The separate review** read scripts 0070 to 0074 and every page that calls them, and tried them on a made-up database: signed out, without two-step, blocked, no longer friends, not in the club, not the coach. It found no way to see or change another skater's records. It found three real problems, each checked in the code and fixed:
+
+- A coach's "Download everything" would have held their students' last seven days and clothes, since `my_students` now gives the page those to draw. The file has only who the students are, as before. A new test runs those lines.
+- After a plain sign-out, small drawings of other people's skaters (a friend's jumps, a clubmate, a coach's students) stayed on the device, with no name. Now every kind of drawing that isn't yours goes, including any added later.
+- Privacy didn't say that your look (hair, eyes, makeup, beard, glasses, and your picture's pose and color) is kept, and its first promise said "no tracking you" while Skate Lodge keeps which of its pages you've opened, for the 10 XP. The promise is now "No ads, no tracking services".
+
+**Left as it is:** "Start fresh" keeps your settings, so "Friends see jumps I land" stays as you set it.
+
+**Every page looked at:** 29 pages in Night ice and in Neon on a phone, 29 on the smallest phone (320 wide), 12 in Cabin on a small phone, and 12 in Evergreen on a computer. A small checker read each one for text too faint to read, buttons with no name, and anything wider than the screen. The checker was tried first on faults planted on purpose, and found them.
+
+**Fixed from that:** Skate shops opened on a big "0" when no shop is near; it opens on every shop. On a new device Jump Lab drew your skater in the lodge's colors; it asks for your clothes first. The Club and Reports pages ran to the edge on the smallest phone, the club's name broke in the middle of a word, and a friend request squeezed the name. The pompom covered "Your look". The long notes under Programs, Journal and Jump Lab are a line or two; the rest is in Privacy, where it already was.
+
+**Checked:** 1,500 JavaScript tests: 1,490 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. All database tests pass with the five new scripts in, except `sweep_18_anon_invite`, which was failing before this work and is known. Every row of `ready.sql` is true but the nine about timers, which only the real projects have.
+
+**Not checked:** the five scripts in the testing and real projects; the signed-out pages with a real sign-out; a real iPhone; VoiceOver. Nothing is pushed.

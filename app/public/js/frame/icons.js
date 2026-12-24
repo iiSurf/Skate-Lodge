@@ -23,6 +23,9 @@ export const ICONS = {
   /* A music note, for the music room (2026-12-11). */
   note: [{ c: [8, 17.5, 3] }, "M11 17.5V4l8 2.5v4L11 8"],
   /* The rink map: a rink seen from above, on a ring (2026-12-12). */
+  pin: ["M12 21.5s7-6.4 7-11.8a7 7 0 0 0-14 0c0 5.400 7 11.800 7 11.800z", { c: [12, 9.800, 2.500] }],
+  shop: ["M4 10v9.500a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10", "M3 9l1.800-5.500h14.400L21 9a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z", "M9.500 20.500v-5.500h5v5.500"],
+  explore: [{ c: [12, 12, 9.5] }, "m15.8 8.200-2.300 5.300-5.300 2.300 2.300-5.300z"],
   rinkmap: [{ c: [12, 12, 9.5] }, { r: [7, 9, 10, 6, 3] }, "M12 9v6"],
   /* Sessions: a clock with a list, so it no longer looks like Practice's page (the owner, 2026-12-13, option C of
      design/sessions-icon.html); Warm-up: a stopwatch (the owner, 2026-12-13, design/layout-before-after.html). */
@@ -56,6 +59,11 @@ export const ICONS = {
   up: ["M12 19V5M6 11l6-6 6 6"],
   go: ["m9 5 7 7-7 7"],
   palette: ["M12 3a9 9 0 0 0 0 18c1.8 0 2-1.2 1.4-2.2-.8-1.5.2-2.8 1.8-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z", "M7.5 11h.01M10.5 7.5h.01M15 7.8h.01"],
+  /* Sharp, and boot work (design/new-look-more-gear.jpg, the owner's yes 2026-12-24). */
+  move: ["M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"],
+  wide: ["M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"],
+  spark: ["M12 3l2 6 6 2.500-6 2.500-2 6.500-2-6.500-6-2.500 6-2.500z"],
+  wrench: ["M14.500 5.500a4 4 0 0 0 4.800 5l-9 9a2.500 2.500 0 0 1-3.600-3.600l9-9M14.500 5.500 17 3.800l3.300 3.300-1 3.400"],
   pen: ["M5 19l1-4L16 5l3 3L9 18z"],
   key: [{ c: [8, 15, 4] }, "m11 12 8-8M16 7l3 3"],
   down: ["M12 4v11M7 11l5 5 5-5M5 20h14"],
@@ -79,6 +87,10 @@ export const ICONS = {
   ],
 };
 
+/* The same line icon as markup, for the pages that are written with the html tag (programs, the journal): our own fixed
+   drawing, nothing typed. */
+export const iconText = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="ic">${(ICONS[name] || []).map((x) => (typeof x === "string" || x.p ? `<path d="${x.p || x}"${x.fine ? ' class="ic-fine"' : ""}/>`
+  : x.r ? `<rect x="${x.r[0]}" y="${x.r[1]}" width="${x.r[2]}" height="${x.r[3]}" rx="${x.r[4]}"/>` : `<circle cx="${x.c[0]}" cy="${x.c[1]}" r="${x.c[2]}"/>`)).join("")}</svg>`;
 export function icon(name) {
   const s = document.createElementNS(NS, "svg");
   s.setAttribute("viewBox", "0 0 24 24");

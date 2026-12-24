@@ -1,6 +1,6 @@
-/* The rink map's own sums (design/rink-map-final.html, style D in Night ice, approved 2026-12-12). Pure, with no page code,
-   so it can be tested: where each rink sits on the rings, which rinks are farther chips, the session tag under a rink,
-   the status menu, and what a skater may be shown in each mode. What anyone may see is decided by the database
+/* The rink map's own sums (design/rink-map-night.jpg, the owner's yes 2026-12-24). Pure, with no page code, so it can be
+   tested: each rink's short name and color, which come first in the list, the session on now, the status menu, where the
+   names go on the picture, and what a skater may be shown in each mode. What anyone may see is decided by the database
    (0036_rink_map.sql, rink_map()); this only lays out what it sent. */
 
 /* The statuses: a fixed menu, never typed (SECURITY.md section 1). The same list as the database's. */
@@ -17,61 +17,28 @@ export const STATUSES = [
 const STATUS_WORDS = new Map(STATUSES);
 export const statusWords = (s) => STATUS_WORDS.get(s) || "";
 
-/* The picture: a 328 by 300 box, your rink in the middle, two rings around it. */
-export const BOX = { w: 328, h: 300 };
-export const C = { x: 164, y: 152 };
-export const INNER = 58;
-export const OUTER = 118;
-/* Rinks within NEAR_KM sit on the rings (at most MAX_NEAR of them, nearest first); the inner ring is INNER_KM away. */
-export const NEAR_KM = 30;
-export const INNER_KM = 10;
-export const MAX_NEAR = 5;
-/* What a rink takes up on the picture, for keeping names off each other: its outline, and its name above it (rinks north of
-   the middle) or below it, at its widest (name, count and three faces, with the session tag). */
-const FIXED = [
-  { x0: C.x - 30, x1: C.x + 30, y0: C.y - 18, y1: C.y + 18 },
-  { x0: C.x - 66, x1: C.x + 66, y0: C.y + 20, y1: C.y + 54 },
-];
-/* The short name on the rings, so more rinks fit: the words every rink has taken out ("Kent Valley Ice Centre" is "Kent
-   Valley"). The full name is in the chips, the list, the sheets and what a screen reader says. */
-const PLAIN = new Set(["ice", "centre", "center", "arena", "community", "iceplex", "rink", "rinks", "recreation", "skating"]);
+/* The short name on the map: the words every rink has taken out ("Kent Valley Ice Centre" is "Kent Valley", "Sno-King Ice
+   Arena Renton" is "Renton"). The full name is in the list and in what a screen reader says. */
+const PLAIN = new Set(["ice", "centre", "center", "arena", "community", "iceplex", "rink", "rinks", "recreation", "skating", "sno-king"]);
 export function mapName(name) {
   const short = String(name || "").split(/\s+/).filter((w) => w && !PLAIN.has(w.toLowerCase())).join(" ");
   const n = short || String(name || "");
   return n.length > 20 ? `${n.slice(0, 19)}…` : n;
 }
 
-export function rinkBoxes(name, x, y, up = y < C.y) {
-  const short = mapName(name).length;
-  const w = short * 7.3 + 30 + 43;
-  const lx0 = Math.max(4, Math.min(BOX.w - 4 - w, x - w / 2));
-  return [
-    { x0: x - 20, x1: x + 20, y0: y - 12, y1: y + 12 },
-    { x0: lx0, x1: lx0 + w, y0: up ? y - 52 : y + 13, y1: up ? y - 14 : y + 50 },
-  ];
-}
-const area = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+/* On a tile there's room for whose rink it is: "Sno-King Renton". */
+export const tileName = (name) => (/^sno-king\b/i.test(name || "") ? `Sno-King ${mapName(name)}` : mapName(name));
+
+/* Each rink's own color on the map. */
+const COLORS = { kent: "#5b8dff", bremerton: "#3fd6a6", kraken: "#4fe0e6", "snoking-renton": "#b18cff", "snoking-snoqualmie": "#ffb15c", "snoking-kirkland": "#ff8fc0", "tacoma-twin": "#ffd166", sprinker: "#7cc4ff",
+  bellevue: "#8df0c0", lynnwood: "#c9b8ff", olympicview: "#ff9f8a", everett: "#9fd3f5" };
+export const rinkColor = (id) => COLORS[id] || "#9fb4ff";
 
 export function kmBetween(a, b) {
   const rad = (d) => (d * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
-}
-
-/* Compass bearing from a to b in radians, 0 = north, clockwise. */
-function bearing(a, b) {
-  const rad = (d) => (d * Math.PI) / 180;
-  const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat));
-  const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng));
-  return Math.atan2(y, x);
-}
-
-/* How far from the middle a rink d km away is drawn: inside the inner ring up to INNER_KM, then out to the outer ring. */
-export function ringRadius(km) {
-  const d = Math.max(0, Number(km) || 0);
-  if (d <= INNER_KM) return 50 + (INNER - 50) * (d / INNER_KM);
-  return INNER + (OUTER - 14 - INNER) * Math.min(1, (d - INNER_KM) / (NEAR_KM - INNER_KM));
 }
 
 const placed = (r) => r && typeof r.id === "string" && typeof r.name === "string" && Number.isFinite(r.lat) && Number.isFinite(r.lng);
@@ -88,46 +55,33 @@ export function centreRink(rinks, { sharingAt = null, lastId = null } = {}) {
   return list.slice().sort((a, b) => kmBetween(mid, a) - kmBetween(mid, b))[0];
 }
 
-/* Where every rink goes: { centre, near: [{ id, name, km, x, y, up }], far: [{ id, name, km }] }. North is up. */
-export function placeRinks(rinks, centre) {
-  const list = (rinks || []).filter(placed);
-  const mid = centre && list.find((r) => r.id === centre.id);
-  if (!mid) return { centre: null, near: [], far: list.map((r) => ({ id: r.id, name: r.name, km: null })) };
-  const others = list.filter((r) => r.id !== mid.id).map((r) => ({ r, km: kmBetween(mid, r), angle: bearing(mid, r) }))
-    .sort((a, b) => a.km - b.km || a.r.name.localeCompare(b.r.name));
-  const near = [];
-  const taken = [...FIXED];
-  for (const o of others.filter((x) => x.km <= NEAR_KM)) {
-    if (near.length >= MAX_NEAR) break;
-    const base = ringRadius(o.km);
-    /* Its true direction first, with its name above it north of the middle and below it south. If that would sit on
-       something already placed: the name on the other side, a little in or out, then turned a little either way (never
-       more than 50 degrees, so it still points the right way). */
-    let best = null;
-    for (let step = 0; step <= 10 && !(best && best.cost === 0); step++) {
-      const turn = (step % 2 ? -1 : 1) * Math.ceil(step / 2) * (Math.PI / 18);
-      for (const radius of [base, base + 12, base - 12, base + 24, base - 24, base + 36, base + 48]) {
-        if (radius < 50 || radius > OUTER - 6) continue;
-        const x = Math.round(C.x + radius * Math.sin(o.angle + turn)), y = Math.round(C.y - radius * Math.cos(o.angle + turn));
-        for (const up of y < C.y ? [true, false] : [false, true]) {
-          const boxes = rinkBoxes(o.r.name, x, y, up);
-          const out = Math.max(0, -boxes[1].y0) + Math.max(0, boxes[1].y1 - BOX.h);
-          const cost = boxes.reduce((n, bx) => n + taken.reduce((m, t) => m + area(bx, t), 0), 0) + out * 100;
-          if (!best || cost < best.cost) best = { x, y, up, boxes, cost };
-          if (cost === 0) break;
-        }
-        if (best.cost === 0) break;
-      }
-    }
-    /* No clear place that still points the right way: it goes with the farther rinks, as a chip, rather than sit on
-       another name. */
-    if (best.cost > 0) continue;
-    taken.push(...best.boxes);
-    near.push({ id: o.r.id, name: o.r.name, km: Math.round(o.km * 10) / 10, x: best.x, y: best.y, up: best.up });
+/* The list's order: your rink (or the middle one) first, then nearest first. */
+export function nearFirst(rinks, centre) {
+  const list = (rinks || []).filter(placed), mid = centre && list.find((r) => r.id === centre.id);
+  if (!mid) return list;
+  return list.map((r) => ({ ...r, km: Math.round(kmBetween(mid, r) * 10) / 10 })).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
+}
+
+/* Which side of each rink its name goes: under it when there's room, else beside it or over it, clear of the other names
+   and of the friends' faces. spots: [{ id, x, y, low, half, w, h, pin: { w, h } | null }] in CSS pixels, w and h the size of
+   its words. Gives Map(id -> "below" | "left" | "right" | "above"). Nearest the eye first, since those are the biggest. */
+export function sides(spots) {
+  const out = new Map(), taken = [], hit = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  for (const s of spots) {
+    taken.push({ id: s.id, x0: s.x - s.half, x1: s.x + s.half, y0: s.y - (s.low - s.y) * 0.8, y1: s.low });
+    if (s.pin) taken.push({ id: s.id, x0: s.x - s.pin.w / 2, x1: s.x + s.pin.w / 2, y0: s.y - 8 - s.pin.h, y1: s.y - 4 });
   }
-  const nearIds = new Set(near.map((n) => n.id));
-  const far = others.filter((o) => !nearIds.has(o.r.id)).map((o) => ({ id: o.r.id, name: o.r.name, km: Math.round(o.km * 10) / 10 }));
-  return { centre: { id: mid.id, name: mid.name }, near, far };
+  for (const s of [...spots].sort((a, b) => b.y - a.y)) {
+    const boxes = [["below", s.x - s.w / 2, s.low], ["right", s.x + s.half + 4, s.y - s.h / 2], ["left", s.x - s.half - 4 - s.w, s.y - s.h / 2], ...(s.pin ? [] : [["above", s.x - s.w / 2, 2 * s.y - s.low - s.h]])];
+    let best = null;
+    boxes.forEach(([side, x, y], i) => {
+      const b = { id: s.id, x0: x, x1: x + s.w, y0: y, y1: y + s.h }, cost = taken.reduce((n, t) => n + (t.id === s.id && !t.words ? 0 : hit(b, t)), 0) + i * 14;
+      if (!best || cost < best.cost) best = { side, b, cost };
+    });
+    taken.push({ ...best.b, words: true });
+    out.set(s.id, best.side);
+  }
+  return out;
 }
 
 /* "8:45 pm", from "20:45". */
@@ -142,15 +96,16 @@ export function clockWords(hhmm, { ampm = true } = {}) {
 const KINDS = { freestyle: "Freestyle", public: "Public", stick: "Stick and puck", learn: "Learn to skate", adult: "Adult skate" };
 const kindWords = (s) => KINDS[s.kind] || "Session";
 
-/* The small line under a rink while sharing: the session on now ("Freestyle till 9") or the next one today ("Public at
-   7:30"). Public schedule information only. now is { date: "YYYY-MM-DD", time: "HH:MM" } in the rinks' own time. */
-export function sessionTag(sessions, rinkId, now) {
+/* The session on now at a rink ({ kind: "Freestyle", when: "Until 9" }), or the next one today ({ kind: "Public", when: "At
+   7:30" }), or null. Public schedule information only. now is { date: "YYYY-MM-DD", time: "HH:MM" } in the rinks' own
+   time. */
+export function sessionNow(sessions, rinkId, now) {
   const today = (sessions || []).filter((s) => s && s.rinkId === rinkId && s.date === now?.date && /^\d{2}:\d{2}$/.test(s.start) && /^\d{2}:\d{2}$/.test(s.end))
     .sort((a, b) => a.start.localeCompare(b.start));
   const on = today.find((s) => s.start <= now.time && s.end > now.time);
-  if (on) return `${kindWords(on)} till ${clockWords(on.end, { ampm: false })}`;
+  if (on) return { kind: kindWords(on), when: `Until ${clockWords(on.end, { ampm: false })}` };
   const next = today.find((s) => s.start > now.time);
-  return next ? `${kindWords(next)} at ${clockWords(next.start, { ampm: false })}` : "";
+  return next ? { kind: kindWords(next), when: `At ${clockWords(next.start, { ampm: false })}` } : null;
 }
 
 /* How long "I am here" lasts: to 15 minutes after the session on now ends, else 2 hours; 15 minutes to 3 hours. The

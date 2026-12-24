@@ -62,10 +62,13 @@ test("a hostile timing table with a tiny rate or zero counts gives no usable rat
   assert.equal(timingFromMoov(moov(0, [[10, 10]])), null);
 });
 
-test("BUG: Jump Lab's steps are numbered one after another", () => {
-  const html = readFileSync(new URL("../public/jumplab.html", import.meta.url), "utf8");
-  const nums = [...html.matchAll(/<h2 id="h-(?:pick|find|who|replay)">(\d+)\./g)].map((m) => +m[1]);
-  assert.deepEqual(nums, [1, 2, 3, 4], "the headings read " + nums.join(", "));
+test("Jump Lab shows one step at a time, each named where it stands", () => {
+  const html = readFileSync(new URL("../public/jumplab.html", import.meta.url), "utf8"), js = readFileSync(new URL("../public/js/jumplab.js", import.meta.url), "utf8"), css = readFileSync(new URL("../public/css/jumplab.css", import.meta.url), "utf8");
+  for (const [id, view, name] of [["step-find", "find", "Find the jump"], ["step-who", "who", "Tap yourself"]]) {
+    assert.match(html, new RegExp(`id="${id}" aria-label="${name}"`));
+    assert.match(js, new RegExp(`${view}: "${name}"`));
+    assert.ok(css.includes(`.jl-page:not([data-view="${view}"]) #${id}`), `${id} only shows on its own step`);
+  }
 });
 
 test("the ghost is the landed, clear, closest jump, then the newest", () => {

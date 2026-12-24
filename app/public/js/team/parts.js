@@ -62,6 +62,12 @@ export const jelly = (name, c, cls = "jelly jelly--s") => {
 export const ends = (text, cls = "") => el("span", `lk-end ${cls}`.trim(), text);
 export const soft = (text) => el("span", "lk-pill lk-pill--soft", text);
 export const solid = (text) => el("span", "lk-pill", text);
+/* The arrow at the end of a line that opens something. */
+export const go = () => {
+  const g = hidden("", "tm-arrow");
+  g.append(icon("go"));
+  return g;
+};
 /* One line: a picture, words, and what's at the end; href makes it a link, run a button. */
 export function row(first, w, end, { href = null, run = null, say = null } = {}) {
   const r = run ? button(null, "lk-ln", run, say) : el(href ? "a" : "div", "lk-ln");
@@ -75,6 +81,13 @@ export function dayRow({ day, by = "weekday", kind, title, sub, href, end }) {
   d.append(el("small", null, new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...(by === "month" ? { month: "short" } : { weekday: "short" }) })), String(+day.slice(8)));
   bar.dataset.k = kind;
   return row([d, bar], words(title, sub), end, { href });
+}
+/* A big number on the night rink, with its words under it, or beside it where there is room: one digit. */
+export function bigOn(n, text, one = false) {
+  const beside = one && n.length === 1;
+  const p = el("p", `tm-big${beside ? " is-beside" : ""}`), b = el("b", null, n), s = el("span", null, text);
+  p.append(b, " ", s);
+  return [p, b, s];
 }
 /* Things to do, as jelly icons in a row: [icon, colour, name, where to go or what to do]. */
 export function tools(label, items) {

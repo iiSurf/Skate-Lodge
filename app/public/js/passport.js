@@ -4,14 +4,15 @@
 
 import { getClient } from "./account/client.js";
 import { rinkPlaces, rinkHere, whereAmI, checkIn, howFar } from "./passport/checkin.js";
-import { styleFor, stampSvg, stampDate, longDate, avatarColours } from "./passport/stamps.js";
+import { styleFor, stampSvg, stampDate, longDate } from "./passport/stamps.js";
 import { playMoment } from "./passport/moment.js";
 import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
-import { inkFor } from "./game/rewards.js";
 import { html } from "./util.js";
 import { showHere, rememberCheckIn } from "./passport/here.js";
 import { showNeed, needWhy } from "./account/need.js";
+import { tileName } from "./map/layout.js";
+import { icon } from "./frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,12 +26,13 @@ const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const ordinal = (n) => `${n}${[, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"}`;
 const rinkName = (id) => rinks.find((r) => r.id === id)?.name || id;
 
+document.querySelectorAll("[data-ic]").forEach((n) => n.replaceChildren(icon(n.dataset.ic)));
 start();
 
 async function start() {
   sb = await getClient();
   $("loading").hidden = true;
-  if (!sb) return needWhy() === "away" ? showNeed("away") : need("Accounts aren't switched on here yet.");
+  if (!sb) return needWhy() === "away" ? away() : need("Accounts aren't switched on here yet.");
   /* Right after another page, the sign-in can take a moment to be read back (found on the simulated iPhone, 2026-11-29):
      ask once more before saying there's no account. */
   let { data: s } = await sb.auth.getSession();
@@ -43,19 +45,11 @@ async function start() {
   if (level?.currentLevel !== "aal2") return need("Finish signing in with your 6-digit code first.");
   /* The rinks and the stamps are asked for beside the profile, not after it. */
   const places = rinkPlaces(), kept = askStamps();
-  const { data: profile, error: profileError } = await sb.from("profiles").select("username, avatar_colour, title").eq("id", s.session.user.id).maybeSingle();
+  const { data: profile, error: profileError } = await sb.from("profiles").select("username, title").eq("id", s.session.user.id).maybeSingle();
   /* Not reached is not "no username" (bug hunt, 2026-12-03). */
-  if (profileError) return showNeed("away");
+  if (profileError) return away();
   if (!profile) return need("Choose your username first.");
-  /* The colour and title the skater chose from what their levels unlocked (set_look checks the level). */
-  const auto = avatarColours(profile.username);
-  const c = profile.avatar_colour || auto.c, ink = profile.avatar_colour ? inkFor(profile.avatar_colour) : auto.ink;
-  for (const [av, name] of [["cover-av", "cover-name"], ["page-av", "page-name"]]) {
-    $(av).style.setProperty("--c", c);
-    $(av).style.setProperty("--ink", ink);
-    $(av).textContent = profile.username[0].toUpperCase();
-    $(name).textContent = profile.title ? `${profile.username} · ${profile.title}` : profile.username;
-  }
+  $("page-name").textContent = profile.title ? `${profile.username} · ${profile.title}` : profile.username;
   /* The foil shine on stamps is level 8's reward (Decided: the level road). */
   myProgress().then((p) => {
     foil = !!p && !p.error && p.level >= 8;
@@ -73,7 +67,18 @@ async function start() {
   hint();
 }
 
+/* No stamps to show: the closed book lies on the desk, over the reason. */
+function shut() {
+  document.body.dataset.view = "need";
+  $("desk").hidden = false;
+  $("desk").inert = true;
+}
+function away() {
+  shut();
+  showNeed("away");
+}
 function need(why) {
+  shut();
   $("need-why").textContent = why;
   $("need").hidden = false;
 }
@@ -90,8 +95,10 @@ async function loadStamps(asked = askStamps()) {
 /* ---------- the page ---------- */
 
 function render() {
-  const visits = stamps.reduce((n, s) => n + s.visits, 0);
-  $("summary").textContent = stamps.length ? `${plural(stamps.length, "rink")} · ${plural(visits, "visit")}` : "A stamp for every rink you skate at.";
+  $("pp-n").textContent = String(stamps.length);
+  $("pp-of").textContent = rinks.length ? `of ${plural(Math.max(rinks.length, stamps.length), "rink")}` : stamps.length === 1 ? "rink" : "rinks";
+  $("summary").hidden = false;
+  drawTiles();
   /* The home rink: the one you've been to most (nothing more is stored for it). */
   const home = stamps.slice().sort((a, b) => b.visits - a.visits || (a.first_visit < b.first_visit ? -1 : 1))[0];
   $("seal").hidden = !home;
@@ -135,14 +142,13 @@ function render() {
       last.push(el);
     }
   }
-  $("book-hint").textContent = pages.length > 1 ? "Swipe to turn the page. Tap a stamp to see it up close." : "Tap a stamp to see it up close.";
   showPage(at);
 }
 
 function showPage(n) {
   at = Math.max(0, Math.min(pages.length - 1, n));
   $("slots").replaceChildren(...(pages[at] || []));
-  $("turn").hidden = pages.length < 2;
+  $("prev").hidden = $("next").hidden = pages.length < 2;
   $("page-of").textContent = `Page ${at + 1} of ${pages.length}`;
   $("prev").disabled = at === 0;
   $("next").disabled = at >= pages.length - 1;
@@ -192,10 +198,42 @@ function turnBy(by) {
 $("prev").addEventListener("click", () => turnBy(-1));
 $("next").addEventListener("click", () => turnBy(1));
 
+/* Under the book: every stamp you have, then the rinks still to go (design/new-look-more-out.jpg). */
+function drawTiles() {
+  $("pp-tiles").replaceChildren(...stamps.map((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pp-tile";
+    b.setAttribute("aria-label", `${rinkName(s.rink_id)}, first visit ${longDate(s.first_visit)}, ${plural(s.visits, "visit")}: see it up close`);
+    b.innerHTML = String(html`<span class="pp-pic" aria-hidden="true"><span class="stamp">${stampSvg(styleFor(s.rink_id, rinkName(s.rink_id)), stampDate(s.first_visit), "t-" + s.rink_id)}</span></span><b>${tileName(rinkName(s.rink_id))}</b><small>${plural(Number(s.visits), "visit")}</small>`);
+    b.querySelector(".stamp").style.setProperty("--tilt", `${(hash(s.rink_id) % 15) - 7}deg`);
+    b.addEventListener("click", () => showStamp(s.rink_id));
+    return b;
+  }));
+  const been = new Set(stamps.map((s) => s.rink_id)), left = rinks.filter((x) => !been.has(x.id));
+  $("pp-gaps").replaceChildren(...left.map((x) => {
+    const li = document.createElement("li");
+    li.innerHTML = String(html`<span class="pp-pic" aria-hidden="true"></span><b>${tileName(x.name)}</b>`);
+    return li;
+  }));
+  $("togo").hidden = !left.length;
+}
+
 function showBook(open) {
   $("desk").hidden = open;
   $("book").hidden = !open;
+  /* Open, the book shows the stamps itself. */
+  $("tiles").hidden = open || !stamps.length;
+  document.body.dataset.view = open ? "open" : "closed";
 }
+$("shut").addEventListener("click", () => {
+  turning?.();
+  try {
+    sessionStorage.removeItem(OPEN);
+  } catch {}
+  showBook(false);
+  $("cover").focus({ preventScroll: true });
+});
 
 /* Tap the cover: it swings open on its hinge, a leaf follows it over, and the stamps press in one after another. A tap
    while they do skips to the end. With Reduce Motion, it simply opens. */
@@ -213,7 +251,7 @@ function openBook() {
     $("closed").classList.remove("opening");
     showBook(true);
     arrive();
-    $("book").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("shut").focus({ preventScroll: true });
   }, 1000);
 }
 function arrive() {
