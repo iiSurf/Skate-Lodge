@@ -597,33 +597,22 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .go-words small { color: var(--mute); font-size: 0.93rem; }
 .go-big { margin: 0; font-size: 3.6rem; font-weight: 720; letter-spacing: -0.06em; line-height: 0.95; font-variant-numeric: tabular-nums; }
 
-/* The +10 XP for a page opened for the first time (js/frame/thanks.js, design/first-tour.jpg; the owner, 2026-12-24). */
-.xp10-card { position: fixed; z-index: 70; left: calc(50% + var(--xp10-side, 0px)); top: calc(12px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); padding: 9px 14px 9px 9px; border-radius: 28px;
-  background: var(--card); color: var(--navy); box-shadow: 0 18px 44px rgba(5, 8, 40, 0.34), 0 0 0 1px var(--line-soft); pointer-events: none; transform: translateX(-50%); animation: xp10-in 0.62s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.xp10-face { flex: none; width: 50px; height: 50px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; font-size: 27px; background: linear-gradient(180deg, #ffe9a8, #ffd166); }
-.xp10-face img { width: 100%; height: 100%; object-fit: cover; display: block; animation: xp10-nod 0.7s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.xp10-words { display: grid; gap: 1px; min-width: 0; line-height: 1.15; }
-.xp10-words b { font-size: 1.06rem; font-weight: 720; letter-spacing: -0.025em; }
-.xp10-words small { font-size: 0.88rem; font-weight: 560; color: var(--mute); }
-.xp10-bar { height: 5px; margin-top: 5px; border-radius: 5px; overflow: hidden; background: var(--chip); }
-.xp10-bar::after { content: ""; display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #ffd766, #f7b731); transform-origin: 0 50%; transform: scaleX(var(--now)); animation: xp10-fill 0.7s 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.xp10-pill { position: relative; flex: none; padding: 8px 13px; border-radius: 99px; font-size: 1.06rem; font-weight: 760; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; color: #3a2500; background: linear-gradient(180deg, #ffe08a, #f7b731); box-shadow: 0 6px 16px rgba(247, 183, 49, 0.42); animation: xp10-pop 0.6s 0.86s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
-.xp10-spark { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 3px; background: #ffd766; opacity: 0; transform: rotate(calc(var(--k) * 30deg)); animation: xp10-spark 0.85s 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
-.xp10-spark:nth-of-type(3n) { background: #5ee0c1; width: 6px; height: 6px; border-radius: 50%; }
-.xp10-spark:nth-of-type(3n + 1) { background: #ff8fc0; width: 6px; height: 10px; }
-.xp10-spark:nth-of-type(1) { --k: 0; --d: 46px; } .xp10-spark:nth-of-type(2) { --k: 1; --d: 62px; } .xp10-spark:nth-of-type(3) { --k: 2; --d: 50px; } .xp10-spark:nth-of-type(4) { --k: 3; --d: 66px; }
-.xp10-spark:nth-of-type(5) { --k: 4; --d: 52px; } .xp10-spark:nth-of-type(6) { --k: 5; --d: 60px; } .xp10-spark:nth-of-type(7) { --k: 6; --d: 46px; } .xp10-spark:nth-of-type(8) { --k: 7; --d: 64px; }
-.xp10-spark:nth-of-type(9) { --k: 8; --d: 50px; } .xp10-spark:nth-of-type(10) { --k: 9; --d: 58px; } .xp10-spark:nth-of-type(11) { --k: 10; --d: 48px; } .xp10-spark:nth-of-type(12) { --k: 11; --d: 62px; }
-.xp10-card.is-going { animation: xp10-out 0.36s cubic-bezier(0.5, 0, 0.9, 0.4) both; }
-@keyframes xp10-in { 0% { opacity: 0; transform: translate(-50%, -150%) scale(0.82); } 62% { opacity: 1; transform: translate(-50%, 7px) scale(1.02); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-@keyframes xp10-out { to { opacity: 0; transform: translate(-50%, -130%) scale(0.9); } }
-@keyframes xp10-nod { 0% { transform: translateY(18%) scale(0.86); } 100% { transform: none; } }
-@keyframes xp10-pop { 0% { transform: scale(1); } 42% { transform: scale(1.2) rotate(-3deg); } 100% { transform: none; } }
-@keyframes xp10-fill { 0% { transform: scaleX(var(--was)); } 100% { transform: scaleX(var(--now)); } }
-@keyframes xp10-spark { 0% { opacity: 0; transform: rotate(calc(var(--k) * 30deg)) translateX(16px) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: rotate(calc(var(--k) * 30deg)) translateX(var(--d)) scale(1); } }
+/* The +10 XP for a page opened for the first time (js/frame/plusxp.js; the owner, 2026-12-24): only that, in gold. It
+   pops out of the skate button; on a computer it's at the top. */
+.xp10-pop { position: fixed; z-index: 70; left: calc(50% + var(--xp10-side, 0px)); bottom: calc(100px + env(safe-area-inset-bottom) * 0.55); padding: 9px 18px 10px; border-radius: 99px; font-size: 1.3rem; font-weight: 780; letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap; color: #3a2500;
+  background: linear-gradient(180deg, #ffe9a6, #ffd257 45%, #f5b02a); box-shadow: 0 10px 28px rgba(247, 183, 49, 0.5), 0 3px 8px rgba(5, 8, 40, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.75); pointer-events: none; transform: translateX(-50%); animation: xp10-pop 0.62s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.xp10-pop.is-going { animation: xp10-away 0.5s cubic-bezier(0.5, 0, 0.8, 0.5) both; }
+.xp10-spark { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 3px; background: #ffd257; opacity: 0; animation: xp10-spark 0.95s 0.16s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+.xp10-spark:nth-of-type(3n) { background: #5ee0c1; width: 7px; height: 7px; border-radius: 50%; }
+.xp10-spark:nth-of-type(3n + 1) { background: #ff8fc0; width: 7px; height: 11px; }
+.xp10-spark:nth-of-type(1) { --k: 0deg; --d: 86px; } .xp10-spark:nth-of-type(2) { --k: 30deg; --d: 72px; } .xp10-spark:nth-of-type(3) { --k: 60deg; --d: 52px; } .xp10-spark:nth-of-type(4) { --k: 90deg; --d: 46px; }
+.xp10-spark:nth-of-type(5) { --k: 120deg; --d: 54px; } .xp10-spark:nth-of-type(6) { --k: 150deg; --d: 74px; } .xp10-spark:nth-of-type(7) { --k: 180deg; --d: 84px; } .xp10-spark:nth-of-type(8) { --k: 210deg; --d: 70px; }
+.xp10-spark:nth-of-type(9) { --k: 240deg; --d: 50px; } .xp10-spark:nth-of-type(10) { --k: 270deg; --d: 44px; } .xp10-spark:nth-of-type(11) { --k: 300deg; --d: 56px; } .xp10-spark:nth-of-type(12) { --k: 330deg; --d: 76px; }
+@keyframes xp10-pop { 0% { opacity: 0; transform: translate(-50%, 46px) scale(0.3); } 45% { opacity: 1; transform: translate(-50%, 0) scale(1.18) rotate(-3deg); } 72% { transform: translate(-50%, 0) scale(0.96) rotate(1deg); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes xp10-away { to { opacity: 0; transform: translate(-50%, -46px) scale(0.86); } }
+@keyframes xp10-spark { 0%, 12% { opacity: 0; transform: rotate(var(--k)) translateX(30px) scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--k)) translateX(var(--d)) scale(0.9); } }
 @keyframes xp10-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .xp10-card { animation: xp10-fade 0.2s both; }
-  .xp10-card.is-going { animation: xp10-fade 0.3s reverse both; }
-  .xp10-face img, .xp10-pill, .xp10-bar::after { animation: none; }
+  .xp10-pop { animation: xp10-fade 0.2s both; }
+  .xp10-pop.is-going { animation: xp10-fade 0.3s reverse both; }
 }

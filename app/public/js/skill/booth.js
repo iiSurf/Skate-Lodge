@@ -3,6 +3,7 @@
 
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { loadModel, softSkater, poseSoft } from "./soft.js";
+import { looksReady } from "./looks.js";
 import { skater, pose as poseHard } from "./skater.js";
 import { poseOn, poseOf } from "./poses.js";
 import { CARDS } from "./cards.js";
@@ -43,6 +44,7 @@ export async function drawer() {
   };
   one = {
     async take(o, outfit) {
+      await looksReady(outfit);
       draw(o, outfit, BIG, WHOLE);
       const t = document.createElement("canvas");
       t.width = t.height = BIG;
@@ -58,7 +60,8 @@ export async function drawer() {
       await new Promise((done) => setTimeout(done)); // a long list never holds up a tap
       return blob;
     },
-    face(outfit) {
+    async face(outfit) {
+      await looksReady(outfit);
       draw({ ry: 0.2 }, outfit, 144, FACE);
       return r.domElement.toDataURL("image/png");
     },

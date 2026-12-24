@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: wardrobe</title>
-  <meta name="description" content="Clothes for your 3-D skater: ten sets to unlock, and every piece in the colours you pick.">
+  <meta name="description" content="Clothes for your 3-D skater: ten sets to unlock, every piece in your colors, and their hair, eyes and makeup.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
-  <link rel="stylesheet" href="/css/profile.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/wardrobe.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -32,16 +32,18 @@
   <link rel="modulepreload" href="/js/game/inboxcache.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skill/poses.js">
   <link rel="modulepreload" href="/js/skill/view.js">
   <link rel="modulepreload" href="/js/pond/figures.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
-  <link rel="modulepreload" href="/vendor/three-0.160.0/three.module.min.js">
   <link rel="modulepreload" href="/js/skill/skater.js">
+  <link rel="modulepreload" href="/vendor/three-0.160.0/three.module.min.js">
   <link rel="modulepreload" href="/js/skill/soft.js">
-  <link rel="modulepreload" href="/js/skill/poses.js">
+  <link rel="modulepreload" href="/js/skill/looks.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
@@ -68,66 +70,44 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/wardrobe.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="wd-page" data-view="clothes">
+  <header class="top rk-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
+    <canvas class="wd-c" id="wd-c" role="img" aria-label="Your skater"></canvas>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" id="wd-over">Profile</p>
-        <h1>Wardrobe</h1>
-      </div>
+      <button type="button" class="top-btn wd-back" id="wd-back" aria-label="Back to your clothes" hidden><span data-ic="back" aria-hidden="true"></span></button>
+      <div class="top-words"><h1 id="wd-h" tabindex="-1">Wardrobe</h1></div>
       <div class="top-acts"></div>
+    </div>
+    <p class="wd-on" id="wd-on" hidden><b id="wd-name"></b><span id="wd-note"></span></p>
+    <button type="button" class="wd-glass wd-to" id="wd-to" hidden><span data-ic="flake" aria-hidden="true"></span>Hair &amp; face</button>
+    <label class="wd-glass wd-hat-sw" id="wd-hat" hidden>Hat<input type="checkbox" class="lk-switch" id="wd-hat-in"></label>
+    <div class="wd-tabs wd-glass" id="look-tabs" role="group" aria-label="Your look" hidden></div>
+    <div class="wd-go" id="wd-go" hidden>
+      <button type="button" class="wd-undo" id="wd-undo" aria-label="Undo" hidden><span data-ic="undo" aria-hidden="true"></span></button>
+      <button type="button" class="btn" id="wd-wear">Wear it</button>
     </div>
   </header>
 
-  <main id="main" class="wd-page stack">
+  <main id="main">
     <p class="note" id="loading">Loading…</p>
-    <section class="card stack" id="need" hidden>
-      <h2>The wardrobe needs an account</h2>
-      <p class="note">Sign in to wear a set.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account page</a></div>
-    </section>
-    <div class="stack" id="page" hidden>
-      <div class="wd-tabs" id="tabs" role="group" aria-label="What to change">
-        <button type="button" class="btn btn--plain" data-tab="sets" aria-pressed="true">Sets</button>
-        <button type="button" class="btn btn--plain" data-tab="colours" aria-pressed="false">Colours</button>
-        <button type="button" class="btn btn--plain" data-tab="hats" aria-pressed="false">Hats</button>
+    <p class="wd-msg" id="wd-msg" role="status"></p>
+    <p class="sr-only" id="wd-said" role="status"></p>
+    <div id="clothes" hidden>
+      <div class="seg wd-seg" id="tabs" role="group" aria-label="What to change">
+        <button type="button" data-tab="sets" aria-pressed="true">Sets</button>
+        <button type="button" data-tab="colors" aria-pressed="false">Colors</button>
+        <button type="button" data-tab="hats" aria-pressed="false">Hats</button>
       </div>
-      <p class="note" id="wd-msg" role="status"></p>
-
-      <section id="t-sets" class="stack" aria-label="Sets">
-        <p class="note" id="wd-club" hidden></p>
-        <div class="wd-grid" id="sets"></div>
-      </section>
-
-      <section class="card stack" id="t-own" aria-label="Your own colours" hidden>
-        <div class="os-stage"><canvas id="os-c" role="img" aria-label="Your skater, in the colours you chose"></canvas><span class="os-hint" aria-hidden="true">Drag to turn</span></div>
-        <p class="note" id="wd-over-set" hidden></p>
-        <div class="stack" id="t-colours">
-          <div class="os-tabs" id="os-tabs" role="group" aria-label="Piece"></div>
-          <div class="os-sw" id="os-sw" role="group" aria-labelledby="os-swh"></div>
-        </div>
-        <div class="wd-hats" id="hats" role="group" aria-label="Hat colour"></div>
-        <div class="os-btns"><button class="btn btn--plain" type="button" id="os-undo">Undo</button><button class="btn" type="button" id="os-save">Save</button></div>
-        <p class="note" id="os-msg" aria-live="polite"></p>
-        <p class="note" id="os-note">Your skater shows on your profile, on your pond and in every skill card.</p>
-        <div class="os-later">
-          <h2>More to wear, later</h2>
-          <ul><li><b aria-hidden="true">👗</b>Dress<br>Level 4</li><li><b aria-hidden="true">🧣</b>Scarf<br>Level 6</li><li><b aria-hidden="true">✨</b>Sparkle skates<br>Level 8</li><li><b aria-hidden="true">🩰</b>Leggings<br>Level 10</li></ul>
-          <p class="note">With the dress studio, levels unlock new pieces. For now, every colour is free.</p>
-        </div>
-      </section>
+      <section class="wd-sec is-on" id="t-sets" aria-labelledby="h-sets"><h2 class="lk-h" id="h-sets">Sets</h2><div class="wd-grid" id="sets"></div></section>
+      <section class="wd-sec" id="t-colors" aria-labelledby="h-colors"><h2 class="lk-h" id="h-colors">Colors</h2><div class="lk-card wd-colors" id="colors"></div></section>
+      <section class="wd-sec" id="t-hats" aria-labelledby="h-hats"><h2 class="lk-h" id="h-hats">Hats</h2><div class="wd-pics" id="hats"></div></section>
     </div>
+    <div id="look" hidden></div>
   </main>
-
-  <dialog class="bell-sheet wd-sheet" id="try" aria-labelledby="try-name">
-    <div class="bell-in">
-      <div class="bell-grab"></div>
-      <div class="os-stage"><canvas id="try-c" role="img"></canvas><span class="os-hint" aria-hidden="true">Drag to turn</span></div>
-      <h2 class="sf-title sf-center" id="try-name"></h2>
-      <p class="note sf-center" id="try-note" role="status"></p>
-      <div class="os-btns"><button type="button" class="btn btn--plain" id="try-close">Close</button><button type="button" class="btn" id="try-wear">Wear it</button></div>
-    </div>
-  </dialog>
 
   <footer>
     <p><a href="/privacy">Privacy</a> · Friends and clubmates see what your skater wears.</p>

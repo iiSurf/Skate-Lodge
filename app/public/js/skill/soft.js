@@ -4,6 +4,7 @@
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { setOf, inSet } from "./setlist.js";
 import { printOn } from "./prints.js";
+import { putLook } from "./looks.js";
 
 const FILE = "/models/skater-1.bin";
 const UP = { torso: "hips", neck: "torso", head: "neck" };
@@ -89,7 +90,8 @@ function materials(o) {
 
 /* ---------- the skater ---------- */
 
-/* A skater from the shapes, with the same named joints as skater() in skater.js. Changing a joint's turn moves it. */
+/* A skater from the shapes, with the same named joints as skater() in skater.js. Changing a joint's turn moves it. Their
+   hair and makeup are files of their own: wait for looksReady() (looks.js) first, or they're drawn without. */
 export function softSkater(model, outfit, { edges = false } = {}) {
   const { head, parts } = model, b = head.build, k = b.legs, a = b.arms;
   const root = new THREE.Group(), p = { root, soft: { legs: k, build: b, helpers: [], under: model.under } };
@@ -119,6 +121,7 @@ export function softSkater(model, outfit, { edges = false } = {}) {
     mesh.frustumCulled = false; // its box is the sculpting pose's, not this one's
     root.add(mesh);
   }
+  if (outfit.look) putLook(root, skeleton, outfit);
   if (edges) for (const [n, s] of [["l", 1], ["r", -1]]) for (const [kind, side, color] of [["out", s, 0x2a7fc1], ["in", -s, 0xc8402f]]) {
     const at = [];
     for (let u = -0.11; u < 0.19; u += 0.012) at.push(new THREE.Vector3(side * 0.0036, -0.19 + 0.75 * (u - 0.04) ** 2 + 0.0015, u));

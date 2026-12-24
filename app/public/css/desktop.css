@@ -4,6 +4,7 @@
 :root { --side: 232px; --gap: 18px; }
 body, body.has-tabbar { padding-bottom: 40px; }
 body:has(> .tabbar) { padding-left: var(--side); --xp10-side: calc(var(--side) / 2); }
+.xp10-pop { top: 18px; bottom: auto; }
 
 /* ---------- The side menu: the same <nav> as the bottom bar, on the theme's own night ---------- */
 .tabbar, .tabbar.is-small, .tabbar.is-away { visibility: visible; left: 0; top: 0; bottom: 0; transform: none; width: var(--side); height: auto; padding: 0; display: block; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.3) transparent; pointer-events: auto;
@@ -354,9 +355,6 @@ main.pd-page { max-width: 1210px; } .pond--tall:has(.v-wide) { aspect-ratio: 114
 .pd-page .village > svg.v-wide { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pd-page .pd-ice { left: 22%; right: 22%; }
 .pd-page #leave-row { max-width: 640px; }
-main.wd-page { max-width: 1210px; } .wd-tabs { width: min(560px, 100%); margin-inline: auto; }
-.wd-page #page { width: 100%; } .wd-grid { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
-.wd-page #t-own { width: min(760px, 100%); margin-inline: auto; }
 #sh-list, #pick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 #sh-list > .card { height: 100%; } #pick > .note { grid-column: 1 / -1; }
 #sh-suggest { width: auto; justify-self: start; }

@@ -1,10 +1,15 @@
-/* The wardrobe (the owner's approved drawings, 2026-12-22): ten sets that levels unlock, every other piece in the skater's
-   own colours, and hats. The database checks the level when a set is put on (0053_wardrobe.sql), or that they're in a club whose members wear every set (0061); this page only shows
-   it. With no account the colours stay on this phone, and the sets can be looked at but not worn. */
+/* The wardrobe, and Your look beside it (design/new-look-more-out.jpg and design/skater-look.jpg, the owner's yes
+   2026-12-24): your skater big and turning, wearing whatever you tap, and one button to wear it. Ten sets that levels
+   unlock, every piece in your own colors, hats, and hair, eyes, makeup, beards and extras. The database checks the level
+   when a set is put on (0053), or that they're in a club whose members wear every set (0061), and every other choice
+   (0016, 0072); this page only shows it. With no account it stays on this device, and sets can be tried but not worn. */
 import { gameCall } from "./account/auto.js";
 import { needWhy, explainNeed } from "./account/need.js";
-import { PIECES, SET, setFor, nameOf, clean, saveLocal, saveWorn, myOutfit } from "./skill/outfit.js";
+import { icon } from "./frame/icons.js";
+import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, saveLocal, saveWorn, myOutfit } from "./skill/outfit.js";
+import { HAIRS, BEARDS, EYES, SHADOWS, LIPS, CHEEKS, MAKEUPS, MAKEUP_KEYS, withLook, makeupOf } from "./skill/lookbook.js";
 import { SETS, setOf } from "./skill/setlist.js";
+import { poseOf } from "./skill/poses.js";
 import { skaterView } from "./skill/view.js";
 import { portraits } from "./pond/figures.js";
 
@@ -15,232 +20,341 @@ const el = (tag, cls, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
+for (const s of document.querySelectorAll("[data-ic]")) s.replaceChildren(icon(s.dataset.ic));
 let mine = null, level = null, signedIn = false, away = false, blocked = false;
-const wear = (o, set = mine.wearing) => (set ? { ...o, set } : { ...o });
+/* What's saved, and what's being tried on: the pieces with the look inside, and a set over them. */
+let saved = null, now = null, view = null, busy = false;
+const same = (a, b) => JSON.stringify(clean(a.outfit)) === JSON.stringify(clean(b.outfit)) && a.set === b.set;
+const worn = (d = now) => (d.set ? { ...d.outfit, set: d.set } : { ...d.outfit });
+const lookOf = () => now.outfit.look || null;
+const locked = (id) => Boolean(id) && (!signedIn || !(level >= setOf(id).level || mine.setsFrom));
 
-/* ---------- sets ---------- */
+/* ---------- trying things on ---------- */
 
-const stateOf = (s) => {
-  if (mine.wearing === s.id) return { on: true, words: "Wearing it" };
-  if (!signedIn) return { locked: true, words: `🔒 Level ${s.level}` };
-  return level >= s.level || mine.setsFrom ? { words: "Yours" } : { locked: true, words: `🔒 Level ${s.level}` };
+const change = (next, drawn) => {
+  now = next;
+  $("wd-msg").textContent = "";
+  view?.dress(worn());
+  sayOn();
+  press();
+  if (drawn) later(drawn);
+};
+const piece = (k, col) => change({ outfit: { ...now.outfit, [k]: col }, set: k === "jacket" || k === "pants" ? null : now.set }, true); // a set has its own top and pants
+const look = (changes, drawn = false) => {
+  const { look: _, ...rest } = now.outfit, next = withLook(lookOf(), changes);
+  change({ ...now, outfit: next ? { ...rest, look: next } : rest }, drawn);
+};
+/* Every choice says whether it's on, by one rule each, so a tap never draws the whole page again. */
+let rules = [];
+const press = () => rules.forEach(([b, on]) => ("checked" in b && b.type === "checkbox" ? (b.checked = on()) : b.setAttribute("aria-pressed", String(on()))));
+const ruled = (b, on) => (rules.push([b, on]), b);
+
+const VIEWS = {
+  whole: { cam: [0, 1.0, 4.35], look: [0, 0.98, 0], ry: -0.4, spin: true },
+  bust: { cam: [0, 1.62, 2.1], look: [0, 1.545, 0], ry: -0.25 },
+  face: { cam: [0, 1.74, 1.42], look: [0, 1.7, 0], ry: 0.1 },
+};
+const STANCE = { clothes: poseOf("glideL"), look: poseOf("stand") };
+const inLook = () => document.body.dataset.view === "look";
+const wide = matchMedia("(min-width: 1000px)");
+const aimed = () => (!inLook() ? VIEWS.whole : wide.matches ? { cam: [0, 1.63, 1.95], look: [0, 1.57, 0], ry: -0.2 } : lookTab === "hair" ? VIEWS.bust : VIEWS.face);
+
+function sayOn() {
+  const s = setOf(now.set), changed = !same(saved, now), no = locked(now.set) && now.set !== saved.set, can = !away && (!s || mine.canWear || now.set === saved.set);
+  $("wd-on").hidden = inLook();
+  $("wd-name").textContent = s ? s.name : "Your colors";
+  $("wd-note").textContent = !s ? "" : mine.setsFrom && level < s.level ? mine.setsFrom : `Level ${s.level}`;
+  const b = $("wd-wear");
+  b.replaceChildren(icon(no ? "lock" : "check"), ` ${no ? `Level ${s.level}` : changed ? "Wear it" : "Wearing it"}`);
+  b.disabled = busy || no || !can || !changed;
+  b.dataset.state = no ? "no" : changed ? "new" : "on";
+  $("wd-undo").hidden = !changed;
+  $("wd-hat-in").checked = lookOf()?.hat !== "off";
+}
+
+/* ---------- the clothes ---------- */
+
+const tile = (cls, name, words, on, tap) => {
+  const b = el("button", cls), c = el("canvas");
+  b.type = "button";
+  b.append(c, el("b", null, name));
+  if (words) b.append(el("small", null, words));
+  b.addEventListener("click", tap);
+  return { b: ruled(b, on), c };
 };
 function drawSets() {
-  const list = [];
-  $("wd-club").hidden = !mine.setsFrom;
-  if (mine.setsFrom) $("wd-club").textContent = `Every set is yours to wear, because you're in ${mine.setsFrom}.`;
-  $("sets").replaceChildren(...SETS.map((s) => {
-    const st = stateOf(s), b = el("button", `wd-set${st.on ? " is-on" : ""}${st.locked ? " is-locked" : ""}`);
-    b.type = "button";
-    b.dataset.set = s.id;
-    b.setAttribute("aria-label", `${s.name}: ${st.locked ? `unlocks at level ${s.level}` : st.words.toLowerCase()}`);
-    const c = el("canvas");
-    b.append(c, el("b", null, s.name), el("span", null, st.words));
-    b.addEventListener("click", () => tryOn(s.id));
-    list.push({ canvas: c, outfit: { ...mine.outfit, set: s.id } });
-    return b;
+  const list = [], add = (t, outfit) => (list.push({ canvas: t.c, outfit }), t.b);
+  const own = tile("wd-set", "Your colors", "", () => !now.set, () => change({ ...now, set: null }));
+  $("sets").replaceChildren(add(own, { ...now.outfit }), ...SETS.map((s) => {
+    const no = locked(s.id), t = tile(`wd-set${no ? " is-locked" : ""}`, s.name, saved.set === s.id ? "Wearing now" : no ? `Level ${s.level}` : "", () => now.set === s.id, () => change({ ...now, set: s.id }));
+    t.b.dataset.set = s.id;
+    if (no) t.b.setAttribute("aria-label", `${s.name}: unlocks at level ${s.level}`);
+    return add(t, { ...now.outfit, set: s.id });
   }));
-  portraits(list, "whole").catch(() => {});
+  portraits(list, "set").catch(() => {});
 }
-
-/* ---------- one set, turning, and Wear it ---------- */
-
-let mirror = null, trying = null;
-function tryOn(id) {
-  trying = id;
-  const s = setOf(id);
-  $("try-name").textContent = s.name;
-  $("try-c").setAttribute("aria-label", `Your skater in ${s.name}`);
-  sayTry();
-  $("try").showModal();
-  const o = { ...mine.outfit, set: id };
-  if (mirror) {
-    mirror.fit();
-    mirror.dress(o);
-  } else mirror = skaterView($("try-c"), o, { spin: true, drag: true });
-}
-function sayTry() {
-  const s = setOf(trying), st = stateOf(s);
-  $("try-wear").hidden = Boolean(st.locked) || !mine.canWear;
-  $("try-wear").textContent = st.on ? "Take it off" : "Wear it";
-  $("try-note").textContent = st.on ? "You're wearing it." : !st.locked ? (mine.canWear ? "It's yours." : "It can't be put on right now. Try again later.")
-    : away ? "Your account can't be reached right now. Try again when you have signal."
-    : blocked ? `Unlocks at level ${s.level}. Your account has something to sort out first: see your account page.`
-    : !signedIn ? `Unlocks at level ${s.level}. Levels come with an account, from the skating you log.`
-    : `Unlocks at level ${s.level}. You're level ${level}.`;
-}
-$("try-wear").addEventListener("click", async () => {
-  const id = trying, off = mine.wearing === id;
-  $("try-wear").disabled = true;
-  const r = await gameCall("wear_set", { p_set: off ? null : id });
-  $("try-wear").disabled = false;
-  /* The sheet may be closed by now, or showing another set: only this set's own sheet hears about it. */
-  const here = trying === id && $("try").open;
-  if (!r?.ok) {
-    (here ? $("try-note") : $("wd-msg")).textContent = r?.why || "That didn't go through. Try again in a minute.";
-    return;
-  }
-  mine.wearing = off ? null : id;
-  saveWorn(mine.wearing);
-  drawSets();
-  redraw();
-  if (here) $("try").close();
-  else if ($("try").open) sayTry();
-  $("wd-msg").textContent = off ? "Back in your own colours." : `Your skater is wearing ${setOf(id).name}.`;
-});
-$("try-close").addEventListener("click", () => $("try").close());
-$("try").addEventListener("click", (e) => e.target === $("try") && $("try").close());
-$("try").addEventListener("close", () => document.querySelector(`.wd-set[data-set="${trying}"]`)?.focus());
-
-/* ---------- your own colours, and hats ---------- */
-
-let view = null, redraw = () => {};
-function editor() {
-  if (away) {
-    $("os-note").textContent = "Your account can't be reached right now, so changes can't be saved to it. Try again when you have signal.";
-  } else if (blocked) {
-    $("os-note").textContent = "Your account can't keep this yet, so your skater stays on this device for now.";
-  } else if (!signedIn) {
-    $("os-note").textContent = "With no account, your skater stays on this device and plays in every skill card here.";
-  }
-  let saved = { ...mine.outfit }, now = { ...mine.outfit }, piece = "jacket";
-  
-  const same = () => PIECES.every(([k]) => saved[k] === now[k]);
-  const buttons = () => {
-    $("os-undo").disabled = same();
-    $("os-save").disabled = away || (same() && (!signedIn || !!mine.serverOutfit));
-  };
-  const show = () => {
-    $("os-tabs").replaceChildren(...PIECES.filter(([k]) => k !== "toque").map(([k, name]) => {
-      const b = el("button", "os-tab");
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(k === piece));
-      const dot = el("i");
-      dot.style.setProperty("--c", now[k]);
-      b.append(dot, document.createTextNode(name));
-      b.addEventListener("click", () => {
-        piece = k;
-        show();
-        /* Drawn again: the focus stays on the piece just chosen (the screen-reader pass, 2026-12-13). */
-        $("os-tabs").querySelector(`[aria-pressed="true"]`)?.focus();
-      });
-      return b;
-    }));
-    const set = setFor(piece);
-    const label = PIECES.find(([k]) => k === piece)[1];
-    const h = el("p", null, `${label}: ${set.length} ${piece === "skin" ? "tones" : "colours"}`);
-    h.id = "os-swh";
-    $("os-sw").replaceChildren(h, ...set.map((col) => {
-      const b = el("button");
-      b.type = "button";
-      b.style.setProperty("--c", col);
-      b.setAttribute("aria-label", nameOf(piece, col));
-      b.setAttribute("aria-pressed", String(col === now[piece]));
-      b.addEventListener("click", () => {
-        now[piece] = col;
-        redraw();
-        $("os-msg").textContent = "";
-        show();
-        $("os-sw").querySelector(`[aria-pressed="true"]`)?.focus();
-      });
-      return b;
-    }));
-    buttons();
-  };
-  $("os-undo").addEventListener("click", () => {
-    now = { ...saved };
-    redraw();
-    $("os-msg").textContent = "Back to what you had.";
-    show();
-    if (!$("hats").hidden) hats();
+const swatch = (col, name, on, tap) => {
+  const b = el("button", "wd-dot");
+  b.type = "button";
+  if (col) b.style.setProperty("--c", col);
+  else b.classList.add("is-none");
+  b.setAttribute("aria-label", name);
+  b.addEventListener("click", tap);
+  return ruled(b, on);
+};
+const row = (name, kids, cls = "wd-dots") => {
+  const r = el("div", "wd-row"), h = el("b", null, name), d = el("div", cls);
+  h.id = `wd-r-${name.toLowerCase().replace(/\W/g, "")}`;
+  d.setAttribute("role", "group");
+  d.setAttribute("aria-labelledby", h.id);
+  d.append(...kids);
+  r.append(h, d);
+  return r;
+};
+const wideRow = (name, kids) => {
+  const r = row(name, kids);
+  r.classList.add("wd-full");
+  return r;
+};
+const drawColors = () => $("colors").replaceChildren(...PIECES.filter(([k]) => k !== "toque").map(([k, name]) =>
+  wideRow(name, setFor(k).map((col) => swatch(col, nameOf(k, col), () => now.outfit[k] === col, () => piece(k, col))))));
+function drawHats() {
+  const list = [], bare = mine.canLook ? tile("wd-pic", "No hat", "", () => lookOf()?.hat === "off", () => look({ hat: "off" })) : null;
+  const all = SET.map((col) => {
+    const name = nameOf("toque", col), t = tile("wd-pic", cap(name), "", () => now.outfit.toque === col && lookOf()?.hat !== "off", () => {
+      const { look: _, ...rest } = now.outfit, next = withLook(lookOf(), { hat: null });
+      change({ ...now, outfit: { ...rest, toque: col, ...(next && { look: next }) } });
+    });
+    t.b.setAttribute("aria-label", `${name} hat`);
+    const { look: _, ...rest } = now.outfit, on = withLook(lookOf(), { hat: null });
+    list.push({ canvas: t.c, outfit: { ...rest, toque: col, ...(on && { look: on }) } });
+    return t.b;
   });
-  $("os-save").addEventListener("click", async () => {
-    const o = clean(now);
-    if (!o || away) return;
-    if (!signedIn) {
-      $("os-msg").textContent = saveLocal(o) ? "Saved on this device." : "This device wouldn't keep it. Try again.";
-      saved = { ...o };
-      mine.outfit = { ...o };
-      drawSets();
-      return show();
-    }
-    $("os-msg").textContent = "Saving…";
-    const r = await gameCall("set_outfit", { p_outfit: o });
-    if (!r?.ok) return ($("os-msg").textContent = r?.why || "That didn't save. Try again in a minute.");
-    saveLocal(o);
-    saved = { ...o };
-    mine.serverOutfit = { ...o };
-    mine.outfit = { ...o };
-    $("os-msg").textContent = "Saved. Your friends and clubmates see it on your profile.";
+  if (bare) list.push({ canvas: bare.c, outfit: { ...now.outfit, look: withLook(lookOf(), { hat: "off" }) } });
+  $("hats").replaceChildren(...(bare ? [bare.b] : []), ...all);
+  portraits(list, "near").catch(() => {});
+}
+
+/* ---------- your look ---------- */
+
+const TABS = [["hair", "Hair"], ["eyes", "Eyes"], ["makeup", "Makeup"], ["beard", "Beard"], ["extras", "Extras"]];
+let lookTab = "hair";
+const pic = (name, on, changes, list, how = {}) => {
+  const t = tile("wd-pic", name, "", on, () => look(changes));
+  list.push({ canvas: t.c, outfit: { ...now.outfit, look: withLook(lookOf(), { hat: "off", ...how, ...changes }) } });
+  return t.b;
+};
+const toggle = (name, key, on = "on") => {
+  const l = el("label", "wd-row wd-switch"), i = el("input", "lk-switch");
+  i.type = "checkbox";
+  i.addEventListener("change", () => look({ [key]: i.checked ? on : null }));
+  l.append(el("b", null, name), ruled(i, () => lookOf()?.[key] === on));
+  return l;
+};
+const dots = (key, list) => [swatch(null, "none", () => !lookOf()?.[key], () => look({ [key]: null })), ...list.map(([c, n]) => swatch(c, n, () => lookOf()?.[key] === c, () => look({ [key]: c })))];
+const card = (...kids) => {
+  const c = el("div", "lk-card wd-card");
+  c.append(...kids);
+  return c;
+};
+const SECTIONS = {
+  hair: (list) => {
+    const g = el("div", "wd-pics wd-hairs"), d = el("div", "wd-dots wd-haircol");
+    g.append(...HAIRS.map(([id, name]) => pic(name, () => lookOf()?.hair === id, { hair: id }, list)));
+    d.setAttribute("role", "group");
+    d.setAttribute("aria-label", "Hair color");
+    d.append(...HAIR.map((c) => swatch(c, nameOf("hair", c), () => now.outfit.hair === c, () => piece("hair", c))));
+    return [d, g];
+  },
+  eyes: () => {
+    const g = el("div", "wd-eyes"), seg = el("div", "seg"), lash = () => (lookOf()?.lashes ? "long" : lookOf()?.lids ? "none" : "short");
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", "Eye color");
+    g.append(...EYES.map(([c, n], i) => {
+      const b = el("button", "wd-eye");
+      b.type = "button";
+      b.style.setProperty("--c", c);
+      b.setAttribute("aria-label", n);
+      b.addEventListener("click", () => look({ eyes: c }));
+      return ruled(b, () => (i ? lookOf()?.eyes === c : !lookOf()?.eyes));
+    }));
+    seg.append(...[["none", "None", { lids: "soft", lashes: null }], ["short", "Short", { lids: null, lashes: null }], ["long", "Long", { lids: null, lashes: "on" }]].map(([id, name, to]) => {
+      const b = el("button", null, name);
+      b.type = "button";
+      b.addEventListener("click", () => look(to));
+      return ruled(b, () => lash() === id);
+    }));
+    const r = row("Lashes", [], "wd-slot");
+    r.lastChild.append(seg);
+    return [g, card(r, toggle("Eyeliner", "liner"), toggle("Fuller brows", "brows"))];
+  },
+  makeup: (list) => {
+    const g = el("div", "wd-pics wd-five");
+    g.append(...MAKEUPS.map(([id, name, m]) => {
+      const all = Object.fromEntries(MAKEUP_KEYS.map((k) => [k, m[k] || null])), t = tile("wd-pic", name, "", () => makeupOf(lookOf()) === id, () => look(makeupOf(lookOf()) === id ? Object.fromEntries(MAKEUP_KEYS.map((k) => [k, null])) : all));
+      list.push({ canvas: t.c, how: "close", outfit: { ...now.outfit, look: withLook(lookOf(), { hat: "off", ...all }) } });
+      return t.b;
+    }));
+    return [g, card(row("Eyes", dots("shadow", SHADOWS)), row("Lips", dots("lips", LIPS)), row("Cheeks", dots("cheeks", CHEEKS)), toggle("Rhinestones", "gems"))];
+  },
+  beard: (list) => {
+    const g = el("div", "wd-pics wd-three");
+    g.append(...[["", "None"], ...BEARDS].map(([id, name]) => pic(name, () => (lookOf()?.beard || "") === id, { beard: id || null }, list)));
+    list.forEach((x) => (x.how = "close"));
+    return [g];
+  },
+  extras: () => [card(wideRow("Skin", SKIN.map((c) => swatch(c, nameOf("skin", c), () => now.outfit.skin === c, () => piece("skin", c)))), toggle("Freckles", "freckles"), toggle("Glasses", "glasses"), toggle("Hoops", "hoops"))],
+};
+function drawLook() {
+  $("look-tabs").replaceChildren(...TABS.map(([id, name]) => {
+    const b = el("button", null, name);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      lookTab = id;
+      showLook();
+    });
+    return ruled(b, () => lookTab === id);
+  }));
+  $("look").replaceChildren(...TABS.map(([id, name]) => {
+    const s = el("section", "wd-sec"), h = el("h2", "lk-h", name), list = [];
+    s.id = `l-${id}`;
+    s.setAttribute("aria-label", name);
+    s.append(h, ...SECTIONS[id](list));
+    s.pics = list;
+    return s;
+  }));
+  showLook();
+}
+/* A tab's pictures are drawn when it's first looked at; on a computer, where every tab shows, one after another. */
+const drawPics = (s) => {
+  if (!s.pics?.length) return;
+  for (const how of ["near", "close"]) portraits(s.pics.filter((x) => (x.how || "near") === how), how).catch(() => {});
+  s.pics = null;
+};
+function showLook() {
+  for (const s of $("look").children) {
+    s.classList.toggle("is-on", s.id === `l-${lookTab}`);
+    if (wide.matches || s.id === `l-${lookTab}`) drawPics(s);
+  }
+  $("wd-hat").hidden = !inLook() || (lookTab !== "hair" && !wide.matches);
+  press();
+  view?.aim(aimed());
+}
+
+/* The little pictures follow a change of color or skin once the tapping stops. */
+let wait = 0;
+const later = () => {
+  clearTimeout(wait);
+  wait = setTimeout(fresh, 700);
+};
+function fresh() {
+  const at = document.activeElement, held = at?.closest?.("main") && [at.closest("section")?.id, at.getAttribute("aria-label") || at.textContent];
+  rules = [];
+  if (inLook()) drawLook();
+  else {
     drawSets();
-    show();
-  });
-  show();
-  /* Sixteen hats, on this skater's own head. */
-  const hats = () => {
-    const list = [];
-    $("hats").replaceChildren(...SET.map((col) => {
-      const b = el("button", "wd-hat"), c = el("canvas"), name = nameOf("toque", col);
-      b.type = "button";
-      b.setAttribute("aria-label", `${name} hat`);
-      b.setAttribute("aria-pressed", String(now.toque === col));
-      b.append(c, el("span", null, name[0].toUpperCase() + name.slice(1)));
-      b.addEventListener("click", () => {
-        now.toque = col;
-        redraw();
-        $("os-msg").textContent = "";
-        buttons();
-        for (const x of $("hats").children) x.setAttribute("aria-pressed", String(x === b));
-      });
-      list.push({ canvas: c, outfit: { ...wear(now), toque: col } });
-      return b;
-    }));
-    portraits(list).catch(() => {});
-  };
-  redraw = () => {
-    const s = setOf(mine.wearing);
-    $("wd-over-set").hidden = !s;
-    if (s) $("wd-over-set").textContent = `You're wearing ${s.name}, so the jacket and pants are the set's. Take it off under Sets to see your own.`;
-    view?.dress(wear(now));
-  };
-  redraw();
-  tab = (which) => {
-    for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(b.dataset.tab === which));
-    $("t-sets").hidden = which !== "sets";
-    $("t-own").hidden = which === "sets";
-    $("t-colours").hidden = which !== "colours";
-    $("hats").hidden = which !== "hats";
-    document.querySelector(".os-later").hidden = which !== "colours";
-    $("wd-msg").textContent = "";
-    if (which === "sets") return;
-    if (which === "hats") hats();
-    else show();
-    if (view) view.fit();
-    else view = skaterView($("os-c"), wear(now), { spin: true, drag: true });
-    redraw();
-  };
+    drawColors();
+    drawHats();
+  }
+  press();
+  /* Drawn again: the focus stays on the choice just made (the screen-reader pass, 2026-12-13). */
+  if (held) [...(document.getElementById(held[0])?.querySelectorAll("button") || [])].find((b) => (b.getAttribute("aria-label") || b.textContent) === held[1])?.focus({ preventScroll: true });
 }
-let tab = () => {};
+
+/* ---------- the page ---------- */
+
+function tab(which) {
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(b.dataset.tab === which));
+  for (const s of $("clothes").querySelectorAll(".wd-sec")) s.classList.toggle("is-on", s.id === `t-${which}`);
+}
 for (const b of $("tabs").children) b.addEventListener("click", () => tab(b.dataset.tab));
 
+function show() {
+  const on = mine.canLook !== false && location.hash === "#look";
+  document.body.dataset.view = on ? "look" : "clothes";
+  $("wd-h").textContent = on ? "Your look" : "Wardrobe";
+  $("wd-back").hidden = $("look-tabs").hidden = $("look").hidden = !on;
+  $("clothes").hidden = on;
+  $("wd-to").hidden = on || !mine.canLook;
+  $("wd-hat").hidden = !on;
+  fresh();
+  sayOn();
+  view?.fit();
+  view?.show(STANCE[on ? "look" : "clothes"]);
+  view?.aim(aimed());
+}
+$("wd-to").addEventListener("click", () => {
+  location.hash = "look";
+  scrollTo(0, 0);
+  $("wd-h").focus({ preventScroll: true });
+});
+$("wd-back").addEventListener("click", () => {
+  history.replaceState(null, "", location.pathname);
+  show();
+  $("wd-h").focus({ preventScroll: true });
+});
+addEventListener("hashchange", () => mine && show());
+wide.addEventListener("change", () => mine && show());
+$("wd-hat-in").addEventListener("change", (e) => look({ hat: e.target.checked ? null : "off" }));
+$("wd-undo").addEventListener("click", () => {
+  change({ outfit: { ...saved.outfit }, set: saved.set }, true);
+  $("wd-wear").focus();
+});
+
+/* Wear it: the clothes and the look first, then the set over them. Each is the account's own answer. */
+$("wd-wear").addEventListener("click", async () => {
+  const want = { outfit: clean(now.outfit), set: now.set };
+  if (busy || !want.outfit || away) return;
+  busy = true;
+  sayOn();
+  const failed = (r) => {
+    busy = false;
+    sayOn();
+    $("wd-msg").textContent = r?.why || "That didn't save. Try again in a minute.";
+  };
+  if (JSON.stringify(want.outfit) !== JSON.stringify(clean(saved.outfit)) || (signedIn && !mine.serverOutfit)) {
+    if (signedIn) {
+      const r = await gameCall("set_outfit", { p_outfit: want.outfit });
+      if (!r?.ok) return failed(r);
+      mine.serverOutfit = want.outfit;
+    }
+    if (!saveLocal(want.outfit) && !signedIn) return failed({ why: "This device wouldn't keep it. Try again." });
+    saved = { ...saved, outfit: want.outfit };
+  }
+  if (want.set !== saved.set && signedIn) {
+    const r = await gameCall("wear_set", { p_set: want.set });
+    if (!r?.ok) return failed(r);
+    saved = { ...saved, set: want.set };
+    saveWorn(want.set);
+  }
+  busy = false;
+  $("wd-msg").textContent = "";
+  if (!inLook()) fresh();
+  sayOn();
+  $("wd-said").textContent = signedIn ? "Saved. Friends and clubmates see it." : "Saved on this device.";
+});
+
 async function start() {
-  let look;
-  [look, mine] = await Promise.all([gameCall("my_look"), myOutfit(gameCall)]);
-  signedIn = Boolean(look) && !look.error;
-  if (!signedIn && needWhy({ failed: Boolean(look?.error) }) === "away") {
+  let got;
+  [got, mine] = await Promise.all([gameCall("my_look"), myOutfit(gameCall)]);
+  signedIn = Boolean(got) && !got.error;
+  if (!signedIn && needWhy({ failed: Boolean(got?.error) }) === "away") {
     /* No signal, or refused for a reason of the account's own (no username yet, paused): the card says which. */
-    const why = await explainNeed({ failed: Boolean(look?.error) });
+    const why = await explainNeed({ failed: Boolean(got?.error) });
     away = why === "away";
     blocked = !away;
   }
-  level = signedIn ? look.level : null;
+  level = signedIn ? got.level : null;
+  if (!signedIn) mine.canLook = true; // nothing to save to but this device
+  saved = { outfit: clean(mine.outfit), set: mine.wearing };
+  now = { ...saved };
   $("loading").hidden = true;
-  $("page").hidden = false;
-  $("wd-over").textContent = signedIn ? `Profile · level ${level}` : "Profile";
-  if (!signedIn && !away && !blocked) $("wd-msg").textContent = "Sets unlock with levels, and levels need an account. Colours and hats are free here.";
-  drawSets();
-  editor();
+  $("wd-go").hidden = false;
+  view = skaterView($("wd-c"), worn(), { ...aimed(), stance: STANCE.clothes, spin: true, drag: true, ice: false, night: true });
+  show();
+  $("wd-msg").textContent = away ? "Your account can't be reached right now. Try again when you have signal." : blocked ? "Your account can't keep this yet, so it stays on this device." : "";
 }
 start();
 /* Back to a page the phone kept whole: asked again, as on the profile. */

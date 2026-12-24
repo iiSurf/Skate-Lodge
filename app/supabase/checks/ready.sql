@@ -576,6 +576,10 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'my_progress' and p.prosrc like '%not in (''finish'', ''page'')%') or (p.proname = 'start_fresh' and p.prosrc like '%public.pages_opened%'))$q$) = 4),
   -- The National Dynamic Warm-Up's moves (0071).
   (92, 'Warm-ups: the nine new moves can be saved, and nothing outside the list (0071)',
-    pg_temp.n($q$select count(*) where public.warmup_move_ok('"grapevine"') and public.warmup_move_ok('"march"') and not public.warmup_move_ok('"backflip"')$q$) = 1)
+    pg_temp.n($q$select count(*) where public.warmup_move_ok('"grapevine"') and public.warmup_move_ok('"march"') and not public.warmup_move_ok('"backflip"')$q$) = 1),
+  -- Hair, eyes, makeup and beards (0072).
+  (93, 'Your skater''s look: hair and makeup can be saved, only from the lists (0072)',
+    pg_temp.n($q$select count(*) where public.look_ok('{"hair":"curls","lips":"#b3264a"}') and not public.look_ok('{"hair":"mohawk"}') and not public.look_ok('{"note":"hi"}') and not public.look_ok('{}')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'outfit_ok' and p.prosrc like '%public.look_ok(%') or (p.proname = 'my_outfit' and p.prosrc like '%''looks'', true%'))$q$) = 2)
 ) as t(n, what, ok)
 order by n;

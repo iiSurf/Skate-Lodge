@@ -66,9 +66,9 @@ test("Profile: Remove friend only for a friend, back to where you came from, an 
   assert.match(js("friends.js"), /\/club/, "a clubmate opened from Club goes back there");
   assert.match(js("profile.js"), /if \(friendName\) location\.replace\(`\/friends#u=\$\{friendName\}`\);/, "an old link to a friend's profile opens their page");
   assert.match(js("profile.js"), /nameIt\(signedIn, why === "away"\);/);
-  assert.match(js("wardrobe.js"), /\$\("os-save"\)\.disabled = away \|\| /);
-  assert.match(js("wardrobe.js"), /if \(!o \|\| away\) return;/);
-  assert.match(js("wardrobe.js"), /Your friends and clubmates see it on your profile\./);
+  assert.match(js("wardrobe.js"), /can = !away && /);
+  assert.match(js("wardrobe.js"), /if \(busy \|\| !want\.outfit \|\| away\) return;/);
+  assert.match(js("wardrobe.js"), /Friends and clubmates see it\./);
   assert.match(read("profile.html"), /Only your friends and clubmates see your profile/);
   assert.doesNotMatch(read("friends.html"), /shows your username, colour and title, nothing/);
 });

@@ -4,7 +4,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { OPENED, OPENED_KEY, openedName, cleanOpened, sayOpened } from "../public/js/frame/opened.js";
-import { thanksWords } from "../public/js/frame/thanks.js";
 import { PHONE_KEYS } from "../public/js/account/clear.js";
 
 const file = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -69,12 +68,10 @@ test("it's cleared with the device, told on the Privacy page, and in Download ev
   assert.match(file("../public/js/account.js"), /\["pages_opened", "my_pages_opened"\]/);
 });
 
-test("the +10 XP says how far around you are, once, and only for a page that's new", () => {
-  assert.deepEqual(thanksWords(7, 23), { seen: 7, title: "Thanks for looking", count: "7 of 23 pages", say: "Thanks for looking. 7 of 23 pages. 10 XP earned." });
-  assert.deepEqual(thanksWords(23, 23), { seen: 23, title: "You've seen it all!", count: "23 of 23 pages", say: "You've seen it all! 23 of 23 pages. 10 XP earned." });
-  assert.equal(thanksWords(99, 23).seen, 23);
-  assert.equal(thanksWords("x", 23).seen, 1);
-  assert.match(file("../public/js/frame/opened.js"), /r\?\.isNew && import\("\.\/thanks\.js"\)/);
-  const css = file("../public/css/frame.css"), calm = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
-  for (const part of [".xp10-card", ".xp10-card.is-going", ".xp10-face img", ".xp10-pill", ".xp10-bar::after"]) assert.ok(calm.includes(part), part);
+test("the +10 XP is only that, once, for a page that's new, and keeps still for Reduce Motion", () => {
+  assert.match(file("../public/js/frame/opened.js"), /r\?\.isNew && import\("\.\/plusxp\.js"\)/);
+  const js = file("../public/js/frame/plusxp.js"), css = file("../public/css/frame.css"), calm = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(!/innerHTML/.test(js));
+  assert.ok(js.includes('setAttribute("role", "status")'), "said to a screen reader");
+  for (const part of [".xp10-pop {", ".xp10-pop.is-going {"]) assert.ok(calm.includes(part), part);
 });

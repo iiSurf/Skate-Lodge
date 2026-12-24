@@ -625,7 +625,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and sent these changes. The agent takes the rest of the drawings as agreed, with these changes in them.
 
-- [x] "+10 XP" shows as a small animation the first time a page is opened (built on the branch `finish-list`, `js/frame/thanks.js`, not live yet; it also says how many of the 23 pages you've seen, the agent's addition): "it is one of the only ways to compel users to navigate all around the app, especially for those that naturally skip the tutorial."
+- [x] "+10 XP" shows as a small animation the first time a page is opened (built on the branch `finish-list`, `js/frame/plusxp.js`, not live yet; only the gold "+10 XP" since the owner's second look: "Saying Thanks for looking is too much"): "it is one of the only ways to compel users to navigate all around the app, especially for those that naturally skip the tutorial."
 - [ ] First-day setup: "What are you on?" is reworded ("this is awkward question"). Drawn as "What are you learning?" in `design/first-setup.jpg`; to be built with setup.
 - [ ] The warm-up says in words how to do each move, beside the picture. "I love everything about this, I do not want anything taken away, just the text to read each warm up skill." Drawn in `design/new-look-more-train.jpg` and `-desk.jpg`; to be built with the warm-up's new look.
 - [ ] The rink map is redesigned to be "even better" (a new drawing first). Drawn: `design/rink-map-night.jpg`, a small 3-D Puget Sound at night made of our own shapes, waiting for the owner's yes. The rules about who is seen are the same.

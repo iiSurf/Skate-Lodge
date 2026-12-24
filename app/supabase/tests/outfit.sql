@@ -25,6 +25,8 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000008a1');
 do $$
 declare
   good jsonb := '{"toque":"#1f7a4f","jacket":"#f4f4f0","pants":"#c8402f","gloves":"#7b4fc8","skates":"#1b1d22","skin":"#c08a63","hair":"#3b2a20"}';
+  whole jsonb := '{"hair":"curls","hat":"off","eyes":"#5a9e5c","lids":"soft","lashes":"on","liner":"on","brows":"on","shadow":"#8d5bd6","lips":"#b3264a","cheeks":"#e8607a","gems":"on","beard":"short","freckles":"on","glasses":"on","hoops":"on"}';
+  bad jsonb;
 begin
   if public.my_outfit() ->> 'outfit' is not null then raise exception 'TEST FAILED: an outfit before one was saved'; end if;
   if (public.set_outfit(good || '{"jacket":"#123456"}') ->> 'ok')::boolean then raise exception 'TEST FAILED: a colour not in the set'; end if;
@@ -38,7 +40,18 @@ begin
   if (public.set_outfit('"#1f7a4f"') ->> 'ok')::boolean then raise exception 'TEST FAILED: a bare string as an outfit'; end if;
   if (public.set_outfit('[]') ->> 'ok')::boolean then raise exception 'TEST FAILED: a list as an outfit'; end if;
   if public.my_outfit() ->> 'outfit' is not null then raise exception 'TEST FAILED: a refused outfit was kept'; end if;
+  -- The look inside it (0072): only its own keys and choices, never words, and it comes back as it was saved.
+  if (public.my_outfit() ->> 'looks')::boolean is distinct from true then raise exception 'TEST FAILED: the page isn''t told that looks can be saved'; end if;
+  foreach bad in array array['{}', '[]', '"loose"', 'null', '{"hair":"mohawk"}', '{"hair":null}', '{"hair":["loose"]}', '{"hair":"loose","note":"hi"}', '{"eyes":"#123456"}', '{"eyes":"#5A9E5C"}',
+      '{"lips":"#5a9e5c"}', '{"hat":"on"}', '{"gems":true}', '{"beard":"<b>full</b>"}', '{"hair":{"hair":"loose"}}', '{"look":{"hair":"loose"}}']::jsonb[] loop
+    if (public.set_outfit(good || jsonb_build_object('look', bad)) ->> 'ok')::boolean then raise exception 'TEST FAILED: this passed as a look: %', bad; end if;
+  end loop;
+  if (public.set_outfit(good || '{"Look":{"hair":"loose"}}') ->> 'ok')::boolean then raise exception 'TEST FAILED: another key'; end if;
+  if (public.set_outfit('{"look":{"hair":"loose"}}') ->> 'ok')::boolean then raise exception 'TEST FAILED: a look with no outfit'; end if;
+  if not (public.set_outfit(good || jsonb_build_object('look', whole)) ->> 'ok')::boolean then raise exception 'TEST FAILED: a good look was refused'; end if;
+  if public.my_outfit() -> 'outfit' is distinct from good || jsonb_build_object('look', whole) then raise exception 'TEST FAILED: the look came back changed'; end if;
   if not (public.set_outfit(good) ->> 'ok')::boolean then raise exception 'TEST FAILED: a good outfit was refused'; end if;
+  if public.my_outfit() -> 'outfit' ? 'look' then raise exception 'TEST FAILED: the look stayed after it was taken off'; end if;
   if public.my_outfit() -> 'outfit' <> good then raise exception 'TEST FAILED: my outfit came back as %', public.my_outfit(); end if;
   -- Not by hand, around the server function.
   begin

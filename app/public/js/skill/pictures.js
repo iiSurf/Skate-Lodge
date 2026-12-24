@@ -182,7 +182,7 @@ export async function drawFace(outfit) {
   const work = line.then(async () => {
     if (keptFace()) return;
     const { drawer } = await import("./booth.js"), booth = await drawer();
-    keepFace(booth.face(outfit));
+    keepFace(await booth.face(outfit));
     booth.rest();
     window.dispatchEvent(new Event("skatelodge:face"));
   });
