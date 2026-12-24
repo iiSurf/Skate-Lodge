@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "357c134ab7cb";
+const VERSION = "cffd64b72761";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -164,6 +164,7 @@ const FILES = [
   "/js/frame/pages.js",
   "/js/frame/ring.js",
   "/js/frame/side.js",
+  "/js/frame/thanks.js",
   "/js/frame/visits.js",
   "/js/fresh.js",
   "/js/friends.js",
@@ -364,10 +365,10 @@ const SUMS = {
   "/coach": "73db5cc434e5fb33",
   "/css/app.css": "a04beb2992d4a399",
   "/css/club.css": "b577d0873a4a9f54",
-  "/css/desktop.css": "e2be5758fad27948",
+  "/css/desktop.css": "13cfbb82ca29ab2b",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "ed27cd1b99953d6e",
+  "/css/frame.css": "01ee9c5b2509e275",
   "/css/friends.css": "54dea4b0b28924b5",
   "/css/game.css": "79df2aefeecc688b",
   "/css/home.css": "a33c660bf21ae566",
@@ -490,10 +491,11 @@ const SUMS = {
   "/js/frame/go.js": "2e7ba71354bdd92c",
   "/js/frame/icons.js": "c72f01490d69975d",
   "/js/frame/meter.js": "cbaa55d226c1fee4",
-  "/js/frame/opened.js": "21170135b8b57680",
+  "/js/frame/opened.js": "60ee30a14f85ef78",
   "/js/frame/pages.js": "b29079fecfd96652",
   "/js/frame/ring.js": "8704b30619bcf4f9",
   "/js/frame/side.js": "a2661267956479b8",
+  "/js/frame/thanks.js": "c08f2ce3b72e31af",
   "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
   "/js/friends.js": "f1e5715cf39c8090",

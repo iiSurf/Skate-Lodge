@@ -613,13 +613,25 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [x] The National Dynamic Warm-Up from the Learn to Skate USA record book as a warm-up session before ice time (built 2026-12-24 on `finish-list`, `0071`; not live yet). Its moves are counted or measured in yards, where ours are timed. Written in our own words, never the book's.
 - [ ] The fourth sweep for logic errors and bugs.
 - [ ] Two simulators through every tool and feature, as a user would, to catch what a sweep of the code can't.
-- [ ] The rink map turned on in the real project (friends only, as decided 2026-12-12).
+- [x] The rink map turned on in the real project (friends only, as decided 2026-12-12; the owner turned it on, 2026-12-24).
 - [x] The checklists gone through and ticked, with a plain answer on what is left ("Each time I have asked this, I never have gotten an answer"). See "What's still open".
 
 ### Asked for on 2026-12-24 (the owner)
 
 - [ ] "When users visit each webpage for the first time they should earn 10 experience points as a thank you for checking out the new unvisited page." Once per page for each account, given by the database from its own list of pages, never a number the device sends. **Counted since 2026-12-24 on `finish-list` (`0070`, 23 pages, 230 XP in all, beside the day's limit); the thank-you on the screen waits for the tour's drawing.**
 - [ ] Profile pictures (the owner): "either the users skater in a pose the user decides from a set list of options", as headshots, "or the user uploading an image instead". "Instead of the profile picture windows being circular, maybe should be squares and large enough to see who the person is, but small enough to not take up too much space". A drawing comes first. Uploading would need the owner to change a rule: photos of people are only in a club's channels (2026-12-22), and some skaters are 13 to 17.
+
+### The owner's review of the nine drawings, 2026-12-24
+
+The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and sent these changes. The agent takes the rest of the drawings as agreed, with these changes in them.
+
+- [x] "+10 XP" shows as a small animation the first time a page is opened (built on the branch `finish-list`, `js/frame/thanks.js`, not live yet; it also says how many of the 23 pages you've seen, the agent's addition): "it is one of the only ways to compel users to navigate all around the app, especially for those that naturally skip the tutorial."
+- [ ] First-day setup: "What are you on?" is reworded ("this is awkward question"). Drawn as "What are you learning?" in `design/first-setup.jpg`; to be built with setup.
+- [ ] The warm-up says in words how to do each move, beside the picture. "I love everything about this, I do not want anything taken away, just the text to read each warm up skill." Drawn in `design/new-look-more-train.jpg` and `-desk.jpg`; to be built with the warm-up's new look.
+- [ ] The rink map is redesigned to be "even better" (a new drawing first). Drawn: `design/rink-map-night.jpg`, a small 3-D Puget Sound at night made of our own shapes, waiting for the owner's yes. The rules about who is seen are the same.
+- [ ] Many more hairstyles for the 3-D skater, after pictures the owner collected (for the hair only; the pictures stay out of the repository), and choices of makeup, eye color, beards "and all of that as well" (a new drawing first). Everything is open to every skater; the app doesn't ask who is a woman or a man. Drawn: `design/skater-hair.jpg` (18 styles) and `design/skater-look.jpg` (choosing), waiting for the owner's yes.
+- [ ] Jump Lab's skeleton moves in the small pictures on Home, Trophies and a friend's page ("That would be so cool"). Drawn moving in `design/new-look/move.html`; to be built.
+- [x] The rink map is on in the real project (the owner, 2026-12-24: "I turned on rink map"). Friends only; `rink_map_everyone` stays off. *(The agent hasn't looked at the switch in the database.)*
 
 ### From the sweep, 2026-12-13 (the owner)
 

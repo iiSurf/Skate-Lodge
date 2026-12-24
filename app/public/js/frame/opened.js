@@ -58,7 +58,9 @@ export async function sayOpened(path, { storage = globalThis.localStorage, sessi
 export function thankForOpening() {
   const look = () => {
     if (document.visibilityState !== "visible") return document.addEventListener("visibilitychange", look, { once: true });
-    sayOpened(location.pathname + location.hash).catch(() => {});
+    sayOpened(location.pathname + location.hash)
+      .then((r) => r?.isNew && import("./thanks.js").then((m) => m.showThanks(r.pages.length, OPENED.length)))
+      .catch(() => {});
   };
   setTimeout(look, 1200);
 }

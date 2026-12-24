@@ -7216,3 +7216,26 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,449 JavaScript tests: 1,439 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Every database test on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since an earlier sweep. The whole warm-up tapped through in a page, Back included. The 10 XP in a page joined to a throwaway database: opening Warm-up wrote one row and gave 10 XP; opening it again, and again after the phone forgot, gave nothing more.
 
 **Not checked:** a real iPhone; VoiceOver; the testing and the real project, where `0070` and `0071` haven't been run. The four short promises on the drawn Privacy page have to be held against that page's full words before they are built. Nothing is pushed.
+
+## 2026-12-24: the owner's review of the drawings (branch `finish-list`)
+
+**The owner** looked at the nine drawings and sent changes; they are in ROADMAP.md, under Decided. The agent takes the rest of the drawings as agreed. The rink map and the hair and faces needed new drawings first.
+
+**Built, the "+10 XP"** (`js/frame/thanks.js`, `css/frame.css`): the first time a signed-in skater opens a page, a small card drops in at the top with their skater's face, "Thanks for looking", how many of the 23 pages they've seen, and the 10 counting up with a few sparks. It goes by itself after about four seconds, takes no taps, says itself once to a screen reader, and waits if a sheet is open. With Reduce Motion it only fades.
+
+**What could a stranger do with this?** Nothing new. It shows only what the server answered to that skater about their own page; no name or typed text is in it.
+
+**Drawn, nothing built:**
+
+- `design/skater-hair.jpg`: 18 hairstyles on the app's real 3-D skater, made by `design/blender/hair.py`. The pictures the owner collected were used for the shapes of hair only. They are of real people, so they are not in the repository, and no face was copied. Every style has a second shape that tucks under the hat; four were looked at with the hat on (long, crown braid, French braids, twists).
+- `design/skater-look.jpg`: choosing hair, eyes, makeup, a beard and extras. Everyone gets every choice.
+- `design/rink-map-night.jpg`: the rink map as a small 3-D Puget Sound at night. The shores are drawn by hand and simplified, no map company is asked for anything, and rinks that nearly touch are eased apart so each can be tapped.
+- `design/first-setup.jpg`: "What are you learning?" in place of "What are you on?".
+- `design/new-look-more-train.jpg` and `-desk.jpg`: the words for each warm-up move, on the list and while warming up.
+- `design/new-look/move.html`: the skeletons moving on Home, Trophies and a friend's page, filmed to `design/jump-lab-moving.mp4` (videos are never in the repository, so the film is on the owner's computer only). They were still pictures in the first drawing. A saved jump keeps its body points, frame by frame, so your own can move as you did. A friend's page would show the 3-D skater doing the jump from its skill card, since your body points aren't shown to friends.
+
+**To settle before the hair and faces are built:** the allowed choices have to be on the database's list too (a new script), and the files are big for a phone (up to about 600 KB for twists and curls), so they need to be made smaller and fetched only when worn.
+
+**Checked:** 1,450 JavaScript tests: 1,440 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The +10 XP on four pages joined to a throwaway database, phone and computer sizes: it comes once, counts to 10, goes, and doesn't come back on a reload; no page errors. With Reduce Motion, it shows without moving.
+
+**Not checked:** a real iPhone; VoiceOver itself (the words are there for it); the +10 XP over an open sheet, and on the 23rd page; the testing and the real project, where `0070` and `0071` haven't been run. No database script changed, so the database tests weren't run again. Nothing is pushed.
