@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "5e5a5903e503";
+const VERSION = "6f4c16d66d36";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -344,11 +344,11 @@ const SUMS = {
   "/css/wardrobe.css": "82debfd4b718abfa",
   "/css/warmup.css": "cdbbfb6e20277137",
   "/css/week.css": "35a89baab17106b4",
-  "/data/skills/index.json": "08babeb3a3faef31",
-  "/data/skills/lts-adult.json": "495f9e7215ad208d",
-  "/data/skills/lts-basic.json": "a07f1a678512b810",
-  "/data/skills/lts-freeskate.json": "226a88b6b90a6c4d",
-  "/data/videos.json": "e3e6ce088e41086d",
+  "/data/skills/index.json": "d75f65be9d8a9bf0",
+  "/data/skills/lts-adult.json": "a70923460fe035d6",
+  "/data/skills/lts-basic.json": "1bcc49780a4db31a",
+  "/data/skills/lts-freeskate.json": "03c14de0fa55abd2",
+  "/data/videos.json": "b34d25e12abdf873",
   "/first-day": "67dbf73a2969f97c",
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
@@ -510,7 +510,7 @@ const SUMS = {
   "/js/practice/log.js": "dc7a3e1857931e25",
   "/js/practice/punch.js": "61458fb1c0efbb01",
   "/js/practice/punchcard.js": "b31f67256bab4b8e",
-  "/js/practice/room.js": "cb3c358633bbdc20",
+  "/js/practice/room.js": "b57f9a95005a9f98",
   "/js/practice/skills.js": "afc80ea1cdd5dccc",
   "/js/practice/stars.js": "9b54fbcffd5ea1df",
   "/js/practice/weekcard.js": "1bb00dfcd4209f0e",
@@ -547,7 +547,7 @@ const SUMS = {
   "/js/skates/store.js": "e90cba3077d23d70",
   "/js/skates/ui.js": "1df61fe3e7bb4afa",
   "/js/skill.js": "4aee82f06c429efc",
-  "/js/skill/cards-free.js": "4219d92b45bbf84e",
+  "/js/skill/cards-free.js": "725897ad8b6685f7",
   "/js/skill/cards-more.js": "9e37c2344d66286f",
   "/js/skill/cards.js": "ad46dd37cdf0abae",
   "/js/skill/outfit.js": "cc63a5f5f2361940",

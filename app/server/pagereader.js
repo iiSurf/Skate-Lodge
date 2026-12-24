@@ -29,7 +29,7 @@ export const PAGE_HOSTS = Object.freeze([
   Object.freeze({
     host: "www.krakencommunityiceplex.com",
     termsChecked: "2026-12-13",
-    note: "Kraken Community Iceplex gave the app full permission to read its schedule, in writing, by email to the owner (ROADMAP.md, the Kraken terms note, 2026-12-13). Its terms of use (read 2026-12-05) forbid automatic access without written permission; this is that permission. Only the pages named in server/kraken.js are read.",
+    note: "Kraken Community Iceplex gave the app full permission to read its schedule, in writing, by email to the owner (ROADMAP.md, the Kraken terms note, 2026-12-13). Its terms of use (read 2026-12-05) forbid automatic access without written permission; this is that permission. The rink wrote again on 2026-12-23 that its calendar's address is public and may be used. Only the pages and the calendar address named in server/kraken.js are read.",
   }),
 ]);
 

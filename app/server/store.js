@@ -227,8 +227,8 @@ export function supabaseStore(env) {
     },
     /* One source's last check, for the Kraken page sources that step aside when the dated calendar was read lately. */
     async checkOf(sourceId) {
-      const rows = await write(`/source_checks?select=last_ok,ok,covered_from,covered_to,message&source_id=eq.${encodeURIComponent(sourceId)}`);
-      return rows.length ? { lastOk: rows[0].last_ok, ok: rows[0].ok, coveredFrom: rows[0].covered_from, coveredTo: rows[0].covered_to, message: rows[0].message || "" } : null;
+      const rows = await write(`/source_checks?select=last_tried,last_ok,ok,covered_from,covered_to,message&source_id=eq.${encodeURIComponent(sourceId)}`);
+      return rows.length ? { lastTried: rows[0].last_tried, lastOk: rows[0].last_ok, ok: rows[0].ok, coveredFrom: rows[0].covered_from, coveredTo: rows[0].covered_to, message: rows[0].message || "" } : null;
     },
     /* When each source was last tried, by id: the job begins with the oldest. */
     async lastTries() {

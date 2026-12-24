@@ -92,6 +92,7 @@ Reading a rink's calendar address, and the page reader, both mean our server vis
 - [ ] A time limit and a size limit on every fetch (Bremerton's real calendar is 5.6 MB, so the limit must allow for that), and only calendar or text content is accepted.
 - [ ] The calendar reader has limits on how many events it reads and how long it may run, and is tested with a huge file and a deliberately nasty one.
 - [ ] A calendar address offered by a skater is a proposal, approved before the server starts reading it on a schedule.
+- [ ] A rink's calendar address that a page uses, not a page itself, is read only with that rink's written yes, and only on the rink's own site (one so far: the Kraken rink, 2026-12-23). The address is written in the code, never taken from the database or a page. No key and no redirects, a size and a time limit, and the `page_reader` switch turns it off. The answer is treated as untrusted: only names from our own list are shown, and an answer in another shape keeps the last good sessions.
 - [ ] The page reader runs on its own, holding one key that can do one thing: add a proposal. It may only open the pages listed for each rink, cannot download files, and carries no sign-in to anything.
 
 ## 6. The AI

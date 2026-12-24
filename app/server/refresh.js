@@ -6,8 +6,8 @@
    - The job has an off switch, and runs at most once every ten minutes however often it is called.
    - A source that fails keeps its last good sessions; the failure is recorded with a short message, never the body.
    - A rink's plain page (via = 'page', only the Kraken rink's, server/kraken.js) is read only while the page_reader switch
-     is on. A source read by the browser job on GitHub (via = 'browser') is never fetched here: it arrives through
-     /api/kraken-calendar. */
+     is on. The Kraken rink's two calendars (via = 'browser') are never fetched here: they have a job of their own, because
+     the rink's site can take over a minute to answer (/api/kraken-calendar). */
 
 import { safeFetch, FETCH_DEFAULTS } from "./fetcher.js";
 import { readGoogleCalendar } from "./google.js";
@@ -102,7 +102,7 @@ async function readSource(src, { store, rinks, fetch, pageFetch, now, env, pages
   const rink = rinks.get(src.rinkId);
   const at = now().toISOString();
   if (!src.approved || !src.termsChecked || !rink) return { source: src.id, ok: false, skipped: true, message: "Not approved, or its site's terms have not been read." };
-  if (src.via === "browser") return { source: src.id, ok: true, skipped: true, message: "Read by the calendar job on GitHub." };
+  if (src.via === "browser") return { source: src.id, ok: true, skipped: true, message: "Read by its own job." };
   if (src.via === "page") {
     pages.on ??= store.switchOn(PAGE_SWITCH).catch(() => false);
     if (!(await pages.on)) return { source: src.id, ok: false, skipped: true, message: "The page reader is switched off." };
