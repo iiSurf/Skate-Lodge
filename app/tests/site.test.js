@@ -48,8 +48,8 @@ test("every link and file a page names is one the site serves", () => {
       if (!served(m[1])) bad.push(`${page}:${lineOf(html, m.index)} ${m[1]}`);
     }
     const here = new Set(ids(html));
-    /* "#v=x" opens the part of the page marked data-view="x" (js/account/home.js). */
-    const opens = (at) => at.startsWith("v=") && html.includes(`data-view="${at.slice(2)}"`);
+    /* "#v=x" opens the part of the page marked data-view="x" (js/account/home.js), and "#x" the one marked data-part="x" (js/skates.js). */
+    const opens = (at) => (at.startsWith("v=") && html.includes(`data-view="${at.slice(2)}"`)) || html.includes(`data-part="${at}"`);
     for (const m of html.matchAll(/\shref="#([^"]+)"/g)) if (!here.has(m[1]) && !opens(m[1])) bad.push(`${page}:${lineOf(html, m.index)} #${m[1]} (no such id on the page)`);
   }
   assert.deepEqual(bad, []);

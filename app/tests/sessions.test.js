@@ -157,7 +157,7 @@ test("+ Add ice time saves an untimed session on the pair, which the blade count
   assert.ok(addIceTime({ day, minutes: 601, pairId: "p1" }, now).error, "over 10 hours");
   assert.ok(addIceTime({ day: "2999-01-01", minutes: 30, pairId: "p1" }, now).error, "a day ahead");
   assert.ok(addIceTime({ day: "1999-01-01", minutes: 30, pairId: "p1" }, now).error, "before 2000");
-  assert.match(read("public/skates.html"), /id="add-time">\+ Add ice time</);
+  assert.match(read("public/skates.html"), /id="add-time">(?:(?!<\/button>)[\s\S])*<b>Add ice time<\/b>/);
 });
 
 test("sessions by week, newest first, with a week, month or year summary and the rink skated most", () => {

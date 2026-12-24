@@ -170,5 +170,5 @@ test("the week sheet and the kiss and cry say their results once, in words, not 
 test("touch areas reach 44 points without changing the look", () => {
   const css = read("css/app.css");
   assert.match(css, /:where\(button\.btn--small, a\.btn--small, button\.chip, button\.linkish\)::after \{ content: ""; position: absolute; inset: -3px 0; \}/);
-  assert.match(css, /:where\(\.sk-back, \.wu-back, \.sh-site\)::after \{ content: ""; position: absolute; inset: -13px -4px; \}/);
+  assert.match(css, /:where\(\.sk-back, \.wu-back\)::after \{ content: ""; position: absolute; inset: -13px -4px; \}/);
 });

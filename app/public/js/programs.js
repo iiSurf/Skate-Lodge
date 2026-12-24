@@ -1,4 +1,5 @@
-/* The program planner page (design/program-planner.html, approved by the owner 2026-12-06): your programs, and for each
+/* The program planner page (design/program-planner.html, approved by the owner 2026-12-06; its look is
+   design/new-look-more-gear.jpg, the owner's yes 2026-12-24): your programs, each as its own drawing on the ice, and for each
    one the rink (draw the path, place elements), the timeline (each element at its time in the music), full screen held
    sideways, and Watch your program. Kept in this browser (localStorage), cleaned every time it is read
    (program/plan.js), and in the account when signed in. A music file chosen here is kept on this phone for the music
@@ -18,7 +19,7 @@ import { readMusic } from "./music/read.js";
 import { fileName } from "./music/clean.js";
 import * as J from "./journal/model.js";
 import { journalStore } from "./journal/store.js";
-import { noteCard, pageCard } from "./journal/look.js";
+import { noteCard, pageCard, ic } from "./journal/look.js";
 
 const KEY = "skatelodge.programs.v1", PRACTICE = "skatelodge.practice.v1";
 const $ = (id) => document.getElementById(id);
@@ -146,7 +147,7 @@ function rinkSvg(p, { cls = "pg-rink", watch = false, mini = false, label = "" }
   const editing = !mini && !watch && state.tool === "move" && !state.placing;
   const handles = editing ? p.path.map((q, i) => `<circle class="pg-handle" data-pt="${i}" cx="${q[0]}" cy="${q[1]}" r="2.4"/>`).join("") : "";
   const endRing = !mini && !watch && state.tool === "draw" && p.path.length ? `<circle class="pg-endring" cx="${p.path[p.path.length - 1][0]}" cy="${p.path[p.path.length - 1][1]}" r="${P.NEAR}"/>` : "";
-  const dots = mini || watch ? "" : els.filter((e) => e.x !== null).map((e) =>
+  const dots = mini ? els.filter((e) => e.x !== null).map((e) => `<circle class="pg-spot ${tClass(e)}" cx="${e.x}" cy="${e.y}" r="4.6"/>`).join("") : watch ? "" : els.filter((e) => e.x !== null).map((e) =>
     `<g class="pg-dot${state.sel === e.id ? " pg-sel" : ""}" data-el="${e.id}"><circle class="${tClass(e)}" cx="${e.x}" cy="${e.y}" r="5.5"/><text x="${e.x}" y="${e.y + 2.2}">${nums.get(e.id)}</text></g>`).join("");
   const name = label || (p.path.length ? `The rink with ${p.name}'s path and ${els.filter((e) => e.x !== null).length} elements placed` : "The rink, with no path drawn yet");
   return raw(`<svg class="${cls}" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="${String(html`${name}`)}">
@@ -194,8 +195,13 @@ function toRink(svg, ev) {
 /* ---------- pages ---------- */
 
 function setHeader(p) {
+  const n = state.list.length, soon = state.list.map((x) => ({ x, line: eventLine(x) })).filter((x) => x.line && x.x.eventDate).sort((a, b) => a.x.eventDate.localeCompare(b.x.eventDate))[0];
   $("pg-title").textContent = p ? p.name : "Programs";
-  $("pg-sub").textContent = p ? `${P.kindName(p.kind)} · ${P.fmtTime(p.lengthSec)}` : "Draw your path on the rink, place each element, and set when it happens in your music.";
+  $("pg-back").hidden = !p;
+  $("pg-big").hidden = Boolean(p) || !n;
+  $("pg-n").textContent = String(n);
+  $("pg-sub").textContent = soon ? soon.line : n === 1 ? "program" : "programs";
+  $("pg-what").textContent = p ? [eventLine(p) ? "" : P.kindName(p.kind), P.fmtTime(p.lengthSec), eventLine(p)].filter(Boolean).join(" · ") : "";
   $("pg-views").hidden = !p;
   document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
   document.title = p ? `Skate Lodge: ${p.name}` : "Skate Lodge: programs";
@@ -204,7 +210,7 @@ function setHeader(p) {
 function render() {
   const p = cur();
   setHeader(p);
-  main.className = "pg";
+  main.className = p ? `pg pg-v-${state.view}` : "pg";
   if (!p) return renderList();
   if (state.view === "timeline") renderTimeline(p);
   else if (state.view === "watch") renderWatch(p);
@@ -223,38 +229,44 @@ function eventLine(p) {
 
 function renderList() {
   const progs = [...state.list].sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
-  const card = (p) => {
-    const s = P.status(p), ev = eventLine(p);
-    return html`<button type="button" class="card pg-prog" data-act="open" data-id="${p.id}">
-      <b>${p.name}</b><span class="pg-len">${P.fmtTime(p.lengthSec)}</span>
-      <span class="pg-kind">${P.kindName(p.kind)}</span>
-      ${rinkSvg(p, { cls: "pg-mini", mini: true, label: `${p.name}'s path` })}
-      <span class="pg-st">${s.path ? html`<span aria-hidden="true">✓</span> Path` : "No path yet"} · ${s.elements} ${s.elements === 1 ? "element" : "elements"}${s.elements ? ` · ${s.timed} timed` : ""}</span>
-      ${ev ? html`<span class="pg-ev">${ev}</span>` : ""}
+  const card = (p) => html`<button type="button" class="pgm" data-act="open" data-id="${p.id}">
+      ${rinkSvg(p, { cls: "pg-mini", mini: true, label: p.path.length ? `${p.name}'s path` : `${p.name}, with no path drawn yet` })}
+      <span class="pgm-name"><b>${p.name}</b><span>${P.fmtTime(p.lengthSec)}</span></span>
     </button>`;
-  };
-  const d = state.draft;
+  const full = state.list.length >= P.LIMITS.programs;
   main.innerHTML = String(html`
     ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
-    ${progs.length ? progs.map(card) : html`<p class="note">No programs yet. Start one below: pick its kind, then draw it on the rink.</p>`}
-    <section class="card stack" aria-labelledby="h-new">
-      <h2 id="h-new">New program</h2>
-      <div class="pg-kinds" role="group" aria-label="What kind of program">${P.KINDS.map((k) => html`<button type="button" class="chip" data-act="kind" data-id="${k.id}" aria-pressed="${d.kind === k.id}">${k.name}</button>`)}</div>
-      <div class="pg-row2">
-        <label class="field"><span>Name</span><input id="new-name" maxlength="${P.LIMITS.name}" placeholder="${P.kindName(d.kind)}" value="${d.name}" autocomplete="off"></label>
-        <label class="field"><span>Length</span><input id="new-len" inputmode="numeric" value="${d.length}" aria-describedby="new-len-note" autocomplete="off"></label>
-      </div>
-      <p class="note" id="new-len-note">Minutes and seconds, as your event or coach asks. We never guess an event's rules.</p>
-      <p class="note warn" id="new-err" hidden></p>
-      <button type="button" class="btn" data-act="create">Start drawing</button>
-    </section>
-    ${state.list.length >= P.LIMITS.programs ? html`<p class="note">That's ${P.LIMITS.programs} programs, as many as this device keeps. Delete one to start another.</p>` : ""}`);
+    ${progs.length ? html`<div class="pgms">${progs.map(card)}</div>` : html`<div class="pgm pgm--none">
+      ${rinkSvg(P.cleanProgram({ id: "none", name: "Yours", kind: "free", lengthSec: 100, path: SAMPLE, elements: [] }) || { name: "", path: [], elements: [] }, { cls: "pg-mini", mini: true, label: "An empty rink, waiting for your path" })}
+      <span class="pgm-name"><b>Draw your first one</b></span></div>`}
+    ${full ? html`<p class="note">That's ${P.LIMITS.programs}, as many as this device keeps. Delete one to start another.</p>` : html`<button type="button" class="btn pg-new" data-act="new">${ic("plus")}New program</button>`}`);
 }
+/* A faint curve on the empty rink, only to show what goes there. */
+const SAMPLE = [[30, 70], [42, 36], [66, 24], [90, 40], [106, 64], [134, 78], [160, 66], [170, 40], [150, 24], [122, 32]];
+
+/* New program: what kind, its name and its length, then the rink. */
+function openNew() {
+  const d = sheet("pg-new", "h-new"), t = state.draft;
+  d.innerHTML = String(html`<div class="sg">
+    <h2 id="h-new" tabindex="-1" autofocus>New program</h2>
+    <div class="pg-kinds" role="group" aria-label="What kind of program">${P.KINDS.map((k) => html`<button type="button" class="chip" data-act="kind" data-id="${k.id}" aria-pressed="${t.kind === k.id}">${k.name}</button>`)}</div>
+    <div class="pg-row2">
+      <label class="field"><span>Name</span><input id="new-name" maxlength="${P.LIMITS.name}" placeholder="${P.kindName(t.kind)}" value="${t.name}" autocomplete="off"></label>
+      <label class="field"><span>Length</span><input id="new-len" inputmode="numeric" value="${t.length}" aria-describedby="new-len-note" autocomplete="off"></label>
+    </div>
+    <p class="note" id="new-len-note">Minutes and seconds, as your event or coach asks.</p>
+    <p class="note warn" id="new-err" role="alert" hidden></p>
+    <button type="button" class="btn" data-act="create">Start drawing</button>
+  </div>`);
+  if (!d.open) d.showModal();
+}
+/* What's typed so far, kept while a kind is picked. */
+const keepDraft = () => Object.assign(state.draft, { name: $("new-name")?.value ?? "", length: $("new-len")?.value ?? "1:40" });
 
 function elementRows(p, { withBase = true } = {}) {
   const els = P.ordered(p);
-  if (!els.length) return html`<p class="note">No elements yet. Tap Add element, pick a jump, spin or step sequence, then tap the rink where it goes.</p>`;
-  return html`<div class="card pg-els">${els.map((e, i) => {
+  if (!els.length) return html`<button type="button" class="lk-card lk-ln" data-act="add"><span class="jelly jelly--s" data-c="coach" aria-hidden="true">${ic("plus")}</span><span class="lk-words"><b>Add your first element</b><small>A jump, a spin or steps</small></span></button>`;
+  return html`<div class="lk-card pg-els">${els.map((e, i) => {
     const pl = practiceLine(e.skillId);
     const where = e.x === null ? "Not on the rink yet" : "";
     return html`<button type="button" class="pg-el" data-act="edit" data-id="${e.id}">
@@ -277,28 +289,27 @@ function hint(p) {
     return e ? `Tap the rink where the ${e.name} goes.${p.path.length ? " It snaps to your path." : ""}` : "";
   }
   if (state.note) return state.note;
-  if (state.tool === "draw") return p.path.length ? "Carry on from the ring at the end of your path, or draw from one place on your path to another to redraw just that part. Undo takes a change back." : "Draw your path with a finger, from where you start skating.";
-  if (state.tool === "move") return p.path.length ? "Drag an element to move it, or a small dot on your path to bend it." : "Drag an element to move it.";
+  if (state.tool === "draw") return p.path.length ? "Carry on from the ring, or draw over a part to change it." : "Draw your path with a finger, from where you start.";
+  if (state.tool === "move") return p.path.length ? "Drag an element, or a small dot to bend your path." : "Drag an element to move it.";
   return "";
 }
 
 function renderRink(p) {
   main.innerHTML = String(html`
-    <div class="pg-bar">
-      <button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
-      <button type="button" class="btn btn--small pg-full" data-act="full"><span aria-hidden="true">⤢</span> Full screen</button>
-    </div>
     ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
     ${noteCard(J.lastNote(state.pages, p.id), pageLink(p.id, J.lastNote(state.pages, p.id)?.day))}
-    <div class="pg-rinkwrap">
+    <div class="pg-rinkwrap pg-board">
       ${rinkSvg(p, { cls: `pg-rink${state.tool === "draw" || state.tool === "move" || state.placing ? " pg-touch" : ""}` })}
     </div>
     ${tools()}
     <p class="pg-hint" id="pg-hint" aria-live="polite">${hint(p)}</p>
-    ${p.path.length && state.tool === "draw" && !state.placing ? html`<div class="cluster"><button type="button" class="btn btn--plain btn--small" data-act="clear-path">Clear path and start again</button></div>` : ""}
-    ${elementRows(p)}
-    ${totalCard(p)}
-    <div class="cluster"><button type="button" class="btn btn--plain btn--small" data-act="details">Name, kind, length and event</button></div>`);
+    ${p.path.length && state.tool === "draw" && !state.placing ? html`<button type="button" class="pg-clear" data-act="clear-path">Clear the path</button>` : ""}
+    <div class="pg-side">
+      <h2 class="lk-h">The elements</h2>
+      ${elementRows(p)}
+      ${totalCard(p)}
+      <button type="button" class="lk-card lk-ln" data-act="details"><span class="jelly jelly--s" data-c="quiet" aria-hidden="true">${ic("pen")}</span><span class="lk-words"><b>Name, length and event</b></span><span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span></button>
+    </div>`);
   wireRink(main.querySelector(".pg-rink"));
 }
 
@@ -320,31 +331,30 @@ function renderJournal(p) {
   const pages = J.pagesOf(state.pages, p.id), note = J.lastNote(state.pages, p.id), els = P.ordered(p);
   const today = pages.some((x) => x.day === todayISO());
   main.innerHTML = String(html`
-    <div class="pg-bar"><button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button></div>
     ${state.pagesOk ? "" : html`<p class="note warn">This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.</p>`}
     ${noteCard(note, pageLink(p.id, note?.day))}
-    <a class="btn jn-go" href="${pageLink(p.id, todayISO())}"><span aria-hidden="true">✎</span> ${today ? "Open today's page" : "Write today's page"}</a>
+    <a class="btn jn-go" href="${pageLink(p.id, todayISO())}">${ic("pen")}${today ? "Open today's page" : "Write today's page"}</a>
     ${pages.length ? html`
       <div class="jn-key" aria-hidden="true"><span><i class="k-good"></i>Good</span><span><i class="k-shaky"></i>Shaky</span><span><i class="k-not"></i>Not today</span></div>
-      <div class="jn-list">${pages.map((x) => pageCard(p, x, pageLink(p.id, x.day)))}</div>
-      ${els.length ? html`<p class="jn-sh">How each element has gone</p>
-        <section class="card jn-card" aria-label="How each element has gone">${els.map((e, i) => {
+      <div class="lk-card jn-list">${pages.map((x) => pageCard(p, x, pageLink(p.id, x.day)))}</div>
+      ${els.length ? html`<h2 class="lk-h">How each element has gone</h2>
+        <section class="lk-card jn-els" aria-label="How each element has gone">${els.map((e, i) => {
           const h = J.history(state.pages, p.id, e.id, 5);
-          return html`<a class="jn-elrow" href="/journal#p=${encodeURIComponent(p.id)}&el=${encodeURIComponent(e.id)}&from=programs">
+          return html`<a class="lk-ln jn-elrow" href="/journal#p=${encodeURIComponent(p.id)}&el=${encodeURIComponent(e.id)}&from=programs">
             <span class="pg-num ${tClass(e)}">${i + 1}</span><b>${e.name}</b>
-            <span class="jn-dots" aria-label="${h.days.length ? `Good on ${h.good} of the last ${h.days.length}` : "Not marked yet"}">${h.days.map((d) => html`<span class="jn-dot jn-${d.mark}"></span>`)}</span><span aria-hidden="true">›</span></a>`;
+            <span class="jn-dots" aria-label="${h.days.length ? `Good on ${h.good} of the last ${h.days.length}` : "Not marked yet"}">${h.days.map((d) => html`<span class="jn-dot jn-${d.mark}"></span>`)}</span></a>`;
         })}</section>` : ""}`
-    : html`<section class="card jn-empty"><h2 class="jn-h">No pages yet</h2>
-      <p class="note">After you skate ${p.name}, write how it went: a face for the day, how each element went, and a few words of your own. Only you read it.</p></section>`}`);
+    : html`<p class="lk-card pg-none">A face for the day, how each element went, and a few words. Only you read it.</p>`}`);
 }
 
 function tools() {
-  const t = (id, icon, words) => html`<button type="button" class="pg-tool" data-act="tool" data-id="${id}" aria-pressed="${state.tool === id && !state.placing}"><span aria-hidden="true">${icon}</span>${words}</button>`;
+  const t = (act, id, name, words, { on = false, off = false } = {}) => html`<button type="button" class="pg-tool" data-act="${act}"${id ? raw(` data-id="${id}"`) : ""}${off ? raw(" disabled") : ""} aria-pressed="${on}">${ic(name)}<span>${words}</span></button>`;
   return html`<div class="pg-tools">
-    ${t("draw", "✎", "Draw path")}
-    <button type="button" class="pg-tool" data-act="add"${cur().elements.length >= P.LIMITS.elements ? " disabled" : ""} aria-pressed="${Boolean(state.placing)}"><span aria-hidden="true">＋</span>Add element</button>
-    ${t("move", "✥", "Move")}
-    <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}><span aria-hidden="true">↶</span>Undo</button>
+    ${t("tool", "draw", "pen", "Draw", { on: state.tool === "draw" && !state.placing })}
+    ${t("add", "", "plus", "Element", { on: Boolean(state.placing), off: cur().elements.length >= P.LIMITS.elements })}
+    ${t("tool", "move", "move", "Move", { on: state.tool === "move" && !state.placing })}
+    ${t("undo", "", "undo", "Undo", { off: !state.undo.length })}
+    ${t("full", "", "wide", "Full screen")}
   </div>`;
 }
 
@@ -479,10 +489,10 @@ function renderFull() {
   /* The button in use is drawn again too: the focus stays on it. */
   const held = bar.contains(document.activeElement) ? document.activeElement.dataset : null;
   bar.innerHTML = String(html`<span class="grow">${p.name}</span>
-      <button type="button" class="pg-tool" data-act="tool" data-id="draw" aria-pressed="${state.tool === "draw" && !state.placing}"><span aria-hidden="true">✎</span> Draw</button>
-      <button type="button" class="pg-tool" data-act="add" aria-pressed="${Boolean(state.placing)}"><span aria-hidden="true">＋</span> Element</button>
-      <button type="button" class="pg-tool" data-act="tool" data-id="move" aria-pressed="${state.tool === "move" && !state.placing}"><span aria-hidden="true">✥</span> Move</button>
-      <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}><span aria-hidden="true">↶</span> Undo</button>
+      <button type="button" class="pg-tool" data-act="tool" data-id="draw" aria-pressed="${state.tool === "draw" && !state.placing}">${ic("pen")}<span>Draw</span></button>
+      <button type="button" class="pg-tool" data-act="add" aria-pressed="${Boolean(state.placing)}">${ic("plus")}<span>Element</span></button>
+      <button type="button" class="pg-tool" data-act="tool" data-id="move" aria-pressed="${state.tool === "move" && !state.placing}">${ic("move")}<span>Move</span></button>
+      <button type="button" class="pg-tool" data-act="undo"${state.undo.length ? "" : " disabled"}>${ic("undo")}<span>Undo</span></button>
       <button type="button" class="btn btn--small" data-act="unfull">Done</button>`);
   fs.querySelector(".pg-fs-main").innerHTML = String(html`<div class="pg-fs-list">${els.map((e, i) => html`<div><span class="pg-num ${tClass(e)}">${i + 1}</span>${e.name}</div>`)}</div>
       ${rinkSvg(p, { cls: "pg-rink pg-touch" })}`);
@@ -531,33 +541,30 @@ function renderTimeline(p) {
   const ov = P.overlaps(p), past = P.pastEnd(p);
   const els = P.ordered(p);
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
     ${state.msg ? html`<p class="note warn">${state.msg}</p>` : ""}
     ${timelineSvg(p)}
-    <p class="note">Drag an element along the timeline, or type its time below. Faint ones are suggested from where they sit on your path.</p>
+    <p class="note pg-says">Drag an element to its time. Faint ones are a guess from your path.</p>
     ${ov.map((o) => html`<div class="pg-warnbox">${o.first.name} runs ${o.by} ${o.by === 1 ? "second" : "seconds"} into the ${o.second.name}.<button type="button" class="btn btn--small" data-act="fix" data-id="${o.second.id}" data-at="${o.freeAt}">Move the ${o.second.name} to ${P.fmtTime(o.freeAt)}</button></div>`)}
     ${past.map((e) => html`<div class="pg-warnbox">The ${e.name} ends after the music does (${P.fmtTime(p.lengthSec)}).</div>`)}
-    <section class="card stack" aria-labelledby="h-times">
-      <h2 id="h-times">Times</h2>
-      ${els.length ? els.map((e, i) => { const t = P.timeOf(p, e); return html`<label class="pg-trow"><span class="pg-num ${tClass(e)}">${i + 1}</span><span>${e.name}</span><input class="pg-time" data-time="${e.id}" inputmode="numeric" value="${e.at === null ? "" : P.fmtTime(e.at)}" placeholder="${t.at === null ? "m:ss" : `~${P.fmtTime(t.at)}`}" aria-label="${e.name} starts at (minutes:seconds)"></label>`; }) : html`<p class="note">Add elements on the rink first.</p>`}
+    <section aria-labelledby="h-times">
+      <h2 class="lk-h" id="h-times">Times</h2>
+      <div class="lk-card pg-els">${els.length ? els.map((e, i) => { const t = P.timeOf(p, e); return html`<label class="pg-trow"><span class="pg-num ${tClass(e)}">${i + 1}</span><span>${e.name}</span><input class="pg-time" data-time="${e.id}" inputmode="numeric" value="${e.at === null ? "" : P.fmtTime(e.at)}" placeholder="${t.at === null ? "m:ss" : `~${P.fmtTime(t.at)}`}" aria-label="${e.name} starts at (minutes:seconds)"></label>`; }) : html`<p class="note">Add elements on the rink first.</p>`}</div>
     </section>
-    <section class="card stack" aria-labelledby="h-fromroom">
-      <h2 id="h-fromroom">Times from the music room</h2>
-      <p class="note">Mark each element while your music plays, and the marks land here.</p>
-      <a class="btn btn--small" href="/music#p=${encodeURIComponent(p.id)}">Open the music room</a>
+    <section aria-labelledby="h-music">
+      <h2 class="lk-h" id="h-music">Your music</h2>
+      <div class="lk-card">
+        <a class="lk-ln" href="/music#p=${encodeURIComponent(p.id)}"><span class="jelly jelly--s" data-c="music" aria-hidden="true">${ic("note")}</span><span class="lk-words"><b>Open the music room</b><small>Tap each element as your music plays, and the times land here</small></span><span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span></a>
+        <label class="lk-ln pg-file"><input type="file" id="pg-music" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac" class="sr"><span class="jelly jelly--s" data-c="ice" aria-hidden="true">${ic("plus")}</span><span class="lk-words"><b>${p.peaks.length ? "Use another file" : "Choose my music"}</b><small>${p.music.file ? p.music.file.name : "It stays on this device and is never sent"}</small></span></label>
+      </div>
+      <p class="note pg-says" id="pg-music-msg" aria-live="polite"></p>
     </section>
-    <section class="card stack" aria-labelledby="h-music">
-      <h2 id="h-music">Your music</h2>
-      <p class="note">${p.music.file ? `${p.music.file.name} draws the shape above and plays in the music room.` : "Pick your program's music file to draw its shape here."} It stays on this device, for the music room, and is never sent.</p>
-      <label class="btn btn--plain btn--small"><input type="file" id="pg-music" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac" hidden>${p.peaks.length ? "Use another file" : "Choose my music"}</label>
-      <p class="note" id="pg-music-msg" aria-live="polite"></p>
-    </section>
-    <section class="card stack" aria-labelledby="h-moments">
-      <h2 id="h-moments">Music moments</h2>
-      <p class="note">Mark places in the music to plan around, like where the drums come in.</p>
-      ${p.moments.map((m) => html`<div class="pg-mrow"><b>${P.fmtTime(m.at)}</b><span>${m.text}</span><button type="button" class="btn btn--plain btn--small" data-act="unmoment" data-id="${m.id}" aria-label="Remove ${m.text}">Remove</button></div>`)}
-      <div class="pg-add2"><input id="mom-at" inputmode="numeric" placeholder="0:45" aria-label="Moment time (minutes:seconds)"><input id="mom-text" maxlength="30" placeholder="Drums come in" aria-label="What happens there"><button type="button" class="btn btn--small" data-act="moment">Add</button></div>
-      <p class="note warn" id="mom-err" hidden></p>
+    <section aria-labelledby="h-moments">
+      <h2 class="lk-h" id="h-moments">Music moments</h2>
+      <div class="lk-card pg-moms">
+        ${p.moments.map((m) => html`<div class="pg-mrow"><b>${P.fmtTime(m.at)}</b><span>${m.text}</span><button type="button" class="pg-x" data-act="unmoment" data-id="${m.id}" aria-label="Remove ${m.text}">×</button></div>`)}
+        <div class="pg-add2"><input id="mom-at" inputmode="numeric" placeholder="0:45" aria-label="Moment time (minutes:seconds)"><input id="mom-text" maxlength="30" placeholder="Drums come in" aria-label="What happens there"><button type="button" class="lk-pill" data-act="moment">Add</button></div>
+        <p class="note warn" id="mom-err" role="alert" hidden></p>
+      </div>
     </section>`);
   wireTimeline($("pg-tl"));
 }
@@ -674,22 +681,20 @@ function dropSong() {
 }
 function renderWatch(p) {
   if (p.path.length < 2) {
-    main.innerHTML = String(html`<button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
-      <p class="note">Draw your path on the rink first, then come back to watch your skater skate it.</p>
-      <button type="button" class="btn" data-act="view" data-id="rink">Go to the rink</button>`);
+    main.innerHTML = String(html`<p class="lk-card pg-none">Draw your path first, then watch your skater skate it.</p>
+      <button type="button" class="btn pg-new" data-act="view" data-id="rink">Go to the rink</button>`);
     return;
   }
   main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small pg-back" data-act="home"><span aria-hidden="true">‹</span> Programs</button>
-    <div class="pg-rinkwrap">${rinkSvg(p, { watch: true, label: `Your skater skating ${p.name}` })}</div>
+    <div class="pg-rinkwrap pg-board">${rinkSvg(p, { watch: true, label: `Your skater skating ${p.name}` })}</div>
     <p class="pg-pop" id="pg-pop" aria-live="polite"></p>
     <div class="pg-scrub">
       <button type="button" class="btn pg-play" data-act="play" aria-label="${state.playing ? "Pause" : "Play"}">${state.playing ? "❚❚" : "▶"}</button>
       <input type="range" id="pg-scrub" min="0" max="${p.lengthSec}" step="1" value="${Math.round(state.sec)}" aria-label="Where in the program">
       <span id="pg-clock">${P.fmtTime(state.sec)} / ${P.fmtTime(p.lengthSec)}</span>
     </div>
-    <div class="card pg-els" id="pg-ups"></div>
-    <p class="note">${still() ? "Your device asks for less motion, so your skater steps from element to element instead of gliding." : "Your skater skates the path in time, and each element shows as it comes."} <span id="pg-song">${song.id === p.id && song.audio ? "It plays your music from the music room." : ""}</span></p>`);
+    <div class="lk-card pg-els" id="pg-ups"></div>
+    <p class="note pg-says">${still() ? "Your device asks for less motion, so your skater steps from element to element." : ""} <span id="pg-song">${song.id === p.id && song.audio ? "It plays your music from the music room." : ""}</span></p>`);
   paintWatch();
   prepSong(p).then((a) => {
     const n = $("pg-song");
@@ -770,8 +775,8 @@ function play() {
 
 /* ---------- sheets ---------- */
 
-/* The three sheets this page makes, each the first time it opens. */
-export const SHEETS = [{ id: "pg-add" }, { id: "pg-edit" }, { id: "pg-det" }];
+/* The sheets this page makes, each the first time it opens. */
+export const SHEETS = [{ id: "pg-new" }, { id: "pg-add" }, { id: "pg-edit" }, { id: "pg-det" }];
 
 function sheet(id, label) {
   let d = $(id);
@@ -909,7 +914,8 @@ function onClick(ev) {
     case "open": return go(id);
     case "home": return go(null);
     case "view": return go(state.cur, id);
-    case "kind": state.draft.kind = id; return renderList();
+    case "new": return openNew();
+    case "kind": keepDraft(); state.draft.kind = id; return openNew();
     case "create": {
       const len = P.parseTime($("new-len").value);
       if (len === null || len < P.LIMITS.lengthMin) return showErr("new-err", `The length needs minutes and seconds, like 1:40, between 0:${P.LIMITS.lengthMin} and ${P.fmtTime(P.LIMITS.lengthMax)}.`);
@@ -920,6 +926,7 @@ function onClick(ev) {
       state.draft = { kind: "free", name: "", length: "1:40" };
       save();
       state.tool = "draw";
+      $("pg-new")?.close();
       return go(np.id);
     }
     case "tool": state.tool = id, (state.placing = null), (state.note = ""); return render();
@@ -1019,8 +1026,6 @@ main.addEventListener("change", (ev) => {
   }
 });
 main.addEventListener("input", (ev) => {
-  if (ev.target.id === "new-name") state.draft.name = ev.target.value;
-  if (ev.target.id === "new-len") state.draft.length = ev.target.value;
   if (ev.target.id === "pg-scrub") {
     state.sec = Number(ev.target.value);
     if (song.audio && song.id === state.cur) song.audio.currentTime = state.sec;
@@ -1028,6 +1033,7 @@ main.addEventListener("input", (ev) => {
   }
 });
 document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => go(state.cur, b.dataset.view)));
+$("pg-back").addEventListener("click", (ev) => (ev.preventDefault(), go(null)));
 /* The browser's Back and Forward leave a view as go() does: Undo after Back put the last program over the one now open
    (sweep 3, 2026-12-23). */
 addEventListener("popstate", () => (leave(), readHash(), render()));

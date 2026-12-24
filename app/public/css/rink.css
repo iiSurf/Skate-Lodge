@@ -46,6 +46,7 @@
 .rk-top .top-in:has(> :is(.wu-back, .rk-back)) { gap: 4px; } .top-in > :is(.wu-back, .rk-back) + .top-words { flex: 1; }
 @media (min-width: 1000px) { a:is(.wu-back, .rk-back):not(.is-in) { display: none; } }
 :is(.wu-back, .rk-back)[hidden] { display: none; }
+@media (max-width: 999px) { .rk-band .rk-back:not([hidden]) + .top-words h1 { font-size: 1.62rem; } }
 /* The night as a band with round corners, no taller than what's in it, and the whole rink on a computer (.rk-std). */
 .rk-band { height: auto; padding-bottom: 20px; border-radius: 0 0 36px 36px; background: var(--night); }
 .rk-band .hm-rink { border-radius: inherit; } .rk-band .hm-rink::before { inset: 0; } .rk-band :is(.hm-floor, .hm-edge) { display: none; }

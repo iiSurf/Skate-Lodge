@@ -19,7 +19,10 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
+  <link rel="stylesheet" href="/css/pond.css">
   <link rel="stylesheet" href="/css/shows.css">
+  <link rel="stylesheet" href="/css/coach.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -31,6 +34,8 @@
   <link rel="modulepreload" href="/js/game/inboxcache.js">
   <link rel="modulepreload" href="/js/coachclip/cues.js">
   <link rel="modulepreload" href="/js/coachclip/show.js">
+  <link rel="modulepreload" href="/js/coachclip/dressed.js">
+  <link rel="modulepreload" href="/js/pond/heads.js">
   <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/account/need.js">
@@ -39,15 +44,29 @@
   <link rel="modulepreload" href="/js/coachclip/api.js">
   <link rel="modulepreload" href="/js/coachclip/view.js">
   <link rel="modulepreload" href="/js/jump/turns.js">
+  <link rel="modulepreload" href="/js/jump/tiles.js">
+  <link rel="modulepreload" href="/js/home/tiles.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/coachclip/shown.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="modulepreload" href="/js/jump/draw.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/frame/ring.js">
+  <link rel="modulepreload" href="/js/practice/tonight.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -65,86 +84,100 @@
   <script type="module" src="/js/coach.js"></script>
   <script type="module" src="/js/coachclip/coach.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="ch-page" data-view="home">
+  <header class="top rk-top rk-band">
+    <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1>Coach</h1>
-        <p class="top-sub">Only what each student turned on for you, from the day before. Never a rink or a time.</p>
-      </div>
+      <a class="rk-back is-in" id="ch-back" href="/coach" hidden><span aria-hidden="true">‹</span><span class="sr">Coach</span></a>
+      <div class="top-words"><h1 id="ch-title" tabindex="-1">Coach</h1></div>
       <div class="top-acts"></div>
+    </div>
+    <div class="rk-in">
+      <div class="ch-faces" id="students" role="group" aria-label="Your students" hidden></div>
+      <div class="ch-one" id="card-head" hidden></div>
     </div>
   </header>
 
-  <main id="main" data-cols>
+  <main id="main" class="ch" data-cols>
     <p class="note" id="loading" data-col="full">Loading…</p>
     <section class="card stack" id="need" hidden data-col="full">
       <h2>Coaching needs an account</h2>
       <p>A coach and a student are linked through their accounts, and each student chooses what their coach sees.</p>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
     </section>
-    <section class="card stack" id="none" hidden data-col="full">
+    <section class="lk-card ch-none" id="none" hidden data-col="full">
+      <span class="jelly" data-c="coach" data-ic="whistle" aria-hidden="true"></span>
       <h2>No students yet</h2>
-      <p class="note">Students come from a club: a skater who joins with a coach's invite from the <a href="/club">Club</a> page becomes that coach's student. A president's invite adds a member only. Being coached yourself? Your coach's homework and cues are on <a href="/practice">Practice</a>.</p>
+      <p class="note">A skater who joins with your invite from your club's page is your student. A president's invite adds a member only.</p>
+      <a class="btn" href="/club">Your club</a>
+      <a class="btn btn--plain" href="/practice">From your own coach</a>
     </section>
 
-    <section class="card stack" id="cc-inbox" hidden aria-labelledby="h-cc-inbox" data-col="right">
-      <h2 id="h-cc-inbox">Jumps sent to you</h2>
-      <p class="note">Only you can watch these, each for 30 days. Your student chose each one.</p>
-      <div id="cc-inbox-list"></div>
-    </section>
-    <section class="card stack" id="cc-watch" hidden aria-label="A jump sent to you"></section>
+    <section class="lk-card stack ch-watch" id="cc-watch" hidden aria-label="A jump sent to you" data-col="full"></section>
 
-    <section class="card stack" id="cs-new" hidden aria-labelledby="h-cs-new">
-      <h2 id="h-cs-new">Show your students a skill</h2>
-      <p>Film yourself doing it, up to 20 seconds. It plays on that skill's card, beside your student's own skater.</p>
-      <div class="cluster"><button type="button" class="btn" id="cs-choose">Choose a video</button><input type="file" id="cs-file" accept="video/*" aria-label="Choose a video" hidden></div>
-      <p class="note" id="cs-msg" role="status"></p>
-    </section>
-    <section class="card stack" id="cs-made" hidden aria-labelledby="h-cs-made">
-      <h2 id="h-cs-made">Skills you've shown</h2>
-      <div id="cs-list"></div>
-      <p class="note">Open one to watch it, change who sees it, or delete it. Deleted, it's gone from every student's card at once.</p>
+    <section class="ch-home" id="cc-inbox" hidden aria-labelledby="h-cc-inbox">
+      <h2 class="lk-h" id="h-cc-inbox">Jumps to watch</h2>
+      <ul class="ch-jumps" id="cc-inbox-list"></ul>
+      <p class="note">Only you see these. Each is deleted after 30 days.</p>
     </section>
 
-    <section class="card stack" id="students" hidden data-col="right">
-      <h2>Your students</h2>
-      <div id="student-list"></div>
-    </section>
-
-    <section class="card stack" id="card" hidden>
-      <div id="card-head"></div>
-      <p class="note" id="card-shares"></p>
-      <div class="cl-lines" id="card-lines"></div>
-    </section>
-
-    <form class="card stack" id="hw" hidden>
-      <h2 id="hw-h">Homework</h2>
-      <label class="field" for="hw-level"><span>Level</span></label>
-      <select class="cl-select" id="hw-level" required></select>
-      <div class="cl-chips" id="hw-kind" role="group" aria-label="Kind of skill"></div>
-      <label class="field" for="hw-skill"><span>Skill</span></label>
-      <select class="cl-select" id="hw-skill" required></select>
-      <div class="cl-chips" id="hw-target" role="group" aria-label="Target"></div>
-      <div class="fr-inrow" id="hw-numbers" hidden>
-        <span class="note">Land</span><input class="cl-input" type="number" id="hw-landed" min="1" max="99" inputmode="numeric" value="6" aria-label="Land how many">
-        <span class="note">of</span><input class="cl-input" type="number" id="hw-of" min="1" max="99" inputmode="numeric" value="10" aria-label="Out of how many tries">
+    <section id="ch-send" hidden aria-labelledby="h-ch-send" data-col="right">
+      <h2 class="lk-h" id="h-ch-send">Send</h2>
+      <div class="lk-card">
+        <button type="button" class="lk-ln" id="do-hw"><span class="jelly jelly--s" data-c="ice" data-ic="page" aria-hidden="true"></span><span class="lk-words"><b>Homework</b><small>A skill and a target for the week</small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></button>
+        <button type="button" class="lk-ln" id="do-cue"><span class="jelly jelly--s" data-c="music" data-ic="bubble" aria-hidden="true"></span><span class="lk-words"><b>A cue card</b><small>“Knees!”</small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></button>
+        <div class="ch-home" id="cs-new" hidden><button type="button" class="lk-ln" id="cs-choose"><span class="jelly jelly--s" data-c="jumplab" data-ic="clip" aria-hidden="true"></span><span class="lk-words"><b>Show a skill</b><small>Film it once, for all your students</small></span><span class="lk-end is-mute" data-ic="go" aria-hidden="true"></span></button><input type="file" id="cs-file" accept="video/*" aria-label="Choose a video, up to 20 seconds" hidden></div>
       </div>
-      <div class="cl-chips" id="hw-week" role="group" aria-label="Week"></div>
-      <div class="cluster"><button type="submit" class="btn btn--small">Send homework</button></div>
-      <p class="note" id="hw-msg" aria-live="polite"></p>
-    </form>
+      <p class="note ch-msg" id="cs-msg" role="status"></p>
+    </section>
 
-    <form class="card stack" id="cue" hidden>
-      <h2>Cue card</h2>
-      <div class="cl-chips" id="cue-picks" role="group" aria-label="Cues"></div>
-      <label class="field" for="cue-own"><span>Or your own words</span></label>
-      <input class="cl-input" type="text" id="cue-own" maxlength="80" autocomplete="off">
-      <p class="note" id="cue-count">Pick up to 3 cues. Kept in the club's history.</p>
-      <div class="cluster"><button type="submit" class="btn btn--small">Send</button></div>
-      <p class="note" id="cue-msg" aria-live="polite"></p>
-    </form>
+    <section class="ch-home" id="ch-week" hidden aria-labelledby="h-ch-week">
+      <h2 class="lk-h" id="h-ch-week">Last 7 days</h2>
+      <div class="lk-card" id="student-list"></div>
+    </section>
+
+    <section class="ch-home" id="cs-made" hidden aria-labelledby="h-cs-made" data-col="right">
+      <h2 class="lk-h" id="h-cs-made">Skills you've shown</h2>
+      <div class="lk-card" id="cs-list"></div>
+    </section>
+
+    <section id="card" hidden aria-label="Lesson card">
+      <div class="ch-lines" id="card-lines"></div>
+      <p class="note" id="card-shares"></p>
+    </section>
+
+    <dialog class="bell-sheet" id="hw-sheet" aria-labelledby="hw-h">
+      <form class="bell-in ch-form" id="hw">
+        <h2 id="hw-h" tabindex="-1">Homework</h2>
+        <div class="ch-to" id="hw-to" role="group" aria-label="Who it's for"></div>
+        <label class="field" for="hw-level"><span>Level</span></label>
+        <select class="cl-select" id="hw-level" required></select>
+        <div class="cl-chips" id="hw-kind" role="group" aria-label="Kind of skill"></div>
+        <label class="field" for="hw-skill"><span>Skill</span></label>
+        <select class="cl-select" id="hw-skill" required></select>
+        <div class="cl-chips" id="hw-target" role="group" aria-label="Target"></div>
+        <div class="fr-inrow" id="hw-numbers" hidden>
+          <span class="note">Land</span><input class="cl-input" type="number" id="hw-landed" min="1" max="99" inputmode="numeric" value="6" aria-label="Land how many">
+          <span class="note">of</span><input class="cl-input" type="number" id="hw-of" min="1" max="99" inputmode="numeric" value="10" aria-label="Out of how many tries">
+        </div>
+        <div class="cl-chips" id="hw-week" role="group" aria-label="Week"></div>
+        <button type="submit" class="btn">Send</button>
+        <p class="note" id="hw-msg" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <dialog class="bell-sheet" id="cue-sheet" aria-labelledby="cue-h">
+      <form class="bell-in ch-form" id="cue">
+        <h2 id="cue-h" tabindex="-1">A cue card</h2>
+        <div class="ch-to" id="cue-to" role="group" aria-label="Who it's for"></div>
+        <div class="cl-chips" id="cue-picks" role="group" aria-label="Cues"></div>
+        <label class="field" for="cue-own"><span>Or your own words</span></label>
+        <input class="cl-input" type="text" id="cue-own" maxlength="80" autocomplete="off">
+        <p class="note" id="cue-count">Up to 3. Kept in the club's history.</p>
+        <button type="submit" class="btn">Send</button>
+        <p class="note" id="cue-msg" aria-live="polite"></p>
+      </form>
+    </dialog>
   </main>
 
   <footer>

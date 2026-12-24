@@ -59,6 +59,11 @@ export const ICONS = {
   up: ["M12 19V5M6 11l6-6 6 6"],
   go: ["m9 5 7 7-7 7"],
   palette: ["M12 3a9 9 0 0 0 0 18c1.8 0 2-1.2 1.4-2.2-.8-1.5.2-2.8 1.8-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z", "M7.5 11h.01M10.5 7.5h.01M15 7.8h.01"],
+  /* Sharp, and boot work (design/new-look-more-gear.jpg, the owner's yes 2026-12-24). */
+  move: ["M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"],
+  wide: ["M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"],
+  spark: ["M12 3l2 6 6 2.500-6 2.500-2 6.500-2-6.500-6-2.500 6-2.500z"],
+  wrench: ["M14.500 5.500a4 4 0 0 0 4.800 5l-9 9a2.500 2.500 0 0 1-3.600-3.600l9-9M14.500 5.500 17 3.800l3.300 3.300-1 3.400"],
   pen: ["M5 19l1-4L16 5l3 3L9 18z"],
   key: [{ c: [8, 15, 4] }, "m11 12 8-8M16 7l3 3"],
   down: ["M12 4v11M7 11l5 5 5-5M5 20h14"],
@@ -82,6 +87,10 @@ export const ICONS = {
   ],
 };
 
+/* The same line icon as markup, for the pages that are written with the html tag (programs, the journal): our own fixed
+   drawing, nothing typed. */
+export const iconText = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="ic">${(ICONS[name] || []).map((x) => (typeof x === "string" || x.p ? `<path d="${x.p || x}"${x.fine ? ' class="ic-fine"' : ""}/>`
+  : x.r ? `<rect x="${x.r[0]}" y="${x.r[1]}" width="${x.r[2]}" height="${x.r[3]}" rx="${x.r[4]}"/>` : `<circle cx="${x.c[0]}" cy="${x.c[1]}" r="${x.c[2]}"/>`)).join("")}</svg>`;
 export function icon(name) {
   const s = document.createElementNS(NS, "svg");
   s.setAttribute("viewBox", "0 0 24 24");

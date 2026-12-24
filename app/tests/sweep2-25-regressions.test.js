@@ -244,16 +244,11 @@ test("BUG: the rink chosen in Home's After skating sheet is replaced by the last
 
 test("BUG: a waiting shop's site link, given 13px of invisible tap area, sits 6px under This is wrong / That's right and takes the bottom of both", () => {
   const app = css("app.css"), sk = css("skates.css"), shops = src("js/shops.js");
-  const inset = /:where\([^)]*\.sh-site[^)]*\)::after\s*\{[^}]*inset:\s*-(\d+)px/.exec(app);
-  assert.ok(inset, "the hit area rule is there");
-  const reach = Number(inset[1]);
-  /* drawWaiting(): the vote row, then the site link straight under it, in the card's grid. */
+  /* The link is a finger's size by itself now, so nothing invisible is put round it, and it isn't under the buttons. */
+  assert.match(sk, /\.sh-site \{[^}]*min-height: 44px/);
+  assert.doesNotMatch(app, /:where\([^)]*\.sh-site[^)]*\)::after/);
   const wait_ = shops.slice(shops.indexOf("function drawWaiting"), shops.indexOf("async function answer"));
-  assert.match(wait_, /card\.append\(acts\);\s*if \(w\.site\) card\.append\(siteLink\(w\)\);/);
-  const gap = Number(/\.sh-card\s*\{[^}]*gap:\s*(\d+)px/.exec(sk)[1]);
-  /* A grid item stretches to the card's width unless told not to, so the area spans both buttons. */
-  const narrowed = /\.sh-site\s*\{[^}]*justify-self/.test(sk) || /\.sh-wait[^{]*\.sh-site/.test(sk + app);
-  assert.ok(reach <= gap || narrowed, `the link's tap area reaches ${reach}px up, the gap above it is ${gap}px: ${reach - gap}px of each vote button opens the shop's site instead`);
+  assert.doesNotMatch(wait_, /siteLink\(/, "it sits in the row above, beside what the shop does");
 });
 
 /* ---------- 25-c: the kiss and cry's personal best ---------- */

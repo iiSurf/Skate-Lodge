@@ -1,31 +1,34 @@
-/* My skates (the owner, 2026-12-09: draft 11 for picking the blade, and pages A, B and C of the first round).
-   Set up your skates, each pair with its blade and the time on it, I got them sharpened, every sharpening, and the shelf
-   of every pair of boots you've worn. All of it is the skater's own, kept on this phone and in their account if they
+/* My skates (the owner, 2026-12-09; the look is design/new-look-more-gear.jpg, the owner's yes 2026-12-24): the time on the
+   blades you skate in as the page's one big number, the blade itself on the ice under it, one button, and a row for each
+   part: sharpenings, boot work, notes on fit and your boots. On a phone each opens on its own; a computer shows them all. All of it is the skater's own, kept on this phone and in their account if they
    have one; the time is counted from their ice sessions (model.js). Built with DOM calls, never HTML strings.
 
-   Boot work (heat-moulded or punched out) and notes on fit complete the skate bench (ROADMAP; 0037).
+   Boot work (heat-molded or punched out) and notes on fit complete the skate bench (ROADMAP; 0037).
 
-   /skates#setup opens set up, #sharpened opens I got them sharpened for the pair you skate in, #boots goes to the shelf. */
+   /skates#setup opens set up, #sharpened opens I got them sharpened for the pair you skate in; #sharpenings, #bootwork,
+   #fit and #myboots open those parts. */
 
 import * as S from "./skates/model.js";
 import { readSkates, writeSkates, readLog, addIceTime } from "./skates/store.js";
 import { bladePicture } from "./skates/blade.js";
 import { el, btn, link, counter, longDay, sheet, choices, kindCards, BOOT_INK } from "./skates/ui.js";
 import { clearOnChange } from "./formmsg.js";
+import { icon } from "./frame/icons.js";
+import { isWide, WIDE } from "./frame/side.js";
 
 const $ = (id) => document.getElementById(id);
-/* A drawn mark beside a list row: seen, not read aloud (the row's words say it). */
-const mark = (text) => {
-  const m = el("span", "sk-dot", text);
-  m.setAttribute("aria-hidden", "true");
+for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.ic));
+/* A day as it stands at the start of a row: its month, and its number under it. */
+const dateMark = (day) => {
+  const m = el("span", "lk-date"), at = new Date(`${day}T12:00:00`);
+  m.append(el("small", null, at.toLocaleDateString("en-US", { month: "short" })), String(at.getDate()));
+  m.setAttribute("aria-hidden", "true"); // the row's words say it
   return m;
 };
-/* The form closes after Save or Cancel, and Another pair opens it: the focus goes to the heading of what is on screen
-   now, so VoiceOver doesn't start again from the top. */
+/* When another part opens, the focus goes to its name, so VoiceOver doesn't start again from the top. */
 const focusHeading = (id) => {
   const h = $(id);
   if (!h) return;
-  h.tabIndex = -1;
   h.focus({ preventScroll: true });
 };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -69,14 +72,13 @@ let kind = "classic", color = "white", limit = 25;
 
 function setupForm() {
   const first = !skates.pairs.length;
-  $("setup-h").textContent = first ? "Set up your skates" : "Another pair";
   $("su-cancel").hidden = first;
   const pickKind = (k) => {
     kind = k;
     kindCards($("kinds"), kind, pickKind);
   };
   pickKind(kind);
-  const colours = choices("Boot colour", S.COLORS.map((c) => [c, S.COLOR_NAMES[c]]), color, (c) => (color = c));
+  const colours = choices("Boot color", S.COLORS.map((c) => [c, S.COLOR_NAMES[c]]), color, (c) => (color = c));
   colours.g.id = "su-colors";
   colours.g.removeAttribute("aria-label");
   colours.g.setAttribute("aria-labelledby", "color-l");
@@ -134,45 +136,51 @@ $("setup").addEventListener("submit", (e) => {
   if (location.hash) history.replaceState(null, "", location.pathname);
   save(next);
   scrollTo({ top: 0 });
-  focusHeading("sk-title");
 });
-$("su-cancel").addEventListener("click", () => {
-  if (location.hash) history.replaceState(null, "", location.pathname);
-  draw();
-  focusHeading("sk-title");
-});
+$("su-cancel").addEventListener("click", home);
 $("add-pair").addEventListener("click", () => {
-  history.replaceState(null, "", "#setup");
-  draw();
-  $("setup").scrollIntoView({ block: "start" });
-  focusHeading("setup-h");
+  location.hash = "setup";
 });
 
-/* ---------- each pair (page B) ---------- */
+/* ---------- the pair you skate in, on the ice at the top, and the others ---------- */
 
-function pairCard(p) {
-  const v = S.pairView(skates, p, sessions);
-  const due = v.state === "due";
-  const card = el("section", `sk-card ${due ? "sk-ember" : "sk-studio"}`);
-  card.setAttribute("aria-label", pairName(skates, p));
-  const top = el("div", "sk-split");
-  top.append(el("p", `sk-eb${due ? " sk-eb--due" : ""}`, bladeWords(p)), el("span", `sk-chip sk-chip--${v.state}`, S.STATE_WORDS[v.state]));
-  card.append(top);
-  const boots = S.bootsOn(skates, p.id)?.name;
-  if (skates.pairs.length > 1 || boots) card.append(el("p", "sk-dim sk-left", [boots && `In ${boots}`, p.id === skates.current && skates.pairs.length > 1 && "The pair you skate in"].filter(Boolean).join(" · ")));
-  card.append(bladePicture(p.kind, due ? 100 : v.pct, { due }));
-  const row = el("div", "sk-split sk-end");
-  const dim = el("span", "sk-dim", due ? (v.over ? `${S.hm(v.over)} over · ` : "At your limit · ") : `of ${limitWords(p)} · `);
-  dim.append(btn(due ? `limit ${limitWords(p)}` : "change", "sk-textbtn", () => openChange(p)));
-  dim.lastChild.setAttribute("aria-label", `Change these skates (sharpen every ${limitWords(p)})`);
-  row.append(counter(v.min), dim);
-  card.append(row);
-  const acts = el("div", skates.pairs.length > 1 && p.id !== skates.current ? "sk-row2" : "sk-stack");
-  acts.append(btn("I got them sharpened", "btn sk-line", () => openSharpen(p.id)));
-  if (p.id !== skates.current) acts.append(btn("I skate in these", "btn btn--plain", () => save(S.setCurrent(latest(), p.id))));
-  card.append(acts);
-  if (due) card.append(link("Find a skate shop", "btn btn--warn sk-wide", "/shops"));
-  return card;
+/* Each part's name in the address, none of them an id on the page, so a browser doesn't scroll to it by itself. */
+const HERO = { sharpenings: "Sharpenings", bootwork: "Boot work", fit: "Notes on fit", myboots: "My boots" };
+let heroIs = "";
+/* The number, the gold line, "of 20 hours", how sharp they are, and the blade. */
+function drawHero(p) {
+  const v = S.pairView(skates, p, sessions), due = v.state === "due", { h, m } = S.hmParts(v.min);
+  const is = JSON.stringify([p.kind, p.limitMin, v.min, v.pct, v.state]);
+  if (heroIs === is) return; // so a look at the account doesn't play the blade's fill again
+  heroIs = is;
+  const n = el("p", "skt-n"), bar = el("span", "skt-bar"), row = el("div", "skt-of");
+  n.append(String(h), el("small", null, "h"), String(m), el("small", null, "m"));
+  n.setAttribute("role", "img");
+  n.setAttribute("aria-label", `${S.hm(v.min)} on ${bladeWords(p)}`);
+  bar.style.setProperty("--p", `${Math.min(100, v.pct)}%`);
+  bar.dataset.s = v.state;
+  bar.setAttribute("aria-hidden", "true");
+  const tag = el("span", "skt-tag", S.STATE_WORDS[v.state]);
+  tag.dataset.s = v.state;
+  row.append(el("span", null, due && v.over ? `${S.hm(v.over)} over ${Math.round(p.limitMin / 60)} hours` : `of ${Math.round(p.limitMin / 60)} hours`), tag);
+  const words = el("div", "skt-words");
+  words.append(n, bar, row);
+  $("sk-hero").replaceChildren(words, bladePicture(p.kind, due ? 100 : v.pct, { due }));
+}
+function drawDo(p) {
+  const due = S.pairView(skates, p, sessions).state === "due", b = btn("", "btn", () => openSharpen(p.id)), t = btn("", "btn btn--card skt-wide", openIceTime);
+  b.append(icon("spark"), "I got them sharpened");
+  t.append(icon("plus"), "Add ice time");
+  $("sk-do").replaceChildren(b, ...(due ? [link("Find a skate shop", "btn btn--warn sk-wide", "/shops")] : []), t);
+}
+/* Another pair of yours: its name opens it to change, and one tap makes it the pair you skate in. */
+function pairRow(p) {
+  const v = S.pairView(skates, p, sessions), row = el("div", "lk-ln"), open = btn("", "lk-words skt-open", () => openChange(p)), pic = el("img", "skt-mini");
+  pic.src = `/img/blades/${p.kind}-side.webp`;
+  pic.alt = "";
+  open.append(el("b", null, p.blades || S.bootsOn(skates, p.id)?.name || S.KIND_NAMES[p.kind]), el("small", null, `${S.hm(v.min)} · ${S.STATE_WORDS[v.state]}`));
+  row.append(pic, open, btn("I skate in these", "lk-pill lk-pill--soft", () => save(S.setCurrent(latest(), p.id))));
+  return row;
 }
 
 /* I got them sharpened: the count starts again from 0. Where and the hollow are optional. */
@@ -360,26 +368,29 @@ function confirmSheet(title, sub, yes, onYes) {
 
 /* ---------- sharpenings ---------- */
 
+const yearOf = (day) => (day.slice(0, 4) === S.dayOf().slice(0, 4) ? "" : day.slice(0, 4));
+const gone = (label, run) => {
+  const x = btn("×", "sk-x", run);
+  x.setAttribute("aria-label", label);
+  return x;
+};
 function drawSharpenings() {
   const list = $("sharps");
   const all = [...skates.sharpenings].reverse();
   $("sharps-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. When you get them sharpened, tap I got them sharpened and it's listed here."));
+  if (!all.length) list.append(el("p", "note sk-none", "None yet."));
   for (const s of all) {
-    const row = el("div", "sk-li");
-    const words = el("span");
+    const row = el("div", "lk-ln"), words = el("span", "lk-words");
     const pair = skates.pairs.find((p) => p.id === s.pairId);
-    const which = skates.pairs.length > 1 || !pair ? ` · ${pair ? pair.blades || S.KIND_NAMES[pair.kind] : "a pair you removed"}` : "";
-    words.append(el("b", null, longDay(s.day)), el("span", null, [`at ${S.hm(s.min)}`, s.shop].filter(Boolean).join(" · ") + which));
-    const right = el("span", "sk-li-r", s.hollow ? `${s.hollow}″` : "");
-    const x = btn("×", "sk-x", () => confirmSheet("Remove this sharpening?", `${longDay(s.day)}. The time since the one before it counts again.`, "Remove it", () => save(S.removeSharpening(latest(), s.id))));
-    x.setAttribute("aria-label", `Remove the sharpening on ${longDay(s.day)}`);
-    row.append(mark("✦"), words, right, x);
+    const which = skates.pairs.length > 1 || !pair ? (pair ? pair.blades || S.KIND_NAMES[pair.kind] : "a pair you removed") : "";
+    words.append(el("span", "sr", `${dayWords(s.day)}: `), el("b", null, s.shop || `After ${S.hm(s.min)}`), el("small", null, [s.shop && `After ${S.hm(s.min)}`, which, yearOf(s.day)].filter(Boolean).join(" · ")));
+    row.append(dateMark(s.day), words, el("span", "lk-end is-mute", s.hollow ? `${s.hollow}″` : ""), gone(`Remove the sharpening on ${dayWords(s.day)}`, () => confirmSheet("Remove this sharpening?", `${dayWords(s.day)}. The time since the one before it counts again.`, "Remove it", () => save(S.removeSharpening(latest(), s.id)))));
     list.append(row);
   }
   const avg = S.averageAtSharpening(skates);
-  $("sharps-avg").textContent = avg ? `Every ${S.hm(avg)} on average. Where and the hollow are optional.` : "";
+  $("sharps-avg").textContent = avg ? `Every ${S.hm(avg)}` : "";
+  $("row-sharps").textContent = all.length ? `${all.length}, last on ${longDay(all[0].day)}` : "None yet";
 }
 
 /* ---------- the shelf of boots (page C) ---------- */
@@ -400,7 +411,8 @@ function bootPicture(color) {
 function drawShelf() {
   const { rows, total } = S.bootShelf(skates, sessions);
   $("boots").hidden = !rows.length;
-  $("boots-total").textContent = S.hm(total);
+  $("boots-total").textContent = `${S.hm(total)} in skates`;
+  $("row-boots").textContent = rows.length ? `${rows.length === 1 ? "1 pair" : `${rows.length} pairs`}, ${S.hm(total)}` : "None yet";
   $("new-boots").hidden = !skates.pairs.length;
   $("shelf").replaceChildren(...rows.map((r) => {
     const b = btn("", `sk-pair${r.on ? " sk-pair--now" : ""}`, () => openBoot(r.boot));
@@ -409,7 +421,7 @@ function drawShelf() {
     const to = r.on ? "today" : monthWords(r.boot.until.day.slice(0, 7));
     const from = monthWords(r.boot.from);
     words.append(el("b", null, r.on ? `${name} · now` : name), el("span", null, from === to ? from : `${from} to ${to}`), counter(r.min));
-    b.setAttribute("aria-label", `${name}${r.on ? ", the boots on now" : ""}: ${S.hm(r.min)}. Change their name or colour.`);
+    b.setAttribute("aria-label", `${name}${r.on ? ", the boots on now" : ""}: ${S.hm(r.min)}. Change their name or color.`);
     b.append(bootPicture(r.boot.color), words);
     return b;
   }));
@@ -426,13 +438,13 @@ function openBoot(boot) {
   name.placeholder = "The name on them";
   const nl = el("label", "field");
   nl.append(el("span", null, "Name"), name);
-  const colours = choices("Colour", S.COLORS.map((x) => [x, S.COLOR_NAMES[x]]), c, (x) => (c = x));
+  const colours = choices("Color", S.COLORS.map((x) => [x, S.COLOR_NAMES[x]]), c, (x) => (c = x));
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
     save(S.editBoot(latest(), boot.id, { name: name.value.trim().slice(0, S.MAX.name), color: c }));
     d.close();
   }));
-  in_.append(nl, el("p", "sk-q", "Colour"), colours.g, acts);
+  in_.append(nl, el("p", "sk-q", "Color"), colours.g, acts);
   d.showModal();
 }
 
@@ -458,13 +470,13 @@ $("new-boots").addEventListener("click", () => {
   name.placeholder = "The name on them";
   const nl = el("label", "field");
   nl.append(el("span", null, "Boots (optional)"), name);
-  const colours = choices("Colour", S.COLORS.map((x) => [x, S.COLOR_NAMES[x]]), c, (x) => (c = x));
+  const colours = choices("Color", S.COLORS.map((x) => [x, S.COLOR_NAMES[x]]), c, (x) => (c = x));
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
     save(S.newBoots(latest(), pairId, { id: uid(), name: name.value.trim().slice(0, S.MAX.name), color: c }));
     d.close();
   }));
-  in_.append(nl, el("p", "sk-q", "Colour"), colours.g, acts);
+  in_.append(nl, el("p", "sk-q", "Color"), colours.g, acts);
   d.showModal();
 });
 
@@ -507,24 +519,22 @@ function drawWork() {
   const all = S.workNewest(skates);
   $("work-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. When your boots are heat-moulded or punched out, add it here with the day."));
+  if (!all.length) list.append(el("p", "note sk-none", "None yet. Heat-molded or punched out, and the day."));
   for (const w of all) {
-    const row = el("div", "sk-li");
-    const words = el("span");
-    const what = [S.WORK_NAMES[w.kind], S.SIDE_NAMES[w.side].toLowerCase(), w.who, onWhich(w)].filter(Boolean).join(" · ");
-    words.append(el("b", null, dayWords(w.day)), el("span", null, what));
-    const x = btn("×", "sk-x", () => confirmSheet("Remove this?", `${S.WORK_NAMES[w.kind]}, ${dayWords(w.day)}.`, "Remove it", () => save(S.removeWork(latest(), w.id))));
-    x.setAttribute("aria-label", `Remove ${S.WORK_NAMES[w.kind].toLowerCase()} on ${dayWords(w.day)}`);
-    row.append(mark(w.kind === "heat" ? "≋" : "◎"), words, el("span", "sk-li-r"), x);
+    const row = el("div", "lk-ln"), words = el("span", "lk-words");
+    words.append(el("span", "sr", `${dayWords(w.day)}: `), el("b", null, S.WORK_NAMES[w.kind]), el("small", null, [S.SIDE_NAMES[w.side], w.who, onWhich(w), yearOf(w.day)].filter(Boolean).join(" · ")));
+    row.append(dateMark(w.day), words, gone(`Remove ${S.WORK_NAMES[w.kind].toLowerCase()} on ${dayWords(w.day)}`, () => confirmSheet("Remove this?", `${S.WORK_NAMES[w.kind]}, ${dayWords(w.day)}.`, "Remove it", () => save(S.removeWork(latest(), w.id)))));
     list.append(row);
   }
+  const last = all[0];
+  $("row-work").textContent = last ? `${S.WORK_NAMES[last.kind]} in ${new Date(`${last.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", ...(last.day.slice(0, 4) === S.dayOf().slice(0, 4) ? {} : { year: "numeric" }) })}` : "None yet";
 }
 
-/* Heat-moulded or punched out: what, which boot, the day (today, or earlier), and who did it (optional). */
+/* Heat-molded or punched out: what, which boot, the day (today, or earlier), and who did it (optional). */
 function openWork() {
   let id = skates.current || skates.pairs[0]?.id, kind = "heat", side = "both";
   if (!id) return;
-  const { d, in_ } = sheet("Heat-moulded or punched out", "For the boots on your skates now.");
+  const { d, in_ } = sheet("Boot work", "On the boots you skate in now.");
   pairPicker(in_, id, (v) => (id = v));
   const kinds = choices("What was done", S.WORK_KINDS.map((k) => [k, S.WORK_NAMES[k]]), kind, (k) => (kind = k));
   const sides = choices("Which boot", S.SIDES.map((x) => [x, S.SIDE_NAMES[x]]), side, (x) => (side = x));
@@ -573,20 +583,16 @@ function drawNotes() {
   const all = S.notesNewest(skates);
   $("notes-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. Where they rub, pinch or lift, and what helped: a line or two to remember."));
+  if (!all.length) list.append(el("p", "note sk-none", "None yet. Where they rub, pinch or lift."));
   for (const n of all) {
-    const row = el("div", "sk-li");
-    const open = btn("", "sk-li-btn", () => openNote(n));
-    const which = onWhich(n);
+    const row = el("div", "lk-ln"), open = btn("", "sk-li-btn", () => openNote(n)), which = onWhich(n);
     /* Always the words as typed, as text. */
-    open.append(el("b", null, dayWords(n.day)), el("span", "sk-note-words", n.text));
-    if (which) open.append(el("span", null, which));
+    open.append(el("span", "sk-note-words", n.text), el("span", null, [which, yearOf(n.day)].filter(Boolean).join(" · ")));
     open.setAttribute("aria-label", `Note from ${dayWords(n.day)}: ${n.text}. Change it.`);
-    const x = btn("×", "sk-x", () => confirmSheet("Delete this note?", `From ${dayWords(n.day)}. It can't be brought back.`, "Delete it", () => save(S.removeNote(latest(), n.id))));
-    x.setAttribute("aria-label", `Delete the note from ${dayWords(n.day)}`);
-    row.append(mark("✎"), open, el("span", "sk-li-r"), x);
+    row.append(dateMark(n.day), open, gone(`Delete the note from ${dayWords(n.day)}`, () => confirmSheet("Delete this note?", `From ${dayWords(n.day)}. It can't be brought back.`, "Delete it", () => save(S.removeNote(latest(), n.id)))));
     list.append(row);
   }
+  $("row-notes").textContent = all[0]?.text || "None yet";
 }
 
 /* A note on fit: new for a pair, or one already written to change. Up to 280 characters, on one line. */
@@ -625,30 +631,63 @@ $("add-note").addEventListener("click", () => openNote());
 
 /* ---------- the page ---------- */
 
+/* What shows: "home", "setup", or one part of it by its name in the address. A computer has room for every part at once. */
+let view = "", opened = false;
+function where() {
+  if (!skates.pairs.length || location.hash === "#setup") return "setup";
+  const at = location.hash.slice(1);
+  return HERO[at] && !isWide() ? at : "home";
+}
 function draw() {
   latest();
-  const any = skates.pairs.length > 0;
-  const setup = !any || location.hash === "#setup";
-  $("setup").hidden = !setup;
-  if (setup) setupForm();
-  $("pairs").hidden = !any;
-  $("more").hidden = !any || setup;
-  $("time-box").hidden = !any || setup;
-  $("sk-sub").textContent = any ? "The time on your blades and boots, counted from your ice sessions." : "Count the time on your blades, and know when to sharpen.";
-  const order = [...skates.pairs].sort((a, b) => (a.id === skates.current ? -1 : b.id === skates.current ? 1 : 0));
-  $("pairs").replaceChildren(...order.map(pairCard));
+  const any = skates.pairs.length > 0, to = where(), moved = view && to !== view, p = S.currentPair(skates) || skates.pairs[0];
+  view = to;
+  document.body.dataset.view = to;
+  $("sk-title").textContent = to === "home" ? "My skates" : to === "setup" ? (any ? "Another pair" : "Set up your skates") : HERO[to];
+  $("sk-back").hidden = to === "home" || !any;
+  $("sk-top").classList.toggle("rk-band", to !== "home");
+  $("sk-top").classList.toggle("rk-std", to === "home");
+  $("setup").hidden = to !== "setup";
+  if (to === "setup") setupForm();
+  $("sk-hero").hidden = to !== "home";
+  for (const id of ["sk-do", "sk-rows", "more"]) $(id).hidden = to !== "home";
+  if (any) {
+    drawHero(p);
+    drawDo(p);
+    $("pairs").replaceChildren(...skates.pairs.filter((x) => x.id !== p.id).map(pairRow));
+    $("row-change").textContent = [pairName(skates, p), `every ${Math.round(p.limitMin / 60)} hours`].join(", ");
+  }
   drawSharpenings();
   drawShelf();
   drawWork();
   drawNotes();
+  if (!moved) return;
+  $("time-msg").textContent = "";
+  scrollTo({ top: 0 });
+  focusHeading("sk-title");
 }
+$("sk-change").addEventListener("click", () => openChange(S.currentPair(skates) || skates.pairs[0]));
+/* Back to the page: a step back when a tap here opened this part, so the phone's own Back doesn't open it again. */
+function home() {
+  if (opened) return history.back();
+  history.replaceState(null, "", location.pathname);
+  draw();
+}
+$("sk-back").addEventListener("click", (e) => {
+  e.preventDefault();
+  home();
+});
 
 draw();
 if (location.hash === "#sharpened" && skates.pairs.length) {
   history.replaceState(null, "", location.pathname);
-  openSharpen(skates.current);
-} else if (location.hash === "#boots") $("boots").scrollIntoView({ block: "start" });
-addEventListener("hashchange", draw);
+  openSharpen(S.currentPair(skates)?.id || skates.pairs[0].id);
+}
+addEventListener("hashchange", () => {
+  opened = Boolean(location.hash);
+  draw();
+});
+matchMedia(WIDE).addEventListener?.("change", draw);
 /* Changed in another tab, or brought down from the account: the page follows. */
 addEventListener("storage", (e) => {
   if (e.key === null || /^skatelodge\.(skates|practice)\.v1$/.test(e.key)) draw();

@@ -1,0 +1,42 @@
+/* The Coach page (design/new-look-more-gear.jpg, the owner's yes 2026-12-24): the students' faces on the night band, the jumps
+   sent to watch as pictures, what to send, and how each one's last seven days went. Nothing here moves. */
+
+.ch-page h1 { outline: none; }
+main.ch { display: grid; gap: 20px; padding-top: 20px; }
+.ch > section > .note { margin: 8px 6px 0; } .ch .note:empty { display: none; }
+.ch-page:not([data-view="home"]) .ch-home, .ch-page[data-view="watch"] :is(#students, #card-head, #card, #ch-send) { display: none; }
+
+.ch-faces { display: flex; gap: 13px; margin: 14px -20px 0; padding: 4px 20px 2px; overflow-x: auto; scrollbar-width: none; } .ch-faces[hidden] { display: none; } .ch-faces::-webkit-scrollbar { display: none; }
+.ch-face { flex: none; width: 78px; display: grid; justify-items: center; gap: 7px; color: #fff; font-size: 0.86rem; font-weight: 650; text-align: center; text-decoration: none; } .ch-face > span:last-child, .ch-pick > span:last-child { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-face .pd-head { --hs: 72px; } .ch-face:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 22px; }
+
+.ch-jumps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.ch-jump { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .ch-jump .sk-pic { height: 158px; margin-bottom: 9px; } .ch-jump .sk-pic img { left: 7%; top: 8%; width: 86%; height: 88%; object-position: 50% 100%; }
+.ch-jump b { display: block; padding: 0 4px; font-size: 1.05rem; font-weight: 690; letter-spacing: -0.02em; overflow-wrap: anywhere; } .ch-jump small { display: block; padding: 1px 4px 0; font-size: 0.92rem; color: var(--mute); }
+.ch-new { position: absolute; left: 10px; top: 10px; padding: 4px 11px; border-radius: 12px; background: var(--solid); color: var(--on-solid); font-size: 0.82rem; font-weight: 700; }
+.ch-jump:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 24px; }
+
+.ch :is(button, a).lk-ln { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; } #cs-new { border-top: 1px solid var(--line-soft); }
+.ch .lk-ln .pd-head { --hs: 48px; } .ch-n { flex: none; font-size: 1.2rem; font-weight: 730; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cs-shown .cs-thumb { width: 52px; height: 52px; border-radius: 17px; }
+.ch-none { display: grid; justify-items: center; gap: 12px; padding: 30px 22px; text-align: center; } .ch-none[hidden] { display: none; } .ch-none :is(h2, p) { margin: 0; } .ch-none h2 { font-size: 1.4rem; font-weight: 720; letter-spacing: -0.03em; } .ch-none .btn { width: 100%; max-width: 320px; }
+.ch-watch { padding: 18px; } .ch-watch .facts { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; } .ch-watch .facts :is(dt, dd) { margin: 0; } .ch-watch[hidden] { display: none; }
+
+/* One student: their face and their week, then day by day. */
+.ch-one { display: flex; align-items: center; gap: 16px; margin-top: 12px; } .ch-one[hidden] { display: none; } .ch-one > .pd-head { --hs: 92px; }
+.ch-big { flex: 1; min-width: 0; display: grid; color: #fff; font-weight: 640; } .ch-big b { font-size: 3.6rem; font-weight: 740; line-height: 0.95; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; } .ch-dots { flex: none; } .ch-dots .ic { stroke-width: 3; }
+.ch-lines { display: grid; gap: 18px; } .ch-empty { margin: 0; padding: 22px 18px; text-align: center; color: var(--mute); }
+.ch-day { align-items: flex-start; padding-block: 13px; } .ch-day .lk-words { display: grid; gap: 5px; }
+.ch-skill { display: flex; align-items: center; gap: 10px; font-size: 1rem; } .ch-skill > span:first-child { flex: 1; min-width: 0; } .ch-skill .ch-n { font-size: 1rem; } .ch-stars { flex: none; color: #b97800; letter-spacing: 1px; }
+.ch-note { padding: 7px 12px; border-radius: 14px; background: var(--chip); font-size: 0.95rem; overflow-wrap: anywhere; }
+
+/* The two sheets. */
+.ch-form { gap: 12px; padding-top: 22px; max-height: 92dvh; overflow-y: auto; grid-auto-rows: max-content; } .ch-form h2 { margin: 0; outline: none; font-size: 1.4rem; font-weight: 720; letter-spacing: -0.03em; } .ch-form .btn { min-height: 54px; border-radius: 27px; } .ch-form .note { margin: 0; } .ch-form .field { margin-bottom: -7px; }
+.ch-to { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px; }
+.ch-pick { flex: none; width: 78px; display: grid; justify-items: center; gap: 6px; padding: 6px 4px 7px; border: 0; border-radius: 22px; background: none; color: inherit; font: 640 0.8rem/1.2 var(--font); cursor: pointer; } .ch-pick .pd-head { --hs: 54px; } .ch-pick[aria-pressed="true"] { background: var(--blue-soft); box-shadow: inset 0 0 0 2.5px var(--solid); }
+.ch-form .cl-chip { min-height: 44px; border: 0; padding: 6px 15px; background: var(--chip); font-size: 0.95rem; font-weight: 640; } .ch-form .cl-chip[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
+
+@media (min-width: 1000px) {
+  .ch-faces { margin-inline: 0; padding-inline: 0; } .ch-jumps { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .ch-watch { max-width: 760px; }
+}

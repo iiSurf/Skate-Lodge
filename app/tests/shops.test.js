@@ -108,7 +108,9 @@ test("a shop's link must end in a name, and a shop's name can't be a street addr
 test("the page names a listed shop's id only when reporting it: the rink comes from the database, and every link shows its host", () => {
   const src = readFileSync(new URL("../public/js/shops.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /p_rink:\s*shop\.rink/, "the page doesn't choose the rink a report is checked against");
-  assert.match(src, /el\("a", "sh-site", `\$\{new URL\(shop\.site\)\.hostname/, "the link's text is its host");
+  assert.match(src, /const hostOf = \(shop\) => new URL\(shop\.site\)\.hostname/);
+  assert.match(src, /if \(shop\.site\) words\.append\(el\("small", null, hostOf\(shop\)\)\);[\s\S]{0,60}if \(shop\.site\) row\.append\(siteLink\(shop\)\);/, "its host is beside the link, always");
+  assert.match(src, /own site, \$\{hostOf\(shop\)\}/, "and in what a screen reader says");
 });
 
 test("the blade's fill is clipped along the slanted edge, from heel to toe", () => {

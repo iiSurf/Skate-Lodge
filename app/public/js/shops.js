@@ -9,6 +9,7 @@ import { el, btn, sheet, choices } from "./skates/ui.js";
 import { readSkates, readLog } from "./skates/store.js";
 import { getClient } from "./account/client.js";
 import { gameCall, signedInAs } from "./account/auto.js";
+import { icon } from "./frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
 const read = (key) => {
@@ -58,38 +59,50 @@ function mine() {
 
 /* ---------- the list ---------- */
 
-function tags(shop) {
-  const t = el("div", "sh-tags");
-  for (const s of shop.services) t.append(el("span", null, SERVICES[s]));
-  return t;
-}
-/* The link says where it goes: the site's own name, shown, before anyone taps it. */
+/* The link says where it goes: the site's own name stands beside it, before anyone taps it. */
+const hostOf = (shop) => new URL(shop.site).hostname.replace(/^www\./, "");
 function siteLink(shop) {
-  const a = el("a", "sh-site", `${new URL(shop.site).hostname.replace(/^www\./, "")} ›`);
+  const a = el("a", "sh-site", "Their site");
   a.href = shop.site;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.setAttribute("aria-label", `${shop.name}'s own site, ${new URL(shop.site).hostname}, for its hours and prices, in a new tab`);
+  a.setAttribute("aria-label", `${shop.name}'s own site, ${hostOf(shop)}, for its hours and prices, in a new tab`);
   return a;
 }
 function whereWords(shop) {
-  const rink = rinks.get(shop.rink)?.name || "";
-  if (shop.atRink) return `At ${rink}`;
-  return [shop.city ? `A shop of its own in ${shop.city}` : "A shop of its own", rink && `near ${rink}`].filter(Boolean).join(", ");
+  const rink = rinks.get(shop.rink)?.name || "", far = milesWords(shop.mi);
+  const at = shop.atRink ? `At ${rink}` : [shop.city, rink && `near ${rink}`].filter(Boolean).join(", ");
+  return [at, far].filter(Boolean).join(" · ");
+}
+/* What they do in a few words, and under it the site the button opens. */
+function does(shop) {
+  const row = el("div", "sh-does"), words = el("span", null, shop.services.map((s, i) => (i ? SERVICES[s].toLowerCase() : SERVICES[s])).join(", "));
+  if (shop.site) words.append(el("small", null, hostOf(shop)));
+  row.append(words);
+  if (shop.site) row.append(siteLink(shop));
+  return row;
+}
+const HUES = ["ice", "map", "music", "warmup", "passport"];
+function head(shop, i, more) {
+  const top = el("div", "sh-top"), j = el("span", "jelly"), words = el("div");
+  j.dataset.c = HUES[i % HUES.length];
+  j.setAttribute("aria-hidden", "true");
+  j.append(icon("skate"));
+  words.append(el("h3", null, shop.name), el("p", "sh-where", whereWords(shop)), ...more.map((t) => el("p", "sh-where", t)));
+  top.append(j, words);
+  return top;
 }
 
-function shopCard(shop, lastShop) {
-  const card = el("article", "card sh-card");
-  const top = el("div", "sk-split");
-  top.append(el("h3", null, shop.name), el("span", "sh-mi", milesWords(shop.mi)));
-  const where = el("p", "note sh-where", whereWords(shop));
-  if (sharpenedHere(shop, lastShop)) where.append(el("b", null, " · you sharpened here last"));
-  card.append(top, tags(shop), where);
-  const row = el("div", "sh-acts");
-  if (shop.site) row.append(siteLink(shop));
-  if (!shop.listed) row.append(el("span", "sh-by", "Suggested by skaters"));
-  if (signedInAs()) row.append(btn("This is wrong", "sh-wrong", () => reportSheet(shop)));
-  card.append(row);
+function shopCard(shop, lastShop, i) {
+  const card = el("article", "lk-card sh-card");
+  const top = head(shop, i, [sharpenedHere(shop, lastShop) && "You sharpened here last", !shop.listed && "Suggested by skaters"].filter(Boolean));
+  if (signedInAs()) {
+    const wrong = btn("", "sh-wrong", () => reportSheet(shop));
+    wrong.setAttribute("aria-label", `Something's wrong with ${shop.name}`);
+    wrong.append(icon("dots"));
+    top.append(wrong);
+  }
+  card.append(top, does(shop));
   return card;
 }
 
@@ -100,15 +113,16 @@ function draw() {
   const sorted = sortShops(all, rinks, yours);
   const shown = filterShops(sorted, filter, yours.length > 0);
   const lastShop = readSkates().sharpenings.at(-1)?.shop || "";
+  $("sh-n").textContent = String(shown.length);
+  $("sh-what").textContent = filter === "sharpening" ? (shown.length === 1 ? "sharpens skates" : "sharpen skates") : filter === "fitting" ? (shown.length === 1 ? "fits boots" : "fit boots") : filter === "near" && yours.length ? "near your rinks" : shown.length === 1 ? "shop" : "shops";
   $("sh-rinks").replaceChildren();
-  if (yours.length) $("sh-rinks").append(`Sorted by your rinks: ${yours.map((id) => rinks.get(id).name).join(", ")}.`);
-  else {
-    const a = el("a", null, "Choose your rinks in Ice");
+  if (!yours.length) {
+    const a = el("a", null, "Pick your rinks in Ice");
     a.href = "/";
-    $("sh-rinks").append(a, " and these are sorted by them.");
+    $("sh-rinks").append(a, " to see the nearest first.");
   }
-  $("sh-list").replaceChildren(...shown.map((s) => shopCard(s, lastShop)));
-  if (!shown.length) $("sh-list").append(el("p", "card note", all.length ? "None near your rinks yet. Try All, or suggest one you know." : "No shops listed yet. Suggest one you know."));
+  $("sh-list").replaceChildren(...shown.map((s, i) => shopCard(s, lastShop, i)));
+  if (!shown.length) $("sh-list").append(el("p", "lk-card sk-none note", all.length ? "None here yet. Try All, or suggest one you know." : "No shops yet. Suggest one you know."));
   drawWaiting();
 }
 
@@ -116,16 +130,12 @@ function drawWaiting() {
   const ids = new Set(rinks.keys());
   const list = waiting.map((w) => ({ ...cleanShop(w, ids), mine: w.mine === true })).filter((w) => w.id);
   $("sh-waiting-box").hidden = !list.length;
-  $("sh-waiting").replaceChildren(...list.map((w) => {
-    const card = el("article", "card sh-card sh-wait");
-    const top = el("div", "sk-split");
-    top.append(el("h3", null, w.name), el("span", "sk-chip sk-chip--dull", w.mine ? "Yours" : "Waiting"));
-    card.append(top, tags(w), el("p", "note sh-where", whereWords(w)));
+  $("sh-waiting").replaceChildren(...list.map((w, i) => {
+    const card = el("article", "lk-card sh-card");
     const acts = el("div", "sk-row2");
     if (w.mine) acts.append(btn("Take it back", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, "Taken back.")));
-    else acts.append(btn("This is wrong", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, { declined: "Turned down.", counted: "Counted. It's turned down once another skater says so too." })), btn("That's right", "btn", () => answer("confirm_shop", { p_id: w.id }, "Thanks: it's on the list now.")));
-    card.append(acts);
-    if (w.site) card.append(siteLink(w));
+    else acts.append(btn("No", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, { declined: "Turned down.", counted: "Counted. It's turned down once another skater says so too." })), btn("Yes, it's right", "btn", () => answer("confirm_shop", { p_id: w.id }, "Thanks: it's on the list now.")));
+    card.append(head(w, i, w.mine ? ["Yours, waiting for a second skater"] : []), does(w), acts);
     return card;
   }));
 }
@@ -148,7 +158,7 @@ function say(text) {
 /* This is wrong: for a shop that's closed, doesn't do this, or isn't a shop. Hidden once 3 skaters with the rink's
    stamp say so, or a coach or club president. */
 function reportSheet(shop) {
-  const { d, in_ } = sheet("This is wrong?", `${shop.name}: closed, doesn't do what it says, or isn't a skate shop. It's hidden once 3 skaters from ${rinks.get(shop.rink)?.name || "this rink"} say so, or a coach.`);
+  const { d, in_ } = sheet("Is this wrong?", `${shop.name}: closed, doesn't do what it says, or isn't a skate shop. It's hidden once 3 skaters from ${rinks.get(shop.rink)?.name || "this rink"} say so, or a coach.`);
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("It's wrong", "btn btn--warn", () => {
     d.close();
@@ -231,11 +241,12 @@ $("sh-suggest").addEventListener("click", () => {
 
 /* ---------- the filters and the start ---------- */
 
-const f = choices("Show", [["near", "Near my rinks"], ["all", "All"], ["sharpening", "Sharpening"], ["fitting", "Fitting"]], filter, (v) => {
+const f = choices("Show", [["near", "Near me"], ["sharpening", "Sharpening"], ["fitting", "Fitting"], ["all", "All"]], filter, (v) => {
   filter = v;
   draw();
 });
 f.g.id = "sh-filters";
+f.g.className = "sh-chips";
 $("sh-filters").replaceWith(f.g);
 
 (async () => {

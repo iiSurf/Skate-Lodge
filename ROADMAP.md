@@ -47,7 +47,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 
 **On the branch `finish-list`, 2026-12-24:** 10 XP for each page opened for the first time and the National Dynamic Warm-Up are built, not live. So are hair, eyes, makeup and beards in a new Wardrobe, square profile pictures, the new rink map, first-day setup, the tour and Explore, and Warm-up, Sessions and Jump Lab in the new look. Being built, with the owner's yes to every drawing ("Everything is beautiful!"): the rest of the pages in the new look (`design/first-*.jpg`, `design/new-look-more-*.jpg`). **Last, not started:** the fourth sweep, and two simulators through every feature.
 
-**Still in the old look (looked at 2026-12-24):** Passport, Coach, My skates, the pond, the program planner, Journal, Start a club, Shops, Reports to review, Privacy, and the club's calendar, clothes and fundraiser pages.
+**Still in the old look (looked at 2026-12-24):** Passport, the pond, Start a club, Reports to review, Privacy, and the club's calendar, clothes and fundraiser pages.
 
 **Works only in part, and matters most:**
 

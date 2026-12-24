@@ -113,16 +113,20 @@ const CHECKS = [
   { name: "Home: Warm up edge", sheets: ["skates.css"], fg: [".sk-warm", "border"], bg: "--card", min: 3 },
   // The After skating sheet's link to Practice, on the sheet.
   { name: "After skating: More detail link", sheets: ["skates.css"], fg: [".af-more", "color"], bg: [".sg", "background"] },
-  { name: "My skates: text buttons", sheets: ["skates.css"], fg: [".sk-textbtn", "color"], bg: "--card" },
+  // The Journal's marks, once picked, and the words of a page; the Coach page's New tag.
+  { name: "Journal: Good, picked", sheets: ["journal.css"], fg: ['.jn-m-good[aria-pressed="true"]', "color"], bg: ['.jn-m-good[aria-pressed="true"]', "background"] },
+  { name: "Journal: Shaky, picked", sheets: ["journal.css"], fg: ['.jn-m-shaky[aria-pressed="true"]', "color"], bg: ['.jn-m-shaky[aria-pressed="true"]', "background"] },
+  { name: "Journal: Skip, picked", sheets: ["journal.css"], fg: ['.jn-m-not[aria-pressed="true"]', "color"], bg: ['.jn-m-not[aria-pressed="true"]', "background"] },
+  { name: "Journal: the note to next time", sheets: ["journal.css"], fg: [".jn-nx", "color"], bg: [".jn-nx", "background"] },
+  { name: "Journal: Delete this page", sheets: ["journal.css"], fg: [".jn-del", "color"], bg: "--floor" },
+  { name: "Coach: New", sheets: ["coach.css"], fg: [".ch-new", "color"], bg: [".ch-new", "background"] },
+  { name: "Coach: stars", sheets: ["coach.css"], fg: [".ch-stars", "color"], bg: "--card", min: 3 },
   // Practice: Off the ice.
   { name: "Off the ice: a chip", sheets: ["game.css"], fg: [".of-kind", "color"], bg: [".of-kind", "background"] },
   { name: "Off the ice: the picked chip", sheets: ["game.css"], fg: ['.of-kind[aria-pressed="true"]', "color"], bg: ['.of-kind[aria-pressed="true"]', "background"] },
   // Practice: the weekly goal rings' numbers, on the card.
   { name: "Your level: the ring's number", sheets: ["game.css"], fg: [".lv-ring text", "fill"], bg: "--card" },
   { name: "Off the ice: a challenge ring's number", sheets: ["game.css"], fg: [".of-ring text", "fill"], bg: "--card" },
-  // My skates: All my time in skates.
-  { name: "Boots: All my time in skates (hours)", sheets: ["skates.css"], fg: [".sk-total", "color"], bg: [".sk-total", "background"] },
-  { name: "Boots: All my time in skates (words)", sheets: ["skates.css"], fg: [".sk-total span", "color"], bg: [".sk-total", "background"] },
   // Practice: Aches and rest, the Remove button on a row.
   { name: "Aches: Remove (a plain small button)", fg: [".btn--plain", "color"], bg: [".btn--plain", "background"] },
 ];

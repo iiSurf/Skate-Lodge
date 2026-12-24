@@ -350,9 +350,6 @@ main.pd-page { max-width: 1210px; } .pond--tall:has(.v-wide) { aspect-ratio: 114
 .pd-page .village > svg.v-wide { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pd-page .pd-ice { left: 22%; right: 22%; }
 .pd-page #leave-row { max-width: 640px; }
-#sh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-#sh-list > .card { height: 100%; }
-#sh-suggest { width: auto; justify-self: start; }
 #kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #room:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .desk .closed { max-width: 290px; } #book { width: min(720px, 100%); margin-inline: auto; }

@@ -580,6 +580,12 @@ select what, coalesce(ok, false) as ok from (values
   -- Hair, eyes, makeup and beards (0072).
   (93, 'Your skater''s look: hair and makeup can be saved, only from the lists (0072)',
     pg_temp.n($q$select count(*) where public.look_ok('{"hair":"curls","lips":"#b3264a"}') and not public.look_ok('{"hair":"mohawk"}') and not public.look_ok('{"note":"hi"}') and not public.look_ok('{}')$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'outfit_ok' and p.prosrc like '%public.look_ok(%') or (p.proname = 'my_outfit' and p.prosrc like '%''looks'', true%'))$q$) = 2)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'outfit_ok' and p.prosrc like '%public.look_ok(%') or (p.proname = 'my_outfit' and p.prosrc like '%''looks'', true%'))$q$) = 2),
+  -- Students as their own skaters, and landed jumps for friends (0073).
+  (94, 'Coach: a student''s last 7 days follow their own switches; landed jumps show to friends only once turned on (0073)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'my_students' and p.prosrc like '%when sh.sessions then%' and p.prosrc like '%when sh.landed then%')
+      or (p.proname = 'friend_profile' and p.prosrc like '%p.jumps_shown and public.are_friends(me, other)%') or (p.proname = 'landed_jumps' and not has_function_privilege('authenticated', p.oid, 'execute'))
+      or (p.proname = 'show_jumps' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.profiles') and a.attname = 'jumps_shown' and a.attnotnull$q$) = 1)
 ) as t(n, what, ok)
 order by n;

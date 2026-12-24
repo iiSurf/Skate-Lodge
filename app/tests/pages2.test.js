@@ -17,7 +17,7 @@ test("block or report from ⋯ tells the page, which redraws", () => {
   assert.match(menu, /if \(said && changed !== "block"\) changed = "extra";/);
   assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}/);
   assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
-  assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*row\.remove\(\);/);
+  assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*students = students\.filter\(\(x\) => x !== s\);\s*lostStudent\(s\.username\);[\s\S]{0,120}show\("home"\);/);
   assert.match(js("friends/mate.js"), /onDone: \(what\) => \{\s*if \(what === "report"\) return;\s*seen\.delete\(name\);\s*gone\(what\);/);
 });
 

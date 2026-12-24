@@ -7299,3 +7299,23 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,476 JavaScript tests: 1,466 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The three pages photographed on a phone and a computer size with made-up sessions and jumps. Jump Lab from choosing a clip to the result, with a made-up clip and a stand-in for the body tracker.
 
 **Not checked:** Jump Lab's new screens with a real clip and the real tracker; a real iPhone; VoiceOver; the three pages in every theme.
+
+## 2026-12-24: My skates, Skate shops, Programs, Journal and Coach in the new look (branch `finish-list`)
+
+**Planned** (`design/new-look-more-gear.jpg`): five pages change how they look. Coach needs two new facts from the database: what each student's skater wears, and each one's last 7 days. **What could a stranger do with this?** Nothing: `my_students` still answers only for students linked to the coach who asks. The counts follow each student's own switches, stop at yesterday, and never say a day, a time or a rink. The same script holds the switch for showing landed jumps to friends (for the next step): off until the skater turns it on, accepted friends only, names of jumps and nothing else.
+
+**Built, My skates and Skate shops** (`skates.html`, `shops.html`, `css/skates.css`): the blade on the night rink with its hours as the big number, and each part behind one row. Shops near your rinks first, each with its own site's address beside the link.
+
+**Built, Programs** (`programs.html`, `js/programs.js`): each program is its own drawing on the ice. A new one starts in a sheet. Inside one, the rink, the music, the watching and its journal are as they were, with bigger tools.
+
+**Built, Journal** (`journal.html`, `js/journal.js`, `js/journal/look.js`): the last five days as faces on the night band, five faces to tap, and Good, Shaky or Skip beside each element. "Skip" is kept as "not today", as before.
+
+**Built, Coach** (`coach.html`, `js/coach.js`, `css/coach.css`): the students as faces; the jumps sent to watch as pictures of each student's own skater; Homework, A cue card and Show a skill in one place, each asking who it's for; and a student's own page with their days.
+
+**Database:** `0073_shared_jumps.sql` (not yet run in either project). Until it is, Coach works as before, with letters for faces and no counts.
+
+**Decided by the agent, to look at:** the drawing's "This week" on Coach says "Last 7 days", because a coach sees nothing of today and a calendar week would be empty every Monday.
+
+**Checked:** 1,482 JavaScript tests: 1,472 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. A new database test tries to see another coach's students, a student who shares nothing, and jumps that aren't shown; `ready.sql` has a row for the script. The five pages photographed on a phone and a computer size with made-up skaters, and most of them in Night ice.
+
+**Not checked:** a coach's real clip in the new screen; sending homework or a cue card from the new sheets to a real account; a real iPhone; VoiceOver; the Pixel and Neon looks.

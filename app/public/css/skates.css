@@ -95,78 +95,107 @@
   .sk-go:active, .sk-round:active, .sk-warm:active { transform: none; }
 }
 
-/* ---------- My skates (draft 11 and pages A, B and C) ---------- */
+/* ---------- My skates (design/new-look-more-gear.jpg, the owner's yes 2026-12-24) ---------- */
 .sk-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.sk-back { color: inherit; text-decoration: none; font-weight: 800; }
+.skt-page h1, .sh-page h1 { outline: none; }
+main.skt { gap: 16px; padding-top: 18px; } main.skt > .note:empty { display: none; }
+
+/* The time on the blades, the gold line, and the blade on the ice. */
+.skt-page .rk-std { --rk: 366px; }
+.skt-hero { margin-top: 8px; } .skt-hero[hidden] { display: none; }
+.skt-n { margin: 0; font-size: clamp(5.4rem, 26.5vw, 6.6rem); font-weight: 740; letter-spacing: -0.07em; line-height: 0.95; font-variant-numeric: lining-nums; white-space: nowrap; margin-left: -0.04em; }
+.skt-n small { margin: 0 0.16em 0 0.08em; font-size: 0.35em; font-weight: 660; letter-spacing: -0.03em; opacity: 0.88; } .skt-n small:last-child { margin-right: 0; }
+.skt-bar { position: relative; display: block; height: 10px; margin-top: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+.skt-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, #ffd766, #f7a92e); } .skt-bar[data-s="due"]::after { background: #ff6f5e; }
+.skt-of { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; color: rgba(255, 255, 255, 0.92); font-size: 0.99rem; font-weight: 620; }
+.skt-tag { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 10px; border-radius: 99px; background: #fff; color: #12162b; font-size: 0.86rem; font-weight: 690; white-space: nowrap; }
+.skt-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16b77f; } .skt-tag[data-s="dull"]::before { background: #f2a81d; } .skt-tag[data-s="due"]::before { background: #e4483a; }
+.skt-hero .blade { width: min(100%, 430px); margin: 16px auto 0; filter: drop-shadow(0 16px 12px rgba(27, 42, 122, 0.36)); }
+
+/* One button, then a row for each part. */
+.skt-do, .skt-acts { display: grid; gap: 10px; } .skt-do[hidden] { display: none; }
+.skt-do .btn, .skt-acts .btn, .skt-part > .btn { width: 100%; min-height: 56px; border-radius: 28px; } .skt-do .sk-wide { margin: 0; }
+.skt-do .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; } .skt-do .ic { width: 22px; height: 22px; } .skt-do .skt-wide { display: none; }
+#sk-rows small, .skt-open small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+#pairs:not(:empty) + .lk-ln::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--line-soft); }
+button.lk-ln { cursor: pointer; } .skt-mini { flex: none; width: 58px; height: 26px; margin-left: -8px; object-fit: contain; }
+.skt-open { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.skt-part { display: grid; gap: 14px; align-content: start; } .skt-part[hidden] { display: none; } .skt-part > .lk-h { margin-bottom: -3px; } .skt-part .lk-h span { color: var(--mute); font-size: 0.97rem; font-weight: 650; }
+.skt-part > .note { margin: 0 6px; }
+/* On a phone each part has the page to itself, and the page's name says which. */
+@media (max-width: 999px) {
+  .skt-page[data-view="home"] .skt-part, .skt-page[data-view="setup"] .skt-part { display: none; }
+  .skt-page[data-view="sharpenings"] .skt-part:not([data-part="sharpenings"]), .skt-page[data-view="bootwork"] .skt-part:not([data-part="bootwork"]), .skt-page[data-view="fit"] .skt-part:not([data-part="fit"]), .skt-page[data-view="myboots"] .skt-part:not([data-part="myboots"]) { display: none; }
+  .skt-part > .lk-h h2, h2.lk-h:is(#work-h, #notes-h) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .skt-part .lk-h span:empty { display: none; }
+}
+.skt-page[data-view="setup"] .skt-part { display: none; }
+
+/* Set up your skates: the two blades as pictures, then a few taps. */
+.skt-setup { display: grid; gap: 14px; width: 100%; max-width: 640px; margin-inline: auto; } .skt-setup[hidden] { display: none; } .skt-setup .lk-h { margin: 4px 6px -3px; } .skt-setup > .note { margin: -4px 6px 0; }
+.skt-kinds { grid-template-columns: 1fr 1fr; }
+.skt-more { background: var(--card); border-radius: 28px; box-shadow: var(--shadow); padding: 4px 18px; } .skt-more summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-weight: 680; cursor: pointer; list-style: none; } .skt-more summary::-webkit-details-marker { display: none; }
+.skt-more summary::after { content: "+"; color: var(--blue-deep); font-size: 1.5rem; font-weight: 600; } .skt-more[open] summary::after { content: "−"; } .skt-more > .stack { padding: 4px 0 18px; }
 .sk-q { margin: 2px 0 -2px; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 .field .sk-opt-word { text-transform: none; letter-spacing: 0; font-weight: 600; }
-.sk-setup h2 { margin: 0; }
-.sk-opts { display: grid; gap: 8px; }
-.sk-kind { position: relative; display: grid; gap: 2px; justify-items: start; text-align: left; width: 100%; border: 2px solid var(--line); border-radius: 16px; background: #fff; color: #13284a; padding: 8px 12px 10px; font: inherit; cursor: pointer; touch-action: manipulation; }
-.sk-kind[aria-checked="true"] { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
-.sk-kind:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sk-opts { display: grid; gap: 10px; }
+.sk-kind { position: relative; display: grid; gap: 2px; align-content: start; justify-items: start; text-align: left; width: 100%; border: 0; border-radius: 24px; background: #fff; color: #13284a; padding: 12px 14px 14px; font: inherit; box-shadow: var(--shadow); cursor: pointer; touch-action: manipulation; }
+.sk-kind[aria-checked="true"] { box-shadow: 0 0 0 3px var(--solid), var(--shadow); }
+.sk-kind:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .sk-kind-pic { width: calc(100% + 16px); margin: 0 -8px 2px; aspect-ratio: 600 / 200; height: auto; object-fit: contain; }
-.sk-kind b { font-size: 1.02rem; }
-.sk-kind > span:not(.sk-tick) { font-size: 0.9rem; color: #5c7090; line-height: 1.3; }
-.sk-tick { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); background: #fff; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; z-index: 1; }
-.sk-kind[aria-checked="true"] .sk-tick { background: var(--blue); border-color: var(--blue); }
-.sk-opts--small .sk-kind-pic { aspect-ratio: 600 / 160; }
+.sk-kind b { font-size: 1.05rem; font-weight: 690; letter-spacing: -0.02em; }
+.sk-kind > span:not(.sk-tick) { font-size: 0.88rem; color: #5c6785; line-height: 1.3; }
+.sk-tick { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #d5deed; background: #fff; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; z-index: 1; }
+.sk-kind[aria-checked="true"] .sk-tick { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+.sk-opts--small { grid-template-columns: 1fr 1fr; } .sk-opts--small .sk-kind-pic { aspect-ratio: 600 / 160; }
 .sk-hm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
-.sk-hm legend { font-size: 0.9rem; font-weight: 650; color: var(--mute); padding: 0; margin-bottom: 6px; }
-.sk-hm label { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--mute); }
-.sk-hm input, .sk-other { font: inherit; font-weight: 800; color: var(--navy); min-height: 44px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); text-align: center; }
+.sk-hm legend { font-size: 0.94rem; font-weight: 650; color: var(--mute); padding: 0; margin: 0 6px 7px; }
+.sk-hm label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--mute); }
+.sk-hm input, .sk-other { font: inherit; font-weight: 700; color: var(--navy); min-height: 50px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); text-align: center; }
 .sk-other { width: 5.5em; min-height: 40px; }
-.sk-textbtn { border: 0; background: none; padding: 6px 2px; margin: -6px 0; font: inherit; font-weight: 800; color: var(--blue-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.sk-left { text-align: left; margin: -2px 0 0; }
-.sk-sh { margin: 6px 4px -4px; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
-.sk-list { display: grid; padding-top: 4px; padding-bottom: 4px; }
-.sk-li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1.5px solid var(--line-soft); }
-.sk-li:first-child { border-top: 0; }
-.sk-li b { display: block; }
-.sk-li > span:nth-child(2) > span { font-size: 0.88rem; color: var(--mute); }
-.sk-li-r { font-weight: 800; }
-.sk-dot { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue-deep); font-weight: 800; }
-.sk-x { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--chip); color: var(--mute); font: inherit; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
-.sk-none { margin: 4px 0; }
-.sk-more { border-top: 1.5px solid var(--line-soft); padding-top: 10px; }
+.sk-none { margin: 0; padding: 18px; text-align: center; }
+.sk-more { border-top: 1px solid var(--line-soft); padding-top: 10px; }
 .btn.sk-danger { color: var(--coral); }
-/* The ink colour behind the card colour: dark on light in the light looks, light on dark in Night ice, Pixel and Neon. */
-.sk-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: var(--navy); color: var(--card); border-radius: 16px; padding: 10px 14px; }
-.sk-total b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-.sk-total span { font-size: 0.85rem; color: var(--chip); font-weight: 700; }
-.sk-shelf { display: grid; gap: 8px; }
-.sk-pair { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; width: 100%; text-align: left; background: var(--card); color: var(--navy); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; font: inherit; cursor: pointer; touch-action: manipulation; }
-.sk-pair--now { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
-.sk-pair svg { width: 84px; height: auto; }
-.sk-pair-words { display: grid; gap: 1px; }
-.sk-pair-words b { font-size: 1rem; }
-.sk-pair-words > span { font-size: 0.85rem; color: var(--mute); }
-.sk-pair .sk-num { font-size: 1.2rem; margin-top: 2px; }
-.sk-pair .sk-num small { font-size: 0.75rem; }
-/* Boot work and notes on fit: rows like the sharpenings'. A note opens to change it; its words wrap. */
-.sk-li-btn { display: grid; gap: 1px; min-width: 0; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sk-x { flex: none; width: 40px; height: 40px; margin: 0 -8px 0 -4px; border: 0; border-radius: 50%; background: none; color: var(--mute); font: inherit; font-size: 1.35rem; font-weight: 500; line-height: 1; cursor: pointer; }
+
+/* The shelf of boots. */
+.sk-shelf { display: grid; gap: 12px; }
+.sk-pair { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; width: 100%; text-align: left; background: var(--card); color: var(--navy); border: 0; border-radius: 28px; box-shadow: var(--shadow); padding: 12px 16px; font: inherit; cursor: pointer; touch-action: manipulation; }
+.sk-pair--now { box-shadow: 0 0 0 3px var(--solid), var(--shadow); } .sk-pair:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+.sk-pair svg { width: 96px; height: auto; }
+.sk-pair-words { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.sk-pair-words b { font-size: 1.05rem; font-weight: 690; letter-spacing: -0.015em; }
+.sk-pair-words > span { font-size: 0.89rem; color: var(--mute); }
+.sk-pair .sk-num { font-size: 1.75rem; font-weight: 730; letter-spacing: -0.05em; margin-top: 4px; } .sk-pair .sk-num small { font-size: 0.85rem; font-weight: 650; }
+/* A note opens to change it; its words wrap. */
+.sk-li-btn { flex: 1; display: grid; gap: 1px; min-width: 0; min-height: 44px; align-content: center; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .sk-li-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
-.sk-li-btn > span { font-size: 0.88rem; color: var(--mute); }
-.sk-li-btn > .sk-note-words { color: var(--navy); font-size: 0.95rem; overflow-wrap: anywhere; white-space: normal; }
-.sk-li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.sk-li-btn > span { font-size: 0.9rem; color: var(--mute); }
+.sk-li-btn > .sk-note-words { color: var(--navy); font-size: 1.02rem; font-weight: 600; line-height: 1.32; overflow-wrap: anywhere; white-space: normal; }
 .sk-note-box { min-height: 112px; resize: vertical; line-height: 1.4; }
 .sk-count { margin: -4px 0 0; text-align: right; font-size: 0.85rem; color: var(--mute); font-variant-numeric: tabular-nums; }
 .sk-boot-fill { fill: var(--boot, #fff); }
 .sk-lace { stroke: var(--lace, #13807a); }
 
-/* ---------- Skate shops (page E) ---------- */
-.sh-card { display: grid; gap: 6px; }
-.sh-card h3 { margin: 0; font-size: 1.08rem; }
-.sh-mi { color: var(--mute); font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
-.sh-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.sh-tags span { background: var(--blue-soft); color: var(--blue-deep); border-radius: 99px; padding: 3px 10px; font-size: 0.85rem; font-weight: 800; }
-.sh-where { margin: 0; }
-.sh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.sh-site { font-weight: 800; color: var(--blue-deep); }
-/* On a waiting shop the link sits right under its two buttons: its bigger tap area stops short of them, and it is as wide
-   as its words. */
-.sh-wait .sh-site { justify-self: start; margin-top: 6px; }
-.sh-wait .sh-site::after { inset: -11px -4px -13px; }
-.sh-by { font-size: 0.85rem; color: var(--mute); }
-.sh-wrong { margin-left: auto; border: 0; background: none; padding: 8px 4px; font: inherit; font-size: 0.88rem; font-weight: 700; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.sh-wait { border: 1.5px dashed var(--line); box-shadow: none; }
+/* ---------- Skate shops (design/new-look-more-gear.jpg, the owner's yes 2026-12-24) ---------- */
+main.sh { gap: 13px; padding-top: 18px; }
+.sh-big { display: flex; align-items: flex-end; gap: 10px; margin-top: 8px; } .sh-big span { padding-bottom: 0.72em; font-size: 1.25rem; font-weight: 660; letter-spacing: -0.02em; } .sh-big b { font-size: clamp(5rem, 24vw, 6rem); }
+.sh-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.rk-top .sh-chips .chip { min-height: 40px; padding: 4px clamp(10px, 3.4vw, 15px); border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.15); color: #fff; box-shadow: none; font-size: 0.97rem; font-weight: 660; } .rk-top .sh-chips .chip[aria-checked="true"] { background: #fff; color: #12162b; } .sh-chips .chip::after { content: ""; position: absolute; inset: -3px 0; } .sh-chips .chip { position: relative; }
+#sh-rinks { margin: 0 6px; } #sh-rinks:empty { display: none; }
+.sh-list { display: grid; gap: 12px; }
+.sh-card { display: grid; gap: 13px; padding: 17px 17px 16px; }
+.sh-top { display: flex; align-items: center; gap: 14px; } .sh-top > div { flex: 1; min-width: 0; }
+.sh-card h3 { margin: 0; font-size: 1.28rem; font-weight: 720; letter-spacing: -0.035em; line-height: 1.15; overflow-wrap: anywhere; }
+.sh-where { margin: 3px 0 0; color: var(--mute); font-size: 0.95rem; line-height: 1.3; }
+.sh-wrong { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -8px 0 0; align-self: flex-start; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; } .sh-wrong .ic { width: 22px; height: 22px; }
+.sh-does { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .sh-does > span { min-width: 0; font-size: 0.98rem; font-weight: 640; } .sh-does small { display: block; margin-top: 1px; color: var(--mute); font-size: 0.86rem; font-weight: 500; overflow-wrap: anywhere; }
+.sh-does small { letter-spacing: -0.02em; } .sh-site { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; background: var(--blue-soft); color: var(--blue-deep); font-weight: 680; text-decoration: none; white-space: nowrap; }
+.sh-part { display: grid; gap: 12px; margin-top: 8px; } .sh-part[hidden] { display: none; } .sh-part .lk-h { margin-bottom: -2px; } .sh-part > .note { margin: 0 6px; }
+#sh-suggest { width: 100%; min-height: 56px; border-radius: 28px; }
+@media (min-width: 1000px) {
+  .skt-page .rk-std { --rk: 318px; } .skt-hero:not([hidden]) { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 0 40px; align-items: end; margin-top: 4px; } .skt-n { font-size: 8rem; } .skt-hero .blade { width: min(100%, 620px); margin: 0 0 -46px auto; }
+  main.skt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(270px, 0.72fr); gap: 24px 22px; align-items: start; padding-top: 8px; } main.skt > .skt-setup, main.skt > #time-msg { grid-column: 1 / -1; } main.skt > #time-msg { order: -1; margin: 0; }
+  main.skt > .skt-part { grid-column: span 1; } main.skt > .skt-do { grid-column: 3; grid-row: 2; } main.skt > #more { grid-column: 3; grid-row: 3 / span 2; } main.skt > #sharps-box { grid-column: 1; grid-row: 2 / span 2; } main.skt > #boots { grid-column: 2; grid-row: 2 / span 2; } main.skt > #work-box { grid-column: 1; grid-row: 4; } main.skt > #notes-box { grid-column: 2; grid-row: 4; }
+  main.skt > #sk-rows, .skt-mini { display: none; } .skt-do .skt-wide { display: inline-flex; }
+  main.sh { gap: 20px; } .sh-page .sh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .sh-page .sh-card { align-content: space-between; } #sh-suggest { width: auto; justify-self: start; padding-inline: 28px; } .sh-big b { font-size: 7rem; }
+}

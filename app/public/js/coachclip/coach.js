@@ -8,6 +8,10 @@ import { clipCall, say, ringSweep } from "./api.js";
 import { makeStage, controls, PENS } from "./view.js";
 import { PICKS } from "./cues.js";
 import { turnsText } from "../jump/turns.js";
+import { cardFor, turnWords } from "../jump/tiles.js";
+import { skillPic } from "../home/tiles.js";
+import { picturesIn } from "../skill/pictures.js";
+import { wornBy } from "./dressed.js";
 import { openPersonMenu } from "../safety/menu.js";
 
 const AS = { as: "rowan_edges" };
@@ -40,17 +44,23 @@ async function list() {
   const r = await clipCall("inbox", {}, AS);
   if (!r?.ok || !r.clips?.length) return ($("cc-inbox").hidden = true);
   $("cc-inbox").hidden = false;
-  $("cc-inbox-list").replaceChildren(...r.clips.map((c) => {
-    const row = el("div", "sf-person");
-    const a = el("span", "sf-av", c.student.slice(0, 1).toUpperCase());
-    const who = el("span", "sf-who", `${c.student} · ${JUMPS[c.jump] || "Jump"}`);
-    who.append(el("span", null, `Sent ${whenSent(c.sent_at)} · gone ${shortDay(c.deletes_at)}${c.kind === "skeleton" ? " · skeleton only" : ""}${c.note ? ` · ${ANSWERS[c.note.answer] ? `they ${ANSWERS[c.note.answer]}` : "answered"}` : ""}${c.replies?.length ? ` · ${c.replies.length} ${c.replies.length === 1 ? "reply" : "replies"}` : ""}`));
-    const open = button("Watch", "btn btn--small", () => watch(c.id));
-    open.setAttribute("aria-label", `Watch ${c.student}'s ${JUMPS[c.jump] || "jump"}`);
-    row.append(a, who, open);
-    return row;
+  const pics = [];
+  $("cc-inbox-list").replaceChildren(...r.clips.map((c, i) => {
+    const li = el("li"), open = button("", "ch-jump", () => watch(c.id)), p = skillPic(cardFor(c.jump), i), jump = JUMPS[c.jump] || "Jump";
+    const more = [c.kind === "skeleton" ? "Skeleton only" : "", c.note ? (ANSWERS[c.note.answer] ? `They ${ANSWERS[c.note.answer]}` : "Answered") : "", c.replies?.length ? `${c.replies.length} ${c.replies.length === 1 ? "reply" : "replies"}` : ""].filter(Boolean);
+    if (!c.note) p.pic.append(el("span", "ch-new", "New"));
+    open.append(p.pic, el("b", null, c.student), el("small", null, [jump, turnWord(c)].filter(Boolean).join(" · ")));
+    if (more.length) open.append(el("small", null, more.join(" · ")));
+    open.append(el("span", "sr", `, sent ${whenSent(c.sent_at)}, deleted ${shortDay(c.deletes_at)}`));
+    li.append(open);
+    pics.push({ ...p, who: c.student });
+    return li;
   }));
+  const worn = await Promise.all(pics.map((p) => wornBy(p.who)));
+  picturesIn("coach", pics.map((p, i) => ({ img: p.img, id: p.id, outfit: worn[i] }))).catch(() => {});
 }
+/* "1 turn", from what Jump Lab measured; a jump's name alone when it measured none. */
+const turnWord = (c) => (c.turns_low == null ? "" : turnWords({ turnsLow: +c.turns_low, turnsHigh: +c.turns_high }));
 
 async function watch(id) {
   const mine = ++turn;
@@ -58,6 +68,7 @@ async function watch(id) {
   stage = null;
   const box = $("cc-watch");
   box.hidden = false;
+  only(true);
   box.replaceChildren(el("p", "note", "Opening…"));
   const r = await clipCall("detail", { id }, AS);
   if (mine !== turn) return;
@@ -99,10 +110,26 @@ async function watch(id) {
   if (!document.activeElement || document.activeElement === document.body) title.focus({ preventScroll: true });
   await made.seek(made.at);
   if (mine !== turn) return;
-  box.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+  globalThis.scrollTo?.({ top: 0 });
 }
 
+/* While a jump is open, it's the only thing on the page. */
+let was = "home";
+function only(on) {
+  const d = document.body.dataset;
+  if (on && d.view !== "watch") {
+    was = d.view || "home";
+    /* The browser's Back closes the jump, not the page. */
+    history.pushState?.({ jump: true }, "");
+  }
+  d.view = on ? "watch" : was;
+  const back = $("ch-back");
+  if (back) back.hidden = d.view === "home";
+}
+export const closeWatch = () => (history.state?.jump ? history.back() : close());
+addEventListener("popstate", () => document.body.dataset.view === "watch" && close());
 function close() {
+  only(false);
   turn++;
   stage?.close();
   stage = null;

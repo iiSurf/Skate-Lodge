@@ -284,7 +284,7 @@ function served(path) {
 const HIDDEN_MARK = (m) => `<span aria-hidden="true">${m}</span>`;
 /* An <a> with this class and href in the html: what it speaks (hidden spans and tags out) and whether it draws a mark. */
 function anchor(html, cls, href) {
-  const m = new RegExp(`<a class="${cls}" href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">([\\s\\S]*?)<\\/a>`).exec(html);
+  const m = new RegExp(`<a class="${cls}"(?: id="[^"]*")? href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"(?: hidden)?>([\\s\\S]*?)<\\/a>`).exec(html);
   assert.ok(m, `no <a class="${cls}" href="${href}">`);
   return { spoken: m[1].replace(/<span aria-hidden="true">[^<]*<\/span>/g, "").replace(/<[^>]+>/g, "").trim(), inner: m[1] };
 }
@@ -318,8 +318,8 @@ test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session
 });
 
 test("the sharpening alert's and the blade card's 'Find a skate shop' go to the shops page, which has a way back", () => {
-  backLink(HTML["shops.html"], "sk-back", "/skates", "My skates");
-  backLink(HTML["skates.html"], "sk-back", "/home", "Home");
+  backLink(HTML["shops.html"], "rk-back", "/skates", "My skates");
+  backLink(HTML["skates.html"], "rk-back is-in", "/skates", "My skates");
   backLink(HTML["warmup.html"], "wu-back", "/practice", "Practice");
   assert.match(SRC["js/skates.js"], /link\("Find a skate shop", "btn btn--warn sk-wide", "\/shops"\)/);
 });
@@ -329,12 +329,14 @@ test("the back links on the journal go where the page was opened from", () => {
   assert.match(src, /state\.from === "music"\) return \{ href: `\/music#p=\$\{enc\(p\.id\)\}`, words: "Music room"/);
   assert.match(src, /state\.from === "programs"\) return \{ href: `\/programs#p=\$\{enc\(p\.id\)\}&v=journal`/);
   assert.match(src, /return \{ href: "\/journal", words: "Journal" \}/);
-  /* The back link draws the ‹ before those words, hidden from screen readers. */
-  assert.match(src, /href="\$\{back\.href\}"><span aria-hidden="true">‹<\/span> \$\{back\.words\}<\/a>/);
+  /* One arrow on the night band says where it goes; the ‹ is hidden from screen readers. */
+  assert.match(src, /if \(back\) \(\$\("jn-back"\)\.href = back\.href\), \(\$\("jn-back-to"\)\.textContent = back\.words\);/);
+  assert.match(src, /setHeader\(p\.name, "", \{ back: backTo\(p\), days: p \}\)/);
+  assert.match(HTML["journal.html"], /id="jn-back" href="\/journal" hidden><span aria-hidden="true">‹<\/span><span class="sr" id="jn-back-to">Journal<\/span><\/a>/);
   /* "Edit" beside a program's elements in the music room opens it in the planner. */
   assert.match(SRC["js/music.js"], /const plan = `\/programs#p=\$\{encodeURIComponent\(p\.id\)\}`/);
   assert.match(SRC["js/music.js"], /<a href="\$\{plan\}"/);
-  assert.match(SRC["js/programs.js"], /href="\/music#p=\$\{encodeURIComponent\(p\.id\)\}">Open the music room/);
+  assert.match(SRC["js/programs.js"], /href="\/music#p=\$\{encodeURIComponent\(p\.id\)\}">(?:(?!<\/a>).)*<b>Open the music room<\/b>/);
 });
 
 /* ---------- 5. the All sheet, the bar and the service worker ---------- */

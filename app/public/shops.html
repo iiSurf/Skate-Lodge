@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/skates.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -59,38 +60,38 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/shops.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="sh-page">
+  <header class="top rk-top rk-band">
+    <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow"><a class="sk-back" href="/skates"><span aria-hidden="true">‹</span> My skates</a></p>
-        <h1>Skate shops</h1>
-        <p class="top-sub">Sharpening and fitting near the rinks you skate at. Your device's location is never asked for.</p>
-      </div>
+      <a class="rk-back" href="/skates"><span aria-hidden="true">‹</span><span class="sr">My skates</span></a>
+      <div class="top-words"><h1>Skate shops</h1></div>
       <div class="top-acts"></div>
+    </div>
+    <div class="rk-in">
+      <p class="rk-big sh-big" aria-live="polite"><b id="sh-n">·</b><span id="sh-what"></span></p>
+      <div class="sh-chips" role="radiogroup" aria-label="Show" id="sh-filters"></div>
     </div>
   </header>
 
-  <main id="main">
-    <div class="cluster" role="radiogroup" aria-label="Show" id="sh-filters"></div>
+  <main id="main" class="sh">
     <p class="note" id="sh-rinks"></p>
     <p class="note" id="loading">Loading…</p>
     <!-- Heard, not seen: the shops' names are h3s under it (the screen-reader pass, 2026-12-13). -->
     <h2 class="sr" id="sh-list-h">Shops</h2>
-    <section class="stack" id="sh-list" aria-labelledby="sh-list-h"></section>
+    <section class="sh-list" id="sh-list" aria-labelledby="sh-list-h"></section>
 
-    <section class="stack" id="sh-waiting-box" aria-labelledby="sh-waiting-h" hidden>
-      <h2 class="sk-sh" id="sh-waiting-h">Waiting for a second skater</h2>
-      <p class="note">Suggested by a skater at your rink. It shows to everyone once someone else says it's right.</p>
-      <div class="stack" id="sh-waiting"></div>
+    <section class="sh-part" id="sh-waiting-box" aria-labelledby="sh-waiting-h" hidden>
+      <h2 class="lk-h" id="sh-waiting-h">Is this right?</h2>
+      <p class="note">A skater at your rink suggested it. Everyone sees it once a second skater says yes.</p>
+      <div class="sh-list" id="sh-waiting"></div>
     </section>
 
-    <button type="button" class="btn sk-line" id="sh-suggest">Suggest a shop</button>
-    <p class="note">Each shop says what it does on its own site, where you'll find its hours and prices. Shops suggested by skaters show once a second skater at that rink says they're right.</p>
+    <button type="button" class="btn btn--card" id="sh-suggest">+ Suggest a shop</button>
   </main>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · Skate Lodge isn't paid by any shop, and lists them in order of how near they are to your rinks.</p>
+    <p><a href="/privacy">Privacy</a> · Your device's location is never asked for. Skate Lodge isn't paid by any shop, and lists them in order of how near they are to your rinks. Each shop's own site has its hours and prices.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>
