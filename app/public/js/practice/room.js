@@ -67,7 +67,7 @@
       return el("article", "planrow", [
         el("div", "planrow-head", [name, el("div", "cluster", [btn("↑", " btn--plain"), btn("↓", " btn--plain"), btn("Remove", " btn--plain")])]),
         el("div", "cluster target", target),
-        btn("▶ Watch a coach", " btn--plain"),
+        btn("▶ See how it's done", " btn--plain"),
       ]);
     }) : [el("p", "note", "Nothing planned yet. Add the skills you want to work on tonight.")]);
 

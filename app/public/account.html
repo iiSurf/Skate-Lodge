@@ -7,7 +7,6 @@
   <meta name="description" content="Sign in to keep your practice log and Jump Lab results on every device.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -296,19 +295,34 @@
     </section>
 
     <section class="card stack" id="install" hidden data-col="right">
-      <h2>Put Skate Lodge on your Home Screen</h2>
-      <p>It opens like an app, full screen, and it's the only way your iPhone can alert you when a session you picked changes, or when your blades are due for sharpening. In Safari:</p>
-      <!-- Written for both kinds of Safari (the owner, 2026-12-11): newer ones keep Share in the menu at the left of the address bar, and Add to Home Screen under View More (seen on iOS 27.2). -->
-      <ol class="plain-steps" id="install-steps">
-        <li>Tap <strong>Share</strong>. If you don't see it, tap the button with three lines at the left of the address bar, then <strong>Share</strong>.</li>
-        <li>Tap <strong>Add to Home Screen</strong>. If it isn't in the list, tap <strong>View More</strong> to find it.</li>
-        <li>Tap <strong>Add</strong>.</li>
-      </ol>
-      <div class="install-icon">
-        <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
-        <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Look</a> first.</p>
+      <div class="stack" data-on="phone">
+        <h2>Put Skate Lodge on your Home Screen</h2>
+        <p>It opens like an app, full screen, and it's the only way your iPhone can alert you when a session you picked changes, or when your blades are due for sharpening. In Safari:</p>
+        <!-- Written for both kinds of Safari (the owner, 2026-12-11): newer ones keep Share in the menu at the left of the address bar, and Add to Home Screen under View More (seen on iOS 27.2). -->
+        <ol class="plain-steps" id="install-steps">
+          <li>Tap <strong>Share</strong>. If you don't see it, tap the button with three lines at the left of the address bar, then <strong>Share</strong>.</li>
+          <li>Tap <strong>Add to Home Screen</strong>. If it isn't in the list, tap <strong>View More</strong> to find it.</li>
+          <li>Tap <strong>Add</strong>.</li>
+        </ol>
+        <div class="install-icon">
+          <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
+          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Look</a> first.</p>
+        </div>
+        <p class="note">To change it later: choose another icon in Look, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from here. The Home Screen copy keeps its own data, apart from Safari, so deleting it also deletes what only it keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
       </div>
-      <p class="note">To change it later: choose another icon in Look, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from here. The Home Screen copy keeps its own data, apart from Safari, so deleting it also deletes what only it keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
+      <!-- On a computer (the owner, 2026-12-23). Changing it later is Apple's own way: a web app's Settings, General. -->
+      <div class="stack" data-on="computer" hidden>
+        <h2>Put Skate Lodge in your Dock or taskbar</h2>
+        <p>It opens in its own window, like an app.</p>
+        <ul class="plain-steps">
+          <li><strong>Safari on a Mac:</strong> in the menu bar at the top of the screen, choose <strong>File</strong>, then <strong>Add to Dock</strong>.</li>
+          <li><strong>Chrome or Edge:</strong> choose the install button at the right end of the address bar.</li>
+        </ul>
+        <div class="install-icon">
+          <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
+          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Look</a> first.</p>
+        </div>
+      </div>
     </section>
 
     <section class="card stack" id="leave" hidden>
@@ -355,7 +369,7 @@
       <!-- The app icon (the owner, 2026-12-11), kept on this phone only: js/account/icon.js. -->
       <h3 class="look-h" id="app-icon">App icon</h3>
       <fieldset class="look-grid icon-grid" id="icon-pick">
-        <legend class="note">The icon Skate Lodge gets on your phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</legend>
+        <legend class="note"><span data-on="phone">The icon Skate Lodge gets on your phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</span><span id="icon-before" data-on="computer" hidden>The icon Skate Lodge gets in your Dock or taskbar. Choose it before you add Skate Lodge there.</span></legend>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-night"><img src="/icons/smoke-night.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Night ice</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-seattle"><img src="/icons/smoke-seattle.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Seattle</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="roof-night"><img src="/icons/roof-night.svg" alt="" width="56" height="56"><span>Roof on the S</span><small>Night ice</small></label>
@@ -366,7 +380,13 @@
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="snow-seattle"><img src="/icons/snow-seattle.svg" alt="" width="56" height="56"><span>Snowy S</span><small>Seattle</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="uwfs"><img src="/icons/uwfs.svg" alt="" width="56" height="56"><span>UW Figure Skating</span></label>
       </fieldset>
-      <p class="note" id="icon-change">Already on your Home Screen? It keeps the icon it was added with. To change it, choose a new one here, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only the Home Screen copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
+      <p class="note" id="icon-ready" role="status" hidden></p>
+      <div class="cluster"><button type="button" class="btn btn--small" id="icon-again" hidden>Open this page again</button></div>
+      <div class="stack" data-on="computer" hidden>
+        <p class="note">Already in your Dock with another icon? You don't have to start over. Choose the icon you want above and save its picture. Then open Skate Lodge from the Dock, choose <strong>Skate Lodge</strong> in the menu bar, then <strong>Settings</strong>, then <strong>General</strong>, and click the icon there to pick the picture. (That's Safari on a Mac. In Chrome or Edge, remove Skate Lodge and install it again.)</p>
+        <div class="cluster"><a class="btn btn--plain btn--small" data-chosen-icon-save download="Skate Lodge icon.png">Save this icon's picture</a></div>
+      </div>
+      <p class="note" id="icon-change" data-on="phone">Already on your Home Screen? It keeps the icon it was added with. To change it, choose a new one here, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only the Home Screen copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
       <p class="note" id="icon-here" hidden>This Home Screen copy of Skate Lodge keeps the icon it was added with, and choosing one here can't change it. To change it, open Skate Lodge in Safari and choose the icon in Look there. Then press and hold this one on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only this copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
     </section>
     <!-- The month your season starts (the owner, 2026-12-13: "Each skater picks"), for the season sheet: on this phone,

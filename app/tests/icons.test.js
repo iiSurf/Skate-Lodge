@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
-import { ICONS, DEFAULT_ICON, ICON_KEY, pickIcon, pointLinks, iconOf, iconWords, fromHomeScreen } from "../public/js/account/icon.js";
+import { ICONS, DEFAULT_ICON, ICON_KEY, pickIcon, pointLinks, iconOf, iconWords, fromHomeScreen, onComputer, wouldLose } from "../public/js/account/icon.js";
 import { DEFAULT_ICON as TOOL_DEFAULT, SIZES, manifestFor, SITE_ICONS, iconIds } from "../tools/icons.mjs";
 import { swList } from "../tools/sw-files.mjs";
 
@@ -25,9 +25,12 @@ const fakeStore = (start = {}) => {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
 };
 const fakeDoc = () => {
-  const links = { "apple-touch-icon": "/apple-touch-icon.png", manifest: "/manifest.webmanifest", icon: "/icon.svg" };
+  /* The page names two of the three; look.js writes the manifest's line itself. */
+  const links = { "apple-touch-icon": "/apple-touch-icon.png", icon: "/icon.svg" };
   return {
     links,
+    createElement: () => { const at = {}; return { at, setAttribute: (k, v) => { at[k] = v; } }; },
+    head: { appendChild: ({ at }) => { assert.ok(!(at.rel in links), "one line for each"); links[at.rel] = at.href; } },
     documentElement: { setAttribute() {} },
     querySelector(sel) {
       const rel = sel.match(/^link\[rel="([^"]+)"\]$/)?.[1];
@@ -79,6 +82,7 @@ test("a phone keeps the drawings and the install files, but fetches the big pict
 
 test("picking: only a listed icon is stored, the default stores nothing, and the page's links follow", () => {
   const store = fakeStore(), doc = fakeDoc();
+  doc.links.manifest = "/manifest.webmanifest"; // as look.js left it
   for (const bad of ["../sw", "javascript:alert(1)", "rink-seattle.svg", "", null, "frost"]) {
     assert.equal(pickIcon(bad, doc, store), false, `${bad} refused`);
   }
@@ -122,7 +126,10 @@ test("on every page, the icon links it has come before look.js, so it can point 
       pages++;
     }
     if (look < 0) continue;
-    for (const rel of ["icon", "manifest", "apple-touch-icon"]) {
+    /* A Mac's Safari reads the manifest the moment it meets the link, before a script can change it, so its Dock always got
+       the default icon (the owner, 2026-12-23). look.js writes the link instead. */
+    assert.ok(!html.includes('rel="manifest"'), `${f}: the manifest's line is look.js's to write`);
+    for (const rel of ["icon", "apple-touch-icon"]) {
       const at = html.indexOf(`<link rel="${rel}"`);
       assert.ok(at < look, `${f}: the ${rel} link comes before look.js`);
     }
@@ -186,4 +193,30 @@ test("Sessions is the cyan clock with a list, apart from Practice's red page (th
   assert.match(css, /\[data-page="sessions"\] \{ --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba\(22, 137, 168, 0\.34\); --c-ink: #146f88; \}/);
   assert.match(css, /\[data-page="practice"\] \{ --c1: #ff8a6e; --c2: #e0443a;/, "Practice's red unchanged");
   assert.match(read("practice.html"), /data-page="sessions"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"\/><path d="M9 8\.5V12l2\.3 1\.6"\/><path d="M18 8h3\.5M18 12h3\.5M18 16h3\.5"\/><\/svg>/);
+});
+
+test("on a computer the words are about the Dock, and the page opens again after a choice so Safari sees it (the owner, 2026-12-23)", () => {
+  const mouse = (q) => ({ matches: q === "(hover: hover) and (pointer: fine)" }), touch = () => ({ matches: false });
+  const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.0 Safari/605.1.15";
+  assert.equal(onComputer({ userAgent: MAC, maxTouchPoints: 0 }, mouse), true);
+  assert.equal(onComputer({ userAgent: MAC, maxTouchPoints: 5 }, mouse), false, "an iPad with a trackpad calls itself a Mac");
+  assert.equal(onComputer({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", maxTouchPoints: 10 }, mouse), true, "a Windows laptop with a touch screen");
+  assert.equal(onComputer({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X)", maxTouchPoints: 5 }, touch), false);
+  const you = read("account.html"), js = read("js/account/icon.js");
+  assert.equal((you.match(/data-on="computer" hidden/g) || []).length, 3, "hidden until it's known to be a computer");
+  assert.match(you, /<strong>File<\/strong>, then <strong>Add to Dock<\/strong>/);
+  assert.match(you, /data-chosen-icon-save download=/);
+  assert.match(js, /a\.setAttribute\("href", `\/icons\/\$\{id\}-512\.png`\)/);
+  assert.match(js, /if \(computer && !added && iconOf\(\) === r\.value\) picked\(\);/, "only once the choice is kept, and never in the Dock's own copy");
+});
+
+test("the page never opens again by itself over something typed, or a step of signing in (the separate review, 2026-12-23)", () => {
+  const page = (open, fields) => ({ getElementById: (id) => ({ hidden: id !== open }), querySelectorAll: () => fields });
+  const text = (value) => ({ type: "email", value, defaultValue: "" }), box = (checked) => ({ type: "radio", checked, defaultChecked: false });
+  assert.equal(wouldLose(page("out", [text(""), box(false)])), false);
+  assert.equal(wouldLose(page("out", [text("someone"), box(false)])), true);
+  assert.equal(wouldLose(page("out", [text(""), box(true)])), true, "an age already ticked");
+  for (const step of ["setup", "code", "newpw", "mail", "reset"]) assert.equal(wouldLose(page(step, [])), true, step);
+  const html = read("account.html");
+  for (const step of ["setup", "code", "newpw", "mail", "reset"]) assert.match(html, new RegExp(`<section[^>]* id="${step}"`), step);
 });

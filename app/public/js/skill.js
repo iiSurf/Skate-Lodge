@@ -1,7 +1,8 @@
 /* The skill card (the owner approved the drawing, 2026-12-01, design/skill-card.html): /skill#id=<skill>. The skater
    does the skill with play/pause, a slider and slow motion; drag to turn the camera; the edge in use glows on the blade
-   and is named. The path from above moves with it; drills are ticked on this phone. A card shows to skaters only once
-   a coach has checked it; until then only to the owner and coaches. Text goes on the page as text only. */
+   and is named. The path from above moves with it; drills are ticked on this phone. Every card is open to every skater (the
+   owner, 2026-12-23) and says so when no coach has checked it. Coach videos play on the card, beside the skater in a wide
+   window. /skill alone lists every card. Text goes on the page as text only. */
 
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { skater, pose } from "./skill/skater.js";
@@ -10,7 +11,10 @@ import { myOutfit, localWorn } from "./skill/outfit.js";
 import { poseOf, poseOn } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
-import { loadVideos, videosFor, videoLinks } from "./videos.js";
+import { loadVideos, videosFor, videoButtons, videoFrame, videoLink } from "./videos.js";
+import { loadSkills } from "./practice/skills.js";
+import { cardName } from "./skill/link.js";
+import { WIDE } from "./frame/side.js";
 import { stamp } from "./account/stamps.js";
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +26,8 @@ const el = (tag, cls, text) => {
 };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const wide = matchMedia(WIDE);
+
 let card = null, id = null;
 // The skater's own colours (My skater on the profile): this phone's copy at once, the account's once it answers.
 let outfit = localWorn();
@@ -32,38 +38,74 @@ let model = null;
 const makeSkater = (opts) => (model ? softSkater(model, outfit, opts) : skater(outfit, opts));
 const put = (p, q) => (p.soft ? poseSoft(p, q) : pose(p, q));
 
-/* Coach videos show with or without a checked card: they are the coaches' own lessons, not ours. */
+/* ---------- the coaches' videos ---------- */
+
+/* Nothing from YouTube is on the page until one is picked, and it goes again when its tab is left. */
 async function videos() {
-  const want = /^#id=([a-z0-9.-]{3,80})$/.exec(location.hash)?.[1];
-  const list = want ? videosFor(await loadVideos(), want) : [];
-  if (!list.length) return;
-  $("videos-list").replaceChildren(videoLinks(list));
-  $("videos").hidden = false;
+  const all = await loadVideos(), list = videosFor(all, id);
+  if (!all) return ($("videos-note").textContent = "The coach videos couldn't be loaded. Check your connection and open this card again.");
+  if (!list.length) return ($("videos-note").textContent = "No coach video for this skill yet. The skater, the path and the drills are all here.");
+  $("videos-list").replaceChildren(videoButtons(list, (v) => {
+    $("video-box").replaceChildren(videoFrame(v), videoLink(v));
+    $("video-box").hidden = false;
+    $("video-box").scrollIntoView({ block: "nearest" });
+  }));
+}
+function stopVideo() {
+  $("video-box").replaceChildren();
+  $("video-box").hidden = true;
+  for (const b of $("videos-list").children[0]?.children || []) b.setAttribute("aria-pressed", "false");
+}
+
+/* Under the name: the coach's homework on this skill, or its level. */
+async function about() {
+  const [game, lists] = await Promise.all([gameCall("my_coaching"), loadSkills().catch(() => null)]);
+  const level = lists?.skills.get(id)?.level;
+  /* The newest one still to do, or else the newest done. The account gives the last four weeks, newest first. */
+  const mine = Array.isArray(game?.homework) ? game.homework.filter((x) => x?.skill === id) : [];
+  const h = mine.find((x) => !x.done) || mine[0];
+  const day = h && new Date(`${h.week}T12:00:00`);
+  const when = h?.done ? ", done" : h && Date.now() - day > 7 * 864e5 ? `, week of ${day.toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : "";
+  const goal = h?.target_landed ? `: land ${h.target_landed} of ${h.target_of}` : h?.target_stars ? `: ${h.target_stars} stars` : "";
+  const words = [level, h && `homework from ${h.coach}${goal}${when}`, card.checked && `checked by ${card.checked.by}`].filter(Boolean).join(" · ");
+  if (words) $("sk-sub").textContent = words;
+}
+
+/* /skill on its own, or a skill with no card: every card, by level. */
+async function every(wanted) {
+  $("loading").hidden = true;
+  $("none").hidden = false;
+  $("sk-title").textContent = "Skill cards";
+  $("sk-sub").textContent = "The skater and drills for every skill, and coach videos for most.";
+  document.title = "Skate Lodge: skill cards";
+  if (wanted) $("none-h").textContent = "There's no card for that skill";
+  const lists = await loadSkills().catch(() => null);
+  if (!lists) return ($("none-p").textContent = "The skill lists couldn't be loaded. Check your connection and reload.");
+  $("levels").replaceChildren(...lists.levels.map((l) => {
+    const d = el("details", "sk-level");
+    const ul = el("ul");
+    ul.append(...l.skillIds.map((s) => {
+      const li = el("li");
+      li.append(cardName(s, lists.skills.get(s).name));
+      return li;
+    }));
+    const sum = el("summary", null, l.name);
+    sum.append(el("span", "note", `${l.skillIds.length} skills`));
+    d.append(sum, ul);
+    return d;
+  }));
 }
 
 async function start() {
-  videos();
   id = cardFromHash(location.hash);
-  if (!id) {
-    $("loading").hidden = true;
-    return ($("none").hidden = false);
-  }
+  if (!id) return every(location.hash.length > 1);
   card = CARDS[id];
   $("sk-title").textContent = card.name;
   document.title = `Skate Lodge: ${card.name}`;
-  if (!card.checked) {
-    // Not checked by a coach yet: only the owner and coaches see it. A coach is someone who coaches in a club (a coach or
-    // an admin, who may coach there too), with or without students yet (second look, 2026-12-05).
-    const [owner, mine] = await Promise.all([gameCall("am_i_owner"), gameCall("my_clubs")]);
-    const coach = Array.isArray(mine?.clubs) && mine.clubs.some((c) => c && (c.role === "coach" || c.role === "admin"));
-    if (owner !== true && !coach) {
-      $("loading").hidden = true;
-      return ($("waiting").hidden = false);
-    }
-    $("unchecked").hidden = false;
-  } else {
-    $("sk-sub").textContent = `Checked by ${card.checked.by}`;
-  }
+  $("unchecked").hidden = !!card.checked;
+  if (wide.matches) $("p-video").hidden = false;
+  videos();
+  about();
   [{ worn: outfit }, model] = await Promise.all([myOutfit(gameCall), loadModel()]);
   $("loading").hidden = true;
   $("page").hidden = false;
@@ -77,25 +119,34 @@ async function start() {
 /* ---------- tabs ---------- */
 
 function tabs() {
-  const all = ["skill", "ice", "video", "drills"];
+  let at = "skill";
+  /* In a wide window the videos stay open beside the skater, and have no tab. */
+  const all = () => (wide.matches ? ["skill", "ice", "drills"] : ["skill", "ice", "video", "drills"]);
   const show = (w) => {
-    for (const t of all) {
-      const on = t === w;
+    if (at === "video" && w !== "video" && !wide.matches) stopVideo();
+    at = all().includes(w) ? w : "skill";
+    $("t-video").hidden = wide.matches;
+    for (const t of ["skill", "ice", "video", "drills"]) {
+      const on = t === at;
       $(`t-${t}`).setAttribute("aria-selected", String(on));
       $(`t-${t}`).tabIndex = on ? 0 : -1;
-      $(`p-${t}`).hidden = !on;
+      $(`p-${t}`).hidden = !on && !(t === "video" && wide.matches);
     }
-    if (w === "ice") rink();
-    if (w === "skill") fitStage();
+    if (at === "ice") rink();
+    if (at === "skill") fitStage();
   };
-  for (const t of all) $(`t-${t}`).addEventListener("click", () => show(t));
+  for (const t of ["skill", "ice", "video", "drills"]) $(`t-${t}`).addEventListener("click", () => show(t));
   $("t-skill").parentElement.addEventListener("keydown", (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-    const i = all.findIndex((t) => $(`t-${t}`).getAttribute("aria-selected") === "true");
-    const n = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
-    show(n);
-    $(`t-${n}`).focus();
+    const list = all(), i = list.indexOf(at);
+    show(list[(i + (e.key === "ArrowRight" ? 1 : list.length - 1)) % list.length]);
+    $(`t-${at}`).focus();
   });
+  wide.addEventListener?.("change", () => {
+    /* A video playing beside the skater goes on under its own tab when the window is made narrow. */
+    show(!wide.matches && !$("video-box").hidden ? "video" : at);
+  });
+  show(at);
 }
 
 /* ---------- the skater ---------- */

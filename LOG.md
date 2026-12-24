@@ -6947,3 +6947,34 @@ On the branch `club-names`, with `0064`. Not pushed.
 **Verified:** 1368 app tests and every database test pass (all but the known `sweep_18_anon_invite` gap). The finished code read both calendars from the rink's site into a scratch file: 98 public and 441 freestyle sessions, and up to December 27 exactly the ones the live site shows (20 and 44). October and November were compared, so the times are right on both sides of the clock change. The job's shell was run with seven pretend answers: it sends the browser only when it should, and none of the rink's words reach its public log. The new cards and lists were looked at in a made-up copy.
 
 **Not verified:** the read from Vercel's own servers, which the rink's site might treat differently; whether the new cards are right, which a coach has to say; and what the site does on a cold early morning.
+
+## 2026-12-23: skill cards for every skater, coach videos that play on the card, and the icon in the Dock
+
+**Asked by the owner:** "Skating skill cards should not be something that only I or a coach has access to, it is for the skater as well so they can view the 3-D model, watch the skating video from a youtube coach or from what a figure skating coach sends to the skater all on one card." And a bug: adding Skate Lodge to a computer's Dock always gave the house with the chimney smoke, never the chosen UW Figure Skating icon.
+
+**Plan:** open the cards to everyone and say plainly on each that a coach hasn't checked it; one card with tabs that fit a phone (the skill, on the ice, videos, drills), with the videos beside the skater on a computer; a coach's YouTube video plays on the card itself; a way in from tonight's plan, the skill lists and your skills, and a page of every card. The coach's own filmed video, decided 2026-12-01, comes next, with its own plan and review.
+
+**What could a stranger do with this?**
+- Cards: nothing. They are our own fixed words and drawings, the same for everyone.
+- YouTube on the card: the player is YouTube's page in a box. It could try to follow the skater, move the page or ask for the camera. So nothing of it loads before the skater taps a video; it is YouTube's own privacy-enhanced address; only the skill page may hold it, and only that one address; the box can't move our page and gets no camera, microphone or place. Only the 133 videos from the owner's four coaches are ever offered. YouTube still learns that someone at this address watched that video, as it does when it opens in its own tab, and the privacy page says so.
+- The icon: only a name from our own list of nine is ever used, as before.
+
+**Why the Dock never got the chosen icon:** a Mac's Safari reads the app's description (the manifest, which names the icon) the moment it meets that line in the page, before any script can change it. Our script changed it afterwards, which works on an iPhone and never on a Mac. Found by asking Safari's own engine on this Mac which icon it had taken.
+
+**Changed:**
+- Every skill card opens for everyone, with or without an account. A line above the tabs says when no coach has checked it.
+- The card's tabs are The skill, On the ice, Videos and Drills. On a computer the videos sit beside the skater instead, always open.
+- A coach's YouTube video plays on the card. "Open it on YouTube" is still there under it.
+- Ways in: "See how it's done" on each skill in tonight's plan and in the weekly report; the skill's name in the skill lists and under Your skills; and `/skill` alone, a page of every card by level.
+- The skill page alone may hold YouTube's player (`vercel.json`); the privacy page says what YouTube sees.
+- The app's description line is now written by the page's first script with the chosen icon already in it, on every page but the hidden test page `probe.html`. On a computer, a click on an icon opens the page again so the browser sees it, but never over something typed or a step of signing in, and never while going through the icons with the keyboard: then there is a button.
+- On a computer the words are about the Dock or taskbar, with the steps for Safari and for Chrome or Edge, and how to change the icon of one already added (Apple's own way: its Settings, General), with a button that saves the icon's picture.
+- `design/coach-shows.jpg`: a drawing of how a coach films a skill for their own students, for the owner's yes. Not built.
+
+**The separate review** found no way for YouTube's player to reach our page and nothing loading before a tap, and seven other problems, all fixed: choosing an icon wiped a half-typed form; a playing video started over when the window crossed 1000 pixels (turning an iPad would too); wrong words inside the Dock's own copy; a reload at every arrow key; finished homework shown as current under the skill's name; the "not checked" line was too far down; and three sentences that weren't quite true.
+
+**Found on the simulated iPhone:** asking YouTube to start by itself left its player stuck, with a play button that did nothing. It's no longer asked: pick a coach, then press play.
+
+**Verified:** all tests pass but the one known to wait for a drawing (choosing your four favourites). Every one of the 132 skills has a card; six have no coach video and say so. In Safari's own engine on this Mac: with UW Figure Skating chosen, the profile, home and skill pages all hand over that icon, and choosing it then opening the page again does too; and a coach's video picked on the card played for 13 seconds under the page's real rules. On the simulated iPhone (iOS 27.2), signed out: the card opens, its tabs fit, and YouTube's player loads.
+
+**Not verified:** a real Add to Dock (the owner's Mac); the video playing on an iPhone, because the simulator stays at "loading" even with YouTube's plain player and none of our rules; and the cards themselves, which no coach has checked.

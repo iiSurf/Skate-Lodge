@@ -143,10 +143,9 @@ test("every coach video is a real id from one of the owner's four channels, for 
   for (const v of list) for (const s of v.skills) assert.ok(ids.has(s), `${v.id}: ${s}`);
 });
 
-test("a skill's videos start with one from each coach, and nothing but a plain link leads to YouTube", () => {
+test("a skill's videos start with one from each coach, and only real ids are ever offered", () => {
   const v = (id, coach, short = false) => ({ id, coach, short, skills: ["s"] });
   assert.deepEqual(videosFor([v("1", "A"), v("2", "A"), v("3", "B", true), v("4", "C")], "s").map((x) => x.id), ["1", "4", "3", "2"]);
   assert.deepEqual(cleanVideos({ channels: { a: "A" }, videos: [{ id: "javascript:", title: "x", by: "a", skills: [] }, { id: "abcdefghijk", title: "x", by: "other", skills: [] }] }), []);
   assert.match(read("public/js/videos.js"), /a\.rel = "noopener noreferrer"/);
-  assert.doesNotMatch(read("vercel.json"), /youtube|ytimg/, "the page's rules still let nothing from YouTube in");
 });

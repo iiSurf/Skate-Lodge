@@ -1,7 +1,9 @@
 /* Two columns in a wide window (design/desktop, 2026-12-22). A page says where its parts go: data-cols on the box that
    holds them, data-col="right" on a part for the second column, data-col="full" on one that stays across the top; the
    rest are the first column. The parts are moved into two boxes, so each column has its own length and reading order
-   stays left, then right. Narrow again, they go back exactly where they were. A phone never runs this. */
+   stays left, then right. Narrow again, they go back exactly where they were. A phone never runs this.
+   data-cols="still": a page with one part in each column, laid out by desktop.css alone. Nothing is moved, because moving
+   a video that's playing starts it over (the skill card; the separate review, 2026-12-23). */
 
 import { WIDE } from "./side.js";
 
@@ -39,7 +41,8 @@ export function columnsWhenWide() {
   const go = () => {
     const at = document.activeElement;
     undo.forEach((f) => f?.());
-    undo = wide.matches ? roots.map(columns) : [];
+    undo = wide.matches ? roots.filter((r) => r.dataset.cols !== "still").map(columns) : [];
+    for (const r of roots) if (r.dataset.cols === "still") r.classList.toggle("is-cols", wide.matches);
     if (at && at !== document.body && at.isConnected) at.focus({ preventScroll: true });
   };
   go();

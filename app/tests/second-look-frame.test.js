@@ -230,7 +230,7 @@ let opened = 0;
 async function openCard(game) {
   const els = {};
   const byId = (i) => (els[i] ||= new El());
-  for (const i of ["none", "waiting", "page", "unchecked"]) byId(i).hidden = true;
+  for (const i of ["none", "page", "unchecked"]) byId(i).hidden = true;
   globalThis.__secondLookGame = { my_outfit: null, ...game };
   Object.assign(globalThis, {
     document: { getElementById: byId, createElement: () => new El(), title: "" },
@@ -245,20 +245,15 @@ async function openCard(game) {
   await import(`../public/js/skill.js?second-look=${++opened}`);
   await new Promise((r) => setTimeout(r, 30));
   process.off("unhandledRejection", caught);
-  return { waiting: !byId("waiting").hidden, unchecked: !byId("unchecked").hidden };
+  return { page: !byId("page").hidden, unchecked: !byId("unchecked").hidden };
 }
 
-test("a coach with no students yet sees a skill card not checked yet; a skater doesn't", async () => {
+test("everyone sees a skill card, with the line that no coach has checked it yet (the owner, 2026-12-23)", async () => {
   const { CARDS } = await import("../public/js/skill/cards.js");
   assert.ok(!CARDS["pre-free-skate.waltz-jump"].checked, "the card used here isn't checked yet");
-  const coach = await openCard({ am_i_owner: false, my_students: [], my_clubs: { clubs: [{ id: 1, name: "Club", role: "coach" }] } });
-  assert.deepEqual(coach, { waiting: false, unchecked: true }, "a club coach with no students");
-  const skater = await openCard({ am_i_owner: false, my_students: [], my_clubs: { clubs: [{ id: 1, name: "Club", role: "skater" }] } });
-  assert.deepEqual(skater, { waiting: true, unchecked: false }, "a skater in a club");
-  const nobody = await openCard({ am_i_owner: false, my_students: null, my_clubs: null });
-  assert.deepEqual(nobody, { waiting: true, unchecked: false }, "signed out");
-  const owner = await openCard({ am_i_owner: true, my_clubs: null });
-  assert.deepEqual(owner, { waiting: false, unchecked: true }, "the owner");
+  const open = { page: true, unchecked: true };
+  assert.deepEqual(await openCard({ my_coaching: null }), open, "signed out");
+  assert.deepEqual(await openCard({ my_coaching: { homework: [], cues: [] } }), open, "a skater");
 });
 
 test("turning alerts off (as signing out does) also forgets an old address a renewal left kept for this account (the separate review)", async () => {

@@ -1,6 +1,6 @@
 /* Skill cards: fixed data we write, one per skill, with nothing from a skater in it (the owner approved the card,
-   2026-12-01, design/skill-card.html). A card shows to skaters only once a coach has checked it (Decided, 2026-11-15):
-   `checked` is { by, on } then; until then only the owner and coaches see it, marked as not checked.
+   2026-12-01, design/skill-card.html). Every skater sees every card (the owner, 2026-12-23).
+   `checked` is { by, on } once a coach has checked it; until then the card says that no coach has.
 
    keys:  [time 0..1, pose (see poses.js), x, z, facing (radians, 0 = travelling forward, π = backward), height]. The
           skater travels toward +z; the camera follows. Facing grows by 2π for each turn (one turn in a toe loop, three
