@@ -105,7 +105,7 @@
   .ac-page .rk-top { --rk: 84px; padding: 20px max(32px, calc((100% - 1320px) / 2 + 32px)) 0; border-radius: 0; } .ac-page .top h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; }
   .ac-only-wide { display: inline-flex; }
   .ac-page[data-top="you"] .rk-top { --rk: 336px; } .ac-page[data-top="you"] .rk-you { left: 60%; bottom: 8px; height: 292px; }
-  .rk-top > .ac-acts { left: max(32px, calc((100% - 1320px) / 2 + 32px)); bottom: auto; top: 206px; } .ac-acts .btn { min-height: 48px; padding: 11px 22px 11px 18px; } .ac-acts .btn + .btn { background: rgba(255, 255, 255, 0.2); color: #fff; }
+  .rk-top > .ac-acts { left: max(32px, calc((100% - 1320px) / 2 + 32px)); bottom: auto; top: 206px; } .ac-acts .btn { min-height: 48px; padding: 11px 22px 11px 18px; } .ac-acts .btn + .btn { background: rgba(12, 16, 44, 0.42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); color: #fff; }
   .ac-page > main { max-width: 1384px; }
   /* Your card lies over the picture: the name on the left, the numbers on the right. */
   .ac-page[data-top="you"] .ac-card { position: absolute; z-index: 3; top: 0; left: max(32px, calc((100% - var(--side) - 1320px) / 2 + 32px)); right: max(28px, calc((100% - var(--side) - 1320px) / 2 + 28px)); height: 346px; margin: 0 0 0 var(--side); padding: 0; background: none; box-shadow: none; color: #fff; text-align: left; pointer-events: none; }

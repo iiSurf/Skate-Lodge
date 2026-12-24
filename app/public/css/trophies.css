@@ -82,7 +82,7 @@ dialog.tr-sheet::backdrop { background: var(--scrim, rgba(14, 35, 71, 0.45)); }
   .tr-page .rk-top, .tr-page[data-tab="room"] .rk-top { --rk: 290px; display: grid; grid-template-columns: auto minmax(0, 330px) 1fr; grid-template-rows: auto 1fr; gap: 0 26px; padding: 20px max(32px, calc((100% - 1320px) / 2 + 32px)) 0; }
   .tr-page .rk-top > .top-in { grid-column: 1 / -1; width: 100%; } .tr-page .rk-top h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; }
   .tr-page .rk-you { left: 54%; right: auto; height: 256px; bottom: 14px; }
-  .tr-page .rk-word { display: none; } .tr-lv { margin: 6px 0 0; padding: 0; } .tr-page .rk-n { font-size: 11rem; }
+  .tr-page .rk-word { display: none; } .tr-lv { margin: 6px 0 0; padding: 0; } .tr-page .rk-n { font-size: 10rem; }
   .rk-top > .tr-xp { position: relative; left: auto; right: auto; bottom: auto; align-self: start; margin-top: 62px; padding: 0; background: none; box-shadow: none; color: #fff; } .tr-xp b { font-size: 1.88rem; } .tr-xp span { color: rgba(255, 255, 255, 0.9); font-size: 1.18rem; } .tr-xp .tr-bar { background: rgba(255, 255, 255, 0.2); }
   .tr-page:has(.tr-xp:not([hidden])) main { padding-top: 14px; gap: 0; }
   .tr-tabs { display: none; }
