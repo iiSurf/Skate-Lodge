@@ -1047,12 +1047,12 @@ test("review 10: at the day's limit, the page says tomorrow", async () => {
   assert.match(p.$("list-msg").textContent, /Try again tomorrow/);
 });
 test("review 11: signed out, friends' skaters leave this device and yours stay", async () => {
-  const at = (x) => `https://x.test${x}`, kept = new Set(["/skater-pictures/me/sit-1", "/skater-pictures-friends/a/out-1-1", "/skater-pictures-mate/b/out-1-1", "/skater-pictures-road/c/2-1"].map(at));
+  const at = (x) => `https://x.test${x}`, kept = new Set(["/skater-pictures/me/sit-1", "/skater-pictures-friends/a/out-1-1", "/skater-pictures-mate/b/out-1-1", "/skater-pictures-mate-jumps/b/free-skate-2.salchow~176x230-day-bones-1", "/skater-pictures-coach/d/2-1", "/skater-pictures-club-out-2/e/out-2-1", "/skater-pictures-someone-new/f/1", "/skater-pictures-sets/c/2-1", "/skater-pictures-sets-one/c/2-1"].map(at));
   globalThis.caches = { open: async () => ({ keys: async () => [...kept].map((url) => ({ url })), delete: async (r) => kept.delete(r.url) }) };
   const { dropOthers } = await import("../public/js/skill/pictures.js");
   await dropOthers();
   delete globalThis.caches;
-  assert.deepEqual([...kept], ["/skater-pictures/me/sit-1", "/skater-pictures-road/c/2-1"].map(at));
+  assert.deepEqual([...kept], ["/skater-pictures/me/sit-1", "/skater-pictures-sets/c/2-1", "/skater-pictures-sets-one/c/2-1"].map(at));
   assert.match(readFileSync(new URL("js/account.js", PUBLIC), "utf8"), /if \(!user && !sessionError\) import\("\.\/skill\/pictures\.js"\)\.then\(\(m\) => m\.dropOthers\(\)\)/);
 });
 test("review 12: Profile draws your skater again when the account's clothes aren't this device's", () => {

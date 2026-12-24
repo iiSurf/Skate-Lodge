@@ -38,6 +38,8 @@
 .fr-ask input { border-radius: 16px; min-height: 48px; padding-inline: 14px; background: var(--floor); }
 .fr-code-card { display: none; font: inherit; cursor: pointer; }
 
+@media (max-width: 350px) { #asked-me .pd-head { display: none; } }
+
 /* Everyone, a tile each. */
 .fr-many { color: var(--blue-deep); font-size: 1rem; font-weight: 680; }
 .fr-every { margin-top: 6px; }

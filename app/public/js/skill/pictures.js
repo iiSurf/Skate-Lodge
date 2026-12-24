@@ -187,6 +187,8 @@ export async function picturesFor(list, outfit) {
    account once, and draws them again if that's something else. */
 let asked = null;
 const askWorn = () => (asked ??= import("../account/auto.js").then((m) => myOutfit(m.gameCall)).catch(() => null));
+/* What to draw you in: known here at once, or asked for first on a device that hasn't heard (moving.js's callers). */
+export const wornNow = async () => (knowsWorn() ? localWorn() : (await askWorn())?.worn || localWorn());
 export async function yourPictures(list) {
   const worn = localWorn(), drawn = picturesFor(list, worn).catch(() => {});
   if (knowsWorn()) return drawn;
@@ -219,10 +221,11 @@ function show(img, url) {
   img.classList.add("is-in");
 }
 
-/* Friends' skaters and clubmates', off this device: nobody is signed in (account.js). Your own stay, as your clothes do. */
+/* Everyone else's skaters, off this device: nobody is signed in (account.js). Your own stay, as your clothes do: they're the
+   shelves named here, so a new kind of picture of someone else goes too without being named (the separate review, 2026-12-24). */
 export async function dropOthers() {
   const store = globalThis.caches && (await open());
-  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-pictures-(friends|mate|jumps)\//.test(new URL(r.url).pathname)) await store.delete(r);
+  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-pictures-(?!(sets|sets-one|start)\/)/.test(new URL(r.url).pathname)) await store.delete(r);
 }
 
 /* Every picture off this device: signing out and clearing it (account/clear.js). */

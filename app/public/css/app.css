@@ -68,12 +68,12 @@ button { font: inherit; color: inherit; }
 .band p { color: var(--band-dim); }
 
 /* Sideways on a phone, keep clear of the camera cut-out and rounded corners. */
-main { max-width: 1120px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); display: grid; gap: 16px; }
+main { max-width: 1120px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
 .card { background: var(--card); border: 0; border-radius: var(--r); padding: 17px 18px; box-shadow: var(--shadow); }
 .dim { color: var(--navy-2); }
 .note { color: var(--mute); font-size: 0.94rem; }
-.stack { display: grid; gap: 10px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .cluster { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* Buttons: navy with a red offset shadow, and a plain outline kind. */

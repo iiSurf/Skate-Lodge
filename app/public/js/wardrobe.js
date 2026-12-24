@@ -55,8 +55,8 @@ const ruled = (b, on) => (rules.push([b, on]), b);
 
 const VIEWS = {
   whole: { cam: [0, 1.0, 4.35], look: [0, 0.98, 0], ry: -0.4, spin: true },
-  bust: { cam: [0, 1.62, 2.1], look: [0, 1.545, 0], ry: -0.25 },
-  face: { cam: [0, 1.74, 1.42], look: [0, 1.7, 0], ry: 0.1 },
+  bust: { cam: [0, 1.68, 2.2], look: [0, 1.605, 0], ry: -0.25 },
+  face: { cam: [0, 1.79, 1.5], look: [0, 1.75, 0], ry: 0.1 },
 };
 const STANCE = { clothes: poseOf("glideL"), look: poseOf("stand") };
 const inLook = () => document.body.dataset.view === "look", inPic = () => document.body.dataset.view === "picture";

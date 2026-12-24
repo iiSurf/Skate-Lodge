@@ -69,6 +69,10 @@
 .cl-top.is-club .top-acts { grid-column: 3; grid-row: 1; margin: 0; } .cl-top.is-club .cl-faces { grid-column: 3; grid-row: 2; justify-self: end; }
 .cl-top.is-club h1 { font-size: clamp(1.3rem, 6vw, 1.55rem); line-height: 1.14; letter-spacing: -0.035em; }
 .cl-top .lk-faces .pd-head { box-shadow: 0 0 0 2.5px #fff; }
+@media (max-width: 350px) {
+  .cl-top.is-club .top-acts { grid-area: 1 / 1 / auto / -1; justify-self: end; } .cl-top.is-club .cl-faces { display: none; }
+  .cl-top.is-club .cl-mark { grid-row: 2; } .cl-top.is-club .top-words { grid-area: 2 / 2 / auto / -1; }
+}
 .cl-life { display: grid; gap: 14px; } .cl-life:not(:has(> :not([hidden]))) { display: none; }
 .cl-hours-box { display: grid; gap: 10px; } .cl-hours-box[hidden], #rooms[hidden], #coming[hidden], #run[hidden], #go-asks[hidden], #go-check[hidden], #go-sign[hidden] { display: none; }
 .cl-hours { display: block; padding: 17px 18px 18px; color: inherit; text-decoration: none; }

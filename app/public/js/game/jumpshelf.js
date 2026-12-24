@@ -5,7 +5,7 @@
 import { listJumpHeads } from "../jump/history.js";
 import { shelfOf, cardFor, JUMPS } from "../jump/tiles.js";
 import { moving } from "../skill/moving.js";
-import { yourPictures } from "../skill/pictures.js";
+import { yourPictures, wornNow } from "../skill/pictures.js";
 import { cardHref } from "../skill/link.js";
 
 const el = (tag, cls, text) => {
@@ -36,7 +36,7 @@ function tile({ jump, id, at }, i, stills, moves) {
 }
 
 /* Puts the shelf first in the trophy room, or draws it again when a jump has come from the account since. */
-export async function jumpShelf(room, outfit) {
+export async function jumpShelf(room) {
   const jumps = await listJumpHeads().catch(() => null);
   if (!jumps) return;
   const shelf = shelfOf(jumps), now = JSON.stringify(shelf), old = room.querySelector(".tr-jumps");
@@ -51,5 +51,7 @@ export async function jumpShelf(room, outfit) {
   old ? old.replaceWith(s) : room.prepend(s);
   if (!globalThis.caches) return;
   yourPictures(stills).catch(() => {});
+  const outfit = await wornNow();
+  if (shown !== now) return;
   playing = await Promise.all(moves.map(([c, o]) => moving(c, { ...o, outfit }).catch(() => null)));
 }

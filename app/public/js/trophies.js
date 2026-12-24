@@ -217,7 +217,7 @@ async function drawRoom() {
   shelf();
 }
 /* The jumps landed on film (game/jumpshelf.js), first in the room. */
-const shelf = () => import("./game/jumpshelf.js").then((m) => m.jumpShelf($("room"), localWorn())).catch(() => {});
+const shelf = () => import("./game/jumpshelf.js").then((m) => m.jumpShelf($("room"))).catch(() => {});
 /* The newest one stands lit at the top of the room; before the first, the one that's nearest. */
 function drawNewest() {
   const got = badges.filter((x) => x.earned).sort((x, y) => (x.earned < y.earned ? 1 : x.earned > y.earned ? -1 : 0)), x = got[0] || [...badges].sort((x, y) => y.progress / y.goal - x.progress / x.goal)[0];

@@ -7359,3 +7359,21 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,497 JavaScript tests: 1,487 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Photographed on a phone and a computer size, and the shelf in Night ice. The pictures really move, and the switch was turned on and off on both pages against a made-up database with the new script in it.
 
 **Not checked:** a real iPhone; VoiceOver; a jump from a real clip.
+
+## 2026-12-24: Every page checked again in the new look, and the separate review (branch `finish-list`)
+
+**The separate review** read scripts 0070 to 0074 and every page that calls them, and tried them on a made-up database: signed out, without two-step, blocked, no longer friends, not in the club, not the coach. It found no way to see or change another skater's records. It found three real problems, each checked in the code and fixed:
+
+- A coach's "Download everything" would have held their students' last seven days and clothes, since `my_students` now gives the page those to draw. The file has only who the students are, as before. A new test runs those lines.
+- After a plain sign-out, small drawings of other people's skaters (a friend's jumps, a clubmate, a coach's students) stayed on the device, with no name. Now every kind of drawing that isn't yours goes, including any added later.
+- Privacy didn't say that your look (hair, eyes, makeup, beard, glasses, and your picture's pose and color) is kept, and its first promise said "no tracking you" while Skate Lodge keeps which of its pages you've opened, for the 10 XP. The promise is now "No ads, no tracking services".
+
+**Left as it is:** "Start fresh" keeps your settings, so "Friends see jumps I land" stays as you set it.
+
+**Every page looked at:** 29 pages in Night ice and in Neon on a phone, 29 on the smallest phone (320 wide), 12 in Cabin on a small phone, and 12 in Evergreen on a computer. A small checker read each one for text too faint to read, buttons with no name, and anything wider than the screen. The checker was tried first on faults planted on purpose, and found them.
+
+**Fixed from that:** Skate shops opened on a big "0" when no shop is near; it opens on every shop. On a new device Jump Lab drew your skater in the lodge's colors; it asks for your clothes first. The Club and Reports pages ran to the edge on the smallest phone, the club's name broke in the middle of a word, and a friend request squeezed the name. The pompom covered "Your look". The long notes under Programs, Journal and Jump Lab are a line or two; the rest is in Privacy, where it already was.
+
+**Checked:** 1,500 JavaScript tests: 1,490 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. All database tests pass with the five new scripts in, except `sweep_18_anon_invite`, which was failing before this work and is known. Every row of `ready.sql` is true but the nine about timers, which only the real projects have.
+
+**Not checked:** the five scripts in the testing and real projects; the signed-out pages with a real sign-out; a real iPhone; VoiceOver. Nothing is pushed.

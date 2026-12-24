@@ -847,6 +847,8 @@ async function download() {
       : data;
     /* When friends were last on, and what their skaters wear, is theirs and not part of your file. */
     if (name === "my_friends" && Array.isArray(data?.friends)) all[key] = { ...data, friends: data.friends.map(({ on, outfit, wearing, ...f }) => f) };
+    /* So is what a coach's students wear and practiced, which they can stop showing at any time (0073; the separate review, 2026-12-24). */
+    if (name === "my_students" && Array.isArray(data)) all[key] = data.map(({ username, since, club }) => ({ username, since, club }));
   }
   /* What you wrote, unlocked by the server (0054). Other people's messages are theirs. */
   all.messages = await (await import("./messages/api.js")).allMine();

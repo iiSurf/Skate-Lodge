@@ -262,4 +262,6 @@ $("sh-filters").replaceWith(f.g);
   }
   $("loading").remove();
   draw();
+  /* None near your rinks: every shop, not a big nought. */
+  if (filter === "near" && $("sh-n").textContent === "0") f.g.querySelector('[data-v="all"]').click();
 })();

@@ -858,8 +858,8 @@ async function showYou() {
   const canvas = $("jl-you"), card = cardFor(historyCache[0]?.jump);
   if (!canvas.clientWidth || !globalThis.caches || doing === card) return;
   doing = card;
-  const [{ moving }, { localWorn }] = await Promise.all([import("./skill/moving.js"), import("./skill/outfit.js")]);
-  const next = await moving(canvas, { card, outfit: localWorn(), sharp: 1.4 }).catch(() => null);
+  const [{ moving }, { wornNow }] = await Promise.all([import("./skill/moving.js"), import("./skill/pictures.js")]);
+  const next = await moving(canvas, { card, outfit: await wornNow(), sharp: 1.4 }).catch(() => null);
   if (doing !== card) return next?.stop();
   you?.stop();
   you = next;

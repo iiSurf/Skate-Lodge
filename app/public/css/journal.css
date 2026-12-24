@@ -44,8 +44,8 @@
 /* the diary page */
 .jn-starts { display: flex; flex-wrap: wrap; gap: 6px; }
 .jn-start[aria-pressed="true"] { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
-.jn-lined textarea { display: block; width: 100%; min-height: 236px; resize: vertical; border: 0; border-radius: 28px; box-shadow: var(--shadow); padding: 6px 18px; font: inherit; font-size: 1.05rem; line-height: 26px; color: var(--navy);
-  background-color: var(--card); background-image: repeating-linear-gradient(180deg, transparent 0 25px, var(--line-soft) 25px 26px); background-attachment: local; background-position: 0 6px; }
+.jn-lined textarea { display: block; width: 100%; min-height: 236px; resize: vertical; border: 0; border-radius: 28px; box-shadow: var(--shadow); padding: 14px 18px; font: inherit; font-size: 1.05rem; line-height: 26px; color: var(--navy);
+  background-color: var(--card); background-image: repeating-linear-gradient(180deg, transparent 0 25px, var(--line-soft) 25px 26px); background-attachment: local; background-position: 0 14px; }
 .jn-count { margin: -6px 2px 0; text-align: right; font-size: 0.8rem; color: var(--mute); font-variant-numeric: tabular-nums; }
 .jn-nextnote input[type="text"] { background: #fff7d1; border-color: #e9cf6c; color: #33291f; }
 
@@ -84,7 +84,7 @@
 
 /* how each element has gone, on the planner's Journal tab */
 .jn-elrow { min-height: 56px; }
-.jn-elrow .jn-dots { gap: 4px; flex-wrap: nowrap; }
+.jn-elrow .jn-dots { gap: 4px; flex-wrap: nowrap; margin-left: auto; }
 .jn-elrow .jn-dot { width: 13px; height: 13px; }
 
 /* the note to next time */

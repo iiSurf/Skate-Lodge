@@ -65,7 +65,7 @@ test("Privacy: four promises, each kept by the words under them, and every part 
   const p = read("privacy.html"), parts = [...p.matchAll(/<details class="pv-row"[^>]*>\s*<summary><h3>([^<]+)<\/h3><\/summary>/g)].map((m) => m[1]);
   assert.equal(parts.length, 13);
   assert.equal(new Set(parts).size, 13);
-  assert.match(p, /No ads, and no tracking you/);
+  assert.match(p, /No ads, no tracking services/);
   assert.match(p, /We use no visitor-tracking service/);
   assert.match(p, /You pick who sees your log/);
   assert.match(p, /Clips go only where you send/);

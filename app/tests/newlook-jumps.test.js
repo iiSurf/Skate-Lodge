@@ -63,3 +63,12 @@ test("only one friend's drawn jumps are kept on the device, by the clothes and n
   assert.match(s, /if \(shelf\) await dropOthers\(store, at, `\$\{at\}\$\{wornName\(outfit\)\}\/`\)/);
   assert.match(s, /was\.startsWith\(at\) && !was\.startsWith\(mine\)/);
 });
+
+test("your skater wears your clothes at once, on a device that hasn't heard what they are", () => {
+  assert.match(read("js/skill/pictures.js"), /export const wornNow = async \(\) => \(knowsWorn\(\) \? localWorn\(\) : \(await askWorn\(\)\)\?\.worn \|\| localWorn\(\)\);/);
+  for (const f of ["js/jumplab.js", "js/game/jumpshelf.js"]) assert.match(read(f), /await wornNow\(\)/, f);
+});
+
+test("Skate shops opens on every shop when none is near, never on a big nought", () => {
+  assert.match(read("js/shops.js"), /if \(filter === "near" && \$\("sh-n"\)\.textContent === "0"\) f\.g\.querySelector\('\[data-v="all"\]'\)\.click\(\);/);
+});
