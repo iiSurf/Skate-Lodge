@@ -20,10 +20,21 @@ export const MAKEUPS = [
   ["ice", "Ice", { shadow: "#6fb8ff", lips: "#d8607a", liner: "on", lashes: "on", gems: "on" }],
 ];
 
+/* Your picture (design/first-faces.jpg): the pose your skater's headshot is in, and the color behind them. Hello is no
+   choice at all, and until a color is chosen it follows from the clothes, so a list of skaters isn't all one color. */
+export const FACES = [["hello", "Hello"], ["wave", "Wave"], ["cheer", "Cheer"], ["spin", "Spin"], ["back", "Look back"], ["land", "Landing"], ["lay", "Layback"], ["snow", "Snow"]];
+export const BEHINDS = [["#cfe0ff", "sky"], ["#ffd3e2", "rose"], ["#c9efdf", "mint"], ["#ffe4ad", "sun"], ["#ddd3ff", "lilac"], ["#ffd0c2", "coral"], ["#c6ecfb", "ice"], ["#1b2060", "night"]];
+export function behindOf(outfit) {
+  if (BEHINDS.some(([c]) => c === outfit?.look?.behind)) return outfit.look.behind;
+  let h = 7;
+  for (const c of `${outfit?.toque}${outfit?.jacket}${outfit?.hair}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return BEHINDS[h % 7][0]; // never night by itself
+}
+
 const ids = (l) => l.map(([id]) => id), ON = ["on"];
 /* Every key, in the order it's kept, with what it can be. lids is "no lashes": the skater has short ones of their own. */
 export const LOOK = { hair: ids(HAIRS), hat: ["off"], eyes: ids(EYES).slice(1), lids: ["soft"], lashes: ON, liner: ON, brows: ON, shadow: ids(SHADOWS), lips: ids(LIPS), cheeks: ids(CHEEKS), gems: ON,
-  beard: ids(BEARDS), freckles: ON, glasses: ON, hoops: ON };
+  beard: ids(BEARDS), freckles: ON, glasses: ON, hoops: ON, pose: ids(FACES).slice(1), behind: ids(BEHINDS) };
 
 /* A copy with only these, in order; null for no look, or for anything that isn't one. */
 export function cleanLook(l) {

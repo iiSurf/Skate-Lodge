@@ -23,6 +23,9 @@ export const ICONS = {
   /* A music note, for the music room (2026-12-11). */
   note: [{ c: [8, 17.5, 3] }, "M11 17.5V4l8 2.5v4L11 8"],
   /* The rink map: a rink seen from above, on a ring (2026-12-12). */
+  pin: ["M12 21.5s7-6.4 7-11.8a7 7 0 0 0-14 0c0 5.400 7 11.800 7 11.800z", { c: [12, 9.800, 2.500] }],
+  shop: ["M4 10v9.500a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10", "M3 9l1.800-5.500h14.400L21 9a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z", "M9.500 20.500v-5.500h5v5.500"],
+  explore: [{ c: [12, 12, 9.5] }, "m15.8 8.200-2.300 5.300-5.300 2.300 2.300-5.300z"],
   rinkmap: [{ c: [12, 12, 9.5] }, { r: [7, 9, 10, 6, 3] }, "M12 9v6"],
   /* Sessions: a clock with a list, so it no longer looks like Practice's page (the owner, 2026-12-13, option C of
      design/sessions-icon.html); Warm-up: a stopwatch (the owner, 2026-12-13, design/layout-before-after.html). */

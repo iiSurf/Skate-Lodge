@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: rink map</title>
   <meta name="description" content="Which friends are at the rinks right now, only while you share where you are.">
-  <meta name="theme-color" content="#0d1530">
+  <meta name="theme-color" content="#0a0f3a">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,13 +13,13 @@
   <meta name="apple-mobile-web-app-title" content="Skate Lodge">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script src="/js/look.js"></script>
-  <script src="/js/map/night.js"></script>
   <script src="/js/fresh.js"></script>
   <script src="/js/early.js"></script>
   <script type="module" src="/js/frame.js"></script>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/pond.css">
   <link rel="stylesheet" href="/css/map.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -35,6 +35,9 @@
   <link rel="modulepreload" href="/js/passport/checkin.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/schedule.js">
+  <link rel="modulepreload" href="/js/crowd.js">
+  <link rel="modulepreload" href="/js/pond/heads.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/map/layout.js">
   <link rel="modulepreload" href="/js/map/view.js">
   <link rel="modulepreload" href="/js/account/client.js">
@@ -43,6 +46,9 @@
   <link rel="modulepreload" href="/js/coachclip/api.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/reports.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
@@ -61,14 +67,21 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/map.js"></script>
 </head>
-<body class="rm-page">
-  <header class="top">
+<body class="rm-page" data-view="wait">
+  <div class="rm-map" id="rm-map" hidden>
+    <canvas id="rm-c" aria-hidden="true"></canvas>
+    <div class="rm-spots" id="rm-spots" role="group" aria-label="Rinks"></div>
+  </div>
+
+  <header class="top rm-top">
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" id="rm-eyebrow"></p>
-        <h1 id="rm-title">Rink map</h1>
-      </div>
+      <button type="button" class="top-btn" id="rm-back" aria-label="Back to the map" hidden><span data-ic="back" aria-hidden="true"></span></button>
+      <div class="top-words"><h1 id="rm-title" tabindex="-1">Rink map</h1></div>
       <div class="top-acts"></div>
+    </div>
+    <div class="rm-under">
+      <p class="rm-count" id="rm-count" role="status"></p>
+      <button type="button" class="top-btn" id="rm-as" aria-label="Show the rinks as a list" hidden><span id="rm-as-ic" aria-hidden="true"></span></button>
     </div>
   </header>
 
@@ -86,42 +99,30 @@
       <p class="note">It opens once its safety review is done. Your friends and passport work as usual.</p>
     </section>
 
-    <div class="stack rm-page-in" id="page" hidden>
-      <div class="rm-tools">
-        <div class="rm-seg" role="group" aria-label="Show the rinks as">
-          <button type="button" id="rm-as-map" aria-pressed="true">Map</button>
-          <button type="button" id="rm-as-list" aria-pressed="false">List</button>
-        </div>
-        <button type="button" class="rm-end" id="rm-end" hidden>End now</button>
+    <div class="rm-list" id="rm-list" hidden>
+      <div class="lk-card" id="rm-lines"></div>
+      <p class="note" id="rm-foot"></p>
+    </div>
+
+    <section class="rm-rink" id="rm-rink" aria-labelledby="rm-rink-h" hidden>
+      <div class="rm-ice"><canvas id="rm-ice" aria-hidden="true"></canvas><div class="rm-names" id="rm-names" aria-hidden="true"></div>
+        <button type="button" class="top-btn rm-shut" id="rm-shut" aria-label="Close"><span data-ic="close" aria-hidden="true"></span></button></div>
+      <div class="rm-in">
+        <div class="rm-head"><h2 id="rm-rink-h" tabindex="-1"></h2><p id="rm-rink-sub"></p></div>
+        <div class="lk-card" id="rm-people" hidden></div>
+        <p class="rm-none" id="rm-none" hidden></p>
+        <div class="lk-card lk-ln rm-session"><i aria-hidden="true"></i><span class="rm-g"><b id="rm-kind"></b><small id="rm-when"></small></span><a class="btn btn--card" id="rm-times" href="/">Ice times</a></div>
       </div>
+    </section>
 
-      <section class="rm-hero" id="rm-hero" aria-live="polite">
-        <div id="rm-hero-off">
-          <p class="rm-ask">Check in to see who's here</p>
-          <button type="button" class="rm-big" id="rm-check">Check in</button>
-        </div>
-        <div class="rm-k" id="rm-hero-on" hidden>
-          <span id="rm-me-av"></span>
-          <span class="rm-g"><small>You're here</small><b id="rm-here-name"></b></span>
-          <span class="rm-num" id="rm-here-n" hidden></span>
-          <span class="rm-side" id="rm-here-side" hidden></span>
-        </div>
-      </section>
-      <p class="note rm-msg" id="rm-msg" aria-live="polite"></p>
-
-      <div class="rm-status" id="rm-status-row" hidden>
-        <label class="field" for="rm-status"><span>Your status</span></label>
-        <select id="rm-status"></select>
+    <p class="rm-msg" id="rm-msg" aria-live="polite"></p>
+    <div class="rm-foot" id="rm-go" hidden>
+      <p class="rm-nobody" id="rm-nobody" hidden>Nobody sees you · <a href="/privacy">Privacy</a></p>
+      <button type="button" class="btn btn--card rm-check" id="rm-check"><span data-ic="pin" aria-hidden="true"></span>I'm at the rink</button>
+      <div class="rm-here" id="rm-here" hidden>
+        <button type="button" class="rm-him" id="rm-mine"><span id="rm-me-av"></span><span class="rm-g"><b id="rm-here-name">Your rink</b><small id="rm-until"></small></span></button>
+        <button type="button" class="rm-stop" id="rm-end">Stop</button>
       </div>
-
-      <div id="rm-map-view">
-        <div class="rm-rings" id="rm-rings"></div>
-        <p class="rm-label" id="rm-far-label" hidden>Farther</p>
-        <div class="rm-chips" id="rm-chips"></div>
-      </div>
-      <div class="rm-list" id="rm-list" hidden></div>
-
-      <p class="note rm-foot" id="rm-foot"></p>
     </div>
   </main>
 

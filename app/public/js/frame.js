@@ -303,6 +303,19 @@ function thankThem() {
   else window.addEventListener("load", go, { once: true });
 }
 
+/* The tour goes on where it was when it turned to this page (tour.js); on every other page this is one read. */
+function keepTouring() {
+  const go = () => {
+    try {
+      if (sessionStorage.getItem("skatelodge.tour.at") != null) import("./tour.js").then((m) => m.goOn()).catch(() => {});
+    } catch {
+      /* no storage: no tour */
+    }
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
 function sendWhenYouCan() {
   const go = (force) => {
     if (waiting()) import("./account/auto.js").then((m) => m.sendWaiting({ force })).catch(() => {});
@@ -500,6 +513,7 @@ function start() {
   renewAlertsWhenNoted();
   countThis();
   thankThem();
+  keepTouring();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);
   topbar(current);

@@ -1,10 +1,10 @@
-/* Your own skater's face for the round button at the top of every page (the new look, the owner, 2026-12-23). Home draws it
+/* Your own skater's face for the button at the top of every page (the new look, the owner, 2026-12-23). Home draws it
    (home/hero.js) and keeps it here with what the skater wore and whose it is, so no other page has to draw anything. A
    change of clothes or of account, and it isn't shown until Home has drawn the new one. */
 
 import { storedSession } from "./cloud.js";
 
-export const FACE_KEY = "skatelodge.face.v1";
+export const FACE_KEY = "skatelodge.face.v2";
 const PICTURE = /^data:image\/(?:png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export const wornNow = (store = globalThis.localStorage) => {

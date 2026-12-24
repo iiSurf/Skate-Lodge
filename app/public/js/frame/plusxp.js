@@ -14,8 +14,9 @@ let up = false;
 export async function showXp(n = 10) {
   if (up) return;
   up = true;
-  /* Never under or over something the skater has open: it waits for that to close, a minute at most. */
-  const busy = () => document.querySelector("dialog[open]") || document.visibilityState !== "visible";
+  /* Never under or over something the skater has open: it waits for that to close, a minute at most. The tour is the one
+     thing it shows on top of, since the tour is what opens the pages. */
+  const busy = () => document.querySelector("dialog[open]:not(.tour)") || document.visibilityState !== "visible";
   for (let i = 0; i < 120 && busy(); i++) await wait(500);
   if (busy()) return void (up = false);
   const box = el("div", "xp10"), said = el("p", "sr-only"), pop = el("div", "xp10-pop", `+${n} XP`);
@@ -23,7 +24,7 @@ export async function showXp(n = 10) {
   pop.setAttribute("aria-hidden", "true");
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) for (let i = 0; i < SPARKS; i++) pop.append(el("i", "xp10-spark"));
   box.append(said, pop);
-  document.body.append(box);
+  (document.querySelector("dialog.tour[open]") || document.body).append(box);
   await wait(80);
   said.textContent = `${n} XP earned.`;
   await wait(HOLD);

@@ -1,4 +1,4 @@
-/* The first-day setup (design/first-day.html, the owner's yes 2026-12-13): three skippable steps that fill Home's empty
+/* The first-day setup (design/first-setup.jpg, the owner's yes 2026-12-24; the steps, 2026-12-13): three skippable steps that fill Home's empty
    cards: your rinks (Choose my ice, myice.js), your skates (skates/model.js) and tonight's skills (the practice log's
    plan). Each step writes what its own page writes; nothing new is stored about the rinks, skates or skills.
 
@@ -89,17 +89,17 @@ export function leftCard(state, done) {
   return { title: LEFT_TITLE[left.length], line: LEFT_LINE[left[0]], step: left[0], done: of - left.length, of };
 }
 
+/* Step 1: the ice a tap on a rink takes: what a figure skater goes to, or everything there when it has none of that. */
+const FIGURE = ["freestyle", "public", "collegiate", "adult"];
+export const iceToTake = (kinds) => (kinds.some((k) => FIGURE.includes(k)) ? kinds.filter((k) => FIGURE.includes(k)) : [...kinds]);
+
 /* Step 2: roughly how long since the blades were sharpened, in minutes. "Not sure" counts from nothing. */
-export const SINCE = [[0, "Just now"], [300, "About 5 h"], [600, "10 h"], [1200, "20 h+"], ["unsure", "Not sure"]];
+export const SINCE = [[0, "Just now"], [300, "A few skates ago"], [900, "A while ago"], ["unsure", "Not sure"]];
 export const sinceMinutes = (v) => (typeof v === "number" && v >= 0 && v <= 6000 ? v : 0);
 
-/* Step 3: tonight's plan with a skill added or taken off (at most 30, as Practice keeps), and with a target set. */
+/* Step 3: tonight's plan with a skill added or taken off (at most 30, as Practice keeps). */
 export function togglePlan(plan, skillId) {
   const items = plan.items.filter((it) => it.skillId !== skillId);
   if (items.length === plan.items.length && items.length < 30) items.push({ skillId, target: null });
   return { ...plan, items };
 }
-export const setTarget = (plan, skillId, target) => ({ ...plan, items: plan.items.map((it) => (it.skillId === skillId ? { ...it, target } : it)) });
-
-/* A target in a few words, for a tag: "6 of 10", or "4 stars". */
-export const shortTarget = (t) => (!t ? "" : "of" in t ? `${t.landed} of ${t.of}` : `${t.stars} ${t.stars === 1 ? "star" : "stars"}`);

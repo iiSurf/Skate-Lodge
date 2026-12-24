@@ -38,7 +38,7 @@
     if (!signedIn && done) room.push("phone");
     if (localStorage.getItem("skatelodge.iceview.v1") === "all") room.push("all");
     /* No friends to show in this tab a moment ago: no room is held for them (home/pond.js). */
-    if (sessionStorage.getItem("skatelodge.side.v1") && JSON.parse(sessionStorage.getItem("skatelodge.side.v1")).friends === false) room = room.filter(function (x) { return x !== "friends"; });
+    if (sessionStorage.getItem("skatelodge.side.v2") && JSON.parse(sessionStorage.getItem("skatelodge.side.v2")).friends === false) room = room.filter(function (x) { return x !== "friends"; });
   } catch (e) {
     /* no storage: signed out, with nothing kept */
   }

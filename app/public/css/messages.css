@@ -3,14 +3,13 @@
 .ms-page :is(#chat, .ms-tools, .ms-as, .ms-lock, .ms-names, .ms-ons, .ms-pic, .ms-row, .ms-group)[hidden] { display: none; }
 .ms-page .top-in { align-items: center; }
 .ms-page .top-words { flex: 1; gap: 0; }
-.ms-page .pd-head canvas { border-width: 0; }
 #ms-h:focus { outline: none; }
 .ms-back { margin-left: -6px; }
 /* A page you came to from a chat or the list: its way back, its name, and nothing else. */
 @media (max-width: 999px) { .ms-page .top-in:has(> .ms-back:not([hidden])) .top-acts { display: none; } .ms-page .top-in:has(> .ms-back:not([hidden])) h1 { font-size: 1.6rem; } }
 .ms-page .ms-back { width: 40px; height: 44px; background: none; }
 .ms-jewel:empty, .ms-faces:empty { display: none; }
-.ms-jewel .pd-head, .ms-jewel .pd-head > .sf-av, .ms-jewel .pd-head canvas { width: 44px; height: 44px; }
+.ms-jewel .pd-head { --hs: 48px; }
 .ms-jewel .pd-dot, .ms-on1 .pd-dot { border-color: var(--night-b); }
 .ms-faces .pd-head { box-shadow: 0 0 0 2.5px var(--night-b); }
 /* Signed in, the foot comes with the list, so it isn't pushed down by it (js/home/room.js). */
@@ -23,15 +22,15 @@
 .ms-ons { display: flex; gap: 13px; max-width: 1120px; margin: 20px auto -2px; padding: 2px 0 3px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(22px, env(safe-area-inset-left))) calc(-1 * max(20px, env(safe-area-inset-right))); padding-inline: 20px; }
 .ms-ons::-webkit-scrollbar { display: none; }
 .ms-on1 { flex: none; display: grid; justify-items: center; gap: 7px; width: 66px; padding: 0; border: 0; background: none; color: #fff; font: 620 0.84rem/1.25 var(--font); text-decoration: none; cursor: pointer; }
-.ms-on1 .pd-head, .ms-on1 .pd-head > .sf-av, .ms-on1 .pd-head canvas, .ms-new { width: 62px; height: 62px; }
-.ms-on1 .pd-head > .sf-av { font-size: 1.45rem; } .ms-on1 .pd-dot { width: 20px; height: 20px; }
+.ms-on1 .pd-head { --hs: 70px; } .ms-new { width: 70px; height: 70px; }
+.ms-on1 .pd-dot { width: 20px; height: 20px; }
 .ms-new { display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.15); } .ms-new .ic { width: 25px; height: 25px; }
 .ms-on1-n { max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ms-on1:focus-visible { outline: 3px solid #fff; outline-offset: -1px; border-radius: 18px; }
 
 /* The list: every chat with its newest line. */
 .ms-page #list { gap: 24px; grid-template-columns: minmax(0, 1fr); } .ms-group { min-width: 0; }
-.ms-row .pd-head, .ms-row .pd-head > .sf-av, .ms-row .pd-head canvas { width: 46px; height: 46px; }
+.ms-row .pd-head { --hs: 56px; }
 .ms-row .jelly { width: 46px; height: 46px; border-radius: 15.5px; } .ms-row .jelly .ic { width: 23px; height: 23px; }
 .ms-row.lk-ln { min-height: 70px; padding: 12px 16px; }
 .ms-row .lk-words small { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
@@ -72,10 +71,9 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-day { margin: 8px 0 -4px; text-align: center; font-size: 0.85rem; font-weight: 660; color: var(--mute); }
 #ms-older-row { justify-content: center; }
 
-.ms-m { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: end; gap: 9px; }
+.ms-m { position: relative; display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: start; gap: 10px; }
 .ms-m:is(.is-mine, .ms-dm) { display: flex; } .ms-m.is-mine { justify-content: flex-end; }
-.ms-m > .pd-head, .ms-m > .pd-head > .sf-av, .ms-m > .pd-head canvas { width: 38px; height: 38px; }
-.ms-m > .pd-head > .sf-av { font-size: 0.95rem; }
+.ms-m > .pd-head { --hs: 50px; }
 .ms-m > .cl-logo { border: 0; border-radius: 13px; }
 .is-next { margin-top: -9px; }
 .ms-w { position: relative; display: grid; justify-items: start; justify-self: start; min-width: 0; max-width: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 0.2s; }
@@ -102,8 +100,8 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-re button::after { content: ""; position: absolute; inset: -8px -3px; }
 .ms-re button[aria-pressed="true"] { background: color-mix(in srgb, var(--solid) 10%, var(--card)); color: var(--blue-deep); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--solid) 42%, transparent); }
 .ms-thread { display: flex; align-items: center; gap: 9px; min-height: 36px; margin: 3px 6px -4px; color: var(--blue-deep); font-size: 0.95rem; text-decoration: none; } .ms-thread b { font-weight: 680; }
-.ms-thread .lk-faces .pd-head, .ms-thread .lk-faces .pd-head > .sf-av, .ms-thread .lk-faces .pd-head canvas { width: 27px; height: 27px; }
-.ms-thread .lk-faces .pd-head { box-shadow: 0 0 0 2px var(--floor); } .ms-thread .sf-av { font-size: 0.75rem; }
+.ms-thread .lk-faces .pd-head { --hs: 28px; }
+.ms-thread .lk-faces .pd-head { box-shadow: 0 0 0 2px var(--floor); }
 .ms-fwd { padding: 8px 12px; border-left: 4px solid #a48be0; border-radius: 6px 14px 14px 6px; background: var(--floor); color: var(--navy); font-size: 0.97rem; }
 .ms-words + .ms-fwd { margin-top: 8px; }
 .ms-fwd .ms-fwd-from { color: var(--mute); font-size: 0.84rem; font-weight: 640; }
@@ -128,7 +126,7 @@ dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; ma
 .ms-who-btn[hidden] { display: none; }
 .ms-who-row { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 7px 0; border-top: 1px solid var(--line-soft); font-weight: 670; }
 .ms-who-row .sf-who { flex: 1; min-width: 0; }
-:is(.ms-who-row, .ms-names, .ms-pickto) .pd-head, :is(.ms-who-row, .ms-names, .ms-pickto) .pd-head > .sf-av, :is(.ms-who-row, .ms-names, .ms-pickto, .ms-act) .pd-head canvas, .ms-act .pd-head, .ms-act .pd-head > .sf-av { width: 42px; height: 42px; }
+:is(.ms-who-row, .ms-names, .ms-pickto, .ms-act) .pd-head { --hs: 50px; }
 .ms-pickto .sf-who span.cl-role { display: inline-block; }
 
 /* A new channel. */
@@ -174,8 +172,7 @@ a.ms-unseen { display: flex; align-items: center; justify-content: center; gap: 
 .ms-as button { display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 4px 15px 4px 6px; border: 0; border-radius: 99px; background: none; color: var(--navy); font-weight: 670; cursor: pointer; }
 .ms-as button[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
 .ms-as button.is-club[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-text); box-shadow: inset 0 0 0 2px #f4c04e; }
-.ms-as .pd-head, .ms-as .pd-head > .sf-av, .ms-as .pd-head canvas, .ms-as .cl-logo { width: 32px; height: 32px; }
-.ms-as .pd-head > .sf-av { font-size: 0.85rem; }
+.ms-as .pd-head { --hs: 34px; } .ms-as .cl-logo { width: 34px; height: 34px; }
 .ms-as .cl-logo { border: 0; border-radius: 10px; font-size: 0.55rem; }
 .ms-pic { position: relative; flex: 0 0 100%; padding: 6px 6px 8px; }
 .ms-pic img { display: block; max-width: 170px; height: 96px; border-radius: 17px; object-fit: cover; }

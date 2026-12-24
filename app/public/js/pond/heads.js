@@ -1,6 +1,8 @@
-/* A friend's round picture: their skater's head in their own colours, with a green dot when they're on; the first letter of
-   their name until it's drawn, or when they haven't dressed a skater. */
+/* Somebody's picture, a rounded square (design/first-faces.jpg): their skater's headshot in the pose and on the color they
+   chose, with a green dot when they're on; the first letter of their name until it's drawn, or when they haven't dressed a
+   skater. How big it is comes from the page: --hs. */
 import { dressedAs } from "../skill/outfit.js";
+import { behindOf } from "../skill/lookbook.js";
 
 const hex = (c) => (/^#[0-9a-f]{6}$/.test(c || "") ? c : null);
 let waiting = [];
@@ -19,6 +21,7 @@ export function headOf(p, on = false) {
   const outfit = dressedAs(p.outfit, p.wearing);
   if (outfit) {
     const c = document.createElement("canvas");
+    a.style.setProperty("--b", behindOf(outfit));
     a.append(c);
     if (!waiting.length) setTimeout(drawAll);
     waiting.push({ canvas: c, outfit });

@@ -7239,3 +7239,45 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,450 JavaScript tests: 1,440 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The +10 XP on four pages joined to a throwaway database, phone and computer sizes: it comes once, counts to 10, goes, and doesn't come back on a reload; no page errors. With Reduce Motion, it shows without moving.
 
 **Not checked:** a real iPhone; VoiceOver itself (the words are there for it); the +10 XP over an open sheet, and on the 23rd page; the testing and the real project, where `0070` and `0071` haven't been run. No database script changed, so the database tests weren't run again. Nothing is pushed.
+
+## 2026-12-24: building everything drawn: the gold "+10 XP", the Wardrobe and square profile pictures (branch `finish-list`)
+
+**The owner:** "Everything is beautiful! The only odd thing is the +10 XP animation, its the only odd ball out. Saying Thanks for looking is too much". The agent takes that as a yes to building every drawing, in the order on the task list, with the "+10 XP" made plain.
+
+**Changed, the "+10 XP"** (`js/frame/plusxp.js`): the card with the face, the words and the count is gone. Only a gold "+10 XP" pops and goes.
+
+**Built, the Wardrobe** (`wardrobe.html`, `js/wardrobe.js`, `js/skill/lookbook.js`, `js/skill/looks.js`, `0072_looks.sql`): clothes, colors, hair (18 styles), eyes, makeup, beards and extras on one page, with your skater beside the choices. Every choice is open to every skater. The hair files were made much smaller, and a style is fetched only when somebody on the page wears it.
+
+**Built, square profile pictures** (`js/skill/heads.js`, `/wardrobe#picture`): your skater's headshot in one of 8 poses, on one of 8 colors, in a rounded square wherever a face shows: the top button, the side menu, Friends, Messages, the club, the pond and the team page. Someone who never chose gets a color that follows from their clothes. "Your picture" is in Edit profile.
+
+**What could a stranger do with this?** Very little. Hair, makeup, the pose and the color are choices from fixed lists; no typed words, no pictures from anyone's device. The database has the same lists and refuses anything else, so a made-up value can't reach another skater's screen. They are kept with the outfit, so exactly the people who could already see your skater's clothes see them. Uploading a photo of yourself isn't built.
+
+**Checked:** the Wardrobe, Your picture, Messages, Friends, the club, Edit profile and Home, photographed on a phone and a computer size, joined to a throwaway database with made-up skaters. A test holds the page's lists against the database's. The outfit and catalog database tests on a copy built from nothing.
+
+**Not checked:** a real iPhone; VoiceOver; `0072` in the testing and the real project; the "+10 XP" filmed again in its last place.
+
+## 2026-12-24: the new rink map, first-day setup, the tour and Explore (branch `finish-list`)
+
+**Planned, the rink map** (`design/rink-map-night.jpg`): the picture changes, the rules about who is seen don't. **What could a stranger do with this?** Try to see where somebody skates. So the database still decides everything (`rink_map()`, `who_is_here()`, `who_checked_in()`, none of them changed): nobody is shown to someone who isn't sharing, only friends who agreed both ways are, "since" only for a skater who chose to show it, and the place is a rink, never a point. Location is read once, at the tap on "I'm at the rink", and isn't kept.
+
+**Built, the rink map** (`map.html`, `js/map.js`, `js/map/`, `css/map.css`, `models/sound.bin`, made by `tools/sound.mjs`): a small 3-D Puget Sound at night made of our own shapes, with every rink where it is, to drag, pinch and tap. A tapped rink opens its ice, with your friends' own skaters on it doing what they said they're working on. The plain list is one tap away, and takes over on a device that can't draw 3-D. The old flat map's drawing code is gone.
+
+**Reviewed separately** (an agent that only read the code). It found no way to see more than the rules allow before you check in, and nothing kept or sent that shouldn't be. It found twelve problems, all fixed:
+
+- After Stop, a block, or the end time, friends could stay on the screen if the next look didn't get through. Now the page clears by itself at once.
+- A slow answer from before Stop could put people back. Now only the newest look may draw.
+- After a phone woke with no signal, the map and Stop didn't come back. Now it keeps trying.
+- Going Back to the page after signing out could show the old map. Now it's asked again.
+- The rest: "since" going away after a minute; a map stuck zoomed in on a turned tablet; messages hidden on a phone's rink screen; six or more friends at one rink breaking its picture; memory not given back; the keyboard's place lost in three spots; a double tap opening two rinks.
+
+**Built, first-day setup** (`first-day.html`, `js/firstday.js`): "Where do you skate?", "Your blades" and "What are you learning?", with big tiles, one button, and "You're in!" at the end with the tour. A tap on a rink takes the ice a figure skater goes to there, and the tile says which. Goals for a skill are no longer asked here; Practice has them. 15 hours is one of the choices for sharpening, as drawn, also on My skates.
+
+**Built, the tour** (`js/tour.js`, `js/tour/plan.js`, `css/tour.css`): eight stops on the real pages, each with one part lit and a few words, and Skip on every one. It's offered once, on a new account's first look at Home or at the end of the setup, and is on the Explore page any time.
+
+**Built, Explore** (`explore.html`, `js/explore.js`): every page that counts, in color once you've opened it, with "+10" on the others. It's in the All menu and the side menu.
+
+**What could a stranger do with these?** Nothing new. The tour saves nothing: the page behind it can't be pressed, and the skill to try is the tour's own. Explore asks only for the skater's own list of opened pages. The setup keeps what it kept before, the same way.
+
+**Checked:** 1,468 JavaScript tests: 1,458 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The map used in a page joined to a throwaway database, on a phone and a computer size: opening rinks, dragging, zooming, the list, checking in at a made-up location, the status, Stop, blocking a friend and stopping with the map's answers cut off, opening with no signal and its coming back, and no 3-D. The setup from start to finish, the hello, and all eight stops of the tour, on both sizes.
+
+**Not checked:** a real iPhone; VoiceOver; the map at a real rink, or its switch in the real project; the hello from a real first sign-up; these pages in every theme. No database script changed. Nothing is pushed.

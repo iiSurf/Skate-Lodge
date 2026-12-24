@@ -1,9 +1,10 @@
-/* The rink map page (the owner approved the drawing 2026-12-12, design/rink-map-final.html, style D in Night ice; the rules
-   are SECURITY.md section 1; the plan is in LOG.md, 2026-12-12). Everything about people comes from the database's
-   rink_map() and who_is_here(), which decide what this skater may see (0036_rink_map.sql). The page lays it out and
-   never decides who is shown. Location is read only when the skater taps Check in. If they then share, that one reading
-   (latitude, longitude, accuracy) goes to start_presence once, so the server can answer "at this rink?" yes or no; it
-   keeps none of it. The map is looked at no more than once a minute (the server also limits looks). */
+/* The rink map page (design/rink-map-night.jpg, the owner's yes 2026-12-24; the rules are SECURITY.md section 1; the plan is
+   in LOG.md, 2026-12-12 and 2026-12-24). Everything about people comes from the database's rink_map() and who_is_here(),
+   which decide what this skater may see (0036_rink_map.sql). The page lays it out and never decides who is shown. Location
+   is read only when the skater taps I'm at the rink. If they then share, that one reading (latitude, longitude, accuracy)
+   goes to start_presence once, so the server can answer "at this rink?" yes or no; it keeps none of it. The map is looked
+   at no more than once a minute (the server also limits looks). The picture itself is drawn from our own file: no map
+   company is asked for anything. */
 
 import { gameCall, myProfile } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
@@ -11,15 +12,20 @@ import { openPersonMenu } from "./safety/menu.js";
 import { rinkHere, whereAmI, howFar, rinkPlaces } from "./passport/checkin.js";
 import { rememberPlace, cleanPlace } from "./place.js";
 import { todayIn } from "./schedule.js";
-import { STATUSES, statusWords, centreRink, placeRinks, sessionTag, minutesToStay, mapMode, offersEveryone, peopleByRink, endsWords } from "./map/layout.js";
-import { el, avatar, drawRings, drawChips, drawList, personButton } from "./map/view.js";
+import { nowAt, BANDS, sinceWords } from "./crowd.js";
+import { icon } from "./frame/icons.js";
+import { headOf } from "./pond/heads.js";
+import { myOutfit, dressedAs } from "./skill/outfit.js";
+import { STATUSES, statusWords, centreRink, nearFirst, sessionNow, minutesToStay, mapMode, offersEveryone, peopleByRink, endsWords, rinkColor, mapName } from "./map/layout.js";
+import { el, spotsOn, listOf, personRow } from "./map/view.js";
 
 const $ = (id) => document.getElementById(id);
 const VIEW = "skatelodge.mapView.v1"; // "map" or "list", this tab only
 const ZONE = "America/Los_Angeles";
+for (const n of document.querySelectorAll("[data-ic]")) n.replaceChildren(icon(n.dataset.ic));
 
-let rinks = [], sessions = [], map = null, sharing = null, me = null;
-let lastLoad = 0;
+let times = null, rinks = [], sessions = [], crowd = null, map = null, sharing = null, me = null, mine = null;
+let lastLoad = 0, weekAt = 0;
 const EVERY = 60000;
 
 /* ---------- loading ---------- */
@@ -34,57 +40,94 @@ async function loadRinks() {
       rinks = (d.rinks || []).filter((r) => r && typeof r.id === "string" && typeof r.name === "string" && Number.isFinite(r.lat) && Number.isFinite(r.lng))
         .map((r) => ({ id: r.id.slice(0, 40), name: r.name.slice(0, 80), lat: r.lat, lng: r.lng }));
       sessions = Array.isArray(d.sessions) ? d.sessions : [];
+      crowd = d.crowd || null;
+      weekAt = Date.now();
       return;
     }
   } catch {}
+  if (rinks.length) return; // asked again and missed: what's here stays
   rinks = await rinkPlaces();
   sessions = [];
 }
+/* Today's ice and the rough counts, asked again every ten minutes; your own name and clothes, until they're known. */
+const facts = () => Promise.all([Date.now() - weekAt > 10 * EVERY ? loadRinks() : null, me || myProfile().catch(() => null), mine || myOutfit(gameCall).catch(() => null)]).then(([, profile, worn]) => {
+  me = profile;
+  mine = worn;
+});
 
 const nowHere = () => {
   const t = new Date().toLocaleTimeString("en-GB", { timeZone: ZONE, hour: "2-digit", minute: "2-digit", hour12: false });
   return { date: todayIn(ZONE), time: t };
 };
 
-const MISSED = "The map couldn't be updated just now, so it may be a little behind. It tries again every minute.";
-/* The rinks and your own profile, asked for beside the first look (start, below). */
-let ready = null, goodAt = 0;
+const MISSED = "No signal just now, so this may be a little behind. It tries again every minute.";
+const LIMIT = "The map has been looked at a lot in the last few minutes. It will catch up shortly.";
+/* Each look is numbered, and only the newest may draw: a slow answer from before you tapped Stop, or blocked somebody,
+   must never put them back. over: nothing here to look at again (signed out, or the map is switched off). */
+let goodAt = 0, turn = 0, over = false;
 async function load() {
+  const look = ++turn;
+  looks++;
   lastLoad = Date.now();
-  const [m, sh] = await Promise.all([gameCall("rink_map"), gameCall("my_rink_sharing"), ready]);
+  const [m, sh, seen] = await Promise.all([gameCall("rink_map"), gameCall("my_rink_sharing"), shown && mapMode(map) !== "none" ? whoCame() : null, facts()]);
+  if (look !== turn) return;
   $("loading").hidden = true;
-  /* Looked too often: keep what's showing and say so. */
-  if (m?.why === "limit") {
-    if (map) {
-      $("rm-msg").textContent = "The map has been looked at a lot in the last few minutes. It will catch up shortly.";
-      return;
-    }
-    $("page").hidden = true;
-    return explainNeed({ failed: true });
-  }
-  if (!m || m.error) {
-    /* A look that didn't get through: the map stays, with End now on it, and is looked at again in a minute (sweep 3,
-       2026-12-23). After five minutes it goes, so nobody who has left still looks as if they're here. */
-    if (map && m?.error && Date.now() - goodAt < 5 * EVERY) {
-      $("rm-msg").textContent = MISSED;
-      return;
-    }
-    $("page").hidden = true;
-    return explainNeed({ failed: Boolean(m?.error) });
+  if (!m || m.error || m.why === "limit") {
+    /* A look that didn't get through, or one too many: the map stays, with Stop on it, and is looked at again in a minute
+       (sweep 3, 2026-12-23). After five minutes it goes, so nobody who has left still looks as if they're here. */
+    if (map && m && Date.now() - goodAt < 5 * EVERY) return mapMode(map) === "none" ? undefined : say(m.why === "limit" ? LIMIT : MISSED);
+    showNone();
+    over = !m;
+    return explainNeed({ failed: Boolean(m) });
   }
   if (m.on !== true) {
-    $("page").hidden = true;
+    showNone();
+    over = true;
     $("off").hidden = false;
     return;
   }
-  if ($("rm-msg").textContent === MISSED) $("rm-msg").textContent = "";
+  if ([MISSED, LIMIT].includes($("rm-msg").textContent)) say("");
   $("need").hidden = true;
   map = m;
   goodAt = Date.now();
+  times = sinces(seen);
   sharing = sh && !sh.error ? sh : null;
-  $("page").hidden = false;
+  await dressed();
+  if (look === turn) draw();
+}
+/* Since when, only for the skaters who chose to show it at their check-in (0050). */
+const whoCame = () => gameCall("who_checked_in").catch(() => null);
+const sinces = (seen) => (Array.isArray(seen?.people) ? new Map(seen.people.map((p) => [`${p.rink}|${p.username}`, sinceWords(p.at)])) : null);
+/* You've stopped, or your time is up: from this moment the page shows nobody, whatever the next look says or doesn't. */
+function notSharing() {
+  if (!map) return;
+  Object.assign(map, { me: null, people: [] });
+  times = null;
   draw();
 }
+const timeUp = () => Boolean(map?.me) && Date.parse(map.me.until) <= Date.now();
+/* Nothing to show: the map and everything on it goes. */
+function showNone() {
+  map = null;
+  leaveRink();
+  lines = "";
+  $("rm-lines").replaceChildren();
+  document.body.dataset.view = "wait";
+  for (const id of ["rm-map", "rm-list", "rm-rink", "rm-go", "rm-as", "rm-back"]) $(id).hidden = true;
+  $("rm-count").replaceChildren();
+  say("");
+}
+
+/* What each friend's skater wears, from your own friends list, which already has it; asked for only while sharing, and
+   again only when somebody new shows up. Anyone who isn't your friend stays a letter. */
+const worn = new Map();
+async function dressed() {
+  const names = (map.people || []).filter((p) => p?.friend === true).map((p) => p.username);
+  if (mapMode(map) === "none" || names.every((n) => worn.has(n))) return;
+  const d = await gameCall("my_friends").catch(() => null);
+  for (const f of d?.friends || []) worn.set(f.username, { outfit: f.outfit, wearing: f.wearing });
+}
+const withClothes = (list) => list.map((p) => (p.friend ? { ...p, ...worn.get(p.username) } : p));
 
 /* ---------- drawing ---------- */
 
@@ -96,51 +139,63 @@ function lastRinkId() {
   }
 }
 
+/* Every rink with what may be said about it now: rough counts are everyone's (js/crowd.js); people only while sharing. */
+function rinksNow() {
+  const here = map.me?.rink || null, byRink = mapMode(map) === "none" ? new Map() : peopleByRink(map.people), now = nowHere();
+  return nearFirst(rinks, centreRink(rinks, { sharingAt: here, lastId: lastRinkId() })).map((r) => {
+    const c = nowAt(crowd, r.id);
+    return { ...r, color: rinkColor(r.id), crowd: c && { say: `about ${BANDS[c.band].say}`, short: BANDS[c.band].short }, session: sessionNow(sessions, r.id, now), people: withClothes(byRink.get(r.id) || []) };
+  });
+}
+
+let picture = null, spots = null, noPicture = false, drawing = null;
+/* The 3-D picture, made once the map is first looked at. Without it (an old device, no signal) the list does the job. */
+const drawMap = (list) => (drawing ||= import("./map/sound.js").then(async ({ soundView }) => {
+  spots = spotsOn($("rm-spots"), openRink, (id) => picture?.go(id));
+  picture = await soundView($("rm-c"), list, { start: matchMedia("(min-width: 1000px)").matches ? null : map?.me?.rink, onMove: (at, moving) => spots.place(at, moving) });
+}).catch(() => {
+  noPicture = true;
+  if (map) draw();
+}));
+
 function draw() {
-  const mode = mapMode(map);
-  const here = mode === "none" ? null : map.me.rink;
-  const byRink = peopleByRink(map.people);
-  const centre = centreRink(rinks, { sharingAt: here, lastId: lastRinkId() });
-  const placed = placeRinks(rinks, centre);
-  const now = nowHere();
-  const tags = new Map(rinks.map((r) => [r.id, sessionTag(sessions, r.id, now)]));
-  const hereName = rinks.find((r) => r.id === here)?.name || "your rink";
+  if (!map) return; // it went while something was being waited for
+  const mode = mapMode(map), here = mode === "none" ? null : map.me.rink, list = rinksNow(), asList = wantsList(), open = openId();
+  const view = open ? "rink" : asList ? "list" : "map";
+  document.body.dataset.view = view === "rink" && asList && wide.matches ? "list" : view; // a computer keeps the list beside the rink
+  $("rm-map").hidden = asList;
+  $("rm-list").hidden = !asList || (view === "rink" && !wide.matches);
+  $("rm-go").hidden = view === "rink" && !wide.matches;
+  $("rm-rink").hidden = !open;
+  $("rm-back").hidden = view !== "rink" || wide.matches;
+  $("rm-as").hidden = noPicture || (view === "rink" && !wide.matches);
+  $("rm-as").setAttribute("aria-label", asList ? "Show the rinks on the map" : "Show the rinks as a list");
+  $("rm-as-ic").replaceChildren(icon(asList ? "rinkmap" : "list"));
+  $("rm-title").textContent = view === "rink" && !wide.matches ? mapName(rinks.find((r) => r.id === open)?.name) : asList ? "Rinks now" : "Rink map";
 
-  /* The top: sharing, and until when. */
-  $("rm-eyebrow").textContent = mode === "none" ? "Not sharing" : `Sharing${mode === "everyone" ? " with everyone" : " with friends"} · until ${endsWords(map.me.until)}`;
-  $("rm-end").hidden = mode === "none";
+  /* How many friends are out, big. */
+  const n = list.reduce((k, r) => k + r.people.length, 0), c = $("rm-count");
+  if (mode === "none" || (view === "rink" && !wide.matches)) c.replaceChildren();
+  else if (n) c.replaceChildren(el("b", null, String(n)), ` ${mode === "everyone" ? (n === 1 ? "skater" : "skaters") : n === 1 ? "friend" : "friends"} on the ice`);
+  else c.replaceChildren(el("span", null, "No friends on the ice yet"));
 
-  /* The big card. */
-  $("rm-hero-off").hidden = mode !== "none";
-  $("rm-hero-on").hidden = mode === "none";
+  /* The foot: say you're here, or where you are and until when. */
+  $("rm-check").hidden = $("rm-nobody").hidden = mode !== "none";
+  $("rm-here").hidden = mode === "none";
   if (mode !== "none") {
-    $("rm-me-av").replaceChildren(avatar(me?.avatar_colour, 44));
-    $("rm-here-name").textContent = hereName;
-    const others = (byRink.get(here) || []).length;
-    $("rm-here-n").hidden = mode !== "everyone";
-    $("rm-here-side").hidden = mode !== "friends";
-    if (mode === "everyone") {
-      $("rm-here-n").replaceChildren(document.createTextNode(String(others + 1)), el("small", null, "here"));
-    } else {
-      const n = Number(map.friends_sharing) || 0;
-      $("rm-here-side").textContent = n === 0 ? "No friends share with you yet" : `Shared with ${n} ${n === 1 ? "friend" : "friends"}`;
-    }
+    const name = rinks.find((r) => r.id === here)?.name || "your rink", friends = Number(map.friends_sharing) || 0;
+    $("rm-me-av").replaceChildren(headOf(myself()));
+    $("rm-here-name").textContent = `You're at ${mapName(name)}`;
+    $("rm-until").textContent = mode === "friends" && !friends ? "No friends share rinks with you yet" : `${mode === "everyone" ? "Everyone sharing sees" : "Friends see"} you until ${endsWords(map.me.until)}`;
   }
 
-  /* Your status, from the menu. */
-  $("rm-status-row").hidden = mode === "none";
-  if (mode !== "none") {
-    $("rm-status").replaceChildren(...STATUSES.map(([v, words]) => Object.assign(el("option", null, words), { value: v })));
-    $("rm-status").value = map.me.status;
-  }
-
-  /* The rings and chips, or the plain list. */
-  $("rm-rings").replaceChildren(drawRings({ placed, mode, byRink, tags, here, meColour: me?.avatar_colour, onRink: openRink }));
-  const chips = drawChips(placed.far, { mode, byRink, onRink: openRink });
-  $("rm-far-label").hidden = !chips.length;
-  $("rm-chips").replaceChildren(...chips);
-  $("rm-list").replaceChildren(...drawList(placed, { mode, byRink, here, onRink: openRink }));
-  showAs(asList());
+  if (asList) drawList(list, here);
+  else drawMap(list).then(() => {
+    if (!map || !spots || !picture) return;
+    spots.draw(rinksNow());
+    picture.light(new Set([...rinksNow().filter((r) => r.people.length).map((r) => r.id), ...(here ? [here] : [])]));
+  });
+  if (open) drawRink(open);
 
   $("rm-foot").textContent = mode === "none"
     ? "While you're not sharing, the map shows rinks only. Nobody sees you."
@@ -148,48 +203,56 @@ function draw() {
       ? "Friends you share rinks with see you here, and you see them. It ends by itself."
       : "Skaters 18 and over who share with everyone see you at this rink, and you see them. It ends by itself.";
 }
+/* Made again only when something in it changed, and the keyboard stays on its rink. */
+let lines = "";
+function drawList(list, here) {
+  const says = JSON.stringify([here, list]), at = document.activeElement?.closest?.("#rm-lines .rm-line")?.dataset.rink;
+  if (says === lines) return;
+  lines = says;
+  $("rm-lines").replaceChildren(...listOf(list, { here, onRink: openRink }));
+  if (at) lineOf(at)?.focus({ preventScroll: true });
+}
+const lineOf = (id) => [...$("rm-lines").children].find((b) => b.dataset.rink === id);
+const myself = () => ({ username: me?.username || "You", colour: me?.avatar_colour, outfit: mine?.outfit, wearing: mine?.wearing });
 
 /* ---------- map or list ---------- */
 
-const asList = () => {
+const wide = matchMedia("(min-width: 1000px)");
+wide.addEventListener("change", () => map && draw());
+const wantsList = () => {
   try {
-    return sessionStorage.getItem(VIEW) === "list";
+    return noPicture || sessionStorage.getItem(VIEW) === "list";
   } catch {
-    return false;
+    return noPicture;
   }
 };
-function showAs(list) {
+$("rm-as").addEventListener("click", () => {
   try {
-    sessionStorage.setItem(VIEW, list ? "list" : "map");
+    sessionStorage.setItem(VIEW, wantsList() ? "map" : "list");
   } catch {}
-  $("rm-as-map").setAttribute("aria-pressed", String(!list));
-  $("rm-as-list").setAttribute("aria-pressed", String(list));
-  $("rm-map-view").hidden = list;
-  $("rm-list").hidden = !list;
-  /* The list for use at the rink is plain: no stars, and no big card while sharing (its first row says where you are). */
-  document.body.classList.toggle("rm-plain", list);
-  $("rm-hero").hidden = list && mapMode(map) !== "none" && mapMode(map) !== "off";
-  $("rm-title").textContent = list ? "Rinks now" : "Rink map";
-}
-$("rm-as-map").addEventListener("click", () => showAs(false));
-$("rm-as-list").addEventListener("click", () => showAs(true));
+  draw();
+  scrollTo(0, 0);
+});
 
-/* ---------- End now, and the status ---------- */
+/* ---------- Stop, and the status ---------- */
 
 $("rm-end").addEventListener("click", async () => {
   $("rm-end").disabled = true;
   const r = await gameCall("end_presence");
   $("rm-end").disabled = false;
-  say(r?.ok ? "You've stopped sharing. Nobody sees you on the map." : "That didn't go through. Try again in a minute.");
-  load();
+  if (r?.ok) notSharing();
+  say(r?.ok ? "You've stopped sharing. Nobody sees you on the map." : "That didn't go through. Try again in a minute.", r?.ok);
+  if (r?.ok && [document.body, $("rm-end")].includes(document.activeElement)) $("rm-check").focus({ preventScroll: true });
+  await load();
 });
 
-$("rm-status").addEventListener("change", async () => {
-  const r = await gameCall("set_map_status", { p_status: $("rm-status").value });
-  say(r?.ok ? `Status: ${statusWords($("rm-status").value)}.` : "That didn't go through. Try again in a minute.");
-});
-
-const say = (t) => ($("rm-msg").textContent = t);
+/* A word over the button. Good news leaves by itself; a reason something didn't work stays until the next tap. */
+let gone = 0;
+const say = (t, brief = false) => {
+  clearTimeout(gone);
+  $("rm-msg").textContent = t;
+  if (brief) gone = setTimeout(() => ($("rm-msg").textContent = ""), 7000);
+};
 
 /* ---------- check in ---------- */
 
@@ -239,7 +302,7 @@ function checkInSheet(rink, fix, opener) {
   /* Only while "everyone" is switched on (off for now: friends only). Hidden, not greyed. */
   if (offersEveryone(map)) options.push(["everyone", "Everyone sharing", "18 and over, this time only"]);
   const set = el("fieldset", "rm-opts");
-  set.append(el("legend", "note", "Who sees it"));
+  set.append(el("legend", null, "Who sees it"));
   for (const [value, head, sub] of options) {
     const l = el("label", "rm-opt");
     const r = el("input");
@@ -257,10 +320,10 @@ function checkInSheet(rink, fix, opener) {
   stSel.append(...STATUSES.map(([v, words]) => Object.assign(el("option", null, words), { value: v })));
   st.append(el("span", null, "Your status"), stSel);
   const mins = minutesToStay(sessions, rink.id, nowHere());
-  const line = el("p", "rm-line", `Ends at ${endsWords(Date.now() + mins * 60000)}. No visit history.`);
+  const line = el("p", "rm-ends", `Ends at ${endsWords(Date.now() + mins * 60000)}. No visit history.`);
   const msg = el("p", "note");
   msg.setAttribute("aria-live", "polite");
-  const go = el("button", "rm-big", "Check in");
+  const go = el("button", "btn rm-big", "Check in");
   go.type = "submit";
   const cancel = el("button", "btn btn--plain sf-wide", "Not now");
   cancel.type = "button";
@@ -287,20 +350,24 @@ function checkInSheet(rink, fix, opener) {
     }
     /* The practice log fills itself in: its rink is this rink (as on the passport). */
     rememberPlace(rink);
-    let said;
+    let said, good = true;
     /* Any older "I am here" ends first: one can't be stretched, only ended and started again (the daily limits count). */
-    if (map?.me) await gameCall("end_presence");
+    const ended = map?.me ? await gameCall("end_presence") : { ok: true };
+    if (ended?.ok) notSharing();
     if (who === "me") {
-      said = `Checked in at ${rink.name}, just you. Nobody sees you on the map.`;
+      good = Boolean(ended?.ok);
+      said = good ? `Checked in at ${rink.name}, just you. Nobody sees you on the map.` : `Checked in at ${rink.name}, but you're still on the map from before. Tap Stop to come off it.`;
     } else {
       const p = await gameCall("start_presence", { p_rink: rink.id, p_audience: who, p_status: stSel.value, p_minutes: mins, p_lat: fix?.lat, p_lng: fix?.lng, p_accuracy: fix?.accuracy });
-      said = p?.ok ? `Checked in at ${rink.name}. ${who === "everyone" ? "Skaters 18 and over who share with everyone" : "Friends you share with"} can see you until ${endsWords(p.until)}.`
+      good = Boolean(p?.ok);
+      said = good ? `Checked in at ${rink.name}. ${who === "everyone" ? "Skaters 18 and over who share with everyone" : "Friends you share with"} can see you until ${endsWords(p.until)}.`
         : `You're checked in at ${rink.name}, just you. ${SHARE_WHY[p?.why] || "Sharing didn't start. Try again in a minute."}`;
     }
     fix = null;
     dialog.close();
-    say(said);
-    load();
+    say(said, good);
+    await load();
+    if (map?.me && document.activeElement === document.body) $("rm-mine").focus({ preventScroll: true });
   });
   document.body.append(dialog);
   showStatus();
@@ -323,91 +390,150 @@ const SHARE_WHY = {
 
 /* ---------- tap a rink ---------- */
 
-async function openRink(id, name, opener) {
-  const mode = mapMode(map);
-  const dialog = el("dialog", "bell-sheet rm-sheet");
-  dialog.setAttribute("aria-labelledby", "rm-rk-title");
-  const sheet = el("div", "bell-in rm-sheet-in");
-  const h = el("h2", "sf-title", name);
-  h.id = "rm-rk-title";
-  const body = el("div", "stack");
-  const done = el("button", "btn btn--plain sf-wide", "Done");
-  done.type = "button";
-  done.addEventListener("click", () => dialog.close());
-  sheet.append(el("div", "bell-grab"), h, body, done);
-  dialog.append(sheet);
-  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
-  dialog.addEventListener("close", () => {
-    dialog.remove();
-    if (opener?.isConnected) opener.focus();
-  });
-  document.body.append(dialog);
-  dialog.showModal();
-
-  const tag = sessionTag(sessions, id, nowHere());
-  if (mode === "none") {
-    body.append(el("p", "note", "Check in and share to see who's here. While you're not sharing, the map shows rinks only."));
-    if (tag) body.append(el("p", "rm-line", tag));
-    return;
+/* Which rink is open is in the address (#r=kent), so the phone's own Back closes it. */
+const openId = () => {
+  const id = /^#r=([a-z0-9-]{1,40})$/.exec(location.hash)?.[1];
+  return id && rinks.some((r) => r.id === id) ? id : null;
+};
+let shown = null, ice = null, looks = 0, rows = "", flying = false;
+async function openRink(id) {
+  if (flying) return; // a second tap on the way down
+  if (!wide.matches && !wantsList()) {
+    flying = true;
+    await picture?.fly(id);
+    flying = false;
+    if (!map) return;
   }
-  body.append(el("p", "note", "Looking…"));
-  const list = await gameCall("who_is_here", { p_rink: id });
-  const people = Array.isArray(list) ? peopleByRink(list.map((p) => ({ ...p, rink: id }))).get(id) || [] : null;
-  if (!people) return body.replaceChildren(el("p", "note", list?.why === "limit" ? "That's a lot of looking in a few minutes. Try again shortly." : "That didn't load. Try again in a minute."));
-  h.textContent = `${name} · ${people.length} here`;
-  if (!people.length) {
-    body.replaceChildren(el("p", "note", mode === "friends" ? "None of the friends you share with are here now." : "Nobody you can see is here now."));
-    if (tag) body.append(el("p", "rm-line", tag));
-    return;
-  }
-  const row = el("div", "rm-people");
-  const chosen = el("div", "rm-chosen");
-  chosen.hidden = true;
-  const pick = (p, b) => {
-    for (const x of row.querySelectorAll(".rm-person")) x.setAttribute("aria-pressed", String(x === b));
-    const block = el("button", "rm-ghost", "Block");
-    block.type = "button";
-    const report = el("button", "rm-ghost rm-ghost--red", "Report");
-    report.type = "button";
-    /* The existing Block and Report (0012), straight to the one tapped. */
-    const safety = (open) => () => {
-      dialog.close();
-      openPersonMenu(p.username, opener, [], { open, onDone: () => load() });
-    };
-    block.addEventListener("click", safety("block"));
-    report.addEventListener("click", safety("report"));
-    const who = el("div", "rm-who");
-    who.append(avatar(p.colour, 40), el("b", null, p.username), el("span", "note", statusWords(p.status)));
-    const two = el("div", "rm-two");
-    two.append(block, report);
-    chosen.replaceChildren(who, two);
-    chosen.hidden = false;
-  };
-  row.append(...people.map((p) => personButton(p, pick)));
-  body.replaceChildren(row, chosen);
-  pick(people[0], row.querySelector(".rm-person"));
+  if (openId()) history.replaceState(history.state, "", `#r=${id}`);
+  else history.pushState({ rink: true }, "", `#r=${id}`);
+  draw();
+  scrollTo(0, 0);
+  (wide.matches ? $("rm-rink-h") : $("rm-title")).focus({ preventScroll: true });
 }
+function closeRink() {
+  if (history.state?.rink) return history.back();
+  history.replaceState(null, "", location.pathname);
+  moved();
+}
+/* A rink that's closed leaves nobody's name behind on the page. */
+function leaveRink() {
+  shown = null;
+  ice?.close();
+  ice = null;
+  rows = "";
+  for (const id of ["rm-people", "rm-names"]) $(id).replaceChildren();
+}
+/* The address changed: open what it says, or fly back up. */
+function moved() {
+  if (!map) return;
+  if (openId()) return draw();
+  const was = shown;
+  leaveRink();
+  draw();
+  if (picture?.near()) picture.back(); // opened on an upright tablet, closed on one turned sideways: it comes up all the same
+  if (was) wantsList() ? lineOf(was)?.focus({ preventScroll: true }) : spots?.focus(was);
+}
+addEventListener("popstate", moved);
+$("rm-back").addEventListener("click", closeRink);
+$("rm-shut").addEventListener("click", closeRink);
+$("rm-mine").addEventListener("click", () => map?.me && openRink(map.me.rink));
+
+function drawRink(id) {
+  const r = rinksNow().find((x) => x.id === id), mode = mapMode(map), atMine = mode !== "none" && map.me.rink === id;
+  if (shown !== id) {
+    /* Asked again at the tap, by the same rule (who_is_here): the map's own answer can be a minute old. */
+    shown = id;
+    ice?.close();
+    ice = null;
+    if (wide.matches) picture?.go(id, 14);
+    if (mode !== "none") lookAgain(id);
+    const c = $("rm-ice").cloneNode();
+    $("rm-ice").replaceWith(c); // a canvas that has been given back can't be drawn on again
+    import("./map/ice.js").then(({ iceView }) => {
+      if (shown !== id || !c.isConnected) return; // closed, or closed and opened again, meanwhile
+      ice = iceView(c, { color: r.color, onPlace: nameTags });
+      $("rm-rink").classList.remove("is-flat");
+      drawRink(id);
+    }).catch(() => shown === id && $("rm-rink").classList.add("is-flat")); // no picture on this device: just the words
+  }
+  $("rm-rink-h").textContent = mapName(r.name);
+  const words = r.session ? `${r.session.kind} ${r.session.when[0].toLowerCase()}${r.session.when.slice(1)}` : "", count = r.crowd?.short ? `${r.crowd.short} here` : "";
+  $("rm-rink-sub").textContent = [words, count].filter(Boolean).join(" · ");
+  $("rm-kind").textContent = r.session?.kind || "Nothing more today";
+  $("rm-when").textContent = [r.session?.when, count].filter(Boolean).join(" · ");
+  $("rm-people").hidden = !r.people.length && !atMine;
+  /* The rows are made again only when something about them changed, so a finger or the keyboard isn't thrown off. */
+  const list = r.people.map((p) => ({ ...p, since: times?.get(`${id}|${p.username}`) })), says = JSON.stringify([id, atMine && map.me.status, list]);
+  if (says !== rows) {
+    const at = document.activeElement?.closest?.("#rm-people .rm-who")?.dataset.who;
+    $("rm-people").replaceChildren(...(atMine ? [statusRow()] : []), ...list.map((p) => personRow(p, { since: p.since, onPerson: safety })));
+    if (at != null) [...$("rm-people").children].find((x) => x.dataset.who === at)?.querySelector("select, button")?.focus({ preventScroll: true });
+  }
+  rows = says;
+  $("rm-none").hidden = r.people.length > 0;
+  $("rm-none").textContent = mode === "none" ? "Check in to see your friends here." : mode === "friends" ? "None of the friends you share with are here now." : "Nobody you can see is here now.";
+  ice?.show([...(atMine ? [{ id: "You", outfit: dressedAs(mine?.outfit, mine?.wearing) || dressedAs({}, null) || mine?.worn, you: true }] : []),
+    ...r.people.filter((p) => p.outfit || p.wearing).map((p) => ({ id: p.username, outfit: dressedAs(p.outfit, p.wearing), status: p.status })).filter((p) => p.outfit)]);
+}
+async function lookAgain(id) {
+  const ask = ++looks;
+  const [list, seen] = await Promise.all([gameCall("who_is_here", { p_rink: id }), times ? null : whoCame()]);
+  if (ask !== looks || shown !== id || !map) return;
+  times = sinces(seen) || times;
+  if (Array.isArray(list)) map.people = [...(map.people || []).filter((p) => p?.rink !== id), ...list.map((p) => ({ ...p, rink: id }))];
+  await dressed();
+  if (ask === looks && shown === id) draw();
+}
+/* The names over the skaters' heads; the rows under the picture say them to a screen reader. */
+function nameTags(at) {
+  $("rm-names").replaceChildren(...[...at].map(([name, p]) => {
+    const t = el("span", null, name);
+    t.style.setProperty("--x", `${p.x.toFixed(1)}px`);
+    t.style.setProperty("--y", `${p.y.toFixed(1)}px`);
+    return t;
+  }));
+}
+/* You, with what you're working on, to change while you're there. */
+function statusRow() {
+  const row = el("div", "lk-ln rm-who"), l = el("label", "rm-g"), s = el("select");
+  s.append(...STATUSES.map(([v, words]) => Object.assign(el("option", null, words), { value: v })));
+  s.value = map.me.status;
+  s.addEventListener("change", async () => {
+    const r = await gameCall("set_map_status", { p_status: s.value });
+    if (r?.ok) map.me.status = s.value, (rows = "");
+    else s.value = map.me.status;
+    say(r?.ok ? `Status: ${statusWords(s.value)}.` : "That didn't go through. Try again in a minute.", r?.ok);
+  });
+  l.append(el("b", null, "You"), s);
+  row.dataset.who = "";
+  row.append(headOf(myself()), l);
+  return row;
+}
+/* The existing Block and Report (0012), on everyone the map shows. */
+const safety = (p, opener) => openPersonMenu(p.username, opener, [], { onDone: (what) => {
+  /* Blocked: gone from the page at once, whether or not the next look gets through. */
+  if (map && what === "block") map.people = (map.people || []).filter((x) => x?.username !== p.username);
+  draw();
+  if (document.activeElement === document.body) (wide.matches ? $("rm-rink-h") : $("rm-title")).focus({ preventScroll: true });
+  load();
+} });
 
 /* ---------- start ---------- */
 
-async function start() {
-  /* All at once; the map is drawn when all of it is here. */
-  ready = Promise.all([loadRinks(), myProfile().catch(() => null)]).then(([, profile]) => {
-    me = profile;
-    showAs(asList());
-  });
-  await load();
-}
-
-/* Fresh when the phone comes back to the page, and once a minute while it's on screen (the data, not anything that
-   moves). */
-/* Fresh while it's open: at most once a minute, coming back to the tab included. */
-const due = () => document.visibilityState === "visible" && map && Date.now() - lastLoad >= EVERY;
-document.addEventListener("visibilitychange", () => {
+/* Fresh when the phone comes back to the page or finds its signal again, and once a minute while it's on screen (the
+   data, not anything that moves). It keeps trying after a miss, so Stop is never lost for good. */
+const due = (every = EVERY) => document.visibilityState === "visible" && !over && Date.now() - lastLoad >= every;
+const back = () => {
+  if (timeUp()) notSharing();
   if (due()) load();
-});
+};
+document.addEventListener("visibilitychange", back);
+addEventListener("online", () => due(5000) && load());
 setInterval(() => {
-  if (due() && !document.querySelector("dialog[open]")) load();
+  if (document.querySelector("dialog[open]")) return;
+  back();
 }, 15000);
+/* Back to a page the phone kept whole: asked again, so someone who signed out leaves nothing behind. */
+addEventListener("pageshow", (e) => e.persisted && location.reload());
 
-start();
+load();

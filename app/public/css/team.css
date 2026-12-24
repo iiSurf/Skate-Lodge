@@ -34,7 +34,7 @@
 .tm-words small { display: block; color: var(--mute); font-size: 0.9rem; font-weight: 500; line-height: 1.4; }
 .tm-bar { align-self: stretch; flex: none; width: 6px; border-radius: 9px; }
 .tm-go { color: var(--mute); font-size: 1.2rem; }
-.tm-line :is(.pd-head, .pd-head > .sf-av, .pd-head canvas) { width: 38px; height: 38px; flex: none; }
+.tm-line .pd-head { --hs: 46px; }
 .tm-line .tm-pic { width: 44px; height: 44px; border-radius: 10px; font-size: 1.3rem; }
 .tm-x { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--mute); font-size: 1.4rem; cursor: pointer; }
 
@@ -109,7 +109,7 @@
 .tm-pickpic { display: flex; align-items: center; gap: 14px; }
 .tm-report { justify-self: center; font-size: 0.9rem; }
 .tm-job { display: grid; justify-items: center; gap: 6px; }
-.tm-job .pd-head, .tm-job .pd-head > .sf-av, .tm-job .pd-head canvas { width: 72px; height: 72px; }
+.tm-job .pd-head { --hs: 78px; }
 
 /* A fundraiser posted in a channel (screen 7). */
 .tm-post { margin-top: 7px; padding: 10px 12px; border-left: 4px solid #4c86e8; border-radius: 0 13px 13px 0; background: color-mix(in srgb, var(--blue-soft) 30%, var(--card)); max-width: 380px; }

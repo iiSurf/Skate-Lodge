@@ -59,7 +59,11 @@ export function thankForOpening() {
   const look = () => {
     if (document.visibilityState !== "visible") return document.addEventListener("visibilitychange", look, { once: true });
     sayOpened(location.pathname + location.hash)
-      .then((r) => r?.isNew && import("./plusxp.js").then((m) => m.showXp()))
+      .then((r) => {
+        if (r?.isNew) import("./plusxp.js").then((m) => m.showXp()).catch(() => {});
+        /* A new account's first look at Home: the tour says hello, once (tour/plan.js). */
+        if (r?.page === "home") import("../tour/plan.js").then((t) => t.isNewHere(r.pages) && !t.tourOffered() && import("../tour.js").then((m) => m.hello())).catch(() => {});
+      })
       .catch(() => {});
   };
   setTimeout(look, 1200);

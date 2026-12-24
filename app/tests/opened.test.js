@@ -69,7 +69,7 @@ test("it's cleared with the device, told on the Privacy page, and in Download ev
 });
 
 test("the +10 XP is only that, once, for a page that's new, and keeps still for Reduce Motion", () => {
-  assert.match(file("../public/js/frame/opened.js"), /r\?\.isNew && import\("\.\/plusxp\.js"\)/);
+  assert.match(file("../public/js/frame/opened.js"), /if \(r\?\.isNew\) import\("\.\/plusxp\.js"\)/);
   const js = file("../public/js/frame/plusxp.js"), css = file("../public/css/frame.css"), calm = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   assert.ok(!/innerHTML/.test(js));
   assert.ok(js.includes('setAttribute("role", "status")'), "said to a screen reader");

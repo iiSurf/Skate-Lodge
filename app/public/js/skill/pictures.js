@@ -49,6 +49,8 @@ for (const [i, o] of OUT.entries()) (SCENES[`out-${i}`] = { ...o, light: "night"
 export const OUTS = OUT.length;
 export const sceneOf = (id) => {
   if (SCENES[id]) return SCENES[id];
+  /* "head-wave": your headshot in a pose from the profile pictures (heads.js), on a clear background: the tour's guide. */
+  if (/^head-[a-z]+$/.test(id)) return { head: id.slice(5) };
   const s = stillOf(id);
   return s ? { card: id, t: s[0], ry: s[1], max: 360 } : { pose: "glideL", ry: H * 0.75, max: 360 };
 };

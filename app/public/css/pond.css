@@ -10,12 +10,12 @@
 .pd-st5 { left: 22%; bottom: 29%; } .pd-st6 { left: 76%; bottom: 30%; } .pd-st7 { left: 50%; bottom: 8%; } .pd-st8 { left: 32%; bottom: 17%; }
 .pd-st9 { left: 62%; bottom: 31%; } .pd-st10 { left: 6%; bottom: 29%; } .pd-st11 { left: 40%; bottom: 31%; } .pd-st12 { left: 75%; bottom: 20%; }
 
-.pd-head { position: relative; display: inline-grid; flex: none; width: 52px; height: 52px; }
+.pd-head { position: relative; display: inline-grid; flex: none; width: var(--hs, 56px); height: var(--hs, 56px); border-radius: 30%; }
 .pd-head > * { grid-area: 1 / 1; }
-.pd-head > .sf-av { width: 52px; height: 52px; font-size: 1.2rem; }
-.pd-head canvas { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #7b4fc8; background: #dcebf8; opacity: 0; }
+.pd-head > .sf-av { width: 100%; height: 100%; font-size: calc(var(--hs, 56px) * 0.4); border-radius: 30%; }
+.pd-head canvas { width: 100%; height: 100%; border-radius: 30%; background: var(--b, #cfe0ff); opacity: 0; }
 .pd-head canvas.is-in { opacity: 1; }
-.pd-dot { width: 17px; height: 17px; border-radius: 50%; background: #1f9d57; border: 3px solid var(--card); align-self: end; justify-self: end; margin: 0 -3px -3px 0; z-index: 1; }
+.pd-dot { width: 17px; height: 17px; border-radius: 50%; background: #1f9d57; border: 3px solid var(--card); align-self: end; justify-self: end; margin: 0 -4px -4px 0; z-index: 1; }
 
 
 /* The friends list: a whole row is the button. */

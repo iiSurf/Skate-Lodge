@@ -30,7 +30,7 @@
 .fr-page main p:is(#list-msg, #mate-msg, #ask-msg):empty { display: none; }
 .fr-page main p:is(#list-msg, #mate-msg) { margin: 0 6px; }
 .fr-mate, .fr-all { display: grid; gap: 14px; }
-.fr-page .lk-ln .pd-head, .fr-page .lk-ln .pd-head > .sf-av, .fr-page .lk-ln .pd-head canvas { width: 48px; height: 48px; }
+.fr-page .lk-ln .pd-head { --hs: 56px; }
 .fr-page .lk-pill { min-height: 44px; padding-inline: 19px; font-size: 1rem; }
 .fr-no { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -6px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; } .fr-no .ic { width: 21px; height: 21px; }
 .fr-ask { display: none; gap: 10px; padding: 15px 16px 16px; } .fr-ask.is-open { display: grid; }

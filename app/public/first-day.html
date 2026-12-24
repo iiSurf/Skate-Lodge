@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: first-day setup</title>
   <meta name="description" content="Three short steps for a new skater: your rinks, your skates and tonight's skills. Each one can be skipped.">
-  <meta name="theme-color" content="#f3f7fb">
+  <meta name="theme-color" content="#070920">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +18,8 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
-  <link rel="stylesheet" href="/css/skates.css">
+  <link rel="stylesheet" href="/css/rink.css">
+  <link rel="stylesheet" href="/css/tour.css">
   <link rel="stylesheet" href="/css/firstday.css">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
@@ -29,15 +30,29 @@
   <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/practice/log.js">
+  <link rel="modulepreload" href="/js/frame/icons.js">
+  <link rel="modulepreload" href="/js/map/layout.js">
+  <link rel="modulepreload" href="/js/home/tiles.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
+  <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/skates/clock.js">
   <link rel="modulepreload" href="/js/place.js">
+  <link rel="modulepreload" href="/js/frame/ring.js">
+  <link rel="modulepreload" href="/js/practice/tonight.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -51,25 +66,39 @@
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/firstday.js"></script>
 </head>
-<body class="fd">
-  <!-- The first-day setup (design/first-day.html, the owner's yes 2026-12-13): three steps, each with Skip, drawn by
-       js/firstday.js. No bottom bar: the setup is a short walk with its own way back to Home. -->
+<body class="fd" data-step="rinks">
+  <!-- The first-day setup (design/first-setup.jpg, the owner's yes 2026-12-24): three steps, each with Skip, then "You're
+       in!", drawn by js/firstday.js. No bottom bar: it's a short walk with its own way back to Home. -->
+  <header class="fd-band">
+    <div class="fd-in">
+      <div class="fd-steps" aria-hidden="true"><i id="fd-bar-1"></i><i id="fd-bar-2"></i><i id="fd-bar-3"></i></div>
+      <button type="button" class="fd-skip" id="fd-skip">Skip</button>
+      <h1 class="fd-q" id="fd-q" tabindex="-1"></h1>
+      <p class="sr" id="fd-n"></p>
+      <img class="fd-blade" id="fd-blade" alt="" width="600" height="260" hidden>
+    </div>
+  </header>
   <main id="main" class="fd-main">
-    <div class="fd-steps" aria-hidden="true"><i id="fd-bar-1"></i><i id="fd-bar-2"></i><i id="fd-bar-3"></i></div>
-    <div class="fd-stepn"><span id="fd-n">Step 1 of 3</span><button type="button" class="fd-skip" id="fd-skip">Skip</button></div>
     <!-- Step 1, signed out (design/first-day-club.jpg, version A, the owner's pick 2026-12-22). -->
-    <section class="card fd-club" id="fd-club" aria-labelledby="fd-club-h" hidden>
+    <section class="lk-card fd-club" id="fd-club" aria-labelledby="fd-club-h" hidden>
       <p id="fd-club-h">Here for a club?</p>
       <a class="btn" href="/start">Start a club</a>
       <a class="btn btn--plain" href="/account#code">I have a code</a>
     </section>
-    <h1 class="fd-q" id="fd-q" tabindex="-1">Where do you skate?</h1>
-    <p class="fd-sub" id="fd-sub"></p>
     <div class="fd-body" id="fd-body" aria-live="polite"></div>
   </main>
-  <div class="fd-foot">
+  <div class="fd-foot" id="fd-foot">
     <p class="fd-phone" id="fd-phone" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Kept on this device until you sign in.</p>
-    <button type="button" class="btn fd-next" id="fd-next">Next: your skates</button>
+    <button type="button" class="btn fd-next" id="fd-next">Next</button>
   </div>
+  <section class="tr-hi" id="fd-end" aria-labelledby="fd-end-h" hidden>
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
+    <span class="tr-you" aria-hidden="true"><img id="fd-you" alt="" decoding="async"><img id="fd-under" class="tr-under" alt="" decoding="async"></span>
+    <h2 id="fd-end-h" tabindex="-1">You're<br>in!</h2>
+    <div class="tr-go"><button type="button" class="btn" id="fd-tour">Take the tour</button><a class="btn btn--card" id="fd-home" href="/home">Go to Home</a></div>
+  </section>
 </body>
 </html>

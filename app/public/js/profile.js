@@ -38,6 +38,7 @@ async function start() {
     kept = { ...look };
     drawEdit();
   } else look = null;
+  $("mypic").hidden = signedIn && !mine.canLook;
   nameIt(signedIn, why === "away");
 }
 

@@ -164,7 +164,7 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hm-on-in { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 10px 12px 10px 16px; }
 .hm-on-row { display: flex; } .hm-on-row[hidden] { display: none; }
 .hm-on-row a { border-radius: 50%; } .hm-on-row a + a { margin-left: -11px; }
-.hm-on-row .pd-head, .hm-on-row .pd-head > :is(.sf-av, canvas) { width: 42px; height: 42px; } .hm-on-row .pd-head canvas { border: 2.5px solid var(--card); } .hm-on-row .pd-dot { width: 13px; height: 13px; border-width: 2.5px; margin: 0; }
+.hm-on-row .pd-head { --hs: 46px; box-shadow: 0 0 0 2.5px var(--card); } .hm-on-row .pd-dot { width: 13px; height: 13px; border-width: 2.5px; margin: 0; }
 #hm-on-words { flex: 1; min-width: 0; margin: 0; font-weight: 670; letter-spacing: -0.015em; }
 .hm-on-say { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--blue-deep); border-radius: 50%; } .hm-on-say .ic { width: 25px; height: 25px; }
 .hm-club + .hm-on:not([hidden]) { margin-top: -12px; }

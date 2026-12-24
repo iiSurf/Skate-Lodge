@@ -37,6 +37,7 @@
   <link rel="modulepreload" href="/js/skill/poses.js">
   <link rel="modulepreload" href="/js/skill/view.js">
   <link rel="modulepreload" href="/js/pond/figures.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -44,6 +45,7 @@
   <link rel="modulepreload" href="/vendor/three-0.160.0/three.module.min.js">
   <link rel="modulepreload" href="/js/skill/soft.js">
   <link rel="modulepreload" href="/js/skill/looks.js">
+  <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
@@ -82,6 +84,7 @@
       <div class="top-words"><h1 id="wd-h" tabindex="-1">Wardrobe</h1></div>
       <div class="top-acts"></div>
     </div>
+    <div class="wd-big" id="wd-big" hidden><canvas id="wd-bigc" role="img" aria-label="Your picture"></canvas></div>
     <p class="wd-on" id="wd-on" hidden><b id="wd-name"></b><span id="wd-note"></span></p>
     <button type="button" class="wd-glass wd-to" id="wd-to" hidden><span data-ic="flake" aria-hidden="true"></span>Hair &amp; face</button>
     <label class="wd-glass wd-hat-sw" id="wd-hat" hidden>Hat<input type="checkbox" class="lk-switch" id="wd-hat-in"></label>
@@ -107,6 +110,10 @@
       <section class="wd-sec" id="t-hats" aria-labelledby="h-hats"><h2 class="lk-h" id="h-hats">Hats</h2><div class="wd-pics" id="hats"></div></section>
     </div>
     <div id="look" hidden></div>
+    <div id="picture" hidden>
+      <section aria-labelledby="h-pose"><h2 class="lk-h" id="h-pose">Pose</h2><div class="lk-card wd-poses" id="poses" role="group" aria-labelledby="h-pose"></div></section>
+      <section aria-labelledby="h-behind"><h2 class="lk-h" id="h-behind">Behind you</h2><div class="lk-card wd-behinds" id="behinds" role="group" aria-labelledby="h-behind"></div></section>
+    </div>
   </main>
 
   <footer>

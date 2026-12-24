@@ -15,7 +15,7 @@ export const HOLLOWS = ["3/8", "7/16", "1/2", "9/16", "5/8", "11/16", "3/4", "7/
 export const COLORS = ["white", "black", "tan", "navy", "lilac", "teal"];
 export const COLOR_NAMES = { white: "White", black: "Black", tan: "Tan", navy: "Navy", lilac: "Lilac", teal: "Teal" };
 /* Most skaters sharpen every 20 to 35 hours (the owner); any whole hour from 10 to 60 can be set. */
-export const LIMIT_HOURS = [20, 25, 30, 35];
+export const LIMIT_HOURS = [15, 20, 25, 30, 35];
 export const MAX = {
   pairs: 10, boots: 60, sharpenings: 300, name: 40, shop: 60, bladeMin: 100 * 60, bootMin: 5000 * 60,
   /* Boot work and notes on fit (0037): each list has a limit a pair and in all, and a note a length. */

@@ -1,11 +1,13 @@
-/* The rink map (design/rink-map-final.html, approved 2026-12-12; the rules in SECURITY.md section 1; 0036_rink_map.sql):
-   the page's own sums, what the page may and may not do, the database's rules as written, and the contrast of every text
-   colour on the ice. The rules are tried for real by supabase/tests/map.sql in CI. Made-up rinks only. */
+/* The rink map (design/rink-map-night.jpg, the owner's yes 2026-12-24; the rules in SECURITY.md section 1;
+   0036_rink_map.sql): the page's own sums, what the page may and may not do, the database's rules as written, and the
+   contrast of the words over the picture. The rules are tried for real by supabase/tests/map.sql in CI. Made-up rinks only. */
 
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import * as L from "../public/js/map/layout.js";
+import * as G from "../public/js/map/ground.js";
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const SQL = read("supabase/migrations/0036_rink_map.sql");
@@ -13,6 +15,8 @@ const PAGE = read("public/map.html");
 const JS = read("public/js/map.js");
 const VIEW = read("public/js/map/view.js");
 const CSS = read("public/css/map.css");
+const SOUND = read("public/js/map/sound.js");
+const ICE = read("public/js/map/ice.js");
 
 /* Made-up rinks around a made-up middle (about 47.5 N). 0.009 degrees of latitude is about 1 km. */
 const RINKS = [
@@ -28,50 +32,49 @@ const RINKS = [
 
 /* ---------- where the rinks go ---------- */
 
-test("your rink in the middle, nearby rinks on the rings (north up), farther ones as chips, nearest first", () => {
-  const p = L.placeRinks(RINKS, RINKS[0]);
-  assert.deepEqual(p.centre, { id: "harbor", name: "Harbor Point" });
-  assert.deepEqual(p.near.map((r) => r.id), ["north", "east", "south"]);
-  assert.deepEqual(p.far.map((r) => r.id), ["near2", "far2", "far1"], "a rink with no clear place on the rings is a chip, nearest first");
-  const north = p.near.find((r) => r.id === "north");
-  assert.ok(north.y < L.C.y && Math.abs(north.x - L.C.x) <= 1 && north.up, "due north is straight up");
-  const east = p.near.find((r) => r.id === "east");
-  assert.ok(east.x > L.C.x + 50, "due east is to the right (turned a little at most, to keep names apart)");
-  const alone = L.placeRinks([RINKS[0], RINKS[2]], RINKS[0]).near[0];
-  assert.ok(alone.x > L.C.x + 60 && Math.abs(alone.y - L.C.y) <= 15, "with only the middle in the way, due east is nearly straight right");
-  for (const r of p.near) {
-    const d = Math.hypot(r.x - L.C.x, r.y - L.C.y);
-    assert.ok(d >= 40 && d <= L.OUTER, `${r.id} sits on the rings (${d.toFixed(0)})`);
-    assert.ok(r.x >= 0 && r.x <= L.BOX.w && r.y >= 0 && r.y <= L.BOX.h);
-  }
-  /* No name sits on another rink or another name. */
-  const boxes = p.near.map((r) => L.rinkBoxes(r.name, r.x, r.y, r.up));
-  const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-  boxes.forEach((a, i) => boxes.forEach((b, j) => {
-    if (i < j) for (const x of a) for (const y of b) assert.ok(!hit(x, y), `${p.near[i].id} and ${p.near[j].id} overlap`);
+test("every rink stands on the small land where it really is, and none covers another", () => {
+  const real = JSON.parse(read("data/rinks.json")), all = (real.rinks || real).filter((r) => Number.isFinite(r.lat)), at = G.standing(all);
+  assert.equal(at.size, all.length);
+  const ids = [...at.keys()];
+  ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => {
+    const [p, q] = [at.get(a), at.get(b)];
+    assert.ok(Math.abs(p[0] - q[0]) > 9 || Math.abs(p[1] - q[1]) > 5, `${a} and ${b} have room`);
   }));
-  assert.ok(!JSON.stringify(p).includes("noplace"), "a rink with no location isn't drawn");
+  const by = Object.fromEntries(all.map((r) => [r.id, r]));
+  /* North is up the picture and east to the right, for rinks well apart. */
+  assert.ok(at.get("everett")[1] < at.get("kent")[1] && at.get("bremerton")[0] < at.get("snoking-snoqualmie")[0], "north is far, east is right");
+  assert.ok(by.everett.lat > by.kent.lat);
 });
 
-test("the rings use short names: the words every rink has are taken out", () => {
+test("the land's file opens: heights, trees and lights, all on the map", () => {
+  const z = gunzipSync(readFileSync(new URL("../public/models/sound.bin", import.meta.url))), d = G.unpack(z.buffer.slice(z.byteOffset, z.byteOffset + z.length));
+  assert.equal(d.heights.length, (G.GRID.NX + 1) * (G.GRID.NZ + 1));
+  assert.ok(d.heights.every(Number.isFinite) && d.trees.length > 1000 && d.lights.length > 100);
+});
+
+test("the list goes nearest first from your rink, and leaves out a rink with no location", () => {
+  assert.deepEqual(L.nearFirst(RINKS, RINKS[0]).map((r) => r.id), ["harbor", "north", "near2", "east", "south", "far2", "far1"]);
+  assert.equal(L.nearFirst(RINKS, null).length, 7);
+  assert.deepEqual(L.nearFirst(null, null), []);
+});
+
+test("names go under their rinks, and move to a side when another name or a friend's face is in the way", () => {
+  const spot = (id, x, y, more) => ({ id, x, y, low: y + 20, half: 45, w: 80, h: 36, pin: null, ...more });
+  const one = L.sides([spot("a", 200, 200)]);
+  assert.equal(one.get("a"), "below");
+  /* b sits right under a: a's name can't go below. */
+  const two = L.sides([spot("a", 200, 200), spot("b", 200, 245)]);
+  assert.equal(two.get("b"), "below");
+  assert.notEqual(two.get("a"), "below");
+  assert.notEqual(L.sides([spot("a", 200, 200, { pin: { w: 60, h: 60 } }), spot("b", 200, 245)]).get("a"), "above", "never over its own friends' faces");
+});
+
+test("the map uses short names: the words every rink has are taken out", () => {
   assert.equal(L.mapName("Kent Valley Ice Centre"), "Kent Valley");
   assert.equal(L.mapName("Kraken Community Iceplex"), "Kraken");
-  assert.equal(L.mapName("Sno-King Ice Arena Snoqualmie"), "Sno-King Snoqualmie");
+  assert.equal(L.mapName("Sno-King Ice Arena Snoqualmie"), "Snoqualmie");
   assert.equal(L.mapName("Ice Arena"), "Ice Arena", "never empty");
   assert.equal(L.mapName("A very long rink name that goes on"), "A very long name th…");
-});
-
-test("at most five rinks on the rings; the inner ring is 8 km", () => {
-  /* Nine rinks 6 to 22 km away, all the way round. */
-  const many = [RINKS[0], ...Array.from({ length: 9 }, (_, i) => {
-    const a = (i * 2 * Math.PI) / 9, km = 6 + i * 2;
-    return { id: `r${i}`, name: `Rink ${i}`, lat: 47.5 + 0.009 * km * Math.cos(a), lng: -122.3 + 0.0133 * km * Math.sin(a) };
-  })];
-  const p = L.placeRinks(many, many[0]);
-  assert.equal(p.near.length, L.MAX_NEAR);
-  assert.equal(p.far.length, 4);
-  assert.equal(Math.round(L.ringRadius(L.INNER_KM)), L.INNER);
-  assert.ok(L.ringRadius(L.NEAR_KM) < L.OUTER);
 });
 
 test("the middle is the rink you share at, else the last one this phone checked in at, else the middle one; never the phone's location", () => {
@@ -91,12 +94,12 @@ const S = [
   { rinkId: "east", date: "2026-12-12", start: "19:30", end: "21:00", kind: "<b>odd</b>" },
 ];
 
-test("the tag under a rink: the session on now, else the next one today, else nothing", () => {
-  assert.equal(L.sessionTag(S, "harbor", { date: "2026-12-12", time: "19:10" }), "Freestyle till 8:45");
-  assert.equal(L.sessionTag(S, "harbor", { date: "2026-12-12", time: "20:50" }), "Public at 9");
-  assert.equal(L.sessionTag(S, "harbor", { date: "2026-12-12", time: "23:00" }), "");
-  assert.equal(L.sessionTag(S, "east", { date: "2026-12-12", time: "19:40" }), "Session till 9", "a kind not on the list is never shown as written");
-  assert.equal(L.sessionTag(null, "harbor", { date: "2026-12-12", time: "19:00" }), "");
+test("a rink's session: the one on now, else the next one today, else nothing", () => {
+  assert.deepEqual(L.sessionNow(S, "harbor", { date: "2026-12-12", time: "19:10" }), { kind: "Freestyle", when: "Until 8:45" });
+  assert.deepEqual(L.sessionNow(S, "harbor", { date: "2026-12-12", time: "20:50" }), { kind: "Public", when: "At 9" });
+  assert.equal(L.sessionNow(S, "harbor", { date: "2026-12-12", time: "23:00" }), null);
+  assert.deepEqual(L.sessionNow(S, "east", { date: "2026-12-12", time: "19:40" }), { kind: "Session", when: "Until 9" }, "a kind not on the list is never shown as written");
+  assert.equal(L.sessionNow(null, "harbor", { date: "2026-12-12", time: "19:00" }), null);
 });
 
 test("\"I am here\" lasts to 15 minutes after the session on now, else 2 hours, from 15 minutes to 3 hours", () => {
@@ -148,10 +151,10 @@ test("the status menu is the database's list, in words", () => {
 /* ---------- the page ---------- */
 
 test("the page builds everything with text, never markup, and has no style attributes or lookbehind", () => {
-  for (const [f, src] of [["map.js", JS], ["map/view.js", VIEW], ["map/layout.js", read("public/js/map/layout.js")]]) {
+  for (const [f, src] of [["map.js", JS], ["map/view.js", VIEW], ["map/layout.js", read("public/js/map/layout.js")], ["map/sound.js", SOUND], ["map/ice.js", ICE]]) {
     assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/, f);
     assert.doesNotMatch(src, /\(\?<[=!]/, `${f}: no lookbehind (older Safari)`);
-    assert.doesNotMatch(src, /setAttribute\("style"|\.style\./, `${f}: no inline styles (the security policy)`);
+    assert.doesNotMatch(src.replaceAll('.style.setProperty("--', "").replaceAll(".style.setProperty(k, ", ""), /setAttribute\("style"|\.style\b/, `${f}: only a place on the picture (--x, --y) is set from code`);
   }
   assert.doesNotMatch(PAGE, /style="|<style|<script>/);
 });
@@ -172,9 +175,10 @@ test("location is read only when Check in is tapped, and the one reading is sent
 
 test("the map is looked at no more than once a minute while it's open, coming back to the tab included", () => {
   assert.match(JS, /const EVERY = 60000;/);
-  assert.match(JS, /const due = \(\) => document\.visibilityState === "visible" && map && Date\.now\(\) - lastLoad >= EVERY;/);
-  assert.match(JS, /addEventListener\("visibilitychange", \(\) => \{\s+if \(due\(\)\) load\(\);/);
-  assert.match(JS, /async function load\(\) \{\s+lastLoad = Date\.now\(\);/);
+  assert.match(JS, /const due = \(every = EVERY\) => document\.visibilityState === "visible" && !over && Date\.now\(\) - lastLoad >= every;/);
+  assert.match(JS, /addEventListener\("visibilitychange", back\);/);
+  assert.match(JS, /const back = \(\) => \{[^}]*if \(due\(\)\) load\(\);\s+\};/);
+  assert.match(JS, /async function load\(\) \{\s+const look = \+\+turn;\s+looks\+\+;[^\n]*\s+lastLoad = Date\.now\(\);/);
   assert.equal(JS.match(/gameCall\("rink_map"\)/g).length, 1, "one place looks at the map");
 });
 
@@ -184,29 +188,45 @@ test("the check-in sheet starts on approved friends, has Just me one tap away, a
   assert.match(sheet, /r\.checked = value === "friends";/);
   assert.match(sheet, /if \(offersEveryone\(map\)\) options\.push\(\["everyone", "Everyone sharing"/, "hidden, not greyed, while switched off");
   assert.doesNotMatch(sheet, /disabled[^;]*everyone|everyone[^;]*disabled/);
-  assert.match(sheet, /if \(map\?\.me\) await gameCall\("end_presence"\);\s+if \(who === "me"\)/, "an older \"I am here\" ends first, never stretched");
+  assert.match(sheet, /const ended = map\?\.me \? await gameCall\("end_presence"\) : \{ ok: true \};\s+if \(ended\?\.ok\) notSharing\(\);\s+if \(who === "me"\)/, "an older \"I am here\" ends first, never stretched");
   assert.match(sheet, /gameCall\("start_presence", \{ p_rink: rink\.id, p_audience: who, p_status: stSel\.value, p_minutes: mins, p_lat/);
 });
 
 test("tap a rink asks the database who is there, and every person has Block and Report from the existing sheet", () => {
   assert.match(JS, /gameCall\("who_is_here", \{ p_rink: id \}\)/);
-  assert.match(JS, /openPersonMenu\(p\.username, opener, \[\], \{ open, onDone: \(\) => load\(\) \}\)/);
-  assert.match(JS, /block\.addEventListener\("click", safety\("block"\)\)/);
-  assert.match(JS, /report\.addEventListener\("click", safety\("report"\)\)/);
+  assert.match(JS, /const safety = \(p, opener\) => openPersonMenu\(p\.username, opener, \[\], \{ onDone: \(what\) => \{/);
+  assert.match(JS, /personRow\(p, \{ since: p\.since, onPerson: safety \}\)/, "every row");
+  assert.match(VIEW, /b\.addEventListener\("click", \(\) => onPerson\(p, b\)\);/);
+  assert.match(VIEW, /Block or report`\);/, "and says so to a screen reader");
   const menu = read("public/js/safety/menu.js");
   assert.match(menu, /if \(open === "report"\) report\(\);\s+else start\(\);/);
   assert.match(menu, /if \(open === "block"\) blockIt\(\);/);
-  assert.match(JS, /gameCall\("end_presence"\)/, "End now");
+  assert.match(JS, /\$\("rm-end"\)\.addEventListener\("click", async \(\) => \{\s+\$\("rm-end"\)\.disabled = true;\s+const r = await gameCall\("end_presence"\)/, "Stop");
 });
 
-test("counts only while sharing with everyone; faces only while sharing", () => {
-  assert.match(VIEW, /const faces = sharing \? people\.slice\(0, 3\) : \[\];/);
-  assert.match(VIEW, /if \(mode === "everyone"\) g\.push\(count\(/);
-  assert.match(VIEW, /const tag = sharing \? tags\.get\(r\.id\) : "";/);
+test("people only while sharing: none are looked for, drawn or dressed otherwise", () => {
+  assert.match(JS, /mapMode\(map\) === "none" \? new Map\(\) : peopleByRink\(map\.people\)/);
+  assert.match(JS, /if \(mapMode\(map\) === "none" \|\| names\.every/, "clothes");
+  assert.match(JS, /if \(mode !== "none"\) lookAgain\(id\);/);
+  assert.match(JS, /\(p\.friend \? \{ \.\.\.p, \.\.\.worn\.get\(p\.username\) \} : p\)/, "only a friend's skater is drawn");
+  assert.match(VIEW, /if \(p\.friend\) \{\s+say\.href = `\/messages#u=/, "a message only to a friend");
+  /* Since when: only what who_checked_in sends, which is only the skaters who chose to show it (0050). */
+  assert.equal(JS.match(/who_checked_in/g).length, 1);
+  assert.doesNotMatch(JS + VIEW, /arrived|last seen|visits\b/i);
 });
 
-test("nothing moves, and Reduce Motion turns off even the buttons' press", () => {
-  assert.doesNotMatch(CSS, /@keyframes|animation:\s*(?!none)[a-z]|transition:\s*(?!none)[a-z]/);
+test("the pictures know rinks and clothes, never who may be seen: they ask nobody for anything but our own files", () => {
+  for (const [f, src] of [["sound.js", SOUND], ["ice.js", ICE]]) assert.doesNotMatch(src, /gameCall|supabase|geolocation|localStorage|sessionStorage|https?:/, f);
+  assert.deepEqual([...SOUND.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]), ["/models/sound.bin"]);
+  assert.doesNotMatch(SOUND, /username|friend/);
+  assert.match(JS, /\.catch\(\(\) => \{\s+noPicture = true;\s+if \(map\) draw\(\);/, "without a picture, the list does the job");
+});
+
+test("Reduce Motion: no flying, no swaying, no fades", () => {
+  assert.match(SOUND, /if \(reduce\(\) \|\| document\.hidden\) \{\s+move = null;\s+Object\.assign\(eye, to\);/);
+  assert.match(SOUND, /slide = reduce\(\) \? null : by;/);
+  assert.match(SOUND, /if \(!reduce\(\)\) \{\s+eye\.k = 1\.22;/);
+  assert.match(ICE, /const go = !reduce\.matches && on\.length > 0;/);
   assert.match(CSS, /@media \(prefers-reduced-motion: reduce\) \{\s+body\.rm-page \*, body\.rm-page \*::before, body\.rm-page \*::after \{ transition: none !important; animation: none !important; \}/);
 });
 
@@ -222,25 +242,15 @@ const ratio = (a, b) => {
 };
 const mix = (a, b, t) => `#${hex(a).map((c, i) => Math.round(c + (hex(b)[i] - c) * t).toString(16).padStart(2, "0")).join("")}`;
 
-test("every text colour is at least 4.5 to 1 on what it sits on, the ice included", () => {
-  const v = Object.fromEntries([...CSS.matchAll(/--([a-z-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));
-  /* The lightest the ice gets: its light middle, with the frost ring's glow over it at a quarter. */
-  const ice = v["rm-ice-a"], frost = mix(v["rm-ice-a"], v["rm-frost"], 0.25);
-  const pairs = [
-    ["names on the ice", v["rm-ink"], ice], ["names on the frost ring", v["rm-ink"], frost],
-    ["names in their halo", v["rm-ink"], v["rm-halo"]], ["tags in their halo", v["rm-mute"], v["rm-halo"]],
-    ["tags on the ice", v["rm-mute"], ice], ["tags on the night", v["rm-mute"], v["rm-ice-b"]],
-    ["words on cards", v["rm-ink"], v.card], ["quiet words on cards", v["rm-mute"], v.card], ["quiet words on chips", v["rm-mute"], v.chip],
-    ["counts", v["rm-acc-text"], v["rm-soft"]], ["the big card's words", v["rm-soft-ink"], v["rm-hero-b"]],
-    ["the big card's small words", v["rm-soft-mute"], v["rm-hero-a"]], ["the big card's small words, other end", v["rm-soft-mute"], v["rm-hero-b"]],
-    ["the big card's number", v["rm-acc-text"], v["rm-hero-a"]], ["Check in", v["rm-on-accent"], v["rm-accent"]],
-    ["End now and Report", v["rm-red"], v["rm-red-soft"]], ["Block", v["rm-ink"], v.chip],
-  ];
-  for (const [what, fg, bg] of pairs) {
-    assert.ok(fg && bg, `${what}: both colours are in map.css`);
+test("the words over the picture are at least 4.5 to 1 on what they sit on", () => {
+  const land = "#8792ea", /* the lightest the land gets */ over = (rgb, a) => mix(land, `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`, a);
+  const glass = CSS.match(/\.rm-here \{[^}]*background: rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/), card = over(glass.slice(1, 4).map(Number), Number(glass[4]));
+  const note = CSS.match(/\.rm-msg \{[^}]*background: rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/), said = over(note.slice(1, 4).map(Number), Number(note[4]));
+  const quiet = CSS.match(/\.rm-here \.rm-g small \{ color: (#[0-9a-f]{6}); \}/)[1];
+  for (const [what, fg, bg] of [["where you are", "#ffffff", card], ["until when", quiet, card], ["Stop", "#ffffff", mix(card, "#ffffff", 0.2)], ["a note", "#ffffff", said], ["a name in its shadow", "#ffffff", mix(land, "#060930", 0.75)], ["a name tag", "#12162b", "#ffffff"]]) {
     assert.ok(ratio(fg, bg) >= 4.5, `${what}: ${fg} on ${bg} is ${ratio(fg, bg).toFixed(2)} to 1`);
   }
-  assert.match(CSS, /\.rm-name, \.rm-tag, \.rm-km \{ paint-order: stroke; stroke: var\(--rm-halo\);/);
+  assert.match(CSS, /\.rm-words \{[^}]*text-shadow: 0 1px 2px rgba\(6, 9, 48, 0\.95\), 0 0 7px rgba\(6, 9, 48, 0\.9\)/);
 });
 
 test("the map is in the menu, the page is reachable, and Friends asks, approves and ends sharing", async () => {
@@ -367,4 +377,28 @@ test("0036: the switch is off unless the owner turns it on; ending works with it
   assert.match(read("../.github/workflows/ci.yml"), /supabase\/tests\/map\.sql/);
   const tests = readdirSync(new URL("../supabase/tests/", import.meta.url));
   assert.ok(tests.includes("map.sql"));
+});
+
+/* ---------- the safety review of the new map (2026-12-24) ---------- */
+
+test("Stop, a block and the end time clear the page by themselves, before the next look", () => {
+  const m = read("public/js/map.js"), stop = m.slice(m.indexOf('$("rm-end").addEventListener'), m.indexOf("/* A word over the button"));
+  assert.ok(stop.indexOf("if (r?.ok) notSharing();") > 0 && stop.indexOf("notSharing()") < stop.indexOf("await load()"));
+  assert.match(m, /function notSharing\(\) \{[^}]*Object\.assign\(map, \{ me: null, people: \[\] \}\);\s*times = null;\s*draw\(\);/);
+  assert.match(m, /what === "block"\) map\.people = \(map\.people \|\| \[\]\)\.filter\(\(x\) => x\?\.username !== p\.username\)/);
+  assert.match(m, /const back = \(\) => \{\s*if \(timeUp\(\)\) notSharing\(\);/);
+});
+
+test("only the newest look at the map may draw, and it keeps trying after a miss", () => {
+  const m = read("public/js/map.js"), load = m.slice(m.indexOf("async function load()"), m.indexOf("const sinces"));
+  assert.ok(load.indexOf("const look = ++turn;") > 0 && load.indexOf("looks++;") > 0);
+  assert.ok(load.indexOf("if (look !== turn) return;") < load.indexOf("map = m;"));
+  assert.match(m, /const due = [^\n]*!over && Date\.now\(\) - lastLoad >= every/);
+  assert.match(m, /addEventListener\("pageshow", \(e\) => e\.persisted && location\.reload\(\)\)/);
+});
+
+test("a full rink draws at most the friends it has spots for, and gives back the ones it takes away", () => {
+  const i = read("public/js/map/ice.js");
+  assert.match(i, /filter\(\(p\) => p\.you \|\| left-- > 0\)/);
+  assert.match(i, /s\.remove\(x\), drop\(x\)/);
 });

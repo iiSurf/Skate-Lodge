@@ -73,7 +73,7 @@ test("the setup's record is cleaned, put together, kept and noted for the accoun
 });
 
 test("step 2's answers and step 3's plan", () => {
-  assert.deepEqual(F.SINCE.map(([, w]) => w), ["Just now", "About 5 h", "10 h", "20 h+", "Not sure"], "as drawn");
+  assert.deepEqual(F.SINCE.map(([, w]) => w), ["Just now", "A few skates ago", "A while ago", "Not sure"], "as drawn");
   assert.equal(F.sinceMinutes(300), 300);
   assert.equal(F.sinceMinutes("unsure"), 0, "Not sure counts from nothing");
   assert.equal(F.sinceMinutes(-5), 0);
@@ -81,19 +81,15 @@ test("step 2's answers and step 3's plan", () => {
   plan = F.togglePlan(plan, "a");
   plan = F.togglePlan(plan, "b");
   assert.deepEqual(plan.items.map((i) => i.skillId), ["a", "b"]);
-  plan = F.setTarget(plan, "a", { landed: 6, of: 10 });
-  assert.equal(F.shortTarget(plan.items[0].target), "6 of 10");
-  assert.equal(F.shortTarget({ stars: 1 }), "1 star");
-  assert.equal(F.shortTarget({ stars: 4 }), "4 stars");
-  assert.equal(F.shortTarget(null), "");
+  assert.deepEqual(F.iceToTake(["stick", "public", "freestyle"]), ["public", "freestyle"], "a rink's tile takes a figure skater's ice");
+  assert.deepEqual(F.iceToTake(["stick", "other"]), ["stick", "other"], "or what there is");
   plan = F.togglePlan(plan, "a");
   assert.deepEqual(plan.items.map((i) => i.skillId), ["b"], "ticked again: off the plan");
   let full = emptyLog().plan;
   for (let i = 0; i < 31; i++) full = F.togglePlan(full, `s${i}`);
   assert.equal(full.items.length, 30, "at most 30, as Practice keeps");
   /* What the setup writes is the plan Practice reads. */
-  assert.deepEqual(cleanLog({ ...emptyLog(), plan: F.setTarget(F.togglePlan(emptyLog().plan, "pre-free-skate.waltz-jump"), "pre-free-skate.waltz-jump", { landed: 6, of: 10 }) }).plan.items,
-    [{ skillId: "pre-free-skate.waltz-jump", target: { landed: 6, of: 10 } }]);
+  assert.deepEqual(cleanLog({ ...emptyLog(), plan: F.togglePlan(emptyLog().plan, "pre-free-skate.waltz-jump") }).plan.items, [{ skillId: "pre-free-skate.waltz-jump", target: null }]);
 });
 
 test("Your next ice counts the rinks and kinds chosen in My ice", () => {
@@ -113,19 +109,15 @@ test("the setup page: three steps with Skip, no age question, built without HTML
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|outerHTML/);
   assert.doesNotMatch(html, /\sstyle=|<style/, "no inline styles (style-src 'self')");
   assert.match(html, /id="fd-skip"[^>]*>Skip</);
-  for (const words of ["Next: your skates", "Next: tonight's skills", "Done: to Home", "Kept on this device until you sign in."]) assert.ok((html + js).includes(words), words);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.fd-in \{ animation: none; \} \}/);
+  for (const words of ["Where do", "you skate?", "blades", "you learning?", "You're<br>in!", "Take the tour", "Go to Home", "Kept on this device until you sign in."]) assert.ok((html + js).includes(words), words);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.fd-come \{ animation: none; \} \}/);
   /* Each step reuses its page's own code: My ice's choices, Set up your skates' pair, Practice's plan. */
   assert.match(js, /saveChoices\(chosen\)/);
   assert.match(js, /S\.addPair\(/);
   assert.match(js, /writeSkates\(next\)/);
-  assert.match(js, /kindCards\(/);
   assert.match(js, /PRACTICE_KEY/);
   assert.match(js, /forgetPlan\(\)/, "a plan emptied here is cleared in the account, as Practice does");
   assert.match(js, /writeFirstDay\(\{ seen: true \}\)/);
-  /* A rink's own page opens only an https link, in a new tab with no opener. */
-  assert.match(js, /\^https:\\\/\\\//);
-  assert.match(js, /rel = "noopener noreferrer"/);
 });
 
 test("Home has Start here and tonight's skills as drawn, You has the setup, and Practice remembers the level", () => {

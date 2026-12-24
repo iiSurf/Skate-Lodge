@@ -29,6 +29,8 @@ export const PAGES = [
   { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
   { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
   { id: "trophies", name: "Trophies", path: "/trophies", icon: "trophy", group: "lodge" },
+  /* Every page, lit once you've been, and the tour (design/first-tour.jpg, the owner's yes 2026-12-24). */
+  { id: "explore", name: "Explore", path: "/explore", icon: "explore", group: "lodge" },
   { id: "account", name: "Profile", path: "/account", icon: "user", group: "you" },
   { id: "privacy", name: "Privacy", path: "/privacy", icon: "shield", group: "you" },
 ];

@@ -1,5 +1,6 @@
 -- A skater's look (the owner, 2026-12-24, design/skater-hair.jpg and design/skater-look.jpg): 18 hairstyles, eye colors,
--- lashes, makeup, beards, freckles, glasses, hoops, and the hat on or off. Every choice is free and open to everyone, and
+-- lashes, makeup, beards, freckles, glasses, hoops, the hat on or off, and the pose and color of their profile picture
+-- (design/first-faces.jpg). Every choice is free and open to everyone, and
 -- nobody is asked if they are a woman or a man. It is kept inside the outfit, so everyone who already sees a skater's
 -- clothes sees their look, and nobody else does. The database keeps only choices from these lists, never anything typed.
 -- Safe to run twice.
@@ -28,6 +29,8 @@ as $$
       when 'freckles' then array['on']
       when 'glasses' then array['on']
       when 'hoops' then array['on']
+      when 'pose' then array['wave', 'cheer', 'spin', 'back', 'land', 'lay', 'snow']
+      when 'behind' then array['#cfe0ff', '#ffd3e2', '#c9efdf', '#ffe4ad', '#ddd3ff', '#ffd0c2', '#c6ecfb', '#1b2060']
     end), false)) from jsonb_each(l) e(k, v)), false) else false end;
 $$;
 

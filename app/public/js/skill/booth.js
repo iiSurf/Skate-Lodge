@@ -4,8 +4,10 @@
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { loadModel, softSkater, poseSoft } from "./soft.js";
 import { looksReady } from "./looks.js";
+import { behindOf } from "./lookbook.js";
 import { skater, pose as poseHard } from "./skater.js";
 import { poseOn, poseOf } from "./poses.js";
+import { headShot } from "./heads.js";
 import { CARDS } from "./cards.js";
 
 const LIGHTS = {
@@ -14,7 +16,7 @@ const LIGHTS = {
 };
 /* Both arms up, over the finish line (design/new-look-mix-hours.jpg). */
 const CHEER = { from: "stand", lua: [0, 0, 2.45], lfa: [-0.35], rua: [0, 0, -2.45], rfa: [-0.35], head: [-0.22, 0], torso: [-0.08, 0], root: { y: 0 } };
-const BIG = 1100, FACE = { fov: 30, cam: [0, 1.74, 1.45], look: [0, 1.7, 0] }, WHOLE = { fov: 27, cam: [0, 0.9, 6.4], look: [0, 1, 0] };
+const BIG = 1100, WHOLE = { fov: 27, cam: [0, 0.9, 6.4], look: [0, 1, 0] };
 
 const blobOf = (c) => new Promise((done, no) => c.toBlob((b) => (b ? done(b) : no(new Error("no picture"))), "image/webp", 0.9));
 let one = null;
@@ -45,6 +47,11 @@ export async function drawer() {
   one = {
     async take(o, outfit) {
       await looksReady(outfit);
+      if (o.head) {
+        const { pose, ry, cam, look } = headShot({ look: { pose: o.head } });
+        draw({ pose, ry }, outfit, 240, { fov: 30, cam, look });
+        return blobOf(r.domElement);
+      }
       draw(o, outfit, BIG, WHOLE);
       const t = document.createElement("canvas");
       t.width = t.height = BIG;
@@ -62,8 +69,14 @@ export async function drawer() {
     },
     async face(outfit) {
       await looksReady(outfit);
-      draw({ ry: 0.2 }, outfit, 144, FACE);
-      return r.domElement.toDataURL("image/png");
+      const { pose, ry, cam, look } = headShot(outfit);
+      draw({ pose, ry }, outfit, 176, { fov: 30, cam, look });
+      const u = document.createElement("canvas"), c = u.getContext("2d");
+      u.width = u.height = 176;
+      c.fillStyle = behindOf(outfit);
+      c.fillRect(0, 0, 176, 176);
+      c.drawImage(r.domElement, 0, 0);
+      return u.toDataURL("image/png");
     },
     rest() {
       r.dispose();
