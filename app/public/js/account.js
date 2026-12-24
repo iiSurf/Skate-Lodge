@@ -218,6 +218,7 @@ for (const [tab, form, other, otherForm] of [["tab-in", "form-in", "tab-up", "fo
     show(form === "form-up" && young() ? "up-young" : form);
     show(otherForm, false);
     if (form === "form-in") show("up-young", false);
+    else import("./frame/visits.js").then((m) => m.countStep("signup")).catch(() => {});
   });
 }
 

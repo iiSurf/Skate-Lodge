@@ -38,7 +38,7 @@ A stranger can do nothing: every part needs a membership, checked by the databas
 |---|---|
 | Making up their own hours | Only approved minutes count. The database refuses anyone approving their own, the president included |
 | A friend on the board approving too much | Never longer than the time sent in or the slot without a written reason; the club's history says who approved what |
-| Learning where a young skater will be, and when | Only the club sees who took a slot. An account under 18 shows its username there, not a typed name, unless the owner decides otherwise. The sign-up is never on a public page, and names on past fundraisers are hidden from members |
+| Learning where a young skater will be, and when | Only the club sees who took a slot. An account under 18 shows its first name there (0064; before, its username). The sign-up is never on a public page, and names on past fundraisers are hidden from members |
 | Typing something unkind, or someone else's name | The blocked-word check; the username is one tap away; the board can clear it; it can be reported |
 | Sending people's money somewhere else | The "how to pay" words are shown with who wrote them and when they last changed, and a change is written in the club's history. Links are https only, shown in full, and ask before opening |
 | Seeing someone who blocked them | A taken place with no name, for the board too, until that time is over. Then the board sees it, because the hours need approving. The purchaser and president see every order |

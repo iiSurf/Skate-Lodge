@@ -235,6 +235,13 @@ function sayImOn() {
   else window.addEventListener("load", go, { once: true });
 }
 
+/* One more opening in the owner's counts: how many, never who (frame/visits.js). */
+function countThis() {
+  const go = () => import("./frame/visits.js").then((m) => m.countThisPage()).catch(() => {});
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
 function sendWhenYouCan() {
   const go = (force) => {
     if (waiting()) import("./account/auto.js").then((m) => m.sendWaiting({ force })).catch(() => {});
@@ -430,6 +437,7 @@ function start() {
   sendWhenYouCan();
   sayImOn();
   renewAlertsWhenNoted();
+  countThis();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);
   topbar(current);
