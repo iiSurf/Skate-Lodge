@@ -7121,3 +7121,17 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **Not checked:** a real iPhone; anything signed in on the live site; saving in the real project (setting a quarter, approving, crossing the line, a coach's video). Whether every row was true in the testing project: the owner said so only for the real one.
 
 **A nuisance on the owner's Mac:** when a branch is switched, the folder's sync leaves copies named like `rink 2.css`. They never reach Git or the site, but the file list `npm run sw` makes would pick them up, so they have to go before the next change.
+
+## 2026-12-23, late: Messages, Friends, Trophies, Music and Profile, drawn in the new look
+
+**The owner:** "Yes, draw them." Nothing is built.
+
+**Drawn**, on a phone and a computer: `design/new-look-rest-talk.jpg` (Messages, a chat, Friends, a friend), `design/new-look-rest-play.jpg` (Trophies, the trophy room, Music, a program, and the screen while it plays), `design/new-look-rest-you.jpg` (Profile, Edit profile, Colors, signing in) and `design/new-look-rest-desk.jpg` (six computer pages). Made by `design/new-look/rest.html`. The skaters are the app's own model; every name, number and date is made up.
+
+**How:** everything today's five pages do was listed from the code first, so each part has a place in the drawings or behind a line in them. Not drawn, and meant to follow the same style: making a channel, forwarding, reporting, closed chats, making an account and its two-step code, the owner's own invite and reports.
+
+**What they need that isn't there yet:** the newest line of every chat in the list (the app reads one channel's today), and program covers drawn on the device with your own skater. The rest is already read by the app.
+
+**What could a stranger do with this?** To be settled before the code. The newest line must come through the same check as opening the chat, and never be kept in the browser. "On now" on the ice shows only friends who already show as on, and never where they are. The switches that move to Profile keep the values people chose.
+
+**Checked:** each picture was looked at after drawing, and the overlaps found were fixed. **Not checked:** anything in the app, since nothing in it changed.
