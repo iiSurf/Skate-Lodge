@@ -365,6 +365,12 @@ body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(sa
   --sheet-scrim: rgba(58, 42, 32, 0.18);
   --card-spec: 0.45;
 }
+/* The dark looks have light words, so their glass is dark too, thick enough to read on whatever page is behind it: on the
+   light glass the names and headings couldn't be read (the owner's picture, 2026-12-15). */
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { --glass-edge: rgba(255, 255, 255, 0.28); --card-spec: 0.08; --card-rim: 0.12; --sheet-scrim: rgba(0, 0, 0, 0.4); }
+:root[data-theme="nightice"] { --glass: rgba(24, 35, 74, 0.86); --glass-2: rgba(16, 24, 54, 0.82); }
+:root[data-theme="pixel"] { --glass: rgba(43, 47, 107, 0.92); --glass-2: rgba(28, 31, 63, 0.92); }
+:root[data-theme="neon"] { --glass: rgba(36, 18, 74, 0.86); --glass-2: rgba(23, 10, 46, 0.82); }
 dialog.all-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; background: transparent; color: var(--navy); overflow: visible; }
 dialog.all-sheet::backdrop { background: var(--sheet-scrim); }
 /* The sheet slides up. No fade, and nothing is held once it lands: a held fade turns the blur off in Chrome. */
@@ -396,6 +402,11 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-sh: rgba(224, 68, 58, 0.16); --g-ink: #b0392a; }
 .all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-sh: rgba(232, 150, 26, 0.16); --g-ink: #8a5a00; }
 .all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.3); --g-b: rgba(28, 158, 114, 0.17); --g-sh: rgba(28, 158, 114, 0.16); --g-ink: #1f6e47; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="rink"] { --g-ink: #9fd0ff; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="training"] { --g-ink: #ffb5a6; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="lodge"] { --g-ink: #ffd68a; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="you"] { --g-ink: #93e6c3; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-close { background: rgba(255, 255, 255, 0.14); }
 /* Warm glass needs a little more tint for the cool groups to read as their colour. */
 :root[data-theme="cabin"] .all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.38); --g-b: rgba(29, 95, 214, 0.24); }
 :root[data-theme="cabin"] .all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.38); --g-b: rgba(28, 158, 114, 0.24); }
