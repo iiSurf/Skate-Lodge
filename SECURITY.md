@@ -28,7 +28,7 @@ The threats, worst first:
 - [x] Only skaters who are sharing where they are can see the others who share with everyone, and they see them at every rink. Because that reaches further than one rink, the other rules here matter more: 18 and over only, the rink and nothing finer, ending by itself, no list of past visits, and block and report on every avatar.
 - [ ] Collect as little as possible. No real name is required for an account; a club asks for the name it knows you by (below). No date of birth, home address, phone number, or school.
 - [x] A profile shows a username, the skater's drawn character, a level, and badges. Never a photo, a real name, a name typed for a club, a home rink, or the times a person usually skates.
-- [ ] Names inside a club (0064, the owner, 2026-12-23): a name is kept on the membership and nowhere else, and goes with it. Only `club_names()` gives names out, to members of that club, never to either side of a block; under 18 only the first word (shown to them before they save it, since a surname typed first can't be detected), except to the president and the executive board. The page forgets them when someone else signs in. Never on a profile, a pond, the rink map, in friends' messages, in another club, in an alert or in a log. A new function that shows clubmates answers with usernames, and the page asks `club_names()`.
+- [x] Names inside a club (0064, the owner, 2026-12-23): a name is kept on the membership and nowhere else, and goes with it. Only `club_names()` gives names out, to members of that club, never to either side of a block; under 18 only the first word (shown to them before they save it, since a surname typed first can't be detected), except to the president and the executive board. The page forgets them when someone else signs in. Never on a profile, a pond, the rink map, in friends' messages, in another club, in an alert or in a log. A new function that shows clubmates answers with usernames, and the page asks `club_names()`.
 - [x] Skaters are found by exact username only. There is no browsing, no searching by real name or email, no "people you may know", and no way to list who uses the app.
 - [x] A friend is only a friend after accepting a request. Each skater chooses who may send them one (anyone, friends of friends, nobody), and there is a daily limit on sending.
 - [ ] Block and report are on every avatar, profile, and list. A blocked person cannot see you on the map, find you by username, or send a request, and is not told. Reports from several skaters get an account looked at.
@@ -190,11 +190,11 @@ The short list that must all be true first: sections 1, 2, 3, and 8 complete; bl
 
 ### Where it stands (checked 2026-12-23)
 
-**Not all true yet.** 30 of the 54 boxes in sections 1, 2, 3 and 8 are ticked. The rest:
+**Not all true yet.** 31 of the 55 boxes in sections 1, 2, 3 and 8 are ticked. The rest:
 
 | Rule | Why it's still open |
 |---|---|
-| 1. Accounts for 13 and over; collect as little as possible | **Fixed in `0063`, which isn't in the real project yet.** Until it is, the month and year of birth are kept three times over: in both of Supabase's sign-in tables (it copies what the page sent into `auth.identities`, then writes that copy back over `auth.users`, which undoes our clean-up in 0011), and as the month each skater turns 18. No other skater can read them; whoever runs the project can. Tick the first box when rows 11 and 80 of `ready.sql` are true in the real project, before and after a new person signs up. |
+| 1. Accounts for 13 and over; collect as little as possible | **Fixed: `0063` is in both projects (2026-12-23), and every row of `ready.sql` was true in each.** No month or year of birth is kept in Supabase's sign-in tables or ours. Tick the first box when rows 11 and 80 are still true in the real project after a new person has signed up. |
 | 1. Block and report on every list | On profiles, friends, the club roster, coaches, the map, fundraisers and every message. Missing from "In this channel" (`js/messages/channel.js`), "Asked to join" (`js/club.js`), and the lists of who came, hours and orders (`js/team/`). |
 | 1. "There now" ends by itself | It ends when the booked time runs out, after 3 hours at most. Saving a session doesn't end it, and "Recently" isn't built. |
 | 1. A skater's private calendar address | Not built. |
@@ -214,7 +214,7 @@ The other items on the list:
 - **The content security policy:** on, checked on the live site.
 - **The access tests:** passing on GitHub (`9f38f18`, 2026-12-23).
 - **A restore:** not tried, and there may be nothing to restore from: Supabase makes automatic backups only on its paid plans.
-- **The privacy page:** written, not checked by anyone qualified, and wrong about the month and year of birth until `0063` is in the real project. It gives no way to write to Skate Lodge, and there are no terms.
+- **The privacy page:** written, not checked by anyone qualified. What it says about ages is true since `0063` went in (2026-12-23). It gives no way to write to Skate Lodge, and there are no terms.
 - **The bad-day plan:** a draft the owner hasn't approved. It leaves out some off switches (messages, photos, being online, showing a check-in) and the messages key.
 
 ## Not verified

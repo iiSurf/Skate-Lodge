@@ -6897,3 +6897,11 @@ On the branch `club-names`, with `0064`. Not pushed.
 **Verified:** 1356 app tests and every database test pass together (all but the known `sweep_18_anon_invite` gap). `0063` and `0064` were run as one paste on a database that stopped at `0062`, then `ready.sql`. In a browser, with a made-up sign-in service: the form opens only after an answer, sends only the age group and the club's code, and an answer of under 13 is remembered.
 
 **Not verified:** a real sign-up through Supabase, and a real iPhone. Until there is a way to say "I'm 18 now", the owner changes the age group in Supabase for someone who asks.
+
+## 2026-12-23: names, no birth dates, the setup after joining and the visitor count are live
+
+`club-names` was merged into `main` (`96ea019`) with the owner's OK ("All true, merge it"), after the owner ran `0063` and `0064` as one paste, and `ready.sql`, in both Supabase projects.
+
+**Verified:** GitHub's checks passed on the branch. All 328 live files match the repository. On the live site, signed out: the sign-up form asks the new question and opens after an answer, and three pages were each counted once, with nothing but words from the list in what was sent. The live site refuses a visit from another site, one from no site, a made-up word and a broken request. The real project has the new functions and refuses them to a stranger.
+
+**Not verified:** a real sign-up or joining on a phone, a member giving their name on the live site, and the totals themselves, which only the owner can read (`app/supabase/checks/people.sql`). One made-up visitor of today is this check.
