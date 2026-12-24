@@ -68,7 +68,7 @@
 :is(.tr-badge, .tr-new):focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 
 /* One of them closer, from the bottom. */
-dialog.tr-sheet { width: 100%; max-width: 520px; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; overflow: auto; background: transparent; color: var(--navy); }
+dialog.tr-sheet { border-radius: 30px 30px 0 0; width: 100%; max-width: 520px; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; overflow: auto; background: transparent; color: var(--navy); }
 dialog.tr-sheet::backdrop { background: var(--scrim, rgba(14, 35, 71, 0.45)); }
 .tr-sheet-in { display: grid; justify-items: center; gap: 8px; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: var(--card); text-align: center; }
 .tr-sheet-in > :is(h2, p) { margin: 0; } .tr-sheet-in h2 { font-size: 1.6rem; letter-spacing: -0.04em; } .tr-sheet-in h2:focus { outline: none; }

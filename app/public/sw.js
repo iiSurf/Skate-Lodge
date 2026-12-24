@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "463a3a54835a";
+const VERSION = "3ff997553495";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -361,9 +361,9 @@ const SUMS = {
   "/apple-touch-icon.png": "565d76c465f4fec4",
   "/club": "06cf77902bbea572",
   "/coach": "73db5cc434e5fb33",
-  "/css/app.css": "775206910a815f80",
+  "/css/app.css": "a04beb2992d4a399",
   "/css/club.css": "b577d0873a4a9f54",
-  "/css/desktop.css": "7d281cda70619f2d",
+  "/css/desktop.css": "e2be5758fad27948",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "ed27cd1b99953d6e",
@@ -385,7 +385,7 @@ const SUMS = {
   "/css/skates.css": "b3bccbb311e4ad7c",
   "/css/skill.css": "d31feca370f90f63",
   "/css/team.css": "f161f0c70d5c0d52",
-  "/css/trophies.css": "382fcb2f8dcb7a02",
+  "/css/trophies.css": "627fb3abb1f4d95e",
   "/css/wardrobe.css": "82debfd4b718abfa",
   "/css/warmup.css": "cdbbfb6e20277137",
   "/css/week.css": "db7a9c4e4be0fb4d",

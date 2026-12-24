@@ -357,7 +357,7 @@ button, .btn, input[type="checkbox"], input[type="radio"], select, a { touch-act
 .bell-dot { position: absolute; top: -5px; right: -5px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold-fill); color: #12162b; font-size: 12px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--band); }
 .bell-btn.ring svg { animation: bell-ring 0.9s ease-in-out 0.4s 2; transform-origin: 50% 20%; }
 @keyframes bell-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
-dialog.bell-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 85dvh; background: transparent; color: var(--navy); }
+dialog.bell-sheet { border: 0; border-radius: 26px 26px 0 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 85dvh; background: transparent; color: var(--navy); }
 dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .bell-in { background: var(--card); border-radius: 22px 22px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 .bell-grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 4px; }
@@ -459,7 +459,7 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sess .ask { grid-column: 1 / -1; background: var(--gold-soft); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
 .sess .ask p { margin: 0; font-size: 0.95rem; }
 .sess .ask .was { text-decoration: line-through; color: var(--mute); }
-dialog.sg-dlg { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92dvh; overflow: auto; background: transparent; color: var(--navy); }
+dialog.sg-dlg { border-radius: 26px 26px 0 0; border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92dvh; overflow: auto; background: transparent; color: var(--navy); }
 dialog.sg-dlg::backdrop { background: rgba(14, 35, 71, 0.45); }
 /* The whole sheet rises, not what is inside it: moving the inside made the browser scroll the sheet to find the first button. */
 dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }

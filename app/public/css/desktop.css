@@ -59,7 +59,7 @@ footer { padding: 0 30px 20px; }
 .prose { margin-inline: auto; }
 
 /* Sheets that rise from the bottom of a phone open in the middle here. */
-dialog:is(.all-sheet, .bell-sheet, .sg-dlg, .tr-sheet, .sheet-dlg) { margin: auto; }
+dialog:is(.all-sheet, .bell-sheet, .sg-dlg, .tr-sheet, .sheet-dlg) { margin: auto; border-radius: 26px; }
 :is(.all-in, .bell-in, .sheet-in, .sg-in, .tr-in) { border-radius: 26px; }
 :is(.all-grab, .bell-grab) { display: none; }
 body.has-tabbar .status { left: var(--side); bottom: 16px; }
