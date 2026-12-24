@@ -38,7 +38,7 @@
 .ac-red b { color: var(--coral); }
 .ac-swatch { flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(90% 80% at 60% 100%, var(--night-c), transparent), linear-gradient(135deg, var(--night-a), var(--night-b)); box-shadow: inset 0 0 0 2px #fff, 0 0 0 1.5px var(--line); }
 .ac-icon { flex: none; border-radius: 24%; }
-.jelly[data-c="quiet"] { --c1: #9fb0cf; --c2: #66789b; }
+
 .ac-out > summary { list-style: none; } .ac-out > summary::-webkit-details-marker, .ac-saved > summary::-webkit-details-marker { display: none; }
 .ac-out[open] > summary .ac-go { rotate: 90deg; } .ac-out > button.lk-ln { min-height: 54px; padding-left: 71px; } .ac-out > .lk-ln::before { left: 71px; }
 .ac-home .lk-card > .ac-out { position: relative; } .ac-home .lk-card > .ac-out::before, .ac-home .lk-card > .ac-out + .lk-ln::before { content: ""; position: absolute; z-index: 1; left: 16px; right: 16px; top: 0; height: 1px; background: var(--line-soft); }

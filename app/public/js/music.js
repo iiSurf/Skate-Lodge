@@ -1,10 +1,15 @@
-/* The music room (design/music-room.html, approved by the owner 2026-12-11; the plan in LOG.md the same day). Each
+/* The music room (design/new-look-rest-play.jpg and -desk.jpg, the owner's yes 2026-12-23; the first one was approved
+   2026-12-11, with its plan in LOG.md the same day). Each
    program's own music, played from this phone: a countdown to get into the starting pose, a big clock and "now and
    next" while it plays, marking each element off the ice (the times go to the planner), a section slowed down and
    repeated, and run-throughs counted by day. The file stays on this phone (music/store.js); the program, with its
    music settings and run-throughs, is kept like every program (localStorage, and the account when signed in). */
 
 import { html, uid, todayISO, keepFocus } from "./util.js";
+import { PLAY, coverOf, thumb, kindLine, line, playedTo, weekCard, stepper, picks, fileInput, geometry } from "./music/parts.js";
+import { yourPictures } from "./skill/pictures.js";
+import { WIDE, isWide } from "./frame/side.js";
+import { icon } from "./frame/icons.js";
 import * as P from "./program/plan.js";
 import * as C from "./music/clean.js";
 import * as M from "./music/model.js";
@@ -16,7 +21,7 @@ import { noteCard } from "./journal/look.js";
 
 const KEY = "skatelodge.programs.v1";
 const $ = (id) => document.getElementById(id);
-const main = $("main"), stage = $("mr-stage");
+const main = $("main"), stage = $("mr-stage"), head = $("mr-head"), hero = $("mr-hero");
 
 const state = {
   list: [],
@@ -25,10 +30,9 @@ const state = {
   has: new Set(), // programs with music on this phone
   file: null, // the open program's music: { blob, name, sec }
   msg: "",
-  markMode: false,
   marks: [], // [element id, second] while marking
   draft: null, // a section being set up
-  fresh: null, // "Start with just the music": { file, sec, name }
+  fresh: null, // a new program being made: { name, kind, length, and once chosen its file, sec and peaks }
   mode: null, // "countdown", "run" or "mark" while something plays
   removed: null, // a program whose music was just removed from this phone here
   notes: new Map(), // each program's last note to next time, from its journal (journal.js)
@@ -198,10 +202,17 @@ function sleep() {
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   const id = q.get("p");
-  state.cur = id && state.list.some((p) => p.id === id) ? id : null;
+  /* A computer has room for the list beside a program, so it always shows one. */
+  state.cur = id && state.list.some((p) => p.id === id) ? id : isWide() ? lead()?.id || null : null;
   const v = q.get("v");
   state.view = !state.cur ? "list" : ["section", "mark"].includes(v) ? v : "room";
   if (state.view === "mark" && state.mode !== "mark") state.view = "room";
+}
+/* The program skated last, of the ones with music here: the big cover, and the one a computer opens. */
+function lead() {
+  const here = state.list.filter((p) => state.has.has(p.id));
+  const key = (p) => `${p.runs[0]?.[0] || ""}|${p.updated || ""}`;
+  return [...(here.length ? here : state.list)].sort((a, b) => (key(a) < key(b) ? 1 : -1))[0] || null;
 }
 async function go(id, view = "room") {
   halt();
@@ -219,145 +230,113 @@ async function go(id, view = "room") {
 
 const NUMS = (p) => new Map(P.ordered(p).map((e, i) => [e.id, i + 1]));
 const tClass = (type) => `t-${P.typeOf(type).id}`;
-const marked = (p) => p.elements.filter((e) => e.at !== null).length;
-
-/* Heights, places and widths from data attributes: the page's rules allow no style written into the markup. */
-function geometry(root = document) {
-  root.querySelectorAll("[data-h]").forEach((el) => (el.style.height = `${el.dataset.h}%`));
-  root.querySelectorAll("[data-l]").forEach((el) => (el.style.left = `${el.dataset.l}%`));
-  root.querySelectorAll("[data-w]").forEach((el) => (el.style.width = `${el.dataset.w}%`));
-}
-
-/* The music's shape (the planner's, from the file on this phone), with marks, a played part, a section and a head. */
-function wave(p, { played = null, head = null, section = null, marks = [] } = {}) {
-  const len = lengthNow(p);
-  const pct = (s) => Math.max(0, Math.min(100, (s / len) * 100)).toFixed(2);
-  const bars = p.peaks.filter((_, i) => i % 2 === 0);
-  const shape = bars.length
-    ? bars.map((v, i) => { const s = (i / bars.length) * len; const on = (played !== null && s <= played) || (section && s >= section.from && s <= section.to); return html`<i class="${on ? "mr-in" : ""}" data-h="${Math.max(8, Math.round(v * 100))}"></i>`; })
-    : html`<span class="mr-flat"></span>`;
-  return html`<div class="mr-wave" aria-hidden="true">${shape}
-    ${section ? html`<span class="mr-sec" data-l="${pct(section.from)}" data-w="${(pct(section.to) - pct(section.from)).toFixed(2)}"></span>` : ""}
-    ${marks.map((m) => html`<span class="mr-mk ${tClass(m.type)}" data-l="${pct(m.at)}">${m.n}</span>`)}
-    ${head !== null ? html`<span class="mr-head" id="mr-head" data-l="${pct(head)}"></span>` : ""}
-  </div>
-  <div class="mr-clock"><span>0:00</span>${section ? html`<span>${P.fmtTime(section.from)} → ${P.fmtTime(section.to)}</span>` : html`<span>${P.fmtTime(len / 2)}</span>`}<span>${P.fmtTime(len)}</span></div>`;
-}
-
-function weekBars(t) {
-  return html`<div class="mr-week" role="img" aria-label="${`${t.clean} clean of ${t.all} run-throughs this week`}">${t.week.map((d) => html`<i class="${d.clean ? "mr-clean " : ""}h${Math.min(5, d.all)}"></i>`)}</div>`;
-}
-
-const chips = (name, list, value, label) => html`<div class="mr-chips" role="group" aria-label="${name}">${list.map((v) => html`<button type="button" class="chip" data-set="${name}" data-v="${v}" aria-pressed="${String(v === value)}">${label(v)}</button>`)}</div>`;
-const speedWord = (v) => (v === 100 ? "Full" : `${v}%`);
-/* name: what a screen reader hears, starting with the words shown ("Open" alone wouldn't say which program). */
-const fileInput = (id, words, cls = "btn", name = "", more = false) => html`<label class="${cls}">${words}${more ? html` <span aria-hidden="true">›</span>` : ""}<input type="file" class="mr-file-in" data-file="${id}" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac"${name ? html` aria-label="${name}"` : ""}></label>`;
+const timed = (p, nums = NUMS(p)) => P.ordered(p).filter((e) => e.at !== null).map((e) => ({ n: nums.get(e.id), type: e.type, at: e.at })).sort((a, b) => a.at - b.at);
+const bars = () => (isWide() ? 170 : 62);
+const placeOf = (p) => state.list.findIndex((x) => x.id === p.id);
+const saying = () => (state.msg && !state.fresh ? html`<p class="mr-msg" role="status">${state.msg}</p>` : "");
 
 /* ---------- pages ---------- */
 
-function setHeader(p) {
-  const views = { room: p?.name, mark: "Mark my elements", section: "A section" };
-  $("mr-title").textContent = p ? views[state.view] || p.name : "Music room";
-  const sub = !p ? "Your program music, on this device"
-    : state.view === "mark" ? `Tap as each one starts. Listening at ${speedWord(p.music.speed).toLowerCase()}.`
-    : state.view === "section" ? "Over and over, as slow as you like"
-    : `${P.kindName(p.kind)} · ${P.fmtTime(p.lengthSec)}`;
-  $("mr-sub").textContent = sub;
+function render() {
+  const p = cur(), view = p ? state.view : "list";
+  document.body.dataset.view = view === "mark" ? "room" : view;
+  $("mr-title").textContent = !p ? "Music" : view === "section" ? "Section" : p.name;
+  $("mr-title").dataset.long = String((p?.name || "").length > 20);
+  $("mr-back").hidden = !p || (isWide() && view !== "section");
   document.title = p ? `Skate Lodge: music for ${p.name}` : "Skate Lodge: music room";
+  if (view === "mark") return renderMark(p);
+  main.className = `mr mr-${view}`;
+  hero.hidden = !p;
+  if (!p) renderList();
+  else if (view === "section") renderSection(p);
+  else renderRoom(p);
+  geometry(hero);
+  geometry(main);
+  drawNew();
+  /* Your skater, on each cover and beside the program's length. */
+  const you = $("mr-you"), pose = p && coverOf(placeOf(p)).pose;
+  if (pose && you.dataset.pose !== pose) you.classList.remove("is-in");
+  if (pose) you.dataset.pose = pose;
+  const pics = [...main.querySelectorAll("img[data-pose]"), ...(pose ? [you] : [])];
+  if (pics.length) yourPictures(pics.map((img) => ({ img, id: img.dataset.pose }))).catch(() => {});
 }
 
-function render() {
-  const p = cur();
-  setHeader(p);
-  main.className = "mr";
-  if (!p) renderList();
-  else if (state.view === "mark") renderMark(p);
-  else if (state.view === "section") renderSection(p);
-  else renderRoom(p);
-  geometry(main);
-}
+const addMusic = (p, cls) => fileInput(p.id, p.music.file ? "Find the file" : "Add music", cls, p.music.file ? `Find the file ${p.music.file.name} for ${p.name}` : `Add music to ${p.name}`);
+const programLine = (p, end) => html`<div class="lk-ln">${thumb(placeOf(p))}
+  <a class="lk-words mr-open" href="#p=${encodeURIComponent(p.id)}"${p.id === state.cur ? html` aria-current="true"` : ""}><b>${p.name}</b><small>${isWide() && !state.has.has(p.id) ? `${P.kindName(p.kind)}, no music yet` : kindLine(p)}</small></a>${end}</div>`;
+const playPill = (p) => html`<button type="button" class="mr-go mr-go--s" data-act="play" data-id="${p.id}" aria-label="Play ${p.name}">${PLAY}</button>`;
 
 function renderList() {
-  const today = todayISO();
-  main.innerHTML = String(html`
-    ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
-    ${state.list.length ? "" : html`<p class="note">No programs yet. Start one with just its music below, or plan one in Programs.</p>`}
-    ${state.list.map((p) => {
-      const t = M.tally(p.runs, today), has = state.has.has(p.id);
-      return html`<section class="card mr-prog" aria-label="${p.name}">
-        <b>${p.name}</b><span class="mr-len">${P.fmtTime(p.lengthSec)}</span>
-        <span class="mr-st">${has ? html`<span class="mr-ok"><span aria-hidden="true">♪</span> Music on this device</span>` : html`<span class="mr-miss">No music on this device yet</span>`} · ${p.elements.length ? `${marked(p)} of ${p.elements.length} elements marked` : "no elements planned yet"}</span>
-        ${has ? weekBars(t) : html`<span class="note">${p.music.file ? `Choose ${p.music.file.name} again.` : "Choose the file your coach sent you."}</span>`}
-        ${has ? html`<a class="btn btn--small" href="#p=${encodeURIComponent(p.id)}" aria-label="Open ${p.name}">Open</a>` : fileInput(p.id, "Choose file", "btn btn--plain btn--small", `Choose file for ${p.name}`)}
-        ${has ? html`<span class="mr-st">${t.clean} clean ${t.clean === 1 ? "run-through" : "run-throughs"} this week</span>` : ""}
-      </section>`;
-    })}
-    <p class="mr-sh">A program without a plan?</p>
-    <section class="card stack" aria-labelledby="h-fresh">
-      ${state.fresh ? html`
-        <h2 class="mr-h" id="h-fresh">${C.fileName(state.fresh.file.name)}</h2>
-        <p class="note">${P.fmtTime(state.fresh.sec)} long. Give it a name and a kind, and plan its path later in Programs.</p>
-        <label class="field"><span>Name</span><input id="fresh-name" maxlength="60" value="${state.fresh.name}"></label>
-        <label class="field"><span>Kind</span><select id="fresh-kind">${P.KINDS.map((k) => html`<option value="${k.id}">${k.name}</option>`)}</select></label>
-        <div class="cluster"><button type="button" class="btn" data-act="fresh">Make the program</button><button type="button" class="btn btn--plain" data-act="fresh-no">Cancel</button></div>`
-      : html`
-        <div class="mr-row"><h2 class="mr-h" id="h-fresh">Start with just the music</h2>${FULL() ? "" : fileInput("new", "New", "btn btn--plain btn--small", "New program from a music file", true)}</div>
-        <p class="note">${FULL() ? FULL_MSG() : "Gives it a name and a kind, so you can mark it now and plan the path later."}</p>`}
-    </section>
-    ${state.has.size ? html`<button type="button" class="btn btn--plain btn--small mr-back" data-act="drop-all">Remove all music from this device</button>` : ""}
-`);
+  const big = lead(), rest = state.list.filter((p) => p !== big), today = todayISO();
+  const all = M.tallyAll(state.list, today);
+  main.innerHTML = String(html`${saying()}
+    ${big ? html`<article class="mr-cov" data-cov="${coverOf(placeOf(big)).color}">
+        <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="mr-ice"></i>
+        <img data-pose="${coverOf(placeOf(big)).pose}" alt="" decoding="async">
+        <div class="mr-cov-t"><h2 data-long="${String(big.name.length > 22)}"><a href="#p=${encodeURIComponent(big.id)}">${big.name}</a></h2><p>${P.kindName(big.kind)}</p></div><b class="mr-cov-n">${P.fmtTime(big.lengthSec)}</b>
+        ${state.has.has(big.id) ? html`<button type="button" class="mr-go" data-act="play" data-id="${big.id}" aria-label="Play ${big.name}">${PLAY}</button>` : addMusic(big, "btn mr-cov-add")}
+      </article>`
+    : html`<section class="mr-cov is-first" data-cov="north"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="mr-ice"></i>
+        <img data-pose="night-layback" alt="" decoding="async"><div class="mr-cov-t"><h2>Skate to<br>your music</h2></div></section>`}
+    ${rest.length ? html`<div class="lk-card">${rest.map((p) => programLine(p, state.has.has(p.id) ? playPill(p) : addMusic(p, "lk-pill lk-pill--soft")))}</div>` : ""}
+    ${FULL() ? html`<p class="mr-msg">${FULL_MSG()}</p>` : html`<button type="button" class="btn mr-new" data-act="new"><span data-ic="plus" aria-hidden="true"></span>New program</button>`}
+    ${all.all ? html`<section><h2 class="lk-h">Run-throughs this week</h2><div class="lk-card">${weekCard(all)}</div></section>` : ""}
+    ${state.has.size ? dropAll() : ""}`);
 }
+const dropAll = () => html`<button type="button" class="mr-quiet" data-act="drop-all">Remove all music from this device</button>`;
+
+/* ---------- one program ---------- */
+
+const cdStep = (p) => { const i = C.COUNTDOWNS.indexOf(p.music.countdown); return stepper("countdown", "Countdown", p.music.countdown || "Off", p.music.countdown ? " s" : "", { low: i <= 0, high: i >= C.COUNTDOWNS.length - 1 }); };
+/* Speeds are kept fastest first, so + goes back up the list. */
+const spStep = (id, v) => { const i = C.SPEEDS.indexOf(v); return stepper(id, "Speed", v, "%", { low: i >= C.SPEEDS.length - 1, high: i <= 0 }); };
+const tool = (act, name, ic, off = false) => html`<button type="button" class="mr-tool" data-act="${act}" ${off ? "disabled" : ""}><span data-ic="${ic}" aria-hidden="true"></span>${name}</button>`;
 
 function renderRoom(p) {
-  const t = M.tally(p.runs, todayISO());
-  const f = state.file;
-  main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small mr-back" data-act="list"><span aria-hidden="true">‹</span> Music room</button>
-    ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
-    ${noteCard(state.notes.get(p.id), state.notes.get(p.id) ? journalLink(p.id, state.notes.get(p.id).day) : "")}
-    ${f ? html`<div class="card mr-file"><span class="mr-ic" aria-hidden="true">♪</span><b>${f.name}</b><small>${P.fmtTime(f.sec || lengthNow(p))} · on this device · ${fileInput(p.id, "Choose another", "mr-link")} · <button type="button" class="mr-link" data-act="drop-music" aria-label="Remove this music from this device">Remove</button></small></div>`
-      : p.music.file ? html`<div class="mr-gone" role="status"><b>Your music isn't on this device anymore</b>
-          <p>${state.removed === p.id ? "You removed it from this device." : "Safari can clear a website's files after a week without a visit, or you may be on a new device."}</p>
-          ${fileInput(p.id, `Choose ${p.music.file.name} again`)}
-          <p>Look in Files, or in the email or message it came in.</p></div>
-        <section class="card stack" aria-labelledby="h-safe"><h2 class="mr-h" id="h-safe">Nothing else is lost</h2>
-          <ul class="mr-safe"><li>${p.elements.length} elements, ${marked(p)} with times</li><li>${p.music.sections.length} ${p.music.sections.length === 1 ? "section" : "sections"}</li><li>Your run-throughs: ${t.ever} clean${t.first ? ` since ${M.sinceWords(t.first, todayISO())}` : ""}</li></ul></section>`
-      : html`<section class="card stack" aria-labelledby="h-choose"><h2 class="mr-h" id="h-choose">Choose your music</h2>
-          <p class="note">The program cut you skate to, from Files or a message. It stays on this device.</p>${fileInput(p.id, "Choose a music file")}</section>`}
-    <button type="button" class="btn mr-start" data-act="start" ${f ? "" : "disabled"}>${state.markMode ? "▶ Start marking" : "▶ Start run-through"}</button>
-    <section class="card mr-set" aria-labelledby="h-cd"><h2 class="mr-h" id="h-cd">Countdown</h2>
-      ${chips("countdown", C.COUNTDOWNS, p.music.countdown, (v) => (v ? `${v} s` : "Off"))}
-      <p class="note">Time to set the phone on the boards and get into your starting pose.</p></section>
-    <section class="card mr-set" aria-labelledby="h-sp"><h2 class="mr-h" id="h-sp">Speed</h2>
-      ${chips("speed", C.SPEEDS, p.music.speed, speedWord)}
-      <p class="note">Slower keeps the same pitch.</p></section>
-    <button type="button" class="card mr-row mr-linkcard" data-act="section"><b>Practise a section</b><span class="mr-ok">Choose <span aria-hidden="true">›</span></span></button>
-    <label class="card acc-switch"><span><b>Mark my elements</b><span class="note">Off the ice: listen, and tap as each one starts.</span></span><input type="checkbox" role="switch" id="mr-markmode" ${state.markMode ? "checked" : ""}></label>
-    <section class="card stack" aria-labelledby="h-runs"><div class="mr-row"><h2 class="mr-h" id="h-runs">Run-throughs</h2>${weekBars(t)}</div>
-      <p class="note">This week: ${t.clean} clean of ${t.all}.${t.ever ? ` ${t.ever} clean since ${M.sinceWords(t.first, todayISO())}.` : ""}</p></section>
-    <a class="btn btn--plain btn--small mr-back" href="/programs#p=${encodeURIComponent(p.id)}">Plan this program <span aria-hidden="true">›</span></a>`);
+  const t = M.tally(p.runs, todayISO()), f = state.file, wide = isWide(), order = P.ordered(p), gone = !f && p.music.file;
+  const steps = f ? html`<div class="mr-steps">${cdStep(p)}${spStep("speed", p.music.speed)}</div>` : "";
+  hero.innerHTML = String(html`
+    <div class="mr-top"><b class="mr-big" data-long="${String(p.lengthSec >= 600)}">${P.fmtTime(p.lengthSec)}</b><span class="mr-kind">${P.kindName(p.kind)}</span>
+      ${t.clean ? html`<span class="mr-clean"><b>${t.clean}</b> clean this week</span>` : ""}</div>
+    ${wide ? steps : ""}
+    ${line(p, lengthNow(p), { bars: bars(), marks: timed(p), wide })}
+    ${f ? html`<div class="mr-ctl">${tool("mark-all", "Mark", "flag", !order.length)}<button type="button" class="mr-go mr-go--l" data-act="start" aria-label="Start a run-through">${PLAY}</button>${tool("section", "Section", "loop")}</div>`
+      : html`<div class="mr-ctl is-none">${addMusic(p, "btn")}${gone ? html`<p>${state.removed === p.id ? "You removed it from this device." : `${p.music.file.name} isn't on this device anymore.`} Everything else is safe.</p>` : ""}</div>`}`);
+  const plan = `/programs#p=${encodeURIComponent(p.id)}`, note = state.notes.get(p.id);
+  const elements = html`<section class="mr-col"><div class="lk-h"><h2>${order.length ? `${order.length} ${order.length === 1 ? "element" : "elements"}` : "Elements"}</h2><a href="${plan}" aria-label="${order.length ? "Edit" : "Add"} the elements in Programs">${order.length ? "Edit" : "Add"}</a></div>
+    <div class="lk-card">${order.length ? order.map((e, i) => html`<div class="lk-ln mr-el"><span class="pg-num ${tClass(e.type)}">${i + 1}</span><span class="lk-words"><b>${e.name}</b></span><span class="lk-end">${e.at !== null ? P.fmtTime(e.at) : html`<span class="lk-end is-mute">no time</span>`}</span></div>`)
+      : html`<p class="mr-none">Jumps, spins and steps you add show here.</p>`}</div></section>`;
+  const more = html`<div class="lk-card mr-more">
+    ${f ? html`<label class="lk-ln"><span class="jelly jelly--s" data-c="music"><span data-ic="note" aria-hidden="true"></span></span><span class="lk-words"><b>${f.name}</b><small>Only on this device</small></span><span class="lk-pill lk-pill--soft">Change</span><input type="file" class="mr-file-in" data-file="${p.id}" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.aac" aria-label="Change the music file"></label>` : ""}
+    <a class="lk-ln" href="${journalLink(p.id)}"><span class="jelly jelly--s" data-c="journal"><span data-ic="book" aria-hidden="true"></span></span><span class="lk-words"><b>Journal</b></span><span class="mr-chev" data-ic="go" aria-hidden="true"></span></a>
+    ${f ? html`<button type="button" class="lk-ln mr-drop" data-act="drop-music"><span class="jelly jelly--s" data-c="quiet"><span data-ic="bin" aria-hidden="true"></span></span><span class="lk-words"><b>Remove from this device</b></span></button>` : ""}</div>`;
+  const noted = noteCard(note, note ? journalLink(p.id, note.day) : "");
+  const page = wide ? html`${saying()}${noted}<div class="mr-cols">
+      <section class="mr-col"><div class="lk-h"><h2>Programs</h2>${FULL() ? "" : html`<button type="button" data-act="new" aria-label="New program">New</button>`}</div>
+        <div class="lk-card">${state.list.map((x) => programLine(x, x.id === p.id ? html`<span class="lk-pill lk-pill--soft">Open</span>` : ""))}</div></section>
+      ${elements}
+      <div class="mr-side"><section class="mr-col"><div class="lk-h"><h2>This week</h2></div><div class="lk-card">${weekCard(t)}</div></section>${more}${state.has.size > 1 ? dropAll() : ""}</div></div>`
+    : html`${saying()}${steps}${noted}${elements}${more}`;
+  main.innerHTML = String(html`${page}`);
 }
 
+/* ---------- marking: listen, and tap as each one starts ---------- */
+
 function renderMark(p) {
-  const order = M.markOrder(p), nums = NUMS(p);
-  const done = new Map(state.marks);
-  const next = order.find((e) => !done.has(e.id)) || null;
-  const sec = audio.currentTime || 0;
-  main.innerHTML = String(html`
-    <p class="mr-now" id="mr-now">${P.fmtTime(sec)}<small>of ${P.fmtTime(lengthNow(p))}</small></p>
-    <div class="card">${wave(p, { played: sec, head: sec, marks: state.marks.map(([id, at]) => { const e = p.elements.find((x) => x.id === id); return { at, type: e?.type || "move", n: nums.get(id) }; }) })}</div>
-    ${order.length === 0 ? html`<p class="note">This program has no elements yet. Add them in Programs, then mark them here.</p>`
-      : next ? html`<button type="button" class="mr-mark ${tClass(next.type)}" data-act="mark"><b>Tap: ${nums.get(next.id)} · ${next.name}</b><small>when it starts</small></button>`
-      : html`<p class="note" role="status">All ${order.length} elements are marked.</p>`}
-    ${state.marks.length ? html`<div class="card">${[...state.marks].reverse().slice(0, 4).reverse().map(([id, at]) => { const e = p.elements.find((x) => x.id === id); return html`<div class="mr-done"><span class="pg-num ${tClass(e?.type)}">${nums.get(id)}</span><span>${e?.name || ""}</span><span class="mr-tm">${P.fmtTime(at)}</span></div>`; })}</div>` : ""}
-    <div class="mr-ctrl">
-      <button type="button" class="btn btn--plain btn--small" data-act="unmark" ${state.marks.length ? "" : "disabled"}><span aria-hidden="true">↶</span> Undo</button>
-      <button type="button" class="btn btn--plain btn--small" data-act="pause" id="mr-pp">${audio.paused ? "▶ Play" : "❚❚ Pause"}</button>
-      <button type="button" class="btn btn--plain btn--small" data-act="back5">↺ Back 5 s</button>
-    </div>
-    <div class="cluster"><button type="button" class="btn" data-act="save-marks" ${state.marks.length ? "" : "disabled"}>Save ${state.marks.length} ${state.marks.length === 1 ? "time" : "times"}</button><button type="button" class="btn btn--plain" data-act="room">Cancel</button></div>
-    <p class="note">The times go to the planner's timeline when you save. Slower speed makes tapping on time easier, and the times are still the music's own.</p>`);
+  const order = M.markOrder(p), nums = NUMS(p), done = new Map(state.marks), next = order.find((e) => !done.has(e.id)) || null;
+  const sec = audio.currentTime || 0, len = lengthNow(p), n = state.marks.length;
+  showStage(html`<div class="mr-st-top"><button type="button" class="mr-x" data-act="room">Cancel</button><span>Mark</span><button type="button" class="mr-x" data-act="save-marks" ${n ? "" : "disabled"}>Save${n ? ` ${n}` : ""}</button></div>
+    <div class="mr-mid">
+      <b class="mr-time" id="mr-now">${P.fmtTime(sec)}</b>
+      ${line(p, len, { bars: bars(), played: sec, wide: isWide(), marks: state.marks.map(([id, at]) => ({ at, type: p.elements.find((x) => x.id === id)?.type || "move", n: nums.get(id) })).sort((a, b) => a.at - b.at) })}
+      ${next ? html`<button type="button" class="mr-tap ${tClass(next.type)}" data-act="mark"><small>Tap when it starts</small><b data-long="${String(next.name.length > 16)}">${next.name}</b></button>`
+        : html`<p class="mr-tap is-done" role="status"><small>All marked</small><b>${order.length} ${order.length === 1 ? "element" : "elements"}</b></p>`}
+      <div class="mr-ctl">${tool("unmark", "Undo", "undo", !n)}<button type="button" class="mr-go mr-go--l" data-act="pause" id="mr-pp" aria-label="Pause"></button>${tool("back5", "Back 5 s", "rewind")}</div>
+    </div>`);
+  paintPause();
 }
+
+/* ---------- a section, over and over ---------- */
 
 function sectionDraft(p) {
   const list = M.ends(p);
@@ -369,26 +348,61 @@ function sectionDraft(p) {
 }
 
 function renderSection(p) {
-  const list = sectionDraft(p), d = state.draft;
-  const span = M.sectionSpan(p, d);
-  const opt = (sel) => list.map((x) => html`<option value="${x.ref}" ${x.ref === sel ? "selected" : ""}>${x.name} · ${P.fmtTime(x.at)}</option>`);
-  main.innerHTML = String(html`
-    <button type="button" class="btn btn--plain btn--small mr-back" data-act="room"><span aria-hidden="true">‹</span> ${p.name}</button>
-    ${state.msg ? html`<p class="note warn" role="status">${state.msg}</p>` : ""}
-    ${list.length < 2 ? html`<p class="note">A section runs from one element or music moment to another, so it needs two with times. Mark your elements first, or add music moments in Programs.</p>` : html`
-    <div class="card">${wave(p, { section: span })}</div>
-    <label class="card mr-pick"><span>From</span><select id="sec-a">${opt(d.a)}</select></label>
-    <label class="card mr-pick"><span>To</span><select id="sec-b">${opt(d.b)}</select></label>
-    ${span ? "" : html`<p class="note warn">"To" has to come after "From".</p>`}
-    <section class="card mr-set" aria-labelledby="h-lead"><h2 class="mr-h" id="h-lead">Start a little before</h2>${chips("lead", C.LEADS, d.lead, (v) => `${v} s`)}</section>
-    <section class="card mr-set" aria-labelledby="h-rep"><h2 class="mr-h" id="h-rep">Repeat</h2>${chips("repeat", C.REPEATS, d.repeat, (v) => (v === 1 ? "Once" : v ? `${v} times` : "Until I stop"))}</section>
-    <section class="card mr-set" aria-labelledby="h-ssp"><h2 class="mr-h" id="h-ssp">Speed</h2>${chips("sspeed", C.SPEEDS, d.speed, speedWord)}</section>
-    <button type="button" class="btn mr-start" data-act="play-section" ${span && state.file ? "" : "disabled"}>▶ Start the section</button>
-    ${state.file ? "" : html`<p class="note">Choose your music first.</p>`}`}
-    ${p.music.sections.length ? html`<section class="card stack" aria-labelledby="h-saved"><h2 class="mr-h" id="h-saved">Your sections</h2>
-      ${p.music.sections.map((s) => { const sp = M.sectionSpan(p, s); return html`<div class="mr-saved"><span>${sp ? `${sp.a.name} → ${sp.b.name} · ${P.fmtTime(sp.from)} to ${P.fmtTime(sp.to)}` : "An element in this section was removed"}</span>
-        <button type="button" class="btn btn--plain btn--small" data-act="use-section" data-id="${s.id}" ${sp ? "" : "disabled"}>Use</button>
-        <button type="button" class="btn btn--plain btn--small" data-act="drop-section" data-id="${s.id}" aria-label="Remove this section">Remove</button></div>`; })}</section>` : ""}`);
+  const list = sectionDraft(p), d = state.draft, span = M.sectionSpan(p, d), can = list.length > 1;
+  const opt = (sel) => list.map((x) => html`<option value="${x.ref}" ${x.ref === sel ? "selected" : ""}>${x.name}, ${P.fmtTime(x.at)}</option>`);
+  hero.innerHTML = String(html`
+    <div class="mr-top"><b class="mr-big">${span ? P.fmtTime(span.to - span.from) : "0:00"}</b><span class="mr-kind">${span ? `${P.fmtTime(span.from)} to ${P.fmtTime(span.to)}` : p.name}</span></div>
+    ${line(p, lengthNow(p), { bars: bars(), marks: timed(p), section: span, wide: isWide() })}
+    <div class="mr-ctl">${state.file ? html`<button type="button" class="mr-go mr-go--l" data-act="play-section" aria-label="Play the section" ${span ? "" : "disabled"}>${PLAY}</button>` : addMusic(p, "btn")}</div>`);
+  main.innerHTML = String(html`${saying()}
+    ${!can ? html`<section class="lk-card mr-need"><h2>Mark two elements first</h2><p>A section runs from one to another.</p>${state.file && p.elements.length > 1 ? html`<button type="button" class="btn" data-act="mark-all">Mark them now</button>` : html`<a class="btn" href="/programs#p=${encodeURIComponent(p.id)}">Add elements</a>`}</section>`
+    : html`<div class="lk-card mr-set">
+        <label class="lk-ln"><span>From</span><select id="sec-a">${opt(d.a)}</select></label>
+        <label class="lk-ln"><span>To</span><select id="sec-b">${opt(d.b)}</select></label></div>
+      ${span ? "" : html`<p class="mr-msg" role="status">"To" has to come after "From".</p>`}
+      <div class="lk-card mr-set">${picks("repeat", "Repeat", C.REPEATS, d.repeat, (v) => (v === 1 ? "Once" : v ? `${v} times` : "Until I stop"))}
+        ${picks("lead", "Start early", C.LEADS, d.lead, (v) => (v ? `${v} s` : "No"))}</div>
+      <div class="mr-steps is-one">${spStep("sspeed", d.speed)}</div>`}
+    ${p.music.sections.length ? html`<section><h2 class="lk-h">Yours</h2><div class="lk-card">${p.music.sections.map((s) => { const sp = M.sectionSpan(p, s); return html`<div class="lk-ln">
+        <button type="button" class="lk-words mr-open" data-act="use-section" data-id="${s.id}" ${sp ? "" : "disabled"}><b>${sp ? `${sp.a.name} to ${sp.b.name}` : "One of its elements is gone"}</b>${sp ? html`<small>${P.fmtTime(sp.from)} to ${P.fmtTime(sp.to)}</small>` : ""}</button>
+        <button type="button" class="mr-cross" data-act="drop-section" data-id="${s.id}" aria-label="Remove ${sp ? `${sp.a.name} to ${sp.b.name}` : "this section"}"><span data-ic="close" aria-hidden="true"></span></button></div>`; })}</div></section>` : ""}`);
+}
+
+/* ---------- a new program ---------- */
+
+/* What's typed stays when the box is drawn again, once its music is chosen. */
+function keepTyped() {
+  const f = state.fresh, name = $("fresh-name");
+  if (!f || !name) return;
+  if (name.value) f.name = name.value;
+  if ($("fresh-kind")?.value) f.kind = $("fresh-kind").value;
+  if ($("fresh-len")?.value) f.length = $("fresh-len").value;
+}
+function drawNew() {
+  let d = $("mr-new");
+  const f = state.fresh;
+  if (!f) return void (d?.open && d.close());
+  if (!d) {
+    d = document.createElement("dialog");
+    d.id = "mr-new";
+    d.className = "sg-dlg mr-dlg";
+    d.setAttribute("aria-labelledby", "h-new");
+    d.addEventListener("click", onClick);
+    d.addEventListener("change", onChange);
+    d.addEventListener("click", (e) => e.target === d && d.close());
+    d.addEventListener("close", () => state.fresh && ((state.fresh = null), (state.msg = ""), render()));
+    document.body.append(d);
+  }
+  d.innerHTML = String(html`<div class="sg">
+    <div class="mr-dlg-h"><h2 id="h-new" tabindex="-1">New program</h2><button type="button" class="mr-cross" data-act="fresh-no" aria-label="Close"><span data-ic="close" aria-hidden="true"></span></button></div>
+    ${state.msg ? html`<p class="mr-msg" role="status">${state.msg}</p>` : ""}
+    <label class="field"><span>Name</span><input type="text" id="fresh-name" maxlength="${P.LIMITS.name}" value="${f.name || ""}" autocomplete="off"></label>
+    <label class="field"><span>Kind</span><select id="fresh-kind">${P.KINDS.map((k) => html`<option value="${k.id}" ${k.id === f.kind ? "selected" : ""}>${k.name}</option>`)}</select></label>
+    ${f.file ? html`<p class="mr-got"><span class="jelly jelly--s" data-c="music"><span data-ic="note" aria-hidden="true"></span></span><span class="lk-words"><b>${C.fileName(f.file.name)}</b><small>${P.fmtTime(f.sec)}</small></span></p>`
+      : html`<label class="field"><span>Length</span><input type="text" id="fresh-len" inputmode="numeric" value="${f.length || "1:40"}" autocomplete="off"></label>${fileInput("new", "Add music", "btn btn--plain", "Add music to the new program")}`}
+    <button type="button" class="btn" data-act="fresh">Make it</button></div>`);
+  geometry(d);
+  if (!d.open) d.showModal();
 }
 
 /* ---------- the stage: countdown and playing ---------- */
@@ -412,12 +426,12 @@ function countdown(p) {
   const total = plan.countdown, end = Date.now() + total * 1000;
   let left = total;
   const draw = () => {
-    showStage(html`<div class="mr-top"><span>${p.name}</span><span>${plan.speed === 100 ? "Full speed" : `${plan.speed}% speed`}</span></div>
-      <div class="mr-mid" data-act="cancel">
-        <div class="mr-ringwrap" aria-hidden="true"><svg class="mr-ring" viewBox="0 0 100 100"><circle class="mr-track" cx="50" cy="50" r="44"/><circle class="mr-sweep" id="mr-sweep" cx="50" cy="50" r="44"/></svg><span class="mr-big" id="mr-count">${left}</span></div>
-        <div class="mr-say"><h2>Phone on the boards</h2><p>Then into your starting pose.<br>${plan.kind === "section" ? `The section starts at ${P.fmtTime(plan.from)}.` : "The music starts at 0."}</p></div>
+    showStage(html`<div class="mr-st-top"><span>${p.name}${plan.speed === 100 ? "" : `, ${plan.speed}%`}</span></div>
+      <div class="mr-mid is-count" data-act="cancel">
+        <div class="mr-ringwrap" aria-hidden="true"><svg class="mr-ring" viewBox="0 0 100 100"><circle class="mr-track" cx="50" cy="50" r="44"/><circle class="mr-sweep" id="mr-sweep" cx="50" cy="50" r="44"/></svg><span class="mr-count" id="mr-count">${left}</span></div>
+        <h2>Phone on<br>the boards</h2>
       </div>
-      <div class="mr-acts"><button type="button" class="mr-stop" data-act="cancel">Tap anywhere to stop</button></div>`);
+      <div class="mr-acts is-one"><button type="button" class="mr-stop" data-act="cancel">Stop</button></div>`);
     sweep(left, total);
   };
   state.mode = "countdown";
@@ -439,35 +453,32 @@ function sweep(left, total) {
 }
 
 function playScreen(p) {
-  const len = lengthNow(p), nums = NUMS(p);
-  const ticks = p.elements.filter((e) => e.at !== null).map((e) => html`<span class="mr-tick ${tClass(e.type)}" data-l="${((e.at / len) * 100).toFixed(2)}"></span>`);
-  showStage(html`<div class="mr-top"><span>${p.name}</span><span id="mr-what">${plan.kind === "section" ? `Section${plan.repeat !== 1 ? ` · ${plan.round}${plan.repeat ? ` of ${plan.repeat}` : ""}` : ""}` : "Run-through"}</span></div>
+  const len = lengthNow(p);
+  showStage(html`<div class="mr-st-top"><span>${p.name}<span id="mr-what">${roundWords()}</span></span></div>
     <div class="mr-mid">
-      <p class="mr-time" id="mr-time">${P.fmtTime(audio.currentTime)}<small>of ${P.fmtTime(len)}</small></p>
-      <div class="mr-bar" aria-hidden="true"><span class="mr-fill" id="mr-fill"></span>${ticks}</div>
-      <div class="mr-nextup" id="mr-nn" aria-live="polite"></div>
+      <b class="mr-time" id="mr-time">${P.fmtTime(audio.currentTime)}</b>
+      ${line(p, len, { bars: bars(), played: audio.currentTime })}
+      <div class="mr-nn" id="mr-nn" aria-live="polite"></div>
     </div>
     <div class="mr-acts"><button type="button" class="mr-pause" data-act="pause" id="mr-pp">Pause</button><button type="button" class="mr-stop" data-act="stop">Stop</button></div>`);
-  paintPlay(p, nums);
+  paintPause();
+  paintPlay(p);
 }
-function paintPlay(p, nums = NUMS(p)) {
-  const sec = audio.currentTime, len = lengthNow(p);
-  const t = $("mr-time");
-  if (t && t.firstChild) t.firstChild.textContent = P.fmtTime(sec);
-  const f = $("mr-fill");
-  if (f) f.style.width = `${Math.min(100, (sec / len) * 100).toFixed(2)}%`;
+const roundWords = () => (plan?.kind === "section" && plan.repeat !== 1 ? `, ${plan.round}${plan.repeat ? ` of ${plan.repeat}` : ""}` : "");
+function paintPlay(p) {
+  const sec = audio.currentTime, len = lengthNow(p), t = $("mr-time"), words = P.fmtTime(sec);
+  if (t && t.textContent !== words) (t.textContent = words), (t.dataset.long = String(words.length > 4));
+  playedTo(stage, sec / len);
   const nn = $("mr-nn");
-  if (nn) {
-    const { now, next } = M.nowNext(p, sec);
-    const key = `${now?.e.id || ""}|${next?.e.id || ""}`;
-    if (nn.dataset.key !== key) {
-      nn.dataset.key = key;
-      nn.innerHTML = String(now || next ? html`
-        ${now ? html`<span class="mr-k">Now</span><span class="mr-e"><span class="pg-num ${tClass(now.e.type)}">${nums.get(now.e.id)}</span>${now.e.name}</span>` : ""}
-        ${next ? html`<span class="mr-k">Next, at ${P.fmtTime(next.at)}</span><span class="mr-e mr-small"><span class="pg-num ${tClass(next.e.type)}">${nums.get(next.e.id)}</span>${next.e.name}</span>` : ""}`
-        : html`<span class="mr-k">Mark your elements to see what's next here</span>`);
-    }
-  }
+  if (!nn) return;
+  /* What's now is a big card in its own color; before the first one, and between two, the next one is the big card. */
+  const { now, next } = M.nowNext(p, sec), key = `${now?.e.id || ""}|${next?.e.id || ""}`;
+  if (nn.dataset.key === key) return;
+  nn.dataset.key = key;
+  const name = (e) => html`<b data-long="${String(e.name.length > 18)}">${e.name}</b>`;
+  nn.innerHTML = String(html`${now ? html`<div class="mr-nowc ${tClass(now.e.type)}"><span>Now</span>${name(now.e)}</div>` : ""}
+    ${next ? html`<div class="mr-nextc${now ? "" : " is-big"}"><div><span>Next</span>${name(next.e)}</div><em>${P.fmtTime(next.at)}</em></div>` : ""}
+    ${now || next || p.elements.some((e) => e.at !== null) ? "" : html`<p>Mark your elements to see them here.</p>`}`);
 }
 
 function begin(p) {
@@ -508,12 +519,11 @@ function atEnd() {
 
 /* Keeps the screen in step with the music, and ends each round of a section at its end. */
 function follow(p) {
-  const nums = NUMS(p);
   const step = () => {
     if (!plan) return;
     if (plan.kind === "section" && !plan.gap && audio.currentTime >= plan.to && !audio.paused) return roundDone(p);
     if (plan.kind === "mark") paintMark(p);
-    else paintPlay(p, nums);
+    else paintPlay(p);
     loop = requestAnimationFrame(step);
   };
   if (loop) cancelAnimationFrame(loop);
@@ -529,7 +539,7 @@ function roundDone(p) {
   if (plan.repeat !== 0 && plan.round >= plan.repeat) return finish(p, true);
   plan.round += 1;
   const w = $("mr-what");
-  if (w) w.textContent = `Section · ${plan.round}${plan.repeat ? ` of ${plan.repeat}` : ""}`;
+  if (w) w.textContent = roundWords();
   timer = setTimeout(() => nextRound(p), 2000);
 }
 function nextRound(p) {
@@ -549,15 +559,17 @@ function paintPause() {
   const b = $("mr-pp");
   if (!b) return;
   const still = plan?.gap ? plan.held : audio.paused;
-  b.textContent = state.view === "mark" ? (still ? "▶ Play" : "❚❚ Pause") : still ? "Resume" : "Pause";
+  const marking = state.view === "mark", words = still ? (marking ? "Play" : "Resume") : "Pause";
+  if (b.dataset.words === words) return;
+  b.dataset.words = words;
+  b.replaceChildren(icon(still ? "play" : "pause"), ...(marking ? [] : [words]));
+  if (marking) b.setAttribute("aria-label", words);
 }
 
 function paintMark(p) {
-  const sec = audio.currentTime;
-  const n = $("mr-now");
-  if (n && n.firstChild) n.firstChild.textContent = P.fmtTime(sec);
-  const h = $("mr-head");
-  if (h) h.style.left = `${Math.min(100, (sec / lengthNow(p)) * 100).toFixed(2)}%`;
+  const n = $("mr-now"), words = P.fmtTime(audio.currentTime);
+  if (n && n.textContent !== words) n.textContent = words;
+  playedTo(stage, audio.currentTime / lengthNow(p));
 }
 
 /* Stop everything without asking anything. */
@@ -596,7 +608,7 @@ function askAfter(p, stoppedAt) {
   if (!d) {
     d = document.createElement("dialog");
     d.id = "mr-after";
-    d.className = "sg-dlg";
+    d.className = "sg-dlg mr-dlg";
     d.setAttribute("aria-labelledby", "h-after");
     d.addEventListener("click", onClick);
     d.addEventListener("click", (e) => e.target === d && d.close());
@@ -607,14 +619,12 @@ function askAfter(p, stoppedAt) {
   /* The program it was for: going back meanwhile mustn't count it on another one, or on none. */
   d.dataset.p = p.id;
   d.innerHTML = String(html`<div class="sg">
-    <h2 id="h-after" tabindex="-1">How was that run-through?</h2>
-    <p class="sg-sub">Only you see this. It counts toward your week.</p>
-    <button type="button" class="mr-ans mr-clean" data-run="clean"><span aria-hidden="true">✓</span> Clean <small>every element, no stops</small></button>
-    <button type="button" class="mr-ans" data-run="mostly">Mostly <small>a fall or a pop</small></button>
-    <button type="button" class="mr-ans" data-run="stopped">Stopped partway ${stoppedAt !== null ? html`<small>at ${P.fmtTime(stoppedAt)}</small>` : ""}</button>
-    <div class="mr-tally"><span>This week<br><small>Clean run-throughs</small></span><big>${t.clean} of ${t.all}</big></div>
-    <a class="jn-write" href="${journalLink(p.id)}"><span>✎ Write in today's journal<small>When you're off the ice</small></span><span aria-hidden="true">›</span></a>
-    <button type="button" class="btn btn--plain" data-act="after-no">Not now</button>
+    <h2 id="h-after" tabindex="-1">How was it?</h2>
+    <button type="button" class="mr-ans is-clean" data-run="clean"><b>Clean</b><small>No falls, no stops</small></button>
+    <button type="button" class="mr-ans" data-run="mostly"><b>Mostly</b><small>A fall or a pop</small></button>
+    <button type="button" class="mr-ans" data-run="stopped"><b>Stopped</b>${stoppedAt !== null ? html`<small>At ${P.fmtTime(stoppedAt)}</small>` : ""}</button>
+    ${weekCard(t)}
+    <div class="mr-after-end"><a href="${journalLink(p.id)}">Write about it</a><button type="button" data-act="after-no">Not now</button></div>
   </div>`);
   render();
   d.showModal();
@@ -643,15 +653,18 @@ function countRun(result) {
 async function chooseFile(target, file) {
   state.msg = "";
   if (target === "new" && FULL()) return (state.msg = FULL_MSG()), render();
+  keepTyped();
   const problem = M.fileProblem(file);
   if (problem) return (state.msg = problem), render();
   state.msg = "Reading your music…";
   render();
   const { problem: unread, sec, peaks } = await readMusic(file);
+  keepTyped();
   if (unread) return (state.msg = unread), render();
   if (target === "new") {
     if (sec < P.LIMITS.lengthMin || sec > P.LIMITS.lengthMax) return (state.msg = "Program music is between 20 seconds and 10 minutes long, and this file isn't."), render();
-    state.fresh = { file, sec: Math.round(sec), name: C.fileName(String(file.name).replace(/\.[A-Za-z0-9]{2,4}$/, "")).slice(0, 60), peaks: peaks || [] };
+    state.fresh = { kind: "free", ...state.fresh, file, sec: Math.round(sec), peaks: peaks || [] };
+    state.fresh.name ||= C.fileName(String(file.name).replace(/\.[A-Za-z0-9]{2,4}$/, "")).slice(0, 60);
     state.msg = "";
     return render();
   }
@@ -688,19 +701,22 @@ async function makeFresh() {
   if (!f) return;
   catchUp();
   if (FULL()) return (state.msg = FULL_MSG()), render();
-  const name = C.fileName($("fresh-name")?.value || "") || "My program";
-  const kind = $("fresh-kind")?.value || "free";
-  const p = P.newProgram({ name, kind, lengthSec: f.sec }, uid);
-  try {
-    await putMusic(p.id, f.file, f.sec);
-  } catch {
-    return (state.msg = "This device is out of room for that file. Free some space and try again."), render();
+  const kind = $("fresh-kind")?.value || "free", name = C.fileName($("fresh-name")?.value || "") || P.kindName(kind);
+  const sec = f.file ? f.sec : P.parseTime($("fresh-len")?.value || "");
+  if (!f.file && !(sec >= P.LIMITS.lengthMin && sec <= P.LIMITS.lengthMax)) return keepTyped(), (state.msg = "Write the length like 1:40."), render();
+  const p = P.newProgram({ name, kind, lengthSec: sec }, uid);
+  if (f.file) {
+    try {
+      await putMusic(p.id, f.file, f.sec);
+    } catch {
+      return keepTyped(), (state.msg = "This device is out of room for that file. Free some space and try again."), render();
+    }
   }
   state.fresh = null;
   catchUp();
-  if (!change({ ...p, peaks: f.peaks, music: { ...p.music, file: { name: C.fileName(f.file.name), sec: f.sec } } })) {
+  if (!change(f.file ? { ...p, peaks: f.peaks, music: { ...p.music, file: { name: C.fileName(f.file.name), sec: f.sec } } } : p)) {
     /* The program wasn't kept, so neither is its music. */
-    await dropMusic(p.id).catch(() => {});
+    if (f.file) await dropMusic(p.id).catch(() => {});
     return render();
   }
   state.has = await musicIds();
@@ -718,12 +734,17 @@ function setChoice(name, v) {
   if (state.draft) state.draft = { ...state.draft, [name === "sspeed" ? "speed" : name]: n };
   render();
 }
+/* − and +: the next choice down or up, and nothing at the end. */
+function stepBy(name, by) {
+  const p = cur(), list = name === "countdown" ? C.COUNTDOWNS : [...C.SPEEDS].reverse();
+  if (!p) return;
+  const now = name === "sspeed" ? state.draft?.speed : p.music[name], next = list[list.indexOf(now) + by];
+  if (next !== undefined) setChoice(name, next);
+}
 
 function onClick(ev) {
   const run = ev.target.closest("[data-run]");
   if (run) return countRun(run.dataset.run);
-  const set = ev.target.closest("[data-set]");
-  if (set) return setChoice(set.dataset.set, set.dataset.v);
   const b = ev.target.closest("[data-act]");
   if (!b || b.disabled) return;
   if (["save-marks", "play-section", "drop-section"].includes(b.dataset.act)) {
@@ -735,10 +756,16 @@ function onClick(ev) {
     case "list": return go(null);
     case "room": return go(state.cur);
     case "section": return go(state.cur, "section");
-    case "start":
-      if (!p) return;
-      if (state.markMode) {
-        if (!state.file) return;
+    case "back": return state.view === "section" ? go(state.cur) : go(null);
+    case "step": return stepBy(b.dataset.id, Number(b.dataset.key));
+    case "set": return setChoice(b.dataset.id, b.dataset.key);
+    case "new": state.msg = "", state.fresh = { name: "", kind: "free" }; return drawNew();
+    /* Straight from a cover. The sound is woken in the tap itself, before the file is read. */
+    case "play": tickReady(); return go(b.dataset.id).then(() => cur()?.id === b.dataset.id && startRun(cur(), {}));
+    case "start": return p && startRun(p, {});
+    case "mark-all":
+      if (p) {
+        if (!state.file || plan) return;
         plan = { kind: "mark", from: 0, to: null, repeat: 1, round: 1, speed: p.music.speed, countdown: 0 };
         state.marks = [];
         history.pushState(null, "", `#p=${encodeURIComponent(p.id)}&v=mark`);
@@ -746,9 +773,9 @@ function onClick(ev) {
         state.mode = "mark";
         wake();
         begin(p);
-        return render();
+        render();
       }
-      return startRun(p, {});
+      return;
     case "cancel": return halt(), render();
     case "stop": return p && finish(p, false);
     case "pause":
@@ -788,7 +815,7 @@ function onClick(ev) {
     case "use-section": state.draft = { ...p.music.sections.find((s) => s.id === b.dataset.id) }; return render();
     case "drop-section": change({ ...p, music: { ...p.music, sections: p.music.sections.filter((s) => s.id !== b.dataset.id) } }); state.draft = null; return render();
     case "fresh": return makeFresh();
-    case "fresh-no": state.fresh = null; return render();
+    case "fresh-no": state.fresh = null, state.msg = ""; return render();
     case "after-no": $("mr-after")?.close(); return;
     case "drop-music":
       if (!p || !confirm(`Remove ${state.file?.name || "this music"} from this device? ${p.name}, its marks, sections and run-throughs stay. You can choose the file again any time.`)) return;
@@ -809,17 +836,31 @@ function onClick(ev) {
   }
 }
 
+/* The other − or +, and the same choice, stay under the finger when a page is drawn again. */
 keepFocus(main, $("mr-title"));
+keepFocus(head, $("mr-title"));
+keepFocus(stage, null);
+geometry(head);
 main.addEventListener("click", onClick);
+head.addEventListener("click", onClick);
 stage.addEventListener("click", (ev) => {
   if (state.mode === "countdown") return halt(), render();
   onClick(ev);
 });
-main.addEventListener("change", (ev) => {
+function onChange(ev) {
   const t = ev.target;
   if (t.dataset.file) return chooseFile(t.dataset.file, t.files?.[0]);
-  if (t.id === "mr-markmode") return (state.markMode = t.checked), render();
   if ((t.id === "sec-a" || t.id === "sec-b") && state.draft) return (state.draft = { ...state.draft, [t.id === "sec-a" ? "a" : "b"]: t.value }), render();
+}
+main.addEventListener("change", onChange);
+head.addEventListener("change", onChange);
+/* A window made wider or narrower: the list beside the program, or on its own page. */
+matchMedia(WIDE).addEventListener?.("change", async () => {
+  if (state.mode) return;
+  const was = state.cur;
+  readHash();
+  if (state.cur !== was) await openFile(state.cur);
+  render();
 });
 audio.addEventListener("timeupdate", atEnd);
 audio.addEventListener("play", paintPause);
@@ -850,8 +891,8 @@ addEventListener("storage", (ev) => {
 });
 
 state.list = load();
-readHash();
 state.has = await musicIds();
+readHash();
 await tidy();
 await openFile(state.cur);
 await readNotes();

@@ -69,6 +69,13 @@ export function tally(runs, today) {
   return { week, clean: sum("clean"), all: sum("all"), ever, first, today: week.find((d) => d.day === today) || { clean: 0, all: 0 } };
 }
 
+/* The same week over every program. */
+export function tallyAll(programs, today) {
+  const each = programs.map((p) => tally(p.runs, today)), sum = (f) => each.reduce((n, t) => n + f(t), 0);
+  const week = tally([], today).week.map((d, i) => ({ day: d.day, clean: sum((t) => t.week[i].clean), all: sum((t) => t.week[i].all) }));
+  return { week, clean: sum((t) => t.clean), all: sum((t) => t.all) };
+}
+
 /* Whether a run-through counts at all: a stop in the first few seconds was a false start. */
 export const counts = (playedSec) => playedSec >= 5;
 

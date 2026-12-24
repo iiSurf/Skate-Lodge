@@ -551,7 +551,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .jelly[data-c="ice"] { --c1: #4c9bff; --c2: #1d5fd6; }
 .jelly[data-c="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; }
 .jelly[data-c="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; }
-.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; }
+.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; } .jelly[data-c="quiet"] { --c1: #9fb0cf; --c2: #66789b; }
 .jelly[data-c="coach"] { --c1: #ffa55e; --c2: #e0622a; }
 .jelly[data-c="sessions"] { --c1: #4fd3e6; --c2: #1689a8; }
 .jelly[data-c="journal"] { --c1: #ff8cc4; --c2: #d4478f; }

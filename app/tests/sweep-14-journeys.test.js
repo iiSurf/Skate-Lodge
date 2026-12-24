@@ -331,7 +331,9 @@ test("the back links on the journal go where the page was opened from", () => {
   assert.match(src, /return \{ href: "\/journal", words: "Journal" \}/);
   /* The back link draws the ‹ before those words, hidden from screen readers. */
   assert.match(src, /href="\$\{back\.href\}"><span aria-hidden="true">‹<\/span> \$\{back\.words\}<\/a>/);
-  assert.match(SRC["js/music.js"], /href="\/programs#p=\$\{encodeURIComponent\(p\.id\)\}">Plan this program <span aria-hidden="true">›<\/span>/);
+  /* "Edit" beside a program's elements in the music room opens it in the planner. */
+  assert.match(SRC["js/music.js"], /const plan = `\/programs#p=\$\{encodeURIComponent\(p\.id\)\}`/);
+  assert.match(SRC["js/music.js"], /<a href="\$\{plan\}"/);
   assert.match(SRC["js/programs.js"], /href="\/music#p=\$\{encodeURIComponent\(p\.id\)\}">Open the music room/);
 });
 

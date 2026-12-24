@@ -1,6 +1,6 @@
 /* The program planner (design/program-planner.html, approved by the owner 2026-12-06). */
 
-:root { --pg-jump: #e0675a; --pg-spin: #7a5cd6; --pg-steps: #13807a; --pg-move: #d99a1e; }
+:root { --pg-jump: #2a63f6; --pg-spin: #7f4eea; --pg-steps: #f08a2e; --pg-move: #14826f; }
 .pg-seg { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
 .pg-seg button { padding-left: 4px; padding-right: 4px; }
 #main.pg { display: grid; gap: 12px; }
@@ -52,6 +52,7 @@
 .pg-el { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border: 0; border-bottom: 1px solid var(--line-soft); background: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .pg-el:last-child { border-bottom: 0; }
 .pg-num { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 0.82rem; display: grid; place-items: center; }
+.pg-num.t-steps { color: #2a1400; } .pg-dot .t-steps + text { fill: #2a1400; }
 .pg-el b { display: block; }
 .pg-el small { color: var(--mute); font-size: 0.82rem; }
 .pg-bv { font-weight: 800; font-size: 0.9rem; color: var(--navy-2); font-variant-numeric: tabular-nums; }
@@ -71,6 +72,7 @@
 .pg-blk { cursor: grab; touch-action: none; }
 .pg-blk.pg-sug rect { opacity: 0.45; }
 .pg-blk.pg-warn rect { stroke: #d9534f; stroke-width: 2.5; }
+.pg-blk .t-steps ~ text { fill: #2a1400 !important; }
 .pg-blk text { font-size: 9px; font-weight: 800; fill: #fff; text-anchor: middle; pointer-events: none; }
 .pg-warnbox { background: #fdecea; color: #8c2a24; border-radius: 12px; padding: 9px 12px; font-weight: 700; display: grid; gap: 6px; }
 .pg-warnbox .btn { justify-self: start; }
