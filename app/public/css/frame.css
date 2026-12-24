@@ -349,8 +349,8 @@ body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(sa
    The owner's mix, 2026-12-03 (design/all-sheet-mix.html). A group of one or two pages is a half-width card that pairs
    with the next small group; a bigger group gets the whole row (frame/pages.js, sheetRows). */
 :root {
-  --glass: rgba(255, 255, 255, 0.5);
-  --glass-2: rgba(255, 255, 255, 0.28);
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-2: rgba(255, 255, 255, 0.54);
   --glass-edge: rgba(255, 255, 255, 0.85);
   --glass-shadow: rgba(30, 70, 120, 0.18);
   --sheet-scrim: rgba(20, 45, 90, 0.16);
@@ -358,8 +358,8 @@ body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(sa
   --card-rim: 0.5;
 }
 :root[data-theme="cabin"] {
-  --glass: rgba(255, 250, 243, 0.55);
-  --glass-2: rgba(255, 246, 235, 0.32);
+  --glass: rgba(255, 250, 243, 0.64);
+  --glass-2: rgba(255, 246, 235, 0.54);
   --glass-edge: rgba(255, 255, 255, 0.8);
   --glass-shadow: rgba(90, 60, 30, 0.22);
   --sheet-scrim: rgba(58, 42, 32, 0.18);
@@ -398,14 +398,14 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
   background: radial-gradient(130% 100% at 0% 0%, rgba(255, 255, 255, var(--card-spec)), transparent 55%), linear-gradient(140deg, var(--g-a), var(--g-b));
   box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, var(--card-rim)), 0 8px 22px var(--g-sh); }
 .all-group h3 { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--g-ink); margin: 0 0 8px 4px; }
-.all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.3); --g-b: rgba(29, 95, 214, 0.17); --g-sh: rgba(29, 95, 214, 0.16); --g-ink: #1d659f; }
-.all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-sh: rgba(224, 68, 58, 0.16); --g-ink: #b0392a; }
-.all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-sh: rgba(232, 150, 26, 0.16); --g-ink: #8a5a00; }
-.all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.3); --g-b: rgba(28, 158, 114, 0.17); --g-sh: rgba(28, 158, 114, 0.16); --g-ink: #1f6e47; }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="rink"] { --g-ink: #9fd0ff; }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="training"] { --g-ink: #ffb5a6; }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="lodge"] { --g-ink: #ffd68a; }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="you"] { --g-ink: #93e6c3; }
+.all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.3); --g-b: rgba(29, 95, 214, 0.17); --g-sh: rgba(29, 95, 214, 0.16); --g-ink: #144e7e; }
+.all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-sh: rgba(224, 68, 58, 0.16); --g-ink: #8f2a1d; }
+.all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-sh: rgba(232, 150, 26, 0.16); --g-ink: #6b4500; }
+.all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.3); --g-b: rgba(28, 158, 114, 0.17); --g-sh: rgba(28, 158, 114, 0.16); --g-ink: #155235; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="rink"] { --g-ink: #d3e9ff; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="training"] { --g-ink: #ffe3dc; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="lodge"] { --g-ink: #ffedc8; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="you"] { --g-ink: #cdf6e4; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-close { background: rgba(255, 255, 255, 0.14); }
 /* Warm glass needs a little more tint for the cool groups to read as their colour. */
 :root[data-theme="cabin"] .all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.38); --g-b: rgba(29, 95, 214, 0.24); }

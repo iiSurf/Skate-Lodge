@@ -7033,3 +7033,27 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **Checked:** 1402 tests (1392 pass, none fail, 9 skipped, 1 marked to do). Every database test passes on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since the earlier sweep. In Chrome: choosing, trimming, sending, Stop at each step, an answer lost on the way, no signal, hiding, reporting, the owner's page, changing who sees it, deleting, wide and narrow, dark themes, and Reduce Motion. The part that remakes the video, in Safari's own engine on the Mac after the fixes. By touch in the iPhone simulator: a video from Photos, trimmed with a finger, sent, and played on the student's card beside the skater. After the review's fixes it was tried there again, with Stop in the middle (it answered within about half a second and nothing was sent) and then a real send.
 
 **Not checked:** a real iPhone; a 4K clip on a phone with little memory; the phone going to sleep in the middle of a send; anything in the real Supabase projects, where `0066` and `0067` haven't been run.
+
+## 2026-12-23: the owner's nine notes before launch, and every checklist box looked at
+
+**The coach video's database steps are done.** The owner ran `0066`, `0067` and `ready.sql` in both projects. Checked from outside, as a stranger, on the real project: the new functions are there and closed. So the hole with long numbers, described in the entry above, is closed on the live site.
+
+**The owner's notes, and what was found by looking:**
+- *A simpler design, with what a skater needs at first glance.* Measured on a phone-sized screen with a made-up new account: Practice is 4.4 screens long with 59 things to tap, Account 3.2, Club 2.3, Home 2.1. Home opens with blade time, before when you skate next. Drawn in `design/new-home.jpg`, waiting for a yes.
+- *A tutorial that can be skipped, on the phone and the computer.* There is none. The first-day setup (rinks, skates, tonight's skills) is not a tour. It needs a drawing.
+- *Another sweep for bugs.* It will be the fourth.
+- *Two simulators, every tool and feature, as a user.* Not started.
+- *The rink map.* Built and live, but its switch is off in the real project, and has been since 2026-12-12. Friends only. Its boxes in `SECURITY.md` are ticked and its separate review is done. Still never tried: a real phone at a real rink.
+- *The checklists.* Not all done. See below.
+- *Jump Lab on the cards.* It isn't there. A skill card never reads Jump Lab: the skater's own video or result is only in Jump Lab, Practice's firsts, the ghost, and Send to your coach. Drawn in the same picture.
+- *The menu bar.* It looks solid because it nearly is: 94 to 96 percent opaque in nine of the themes. It already shrinks to icons while scrolling (the owner, 2026-12-03). The new drawing shows clear glass, lower on the screen, and one circle at the bottom left while scrolling down. The recording of another app doing this isn't in the folder; the drawing is made from the owner's words.
+- *The National Dynamic Warm-Up.* Not used. The app's warm-ups were written on 2026-12-13 from our own list, before the record book was read. About half of its 15 moves are close to ones we have.
+
+**Fixed on the way:**
+- The All pages menu couldn't be read in Neon, Night ice and Pixel (the owner's picture, 2026-12-15): light words on light glass. The glass is dark there now and the headings are light. Measured under the words in all 15 themes, over the real page and over white: 4.5 to 1 or better everywhere. That took slightly thicker glass and deeper headings in the light themes too; the default theme's "Your account" had measured 2.9.
+- Three lines told a signed-in skater that something stays on the device when it is kept in their account: the foot of Ice, Choose my ice, and the ticked drills on a skill card.
+- Jump Lab's filming tip now says to keep the phone still.
+
+**The checklists.** Two helpers compared every open box in `ROADMAP.md` and `SECURITY.md` with the code. A sample of what they called done was looked at again before ticking. They read the code; they didn't try each feature.
+
+**Not checked:** any of it on a real phone. None of this branch is on the live site yet.
