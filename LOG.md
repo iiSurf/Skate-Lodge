@@ -7057,3 +7057,13 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **The checklists.** Two helpers compared every open box in `ROADMAP.md` and `SECURITY.md` with the code. A sample of what they called done was looked at again before ticking. They read the code; they didn't try each feature. A box still open now says what is missing. Two things came out of it: "your ice moved" never fires for sessions read from a rink's own calendar, and our own list wrongly said two of the club's team goals were built.
 
 **Not checked:** any of it on a real phone. None of this branch is on the live site yet.
+
+## 2026-12-23: a new look, drawn again from nothing
+
+**The owner, on `design/new-home.jpg`:** "the new layout looks similar to what we have now and there is a lot of text and it seems like a lot of text and buttons rather than a professional looking application".
+
+**What was wrong with it:** it kept the old parts and moved them. Looking at five of today's screens side by side: a sentence of explanation in nearly every box, about four kinds of button, and every card the same size, so nothing comes first.
+
+**Drawn instead** (`design/new-look/`, pictures `design/new-look-home.jpg` and `design/new-look-app.jpg`): the time of your next ice as the biggest thing on the screen, our own 3-D skater in a real pose, skills shown as pictures with a ring for progress, one or two words for a label, and one round button. Three directions for Home (A Night rink, B Clean ice, C Rings), and B carried through Ice, Practice, a jump and the computer. The skater pictures are made from the app's own model and poses by `design/new-look/art.js`.
+
+**Not decided, and not built:** nothing in the app changed. Which direction, and whether the menu becomes one circle while scrolling, are the owner's to pick. What a screen shows with nothing picked yet (a new skater, no ice, no plan) isn't drawn.

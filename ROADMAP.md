@@ -41,7 +41,7 @@ On 2026-12-23 every open box in this file and in `SECURITY.md` was compared with
 
 **Built, not live:** a coach's filmed video for their own students (branch `coach-shows`).
 
-**Drawn, waiting for the owner's yes:** a simpler Home, the clear glass menu, Practice in three parts and Jump Lab on a jump's card (`design/new-home.jpg`); hours on Home with a finish line (`design/home-hours.jpg`); the team page (`design/our-team.jpg`); the owner's statistics page (`design/owner-numbers.jpg`).
+**Drawn, waiting for the owner's yes:** the new look, with the glass menu and Jump Lab beside your skater (`design/new-look-home.jpg`: A, B or C; `design/new-look-app.jpg`: B on five screens); hours on Home with a finish line (`design/home-hours.jpg`); the team page (`design/our-team.jpg`); the owner's statistics page (`design/owner-numbers.jpg`).
 
 **Asked for on 2026-12-23, not started:** the tutorial (needs a drawing), the National Dynamic Warm-Up, the fourth sweep, two simulators through every feature.
 
@@ -602,7 +602,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### Asked for on 2026-12-23 (the owner's notes before launch)
 
-- [ ] A better design, easier to use, with "all the information a skater needs at first glance before deciding to explore other menus". Drawn in `design/new-home.jpg`: Home answers when you skate, what to work on, your week and your club hours before any scrolling, and Practice shows one thing at a time.
+- [ ] A better design, easier to use, with "all the information a skater needs at first glance before deciding to explore other menus". The first drawing (`design/new-home.jpg`) was turned down the same day: "the new layout looks similar to what we have now and there is a lot of text ... a lot of text and buttons rather than a professional looking application". So: very few words, pictures and big numbers instead of sentences, and one main button on a screen. Second drawing, waiting for a pick: `design/new-look-home.jpg` (A Night rink, B Clean ice, C Rings) and `design/new-look-app.jpg` (B on Ice, Practice, a jump and the computer).
 - [ ] A tutorial for the computer and the phone, "that is skippable but allows users to fully explore the app and what it is capable of". A drawing comes first.
 - [ ] The menu bar: lower on the screen and clear glass, not nearly solid. As the page scrolls down, whether it becomes one circle at the bottom left, or stays a full bar, is the owner's choice from the drawing. (Since 2026-12-03 it shrinks to icons.)
 - [ ] Jump Lab "as much as we can throughout the app", first on the skill cards: your own jump beside the 3-D skater, then your coach's video, then YouTube.
@@ -626,6 +626,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 ## Suggested (waiting for a yes or no)
 
 - An order for the notes of 2026-12-23 (the agent): put the coach video live; the new Home, menu, Practice and jump card; the warm-up; the tutorial, which points at the new Home; then the sweep and the two simulators, so they test what skaters will really use.
+- With the new look (the agent, 2026-12-23): one round skate button in the middle of the menu, in place of New ice session, Warm up and Past sessions as three buttons; the phone's own typeface for headings and big numbers, in place of Atkinson with its crossed zero; the themes kept as colours within the one layout; and A as the look after dark if B is picked.
 - The edge drawn on the ice for each turn (the agent, 2026-12-23, from a teaching reel the owner saved): the line a mohawk, choctaw, three-turn, bracket, rocker or counter leaves, seen from above, drawn as the 3-D skater does it. Three-turns and mohawks have cards; the others don't yet.
 
 - "I'm 18 now" on the Profile of a skater of 13 to 17 (the agent, 2026-12-23): once, with a fresh authenticator code, and it can't be changed back. Nobody turns 18 by themselves any more, since the month isn't kept. Built (`0063_turned_18.sql`, commit `e6c5cc9` on `claude/vigorous-mcclintock-1de80a`) and **left out of the Christmas Day version with the owner's yes**, because an adult could talk a teen into tapping it. Until there is a way, the owner changes the age group in Supabase for someone who asks.
