@@ -554,6 +554,13 @@ select what, coalesce(ok, false) as ok from (values
   (88, 'A saved record can''t fill the memory with very long numbers (0067)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname = 'a_json_calm' and t.tgenabled = 'O' and t.tgrelid in (to_regclass('public.aches'), to_regclass('public.journal_pages'), to_regclass('public.jump_results'), to_regclass('public.practice_plans'),
       to_regclass('public.programs'), to_regclass('public.punch_cards'), to_regclass('public.skates'), to_regclass('public.warmups'), to_regclass('public.week_picks'), to_regclass('public.coach_clips'), to_regclass('public.coach_clip_notes'), to_regclass('public.profiles'))$q$) = 12
-    and pg_temp.n($q$select count(*) where not public.calm_json('[0e-9000]') and public.calm_json('[0.25]')$q$) = 1)
+    and pg_temp.n($q$select count(*) where not public.calm_json('[0e-9000]') and public.calm_json('[0.25]')$q$) = 1),
+  -- The finish line, and who sets the hours (0068).
+  (89, 'Volunteer hours: the board can set them, and finishing a quarter pays once and is closed to everyone (0068)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.hour_finishes') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgenabled = 'O' and ((t.tgname = 'on_hours_finish' and t.tgrelid = to_regclass('public.club_hours')) or (t.tgname = 'on_team_finish' and t.tgrelid = to_regclass('public.club_members')))$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('settle_finish', 'paid_finishes', 'on_hours_finish', 'on_team_finish') and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'set_quarter' and p.prosrc like '%is_board(p_club)%') or (p.proname = 'badges_for' and p.prosrc like '%finish-1%'))$q$) = 2)
 ) as t(n, what, ok)
 order by n;

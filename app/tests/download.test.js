@@ -34,6 +34,8 @@ const THROUGH = {
   fundraiser_places: "my_club_life", club_hours: "my_club_life", orders_sent: "my_club_life", order_choices: "my_club_life", club_reminders: "my_club_life", club_feeds: "my_club_life",
   /* Club rewards (0061). */
   club_visits: "my_club_life", order_payments: "my_club_life",
+  /* The finish line (0068). */
+  hour_finishes: "my_club_life",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {

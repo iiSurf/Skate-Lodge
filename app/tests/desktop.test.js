@@ -93,7 +93,7 @@ test("a wide window adds no HTML from text", () => {
 test("the review's privacy fixes stay (2026-12-23)", () => {
   const ms = read("js/messages.js"), club = read("js/club.js"), acc = read("js/account.js"), hero = read("js/home/hero.js");
   assert.match(ms, /if \(view === "list" \|\| view === "make"\) \{\s*closeSide\(\);/, "no thread stays beside a list");
-  assert.match(club, /\[shelf\.asks, shelf\.link, shelf\.rooms\]/, "nothing of a club you've left stays");
+  assert.match(club, /clearLife\(\);\s*clearRooms\(\);\s*drawTop\(\);[\s\S]{0,160}\[shelf\.asks, shelf\.link\]/, "nothing of a club you've left stays");
   assert.match(acc, /function render\(\) \{\s*resetSide\(\);/, "the menu follows signing out");
   assert.match(hero, /Boolean\(r\) && !r\.error && r\.ok !== false/, "a pick that didn't save isn't shown as saved");
   assert.match(ms, /addEventListener\?\.\("change", resized\)/, "resizing keeps a half-filled form");

@@ -30,7 +30,7 @@ const INK = {
 };
 export const LOOKS = {
   "club-1": ["medal", "teal", "team"], "club-5": ["shield", "blue", "team"], "club-10": ["cup", "gold", "team"],
-  "fund-1": ["medal", "berry", "hands"], "fund-5": ["cup", "berry", "hands"], "comp-1": ["shield", "coral", "flag"],
+  "fund-1": ["medal", "berry", "hands"], "fund-5": ["cup", "berry", "hands"], "comp-1": ["shield", "coral", "flag"], "finish-1": ["cup", "gold", "flag"],
   "first-session": ["medal", "blue", "skate"], "sessions-5": ["medal", "green", "skate"], "sessions-10": ["medal", "teal", "skate"],
   "sessions-25": ["cup", "gold", "skate"], "hour-1": ["medal", "navy", "clock"], "hours-10": ["cup", "gold", "clock"],
   marathon: ["cup", "coral", "star"], "long-90": ["shield", "blue", "clock"],

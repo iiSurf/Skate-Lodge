@@ -62,7 +62,7 @@ import { LOOKS, progressText, badgeArt } from "../public/js/game/badges.js";
 const SQL10 = readFileSync(new URL("../supabase/migrations/0010_game.sql", import.meta.url), "utf8");
 /* 0017 (when the ice moves) replaces the badge list with the same 24 and three Rink Keeper badges. */
 const SQL17 = readFileSync(new URL("../supabase/migrations/0017_ice_moves.sql", import.meta.url), "utf8");
-const SQL61 = readFileSync(new URL("../supabase/migrations/0061_club_rewards.sql", import.meta.url), "utf8");
+const SQL68 = readFileSync(new URL("../supabase/migrations/0068_finish_line.sql", import.meta.url), "utf8");
 
 test("the level road's rewards are the database's, level 2 to 20, one each (every level unlocks something)", () => {
   const rows = [...SQL10.matchAll(/\((\d+), '(colour|foil|title|stickers)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ level: +m[1], kind: m[2], name: m[3], value: m[4] }));
@@ -82,8 +82,8 @@ test("XP to go on the level road follows the approved level costs", () => {
 });
 
 test("every badge the database has has a look on the shelf, and nothing else does", () => {
-  const ids = [...SQL61.matchAll(/\(-?\d+, '([a-z0-9-]+)', '(On the ice|Jumps and skills|Rinks and habits|With your club)'/g)].map((m) => m[1]);
-  assert.equal(ids.length, 33);
+  const ids = [...SQL68.matchAll(/\(-?\d+, '([a-z0-9-]+)', '(On the ice|Jumps and skills|Rinks and habits|With your club)'/g)].map((m) => m[1]);
+  assert.equal(ids.length, 34);
   assert.deepEqual([...ids].sort(), Object.keys(LOOKS).sort());
   assert.equal(progressText("hours-10", 372, 600), "6h 12m of 10h");
   assert.equal(progressText("rinks-5", 3, 5), "3 of 5");

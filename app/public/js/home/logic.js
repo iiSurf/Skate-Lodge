@@ -78,10 +78,10 @@ export function laterIce(sessions, isPick, next, chosen = null, most = 3) {
   for (const s of after) if (!days.has(s.date) && chosen?.has(`${s.rinkId}|${s.kind}`)) days.add(s.date), out.push(s);
   return out.sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date < b.date ? -1 : 1)).slice(0, most);
 }
-/* Minutes as hours with a fraction: 450 is "7½", 60 "1", 440 "7.3". */
+/* Minutes as hours with a fraction: 450 is "7½", 60 "1", 440 "7:20", as the club's hours say them. */
 export function hoursNice(min) {
   const h = Math.floor(Math.max(0, min) / 60), q = Math.max(0, min) % 60, frac = { 0: "", 15: "¼", 30: "½", 45: "¾" }[q];
-  return frac === undefined ? (Math.max(0, min) / 60).toFixed(1).replace(/\.0$/, "") : `${h || !frac ? h : ""}${frac}`;
+  return frac === undefined ? `${h}:${String(q).padStart(2, "0")}` : `${h || !frac ? h : ""}${frac}`;
 }
 
 const daysWithPractice = (sessions) => new Set((sessions || []).map((s) => s.date));

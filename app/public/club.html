@@ -42,21 +42,21 @@
   <link rel="modulepreload" href="/js/push.js">
   <link rel="modulepreload" href="/js/friends/same.js">
   <link rel="modulepreload" href="/js/team/doors.js">
+  <link rel="modulepreload" href="/js/club/rooms.js">
   <link rel="modulepreload" href="/js/club/names.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/frame/meter.js">
   <link rel="modulepreload" href="/js/messages/el.js">
   <link rel="modulepreload" href="/js/team/model.js">
-  <link rel="modulepreload" href="/js/team/calendar.js">
+  <link rel="modulepreload" href="/js/team/parts.js">
+  <link rel="modulepreload" href="/js/messages/newest.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
-  <link rel="modulepreload" href="/js/team/phone.js">
-  <link rel="modulepreload" href="/js/team/came.js">
-  <link rel="modulepreload" href="/js/team/parts.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -69,7 +69,6 @@
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
-  <link rel="modulepreload" href="/js/team/ics.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
@@ -78,14 +77,16 @@
   <script type="module" src="/js/club.js"></script>
 </head>
 <body>
-  <header class="top">
+  <header class="top cl-top" id="club-top">
     <div class="top-in">
       <a class="top-btn cl-back" id="club-back" href="/club" aria-label="Back to the club" hidden><span aria-hidden="true">‹</span></a>
+      <span class="cl-mark" id="club-logo" hidden></span>
       <div class="top-words">
         <p class="top-eyebrow" id="club-over" hidden></p>
         <p class="top-eyebrow" id="club-today" data-today></p>
         <h1 id="club-h" tabindex="-1">Club</h1>
       </div>
+      <span class="lk-faces cl-faces" id="club-faces" aria-hidden="true" hidden></span>
       <div class="top-acts"></div>
     </div>
   </header>
@@ -138,23 +139,30 @@
         <p class="note" id="my-name-msg" role="status"></p>
       </form>
 
-      <!-- design/club-life.jpg, screen 1 (0060). -->
-      <nav class="tm-doors" id="doors" aria-label="Club life" hidden data-col="full"></nav>
-      <section class="card" id="coming" hidden></section>
+      <a class="lk-card lk-ln" id="go-asks" href="#asks" hidden data-col="full"><span class="jelly jelly--s" data-c="coach" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M18 8v6M15 11h6"/></svg></span><span class="lk-words"><b>Asked to join</b><small id="asks-n"></small></span><span class="lk-pill">Look</span></a>
+      <!-- design/new-look-mix-pages.jpg, Club: your hours, what's next, and the channels (js/team/doors.js, js/club/rooms.js). -->
+      <div class="cl-life" data-col="full">
+        <div class="cl-hours-box" id="life-hours" hidden></div>
+        <nav class="tm-doors" id="doors" aria-label="Club life" hidden></nav>
+      </div>
+      <div id="rooms" hidden data-col="right"></div>
+      <div id="coming" hidden></div>
 
-      <nav class="card" id="run" aria-label="Running the club" hidden data-col="right">
-        <a class="cl-go" id="go-check" href="#check"><b><span class="cl-new">New club</span></b><span class="note">What works now</span><span aria-hidden="true">›</span></a>
-        <a class="cl-go" id="go-asks" href="#asks"><b>Asked to join</b><span class="cl-n" id="asks-n"></span></a>
-        <a class="cl-go" href="#invite"><b>Invite people</b><span aria-hidden="true">›</span></a>
-        <a class="cl-go" id="go-sign" href="#sign"><b>How the club signs its posts</b><span aria-hidden="true">›</span></a>
+      <nav id="run" aria-label="Running the club" hidden data-col="right">
+        <div class="lk-h"><h2>Running the club</h2></div>
+        <div class="lk-card">
+          <a class="lk-ln" href="#invite"><span class="jelly jelly--s" data-c="ice" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="lk-words"><b>Invite people</b></span></a>
+          <a class="lk-ln" id="go-sign" href="#sign"><span class="jelly jelly--s" data-c="music" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9.500a4 4 0 0 1 0 5"/></svg></span><span class="lk-words"><b>How the club signs its posts</b></span></a>
+          <a class="lk-ln" id="go-check" href="#check"><span class="jelly jelly--s" data-c="club" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="lk-words"><b>New club</b><small>What works now</small></span></a>
+        </div>
       </nav>
 
       <section class="card stack" id="roster" hidden>
-        <h2>Members <span class="note" id="roster-n"></span></h2>
+        <h2 id="roster-h" tabindex="-1">Members <span class="note" id="roster-n"></span></h2>
         <div class="cl-people" id="roster-list"></div>
         <p class="note">Everyone joins as a skater. Only the president gives a title.</p>
         <p class="note" id="roster-msg" aria-live="polite"></p>
-        <div class="cluster"><a class="btn btn--small" href="/messages">Channels</a><button type="button" class="btn btn--plain btn--small" id="rename" hidden>Change my name</button><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
+        <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="rename" hidden>Change my name</button><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
       </section>
 
       <form class="card stack" id="join" data-col="right">

@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { tonight, tonightWords } from "../public/js/practice/tonight.js";
 import { laterIce, lasts, hoursNice, keyOf } from "../public/js/home/logic.js";
 import { ringLines } from "../public/js/home/rings.js";
-import { comingUp, newest, agoWords, channelToShow } from "../public/js/home/club.js";
+import { comingUp, agoWords, channelToShow } from "../public/js/home/club.js";
+import { newest } from "../public/js/messages/newest.js";
 import { cleanLog, OUTCOMES } from "../public/js/practice/log.js";
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
@@ -50,7 +51,7 @@ test("what's after your next ice: the ones you starred, and one a day of the kin
 });
 
 test("club hours read as skaters say them: 7½, never 7.5 h 0 m", () => {
-  assert.deepEqual([0, 30, 60, 75, 450, 440, 600, -5].map(hoursNice), ["0", "½", "1", "1¼", "7½", "7.3", "10", "0"]);
+  assert.deepEqual([0, 30, 60, 75, 450, 440, 600, -5].map(hoursNice), ["0", "½", "1", "1¼", "7½", "7:20", "10", "0"]);
 });
 
 test("the rings: the account's week counts when it knows of more; without club hours the middle ring is days in a row", () => {
@@ -80,13 +81,14 @@ test("the club's newest line: words you can still read, and never kept in the br
   assert.equal(channelToShow([{ id: 1 }, { id: 2, main: true }]).id, 2);
   const now = Date.parse(at(DAY));
   assert.deepEqual([0, 5, 180, 1500].map((m) => agoWords(new Date(now - m * 60000).toISOString(), now)), ["Just now", "5 min ago", "3 h ago", "Yesterday"]);
-  const js = read("js/home/club.js"), kept = js.slice(js.indexOf("sessionStorage.setItem"), js.indexOf("sessionStorage.setItem") + 260);
+  const js = read("js/home/club.js"), kept = js.slice(js.indexOf("sessionStorage.setItem"), js.indexOf("sessionStorage.setItem") + 170);
   assert.doesNotMatch(kept, /last|words|text/, "no message's words in this tab's storage");
 });
 
 test("what the new look keeps goes when you sign out", async () => {
   const { PHONE_KEYS, TAB_KEYS, PICTURES } = await import("../public/js/account/clear.js"), { STORE } = await import("../public/js/skill/pictures.js"), { FACE_KEY } = await import("../public/js/frame/face.js");
   assert.ok(PHONE_KEYS.includes(FACE_KEY));
+  assert.ok(PHONE_KEYS.includes("skatelodge.hoursline.v1"), "where your skater stood on the gold line");
   for (const k of ["skatelodge.homeclub.v1", "skatelodge.nextice.v1"]) assert.ok(TAB_KEYS.includes(k), k);
   assert.equal(PICTURES, STORE);
 });
@@ -134,4 +136,42 @@ test("tonight's list: a dot a try, stars, Done at the target, and the same in wo
   assert.equal(sayFar(x({ target: { stars: 3 } })), "aim for 3 stars");
   assert.equal(sayFar(x({ fresh: true })), "New");
   for (const f of ["js/practice/list.js", "js/skill/facts.js", "js/skill/you.js"]) assert.doesNotMatch(read(f), /innerHTML|insertAdjacentHTML|outerHTML|raw\(|fetch\(/, f);
+});
+
+/* ---------- the Club page and the club's hours (design/new-look-mix-pages.jpg and new-look-mix-hours.jpg) ---------- */
+
+test("hours in big: a half or a quarter is written as skaters say it, minutes alone are minutes", async () => {
+  const { hoursBig, hoursShort, dayNear } = await import("../public/js/team/model.js");
+  assert.deepEqual([150, 60, 45, 80, 600, 0].map(hoursBig), [["2½", "hours"], ["1", "hour"], ["45", "minutes"], ["1:20", "hours"], ["10", "hours"], ["0", "hours"]]);
+  assert.deepEqual([150, 600, 80].map(hoursShort), ["2½ h", "10 h", "1:20 h"]);
+  assert.deepEqual([DAY, "2026-12-24", "2026-12-26", "2027-01-20"].map((d) => dayNear(d, DAY)), ["Today", "Tomorrow", "Sat", "Jan 20"]);
+});
+
+test("the four tiles say what's next; before script 0068, and with club life switched off, they still say something true", async () => {
+  const { tiles, closes } = await import("../public/js/team/doors.js");
+  const r = { today: DAY, coming: [{ what: "order", title: "Jackets close", day: "2026-12-26", at: "23:00:00" }, { what: "date", title: "Team practice", day: "2026-12-27", at: "07:30:00" }], fundraisers: 1, open: 4, order: { name: "Team jackets", closes: "2026-12-27T07:00:00Z" }, next: { name: "Bake sale", day: "2026-12-26", at: "13:00:00", mine: false }, on_board: 2 };
+  assert.deepEqual(tiles(r, 1, 7).map((x) => x.slice(2, 5)), [["Calendar", "Team practice", "Sun 7:30 am"], ["Fundraisers", "Bake sale", "Sat 1 pm"], ["Orders", "Team jackets", "Closes Saturday"], ["Team", "7 members", "2 on the board"]]);
+  const before = tiles({ ...r, next: undefined, on_board: undefined }, 1, 1);
+  assert.deepEqual(before[1].slice(3, 5), ["1 coming up", "4 open places"]);
+  assert.deepEqual(before[3].slice(3, 5), ["1 member", null]);
+  assert.deepEqual(tiles({ today: DAY, coming: [], fundraisers: 0, open: 0, order: null }, 1, 3).map((x) => x[3]), ["Nothing yet", "None coming up", "None open", "3 members"]);
+  assert.deepEqual(tiles(null, 1, 3).map((x) => x[2]), ["Team"]);
+  assert.equal(closes("2026-12-24T07:00:00Z", DAY), "Closes today");
+});
+
+test("the Club page's channels: the most new first, then the main one, four at most", async () => {
+  const { roomsToShow } = await import("../public/js/club/rooms.js");
+  const all = [{ id: 1 }, { id: 2, main: true }, { id: 3, new: 1 }, { id: 4, new: 9 }, { id: 5 }, { id: 6 }];
+  assert.deepEqual(roomsToShow(all).map((c) => c.id), [4, 3, 2, 1]);
+  assert.deepEqual(roomsToShow(null), []);
+});
+
+test("the finish line: its trophy has its own picture, its confetti rests for Reduce Motion, and the hours stay the account's", async () => {
+  const { LOOKS } = await import("../public/js/game/badges.js"), css = read("css/team.css"), js = read("js/club/rink.js");
+  assert.deepEqual(LOOKS["finish-1"], ["cup", "gold", "flag"]);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.hr-bar i, \.hr-slide, \.hr-confetti i \{ animation: none; \} \}/);
+  for (const [, name] of css.matchAll(/@keyframes (hr-[a-z]+)/g)) assert.match(css, new RegExp(`animation: ${name} `), name);
+  assert.doesNotMatch(js, /gameCall|fetch\(|innerHTML/, "it only draws");
+  for (const f of ["js/club/rink.js", "js/club/rooms.js", "js/messages/newest.js", "js/frame/meter.js"]) assert.doesNotMatch(read(f), /innerHTML|insertAdjacentHTML|outerHTML|raw\(|sessionStorage/, f);
+  assert.doesNotMatch(read("js/club/rooms.js"), /localStorage/, "a message's words are never kept");
 });

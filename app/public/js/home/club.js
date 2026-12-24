@@ -10,6 +10,7 @@ import { gameCall, myProgress } from "../account/auto.js";
 import { fmtTime, kindName, toMin } from "../ice.js";
 import { placeOf, clock as clubClock, kindWord, dayBrief, placeInTime, daysTo, weekday, many } from "../team/model.js";
 import { parseISODate } from "../util.js";
+import { newestIn } from "../messages/newest.js";
 import { levelFrom } from "../game/xp.js";
 import { placed } from "./firstday.js";
 
@@ -96,11 +97,6 @@ export function agoWords(iso, now = Date.now()) {
 }
 /* The channel to show: the one with the most new, else the club's main one. */
 export const channelToShow = (channels) => [...(channels || [])].sort((a, b) => (b.new || 0) - (a.new || 0) || Number(b.main || 0) - Number(a.main || 0))[0] || null;
-/* The newest message you can still read, in a few words, from the messages server's answer (it unlocks them). */
-export function newest(d) {
-  const m = (d?.messages || []).filter((x) => !x.gone && (x.words || x.photo || x.forwarded)).at(-1);
-  return m ? { text: m.words ? String(m.words).replace(/\s+/g, " ").trim().slice(0, 90) : m.photo ? "A photo" : "A forwarded message", at: m.at } : null;
-}
 export function closesIn(moment, now = Date.now()) {
   const to = placeInTime(moment).day, n = daysTo(placeInTime(now).day, to);
   return `Closes ${n <= 0 ? "today" : n === 1 ? "tomorrow" : n < 7 ? weekday(to) : dayBrief(to)}`;
@@ -186,9 +182,6 @@ export async function start(told, { fresh = false } = {}) {
     /* asked for again next time */
   }
   if (!channel) return;
-  const { ask } = await import("../messages/api.js"), last = newest(await askOnce(`last${channel.id}`, async () => {
-    const r = await ask("read", { chat: channel.id });
-    return r.ok ? r : { error: true };
-  }).catch(() => null));
+  const last = await newestIn(channel.id);
   if (last && user() === me) drawClub(c, l, { on: chats.on }, last);
 }

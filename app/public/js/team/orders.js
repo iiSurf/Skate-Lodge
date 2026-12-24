@@ -37,7 +37,7 @@ function pictureOf(item) {
 export async function orders(t) {
   const r = await t.call("club_orders_list");
   if (!r) return;
-  const row = (o) => line({ kind: "registration", title: o.name, sub: o.cleared ? `Closed ${dayMonth(placeInTime(o.closes).day)} · ${many(o.people, "person", "people")}, ${many(o.count, "thing")}` : `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, href: t.href(o.draft ? "build" : "order", o.id), end: o.sent ? pill(o.open ? "Sent" : "You ordered", "is-good") : o.open ? pill("Open", "is-dark") : null });
+  const row = (o) => line({ kind: "order", title: o.name, sub: o.cleared ? `Closed ${dayMonth(placeInTime(o.closes).day)} · ${many(o.people, "person", "people")}, ${many(o.count, "thing")}` : `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesWords(o.closes)}`, href: t.href(o.draft ? "build" : "order", o.id), end: o.sent ? pill(o.open ? "Sent" : "You ordered", "is-good") : o.open ? pill("Open", "is-dark") : null });
   const open = r.list.filter((o) => o.open), draft = r.list.filter((o) => o.draft), past = r.list.filter((o) => !o.open && !o.draft);
   t.draw({ title: "Team orders", left: [card(small("Open now"), ...(open.length ? open.map(row) : [note("Nothing to order right now.")])), draft.length > 0 && card(small("Not open yet"), ...draft.map(row))],
     right: [r.can_run && t.link("New order", "build"), past.length > 0 && card(small("Past orders"), ...past.map(row)), note("Skate Lodge never takes the money.")] });

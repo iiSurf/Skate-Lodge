@@ -25,6 +25,8 @@ declare
     'coach_shows', 'coach_show_people', 'coach_show_reports', 'coach_show_links',
     -- What it earned stops counting at a fresh start (paid_visits, 0061); the club's record of who came stays.
     'club_visits',
+    -- Hours finished (0068): the same. paid_finishes stops counting them, and the club's record stays.
+    'hour_finishes',
     'chats', 'messages', 'message_reactions', 'chat_reads', 'thread_reads', 'message_alerts', 'message_reports',
     -- Channels (0056).
     'club_asks', 'chat_people', 'message_mentions', 'message_photos', 'password_codes', 'password_notices', 'club_code_accounts', 'club_waits', 'start_tickets'];

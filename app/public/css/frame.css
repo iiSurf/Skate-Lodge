@@ -537,7 +537,22 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .lk-n { flex: none; min-width: 25px; padding: 3px 8px; border-radius: 99px; background: #d3303f; color: #fff; font-size: 0.86rem; font-weight: 720; line-height: 1.35; text-align: center; }
 .lk-meter { position: relative; display: block; height: 9px; border-radius: 9px; background: var(--line-soft); overflow: hidden; }
 .lk-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); border-radius: 9px; background: var(--c, var(--solid)); }
-.lk-card.lk-ln { background: var(--card); }
+.lk-card.lk-ln { background: var(--card); } .lk-ln:focus-visible { outline-offset: -4px; border-radius: 24px; }
+.lk-meter[data-c="done"] { --c: #18a47f; }
+.lk-words .lk-meter { margin-top: 7px; } .lk-words .lk-meter + small { margin-top: 5px; }
+.lk-end.is-mute { color: var(--mute); font-weight: 500; } .lk-end.is-done { color: var(--ring-a); }
+/* Round faces over one another (pond/heads.js draws them). */
+.lk-faces { flex: none; display: flex; } .lk-faces .pd-head + .pd-head { margin-left: -9px; }
+.lk-faces .pd-head, .lk-faces .pd-head > .sf-av, .lk-faces .pd-head canvas { width: 38px; height: 38px; } .lk-faces .pd-head { border-radius: 50%; box-shadow: 0 0 0 2.5px var(--card); } :is(.lk-faces, .lk-ln) .pd-head canvas { border-width: 0; } .lk-faces .sf-av { font-size: 1rem; }
+/* Numbers side by side, each with a word under it. */
+.lk-nums { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 15px 6px; }
+.lk-nums > div { display: grid; justify-items: center; gap: 3px; text-align: center; } .lk-nums > div + div { border-left: 1px solid var(--line-soft); }
+.lk-nums b { font-size: clamp(1.3rem, 6vw, 1.6rem); font-weight: 730; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; } .lk-nums b.is-gold { color: var(--ring-b); } .lk-nums small { font-size: 0.88rem; color: var(--mute); }
+/* A switch: green when it's on. */
+.lk-switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 99px; background: var(--line); cursor: pointer; transition: background 0.2s; }
+.lk-switch::after { content: ""; position: absolute; left: 2.5px; top: 2.5px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(14, 22, 60, 0.32); transition: transform 0.2s; }
+.lk-switch:checked { background: #14896a; } .lk-switch:checked::after { transform: translateX(20px); } .lk-switch:disabled { opacity: 0.5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .lk-switch, .lk-switch::after { transition: none; } }
 /* A jelly icon in one of the page's colours. */
 .jelly { flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff; --c1: #6f8fff; --c2: #1f45ff;
   background: radial-gradient(85% 55% at 50% 108%, rgba(255, 255, 255, 0.45), transparent 72%), linear-gradient(165deg, var(--c1), var(--c2));
@@ -558,9 +573,9 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .jelly[data-c="programs"] { --c1: #5cb8ff; --c2: #2378d4; }
 /* Tools: four across, a jelly icon and a name. */
 .lk-tools { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; padding: 18px 8px 15px; }
-.lk-tools a { display: grid; justify-items: center; gap: 6px; color: inherit; font-size: 0.85rem; font-weight: 650; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.lk-tools :is(a, button) { display: grid; justify-self: stretch; width: 100%; padding: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; justify-items: center; gap: 6px; color: inherit; font-size: 0.85rem; font-weight: 650; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
 .lk-tools .ic { stroke-width: 2.2; }
-.lk-tools a:active .jelly { transform: scale(0.95); }
+.lk-tools :is(a, button):active .jelly { transform: scale(0.95); }
 
 /* Rings (frame/ring.js). The numbers' colours are darker than the rings', so they read on a card. */
 :root { --ring-a: #0a7a5e; --ring-b: #8a5a00; --ring-c: #c22a62; }
@@ -583,7 +598,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 
 /* What kind of thing a line is about: your ice, or the club's calendar. */
 .lk-bar[data-k="ice"] { --c: #19b38f; } .lk-bar[data-k="fundraiser"] { --c: #f0a92e; } .lk-bar[data-k="practice"] { --c: #8b5cf0; } .lk-bar[data-k="bonding"] { --c: #ff6f9f; } .lk-bar[data-k="registration"] { --c: #ff7d6b; }
-.lk-bar[data-k="collegiate"] { --c: #2f6bff; } .lk-bar[data-k="competition"] { --c: #c0307a; } .lk-bar[data-k="order"] { --c: #e0622a; } .lk-bar[data-k="other"] { --c: #7c89a8; }
+.lk-bar[data-k="collegiate"] { --c: #2f6bff; } .lk-bar[data-k="competition"] { --c: #c0307a; } .lk-bar[data-k="order"] { --c: #e0622a; } .lk-bar[data-k="other"] { --c: #7c89a8; } .lk-bar[data-k="yes"] { --c: #f7b731; } .lk-bar[data-k="wait"] { --c: #c9d2e6; }
 .lk-meter[data-c="gold"] { --c: #f7b731; } .lk-meter[data-c="blade"] { --c: #5674c0; } .lk-meter[data-c="due"] { --c: #e4572e; }
 
 /* What the skate button opens (frame/go.js). */

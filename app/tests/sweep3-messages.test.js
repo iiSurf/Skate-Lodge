@@ -189,7 +189,7 @@ async function openPage(file, module, { hash = "", wide = false, account }) {
   doc.body = pageOf(readFileSync(new URL(file, PUBLIC), "utf8"));
   const find = (sel) => doc.body.querySelectorAll(sel);
   Object.assign(doc, {
-    visibilityState: "visible", readyState: "complete", activeElement: doc.body, documentElement: { scrollHeight: 0 }, createElement: (t) => new El(t), createTextNode: (t) => doc.body.node(t),
+    visibilityState: "visible", readyState: "complete", activeElement: doc.body, documentElement: { scrollHeight: 0 }, createElement: (t) => new El(t), createElementNS: (_, t) => new El(t), createTextNode: (t) => doc.body.node(t),
     getElementById: (id) => find(`#${id}`)[0] || null, querySelector: (s) => find(s)[0] || null, querySelectorAll: find,
   });
   const url = new URL(`http://127.0.0.1/${file.replace(".html", "")}${hash}`);
@@ -714,7 +714,7 @@ for (const who of [null, "other"]) test(`Club and Friends show nothing of the la
   document.dispatchEvent(new Ev("visibilitychange"));
   assert.equal(p.one("main").hidden || reloads > 0, false, "the same skater, with no signal: it stays");
   p.signIn(who);
-  assert.equal(p.$("club-over").textContent, "");
+  assert.deepEqual([p.$("club-over").textContent, p.$("club-logo").textContent, p.$("club-faces").textContent], ["", "", ""]);
   assert.deepEqual([p.one("main").hidden, p.$("club-h").textContent, document.title, p.$("join-code").value, p.one("dialog"), reloads], [true, "Club", "Skate Lodge: club", "", null, 1]);
 
   const code = "skatelodge.friendcode.v1";
