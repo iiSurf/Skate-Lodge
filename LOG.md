@@ -7111,3 +7111,13 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **Checked:** 1418 tests (1408 pass, none fail, 9 skipped, 1 marked to do). Every database test on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since an earlier sweep. `0068` pastes in one go; pasted twice, it stops and changes nothing. The contrast of the words in all 15 themes. By touch in the simulator: approving, changing the hours and the date, saving, taking a time and giving it back, the reminder switch, the menu closing to circles, a chat.
 
 **Not checked:** a real iPhone; a real clip in "You"; the chat with the on-screen keyboard up since its height changed (the simulator wouldn't show the keyboard); the trophy on the Trophies page and the bell after a real finish; anything in the real projects, where `0068` hasn't been run.
+
+## 2026-12-23, 11:40 pm: the new look and the coach's videos are live
+
+**The owner:** ran `0068` and the check in the real project ("All true in real project"), then "Yes, push it" and "Yes, merge it". The branch `new-look` had the coach's video update (`coach-shows`) under it, so both went live together. `main` is `9e8c1b3`.
+
+**Checked:** GitHub's three jobs passed on the branch before the merge. Every one of the 360 files on the live site is the same as `main`. Asked as a stranger, the real project has the new table and functions and refuses to open them. Six live pages opened with nobody signed in, on phone and computer sizes: no errors, nothing too wide.
+
+**Not checked:** a real iPhone; anything signed in on the live site; saving in the real project (setting a quarter, approving, crossing the line, a coach's video). Whether every row was true in the testing project: the owner said so only for the real one.
+
+**A nuisance on the owner's Mac:** when a branch is switched, the folder's sync leaves copies named like `rink 2.css`. They never reach Git or the site, but the file list `npm run sw` makes would pick them up, so they have to go before the next change.
