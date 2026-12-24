@@ -702,7 +702,7 @@ function renderChooser() {
   const dl = chooserEl();
   dl.innerHTML = String(html`<div class="sg">
     <h2 id="mi-h">Choose my ice</h2>
-    <p class="sg-sub">Tap the kinds of ice you'd go to. Only these show in My ice. They stay on this device.</p>
+    <p class="sg-sub">Tap the kinds of ice you'd go to. Only these show in My ice. Signed in, they're kept in your account; signed out, on this device.</p>
     ${cal.length ? html`<h3 class="label">Read from the rink's calendar</h3>${cal.map(row)}` : ""}
     ${rest.length ? html`<h3 class="label">Kept by skaters</h3>${rest.map(row)}` : ""}
     <button class="btn" type="button" data-act="mi-done">${doneWords(n)}</button>

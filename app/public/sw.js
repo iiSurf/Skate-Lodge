@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "0bfc08a70ba9";
+const VERSION = "2a8fe8b7d578";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -398,7 +398,7 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/img/welcome-spiral.webp": "fa37aa73a58d0c66",
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
-  "/": "024167f18f5d1edf",
+  "/": "2afd7b55398cad1c",
   "/journal": "022eabe0e080fe6e",
   "/js/account.js": "038b0f72dedbe913",
   "/js/account/age.js": "ca3297c3bb82760c",
@@ -599,9 +599,9 @@ const SUMS = {
   "/js/wardrobe.js": "2f9c611678533e74",
   "/js/warmup.js": "f92712bb50dc7861",
   "/js/warmup/model.js": "c8438d4f13937d01",
-  "/js/week.js": "8524e06aadd7bdba",
+  "/js/week.js": "926ad20724242106",
   "/js/words.js": "7ea7594eeeeb970a",
-  "/jumplab": "27959143ec48c70f",
+  "/jumplab": "5ab1c308064273ec",
   "/manifest.webmanifest": "78c015da52b9519c",
   "/map": "815f7152528232cc",
   "/messages": "9967940006bb895b",
@@ -618,7 +618,7 @@ const SUMS = {
   "/sessions": "62a27d9bf33f1399",
   "/shops": "4a533c610c44de13",
   "/skates": "2852ccec101b3df3",
-  "/skill": "27ac224613de9609",
+  "/skill": "6909fe890d9f1d82",
   "/start": "265986fb89e86c8d",
   "/team": "9524a338b5f4f171",
   "/trophies": "fd6b5c39965a070b",
