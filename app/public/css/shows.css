@@ -21,7 +21,7 @@
 .cs-pic .cc-stage { width: 100%; height: 100%; border-radius: 0; background: none; align-content: center; }
 .cs-pic .cc-tag { top: auto; bottom: 8px; background: rgba(14, 35, 71, 0.82); max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-cues { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.cs-cues li { background: var(--gold-soft); color: #5d3f00; font-weight: 800; font-size: 0.85rem; border-radius: 999px; padding: 5px 12px; }
+.cs-cues li { background: var(--gold-soft); color: var(--gold-text); font-weight: 800; font-size: 0.85rem; border-radius: 999px; padding: 5px 12px; }
 
 #from-coach > div:empty { display: none; }
 

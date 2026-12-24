@@ -173,9 +173,12 @@ function lawSteps(what, keepIt, note) {
 }
 
 /* Coaches' own videos that a student reported (0066). Each stays closed until it's asked for, which is written down. */
+let openStages = [];
 async function loadShows() {
   const list = await gameCall("owner_shows");
   if (!Array.isArray(list)) return;
+  for (const x of openStages) x.close();
+  openStages = [];
   $("shows").hidden = !list.length;
   const skills = list.length ? await loadSkills().catch(() => null) : null;
   $("shows-list").replaceChildren(...list.map((s) => {
@@ -184,17 +187,24 @@ async function loadShows() {
     note.setAttribute("role", "status");
     const n = Number(s.reports) || 1, who = el("p", null);
     who.append(el("b", null, `${s.coach} · ${skills?.skills.get(s.skill)?.name || s.skill}`), el("br"), el("span", "note", [
-      `reported ${n === 1 ? "once" : `${n} times`}, ${day(s.reported)}`, s.gone && "the coach deleted it, or their account", s.kept ? "a locked copy is kept" : s.gone && s.until && `gone for good ${day(s.until)}`].filter(Boolean).join(" · ")));
+      `reported ${n === 1 ? "once" : `${n} times`}, ${day(s.reported)}`, s.gone && !s.kept && "the coach deleted it, or their account", s.kept ? "off every card, and a locked copy is kept for a year" : s.gone && s.until && `gone for good ${day(s.until)}`].filter(Boolean).join(" · ")));
     open.addEventListener("click", async () => {
       open.disabled = true;
       note.textContent = "Opening…";
       try {
         const [{ clipCall }, { makeStage, controls }] = await Promise.all([import("./coachclip/api.js"), import("./coachclip/view.js")]);
-        const stage = await makeStage({ kind: "video", points: { w: 9, h: 16, fps: 30, from: 0, frames: [] } }, { getUrl: async () => (await clipCall("show-reported", { id: s.id }))?.url });
+        let still = null;
+        const stage = await makeStage({ kind: "video", points: { w: 9, h: 16, fps: 30, from: 0, frames: [] } }, { getUrl: async () => { const r = await clipCall("show-reported", { id: s.id }); still = r?.still; return r?.url; } });
+        openStages.push(stage);
         stage.setBones(false);
         const c = controls(stage);
         c.querySelector(".chip")?.remove();
         open.replaceWith(stage.el, c);
+        /* The small picture a student sees before the video plays comes from the coach's phone on its own: look at both. */
+        if (typeof still === "string" && /^[A-Za-z0-9+/=]+$/.test(still)) {
+          const pic = Object.assign(new Image(), { alt: "The small picture shown before it plays", className: "rv-still", src: `data:image/jpeg;base64,${still}` });
+          c.after(el("p", "note", "The small picture students see before it plays:"), pic);
+        }
         stage.fit();
         await stage.seek(0);
         note.textContent = "Opened, and written down.";
@@ -216,7 +226,7 @@ async function loadShows() {
     };
     if (!s.gone) acts.append(act("Nothing wrong with it", `Close the reports on this video? ${s.coach}'s other students keep it.`, false));
     if (!s.kept) acts.append(act("Delete it", s.gone ? "Delete this video for good now?" : `Take this video from every student's card? ${s.coach} isn't told why.`, true));
-    box.append(who, open, acts, lawSteps("video", () => gameCall("owner_keep_show", { p_id: s.id }).then((r) => (r?.ok && loadShows(), r)), note), note);
+    box.append(who, open, acts, lawSteps("video", () => gameCall("owner_keep_show", { p_id: s.id }).then((r) => (r?.ok && acts.remove(), r)), note), note);
     return box;
   }));
 }

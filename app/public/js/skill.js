@@ -110,10 +110,13 @@ async function coachMenu(show, dots) {
   };
   let ended = false;
   const end = (words) => ((ended = true), words);
+  const report = { label: "Report this video", sub: "Skate Lodge looks at it, and it's off your card.", icon: "!", run: async () => ((await gameCall("report_show", { p_id: show.id }))?.ok ? end("Thanks for telling us. Skate Lodge will look at it, and it's off your card. Your coach isn't told.") : null) };
+  /* Off the card first, or the coach blocked first: it can still be reported right there. */
+  const also = { label: "Report the video too", run: report.run };
   openPersonMenu(show.coach, dots, [
-    { label: "Hide this video", sub: "It's taken off your card.", icon: "✕", run: async () => ((await gameCall("show_hide", { p_id: show.id }))?.ok ? end("It's off your card.") : null) },
-    { label: "Report this video", sub: "Skate Lodge looks at it, and it's off your card.", icon: "!", run: async () => ((await gameCall("report_show", { p_id: show.id }))?.ok ? end("Thanks for telling us. Skate Lodge will look at it, and it's off your card.") : null) },
-  ], { onDone: (what) => {
+    { label: "Hide this video", sub: "It's taken off your card.", icon: "✕", run: async () => ((await gameCall("show_hide", { p_id: show.id }))?.ok ? end("It's off your card.") : null), after: also },
+    report,
+  ], { also, onDone: (what) => {
     if (what === "block") coachShows = coachShows.filter((s) => s.coach !== show.coach);
     if (ended || what === "block") gone();
   } });

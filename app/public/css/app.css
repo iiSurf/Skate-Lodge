@@ -500,7 +500,8 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 .cc-lab { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); margin: 0; }
 .cc-sheet .bell-in { gap: 11px; }
 .cc-sheet--tall { max-height: 92dvh; }
-.cc-sheet .bell-in { overflow-y: auto; max-height: inherit; }
+/* Rows keep their own height: Safari shrank a picture or a menu to nothing to fit a long sheet (2026-12-23). */
+.cc-sheet .bell-in { overflow-y: auto; max-height: inherit; grid-auto-rows: max-content; }
 .cc-coaches { display: grid; gap: 8px; }
 .cc-who { display: flex; gap: 10px; align-items: center; width: 100%; padding: 9px 11px; border: 2px solid var(--line); background: var(--card); border-radius: 14px; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
 .cc-who.is-on { border-color: var(--solid); background: color-mix(in srgb, var(--solid) 16%, var(--card)); }

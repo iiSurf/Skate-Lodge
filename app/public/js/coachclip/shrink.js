@@ -3,7 +3,7 @@
    file plays on every kind of phone and computer, and a whole picture every quarter second makes frame by frame quick. A
    browser that can't redraw video cuts the file instead (mp4.js, cutAt): the same rules, a bigger file, starting at the nearest whole picture. */
 
-import { toRead, cutAt, writeMovie, h264Entry } from "./mp4.js";
+import { toRead, cutAt, writeMovie, h264Entry, moveBy } from "./mp4.js";
 import { readTop, judge, SHOW } from "../jump/strip.js";
 
 export const LONG_SIDE = 1280, MOST_FPS = 60, KEY_EVERY = 15;
@@ -76,8 +76,10 @@ export async function makeShow(file, track, { from, to, onPicture = null, onProg
 }
 
 export function cut(file, track, from, to) {
-  const { samples } = cutAt(track, from, to);
-  const { blob } = writeMovie({ samples: samples.map((s) => ({ ...s, data: file.slice(s.at, s.at + s.size) })), entry: track.entry, width: track.width, height: track.height, turn: track.turn, brand: track.brand });
+  const { samples, start } = cutAt(track, from, to);
+  /* Never more than was chosen, whatever went wrong on the way here. */
+  if (start < from - 0.02) throw new Error("It would start before the chosen part.");
+  const { blob } = writeMovie({ samples: samples.map((s) => ({ ...s, data: file.slice(s.at, s.at + s.size) })), entry: track.entry, width: track.width, height: track.height, m: track.m, brand: track.brand });
   const { w, h } = sizeFor(track.width, track.height, track.turn);
   return { blob, w, h, redrawn: false };
 }
@@ -131,7 +133,7 @@ async function redraw(file, track, { from, to, onPicture, onProgress, signal }) 
         try {
           if (t < from - 1e-4 || t >= to - 1e-4 || t < next - 1e-3) continue;
           if (step) next = Math.max(next + step, t - step);
-          upright(g, f, track.turn, w, h);
+          upright(g, f, track.m, w, h);
         } finally {
           f.close();
         }
@@ -163,8 +165,9 @@ async function redraw(file, track, { from, to, onPicture, onProgress, signal }) 
       check();
       await draw();
     }
-    await encoder.flush();
-    check();
+    let written = false;
+    encoder.flush().then(() => ((written = true), wake()), stop);
+    while (!written) (await news(), check());
     if (!out.length || !setup) throw new Error("No pictures came out.");
     return { ...writeMovie({ samples: out, entry: h264Entry(w, h, setup), width: w, height: h }), w, h, redrawn: true };
   } finally {
@@ -177,13 +180,10 @@ async function redraw(file, track, { from, to, onPicture, onProgress, signal }) 
 const bytesOf = (b) => (ArrayBuffer.isView(b) ? new Uint8Array(b.buffer, b.byteOffset, b.byteLength).slice() : new Uint8Array(b).slice());
 
 /* Phones film lying on their side and note how to turn it: drawn the right way up here. */
-function upright(g, f, turn, w, h) {
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  if (turn === 90) g.setTransform(0, 1, -1, 0, w, 0);
-  else if (turn === 180) g.setTransform(-1, 0, 0, -1, w, h);
-  else if (turn === 270) g.setTransform(0, -1, 1, 0, 0, h);
-  if (turn % 180) g.drawImage(f, 0, 0, h, w);
-  else g.drawImage(f, 0, 0, w, h);
+function upright(g, f, m, w, h) {
+  const own = m[0] ? [w, h] : [h, w];
+  g.setTransform(...m, ...moveBy(m, ...own));
+  g.drawImage(f, 0, 0, ...own);
 }
 
 /* ---------- looking at a video on this device ---------- */

@@ -38,6 +38,10 @@ export async function readMovie(file) {
   }
 }
 
+/* A turn as the four numbers a player (and a canvas) wants, and how far to move the picture back into view after it. */
+const TURNS = { 0: [1, 0, 0, 1], 90: [0, 1, -1, 0], 180: [-1, 0, 0, -1], 270: [0, -1, 1, 0] };
+export const moveBy = ([a, b, c, d], w, h) => [(a < 0 ? w : 0) + (c < 0 ? h : 0), (b < 0 ? w : 0) + (d < 0 ? h : 0)];
+
 function trackOf(moov, brand, total) {
   const view = new DataView(moov.buffer, moov.byteOffset, moov.byteLength), u32 = (at) => view.getUint32(at);
   for (const trak of boxes(moov, 0, moov.length).filter((b) => b.type === "trak")) {
@@ -71,26 +75,33 @@ function trackOf(moov, brand, total) {
     if (!samples.some((s) => s.key)) return null;
     /* Time counts from the first picture that shows. A clip trimmed in Photos can carry hidden pictures before that, which
        its edit list skips: they come out with a time under zero, and are never offered. */
-    let zero = samples.reduce((a, s) => Math.min(a, s.pts), Infinity);
+    let zero = samples.reduce((a, s) => Math.min(a, s.pts), Infinity), stop = Infinity, parts = 0;
     const elst = inside(moov, inside(moov, trak, "edts"), "elst"), v1 = elst && moov[elst.start] === 1;
+    const mvhd = inside(moov, { start: 0, end: moov.length }, "mvhd"), ticks = mvhd && u32(mvhd.start + (moov[mvhd.start] === 1 ? 20 : 12));
     if (elst) for (let k = 0; k < rows(elst, v1 ? 20 : 12); k++) {
       const at = elst.start + 8 + k * (v1 ? 20 : 12), from = v1 ? view.getInt32(at + 8) * 2 ** 32 + u32(at + 12) : view.getInt32(at + 4);
       if (from < 0) continue; // a pause before the clip starts
+      const long = v1 ? u32(at) * 2 ** 32 + u32(at + 4) : u32(at);
       zero = Math.max(zero, from);
-      break;
+      /* An ending that was trimmed off is still in the file too. A video of several parts has hidden middles: not one to read. */
+      if (long && ticks) stop = from + (long / ticks) * scale;
+      if (++parts > 1) return null;
     }
+    const end = (stop - zero) / scale;
     for (const s of samples) s.pts = (s.pts - zero) / scale;
-    const shown = samples.map((s) => s.pts).filter((t) => t >= -1e-6).sort((a, b) => a - b);
+    const shown = samples.map((s) => s.pts).filter((t) => t >= -1e-6 && t < end - 1e-3).sort((a, b) => a - b);
     if (shown.length < 2) return null;
     const gaps = shown.slice(1).map((t, i) => t - shown[i]).filter((g) => g > 0).sort((a, b) => a - b), gap = gaps[Math.floor(gaps.length / 2)];
     if (!gap) return null;
-    const m = tkhd.start + (moov[tkhd.start] === 1 ? 52 : 40), sign = (at) => Math.sign(view.getInt32(at));
-    const turn = { "1,0": 0, "0,1": 90, "-1,0": 180, "0,-1": 270 }[`${sign(m)},${sign(m + 4)}`] ?? 0;
+    /* How the player turns it, and flips it like a mirror: one of eight ways, or else it's shown as it is. */
+    const at = tkhd.start + (moov[tkhd.start] === 1 ? 52 : 40), way = [0, 4, 12, 16].map((k) => Math.sign(view.getInt32(at + k)));
+    const m = Math.abs(way[0] * way[3] - way[1] * way[2]) === 1 && !(way[0] && way[1]) ? way : TURNS[0];
+    const turn = { "1,0": 0, "0,1": 90, "-1,0": 180, "0,-1": 270 }[`${m[0]},${m[1]}`];
     const setup = boxes(moov, first.start + 78, first.end).find((x) => x.type === (first.type.startsWith("a") ? "avcC" : "hvcC"));
     if (!setup) return null;
     const bytes = moov.slice(setup.start, setup.end);
     return {
-      samples, brand, turn, fps: 1 / gap, seconds: shown[shown.length - 1] + gap, codec: codecName(first.type, bytes), setup: bytes,
+      samples, brand, turn, m, fps: 1 / gap, seconds: Math.min(end, shown[shown.length - 1] + gap), codec: codecName(first.type, bytes), setup: bytes,
       entry: moov.slice(first.at, first.end), width: view.getUint16(first.start + 24), height: view.getUint16(first.start + 26),
     };
   }
@@ -155,10 +166,9 @@ const box = (type, ...parts) => {
   const body = join(parts);
   return join([u32(body.length + 8), text(type), body]);
 };
-const TURNS = { 0: [1, 0, 0, 1], 90: [0, 1, -1, 0], 180: [-1, 0, 0, -1], 270: [0, -1, 1, 0] };
-const matrix = (turn, w, h) => {
-  const [a, b, c, d] = TURNS[turn], one = 65536;
-  return u32(a * one, b * one, 0, c * one, d * one, 0, (turn === 90 ? h : turn === 180 ? w : 0) * one, (turn === 270 ? w : turn === 180 ? h : 0) * one, 0x40000000);
+const matrix = (m, w, h) => {
+  const [a, b, c, d] = m, one = 65536, [x, y] = moveBy(m, w, h);
+  return u32(a * one, b * one, 0, c * one, d * one, 0, x * one, y * one, 0x40000000);
 };
 /* The same number in a row, as [how many, number] pairs. */
 const inRuns = (list) => list.reduce((out, x) => { const l = out[out.length - 1]; if (l && l[1] === x) l[0]++; else out.push([1, x]); return out; }, []);
@@ -167,8 +177,8 @@ const inRuns = (list) => list.reduce((out, x) => { const l = out[out.length - 1]
 export const h264Entry = (w, h, setup) => box("avc1", u32(0), u16(0, 1), u32(0, 0, 0, 0), u16(w, h), u32(0x480000, 0x480000, 0), u16(1), new Uint8Array(32), u16(24, 0xffff), box("avcC", setup));
 
 /* A new clip from pictures in decoding order: samples [{ data (bytes or a piece of a file), size, pts (seconds), key }].
-   width and height are the pictures' own; turn is how the player turns them. Resolves to { blob, seconds }. */
-export function writeMovie({ samples, entry, width, height, turn = 0, brand = "isom" }) {
+   width and height are the pictures' own; turn, or m with a flip in it, is how the player turns them. Resolves to { blob, seconds }. */
+export function writeMovie({ samples, entry, width, height, turn = 0, m = TURNS[turn], brand = "isom" }) {
   const scale = 90000, qt = brand === "qt  ";
   const zero = Math.min(...samples.map((s) => s.pts)), show = samples.map((s) => Math.round((s.pts - zero) * scale));
   const order = [...show].sort((a, b) => a - b), steps = order.slice(1).map((t, i) => t - order[i]);
@@ -183,9 +193,9 @@ export function writeMovie({ samples, entry, width, height, turn = 0, brand = "i
     return at;
   };
   const headers = (from) => scrubMoov(join([
-    box("mvhd", u32(0, 0, 0, scale, total, 0x10000), u16(0x100, 0), u32(0, 0), matrix(0), new Uint8Array(24), u32(2)),
+    box("mvhd", u32(0, 0, 0, scale, total, 0x10000), u16(0x100, 0), u32(0, 0), matrix(TURNS[0], 0, 0), new Uint8Array(24), u32(2)),
     box("trak",
-      box("tkhd", u32(3, 0, 0, 1, 0, total, 0, 0), u16(0, 0, 0, 0), matrix(turn, width, height), u32(width * 65536, height * 65536)),
+      box("tkhd", u32(3, 0, 0, 1, 0, total, 0, 0), u16(0, 0, 0, 0), matrix(m, width, height), u32(width * 65536, height * 65536)),
       ...(shift ? [box("edts", box("elst", u32(0, 1, total, shift, 0x10000)))] : []),
       box("mdia",
         box("mdhd", u32(0, 0, 0, scale, total), u16(0x55c4, 0)),

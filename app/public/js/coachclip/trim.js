@@ -29,9 +29,17 @@ export function movedWhole({ from, to }, t, seconds) {
   return { from: round(a), to: round(a + long) };
 }
 
-/* seconds: the video's length; snap(t): the nearest place it can start (when it can only be cut, shrink.js); onChange
+/* Where a video can only be cut (shrink.js), it starts at one of its whole pictures (keys, in seconds): the one before t when
+   the start is moved back, the nearest when it's dragged on, and always the next one when a key press moves it on (now). */
+export const snapTo = (keys) => (t, back = false, now = null) => {
+  if (back) return keys.filter((k) => k <= t + 0.01).pop() ?? keys[0];
+  const near = keys.reduce((a, k) => (Math.abs(k - t) < Math.abs(a - t) ? k : a));
+  return now != null && near <= now + 1e-6 ? keys.find((k) => k > now + 1e-6) ?? near : near;
+};
+
+/* seconds: the video's length; snap: where it can start (snapTo), or none when any moment will do; onChange
    (part, where): the chosen part and the moment to look at. pictures(times, draw) draws the little pictures. */
-export function trimStrip({ seconds, snap = (t) => t, pictures, onChange }) {
+export function trimStrip({ seconds, snap = null, pictures, onChange }) {
   let part = { from: 0, to: round(Math.min(seconds, LONGEST)) }, start = 0;
   const span = Math.min(seconds, SPAN), box = el("div", "stack"), strip = el("div", "cs-trim"), canvas = el("canvas");
   const before = el("div", "cs-dim"), after = el("div", "cs-dim"), win = el("div", "cs-win");
@@ -44,7 +52,7 @@ export function trimStrip({ seconds, snap = (t) => t, pictures, onChange }) {
       const by = { ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1, PageDown: -1, PageUp: 1, Home: -1e6, End: 1e6 }[e.key];
       if (!by) return;
       e.preventDefault();
-      set(movedEnd(part, end, part[end] + by, seconds), end, by < 0);
+      set(movedEnd(part, end, part[end] + by, seconds), end, by < 0, true);
     });
     return b;
   };
@@ -71,10 +79,11 @@ export function trimStrip({ seconds, snap = (t) => t, pictures, onChange }) {
     }
   };
   /* back: the start is being moved earlier, so a snap goes to the place before, not after. */
-  const set = (p, where, back = false) => {
-    let from = snap(p.from, back), to = p.to;
+  const set = (p, where, back = false, pressed = false) => {
+    /* A place it can start is kept to the last digit: rounded down, the cut would begin a whole picture earlier. */
+    let from = snap ? snap(p.from, back && where === "from", pressed && where === "from" ? part.from : null) : round(p.from), to = p.to;
     if (to - from > LONGEST) to = from + LONGEST;
-    part = { from: round(from), to: round(clamp(to, from + Math.min(SHORTEST, seconds - from), seconds)) };
+    part = { from, to: round(clamp(to, from + Math.min(SHORTEST, seconds - from), seconds)) };
     place();
     onChange(part, where === "to" ? Math.max(part.from, part.to - 0.05) : part.from);
   };

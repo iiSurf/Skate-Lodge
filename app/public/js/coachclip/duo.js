@@ -121,6 +121,7 @@ export function makeDuo(show, { moves = null, outfit, whose, yours = "Your skate
   /* The slider answers at once with the skater; the video's picture follows once it's here. */
   const go = async (i) => {
     fresh = false;
+    turn++;
     stage?.pause();
     moved(Math.max(0, Math.min(Number(slider.max), i)));
     if (!stage) await open();
@@ -128,14 +129,25 @@ export function makeDuo(show, { moves = null, outfit, whose, yours = "Your skate
   };
   slider.addEventListener("input", () => go(+slider.value));
   const play = button("▶", "sk-play", () => playOrPause(), "Play");
+  /* One Play at a time: a second tap while the video opens changes nothing, and moving the slider or leaving the tab
+     meanwhile means it no longer starts by itself. */
+  let turn = 0, waiting = false;
   const playOrPause = async () => {
     if (stage && playing) return stage.pause();
-    if (!stage) await open();
-    if (!stage || closed) return;
-    /* The first Play starts at the beginning, not at the moment the still picture is from. */
-    await stage.seek(fresh ? 0 : at);
-    fresh = false;
-    stage.play(SPEEDS[sp][1]);
+    if (waiting) return;
+    const mine = ++turn;
+    waiting = true;
+    try {
+      if (!stage) await open();
+      if (!stage || closed || mine !== turn) return;
+      /* The first Play starts at the beginning, not at the moment the still picture is from. */
+      await stage.seek(fresh ? 0 : at);
+      if (closed || mine !== turn) return;
+      fresh = false;
+      stage.play(SPEEDS[sp][1]);
+    } finally {
+      waiting = false;
+    }
   };
   const speed = button("", "sk-speed", () => {
     sp = (sp + 1) % SPEEDS.length;
@@ -156,7 +168,7 @@ export function makeDuo(show, { moves = null, outfit, whose, yours = "Your skate
   addEventListener("resize", resized);
   return {
     el: box,
-    pause: () => stage?.pause(),
+    pause: () => (turn++, stage?.pause()),
     /* Its tab was hidden when it was made, or the window changed. */
     fit: () => (stage?.fit(), view?.fit(), view?.draw()),
     close() {

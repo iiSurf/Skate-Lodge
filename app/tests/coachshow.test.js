@@ -5,10 +5,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readMovie, writeMovie, h264Entry, cutAt, toRead, codecName } from "../public/js/coachclip/mp4.js";
+import { readMovie, writeMovie, h264Entry, cutAt, toRead, codecName, moveBy } from "../public/js/coachclip/mp4.js";
 import { sizeFor, bitrateFor, cut } from "../public/js/coachclip/shrink.js";
 import { readTop, judge, scrubMoov, stripClip, SHOW, MAX_BYTES } from "../public/js/jump/strip.js";
-import { movedEnd, movedWhole, LONGEST } from "../public/js/coachclip/trim.js";
+import { movedEnd, movedWhole, snapTo, LONGEST } from "../public/js/coachclip/trim.js";
 import { moveMaker, KEPT, PER_SECOND } from "../public/js/coachclip/moves.js";
 import { follow, poseFrom } from "../public/js/skill/follow.js";
 import { PICKS } from "../public/js/coachclip/cues.js";
@@ -87,7 +87,8 @@ test("cutting without redrawing starts at a whole picture and leaves nothing out
     const shown = c.samples.map((s) => Math.round(s.pts * 60)).sort((a, b) => a - b);
     assert.deepEqual(shown, shown.map((_, i) => 60 + i), "no gaps");
     assert.ok(c.end <= 2.4 + 0.02);
-    const made = cut(blob, t, 1.3, 2.4), again = await readMovie(made.blob);
+    assert.throws(() => cut(blob, t, 1.3, 2.4), /before the chosen part/, "never more than was chosen");
+    const made = cut(blob, t, 1, 2.4), again = await readMovie(made.blob);
     assert.equal(again.samples.length, c.samples.length);
     assert.ok(judge(await readTop(reader(made.blob), made.blob.size), SHOW).ok);
   }
@@ -98,6 +99,54 @@ test("cutting without redrawing starts at a whole picture and leaves nothing out
   const phone = { fps: 60, samples: [[0, 1], [2], [1], [5, 1], [3], [4], [7], [6]].map(([n, key]) => ({ pts: n / 60, key: Boolean(key) })) };
   assert.deepEqual(toRead(phone, 5 / 60, 1).map((s) => Math.round(s.pts * 60)), [5, 7, 6]);
   assert.deepEqual(toRead(phone, 0, 1).map((s) => Math.round(s.pts * 60)), [0, 2, 1, 5, 3, 4, 7, 6]);
+});
+
+/* The review, 2026-12-23: a start rounded to a hundredth fell just before its whole picture, and the cut began a second early. */
+test("cut only: the start is always exactly a whole picture, so nothing before it is sent", async () => {
+  const t = await readMovie(clip({ n: 700, fps: 59.94, every: 37 }).blob), keys = t.samples.filter((s) => s.key).map((s) => s.pts), snap = snapTo(keys);
+  assert.ok(keys.some((k) => Math.round(k * 100) / 100 < k - 1e-3), "some fall just after a hundredth");
+  for (let i = 0; i < 110; i++) {
+    const from = snap(i / 10);
+    assert.ok(keys.includes(from));
+    assert.equal(cutAt(t, from, from + 1).start, from);
+  }
+  /* An arrow key always moves it on to the next one, and back to the one before. */
+  let at = snap(0);
+  for (const k of keys.slice(1)) assert.equal((at = snap(at + 0.1, false, at)), k);
+  for (const k of keys.slice(0, -1).reverse()) assert.equal((at = snap(at - 0.1, true)), k);
+});
+
+/* A clip's headers changed by hand, as other apps write them: at(box name) is where that box's own bytes start. */
+async function changed(blob, how) {
+  const b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer);
+  const at = (name) => { for (let i = 0; i < b.length; i++) if ([...name].every((c, k) => b[i + k] === c.charCodeAt(0))) return i + 4; throw new Error(name); };
+  return new Blob([how(b, v, at) || b]);
+}
+test("an ending trimmed off in another app is still in the file, and is never offered or sent", async () => {
+  const { blob } = clip({ reorder: true }), short = await changed(blob, (b, v, at) => void v.setUint32(at("elst") + 8, 2 * 90000)), t = await readMovie(short);
+  assert.ok(near((await readMovie(blob)).seconds, 3) && near(t.seconds, 2, 0.02), `${t.seconds}`);
+  assert.ok(toRead(t, 0, t.seconds).every((s) => s.pts < 2));
+  /* Two parts put together: what lies between them is hidden, so it isn't read at all. */
+  const two = await changed(blob, (b, v, at) => {
+    const e = at("elst"), end = e + 20;
+    for (const [name, by] of [["elst", 12], ["edts", 12], ["trak", 12], ["moov", 12]]) v.setUint32(at(name) - 8, v.getUint32(at(name) - 8) + by);
+    v.setUint32(e + 4, 2);
+    v.setUint32(e + 8, 45000);
+    return Uint8Array.from([...b.slice(0, end), ...[45000, 180000, 0x10000].flatMap((x) => [x >>> 24, (x >> 16) & 255, (x >> 8) & 255, x & 255]), ...b.slice(end)]);
+  });
+  assert.equal(await readMovie(two), null);
+});
+test("a clip filmed like a mirror keeps its left and right", async () => {
+  for (const m of [[-1, 0, 0, 1], [1, 0, 0, -1], [0, 1, 1, 0], [0, -1, -1, 0], [0, 1, -1, 0]]) {
+    const odd = await changed(clip().blob, (b, v, at) => { const k = at("tkhd") + 40; m.forEach((x, i) => v.setInt32(k + [0, 4, 12, 16][i], x * 65536)); }), t = await readMovie(odd);
+    assert.deepEqual(t.m, m);
+    assert.equal(Boolean(t.turn % 180), !m[0]);
+    /* Every corner lands inside the picture. */
+    const [x, y] = moveBy(m, 1280, 720), [w, h] = m[0] ? [1280, 720] : [720, 1280];
+    const xs = [[0, 0], [1280, 0], [0, 720], [1280, 720]].map(([a, b]) => [m[0] * a + m[2] * b + x, m[1] * a + m[3] * b + y]);
+    assert.deepEqual([Math.min(...xs.map((c) => c[0])), Math.max(...xs.map((c) => c[0])), Math.min(...xs.map((c) => c[1])), Math.max(...xs.map((c) => c[1]))], [0, w, 0, h]);
+    assert.deepEqual((await readMovie(cut(odd, t, 1, 2).blob)).m, m, "and so does a cut of it");
+  }
 });
 
 test("a broken file is no video, not a hang or a crash", async () => {
@@ -144,11 +193,11 @@ const body = (dx = 0, size = 0.2) => {
 };
 test("only the coach is followed: the biggest first, then whoever is nearest, and nobody rather than someone else", async () => {
   let found = [];
-  const m = moveMaker(async () => found, { fps: 60, w: 720, h: 1280 });
+  const m = moveMaker(async () => found, { w: 720, h: 1280 });
   for (let n = 0; n < 60; n++) {
     /* A bigger person comes in on the far side at 10; the coach is hidden from 20 to 30. */
     found = [...(n >= 20 && n < 30 ? [] : [body(0)]), ...(n >= 10 ? [body(0.4, 0.4)] : [])];
-    await m.add(null, n);
+    await m.add(null, n / 60);
   }
   const { fps, frames } = m.done();
   assert.equal(fps, PER_SECOND);
@@ -161,9 +210,23 @@ test("only the coach is followed: the biggest first, then whoever is nearest, an
   }
 });
 test("too little seen is no movement at all", async () => {
-  const m = moveMaker(async () => [], { fps: 30, w: 720, h: 1280 });
-  for (let n = 0; n < 60; n++) await m.add(null, n);
+  const m = moveMaker(async () => [], { w: 720, h: 1280 });
+  for (let n = 0; n < 60; n++) await m.add(null, n / 30);
   assert.equal(m.done(), null);
+});
+/* The review, 2026-12-23: counting pictures, a clip that fell to 15 a second in poor light had the skater 4 seconds off. */
+test("the skater keeps time with the video whatever the phone's frame rate did", async () => {
+  for (const rates of [[60], [30], [24], [25], [42], [30, 15], [60, 24, 60]]) {
+    const times = [];
+    for (let t = 0; t < 20; t += 1 / rates[Math.min(rates.length - 1, Math.floor((t / 20) * rates.length))]) times.push(t);
+    const m = moveMaker(async () => [body(0)], { w: 720, h: 1280 });
+    for (const t of times) await m.add(null, t);
+    const { fps, frames } = m.done();
+    assert.equal(fps, PER_SECOND);
+    assert.ok(frames.length <= 640 && Math.abs(frames.length / fps - 20) < 0.1, `${rates}: ${frames.length}`);
+    /* Each filled moment has a picture of the video within a thirtieth of a second of it. */
+    frames.forEach((f, i) => f && assert.ok(times.some((t) => Math.abs(t - i / fps) < 1 / 30), `${rates} at ${i}`));
+  }
 });
 
 /* The skater's own joints, worked out by hand from the angles, to see where each point of the body lands. */

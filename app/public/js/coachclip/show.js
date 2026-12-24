@@ -115,7 +115,10 @@ async function openSheet(file) {
   s.fill(el("p", "note", "Opening your video…"));
   const cant = (text) => s.fill(el("p", null, text), button("Close", "btn btn--plain", s.close));
 
-  const [{ readMovie }, { makeShow, canRedraw, stillAt, wakeVideo, seek }] = await Promise.all([import("./mp4.js"), import("./shrink.js")]);
+  const parts = await Promise.all([import("./mp4.js"), import("./shrink.js"), import("./trim.js"), import("./moves.js")]).catch(() => null);
+  if (!s.dialog.open) return;
+  if (!parts) return cant("This page couldn't load everything it needs. Check your signal and try again.");
+  const [{ readMovie }, { makeShow, canRedraw, stillAt, wakeVideo, seek }, { trimStrip, snapTo }, { makeMoves, stillTime, whenStopped }] = parts;
   const track = await readMovie(file);
   if (!s.dialog.open) return;
   if (!track) return cant("This couldn't be read as a video. Videos from your phone's camera work best.");
@@ -133,13 +136,13 @@ async function openSheet(file) {
   look.append(video, chosen);
   let part = null;
   video.addEventListener("timeupdate", () => part && !video.paused && (video.currentTime >= part.to || video.currentTime < part.from - 0.3) && (video.currentTime = part.from));
-  const keys = track.samples.filter((x) => x.key && x.pts >= -1e-6).map((x) => Math.max(0, x.pts)).sort((a, b) => a - b);
-  /* Where a video can only be cut, it starts at one of its whole pictures. */
-  const snap = redraws || !keys.length ? undefined : (t, back) => (back ? keys.filter((k) => k <= t + 0.01).pop() ?? keys[0] : keys.reduce((a, k) => (Math.abs(k - t) < Math.abs(a - t) ? k : a)));
+  const whole = track.samples.filter((x) => x.key && x.pts >= -1e-6 && x.pts < track.seconds - 0.05).map((x) => Math.max(0, x.pts)).sort((a, b) => a - b);
+  const early = whole.filter((k) => k <= track.seconds - 1), keys = early.length ? early : whole.slice(0, 1); // a second is left after it
+  /* A trimmed video whose only whole picture is in the part trimmed off: cutting it would send that part too. */
+  if (!redraws && !keys.length) return cant("This browser can't cut that video without sending more than you chose. Try from the phone that filmed it.");
   let drawing = 0;
-  const { trimStrip } = await import("./trim.js");
   const trim = trimStrip({
-    seconds: track.seconds, ...(snap && { snap }),
+    seconds: track.seconds, snap: redraws ? null : snapTo(keys),
     onChange: (p, where) => {
       part = p;
       chosen.textContent = `${secondsOf(p.to - p.from)} chosen`;
@@ -193,7 +196,7 @@ async function openSheet(file) {
   bar.setAttribute("aria-hidden", "true");
   bar.append(fill);
   const go = button("", "btn", () => send());
-  const not = button("Not now", "btn btn--plain", () => (s.busy ? stop.abort() : s.close()));
+  const not = button("Not now", "btn btn--plain", () => (s.busy ? (stop.abort(), progress("Stopping…")) : s.close()));
   const label = () => {
     go.textContent = to.length ? `Show ${to.length} ${to.length === 1 ? "student" : "students"}` : "Choose who sees it";
     go.disabled = !to.length;
@@ -208,6 +211,8 @@ async function openSheet(file) {
     msg.textContent = f == null ? text : `${text} ${Math.round(f * 100)}%`;
     bar.hidden = f == null;
     fill.style.width = `${Math.round((f || 0) * 100)}%`;
+    /* The bar pushes the buttons down: Stop stays where it can be tapped. */
+    if (s.busy) acts.scrollIntoView({ block: "nearest" });
   };
   const lock = (on) => {
     s.busy = on;
@@ -220,21 +225,22 @@ async function openSheet(file) {
     if (s.busy || !to.length) return;
     if (!pick.value) return (msg.textContent = "Choose which skill it is."), pick.focus();
     stop = new AbortController();
-    const signal = stop.signal, skill = pick.value, names = [...to], chosenPart = { ...part };
+    const signal = stop.signal, stopped = whenStopped(signal), skill = pick.value, names = [...to], chosenPart = { ...part };
     video.pause();
     lock(true);
-    let id = null, awake = null;
+    let id = null, awake = null, asked = null;
     const halt = () => { if (signal.aborted) throw new DOMException("Stopped", "AbortError"); };
     try {
       awake = await navigator.wakeLock?.request("screen").catch(() => null);
-      const { makeMoves, stillTime } = await import("./moves.js");
       const { made, moves } = await makeMoves({ file, track, part: chosenPart, redraws, makeShow, signal, say: progress });
       halt();
       progress("Making it smaller…", 1);
-      const still = await stillAt(made, stillTime(moves, made.seconds)).catch(() => { throw refused("type"); });
+      const still = await Promise.race([stillAt(made, stillTime(moves, made.seconds)).catch(() => { throw refused("type"); }), stopped]);
       halt();
       progress("Sending…", 0);
-      const r = await clipCall("show-start", { skill, bytes: made.bytes, seconds: made.seconds, fps: made.fps, cues, students: names, moves });
+      asked = clipCall("show-start", { skill, bytes: made.bytes, seconds: made.seconds, fps: made.fps, cues, students: names, moves });
+      const r = await Promise.race([asked, stopped]);
+      asked = null;
       if (!r?.ok) throw refused(r?.why || "server");
       id = r.id;
       halt();
@@ -243,17 +249,28 @@ async function openSheet(file) {
       if (!arrived) throw refused("missing");
       progress("Checking it arrived safely…");
       let done = null;
-      for (let k = 0; k < 3 && !done?.ok && (!done || noWord(done)); k++) done = await clipCall("show-done", { id, still });
-      /* An answer lost on its way: the list says whether it went. */
-      if (!done?.ok && !(await gameCall("shows_by_me"))?.shows?.some((x) => x.id === id)) throw refused(done?.why || "server");
+      for (let k = 0; k < 3 && !signal.aborted && !done?.ok && (!done || noWord(done)); k++) done = await clipCall("show-done", { id, still });
+      halt();
+      /* An answer lost on its way: the list says whether it went (asked again, the server only says there's nothing left to
+         do). With no signal for that either, nobody knows yet. */
+      if (!done?.ok) {
+        const now = await gameCall("shows_by_me");
+        halt();
+        if (!Array.isArray(now?.shows) && (noWord(done) || done.why === "gone")) throw refused("maybe");
+        if (!now?.shows?.some((x) => x.id === id)) throw refused(done?.why || "server");
+      }
       s.busy = false;
       s.close();
       $("cs-msg").textContent = `Shown to ${and(names)}. It's on their ${nameOf(skill).replace(/\s*\([^)]*\)\s*$/, "")} card.`;
       await list();
       $("cs-msg").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     } catch (e) {
-      if (id) clipCall("show-delete", { id });
-      progress(e.name === "AbortError" ? "Stopped. Nothing was sent." : e.why ? sayShow(e.why) : "This video couldn't be made ready. Try fewer seconds, or another video.");
+      /* Stopped before the server said which one it is: deleted when it does. */
+      asked?.then((x) => x?.id && clipCall("show-delete", { id: x.id }));
+      const off = id && e.why !== "maybe" ? await clipCall("show-delete", { id }) : null;
+      const left = Boolean(off && !off.ok && off.why); // no answer: it may still be there
+      progress(e.name === "AbortError" ? (left ? sayShow("stopped") : "Stopped. Nothing was sent.") : left ? sayShow("maybe") : e.why ? sayShow(e.why) : "This video couldn't be made ready. Try fewer seconds, or another video.");
+      if (left || e.why === "maybe") list();
       lock(false);
       label();
     } finally {
@@ -270,10 +287,11 @@ async function openShow(show) {
   s.onClose(() => duo?.close());
   msg.setAttribute("role", "status");
   s.fill(el("p", "note", "Opening…"));
-  const [{ makeDuo, cueChips }, { myOutfit }, r] = await Promise.all([import("./duo.js"), import("../skill/outfit.js"), gameCall("show_detail", { p_id: show.id })]);
-  const { worn } = await myOutfit(gameCall);
+  const got = await Promise.all([import("./duo.js"), import("../skill/outfit.js"), gameCall("show_detail", { p_id: show.id })]).catch(() => null);
+  const worn = got && (await got[1].myOutfit(gameCall).catch(() => null))?.worn;
   if (!s.dialog.open) return;
-  if (!r?.ok) return s.fill(el("p", null, r?.error || !r ? "It couldn't be opened. Check your signal and try again." : sayShow("show")), button("Close", "btn btn--plain", s.close));
+  const [{ makeDuo, cueChips } = {}, , r] = got || [];
+  if (!r?.ok) return s.fill(el("p", null, r?.error || !r ? "It couldn't be opened. Check your signal and try again." : sayShow(r.why || "show")), button("Close", "btn btn--plain", s.close));
   duo = makeDuo(show, { moves: r.moves, outfit: worn, whose: "Your video", yours: "Your skater" });
   const save = button("Save who sees it", "btn", async () => {
     save.disabled = true;

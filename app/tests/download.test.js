@@ -45,7 +45,7 @@ const LEFT_OUT = {
   club_asks: "a club you asked to join, on your Club page until it's answered", chat_people: "the channels you're in show in the messages you wrote", message_mentions: "who was @'d, by name, in the words",
   message_photos: "files to look at, not data: the file says which of your messages had one", kept_photos: "kept because the law asks, and only then",
   order_pictures: "the club's: it holds who put the picture in", message_cards: "the words beside it come through /api/messages", club_fundraisers: "the club's, not the skater's: it holds who made it", club_orders: "the club's: it holds who made it and wrote how to pay",
-  coach_show_reports: "your reports are in the file (account_reports)", coach_shows_held: "a reported video held for the owner to look at, then deleted",
+  coach_show_reports: "your reports are in the file (account_reports)", coach_shows_held: "a reported video held for the owner to look at, then deleted", coach_show_links: "kept 3 hours, to count uploads that may still come",
   message_reports: "a copy held with a report; your reports are in the file",
 };
 

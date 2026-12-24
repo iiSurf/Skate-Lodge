@@ -7011,3 +7011,25 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 - *Other people in the background.* The coach is told to look first. We can't check.
 
 **Before it goes live:** its own switch (`coach_shows`), a separate review, and `0066` run by the owner in both projects.
+
+## 2026-12-23: a coach films a skill for their own students (built and reviewed, not live)
+
+**Built, the way `design/coach-shows.jpg` draws it:** the Coach page's "Show your students a skill" and "Skills you've shown"; the sheet with the video, the strip that trims it, the skill, the cues and who sees it; "From your coach" on Practice, on the skill card above the YouTube coaches, and in the list of skills; the reported videos on the owner's Reports page; the words on the privacy page. The database part is `0066_coach_shows.sql`.
+
+**What changed from the plan above:**
+- Space: 200 MB for one coach and 600 MB for everyone, reported videos counted too. Six sends that never finished, in 3 hours, and the next one waits.
+- Watching is counted in megabytes instead of links: 240 MB a day for one person.
+- One small still picture from the video is kept beside it, for the lists and to show before it plays. The privacy page says so.
+- A clip saved in pieces by another app (a "fragmented" file) and one put together from several parts are refused, with words that say so.
+
+**The separate review.** Two reviewers who hadn't built it, one for the database and server and one for the pages, tried to break it. Everything they found is fixed, and their own scripts were run again:
+- *Database (8):* a coach could claim a tiny size and fill the store; numbers written very long could use up the memory; a student who hid a video, unlinked or blocked could no longer report it; a coach deleting a reported video took the report's own record along; keeping a locked copy left the video on other students' cards; a deleted file could be cleared before its upload link had run out; the owner's list carried more about a person than it shows; the day's limits could be passed by asking for the video's details instead.
+- *Pages (11):* a phone that can only cut could send up to a second before the chosen part; an ending trimmed off in another app was still offered, and could be sent; Stop did nothing during a long download, and during the last check the video went anyway; with no signal at the very end the page said the wrong thing; the skater drifted away from a video whose frame rate changed; two taps on Play, or leaving the tab, while the video opened; cues nobody could read in three dark themes; the Reports page wiped the words "Now report it"; the right arrow didn't move the start where a video can only be cut; mirrored clips came out the wrong way round. Also a Close button when something can't load, and "Report the video too" after hiding a video or blocking its coach.
+
+**A hole that's open on the live site today, found on the way:** the long numbers above worked on older tables too. A signed-in account could send a small record, such as a practice plan, full of numbers that are eight letters to send and 16,000 to write out, and the database used hundreds of megabytes measuring it before saying no. That could stop the site for everyone for a while; it shows nobody anything. The repository is public, so this branch stays off GitHub until `0067` is in the real project. `0067_calm_numbers.sql` looks at a record's numbers first, on every table a page can write one into.
+
+**What could a stranger do with `0067`?** Nothing new: it only refuses. A number a phone can really work out always passes, and nothing already saved changes.
+
+**Checked:** 1402 tests (1392 pass, none fail, 9 skipped, 1 marked to do). Every database test passes on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since the earlier sweep. In Chrome: choosing, trimming, sending, Stop at each step, an answer lost on the way, no signal, hiding, reporting, the owner's page, changing who sees it, deleting, wide and narrow, dark themes, and Reduce Motion. The part that remakes the video, in Safari's own engine on the Mac after the fixes. By touch in the iPhone simulator: a video from Photos, trimmed with a finger, sent, and played on the student's card beside the skater. After the review's fixes it was tried there again, with Stop in the middle (it answered within about half a second and nothing was sent) and then a real send.
+
+**Not checked:** a real iPhone; a 4K clip on a phone with little memory; the phone going to sleep in the middle of a send; anything in the real Supabase projects, where `0066` and `0067` haven't been run.

@@ -267,7 +267,7 @@ export async function act(clips, token, body) {
         ? cleanJpeg(Buffer.from(body.still, "base64"), { bytes: 44000, side: 480 }) : null;
       const r = await clips.admin.rpc("show_ready", { p_id: id, p_bytes: verdict.bytes, p_seconds: verdict.seconds, p_fps: verdict.fps, p_still: still ? still.toString("base64") : null });
       if (!r?.ok) await drainTrash(clips).catch(() => {});
-      return { ok: Boolean(r?.ok), why: r?.ok ? undefined : "gone" };
+      return { ok: Boolean(r?.ok), why: r?.ok ? undefined : r?.why || "gone" };
     }
     case "show-watch": {
       const r = await me.rpc("show_access", { p_id: uuid(body.id) });
@@ -281,7 +281,7 @@ export async function act(clips, token, body) {
     /* The owner's look at a reported one: the database checks it's the owner and writes it down first. */
     case "show-reported": {
       const r = await me.rpc("owner_show", { p_id: uuid(body.id) });
-      return r?.ok ? { ok: true, url: await clips.signView(r.path, WATCH_SECONDS), seconds: WATCH_SECONDS } : { ok: false };
+      return r?.ok ? { ok: true, url: await clips.signView(r.path, WATCH_SECONDS), seconds: WATCH_SECONDS, still: r.still || null } : { ok: false };
     }
     default:
       throw new Refused(400, "what");

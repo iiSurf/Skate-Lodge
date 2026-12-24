@@ -13,7 +13,7 @@ insert into public.kill_switches (name, enabled) values ('coach_shows', true) on
 
 alter table public.safety_tries drop constraint safety_tries_kind_check;
 alter table public.safety_tries add constraint safety_tries_kind_check check (kind in ('block', 'report', 'ask', 'code', 'invite', 'cue', 'club', 'homework', 'share', 'clip', 'clipreply', 'name', 'look', 'skater', 'card', 'sticker', 'message', 'react', 'channel',
-  'official', 'mention', 'photo', 'title', 'link', 'sign', 'people', 'pwcode', 'clipstart', 'life', 'fundraiser', 'date', 'order', 'orderpic', 'hours', 'approve', 'show', 'showstart', 'showwatch'));
+  'official', 'mention', 'photo', 'title', 'link', 'sign', 'people', 'pwcode', 'clipstart', 'life', 'fundraiser', 'date', 'order', 'orderpic', 'hours', 'approve', 'show', 'showstart', 'showwatch', 'showopen'));
 
 alter table public.owner_actions drop constraint owner_actions_action_check;
 alter table public.owner_actions add constraint owner_actions_action_check
@@ -53,11 +53,21 @@ create table public.coach_show_people (
 create index coach_show_people_student on public.coach_show_people (student);
 
 create table public.coach_show_reports (
+  id bigint generated always as identity primary key,
   show_id uuid not null references public.coach_shows on delete cascade,
-  reporter uuid not null references auth.users on delete cascade,
+  -- Empty once the reporter's account is deleted: the report, and the video held for it, still count.
+  reporter uuid references auth.users on delete set null,
   coach_name text not null,
   at timestamptz not null default now(),
-  primary key (show_id, reporter)
+  unique (show_id, reporter)
+);
+
+-- Every link to upload with that has been given out, for as long as it might still work (tidy_shows). A coach who starts one
+-- and deletes it could still send a file with the link, so each counts as a full file until then (show_room).
+create table public.coach_show_links (
+  id uuid primary key,
+  coach uuid not null references auth.users on delete cascade,
+  at timestamptz not null default now()
 );
 
 -- A reported video whose own row is gone (the coach deleted it, or their account), for the owner to look at: 30 days, or a
@@ -74,7 +84,8 @@ alter table public.coach_shows enable row level security;
 alter table public.coach_show_people enable row level security;
 alter table public.coach_show_reports enable row level security;
 alter table public.coach_shows_held enable row level security;
-revoke all on public.coach_shows, public.coach_show_people, public.coach_show_reports, public.coach_shows_held from public, anon, authenticated;
+alter table public.coach_show_links enable row level security;
+revoke all on public.coach_shows, public.coach_show_people, public.coach_show_reports, public.coach_shows_held, public.coach_show_links from public, anon, authenticated;
 
 -- ---------- helpers (server functions only) ----------
 
@@ -100,7 +111,8 @@ $$;
 
 -- The coach's movement: { fps, air: [from, to] or null, frames: [ [57 whole numbers] or null, ... ] }. Each frame is 19
 -- points of the body, across, up and toward the camera, in millimetres from the hips. Anything else is null. The numbers
--- are checked before their text is ever written out, so a number with a huge exponent can't fill the memory.
+-- are checked before their text is ever written out, so neither a huge number nor a nought with 16,000 places after the
+-- point (which "0e-16000" is) can fill the memory (the review, 2026-12-23).
 create function public.clean_moves(p jsonb)
 returns jsonb
 language plpgsql
@@ -120,7 +132,7 @@ begin
   end if;
   if exists (select 1 from jsonb_array_elements(p -> 'frames') f(v) where not (case jsonb_typeof(f.v) when 'null' then true
       when 'array' then jsonb_array_length(f.v) = 57 and not exists (select 1 from jsonb_array_elements(f.v) x(v)
-        where case when jsonb_typeof(x.v) = 'number' then (x.v)::numeric not between -3000 and 3000 or (x.v)::numeric <> trunc((x.v)::numeric) else true end)
+        where case when jsonb_typeof(x.v) = 'number' then (x.v)::numeric not between -3000 and 3000 or scale((x.v)::numeric) > 0 else true end)
       else false end)) then
     return null;
   end if;
@@ -140,6 +152,40 @@ begin
     v_air := 'null'::jsonb;
   end if;
   return jsonb_build_object('fps', round((p -> 'fps')::numeric, 2), 'air', v_air, 'frames', p -> 'frames');
+end;
+$$;
+
+-- Whether there's room for one more file of this size: null, or why not. 600 MB for everyone together and 200 MB for one
+-- coach, with the ones held for the owner, so the store can never fill and stop clips and photos too. A link that may still
+-- work counts as the biggest file the store takes (50 MB), and a coach has 6 of those at most. One at a time, everyone.
+create function public.show_room(p_coach uuid, p_id uuid, p_bytes integer)
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_all bigint;
+  v_mine bigint;
+  v_links integer;
+  v_my_links integer;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('coach_show_room', 0));
+  select coalesce(sum(x.bytes), 0), coalesce(sum(x.bytes) filter (where x.coach = p_coach), 0) into v_all, v_mine from (
+    select s.coach, s.bytes::bigint as bytes from public.coach_shows s where s.status = 'ready'
+    union all
+    select (h.item ->> 'uid')::uuid, (h.item ->> 'bytes')::bigint from public.coach_shows_held h where not exists (select 1 from public.coach_shows s where s.id = h.id)) x;
+  select count(*), count(*) filter (where l.coach = p_coach) into v_links, v_my_links from public.coach_show_links l
+    where l.id <> p_id and l.at > now() - interval '3 hours' and not exists (select 1 from public.coach_shows s where s.id = l.id and s.status = 'ready');
+  if v_mine + p_bytes > 209715200 then
+    return 'fullmine';
+  elsif v_my_links >= 6 then
+    return 'waiting';
+  elsif v_all + v_links * 52428800::bigint + p_bytes > 629145600 then
+    return 'full';
+  end if;
+  return null;
 end;
 $$;
 
@@ -197,7 +243,7 @@ begin
   select count(*), max(r.coach_name) into n, v_name from public.coach_show_reports r where r.show_id = old.id;
   if n > 0 and old.status = 'ready' then
     insert into public.coach_shows_held (id, path, until, item) values (old.id, public.clip_path(old.coach, old.id), now() + interval '30 days',
-      jsonb_build_object('coach', v_name, 'uid', old.coach, 'skill', old.skill, 'seconds', old.seconds, 'at', old.at, 'reports', n));
+      jsonb_build_object('coach', v_name, 'uid', old.coach, 'skill', old.skill, 'seconds', old.seconds, 'at', old.at, 'reports', n, 'bytes', old.bytes, 'still', old.still));
   else
     insert into public.coach_clip_trash (path, keep_until) values (public.clip_path(old.coach, old.id), greatest(now(), old.at + interval '3 hours'))
       on conflict (path) do update set keep_until = greatest(public.coach_clip_trash.keep_until, excluded.keep_until);
@@ -212,7 +258,8 @@ end;
 $$;
 create trigger on_show_gone before delete on public.coach_shows for each row execute function public.on_show_gone();
 
--- Every way a coach link ends deletes that link's row (0044), and that student's place on the coach's videos goes with it.
+-- Every way a coach link ends deletes that link's row (0044), and that student is unticked on all of the coach's videos. The
+-- row stays: a video they took off their card doesn't come back if they link again, and they can still report it.
 create function public.on_link_gone_shows()
 returns trigger
 language plpgsql
@@ -220,7 +267,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  delete from public.coach_show_people p using public.coach_shows s where s.id = p.show_id and s.coach = old.coach and p.student = old.student;
+  update public.coach_show_people p set chosen = false from public.coach_shows s where s.id = p.show_id and s.coach = old.coach and p.student = old.student and p.chosen;
   return old;
 end;
 $$;
@@ -229,7 +276,7 @@ create trigger on_link_gone_shows after delete on public.coach_links for each ro
 -- ---------- the coach ----------
 
 -- Starts one: every rule is checked, then the page gets a link to upload to this path (server/clips.js). Ten a day that
--- arrive, 20 kept, and 600 MB for everyone together, so the store can never fill and stop clips and photos too.
+-- arrive, 20 kept, and room in the store (show_room), looked at again when the file's real size is known (show_ready).
 create function public.show_start(p_skill text, p_bytes integer, p_seconds numeric, p_fps numeric, p_cues text[], p_students text[], p_moves jsonb)
 returns jsonb
 language plpgsql
@@ -240,8 +287,9 @@ as $$
 declare
   me uuid := auth.uid();
   v_people uuid[];
-  v_moves jsonb := public.clean_moves(p_moves);
-  v_id uuid;
+  v_moves jsonb;
+  v_id uuid := gen_random_uuid();
+  v_why text;
 begin
   perform public.ready_or_stop();
   if not public.shows_on() or not public.is_adult(me) then
@@ -268,14 +316,16 @@ begin
      or (select count(distinct c) from unnest(p_cues) c) <> coalesce(cardinality(p_cues), 0) then
     return jsonb_build_object('ok', false, 'why', 'cues');
   end if;
+  v_moves := public.clean_moves(p_moves);
   if p_moves is not null and jsonb_typeof(p_moves) <> 'null' and v_moves is null then
     return jsonb_build_object('ok', false, 'why', 'moves');
   end if;
   if (select count(*) from public.coach_shows s where s.coach = me) >= 20 then
     return jsonb_build_object('ok', false, 'why', 'keptshows');
   end if;
-  if (select coalesce(sum(s.bytes::bigint), 0) from public.coach_shows s) + p_bytes > 629145600 then
-    return jsonb_build_object('ok', false, 'why', 'full');
+  v_why := public.show_room(me, v_id, p_bytes);
+  if v_why is not null then
+    return jsonb_build_object('ok', false, 'why', v_why);
   end if;
   if not public.safety_try('show', 10) then
     update public.safety_tries t set n = 10 where t.user_id = me and t.kind = 'show' and t.day = public.la_today() and t.n > 10;
@@ -284,8 +334,9 @@ begin
   if not public.safety_try('showstart', 16) then
     return jsonb_build_object('ok', false, 'why', 'showtoday');
   end if;
-  insert into public.coach_shows (coach, skill, bytes, seconds, fps, cues, moves)
-    values (me, p_skill, p_bytes, p_seconds, round(p_fps, 2), coalesce(p_cues, '{}'), v_moves) returning id into v_id;
+  insert into public.coach_shows (id, coach, skill, bytes, seconds, fps, cues, moves)
+    values (v_id, me, p_skill, p_bytes, p_seconds, round(p_fps, 2), coalesce(p_cues, '{}'), v_moves);
+  insert into public.coach_show_links (id, coach) values (v_id, me);
   insert into public.coach_show_people (show_id, student) select v_id, u from unnest(v_people) u;
   return jsonb_build_object('ok', true, 'id', v_id, 'path', public.clip_path(me, v_id));
 end;
@@ -314,11 +365,19 @@ volatile
 security definer
 set search_path = ''
 as $$
+declare
+  v_why text;
 begin
   if p_bytes is null or p_bytes not between 1 and 31457280 or p_seconds is null or round(p_seconds, 2) <= 0 or p_seconds > 20.5
      or p_fps is null or p_fps < 20 or p_fps > 240 then
     delete from public.coach_shows s where s.id = p_id and s.status = 'uploading';
     return jsonb_build_object('ok', false);
+  end if;
+  -- The size was only the coach's word until now.
+  select public.show_room(s.coach, s.id, p_bytes) into v_why from public.coach_shows s where s.id = p_id and s.status = 'uploading';
+  if v_why is not null then
+    delete from public.coach_shows s where s.id = p_id and s.status = 'uploading';
+    return jsonb_build_object('ok', false, 'why', v_why);
   end if;
   update public.coach_shows s set status = 'ready', bytes = p_bytes, seconds = round(p_seconds, 2), fps = round(p_fps, 2), still = p_still, at = now()
     where s.id = p_id and s.status = 'uploading' and s.at > now() - interval '2 hours' and public.shows_on()
@@ -425,28 +484,8 @@ begin
 end;
 $$;
 
--- One of them with the movement for the 3-D skater, for its student or its coach.
+-- One of them with the movement for the 3-D skater, for its student or its coach. 300 a day: each can be 400 KB.
 create function public.show_detail(p_id uuid)
-returns jsonb
-language plpgsql
-stable
-security definer
-set search_path = ''
-as $$
-declare
-  s public.coach_shows;
-begin
-  perform public.ready_or_stop();
-  s := public.show_for_me(p_id);
-  if s.id is null then
-    return jsonb_build_object('ok', false);
-  end if;
-  return jsonb_build_object('ok', true, 'moves', s.moves);
-end;
-$$;
-
--- The file's path, for the server to make a 2-minute link from. 60 a day for one person, so nobody can use up the traffic.
-create function public.show_access(p_id uuid)
 returns jsonb
 language plpgsql
 volatile
@@ -459,9 +498,37 @@ begin
   perform public.ready_or_stop();
   s := public.show_for_me(p_id);
   if s.id is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  if not public.safety_try('showopen', 300) then
+    return jsonb_build_object('ok', false, 'why', 'watched');
+  end if;
+  return jsonb_build_object('ok', true, 'moves', s.moves);
+end;
+$$;
+
+-- The file's path, for the server to make a 2-minute link from. A day's links for one person are counted in megabytes, 240 at
+-- most: about 150 looks at a usual video, or 8 at the biggest. The plan's traffic is 5 GB a month for everyone.
+create function public.show_access(p_id uuid)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  s public.coach_shows;
+  v_mb integer;
+begin
+  perform public.ready_or_stop();
+  s := public.show_for_me(p_id);
+  if s.id is null then
     return jsonb_build_object('ok', false, 'why', 'show');
   end if;
-  if not public.safety_try('showwatch', 60) then
+  v_mb := ceil(s.bytes / 1048576.0);
+  insert into public.safety_tries as t (user_id, day, kind, n) values (auth.uid(), public.la_today(), 'showwatch', v_mb)
+    on conflict (user_id, day, kind) do update set n = t.n + v_mb where t.n + v_mb <= 240;
+  if not found then
     return jsonb_build_object('ok', false, 'why', 'watched');
   end if;
   return jsonb_build_object('ok', true, 'path', public.clip_path(s.coach, s.id));
@@ -484,7 +551,8 @@ end;
 $$;
 
 -- Reported: it reaches the owner's review, it's off this student's card, and it's held for the owner even if the coach
--- deletes it. An earlier report's words and reason stay (as keep_report does, 0054).
+-- deletes it. Any student who was ever shown it can, also after taking it off, blocking the coach or leaving them: nobody has
+-- to keep seeing something to report it. The coach can't delete it in the middle of this (the lock). An earlier report's words and reason stay (as keep_report does, 0054).
 create function public.report_show(p_id uuid)
 returns jsonb
 language plpgsql
@@ -501,8 +569,9 @@ declare
   r jsonb;
 begin
   perform public.ready_or_stop();
-  s := public.show_for_me(p_id);
-  if s.id is null or s.coach = me then
+  select x.* into s from public.coach_shows x where x.id = p_id and x.status = 'ready' and x.coach <> me
+    and exists (select 1 from public.coach_show_people p where p.show_id = x.id and p.student = me) for key share of x;
+  if s.id is null then
     return jsonb_build_object('ok', false, 'why', 'show');
   end if;
   v_name := public.name_of(s.coach);
@@ -558,12 +627,13 @@ begin
         'gone', false, 'kept', exists (select 1 from public.coach_shows_held h where h.id = s.id and h.kept)) v
       from public.coach_shows s join public.coach_show_reports r on r.show_id = s.id group by s.id
     union all
-    select h.item - 'uid' - 'email' || jsonb_build_object('id', h.id, 'reported', h.item ->> 'at', 'gone', true, 'kept', h.kept, 'until', h.until) from public.coach_shows_held h
+    select h.item - 'uid' - 'email' - 'still' - 'bytes' || jsonb_build_object('id', h.id, 'reported', h.item ->> 'at', 'gone', true, 'kept', h.kept, 'until', h.until) from public.coach_shows_held h
       where not exists (select 1 from public.coach_shows s where s.id = h.id)) x), '[]'::jsonb);
 end;
 $$;
 
--- Its path, for a 2-minute link, only for one that was reported. Each opening is written down first.
+-- Its path, for a 2-minute link, and its small still picture, only for one that was reported. The still comes from the coach's
+-- phone beside the video and is what a student sees first, so the owner looks at both. Each opening is written down first.
 create function public.owner_show(p_id uuid)
 returns jsonb
 language plpgsql
@@ -574,18 +644,19 @@ as $$
 declare
   v_path text;
   v_name text;
+  v_still text;
 begin
   perform public.owner_check();
-  select public.clip_path(s.coach, s.id), public.name_of(s.coach) into v_path, v_name from public.coach_shows s
+  select public.clip_path(s.coach, s.id), public.name_of(s.coach), s.still into v_path, v_name, v_still from public.coach_shows s
     where s.id = p_id and s.status = 'ready' and exists (select 1 from public.coach_show_reports r where r.show_id = s.id);
   if v_path is null then
-    select h.path, h.item ->> 'coach' into v_path, v_name from public.coach_shows_held h where h.id = p_id;
+    select h.path, h.item ->> 'coach', h.item ->> 'still' into v_path, v_name, v_still from public.coach_shows_held h where h.id = p_id;
   end if;
   if v_path is null then
     return jsonb_build_object('ok', false);
   end if;
   insert into public.owner_actions (action, username) values ('opened a reported video of', v_name);
-  return jsonb_build_object('ok', true, 'path', v_path);
+  return jsonb_build_object('ok', true, 'path', v_path, 'still', v_still);
 end;
 $$;
 
@@ -610,15 +681,15 @@ begin
     delete from public.coach_shows s where s.id = p_id;
   end if;
   -- One held only for this look goes now; one kept because the law asks stays its year.
-  with gone as (delete from public.coach_shows_held h where h.id = p_id and not h.kept returning h.path)
-    insert into public.coach_clip_trash (path, keep_until) select g.path, now() from gone g on conflict (path) do nothing;
+  with gone as (delete from public.coach_shows_held h where h.id = p_id and not h.kept returning h.path, h.item)
+    insert into public.coach_clip_trash (path, keep_until) select g.path, greatest(now(), (g.item ->> 'at')::timestamptz + interval '3 hours') from gone g on conflict (path) do nothing;
   insert into public.owner_actions (action, username) values (case when coalesce(p_delete, false) then 'deleted a reported video of' else 'found nothing wrong with a video of' end, v_name);
   return jsonb_build_object('ok', true);
 end;
 $$;
 
 -- Kept, locked, for a year, only for a report the law asks for (MESSAGES.md): the file can't be deleted by the coach, by an
--- account ending, or by the clean-up until then.
+-- account ending, or by the clean-up until then. Nobody else sees it from this moment: it's off every card and the coach's list.
 create function public.owner_keep_show(p_id uuid)
 returns jsonb
 language plpgsql
@@ -633,7 +704,7 @@ begin
   insert into public.coach_shows_held as h (id, path, until, kept, item)
     select s.id, public.clip_path(s.coach, s.id), now() + interval '1 year', true, jsonb_build_object('coach', public.name_of(s.coach), 'uid', s.coach,
         'email', (select u.email from auth.users u where u.id = s.coach), 'skill', s.skill, 'seconds', s.seconds, 'at', s.at,
-        'reports', (select count(*) from public.coach_show_reports r where r.show_id = s.id))
+        'reports', (select count(*) from public.coach_show_reports r where r.show_id = s.id), 'bytes', s.bytes, 'still', s.still)
       from public.coach_shows s where s.id = p_id and exists (select 1 from public.coach_show_reports r where r.show_id = s.id)
     on conflict (id) do nothing;
   update public.coach_shows_held h set kept = true, until = greatest(h.until, now() + interval '1 year'),
@@ -642,6 +713,7 @@ begin
   if v_name is null then
     return jsonb_build_object('ok', false);
   end if;
+  delete from public.coach_shows s where s.id = p_id;
   insert into public.owner_actions (action, username) values ('kept a reported video of', v_name);
   return jsonb_build_object('ok', true);
 end;
@@ -658,6 +730,7 @@ set search_path = ''
 as $$
 begin
   delete from public.coach_shows s where s.status = 'uploading' and s.at < now() - interval '3 hours';
+  delete from public.coach_show_links l where l.at < now() - interval '3 hours';
   -- A held file whose time is up, unless the coach's own row is still there and still uses it.
   with gone as (delete from public.coach_shows_held h where h.until <= now() returning h.id, h.path)
     insert into public.coach_clip_trash (path, keep_until) select g.path, now() from gone g
@@ -667,7 +740,7 @@ $$;
 
 -- ---------- who may call what ----------
 
-revoke execute on function public.shows_on(), public.show_cues(), public.clean_moves(jsonb), public.show_for_me(uuid), public.show_students(text[]),
+revoke execute on function public.shows_on(), public.show_cues(), public.clean_moves(jsonb), public.show_for_me(uuid), public.show_students(text[]), public.show_room(uuid, uuid, integer),
   public.on_show_gone(), public.on_link_gone_shows(), public.show_ready(uuid, integer, numeric, numeric, text), public.show_refuse(uuid), public.tidy_shows()
   from public, anon, authenticated;
 grant execute on function public.show_ready(uuid, integer, numeric, numeric, text), public.show_refuse(uuid), public.tidy_shows() to service_role;

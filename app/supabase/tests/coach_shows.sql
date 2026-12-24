@@ -96,6 +96,7 @@ begin
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => pg_temp.moves('3001')) ->> 'why' = 'moves', 'a body 6 metres wide is refused');
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => pg_temp.moves('1.5')) ->> 'why' = 'moves', 'part numbers are refused');
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => pg_temp.moves('1e120000')) ->> 'why' = 'moves', 'a huge number is refused before it is written out');
+  perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => pg_temp.moves('0e-9000')) ->> 'why' = 'moves', 'a nought with 9,000 places is refused before it is written out');
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => '{"fps": 30, "frames": [[1, 2]]}') ->> 'why' = 'moves', 'too few frames are refused');
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => pg_temp.moves() || '{"air": [6, 2]}') ->> 'why' = 'moves', 'landing before taking off is refused');
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => pg_temp.moves() || '{"air": "<b>"}') ->> 'why' = 'moves', 'words for the air are refused');
@@ -216,10 +217,21 @@ begin
   perform pg_temp.is(jsonb_array_length(public.shows_for_me()) = 1, 'still there before the unlink');
   reset role;
   delete from public.coach_links where coach = pg_temp.id('b1') and student = pg_temp.id('c1');
-  perform pg_temp.is(not exists (select 1 from public.coach_show_people where student = pg_temp.id('c1')) and exists (select 1 from public.coach_show_people where student = pg_temp.id('c2')), 'the unlink takes that student off, and nobody else');
+  perform pg_temp.is(not exists (select 1 from public.coach_show_people where student = pg_temp.id('c1') and chosen) and exists (select 1 from public.coach_show_people where student = pg_temp.id('c2') and chosen), 'the unlink takes that student off, and only them');
   insert into public.coach_links (coach, student, club_id) select pg_temp.id('b1'), pg_temp.id('c1'), k.id from public.clubs k where k.name = 'Showtown FSC';
   perform pg_temp.act_as(pg_temp.id('c1'));
   perform pg_temp.is(public.shows_for_me() = '[]', 'linked again, the coach has to choose them again');
+  -- Taken off, then unlinked and linked again: a tick doesn't bring it back.
+  perform public.show_hide(v);
+  reset role;
+  delete from public.coach_links where coach = pg_temp.id('b1') and student = pg_temp.id('c1');
+  insert into public.coach_links (coach, student, club_id) select pg_temp.id('b1'), pg_temp.id('c1'), k.id from public.clubs k where k.name = 'Showtown FSC';
+  perform pg_temp.act_as(pg_temp.id('b1'));
+  perform public.show_who(v, array['show_teen']);
+  perform pg_temp.act_as(pg_temp.id('c1'));
+  perform pg_temp.is(public.shows_for_me() = '[]', 'nor after they unlinked and linked again');
+  reset role;
+  update public.coach_show_people set hidden = false where show_id = v;
   -- A block does the same.
   perform pg_temp.act_as(pg_temp.id('b1'));
   perform public.show_who(v, array['show_teen']);
@@ -251,7 +263,7 @@ begin
   r := pg_temp.start(array['show_teen', 'show_other'], p_moves => null);
   w := (r ->> 'id')::uuid;
   perform pg_temp.as_job();
-  perform public.show_ready(w, 100, 3, 30, null);
+  perform public.show_ready(w, 100, 3, 30, 'BBBB');
   perform pg_temp.act_as(pg_temp.id('c1'));
   perform pg_temp.is(public.show_detail(w) = '{"ok": true, "moves": null}', 'one with no movement still opens');
   perform pg_temp.is((public.report_show(w) ->> 'ok')::boolean, 'a student can report it');
@@ -264,7 +276,8 @@ begin
   perform pg_temp.is(public.shows_for_me() = '[]' and not (public.show_access(w) ->> 'ok')::boolean, 'nobody watches it now');
   perform pg_temp.act_as(pg_temp.id('e9'));
   perform pg_temp.is(public.owner_shows() -> 0 ->> 'id' = w::text and (public.owner_shows() -> 0 ->> 'gone')::boolean and not public.owner_shows() -> 0 ? 'uid', 'the owner still finds it');
-  perform pg_temp.is(public.owner_show(w) ->> 'path' = pg_temp.id('b1') || '/' || w || '.mp4', 'and can open it');
+  perform pg_temp.is(public.owner_show(w) ->> 'path' = pg_temp.id('b1') || '/' || w || '.mp4' and public.owner_show(w) ->> 'still' = 'BBBB', 'and can open it, with the still the student saw');
+  perform pg_temp.is(not (public.owner_shows() -> 0) ?| array['uid', 'email', 'still', 'bytes'], 'the list itself has neither');
   reset role;
   perform pg_temp.is(exists (select 1 from public.owner_actions where action = 'opened a reported video of' and username = 'show_coach'), 'opening it is written down');
   perform pg_temp.is(exists (select 1 from public.account_reports a where a.reported = pg_temp.id('b1') and a.reporter = pg_temp.id('c1') and a.note like '%waltz-jump'), 'the report is with the others');
@@ -294,8 +307,15 @@ begin
   perform pg_temp.act_as(pg_temp.id('c2'));
   perform pg_temp.is((public.show_access(v) ->> 'ok')::boolean, 'the other student keeps it');
   perform public.report_show(v);
+  perform pg_temp.act_as(pg_temp.id('c1'));
+  perform pg_temp.is((public.show_access(v) ->> 'ok')::boolean = false, 'the first reporter still doesn''t have it back');
+  perform pg_temp.act_as(pg_temp.id('b1'));
+  perform public.show_who(v, array['show_teen', 'show_other']);
   perform pg_temp.act_as(pg_temp.id('e9'));
   perform pg_temp.is((public.owner_keep_show(v) ->> 'ok')::boolean, 'kept');
+  reset role;
+  perform pg_temp.is(not exists (select 1 from public.coach_shows) and not exists (select 1 from public.coach_clip_trash t where t.path like '%' || v || '%'), 'kept for the law, nobody else has it any more, and its file stays');
+  perform pg_temp.act_as(pg_temp.id('e9'));
   perform pg_temp.is((public.owner_shows() -> 0 ->> 'kept')::boolean, 'the owner keeps a locked copy');
   reset role;
   delete from auth.users where id = pg_temp.id('b1');
@@ -311,6 +331,48 @@ begin
 end;
 $$;
 
+-- ---------- reporting after protecting yourself, and a reporter who leaves ----------
+
+do $$
+declare
+  v uuid;
+  p text;
+begin
+  perform pg_temp.act_as(pg_temp.id('a2'));
+  v := (pg_temp.start(array['show_teen'], p_moves => null) ->> 'id')::uuid;
+  perform pg_temp.act_as(pg_temp.id('c1'));
+  perform pg_temp.is(not (public.report_show(v) ->> 'ok')::boolean, 'one that never arrived can''t be reported');
+  perform pg_temp.as_job();
+  perform public.show_ready(v, 100, 3, 30, null);
+  foreach p in array array['hide', 'unlink', 'block'] loop
+    perform pg_temp.act_as(pg_temp.id('c1'));
+    if p = 'hide' then perform public.show_hide(v); end if;
+    if p = 'block' then perform public.block_user('show_second'); end if;
+    reset role;
+    if p = 'unlink' then delete from public.coach_links where coach = pg_temp.id('a2') and student = pg_temp.id('c1'); end if;
+    delete from public.coach_show_reports;
+    perform pg_temp.act_as(pg_temp.id('c1'));
+    perform pg_temp.is(not (public.show_access(v) ->> 'ok')::boolean, 'gone after: ' || p);
+    perform pg_temp.is((public.report_show(v) ->> 'ok')::boolean, 'can still be reported after: ' || p);
+  end loop;
+  -- The reporter's account goes, the report and the video held for it don't.
+  reset role;
+  update public.coach_show_reports set reporter = null;
+  perform pg_temp.act_as(pg_temp.id('a2'));
+  perform public.show_delete(v);
+  perform pg_temp.act_as(pg_temp.id('e9'));
+  perform pg_temp.is(public.owner_shows() -> 0 ->> 'id' = v::text, 'a report counts after its reporter''s account is gone');
+  -- Deleted by the owner while its upload link may still work: its path stays on the list to delete until it can't.
+  perform public.owner_show_done(v, true);
+  reset role;
+  perform pg_temp.is((select t.keep_until > now() + interval '2 hours' from public.coach_clip_trash t where t.path like '%' || v || '%'), 'a file sent again with an old link is deleted too');
+  perform pg_temp.is((select confdeltype = 'n' from pg_catalog.pg_constraint where conrelid = 'public.coach_show_reports'::regclass and conname = 'coach_show_reports_reporter_fkey'), 'a report outlives its reporter''s account');
+  delete from public.blocks where user_id = pg_temp.id('c1');
+  delete from public.coach_show_links;
+  insert into public.coach_links (coach, student, club_id) select pg_temp.id('a2'), pg_temp.id('c1'), k.id from public.clubs k where k.name = 'Showtown FSC' on conflict do nothing;
+end;
+$$;
+
 -- ---------- limits ----------
 
 do $$
@@ -322,9 +384,13 @@ begin
   delete from public.safety_tries;
   perform pg_temp.act_as(pg_temp.id('a2'));
   for n in 1..10 loop
+    perform pg_temp.act_as(pg_temp.id('a2'));
     r := pg_temp.start(array['show_teen'], p_moves => null);
     perform pg_temp.is((r ->> 'ok')::boolean, 'send ' || n || ' of the day');
+    perform pg_temp.as_job();
+    if n < 10 then perform public.show_ready((r ->> 'id')::uuid, 100, 3, 30, null); end if;
   end loop;
+  perform pg_temp.act_as(pg_temp.id('a2'));
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => null) ->> 'why' = 'showtoday', 'the 11th of a day is refused');
   -- One that never arrived gives its try back, but not for ever.
   perform pg_temp.as_job();
@@ -334,8 +400,17 @@ begin
   reset role;
   delete from public.safety_tries;
   update public.coach_shows set status = 'ready' where coach = pg_temp.id('a2');
+  -- Six that didn't finish, and the seventh waits: each link could still bring a file.
+  delete from public.coach_show_links;
   perform pg_temp.act_as(pg_temp.id('a2'));
-  for n in 1..10 loop perform pg_temp.start(array['show_teen'], p_moves => null); end loop;
+  for n in 1..6 loop perform pg_temp.is((pg_temp.start(array['show_teen'], p_moves => null) ->> 'ok')::boolean, 'unfinished send ' || n); end loop;
+  perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => null) ->> 'why' = 'waiting', 'the 7th unfinished send waits');
+  reset role;
+  delete from public.coach_shows where coach = pg_temp.id('a2') and status = 'uploading';
+  perform pg_temp.act_as(pg_temp.id('a2'));
+  perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => null) ->> 'why' = 'waiting', 'deleting them doesn''t end their links');
+  reset role;
+  insert into public.coach_shows (coach, skill, bytes, seconds, fps) select pg_temp.id('a2'), 'pre-free-skate.waltz-jump', 100, 3, 30 from generate_series(1, 10);
   reset role;
   delete from public.safety_tries;
   perform pg_temp.act_as(pg_temp.id('a2'));
@@ -347,19 +422,51 @@ begin
   perform public.tidy_shows();
   reset role;
   perform pg_temp.is((select count(*) from public.coach_shows) = 10, 'unfinished sends are cleared');
-  -- The whole store: 600 MB between everyone.
+  perform pg_temp.is((select count(*) from public.coach_show_links) = 6, 'a link that may still work is remembered');
+  update public.coach_show_links set at = now() - interval '4 hours';
+  perform pg_temp.as_job();
+  perform public.tidy_shows();
+  reset role;
+  perform pg_temp.is(not exists (select 1 from public.coach_show_links), 'and forgotten once it can''t');
+  -- One coach: 200 MB, with the ones held for the owner.
+  delete from public.coach_shows where id in (select id from public.coach_shows order by id limit 4);
   update public.coach_shows set bytes = 31457280;
-  insert into public.coach_shows (coach, skill, status, bytes, seconds, fps) select pg_temp.id('f1'), 'pre-free-skate.waltz-jump', 'ready', 31457280, 6, 60 from generate_series(1, 10);
+  perform pg_temp.act_as(pg_temp.id('a2'));
+  perform pg_temp.is(pg_temp.start(array['show_teen'], p_bytes => 30000000, p_moves => null) ->> 'why' = 'fullmine', 'one coach can''t take the whole store');
+  -- A size that was only claimed is looked at again when the file is there.
+  r := pg_temp.start(array['show_teen'], p_bytes => 1, p_moves => null);
+  perform pg_temp.is((r ->> 'ok')::boolean, 'a small claim starts');
+  perform pg_temp.as_job();
+  perform pg_temp.is(public.show_ready((r ->> 'id')::uuid, 31457280, 3, 30, null) ->> 'why' = 'fullmine', 'and is refused when the file is big');
+  reset role;
+  perform pg_temp.is(exists (select 1 from public.coach_clip_trash t where t.path like '%' || (r ->> 'id') || '%') and (select count(*) from public.coach_shows) = 6, 'its file is deleted');
+  insert into public.coach_shows_held (id, path, until, item) select gen_random_uuid(), 'x', now() + interval '1 day', jsonb_build_object('uid', pg_temp.id('a2'), 'bytes', 20000000, 'at', now());
+  perform pg_temp.act_as(pg_temp.id('a2'));
+  perform pg_temp.is(pg_temp.start(array['show_teen'], p_bytes => 1000000, p_moves => null) ->> 'why' = 'fullmine', 'a held one counts');
+  -- The whole store: 600 MB between everyone.
+  reset role;
+  delete from public.coach_shows_held;
+  insert into public.coach_shows (coach, skill, status, bytes, seconds, fps) select pg_temp.id('f1'), 'pre-free-skate.waltz-jump', 'ready', 31457280, 6, 60 from generate_series(1, 13);
   perform pg_temp.act_as(pg_temp.id('a2'));
   perform pg_temp.is(pg_temp.start(array['show_teen'], p_moves => null) ->> 'why' = 'full', 'a full store says so');
   reset role;
   delete from public.coach_shows where coach = pg_temp.id('f1');
-  -- 60 watch links a day.
+  delete from public.coach_show_links;
+  -- 240 MB of watching a day, and 300 looks at the movement.
   insert into kept select 'one', s.id::text from public.coach_shows s where s.status = 'ready' limit 1;
+  insert into public.coach_show_people (show_id, student) select s.id, pg_temp.id('c1') from public.coach_shows s on conflict do nothing;
   perform pg_temp.act_as(pg_temp.id('c1'));
-  for n in 1..60 loop r := public.show_access((select v from kept where k = 'one')::uuid); end loop;
-  perform pg_temp.is((r ->> 'ok')::boolean and public.show_access((select v from kept where k = 'one')::uuid) ->> 'why' = 'watched', 'the 61st link of a day is refused');
-  perform pg_temp.is(jsonb_array_length(public.my_coach_videos() -> 'shown_to_you') = 10, 'the student''s own file says what they were shown');
+  for n in 1..8 loop r := public.show_access((select v from kept where k = 'one')::uuid); end loop;
+  perform pg_temp.is((r ->> 'ok')::boolean and public.show_access((select v from kept where k = 'one')::uuid) ->> 'why' = 'watched', 'the 9th look of a day at the biggest video is refused');
+  reset role;
+  update public.coach_shows set bytes = 1500000;
+  update public.safety_tries set n = 230 where kind = 'showwatch';
+  perform pg_temp.act_as(pg_temp.id('c1'));
+  for n in 1..5 loop r := public.show_access((select v from kept where k = 'one')::uuid); end loop;
+  perform pg_temp.is((r ->> 'ok')::boolean and public.show_access((select v from kept where k = 'one')::uuid) ->> 'why' = 'watched', 'small ones count for less');
+  for n in 1..300 loop r := public.show_detail((select v from kept where k = 'one')::uuid); end loop;
+  perform pg_temp.is((r ->> 'ok')::boolean and public.show_detail((select v from kept where k = 'one')::uuid) ->> 'why' = 'watched', 'the 301st look at the movement is refused');
+  perform pg_temp.is(jsonb_array_length(public.my_coach_videos() -> 'shown_to_you') = 6, 'the student''s own file says what they were shown');
   -- The still pictures come with the first four only.
   reset role;
   update public.coach_shows set still = 'AAAA';
