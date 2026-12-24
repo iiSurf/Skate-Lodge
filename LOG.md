@@ -6905,3 +6905,45 @@ On the branch `club-names`, with `0064`. Not pushed.
 **Verified:** GitHub's checks passed on the branch. All 328 live files match the repository. On the live site, signed out: the sign-up form asks the new question and opens after an answer, and three pages were each counted once, with nothing but words from the list in what was sent. The live site refuses a visit from another site, one from no site, a made-up word and a broken request. The real project has the new functions and refuses them to a stranger.
 
 **Not verified:** a real sign-up or joining on a phone, a member giving their name on the live site, and the totals themselves, which only the owner can read (`app/supabase/checks/people.sql`). One made-up visitor of today is this check.
+
+## 2026-12-23: what's left, the record book, and the Kraken rink's second email
+
+**Asked by the owner:** whether everything on the lists is done, a check of our skills against the Learn to Skate USA record book, and whether we use the API the Kraken rink wrote about.
+
+**Found:** not everything is done. `ROADMAP.md` now starts with one list of what's still open, made by searching the code. The record book was read page by page: Adult is missing eight skills, one skill is in the wrong level, and eleven programs aren't in the app (`ROADMAP.md`, Decided, Clubs). The Kraken calendar is read by a browser on GitHub, not from an API. The rink's page gets its calendar from the rink's own site, with no key (`ROADMAP.md`, Suggested, Rink schedules).
+
+**Changed:** notes only. No code.
+
+**Not verified:** each feature on the list by hand; whether the book is the newest edition; the rink's address from our server.
+
+## 2026-12-23: the skill lists match the record book, and the Kraken calendar is read straight from the rink's site
+
+**Asked by the owner:** "Yes, both": the corrected skill lists, and the Kraken rink's calendar read directly, now that the rink has written that its API is public.
+
+**What could a stranger do with this?**
+- Skills: nothing new. They are lists in the app, and the database takes only a skill that is on its own copy of the list.
+- The calendar: nobody can choose what is asked. The address is written in the code, on the rink's own site, with no key and no redirects. Only the scheduled job, which holds the job's secret, can start a read, at most once every ten minutes.
+- If the rink's site were broken into, or simply changed, it could try to send a page, a flood, strange words or wrong times. Only names from our own list are shown, and an answer in another shape keeps the last good sessions.
+
+**Changed, skills:** Basic has 46 skills, Adult 38 and Free Skate 48, in the book's order. Eight adult skills are new. The mohawk moved to Basic 6 and kept its id, so no record changes. Two new cards were drawn: forward swing rolls, and two-foot turns round a circle both ways. The other new skills share the card of the same Basic or Free Skate skill. Free Skate 1's bonus card is now two waltz jumps. Coach videos were matched to the new skills by their titles. The database's list is `0065_record_book.sql`, with row 85 in `ready.sql`.
+
+**Changed, the calendar:** `/api/kraken-calendar` now reads both calendars itself (`readCalendars` in `server/kraken.js`), for five weeks instead of four. The browser on GitHub goes only when the rink's site gave nothing that could be read. The function may take five minutes, because the rink's site took 69 seconds to answer for two months nobody had looked at lately, and under a second for this month and next.
+
+**The separate review** found no way to send the request elsewhere or to get the site's own words saved. What it found was fixed, with a test for each:
+- The spare browser could replace a calendar just read well with its own shorter one. A calendar read within the last hour is now left alone.
+- Claiming all five weeks took the weekly page's times away on days the rink hasn't posted yet. A calendar now covers the days up to its last session.
+- If the rink renamed its sessions, almost all of them would have vanished, with the job saying all was well. A drop to under a third is now believed only when the next look agrees.
+- Times that stopped being UTC could have passed for freestyle.
+- The weekly page could show sessions twice if a calendar was saved while it was still loading.
+- Two checks in the new database test proved nothing, because they ran after the limit of ten lines a week.
+
+**A second look** at the reworked read found five smaller gaps, also fixed with tests:
+- One slow answer sent the browser, and its four weeks cost the fifth. The later sessions now stay.
+- The browser, sent for one calendar, could count as the "next look" that confirms a sudden drop in the other, minutes later. It no longer does.
+- With the rink off the reader's list, or our own database failing, the browser was sent anyway. It isn't now, and its rows aren't saved while the rink is off the list.
+- A failed look in between made the job forget it was waiting for a second one.
+- A calendar that was held back looked healthy on GitHub. The job now shows a warning there.
+
+**Verified:** 1368 app tests and every database test pass (all but the known `sweep_18_anon_invite` gap). The finished code read both calendars from the rink's site into a scratch file: 98 public and 441 freestyle sessions, and up to December 27 exactly the ones the live site shows (20 and 44). October and November were compared, so the times are right on both sides of the clock change. The job's shell was run with seven pretend answers: it sends the browser only when it should, and none of the rink's words reach its public log. The new cards and lists were looked at in a made-up copy.
+
+**Not verified:** the read from Vercel's own servers, which the rink's site might treat differently; whether the new cards are right, which a coach has to say; and what the site does on a cold early morning.

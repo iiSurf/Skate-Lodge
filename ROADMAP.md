@@ -35,6 +35,26 @@ Around these sit the things that make it fun to come back to: a scoreboard when 
 
 It serves three audiences: the skater, the coach, and the club.
 
+## What's still open (checked against the code, 2026-12-23)
+
+Many boxes below were built and never ticked, so this list is the one to go by. It was made by searching the code for each item, not by trying each feature.
+
+**Drawn, waiting for the owner's yes:** hours on Home with a finish line (`design/home-hours.jpg`), the team page (`design/our-team.jpg`), the owner's statistics page (`design/owner-numbers.jpg`).
+
+**Next:** the record book's other programs, as ones a skater turns on (see Decided, Clubs). They need a drawing first.
+
+**Known bugs:** the last day of "This week" sticks out of its card on Home at 1280 wide; block and report are missing from some club lists (`SECURITY.md`).
+
+**Decided, and not built:**
+
+- Jump Lab: time in the air, height, landing and axis; what to correct; adding a competition's official call to a clip.
+- Coaches: booking a lesson; the coach board.
+- Practice: say it, don't type it; plan my week; your patterns; "learn first" and "next" on each skill card; the off-ice studio.
+- Ice: rink guides (directions are built); the trip finder; an alert for a new session of a kind you choose; which clubmates picked your session; the competition and test board.
+- Together: cheering a friend; postcards; lodge hosts; the swap shelf; the show board; five of the seven team goals (Everyone in and the skill quilt are built).
+- The pond and the game: blade buddies and their visits; decorating your pond; a club's pond; designing a dress (choosing clothes in the wardrobe is built).
+- Settings: four favourites in the menu, with a set-up step; quiet hours for lock-screen alerts; signing in with Google or Apple.
+
 ## Decided
 
 ### Foundations
@@ -162,6 +182,7 @@ It serves three audiences: the skater, the coach, and the club.
 - [ ] The look of phase 5 (the owner approved the drawing, 2026-12-02, `design/ice-moves.html`, with "Approve all"): sessions from skaters marked as such, with where a change came from and a count; "May have changed" and "Is this right?" for the skaters who picked it; suggest a change (Moved or Cancelled, the day, times from a list, a reason from a short list) and Add a session; the alert in the bell; Fresh Ice tokens on Trophies; "Count me" on Account, off at first.
 - [ ] Phase 5's numbers (the agent's, approved by the owner 2026-12-02): on a Fresh Ice day, that day's practice counts twice and the day's limit is 600 XP in place of 300; at most 10 schedule suggestions a day per skater; more than 3 cancellations at one rink in a day needs a coach or club admin; 3 "This is wrong" reports from different stamp holders (or one coach) undo a change; a "picked this" count of skaters who turned "count me" on, shown only from 3; a shared session lasts 30 minutes to 4 hours and is at most 5 weeks ahead.
 - [x] Sprinker reads both of the county's feeds (the owner, 2026-12-06: "Yes, read both"): category 142, "Sprinker - Public Skate Schedule" (empty that day, kept in case the county fills it), and category 173, "Parks & Recreation - Ice Lights" (Sprinker's skating times for its holiday event, until 2027-01-02). Both shown as public skating. Category 25 (all county parks events) was looked at and left out: Sprinker is one all-day entry there, with no times.
+- [ ] Read the Kraken rink's calendar straight from the rink's own site (the owner, 2026-12-23: "Yes, both"), after the rink wrote to the owner that its calendar's API is public and may be used. The rink's page asks the rink's own website, not DaySmart, with no key, and that is the address our server asks now, three times a day, for all five weeks (it was four). So the rule stays: never a booking system's data service, never a key. The browser on GitHub, which didn't finish 4 of its 31 runs, is kept as the spare: it opens the pages only when the rink's site gave nothing that could be read.
 - [ ] Read the Kraken Community Iceplex's schedule, both ways (the owner, 2026-12-13: "yes, build both"), after the rink's written yes (see the Kraken terms note under Open questions): its plain pages read by our server's page reader (the weekly freestyle times laid out on the season's days, and the dated special skates), and its two calendar pages, which DaySmart fills in, read in a real browser by a scheduled GitHub workflow that sends the rows to the live site. Built 2026-12-13 on the branch `kraken-reader`, not pushed or merged (LOG.md, 2026-12-13): `server/kraken.js`, `api/kraken-calendar.js`, `.github/workflows/kraken-calendar.yml` and migration `0042_page_reader.sql`, whose `page_reader` switch is off until the owner turns it on. Needs its separate review.
 
 ### Fun and coming back
@@ -386,7 +407,11 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A statistics page for the owner's account only (the owner, 2026-12-23: "a complete statistical dashboard as admin", with people using it now and people who looked without an account). Drawn in `design/owner-numbers.jpg`, **waiting for the owner's yes**. Counts only, never who. Visitors without an account are counted by the site itself, with no outside service: the phone says "new" or "back again" and nothing else.
 - [x] Joining with a code no longer skips the first-day setup (live 2026-12-23; the owner, 2026-12-23: "Yes, those first"). It counted as shown the moment it opened, so whoever tapped "I have a code" never saw it again. The three steps (rinks, skates, tonight's skills) come right after asking to join, each with Skip.
 - [x] Visitors without an account are counted, so launch day is in the numbers (live 2026-12-23, `0064`; the owner, 2026-12-23: "Yes, those first"). Counts only: the device says "new" or "back again" and nothing about who. The page that shows them comes later (above).
-- [ ] Every skill in the owner's Learn to Skate USA Skater record book, with mistakes in today's lists corrected (the owner, 2026-12-23). Waiting for pictures of the book: it isn't in the resources folder.
+- [ ] Every skill in the owner's Learn to Skate USA Skater record book, with mistakes in today's lists corrected (the owner, 2026-12-23). **The three lists we have were corrected the same day** (the owner: "Yes, both"; `0065`): Basic 46 skills, Adult 38, Free Skate 48. The other programs are still to come. The book is in the owner's `../resources` folder (21 photographed pages; they and the book stay out of this repository). Compared 2026-12-23, by reading every page:
+  - **Basic 1 to 6 and Pre-Free Skate to Free Skate 6 were nearly right.** The forward inside open mohawk belongs in Basic 6, not Pre-Free Skate. Free Skate 1's bonus is a waltz jump, waltz jump sequence, and its first skill is perimeter stroking. Free Skate 6 calls the half loop in its combination an Euler. Small counts differ.
+  - **Adult was missing eight skills:** falling and getting up, rocking horse and dip (Adult 1), two-foot turns in place (2), moving two-foot turns on a circle (3), backward half-swizzle pumps (4), forward swing rolls (5) and a beginning power pull (6). Adult 2's "Backward skating" is backward wiggles, and its first skill is stroking across the ice.
+  - **Not in the app at all:** 63 levels, 345 skills: Axel, Synchronized, Theatre on Ice, Ice Dance, Pairs, Artistry in Motion, Hockey and Power Skating, Speed, Special Olympics badges, Adaptive, and Snowplow Sam.
+  - A skill that moves level keeps its id, so nobody's records change. The database keeps its own list of skills, so this needs a new script in both projects.
 - [x] "You" is called Profile (the owner, 2026-12-23: "confusing and should be changed to Profile or something like that"). The card friends see, which was already called Profile, is Edit profile on your own menu.
 - [ ] A desktop layout for the whole site, beautiful on a computer and not a stretched phone page (the owner, 2026-12-22). The phone layout stays as it is. Drawn in `design/desktop/` (eight screens). The owner picked the side menu the same day ("Build, side menu"), with the new things the drawing brought: a search button, a week calendar on Ice, finding a chat or a member by name, a chart of the last eight weeks, replies beside the chat, and a welcome page.
 - [ ] A new club works at once, for adults only until the owner has checked it: members under 18, locked channels and photos wait for that one tap (the owner, 2026-12-22, "Yes, draw it").
