@@ -9,11 +9,9 @@ const PUBLIC = new URL("../public/", import.meta.url);
 /* "/vendor/…" is from the site's own root. */
 registerHooks({ resolve: (what, ctx, next) => next(what.startsWith("/vendor/") ? new URL(what.slice(1), PUBLIC).href : what, ctx) });
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+/* Up to 9 seconds by the clock: the page looks for news every 4, and that look may only just have gone by. */
 async function until(cond, what) {
-  for (let i = 0; i < 600; i++) {
-    if (await cond()) return;
-    await tick(5);
-  }
+  for (const from = performance.now(); performance.now() - from < 9000; await tick(5)) if (await cond()) return;
   throw new Error(`timed out waiting for ${what}`);
 }
 
@@ -415,8 +413,7 @@ test("B8: a reply the pane couldn't read comes with the next look", async () => 
   A.api.read = (a) => (a.thread && !failed++ ? { ok: false, why: "server" } : read(a));
   S.say("missed reply", { parent: S.root.id });
   await until(() => failed === 1, "the failed read");
-  await tick(4500);
-  assert.match(pane.text(), /missed reply/);
+  await until(() => pane.text().includes("missed reply"), "the next look");
 });
 
 test("B9: a look that never answers doesn't stop the next one", { timeout: 30000 }, async () => {
