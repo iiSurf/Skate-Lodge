@@ -561,6 +561,10 @@ select what, coalesce(ok, false) as ok from (values
       and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgenabled = 'O' and ((t.tgname = 'on_hours_finish' and t.tgrelid = to_regclass('public.club_hours')) or (t.tgname = 'on_team_finish' and t.tgrelid = to_regclass('public.club_members')))$q$) = 2
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('settle_finish', 'paid_finishes', 'on_hours_finish', 'on_team_finish') and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 4
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'set_quarter' and p.prosrc like '%is_board(p_club)%') or (p.proname = 'badges_for' and p.prosrc like '%finish-1%'))$q$) = 2)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'set_quarter' and p.prosrc like '%is_board(p_club)%') or (p.proname = 'badges_for' and p.prosrc like '%finish-1%'))$q$) = 2),
+  -- The newest line of each chat, for the list on Messages (0069).
+  (90, 'Messages: each chat''s newest line comes only through the check that opens the chat (0069)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'newest_lines' and p.prosrc like '%public.can_read_chat(me, c.id)%' and p.prosrc like '%public.ready_or_stop()%'
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

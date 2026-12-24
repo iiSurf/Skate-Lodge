@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "97b39212561f";
+const VERSION = "c8f0afaba144";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -363,7 +363,7 @@ const SUMS = {
   "/coach": "73db5cc434e5fb33",
   "/css/app.css": "775206910a815f80",
   "/css/club.css": "b577d0873a4a9f54",
-  "/css/desktop.css": "a923ad584422c54b",
+  "/css/desktop.css": "d0abf0b264fb0367",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "ed27cd1b99953d6e",
@@ -372,7 +372,7 @@ const SUMS = {
   "/css/home.css": "a33c660bf21ae566",
   "/css/journal.css": "5cf390a471ceb2d8",
   "/css/map.css": "1ad6340c5bdb9c85",
-  "/css/messages.css": "944f6004a03b310f",
+  "/css/messages.css": "adf3ca8d7ec8f72f",
   "/css/music.css": "2bc5ea10de54d7a0",
   "/css/passport.css": "15d8475354525dcd",
   "/css/pond.css": "d374ada8f5a0097c",
@@ -549,14 +549,14 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "18a00e90ffc1a74b",
+  "/js/messages.js": "8a7c5afbc7745392",
   "/js/messages/api.js": "394c3bb1556bda72",
-  "/js/messages/channel.js": "d437d2a94d7359a7",
-  "/js/messages/el.js": "763d196ba462a233",
-  "/js/messages/model.js": "134ea8ae8a24e930",
+  "/js/messages/channel.js": "2cb4b5100cb39d53",
+  "/js/messages/el.js": "d67bb34abb427794",
+  "/js/messages/model.js": "b62c1b342a287128",
   "/js/messages/newest.js": "44c8b62ecb9b1170",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
-  "/js/messages/thread.js": "f6a0014bcebadbd2",
+  "/js/messages/thread.js": "98679193f5869102",
   "/js/messages/words.js": "a7ddf50da7942232",
   "/js/music.js": "92c4fc3e926afc15",
   "/js/music/clean.js": "69717520c2f201c0",
@@ -662,7 +662,7 @@ const SUMS = {
   "/jumplab": "06a3bb67c0430e20",
   "/manifest.webmanifest": "78c015da52b9519c",
   "/map": "a53334003e4979fc",
-  "/messages": "62c38b3ecfcf3cbd",
+  "/messages": "328933b5d33fcc84",
   "/models/skater-1.bin": "97cc1107976a10fb",
   "/music": "4b5d8e2c387ce1d0",
   "/passport": "b2ff01f93741808f",

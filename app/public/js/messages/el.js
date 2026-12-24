@@ -1,4 +1,6 @@
 /* Small builders the messages screens share. Words only ever go on the page as text. */
+import { icon } from "../frame/icons.js";
+
 export const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -16,6 +18,27 @@ export const hidden = (text, cls = null) => {
   const s = el("span", cls, text);
   s.setAttribute("aria-hidden", "true");
   return s;
+};
+/* One of our line icons in its colored tile (css/frame.css, .jelly). */
+export const jewel = (name, color, small = true) => {
+  const s = hidden(null, `jelly${small ? " jelly--s" : ""}`);
+  s.dataset.c = color;
+  s.append(icon(name));
+  return s;
+};
+/* A row in a sheet: its icon and what it does. */
+export const act = (name, color, text, run) => {
+  const b = button(null, "ms-act", run);
+  b.append(jewel(name, color), el("span", null, text));
+  return b;
+};
+/* A time as it's shown, with am or pm for a screen reader and when pointed at. */
+export const clockOf = (at, words, full) => {
+  const t = el("time"), [, short, half] = /^(.*?)( [ap]m)?$/.exec(words);
+  t.dateTime = at;
+  t.title = full;
+  t.append(short, ...(half ? [el("span", "sr", half)] : []));
+  return t;
 };
 /* A sheet from the bottom. fill(...) puts a new screen in it and the focus on its first control. */
 export function sheetOf(opener, label) {

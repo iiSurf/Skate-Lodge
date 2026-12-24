@@ -1,16 +1,17 @@
 /* A thread beside its chat, in a wide window (design/desktop/4-messages.jpg, the owner's yes 2026-12-22). It reads and
    sends exactly as the thread page does on a phone (messages/api.js; the database decides), and its rows are the page's
-   own (row, from messages.js). "Open it wide" goes to that full page, with photos, @ and the rest. */
+   own (row, from messages.js). Its + goes to that full page, with photos, @ and links. */
 
 import { gameCall } from "../account/auto.js";
 import { ringPush } from "../push.js";
 import { ask, readBack } from "./api.js";
 import { rowsOf, repliesWords, say } from "./model.js";
+import { icon } from "../frame/icons.js";
 import { el, button } from "./el.js";
 
-/* page: { row(m, next, inThread), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
+/* page: { row(m, next, inThread), known(m), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
 export function besideThread(page) {
-  const box = el("aside", "ms-side"), top = el("div", "ms-side-top"), h = el("h2", null, "Replies"), log = el("div", "ms-side-log"), more = button("Show earlier replies", "btn btn--plain btn--small", () => load(true)), msg = el("p", "note"), form = el("form", "ms-side-form"), words = el("textarea"), send = el("button", "btn btn--small", "Send");
+  const box = el("aside", "ms-side"), top = el("div", "ms-side-top"), h = el("h2", null, "Replies"), log = el("div", "ms-side-log"), more = button("Show earlier replies", "btn btn--plain btn--small", () => load(true)), msg = el("p", "note"), form = el("form", "ms-side-form ms-box"), words = el("textarea"), send = el("button", "ms-send");
   h.tabIndex = -1;
   h.id = "ms-side-h";
   box.setAttribute("aria-labelledby", h.id);
@@ -18,16 +19,21 @@ export function besideThread(page) {
   log.setAttribute("role", "log");
   log.setAttribute("aria-labelledby", h.id);
   msg.setAttribute("role", "status");
-  words.rows = 2;
+  words.rows = 1;
   words.maxLength = 2000;
-  words.placeholder = "Reply…";
+  words.placeholder = "Reply";
   words.setAttribute("aria-label", "Reply in thread");
   send.type = "submit";
-  top.append(h, button("⤢", "ms-side-btn", () => page.wide(), "Open this thread wide, with photos, @ and links"), button("✕", "ms-side-btn", () => page.close(), "Close the replies"));
-  form.append(words, send);
+  send.setAttribute("aria-label", "Send");
+  send.append(icon("up"));
+  const shut = button(null, "ms-side-btn", () => page.close(), "Close the replies"), plus = button(null, "ms-plus", () => page.wide(), "Open this thread wide, with photos, @ and links");
+  shut.append(icon("close"));
+  plus.append(icon("plus"));
+  top.append(h, shut);
+  form.append(plus, words, send);
   box.append(top, log, msg, form);
 
-  let at = null, turn = 0, root = null, shown = [], rest = false, last = 0, read = 0, stamp = null, line = Promise.resolve();
+  let at = null, turn = 0, root = null, shown = [], rest = false, writes = false, last = 0, read = 0, stamp = null, line = Promise.resolve();
   const draft = () => page.draft(at);
   const inLine = (f) => (line = line.then(f, f));
 
@@ -44,14 +50,17 @@ export function besideThread(page) {
       }
       want.push(n);
     };
-    const one = (m, next) => put(m.id, JSON.stringify([m, next]), () => page.row(m, next, true));
-    const day = (key, text, plain) => put(key, text, () => {
-      const d = el("p", `ms-day${plain ? " ms-day--plain" : ""}`);
+    const one = (m, next) => put(m.id, JSON.stringify([m, next, page.known(m)]), () => page.row(m, next, true));
+    const day = (key, text) => put(key, text, () => {
+      const d = el("p", "ms-day");
       d.append(el("span", null, text));
       return d;
     });
+    writes = canWrite;
+    const n = Math.max(root?.replies?.n || 0, shown.length);
+    h.textContent = n ? repliesWords(n) : "Replies";
     if (root) one(root, false);
-    if (shown.length) day("replies", repliesWords(Math.max(root?.replies?.n || 0, shown.length)), true);
+    if (shown.length) put("replies", "", () => el("hr", "ms-rule"));
     if (rest) put("more", "", () => more);
     const first = root && new Date(root.at).toDateString(), rows = rowsOf(shown);
     /* The first day's name is left out when it's the day of the message itself. */
@@ -95,9 +104,18 @@ export function besideThread(page) {
   const refill = () => {
     if (!at) return;
     if (words.value !== draft().words) words.value = draft().words;
+    size();
     send.disabled = Boolean(draft().sending);
   };
-  words.addEventListener("input", () => at && (draft().words = words.value));
+  /* As tall as its words, up to a few lines. */
+  const size = () => {
+    words.style.setProperty("height", "auto");
+    if (words.value) words.style.setProperty("height", `${Math.min(words.scrollHeight, 160)}px`);
+  };
+  words.addEventListener("input", () => {
+    if (at) draft().words = words.value;
+    size();
+  });
   words.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     e.preventDefault();
@@ -144,6 +162,8 @@ export function besideThread(page) {
       return stamp;
     },
     refill,
+    /* Someone's place in the club has just come, for the names here too. */
+    redraw: () => at && root && draw(writes),
     shows: (d) => Boolean(at) && draft() === d,
     refresh: () => (at ? load() : null),
     show(chat, thread) {

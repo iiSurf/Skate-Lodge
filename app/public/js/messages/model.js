@@ -25,12 +25,38 @@ const dayKey = (t) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
-/* "Today · Tuesday, December 22"; the year too when it isn't this one. */
+/* "Today", "Yesterday", "Sunday, December 20"; the year too when it isn't this one. */
 export function dayWords(t, now = new Date(), lang) {
   const d = new Date(t), n = new Date(now);
   const words = d.toLocaleDateString(lang, { weekday: "long", month: "long", day: "numeric", ...(d.getFullYear() === n.getFullYear() ? {} : { year: "numeric" }) });
   const before = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
-  return dayKey(d) === dayKey(n) ? `Today · ${words}` : dayKey(d) === dayKey(before) ? `Yesterday · ${words}` : words;
+  return dayKey(d) === dayKey(n) ? "Today" : dayKey(d) === dayKey(before) ? "Yesterday" : words;
+}
+/* For the list: the time today, "Tue" this week, "Dec 14" before that. */
+export function listWhen(t, now = new Date(), lang) {
+  const d = new Date(t), n = new Date(now), noon = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate(), 12), days = Math.round((noon(n) - noon(d)) / 86400000);
+  return days <= 0 ? time(t, lang) : days < 7 ? d.toLocaleDateString(lang, { weekday: "short" }) : d.toLocaleDateString(lang, { month: "short", day: "numeric", ...(d.getFullYear() === n.getFullYear() ? {} : { year: "numeric" }) });
+}
+/* A chat's newest message in one line, from the server's answer: "mossy: 8:15 tonight!", "You: On my way". Between two
+   friends only your own is marked. */
+export function lineWords(l, { name = (n) => n, dm = false } = {}) {
+  const what = l.broken ? "A message that can't be opened" : l.words || (l.photo ? "A photo" : l.forwarded ? "A forwarded message" : "A fundraiser");
+  const who = l.mine ? "You" : dm || !l.from ? "" : l.official ? l.from : name(l.from);
+  return who ? `${who}: ${what}` : what;
+}
+/* The same for a chat that is open, from the messages already on the page, so the list beside it never waits. */
+export function lineFrom(chat, messages) {
+  const m = messages.findLast((x) => !x.gone);
+  return m ? { chat: chat.id, id: m.id, at: m.at, mine: Boolean(m.mine && !m.official), official: Boolean(m.official), from: m.official ? chat.sign?.name || "" : m.from, photo: Boolean(m.photo), forwarded: Boolean(m.forwarded), ...(m.broken ? { broken: true } : { words: String(m.words || "").replace(/\s+/g, " ").trim().slice(0, 90) }) } : null;
+}
+
+/* A channel's picture and color: what its name is about, a lock on a locked one, a # on the rest. */
+const LOOKS = [[/comp|trophy|medal|test/, "trophy", "club"], [/gear|skates|boots|blades|swap|equip/, "skate", "map"], [/photo|pic|video|film/, "photo", "journal"], [/news|announce/, "horn", "coach"], [/ice|practice|session/, "cal", "sessions"],
+  [/music|program/, "note", "programs"], [/cloth|jacket|dress|merch/, "shirt", "coach"], [/fund|bake|volunteer|help/, "heart", "jumplab"]];
+export function lookOf({ name, locked } = {}) {
+  if (locked) return ["lock", "music"];
+  const n = String(name || "").toLowerCase(), hit = LOOKS.find(([re]) => re.test(n));
+  return hit ? [hit[1], hit[2]] : ["hash", "ice"];
 }
 /* "5:02 pm" today, "Dec 20, 5:02 pm" before that. */
 export const shortWhen = (t, now = new Date(), lang) => `${dayKey(t) === dayKey(now) ? "" : `${new Date(t).toLocaleDateString(lang, { month: "short", day: "numeric" })}, `}${time(t, lang)}`;

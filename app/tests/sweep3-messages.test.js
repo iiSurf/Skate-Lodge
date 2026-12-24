@@ -275,7 +275,7 @@ const openChat = async (S, o = {}) => {
   await until(() => p.$("ms-log").children.length > 1, "the chat");
   return p;
 };
-const paneOf = (p) => ({ words: () => p.one(".ms-side-form textarea"), send: () => p.one(".ms-side-form button"), form: () => p.one(".ms-side-form"), text: () => p.one(".ms-side-log").textContent });
+const paneOf = (p) => ({ words: () => p.one(".ms-side-form textarea"), send: () => p.one(".ms-side-form .ms-send"), form: () => p.one(".ms-side-form"), text: () => p.one(".ms-side-log").textContent });
 const openThread = async (p, S) => {
   location.hash = `#c=11&t=${S.root.id}`;
   await until(() => paneOf(p).text().includes("first reply"), "the pane");
@@ -327,6 +327,43 @@ test("A8: someone else signed in starts from their own list, never the last pers
   await until(() => !p.$("chat").hidden, "the chat");
   assert.equal(p.$("ms-words").value, "");
   assert.deepEqual(S.sent(), []);
+});
+
+/* The newest line of each chat (0069), beside its name. */
+const withLines = (S, words) => {
+  S.account.api.lines = () => ({ ok: true, lines: [{ chat: 11, id: id(1), at: new Date().toISOString(), mine: false, official: false, from: "rowan", photo: false, forwarded: false, words: words() }] });
+  return S;
+};
+test("the list shows each chat's newest line, and nothing of it stays once you're signed out", async () => {
+  const S = withLines(chatAccount(), () => "8:15 tonight!"), p = await openPage("messages.html", "js/messages.js", { account: S.account });
+  await until(() => p.$("list").textContent.includes("rowan: 8:15 tonight!"), "the line");
+  assert.ok(!names().includes("read") && !names().includes("mark_chat_read"), "the list opens no chat and marks nothing");
+  const free = held("lines");
+  location.hash = "#n=1";
+  location.hash = "";
+  await until(() => names().filter((n) => n === "lines").length > 1, "a second look");
+  p.signIn(null);
+  assert.doesNotMatch(document.body.textContent, /8:15|rowan/);
+  free();
+  await tick(80);
+  assert.doesNotMatch(document.body.textContent, /8:15|rowan/, "a late answer doesn't bring it back");
+});
+test("the last person's lines never land in the next one's list, and without them the list still works", async () => {
+  let who = "for me only";
+  const S = withLines(chatAccount(), () => who), p = await openPage("messages.html", "js/messages.js", { account: S.account }), free = held("lines");
+  await until(() => names().includes("lines"), "the ask");
+  A.api.lines = () => ({ ok: false });
+  p.signIn("other");
+  free();
+  await until(() => !p.$("list").hidden && p.$("list").textContent.includes("general"), "their list");
+  await tick(80);
+  assert.doesNotMatch(p.$("list").textContent, /for me only/);
+});
+test("in a wide window the open chat's own line follows what's written in it", async () => {
+  const S = withLines(chatAccount(), () => "the thread's start"), p = await openChat(S, { wide: true });
+  p.type(p.$("ms-words"), "on my way");
+  p.$("ms-write").requestSubmit();
+  await until(() => p.$("list").textContent.includes("You: on my way"), "my own line");
 });
 
 test("B7: a reply on its way when the pane is closed and opened again is sent once", async () => {
