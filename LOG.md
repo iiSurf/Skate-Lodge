@@ -7206,3 +7206,13 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Plan, the warm-up:** the warm-up in the record book the owner sent, as a ready routine on the Warm-up page: the same fifteen moves in the same order with the same amounts, in our own words. Some are counted (8 each way) or measured (10 yards) and not timed, so a routine's step can be a count now: the screen shows the number and waits for a tap.
 
 **What could a stranger do with this?** Nothing new. A routine stays the skater's own record. The database takes only moves and amounts from its own list, as before.
+
+**Built, 10 XP** (`0070_pages_opened.sql`, `js/frame/opened.js`): the table, two functions, and the XP. The page says which page it is about a second after it opens, only when signed in, and asks once a page and day at most. Without a signal it tries again next time. The small "+10 XP" isn't on the screen yet: its look is in the tour's drawing, which waits for the owner's yes. Until then the XP is counted without a word.
+
+**Built, the warm-up** (`js/warmup/model.js`, `0071_warmup_moves.sql`): the National Dynamic Warm-Up, first on the Warm-up page. Fifteen moves, about 8 minutes. The jog is timed; the other fourteen show their number and wait for Done. The time saved for the day is the time it really took. Nine new moves can also go into a skater's own routines.
+
+**Drawn, nothing built:** every page still in the old look except Reports to review, which only the owner sees. `design/first-tour.jpg`, `design/first-faces.jpg`, `design/first-setup.jpg`, and `design/new-look-more-train.jpg`, `-gear`, `-out`, `-club`, `-jump` and `-desk`. New in them: the skater acts out each warm-up move, in boots with no blades; Jump Lab shows on Home, as a shelf in the trophy room, and on a friend's page as the names of jumps landed, off until each skater turns it on. Uploading a photo of yourself isn't drawn: photos of people are only for a club's channels (2026-12-22), and some members are under 18.
+
+**Checked:** 1,449 JavaScript tests: 1,439 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. Every database test on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since an earlier sweep. The whole warm-up tapped through in a page, Back included. The 10 XP in a page joined to a throwaway database: opening Warm-up wrote one row and gave 10 XP; opening it again, and again after the phone forgot, gave nothing more.
+
+**Not checked:** a real iPhone; VoiceOver; the testing and the real project, where `0070` and `0071` haven't been run. The four short promises on the drawn Privacy page have to be held against that page's full words before they are built. Nothing is pushed.

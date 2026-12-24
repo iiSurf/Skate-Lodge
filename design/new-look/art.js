@@ -11,7 +11,7 @@ window.take = (o) => {
   const s = new THREE.Scene(), [h, ...d] = L[o.light || "day"]; s.add(new THREE.HemisphereLight(...h));
   for (const [col, n, at] of d) { const l = new THREE.DirectionalLight(col, n); l.position.set(...at); s.add(l); }
   const p = softSkater(model, o.outfit), q = o.pose ? poseOf(o.pose) : poseOn(CARDS[o.card], o.t).q;
-  poseSoft(p, { root: { y: 0 }, ...q }); p.root.rotation.y = o.ry ?? 0; s.add(p.root); p.root.updateMatrixWorld(true);
+  poseSoft(p, { root: { y: 0 }, ...q }); p.root.rotation.y = o.ry ?? 0; if (o.shoes) p.root.traverse((n) => { for (const m of [n.material].flat()) if (m && ["b9c2cc", "b4bfcb"].includes(m.color?.getHexString())) m.visible = false; }); s.add(p.root); p.root.updateMatrixWorld(true);
   const cam = new THREE.PerspectiveCamera(o.fov || 22, 1, 0.05, 50); cam.position.set(...(o.cam || [0, 0.9, 6.4])); cam.lookAt(...(o.look || [0, 0.88, 0])); r.render(s, cam);
   if (o.sq) { const u = document.createElement("canvas"); u.width = u.height = o.sq; const g = u.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, o.sq, o.sq); return u.toDataURL("image/webp", 0.92); } // a headshot: the camera chooses the cut
   // cut to the skater

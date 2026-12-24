@@ -45,7 +45,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 
 **Drawn, waiting for the owner's yes:** the team page (`design/our-team.jpg`); the owner's statistics page (`design/owner-numbers.jpg`).
 
-**Asked for on 2026-12-23, not started:** the tutorial (needs a drawing), the National Dynamic Warm-Up, the fourth sweep, two simulators through every feature. **Added 2026-12-24, not started:** 10 XP for each page opened for the first time; profile pictures (needs a drawing).
+**On the branch `finish-list`, 2026-12-24:** 10 XP for each page opened for the first time and the National Dynamic Warm-Up are built, not live. Drawn and waiting for the owner's yes: the tour, profile pictures, first-day setup, and the rest of the pages in the new look (`design/first-*.jpg`, `design/new-look-more-*.jpg`). **Last, not started:** the fourth sweep, and two simulators through every feature.
 
 **Still in the old look (looked at 2026-12-24):** Jump Lab, Rink map, Passport, Sessions, Warm-up, Coach, My skates, Wardrobe, the pond, the program planner, Journal, first-day setup, Start a club, Shops, Reports to review, Privacy, and the club's calendar, clothes and fundraiser pages.
 
@@ -610,7 +610,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A tutorial for the computer and the phone, "that is skippable but allows users to fully explore the app and what it is capable of". A drawing comes first.
 - [x] The menu bar: lower on the screen and clear glass, not nearly solid. As the page scrolls down, whether it becomes one circle at the bottom left, or stays a full bar, is the owner's choice from the drawing. (Since 2026-12-03 it shrinks to icons.) *(Built as drawn and live 2026-12-23: clear glass, and two circles while you scroll down, the page you're on and the skate.)*
 - [ ] Jump Lab "as much as we can throughout the app", first on the skill cards: your own jump beside the 3-D skater, then your coach's video, then YouTube. *(The skill cards are live since 2026-12-23. The rest of the app still to do.)*
-- [ ] The National Dynamic Warm-Up from the Learn to Skate USA record book as a warm-up session before ice time. Its moves are counted or measured in yards, where ours are timed. Written in our own words, never the book's.
+- [x] The National Dynamic Warm-Up from the Learn to Skate USA record book as a warm-up session before ice time (built 2026-12-24 on `finish-list`, `0071`; not live yet). Its moves are counted or measured in yards, where ours are timed. Written in our own words, never the book's.
 - [ ] The fourth sweep for logic errors and bugs.
 - [ ] Two simulators through every tool and feature, as a user would, to catch what a sweep of the code can't.
 - [ ] The rink map turned on in the real project (friends only, as decided 2026-12-12).
@@ -618,7 +618,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### Asked for on 2026-12-24 (the owner)
 
-- [ ] "When users visit each webpage for the first time they should earn 10 experience points as a thank you for checking out the new unvisited page." Once per page for each account, given by the database from its own list of pages, never a number the device sends.
+- [ ] "When users visit each webpage for the first time they should earn 10 experience points as a thank you for checking out the new unvisited page." Once per page for each account, given by the database from its own list of pages, never a number the device sends. **Counted since 2026-12-24 on `finish-list` (`0070`, 23 pages, 230 XP in all, beside the day's limit); the thank-you on the screen waits for the tour's drawing.**
 - [ ] Profile pictures (the owner): "either the users skater in a pose the user decides from a set list of options", as headshots, "or the user uploading an image instead". "Instead of the profile picture windows being circular, maybe should be squares and large enough to see who the person is, but small enough to not take up too much space". A drawing comes first. Uploading would need the owner to change a rule: photos of people are only in a club's channels (2026-12-22), and some skaters are 13 to 17.
 
 ### From the sweep, 2026-12-13 (the owner)
@@ -634,6 +634,8 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+- In the drawings of the last pages (the agent, 2026-12-24, `design/new-look-more-*.jpg`): the skater acts out each warm-up move (18 are drawn; the rest of the 38 moves would be made with the page); a "Your last jump" card on Home; a Jump Lab shelf in the trophy room; and on a friend's page the names of the jumps they landed in Jump Lab, never video, off until that skater turns it on.
+- A photo of yourself as the profile picture (the owner asked, 2026-12-24) is left out of `design/first-faces.jpg` for now (the agent): it needs a change to the rule that photos of people are only in a club's channels, and a way to check pictures. The skater's headshot in a chosen pose is drawn.
 - An order for the notes of 2026-12-23 (the agent): put the coach video live; the new Home, menu, Practice and jump card; the warm-up; the tutorial, which points at the new Home; then the sweep and the two simulators, so they test what skaters will really use.
 - A member's name in a club can't be the club's short name either, such as "UWFS" (the agent, 2026-12-24). Today only the club's full name is refused, and the list marks the club's own posts Official.
 - In the drawings of the other five pages (the agent, 2026-12-23, `design/new-look-rest-*.jpg`; the owner said "Yes, build it" to them, so decided with them), changes in where things live: a friend's card and their profile become one page; "Your look" leaves Trophies for Edit profile, with one colour for the ring and behind your face instead of two; "Friends see when I'm on" and "Who can add me" move from Friends to Profile; a chat's photo, list, @ and link buttons go behind one plus; each program gets a cover drawn with your own skater; the list of chats shows each one's newest line.
