@@ -90,3 +90,21 @@ test("what the new look keeps goes when you sign out", async () => {
   for (const k of ["skatelodge.homeclub.v1", "skatelodge.nextice.v1"]) assert.ok(TAB_KEYS.includes(k), k);
   assert.equal(PICTURES, STORE);
 });
+
+test("Ice on a phone: a rink's words are escaped, a cancelled session is said and struck, and each button says what it's for", async () => {
+  const { line, dayTitle, crowdWords, rinkLine, nextCard, daysHead } = await import("../public/js/ice/phone.js"), { html } = await import("../public/js/util.js");
+  const s = { rinkId: "r1", date: DAY, start: "18:15", end: "19:00", kind: "freestyle" }, bad = '<img src=x onerror="alert(1)">';
+  const got = String(html`${line(s, { key: "k", pick: true, rink: bad })}`);
+  assert.doesNotMatch(got, /<img src=x/);
+  assert.match(got, /6:15<small>pm<\/small>/);
+  assert.match(got, /aria-label="Remove from My picks: Freestyle at &lt;img/);
+  assert.match(String(html`${line({ ...s, cancelled: true }, { key: "k", rink: "R" })}`), /is-off[\s\S]*aria-label="Cancelled: Freestyle at R/);
+  assert.doesNotMatch(String(html`${line({ ...s, pending: true }, { key: "wait:1", rink: "R" })}`), /data-act="pick"/, "a suggestion can't be starred yet");
+  assert.equal(dayTitle(DAY, DAY, [s], 9 * 60), "Tonight");
+  assert.equal(dayTitle(DAY, DAY, [s, { ...s, start: "12:00" }], 9 * 60), "Today");
+  assert.equal(dayTitle("2026-12-24", DAY, [], 0), "Tomorrow");
+  assert.equal(crowdWords(s, { crowd: null, today: DAY, nowMin: 0 }), "");
+  assert.match(String(html`${nextCard(s, "k", { rinkOf: new Map([["r1", { name: "Kent" }]]), crowd: null, today: DAY, nowMin: 17 * 60 + 35 })}`), /In 40 min/);
+  assert.match(String(html`${daysHead([{ date: DAY, count: 2 }], DAY)}`), /aria-label="Wednesday, December 23, 2 sessions"/);
+  assert.match(String(html`${rinkLine({ id: "r1", name: "R", city: "C", schedule_page: "https://www.r.example/x" }, {})}`), /rel="noopener noreferrer"[^>]*>Schedule on r\.example/);
+});

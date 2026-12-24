@@ -195,9 +195,14 @@ body.is-welcome main.home { display: block; max-width: none; padding: 0; }
 .wel :focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 
 /* ---------- Ice: the week as a calendar (3-ice-week.jpg) ---------- */
-.top-extra:has(.ice-view) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.top-extra:has(.ice-view) .seg { width: auto; }
-.top-extra:has(.ice-view) .seg button { padding-inline: 18px; }
+/* Its switches stay in the band here, as before; a phone has them under it. */
+.ice-days, .ice-seg .seg-a { display: none; }
+body:has(.ice-seg) .top { padding-bottom: 82px; }
+.ice-seg { position: relative; z-index: 2; height: 0; max-width: 1384px; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ice-seg > * { transform: translateY(-52px); }
+.ice-seg .seg { width: auto; color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.17); } .ice-seg .seg button { padding-inline: 18px; white-space: nowrap; } .ice-seg .seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
+.ice-seg .weeknav { display: flex; } .ice-seg .range { color: #fff; } .ice-seg :focus-visible { outline-color: #fff; }
+body[data-ice-view="mine"] .weeknav, :root:not([data-room~="all"]) body:not([data-ice-view]) .weeknav { display: none; }
 .iw-choose { order: -1; background: #fff; color: #0e6560; box-shadow: none; }
 .mi-head [data-act="choose"] { display: none; }
 .iw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
@@ -226,15 +231,13 @@ body.is-welcome main.home { display: block; max-width: none; padding: 0; }
 .iw-s.is-off b { text-decoration: line-through; } .iw-s.is-over { opacity: 0.6; }
 .iw-s.is-wait { border-style: dashed; border-width: 1.5px 1.5px 1.5px 5px; border-color: var(--rk, var(--blue)); background: var(--card); }
 .iw-more { border-left-width: 0; background: var(--chip); font-weight: 800; align-items: center; justify-content: center; padding: 2px; }
-.iw-card { width: min(520px, calc(100% - 40px)); padding: 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--navy); box-shadow: 0 24px 70px rgba(10, 20, 50, 0.35); }
+dialog.sg-dlg.iw-card { margin: auto; max-width: none; width: min(520px, calc(100% - 40px)); padding: 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--navy); box-shadow: 0 24px 70px rgba(10, 20, 50, 0.35); }
 .iw-card::backdrop { background: var(--scrim); }
 .iw-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; } .iw-card-top h2 { margin: 0; font-size: 1.2rem; }
-.iw-card .sess { box-shadow: none; }
 .mi-rinks { flex-wrap: wrap; overflow: visible; }
 .days:empty { display: none; }
 .iw-s.is-thin span { display: none; }
 .iw-tools .chip { padding: 7px 13px; font-size: 0.93rem; }
-.top-extra:has(.ice-view) > * { margin: 0; }
 :root[data-theme="aurora"] .tabbar { background: #1d2342; }
 .hm-next { align-content: start; }
 .hm-next .hm-eyebrow { letter-spacing: 0; text-transform: none; font-size: 0.95rem; font-weight: 700; }

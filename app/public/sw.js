@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d3408f96cd41";
+const VERSION = "ea408782e573";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -185,6 +185,7 @@ const FILES = [
   "/js/home/welcome.js",
   "/js/home/wide.js",
   "/js/ice.js",
+  "/js/ice/phone.js",
   "/js/ice/weekview.js",
   "/js/journal.js",
   "/js/journal/look.js",
@@ -342,9 +343,9 @@ const SUMS = {
   "/apple-touch-icon.png": "565d76c465f4fec4",
   "/club": "f957a3f998cc13dd",
   "/coach": "73db5cc434e5fb33",
-  "/css/app.css": "a7302a360f6c98a4",
+  "/css/app.css": "4cc7fc13af9bb1d9",
   "/css/club.css": "9d9194447e6400e6",
-  "/css/desktop.css": "f3582892542ddaee",
+  "/css/desktop.css": "0414240789c44b31",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "f35341090d7ce989",
@@ -408,7 +409,7 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/img/welcome-spiral.webp": "fa37aa73a58d0c66",
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
-  "/": "30ee97c03860ebf9",
+  "/": "726f575edd8074dc",
   "/journal": "2bfda12259901f84",
   "/js/account.js": "038b0f72dedbe913",
   "/js/account/age.js": "ca3297c3bb82760c",
@@ -495,6 +496,7 @@ const SUMS = {
   "/js/home/welcome.js": "08f7c66481cbec4b",
   "/js/home/wide.js": "f3e61de626ecd958",
   "/js/ice.js": "18014ee634746d36",
+  "/js/ice/phone.js": "1a41455294615b2a",
   "/js/ice/weekview.js": "d55fc89a938838b2",
   "/js/journal.js": "6865d5388d9e03e9",
   "/js/journal/look.js": "e41f4fcb1622ff83",
@@ -619,7 +621,7 @@ const SUMS = {
   "/js/wardrobe.js": "2f9c611678533e74",
   "/js/warmup.js": "f92712bb50dc7861",
   "/js/warmup/model.js": "c8438d4f13937d01",
-  "/js/week.js": "926ad20724242106",
+  "/js/week.js": "192c534e88fcbc6c",
   "/js/words.js": "7ea7594eeeeb970a",
   "/jumplab": "06a3bb67c0430e20",
   "/manifest.webmanifest": "78c015da52b9519c",

@@ -39,7 +39,7 @@ test("My picks: the phone keeps today's and later picks, newest 500, and the cou
   assert.match(week, /localStorage\.setItem\(PICKS, JSON\.stringify\(keptPicks\(\[\.\.\.set\], todayIn\(ZONE\)\)\)\)/);
   assert.doesNotMatch(week, /slice\(0, 500\)/, "the oldest 500 are never what's kept");
   assert.match(week, /const pickCount = all\.filter\(\(s\) => isPick\(keyOf\(s\)\)\)\.length;/);
-  assert.match(week, /My picks · \$\{pickCount\}/);
+  assert.match(week, /picks: pickCount \}\)/, "the wide window's chip");
 });
 
 test("picks moving up: a refused one leaves the phone, one that didn't get through stays, one run at a time", () => {

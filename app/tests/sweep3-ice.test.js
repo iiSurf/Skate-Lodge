@@ -107,14 +107,18 @@ test("B4: open past midnight, Ice asks again and yesterday isn't Today, even whi
   const both = [sess("2026-12-23", "18:00", "19:00"), sess("2026-12-24", "09:00", "10:00")];
   const p = await ice({ at: NOON, kept: { "skatelodge.iceview.v1": "all" }, week: answer("2026-12-23", both) });
   try {
-    assert.match(p.main(), /Dec 23 <span class="today">Today/);
+    const days = () => p.ids.get("ice-days").innerHTML;
+    assert.match(p.main(), /<h2 id="ir-h">Tonight<\/h2>/);
+    assert.match(days(), /data-id="2026-12-23" aria-pressed="true"/);
     const n = p.asked.length;
     p.clock.now = Date.parse("2026-12-24T16:00:00Z");
     for (const f of p.every) f();
     await p.settle();
     assert.ok(p.asked.length > n, "the week is asked for again");
-    assert.match(p.main(), /Dec 24 <span class="today">Today/);
-    assert.doesNotMatch(p.main(), /Dec 23/);
+    assert.match(p.main(), /<h2 id="ir-h">Today<\/h2>/);
+    assert.match(p.main(), /9:00<small>am/);
+    assert.match(days(), /data-id="2026-12-24" aria-pressed="true"/);
+    assert.doesNotMatch(days(), /2026-12-23/);
   } finally { p.done(); }
 });
 
@@ -127,7 +131,8 @@ test("B4: a new day with no signal keeps the page rather than losing it", async 
     p.clock.now = Date.parse("2026-12-24T16:00:00Z");
     for (const f of p.every) f();
     await p.settle();
-    assert.match(p.main(), /Dec 24 <span class="today">Today/);
+    assert.match(p.main(), /<h2 id="ir-h">Today<\/h2>/);
+    assert.match(p.main(), /9:00<small>am/);
     assert.doesNotMatch(p.main(), /could not be loaded/);
   } finally { p.done(); }
 });
@@ -138,8 +143,8 @@ test("D1: two sessions of one rink, time and kind share a pick and don't overlap
     const p = await ice({ at: NOON, kept: { "skatelodge.iceview.v1": "all", "skatelodge.picks.v1": kept }, week: answer("2026-12-23", [sess("2026-12-23", "18:00", "19:00", "Open ice"), sess("2026-12-23", "18:00", "19:00", "Competitive ice"), ...more]) });
     try { return p.main(); } finally { p.done(); }
   };
-  assert.doesNotMatch(await open([pick]), /Overlaps another pick/);
-  assert.match(await open([pick, other], [sess("2026-12-23", "18:30", "19:30", "Late ice")]), /Overlaps another pick/);
+  assert.doesNotMatch(await open([pick]), /Overlaps/);
+  assert.match(await open([pick, other], [sess("2026-12-23", "18:30", "19:30", "Late ice")]), /Overlaps your 6:30 pm/);
 });
 
 test("C4: Ice draws the rinks' schedule before the account's part has answered, and Home does the same", () => {

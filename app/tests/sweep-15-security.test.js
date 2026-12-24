@@ -78,7 +78,7 @@ test("every raw( call in the client takes fixed markup: no raw() argument interp
   }
   const files15 = new Set(hits.map((h) => h.split(":")[0]));
   assert.deepEqual([...files15].sort(), [
-    "public/js/game/badges.js", "public/js/journal/look.js", "public/js/passport/stamps.js", "public/js/programs.js", "public/js/trophies.js", "public/js/week.js",
+    "public/js/game/badges.js", "public/js/ice/phone.js", "public/js/journal/look.js", "public/js/passport/stamps.js", "public/js/programs.js", "public/js/trophies.js", "public/js/week.js",
   ]);
 });
 
