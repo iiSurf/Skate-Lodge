@@ -60,7 +60,7 @@
     var log = read("skatelodge.practice.v1");
     var items = list(log.plan && log.plan.items).filter(function (it) { return it && typeof it.skillId === "string"; });
     fill("plan-list", items.length ? items.map(function (it) {
-      var name = el("div", "stack0", [el("strong", "", words(it.skillId)), el("span", "note", words(it.skillId.split(".")[0]) + " · Learn to Skate USA")]);
+      var name = el("div", "stack0", [el("strong", "", words(it.skillId)), el("span", "note", (it.skillId === "pre-free-skate.fi-open-mohawk" ? "Basic 6" : words(it.skillId.split(".")[0])) + " · Learn to Skate USA")]);
       list(it.cues).forEach(function (c) { name.appendChild(el("span", "cc-plan-cue", String(c))); });
       if (list(it.cues).length && it.coach) name.appendChild(el("span", "note", "Cues from " + it.coach));
       var target = isJump(it) ? [el("span", "note", "Target: land"), input("num"), el("span", "note", "of"), input("num")] : [el("span", "note", "Target:"), stars(true)];

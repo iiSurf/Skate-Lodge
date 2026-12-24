@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "Skill and level lists, one file per program, each with its federation. Only Learn to Skate USA is filled in (ROADMAP.md, Decided). Copied from MySkate's catalog (Artifact 2), which records where each list came from and when it was checked.",
+ "note": "Skill and level lists, one file per program, each with its federation. Only Learn to Skate USA is filled in (ROADMAP.md, Decided). Copied from MySkate's catalog (Artifact 2), which records where each list came from and when it was checked. Compared with the owner's Learn to Skate USA Skater record book and corrected on 2026-12-23.",
  "lists": [
   {
    "id": "lts-basic",

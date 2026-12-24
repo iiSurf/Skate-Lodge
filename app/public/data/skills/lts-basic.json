@@ -5,10 +5,10 @@
  "program": "Basic Skills",
  "name": "Learn to Skate USA Basic Skills",
  "source": {
-  "label": "Riedell: Figure Skating Levels, Basic Skills 1-6 (from Learn to Skate USA)",
+  "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Riedell: Figure Skating Levels, Basic Skills 1-6 (from Learn to Skate USA)",
   "url": "https://ice-blog.riedellskates.com/figure-skating-levels-basic-skills-1-6/"
  },
- "checked": "2026-10-16",
+ "checked": "2026-12-23",
  "levels": [
   {
    "id": "basic-1",
@@ -162,12 +162,12 @@
     },
     {
      "id": "basic-4.fwd-crossovers",
-     "name": "Forward crossovers (clockwise and counterclockwise)",
+     "name": "Forward crossovers (4-6, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "basic-4.bkwd-half-swizzle-pumps",
-     "name": "Backward half swizzle pumps on a circle (clockwise and counterclockwise)",
+     "name": "Backward half swizzle pumps on a circle (6-8, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -204,7 +204,7 @@
     },
     {
      "id": "basic-5.bkwd-crossovers",
-     "name": "Backward crossovers (clockwise and counterclockwise)",
+     "name": "Backward crossovers (4-6, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -214,7 +214,7 @@
     },
     {
      "id": "basic-5.adv-two-foot-spin",
-     "name": "Advanced two-foot spin (4-6 revolutions)",
+     "name": "Advanced two-foot spin (4+ revolutions)",
      "cat": "spins"
     },
     {
@@ -234,6 +234,11 @@
    "id": "basic-6",
    "name": "Basic 6",
    "skills": [
+    {
+     "id": "pre-free-skate.fi-open-mohawk",
+     "name": "Forward inside open mohawk from a standstill (both directions)",
+     "cat": "skills"
+    },
     {
      "id": "basic-6.fi-three-turn",
      "name": "Forward inside three-turn (right and left)",
@@ -271,7 +276,7 @@
     },
     {
      "id": "basic-6.shoot-the-duck",
-     "name": "Shoot the duck (right or left)",
+     "name": "Shoot the duck (right and left)",
      "cat": "skills",
      "bonus": true
     }

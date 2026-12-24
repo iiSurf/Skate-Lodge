@@ -5,23 +5,18 @@
  "program": "Pre-Free Skate and Free Skate",
  "name": "Learn to Skate USA Pre-Free Skate and Free Skate",
  "source": {
-  "label": "Riedell: Figure Skating Levels, Free Skate 1-6 (from Learn to Skate USA)",
+  "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Riedell: Figure Skating Levels, Free Skate 1-6 (from Learn to Skate USA)",
   "url": "https://ice-blog.riedellskates.com/?p=10546"
  },
- "checked": "2026-10-16",
+ "checked": "2026-12-23",
  "levels": [
   {
    "id": "pre-free-skate",
    "name": "Pre-Free Skate",
    "skills": [
     {
-     "id": "pre-free-skate.fi-open-mohawk",
-     "name": "Forward inside open mohawk from a standstill (right to left and left to right)",
-     "cat": "skills"
-    },
-    {
      "id": "pre-free-skate.bkwd-xovers-bo-glide",
-     "name": "Backward crossovers to a backward outside edge glide (clockwise and counterclockwise)",
+     "name": "Backward crossovers to a backward outside edge glide in the landing position (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -35,25 +30,25 @@
      "cat": "skills"
     },
     {
+     "id": "pre-free-skate.one-foot-upright-spin",
+     "name": "One-foot upright spin (3+ revolutions, entry and free foot position optional)",
+     "cat": "spins"
+    },
+    {
      "id": "pre-free-skate.mazurka",
      "name": "Mazurka (right or left)",
      "cat": "skills"
+    },
+    {
+     "id": "pre-free-skate.waltz-jump",
+     "name": "Waltz jump",
+     "cat": "jumps"
     },
     {
      "id": "pre-free-skate.bkwd-inside-pivots",
      "name": "Backward inside pivots (clockwise and counterclockwise)",
      "cat": "skills",
      "bonus": true
-    },
-    {
-     "id": "pre-free-skate.one-foot-upright-spin",
-     "name": "One-foot upright spin (3+ revolutions, entry and free foot position optional)",
-     "cat": "spins"
-    },
-    {
-     "id": "pre-free-skate.waltz-jump",
-     "name": "Waltz jump",
-     "cat": "jumps"
     }
    ]
   },
@@ -63,7 +58,7 @@
    "skills": [
     {
      "id": "free-skate-1.fwd-power-stroking",
-     "name": "Forward power stroking (clockwise and counterclockwise)",
+     "name": "Forward perimeter stroking (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -93,7 +88,7 @@
     },
     {
      "id": "free-skate-1.bonus-jump-options",
-     "name": "Waltz jump, side toe hop, waltz jump sequence, or waltz jump, ballet jump, toe loop sequence",
+     "name": "Waltz jump, waltz jump sequence",
      "cat": "jumps",
      "bonus": true
     }
@@ -119,14 +114,8 @@
      "cat": "skills"
     },
     {
-     "id": "free-skate-2.spiral-variation",
-     "name": "A variation of a forward spiral (skater's choice)",
-     "cat": "skills",
-     "bonus": true
-    },
-    {
      "id": "free-skate-2.beginning-backspin",
-     "name": "Beginning backspin (1-2 revolutions)",
+     "name": "Beginning backspin (up to 2 revolutions)",
      "cat": "spins"
     },
     {
@@ -138,6 +127,12 @@
      "id": "free-skate-2.salchow",
      "name": "Salchow",
      "cat": "jumps"
+    },
+    {
+     "id": "free-skate-2.spiral-variation",
+     "name": "A variation of a forward spiral (skater's choice)",
+     "cat": "skills",
+     "bonus": true
     }
    ]
   },
@@ -161,12 +156,6 @@
      "cat": "skills"
     },
     {
-     "id": "free-skate-3.toe-step-sequence",
-     "name": "Toe step sequence (skater's choice, a variety of toe steps)",
-     "cat": "skills",
-     "bonus": true
-    },
-    {
      "id": "free-skate-3.advanced-backspin",
      "name": "Advanced backspin with free foot in crossed-leg position (3+ revolutions)",
      "cat": "spins"
@@ -180,6 +169,12 @@
      "id": "free-skate-3.waltz-toe-or-sal-toe",
      "name": "Waltz jump into toe loop, or Salchow into toe loop combination",
      "cat": "jumps"
+    },
+    {
+     "id": "free-skate-3.toe-step-sequence",
+     "name": "Toe step sequence (skater's choice, a variety of toe steps)",
+     "cat": "skills",
+     "bonus": true
     }
    ]
   },
@@ -214,7 +209,7 @@
     },
     {
      "id": "free-skate-4.flip",
-     "name": "Flip",
+     "name": "Flip jump",
      "cat": "jumps"
     },
     {
@@ -231,7 +226,7 @@
    "skills": [
     {
      "id": "free-skate-5.bkwd-power-three-turns",
-     "name": "Backward power three-turns: outside three-turn into mohawk (clockwise and counterclockwise)",
+     "name": "Backward outside three-turn, mohawk: backward power three-turns (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -273,14 +268,8 @@
     },
     {
      "id": "free-skate-6.creative-step-sequence",
-     "name": "Creative step sequence (three-turns, mohawks, and toe steps)",
+     "name": "Choreographic step sequence (skater's choice of three-turns, mohawks, and toe steps)",
      "cat": "skills"
-    },
-    {
-     "id": "free-skate-6.bkwd-outside-pivot",
-     "name": "Backward outside pivot (entry optional)",
-     "cat": "skills",
-     "bonus": true
     },
     {
      "id": "free-skate-6.camel-sit-combo",
@@ -294,13 +283,19 @@
     },
     {
      "id": "free-skate-6.waltz-half-loop-sal-sequence",
-     "name": "Waltz jump, half loop, Salchow sequence",
+     "name": "Waltz jump, Euler, Salchow combination (an Euler is a half loop)",
      "cat": "jumps"
     },
     {
      "id": "free-skate-6.beginning-axel",
      "name": "Beginning Axel",
      "cat": "jumps"
+    },
+    {
+     "id": "free-skate-6.bkwd-outside-pivot",
+     "name": "Backward outside pivot (entry optional)",
+     "cat": "skills",
+     "bonus": true
     }
    ]
   }

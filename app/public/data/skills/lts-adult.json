@@ -5,15 +5,20 @@
  "program": "Adult",
  "name": "Learn to Skate USA Adult 1-6",
  "source": {
-  "label": "Learn to Skate USA, Adult 1-6 Free Skate competition manual (2026)",
+  "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Learn to Skate USA, Adult 1-6 Free Skate competition manual (2026)",
   "url": "https://learntoskateusa.com/sites/default/files/2026-08/Free%20Skate%20-%20Adult%201-6.pdf"
  },
- "checked": "2026-10-16",
+ "checked": "2026-12-23",
  "levels": [
   {
    "id": "adult-1",
    "name": "Adult 1",
    "skills": [
+    {
+     "id": "adult-1.sit-stand",
+     "name": "Fall safely and get back up",
+     "cat": "skills"
+    },
     {
      "id": "adult-1.march",
      "name": "Forward marching",
@@ -30,8 +35,18 @@
      "cat": "skills"
     },
     {
+     "id": "adult-1.rocking-horse",
+     "name": "Rocking horse (one forward swizzle, one backward swizzle)",
+     "cat": "skills"
+    },
+    {
+     "id": "adult-1.dip",
+     "name": "Dip",
+     "cat": "skills"
+    },
+    {
      "id": "adult-1.snowplow-stop",
-     "name": "Forward snowplow stop (two feet or one foot)",
+     "name": "Forward snowplow stop (one or two feet)",
      "cat": "skills"
     }
    ]
@@ -42,12 +57,12 @@
    "skills": [
     {
      "id": "adult-2.fwd-skating-width",
-     "name": "Forward skating across the width of the ice",
+     "name": "Forward stroking across the width of the ice",
      "cat": "skills"
     },
     {
      "id": "adult-2.fwd-one-foot-glides",
-     "name": "Forward one-foot glides",
+     "name": "Forward one-foot glides (right and left)",
      "cat": "skills"
     },
     {
@@ -57,12 +72,17 @@
     },
     {
      "id": "adult-2.bkwd-skating",
-     "name": "Backward skating",
+     "name": "Backward wiggles",
      "cat": "skills"
     },
     {
      "id": "adult-2.bkwd-swizzles",
      "name": "Backward swizzles (4-6 in a row)",
+     "cat": "skills"
+    },
+    {
+     "id": "adult-2.two-foot-turns",
+     "name": "Two-foot turns in place",
      "cat": "skills"
     }
    ]
@@ -73,12 +93,17 @@
    "skills": [
     {
      "id": "adult-3.fwd-stroking",
-     "name": "Forward stroking using the blade properly",
+     "name": "Forward stroking using the blade properly (start with pushes from one foot)",
      "cat": "skills"
     },
     {
      "id": "adult-3.half-swizzle-pumps",
      "name": "Forward half-swizzle pumps on the circle (6-8 in a row, clockwise and counterclockwise)",
+     "cat": "skills"
+    },
+    {
+     "id": "adult-3.moving-two-foot-turns",
+     "name": "Moving two-foot turns on a circle, forward to backward and backward to forward (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -123,6 +148,11 @@
      "cat": "skills"
     },
     {
+     "id": "adult-4.bkwd-half-swizzle-pumps",
+     "name": "Backward half-swizzle pumps on a circle (clockwise and counterclockwise)",
+     "cat": "skills"
+    },
+    {
      "id": "adult-4.hockey-stop",
      "name": "Hockey stop (both directions)",
      "cat": "skills"
@@ -154,8 +184,13 @@
      "cat": "skills"
     },
     {
+     "id": "adult-5.fwd-swing-rolls",
+     "name": "Forward swing rolls to a count of six",
+     "cat": "skills"
+    },
+    {
      "id": "adult-5.two-foot-spin",
-     "name": "Beginning two-foot spin (2+ revolutions)",
+     "name": "Beginning two-foot spin",
      "cat": "spins"
     }
    ]
@@ -180,8 +215,13 @@
      "cat": "skills"
     },
     {
+     "id": "adult-6.power-pull",
+     "name": "Beginning power pull (right and left)",
+     "cat": "skills"
+    },
+    {
      "id": "adult-6.t-stop",
-     "name": "T-stop",
+     "name": "T-stop (right and left)",
      "cat": "skills"
     },
     {
@@ -191,7 +231,7 @@
     },
     {
      "id": "adult-6.two-foot-to-one-foot-spin",
-     "name": "Two-foot spin into one-foot spin (2+ revolutions on one foot)",
+     "name": "Two-foot spin into one-foot upright spin",
      "cat": "spins"
     }
    ]

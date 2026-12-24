@@ -70,14 +70,14 @@ export const FREE = {
   }),
 
   // ---------- Free Skate 1 ----------
-  "free-skate-1.fwd-power-stroking": chain("Forward power stroking", [
+  "free-skate-1.fwd-power-stroking": chain("Forward perimeter stroking", [
     ["pushL", 0.1, -2.2, 0.2, { e: "out", ft: "l", l: 0.08, s: ["Deep push", "Left forward outside edge, pushing from the right inside edge", "Bend the left knee deep and push the right out to the side with the whole inside edge, all the way to a straight leg.", "Full push"] }],
     ["glideL", 0.4, -1.3, 0.1, { e: "out", ft: "l", l: 0.12, s: ["Glide", "Left forward outside edge", "Bring the right foot in and glide on a strong outside edge.", "Edge"] }],
     ["pushL~", 0.0, -0.4, -0.2, { e: "out", ft: "r", l: -0.08, s: ["Deep push", "Right forward outside edge, pushing from the left inside edge", "Now the other side, just as deep.", "Full push"] }],
     ["glideL~", -0.4, 0.5, -0.1, { e: "out", ft: "r", l: -0.12 }],
     ["pushL", 0.0, 1.4, 0.2, { e: "out", ft: "l", l: 0.08 }],
     ["glideL", 0.4, 2.3, 0.1, { e: "out", ft: "l", l: 0.12 }],
-  ], { drills: [["Off-ice: deep lunges to the side", "Five each", "off"], ["Forward stroking", "Across the rink", "on"], ["Power stroking", "Both ways round the rink", "on"]] }),
+  ], { drills: [["Off-ice: deep lunges to the side", "Five each", "off"], ["Forward stroking", "Across the rink", "on"], ["Perimeter stroking", "Both ways round the rink", "on"]] }),
 
   "free-skate-1.consecutive-edges": edges("Forward consecutive edges", {
     lobes: [["l", -1, null, "Push onto the left forward outside edge and hold a half circle."], ["r", 1, null, "Step onto the right forward outside edge, the other way round."], ["l", 1, null, "Then the inside edges: left forward inside, curving the other way."], ["r", -1, null, "And right forward inside."]],
@@ -92,11 +92,10 @@ export const FREE = {
     drills: [["Back crossovers", "Clockwise", "on"], ["One-foot spin from a standstill", "3 turns", "on"], ["Upright spin from back crossovers", "4 to 6 turns", "on"]],
   }),
 
-  "free-skate-1.bonus-jump-options": combo("Waltz jump, side toe hop, waltz jump", [
+  "free-skate-1.bonus-jump-options": combo("Waltz jump, waltz jump", [
     ["Waltz", J.waltz],
-    ["Side toe hop", { back: true, entry: "backR", e: "out", ft: "r", pick: "toeL", pickFt: "l", air: "bunnyAir", rot: 0, h: 0.2, entryS: ["Glide back", "Right back outside edge", "Glide out of the waltz jump.", "Glide"], pickS: ["Toe", "Left toe pick", "Step onto the left toe pick, sideways.", "Step"], airS: ["Hop", "In the air", "Hop sideways.", "Hop"], landS: ["Land", "Right back outside edge", "Land on the right toe pick and glide back on the right outside edge.", "Land"] }],
-    ["Waltz", { ...J.waltz, back: true, entry: "backR", entryS: ["Step forward", "Left forward outside edge", "Step forward onto the left forward outside edge.", "Step"] }],
-  ], { drills: [["Waltz jumps", "Three in a row", "on"], ["Side toe hops", "Both ways", "on"], ["The sequence", "Slowly at first", "on"]] }),
+    ["Waltz", { ...J.waltz, back: true, entry: "backR", entryS: ["Step forward", "Left forward outside edge", "Hold the landing, then step forward onto the left forward outside edge.", "Step"] }],
+  ], { drills: [["Waltz jumps", "One at a time, landings held", "on"], ["Land, then step forward", "Without the second jump", "on"], ["The sequence", "Slowly at first", "on"]] }),
 
   // ---------- Free Skate 2 ----------
   "free-skate-2.alt-spirals": edges("Alternating forward spirals", {
@@ -241,7 +240,7 @@ export const FREE = {
     drills: [["Off-ice: one-foot knee bends", "Rocking ankle in and out", "off"], ["Edge changes on one foot", "Slowly", "on"], ["Power pulls", "Right and left", "on"]],
   }),
 
-  "free-skate-6.creative-step-sequence": chain("Creative step sequence", [
+  "free-skate-6.creative-step-sequence": chain("Choreographic step sequence", [
     ...threeMoves("l", "f", "out", { to: 0.1, cx: 3 }),
     ["mohawkReady", ...C(3, 0, 3, 0.35, "r", true), { e: "in", ft: "l", l: 0.1, s: ["Mohawk", "Left back inside, then the right forward inside", "Step forward through a mohawk.", "Turn"] }],
     ["toeL~", ...C(3, 0, 3, 0.7, "r"), { ft: "r", k: "pick", pick: C(3, 0, 3, 0.7, "r").slice(0, 2), s: ["Toe steps", "Toe picks", "A few quick toe steps.", "Quick"] }],
@@ -272,8 +271,8 @@ export const FREE = {
     drills: [["Off-ice back arch", "Holding a rail", "off"], ["Upright spin", "5 turns", "on"], ["Layback spin", "3 turns", "on"]],
   }),
 
-  "free-skate-6.waltz-half-loop-sal-sequence": combo("Waltz jump, half loop, Salchow", [["Waltz", J.waltz], ["Half loop", { ...J.halfLoop, entry: "loopReady" }], ["Salchow", J.sal]], {
-    drills: [["Waltz jumps", "Clean", "on"], ["Half loops", "Clean", "on"], ["The sequence", "Slowly at first", "on"]] }),
+  "free-skate-6.waltz-half-loop-sal-sequence": combo("Waltz jump, Euler, Salchow", [["Waltz", J.waltz], ["Euler", { ...J.halfLoop, entry: "loopReady" }], ["Salchow", J.sal]], {
+    drills: [["Waltz jumps", "Clean", "on"], ["Eulers (half loops)", "Clean", "on"], ["The combination", "Slowly at first", "on"]] }),
 
   "free-skate-6.beginning-axel": jump("Beginning Axel", {
     entry: "glide", e: "out", ft: "l", rot: 1.5, takeoff: "takeoff",
@@ -292,6 +291,32 @@ export const FREE = {
     ["glideL", ...C(3, 0, 3, 0.3), { e: "out", ft: "l", l: 0.15 }],
     ["glideL", ...C(3, 0, 3, 0.8), { e: "out", ft: "l", l: 0.15 }],
   ], { drills: [["Step-lift on the floor", "In a circle", "off"], ["Chassés at the boards", "Slowly", "on"], ["Forward chassés", "Both ways", "on"]] }),
+
+  // Each step's words come up as its move begins: the turn's while still gliding in.
+  "adult-3.moving-two-foot-turns": chain("Moving two-foot turns, both ways round", [
+    ["twoFoot", ...C(3, 0, 3, -1.1), { ft: "lr", l: 0.12, s: ["Glide", "Both blades", "Counterclockwise: glide forward on both feet round the circle.", "Lean in"] }],
+    ["twoFoot", ...C(3, 0, 3, -0.6), { ft: "lr", l: 0.12, s: ["Turn backward", "Both feet, on the front of the blades", "Rise, turn the shoulders into the circle and let both feet follow, still moving round.", "Turn"] }],
+    ["twoFoot", ...C(3, 0, 3, -0.35, "l", true), { ft: "lr", l: -0.12, s: ["Glide backward", "Both blades", "Knees soft, and keep gliding backward round the same circle.", "Glide"] }],
+    ["twoFoot", ...C(3, 0, 3, 0.3, "l", true), { ft: "lr", l: -0.12, s: ["Turn forward", "Both feet", "Rise and turn the shoulders again, and both feet come round to face forward.", "Turn"] }],
+    ["twoFoot", ...C(3, 0, 3, 0.55), { ft: "lr", l: 0.12, s: ["Glide forward", "Both blades", "Glide on forward. Then the whole thing the other way round.", "Glide"] }],
+    ["twoFoot", ...C(3, 0, 3, 1.2), { ft: "lr", l: 0.12 }],
+  ], { times: [0, 0.22, 0.34, 0.6, 0.72, 1], drills: [["Two-foot turns in place", "Both ways", "on"], ["Forward to backward", "On a circle, both ways", "on"], ["Backward to forward", "On a circle, both ways", "on"]] }),
+
+  // Each half circle: push, the free leg held behind, swung past the skating foot, and held in front.
+  "adult-5.fwd-swing-rolls": chain("Forward swing rolls", [["l", -1], ["r", 1]].flatMap(([ft, s], i) => {
+    const m = ft === "l" ? "" : "~", free = ft === "l" ? "r" : "l", R = 1.5, name = `${FOOT[ft]} forward outside edge`, foot = FOOT[free].toLowerCase();
+    const at = (u) => [s * R * 0.75 * Math.sin(π * u), -2.8 + (i + u) * R * 1.9, Math.atan2(s * 0.75 * π * Math.cos(π * u), 1.9)];
+    const leg = (thigh, shin, toe) => ({ from: "glideL" + m, [free + "th"]: [thigh], [free + "shn"]: [shin], [free + "ft"]: [toe] });
+    const o = { e: "out", ft, l: -s * 0.12 };
+    return [
+      ["pushL" + m, ...at(0), { ...o, s: ["Push", name, `Push onto the ${name.toLowerCase()}, knee bent.`, "Push"] }],
+      [leg(0.6, 0.05, 0.5), ...at(0.22), { ...o, s: ["Leg behind", name, `Hold the ${foot} leg stretched behind you: 1, 2, 3.`, "1, 2, 3"] }],
+      [leg(0.6, 0.05, 0.5), ...at(0.42), { ...o, s: ["Swing through", name, `Rise a little as the ${foot} leg swings close past the skating foot to the front.`, "Swing"] }],
+      [leg(0.0, 0.45, 0.2), ...at(0.52), o],
+      [leg(-0.6, 0.05, 0.45), ...at(0.64), { ...o, s: ["Leg in front", name, `Hold it out in front, toe pointed: 4, 5, 6. Then onto the other foot.`, "4, 5, 6"] }],
+      [leg(-0.6, 0.05, 0.45), ...at(0.92), o],
+    ];
+  }), { drills: [["Leg swings at the boards", "Back to front, standing tall", "on"], ["Forward outside edges on a circle", "Hold for a count of six", "on"], ["Swing rolls", "Right and left, count of six", "on"]] }),
 
   "adult-6.fwd-stroking-xover-ends": chain("Forward stroking with crossovers at the ends", [
     line("pushL", -2.6, { e: "out", ft: "l", s: ["Stroke", "Left forward outside edge", "Stroke down the side of the rink.", "Push to the side"] }),
@@ -320,11 +345,12 @@ export const FREE = {
 
 /* Adult skills that are the same as a Basic one: they share its card. */
 export const SAME = {
+  "adult-1.sit-stand": "basic-1.sit-stand", "adult-1.rocking-horse": "basic-2.rocking-horse", "adult-1.dip": "basic-1.dip",
   "adult-1.march": "basic-1.march", "adult-1.two-foot-glide": "basic-1.two-foot-glide", "adult-1.fwd-swizzles": "basic-1.fwd-swizzles", "adult-1.snowplow-stop": "basic-1.snowplow-stop",
-  "adult-2.fwd-skating-width": "basic-1.march", "adult-2.fwd-one-foot-glides": "basic-2.fwd-one-foot-glides", "adult-2.fwd-slalom": "basic-3.fwd-slalom", "adult-2.bkwd-skating": "basic-1.bkwd-wiggles", "adult-2.bkwd-swizzles": "basic-2.bkwd-swizzles",
+  "adult-2.fwd-skating-width": "basic-3.fwd-stroking", "adult-2.fwd-one-foot-glides": "basic-2.fwd-one-foot-glides", "adult-2.fwd-slalom": "basic-3.fwd-slalom", "adult-2.bkwd-skating": "basic-1.bkwd-wiggles", "adult-2.bkwd-swizzles": "basic-2.bkwd-swizzles", "adult-2.two-foot-turns": "basic-2.two-foot-turns",
   "adult-3.fwd-stroking": "basic-3.fwd-stroking", "adult-3.half-swizzle-pumps": "basic-3.half-swizzle-pumps", "adult-3.bkwd-to-two-foot-glide": "basic-2.bkwd-two-foot-glide", "adult-3.bkwd-snowplow-stop": "basic-3.bkwd-snowplow-stop",
-  "adult-4.fo-edge": "basic-4.fo-edge", "adult-4.fi-edge": "basic-4.fi-edge", "adult-4.fwd-crossovers": "basic-4.fwd-crossovers", "adult-4.bkwd-one-foot-glides": "basic-3.bkwd-one-foot-glides", "adult-4.hockey-stop": "basic-5.hockey-stop",
+  "adult-4.fo-edge": "basic-4.fo-edge", "adult-4.fi-edge": "basic-4.fi-edge", "adult-4.fwd-crossovers": "basic-4.fwd-crossovers", "adult-4.bkwd-one-foot-glides": "basic-3.bkwd-one-foot-glides", "adult-4.hockey-stop": "basic-5.hockey-stop", "adult-4.bkwd-half-swizzle-pumps": "basic-4.bkwd-half-swizzle-pumps",
   "adult-5.bo-edge": "basic-5.bo-edge", "adult-5.bi-edge": "basic-5.bi-edge", "adult-5.bkwd-crossovers": "basic-5.bkwd-crossovers", "adult-5.fo-three-turn": "basic-5.fo-three-turn", "adult-5.two-foot-spin": "basic-4.two-foot-spin",
-  "adult-6.fi-three-turn": "basic-6.fi-three-turn", "adult-6.t-stop": "basic-6.t-stops", "adult-6.lunge": "basic-4.fwd-lunges",
+  "adult-6.fi-three-turn": "basic-6.fi-three-turn", "adult-6.t-stop": "basic-6.t-stops", "adult-6.lunge": "basic-4.fwd-lunges", "adult-6.power-pull": "free-skate-6.fwd-power-pulls",
   "basic-4.bkwd-one-foot-glides": "basic-3.bkwd-one-foot-glides",
 };
