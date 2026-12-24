@@ -6786,3 +6786,15 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** GitHub's checks pass on the branch and on `main`, the live files match the repository, and the live site refuses a made-up ticket.
 
 **Not verified:** a real reminder arriving on a phone with the app closed. If one doesn't come, look at `cron.job_run_details` (did the timer run) and `net._http_response` (what the site answered) in Supabase.
+
+## 2026-12-23: names inside a club, the setup after joining, and counting visitors (plan)
+
+**Asked by the owner:** "we have to use our names in the club to be able to identify who is who", for the whole club and not only the president; that joining with a code stops skipping the first-day setup; and how many people look without an account. All three before Christmas Day ("Yes, those first"), with only first names shown for members under 18. Also asked for, and drawn but not built yet: hours on Home with a finish line, a page with the team, and a statistics page (`design/home-hours.jpg`, `design/our-team.jpg`, `design/owner-numbers.jpg`).
+
+**Planned:** one migration, `0064` (`0063` belongs to the work on the birth date). A name lives on the membership row and nowhere else, so it goes when the membership does. One database function answers "the names in this club", to its members only, and it alone decides who sees a whole name; the pages lay those names over the usernames they already show. So no other function gives names out, and a page that forgets to ask shows a username, never a name.
+
+**What could a stranger do with this?**
+- Pose as a member by typing their name: the president's page says that anyone who was passed the code can type any name, the username is always beside it, and changing a name is written in the club's history.
+- Collect real names: only members get them, one club at a time, and only for a club they are in now. Under 18, only the president and the executive board get more than the first name. Someone either side of a block gets nothing.
+- Use a name to look official or to send a link: letters, spaces and a few marks only, never "Skate Lodge", no digits, links or symbols.
+- Send false visits: they can, since nobody is signed in. Only the server may add to the count, from this site's own pages, for a fixed list of things, with a limit a minute and a day. It is used for the owner's numbers and nothing else, and there is nothing in it about anyone.
