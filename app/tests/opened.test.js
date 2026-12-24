@@ -75,3 +75,11 @@ test("the +10 XP is only that, once, for a page that's new, and keeps still for 
   assert.ok(js.includes('setAttribute("role", "status")'), "said to a screen reader");
   for (const part of [".xp10-pop {", ".xp10-pop.is-going {"]) assert.ok(calm.includes(part), part);
 });
+
+test("a page the tour brings you to earns nothing: your own opening of it does (the owner, 2026-12-24)", () => {
+  const js = readFileSync(new URL("../public/js/frame/opened.js", import.meta.url), "utf8"), f = js.slice(js.indexOf("export function thankForOpening"));
+  assert.match(f, /^export function thankForOpening\(\) \{\n  let at = null;\n  try \{\n    at = sessionStorage\.getItem\(TOUR_AT\);/, "read as the page opens, before Skip can clear it");
+  assert.match(f, /byTour\(at, location\.pathname\)\s*\.then\(\(led\) => \(led \? null : sayOpened\(/);
+  assert.match(js, /const TOUR_AT = "skatelodge\.tour\.at";/);
+  assert.match(js, /\.stopHere\(at, path\) != null/, "a tour left on another page takes nothing from this one");
+});

@@ -54,11 +54,24 @@ export async function sayOpened(path, { storage = globalThis.localStorage, sessi
   }
   return { page, isNew: r.new === true, pages };
 }
+/* The tour's stop as the page opened. A page the tour brought you to isn't one you found yourself: it counts the next time
+   you open it (the owner, 2026-12-24). Read at once, since Skip clears it. */
+const TOUR_AT = "skatelodge.tour.at"; // the same name as in tour/plan.js
+async function byTour(at, path) {
+  return at != null && (await import("../tour/plan.js")).stopHere(at, path) != null;
+}
 /* A page that is really on the screen, a moment after it opens. */
 export function thankForOpening() {
+  let at = null;
+  try {
+    at = sessionStorage.getItem(TOUR_AT);
+  } catch {
+    /* nothing is kept here */
+  }
   const look = () => {
     if (document.visibilityState !== "visible") return document.addEventListener("visibilitychange", look, { once: true });
-    sayOpened(location.pathname + location.hash)
+    byTour(at, location.pathname)
+      .then((led) => (led ? null : sayOpened(location.pathname + location.hash)))
       .then((r) => {
         if (r?.isNew) import("./plusxp.js").then((m) => m.showXp()).catch(() => {});
         /* A new account's first look at Home: the tour says hello, once (tour/plan.js). */

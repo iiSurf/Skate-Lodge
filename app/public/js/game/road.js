@@ -103,6 +103,7 @@ export function drawRoad(box, prog, { whole, across, pick, outfit }) {
       pic.append(artOf(s.gives[0], outfit, sets));
       w.append(el("b", null, String(s.level)), el("span", null, say.name), el("small", null, say.small));
       b.append(pic, w);
+      b.dataset.level = String(s.level);
       b.addEventListener("click", () => pick(s, b));
       li.append(b);
     }
