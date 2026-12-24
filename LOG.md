@@ -7377,3 +7377,13 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Checked:** 1,500 JavaScript tests: 1,490 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. All database tests pass with the five new scripts in, except `sweep_18_anon_invite`, which was failing before this work and is known. Every row of `ready.sql` is true but the nine about timers, which only the real projects have.
 
 **Not checked:** the five scripts in the testing and real projects; the signed-out pages with a real sign-out; a real iPhone; VoiceOver. Nothing is pushed.
+
+## 2026-12-24: The whole new look is live (`finish-list` merged into `main`)
+
+The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` in the testing and then the real project, and said "Both in, merge it". Merged as `a7fc77a`. GitHub's three sets of tests (pages, database, and the ones that sign in to the testing project) passed on the branch and again on `main`.
+
+**Checked on the live site, signed out:** all 434 files are the same as here. Every page but the hidden `probe` page was opened at phone and computer size: no errors, nothing wider than the screen, no buttons without a name. The checker called two texts too faint on a computer (the "8:15" on the color tiles, "All ice" on the Ice page); in the pictures both are easy to read, so they are false alarms. A first visit to Home goes to the first-day pages. The real database has the new table and two of the new functions, and refuses a stranger; the owner ran `ready.sql` for the rest.
+
+**Found, not fixed:** My skates says "grey" where the rest of the site says "gray".
+
+**Not checked:** the live site signed in, a real iPhone, a new account getting the tour by itself, a real jump video.
