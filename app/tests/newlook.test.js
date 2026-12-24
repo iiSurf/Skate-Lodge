@@ -7,7 +7,7 @@ import { tonight, tonightWords } from "../public/js/practice/tonight.js";
 import { laterIce, lasts, hoursNice, keyOf } from "../public/js/home/logic.js";
 import { ringLines } from "../public/js/home/rings.js";
 import { comingUp, newest, agoWords, channelToShow } from "../public/js/home/club.js";
-import { cleanLog } from "../public/js/practice/log.js";
+import { cleanLog, OUTCOMES } from "../public/js/practice/log.js";
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const DAY = "2026-12-23", at = (d, t = "20:00") => `${d}T${t}:00.000Z`;
@@ -107,4 +107,31 @@ test("Ice on a phone: a rink's words are escaped, a cancelled session is said an
   assert.match(String(html`${nextCard(s, "k", { rinkOf: new Map([["r1", { name: "Kent" }]]), crowd: null, today: DAY, nowMin: 17 * 60 + 35 })}`), /In 40 min/);
   assert.match(String(html`${daysHead([{ date: DAY, count: 2 }], DAY)}`), /aria-label="Wednesday, December 23, 2 sessions"/);
   assert.match(String(html`${rinkLine({ id: "r1", name: "R", city: "C", schedule_page: "https://www.r.example/x" }, {})}`), /rel="noopener noreferrer"[^>]*>Schedule on r\.example/);
+});
+
+test("a skill in numbers: landed of tried, Jump Lab's turns in halves, and the first day; a spin has its stars and days", async () => {
+  const { halves, skillFacts, frameFor, airOf } = await import("../public/js/skill/facts.js"), { CARDS } = await import("../public/js/skill/cards.js");
+  assert.deepEqual([0, 0.5, 1, 1.4, 2].map(halves), ["0", "½", "1", "1½", "2"]);
+  const W = "pre-free-skate.waltz-jump", tries = { ...Object.fromEntries(OUTCOMES.map((k) => [k, 0])), landed: 3, fell: 1 };
+  const s = [{ id: "1", date: "2026-12-01", entries: [entry(W, tries)] }, { id: "2", date: "2026-12-08", entries: [entry("x.spin", null, 3)] }, { id: "3", date: "2026-12-10", entries: [entry("x.spin", null, 4)] }];
+  assert.deepEqual(skillFacts(W, s, []).map((f) => f.big), ["3/4", "Dec 1"]);
+  assert.deepEqual(skillFacts("x.spin", s, []), [{ big: "4★", small: "best" }, { big: "2", small: "sessions" }, { big: "Dec 10", small: "last practiced" }]);
+  assert.deepEqual(skillFacts("x.none", s, []), []);
+  /* Your clip leaves the ice and lands with your skater, and never runs past its ends. */
+  const card = CARDS[W], a = airOf(card), clip = { first: 0, last: 120, fps: 60 }, air = { from: 50, to: 74 };
+  assert.deepEqual([a.up, a.down].map((t) => frameFor(t, card, air, clip)), [50, 74]);
+  for (const t of [0, 0.2, 0.9, 1]) assert.ok(frameFor(t, card, air, clip) >= 0 && frameFor(t, card, air, clip) <= 120);
+  assert.deepEqual([0, 1].map((t) => frameFor(t, card, null, clip)), [0, 120], "straight through when Jump Lab couldn't tell");
+});
+
+test("tonight's list: a dot a try, stars, Done at the target, and the same in words for a screen reader", async () => {
+  const { howFar, sayFar } = await import("../public/js/practice/list.js");
+  const x = (o) => ({ skillId: "a.b", target: null, coach: null, landed: 0, tries: 0, stars: 0, done: false, part: 0, fresh: false, ...o });
+  assert.deepEqual(howFar(x({ target: { landed: 6, of: 10 }, tries: 6, landed: 4 })), { dots: [4, 10], end: "4/10" });
+  assert.equal(sayFar(x({ target: { landed: 6, of: 10 }, tries: 9, landed: 6, done: true })), "6 of 10 landed, done");
+  assert.deepEqual(howFar(x({ target: { stars: 4 }, stars: 4, done: true })), { stars: 4, end: "Done" });
+  assert.deepEqual(howFar(x({ target: { landed: 1, of: 2 }, tries: 5, landed: 1 })).dots, [1, 5], "more tries than planned are all shown");
+  assert.equal(sayFar(x({ target: { stars: 3 } })), "aim for 3 stars");
+  assert.equal(sayFar(x({ fresh: true })), "New");
+  for (const f of ["js/practice/list.js", "js/skill/facts.js", "js/skill/you.js"]) assert.doesNotMatch(read(f), /innerHTML|insertAdjacentHTML|outerHTML|raw\(|fetch\(/, f);
 });

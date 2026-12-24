@@ -172,7 +172,7 @@ test("the pages: built with DOM calls, Reduce Motion stops the bar gliding, ever
   assert.ok(!/animation/.test(css));
   assert.match(src("js/warmup.js"), /function save[\s\S]*?stamp\("warmup"\)[\s\S]*?syncSoon\(/);
   assert.match(src("js/practice/punchcard.js"), /function writePunch[\s\S]*?stamp\("punch"\)[\s\S]*?syncSoon/);
-  assert.match(src("practice.html"), /<a class="all-tile" href="\/warmup" data-page="warmup">/);
+  assert.match(src("practice.html"), /<a href="\/warmup"><span class="jelly" data-c="warmup">/);
   assert.match(src("practice.html"), /<h2 id="h-punch">Punch cards and passes<\/h2>/);
   assert.match(src("js/practice.js"), /offerPunch\(\$\("punch-ask"\), session\.rink/);
   /* Home asks it inside the After skating sheet (2026-12-13), kept until Save, and not again on Home afterwards. */

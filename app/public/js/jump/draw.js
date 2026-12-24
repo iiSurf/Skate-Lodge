@@ -11,7 +11,7 @@ export const BONES = [
 const mid = (p, a, b) => [(p[a][0] + p[b][0]) / 2, (p[a][1] + p[b][1]) / 2];
 
 /* Draws points p (0 to 1 across a picture) into a box of width W and height H at (x0, y0), via a point mapper. */
-export function drawSkeleton(g, p, map, { color = "#7fd0ff", joint = true, width = 3, minSeen = 0.3 } = {}) {
+export function drawSkeleton(g, p, map, { color = "#7fd0ff", joint = true, dots = null, width = 3, minSeen = 0.3 } = {}) {
   g.lineWidth = width;
   g.lineCap = "round";
   g.strokeStyle = color;
@@ -27,7 +27,7 @@ export function drawSkeleton(g, p, map, { color = "#7fd0ff", joint = true, width
   p.forEach((k, n) => {
     if (n < 11 || k[2] < minSeen) return;
     const [x, y] = map(k);
-    g.fillStyle = n % 2 ? "#ffd36b" : "#ffffff";
+    g.fillStyle = dots || (n % 2 ? "#ffd36b" : "#ffffff");
     g.beginPath();
     g.arc(x, y, width * 1.3, 0, Math.PI * 2);
     g.fill();

@@ -15,7 +15,11 @@ import { readSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp, later } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
-import { cardButton, cardName } from "./skill/link.js";
+import { cardHref, cardName } from "./skill/link.js";
+import { tonight } from "./practice/tonight.js";
+import { planLine, noPlan, skillLine, lastLine } from "./practice/list.js";
+import { localWorn } from "./skill/outfit.js";
+import { fmtTime } from "./ice.js";
 import { shownToMe } from "./coachclip/shown.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
@@ -215,18 +219,39 @@ function syncDraft() {
 
 /* ---------- tonight's plan ---------- */
 
+/* Edit: the order, the targets and Remove. Otherwise the plan is a list of pictures (practice/list.js). */
+let editing = false;
 function renderPlan() {
   $("booked").value = String(log.plan.bookedMin);
-  const list = $("plan-list");
-  if (!log.plan.items.length) {
-    list.replaceChildren(el("p", "note", "Nothing planned yet. Add the skills you want to work on tonight."));
-    return;
+  const list = $("plan-list"), n = log.plan.items.length;
+  if (!n) editing = false;
+  $("h-plan").textContent = n ? `${n} ${n === 1 ? "skill" : "skills"}` : "Tonight";
+  $("plan-edit").hidden = !n;
+  $("plan-edit").textContent = editing ? "Done" : "Edit";
+  $("plan-edit").setAttribute("aria-pressed", String(editing));
+  $("plan-more").hidden = !editing;
+  renderLast();
+  if (!n) {
+    const none = noPlan(() => showView("skills", true));
+    list.replaceChildren(none.box);
+    pictures([none]);
+    return pickBeside(view === "skills" ? besideOf : null);
+  }
+  if (!editing) {
+    const lines = tonight(log.plan, log.sessions, draft, today()).map((x, i) => {
+      const line = planLine(x, i, { s: skill(x.skillId), item: log.plan.items[i], coach: coachShows.find((v) => v.skill === x.skillId)?.coach });
+      line.row.addEventListener("click", (e) => besideClick(e, x.skillId));
+      return line;
+    });
+    list.replaceChildren(...lines.map((l) => l.row));
+    pictures(lines);
+    return pickBeside(besideOf && (view === "skills" || log.plan.items.some((it) => it.skillId === besideOf)) ? besideOf : log.plan.items[0].skillId);
   }
   list.replaceChildren(...log.plan.items.map((it) => {
     const s = skill(it.skillId), row = el("article", "planrow");
     const head = el("div", "planrow-head");
     const name = el("div", "stack0");
-    name.append(el("strong", null, s ? s.name : it.skillId), el("span", "note", s ? `${s.level} · ${s.federation}` : "Not in the skill lists"));
+    name.append(el("strong", null, s ? s.name : it.skillId), el("span", "note", s ? s.level : "Not in the skill lists"));
     /* The coach's cues, added from their note on a clip (coachclip/send.js). */
     for (const c of it.cues || []) name.append(el("span", "cc-plan-cue", c));
     if (it.cues?.length && it.coach) name.append(el("span", "note", `Cues from ${it.coach}`));
@@ -248,17 +273,66 @@ function renderPlan() {
     );
     head.append(name, moves);
     row.append(head, targetEditor(it));
-    if (s) {
-      const card = tag(cardButton(it.skillId, what.split(" (")[0]), `plan|${it.skillId}|card`), from = coachShows.find((x) => x.skill === it.skillId);
-      row.append(card);
-      /* Their own coach filmed this one for them (0066): the card opens on it. */
-      if (from) {
-        card.href += "&at=videos";
-        row.append(el("p", "note", `With a video from ${from.coach}`));
-      }
-    }
     return row;
   }));
+}
+$("plan-edit").addEventListener("click", () => {
+  editing = !editing;
+  tag($("plan-edit"), "edit");
+  keepFocus(renderPlan);
+});
+$("plan-add").addEventListener("click", () => showView("skills", true));
+
+/* Your skater in the pictures: the clothes this browser remembers (home.js does the same). */
+const pictures = (list) => {
+  if (globalThis.caches) import("./skill/pictures.js").then((m) => m.picturesFor(list, localWorn())).catch(() => {});
+};
+function renderLast() {
+  const box = $("last-one"), parts = lastLine(log.sessions, today());
+  box.hidden = !parts;
+  if (parts) box.replaceChildren(...parts);
+}
+
+/* ---------- Tonight, Log, All skills ---------- */
+
+const VIEWS = ["tonight", "log", "skills"];
+let view = "tonight";
+function showView(v, focus = false) {
+  view = VIEWS.includes(v) ? v : "tonight";
+  for (const b of document.querySelectorAll(".pr-seg [data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
+  for (const n of document.querySelectorAll(".pr-main [data-in]")) n.hidden = !n.dataset.in.split(" ").includes(view);
+  if (document.body) document.body.dataset.view = view;
+  if (view !== "log") pickBeside(besideOf);
+  if (view === "skills") renderAdder();
+  if (focus && view === "skills") $("add-level").focus({ preventScroll: true });
+}
+for (const b of document.querySelectorAll(".pr-seg [data-view]")) b.addEventListener("click", () => showView(b.dataset.view));
+
+/* On a computer a skill opens beside the list, on the same page (skill.js's openBeside). Anywhere else, and with a new tab
+   asked for, its link does what a link does. */
+let besideOf = null;
+function besideClick(e, id) {
+  if (!isWide() || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  pickBeside(id);
+}
+function pickBeside(id) {
+  besideOf = id;
+  for (const a of document.querySelectorAll(".pr-left [data-skill]")) a.dataset.skill === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+  $("pane").hidden = !id || !isWide() || view === "log";
+  if (!id || !isWide() || view === "log") return;
+  $("pane-link").href = cardHref(id);
+  import("./skill.js").then((m) => besideOf === id && m.openBeside(id)).catch(() => ($("pane").hidden = true));
+}
+
+/* "Tonight, 8:15 pm": the ice picked for today that's still to come, or the day. */
+function renderWhen() {
+  let next = null;
+  const now = new Date(), day = today(), hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  try {
+    next = JSON.parse(localStorage.getItem("skatelodge.picks.v1") || "[]").map((k) => String(k).split("|")).filter((k) => k[1] === day && k[2] > hm).map((k) => k[2]).sort()[0];
+  } catch {}
+  $("pr-when").textContent = next ? `${next >= "17:00" ? "Tonight" : "Today"}, ${fmtTime(next).toLowerCase()}` : now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 }
 
 function targetEditor(it) {
@@ -339,25 +413,25 @@ function renderAdder() {
   const level = skills.levels.find((l) => l.key === $("add-level").value);
   const box = $("add-list");
   if (!level) return box.replaceChildren();
-  box.replaceChildren(...level.skillIds.map((id) => {
-    const s = skill(id), row = el("div", "addrow");
-    const planned = log.plan.items.some((it) => it.skillId === id);
-    row.append(cardName(id, s.name, s.name + (s.bonus ? " (optional)" : "")));
-    const b = tag(button(planned ? "Added" : "Add", "btn btn--small" + (planned ? " btn--plain" : ""), () => {
+  const stats = new Map(skillStats(log.sessions).map((st) => [st.skillId, st]));
+  const lines = level.skillIds.map((id, i) => {
+    const s = skill(id), planned = log.plan.items.some((it) => it.skillId === id);
+    const line = skillLine(s, i, { said: stats.has(id) ? statWords(stats.get(id), true) : "", planned, focus: `add|${id}`, onAdd: () => {
       if (planned) return;
       takeOthers();
       if (log.plan.items.length >= 30 || log.plan.items.some((it) => it.skillId === id)) return changed();
       log.plan.items.push({ skillId: id, target: null });
-      /* This button is pressed no more: the focus goes to the next skill's Add, or back to Add skills. */
+      /* This button is pressed no more: the focus goes to the next skill's Add, or back to the level. */
       const later = level.skillIds.slice(level.skillIds.indexOf(id) + 1).find((x) => !log.plan.items.some((it) => it.skillId === x));
       focusNext = later ? `add|${later}` : "adder";
       say(`Added ${s.name} to tonight's plan.`);
       planChanged();
-    }, planned ? `${s.name}: added` : `Add ${s.name}`), `add|${id}`);
-    b.disabled = planned;
-    row.append(b);
-    return row;
-  }));
+    } });
+    line.row.children[0].addEventListener("click", (e) => besideClick(e, id));
+    return line;
+  });
+  box.replaceChildren(...lines.map((l) => l.row));
+  if (view === "skills") pictures(lines);
 }
 $("add-level").addEventListener("change", () => {
   renderAdder();
@@ -406,7 +480,7 @@ function renderLog() {
   $("log-timed").hidden = !draft.timed;
   $("log-date").disabled = draft.timed;
   if (!draft.entries.length) {
-    list.replaceChildren(el("p", "note", "Add skills to tonight's plan first, then log them here after you skate."));
+    list.replaceChildren(el("p", "note", "Add skills to tonight's plan first."));
     /* A timed session is saved already: its note and minutes can still be changed. */
     $("log-save").disabled = !draft.timed;
     return;
@@ -464,6 +538,7 @@ function stepped(said) {
   $("log-cheer").hidden = true;
   save();
   keepFocus(renderLog);
+  if (!editing) renderPlan();
   if (said) say(said);
 }
 
@@ -696,7 +771,7 @@ const wideWeek = (p) => {
   if (isWide()) import("./practice/wide.js").then((m) => m.showWide(log.sessions, today(), p)).catch(() => {});
 };
 wideWeek();
-if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => wideWeek());
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => (wideWeek(), pickBeside(besideOf)));
 async function showProgress() {
   const p = await myProgress();
   wideWeek(p);
@@ -762,18 +837,21 @@ async function celebrateFirst({ kind, entry }, session, jumps) {
   });
 }
 
+/* "3 sessions · 62% landed (8 of 13) · last: solid"; short: without the counts in brackets and the targets. */
+function statWords(st, short = false) {
+  const bits = [`${st.sessions} session${st.sessions === 1 ? "" : "s"}`], pct = landedPercent(st.tries);
+  if (pct !== null) bits.push(short ? `${pct}% landed` : `${pct}% landed (${st.tries.landed} of ${totalTries(st.tries)})`);
+  if (st.lastStars) bits.push(`last: ${STAR_NAMES[st.lastStars].toLowerCase()}`);
+  if (st.targets && !short) bits.push(`targets met ${st.met} of ${st.targets}`);
+  return bits.join(short ? ", " : " · ");
+}
 function renderSkills() {
   const box = $("skills"), stats = skillStats(log.sessions);
   if (!stats.length) return box.replaceChildren(el("p", "note", "Your skills appear here once you log a session."));
   stats.sort((a, b) => (skill(a.skillId)?.order ?? 1e9) - (skill(b.skillId)?.order ?? 1e9));
   box.replaceChildren(...stats.map((st) => {
     const k = skill(st.skillId), row = el("div", "skillrow");
-    const bits = [`${st.sessions} session${st.sessions === 1 ? "" : "s"}`];
-    const pct = landedPercent(st.tries);
-    if (pct !== null) bits.push(`${pct}% landed (${st.tries.landed} of ${totalTries(st.tries)})`);
-    if (st.lastStars) bits.push(`last: ${STAR_NAMES[st.lastStars].toLowerCase()}`);
-    if (st.targets) bits.push(`targets met ${st.met} of ${st.targets}`);
-    row.append(k ? cardName(st.skillId, k.name) : el("strong", null, st.skillId), el("span", "note", bits.join(" · ")));
+    row.append(k ? cardName(st.skillId, k.name) : el("strong", null, st.skillId), el("span", "note", statWords(st)));
     return row;
   }));
 }
@@ -933,8 +1011,10 @@ try {
   skills = await loadSkills();
   fillLevels();
 } catch {
-  $("adder").replaceChildren(el("p", "note", "The skill lists couldn't be loaded. Check your connection and reload."));
+  $("add-list").replaceChildren(el("p", "note pr-pad", "The skill lists couldn't be loaded. Check your connection and reload."));
 }
+showView(view);
+renderWhen();
 changed();
 openOnLog();
 shownToMe().then((list) => {
@@ -945,21 +1025,12 @@ try {
   navigator.storage?.persist?.();
 } catch {}
 
-/* Home's "Log today" opens on the log (/practice#log). It landed at the top of the page, four cards above the log
-   (bug hunt, 2026-12-04). Those cards fill in late, so the log is kept in view while they do, until the skater
-   scrolls or 4 seconds pass. No animation, so nothing moves for Reduce Motion. */
+/* Home's "Log today" opens on the log (/practice#log). */
 function openOnLog() {
   if (location.hash !== "#log") return;
-  const target = $("h-log").closest("section") || $("h-log");
-  const go = () => target.scrollIntoView({ block: "start", behavior: "auto" });
-  go();
-  if (typeof ResizeObserver !== "function") return;
-  const ro = new ResizeObserver(() => go());
-  const stop = () => ro.disconnect();
-  for (const t of ["touchstart", "wheel", "keydown", "pointerdown"]) addEventListener(t, stop, { once: true, passive: true });
-  ro.observe(document.querySelector("main") || document.body);
-  setTimeout(stop, 4000);
+  showView("log");
 }
+addEventListener("hashchange", openOnLog);
 
 /* Signed in: bring down sessions logged on other devices. */
 /* A change to tonight's plan goes to the account a moment later too, not only at the next visit (the separate review,
@@ -988,6 +1059,7 @@ function newDay() {
   }
   drawOfDays();
   renderAches();
+  renderWhen();
 }
 /* A page left on screen all night gets no other sign of the new day. */
 setInterval(newDay, 60000)?.unref?.();

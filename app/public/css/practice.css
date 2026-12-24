@@ -1,0 +1,35 @@
+/* Practice (design/new-look-mix-pages.jpg, the owner's yes 2026-12-23; practice/list.js): Tonight, Log and All skills. */
+.pr-left, .pr-right, .pr-view:not([hidden]), .pr-more:not([hidden]), .pr-pane:not([hidden]) { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.pr-main { display: grid; gap: 16px; } .pr-right:not(:has(> :not([hidden]))) { display: none; }
+.pr-seg { display: flex; } .pr-main .sk-part { margin-top: 0; }
+.pr-acts { display: flex; gap: 20px; } .pr-pad { padding: 18px; }
+/* A planned skill: its picture, a dot a try or stars, and how far it is. */
+.pl-ln { min-height: 84px; padding: 9px 18px 9px 9px; gap: 14px; }
+.pl-ln .sk-pic { flex: none; width: 66px; height: 66px; border-radius: 20px; } .pl-ln .lk-words b { font-size: 1.1rem; }
+.pl-ln:not(:first-child)::before { left: 18px; right: 18px; }
+.pl-play { position: absolute; right: 5px; bottom: 5px; width: 21px; height: 21px; display: grid; place-items: center; padding-left: 1px; border-radius: 50%; background: #1f45ff; color: #fff; font-size: 0.55rem; }
+.pl-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; } .pl-dots i { width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--solid) 17%, var(--card)); } .pl-dots i.is-on { background: var(--solid); }
+.pl-stars { display: flex; gap: 3px; margin-top: 3px; } .pl-stars i { font-style: normal; font-size: 1.12rem; line-height: 1.1; color: #e39b1f; }
+.pl-meter { width: 118px; margin-top: 8px; }
+.pl-cues { color: var(--coral) !important; font-weight: 620; }
+.pl-ln .is-done { color: var(--ring-a); }
+.pl-none { display: grid; justify-items: center; gap: 12px; padding: 24px 20px 26px; text-align: center; } .pl-none .sk-pic { width: 112px; height: 112px; border-radius: 32px; } .pl-none h3 { margin: 0; font-size: 1.2rem; }
+/* A skill to add. */
+.pl-add { display: flex; align-items: center; position: relative; } .pl-add + .pl-add::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: var(--line-soft); }
+.pl-add .lk-ln { flex: 1; min-width: 0; min-height: 74px; padding: 8px 0 8px 9px; } .pl-add .sk-pic { flex: none; width: 56px; height: 56px; border-radius: 17px; }
+.pl-add .lk-words b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-plus { flex: none; width: 60px; height: 64px; display: grid; place-items: center; border: 0; background: none; color: var(--blue-deep); cursor: pointer; } .pl-plus .ic { width: 25px; height: 25px; stroke-width: 2.4; } .pl-plus:disabled { color: var(--ring-a); cursor: default; }
+.pr-level { margin-bottom: 12px; } .pr-level select { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 18px; border: 0; border-right: 14px solid transparent; background: var(--card) padding-box; background-clip: border-box; box-shadow: var(--shadow); font: 670 1.08rem var(--font); color: inherit; }
+/* Edit. */
+.pr-edit { display: grid; gap: 14px; padding: 16px; margin-top: 12px; } .pr-edit[hidden] { display: none; }
+#plan-list .planrow { border: 0; border-radius: 0; padding: 14px 16px; background: none; box-shadow: none; } #plan-list .planrow + .planrow { border-top: 1px solid var(--line-soft); }
+#plan-list .planrow-head .stack0 { flex: 1 1 100%; }
+/* The log: a card a skill. */
+.logrow { border: 0; border-radius: 22px; padding: 14px; background: var(--floor); } .logrow h3 { font-size: 1.1rem; }
+.pr-main .card { border-radius: 28px; border: 0; } .pr-main .skillrow { border: 0; border-radius: 22px; padding: 13px 16px; box-shadow: var(--shadow); }
+.lk-bar[data-k="last"] { --c: #1689a8; } .jelly[data-c="skates"] { --c1: #8fa9d6; --c2: #4c67a6; }
+/* The skill beside the list, by day: ink for the ticks. Only a computer shows it. */
+.pr-pane-top { display: flex; align-items: baseline; gap: 14px; } .pr-pane-top h2 { font-size: 1.75rem; letter-spacing: -0.045em; } .pr-pane-top a { color: inherit; text-decoration: none; } .pr-pane-top .note { margin: 0; }
+.pr-pane .sk-show { margin: 0; max-width: none; width: 100%; } .pr-pane .sk-ticks input { --ink: var(--navy); } .pr-pane .sk-ticks .sk-play { background: var(--navy); color: var(--card); }
+.pr-pane a.sk-film { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: #fff; text-decoration: none; } .pr-pane a.sk-film[hidden] { display: none; }
+@media (max-width: 999.98px) { .pr-pane { display: none !important; } }

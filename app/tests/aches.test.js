@@ -63,7 +63,7 @@ test("the spreadsheet has every note and rest day by date", () => {
 test("sign out and clear removes it; the page says it stays on the phone and never builds markup from it", () => {
   assert.equal(ACHES_KEY, "skatelodge.aches.v1");
   assert.ok(PHONE_KEYS.includes(ACHES_KEY));
-  assert.match(src("practice.html"), /Saved to your account when you're signed in, with a copy on this device for when there's no signal\. Only you see it: never your coach, your friends or your club\./);
+  assert.match(src("practice.html"), /Only you see it: never your coach, your friends or your club\./);
   assert.ok(!/not even to your account|Kept on this device\./.test(src("practice.html") + src("js/practice.js")), "no line still says it stays on the phone");
   /* Every change is noted for the account and sent soon after (records.js, 0038). */
   assert.match(src("js/practice.js"), /function saveAches[\s\S]*?stamp\("aches"\)[\s\S]*?syncSoon\(/);

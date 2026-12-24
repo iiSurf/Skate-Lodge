@@ -264,30 +264,20 @@ function practiceRoom(log) {
   return { boxes, root, watchers, later, all: (n, tag) => [n, ...n.kids.flatMap(function deep(k) { return [k, ...k.kids.flatMap(deep)]; })].filter((x) => x.tag === tag) };
 }
 
-test("C2: Practice's stand-ins are the rows it is about to draw: as many, jumps told from the rest, unseen and out of a screen reader's way", () => {
+test("C2: Practice's stand-ins are the rows it is about to draw: as many, unseen and out of a screen reader's way", () => {
   const skills = ["basic", "adult", "freeskate"].flatMap((f) => JSON.parse(read(`data/skills/lts-${f}.json`)).levels.flatMap((l) => l.skills));
-  const items = skills.map((s) => ({ skillId: s.id, target: null }));
-  const p = practiceRoom(JSON.stringify({ plan: { items }, sessions: [{ entries: [{ skillId: "a.b" }, { skillId: "a.c" }] }, null, { entries: [{ skillId: "a.b" }] }] }));
-  assert.equal(p.boxes["plan-list"].kids.length, items.length);
-  assert.equal(p.boxes["skills"].kids.length, 2);
-  p.boxes["log-list"].kids.forEach((row, i) => {
-    const lines = p.all(row, "div").filter((n) => n.className === "tryline").length;
-    assert.equal(lines, skills[i].cat === "jumps" ? OUTCOMES.length : 0, skills[i].id);
-  });
-  for (const id of ["plan-list", "log-list", "skills"]) for (const n of p.boxes[id].kids) assert.deepEqual([n.classList.has, n.set["aria-hidden"]], ["pr-room", "true"]);
+  const p = practiceRoom(JSON.stringify({ plan: { items: skills.map((s) => ({ skillId: s.id, target: null })) }, sessions: [] })), rows = p.boxes["plan-list"].kids;
+  assert.equal(rows.length, skills.length);
+  for (const n of rows) assert.deepEqual([n.className, n.classList.has, n.set["aria-hidden"]], ["lk-ln pl-ln", "pr-room", "true"]);
+  assert.match(read("js/practice/list.js"), /el\("a", "lk-ln pl-ln"\)/, "the real row's own classes");
   assert.match(read("css/app.css"), /\.pr-room \{ visibility: hidden; \}/);
-  /* A target says which it is, whatever the name. */
-  const t = practiceRoom(JSON.stringify({ plan: { items: [{ skillId: "x.waltz-jump", target: { stars: 3 } }, { skillId: "x.y", target: { landed: 1, of: 2 } }] } }));
-  assert.deepEqual(t.boxes["log-list"].kids.map((r) => p.all(r, "div").some((n) => n.className === "tries")), [false, true]);
 });
 
-test("C2: an empty or damaged log holds one line in each box, and the words are practice.js's own", () => {
+test("C2: an empty or damaged log holds the one box that says so, in list.js's own words", () => {
   for (const log of [null, "{", "7", '{"plan":{"items":[null,{"skillId":4}]},"sessions":{}}']) {
-    const p = practiceRoom(log);
-    for (const id of ["plan-list", "log-list", "skills"]) {
-      assert.equal(p.boxes[id].kids.length, 1, `${log} ${id}`);
-      assert.ok(read("js/practice.js").includes(p.boxes[id].kids[0].textContent), id);
-    }
+    const [box, ...more] = practiceRoom(log).boxes["plan-list"].kids;
+    assert.deepEqual([box.className, more.length], ["pl-none", 0], String(log));
+    assert.ok(read("js/practice/list.js").includes(`"${box.kids[1].textContent}"`));
   }
 });
 

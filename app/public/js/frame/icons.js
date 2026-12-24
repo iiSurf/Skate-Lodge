@@ -38,6 +38,7 @@ export const ICONS = {
   phone: [{ r: [7, 2.5, 10, 19, 2.6] }, "M10.6 18h2.8"],
   /* The new look (the owner, 2026-12-23): adding, a club's news, clothing, helping out, a star, going back, playing. */
   plus: ["M12 5v14M5 12h14"],
+  check: ["m5 12.500 4.500 4.500L19 7.500"],
   minus: ["M5 12h14"],
   horn: ["M4 10v4h3l8 4.5v-13L7 10z", "M18.5 9.5a4 4 0 0 1 0 5"],
   shirt: ["M8 4 3.5 7l2 4L8 10v10h8V10l2.5 1 2-4L16 4a4 4 0 0 1-8 0z"],

@@ -92,7 +92,7 @@ test("The After skating sheet's Practice link opens on the log, and Home is fres
   const p = js("practice.js");
   assert.match(p, /changed\(\);\s*openOnLog\(\);/);
   assert.match(p, /if \(location\.hash !== "#log"\) return;/);
-  assert.match(p, /behavior: "auto"/);
+  assert.match(p, /if \(location\.hash !== "#log"\) return;\s*showView\("log"\);/);
   assert.match(js("home.js"), /addEventListener\("pageshow", \(e\) => e\.persisted && start\(\)\);/);
 });
 

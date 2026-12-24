@@ -130,14 +130,14 @@ test("Practice: every plan and log control names its skill, keeps the focus when
   assert.match(p, /`Move \$\{what\} up`/);
   assert.match(p, /`Move \$\{what\} down`/);
   assert.match(p, /`Remove \$\{what\}`/);
-  assert.match(p, /`Add \$\{s\.name\}`/);
+  assert.match(SRC["js/practice/list.js"], /planned \? `\$\{s\.name\}: added` : `Add \$\{s\.name\}`/);
   assert.match(p, /`One more \$\{OUTCOME_NAMES\[k\]\.toLowerCase\(\)\}, \$\{what\}`/);
   assert.match(p, /`How \$\{what\} went`/);
-  assert.match(p, /function stepped\(said\) \{[\s\S]{0,80}keepFocus\(renderLog\);\s*if \(said\) say\(said\);/);
+  assert.match(p, /function stepped\(said\) \{[\s\S]{0,80}keepFocus\(renderLog\);\s*if \(!editing\) renderPlan\(\);\s*if \(said\) say\(said\);/);
   assert.match(p, /keepFocus\(\(\) => \{\s*if \(full\) renderPlan\(\);/);
   const page = read("practice.html");
   assert.match(page, /<p class="sr" id="pr-say" aria-live="polite"><\/p>/);
-  assert.match(page, /<summary class="btn btn--plain btn--small" data-focus="adder">Add skills<\/summary>/);
+  assert.match(page, /<button type="button" id="plan-add" data-focus="adder">Add<\/button>/);
   assert.equal([...page.matchAll(/aria-label="Download as a spreadsheet: /g)].length, 3, "the three downloads say which list");
 });
 

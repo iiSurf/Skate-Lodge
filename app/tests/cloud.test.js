@@ -311,9 +311,9 @@ test("the frame puts the cloud beside You, hidden until needed, and looks again 
 });
 
 test("the same words go above Your skills (Practice's list of sessions moved to Sessions, 2026-12-13) and Your jumps", () => {
-  assert.match(src("practice.html"), /<h2 id="h-skills">Your skills<\/h2>\s*<div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log\." hidden><\/div>/);
+  assert.match(src("practice.html"), /<h2 id="h-skills">Your skills<\/h2><a href="\/skill">Every card<\/a><\/div>\s*<div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log\." hidden><\/div>/);
   assert.ok(src("practice.html").indexOf('id="h-skills"') < src("practice.html").indexOf('id="h-data"'), "Your practice log is still under it");
-  assert.match(src("practice.html"), /Once you're signed in and it's moved into your account, it's kept there too\./, "true after a No as well");
+  assert.match(src("practice.html"), /On this device, and in your account once you're signed in\./);
   assert.match(src("jumplab.html"), /<h2 id="h-history">Your jumps<\/h2>\s*<div class="save-line" data-save-line hidden><\/div>/);
   assert.ok(!src("practice.html").includes("Everything stays on this device"), "not true for a signed-in skater");
   assert.ok(!src("practice.html").includes("on this device only"));

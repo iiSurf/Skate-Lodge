@@ -315,7 +315,7 @@ test("Practice: controls drawn again carry data-focus keys that are unique per s
   for (const key of ["plan|${it.skillId}|up", "plan|${it.skillId}|down", "plan|${it.skillId}|remove", "add|${id}", "log|${e.skillId}|${k}|-", "log|${e.skillId}|${k}|+"]) {
     assert.ok(p.includes("`" + key + "`"), key);
   }
-  assert.match(src("practice.html"), /<summary[^>]*data-focus="adder"/, "Remove of the last skill and Add of the last one send the focus to Add skills");
+  assert.match(src("practice.html"), /<button[^>]*data-focus="adder"/, "Remove of the last skill and Add of the last one send the focus to Add");
 });
 
 /* ---------- the separate review's findings (2026-12-22) ---------- */
