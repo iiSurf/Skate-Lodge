@@ -7054,6 +7054,6 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 - Three lines told a signed-in skater that something stays on the device when it is kept in their account: the foot of Ice, Choose my ice, and the ticked drills on a skill card.
 - Jump Lab's filming tip now says to keep the phone still.
 
-**The checklists.** Two helpers compared every open box in `ROADMAP.md` and `SECURITY.md` with the code. A sample of what they called done was looked at again before ticking. They read the code; they didn't try each feature.
+**The checklists.** Two helpers compared every open box in `ROADMAP.md` and `SECURITY.md` with the code. A sample of what they called done was looked at again before ticking. They read the code; they didn't try each feature. A box still open now says what is missing. Two things came out of it: "your ice moved" never fires for sessions read from a rink's own calendar, and our own list wrongly said two of the club's team goals were built.
 
 **Not checked:** any of it on a real phone. None of this branch is on the live site yet.
