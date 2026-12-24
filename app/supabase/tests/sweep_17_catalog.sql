@@ -10,6 +10,7 @@
 -- row 48), and 0047 only replaces report_change. 0048: fresh_starts (own row, read only) and start_fresh() (the caller's
 -- 0057: password_notices (read only, own rows). own rows only, behind account_ready() and a code from the last 5 minutes). 0050: week_picks (own row, account_ready()),
 -- crowd_live and crowd_history (public numbers with no skater in them), and five gated by ready_or_stop.
+-- 0066: a coach's videos of a skill: show_* and shows_* start from ready_or_stop, owner_* from owner_check (check 3c).
 -- 0063: forget_sign_up_details, a trigger that only takes the age answer and invite out of what Supabase writes.
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
@@ -163,6 +164,7 @@ do $$ declare x text; begin
       'account_ready','am_i_owner','start_club','set_club_page','wait_for_club','owner_check_club','owner_pause_club','make_password_code','use_password_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
       'clip_access','clip_answer','clip_coaches','clip_delete','clip_detail','clip_note','clip_pending','clip_reply','clip_start','clips_for_coach',
       'my_clips','my_coach_clips','report_clip_note','report_clip_reply',
+      'my_coach_videos','owner_keep_show','owner_show','owner_show_done','owner_shows','report_show','show_access','show_delete','show_detail','show_hide','show_pending','show_start','show_who','shows_by_me','shows_for_me',
       'close_account','club_requests','club_roster','code_given_recently','coach_view','confirm_change','confirm_shop','create_my_profile','decide_club','delete_my_account','delete_under_13',
       'dismiss_reports','end_presence','end_rink_share','forget_all_phones','forget_phone','friend_profile','give_homework','leave_club','log_off_ice','make_club_invite','make_friend_code',
       'make_invite','mark_inbox_read','my_badges','my_blocks','my_challenges','my_clubs','my_coaching','my_fresh_ice','my_friends','my_ice','my_inbox','my_look','my_outfit','my_progress',

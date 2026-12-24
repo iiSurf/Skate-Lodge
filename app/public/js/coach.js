@@ -3,6 +3,8 @@
    list, and cue cards. The database decides (0015_clubs.sql); names and cues go on the page as text only. */
 
 import { gameCall } from "./account/auto.js";
+import { PICKS } from "./coachclip/cues.js";
+import { startShows, lostStudent } from "./coachclip/show.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { loadSkills } from "./practice/skills.js";
 import { explainNeed } from "./account/need.js";
@@ -10,7 +12,6 @@ import { todayIn } from "./schedule.js";
 import { addDays, weekKey } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
-const PICKS = ["Knees bent on landing", "Arms in fast", "Look up", "Check the free leg", "Stay on the edge", "Hold the landing", "Push from the knee", "Breathe and relax"];
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -34,6 +35,8 @@ async function start() {
   if (sk) ({ skills, levels } = sk);
   $("loading").hidden = true;
   if (!list || list.error) return explainNeed({ failed: Boolean(list?.error) });
+  /* Their own videos of a skill (coachclip/show.js). A coach with no students now still finds the ones they made. */
+  startShows({ students: list.map((s) => s.username), skills, levels });
   if (!list.length) return ($("none").hidden = false);
   $("students").hidden = false;
   $("student-list").replaceChildren(...list.map((s) => {
@@ -53,6 +56,7 @@ async function start() {
     dots.addEventListener("click", () => openPersonMenu(s.username, dots, [], { onDone: (what) => {
       if (what !== "block") return;
       row.remove();
+      lostStudent(s.username);
       if (student === s.username) {
         $("card").hidden = $("hw").hidden = $("cue").hidden = true;
         student = null;

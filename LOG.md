@@ -6988,3 +6988,26 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **The Kraken calendar:** the last six runs, all the old way (a browser), were four that worked, one the rink's page stopped, and one that ran out of time. The direct read has not run from the live site yet: GitHub starts it three times a day, some hours late.
 
 **Not verified:** the direct read from Vercel's servers; a coach video on a real iPhone; a real Add to Dock.
+
+## 2026-12-23: a coach films a skill for their own students (the plan)
+
+**Decided by the owner:** "Yes, build it", to the drawing `design/coach-shows.jpg`. The idea is from 2026-12-01 and 2026-12-23: the 3-D skater, a YouTube coach, and what the skater's own coach sends, all on one card.
+
+**Plan:**
+- **The coach** (18 or over, with linked students) picks a video on the Coach page, slides two handles to choose up to 20 seconds, says which skill it is, taps up to 3 cues from our own list, and ticks which students see it. "Skills you've shown" lists them, to watch, change who sees it, or delete.
+- **On the coach's phone, before anything is sent:** only the chosen seconds are drawn again into a new, smaller file with no sound. The seconds cut off never leave the phone, nor does where or when it was filmed. A phone that can't do that cuts the file without redrawing it, starting at the nearest place a video can be cut, and the page shows that as the chosen part.
+- **The 3-D skater moves like the coach:** Jump Lab's body tracker finds the coach in each picture and keeps 19 points of the body in three dimensions. Only those numbers are sent. The student's page turns them into the skater's joints. If the tracker can't find enough, the skater does the card's own version of the skill.
+- **The student** sees "From your coach" on Practice and on the skill card, above the YouTube coaches: the video and their own skater side by side, one slider for both, frame by frame, at quarter, half or full speed.
+- **Space:** Supabase's free plan holds 1 GB and sends 5 GB a month. A small file (about half a megabyte a second), 20 kept by a coach, 10 a day, 600 MB for everyone together, and nothing is loaded until the student presses play.
+
+**What could a stranger do with this?**
+- *Watch a video.* Only a student the coach ticked, who is still linked to that coach, gets a link, and it works for 2 minutes. A clubmate, a friend, another student, a coach from another club and a signed-out stranger each get "no", and the database tests try each one. The file is in the private store that has no rule letting anyone in.
+- *Send one to a skater who never asked for a coach.* A link only comes from a club invite the skater accepted. A coach under 18 can't send. Blocking or unlinking takes every video off that student's card at once.
+- *Use it to message a teenager.* There is no typed text: the cues are taps from our own list, and the server refuses any other words.
+- *Send something harmful.* The student can take a video off their card, or report it, and the coach isn't told. A reported video is kept for the owner to look at even if the coach deletes it or their account, for 30 days at most. The owner's opening it is written down. The steps for a picture of a child being abused are the same as for channel photos.
+- *Send something that isn't a video.* The server reads the stored file's own headers: one picture track, no sound, 20 seconds, 30 MB, no place, no time, nothing it doesn't know. Anything else is deleted. The small still picture is rebuilt by the server from only the parts a JPEG needs.
+- *Fill the store or run up the traffic.* The limits above, and 60 watch links a day for one person.
+- *Keep a copy.* There is no download, and the video is drawn into the page, not shown as a file. That is a hurdle, not a lock: a screen can always be filmed, and the coach is told so before sending.
+- *Other people in the background.* The coach is told to look first. We can't check.
+
+**Before it goes live:** its own switch (`coach_shows`), a separate review, and `0066` run by the owner in both projects.

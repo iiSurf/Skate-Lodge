@@ -16,6 +16,7 @@ import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp, later } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
 import { cardButton, cardName } from "./skill/link.js";
+import { shownToMe } from "./coachclip/shown.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
@@ -158,6 +159,8 @@ function onPlan(skillId, work) {
 }
 
 let log = load(), skills = null, draft = null;
+/* The videos their coaches filmed for them (coachclip/shown.js). */
+let coachShows = [];
 const skill = (id) => skills?.skills.get(id);
 const isJump = (id) => skill(id)?.cat === "jumps";
 
@@ -245,7 +248,15 @@ function renderPlan() {
     );
     head.append(name, moves);
     row.append(head, targetEditor(it));
-    if (s) row.append(tag(cardButton(it.skillId, what.split(" (")[0]), `plan|${it.skillId}|card`));
+    if (s) {
+      const card = tag(cardButton(it.skillId, what.split(" (")[0]), `plan|${it.skillId}|card`), from = coachShows.find((x) => x.skill === it.skillId);
+      row.append(card);
+      /* Their own coach filmed this one for them (0066): the card opens on it. */
+      if (from) {
+        card.href += "&at=videos";
+        row.append(el("p", "note", `With a video from ${from.coach}`));
+      }
+    }
     return row;
   }));
 }
@@ -926,6 +937,10 @@ try {
 }
 changed();
 openOnLog();
+shownToMe().then((list) => {
+  coachShows = list;
+  if (log.plan.items.some((it) => list.some((x) => x.skill === it.skillId))) showPlan();
+});
 try {
   navigator.storage?.persist?.();
 } catch {}

@@ -11,6 +11,7 @@ import { myOutfit, localWorn } from "./skill/outfit.js";
 import { poseOf, poseOn } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
+import { shownToMe, whenShown, secondsOf, thumb } from "./coachclip/shown.js";
 import { loadVideos, videosFor, videoButtons, videoFrame, videoLink } from "./videos.js";
 import { loadSkills } from "./practice/skills.js";
 import { cardName } from "./skill/link.js";
@@ -57,6 +58,67 @@ function stopVideo() {
   for (const b of $("videos-list").children[0]?.children || []) b.setAttribute("aria-pressed", "false");
 }
 
+/* ---------- their own coach's video, above the others (0066; design/coach-shows.jpg) ---------- */
+
+let duo = null, coachShows = [], opened = 0, tabNow = () => {};
+/* Whether it's on the page: always in a wide window, under Videos on a phone. */
+const showCoach = (on) => {
+  $("p-coach").hidden = !on || !coachShows.length;
+  if (on) duo?.fit();
+  else duo?.pause();
+};
+async function fromCoach() {
+  coachShows = (await shownToMe()).filter((s) => s.skill === id);
+  if (!coachShows.length) return;
+  tabNow();
+  await openShown(coachShows[0]);
+}
+async function openShown(show) {
+  const mine = ++opened;
+  duo?.close();
+  duo = null;
+  $("coach-sub").textContent = `${show.coach} showed you this one ${whenShown(show.at)}.`;
+  $("coach-duo").replaceChildren(el("p", "note", "Opening…"));
+  const dots = $("coach-dots");
+  dots.setAttribute("aria-label", `More about ${show.coach}'s video: hide or report it`);
+  dots.onclick = () => coachMenu(show, dots);
+  $("coach-more").replaceChildren(...coachShows.filter((s) => s !== show).map((s) => {
+    const row = el("div", "cs-row"), what = el("span"), b = el("button", "btn btn--plain btn--small", "Watch");
+    what.append(el("b", null, s.coach), el("small", null, `${secondsOf(s.seconds)} · ${whenShown(s.at).replace(/^on /, "")}`));
+    b.type = "button";
+    b.setAttribute("aria-label", `Watch ${s.coach}'s video, shown ${whenShown(s.at)}`);
+    b.addEventListener("click", () => openShown(s));
+    row.append(thumb(s), what, b);
+    return row;
+  }));
+  const [{ makeDuo, cueChips }, r, { worn }] = await Promise.all([import("./coachclip/duo.js"), gameCall("show_detail", { p_id: show.id }), myOutfit(gameCall)]);
+  if (mine !== opened) return; // another was opened, or it was hidden, meanwhile
+  if (!r?.ok) return $("coach-duo").replaceChildren(el("p", "note", r?.error || !r ? "It couldn't be opened. Check your signal and open this card again." : "This video isn't there any more."));
+  duo = makeDuo(show, { moves: r.moves, outfit: worn, whose: `${show.coach}'s video` });
+  $("coach-duo").replaceChildren(duo.el, ...(show.cues?.length ? [el("p", "cc-lab", "Watch for"), cueChips(show.cues)] : []),
+    el("p", "note", `One slider moves both. ${r.moves ? "Your skater follows the movement in the video, as well as it can be read." : ""} Only the students ${show.coach} chose can see this video.`.replace("  ", " ")));
+}
+async function coachMenu(show, dots) {
+  const { openPersonMenu } = await import("./safety/menu.js");
+  const gone = () => {
+    coachShows = coachShows.filter((s) => s !== show);
+    if (coachShows.length) return openShown(coachShows[0]);
+    opened++;
+    duo?.close();
+    duo = null;
+    tabNow();
+  };
+  let ended = false;
+  const end = (words) => ((ended = true), words);
+  openPersonMenu(show.coach, dots, [
+    { label: "Hide this video", sub: "It's taken off your card.", icon: "✕", run: async () => ((await gameCall("show_hide", { p_id: show.id }))?.ok ? end("It's off your card.") : null) },
+    { label: "Report this video", sub: "Skate Lodge looks at it, and it's off your card.", icon: "!", run: async () => ((await gameCall("report_show", { p_id: show.id }))?.ok ? end("Thanks for telling us. Skate Lodge will look at it, and it's off your card.") : null) },
+  ], { onDone: (what) => {
+    if (what === "block") coachShows = coachShows.filter((s) => s.coach !== show.coach);
+    if (ended || what === "block") gone();
+  } });
+}
+
 /* Under the name: the coach's homework on this skill, or its level. */
 async function about() {
   const [game, lists] = await Promise.all([gameCall("my_coaching"), loadSkills().catch(() => null)]);
@@ -79,7 +141,7 @@ async function every(wanted) {
   $("sk-sub").textContent = "The skater and drills for every skill, and coach videos for most.";
   document.title = "Skate Lodge: skill cards";
   if (wanted) $("none-h").textContent = "There's no card for that skill";
-  const lists = await loadSkills().catch(() => null);
+  const [lists, mine] = await Promise.all([loadSkills().catch(() => null), shownToMe()]);
   if (!lists) return ($("none-p").textContent = "The skill lists couldn't be loaded. Check your connection and reload.");
   $("levels").replaceChildren(...lists.levels.map((l) => {
     const d = el("details", "sk-level");
@@ -94,6 +156,20 @@ async function every(wanted) {
     d.append(sum, ul);
     return d;
   }));
+  /* What their coaches have shown them comes first. */
+  const shown = [...new Set(mine.map((s) => s.skill))].filter((s) => lists.skills.has(s));
+  if (!shown.length) return;
+  const d = el("details", "sk-level"), sum = el("summary", null, "From your coach"), ul = el("ul");
+  d.open = true;
+  sum.append(el("span", "note", `${shown.length} ${shown.length === 1 ? "video" : "skills"}`));
+  ul.append(...shown.map((s) => {
+    const li = el("li"), a = cardName(s, lists.skills.get(s).name);
+    a.href += "&at=videos";
+    li.append(a);
+    return li;
+  }));
+  d.append(sum, ul);
+  $("levels").prepend(d);
 }
 
 async function start() {
@@ -105,6 +181,7 @@ async function start() {
   $("unchecked").hidden = !!card.checked;
   if (wide.matches) $("p-video").hidden = false;
   videos();
+  fromCoach();
   about();
   [{ worn: outfit }, model] = await Promise.all([myOutfit(gameCall), loadModel()]);
   $("loading").hidden = true;
@@ -119,7 +196,7 @@ async function start() {
 /* ---------- tabs ---------- */
 
 function tabs() {
-  let at = "skill";
+  let at = location.hash.endsWith("&at=videos") ? "video" : "skill";
   /* In a wide window the videos stay open beside the skater, and have no tab. */
   const all = () => (wide.matches ? ["skill", "ice", "drills"] : ["skill", "ice", "video", "drills"]);
   const show = (w) => {
@@ -132,9 +209,11 @@ function tabs() {
       $(`t-${t}`).tabIndex = on ? 0 : -1;
       $(`p-${t}`).hidden = !on && !(t === "video" && wide.matches);
     }
+    showCoach(wide.matches || at === "video");
     if (at === "ice") rink();
     if (at === "skill") fitStage();
   };
+  tabNow = () => showCoach(wide.matches || at === "video");
   for (const t of ["skill", "ice", "video", "drills"]) $(`t-${t}`).addEventListener("click", () => show(t));
   $("t-skill").parentElement.addEventListener("keydown", (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;

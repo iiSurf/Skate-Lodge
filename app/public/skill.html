@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/skill.css">
+  <link rel="stylesheet" href="/css/shows.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -34,6 +35,7 @@
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/poses.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/coachclip/shown.js">
   <link rel="modulepreload" href="/js/videos.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/skill/link.js">
@@ -92,7 +94,7 @@
       <div class="sk-tabs" role="tablist" aria-label="Parts of the card">
         <button type="button" role="tab" id="t-skill" aria-controls="p-skill" aria-selected="true">The skill</button>
         <button type="button" role="tab" id="t-ice" aria-controls="p-ice" aria-selected="false" tabindex="-1">On the ice</button>
-        <button type="button" role="tab" id="t-video" aria-controls="p-video" aria-selected="false" tabindex="-1">Videos</button>
+        <button type="button" role="tab" id="t-video" aria-controls="p-coach p-video" aria-selected="false" tabindex="-1">Videos</button>
         <button type="button" role="tab" id="t-drills" aria-controls="p-drills" aria-selected="false" tabindex="-1">Drills</button>
       </div>
 
@@ -126,7 +128,13 @@
       </section>
     </div>
 
-    <!-- Under its own tab on a phone; beside the skater, always open, in a wide window. -->
+    <!-- Under its own tab on a phone; beside the skater, always open, in a wide window. First their own coach's video. -->
+    <section class="card stack" id="p-coach" role="tabpanel" aria-labelledby="p-coach-h" hidden data-col="right">
+      <div class="cc-head"><h2 id="p-coach-h">From your coach</h2><button type="button" class="btn btn--plain btn--small cc-dots" id="coach-dots" aria-label="More about this video: hide or report it">⋯</button></div>
+      <p class="note" id="coach-sub"></p>
+      <div id="coach-duo"></div>
+      <div id="coach-more"></div>
+    </section>
     <section class="card stack" id="p-video" role="tabpanel" aria-labelledby="p-video-h" hidden data-col="right">
       <h2 id="p-video-h">Watch a coach</h2>
       <div class="cv-box" id="video-box" hidden></div>

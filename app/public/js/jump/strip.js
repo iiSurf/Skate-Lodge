@@ -253,10 +253,13 @@ export function hasDates(u8) {
 const brandOf = (u8, ftyp) => (ftyp.end - ftyp.start >= 4 ? String.fromCharCode(...u8.subarray(ftyp.start, ftyp.start + 4)) : "");
 export const typeForBrand = (brand) => (brand === "qt  " ? "video/quicktime" : "video/mp4");
 
+/* A coach's own video of a skill (coachclip/shrink.js makes the file): smaller, any ordinary frame rate, and no sound track. */
+export const SHOW = { bytes: 30 * 1024 * 1024, minFps: 20, sound: false };
+
 /* The checks every clip must pass, from its top-level box list and its moov's contents. Shared by the phone (before
    sending) and the server (after the upload). Resolves to { ok: true, seconds, fps, type } or { ok: false, why }. */
-export function judge({ total, top, ftypBrand, moov }) {
-  if (!(total > 16) || total > MAX_BYTES) return { ok: false, why: "size" };
+export function judge({ total, top, ftypBrand, moov }, { bytes = MAX_BYTES, minFps = MIN_FPS, sound = true } = {}) {
+  if (!(total > 16) || total > bytes) return { ok: false, why: "size" };
   if (!top.length || top[0].type !== "ftyp" || !BRANDS.has(ftypBrand)) return { ok: false, why: "type" };
   if (top.some((b) => !TOP.has(b.type))) return { ok: false, why: "type" };
   /* Every box besides the headers and the picture is blank: nothing hides beside them. */
@@ -267,13 +270,14 @@ export function judge({ total, top, ftypBrand, moov }) {
   const timing = timingFromMoov(moov.buffer.slice(moov.byteOffset, moov.byteOffset + moov.byteLength));
   if (!timing) return { ok: false, why: "type" };
   if (timing.seconds > MAX_SECONDS + 0.5) return { ok: false, why: "length" };
-  if (timing.fps < MIN_FPS) return { ok: false, why: "fps" };
+  if (timing.fps < minFps) return { ok: false, why: "fps" };
   if (hasLocation(moov)) return { ok: false, why: "location" };
   if (hasDates(moov)) return { ok: false, why: "dates" };
   /* Only picture and sound tracks, and the headers exactly as the phone's scrub leaves them: no track or media dates,
      no user data or meta anywhere, no other track (a GPS or subtitle track keeps its samples in mdat). */
   const tracks = boxes(moov, 0, moov.length).filter((b) => b.type === "trak");
   if (!tracks.length || !tracks.every((t) => keptTrack(trackKind(moov, t)))) return { ok: false, why: "location" };
+  if (!sound && (tracks.length !== 1 || trackKind(moov, tracks[0]).handler !== "vide")) return { ok: false, why: "sound" };
   const again = scrubMoov(moov.slice());
   for (let i = 0; i < again.length; i++) if (again[i] !== moov[i]) return { ok: false, why: "dates" };
   return { ok: true, seconds: Math.round(timing.seconds * 100) / 100, fps: timing.fps, type: typeForBrand(ftypBrand) };

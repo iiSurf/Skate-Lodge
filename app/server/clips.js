@@ -16,12 +16,16 @@
    - A local file (app/.data/coach-clips/, ignored by Git) when it is not, so the feature runs on a laptop with made-up
      accounts. Never on Vercel (createStore refuses to start there without Supabase), and never with Supabase set.
 
+   A coach's own video of a skill, for the students they ticked (0066, 2026-12-23), takes the same road: the same bucket, the
+   same links, and the same reading of the stored file, with its own limits (SHOW in strip.js: 30 MB, no sound track).
+
    Nothing here logs a path, a link, a token or a name. */
 
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, rmSync, statSync, openSync, readSync, closeSync, createReadStream, createWriteStream } from "node:fs";
 import { checkKey, DB_TIMEOUT_MS } from "./store.js";
-import { readTop, judge, MAX_BYTES } from "../public/js/jump/strip.js";
+import { readTop, judge, MAX_BYTES, SHOW } from "../public/js/jump/strip.js";
+import { cleanJpeg } from "./picture.js";
 
 export const BUCKET = "coach-clips";
 export const WATCH_SECONDS = 120;
@@ -98,6 +102,8 @@ export function supabaseClips(env) {
       const r = await storage(`/object/${BUCKET}`, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ prefixes: paths.map((p) => objectPath(p).slice(BUCKET.length + 1)) }) });
       return r.ok;
     },
+    /* The clean-up of coaches' videos (0066): sends that never finished, and reported ones held long enough. */
+    tidy: () => rpc("tidy_shows", {}, null),
   };
 }
 
@@ -137,7 +143,7 @@ export async function drainTrash(clips) {
 }
 
 /* Reads a stored clip and judges it (strip.js). Throws when Storage couldn't be read, which says nothing about the clip. */
-export async function checkStored(clips, path) {
+export async function checkStored(clips, path, rules = {}) {
   let down = null;
   const read = (a, b) => clips.read(path, a, b).catch((err) => {
     down = err;
@@ -146,7 +152,7 @@ export async function checkStored(clips, path) {
   const first = await read(0, 16);
   if (!first) return { ok: false, why: "missing" };
   const total = first.total;
-  if (!(total > 16) || total > MAX_BYTES) return { ok: false, why: "size" };
+  if (!(total > 16) || total > (rules.bytes || MAX_BYTES)) return { ok: false, why: "size" };
   const found = await readTop(async (a, b) => {
     const got = await read(a, b);
     if (!got || got.bytes.length !== b - a) throw new Error("short read");
@@ -154,7 +160,7 @@ export async function checkStored(clips, path) {
   }, total).catch(() => null);
   if (down) throw down;
   if (!found) return { ok: false, why: "type" };
-  const verdict = judge(found);
+  const verdict = judge(found, rules);
   return verdict.ok ? { ...verdict, bytes: total } : verdict;
 }
 
@@ -234,6 +240,49 @@ export async function act(clips, token, body) {
       return await me.rpc("report_clip_note", { p_note: bigint(body.note) });
     case "report-reply":
       return await me.rpc("report_clip_reply", { p_reply: bigint(body.reply) });
+    /* ---------- a coach's own video of a skill, for the students they ticked (0066) ---------- */
+    case "show-start": {
+      if (clips.kind !== "supabase") return { ok: false, why: "off" };
+      const names = (v, most) => (Array.isArray(v) ? v.slice(0, most + 1).map((x) => short(x, 80)).filter((x) => x != null) : []);
+      const moves = body.moves && typeof body.moves === "object" && !Array.isArray(body.moves) ? body.moves : null;
+      const r = await me.rpc("show_start", {
+        p_skill: short(body.skill, 80), p_bytes: Math.round(num(body.bytes) || 0), p_seconds: num(body.seconds), p_fps: num(body.fps),
+        p_cues: names(body.cues, 3), p_students: names(body.students, 300), p_moves: moves,
+      });
+      return r?.ok ? { ok: true, id: r.id, upload: await clips.signUpload(r.path) } : { ok: false, why: r?.why || "no" };
+    }
+    case "show-done": {
+      const id = uuid(body.id);
+      const p = await me.rpc("show_pending", { p_id: id });
+      if (!p?.ok) return { ok: false, why: "gone" };
+      const verdict = await checkStored(clips, p.path, SHOW).catch(() => checkStored(clips, p.path, SHOW)).catch(() => null);
+      if (!verdict) return { ok: false, why: "server" };
+      if (!verdict.ok) {
+        await clips.admin.rpc("show_refuse", { p_id: id });
+        await drainTrash(clips).catch(() => {});
+        return { ok: false, why: verdict.why };
+      }
+      /* The still picture is built again from only the parts a JPEG needs, or left out. */
+      const still = typeof body.still === "string" && body.still.length <= 80000 && /^[A-Za-z0-9+/]+={0,2}$/.test(body.still)
+        ? cleanJpeg(Buffer.from(body.still, "base64"), { bytes: 44000, side: 480 }) : null;
+      const r = await clips.admin.rpc("show_ready", { p_id: id, p_bytes: verdict.bytes, p_seconds: verdict.seconds, p_fps: verdict.fps, p_still: still ? still.toString("base64") : null });
+      if (!r?.ok) await drainTrash(clips).catch(() => {});
+      return { ok: Boolean(r?.ok), why: r?.ok ? undefined : "gone" };
+    }
+    case "show-watch": {
+      const r = await me.rpc("show_access", { p_id: uuid(body.id) });
+      return r?.ok ? { ok: true, url: await clips.signView(r.path, WATCH_SECONDS), seconds: WATCH_SECONDS } : { ok: false, why: r?.why };
+    }
+    case "show-delete": {
+      const r = await me.rpc("show_delete", { p_id: uuid(body.id) });
+      await drainTrash(clips).catch(() => {});
+      return { ok: Boolean(r?.ok) };
+    }
+    /* The owner's look at a reported one: the database checks it's the owner and writes it down first. */
+    case "show-reported": {
+      const r = await me.rpc("owner_show", { p_id: uuid(body.id) });
+      return r?.ok ? { ok: true, url: await clips.signView(r.path, WATCH_SECONDS), seconds: WATCH_SECONDS } : { ok: false };
+    }
     default:
       throw new Refused(400, "what");
   }

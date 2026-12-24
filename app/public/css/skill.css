@@ -5,24 +5,20 @@
 .sk-level ul { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
 .sk-level a { display: flex; align-items: center; min-height: 44px; }
 .sk-tabs { display: flex; gap: 6px; overflow-x: auto; }
-.sk-tabs button { font: inherit; font-size: 0.9rem; font-weight: 800; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--navy); white-space: nowrap; cursor: pointer; touch-action: manipulation; min-height: 40px; }
+.sk-tabs button { font: inherit; font-size: 0.9rem; font-weight: 800; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--navy); white-space: nowrap; cursor: pointer; touch-action: manipulation; min-height: 40px; }
 .sk-tabs button[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .sk-stage { position: relative; border-radius: var(--r); overflow: hidden; border: 2px solid var(--line-soft); background: #f4f8fc; touch-action: pan-y; }
 .sk-stage canvas { display: block; width: 100%; height: auto; cursor: grab; }
 .sk-edge { position: absolute; left: 8px; top: 8px; font-size: 0.8rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: var(--blue-soft); color: var(--blue-deep); border: 2px solid var(--blue); }
 .sk-edge.is-in { background: var(--coral-soft); color: var(--coral); border-color: var(--coral); }
-.sk-edge.is-flat { background: #fff; color: var(--navy); border-color: var(--navy-2); }
+.sk-edge.is-flat { background: var(--card); color: var(--navy); border-color: var(--navy-2); }
 .sk-edge:empty { display: none; }
-.sk-turns { position: absolute; right: 8px; top: 8px; font-size: 0.8rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: #fff; border: 2px solid var(--line); }
+.sk-turns { position: absolute; right: 8px; top: 8px; font-size: 0.8rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: var(--card); border: 2px solid var(--line); }
 .sk-callout { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 0.85rem; font-weight: 800; background: var(--gold-fill); color: var(--navy); border-radius: 8px; padding: 3px 9px; }
 .sk-steps { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; position: relative; }
 .sk-steps::-webkit-scrollbar { display: none; }
 .sk-steps button { flex: 1 0 auto; min-width: 4.5rem; max-width: 9rem; font: inherit; font-size: 0.75rem; font-weight: 800; color: var(--mute); border: 0; border-top: 4px solid var(--line); background: none; padding: 4px 0 0; cursor: pointer; }
 .sk-steps button[aria-current="step"] { color: var(--navy); border-color: var(--navy); }
-.sk-ctrl { display: flex; align-items: center; gap: 10px; }
-.sk-play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--navy); color: #fff; font-size: 1rem; flex: none; cursor: pointer; }
-.sk-ctrl input { flex: 1; accent-color: var(--navy); }
-.sk-speed { font: inherit; font-size: 0.8rem; font-weight: 800; border: 2px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--navy); min-width: 44px; min-height: 40px; cursor: pointer; }
 .sk-why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sk-why figure { margin: 0; border-radius: 12px; padding: 6px; text-align: center; font-size: 0.8rem; font-weight: 800; }
 .sk-why canvas { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff; }

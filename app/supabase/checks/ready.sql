@@ -539,6 +539,16 @@ select what, coalesce(ok, false) as ok from (values
   (85, 'The record book''s adult skills can be homework (0065)',
     pg_temp.n($q$select count(*) from unnest(array['adult-1.sit-stand', 'adult-1.rocking-horse', 'adult-1.dip', 'adult-2.two-foot-turns', 'adult-3.moving-two-foot-turns', 'adult-4.bkwd-half-swizzle-pumps', 'adult-5.fwd-swing-rolls', 'adult-6.power-pull']) as s(id) where public.is_skill(s.id)$q$) = 8
     and pg_temp.n($q$select count(*) where public.is_skill('pre-free-skate.fi-open-mohawk') and not public.is_skill('adult-1.double-axel')
-      and not has_function_privilege('authenticated', 'public.is_skill(text)', 'execute') and not has_function_privilege('anon', 'public.is_skill(text)', 'execute')$q$) = 1)
+      and not has_function_privilege('authenticated', 'public.is_skill(text)', 'execute') and not has_function_privilege('anon', 'public.is_skill(text)', 'execute')$q$) = 1),
+  -- A coach's own video of a skill (0066).
+  (86, 'Coaches'' videos: their tables are closed to everyone, and only the server can say one is ready (0066)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('coach_shows', 'coach_show_people', 'coach_show_reports', 'coach_shows_held') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('show_ready', 'show_refuse', 'tidy_shows', 'show_start', 'show_access', 'shows_for_me', 'owner_show')
+      and not has_function_privilege('anon', p.oid, 'execute') and has_function_privilege('authenticated', p.oid, 'execute') = (p.proname not in ('show_ready', 'show_refuse', 'tidy_shows'))$q$) = 7
+    and pg_temp.n('select count(*) from storage.buckets where id = ''coach-clips'' and not public') = 1),
+  (87, 'Coaches'' videos: one goes from a student''s card when the link ends, and a reported one is held (0066)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgenabled = 'O' and ((t.tgname = 'on_show_gone' and t.tgrelid = to_regclass('public.coach_shows')) or (t.tgname = 'on_link_gone_shows' and t.tgrelid = to_regclass('public.coach_links')))$q$) = 2
+    and pg_temp.n($q$select count(*) from public.kill_switches where name = 'coach_shows'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

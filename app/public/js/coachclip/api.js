@@ -64,7 +64,7 @@ export function ringSweep() {
 
 /* Sends the clip to its upload link, with progress (0 to 1). Only to our own site or our Storage (the page's security
    policy allows no other address anyway). */
-export function upload(url, blob, onProgress) {
+export function upload(url, blob, onProgress, signal = null) {
   return new Promise((resolve) => {
     const x = new XMLHttpRequest();
     x.open("PUT", url);
@@ -77,6 +77,8 @@ export function upload(url, blob, onProgress) {
     const alive = () => (clearTimeout(idle), (idle = setTimeout(() => x.abort(), 30000)));
     x.onerror = x.onabort = () => resolve(false);
     x.onloadend = () => clearTimeout(idle);
+    if (signal?.aborted) return resolve(false);
+    signal?.addEventListener("abort", () => x.abort(), { once: true });
     alive();
     x.send(blob);
   });
@@ -104,4 +106,26 @@ export const SAY = {
   many: "That's 5 replies on this clip, the most for one.",
   clip: "This clip has been deleted.",
 };
+/* The same for a coach's own video of a skill (0066), where the limits and the way out are different. */
+const SHOWS = {
+  off: "Videos for students can't be sent right now.",
+  student: "One of those skaters isn't your student any more. Check who sees it.",
+  skill: "Choose a skill first.",
+  cues: "That didn't go through. Try again in a minute.",
+  moves: "That didn't go through. Try again in a minute.",
+  size: "It's still over 30 MB. Choose fewer seconds.",
+  length: "Choose up to 20 seconds.",
+  fps: "This video has too few pictures a second to learn from.",
+  sound: "The sound couldn't be taken out, so it wasn't sent.",
+  type: "This video couldn't be made ready to send. Try another one.",
+  location: "The place it was filmed couldn't be taken out, so it wasn't sent.",
+  dates: "The time it was filmed couldn't be taken out, so it wasn't sent.",
+  missing: "The video didn't arrive. Try again with a better signal.",
+  keptshows: "You have 20 videos with your students already. Delete one to send another.",
+  showtoday: "That's 10 videos today, the most for one day. Try again tomorrow.",
+  full: "Skate Lodge has no room for more videos right now. Try again another day.",
+  watched: "That's a lot of watching for one day. It plays again tomorrow.",
+  show: "This video isn't there any more.",
+};
+export const sayShow = (why) => SHOWS[why] || say(why);
 export const say = (why) => SAY[why] || "That didn't go through. Try again in a minute.";

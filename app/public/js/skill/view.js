@@ -22,7 +22,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
   camera.position.set(...cam);
   camera.lookAt(...look);
-  let sk = null, turn = ry, held = null, running = false, model, wearing = outfit;
+  let sk = null, turn = ry, facing = 0, held = null, running = false, model, wearing = outfit;
 
   /* Hidden, it keeps the size it had: canvas.width is already multiplied for a sharp screen, so going by it again
      doubled the picture at every turn of the phone (the separate review, 2026-12-22). */
@@ -36,7 +36,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     camera.updateProjectionMatrix();
   };
   const draw = () => {
-    if (sk) sk.root.rotation.y = turn;
+    if (sk) sk.root.rotation.y = turn + facing;
     r.render(s, camera);
   };
   const dress = (o) => {
@@ -51,6 +51,15 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     if (model) poseSoft(sk, stance);
     else pose(sk, stance);
     s.add(sk.root);
+    draw();
+  };
+  /* A moment of a skill: its joints, and which way it faces before the skater was turned by hand. */
+  const show = (q) => {
+    stance = q;
+    facing = q.root?.ry || 0;
+    if (!sk) return;
+    if (model) poseSoft(sk, q);
+    else pose(sk, q);
     draw();
   };
   const tick = () => {
@@ -72,13 +81,21 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     for (const ev of ["pointerup", "pointercancel"]) canvas.addEventListener(ev, () => (held = null));
   }
   fit();
-  addEventListener("resize", () => { fit(); draw(); });
+  const resized = () => { fit(); draw(); };
+  addEventListener("resize", resized);
   loadModel().then((m) => { model = m; dress(wearing); });
   if (spin && !reduce()) {
     running = true;
     tick();
   }
-  return { dress, draw, fit };
+  /* A browser keeps only a few 3-D pictures at once, so one that's done with is given back. */
+  const close = () => {
+    running = false;
+    removeEventListener("resize", resized);
+    r.dispose();
+    r.forceContextLoss();
+  };
+  return { dress, draw, fit, show, close };
 }
 
 /* Head and shoulders, for the ring on a profile. */

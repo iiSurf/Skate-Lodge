@@ -69,7 +69,8 @@ function sketch() {
   return new Proxy(ctx, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
 }
 const IDS = ["loading", "none", "waiting", "page", "unchecked", "sk-title", "sk-sub", "t-skill", "t-ice", "t-video", "t-drills", "p-skill", "p-ice", "p-video", "p-drills",
-  "stage", "edge", "turns", "callout", "steps", "play", "scrub", "speed", "cue-h", "cue", "mistakes", "rink", "drills", "videos-list", "videos-note", "video-box"];
+  "stage", "edge", "turns", "callout", "steps", "play", "scrub", "speed", "cue-h", "cue", "mistakes", "rink", "drills", "videos-list", "videos-note", "video-box",
+  "p-coach", "coach-dots", "coach-sub", "coach-duo", "coach-more"];
 
 let opened = 0;
 const settle = () => new Promise((r) => setTimeout(r, 20));
