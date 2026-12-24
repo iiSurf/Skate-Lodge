@@ -247,10 +247,9 @@ test("the map is in the menu, the page is reachable, and Friends asks, approves 
   const { PAGES, pageForPath } = await import("../public/js/frame/pages.js");
   assert.ok(PAGES.some((p) => p.id === "map" && p.path === "/map"));
   assert.equal(pageForPath("/map"), "map");
-  const fr = read("public/js/friends.js");
+  const fr = read("public/js/friends/mate.js") + read("public/js/friends.js");
   for (const fn of ["ask_rink_share", "answer_rink_share", "end_rink_share", "my_rink_sharing"]) assert.match(fr, new RegExp(`"${fn}"`), fn);
-  assert.match(fr, /sh\.on !== true/, "hidden while the map is switched off");
-  assert.match(read("public/friends.html"), /id="share" hidden/);
+  assert.match(read("public/js/friends/mate.js"), /sh\.on !== true/, "hidden while the map is switched off");
 });
 
 /* ---------- the database's rules, as written (tried for real in supabase/tests/map.sql) ---------- */

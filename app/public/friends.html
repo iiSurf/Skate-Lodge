@@ -19,7 +19,10 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/pond.css">
+  <link rel="stylesheet" href="/css/friends.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -31,20 +34,27 @@
   <link rel="modulepreload" href="/js/game/inboxcache.js">
   <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/friends/code.js">
+  <link rel="modulepreload" href="/js/friends/mate.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/account/online.js">
   <link rel="modulepreload" href="/js/pond/heads.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/friends/same.js">
-  <link rel="modulepreload" href="/js/push.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/coachclip/api.js">
+  <link rel="modulepreload" href="/js/game/badges.js">
+  <link rel="modulepreload" href="/js/profile/art.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -57,22 +67,30 @@
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
-  <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/friends.js"></script>
 </head>
-<body>
-  <header class="top">
-    <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" id="fr-over" data-today></p>
-        <h1 id="fr-h">Friends</h1>
-      </div>
-      <div class="top-acts"></div>
+<body class="fr-page">
+  <header class="top rk-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
     </div>
+    <div class="fr-vil village" id="fr-vil" aria-hidden="true"></div>
+    <span class="rk-you" id="fr-you" aria-hidden="true"><img id="fr-you-pic" alt="" decoding="async"></span>
+    <div class="top-in">
+      <button type="button" class="top-btn fr-back" id="fr-back" aria-label="Back" hidden></button>
+      <div class="top-words"><h1 id="fr-h" tabindex="-1">Friends</h1></div>
+      <div class="top-acts"></div>
+      <button type="button" class="top-btn fr-more" id="fr-more" aria-label="More" hidden></button>
+    </div>
+    <p class="fr-sub" id="fr-sub" hidden></p>
+    <p class="fr-tag" id="fr-tag" hidden></p>
+    <p class="fr-count" id="fr-count" hidden><b class="rk-n" id="fr-n"></b> <span id="fr-n-words"></span></p>
+    <div class="fr-ice" id="fr-ice" role="group" aria-label="On now"></div>
   </header>
 
   <main id="main">
@@ -98,48 +116,36 @@
     </section>
 
     <section class="card stack" id="tell" hidden></section>
-    <!-- A friend's card (design/friends-pond-chat.jpg, approved 2026-12-22). -->
-    <section class="card stack fr-card" id="card" hidden>
-      <div class="fr-card-top" id="card-top"></div>
-      <canvas class="fr-fig" id="card-fig" role="img"></canvas>
-      <div><h2 id="card-name" tabindex="-1"></h2><p id="card-skater"></p><p class="note fr-facts" id="card-facts"></p></div>
-      <div class="fr-acts"><a class="btn" id="card-pond">Visit pond</a><a class="btn btn--plain" id="card-profile">Profile</a><a class="btn btn--plain fr-msg" id="card-message">Message</a></div>
-      <p class="note" id="card-msg" role="status"></p>
-    </section>
 
-    <div class="stack" id="page" data-cols hidden>
-      <p class="note" id="list-msg" aria-live="polite" data-col="full"></p>
-      <section class="card stack" id="asked-me" hidden><h2>Asked you <span class="note" id="asked-me-n"></span></h2><div id="asked-me-list"></div></section>
-      <section class="card stack" id="on-now" hidden><h2 class="fr-k">Online now <span id="on-now-n"></span></h2><div id="on-now-list"></div></section>
-      <section class="card stack" id="recent" hidden><h2 class="fr-k">Recently</h2><div id="recent-list"></div></section>
-      <section class="card stack" id="friends"><h2 class="fr-k">Your friends <span id="friends-n"></span></h2><div id="friends-list"></div></section>
-      <p class="note fr-tell" id="shown" role="status" hidden><span id="shown-words"></span> <button type="button" id="shown-change">Change this</button></p>
-      <div class="cluster"><a class="btn btn--plain btn--small" href="/messages">Messages</a><a class="btn btn--plain btn--small fr-mine" href="/profile">Edit profile</a></div>
-      <button type="button" class="fr-show" id="show-code" data-col="right"><span class="fr-qr-ic" aria-hidden="true">▦</span><span><b>Show my code</b><span>A friend scans it with their phone's Camera</span></span></button>
+    <!-- A friend's own page: their card and their profile in one (design/new-look-rest-talk.jpg, the owner's yes 2026-12-23). -->
+    <div class="fr-mate" id="mate" hidden>
+      <div class="fr-acts" id="mate-acts"></div>
+      <p class="note" id="mate-msg" role="status"></p>
+      <div class="lk-card lk-nums" id="mate-nums" hidden></div>
+      <div class="lk-card fr-cups" id="mate-cups" role="img" hidden></div>
+      <div class="lk-card" id="mate-more" hidden></div>
+    </div>
 
-      <form class="card stack" id="ask" data-col="right">
-        <label class="field" for="ask-name"><span>Add by username</span></label>
-        <div class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn btn--small">Ask</button></div>
+    <div class="fr-all" id="page" hidden>
+      <div class="fr-acts">
+        <button type="button" class="btn" id="add" aria-expanded="false" aria-controls="ask">Add a friend</button>
+        <button type="button" class="btn btn--card" id="show-code">My code</button>
+      </div>
+      <p class="note" id="list-msg" aria-live="polite"></p>
+      <form class="lk-card fr-ask" id="ask">
+        <label for="ask-name">Add by username</label>
+        <div class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn">Ask</button></div>
         <p class="note" id="ask-msg" aria-live="polite"></p>
       </form>
-
-      <section class="card stack" id="share" hidden data-col="right">
-        <h2>Sharing rinks <span class="note" id="share-n"></span></h2>
-        <p class="note">Being friends shares nothing about where you skate. Sharing rinks is a second yes: when you both say yes, each of you sees the other on the rink map while you're both sharing at a rink. Either of you can end it at any time, and the other isn't told.</p>
-        <div id="share-list"></div>
-        <p class="note" id="share-msg" aria-live="polite"></p>
-        <div class="cluster"><a class="btn btn--plain btn--small" href="/map">Open the rink map</a></div>
+      <button type="button" class="lk-card lk-ln fr-code-card" id="code-card">My code</button>
+      <section class="lk-card" id="asked-me" aria-label="Asked you" hidden></section>
+      <section class="fr-every" id="friends">
+        <div class="lk-h"><h2>Everyone</h2><span class="fr-many" id="friends-n"></span></div>
+        <div class="fr-tiles" id="friends-list"></div>
       </section>
-      <section class="card stack" id="i-asked" hidden data-col="right"><h2>You asked <span class="note" id="i-asked-n"></span></h2><div id="i-asked-list"></div></section>
-
-      <section class="card stack" data-col="right">
-        <h2>Who may ask to be your friend</h2>
-        <div class="fr-seg" role="radiogroup" aria-label="Who may ask to be your friend">
-          <label><input type="radio" name="who" value="anyone"><span>Anyone</span></label>
-          <label><input type="radio" name="who" value="fof"><span>Friends of friends</span></label>
-          <label><input type="radio" name="who" value="nobody"><span>Nobody</span></label>
-        </div>
-        <p class="note" id="who-note">Your QR code works whatever you choose here: showing it is your yes.</p>
+      <section class="fr-sent" id="i-asked" hidden>
+        <div class="lk-h"><h2>You asked</h2></div>
+        <div class="lk-card" id="i-asked-list"></div>
       </section>
     </div>
   </main>

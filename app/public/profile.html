@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Skate Lodge: profile card</title>
-  <meta name="description" content="Your profile, and your friends'.">
+  <title>Skate Lodge: edit profile</title>
+  <meta name="description" content="Your picture, ring, charm and title, and your skater's name.">
   <meta name="theme-color" content="#f3f7fb">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -19,7 +19,8 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
-  <link rel="stylesheet" href="/css/game.css">
+  <link rel="stylesheet" href="/css/rink.css">
+  <link rel="stylesheet" href="/css/you.css">
   <link rel="stylesheet" href="/css/profile.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
@@ -30,26 +31,21 @@
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
-  <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/profile/art.js">
   <link rel="modulepreload" href="/js/game/rewards.js">
-  <link rel="modulepreload" href="/js/game/badges.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
-  <link rel="modulepreload" href="/js/skill/view.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
-  <link rel="modulepreload" href="/js/coachclip/api.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
-  <link rel="modulepreload" href="/js/util.js">
-  <link rel="modulepreload" href="/vendor/three-0.160.0/three.module.min.js">
-  <link rel="modulepreload" href="/js/skill/skater.js">
-  <link rel="modulepreload" href="/js/skill/soft.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
-  <link rel="modulepreload" href="/js/skill/prints.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -62,69 +58,55 @@
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/profile.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="ac-page pr-page" data-top="you">
+  <!-- Edit profile (design/new-look-rest-you.jpg and -desk.jpg, the owner's yes 2026-12-23): your skater on your picture, and what
+       you can choose. A tap is a choice, saved at once. -->
+  <header class="top rk-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
+    <div class="ac-pic" id="pic" aria-hidden="true"></div>
+    <span class="rk-you" aria-hidden="true"><img id="you" alt="" decoding="async"></span>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1 id="pr-h">Profile</h1>
-      </div>
+      <a class="top-btn ac-back" id="back" href="/account" aria-label="Back to Profile"></a>
+      <div class="top-words"><h1>Edit profile</h1></div>
       <div class="top-acts"></div>
     </div>
+    <a class="btn pr-ward" href="/wardrobe"><span data-ic="shirt" aria-hidden="true"></span>Open the wardrobe</a>
   </header>
 
-  <main id="main" data-cols>
-    <p class="note" id="loading" data-col="full">Loading…</p>
-    <section class="card stack" id="need" hidden data-col="full">
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="card stack" id="need" hidden>
       <h2>Profiles need an account</h2>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
     </section>
-    <section class="card stack fr-result" id="nope" hidden data-col="full">
-      <span class="sf-av fr-big">?</span>
-      <h2>This profile is for friends and clubmates</h2>
-      <p class="note">Become friends to see it: ask by username, or scan each other's code.</p>
-      <div class="cluster"><a class="btn" href="/friends">Friends</a></div>
-    </section>
 
-    <section class="card pr-card" id="card" hidden>
-      <div class="pr-banner" id="banner"><div class="pr-top" id="top"></div></div>
-      <div class="pr-body">
-        <div class="pr-ring" id="ring"><div class="pr-face" id="face"></div><div class="pr-charm" id="charm"></div></div>
-        <h2 class="pr-name" id="name"></h2>
-        <div class="pr-title" id="title"></div>
-        <p class="pr-skater" id="skater" hidden></p>
-        <div class="pr-stats" id="stats"></div>
-        <div class="pr-badges" id="badges"></div>
-        <p class="note" id="since"></p>
-      </div>
-    </section>
-
-    <section class="card stack" id="dress" hidden data-col="right">
-      <h2 class="os-h">My skater</h2>
-      <div class="os-stage"><canvas id="os-c" role="img" aria-label="Your skater, in the clothes you chose"></canvas><span class="os-hint" aria-hidden="true">Drag to turn</span></div>
+    <section class="lk-card pr-skater" id="skater" aria-label="Your skater" hidden>
+      <button type="button" class="pr-named" id="name-open" aria-expanded="false" aria-controls="os-name"><span><small>Your skater</small><b id="name-now"></b></span><span data-ic="pen" aria-hidden="true"></span></button>
       <form class="os-name" id="os-name" hidden>
         <label class="field"><span>Your skater's name</span><input type="text" id="os-name-in" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="os-name-note os-name-msg"></label>
-        <button class="btn" type="submit" id="os-name-save">Save name</button>
-        <p class="note" id="os-name-note">Friends see it on your profile. Don't use your full name.</p>
+        <button class="btn" type="submit" id="os-name-save">Save</button>
+        <p class="note" id="os-name-note">Friends see it. Don't use your full name.</p>
         <p class="note" id="os-name-msg" aria-live="polite"></p>
       </form>
-      <p class="note" id="os-note">Your skater shows on your profile, on your pond and in every skill card.</p>
-      <div class="cluster"><a class="btn" href="/wardrobe">Open the wardrobe</a></div>
     </section>
 
-    <section class="card stack" id="edit" hidden>
-      <div class="pr-sec"><h3 id="pic-h">Picture</h3><div class="pr-pics" id="pics" role="group" aria-labelledby="pic-h"></div></div>
-      <div class="pr-sec"><h3 id="ring-h">Ring colour</h3><div class="pr-sws" id="rings" role="group" aria-labelledby="ring-h"></div></div>
-      <div class="pr-sec"><h3 id="ch-h">Charm</h3><div class="pr-chs" id="charms" role="group" aria-labelledby="ch-h"></div></div>
-      <p class="note">Tap to choose; it saves at once. Your avatar colour and title are on <a href="/trophies">Trophies</a>.</p>
-      <p class="note" id="edit-msg" aria-live="polite"></p>
-    </section>
+    <div class="pr-edit" id="edit" hidden>
+      <section><div class="lk-h"><h2 id="pic-h">Behind you</h2></div><div class="pr-pics" id="pics" role="group" aria-labelledby="pic-h"></div></section>
+      <section><div class="lk-h"><h2 id="ring-h">Ring</h2><span class="pr-face" id="face" aria-hidden="true"><img id="face-pic" alt=""></span></div><div class="pr-sws" id="rings" role="group" aria-labelledby="ring-h"></div></section>
+      <section><div class="lk-h"><h2 id="ch-h">Charm</h2></div><div class="pr-chs" id="charms" role="group" aria-labelledby="ch-h"></div></section>
+      <section><div class="lk-h"><h2 id="tt-h">Title</h2></div><div class="pr-tts" id="titles" role="group" aria-labelledby="tt-h"></div></section>
+    </div>
+    <p class="note pr-msg" id="edit-msg" role="status"></p>
   </main>
 
   <footer>

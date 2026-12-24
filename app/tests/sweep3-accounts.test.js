@@ -102,7 +102,7 @@ const client = {
 };
 globalThis.window = globalThis;
 globalThis.supabase = { createClient: () => client };
-globalThis.location = { href: "https://skate.example/account", pathname: "/account", origin: "https://skate.example", search: "", replace() {}, reload() {} };
+globalThis.location = { href: "https://skate.example/account", pathname: "/account", origin: "https://skate.example", search: "", hash: "", replace() {}, reload() {} };
 globalThis.history = { state: null, replaceState() {} };
 Object.defineProperty(globalThis, "navigator", {
   value: {
@@ -118,6 +118,9 @@ Object.defineProperty(globalThis, "navigator", {
   configurable: true,
 });
 globalThis.matchMedia = () => ({ matches: false });
+globalThis.addEventListener ??= () => {};
+globalThis.scrollTo ??= () => {};
+globalThis.scrollY ??= 0;
 globalThis.dispatchEvent = () => true;
 globalThis.alert = () => {};
 const asked = [];
@@ -252,6 +255,10 @@ function node(id = null, hidden = false) {
     setAttribute(k, v) {
       n[k] = v;
     },
+    getAttribute: (k) => n[k] ?? null,
+    removeAttribute: (k) => void delete n[k],
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    scrollIntoView() {}, closest: () => null, querySelectorAll: () => [],
     focus() {}, click() {}, remove() {}, after() {},
     replaceChildren(...c) {
       n.children = c;
@@ -275,7 +282,7 @@ let pages = 0;
 async function openYouPage(fake) {
   const els = {};
   for (const m of HTML.matchAll(/<([a-z0-9]+)\b([^>]*)\bid="([^"]+)"([^>]*)>/g)) els[m[3]] = node(m[3], /\shidden(\s|$|=)/.test(` ${m[2]}${m[4]} `));
-  globalThis.document = { getElementById: (id) => els[id] || null, createElement: () => node(), body: { append() {} }, querySelectorAll: () => [], querySelector: () => null };
+  globalThis.document = { getElementById: (id) => els[id] || null, createElement: () => node(), createElementNS: () => node(), activeElement: null, body: { ...node(), append() {} }, querySelectorAll: () => [], querySelector: () => null };
   current = fake;
   await import(new URL(`../public/js/account.js?page=${++pages}`, import.meta.url).href);
   await tick(40);
@@ -559,7 +566,7 @@ test("D6: blocked names that arrive after signing out aren't shown", async () =>
   };
   const els = await openYouPage(fake);
   await sync.syncIdle();
-  const card = Object.keys(els).find((id) => /block/.test(id) && /card|blocked$/.test(id));
+  const card = "blocked";
   await fake.auth.signOut();
   await tick(20);
   release();
@@ -586,21 +593,33 @@ test("D7: every table read in pages for the download is read in an order", async
   assert.deepEqual(orders.practice_entries, ["session_id", "position"]);
 });
 
-test("D8: two quick saves on the profile go one at a time, in the order tapped", async () => {
+test("D8: two quick saves on the profile go one at a time, in the order tapped; one that failed goes back", async () => {
   const src = readFileSync(new URL("../public/js/profile.js", import.meta.url), "utf8");
-  const from = src.search(/let saves =|async function save\(/), code = src.slice(from, src.indexOf("/* ----------", from));
-  const sent = [], drawn = [];
+  const from = src.indexOf("const ringNow"), code = src.slice(from, src.indexOf("if (friendName)", from)).replace(/function mark\(\) \{[\s\S]*?\n\}\n/, "");
+  const sent = [], msg = {};
+  let refuse = false;
   const gameCall = async (name, args) => {
-    if (name === "my_look") return { picture: sent.at(-1) };
+    if (name === "my_look") return { picture: "second", ring: "#1", colour: "#1", title: "Kept" };
     await tick(args.p_picture === "first" ? 20 : 1);
-    sent.push(args.p_picture);
-    return { ok: true };
+    sent.push([name, args]);
+    return refuse ? { ok: false } : { ok: true };
   };
-  const save = new Function("$", "gameCall", "drawCard", "drawEdit", "mine", `let look; ${code}; return save;`)(() => ({}), gameCall, (p) => drawn.push([p.picture, p.skater_name]), () => {}, { name: "Made up" });
-  save({ p_picture: "first" });
-  await save({ p_picture: "second" });
-  assert.deepEqual(sent, ["first", "second"]);
-  assert.deepEqual(drawn, [["second", "Made up"]]);
+  const look = { picture: null, ring: null, colour: null, title: null, charm: null };
+  const { choose, now } = new Function("$", "gameCall", "mark", `let look = ${JSON.stringify(look)}, kept = { ...look }; ${code}; return { choose, now: () => look };`)(() => msg, gameCall, () => {});
+  choose("picture", "first");
+  assert.equal(now().picture, "first", "a tap shows at once");
+  await choose("picture", "second");
+  assert.deepEqual(sent.map(([, a]) => a.p_picture), ["second", "second"], "each sends what's chosen by its turn, so the older one can't win");
+  assert.equal(msg.textContent, "Saved.");
+  /* One color is the ring and the color behind the letter, and never takes the title off. */
+  sent.length = 0;
+  choose("title", "Kept");
+  await choose("ring", "#1");
+  assert.deepEqual(sent, [["set_look", { p_colour: "#1", p_title: "Kept" }], ["set_look", { p_colour: "#1", p_title: "Kept" }], ["set_profile", { p_ring: "#1" }]]);
+  refuse = true;
+  await choose("title", "");
+  assert.equal(now().title, "Kept");
+  assert.match(msg.textContent, /didn't save/);
 });
 
 test("D9: signal lost while syncing is put down to the signal, not the account", async () => {

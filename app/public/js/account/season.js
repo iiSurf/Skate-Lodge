@@ -13,13 +13,16 @@ const now = () => {
   return `This season: ${s.span}.`;
 };
 if (menu) {
+  const says = document.getElementById("v-season"), show = () => says && (says.textContent = menu.selectedOptions[0]?.textContent || "");
   menu.value = String(readMonth());
+  show();
   const base = note.textContent;
   note.textContent = `${now()} ${base}`;
   menu.addEventListener("change", () => {
     try {
       if (!pickMonth(menu.value)) return;
       stamp("settings");
+      show();
       note.textContent = `Saved. ${now()} ${base}`;
       import("./auto.js").then((m) => m.syncSoon()).catch(() => {});
     } catch {

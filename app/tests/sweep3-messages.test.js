@@ -228,8 +228,9 @@ async function openPage(file, module, { hash = "", wide = false, account }) {
     const r = await answer(what, { args: { ...args, who: JSON.parse(atob(o.headers.authorization.split(".")[1])).aal }, f: A.api[what] });
     return { ok: true, json: async () => r };
   });
-  await import(`${new URL(module, PUBLIC).href}?sweep3=${++live}`);
+  const mod = await import(`${new URL(module, PUBLIC).href}?sweep3=${++live}`);
   return {
+    mod,
     $: doc.getElementById, one: doc.querySelector, all: find, go,
     button: (text, from = doc) => from.querySelectorAll("button").find((b) => b.textContent.includes(text) || (b.attrs["aria-label"] || "").includes(text)),
     signIn: (user) => { user ? localStorage.setItem(KEY, session(user)) : localStorage.removeItem(KEY); win.dispatchEvent(new Ev("storage", { key: KEY })); },
@@ -752,11 +753,17 @@ test("B10: an invite that worked as the signal went isn't called dead", async ()
   assert.match(p.$("joined-note").textContent, /It may have worked/);
 });
 
-/* ---------- friends ---------- */
+/* ---------- friends: who may ask, on Profile since the new look ---------- */
+
+const openWho = async (account) => {
+  const p = await openPage("account.html", "js/friends/choices.js", { account });
+  await p.mod.drawChoices(() => true);
+  return p;
+};
 
 test("B11: a choice of who may ask that wasn't saved goes back, and says so", async () => {
   let kept = "anyone";
-  const p = await openPage("friends.html", "js/friends.js", { account: { api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } } });
+  const p = await openWho({ api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } });
   const pick = (v) => p.all('input[name="who"]').find((r) => r.value === v), tap = (v) => (p.all('input[name="who"]').forEach((r) => (r.checked = r.value === v)), pick(v).dispatchEvent(new Ev("change")));
   await until(() => pick("anyone").checked, "the page");
   A.fail = { set_who_may_ask: true, my_friends: true };
@@ -774,7 +781,7 @@ test("B11: a choice of who may ask that wasn't saved goes back, and says so", as
 
 test("a save of who may ask that never answers lets the next one through", async () => {
   let kept = "anyone";
-  const p = await openPage("friends.html", "js/friends.js", { account: { api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } } });
+  const p = await openWho({ api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } });
   const all = p.all('input[name="who"]'), tap = (v) => (all.forEach((r) => (r.checked = r.value === v)), all.find((r) => r.value === v).dispatchEvent(new Ev("change")));
   await until(() => all.some((r) => r.checked), "the page");
   held("set_who_may_ask");

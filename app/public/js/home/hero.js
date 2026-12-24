@@ -14,7 +14,7 @@ import { gameCall, syncSoon } from "../account/auto.js";
 import { stamp } from "../account/stamps.js";
 import { signedIn } from "./firstday.js";
 import { picturesFor } from "../skill/pictures.js";
-import { keptFace, keepFace } from "../frame/face.js";
+export { drawFace } from "../skill/pictures.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -160,12 +160,4 @@ export async function showSkater(outfit, skated) {
   const pair = box.querySelectorAll("img");
   for (const i of pair) i.classList.remove("is-in");
   await picturesFor([...pair].map((img) => ({ img, id })), outfit);
-}
-/* The round button's face, once for these clothes. */
-export async function drawFace(outfit) {
-  if (keptFace()) return;
-  const { drawer } = await import("../skill/booth.js"), booth = await drawer();
-  keepFace(booth.face(outfit));
-  booth.rest();
-  window.dispatchEvent(new Event("skatelodge:face"));
 }

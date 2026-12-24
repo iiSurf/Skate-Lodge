@@ -332,7 +332,7 @@ function member(m, myRole) {
   const { id, name, held } = club; // the club this row is of, whichever tab is tapped later
   const row = el("div", "sf-person"), av = headOf(m, onNow.has(m.username)), full = inFull(held, m.username), small = beside(held, m.username);
   const who = el(m.me ? "span" : "a", "sf-who fr-link", called(held, m.username));
-  if (!m.me) who.href = `/profile#u=${encodeURIComponent(m.username)}`;
+  if (!m.me) who.href = `/friends#u=${encodeURIComponent(m.username)}`;
   const sub = el("span", null, "");
   const pill = m.title && m.role !== "admin" ? el("span", "cl-role cl-role--title", m.title) : el("span", `cl-role cl-role--${m.role}`, ROLE[m.role] || m.role);
   sub.append(...(small ? [document.createTextNode(`${small} · `)] : []), ...(m.me ? [document.createTextNode("You · ")] : []), pill, ...(m.title && m.role === "coach" ? [document.createTextNode(" · Coach")] : []), ...(m.my_coach ? [document.createTextNode(" · your coach")] : []));

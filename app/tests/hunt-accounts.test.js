@@ -106,7 +106,7 @@ const client = {
 };
 globalThis.window = globalThis;
 globalThis.supabase = { createClient: () => client };
-globalThis.location = { href: "https://skate.example/account", pathname: "/account", origin: "https://skate.example", search: "", replace() {}, reload() {} };
+globalThis.location = { href: "https://skate.example/account", pathname: "/account", origin: "https://skate.example", search: "", hash: "", replace() {}, reload() {} };
 globalThis.history = { state: null, replaceState() {} };
 Object.defineProperty(globalThis, "navigator", {
   value: {
@@ -119,6 +119,9 @@ Object.defineProperty(globalThis, "navigator", {
   configurable: true,
 });
 globalThis.matchMedia = () => ({ matches: false });
+globalThis.addEventListener ??= () => {};
+globalThis.scrollTo ??= () => {};
+globalThis.scrollY ??= 0;
 globalThis.dispatchEvent = () => true;
 globalThis.alert = () => {};
 globalThis.confirm = () => true;
@@ -248,6 +251,10 @@ function node(id = null, hidden = false) {
     setAttribute(k, v) {
       n[k] = v;
     },
+    getAttribute: (k) => n[k] ?? null,
+    removeAttribute: (k) => void delete n[k],
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    scrollIntoView() {}, closest: () => null, querySelectorAll: () => [],
     focus() {}, click() {}, remove() {}, after() {},
     replaceChildren(...c) {
       n.children = c;
@@ -278,7 +285,7 @@ async function openYouPage(fake) {
   const sheet = { "[data-wipe-open]": [els.openWipe], '#wipe [name="wipe-kind"]': [els.fresh, els.everything] };
   els.wipe.showModal = () => {};
   els.wipe.close = () => els.wipe.fire("close");
-  globalThis.document = { getElementById: (id) => els[id] || null, createElement: () => node(), body: { append() {} }, querySelectorAll: (q) => sheet[q] || [], querySelector: () => null };
+  globalThis.document = { getElementById: (id) => els[id] || null, createElement: () => node(), createElementNS: () => node(), activeElement: null, body: { ...node(), append() {} }, querySelectorAll: (q) => sheet[q] || [], querySelector: () => null };
   current = fake;
   await import(new URL(`../public/js/account.js?page=${++pages}`, import.meta.url).href);
   await tick(40);

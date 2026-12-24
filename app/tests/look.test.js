@@ -19,7 +19,14 @@ test("every theme has its colours, its village, a picker tile and a browser-bar 
     assert.match(frame, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*(color-scheme: dark;\\s*)?--navy:`), `${t}: colours`);
     assert.match(home, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*--v-sky1:`), `${t}: village`);
     assert.ok(you.includes(`name="look" value="${t}"`), `${t}: a tile on You`);
-    assert.match(frame, new RegExp(`input\\[value="${t}"\\]\\) \\.look-sw`), `${t}: a swatch`);
+    const tile = read("css/you.css").match(new RegExp(`input\\[value="${t}"\\]\\), \\[data-look="${t}"\\]\\) \\.look-sw \\{([^}]*)\\}`))?.[1];
+    assert.ok(tile, `${t}: a tiny app`);
+    /* The tiny app wears the theme's own colours, so a theme that changes changes its tile too. */
+    const own = frame.match(new RegExp(`:root\\[data-theme="${t}"\\] \\{([^}]*)\\}`))[1];
+    for (const [short, long] of [["f", "floor"], ["k", "card"], ["s", "solid"]]) {
+      const real = own.match(new RegExp(`--${long}: ([^;]+);`))?.[1];
+      if (real && !real.startsWith("var(")) assert.equal(tile.match(new RegExp(`--${short}: ([^;]+);`))[1], real, `${t}: ${long}`);
+    }
     assert.match(look, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in look.js`);
     assert.match(picker, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in the picker`);
   }

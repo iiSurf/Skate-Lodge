@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
-const PROFILE = read("public/js/profile.js");
+const MATE = read("public/js/friends/mate.js");
 const FRIENDS = read("public/js/friends.js");
 
 test("BUG: removing a friend from their profile leaves that profile on screen (onDone only reacts to block)", () => {
-  const m = /openPersonMenu\(p\.username, dots, extras, \{ onDone: \(what\) => \{([\s\S]*?)\}, skaterName: p\.skater_name \}\)\);/.exec(PROFILE);
-  assert.ok(m, "menu call found");
-  assert.ok(/extra/.test(m[1]), "profile.js should leave or reload after 'extra' (Remove friend), not only after 'block'");
+  /* A friend's page is on Friends since the new look: it closes after a block or Remove friend, and stays after a report. */
+  assert.match(MATE, /onDone: \(what\) => \{\s*if \(what === "report"\) return;\s*seen\.delete\(name\);\s*gone\(what\);/);
+  assert.match(FRIENDS, /gone: /);
 });
 
 test("BUG: a scanned friend code is dropped from the tab before use_friend_code answers, so a dropped signal loses it", () => {
