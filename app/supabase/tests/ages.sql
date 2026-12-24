@@ -112,33 +112,10 @@ begin
 end;
 $$;
 
--- ---------- turning 18 (0063) ----------
--- A code from the last 5 minutes, as Supabase writes it into the sign-in.
-create function pg_temp.act_with_code(uid uuid, seconds_ago int) returns void language plpgsql as $$
-begin
-  perform set_config('role', 'authenticated', false);
-  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal2',
-    'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint - seconds_ago)))::text, false);
-end;
-$$;
-select pg_temp.act_with_code('00000000-0000-0000-0000-0000000003b1', 900);
-do $$ begin perform public.i_am_18(); raise exception 'TEST FAILED: turned 18 with an old code'; exception when insufficient_privilege then null; end $$;
-do $$ begin update public.profiles set age_band = '18+' where username = 'teen_skater'; raise exception 'TEST FAILED: a skater changed the group directly'; exception when insufficient_privilege then null; end $$;
-reset role;
-do $$ begin if (select age_band from public.profiles where username = 'teen_skater') <> '13-17' then raise exception 'TEST FAILED: the group changed without a code'; end if; end $$;
-select pg_temp.act_with_code('00000000-0000-0000-0000-0000000003b1', 10);
+-- ---------- no month kept, of birth or of turning 18 (0063) ----------
 do $$ begin
-  if public.i_am_18() is not true then raise exception 'TEST FAILED: a skater of 13 to 17 can''t say they turned 18'; end if;
-  if public.i_am_18() is not false then raise exception 'TEST FAILED: it works twice'; end if;
-end $$;
-reset role;
-do $$ begin
-  if (select count(*) from public.profiles where age_band = '18+' and username = 'teen_skater') <> 1 then raise exception 'TEST FAILED: turning 18 didn''t move the skater'; end if;
   if exists (select 1 from information_schema.columns where table_schema = 'public' and column_name in ('adult_from', 'birth_year', 'birth_month')) then raise exception 'TEST FAILED: a birth month has a place to be kept'; end if;
 end $$;
-set role anon;
-do $$ begin perform public.i_am_18(); raise exception 'TEST FAILED: a visitor can call it'; exception when insufficient_privilege then null; end $$;
-reset role;
 update public.kill_switches set enabled = false where name = 'signups';
 
 select 'all age checks passed' as result;

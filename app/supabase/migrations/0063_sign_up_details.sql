@@ -101,26 +101,7 @@ $$;
 
 -- ---------- turning 18 ----------
 
--- The site can't work it out any more, so the skater says so: once, with a code from the last 5 minutes, and never back.
-create or replace function public.i_am_18()
-returns boolean
-language plpgsql
-volatile
-security definer
-set search_path = ''
-as $$
-begin
-  if auth.uid() is null or not public.account_ready() or not public.code_given_recently(300) then
-    raise exception 'Type your code again first.' using errcode = '42501';
-  end if;
-  update public.profiles p set age_band = '18+' where p.id = auth.uid() and p.age_band = '13-17';
-  return found;
-end;
-$$;
-revoke execute on function public.i_am_18() from public, anon;
-grant execute on function public.i_am_18() to authenticated;
-
--- The nightly job that did it from the birth month.
+-- The nightly job worked it out from the birth month. Without one, nobody of 13 to 17 becomes 18 and over by themselves.
 do $$
 begin
   if to_regclass('cron.job') is not null then

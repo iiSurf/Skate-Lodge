@@ -2,18 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bornFrom, thirteen } from "../public/js/account/age.js";
 import { passwordProblem } from "../public/js/account/breach.js";
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
-
-test("age: 13 from the month after the 13th birthday month, in Pacific time", () => {
-  const now = new Date("2026-12-15T12:00:00Z");
-  assert.equal(thirteen({ y: 2013, m: 11 }, now), true);
-  assert.equal(thirteen({ y: 2013, m: 12 }, now), false);
-  assert.equal(bornFrom("1", "2027", now), null);
-  assert.equal(bornFrom("12", "2026", now) !== null, true);
-});
 
 test("password: 10 to 72 characters, not the email, not one character repeated", () => {
   assert.ok(passwordProblem("short"));

@@ -6813,14 +6813,14 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 - It then writes that copy back over `auth.users`, which undoes `0011`'s clean-up. The invite code stayed in both too, and both were in the sign-in token each signed-in device carries. Our tests missed it because their stand-in for Supabase stopped after its first step.
 - `adult_from`, the month each skater turns 18, which gives away the month and year they were born. Every account had one, adults included.
 
-**What could a stranger do with this?** One new thing can be called: "I'm 18 now" (`i_am_18`). It changes only the caller's own age group, only from 13 to 17 up, and needs a code from their authenticator in the last 5 minutes. Someone of 13 to 17 could use it early, or an adult could talk them into it, and they would then be treated as an adult. That was already possible by saying 18 when signing up, or by making a second account; nothing on a web page can check an age. The database now takes the age group the page sends instead of working it out, which is trusted no more and no less than a typed birth date was. The rest only takes things away.
+**What could a stranger do with this?** Nothing new can be called. The database now takes the age group the page sends instead of working it out, which is trusted no more and no less than a typed birth date was. The rest only takes things away.
 
 **Changed (`0063_sign_up_details.sql`):**
 - Sign-up takes an age group, "13-17" or "18+", and refuses anything else. A page from before this change, still open on a phone, sends a month and year: they are made into an age group by the same rule as before, and go no further.
 - `birth_year`, `birth_month`, `age_band` and `invite` are taken out of both of Supabase's tables each time it writes them, and once from the accounts already there. Nothing else in those rows changes. The invite code is only read at the moment the account is made.
-- `adult_from` is gone from both tables, and so is the nightly job that used it. **That can't be undone.**
+- `adult_from` is gone from both tables, and so is the nightly job that used it. **That can't be undone.** So nobody of 13 to 17 becomes 18 and over by themselves any more.
 - It stops by itself, changing nothing, if a project doesn't allow it. It is safe to run twice. To undo only the part on Supabase's tables: `drop function public.forget_sign_up_details() cascade;`
-- `ready.sql`: row 11 is now about turning 18 without a month kept, and row 80 is new.
+- `ready.sql`: row 11 now checks that no month is kept, and row 80 is new.
 - The tests' stand-in for Supabase has `auth.identities` and signs people up in Supabase's own order. New `sign_up_details.sql`, and an app test that fails if a sign-up page starts sending something the database doesn't take out.
 
 **Why a trigger on Supabase's own table is all right:** its notice of April 2025 (discussion 34270) names `auth.identities` among the tables that may still have them, and its published database settings give the SQL Editor's role the rights this needs.
@@ -6830,3 +6830,26 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** without `0063` the new test fails; with only one of the two triggers it still fails, so both are needed. With it, all 49 main and 23 fresh-copy database tests pass, and a club's code, one person's invite, the owner's invite and a start-a-club ticket each still open an account. `0063` was also run by a role with only the rights Supabase gives, not an all-powerful one.
 
 **Not verified:** either real project, and signing up through the real Supabase. The sign-up steps were read in Supabase's source on GitHub today; a hosted project may run a slightly different version. Deleted values can stay in the database's own files until it tidies them, and in any copy Supabase made before; neither can be read with ordinary SQL.
+
+## 2026-12-23: sign-up asks "How old are you?" (same branch, not pushed)
+
+**Asked for:** no birth month or year at sign-up (the owner, above). The three answers are the agent's suggestion, waiting for the owner's yes (`ROADMAP.md`, Suggested), so they are a commit of their own.
+
+**Changed:**
+- `/account` and `/start` ask one question first, with nothing before it saying who it's for: Under 13, 13 to 17, or 18 or older. None is chosen to start with. The rest of the form opens after Next. The robot check on `/start` loads only then too.
+- "Under 13" is remembered on the device when Next is pressed, not on the tap, so a slip can be put right. It is never sent. The page then says what works without an account, as before.
+- The page sends the age group and nothing else about age. A page of ours still open from before keeps working (`0063`).
+- The privacy page, `ACCOUNTS.md`, `CLUBS.md` and `SECURITY.md` say the same.
+- `CLAUDE.md` still says the age is asked as a month and year. The agent doesn't edit it unasked; the new wording is with the owner.
+
+**The order matters:** `0063` goes into a project before these pages do. A database without it refuses the new answer, so every sign-up would fail (tried).
+
+**The FTC's COPPA FAQ, read 2026-12-23:** it doesn't speak against age ranges, or for them. It asks that the question is neutral, that a true answer is possible, that nothing defaults to 13 or over, that the page doesn't say children can't join, and it recommends remembering the answer. The three answers meet those. Its own example is typing a month and year, so this is on less certain ground than that. Nobody qualified has checked it.
+
+**What could a stranger do with this?** Say they are older than they are, as with a typed birth date. Someone under 13 could try again on another device or after clearing the browser.
+
+**A separate review** tried 39 odd answers against the database, and both pages in a browser with the keyboard. No way in under 13 with an honest answer, and no account without an age group. Fixed from it: a page already open when "Under 13" was answered in another tab, and a browser that refuses to store anything, now refuse too. Left as they are: "Under 13" never wears off on a shared family device (`ROADMAP.md`, Suggested). And Supabase's first answer to a sign-up still holds the age group and the invite code (from an old page, the month and year too), so that one device has them until its next sign-in token, minutes later.
+
+**Tests:** the ones about working an age out from a typed month and year on the page are gone with that code; `ages.sql` tests the same rule in the database, for old pages. New ones check the question and what is sent.
+
+**Seen in a browser at phone size,** with a stand-in for Supabase: each answer, Next with nothing chosen, going back to Under 13, the start-a-club page, the Aurora and Night ice looks. **Not verified:** a real iPhone, a screen reader, a password manager filling the form in, the real robot check, and the real sign-up service.

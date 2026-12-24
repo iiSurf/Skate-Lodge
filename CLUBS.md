@@ -4,7 +4,7 @@
 
 ## How it works
 
-1. Anyone taps Start a club. A robot check runs, then they give their month and year of birth, the club's name, their email twice and a password.
+1. Anyone taps Start a club. They say which age group they're in. Then a robot check runs, and they give the club's name, their email twice and a password.
 2. They set up an authenticator and choose a username, as every account does.
 3. The club is running, with them as its president, # general made, and its link and code ready.
 

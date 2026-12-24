@@ -54,9 +54,8 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_new_account_age' and tgenabled <> 'D'$q$) = 1
     and pg_temp.n('select count(*) from public.profiles where age_band not in (''13-17'', ''18+'')') = 0),
   -- Until 0063 a nightly job did this, from the month each skater turns 18.
-  (11, 'Turning 18: each skater says so, and the month is kept nowhere (0063)',
+  (11, 'No birth month is kept, nor the month anyone turns 18, and the nightly job that used it is gone (0063)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_attribute a where a.attrelid in (to_regclass('public.profiles'), to_regclass('public.signup_ages')) and a.attname = 'adult_from' and not a.attisdropped$q$) = 0
-    and pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.i_am_18()', 'execute') and not has_function_privilege('anon', 'public.i_am_18()', 'execute')$q$) = 1
     and to_regprocedure('public.grow_up()') is null and coalesce(pg_temp.n('select count(*) from cron.job where jobname = ''grow-up'''), 0) = 0),
   (12, 'Block and report: blocks, reports and the owner''s review, out of skaters'' direct reach',
     to_regprocedure('public.report_account(text,text,text,boolean)') is not null

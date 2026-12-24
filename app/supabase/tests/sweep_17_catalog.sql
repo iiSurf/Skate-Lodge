@@ -10,8 +10,7 @@
 -- row 48), and 0047 only replaces report_change. 0048: fresh_starts (own row, read only) and start_fresh() (the caller's
 -- 0057: password_notices (read only, own rows). own rows only, behind account_ready() and a code from the last 5 minutes). 0050: week_picks (own row, account_ready()),
 -- crowd_live and crowd_history (public numbers with no skater in them), and five gated by ready_or_stop.
--- 0063: forget_sign_up_details, a trigger that only takes the age answer and invite out of what Supabase writes, and i_am_18
--- (the caller's own row, one way, behind account_ready() and a code from the last 5 minutes).
+-- 0063: forget_sign_up_details, a trigger that only takes the age answer and invite out of what Supabase writes.
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
 do $$ declare off text; begin
@@ -161,7 +160,7 @@ do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
-      'account_ready','am_i_owner','i_am_18','start_club','set_club_page','wait_for_club','owner_check_club','owner_pause_club','make_password_code','use_password_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
+      'account_ready','am_i_owner','start_club','set_club_page','wait_for_club','owner_check_club','owner_pause_club','make_password_code','use_password_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
       'clip_access','clip_answer','clip_coaches','clip_delete','clip_detail','clip_note','clip_pending','clip_reply','clip_start','clips_for_coach',
       'my_clips','my_coach_clips','report_clip_note','report_clip_reply',
       'close_account','club_requests','club_roster','code_given_recently','coach_view','confirm_change','confirm_shop','create_my_profile','decide_club','delete_my_account','delete_under_13',

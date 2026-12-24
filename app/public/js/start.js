@@ -8,14 +8,13 @@
 import { getClient } from "./account/client.js";
 import { gameCall } from "./account/auto.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
-import { bornFrom, thirteen } from "./account/age.js";
+import { ageFirst, isYoung } from "./account/age.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { keepStart, waitingStart, forgetStart, CLUB_NAME, tidyName } from "./start/name.js";
 import { ringPush } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
 const say = (id, text) => ($(id).textContent = text);
-const YOUNG = "skatelodge.young.v1"; // the same answer the account page keeps
 
 const NO = {
   off: "Starting a club is switched off for now. Try again another day.",
@@ -71,18 +70,8 @@ $("form-start").addEventListener("submit", (e) => {
 
 /* ---------- without one: the club and you ---------- */
 
-const isYoung = () => {
-  try {
-    return localStorage.getItem(YOUNG) === "1";
-  } catch {
-    return false;
-  }
-};
 function tooYoung() {
-  try {
-    localStorage.setItem(YOUNG, "1");
-  } catch {}
-  $("nu-password").value = "";
+  $("form-new").reset();
   $("form-new").hidden = $("steps").hidden = true;
   $("young").hidden = false;
 }
@@ -97,10 +86,11 @@ async function signedOut() {
   $("st-today").hidden = true;
   say("st-h", "Your club and you");
   $("steps").hidden = $("form-new").hidden = false;
-  drawRobot();
 }
 
+let robotDrawn = false;
 function drawRobot() {
+  robotDrawn = true;
   const s = document.createElement("script");
   s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   s.onload = () => {
@@ -126,20 +116,22 @@ function freshRobot() {
   if (widget != null) window.turnstile.reset(widget);
 }
 
-function checkAge() {
-  const born = bornFrom($("nu-month").value, $("nu-year").value);
-  if (born && !thirteen(born)) tooYoung();
-}
-$("nu-month").addEventListener("change", checkAge);
-$("nu-year").addEventListener("input", () => $("nu-year").value.trim().length === 4 && checkAge());
+/* The age first, alone (account/age.js). The robot check loads once the rest opens, so Cloudflare sees nobody under 13. */
+const ageAsked = ageFirst({
+  form: $("form-new"), more: $("nu-more"), button: $("nu-go"), words: "Next", refuse: () => (tooYoung(), $("young-h").focus()),
+  opened: () => {
+    if (!robotDrawn) drawRobot();
+    $("nu-club").focus();
+  },
+});
 
 let ticket = null; // kept for another try if only the last step fails
 $("form-new").addEventListener("submit", async (e) => {
   e.preventDefault();
   if ($("nu-go").disabled) return;
-  const born = bornFrom($("nu-month").value, $("nu-year").value), name = tidyName($("nu-club").value);
-  if (!born) return say("nu-msg", "Type the month and year you were born.");
-  if (!thirteen(born)) return tooYoung();
+  const age = ageAsked();
+  if (!age) return;
+  const name = tidyName($("nu-club").value);
   if (!CLUB_NAME.test(name)) return say("nu-msg", NO.name);
   const email = $("nu-email").value.trim().toLowerCase(), password = $("nu-password").value;
   if ($("nu-email2").value.trim().toLowerCase() !== email) return say("nu-msg", "The two emails aren't the same. Check them.");
@@ -159,7 +151,7 @@ $("form-new").addEventListener("submit", async (e) => {
       if (!got?.ok) return say("nu-msg", got?.why === "robot" ? "The robot check ran out. It's running again: wait for it, then tap Next." : got?.why === "full" || got?.why === "off" ? "No more clubs can start today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
       ticket = got.ticket;
     }
-    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { birth_year: String(born.y), birth_month: String(born.m), invite: ticket } } });
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { age_band: age, invite: ticket } } });
     if (error) {
       const lost = error.name === "AuthRetryableFetchError" && !error.status;
       if (!lost) ticket = null;

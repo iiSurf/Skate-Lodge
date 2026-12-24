@@ -569,6 +569,9 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+- How the age is asked, now that no birth month or year is (the agent, 2026-12-23; built on a branch, not live): "How old are you?" with three answers, Under 13, 13 to 17, and 18 or older. The FTC's COPPA FAQ doesn't mention age ranges either way; its own example is typing a month and year. Closer to that example, and no hint of where the line is: type your age in years, with only the group sent and kept. The database needs no change for either.
+- "Under 13" wearing off on a shared family device (the separate review, 2026-12-23): the answer is remembered for good, so a brother or sister of 13 can't make an account on the same tablet. It could wear off after some weeks, or the page could say a grown-up can use another device.
+
 - A numbers card on the owner's Reports page: on now, today, this week, new this week, all accounts (the agent, 2026-12-22). For now `app/supabase/checks/people.sql` counts them.
 
 - A longer list of blocked words, for usernames, club names and skater names alike (the agent, 2026-12-22, from the separate review of skater names). The list has 11 on purpose, so ordinary words aren't refused; some common insults aren't on it, and a word split into two long pieces passes.

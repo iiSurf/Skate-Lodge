@@ -177,27 +177,86 @@ test("sign-in links use PKCE and are read only on the account page; recovery is 
   assert.ok(!/type=recovery/.test(page), "the address can't open the new-password screen");
 });
 
-import { bornFrom, thirteen } from "../public/js/account/age.js";
+/* A form with the question and the rest of it, as far as ageFirst touches them, on a page just opened (a fresh copy of age.js). */
+let opens = 0;
+async function ageForm() {
+  const { ageFirst, isYoung } = await import(`../public/js/account/age.js?${++opens}`);
+  const kept = new Map(), heard = [], seen = [];
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)) };
+  const it = {
+    kept, seen, isYoung, choice: null, more: { hidden: true, disabled: true }, button: { textContent: "" },
+    form: { querySelector: () => (it.choice ? { value: it.choice } : null), addEventListener: (_, f) => heard.push(f) },
+    pick: (v) => ((it.choice = v), heard.forEach((f) => f())),
+  };
+  it.next = ageFirst({ form: it.form, more: it.more, button: it.button, words: "Make my account", opened: () => seen.push("opened"), refuse: () => seen.push("refused") });
+  return it;
+}
 
-test("the age at sign-up: a month and a four-digit year, 13 from the month after the 13th birthday month, as in the database", () => {
-  const now = new Date(2026, 10, 30); // 30 November 2026
-  assert.deepEqual(bornFrom("11", "2013", now), { y: 2013, m: 11 });
-  assert.equal(bornFrom("", "2000", now), null, "no month");
-  assert.equal(bornFrom("13", "2000", now), null, "not a month");
-  assert.equal(bornFrom("1", "20x0", now), null, "not a year");
-  assert.equal(bornFrom("1", "1850", now), null, "too long ago");
-  assert.equal(bornFrom("12", "2026", now), null, "in the future");
-  assert.equal(thirteen({ y: 2013, m: 11 }, now), false, "the 13th birthday month itself is not yet");
-  assert.equal(thirteen({ y: 2013, m: 10 }, now), true, "the month after");
-  assert.equal(thirteen({ y: 2014, m: 1 }, now), false, "twelve");
+test("the age comes first and alone: the rest of the form opens only for 13 to 17 or 18 and over", async () => {
+  for (const age of ["13-17", "18+"]) {
+    const f = await ageForm();
+    assert.ok(f.more.hidden && f.more.disabled && f.button.textContent === "Next");
+    assert.equal(f.next(), null, "nothing chosen: nothing happens");
+    assert.ok(f.more.hidden);
+    f.pick(age);
+    assert.ok(f.more.hidden, "not on the tap");
+    assert.equal(f.next(), null, "that tap only answered the question");
+    assert.ok(!f.more.hidden && !f.more.disabled && f.button.textContent === "Make my account");
+    assert.equal(f.next(), age);
+    assert.deepEqual(f.seen, ["opened"]);
+    assert.equal(f.isYoung(), false);
+  }
 });
 
-test("the sign-up asks the age neutrally: nothing before it says who Skate Lodge is for", () => {
-  const page = readFileSync(new URL("../public/account.html", import.meta.url), "utf8");
-  const form = page.slice(page.indexOf('<form id="form-up"'), page.indexOf("</form>", page.indexOf('<form id="form-up"')));
-  assert.ok(form.indexOf('id="up-month"') < form.indexOf('id="up-email"'), "the age comes before the email");
-  assert.ok(!/1[34] and over|under 1[34]|14 to 17/.test(form), "no age line written into the form");
-  assert.ok(!/selected/.test(form.slice(form.indexOf('id="up-month"'), form.indexOf("</select>"))), "no month chosen beforehand");
+test("under 13 counts on Next, is remembered as a yes and nothing more, and a slip can be put right before that", async () => {
+  const f = await ageForm();
+  f.pick("under-13");
+  assert.equal(f.isYoung(), false, "the arrow keys pass through it");
+  f.pick("18+");
+  f.next();
+  f.pick("under-13");
+  assert.ok(f.more.hidden && f.more.disabled, "the rest closes again");
+  assert.equal(f.next(), null);
+  assert.deepEqual(f.seen, ["opened", "refused"]);
+  assert.equal(f.isYoung(), true);
+  assert.deepEqual([...f.kept], [["skatelodge.young.v1", "1"]]);
+});
+
+test("an under-13 answer holds on a page already open, and in a browser that stores nothing", async () => {
+  const f = await ageForm();
+  f.pick("18+");
+  f.next();
+  f.kept.set("skatelodge.young.v1", "1"); // answered in another tab
+  assert.equal(f.next(), null, "nothing is sent");
+  assert.deepEqual(f.seen, ["opened", "refused"]);
+  const g = await ageForm();
+  globalThis.localStorage = { getItem() { throw new Error("no"); }, setItem() { throw new Error("no"); } };
+  g.pick("under-13");
+  assert.equal(g.next(), null);
+  g.pick("18+");
+  assert.equal(g.next(), null);
+  assert.deepEqual(g.seen, ["refused", "refused"]);
+  assert.equal(g.isYoung(), true);
+});
+
+test("both sign-up pages ask the age neutrally: three answers, none chosen, nothing before them about who it's for", () => {
+  for (const [file, id, email] of [["account.html", "form-up", "up-email"], ["start.html", "form-new", "nu-email"]]) {
+    const page = readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8");
+    const form = page.slice(page.indexOf(`id="${id}"`), page.indexOf("</form>", page.indexOf(`id="${id}"`)));
+    const ask = form.slice(form.indexOf("<fieldset"), form.indexOf("</fieldset>"));
+    assert.deepEqual([...ask.matchAll(/type="radio" name="age" value="([^"]+)"/g)].map((m) => m[1]), ["under-13", "13-17", "18+"], file);
+    assert.ok(!/checked/.test(ask), `${file}: none chosen beforehand`);
+    assert.ok(!/13|18|young|age/i.test(form.slice(form.indexOf(">") + 1, form.indexOf("<fieldset"))), `${file}: nothing before the question`);
+    assert.match(form.slice(form.indexOf("</fieldset>"), form.indexOf(`id="${email}"`)), /<fieldset class="stack age-more" id="\w\w-more" hidden disabled>/, `${file}: the rest starts closed`);
+    assert.ok(!/born|birth|bday/i.test(ask), file);
+  }
+});
+
+test("a page never asks for, or sends, a birth month or year", () => {
+  for (const f of ["account.html", "start.html", "js/account.js", "js/start.js", "js/account/age.js"]) {
+    const src = readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /birth_|bday|up-month|nu-month|type="date"/, f);
+  }
 });
 
 test("block and report, and the owner's review, put names and notes on the page as text only", () => {
