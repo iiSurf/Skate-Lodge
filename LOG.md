@@ -7067,3 +7067,11 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **Drawn instead** (`design/new-look/`, pictures `design/new-look-home.jpg` and `design/new-look-app.jpg`): the time of your next ice as the biggest thing on the screen, our own 3-D skater in a real pose, skills shown as pictures with a ring for progress, one or two words for a label, and one round button. Three directions for Home (A Night rink, B Clean ice, C Rings), and B carried through Ice, Practice, a jump and the computer. The skater pictures are made from the app's own model and poses by `design/new-look/art.js`.
 
 **Not decided, and not built:** nothing in the app changed. Which direction, and whether the menu becomes one circle while scrolling, are the owner's to pick. What a screen shows with nothing picked yet (a new skater, no ice, no plan) isn't drawn.
+
+## 2026-12-23: the new look, mixed the way the owner asked
+
+**The owner, on A, B and C:** likes all three. Home can be A, with what B and C show further down the page. On a computer they prefer today's layout and asked for the two combined. B all the way through "is looking great", but "it feels like we are too near the screen" for an app with this many tools; before, there was too much on each page.
+
+**Drawn** (`design/new-look/mix.html`, `mix.css`, `mix.js`): Home as one page (night rink, three rings, tonight's skills, what's coming up, the club, every tool, blades, level, the pond); Ice, Practice, a skill with Jump Lab, and Club, each with more on it than B had; the computer's Home and Practice with today's side menu, village and columns; and a brand new skater's first Home, which hadn't been drawn before. Pictures: `design/new-look-mix-home.jpg`, `design/new-look-mix-pages.jpg`, `design/new-look-mix-computer.jpg`.
+
+**Not decided, and not built:** nothing in the app changed. The pictures wait for the owner's yes. Messages, Friends, Trophies, Music, Profile and the rest aren't drawn, and neither is the look by day or how the 15 themes would color it. The contrast of the words hasn't been measured on the drawings; it gets measured when it is built.
