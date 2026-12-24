@@ -32,8 +32,8 @@ function drawWho() {
   }
   $("v-who").textContent = WORDS[who] || "";
   $("who-note").textContent = data.adult
-    ? "Your QR code works whatever you choose here: showing it is your yes."
-    : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it is your yes.";
+    ? "Your QR code works whatever you choose here: showing it means you say yes."
+    : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it means you say yes.";
 }
 
 /* The jumps you've landed in Jump Lab, for your friends to see (friends/jumps.js). Not there before script 0073. */
@@ -61,7 +61,7 @@ $("show-on").addEventListener("change", async (e) => {
     return ($("seen-msg").textContent = LATER);
   }
   data.show_online = e.target.checked = r.shown;
-  $("seen-msg").textContent = r.shown ? "On now, or how long ago. Never where you are." : "Friends don't see when you're on.";
+  $("seen-msg").textContent = r.shown ? "Online now, or how long ago. Never where you are." : "Friends don't see when you're online.";
 });
 
 /* One at a time, in the order tapped. One that wasn't saved goes back to what the account has, and says so (sweep,

@@ -376,7 +376,7 @@ $("wd-wear").addEventListener("click", async () => {
       if (!r?.ok) return failed(r);
       mine.serverOutfit = want.outfit;
     }
-    if (!saveLocal(want.outfit) && !signedIn) return failed({ why: "This device wouldn't keep it. Try again." });
+    if (!saveLocal(want.outfit) && !signedIn) return failed({ why: "This device couldn't save it. Try again." });
     saved = { ...saved, outfit: want.outfit };
   }
   if (want.set !== saved.set && signedIn) {

@@ -133,7 +133,7 @@ test("a skater's own routine: fixed moves and seconds, the name cleaned and capp
   assert.deepEqual(W.saveRoutine(W.emptyWarmup(), { ...r, id: "b-warm-quick" }).routines, []);
   assert.deepEqual(W.saveRoutine(W.emptyWarmup(), { ...r, steps: [{ move: "nope", sec: 30 }] }).routines, [], "no moves, no routine");
   assert.equal(W.cleanWarmup({ routines: [{ ...r, steps: Array.from({ length: 25 }, () => ({ move: "jog", sec: 15 })) }] }).routines[0].steps.length, W.MAX_STEPS);
-  assert.equal(W.routineName({ name: "", kind: "cool" }), "My cool-down");
+  assert.equal(W.routineName({ name: "", kind: "cool" }), "My cool down");
   /* Changing one keeps its place. */
   let e = W.saveRoutine(W.saveRoutine(d, { ...r, id: "r2", name: "Second" }), { ...d.routines[0], name: "Renamed" });
   assert.deepEqual(e.routines.map((x) => x.name), ["Renamed", "Second"]);

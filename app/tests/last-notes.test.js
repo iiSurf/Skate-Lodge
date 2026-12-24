@@ -122,7 +122,7 @@ test("the server passes on only numbers, and drops anything unexpected", async (
 test("showing friends you're here is one tap each time, never remembered or done by itself", () => {
   const js = read("public/js/passport/here.js");
   assert.equal((js.match(/"share_checkin"/g) || []).length, 1);
-  assert.match(js, /button\("Show friends", "btn btn--small", go\("friends"\)\)/);
+  assert.match(js, /button\("Let friends see", "btn btn--small", go\("friends"\)\)/);
   assert.doesNotMatch(js, /localStorage/);
   assert.match(read("supabase/migrations/0050_last_notes.sql"), /not coalesce\(\(select p\.age_band = '18\+'/);
 });

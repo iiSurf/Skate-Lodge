@@ -320,7 +320,7 @@ function fillList() {
     return row(friendPlace(f), f.username, f.new, headOf(f, on), f.chat, { said: onWords(f.on) || "Say hi", on });
   });
   if (!friends.length) {
-    const p = el("p", "ms-nobody", "Friends who both said yes can write to each other: both 18 or over, or both under 18."), a = el("a", "btn", "Your friends");
+    const p = el("p", "ms-nobody", "Friends can message each other if both are 18 or over, or both are under 18."), a = el("a", "btn", "Your friends");
     a.href = "/friends";
     p.append(a);
     dms.push(p);
@@ -358,7 +358,7 @@ function fillBand() {
   band.replaceChildren(plus, ...people.map((f) => {
     const on = f.on?.step === "now", a = el("a", "ms-on1");
     a.href = friendPlace(f);
-    a.setAttribute("aria-label", `Message ${f.username}${on ? ", on now" : ""}`);
+    a.setAttribute("aria-label", `Message ${f.username}${on ? ", online now" : ""}`);
     a.append(headOf(f, on), hidden(f.username, "ms-on1-n"));
     return a;
   }));
@@ -632,7 +632,7 @@ function draw() {
   dress();
   const where = chat.with ? chat.with : chatTitle(chat);
   $("ms-lock").hidden = more;
-  $("ms-lock").replaceChildren(icon(chat.with || chat.locked ? "lock" : "people"), el("span", null, chat.with ? `Only you and ${chat.with}` : chat.locked ? (chat.people === 1 ? "Only you" : `Only the ${chat.people} in here`) : `Everyone in ${chat.club}`), el("small", null, "Skate Lodge opens a message only if it's reported"));
+  $("ms-lock").replaceChildren(icon(chat.with || chat.locked ? "lock" : "people"), el("span", null, chat.with ? `Only you and ${chat.with}` : chat.locked ? (chat.people === 1 ? "Only you" : `Only the ${chat.people} people here`) : `Everyone in ${chat.club}`), el("small", null, "Skate Lodge opens a message only if it's reported"));
   $("ms-older-row").hidden = !more;
   $("ms-unseen").replaceChildren(...(now.thread ? [] : newIn).map((t) => {
     const a = el("a", "ms-unseen", `${t.n} new ${t.n === 1 ? "reply" : "replies"} in a thread`);
@@ -702,7 +702,7 @@ function quote(f, label = "Forwarded") {
 function fundraiserCard(c) {
   const d = el("div", "tm-post"), name = el("b"), at = `/team${teamPlace({ club: c.club, view: "fundraiser", id: c.id })}`;
   name.append(c.name);
-  d.append(name, el("p", null, dayLong(c.day)), el("p", null, `${clock(c.from)} to ${clock(c.until)} · ${c.place}`), el("span", `tm-pill${c.open ? " is-good" : ""}`, c.over ? "It's over" : c.open ? `${c.open} of ${c.total} places open` : "No places open"));
+  d.append(name, el("p", null, dayLong(c.day)), el("p", null, `${clock(c.from)} to ${clock(c.until)} · ${c.place}`), el("span", `tm-pill${c.open ? " is-good" : ""}`, c.over ? "It's over" : c.open ? `${c.open} of ${c.total} spots open` : "No spots open"));
   if (!c.over) {
     const a = el("a", "btn sf-wide", c.open ? "Pick a time" : "See the times");
     a.href = at;
@@ -743,12 +743,12 @@ function row(m, next, inThread = false) {
   const w = el("div", "ms-w");
   if (m.gone) {
     w.classList.add("ms-gone");
-    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from ? called(held, m.from) : clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
+    w.append(el("p", "note", m.gone === "hidden" ? "A message hidden from you" : m.can_report ? `${m.from ? called(held, m.from) : clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
     r.append(...face(), w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
     const admins = m.gone === "hidden" && chat.admin;
     if (m.can_report || admins) {
-      const more = button(null, "ms-opt", () => sheet(m, more, inThread), admins ? `Delete a message you don't see, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.from || clubName()} deleted a message`);
+      const more = button(null, "ms-opt", () => sheet(m, more, inThread), admins ? `Delete a message hidden from you, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.from || clubName()} deleted a message`);
       more.append(icon("dots"));
       w.append(more);
       holdable(r, w, () => sheet(m, more, inThread));
@@ -873,7 +873,7 @@ function sheet(m, opener, inThread = false) {
   const rest = () => {
     /* Written by someone hidden from this admin by a block or a pause: no name and no words, but it can still go. */
     if (m.gone === "hidden") {
-      box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "A message you don't see"), el("p", "note", "You and its writer don't see each other's messages, or their account is paused. As president you can still delete it."),
+      box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "A message hidden from you"), el("p", "note", "You and its writer don't see each other's messages, or their account is paused. As president you can still delete it."),
         act("close", "quiet", "Close", () => d.close()), act("bin", "jumplab", "Delete, as president", () => remove("Delete this message for everyone?")));
       box.classList.add("ms-quiet");
       return box.querySelector(".ms-act").focus();
@@ -895,7 +895,7 @@ function sheet(m, opener, inThread = false) {
     box.classList.add("ms-quiet");
     box.querySelector(".ms-act").focus();
   };
-  const remove = (words) => sure(words, "It goes at once, here and anywhere it was forwarded. Its words are wiped 14 days later, in case someone reports it.", "Delete", () => gameCall("delete_message", { p_id: m.id }), () => (dropLines((l) => l.id === m.id), refresh()));
+  const remove = (words) => sure(words, "It disappears right away, here and anywhere it was forwarded. Its words are kept for 14 days in case someone reports it, then wiped.", "Delete", () => gameCall("delete_message", { p_id: m.id }), () => (dropLines((l) => l.id === m.id), refresh()));
   const sure = (words, note, label, run, then) => {
     const msg = el("p", "note", note);
     msg.setAttribute("role", "status");
@@ -1251,7 +1251,7 @@ async function openForward() {
     ringPush();
     if (mine !== turn) return;
     title();
-    if (failed) return (msg.textContent = failed === "signal" || failed === "server" ? "That didn't reach every chat. The ones still ticked are left: try again in a minute." : say(failed));
+    if (failed) return (msg.textContent = failed === "signal" || failed === "server" ? "That didn't reach every chat. The ones it missed are still checked: try again in a minute." : say(failed));
     sessionNote = n.length === 1 ? `Forwarded to ${n[0].name}.` : `Forwarded to ${n.length} chats.`;
     location.replace(back);
   };

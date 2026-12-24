@@ -5,9 +5,9 @@
 export const SERVICES = {
   sharpening: "Sharpening",
   fitting: "Fitting",
-  heat_moulding: "Heat moulding",
+  heat_moulding: "Heat molding",
   blade_mounting: "Blade mounting",
-  while_you_skate: "While you skate",
+  while_you_skate: "Done while you skate",
 };
 const SERVICE_IDS = Object.keys(SERVICES);
 

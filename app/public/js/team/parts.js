@@ -203,7 +203,7 @@ export function remindCard({ what, id, day, today, remind, title = "Remind me" }
     const r = await send(lead, want, at);
     if (r?.ok) {
       picking = false;
-      msg.textContent = want ? "Set." : "Taken off.";
+      msg.textContent = want ? "Reminder set." : "Reminder removed.";
     } else msg.textContent = no(r?.why);
     draw(lead);
   };
@@ -215,7 +215,7 @@ export function remindCard({ what, id, day, today, remind, title = "Remind me" }
     rest(true);
     let r = null;
     for (const lead of Object.keys(mine)) if (!(r = await send(lead, false))?.ok) break;
-    msg.textContent = r?.ok ? "Taken off." : no(r?.why);
+    msg.textContent = r?.ok ? "Reminder removed." : no(r?.why);
     draw();
   });
   w.append(el("b", null, title), said1);
@@ -233,12 +233,12 @@ export function remindCard({ what, id, day, today, remind, title = "Remind me" }
     const now = Date.now(), any = Object.keys(mine).length > 0;
     on.checked = any;
     on.disabled = !any && !usual();
-    said1.textContent = any ? mineWords() : usual()?.words || "Too close for the usual one";
+    said1.textContent = any ? mineWords() : usual()?.words || "Too late for the usual reminder";
     more.setAttribute("aria-expanded", String(open));
     list.hidden = !open;
     const rows = LEADS.map(([lead, text, n]) => {
       const on = lead in mine, d = plusDays(day, -n), late = Date.parse(momentOf(d, "07:00")) <= now;
-      return row(lead, text, late && !on ? "That has gone by" : dayLong(d), on, () => set(lead, !on), late && !on);
+      return row(lead, text, late && !on ? "Already passed" : dayLong(d), on, () => set(lead, !on), late && !on);
     });
     const own = mine.own && placeInTime(mine.own), b = row("own", "Pick a day and time", own ? `${dayLong(own.day)}, ${clock(own.time)}` : null, Boolean(own), () => {
       if (own) return set("own", false);

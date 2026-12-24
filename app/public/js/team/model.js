@@ -156,24 +156,24 @@ export function sheetOfOrders(list, people = [], names = new Map()) {
     const t = String(v), s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
     return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
   };
-  return [["Name", "Skater", "Page", "Thing", "Size", "Price", "Paid"], ...list.map((x) => [names.get(x.username) || "", x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2), paid.get(x.username) || "No"])].map((r) => r.map(cell).join(",")).join("\r\n");
+  return [["Name", "Skater", "Page", "Item", "Size", "Price", "Paid"], ...list.map((x) => [names.get(x.username) || "", x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2), paid.get(x.username) || "No"])].map((r) => r.map(cell).join(",")).join("\r\n");
 }
 
 /* ---------- words for what the database said no to ---------- */
 
 const NO = {
-  words: "Choose different words there.", kind: "Choose what kind of date it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
-  past: "That time has gone. Pick a later one.", many: "That's a lot of reminders. Take some off first.", people: "Check how many people, and how long each time is.",
-  times: "Those times don't divide evenly. Change when it ends, or how long each time is.", taken: "Someone has taken a time, so the day and times stay as they are.",
-  started: "That time has already started.", name: "Use a name, up to 30 letters.", full: "Someone just took the last place. Pick another time.",
-  minutes: "Check the hours and minutes.", own: "Your own time needs someone else on the board, or the president.", reason: "More than the time itself needs a reason.",
+  words: "Choose different words there.", kind: "Choose what kind of event it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
+  past: "That time has passed. Pick a later one.", many: "That's a lot of reminders. Take some off first.", people: "Check how many people, and how long each time is.",
+  times: "Those times don't divide evenly. Change when it ends, or how long each time is.", taken: "Someone has already signed up, so the day and times can't change.",
+  started: "That time has already started.", name: "Use a name, up to 30 letters.", full: "Someone just took the last spot. Pick another time.",
+  minutes: "Check the hours and minutes.", own: "Someone else on the board, or the president, has to approve your own time.", reason: "Give a reason for adding extra time.",
   gone: "Something changed while you were looking. Here it is again.", overlap: "Those days are already in another quarter.", closed: "This order has closed.",
-  changed: "The order changed while you were choosing. Look it over again.", empty: "Add at least one thing first.", price: "Type a price, like 42 or 42.50.",
+  changed: "The order changed while you were choosing. Look it over again.", empty: "Add at least one item first.", price: "Type a price, like 42 or 42.50.",
   sizes: "Type up to 12 sizes, with commas between them: S, M, L.", ordered: "Someone has already chosen this, so it stays as it is.", pay: "Choose different words for how to pay.",
   photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
-  waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You already have a time then, at another fundraiser.",
-  early: "Tick who came once it's over.", late: "It's more than 14 days since then, so the list has closed.", small: "Club trophies start once your club has four members.",
-  themself: "Someone else on the board ticks you.", ticked: "Someone has been ticked for coming, so its day and kind stay as they are.",
+  waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You're already signed up for another fundraiser then.",
+  early: "Mark who came once it's over.", late: "It's been more than 14 days, so the list has closed.", small: "Club trophies start once your club has four members.",
+  themself: "Someone else on the board has to mark you as there.", ticked: "Someone is already marked as there, so its day and kind can't change.",
   signal: "No signal. Try again when you have one.", signin: "Sign in with your code first.",
 };
 /* An open channel takes messages from four members on (0056). */

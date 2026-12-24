@@ -897,7 +897,7 @@ test("Delete my data: a refusal, no signal, a wrong word or a wrong code deletes
     [{ start_fresh: { ok: false, why: "You started fresh less than an hour ago." } }, null, /less than an hour/],
     [{}, null, /can't tell if it was deleted/],
     [{ start_fresh: { ok: true, at: "2026-12-22T00:00:00Z" } }, (els) => (els["wipe-word"].value = "no"), /Type delete/],
-    [{ start_fresh: { ok: true, at: "2026-12-22T00:00:00Z" } }, (els) => (els["wipe-code"].value = "12"), /6-digit/],
+    [{ start_fresh: { ok: true, at: "2026-12-22T00:00:00Z" } }, (els) => (els["wipe-code"].value = "12"), /6 digit/],
   ]) {
     freshPhone();
     keepSignIn("u1");

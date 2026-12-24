@@ -3,7 +3,7 @@
    decides who may wear what. top and legs are the cloth's colours; the prints are drawn in prints.js. */
 export const SETS = [
   { id: "signature", name: "Signature", level: 2, top: "#f5db8b", legs: "#32006e" },
-  { id: "six-minute", name: "Six-Minute Warm-Up", level: 4, top: "#32006e", legs: "#32006e" },
+  { id: "six-minute", name: "Six Minute Warm Up", level: 4, top: "#32006e", legs: "#32006e" },
   { id: "varsity", name: "Varsity Club", level: 6, top: "#f1ece1", legs: "#f1ece1" },
   { id: "kiss-cry", name: "Kiss & Cry", level: 8, top: "#bdbdbf", legs: "#bdbdbf" },
   { id: "home-ice", name: "Home Ice", level: 10, top: "#c5b4e3", legs: "#c5b4e3" },

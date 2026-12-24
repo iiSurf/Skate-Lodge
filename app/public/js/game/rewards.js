@@ -4,24 +4,24 @@
 import { SETS } from "../skill/setlist.js";
 
 export const REWARDS = [
-  { level: 2, kind: "colour", name: "Avatar colour: Ice blue", value: "#9fd3f5" },
-  { level: 3, kind: "colour", name: "Avatar colour: Berry", value: "#a33b72" },
+  { level: 2, kind: "colour", name: "Ring color: Ice blue", value: "#9fd3f5" },
+  { level: 3, kind: "colour", name: "Ring color: Berry", value: "#a33b72" },
   { level: 4, kind: "stickers", name: "Sticker pack: Snowflakes", value: "snowflakes" },
-  { level: 5, kind: "colour", name: "Avatar colour: Forest", value: "#1f7a4f" },
+  { level: 5, kind: "colour", name: "Ring color: Forest", value: "#1f7a4f" },
   { level: 6, kind: "title", name: "Passport title: Edge seeker", value: "Edge seeker" },
-  { level: 7, kind: "colour", name: "Avatar colour: Lilac", value: "#c9b8ff" },
+  { level: 7, kind: "colour", name: "Ring color: Lilac", value: "#c9b8ff" },
   { level: 8, kind: "foil", name: "Foil shine on your stamps", value: "foil" },
   { level: 9, kind: "stickers", name: "Sticker pack: Tracings", value: "tracings" },
   { level: 10, kind: "title", name: "Passport title: Clean edges", value: "Clean edges" },
-  { level: 11, kind: "colour", name: "Avatar colour: Coral", value: "#c8402f" },
+  { level: 11, kind: "colour", name: "Ring color: Coral", value: "#c8402f" },
   { level: 12, kind: "stickers", name: "Sticker pack: Lodge lights", value: "lodge-lights" },
-  { level: 13, kind: "colour", name: "Avatar colour: Gold", value: "#f4c04e" },
+  { level: 13, kind: "colour", name: "Ring color: Gold", value: "#f4c04e" },
   { level: 14, kind: "stickers", name: "Sticker pack: Winter lodge", value: "winter-lodge" },
   { level: 15, kind: "title", name: "Passport title: Edge to edge", value: "Edge to edge" },
-  { level: 16, kind: "colour", name: "Avatar colour: Peach", value: "#ffb3a7" },
+  { level: 16, kind: "colour", name: "Ring color: Peach", value: "#ffb3a7" },
   { level: 17, kind: "stickers", name: "Sticker pack: Pond friends", value: "pond-friends" },
   { level: 18, kind: "stickers", name: "Sticker pack: Aurora", value: "aurora" },
-  { level: 19, kind: "colour", name: "Avatar colour: Teal", value: "#127a73" },
+  { level: 19, kind: "colour", name: "Ring color: Teal", value: "#127a73" },
   { level: 20, kind: "title", name: "Passport title: Lodge legend", value: "Lodge legend" },
 ];
 

@@ -20,7 +20,7 @@ const FILES = [
 /* Reads a file while reporting the bytes received so far. */
 async function download(path, onBytes) {
   const res = await fetch(path);
-  if (!res.ok || !res.body) throw new Error("The body-tracking files couldn't be downloaded.");
+  if (!res.ok || !res.body) throw new Error("The body tracking files couldn't be downloaded.");
   const reader = res.body.getReader(), chunks = [];
   let got = 0;
   for (;;) {

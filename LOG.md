@@ -7387,3 +7387,25 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Found, not fixed:** My skates says "grey" where the rest of the site says "gray".
 
 **Not checked:** the live site signed in, a real iPhone, a new account getting the tour by itself, a real jump video.
+
+## 2026-12-24: The owner's notes after using the new look (branch `owner-notes`)
+
+**Planned:** seven notes from the owner after signing in on their phone. Three are fixed here. The other four change how pages look, so they are drawn first. **What could a stranger do with this?** Nothing new: no page, answer or permission was added. A tap in the notifications only goes to pages on a fixed list, and the level or badge in the link is checked for its shape before it is used. The database script changes sentences only.
+
+**Built, notifications** (`js/game/goes.js`, `js/game/bell.js`): each line opens what it is about. "Level 2" opens the level road at Level 2 and what it unlocked. A badge opens that badge.
+
+**Built, the tour gives no XP** (`js/frame/opened.js`): the pages it opens don't count. The first time you go to a page yourself still gives 10.
+
+**Built, the words:** every page, script, skill card, warm-up move and database sentence was read, and about 900 lines were changed. Hyphens are gone ("Off ice", "Two foot spin", "Warm up", "6 digit code"), times say "6 to 7 PM", and dates put the month first everywhere ("Nov 9 to 15"). Spelling is American throughout. The tour's team page says "Chat, events and sign ups." Skills keep their ids, so nothing in anyone's history moves. `tests/words.test.js` keeps hyphens from coming back.
+
+**Database:** `0075_plain_words.sql` (not yet run in either project) makes each function again from its own text with the old sentence swapped for the new one, so who may call it and what it does stay the same. `ready.sql` has row 96 for it. Until it is run, badges, the notifications and some refusals keep the old words.
+
+**Kept on purpose:** Pre-Free Skate and Sno-King are names. The names of YouTube videos are the coaches' own words. What people type is never changed. The owner's private list on Reports is stored with the old words for a password code, because the table accepts only its fixed list; the page shows it without the hyphen.
+
+**Found on the way, fixed:** Privacy said a lock screen alert is only ever "a session you picked changed". There are three more (a new message, the club's calendar, time to sharpen), and it says so now. Two skill ids were changed by mistake while taking out hyphens; the tests caught it and they are as they were.
+
+**Drawn, waiting for the owner:** `design/home-pond.jpg`, `design/pond-new.jpg`, `design/all-menu.jpg`, `design/tour-try.jpg`.
+
+**Checked:** 1,508 JavaScript tests: 1,498 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. All database tests pass with the new script in, except `sweep_18_anon_invite`, which is known. 27 pages photographed at the size of a small iPhone with made-up skaters.
+
+**Not checked:** the script in the testing and real projects; a real iPhone; VoiceOver. On the smallest rows a friend request still breaks a long username onto two lines.

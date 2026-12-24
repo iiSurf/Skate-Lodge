@@ -104,7 +104,7 @@ test("the sheet's groups and their order, as the owner approved (2026-12-13, des
   const names = grouped().map((g) => [g.name, g.pages.map((p) => p.name)]);
   assert.deepEqual(names, [
     ["At the rink", ["Ice", "Rink map", "Passport"]],
-    ["Training", ["Practice", "Sessions", "Warm-up", "Jump Lab", "Music room", "Coach", "My skates"]],
+    ["Training", ["Practice", "Sessions", "Warm up", "Jump Lab", "Music room", "Coach", "My skates"]],
     ["The lodge", ["Home", "Friends", "Club", "Trophies", "Explore"]],
     ["Your account", ["Profile", "Privacy"]],
   ]);

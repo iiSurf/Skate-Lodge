@@ -93,7 +93,7 @@ function nameIt(signedIn, away) {
     show();
     opened(false);
     open.focus();
-    $("edit-msg").textContent = !saved ? "Name taken away." : signedIn ? "Saved." : "Saved on this device.";
+    $("edit-msg").textContent = !saved ? "Name removed." : signedIn ? "Saved." : "Saved on this device.";
   });
   show();
   $("skater").hidden = false;

@@ -171,14 +171,14 @@ const SAY = {
   server: "That didn't go through. Your words are still here: try again in a minute.",
   name: "Use 2 to 24 letters, numbers and dashes.",
   taken: "There's already a channel with that name.",
-  many: "A club can have 50 channels.",
-  manylocked: "You can make 20 locked channels.",
+  many: "A club can have up to 50 channels.",
+  manylocked: "You can make up to 20 locked channels.",
   word: "Choose a different name for it.",
   mention: "That's a lot of @s for one day. Send it without one, or try tomorrow.",
   official: "The club can post 10 times a day. Send this one as yourself, or try tomorrow.",
   photo: "That picture couldn't be used. Try another one.",
   photos: "Photos aren't switched on.",
   photolimit: "That's the most photos for today. Try again tomorrow.",
-  space: "There's no room for more photos right now. Your words can still go.",
+  space: "There's no room for more photos right now. You can still send your words.",
 };
 export const say = (why) => SAY[why] || "You can't write in this chat any more.";

@@ -48,7 +48,7 @@ test("Club: one invite per tap, the joined club opens, a dropped signal says so,
 
 test("Coach: targets the log can record, the Pacific week, one send per tap, true words", () => {
   const c = js("coach.js");
-  assert.match(c, /const offered = \[\["none", "No target"\], kind === "jumps" \? \["landed", "Land some of some"\] : \["stars", "4 stars"\]\];/);
+  assert.match(c, /const offered = \[\["none", "No target"\], kind === "jumps" \? \["landed", "Number landed"\] : \["stars", "4 stars"\]\];/);
   assert.match(c, /if \(!offered\.some\(\(\[k\]\) => k === target\)\) target = "none";/);
   assert.match(c, /const iso = addDays\(weekKey\(todayIn\("America\/Los_Angeles"\)\), week\);/);
   assert.doesNotMatch(c, /now\.getDay\(\)/);
@@ -56,7 +56,7 @@ test("Coach: targets the log can record, the Pacific week, one send per tap, tru
   assert.match(c, /once\(\$\("hw"\), async/);
   assert.match(c, /once\(\$\("cue"\), async/);
   assert.doesNotMatch(c, /Added to \$\{student\}'s plan/);
-  assert.match(read("coach.html"), /A president's invite adds a member only\./);
+  assert.match(read("coach.html"), /president's invite only adds them to the club\./);
 });
 
 test("Profile: Remove friend only for a friend, back to where you came from, an outfit waits with no signal, true words", () => {
@@ -77,7 +77,7 @@ test("the bell: one sheet per tap, and leaving through Your trophies marks what 
   const b = js("game/bell.js");
   assert.match(b, /if \(opening \|\| document\.querySelector\("\.bell-sheet\[open\]"\)\) return;\s*opening = true;/);
   assert.match(b, /finally \{\s*opening = false;/);
-  assert.match(b, /link\.addEventListener\("click", async \(e\) => \{[\s\S]{0,200}e\.preventDefault\(\);\s*await Promise\.race\(\[markShown\(\),/);
+  assert.match(b, /async function leave\(e\) \{[\s\S]{0,200}e\.preventDefault\(\);[\s\S]{0,80}await Promise\.race\(\[markShown\(\),/);
   assert.match(read("review.html"), /<script type="module" src="\/js\/game\/bell\.js"><\/script>/, "the Reports page has the bell too");
 });
 

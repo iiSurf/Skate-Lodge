@@ -271,7 +271,7 @@ test("the off switch: phones stop answering from kept files, delete every kept s
     assert.equal(ask(sw, path, { mode }).responded, null, path);
   }
   await until(sw, "push", {});
-  assert.equal(sw.calls.shown.opts.body, "A session you picked changed. Open Skate Lodge to see it.");
+  assert.equal(sw.calls.shown.opts.body, "A session you picked has changed. Open Skate Lodge to see it.");
 });
 
 test("an alert still shows only the fixed words, whatever the push carries", async () => {
@@ -282,7 +282,7 @@ test("an alert still shows only the fixed words, whatever the push carries", asy
     },
   };
   await until(sw, "push", e);
-  assert.equal(sw.calls.shown.opts.body, "A session you picked changed. Open Skate Lodge to see it.");
+  assert.equal(sw.calls.shown.opts.body, "A session you picked has changed. Open Skate Lodge to see it.");
 });
 
 test("full blades show their own fixed words and the minutes, and nothing else the push says", async () => {
@@ -297,7 +297,7 @@ test("full blades show their own fixed words and the minutes, and nothing else t
     sw = load();
     await until(sw, "push", push(said));
     assert.equal(sw.calls.shown.title, "Skate Lodge", JSON.stringify(said));
-    assert.equal(sw.calls.shown.opts.body, "A session you picked changed. Open Skate Lodge to see it.");
+    assert.equal(sw.calls.shown.opts.body, "A session you picked has changed. Open Skate Lodge to see it.");
   }
   /* Tapping it opens My skates; any other alert opens the week. */
   for (const [tag, to] of [["sharpen", "/skates"], ["ice", "/"], ["/evil", "/"]]) {

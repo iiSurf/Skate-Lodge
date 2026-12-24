@@ -41,7 +41,7 @@ test("the same spot 3 times in 14 days is said plainly, sides counted together; 
   d = addAche(d, { date: "2026-12-12", spot: "ankle", side: "both" });
   assert.deepEqual(repeated(d, "2026-12-12"), [{ spot: "ankle", count: 3 }]);
   const w = repeatWords({ spot: "ankle", count: 3 });
-  assert.match(w, /Your ankle has come up 3 times in the last 14 days\. Worth showing your coach, and a doctor if it keeps hurting\./);
+  assert.match(w, /Your ankle has come up 3 times in the last 14 days\. Worth telling your coach, and a doctor if it keeps hurting\./);
   assert.ok(!/injur|diagnos|sprain|fracture/i.test(w), "no medical claims");
   assert.equal(acheWords({ spot: "foot", side: "left" }), "left foot or heel");
   assert.equal(acheWords({ spot: "back", side: "both" }), "lower back, both sides");
@@ -51,7 +51,7 @@ test("the week line counts skated days and planned rest days, Monday to Sunday, 
   /* Saturday 12 December 2026: the week is Monday 7 to Sunday 13. */
   const d = { ...emptyAches(), rest: ["2026-12-06", "2026-12-09", "2026-12-13", "2026-12-08"] };
   const line = weekLine(d, ["2026-12-07", "2026-12-08", "2026-12-08", "2026-12-14"], "2026-12-12");
-  assert.equal(line, "This week: 2 days skated, 2 rest days planned. A planned rest keeps your week whole.");
+  assert.equal(line, "This week: 2 days skated, 2 rest days planned. A planned rest is never a missed day.");
   assert.deepEqual(restChoices("2026-12-30"), ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05"]);
 });
 

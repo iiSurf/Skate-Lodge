@@ -45,13 +45,13 @@ async function localLink(req, res, clips) {
   const q = new URL(req.url, "http://local").searchParams;
   if (req.method === "PUT") {
     const path = clips.allowed(q, "put");
-    if (!path) return send(res, 403, { error: "This link has run out." });
+    if (!path) return send(res, 403, { error: "This link has expired." });
     const status = await clips.put(path, req);
     return send(res, status, { ok: status === 200 });
   }
   const path = clips.allowed(q, "get");
   const size = path ? clips.size(path) : null;
-  if (size == null) return send(res, 403, { error: "This link has run out." });
+  if (size == null) return send(res, 403, { error: "This link has expired." });
   const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
   let start = 0, end = size - 1;
   if (m && (m[1] || m[2])) {

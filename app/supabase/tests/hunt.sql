@@ -322,7 +322,7 @@ insert into public.rink_stamps (user_id, rink_id, first_visit, visits) values
   (pg_temp.u('0d'), 'kraken', pg_temp.d(-1), 1), (pg_temp.u('0d'), 'kent', pg_temp.d(-1), 1), (pg_temp.u('0d'), 'bremerton', pg_temp.d(0), 1);
 do $$
 begin
-  if (select count(*) from public.inbox_items(pg_temp.u('0d')) i where i.kind = 'stamp' and i.detail = 'A new rink on your passport') <> 2
+  if (select count(*) from public.inbox_items(pg_temp.u('0d')) i where i.kind = 'stamp' and i.detail = 'A new rink in your passport') <> 2
      or not exists (select 1 from public.inbox_items(pg_temp.u('0d')) i where i.key = 'stamp:bremerton' and i.detail = 'Your 3rd rink') then
     raise exception 'TEST FAILED: the stamps in the inbox said %', (select jsonb_agg(i.detail) from public.inbox_items(pg_temp.u('0d')) i where i.kind = 'stamp');
   end if;

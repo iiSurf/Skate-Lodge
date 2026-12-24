@@ -31,7 +31,7 @@
     },
     {
      "id": "pre-free-skate.one-foot-upright-spin",
-     "name": "One-foot upright spin (3+ revolutions, entry and free foot position optional)",
+     "name": "One foot upright spin (3+ revolutions, entry and free foot position optional)",
      "cat": "spins"
     },
     {
@@ -63,17 +63,17 @@
     },
     {
      "id": "free-skate-1.consecutive-edges",
-     "name": "Basic forward outside and inside consecutive edges (4-6)",
+     "name": "Basic forward outside and inside consecutive edges (4 to 6)",
      "cat": "skills"
     },
     {
      "id": "free-skate-1.bo-three-turns",
-     "name": "Backward outside three-turns (right and left)",
+     "name": "Backward outside three turns (right and left)",
      "cat": "skills"
     },
     {
      "id": "free-skate-1.upright-spin-back-xovers",
-     "name": "Upright spin entered from back crossovers (4-6 revolutions)",
+     "name": "Upright spin entered from back crossovers (4 to 6 revolutions)",
      "cat": "spins"
     },
     {
@@ -105,12 +105,12 @@
     },
     {
      "id": "free-skate-2.bkwd-consecutive-edges",
-     "name": "Basic backward outside and inside consecutive edges (4-6)",
+     "name": "Basic backward outside and inside consecutive edges (4 to 6)",
      "cat": "skills"
     },
     {
      "id": "free-skate-2.bi-three-turns",
-     "name": "Backward inside three-turns (right and left)",
+     "name": "Backward inside three turns (right and left)",
      "cat": "skills"
     },
     {
@@ -152,12 +152,12 @@
     },
     {
      "id": "free-skate-3.waltz-three-turns",
-     "name": "Waltz three-turns: forward outside three-turn, backward outside edge glide (clockwise and counterclockwise)",
+     "name": "Waltz three turns: forward outside three turn, backward outside edge glide (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "free-skate-3.advanced-backspin",
-     "name": "Advanced backspin with free foot in crossed-leg position (3+ revolutions)",
+     "name": "Advanced backspin with free foot in crossed leg position (3+ revolutions)",
      "cat": "spins"
     },
     {
@@ -184,7 +184,7 @@
    "skills": [
     {
      "id": "free-skate-4.fwd-power-three-turns",
-     "name": "Forward power three-turns (right and left, three sets each)",
+     "name": "Forward power three turns (right and left, three sets each)",
      "cat": "skills"
     },
     {
@@ -226,12 +226,12 @@
    "skills": [
     {
      "id": "free-skate-5.bkwd-power-three-turns",
-     "name": "Backward outside three-turn, mohawk: backward power three-turns (clockwise and counterclockwise)",
+     "name": "Backward outside three turn, mohawk: backward power three turns (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "free-skate-5.five-step-mohawk",
-     "name": "Five-step mohawk sequence (clockwise and counterclockwise)",
+     "name": "Five step mohawk sequence (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -251,7 +251,7 @@
     },
     {
      "id": "free-skate-5.loop-loop",
-     "name": "Loop-loop combination",
+     "name": "Loop loop combination",
      "cat": "jumps",
      "bonus": true
     }
@@ -268,17 +268,17 @@
     },
     {
      "id": "free-skate-6.creative-step-sequence",
-     "name": "Choreographic step sequence (skater's choice of three-turns, mohawks, and toe steps)",
+     "name": "Choreographic step sequence (skater's choice of three turns, mohawks, and toe steps)",
      "cat": "skills"
     },
     {
      "id": "free-skate-6.camel-sit-combo",
-     "name": "Camel-sit spin combination (2+ revolutions in each position)",
+     "name": "Camel sit spin combination (2+ revolutions in each position)",
      "cat": "spins"
     },
     {
      "id": "free-skate-6.layback-attitude-cross-foot",
-     "name": "Layback, attitude, or cross-foot spin (3 revolutions)",
+     "name": "Layback, attitude, or cross foot spin (3 revolutions)",
      "cat": "spins"
     },
     {

@@ -81,7 +81,7 @@ export const KRAKEN_NAMES = Object.freeze({
     { re: /^ice dance\b/i, kind: "other", title: "Ice dance and testing" },
   ]),
   public: Object.freeze([
-    { re: /^sensory\b/i, kind: "public", title: "Sensory-friendly skate" },
+    { re: /^sensory\b/i, kind: "public", title: "Sensory friendly skate" },
     { re: /^adult skate\b/i, kind: "adult", title: "Adult skate (21+)" },
     { re: /^stick\s*(&|and|n)\s*puck\b/i, kind: "stick", title: "Stick and puck" },
     /* A public skate with a Kraken game on the big screen (the rink's Skate & Watch Parties page, read 2026-12-13). */
@@ -229,7 +229,7 @@ export function readFreestyleWeek(html, source, { today, season = SEASON }) {
 function specialName(heading) {
   const t = String(heading);
   if (NEVER.test(t) || /\b(learn|hockey|stick|freestyle|group|purchas|punch|gift|sharpen|tot play|class|lesson|camp|clinic|party|parties)\w*/i.test(t)) return null;
-  if (/\bsensory\b/i.test(t)) return { kind: "public", title: "Sensory-friendly skate" };
+  if (/\bsensory\b/i.test(t)) return { kind: "public", title: "Sensory friendly skate" };
   if (/\badult skate\b/i.test(t)) return { kind: "adult", title: "Adult skate (21+)" };
   if (/\bskat(e|es|ing)\b/i.test(t)) return { kind: "public", title: "Public skate" };
   return null;

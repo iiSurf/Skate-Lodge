@@ -74,8 +74,8 @@ export const afterJoining = (state, done) => (state.notNow || stepsLeft(done).le
 
 const LEFT_TITLE = ["", "One step left", "Two steps left", "Three steps left"];
 const LEFT_LINE = {
-  rinks: "Pick your rinks for your next ice",
-  skates: "Add your skates for blade time",
+  rinks: "Pick your rinks to see your next ice time",
+  skates: "Add your skates to track blade time",
   skills: "Pick tonight's skills for your plan",
 };
 
@@ -94,7 +94,7 @@ const FIGURE = ["freestyle", "public", "collegiate", "adult"];
 export const iceToTake = (kinds) => (kinds.some((k) => FIGURE.includes(k)) ? kinds.filter((k) => FIGURE.includes(k)) : [...kinds]);
 
 /* Step 2: roughly how long since the blades were sharpened, in minutes. "Not sure" counts from nothing. */
-export const SINCE = [[0, "Just now"], [300, "A few skates ago"], [900, "A while ago"], ["unsure", "Not sure"]];
+export const SINCE = [[0, "Just now"], [300, "A few sessions ago"], [900, "A while ago"], ["unsure", "Not sure"]];
 export const sinceMinutes = (v) => (typeof v === "number" && v >= 0 && v <= 6000 ? v : 0);
 
 /* Step 3: tonight's plan with a skill added or taken off (at most 30, as Practice keeps). */

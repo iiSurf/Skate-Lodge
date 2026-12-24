@@ -618,7 +618,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### Asked for on 2026-12-24 (the owner)
 
-- [x] "When users visit each webpage for the first time they should earn 10 experience points as a thank you for checking out the new unvisited page." Once per page for each account, given by the database from its own list of pages, never a number the device sends. **Live since 2026-12-24 (`0070`, 23 pages, 230 XP in all, beside the day's limit); the thank-you on the screen waits for the tour's drawing.**
+- [x] "When users visit each webpage for the first time they should earn 10 experience points as a thank you for checking out the new unvisited page." Once per page for each account, given by the database from its own list of pages, never a number the device sends. **Live since 2026-12-24 (`0070`, 23 pages, 230 XP in all, beside the day's limit).**
 - [ ] Profile pictures (the owner; the squares with the skater's headshot in a chosen pose are live since 2026-12-24, `design/first-faces.jpg`; uploading a photo is not): "either the users skater in a pose the user decides from a set list of options", as headshots, "or the user uploading an image instead". "Instead of the profile picture windows being circular, maybe should be squares and large enough to see who the person is, but small enough to not take up too much space". A drawing comes first. Uploading would need the owner to change a rule: photos of people are only in a club's channels (2026-12-22), and some skaters are 13 to 17.
 
 ### The owner's review of the nine drawings, 2026-12-24
@@ -627,11 +627,26 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 
 - [x] "+10 XP" shows as a small animation the first time a page is opened (live since 2026-12-24, `js/frame/plusxp.js`; only the gold "+10 XP" since the owner's second look: "Saying Thanks for looking is too much"): "it is one of the only ways to compel users to navigate all around the app, especially for those that naturally skip the tutorial."
 - [x] First-day setup: "What are you on?" is reworded ("this is awkward question"): "What are you learning?", as in `design/first-setup.jpg`. Live since 2026-12-24.
-- [ ] The warm-up says in words how to do each move, beside the picture. "I love everything about this, I do not want anything taken away, just the text to read each warm up skill." Drawn in `design/new-look-more-train.jpg` and `-desk.jpg`; to be built with the warm-up's new look.
+- [x] The warm-up says in words how to do each move, beside the picture. "I love everything about this, I do not want anything taken away, just the text to read each warm up skill." Drawn in `design/new-look-more-train.jpg` and `-desk.jpg`. Live since 2026-12-24.
 - [x] The rink map is redesigned to be "even better" (a new drawing first). Drawn: `design/rink-map-night.jpg`, a small 3-D Puget Sound at night made of our own shapes. Live since 2026-12-24. The rules about who is seen are the same.
 - [x] Many more hairstyles for the 3-D skater, after pictures the owner collected (for the hair only; the pictures stay out of the repository), and choices of makeup, eye color, beards "and all of that as well" (a new drawing first). Everything is open to every skater; the app doesn't ask who is a woman or a man. Drawn: `design/skater-hair.jpg` (18 styles) and `design/skater-look.jpg` (choosing). Live since 2026-12-24, in a new Wardrobe page.
-- [ ] Jump Lab's skeleton moves in the small pictures on Home, Trophies and a friend's page ("That would be so cool"). Drawn moving in `design/new-look/move.html`; to be built.
+- [x] Jump Lab's skeleton moves in the small pictures on Home, Trophies and a friend's page ("That would be so cool"). Drawn moving in `design/new-look/move.html`. Live since 2026-12-24.
 - [x] The rink map is on in the real project (the owner, 2026-12-24: "I turned on rink map"). Friends only; `rink_map_everyone` stays off. *(The agent hasn't looked at the switch in the database.)*
+
+### The owner's notes after using the new look, 2026-12-24
+
+- [x] A tap on "Level 2" in the notifications opens the level road at that level, with what it unlocked. Built on `owner-notes`; not live yet.
+- [x] No XP for pages the tour opens: "XP should not be earned by visiting the pages through a tutorial but instead the users own page discovery". Built on `owner-notes`; not live yet.
+- [x] "Go through the whole app and fix awkward wording and remove hyphens", starting with the tour's "Chat, dates, and sign-ups". Built on `owner-notes`; not live yet, and script `0075` has to be run in both projects. Names of real things keep theirs: Pre-Free Skate, Sno-King, and the names coaches gave their YouTube videos.
+- [ ] Home: your level and your blades' ice time sit higher up, and the skater on top faces the viewer, so hair, makeup and clothes show. Drawn in `design/home-pond.jpg`; waits for the owner's yes.
+- [ ] "Your pond" in the new look, and on Home: either where it is or as the picture at the top. Drawn in `design/home-pond.jpg` (A: the pond is the top; B: a card) and `design/pond-new.jpg`; waits for the owner's yes.
+- [ ] The All menu: every icon and its word fits on a small iPhone without scrolling, and its candy look is on every icon in the app. Drawn in `design/all-menu.jpg`; waits for the owner's yes.
+- [ ] The tour asks whether you want to try a page, in a preview where nothing is saved: "users learn better by doing. Some are okay with just showing the page", and it "can't be too long". What was skipped can be opened later from Profile. Drawn in `design/tour-try.jpg`; waits for the owner's yes.
+
+**Suggested by the agent, in those drawings (no answer yet):**
+- A "Pose" button on your pond: pick how your skater stands there and on Home.
+- Five more pages in the All menu: Messages, Your pond, Shops, Programs and Journal.
+- The ten things to try, about 20 seconds each, listed under "Learn the app" on Profile.
 
 ### From the sweep, 2026-12-13 (the owner)
 

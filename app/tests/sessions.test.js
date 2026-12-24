@@ -180,8 +180,8 @@ test("sessions by week, newest first, with a week, month or year summary and the
 
 test("a time range reads as drawn: one am or pm when both share it", () => {
   const at = (h, m) => new Date(2026, 11, 12, h, m).toISOString();
-  assert.equal(M.timeRange({ startedAt: at(19, 15), endedAt: at(20, 40) }), "7:15 – 8:40 pm");
-  assert.equal(M.timeRange({ startedAt: at(11, 30), endedAt: at(13, 0) }), "11:30 am – 1:00 pm");
+  assert.equal(M.timeRange({ startedAt: at(19, 15), endedAt: at(20, 40) }), "7:15 to 8:40 pm");
+  assert.equal(M.timeRange({ startedAt: at(11, 30), endedAt: at(13, 0) }), "11:30 am to 1:00 pm");
   assert.equal(M.timeRange({}), "");
 });
 
@@ -230,7 +230,7 @@ test("Your ice time: total, usual length, 12 weeks, by rink, by skates, and sess
   assert.deepEqual(st.byRink.map((r) => [r.name, r.minutes]), [["Cedar", 220], ["Pine", 150], ["Lake", 90]]);
   assert.deepEqual(st.bySkates.map((r) => [r.name, r.minutes]), [["Blue carbons", 250], ["Old whites", 210]]);
   assert.deepEqual(st.lengths.map((g) => g.count), [0, 1, 1, 2, 0, 1]);
-  assert.equal(st.usualWords, "usually 1h 15m–1h 30m");
+  assert.equal(st.usualWords, "usually 1h 15m to 1h 30m");
   assert.equal(M.chartTop(st.week), 4);
 });
 
@@ -247,9 +247,9 @@ test("the Sessions page: its own look, as text only, nothing moving, reached fro
 
 test("a row's first line agrees with timed or typed: a timed session without times never says Logged", () => {
   const at = (h, m) => new Date(2026, 11, 12, h, m).toISOString();
-  assert.equal(M.whenLine({ timed: true, minutes: 85, startedAt: at(19, 15), endedAt: at(20, 40) }), "7:15 – 8:40 pm");
+  assert.equal(M.whenLine({ timed: true, minutes: 85, startedAt: at(19, 15), endedAt: at(20, 40) }), "7:15 to 8:40 pm");
   assert.equal(M.whenLine({ timed: true, minutes: 0 }), "Under a minute on the clock");
-  assert.equal(M.whenLine({ timed: true, minutes: 60 }), "Counted by New ice session");
+  assert.equal(M.whenLine({ timed: true, minutes: 60 }), "Timed with New ice session");
   assert.equal(M.whenLine({ timed: false, minutes: 45 }), "Logged, no times");
   assert.match(readFileSync(new URL("../public/js/sessions.js", import.meta.url), "utf8"), /"ss-lock", M\.whenLine\(s\)/);
 });

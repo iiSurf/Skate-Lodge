@@ -740,7 +740,7 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   remember();
   await send({ news, changed }, byId);
 
-  onStep?.("Bringing down sessions from your other devices…");
+  onStep?.("Getting sessions from your other devices…");
   /* A full log takes no more new ones, only newer copies of its own. */
   let room = MAX_SESSIONS - log.sessions.length;
   const wanted = plan.pull.filter((id) => byId.has(id) || room-- > 0);

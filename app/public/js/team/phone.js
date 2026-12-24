@@ -24,7 +24,7 @@ export async function phoneSheet(t, opener) {
       msg.textContent = "";
       draw(x.key);
     });
-    box.append(note(`Your own calendar can follow ${t.name}'s dates, fundraisers and order deadlines. When one moves, your calendar follows.`),
+    box.append(note(`Your own calendar can follow ${t.name}'s events, fundraisers and order deadlines. When one moves, your calendar follows.`),
       note("For that we make a private link, just for you. Anyone who has it can see the club's name, and what's on, when and where, but never who signed up. You can turn it off any time."), make, msg);
   };
   const draw = (key) => {
@@ -46,12 +46,12 @@ export async function phoneSheet(t, opener) {
       else msg.textContent = no(x?.why);
     };
     const pair = el("div", "sf-btns");
-    pair.append(button("Make a new link", "btn btn--plain", change("calendar_link", { p_club: t.club, p_new: true }, "Make a new link? The old one stops, so any calendar using it empties. Then add the new one.", (x) => (draw(x.key), (msg.textContent = "Here's your new link. The old one has stopped.")))),
-      button("Turn it off", "btn btn--plain", change("stop_calendar_link", { p_club: t.club }, "Turn your link off? Any calendar using it empties.", () => (s.close(), t.say("Your calendar link is off.")))));
+    pair.append(button("Make a new link", "btn btn--plain", change("calendar_link", { p_club: t.club, p_new: true }, "Make a new link? The old one stops, so these events leave any calendar using it. Then add the new one.", (x) => (draw(x.key), (msg.textContent = "Here's your new link. The old one has stopped.")))),
+      button("Turn it off", "btn btn--plain", change("stop_calendar_link", { p_club: t.club }, "Turn your link off? These events leave any calendar using it.", () => (s.close(), t.say("Your calendar link is off.")))));
     const box = el("div", "stack");
     s.fill(heading, box);
     box.append(
-      note(`Add it once, and ${t.name}'s dates, fundraisers and order deadlines show up there. When one moves, your calendar follows.`),
+      note(`Add it once, and ${t.name}'s events, fundraisers and order deadlines show up there. When one moves, your calendar follows.`),
       link("Apple Calendar", `webcal://${at}`, "btn sf-wide"), google,
       button("Copy the link", "btn btn--plain sf-wide", async () => {
         try {
@@ -61,7 +61,7 @@ export async function phoneSheet(t, opener) {
           msg.textContent = "Your browser didn't allow copying. Use one of the buttons above.";
         }
       }), msg,
-      note("Your calendar decides when to look again: often a few hours, and a day or more with Google. Google Calendar has to be added on a computer, already signed in to Google; then it's on your phone too. For a change today, look here."),
+      note("Your calendar app decides when to check for changes: often every few hours, but a day or more with Google. Add Google Calendar on a computer where you're signed in to Google, and it's on your phone too. For a change today, look here."),
       note("This link is yours alone. Anyone who has it can see the club's name, and what's on, when and where, but never who signed up. It stops if you leave the club."), pair);
     box.querySelector("a").focus();
   };

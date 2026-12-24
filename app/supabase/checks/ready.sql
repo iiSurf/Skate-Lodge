@@ -590,6 +590,12 @@ select what, coalesce(ok, false) as ok from (values
   -- The open times on the fundraisers' list (0074).
   (95, 'Fundraisers: the list says how many places each time has left, never who took them (0074)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_fundraisers_list' and p.prosrc like '%generate_series(0, public.slots_in(f) - 1)%'
-      and p.prosrc not like '%shown%' and p.prosrc like '%not public.in_club_life(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
+      and p.prosrc not like '%shown%' and p.prosrc like '%not public.in_club_life(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
+  -- The app's own sentences, with no hyphens (0075).
+  (96, 'Words: badges, the inbox and refusals are in plain words, with no hyphens (0075)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.prosrc like '%Off-ice%' or p.prosrc like '%lower-case letters%' or p.prosrc like '%Lock-screen%'
+      or p.prosrc like '%''Cancelled: ''%' or p.prosrc like '%Sign-ups aren%' or p.prosrc like '%''Getting regular''%')$q$) = 0
+    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Avatar colour%'$q$) = 0
+    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Ring color: %'$q$) = 8)
 ) as t(n, what, ok)
 order by n;

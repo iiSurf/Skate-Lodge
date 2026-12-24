@@ -60,7 +60,7 @@ export function fmtTime(t) {
 export function fmtRange(start, end) {
   const a = fmtTime(start);
   const b = fmtTime(end);
-  return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a} – ${b}`;
+  return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} to ${b}` : `${a} to ${b}`;
 }
 
 /* ---------- Cleaning anything that comes from storage or a file ---------- */

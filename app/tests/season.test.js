@@ -21,10 +21,10 @@ test("the start month: 1 to 12 only, July when there is none", () => {
 });
 
 test("a July season runs from 1 July to 30 June, across the new year", () => {
-  assert.deepEqual(pick(Z.seasonOf("2026-12-13", 7)), { start: "2026-07-01", end: "2027-06-30", name: "2026–27" });
-  assert.deepEqual(pick(Z.seasonOf("2026-06-30", 7)), { start: "2025-07-01", end: "2026-06-30", name: "2025–26" });
-  assert.deepEqual(pick(Z.seasonOf("2026-07-01", 7)), { start: "2026-07-01", end: "2027-06-30", name: "2026–27" });
-  assert.deepEqual(pick(Z.seasonOf("2026-01-01")), { start: "2025-07-01", end: "2026-06-30", name: "2025–26" }, "July by default");
+  assert.deepEqual(pick(Z.seasonOf("2026-12-13", 7)), { start: "2026-07-01", end: "2027-06-30", name: "2026 to 2027" });
+  assert.deepEqual(pick(Z.seasonOf("2026-06-30", 7)), { start: "2025-07-01", end: "2026-06-30", name: "2025 to 2026" });
+  assert.deepEqual(pick(Z.seasonOf("2026-07-01", 7)), { start: "2026-07-01", end: "2027-06-30", name: "2026 to 2027" });
+  assert.deepEqual(pick(Z.seasonOf("2026-01-01")), { start: "2025-07-01", end: "2026-06-30", name: "2025 to 2026" }, "July by default");
   assert.equal(Z.seasonOf("2026-03-02", 7).span, "July 2025 to June 2026");
 });
 
@@ -42,8 +42,8 @@ test("every start month: twelve months long, no day missed or counted twice", ()
   }
   assert.deepEqual(pick(Z.seasonOf("2026-05-04", 1)), { start: "2026-01-01", end: "2026-12-31", name: "2026" });
   assert.equal(Z.seasonOf("2026-05-04", 1).span, "January 2026 to December 2026");
-  assert.deepEqual(pick(Z.seasonOf("2026-12-31", 12)), { start: "2026-12-01", end: "2027-11-30", name: "2026–27" });
-  assert.deepEqual(pick(Z.seasonOf("2026-11-30", 12)), { start: "2025-12-01", end: "2026-11-30", name: "2025–26" });
+  assert.deepEqual(pick(Z.seasonOf("2026-12-31", 12)), { start: "2026-12-01", end: "2027-11-30", name: "2026 to 2027" });
+  assert.deepEqual(pick(Z.seasonOf("2026-11-30", 12)), { start: "2025-12-01", end: "2026-11-30", name: "2025 to 2026" });
 });
 
 test("leap years: a season starting in March ends on 29 February when there is one", () => {
@@ -127,7 +127,7 @@ test("the sheet opens by itself once, for the season just finished, only when it
   assert.equal(Z.dueSeason(log, 7, "2026-06-30", null)?.start, "2024-07-01", "the day before, the season before that");
   assert.equal(Z.dueSeason(log, 1, "2026-01-05", null)?.start, "2025-01-01");
   assert.equal(Z.dueSeason(log, 7, "2028-07-02", null), null, "a season with no sessions opens nothing");
-  assert.deepEqual(Z.seasonsWithSessions(log, 7, "2026-12-13").map((s) => s.name), ["2026–27", "2025–26", "2024–25"]);
+  assert.deepEqual(Z.seasonsWithSessions(log, 7, "2026-12-13").map((s) => s.name), ["2026 to 2027", "2025 to 2026", "2024 to 2025"]);
 });
 
 test("the start month is a setting kept in the account like the look, and only when it's set", () => {

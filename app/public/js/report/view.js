@@ -87,7 +87,7 @@ export function drawReport(week, ctx) {
     if (c) bar.style.setProperty("--c", c);
     const { wd, n } = M.dayParts(s.date), day = el("span", "lk-date"), what = el("span", "lk-words");
     day.append(el("small", null, wd), String(n));
-    what.append(el("b", null, s.rink?.name || "On the ice"), el("small", null, s.startedAt ? `${M.clockTime(s.startedAt)} – ${M.clockTime(s.endedAt)}` : "Logged after"));
+    what.append(el("b", null, s.rink?.name || "On the ice"), el("small", null, s.startedAt ? `${M.clockTime(s.startedAt)} to ${M.clockTime(s.endedAt)}` : "Logged after"));
     a.append(day, bar, what, el("span", "lk-end", M.brief(s.minutes)));
     ses.append(a);
   }
@@ -130,7 +130,7 @@ export function drawReport(week, ctx) {
   if (W.weekFrom(card.next.week).end >= ctx.today) out.push(nextCard(card, ctx));
 
   if (card.said.length) {
-    const sd = part(card.soFar ? "You said you'd work on" : "You'd said you'd work on");
+    const sd = part(card.soFar ? "You said you'd work on" : "You planned to work on");
     sd.dataset.col = "right";
     for (const k of card.said) {
       const row = el("div", "rc-row");

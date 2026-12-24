@@ -200,7 +200,7 @@ async function openSheet(file) {
   const go = button("", "btn", () => send());
   const not = button("Not now", "btn btn--plain", () => (s.busy ? (stop.abort(), progress("Stopping…")) : s.close()));
   const label = () => {
-    go.textContent = to.length ? `Show ${to.length} ${to.length === 1 ? "student" : "students"}` : "Choose who sees it";
+    go.textContent = to.length ? `Show it to ${to.length} ${to.length === 1 ? "student" : "students"}` : "Choose who sees it";
     go.disabled = !to.length;
   };
   label();

@@ -285,7 +285,7 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000905');
 do $$
 begin
-  if not exists (select 1 from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'title' like 'Cancelled:%' and x ->> 'detail' like '%Changed by a coach%') then
+  if not exists (select 1 from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'title' like 'Canceled:%' and x ->> 'detail' like '%Changed by a coach%') then
     raise exception 'TEST FAILED: the cancel alert: %', public.my_inbox();
   end if;
   if (public.undo_change(current_setting('t.cancel')::bigint) ->> 'ok')::boolean then raise exception 'TEST FAILED: a skater undid a change'; end if;

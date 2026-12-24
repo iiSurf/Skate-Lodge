@@ -604,7 +604,7 @@ $("log-save").addEventListener("click", async () => {
      it open may never get there (the separate review, 2026-12-03). */
   const sent = syncSoon({ onChanged: reloadFromStore });
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
-  const said = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't letting the log be kept (a private window does this).";
+  const said = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't saving the log. Are you in a private window?";
   $("log-msg").textContent = said;
   /* A short line of encouragement, taped in under the message (design/journal.html). */
   if (storageOk) {
@@ -777,7 +777,7 @@ async function showProgress() {
   if (!p || p.signedIn === false || p.error) return ($("progress").hidden = true);
   const lv = levelFrom(p.total);
   $("lv-level").textContent = String(lv.level);
-  $("lv-xp").textContent = `${lv.into} / ${lv.need} XP to level ${lv.level + 1}`;
+  $("lv-xp").textContent = `${lv.into} of ${lv.need} XP`;
   $("lv-today").textContent = `Today ${p.today} of ${p.cap}`;
   $("lv-fill").style.setProperty("--w", `${Math.min(100, (lv.into / lv.need) * 100)}%`);
   const w = p.week || { sessions: 0, minutes: 0, xp: 0, goal: p.goal, met: false };
@@ -872,7 +872,7 @@ function saveAches(next) {
     syncSoon({ onChanged: reloadFromStore });
   } catch {
     achesKept = false;
-    $("aches-msg").textContent = "This browser isn't letting this be kept (a private window does this).";
+    $("aches-msg").textContent = "This browser isn't saving this. Are you in a private window?";
   }
   renderAches();
 }

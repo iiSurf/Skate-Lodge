@@ -43,7 +43,7 @@ export function wordsOf(r) {
   if (r.kind === "colour") return { name: bare(r), what: "A color for your ring", short: "Ring color", and: `${/^[aeiou]/i.test(bare(r)) ? "an" : "a"} ${bare(r).toLowerCase()} ring` };
   if (r.kind === "title") return { name: `“${r.value}”`, what: "A title under your name", short: "Title", and: `“${r.value}”` };
   if (r.kind === "foil") return { name: "Shiny stamps", what: "Your passport stamps shine", short: "Passport", and: "shiny stamps" };
-  return { name: bare(r), what: "Stickers for your pond. They come later.", short: "Stickers, later", and: `${bare(r)} stickers` };
+  return { name: bare(r), what: "Stickers for your pond. They come later.", short: "Stickers, coming later", and: `${bare(r)} stickers` };
 }
 /* One stop for each level that gives something, the outfit first where there is one. */
 export function stops(road = ROAD) {

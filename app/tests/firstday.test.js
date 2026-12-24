@@ -44,7 +44,7 @@ test("One step left: after the setup, while a step is empty, until done or Not n
   const seen = { ...F.emptyFirstDay(), seen: true };
   assert.equal(F.leftCard(F.emptyFirstDay(), F.stepsDone({})), null, "not before the setup was shown");
   assert.deepEqual(F.leftCard(seen, F.stepsDone({ choices: ["kent|public"], log: planned })),
-    { title: "One step left", line: "Add your skates for blade time", step: "skates", done: 2, of: 3 }, "as drawn");
+    { title: "One step left", line: "Add your skates to track blade time", step: "skates", done: 2, of: 3 }, "as drawn");
   const two = F.leftCard(seen, F.stepsDone({ skates: pair }));
   assert.equal(two.title, "Two steps left");
   assert.equal(two.step, "rinks", "it opens the first step left");
@@ -73,7 +73,7 @@ test("the setup's record is cleaned, put together, kept and noted for the accoun
 });
 
 test("step 2's answers and step 3's plan", () => {
-  assert.deepEqual(F.SINCE.map(([, w]) => w), ["Just now", "A few skates ago", "A while ago", "Not sure"], "as drawn");
+  assert.deepEqual(F.SINCE.map(([, w]) => w), ["Just now", "A few sessions ago", "A while ago", "Not sure"], "as drawn");
   assert.equal(F.sinceMinutes(300), 300);
   assert.equal(F.sinceMinutes("unsure"), 0, "Not sure counts from nothing");
   assert.equal(F.sinceMinutes(-5), 0);
@@ -135,7 +135,7 @@ test("Home has Start here and tonight's skills as drawn, You has the setup, and 
   assert.match(home2, /!signedIn\(\) && setupIfNew\(isWide\(\) \? .*: undefined\)/, "signed out: right away, and in a wide window by the welcome page");
   assert.match(home2, /if \(r && !r\.ask && signedIn\(\) && !toSetup\) setupIfNew\(\)/, "signed in: only after the account's records came down");
   const acc = read("account.html");
-  assert.match(acc, /<b>First-day setup<\/b>/);
+  assert.match(acc, /<b>First day setup<\/b>/);
   assert.match(acc, /href="\/first-day"/);
   assert.match(read("js/account.js"), /show\("first-day-card"\)/);
   const prac = read("js/practice.js");

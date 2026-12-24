@@ -79,7 +79,7 @@ async function visit() {
       void $("ice").offsetWidth;
       $("ice").classList.add("pd-new");
       mark();
-      $("leave-msg").textContent = swapped ? `Changed to ${name}. One a day, so it took the other's place.` : `You left ${name}. ${r.username} will see it on their pond.`;
+      $("leave-msg").textContent = swapped ? `Changed to ${name}. You can leave one a day, so it replaced the other.` : `You left ${name}. ${r.username} will see it on their pond.`;
     });
     return b;
   }));

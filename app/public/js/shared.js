@@ -10,7 +10,7 @@ import { kindName, fmtRange, toMin, fromMin } from "./ice.js";
 export const NOTES = [
   ["moved", "Moved"],
   ["holiday", "Holiday hours"],
-  ["cancelled", "Cancelled this week"],
+  ["cancelled", "Canceled this week"],
 ];
 export const noteName = (id) => (NOTES.find((n) => n[0] === id) || [null, ""])[1];
 
@@ -67,22 +67,22 @@ export function changeLine(s) {
   if (s.action === "move" && s.was) {
     const sameDay = s.was.date === s.date;
     const from = `${sameDay ? "" : `${fmtDate(s.was.date, { weekday: "short", month: "short", day: "numeric" })}, `}${fmtRange(s.was.start, s.was.end)}`;
-    if (s.was.cancelled) return sameDay && s.was.start === s.start && s.was.end === s.end ? `Back on · ${how}` : `Back on, moved from ${from} · ${how}`;
-    return `Moved from ${from} · ${how}`;
+    if (s.was.cancelled) return sameDay && s.was.start === s.start && s.was.end === s.end ? `Back on · ${how}` : `Back on, was ${from} · ${how}`;
+    return `Moved, was ${from} · ${how}`;
   }
-  if (s.action === "cancel") return `Cancelled · ${how}`;
+  if (s.action === "cancel") return `Canceled · ${how}`;
   if (s.action === "add") return `Added · ${how}`;
   return `Changed · ${how}`;
 }
 
-/* A waiting suggestion in a sentence: "6:00–7:00 pm → Sat Dec 5, 7:30–8:30 pm" or "→ Cancelled this week". */
+/* A waiting suggestion in a sentence: "6 to 7 PM → Sat Dec 5, 7:30 to 8:30 PM" or "→ Canceled this week". */
 export function waitingWords(w) {
   const when = (d, a, b) => `${fmtDate(d, { weekday: "short", month: "short", day: "numeric" })}, ${fmtRange(a, b)}`;
   if (w.action === "add") return { was: "", now: `New: ${kindName(w.kind)}, ${when(w.date, w.start, w.end)}` };
   const was = w.before && DAY.test(w.before.day) ? when(w.before.day, w.before.start, w.before.end) : "";
-  if (w.action === "cancel") return { was, now: noteName(w.note) || "Cancelled" };
+  if (w.action === "cancel") return { was, now: noteName(w.note) || "Canceled" };
   /* Putting a cancelled session back on (bug hunt, 2026-12-04). */
-  if (w.before && w.before.cancelled === true) return { was: was ? `Cancelled: ${was}` : "Cancelled", now: `Back on, ${when(w.date, w.start, w.end)}` };
+  if (w.before && w.before.cancelled === true) return { was: was ? `Canceled: ${was}` : "Canceled", now: `Back on, ${when(w.date, w.start, w.end)}` };
   return { was, now: when(w.date, w.start, w.end) };
 }
 

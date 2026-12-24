@@ -98,7 +98,7 @@ test("why it waits: signal, or the account didn't take it", () => {
   assert.equal(D({ at: at(60000), why: "account" }).why, "account");
   assert.equal(D({ at: at(60000), why: "nonsense" }).why, "signal");
   assert.match(C.lineWords("waiting", "signal").text, /when you have signal/);
-  assert.match(C.lineWords("waiting", "account").text, /couldn't take it/);
+  assert.match(C.lineWords("waiting", "account").text, /couldn't be saved to your account/);
   assert.ok(!/signal/.test(C.lineWords("waiting", "account").text), "a refusal is never blamed on signal");
 });
 
@@ -163,7 +163,7 @@ test("the sheet: one thing or several, signal or the account, and which buttons 
   assert.equal(one.tryNow, true);
   assert.equal(one.goYou, false);
   assert.equal(C.sheetWords("waiting", "signal", 2, 1).text, "2 sessions and 1 jump haven't reached your account yet. They go by themselves when you have signal. Closing the app doesn't lose them.");
-  assert.equal(C.sheetWords("waiting", "account", 0, 2).text, "2 jumps haven't reached your account yet. Your account couldn't take them just now, and Skate Lodge tries again by itself. Closing the app doesn't lose them.");
+  assert.equal(C.sheetWords("waiting", "account", 0, 2).text, "2 jumps haven't reached your account yet. Your account couldn't save them just now, and Skate Lodge tries again by itself. Closing the app doesn't lose them.");
   const ask = C.sheetWords("ask");
   assert.equal(ask.tryNow, false, "only the You page can move it in");
   assert.equal(ask.goYou, true);
@@ -173,7 +173,7 @@ test("the sheet: one thing or several, signal or the account, and which buttons 
 test("after Try now: done, still no signal, or the account still couldn't take it", () => {
   assert.equal(C.triedWords(null), "Everything is in your account now.");
   assert.match(C.triedWords("waiting", "signal"), /^Still no signal\./);
-  assert.match(C.triedWords("waiting", "account"), /^Your account still couldn't take it\./);
+  assert.match(C.triedWords("waiting", "account"), /^It still couldn't be saved to your account\./);
 });
 
 test("every change to what's waiting is announced on the page, so the cloud looks again at once", () => {
@@ -311,7 +311,7 @@ test("the frame puts the cloud beside You, hidden until needed, and looks again 
 });
 
 test("the same words go above Your skills (Practice's list of sessions moved to Sessions, 2026-12-13) and Your jumps", () => {
-  assert.match(src("practice.html"), /<h2 id="h-skills">Your skills<\/h2><a href="\/skill">Every card<\/a><\/div>\s*<div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log\." hidden><\/div>/);
+  assert.match(src("practice.html"), /<h2 id="h-skills">Your skills<\/h2><a href="\/skill">All skill cards<\/a><\/div>\s*<div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log\." hidden><\/div>/);
   assert.ok(src("practice.html").indexOf('id="h-skills"') < src("practice.html").indexOf('id="h-data"'), "Your practice log is still under it");
   assert.match(src("practice.html"), /On this device, and in your account once you're signed in\./);
   assert.match(src("jumplab.html"), /<h2 id="h-history">Your jumps<\/h2>.*?<\/div>\s*<div class="save-line" data-save-line hidden><\/div>/);

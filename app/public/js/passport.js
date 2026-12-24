@@ -42,7 +42,7 @@ async function start() {
   }
   if (!s.session) return need("Sign in to keep a passport: every rink you check in at gives you a stamp.");
   const { data: level } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (level?.currentLevel !== "aal2") return need("Finish signing in with your 6-digit code first.");
+  if (level?.currentLevel !== "aal2") return need("Finish signing in with your 6 digit code first.");
   /* The rinks and the stamps are asked for beside the profile, not after it. */
   const places = rinkPlaces(), kept = askStamps();
   const { data: profile, error: profileError } = await sb.from("profiles").select("username, title").eq("id", s.session.user.id).maybeSingle();
@@ -411,10 +411,10 @@ $("ci-yes").addEventListener("click", async () => {
     result = await checkIn(sb, rink.id);
   } catch {
     resetCheckIn();
-    return say("The check-in couldn't be saved just now. Try again in a minute.");
+    return say("The check in couldn't be saved just now. Try again in a minute.");
   }
   resetCheckIn();
-  if (!result?.ok) return say(result?.why || "That check-in didn't work.");
+  if (!result?.ok) return say(result?.why || "That check in didn't work.");
   /* The practice log fills itself in: its rink is this rink. */
   rememberPlace(rink);
   showHere($("here"), rinkName, rink).catch(() => {});

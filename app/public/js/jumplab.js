@@ -531,16 +531,16 @@ function showResult() {
   let turnsNote;
   if (r && r.clear) turnsNote = "Likely, still being tested.";
   /* No fast turning at all, only a long stretch that looked like the air (bug hunt, 2026-12-04). */
-  else if (r && r.seen === "long-air") turnsNote = "Rough: Jump Lab didn't see the fast turning of a jump. It counted the turns in more than a second that looked like the air, so this may be a spin or a glide.";
+  else if (r && r.seen === "long-air") turnsNote = "Rough: Jump Lab didn't see the fast turning of a jump. It counted turns over more than a second that looked like time in the air, so this may be a spin or a glide.";
   else if (r) turnsNote = "Rough: Jump Lab saw the fast turning, but not clearly when you left the ice and landed. That happens when you're small in the picture or filmed from above.";
-  else if (foundPct < 50) turnsNote = `Jump Lab could follow your body in only ${foundPct}% of these frames, so it couldn't look for the jump. Closer, with your whole body in the picture, helps.`;
+  else if (foundPct < 50) turnsNote = `Jump Lab could follow your body in only ${foundPct}% of these frames, so it couldn't look for the jump. Filming closer, with your whole body in the picture, helps.`;
   else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off.`;
   bigTurns(r ? { turnsLow: r.low, turnsHigh: r.high, turns: r.turns } : null);
   naming();
   add("Turns", r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found", turnsNote);
   const rate = state.measuredFps;
   add("Frame rate", rate ? `${Math.round(rate)} frames a second` : "couldn't be measured on this device", state.rough ? (rate ? "Under 60, so these numbers are rough." : "So these numbers are rough.") : "");
-  add("Body found", `in ${foundPct}% of frames`);
+  add("Body tracked", `in ${foundPct}% of frames`);
   if (share != null) add("Your size in the picture", `${Math.round(share * 100)}% of its height`, share < 0.25 ? "Small, so the numbers are rougher. Filming closer helps: aim for at least a quarter of the picture's height." : "");
   add("Tracking speed", `${d.msPerFrame} ms a frame on this device`);
   add("Time in the air, height, landing", "not measured yet");
@@ -588,7 +588,7 @@ async function save() {
   if (!jump) return no("Choose which jump it was.");
   if (!outcome) return no("Choose how it went.");
   const typed = $("save-when").value, whenTyped = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(typed);
-  if (whenTyped && !filmedOk(new Date(typed))) return ($("save-more").open = true), no("Check the date under When: Jump Lab takes dates from 2000 to 2099.");
+  if (whenTyped && !filmedOk(new Date(typed))) return ($("save-more").open = true), no("Check the date under When. It must be between 2000 and 2099.");
   const r = state.result, d = state.data, file = state.file;
   const record = {
     savedAt: new Date().toISOString(), syncId: crypto.randomUUID(),
@@ -619,7 +619,7 @@ async function save() {
     keepStorage();
     const sent = syncSoon({ onChanged: renderHistory });
     const kept = $("save-clip").checked;
-    const said = firstLanded ? "Saved on this device. Your first landed one: here's its card." : "Saved on this device.";
+    const said = firstLanded ? "Saved on this device. You landed your first one! Here's its card." : "Saved on this device.";
     $("save-msg").textContent = said;
     /* "Saved to your account" once the account has it (the owner, 2026-12-03). The clip never goes there. */
     sent.then((ok) => {
@@ -804,7 +804,7 @@ async function renderHistory() {
     jumps = await listJumpHeads();
   } catch {
     box.replaceChildren();
-    $("history-note").textContent = "This browser isn't letting Jump Lab keep your jumps (a private window does this).";
+    $("history-note").textContent = "This browser isn't saving your jumps. Are you in a private window?";
     keptNotes($("cc-kept"));
     return;
   }
@@ -932,7 +932,7 @@ function fillSaved() {
   }
   if (two.children.length) kids.push(two);
   const last = el("section", "lk-card jl-last");
-  last.setAttribute("aria-label", "Next to your last ones");
+  last.setAttribute("aria-label", "Compared with your last ones");
   nextTo(last, j.jump, j.level);
   const del = el("button", "jl-clear", "Delete");
   del.type = "button";
@@ -958,7 +958,7 @@ async function nextTo(box, jump, level) {
   if (box.hidden) return;
   const { bars } = await import("./practice/weekcard.js"), day = (v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const one = shortName({ jump, level });
-  box.replaceChildren(el("h2", null, "Next to your last ones"), bars(seven.map((x) => ({ n: x.n, show: turnsText(x.n), label: day(x.when), say: `${day(x.when)} ${turnsText(x.n)} turns` })), `Your last ${seven.length}: ${one}`), el("p", "note", `Turns counted, last ${seven.length}. Still being tested.`));
+  box.replaceChildren(el("h2", null, "Compared with your last ones"), bars(seven.map((x) => ({ n: x.n, show: turnsText(x.n), label: day(x.when), say: `${day(x.when)} ${turnsText(x.n)} turns` })), `Your last ${seven.length}: ${one}`), el("p", "note", `Turns counted, last ${seven.length}. Still being tested.`));
 }
 const lastOnes = () => nextTo($("last-ones"), state.data ? $("save-jump").value : "", Number($("save-level").value) || 1);
 for (const id of ["save-jump", "save-level"]) $(id).addEventListener("change", () => (naming(), lastOnes()));

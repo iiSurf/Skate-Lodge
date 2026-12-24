@@ -49,13 +49,13 @@ test("a skeleton-only send goes end to end, and the jump's row then says where i
     assert.equal(await send.loadSent(), true, "glidepenguin is linked with rowan_edges");
     assert.deepEqual(send.historyBits(record, async () => null).map((b) => b.textContent), ["Send to your coach"]);
     const dialog = await sendSheet(send, record);
-    assert.match(dialog.allText, /Your skeleton from this jump, moving\. No video leaves your device/);
-    assert.match(dialog.allText, /This device didn't keep the clip, so only the skeleton can go\./);
+    assert.match(dialog.allText, /Your moving skeleton from this jump\. No video leaves your device/);
+    assert.match(dialog.allText, /This device didn't keep the clip, so only the skeleton can be sent\./);
     await buttonNamed(dialog, SEND).click();
     assert.match(dialog.allText, /Sent to rowan_edges\./);
     assert.equal((await sentFor(server, "ok-1")).length, 1);
     const bits = send.historyBits(record, async () => null);
-    assert.match(bits[0].textContent, /^Sent to rowan_edges · deleted /);
+    assert.match(bits[0].textContent, /^Sent to rowan_edges · deletes /);
     assert.equal(bits[1].textContent, "Watch or delete");
   } finally {
     server.done();

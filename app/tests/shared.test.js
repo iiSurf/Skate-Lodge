@@ -30,10 +30,10 @@ test("a shared row becomes a session, and anything malformed is left out", () =>
 
 test("a change says where it came from, never who", () => {
   const moved = fromShared(row({ how: "skaters", action: "move", was: { day: "2026-12-05", start: "18:00", end: "19:00" } }));
-  assert.match(changeLine(moved), /^Moved from 6–7 PM · confirmed by 2 skaters$/);
+  assert.match(changeLine(moved), /^Moved, was 6 to 7 PM · confirmed by 2 skaters$/);
   const other = fromShared(row({ how: "coach", action: "move", was: { day: "2026-12-04", start: "18:00", end: "19:00" } }));
   assert.match(changeLine(other), /Dec 4/);
-  assert.equal(changeLine(fromShared(row({ how: "coach-own", action: "cancel", cancelled: true }))), "Cancelled · changed by a coach");
+  assert.equal(changeLine(fromShared(row({ how: "coach-own", action: "cancel", cancelled: true }))), "Canceled · changed by a coach");
   assert.equal(changeLine(fromShared(row())), "");
 });
 
@@ -98,16 +98,16 @@ test("picks kept on the phone: past calendar picks go, shared ones stay, the new
   assert.deepEqual(keptPicks([cal("2026-12-05"), cal("2026-12-05")], "2026-12-04"), [cal("2026-12-05")], "no pick twice");
 });
 
-test("a cancelled session put back on says 'Back on', not 'Moved from' the same times", () => {
+test("a cancelled session put back on says 'Back on', not 'Moved' from the same times", () => {
   const back = fromShared(row({ how: "skaters", action: "move", date: "2026-12-05", start: "19:30", end: "20:30", was: { day: "2026-12-05", start: "19:30", end: "20:30", cancelled: true } }));
   assert.equal(back.was.cancelled, true);
   assert.equal(changeLine(back), "Back on · confirmed by 2 skaters");
   const moved = fromShared(row({ how: "coach", action: "move", was: { day: "2026-12-05", start: "18:00", end: "19:00", cancelled: true } }));
-  assert.match(changeLine(moved), /^Back on, moved from 6–7 PM · confirmed by a coach$/);
+  assert.match(changeLine(moved), /^Back on, was 6 to 7 PM · confirmed by a coach$/);
   const plain = fromShared(row({ how: "coach", action: "move", was: { day: "2026-12-05", start: "18:00", end: "19:00" } }));
-  assert.match(changeLine(plain), /^Moved from /);
+  assert.match(changeLine(plain), /^Moved, was /);
   const w = waitingWords({ action: "move", date: "2026-12-05", start: "18:00", end: "19:00", before: { day: "2026-12-05", start: "18:00", end: "19:00", cancelled: true } });
-  assert.match(w.was, /^Cancelled: /);
+  assert.match(w.was, /^Canceled: /);
   assert.match(w.now, /^Back on, /);
   assert.doesNotMatch(waitingWords({ action: "move", date: "2026-12-05", start: "18:00", end: "19:00", before: { day: "2026-12-05", start: "17:00", end: "18:00" } }).now, /Back on/);
 });

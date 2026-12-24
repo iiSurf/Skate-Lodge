@@ -156,7 +156,7 @@
           </div>
           <label class="field"><span>Email</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
           <label class="field"><span>Email again</span><input type="email" id="up-email2" autocomplete="off" required maxlength="254"></label>
-          <p class="note">It's how you sign in, so check it. After you set up two-step sign-in, you'll choose a username. Only your age group is kept. We never ask when you were born.</p>
+          <p class="note">It's how you sign in, so check it. After you set up two step sign in, you'll choose a username. Only your age group is kept. We never ask when you were born.</p>
           <label class="field"><span>Password</span><input type="password" id="up-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
           <p class="note">At least 10 characters, and not your email. A few words together is easy to remember and hard to guess. We check it hasn't turned up in a known data breach, without sending it anywhere.</p>
           <label class="check"><input type="checkbox" id="up-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
@@ -173,7 +173,7 @@
     <!-- A forgotten password, with a code from the club's president and no email -->
     <section class="lk-card stack ac-step" id="newpw" hidden>
       <h2 id="np-h" tabindex="-1">Set a new password</h2>
-      <p id="np-why">Ask your club's president for a new-password code. They make it from your name on the Club page. No club? Ask Skate Lodge. You'll need your own authenticator app too.</p>
+      <p id="np-why">Ask your club's president for a new password code. They make it on the Club page, from the menu next to your name. No club? Ask Skate Lodge. You'll need your own authenticator app too.</p>
       <form id="form-newpw" class="stack">
         <label class="field"><span>Email you sign in with</span><input type="email" id="np-email" autocomplete="email" required maxlength="254"></label>
         <label class="field"><span>Code from your president</span><input type="text" id="np-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required></label>
@@ -186,10 +186,10 @@
     <!-- The code we email, to prove an email is yours or to set a new password -->
     <section class="lk-card stack ac-step" id="mail" hidden>
       <h2 id="mail-h" tabindex="-1">Check your email</h2>
-      <p id="mail-why">Type the 6-digit code we emailed you.</p>
+      <p id="mail-why">Type the 6 digit code we emailed you.</p>
       <form id="form-mail" class="stack">
         <label class="field"><span>Email</span><input type="email" id="mail-email" autocomplete="email" required maxlength="254"></label>
-        <label class="field"><span>6-digit code from the email</span><input type="text" id="mail-code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="mail-why mail-msg" maxlength="7" required></label>
+        <label class="field"><span>6 digit code from the email</span><input type="text" id="mail-code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="mail-why mail-msg" maxlength="7" required></label>
         <p class="note" id="mail-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="ac-link" id="mail-again">Send it again</button><button type="button" class="ac-link" id="mail-out">Not now</button></div>
       </form>
@@ -198,18 +198,18 @@
 
     <!-- Two-step sign-in: setting it up -->
     <section class="lk-card stack ac-step" id="setup" hidden>
-      <h2>Set up two-step sign-in</h2>
-      <p id="setup-p">Every Skate Lodge account uses it: a 6-digit code from an authenticator app on your phone, on top of your password. It keeps your account yours even if someone learns your password.</p>
+      <h2>Set up two step sign in</h2>
+      <p id="setup-p">Every Skate Lodge account uses it: a 6 digit code from an authenticator app on your phone, on top of your password. It keeps your account yours even if someone learns your password.</p>
       <ol class="plain-steps">
         <li>Open an authenticator app (on an iPhone, the Passwords app works, or any authenticator app).</li>
         <li>Scan this code with it, or tap Open my authenticator if it's on this device, or type the key.</li>
-        <li>Type the 6-digit code the app shows.</li>
+        <li>Type the 6 digit code the app shows.</li>
       </ol>
       <img id="setup-qr" class="qr" alt="A QR code to add Skate Lodge to your authenticator app" width="200" height="200">
       <a class="btn btn--plain" id="setup-open" hidden>Open my authenticator</a>
       <p class="note">Key: <code id="setup-secret"></code></p>
       <form id="form-setup" class="stack">
-        <label class="field"><span>6-digit code</span><input type="text" id="setup-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <label class="field"><span>6 digit code</span><input type="text" id="setup-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
         <p class="note" id="setup-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn" id="setup-go">Turn it on</button><button type="button" class="ac-link" id="setup-out">Sign out</button></div>
       </form>
@@ -218,9 +218,9 @@
     <!-- Two-step sign-in: the code -->
     <section class="lk-card stack ac-step" id="code" hidden>
       <h2>Your code</h2>
-      <p id="code-why">Type the 6-digit code from your authenticator app.</p>
+      <p id="code-why">Type the 6 digit code from your authenticator app.</p>
       <form id="form-code" class="stack">
-        <label class="field"><span>6-digit code</span><input type="text" id="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <label class="field"><span>6 digit code</span><input type="text" id="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
         <p class="note" id="code-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="ac-link" id="code-out">Sign out</button></div>
       </form>
@@ -232,7 +232,7 @@
       <h2>Choose your username</h2>
       <form id="form-profile" class="stack">
         <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="pf-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
-        <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name. It can't be changed later. <span id="pf-club" hidden>Members see this, never your email or age. Your club asks for your name next.</span></p>
+        <p class="note">3 to 20 lowercase letters, numbers or _. Not your real name. It can't be changed later. <span id="pf-club" hidden>Members see this, never your email or age. Your club asks for your name next.</span></p>
         <p class="note" id="pf-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn" id="pf-go">Save</button><button type="button" class="ac-link" id="pf-out">Sign out</button></div>
       </form>
@@ -278,10 +278,10 @@
       </div>
       <div class="ac-col">
         <section class="lk-card" aria-label="Who sees what" data-acc>
-          <label class="lk-ln" id="alerts" hidden><span class="jelly jelly--s" data-c="jumplab" data-ic="bell" aria-hidden="true"></span><span class="lk-words"><b>Lock-screen alerts</b><small id="alerts-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="push-on"></label>
-          <label class="lk-ln" id="seen" hidden><span class="jelly jelly--s" data-c="map" data-ic="eye" aria-hidden="true"></span><span class="lk-words"><b>Friends see when I'm on</b><small id="seen-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="show-on"></label>
+          <label class="lk-ln" id="alerts" hidden><span class="jelly jelly--s" data-c="jumplab" data-ic="bell" aria-hidden="true"></span><span class="lk-words"><b>Lock screen alerts</b><small id="alerts-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="push-on"></label>
+          <label class="lk-ln" id="seen" hidden><span class="jelly jelly--s" data-c="map" data-ic="eye" aria-hidden="true"></span><span class="lk-words"><b>Friends see when I'm online</b><small id="seen-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="show-on"></label>
           <label class="lk-ln" id="landed" hidden><span class="jelly jelly--s" data-c="jumplab" data-ic="clip" aria-hidden="true"></span><span class="lk-words"><b>Friends see jumps I land</b><small id="landed-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="show-landed"></label>
-          <label class="lk-ln" id="sharing" hidden><span class="jelly jelly--s" data-c="ice" data-ic="sessions" aria-hidden="true"></span><span class="lk-words"><b>Count me at sessions</b><small id="sharing-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="count-me"></label>
+          <label class="lk-ln" id="sharing" hidden><span class="jelly jelly--s" data-c="ice" data-ic="sessions" aria-hidden="true"></span><span class="lk-words"><b>Count my session picks</b><small id="sharing-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="count-me"></label>
           <a class="lk-ln" href="#v=who" id="go-who" hidden><span class="jelly jelly--s" data-c="music" data-ic="people" aria-hidden="true"></span><span class="lk-words"><b>Who can add me</b></span><span class="ac-val" id="v-who"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
           <a class="lk-ln" href="#v=blocked"><span class="jelly jelly--s" data-c="quiet" data-ic="shield" aria-hidden="true"></span><span class="lk-words"><b>Blocked</b></span><span class="ac-val" id="v-blocked"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
         </section>
@@ -291,7 +291,7 @@
         <section class="lk-card" aria-label="You and the ice">
           <a class="lk-ln" href="/coach" id="go-coach" data-acc><span class="jelly jelly--s" data-c="coach" data-ic="whistle" aria-hidden="true"></span><span class="lk-words"><b>My coach</b></span><span class="ac-val" id="v-coach"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
           <a class="lk-ln" href="#v=season"><span class="jelly jelly--s" data-c="club" data-ic="cal" aria-hidden="true"></span><span class="lk-words"><b>Season starts</b></span><span class="ac-val" id="v-season"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
-          <a class="lk-ln" href="/first-day" id="first-day-card" hidden><span class="jelly jelly--s" data-c="sessions" data-ic="star" aria-hidden="true"></span><span class="lk-words"><b>First-day setup</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <a class="lk-ln" href="/first-day" id="first-day-card" hidden><span class="jelly jelly--s" data-c="sessions" data-ic="star" aria-hidden="true"></span><span class="lk-words"><b>First day setup</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
           <a class="lk-ln" href="#v=install" id="go-install" hidden><span class="jelly jelly--s" data-c="ice" data-ic="phone" aria-hidden="true"></span><span class="lk-words"><b><span data-on="phone">Add to Home Screen</span><span data-on="computer" hidden>Add to Dock</span></b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
         </section>
         <section class="lk-card" id="leave" aria-label="Your data" hidden>
@@ -301,7 +301,7 @@
             <summary class="lk-ln"><span class="jelly jelly--s" data-c="quiet" data-ic="out" aria-hidden="true"></span><span class="lk-words"><b>Sign out</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></summary>
             <button type="button" class="lk-ln" id="signout"><span class="lk-words"><b>On this device</b></span></button>
             <button type="button" class="lk-ln" id="signout-all"><span class="lk-words"><b>On every device</b></span></button>
-            <button type="button" class="lk-ln" id="signout-clear"><span class="lk-words"><b>Here, and clear this device</b></span></button>
+            <button type="button" class="lk-ln" id="signout-clear"><span class="lk-words"><b>On this device, and clear it</b></span></button>
           </details>
           <button type="button" class="lk-ln ac-red" data-wipe-open><span class="jelly jelly--s" data-c="jumplab" data-ic="bin" aria-hidden="true"></span><span class="lk-words"><b>Delete my data</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></button>
           <p class="note ac-said" id="leave-msg" aria-live="polite"></p>
@@ -331,7 +331,7 @@
           <button type="button" class="btn" id="sync">Sync now</button>
           <p class="note">Your practice log and Jump Lab results (what, when, where, the numbers and the skeleton points) are kept in your account and sync by themselves, so a new device or a cleared browser loses nothing. Pictures stay on this device, and so do clips, unless you send one to your coach from Jump Lab: that copy is kept privately for 30 days, for only the two of you.</p>
           <label class="acc-switch">
-            <span><b>Ask at every sign-in</b><span class="note">After you say "Not now" to moving this device's log into your account, Skate Lodge stops asking. Turn this on to be asked again each time you sign in on this device with your 6-digit code.</span></span>
+            <span><b>Ask at every sign in</b><span class="note">After you say "Not now" to moving this device's log into your account, Skate Lodge stops asking. Turn this on to be asked again each time you sign in on this device with your 6 digit code.</span></span>
             <input type="checkbox" role="switch" id="movein-ask">
           </label>
         </div>
@@ -346,7 +346,7 @@
         <label class="lk-ln"><span class="lk-words"><b>Friends of friends</b></span><input type="radio" name="who" value="fof"></label>
         <label class="lk-ln"><span class="lk-words"><b>Nobody</b></span><input type="radio" name="who" value="nobody"></label>
       </div>
-      <p class="note" id="who-note" role="status">Your QR code works whatever you choose here: showing it is your yes.</p>
+      <p class="note" id="who-note" role="status">Your QR code always works, whatever you choose here. Showing it to someone counts as your yes.</p>
     </section>
     <section class="ac-view" id="blocked" data-view="blocked" hidden>
       <div class="lk-card" id="blocked-list"></div>
@@ -369,7 +369,7 @@
         </ol>
         <div class="install-icon">
           <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
-          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Colors</a> first.</p>
+          <p>It gets this icon: <strong data-chosen-icon-name>Chimney smoke S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Colors</a> first.</p>
         </div>
         <p class="note">To change it later: choose another icon in Colors, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from here. The Home Screen copy keeps its own data, apart from Safari, so deleting it also deletes what only it keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
       </div>
@@ -383,7 +383,7 @@
         </ul>
         <div class="install-icon">
           <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
-          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Colors</a> first.</p>
+          <p>It gets this icon: <strong data-chosen-icon-name>Chimney smoke S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Colors</a> first.</p>
         </div>
       </div>
     </section>
@@ -413,8 +413,8 @@
       <div class="lk-h"><h2 id="app-icon">App icon</h2></div>
       <fieldset class="look-grid icon-grid" id="icon-pick">
         <legend class="note"><span data-on="phone">The icon Skate Lodge gets on your phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</span><span id="icon-before" data-on="computer" hidden>The icon Skate Lodge gets in your Dock or taskbar. Choose it before you add Skate Lodge there.</span></legend>
-        <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-night"><img src="/icons/smoke-night.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Night ice</small></label>
-        <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-seattle"><img src="/icons/smoke-seattle.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Seattle</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-night"><img src="/icons/smoke-night.svg" alt="" width="56" height="56"><span>Chimney smoke S</span><small>Night ice</small></label>
+        <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-seattle"><img src="/icons/smoke-seattle.svg" alt="" width="56" height="56"><span>Chimney smoke S</span><small>Seattle</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="roof-night"><img src="/icons/roof-night.svg" alt="" width="56" height="56"><span>Roof on the S</span><small>Night ice</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="roof-seattle"><img src="/icons/roof-seattle.svg" alt="" width="56" height="56"><span>Roof on the S</span><small>Seattle</small></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="rink-night"><img src="/icons/rink-night.svg" alt="" width="56" height="56"><span>S on a rink</span><small>Night ice</small></label>
@@ -443,7 +443,7 @@
           <option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
         </select>
       </label>
-      <p class="note" id="season-note">When a season ends, Home or Practice shows its sheet once: your sessions, hours on the ice, rinks, first landings and best moment. Sessions has it any time. July is the default.</p>
+      <p class="note" id="season-note">When a season ends, Home or Practice shows you its summary once: your sessions, hours on the ice, rinks, first landings and best moment. You can open it any time in Sessions. July is the default.</p>
       </div>
     </section>
   </main>
@@ -453,7 +453,7 @@
     <div class="sg" id="wipe-choose" hidden>
       <h2 id="wipe-choose-title" tabindex="-1">Delete my data</h2>
       <label class="wipe-opt"><input type="radio" name="wipe-kind" value="fresh"><span><b>Start fresh</b><span class="note">Deletes everything you've logged: practice, jumps, clips, journal, programs, music, skates, stamps and XP. Keeps your account, friends and clubs.</span></span></label>
-      <label class="wipe-opt"><input type="radio" name="wipe-kind" value="account"><span><b>Delete everything and my account</b><span class="note">All of the above, plus your username, friends, clubs and sign-in. Rink times you corrected stay, without your name.</span></span></label>
+      <label class="wipe-opt"><input type="radio" name="wipe-kind" value="account"><span><b>Delete everything and my account</b><span class="note">All of the above, plus your username, friends, clubs and sign in. Rink times you corrected stay, without your name.</span></span></label>
       <p class="note">Either way it also clears this device. Want a copy first? <button type="button" class="linkish" id="wipe-download">Download everything</button></p>
       <button type="button" class="btn btn--red" id="wipe-next" disabled>Continue</button>
       <button type="button" class="btn btn--plain" data-wipe-keep>Keep my data</button>
@@ -462,10 +462,10 @@
       <h2 id="wipe-check-title" tabindex="-1">This can't be undone</h2>
       <p id="wipe-says"></p>
       <ul class="wipe-list" id="wipe-list"></ul>
-      <p class="rule" id="wipe-warn" hidden>What's logged on this device was never moved into this account. It goes too, and there may be no other copy. If it's someone else's, stop here.</p>
+      <p class="rule" id="wipe-warn" hidden>What's logged on this device was never moved into this account. It will be deleted too, and there may be no other copy. If it's someone else's, stop here.</p>
       <p class="note" id="wipe-also"></p>
       <label class="field"><span>Type delete to confirm</span><input type="text" id="wipe-word" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-      <label class="field" id="wipe-code-field"><span>Your 6-digit code</span><input type="text" id="wipe-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+      <label class="field" id="wipe-code-field"><span>Your 6 digit code</span><input type="text" id="wipe-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
       <p class="note" id="wipe-msg" role="status"></p>
       <button type="button" class="btn btn--red" id="wipe-go">Delete everything</button>
       <button type="button" class="btn btn--plain" data-wipe-keep>Keep my data</button>
@@ -479,7 +479,7 @@
   </dialog>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · Passwords go straight to our sign-in service (Supabase) and are never seen or kept by Skate Lodge's own server.</p>
+    <p><a href="/privacy">Privacy</a> · Passwords go straight to our sign in service (Supabase) and are never seen or kept by Skate Lodge's own server.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

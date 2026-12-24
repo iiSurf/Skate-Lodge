@@ -105,7 +105,7 @@ function practiceLine(skillId) {
     const share = st.landed / st.tries;
     return { dot: share >= 0.7 ? "good" : share >= 0.4 ? "mid" : "", words: `Landed ${st.landed} of ${st.tries} in two weeks` };
   }
-  return { dot: st.stars >= 4 ? "good" : st.stars >= 2 ? "mid" : "", words: st.stars ? `Rated ${st.stars} of 5 stars lately` : "Practised lately" };
+  return { dot: st.stars >= 4 ? "good" : st.stars >= 2 ? "mid" : "", words: st.stars ? `Rated ${st.stars} of 5 stars lately` : "Practiced lately" };
 }
 
 /* ---------- the address: #p=<id>&v=<view> ---------- */
@@ -289,7 +289,7 @@ function hint(p) {
     return e ? `Tap the rink where the ${e.name} goes.${p.path.length ? " It snaps to your path." : ""}` : "";
   }
   if (state.note) return state.note;
-  if (state.tool === "draw") return p.path.length ? "Carry on from the ring, or draw over a part to change it." : "Draw your path with a finger, from where you start.";
+  if (state.tool === "draw") return p.path.length ? "Keep drawing from the ring, or draw over a part to change it." : "Draw your path with a finger, from where you start.";
   if (state.tool === "move") return p.path.length ? "Drag an element, or a small dot to bend your path." : "Drag an element to move it.";
   return "";
 }
@@ -699,7 +699,7 @@ function renderWatch(p) {
   prepSong(p).then((a) => {
     const n = $("pg-song");
     if (!n || state.cur !== p.id) return;
-    n.innerHTML = String(a ? html`It plays your music from the music room.` : html`Add your music in <a href="/music#p=${encodeURIComponent(p.id)}">the music room</a> and it skates along with it.`);
+    n.innerHTML = String(a ? html`It plays your music from the music room.` : html`Add your music in <a href="/music#p=${encodeURIComponent(p.id)}">the music room</a> and your skater skates to it.`);
   });
 }
 
@@ -809,8 +809,8 @@ async function openAdd() {
 function renderAdd() {
   const d = sheet("pg-add", "pg-add-h");
   const { type, q } = state.pick;
-  const words = q.trim().toLowerCase();
-  const match = (name) => !words || name.toLowerCase().includes(words);
+  const words = q.trim().toLowerCase().replaceAll("-", " ");
+  const match = (name) => !words || name.toLowerCase().replaceAll("-", " ").includes(words);
   const mine = [...(state.skills?.skills.values() || [])]
     .filter((s) => P.typeForCat(s.cat) === type && (s.cat === "jumps" || s.cat === "spins") && match(s.name))
     .sort((a, b) => Number(state.practice.has(b.id)) - Number(state.practice.has(a.id)) || a.order - b.order);

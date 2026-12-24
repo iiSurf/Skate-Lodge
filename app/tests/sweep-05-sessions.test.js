@@ -253,6 +253,6 @@ test("CSV: formula starts, quotes and newlines are made safe", () => {
 
 test("sessions model: crossing midnight reads as two clock times; ended-before-started has none", () => {
   const s = { startedAt: new Date(2026, 11, 12, 23, 30).toISOString(), endedAt: new Date(2026, 11, 13, 0, 15).toISOString() };
-  assert.match(M.timeRange(s), /^11:30 pm – 12:15 am$/);
+  assert.match(M.timeRange(s), /^11:30 pm to 12:15 am$/);
   assert.deepEqual(cleanLog({ schema: 1, sessions: [{ id: "x", date: "2026-12-12", minutes: 5, entries: [], startedAt: s.endedAt, endedAt: s.startedAt }] }).sessions[0].startedAt, undefined);
 });

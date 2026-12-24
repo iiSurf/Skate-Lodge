@@ -19,12 +19,12 @@ export const LEFT = { log: "your practice log", jumps: "Jump Lab's jumps and cli
 
 /* The last screen: { title, text }. left: what clearPhone couldn't remove. */
 export function goneWords(kind, left = []) {
-  const did = { fresh: "Everything you logged is deleted. Your account, friends and clubs are as they were.", account: "Your account and everything in it are deleted.", phone: "What this device kept is deleted." }[kind];
+  const did = { fresh: "Everything you logged is deleted. Your account, friends and clubs are as they were.", account: "Your account and everything in it are deleted.", phone: "Everything Skate Lodge kept on this device is deleted." }[kind];
   if (left.length) {
     const parts = left.map((x) => LEFT[x] || x), list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
-    return { title: "Almost everything is gone", text: `${kind === "phone" ? "" : did + " "}This device wouldn't let go of ${list}. ${kind === "fresh" ? "Close Skate Lodge's other tabs, and the rest goes the next time this device syncs." : "Close Skate Lodge's other tabs, then use Delete my data once more."}` };
+    return { title: "Almost everything is gone", text: `${kind === "phone" ? "" : did + " "}This device couldn't delete ${list}. ${kind === "fresh" ? "Close Skate Lodge's other tabs, and the rest goes the next time this device syncs." : "Close Skate Lodge's other tabs, then use Delete my data once more."}` };
   }
-  return { title: kind === "fresh" ? "A clean sheet" : "It's all gone", text: kind === "phone" ? did : `${did} This device is cleared too.` };
+  return { title: kind === "fresh" ? "A clean slate" : "It's all gone", text: kind === "phone" ? did : `${did} This device is cleared too.` };
 }
 
 /* The work, apart from the page so it can be tested. verify(code) checks the code; remote() deletes in the account and
@@ -34,7 +34,7 @@ export async function wipe({ kind, word, code = "", verify, remote, quiet = (f) 
   if (String(word).trim().toLowerCase() !== "delete") return { done: false, why: "Type delete in the box to confirm." };
   if (kind === "phone") return { done: true, left: await clearPhone(phone) };
   const digits = String(code).replace(/\s/g, "");
-  if (!/^\d{6}$/.test(digits)) return { done: false, why: "Type the 6-digit code from your authenticator app too." };
+  if (!/^\d{6}$/.test(digits)) return { done: false, why: "Type the 6 digit code from your authenticator app too." };
   if (!(await verify(digits).catch(() => false))) return { done: false, why: "That code didn't work. Type the newest one." };
   /* No sync runs meanwhile, or it could put back what is being deleted. */
   return quiet(async () => {

@@ -371,7 +371,7 @@ function member(m, myRole) {
 const TITLES = ["Vice President", "Secretary", "Treasurer", "Captain", "Event Coordinator"];
 const TITLE_NO = {
   title: "Use 2 to 24 letters, numbers and spaces.",
-  kept: "That one is kept: only the club's president is the President.",
+  kept: "That title is taken: only the club's president can be called President.",
   word: "Choose different words for that title.",
   limit: "That's the most for today. Try again tomorrow.",
 };
@@ -418,7 +418,7 @@ function titleForm(m, { close, did }, { id, name }) {
     e.preventDefault();
     send(box.value, tick.checked, save);
   });
-  f.append(who, label, picks, ...jobs.map((j) => j.l), lock, ...(jobs.length ? [el("p", "note", "A title is only words. These ticks are what give someone the job.")] : []), msg, save);
+  f.append(who, label, picks, ...jobs.map((j) => j.l), lock, ...(jobs.length ? [el("p", "note", "A title is only a label. The boxes you check are what give someone the job.")] : []), msg, save);
   if (m.title) f.append(button("Take the title away", "btn btn--plain sf-wide", (e) => send("", tick.checked, e.currentTarget)));
   f.append(button("Cancel", "btn btn--plain sf-wide", close));
   return [f];
@@ -458,7 +458,7 @@ function drawMyName() {
   if (form.hidden) return;
   form.dataset.club = id;
   $("my-name-h").textContent = ask ? "What's your name?" : "Change my name";
-  $("my-name-for").textContent = clubs.length > 1 ? `Your name for ${name}` : "Your name for this club";
+  $("my-name-for").textContent = clubs.length > 1 ? `Your name in ${name}` : "Your name in this club";
   $("my-name-no").hidden = ask;
   if (was !== String(id)) {
     $("my-name-in").value = held.mine || "";
@@ -494,7 +494,7 @@ $("my-name").addEventListener("submit", async (e) => {
   renaming = null;
   await open(id);
   if (club?.id !== id) return;
-  $("roster-msg").textContent = `${name} calls you ${young ? firstWord(r.name) : r.name} now.`;
+  $("roster-msg").textContent = `You now show as ${young ? firstWord(r.name) : r.name} in ${name}.`;
   $("rename").focus({ preventScroll: true });
 });
 
@@ -525,7 +525,7 @@ async function drawLink() {
   };
   const l = club.link;
   if (!l || remake) {
-    const c = el("section", "card"), [d, days] = picker("Works for", [[1, "1 day"], [7, "7 days"], [14, "14 days"], [30, "30 days"]], 14), [m, most] = picker("Most people", [10, 25, 60, 100, 200].map((n) => [n, String(n)]), 60);
+    const c = el("section", "card"), [d, days] = picker("Works for", [[1, "1 day"], [7, "7 days"], [14, "14 days"], [30, "30 days"]], 14), [m, most] = picker("How many can join", [10, 25, 60, 100, 200].map((n) => [n, String(n)]), 60);
     const a = el("label", "cl-set"), yes = el("input");
     yes.type = "checkbox";
     yes.checked = true;
@@ -534,7 +534,7 @@ async function drawLink() {
     c.append(h, d, m, a);
     const make = button(l ? "Make a new link" : "Make the link", "btn sf-wide", () => act(make, "make_club_link", { p_days: +days.value, p_most: +most.value, p_ask: yes.checked }));
     const warn = el("p", "note", "One link for the whole club: paste it in your group chat, or one email.");
-    yes.addEventListener("change", () => (warn.textContent = yes.checked ? "One link for the whole club: paste it in your group chat, or one email." : "Anyone who gets this link joins at once and sees the members' names, even someone it was passed on to."));
+    yes.addEventListener("change", () => (warn.textContent = yes.checked ? "One link for the whole club: paste it in your group chat, or one email." : "Anyone who gets this link joins right away and sees the members' names, even if someone else passed it on to them."));
     box.replaceChildren(c, warn, msg, make, ...(l ? [el("p", "note", "The link you have now stops working."), button("Keep the one I have", "btn btn--plain sf-wide", () => ((remake = false), drawLink()))] : []));
     return;
   }
@@ -545,7 +545,7 @@ async function drawLink() {
     p.append(el("span", null, a), el("span", null, b));
     return p;
   };
-  set.append(line("Works until", new Date(l.until).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })), l.used == null ? line("Most people", String(l.most)) : line("Used by", `${l.used} of ${l.most}`), line("I say yes to each person", l.ask ? "Yes" : "No, they join at once"));
+  set.append(line("Works until", new Date(l.until).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })), l.used == null ? line("How many can join", String(l.most)) : line("Used by", `${l.used} of ${l.most}`), line("I say yes to each person", l.ask ? "Yes" : "No, they join right away"));
   const off = button("Turn this link off", "btn btn--plain sf-wide", () => act(off, "end_club_link"));
   box.replaceChildren(c, set, button("Make a different link", "btn btn--plain sf-wide", () => ((remake = true), drawLink())), off);
   const { drawCode } = await import("./friends/qr.js");
@@ -561,7 +561,7 @@ function linkCode() {
 function shareRow(code, copy, msg) {
   const url = clubLink(code), row = el("div", "sf-btns"), { name } = club;
   row.append(button(copy, "btn btn--plain", async () => {
-    msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it where the club already talks." : `This device didn't let the page copy. Here it is: ${url.replace(/^https?:\/\//, "")}`;
+    msg.textContent = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ? "Copied. Paste it in your club's group chat." : `This device didn't let the page copy. Here it is: ${url.replace(/^https?:\/\//, "")}`;
   }), ...(navigator.share ? [button("Share", "btn", () => navigator.share({ title: name, text: `Join ${name} on Skate Lodge`, url }).catch(() => {}))] : []));
   return row;
 }
@@ -646,7 +646,7 @@ function asksWords() {
   $("asks-yes").hidden = !yes;
   $("asks-yes").textContent = no || yes === 1 ? `Let ${yes} in` : `Let all ${yes} in`;
   $("asks-no").hidden = !no;
-  $("asks-no").textContent = `Say no to ${no === 1 ? "the 1" : `the ${no}`} unticked`;
+  $("asks-no").textContent = `Say no to ${no === 1 ? "the 1" : `the ${no}`} unchecked`;
 }
 async function decide(yes, no, from) {
   const { id, name } = club;
@@ -898,11 +898,11 @@ async function join(code, again = false) {
   if (r?.ok) {
     $("joined-title").textContent = `You're in ${r.club}`;
     $("joined-note").textContent = r.coach
-      ? `With ${r.coach} as your coach. They see nothing of your practice until you turn it on in your account.`
+      ? `With ${r.coach} as your coach. They can't see any of your practice until you turn it on in your account.`
       : r.role === "admin" ? "You're its president." : `As a ${r.role}.`;
   } else {
     $("joined-title").textContent = "That invite didn't work";
-    $("joined-note").textContent = r?.why === "young" ? "This club is new, and Skate Lodge hasn't checked it yet. Keep the code and try it again in a few days." : r?.why === "limit" ? "That's the most tries for today." : again ? "It may have worked just before the signal went. See your club to check. If you aren't in it, ask for a new one." : "Invites work once, for 7 days. Ask for a new one.";
+    $("joined-note").textContent = r?.why === "young" ? "This club is new, and Skate Lodge hasn't checked it yet. Keep the code and try it again in a few days." : r?.why === "limit" ? "That's the most tries for today." : again ? "It may have worked just before you lost signal. See your club to check. If you aren't in it, ask for a new one." : "Invites work once, for 7 days. Ask for a new one.";
   }
   $("joined-setup").hidden = $("joined-next").hidden = true;
   $("joined-ok").classList.remove("btn--plain");

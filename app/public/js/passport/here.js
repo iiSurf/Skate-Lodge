@@ -39,9 +39,9 @@ export function rememberCheckIn(rink, band = 0, at = Date.now()) {
 }
 
 const WHY = {
-  checkin: "That needs a check-in from the last while. Check in again first.",
+  checkin: "That needs a recent check in. Check in again first.",
   limit: "That's all the counts you can add today. Thank you!",
-  age: "Clubmates is for accounts of 18 and over. Friends is still there for you.",
+  age: "Letting clubmates see is for accounts of 18 and over. You can still let friends see.",
   off: "This is switched off right now.",
 };
 const wentWrong = (r) => WHY[r?.why] || "That didn't go through. Try again in a minute.";
@@ -78,7 +78,7 @@ function countPart(rink) {
         if (r?.ok) o.setAttribute("aria-pressed", String(o === x));
       }
       if (r?.ok) rememberCheckIn(rink, i, rink.at);
-      msg.textContent = r?.ok ? "Thank you! Skaters thinking of coming can see it in about 10 minutes. Tap another if it changes." : wentWrong(r);
+      msg.textContent = r?.ok ? "Thank you! Other skaters can see it in about 10 minutes. Tap another if it changes." : wentWrong(r);
     });
     x.setAttribute("aria-pressed", String(rink.band === i));
     x.append(el("b", null, b.name), el("small", null, b.feel));
@@ -111,7 +111,7 @@ function sharePart(box, rinkName, last, me, adult) {
     msg.textContent = wentWrong(r);
   };
   const row = el("div", "cluster");
-  row.append(button("Show friends", "btn btn--small", go("friends")));
-  if (adult) row.append(button("Show friends and clubmates", "btn btn--small btn--plain", go("both")));
+  row.append(button("Let friends see", "btn btn--small", go("friends")));
+  if (adult) row.append(button("Let friends and clubmates see", "btn btn--small btn--plain", go("both")));
   return [head, el("p", "note", `They'd see your username, this rink and the time you checked in, for up to 3 hours.${adult ? "" : " Only friends you've said yes to."} Nobody sees it unless you tap.`), row, msg];
 }

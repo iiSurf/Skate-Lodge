@@ -93,7 +93,7 @@ test("a send that answers after the sheet closed, or another opened, leaves the 
 });
 
 test("a new session that goes live doesn't promise that skaters who picked it will hear", () => {
-  assert.match(fn("async function sendSheet()"), /f\.action === "add" \? "Done\. It's live now\." : "Done\. It's live now, and skaters who picked it will hear\."/);
+  assert.match(fn("async function sendSheet()"), /f\.action === "add" \? "Done\. It's live now\." : "Done\. It's live now, and skaters who picked it will be told\."/);
 });
 
 test("confirm, this is wrong and put back go once, even on a double tap", () => {
@@ -111,5 +111,5 @@ test("the picks store is made after everything it reads is defined (a ReferenceE
 });
 
 test("confirming someone's new session doesn't promise that skaters who picked it will hear", () => {
-  assert.match(week, /if \(act === "confirm"\) \{[\s\S]{0,400}w && w\.action === "add" \? "Confirmed\. It's live now\." : "Confirmed\. It's live, and skaters who picked it will hear\."/);
+  assert.match(week, /if \(act === "confirm"\) \{[\s\S]{0,400}w && w\.action === "add" \? "Confirmed\. It's live now\." : "Confirmed\. It's live, and skaters who picked it will be told\."/);
 });

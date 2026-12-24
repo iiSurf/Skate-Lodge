@@ -482,7 +482,7 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
         const c = forMe(d, me, a.p_id);
         if (!c || c.coach !== me) return { ok: false, why: "Not your student's clip." };
         const drawing = cleanDrawing(a.p_drawing), pose = a.p_pose == null ? null : cleanPose(a.p_pose);
-        if (!drawing || !(a.p_frame >= 0 && a.p_frame <= 20000) || (a.p_pose != null && !pose)) return { ok: false, why: "That drawing couldn't be kept." };
+        if (!drawing || !(a.p_frame >= 0 && a.p_frame <= 20000) || (a.p_pose != null && !pose)) return { ok: false, why: "That drawing couldn't be saved." };
         if ((a.p_cues || []).length > 3) return { ok: false, why: "Three cues at most." };
         const cues = [];
         for (const t of a.p_cues || []) {
@@ -492,7 +492,7 @@ export function localClips(dir, { now = () => Date.now(), key = randomBytes(32) 
         }
         if (!cues.length && !drawing.length) return { ok: false, why: "Draw on the frame or choose a cue." };
         if ((c.notesSent || 0) >= 3) return { ok: false, why: "You've changed this note twice, the most for one clip." };
-        if (!tryOnce(d, me, "cue", 30)) return out({ ok: false, why: "That's the most for today." });
+        if (!tryOnce(d, me, "cue", 30)) return out({ ok: false, why: "You've reached today's limit. Try again tomorrow." });
         c.notesSent = (c.notesSent || 0) + 1;
         d.notes = d.notes.filter((n) => n.clip !== c.id);
         d.notes.push({ id: d.seq++, clip: c.id, coach: me, student: c.student, jump: c.jump, level: c.level, frame: a.p_frame, pose, drawing, cues, answer: null, at: new Date(now()).toISOString() });

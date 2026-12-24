@@ -32,8 +32,8 @@ test("times read the way a skater would say them", () => {
   assert.equal(fmtTime("14:30"), "2:30 PM");
   assert.equal(fmtTime("00:00"), "12 AM");
   assert.equal(fmtTime("12:00"), "12 PM");
-  assert.equal(fmtRange("14:30", "15:30"), "2:30–3:30 PM");
-  assert.equal(fmtRange("11:30", "12:30"), "11:30 AM – 12:30 PM");
+  assert.equal(fmtRange("14:30", "15:30"), "2:30 to 3:30 PM");
+  assert.equal(fmtRange("11:30", "12:30"), "11:30 AM to 12:30 PM");
 });
 
 test("days are real days, and Monday is 1", () => {

@@ -10,7 +10,7 @@ export const OPENED_KEY = "skatelodge.opened.v1";
 /* Every page that counts, as the database names them, with the words and address for each. */
 export const OPENED = [
   ["home", "Home", "/home"], ["ice", "Ice", "/"], ["practice", "Practice", "/practice"], ["messages", "Messages", "/messages"], ["club", "Club", "/club"],
-  ["trophies", "Trophies", "/trophies"], ["jumplab", "Jump Lab", "/jumplab"], ["skill", "Skill cards", "/skill"], ["warmup", "Warm-up", "/warmup"],
+  ["trophies", "Trophies", "/trophies"], ["jumplab", "Jump Lab", "/jumplab"], ["skill", "Skill cards", "/skill"], ["warmup", "Warm up", "/warmup"],
   ["sessions", "Sessions", "/sessions"], ["friends", "Friends", "/friends"], ["passport", "Passport", "/passport"], ["map", "Rink map", "/map"],
   ["music", "Music room", "/music"], ["programs", "Programs", "/programs"], ["journal", "Journal", "/journal"], ["coach", "Coach", "/coach"],
   ["skates", "My skates", "/skates"], ["shops", "Shops", "/shops"], ["pond", "The pond", "/pond"], ["wardrobe", "Wardrobe", "/wardrobe"],

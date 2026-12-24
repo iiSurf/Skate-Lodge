@@ -58,7 +58,7 @@ export function drawHero() {
   const says = JSON.stringify(clock ? ["clock", clock.startedAt, mins] : !now ? null : [d.next && keyOf(d.next), d.rink?.name, d.today, d.failed, fresh]);
   if (says === said) return;
   said = says;
-  if (clock) return void box.replaceChildren(big(...bigSpan(mins)), sub(`Since ${sinceWords(clock)}`, "Phone in your bag"));
+  if (clock) return void box.replaceChildren(big(...bigSpan(mins)), sub(`Since ${sinceWords(clock)}`, "Put your phone away"));
   if (!now) return void box.replaceChildren();
   if (!d.next) {
     const a = el("a", "btn hm-pill"), words = el("span", "hm-big hm-big--words");

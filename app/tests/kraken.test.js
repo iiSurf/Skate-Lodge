@@ -100,8 +100,8 @@ test("titles become our own fixed names, and everything else is left out", () =>
     ["Snowflake Sweater Public Skate 12/15", "public", "public", "Public skate"],
     ["Holiday Public Skates Sat 12/19", "public", "public", "Public skate"],
     ["Stick & Puck", "public", "stick", "Stick and puck"],
-    ["Sensory-Friendly Skate", "public", "public", "Sensory-friendly skate"],
-    ["Sensory Public Skate", "public", "public", "Sensory-friendly skate"],
+    ["Sensory-Friendly Skate", "public", "public", "Sensory friendly skate"],
+    ["Sensory Public Skate", "public", "public", "Sensory friendly skate"],
     ["Public Skate Matinee (M-F only)", "public", "public", "Public skate"],
     ["Public Skate (18 and over)", "public", "public", "Public skate"],
     ["Adult Skate 21+", "public", "adult", "Adult skate (21+)"],
@@ -180,9 +180,9 @@ test("the special skates: dated lines under a skate's heading, with our own name
   assert.deepEqual(brief(r.rows), [
     "2026-12-15 15:00-16:45 public Public skate",
     "2026-12-18 20:00-21:30 adult Adult skate (21+)",
-    "2026-12-22 09:45-11:00 public Sensory-friendly skate",
-    "2026-12-29 09:15-10:30 public Sensory-friendly skate",
-    "2027-01-03 09:00-10:30 public Sensory-friendly skate",
+    "2026-12-22 09:45-11:00 public Sensory friendly skate",
+    "2026-12-29 09:15-10:30 public Sensory friendly skate",
+    "2027-01-03 09:00-10:30 public Sensory friendly skate",
   ]);
   assert.equal(r.counts.hidden, 2, "tot play and a class are left out");
   assert.equal(r.counts.skipped, 1, "February 30");
@@ -251,7 +251,7 @@ test("the calendar job reads the two pages only while the page_reader switch is 
   const week = await on.store.week("2026-12-13", "2027-01-16");
   assertClean(week.sessions);
   assert.ok(week.sessions.some((s) => s.sourceId === "kraken-freestyle-week" && s.title === "Aspire freestyle"));
-  assert.ok(week.sessions.some((s) => s.sourceId === "kraken-public-specials" && s.title === "Sensory-friendly skate"));
+  assert.ok(week.sessions.some((s) => s.sourceId === "kraken-public-specials" && s.title === "Sensory friendly skate"));
   assert.equal(week.checks["kraken-freestyle-week"].ok, true);
   assert.equal(week.checks["kraken-public-calendar"], undefined, "the calendars have a job of their own");
   on.done();

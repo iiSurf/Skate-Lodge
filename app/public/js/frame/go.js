@@ -53,13 +53,13 @@ export function openGo(opener) {
       d.close();
       tell("skatelodge:clock");
     }));
-    in_.append(big, el("p", "sg-sub", `Since ${C.sinceWords(clock)}. Phone in your bag.`), row);
+    in_.append(big, el("p", "sg-sub", `Since ${C.sinceWords(clock)}. Put your phone away.`), row);
   } else {
     const list = el("div", "go-list"), note = el("p", "sg-sub");
     note.setAttribute("role", "status");
     list.append(
       tile("skate", "New ice session", "The clock runs while you skate", "ice", () => startIce((t) => (note.textContent = t)) && d.close()),
-      tile("warm", "Warm up", "Before you step on", "warmup", "/warmup"),
+      tile("warm", "Warm up", "Before you step on the ice", "warmup", "/warmup"),
       tile("sessions", "Past sessions", null, "sessions", "/sessions"),
     );
     in_.append(list, note);

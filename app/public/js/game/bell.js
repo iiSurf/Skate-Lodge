@@ -146,7 +146,7 @@ function open(show, opener) {
   const draw = () => {
     list.replaceChildren(...(box.items.length ? box.items.map((it) => {
       const li = el("li", it.new ? "is-new" : "");
-      const ic = it.kind === "ice" && /^Cancelled/.test(it.title) ? ICONS.cancel : ICONS[it.kind] || ICONS.badge;
+      const ic = it.kind === "ice" && /^Cancell?ed/.test(it.title) ? ICONS.cancel : ICONS[it.kind] || ICONS.badge;
       const art = el("span", "bell-ic");
       art.style.setProperty("--bg", ic.bg);
       art.append(svg(ic.paths, { fill: ic.stroke ? "none" : ic.fill, stroke: ic.stroke || null, width: ic.width }));

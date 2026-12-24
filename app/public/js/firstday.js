@@ -101,7 +101,7 @@ async function drawRinks(body) {
       try {
         saveChoices(chosen);
       } catch {
-        say(body, "This browser isn't letting anything be kept (a private window does this).");
+        say(body, "This browser isn't letting anything be saved (private windows do this).");
       }
     }), tick = el("span", "fd-tick");
     const paint = () => {
@@ -168,7 +168,7 @@ function keepSkates(body) {
   const id = uid();
   const next = S.addPair(skates, { id, bootId: uid(), kind: form.kind, bladeMin: sinceMinutes(form.since), limitHours: form.limit });
   if (!next.pairs.some((p) => p.id === id) || !writeSkates(next)) {
-    say(body, "These skates couldn't be kept (a private window does this). Skip, and set them up later in My skates.");
+    say(body, "These skates couldn't be saved (private windows do this). Skip, and set them up later in My skates.");
     return false;
   }
   return true;
@@ -191,7 +191,7 @@ function savePlan(plan, body) {
     else forgetPlan();
     return true;
   } catch {
-    say(body, "This browser isn't letting the plan be kept (a private window does this).");
+    say(body, "This browser isn't letting the plan be saved (private windows do this).");
     return false;
   }
 }

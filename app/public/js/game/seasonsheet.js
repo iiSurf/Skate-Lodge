@@ -82,10 +82,10 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp }) {
     const rows = el("ol", "kc-rows");
     rows.append(row("Sessions", String(t.sessions)));
     rows.append(row("Time on the ice", hours(t.minutes)));
-    rows.append(row("Rinks skated", String(t.rinks), t.topRink && t.rinks > 1 ? `most at ${t.topRink.name}` : t.topRink ? t.topRink.name : null));
-    if (t.ratedUp.length) rows.append(row("Skills rated up", String(t.ratedUp.length)));
-    if (t.firsts.length) rows.append(row("First landed jumps", String(t.firsts.length)));
-    if (t.runs.all) rows.append(row("Program run-throughs", String(t.runs.all), `${t.runs.clean} clean`));
+    rows.append(row("Rinks skated", String(t.rinks), t.topRink && t.rinks > 1 ? `mostly at ${t.topRink.name}` : t.topRink ? t.topRink.name : null));
+    if (t.ratedUp.length) rows.append(row("Skills rated higher", String(t.ratedUp.length)));
+    if (t.firsts.length) rows.append(row("First landings", String(t.firsts.length)));
+    if (t.runs.all) rows.append(row("Program runs", String(t.runs.all), `${t.runs.clean} clean`));
     /* The longest weekly streak: weeks in a row with a session, or, signed in, with the goal ring closed. */
     const streak = row("Longest weekly streak", String(t.weeks), t.weeks === 1 ? "week" : "weeks");
     rows.append(streak);

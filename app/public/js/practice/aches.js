@@ -70,7 +70,7 @@ export function repeated(data, today) {
 }
 export function repeatWords({ spot, count }) {
   const where = spot === "other" ? "A sore spot" : `Your ${spotName(spot).toLowerCase()}`;
-  return `${where} has come up ${count} times in the last ${WINDOW} days. Worth showing your coach, and a doctor if it keeps hurting.`;
+  return `${where} has come up ${count} times in the last ${WINDOW} days. Worth telling your coach, and a doctor if it keeps hurting.`;
 }
 
 /* This week, Monday to Sunday: days skated (from the log's session dates) and rest days planned. A planned rest is a
@@ -82,7 +82,7 @@ export function weekLine(data, sessionDates, today) {
   const skated = new Set(sessionDates.filter(inWeek));
   const rest = data.rest.filter((d) => inWeek(d) && !skated.has(d)).length;
   const s = skated.size;
-  return `This week: ${s} ${s === 1 ? "day" : "days"} skated, ${rest} rest ${rest === 1 ? "day" : "days"} planned. A planned rest keeps your week whole.`;
+  return `This week: ${s} ${s === 1 ? "day" : "days"} skated, ${rest} rest ${rest === 1 ? "day" : "days"} planned. A planned rest is never a missed day.`;
 }
 
 /* The days a rest can be planned for: today and the next 6. */

@@ -9,7 +9,7 @@
 export const SKATES_KEY = "skatelodge.skates.v1";
 export const KINDS = ["classic", "frame"];
 export const KIND_NAMES = { classic: "Classic", frame: "Carbon frame" };
-export const KIND_WORDS = { classic: "All steel, with one window under the sole plate.", frame: "A steel runner held in a grey frame, open at the heel." };
+export const KIND_WORDS = { classic: "All steel, with one window under the sole plate.", frame: "A steel runner held in a gray frame, open at the heel." };
 /* The hollow, in inches, as shops write it. Optional. */
 export const HOLLOWS = ["3/8", "7/16", "1/2", "9/16", "5/8", "11/16", "3/4", "7/8", "1"];
 export const COLORS = ["white", "black", "tan", "navy", "lilac", "teal"];
@@ -23,7 +23,7 @@ export const MAX = {
 };
 /* Boot work: what was done, and to which boot. */
 export const WORK_KINDS = ["heat", "punch"];
-export const WORK_NAMES = { heat: "Heat-molded", punch: "Punched out" };
+export const WORK_NAMES = { heat: "Heat molded", punch: "Punched out" };
 export const SIDES = ["both", "left", "right"];
 export const SIDE_NAMES = { both: "Both boots", left: "Left boot", right: "Right boot" };
 /* "Getting dull" from 70% of the limit. */

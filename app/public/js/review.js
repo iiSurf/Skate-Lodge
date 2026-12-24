@@ -36,7 +36,7 @@ async function load() {
   $("summary").replaceChildren(el("b", null, String(open)), `${open === 1 ? "account" : "accounts"} with open reports`);
   $("accounts").replaceChildren(...v.accounts.map(card));
   $("done").hidden = !v.done?.length;
-  $("done-list").replaceChildren(...(v.done || []).map((d) => el("li", null, `${day(d.at)} · ${d.action} ${d.username}`)));
+  $("done-list").replaceChildren(...(v.done || []).map((d) => el("li", null, `${day(d.at)} · ${d.action.replace("new-password", "password")} ${d.username}`)));
 }
 
 function card(a) {

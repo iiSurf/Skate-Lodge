@@ -61,7 +61,7 @@ const nowHere = () => {
 };
 
 const MISSED = "No signal just now, so this may be a little behind. It tries again every minute.";
-const LIMIT = "The map has been looked at a lot in the last few minutes. It will catch up shortly.";
+const LIMIT = "The map has refreshed too many times in the last few minutes. It will catch up shortly.";
 /* Each look is numbered, and only the newest may draw: a slow answer from before you tapped Stop, or blocked somebody,
    must never put them back. over: nothing here to look at again (signed out, or the map is switched off). */
 let goodAt = 0, turn = 0, over = false;
@@ -186,7 +186,7 @@ function draw() {
     const name = rinks.find((r) => r.id === here)?.name || "your rink", friends = Number(map.friends_sharing) || 0;
     $("rm-me-av").replaceChildren(headOf(myself()));
     $("rm-here-name").textContent = `You're at ${mapName(name)}`;
-    $("rm-until").textContent = mode === "friends" && !friends ? "No friends share rinks with you yet" : `${mode === "everyone" ? "Everyone sharing sees" : "Friends see"} you until ${endsWords(map.me.until)}`;
+    $("rm-until").textContent = mode === "friends" && !friends ? "No friends share rinks with you yet" : `${mode === "everyone" ? "Everyone who's sharing sees" : "Friends see"} you until ${endsWords(map.me.until)}`;
   }
 
   if (asList) drawList(list, here);
@@ -259,7 +259,7 @@ const say = (t, brief = false) => {
 $("rm-check").addEventListener("click", async () => {
   const b = $("rm-check");
   b.disabled = true;
-  say("Finding where you are. It's checked once against the rink and never kept.");
+  say("Finding where you are. Your location is checked once against the rink and never kept.");
   let reading;
   try {
     reading = await whereAmI();
@@ -346,7 +346,7 @@ function checkInSheet(rink, fix, opener) {
     const r = await gameCall("check_in", { p_rink: String(rink.id).slice(0, 40) });
     if (!r || r.error || !r.ok) {
       go.disabled = false;
-      return (msg.textContent = r?.why || "The check-in couldn't be saved just now. Try again in a minute.");
+      return (msg.textContent = r?.why || "The check in couldn't be saved just now. Try again in a minute.");
     }
     /* The practice log fills itself in: its rink is this rink (as on the passport). */
     rememberPlace(rink);
@@ -356,7 +356,7 @@ function checkInSheet(rink, fix, opener) {
     if (ended?.ok) notSharing();
     if (who === "me") {
       good = Boolean(ended?.ok);
-      said = good ? `Checked in at ${rink.name}, just you. Nobody sees you on the map.` : `Checked in at ${rink.name}, but you're still on the map from before. Tap Stop to come off it.`;
+      said = good ? `Checked in at ${rink.name}, just you. Nobody sees you on the map.` : `Checked in at ${rink.name}, but you're still on the map from before. Tap Stop to take yourself off.`;
     } else {
       const p = await gameCall("start_presence", { p_rink: rink.id, p_audience: who, p_status: stSel.value, p_minutes: mins, p_lat: fix?.lat, p_lng: fix?.lng, p_accuracy: fix?.accuracy });
       good = Boolean(p?.ok);
@@ -380,11 +380,11 @@ const SHARE_WHY = {
   far: "Your device's location doesn't put you at this rink, so sharing didn't start.",
   rough: "Your location was too rough to share from. Try again in a moment.",
   place: "This rink can't be shared with everyone.",
-  day: "That's 3 times sharing today, the most there can be. Try again tomorrow.",
+  day: "You've shared 3 times today, the most for one day. Try again tomorrow.",
   everyone_off: "Sharing with everyone is switched off for now. You can share with friends.",
-  everyone_day: "That's 4 hours of sharing with everyone today, the most there can be. You can still share with friends.",
-  already: "You're already sharing. End it first.",
-  checkin: "The check-in didn't count for sharing. Try again in a minute.",
+  everyone_day: "You've shared with everyone for 4 hours today, the most for one day. You can still share with friends.",
+  already: "You're already sharing. Tap Stop first.",
+  checkin: "The check in didn't count for sharing. Try again in a minute.",
   off: "The rink map is switched off right now.",
 };
 
@@ -471,7 +471,7 @@ function drawRink(id) {
   }
   rows = says;
   $("rm-none").hidden = r.people.length > 0;
-  $("rm-none").textContent = mode === "none" ? "Check in to see your friends here." : mode === "friends" ? "None of the friends you share with are here now." : "Nobody you can see is here now.";
+  $("rm-none").textContent = mode === "none" ? "Check in to see your friends here." : mode === "friends" ? "None of the friends you share with are here now." : "Nobody here is sharing with you right now.";
   ice?.show([...(atMine ? [{ id: "You", outfit: dressedAs(mine?.outfit, mine?.wearing) || dressedAs({}, null) || mine?.worn, you: true }] : []),
     ...r.people.filter((p) => p.outfit || p.wearing).map((p) => ({ id: p.username, outfit: dressedAs(p.outfit, p.wearing), status: p.status })).filter((p) => p.outfit)]);
 }

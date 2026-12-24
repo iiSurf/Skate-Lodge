@@ -53,7 +53,7 @@ function latest() {
 }
 function save(next) {
   if (!writeSkates(next)) {
-    alertBox("This browser isn't letting anything be kept (a private window does this).");
+    alertBox("This browser isn't saving anything. Are you in a private window?");
     return false;
   }
   skates = readSkates();
@@ -61,7 +61,7 @@ function save(next) {
   return true;
 }
 function alertBox(text) {
-  const { d, in_ } = sheet("That wasn't kept", text);
+  const { d, in_ } = sheet("That wasn't saved", text);
   in_.append(btn("OK", "btn", () => d.close()));
   d.showModal();
 }
@@ -121,7 +121,7 @@ clearOnChange($("setup"), $("su-msg"));
 $("setup").addEventListener("submit", (e) => {
   e.preventDefault();
   latest();
-  if (skates.pairs.length >= S.MAX.pairs) return ($("su-msg").textContent = `There's room for ${S.MAX.pairs} pairs.`);
+  if (skates.pairs.length >= S.MAX.pairs) return ($("su-msg").textContent = `You can keep ${S.MAX.pairs} pairs at most.`);
   const id = uid();
   const next = S.addPair(skates, {
     id, bootId: uid(), kind,
@@ -130,7 +130,7 @@ $("setup").addEventListener("submit", (e) => {
     bootMin: Math.min(S.MAX.bootMin, num($("su-oh"), 5000) * 60 + num($("su-om"), 59)),
     limitHours: limit,
   });
-  if (!next.pairs.some((p) => p.id === id)) return ($("su-msg").textContent = "These skates couldn't be kept.");
+  if (!next.pairs.some((p) => p.id === id)) return ($("su-msg").textContent = "These skates couldn't be saved.");
   $("setup").reset();
   $("su-msg").textContent = "";
   if (location.hash) history.replaceState(null, "", location.pathname);
@@ -329,7 +329,7 @@ function hmInputs(legend, maxH) {
 function openIceTime() {
   let id = skates.current || skates.pairs[0]?.id;
   if (!id) return;
-  const { d, in_ } = sheet("Add ice time", "Time on the ice that New ice session didn't count. It's added to these blades.");
+  const { d, in_ } = sheet("Add ice time", "Time on the ice you didn't track with New ice session. It's added to these blades.");
   pairPicker(in_, id, (v) => (id = v));
   const [f, h, m] = hmInputs("Time on the ice", 10);
   const today = S.dayOf();
@@ -385,7 +385,7 @@ function drawSharpenings() {
     const pair = skates.pairs.find((p) => p.id === s.pairId);
     const which = skates.pairs.length > 1 || !pair ? (pair ? pair.blades || S.KIND_NAMES[pair.kind] : "a pair you removed") : "";
     words.append(el("span", "sr", `${dayWords(s.day)}: `), el("b", null, s.shop || `After ${S.hm(s.min)}`), el("small", null, [s.shop && `After ${S.hm(s.min)}`, which, yearOf(s.day)].filter(Boolean).join(" · ")));
-    row.append(dateMark(s.day), words, el("span", "lk-end is-mute", s.hollow ? `${s.hollow}″` : ""), gone(`Remove the sharpening on ${dayWords(s.day)}`, () => confirmSheet("Remove this sharpening?", `${dayWords(s.day)}. The time since the one before it counts again.`, "Remove it", () => save(S.removeSharpening(latest(), s.id)))));
+    row.append(dateMark(s.day), words, el("span", "lk-end is-mute", s.hollow ? `${s.hollow}″` : ""), gone(`Remove the sharpening on ${dayWords(s.day)}`, () => confirmSheet("Remove this sharpening?", `${dayWords(s.day)}. The time since the sharpening before it counts again.`, "Remove it", () => save(S.removeSharpening(latest(), s.id)))));
     list.append(row);
   }
   const avg = S.averageAtSharpening(skates);
@@ -461,7 +461,7 @@ $("new-boots").addEventListener("click", () => {
     }
     sel.value = pairId;
     sel.addEventListener("change", () => (pairId = sel.value));
-    lab.append(el("span", null, "On which blades"), sel);
+    lab.append(el("span", null, "Which blades are they on?"), sel);
     in_.append(lab);
   }
   const name = el("input");
@@ -519,7 +519,7 @@ function drawWork() {
   const all = S.workNewest(skates);
   $("work-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. Heat-molded or punched out, and the day."));
+  if (!all.length) list.append(el("p", "note sk-none", "None yet. Add when your boots are heat molded or punched out."));
   for (const w of all) {
     const row = el("div", "lk-ln"), words = el("span", "lk-words");
     words.append(el("span", "sr", `${dayWords(w.day)}: `), el("b", null, S.WORK_NAMES[w.kind]), el("small", null, [S.SIDE_NAMES[w.side], w.who, onWhich(w), yearOf(w.day)].filter(Boolean).join(" · ")));
@@ -567,10 +567,10 @@ function openWork() {
   msg.setAttribute("role", "alert");
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > today || date.value < "2000-01-02") return (msg.textContent = "Pick a day up to today.");
-    if (!S.workRoom(latest(), id)) return (msg.textContent = `There's room for ${S.MAX.workPerPair} on a pair. Remove an old one to add this.`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > today || date.value < "2000-01-02") return (msg.textContent = "Pick today or an earlier day.");
+    if (!S.workRoom(latest(), id)) return (msg.textContent = `You can keep ${S.MAX.workPerPair} for each pair. Remove an old one to add this.`);
     const next = S.addWork(skates, id, { id: uid(), kind, side, day: date.value, who: who.value });
-    if (next === skates) return (msg.textContent = "This couldn't be kept.");
+    if (next === skates) return (msg.textContent = "This couldn't be saved.");
     save(next);
     d.close();
   }));
@@ -583,7 +583,7 @@ function drawNotes() {
   const all = S.notesNewest(skates);
   $("notes-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. Where they rub, pinch or lift."));
+  if (!all.length) list.append(el("p", "note sk-none", "None yet. Add where they rub, pinch or lift."));
   for (const n of all) {
     const row = el("div", "lk-ln"), open = btn("", "sk-li-btn", () => openNote(n)), which = onWhich(n);
     /* Always the words as typed, as text. */
@@ -616,9 +616,9 @@ function openNote(note = null) {
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
     if (!S.shortText(box.value, S.MAX.note)) return (msg.textContent = "Write a few words first.");
-    if (!note && !S.noteRoom(latest(), id)) return (msg.textContent = `There's room for ${S.MAX.notesPerPair} notes on a pair. Delete an old one to add this.`);
+    if (!note && !S.noteRoom(latest(), id)) return (msg.textContent = `You can keep ${S.MAX.notesPerPair} notes for each pair. Delete an old one to add this.`);
     const next = note ? S.editNote(latest(), note.id, box.value) : S.addNote(skates, id, { id: uid(), text: box.value });
-    if (next === skates) return (msg.textContent = "This note couldn't be kept.");
+    if (next === skates) return (msg.textContent = "This note couldn't be saved.");
     save(next);
     d.close();
   }));

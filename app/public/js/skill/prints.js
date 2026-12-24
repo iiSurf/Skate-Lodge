@@ -46,7 +46,7 @@ function logo(g, x, y, size, [letters, ring]) {
 
 const PRINTS = {
   "signature": { logo: [P, P], sleeve: words("FIGURE SKATING", P, GOLD), leg: words("SKATING", B), back: (g) => { txt(g, "UWFS", 300, 270, 130, P, { stroke: GOLD, sw: 14 }); boot(g, P, P); } },
-  "six-minute": { logo: [B, C], sleeve: tape("#f4ecd8", P, GOLD), leg: tape("#f4ecd8", P, GOLD), back: (g) => { txt(g, "UWFS", 300, 260, 110, B, { stroke: GOLD, sw: 12 }); txt(g, "6:00", 300, 460, 200, B, { stroke: GOLD, sw: 16 }); txt(g, "SIX-MINUTE WARM-UP", 300, 540, 36, C, { fam: "Menlo, monospace" }); } },
+  "six-minute": { logo: [B, C], sleeve: tape("#f4ecd8", P, GOLD), leg: tape("#f4ecd8", P, GOLD), back: (g) => { txt(g, "UWFS", 300, 260, 110, B, { stroke: GOLD, sw: 12 }); txt(g, "6:00", 300, 460, 200, B, { stroke: GOLD, sw: 16 }); txt(g, "SIX MINUTE WARM UP", 300, 540, 36, C, { fam: "Menlo, monospace" }); } },
   "varsity": { logo: [P, P], sleeve: words("FIGURE SKATING", P), leg: words("SKATING", P, GOLD), back: (g) => { txt(g, "UWFS", 300, 300, 140, P, { stroke: "#e0bd5c", sw: 16 }); txt(g, "FIGURE SKATING", 300, 370, 42, GOLD); } },
   "kiss-cry": { logo: [P, P], sleeve: (g, w, h) => txt(g, "FIGURE SKATING", w / 2, h * .7, 66, P, { fam: "Menlo, monospace" }), back: board },
   "home-ice": { logo: [P, P], sleeve: (g, w, h) => { g.fillStyle = "#c9a653"; g.fillRect(0, h * .44, w, h * .12); }, leg: words("SKATING", P), back: (g) => rink(g, P, "#c9a653") },

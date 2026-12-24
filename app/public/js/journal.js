@@ -162,7 +162,7 @@ function save({ gone = false } = {}) {
         return true;
       }
       if (!state.pages.some((x) => x.id === page.id) && state.pages.length >= J.LIMITS.pages) {
-        state.msg = `Your journals hold ${J.LIMITS.pages.toLocaleString("en-US")} pages, as many as an account keeps. Delete some old pages to write new ones.`;
+        state.msg = `Your journals are full, at ${J.LIMITS.pages.toLocaleString("en-US")} pages. Delete some old pages to write new ones.`;
         return false;
       }
       /* The session it belongs to, once one is clearly the one (the only one that day, or the one just saved). */
@@ -173,7 +173,7 @@ function save({ gone = false } = {}) {
         return p ? (kept = { ...p, acct: c?.acct ?? null, ...(session ? { session } : {}) }) : undefined;
       });
       if (tooLong) {
-        state.msg = "This page was changed in another place too, and the two together are too long to keep. Copy your words, then open the page again.";
+        state.msg = "This page was also changed somewhere else, and the two versions together are too long to save. Copy your words, then open the page again.";
         return false;
       }
       kept = J.cleanPage(kept);
@@ -294,11 +294,11 @@ function renderHow(p) {
         <div class="jn-three" role="group" aria-labelledby="el-${e.id}">
           ${J.MARKS.map((m) => html`<button type="button" class="jn-m jn-m-${m.id}" data-act="mark" data-id="${e.id}" data-m="${m.id}" aria-pressed="${page.marks[e.id] === m.id}">${word(m)}</button>`)}
         </div>
-      </div>`) : html`<a class="lk-ln" href="/programs#p=${enc(p.id)}"><span class="lk-words"><b>Add its elements in Programs</b><small>Then mark each one here</small></span><span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span></a>`}
+      </div>`) : html`<a class="lk-ln" href="/programs#p=${enc(p.id)}"><span class="lk-words"><b>Add this program's elements in Programs</b><small>Then mark each one here</small></span><span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span></a>`}
       ${hidden.length ? html`<button type="button" class="lk-ln jn-more" data-act="more">${hidden.length} more</button>` : ""}
       </div>
     </section>
-    ${r ? html`<div class="lk-card lk-ln jn-today"><span class="jelly jelly--s" data-c="music" aria-hidden="true">${ic("note")}</span><span class="lk-words"><b>${r.all} ${r.all === 1 ? "run-through" : "run-throughs"} ${state.day === todayISO() ? "today" : "that day"}</b><small>${J.runsDetail(r)}</small></span></div>` : ""}
+    ${r ? html`<div class="lk-card lk-ln jn-today"><span class="jelly jelly--s" data-c="music" aria-hidden="true">${ic("note")}</span><span class="lk-words"><b>${r.all} ${r.all === 1 ? "run" : "runs"} ${state.day === todayISO() ? "today" : "that day"}</b><small>${J.runsDetail(r)}</small></span></div>` : ""}
     ${page.words || page.next ? html`<button type="button" class="lk-card jn-read" data-act="write">${page.words ? html`<span class="jn-says">${page.words}</span>` : ""}${page.next ? html`<span class="jn-nx">Next time: ${page.next}</span>` : ""}<span class="jn-edit">${ic("pen")}Edit</span></button>`
       : html`<button type="button" class="btn jn-go" data-act="write">${ic("pen")}Write about it</button>`}
     <p class="note jn-saved-note">Saved as you tap.${stored() ? html` <button type="button" class="jn-del" data-act="delete">Delete this page</button>` : ""}</p>`);
@@ -316,7 +316,7 @@ function renderWrite(p) {
     </div>
     <label class="jn-lined"><span class="sr-only">Your diary page</span><textarea id="jn-words" rows="9" placeholder="Write as much or as little as you like.">${page.words}</textarea></label>
     <p class="jn-count" id="jn-count">${countWords(page.words)}</p>
-    <label class="field jn-nextnote"><span>A note to next time</span><input type="text" id="jn-next" maxlength="${J.LIMITS.next}" value="${page.next}" autocomplete="off" placeholder="One thing to remember"></label>
+    <label class="field jn-nextnote"><span>A note for next time</span><input type="text" id="jn-next" maxlength="${J.LIMITS.next}" value="${page.next}" autocomplete="off" placeholder="One thing to remember"></label>
     <button type="button" class="btn jn-go" data-act="save">${state.day === todayISO() ? "Save today's page" : "Save this page"}</button>`);
 }
 const countWords = (s) => `${Array.from(s).length.toLocaleString("en-US")} of ${J.LIMITS.words.toLocaleString("en-US")}`;
@@ -337,8 +337,8 @@ function renderElement(p, e) {
       : html`<p class="note">After you skate ${p.name}, mark it and it shows here.</p>`}
     </section>
     <section><h2 class="lk-h">What you wrote</h2>
-    <div class="lk-card jn-card">${wrote.length ? wrote.map(row) : html`<p class="note">Lines that name the ${e.name} show here.</p>`}</div></section>
-    ${notes.length ? html`<section><h2 class="lk-h">Notes to next time</h2><div class="lk-card jn-card">${notes.map(row)}</div></section>` : ""}`);
+    <div class="lk-card jn-card">${wrote.length ? wrote.map(row) : html`<p class="note">Lines that mention the ${e.name} show here.</p>`}</div></section>
+    ${notes.length ? html`<section><h2 class="lk-h">Notes for next time</h2><div class="lk-card jn-card">${notes.map(row)}</div></section>` : ""}`);
 }
 
 /* ---------- saved ---------- */
@@ -360,7 +360,7 @@ function showSaved(p) {
   const line = lines[Math.floor(Math.random() * lines.length)];
   const t = J.tally(page, ids), r = J.runsOn(p.runs, page.day);
   const parts = [t.good && `${t.good} good`, t.shaky && `${t.shaky} shaky`, t.not && `${t.not} not today`].filter(Boolean).join(", ");
-  const runs = r ? `${r.all} ${r.all === 1 ? "run-through" : "run-throughs"}` : "";
+  const runs = r ? `${r.all} ${r.all === 1 ? "run" : "runs"}` : "";
   const first = mine[mine.length - 1];
   d.innerHTML = String(html`<div class="sg">
     <h2 id="h-saved" tabindex="-1">Saved to your journal</h2>

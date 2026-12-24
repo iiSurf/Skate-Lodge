@@ -40,7 +40,7 @@ export function weekOf(day) {
 /* ---------- seasons ---------- */
 
 /* The season a day is in, for a season starting in month m: its first and last day, and its name. A July season that
-   starts in 2025 is "2025–26", from 1 July 2025 to 30 June 2026; a January season is just "2026". The last day is the
+   starts in 2025 is "2025 to 2026", from July 1, 2025 to June 30, 2026; a January season is just "2026". The last day is the
    day before the next season's first, so February's 28th or 29th comes out right. */
 export function seasonOf(day, month = DEFAULT_MONTH) {
   const m = monthOrDefault(month);
@@ -50,7 +50,7 @@ export function seasonOf(day, month = DEFAULT_MONTH) {
   const next = `${year + 1}-${pad(m)}-01`;
   return {
     start, end: addDays(next, -1), month: m, year,
-    name: m === 1 ? String(year) : `${year}–${String(year + 1).slice(-2)}`,
+    name: m === 1 ? String(year) : `${year} to ${year + 1}`,
     span: `${MONTHS[m - 1]} ${year} to ${MONTHS[(m + 10) % 12]} ${m === 1 ? year : year + 1}`,
   };
 }
@@ -178,12 +178,12 @@ export function hours(min) {
   return m >= 60 ? `${Math.floor(m / 60)}h ${pad(m % 60)}m` : `${m}m`;
 }
 /* "Tuesday 14 October". */
-export const longDay = (day) => utc(day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+export const longDay = (day) => utc(day).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
 /* The best moment in words: "First landed Salchow" and "Tuesday 14 October at Frosty Pond, after 9 sessions trying
    it." The week sheet names only the weekday ("Tuesday at Frosty Pond"), as drawn. */
 const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
-export const weekday = (day) => utc(day).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+export const weekday = (day) => utc(day).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
 export function momentWords(m, skillName = (id) => id, dayName = longDay) {
   if (!m) return null;
   const where = [dayName(m.date), m.rink ? `at ${m.rink}` : ""].filter(Boolean).join(" ");

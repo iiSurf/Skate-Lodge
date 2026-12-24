@@ -108,7 +108,7 @@
       <p class="note" id="meet-p"></p>
       <!-- design/club-names.jpg, screen 1 (0064). -->
       <div class="stack cl-name" id="meet-as" hidden>
-        <label class="field"><span>Your name for this club</span><input type="text" id="meet-name" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="meet-name-note meet-name-sees meet-msg"></label>
+        <label class="field"><span>Your name in this club</span><input type="text" id="meet-name" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="meet-name-note meet-name-sees meet-msg"></label>
         <p class="note" id="meet-name-note"></p>
         <p id="meet-name-sees" hidden></p>
       </div>
@@ -134,14 +134,14 @@
       <!-- For a member the club has no name for yet, and for changing one's own (0064). -->
       <form class="card stack cl-name" id="my-name" hidden data-col="full">
         <h2 id="my-name-h" tabindex="-1">What's your name?</h2>
-        <label class="field"><span id="my-name-for">Your name for this club</span><input type="text" id="my-name-in" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="my-name-note my-name-sees my-name-msg"></label>
+        <label class="field"><span id="my-name-for">Your name in this club</span><input type="text" id="my-name-in" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="my-name-note my-name-sees my-name-msg"></label>
         <p class="note" id="my-name-note"></p>
         <p id="my-name-sees" hidden></p>
         <div class="cluster"><button type="submit" class="btn btn--small">Save</button><button type="button" class="btn btn--plain btn--small" id="my-name-no" hidden>Cancel</button></div>
         <p class="note" id="my-name-msg" role="status"></p>
       </form>
 
-      <a class="lk-card lk-ln" id="go-asks" href="#asks" hidden data-col="full"><span class="jelly jelly--s" data-c="coach" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M18 8v6M15 11h6"/></svg></span><span class="lk-words"><b>Asked to join</b><small id="asks-n"></small></span><span class="lk-pill">Look</span></a>
+      <a class="lk-card lk-ln" id="go-asks" href="#asks" hidden data-col="full"><span class="jelly jelly--s" data-c="coach" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M18 8v6M15 11h6"/></svg></span><span class="lk-words"><b>Asked to join</b><small id="asks-n"></small></span><span class="lk-pill">See who</span></a>
       <!-- design/new-look-mix-pages.jpg, Club: your hours, what's next, and the channels (js/team/doors.js, js/club/rooms.js). -->
       <div class="cl-life" data-col="full">
         <div class="cl-hours-box" id="life-hours" hidden></div>
@@ -154,7 +154,7 @@
         <div class="lk-h"><h2>Running the club</h2></div>
         <div class="lk-card">
           <a class="lk-ln" href="#invite"><span class="jelly jelly--s" data-c="ice" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="lk-words"><b>Invite people</b></span></a>
-          <a class="lk-ln" id="go-sign" href="#sign"><span class="jelly jelly--s" data-c="music" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9.500a4 4 0 0 1 0 5"/></svg></span><span class="lk-words"><b>How the club signs its posts</b></span></a>
+          <a class="lk-ln" id="go-sign" href="#sign"><span class="jelly jelly--s" data-c="music" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9.500a4 4 0 0 1 0 5"/></svg></span><span class="lk-words"><b>The club's logo and short name</b></span></a>
           <a class="lk-ln" id="go-check" href="#check"><span class="jelly jelly--s" data-c="club" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="lk-words"><b>New club</b><small>What works now</small></span></a>
         </div>
       </nav>
@@ -194,7 +194,7 @@
       <div class="stack" id="link"></div>
       <section class="card stack">
         <h2>Invite one person</h2>
-        <p class="note">A code for one person, used once, for 7 days. A coach joins this way.</p>
+        <p class="note">A code for one person. It works once, for 7 days. Coaches join this way.</p>
         <div class="cluster" id="invite-btns"></div>
         <p class="note" id="invite-msg" role="status"></p>
       </section>
@@ -232,16 +232,16 @@
 
     <form class="stack" id="asks" hidden>
       <button type="submit" class="btn sf-wide" id="asks-yes">Let them in</button>
-      <p class="note">Only let in people you know. Anyone who was passed the club's code can ask, and can type any name. Not sure? Ask in your group chat.</p>
+      <p class="note">Only let in people you know. Anyone who has the club's code can ask, and can type any name. Not sure? Ask in your group chat.</p>
       <section class="card cl-people" id="asks-list"></section>
       <button type="button" class="btn btn--plain sf-wide" id="asks-no" hidden>Say no</button>
       <p class="note" id="asks-msg" role="status"></p>
-      <p class="note">Untick anyone you don't know. They aren't told why.</p>
+      <p class="note">Uncheck anyone you don't know. They aren't told why.</p>
     </form>
 
     <form class="stack" id="sign" hidden>
       <section class="card stack">
-        <h2>How the club signs its posts</h2>
+        <h2>The club's logo and short name</h2>
         <div class="cl-signrow"><span id="sign-logo"></span><button type="button" class="btn btn--plain" id="sign-pick">Choose a logo</button><input type="file" id="sign-file" accept="image/*" aria-label="Choose a logo" hidden></div>
         <button type="button" class="linkish" id="sign-off" hidden>Take the logo away</button>
         <label class="field" for="sign-short"><span>Short name</span></label>

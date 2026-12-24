@@ -164,7 +164,7 @@ $("form-new").addEventListener("submit", async (e) => {
     if (error) {
       const lost = error.name === "AuthRetryableFetchError" && !error.status;
       if (!lost) ticket = null;
-      return say("nu-msg", lost ? "The answer didn't come back. Check your signal, then try signing in on the Profile page: your account may be made." : "That didn't work. If you already have an account, sign in on the Profile page, then start your club from there.");
+      return say("nu-msg", lost ? "The answer didn't come back. Check your signal, then try signing in on the Profile page: your account may already be made." : "That didn't work. If you already have an account, sign in on the Profile page, then start your club from there.");
     }
     keepStart(name, data?.user?.id);
     $("nu-password").value = "";

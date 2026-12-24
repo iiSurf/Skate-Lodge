@@ -217,7 +217,7 @@ test("the music room's page: its own script, the clearance note, nothing written
   const html = read("public/music.html");
   assert.match(html, /<script type="module" src="\/js\/music\.js"><\/script>/);
   assert.match(html, /never uploaded/);
-  assert.match(html, /responsible for your music being cleared/);
+  assert.match(html, /responsible for having permission to use your music/);
   assert.doesNotMatch(html, /style=/);
   const js = read("public/js/music.js");
   assert.doesNotMatch(js, /style="/, "heights and places are set from data attributes, as the page's rules ask");

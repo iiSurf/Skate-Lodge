@@ -20,7 +20,7 @@ export const PAGES = [
   { id: "practice", name: "Practice", path: "/practice", icon: "book", group: "training" },
   /* The two daily pages that had no place of their own in the sheet, right after Practice. */
   { id: "sessions", name: "Sessions", path: "/sessions", icon: "sessions", group: "training" },
-  { id: "warmup", name: "Warm-up", path: "/warmup", icon: "warm", group: "training" },
+  { id: "warmup", name: "Warm up", path: "/warmup", icon: "warm", group: "training" },
   { id: "jumplab", name: "Jump Lab", path: "/jumplab", icon: "clip", group: "training" },
   { id: "music", name: "Music room", path: "/music", icon: "note", group: "training" },
   { id: "coach", name: "Coach", path: "/coach", icon: "whistle", group: "training" },

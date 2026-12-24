@@ -133,9 +133,9 @@ function drawWaiting() {
   $("sh-waiting").replaceChildren(...list.map((w, i) => {
     const card = el("article", "lk-card sh-card");
     const acts = el("div", "sk-row2");
-    if (w.mine) acts.append(btn("Take it back", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, "Taken back.")));
+    if (w.mine) acts.append(btn("Take it back", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, "You took it back.")));
     else acts.append(btn("No", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, { declined: "Turned down.", counted: "Counted. It's turned down once another skater says so too." })), btn("Yes, it's right", "btn", () => answer("confirm_shop", { p_id: w.id }, "Thanks: it's on the list now.")));
-    card.append(head(w, i, w.mine ? ["Yours, waiting for a second skater"] : []), does(w), acts);
+    card.append(head(w, i, w.mine ? ["Yours, waiting for a second skater to agree"] : []), does(w), acts);
     return card;
   }));
 }
@@ -172,7 +172,7 @@ function reportSheet(shop) {
 
 $("sh-suggest").addEventListener("click", () => {
   if (!signedInAs()) {
-    const { d, in_ } = sheet("Suggest a shop", "Suggesting a shop needs an account, so a second skater can check it. You can make one on the Profile page.");
+    const { d, in_ } = sheet("Suggest a shop", "You need an account to suggest a shop, so a second skater can check it. You can make one on the Profile page.");
     const a = el("a", "btn", "Go to Profile");
     a.href = "/account";
     in_.append(a, btn("Back", "btn btn--plain", () => d.close()));
@@ -198,7 +198,7 @@ $("sh-suggest").addEventListener("click", () => {
   }
   const rl = el("label", "field");
   rl.append(el("span", null, "Rink"), rink);
-  const where = choices("Where is it?", [["in", "Inside the rink"], ["near", "A shop of its own near it"]], "in", (v) => (atRink = v === "in"));
+  const where = choices("Where is it?", [["in", "Inside the rink"], ["near", "Its own shop nearby"]], "in", (v) => (atRink = v === "in"));
   const does = el("div", "cluster");
   does.setAttribute("role", "group");
   does.setAttribute("aria-label", "What they do");
@@ -235,7 +235,7 @@ $("sh-suggest").addEventListener("click", () => {
     draw();
   }));
   in_.append(nl, rl, el("p", "sk-q", "Where is it?"), where.g, el("p", "sk-q", "What they do"), does, sl,
-    el("p", "note", "No home addresses or phone numbers. A skate tech without a shop is listed by the rink where they take skates."), msg, acts);
+    el("p", "note", "No home addresses or phone numbers. A skate tech without a shop is listed by the rink where skaters drop off skates."), msg, acts);
   d.showModal();
 });
 

@@ -14,7 +14,7 @@ const SQL = read("supabase/migrations/0052_friends_online.sql");
 test("the rough steps in words, and nothing for someone who isn't shown", () => {
   const w = (step, n) => onWords({ step, n });
   assert.deepEqual([w("now"), w("hour"), w("hours", 1), w("hours", 2), w("days", 1), w("days", 6), w("week")],
-    ["On now", "In the last hour", "About an hour ago", "2 hours ago", "Yesterday", "6 days ago", "Over a week ago"]);
+    ["Online now", "In the last hour", "About an hour ago", "2 hours ago", "Yesterday", "6 days ago", "Over a week ago"]);
   for (const bad of [null, undefined, {}, { step: "x" }, { step: "hours", n: "<b>" }, { step: "days", n: 0 }]) assert.equal(onWords(bad), null);
 });
 
@@ -25,9 +25,9 @@ test("who's on comes first, then the latest, then those who aren't shown", () =>
 });
 
 test("the line under Friends online", () => {
-  assert.equal(onLine(1), "1 friend on now");
-  assert.equal(onLine(4), "4 friends on now");
-  assert.equal(onLine(0), "No friends on now");
+  assert.equal(onLine(1), "1 friend online");
+  assert.equal(onLine(4), "4 friends online");
+  assert.equal(onLine(0), "No friends online");
 });
 
 test("the page and the database have the same six stickers", () => {

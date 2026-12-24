@@ -63,9 +63,11 @@ const SQL10 = readFileSync(new URL("../supabase/migrations/0010_game.sql", impor
 /* 0017 (when the ice moves) replaces the badge list with the same 24 and three Rink Keeper badges. */
 const SQL17 = readFileSync(new URL("../supabase/migrations/0017_ice_moves.sql", import.meta.url), "utf8");
 const SQL68 = readFileSync(new URL("../supabase/migrations/0068_finish_line.sql", import.meta.url), "utf8");
+const SQL75 = readFileSync(new URL("../supabase/migrations/0075_plain_words.sql", import.meta.url), "utf8");
 
 test("the level road's rewards are the database's, level 2 to 20, one each (every level unlocks something)", () => {
-  const rows = [...SQL10.matchAll(/\((\d+), '(colour|foil|title|stickers)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ level: +m[1], kind: m[2], name: m[3], value: m[4] }));
+  const rows = [...SQL10.matchAll(/\((\d+), '(colour|foil|title|stickers)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ level: +m[1], kind: m[2], name: m[3].replace("Avatar colour: ", "Ring color: "), value: m[4] })); // renamed in 0075
+  assert.match(SQL75, /set name = 'Ring color: ' \|\| substr\(name, length\('Avatar colour: '\) \+ 1\) where name like 'Avatar colour: %'/);
   assert.deepEqual(REWARDS, rows);
   assert.deepEqual(REWARDS.map((r) => r.level), Array.from({ length: 19 }, (_, i) => i + 2));
   for (const r of REWARDS.filter((x) => x.kind === "colour")) assert.match(r.value, /^#[0-9a-f]{6}$/);

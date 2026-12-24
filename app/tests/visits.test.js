@@ -96,5 +96,5 @@ test("the server takes only its own words, from its own pages", async () => {
   assert.equal((await ask({ method: "POST", headers: here, get body() { throw new Error("Invalid JSON"); } })).statusCode, 400);
   const src = read("api/visit.js");
   assert.doesNotMatch(src, /x-forwarded-for|x-real-ip|remoteAddress|user-agent|cookie/i, "nothing about the visitor is read");
-  assert.match(read("public/privacy.html"), /Counting visits:.*sign-up form.*Supabase/);
+  assert.match(read("public/privacy.html"), /Counting visits:.*sign up form.*Supabase/);
 });

@@ -17,7 +17,7 @@ const settled = () => new Promise((done) => {
 });
 
 /* "4 friends on now": their faces beside it say who, and each face's name is read out. */
-export const onLine = (n) => (n ? `${n} ${n === 1 ? "friend" : "friends"} on now` : "No friends on now");
+export const onLine = (n) => (n ? `${n} ${n === 1 ? "friend" : "friends"} online` : "No friends online");
 
 /* A wide window has room for a friend who is online to skate beside you. A picture only: it says they're online, never
    that they're at a rink. */

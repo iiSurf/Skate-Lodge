@@ -281,10 +281,10 @@ test("BUG: Home's 'Your next ice' still reads the day and the time from the phon
 
 test("Sessions' 'Logged' fix: a row says its times, or why there are none, and never 'Logged, no times' for a timed session", () => {
   const at = (h, m) => new Date(2026, 11, 12, h, m).toISOString();
-  assert.match(M.whenLine({ timed: true, minutes: 60, startedAt: at(19, 15), endedAt: at(20, 15) }), /7:15 – 8:15 pm/);
+  assert.match(M.whenLine({ timed: true, minutes: 60, startedAt: at(19, 15), endedAt: at(20, 15) }), /7:15 to 8:15 pm/);
   assert.equal(M.whenLine({ timed: false, minutes: 45 }), "Logged, no times");
   assert.equal(M.whenLine({ timed: true, minutes: 0 }), "Under a minute on the clock");
-  assert.equal(M.whenLine({ timed: true, minutes: 240 }), "Counted by New ice session");
+  assert.equal(M.whenLine({ timed: true, minutes: 240 }), "Timed with New ice session");
   assert.equal(M.whenLine(null), "Logged, no times");
 });
 

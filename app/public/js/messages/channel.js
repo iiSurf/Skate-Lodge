@@ -107,7 +107,7 @@ export async function peopleSheet(chat, opener, { changed, left, note }) {
     if (!r?.ok) return s.fill(el("h2", "ms-more", "In this channel"), el("p", "note", "Can't reach your account. Try again in a minute."), button("Close", "btn btn--plain ms-wide", s.close));
     const rows = r.people.map((p) => {
       const l = el("div", "ms-who-row"), who = el("span", "sf-who", called(held, p.username)), under = el("span");
-      under.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p), p.made && "Made it"]));
+      under.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p), p.made && "Made this channel"]));
       who.append(under);
       l.append(headOf(p), who);
       if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${inFull(held, p.username)}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
@@ -119,7 +119,7 @@ export async function peopleSheet(chat, opener, { changed, left, note }) {
     s.fill(h, el("p", "note", note), ...rows,
       r.runs ? act("plus", "ice", "Invite someone", () => add(r.people.map((p) => p.username))) : null,
       chat.locked ? act("out", "coach", "Leave this channel", () => sure("Leave this channel?", r.people.length === 1 ? "You're the last one in it, so it closes." : "You can't read it any more unless someone in it invites you again.", "Leave", () => gameCall("leave_channel", { p_chat: chat.id }), () => (s.close(), left("You left the channel.")))) : null,
-      chat.can_delete ? act("bin", "jumplab", "Delete this channel", () => sure(`Delete ${chat.name}?`, "Its messages go for everyone. What was written can still be reported for 14 days.", "Delete", () => gameCall("delete_channel", { p_chat: chat.id }), () => (s.close(), left("The channel is deleted.")))) : null,
+      chat.can_delete ? act("bin", "jumplab", "Delete this channel", () => sure(`Delete ${chat.name}?`, "Its messages disappear for everyone. What was written can still be reported for 14 days.", "Delete", () => gameCall("delete_channel", { p_chat: chat.id }), () => (s.close(), left("The channel is deleted.")))) : null,
       act("close", "quiet", "Close", s.close));
   }
   async function add(not) {

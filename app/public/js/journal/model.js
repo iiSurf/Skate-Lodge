@@ -7,7 +7,7 @@ export const LIMITS = { words: 2000, next: 120, marks: 30, pages: 3000 };
 
 /* Five faces of our own, from 1 (Hard) to 5 (Great). 0 is "not answered". */
 export const FEELS = [
-  { n: 1, word: "Hard" },
+  { n: 1, word: "Tough" },
   { n: 2, word: "Meh" },
   { n: 3, word: "Okay" },
   { n: 4, word: "Good" },
@@ -200,12 +200,12 @@ export function runsDetail(r) {
   if (!r || !r.all) return "";
   const parts = [];
   if (r.clean) parts.push(`${r.clean} clean`);
-  if (r.mostly) parts.push(`${r.mostly} mostly`);
+  if (r.mostly) parts.push(`${r.mostly} mostly clean`);
   if (r.stopped) parts.push(`${r.stopped} stopped partway`);
   return parts.join(", ");
 }
-/* "3 run-throughs · 1 clean, 2 mostly" */
-export const runsWords = (r) => (r && r.all ? `${r.all} ${r.all === 1 ? "run-through" : "run-throughs"} · ${runsDetail(r)}` : "");
+/* "3 runs · 1 clean, 2 mostly" */
+export const runsWords = (r) => (r && r.all ? `${r.all} ${r.all === 1 ? "run" : "runs"} · ${runsDetail(r)}` : "");
 
 /* Days in words, read as the calendar day they are (never shifted by the phone's time zone). */
 const asDate = (day) => new Date(`${day}T12:00:00Z`);

@@ -122,7 +122,7 @@ async function openStudent(name, { again = false } = {}) {
   if (!v?.ok) return ($("card-shares").textContent = v?.error || !v ? "Can't reach your account. Check your signal and try again." : `${name} isn't your student any more.`);
   drawHead(s, v);
   const on = Object.entries(v.shares).filter(([, x]) => x).map(([k]) => SHARES[k]);
-  $("card-shares").textContent = on.length ? `${name} shares ${on.join(", ")}, from the day before. Never a rink or a time.` : `${name} hasn't turned anything on for you yet.`;
+  $("card-shares").textContent = on.length ? `${name} shares ${on.join(", ")}. You see each day from the next day on. Never a rink or a time.` : `${name} isn't sharing anything with you yet.`;
   const homework = (v.homework || []).map((h) => {
     const row = el("div", "lk-ln"), words = el("span", "lk-words"), end = el("span", `lk-end${h.done ? " is-done" : " is-mute"}`);
     const aim = h.target_landed ? `Land ${h.target_landed} of ${h.target_of}` : h.target_stars ? `${h.target_stars} stars` : "";
@@ -236,7 +236,7 @@ function fillSkills() {
    anything else (rated with stars). Either kind was offered for any skill, and the other could never be met (bug hunt,
    2026-12-04). */
 function drawTarget() {
-  const offered = [["none", "No target"], kind === "jumps" ? ["landed", "Land some of some"] : ["stars", "4 stars"]];
+  const offered = [["none", "No target"], kind === "jumps" ? ["landed", "Number landed"] : ["stars", "4 stars"]];
   if (!offered.some(([k]) => k === target)) target = "none";
   $("hw-target").replaceChildren(...offered.map(([k, t]) => chip(t, target === k, () => {
     target = k;
