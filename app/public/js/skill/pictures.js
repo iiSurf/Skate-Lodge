@@ -5,6 +5,7 @@
 
 import { CARDS } from "./cards.js";
 import { localWorn, knowsWorn, myOutfit } from "./outfit.js";
+import { keptFace, keepFace } from "../frame/face.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
 const DRAWN = 1; // one more whenever a picture is drawn differently, so the kept ones are drawn again
@@ -36,7 +37,16 @@ const SCENES = {
   "night-cheer": { cheer: true, ry: 0.15, light: "night", max: 900 },
   land: { card: "pre-free-skate.waltz-jump", t: 0.95, ry: H * 1.2, max: 500 },
   sit: { card: "free-skate-4.sit-spin", t: 0.55, ry: H * 0.7, max: 420 },
+  /* Standing on the profile's picture, showing a set, and a layback for a program's cover (design/new-look-rest-*.jpg). */
+  "night-stand": { pose: "glideL", ry: 0.35, light: "night", max: 900 },
+  front: { pose: "glideL", ry: 0.35, max: 420 },
+  "night-layback": { pose: "layback", ry: H * 0.7, light: "night", max: 700 },
+  "night-stroke": { card: "basic-3.fwd-stroking", t: 0.55, ry: H * 0.9, light: "night", max: 700 },
 };
+/* Friends out on the ice, each doing something else: at night for the ones who are on, by day for the rest. */
+const OUT = [{ pose: "layback", ry: H * 0.7 }, { card: "pre-free-skate.waltz-jump", t: 0.5, ry: 0.5 }, { pose: "glideL", ry: 0.3 }, { pose: "glideL", ry: -0.5 }, { card: "basic-6.fwd-spiral", t: 0.55, ry: H * 0.8 }];
+for (const [i, o] of OUT.entries()) (SCENES[`out-${i}`] = { ...o, light: "night", max: 520 }), (SCENES[`tile-${i}`] = { ...o, max: 340 });
+export const OUTS = OUT.length;
 export const sceneOf = (id) => {
   if (SCENES[id]) return SCENES[id];
   const s = stillOf(id);
@@ -82,7 +92,49 @@ async function sweep(outfit) {
   if (swept === mine) return;
   swept = mine;
   const store = await open();
-  for (const r of (await store?.keys().catch(() => [])) || []) if (!new URL(r.url).pathname.startsWith(mine)) await store.delete(r);
+  for (const r of (await store?.keys().catch(() => [])) || []) {
+    const at = new URL(r.url).pathname;
+    if (at.startsWith("/skater-pictures/") && !at.startsWith(mine)) await store.delete(r);
+  }
+}
+
+/* Skaters in other clothes than yours now: friends, each in theirs, and you in the sets on the level road. list: [{ img, id,
+   outfit }]. They're kept on their own shelf, by what's worn and never by whose it is, and one nobody on the page wears
+   any more goes. */
+export async function picturesIn(shelf, list) {
+  const at = `/skater-pictures-${shelf}/`, store = await open(), left = [], keys = new Set();
+  await Promise.all(list.map(async (x) => {
+    const key = `${at}${wornName(x.outfit)}/${encodeURIComponent(x.id)}-${DRAWN}`;
+    keys.add(key);
+    x.img.dataset.pic = key;
+    if (!urls.has(key)) {
+      const r = await store?.match(key).catch(() => null);
+      if (r) urls.set(key, URL.createObjectURL(await r.blob()));
+    }
+    if (x.img.dataset.pic !== key) return;
+    if (urls.has(key)) show(x.img, urls.get(key));
+    else left.push({ ...x, key });
+  }));
+  for (const r of (await store?.keys().catch(() => [])) || []) {
+    const was = new URL(r.url).pathname;
+    if (was.startsWith(at) && !keys.has(was)) await store.delete(r);
+  }
+  if (!left.length) return;
+  const work = line.then(async () => {
+    const { drawer } = await import("./booth.js"), booth = await drawer();
+    for (const { img, id, outfit, key } of left) {
+      if (img.dataset.pic !== key) continue;
+      if (!urls.has(key)) {
+        const blob = await booth.take(sceneOf(id), outfit);
+        urls.set(key, URL.createObjectURL(blob));
+        await store?.put(key, new Response(blob, { headers: { "content-type": blob.type } })).catch(() => {});
+      }
+      if (img.dataset.pic === key) show(img, urls.get(key));
+    }
+    booth.rest();
+  });
+  line = work.catch(() => {});
+  return line;
 }
 
 /* list: [{ img, id }]. Each <img> gets its picture and the class "is-in": the kept ones at once, the rest one after another
@@ -116,16 +168,43 @@ export async function picturesFor(list, outfit) {
 /* The same, in what you wear by this device. A new phone opened on Practice before Home hasn't heard yet: it asks the
    account once, and draws them again if that's something else. */
 let asked = null;
+const askWorn = () => (asked ??= import("../account/auto.js").then((m) => myOutfit(m.gameCall)).catch(() => null));
 export async function yourPictures(list) {
   const worn = localWorn(), drawn = picturesFor(list, worn).catch(() => {});
   if (knowsWorn()) return drawn;
-  asked ??= import("../account/auto.js").then((m) => myOutfit(m.gameCall)).catch(() => null);
-  const now = (await asked)?.worn;
+  const now = (await askWorn())?.worn;
   return now && wornName(now) !== wornName(worn) ? picturesFor(list, now).catch(() => {}) : drawn;
+}
+/* The face on the round button at the top of every page, drawn once for these clothes (frame/face.js keeps it). */
+export async function drawFace(outfit) {
+  if (keptFace()) return;
+  /* In the same line as the pictures: they share one drawing surface, and each gives it back when it's done. */
+  const work = line.then(async () => {
+    if (keptFace()) return;
+    const { drawer } = await import("./booth.js"), booth = await drawer();
+    keepFace(booth.face(outfit));
+    booth.rest();
+    window.dispatchEvent(new Event("skatelodge:face"));
+  });
+  line = work.catch(() => {});
+  return work;
+}
+/* The same face in an <img> of a page's own. */
+export async function yourFace(img) {
+  if (!knowsWorn()) await askWorn();
+  await drawFace(localWorn()).catch(() => {});
+  const f = keptFace();
+  if (f) show(img, f);
 }
 function show(img, url) {
   img.src = url;
   img.classList.add("is-in");
+}
+
+/* Friends' skaters and clubmates', off this device: nobody is signed in (account.js). Your own stay, as your clothes do. */
+export async function dropOthers() {
+  const store = globalThis.caches && (await open());
+  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-pictures-(friends|mate)\//.test(new URL(r.url).pathname)) await store.delete(r);
 }
 
 /* Every picture off this device: signing out and clearing it (account/clear.js). */

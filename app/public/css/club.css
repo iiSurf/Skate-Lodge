@@ -47,7 +47,7 @@
 .cl-real[hidden] { display: none; }
 .cl-code--box { padding: 10px; border-radius: 12px; background: var(--blue-soft); color: var(--navy); }
 #ready { scroll-margin-top: 100vh; } /* the page opens at its top, not at this part */
-.ac-starting :is(#look, #season-card, #first-day-card, .plain-steps, #profile > h2) { display: none; }
+.ac-starting :is(#home, .plain-steps, #profile > h2) { display: none; }
 .ac-starting #setup > :is(h2, p) { text-align: center; }
 .ac-starting #setup-qr { margin-inline: auto; }
 .ac-starting :is(#setup-go, #pf-go) { flex: 1 0 100%; }

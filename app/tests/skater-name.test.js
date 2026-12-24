@@ -40,10 +40,11 @@ test("it is offered only when the database knows about names", async () => {
 });
 
 test("the name goes on the page as text, and can be reported and taken down", () => {
-  assert.match(read("public/js/profile.js"), /\$\("skater"\)\.textContent = /);
-  assert.doesNotMatch(read("public/js/profile.js"), /innerHTML/);
+  assert.match(read("public/js/profile.js"), /\$\("name-now"\)\.textContent = /);
+  assert.match(read("public/js/friends/mate.js"), /\$\("fr-sub"\)\.textContent = words;/);
+  assert.doesNotMatch(read("public/js/profile.js") + read("public/js/friends/mate.js"), /innerHTML/);
   assert.match(read("public/js/safety/menu.js"), /skaterName \? \[NAME_REASON, \.\.\.REASONS\] : REASONS/);
-  assert.match(read("public/js/profile.js"), /skaterName: p\.skater_name/);
+  assert.match(read("public/js/friends/mate.js"), /skaterName: c\.skater_name/);
   assert.doesNotMatch(read("public/js/profile.js"), /signedIn \? localName/, "a name typed with no account is never offered to the next person");
   assert.match(read("public/js/review.js"), /"take_down_skater_name"/);
 });

@@ -1,177 +1,212 @@
-/* Messages (design/messages.jpg, approved by the owner 2026-12-22). Colours are the theme's own, so every look has its own. */
-.ms-back { font-size: 1.9rem; line-height: 1; padding-bottom: 4px; }
-.top-in:has(> .ms-back:not([hidden])) { justify-content: flex-start; }
-.top-in:has(> .ms-back) .top-acts { margin-left: auto; }
+/* Messages (MESSAGES.md), in the new look: design/new-look-rest-talk.jpg and -desk.jpg, the owner's yes 2026-12-23. A wide
+   window's three columns are in desktop.css. Colours are the theme's own, so every look has its own. */
+.ms-page :is(#chat, .ms-tools, .ms-as, .ms-lock, .ms-names, .ms-ons, .ms-pic, .ms-row, .ms-group)[hidden] { display: none; }
+.ms-page .top-in { align-items: center; }
+.ms-page .top-words { flex: 1; gap: 0; }
+.ms-page .pd-head canvas { border-width: 0; }
 #ms-h:focus { outline: none; }
-.ms-on::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #35c27a; }
+.ms-back { margin-left: -6px; }
+/* A page you came to from a chat or the list: its way back, its name, and nothing else. */
+@media (max-width: 999px) { .ms-page .top-in:has(> .ms-back:not([hidden])) .top-acts { display: none; } .ms-page .top-in:has(> .ms-back:not([hidden])) h1 { font-size: 1.6rem; } }
+.ms-page .ms-back { width: 40px; height: 44px; background: none; }
+.ms-jewel:empty, .ms-faces:empty { display: none; }
+.ms-jewel .pd-head, .ms-jewel .pd-head > .sf-av, .ms-jewel .pd-head canvas { width: 44px; height: 44px; }
+.ms-jewel .pd-dot, .ms-on1 .pd-dot { border-color: var(--night-b); }
+.ms-faces .pd-head { box-shadow: 0 0 0 2.5px var(--night-b); }
 /* Signed in, the foot comes with the list, so it isn't pushed down by it (js/home/room.js). */
 :root[data-room~="in"] #main:has(> #loading:not([hidden])) ~ #ms-foot { display: none; }
+#ms-foot summary { min-height: 44px; display: grid; place-items: center; cursor: pointer; font-weight: 620; list-style: none; } #ms-foot summary::-webkit-details-marker { display: none; }
+#ms-foot details p { max-width: 56ch; margin: 0 auto; }
 #ms-said:empty, #ms-msg:empty { display: none; }
 
-/* The list. */
-.ms-card { display: grid; gap: 4px; }
-.ms-club { margin: 6px 0 0; font-weight: 800; font-size: 1.1rem; }
-.ms-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 7px 0; border-top: 1px solid var(--line-soft); color: inherit; text-decoration: none; font-weight: 700; }
-h2 + .ms-row { border-top: 0; }
-.ms-row .sf-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ms-n { min-width: 26px; padding: 2px 8px; border-radius: 99px; background: #c8402f; color: #fff; font-size: 0.85rem; font-weight: 800; text-align: center; }
-.ms-wide { width: 100%; }
+/* The faces at the top of the list: a new message, then your friends, whoever is on first. */
+.ms-ons { display: flex; gap: 13px; max-width: 1120px; margin: 20px auto -2px; padding: 2px 0 3px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(22px, env(safe-area-inset-left))) calc(-1 * max(20px, env(safe-area-inset-right))); padding-inline: 20px; }
+.ms-ons::-webkit-scrollbar { display: none; }
+.ms-on1 { flex: none; display: grid; justify-items: center; gap: 7px; width: 66px; padding: 0; border: 0; background: none; color: #fff; font: 620 0.84rem/1.25 var(--font); text-decoration: none; cursor: pointer; }
+.ms-on1 .pd-head, .ms-on1 .pd-head > .sf-av, .ms-on1 .pd-head canvas, .ms-new { width: 62px; height: 62px; }
+.ms-on1 .pd-head > .sf-av { font-size: 1.45rem; } .ms-on1 .pd-dot { width: 20px; height: 20px; }
+.ms-new { display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.15); } .ms-new .ic { width: 25px; height: 25px; }
+.ms-on1-n { max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-on1:focus-visible { outline: 3px solid #fff; outline-offset: -1px; border-radius: 18px; }
 
-/* A chat fills the screen: no bottom bar, the words box at the bottom. */
+/* The list: every chat with its newest line. */
+.ms-page #list { gap: 24px; grid-template-columns: minmax(0, 1fr); } .ms-group { min-width: 0; }
+.ms-row .pd-head, .ms-row .pd-head > .sf-av, .ms-row .pd-head canvas { width: 46px; height: 46px; }
+.ms-row .jelly { width: 46px; height: 46px; border-radius: 15.5px; } .ms-row .jelly .ic { width: 23px; height: 23px; }
+.ms-row.lk-ln { min-height: 70px; padding: 12px 16px; }
+.ms-row .lk-words small { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.ms-row .lk-words small.is-on { color: var(--ring-a); font-weight: 640; }
+.ms-end { flex: none; display: grid; justify-items: end; align-content: center; gap: 4px; }
+.ms-end time { color: var(--mute); font-size: 0.9rem; }
+.ms-row.is-new .lk-words small { color: var(--navy); font-weight: 640; }
+.ms-row.is-new time { color: var(--blue-deep); font-weight: 660; }
+.ms-nobody { display: grid; justify-items: start; gap: 14px; margin: 0; padding: 18px; color: var(--mute); }
+.ms-wide { width: 100%; }
+.ms-closed { padding: 0 6px; color: var(--mute); }
+.ms-closed summary { min-height: 44px; padding: 10px 0; font-weight: 640; cursor: pointer; }
+.ms-closed .ms-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--line-soft); color: var(--navy); }
+.ms-closed .sf-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* A chat fills the screen: no bottom bar, the box you type in at the bottom. */
 /* No full-height floor here: Safari sometimes counts 100vh with its own bars in it, and the box you type in sat 120 px up. */
 body.ms-in { padding-bottom: 0; min-height: 0; }
 body.ms-in .tabbar { display: none; }
-body.ms-in .top { position: sticky; top: 0; z-index: 6; background-color: var(--floor); }
+body.ms-in .top { position: sticky; top: 0; z-index: 6; padding: calc(9px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(10px, env(safe-area-inset-left)); border-radius: 0 0 30px 30px; }
+body.ms-in .top-acts { display: none; }
+body.ms-in .top-in { gap: 9px; }
+body.ms-in .top h1 { font-size: 1.45rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ms-in .top-eyebrow { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 560; line-height: 1.3; }
+.ms-on::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #35c27a; }
+@media (max-width: 999px) { .ms-faces .pd-head:nth-child(n + 4) { display: none; } }
 /* Safari paints its edges from these two: the night above the band, the page's floor below the box you type in. */
 @media (max-width: 759px) {
   body.ms-in { background-color: var(--floor); }
   body.ms-in .top { background-color: var(--night-a); }
 }
-body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 110px - env(safe-area-inset-top) - var(--keys, 0px)); }
+body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 74px - env(safe-area-inset-top) - var(--keys, 0px)); }
 #chat { flex: 1; display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 680px; margin: 0 auto; }
-#chat[hidden] { display: none; }
-#ms-log { display: flex; flex-direction: column; gap: 9px; }
-.ms-lock { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--blue-soft); font-size: 0.92rem; }
-.ms-day { display: flex; align-items: center; gap: 9px; margin: 5px 0 1px; font-weight: 800; font-size: 0.84rem; color: var(--navy-2); }
-.ms-day::before, .ms-day::after { content: ""; flex: 1; height: 1.5px; background: var(--line); }
-.ms-day span { background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; padding: 3px 13px; }
-.ms-day--plain span { background: none; border: 0; padding: 3px 0; color: var(--mute); }
+#ms-log, .ms-side-log { display: flex; flex-direction: column; gap: 14px; }
+.ms-lock { display: inline-flex; align-items: center; gap: 6px; align-self: center; min-height: 40px; margin: -4px 0 -8px; padding: 0 12px; border: 0; background: none; color: var(--mute); font: 600 0.86rem/1.3 var(--font); cursor: pointer; flex-wrap: wrap; justify-content: center; text-align: center; gap: 2px 6px; }
+.ms-lock small { flex-basis: 100%; font-size: 0.8rem; font-weight: 480; } .ms-side-who { margin-top: 0; font-weight: 560; font-size: 0.8rem; }
+.ms-lock .ic { width: 16px; height: 16px; }
+.ms-day { margin: 8px 0 -4px; text-align: center; font-size: 0.85rem; font-weight: 660; color: var(--mute); }
+#ms-older-row { justify-content: center; }
 
-.ms-m { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 9px; }
-.ms-m .pd-head, .ms-m .pd-head > .sf-av, .ms-m .pd-head canvas { width: 38px; height: 38px; }
-.ms-m .pd-head canvas { border-width: 2px; }
-.ms-m .pd-head > .sf-av { font-size: 0.95rem; }
-.ms-w { position: relative; padding: 8px 13px 9px; border-radius: 16px; background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 0.2s; }
+.ms-m { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: end; gap: 9px; }
+.ms-m:is(.is-mine, .ms-dm) { display: flex; } .ms-m.is-mine { justify-content: flex-end; }
+.ms-m > .pd-head, .ms-m > .pd-head > .sf-av, .ms-m > .pd-head canvas { width: 38px; height: 38px; }
+.ms-m > .pd-head > .sf-av { font-size: 0.95rem; }
+.ms-m > .cl-logo { border: 0; border-radius: 13px; }
+.is-next { margin-top: -9px; }
+.ms-w { position: relative; display: grid; justify-items: start; justify-self: start; min-width: 0; max-width: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 0.2s; }
+.is-mine > .ms-w { justify-items: end; }
 /* The sheet opens under a finger still held down: without this an iPhone selects its first button and covers it with Copy. */
 .ms-sheet button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .is-held .ms-w { transform: scale(0.98); }
-.is-next { margin-top: -3px; }
-.ms-who, .ms-words, .ms-fwd p, .ms-gone p { margin: 0; }
-.ms-who b { font-size: 0.94rem; }
-.ms-user { color: var(--mute); font-size: 0.82rem; overflow-wrap: anywhere; }
+.ms-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0 0 4px 6px; font-size: 0.86rem; }
+.ms-who b { font-weight: 680; color: var(--navy-2); overflow-wrap: anywhere; } .ms-user, .ms-m time { color: var(--mute); } .ms-user { overflow-wrap: anywhere; }
+.ms-who :is(.cl-role, .ms-official) { font-size: 0.8rem; font-weight: 690; padding: 1px 8px; border-radius: 99px; }
+.ms-who .cl-role { background: color-mix(in srgb, #7a4fd6 13%, var(--card)); color: #5b34b5; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .ms-who .cl-role { background: color-mix(in srgb, #7a4fd6 34%, var(--card)); color: #e6dbff; }
+.ms-official { background: var(--gold-soft); color: var(--gold-text); } .ms-row .lk-words .ms-official { display: inline; margin-right: 3px; padding: 1px 7px; border-radius: 99px; font-size: 0.74rem; font-weight: 690; }
+.ms-line { display: flex; align-items: flex-end; gap: 7px; max-width: 100%; min-width: 0; } .is-mine .ms-line { flex-direction: row-reverse; }
+.ms-line > time { flex: none; margin-bottom: 5px; font-size: 0.78rem; }
+.ms-bub { min-width: 0; max-width: 285px; padding: 11px 15px 12px; border-radius: 22px 22px 22px 7px; background: var(--card); box-shadow: 0 5px 16px rgba(27, 37, 80, 0.07); font-size: 1.06rem; line-height: 1.34; }
+.is-mine .ms-bub { border-radius: 22px 22px 7px 22px; background: linear-gradient(160deg, color-mix(in srgb, var(--solid) 92%, #fff), var(--solid)); color: var(--on-solid); }
+.ms-words, .ms-fwd p, .ms-gone p { margin: 0; }
 .ms-words { white-space: pre-wrap; overflow-wrap: anywhere; }
-.ms-m time, .ms-last { color: var(--mute); font-size: 0.82rem; font-weight: 500; }
-.is-next:not(.ms-dm) .ms-w > time { float: right; margin: 3px 0 0 10px; }
-.ms-gone { background: none; border: 1.5px dashed var(--line); }
+.ms-gone { padding: 9px 15px; border: 1.5px dashed var(--line); border-radius: 22px 22px 22px 7px; } .is-mine .ms-gone { border-radius: 22px 22px 7px 22px; }
 
-.ms-re { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-.ms-re button { position: relative; min-width: 42px; padding: 2px 10px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--floor); color: var(--navy); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+.ms-re { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0 4px; } .is-mine .ms-re { margin: 6px 4px 0 0; }
+.ms-re button { position: relative; display: inline-flex; align-items: center; min-height: 30px; padding: 3px 11px; border: 0; border-radius: 99px; background: var(--card); box-shadow: 0 3px 10px rgba(27, 37, 80, 0.09); color: var(--navy); font: 680 0.91rem/1.3 var(--font); white-space: pre; cursor: pointer; }
 .ms-re button::after { content: ""; position: absolute; inset: -8px -3px; }
-.ms-re button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-deep); }
-.ms-thread { display: flex; align-items: center; gap: 6px; min-height: 34px; margin-top: 6px; color: var(--blue-deep); font-size: 0.9rem; text-decoration: none; }
-.ms-m .ms-thread .pd-head, .ms-m .ms-thread .pd-head > .sf-av, .ms-m .ms-thread .pd-head canvas { width: 24px; height: 24px; }
-.ms-m .ms-thread .pd-head > .sf-av { font-size: 0.7rem; }
-.ms-last { margin-left: auto; }
-.ms-fwd { margin-top: 6px; padding: 7px 11px; border-left: 4px solid #a48be0; border-radius: 0 12px 12px 0; background: var(--floor); color: var(--navy); font-size: 0.95rem; }
-.ms-fwd:first-child { margin-top: 0; }
-.ms-fwd .ms-fwd-from { color: var(--mute); font-size: 0.84rem; font-weight: 700; }
-
-/* Between friends: yours on the right. */
-.ms-dm { display: block; }
-.ms-dm .ms-w { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; max-width: 82%; padding: 0; background: none; }
-.ms-dm.is-mine .ms-w { align-items: flex-end; margin-left: auto; }
-.ms-bub { padding: 9px 14px; border-radius: 16px; background: var(--card); }
-.is-mine .ms-bub { background: var(--solid); color: var(--on-solid); }
-.ms-dm .ms-re { margin: -5px 8px 0; z-index: 1; }
-.ms-dm .ms-re button { background: var(--card); }
-.ms-dm time { margin: 2px 6px 0; }
-.ms-dm .ms-thread { gap: 8px; padding: 0 6px; }
-
-.ms-dm .ms-gone { padding: 6px 12px; }
-
-/* A post from the club: its logo, its name, a gold edge. */
-.is-club .ms-w { border: 2px solid #f4c04e; background: var(--gold-soft); }
-.ms-official { margin: 0 4px; padding: 1px 9px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-text); border: 1px solid currentColor; font-size: 0.75rem; font-weight: 800; }
+.ms-re button[aria-pressed="true"] { background: color-mix(in srgb, var(--solid) 10%, var(--card)); color: var(--blue-deep); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--solid) 42%, transparent); }
+.ms-thread { display: flex; align-items: center; gap: 9px; min-height: 36px; margin: 3px 6px -4px; color: var(--blue-deep); font-size: 0.95rem; text-decoration: none; } .ms-thread b { font-weight: 680; }
+.ms-thread .lk-faces .pd-head, .ms-thread .lk-faces .pd-head > .sf-av, .ms-thread .lk-faces .pd-head canvas { width: 27px; height: 27px; }
+.ms-thread .lk-faces .pd-head { box-shadow: 0 0 0 2px var(--floor); } .ms-thread .sf-av { font-size: 0.75rem; }
+.ms-fwd { padding: 8px 12px; border-left: 4px solid #a48be0; border-radius: 6px 14px 14px 6px; background: var(--floor); color: var(--navy); font-size: 0.97rem; }
+.ms-words + .ms-fwd { margin-top: 8px; }
+.ms-fwd .ms-fwd-from { color: var(--mute); font-size: 0.84rem; font-weight: 640; }
 
 /* Lists, @, links and photos in a message. */
 .ms-words p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ms-words ul { margin: 3px 0; padding-left: 1.25em; }
-.ms-at { padding: 0 4px; border-radius: 6px; background: #dcf1ee; color: #0d5d56; font-weight: 800; }
-.ms-at.is-you { background: #fdeecb; color: #6d4a00; }
-.ms-url { display: inline; padding: 0; border: 0; background: none; color: var(--blue-deep); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; }
-.is-mine .ms-bub .ms-url { color: inherit; }
-.ms-photo { display: grid; place-items: center; width: 100%; height: 190px; margin-top: 6px; padding: 0; overflow: hidden; border: 0; border-radius: 12px; background: var(--floor); color: var(--mute); cursor: pointer; }
-.ms-photo img { width: 100%; height: 100%; object-fit: cover; }
+.ms-at { color: var(--blue-deep); font-weight: 690; } .is-mine .ms-bub > .ms-words .ms-at { color: inherit; }
+.ms-url { display: inline; padding: 0; border: 0; background: none; color: var(--blue-deep); font: inherit; font-weight: 640; text-align: left; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; }
+.is-mine .ms-bub > .ms-words .ms-url { color: inherit; }
+.ms-photo { display: grid; place-items: center; width: 253px; max-width: calc(100% + 8px); height: 158px; margin: 0 -4px 9px; padding: 0; overflow: hidden; border: 0; border-radius: 17px; background: var(--floor); color: var(--mute); cursor: pointer; }
+.ms-photo:last-child { margin-bottom: -2px; } .ms-fwd .ms-photo { max-width: 100%; margin: 7px 0 2px; }
+.ms-photo, .ms-url { -webkit-touch-callout: none; } .ms-photo img { -webkit-user-drag: none; width: 100%; height: 100%; object-fit: cover; }
 dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: #0b1424; color: #fff; }
 .ms-big[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; }
 .ms-big button { justify-self: end; margin: calc(8px + env(safe-area-inset-top)) 12px 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 99px; background: #fff; color: #13284a; font-weight: 800; cursor: pointer; }
 .ms-big img { max-width: 100%; max-height: 100%; object-fit: contain; align-self: center; }
 
-/* Who's in a channel: the whole top is the button. */
+/* Who's in a channel, or a friend's page: the whole name at the top is the button. */
 .top-words:has(> .ms-who-btn) { position: relative; }
 .ms-who-btn { position: absolute; inset: -6px -8px; border: 0; border-radius: 14px; background: none; cursor: pointer; }
-.ms-who-row { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 0; border-top: 1px solid var(--line-soft); font-weight: 700; }
+.ms-who-btn[hidden] { display: none; }
+.ms-who-row { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 7px 0; border-top: 1px solid var(--line-soft); font-weight: 670; }
 .ms-who-row .sf-who { flex: 1; min-width: 0; }
-:is(.ms-who-row, .ms-names, .ms-pickto) .pd-head, :is(.ms-who-row, .ms-names, .ms-pickto) .pd-head > .sf-av, :is(.ms-who-row, .ms-names, .ms-pickto) .pd-head canvas { width: 38px; height: 38px; }
+:is(.ms-who-row, .ms-names, .ms-pickto) .pd-head, :is(.ms-who-row, .ms-names, .ms-pickto) .pd-head > .sf-av, :is(.ms-who-row, .ms-names, .ms-pickto, .ms-act) .pd-head canvas, .ms-act .pd-head, .ms-act .pd-head > .sf-av { width: 42px; height: 42px; }
 .ms-pickto .sf-who span.cl-role { display: inline-block; }
 
 /* A new channel. */
 #make { max-width: 560px; margin: 0 auto; }
 .ms-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0; }
-.ms-kinds label { position: relative; display: block; padding: 11px 13px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); font-weight: 800; cursor: pointer; }
-.ms-kinds label:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+.ms-kinds label { position: relative; display: grid; justify-items: start; align-content: start; gap: 2px; padding: 15px 16px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); cursor: pointer; }
+.ms-kinds label:has(input:checked) { box-shadow: var(--shadow), inset 0 0 0 2.5px var(--blue); }
 .ms-kinds label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.ms-kinds label:only-of-type { grid-column: 1 / -1; }
 .ms-kinds input { position: absolute; opacity: 0; }
-.ms-kinds small { display: block; margin-top: 3px; color: var(--navy-2); font-weight: 500; line-height: 1.35; }
+.ms-kinds b { margin-top: 9px; font-size: 1.1rem; font-weight: 690; letter-spacing: -0.02em; }
+.ms-kinds small { color: var(--mute); line-height: 1.35; }
 
 /* The way in for a keyboard, a mouse or a screen reader: out of sight on a phone, where you hold the message. */
-.ms-opt { position: absolute; top: -8px; right: 8px; width: 34px; height: 30px; padding: 0; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); color: var(--navy); font-size: 1.05rem; line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; }
+.ms-opt { position: absolute; top: -6px; right: 4px; display: grid; place-items: center; width: 36px; height: 32px; padding: 0; border: 0; border-radius: 99px; background: var(--card); box-shadow: 0 3px 12px rgba(27, 37, 80, 0.2); color: var(--navy); cursor: pointer; opacity: 0; pointer-events: none; }
+.ms-opt .ic { width: 20px; height: 20px; stroke-width: 3; }
 .ms-opt:focus-visible { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .ms-w:hover > .ms-opt { opacity: 1; pointer-events: auto; } }
 
-.ms-unseen { display: block; margin-top: 6px; padding: 9px 14px; border-radius: 14px; background: var(--blue-soft); color: var(--blue-deep); font-weight: 700; text-decoration: none; }
-.ms-write { position: sticky; bottom: var(--lift, 0px); z-index: 5; margin: auto 0 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); }
-.ms-write .note { margin: 0 0 6px; padding: 6px 12px; border-radius: 12px; background: var(--card); }
-.ms-box { border: 2px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
-.ms-box:focus-within { border-color: var(--blue); }
-.ms-box textarea { display: block; width: 100%; min-height: 44px; max-height: 160px; padding: 10px 14px 4px; border: 0; background: none; color: inherit; resize: none; outline: none; }
+.ms-unseen > .ic { width: 18px; height: 18px; }
+a.ms-unseen { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 9px 16px; border-radius: 99px; background: var(--blue-soft); color: var(--blue-deep); font-weight: 670; text-decoration: none; }
+#ms-hint { text-align: center; font-size: 0.88rem; }
+
+/* The box you type in: one plus, your words, one arrow. */
+.ms-write { position: sticky; bottom: var(--keys-lift, 0px); z-index: 5; margin: auto 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+.ms-write .note { width: fit-content; max-width: 100%; margin: 0 auto 8px; padding: 7px 15px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.ms-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; min-height: 58px; padding: 6px; border-radius: 29px; background: linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, transparent), color-mix(in srgb, var(--card) 76%, transparent)); -webkit-backdrop-filter: blur(16px) saturate(1.9); backdrop-filter: blur(16px) saturate(1.9); box-shadow: 0 10px 30px rgba(27, 37, 80, 0.16), inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); }
+.ms-box:focus-within { box-shadow: 0 10px 30px rgba(27, 37, 80, 0.16), inset 0 0 0 2px var(--blue); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ms-box { background: var(--card); } }
+.ms-box textarea { flex: 1; min-width: 0; height: 46px; min-height: 46px; max-height: 160px; padding: 11px 2px 10px; border: 0; background: none; color: inherit; font: 1.06rem/1.5 var(--font); resize: none; outline: none; box-shadow: none; }
 .ms-box textarea::placeholder { color: var(--mute); opacity: 1; }
-.ms-tools { display: flex; align-items: center; gap: 4px; padding: 3px 7px 6px; }
-.ms-tools button { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--navy-2); font-size: 1.15rem; font-weight: 800; cursor: pointer; }
-.ms-tools button[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue-deep); }
-.ms-tools #ms-send { width: 50px; height: 42px; margin-left: auto; border-radius: 14px; background: var(--solid); color: var(--on-solid); font-size: 1.3rem; }
-.ms-tools button:disabled { opacity: 0.5; }
-.ms-as { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); color: var(--mute); font-size: 0.9rem; font-weight: 700; }
-.ms-as button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 3px 13px 3px 5px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); color: var(--navy); font-weight: 700; cursor: pointer; }
-.ms-as button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
-.ms-as button.is-club[aria-pressed="true"] { border-color: #f4c04e; background: var(--gold-soft); color: var(--gold-text); }
-.ms-as .pd-head, .ms-as .pd-head > .sf-av, .ms-as .pd-head canvas, .ms-as .cl-logo { width: 28px; height: 28px; }
-.ms-as .pd-head > .sf-av { font-size: 0.8rem; }
-.ms-as .cl-logo { border-radius: 9px; border-width: 1.5px; font-size: 0.5rem; }
-.ms-pic { position: relative; width: fit-content; margin: 10px 12px 0; }
-.ms-pic img { display: block; max-width: 150px; height: 84px; border-radius: 12px; object-fit: cover; }
-.ms-pic button { position: absolute; top: -10px; right: -14px; width: 36px; height: 36px; border: 2px solid var(--card); border-radius: 50%; background: #13284a; color: #fff; font-weight: 800; cursor: pointer; }
-.ms-names { margin-bottom: 7px; padding: 2px 12px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
-.ms-names button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 5px 0; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.ms-plus, .ms-send { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+.ms-plus { background: color-mix(in srgb, var(--solid) 9%, var(--card)); color: var(--blue-deep); } .ms-send { background: var(--solid); color: var(--on-solid); }
+:is(.ms-plus, .ms-send) .ic { display: block; width: 24px; height: 24px; stroke-width: 2.4; }
+.ms-plus .ic { transition: transform 0.2s; } .ms-plus[aria-expanded="true"] .ic { transform: rotate(45deg); }
+.ms-send:disabled { opacity: 0.5; }
+.ms-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: fit-content; min-width: min(100%, 300px); margin: 0 0 9px; padding: 15px 10px 12px; border-radius: 28px; background: var(--card); box-shadow: 0 14px 36px rgba(27, 37, 80, 0.2); transform-origin: 26px 100%; animation: ms-up 0.2s ease-out both; }
+@keyframes ms-up { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.ms-tools button { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 76px; padding: 0 4px; border: 0; background: none; color: inherit; font: 650 0.87rem/1.25 var(--font); cursor: pointer; }
+.ms-tools button[hidden] { display: none; }
+.ms-tools button:active .jelly { transform: scale(0.95); } .ms-tools button[aria-pressed="true"] { color: var(--blue-deep); }
+.ms-as { display: flex; flex-wrap: wrap; gap: 6px; width: fit-content; margin: 0 0 9px; padding: 7px; border-radius: 28px; background: var(--card); box-shadow: 0 14px 36px rgba(27, 37, 80, 0.2); }
+.ms-as button { display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 4px 15px 4px 6px; border: 0; border-radius: 99px; background: none; color: var(--navy); font-weight: 670; cursor: pointer; }
+.ms-as button[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
+.ms-as button.is-club[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-text); box-shadow: inset 0 0 0 2px #f4c04e; }
+.ms-as .pd-head, .ms-as .pd-head > .sf-av, .ms-as .pd-head canvas, .ms-as .cl-logo { width: 32px; height: 32px; }
+.ms-as .pd-head > .sf-av { font-size: 0.85rem; }
+.ms-as .cl-logo { border: 0; border-radius: 10px; font-size: 0.55rem; }
+.ms-pic { position: relative; flex: 0 0 100%; padding: 6px 6px 8px; }
+.ms-pic img { display: block; max-width: 170px; height: 96px; border-radius: 17px; object-fit: cover; }
+.ms-pic button { position: absolute; top: -4px; left: 0; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid var(--card); border-radius: 50%; background: #13284a; color: #fff; cursor: pointer; } .ms-pic button .ic { width: 16px; height: 16px; stroke-width: 3; }
+.ms-names { margin-bottom: 9px; padding: 4px 14px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
+.ms-names button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 5px 0; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font-weight: 670; text-align: left; cursor: pointer; }
 .ms-names button:first-child { border-top: 0; }
 .ms-names small { margin-left: auto; color: var(--mute); font-weight: 500; }
 
 /* Hold a message. */
+.ms-sheet { overflow-y: auto; }
 .ms-sheet .bell-in { position: relative; gap: 0; }
-.ms-dots { position: absolute; top: 2px; right: 10px; width: 44px; height: 40px; border: 0; background: none; color: var(--mute); font-size: 1.5rem; font-weight: 800; cursor: pointer; }
-.ms-pick { display: flex; justify-content: space-between; gap: 6px; margin: 26px 0 10px; }
-.ms-pick button { width: 50px; height: 50px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--chip); font-size: 1.65rem; line-height: 1; cursor: pointer; }
-.ms-pick button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
-.ms-act { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 4px; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
-.ms-act > span:first-child { width: 28px; text-align: center; font-size: 1.15rem; }
-.ms-quiet .ms-act { color: var(--navy-2); font-weight: 600; }
-.ms-more { margin: 8px 0 10px; font-size: 1.05rem; }
+.ms-dots { position: absolute; top: 2px; right: 10px; display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; background: none; color: var(--mute); cursor: pointer; } .ms-dots .ic { width: 24px; height: 24px; stroke-width: 3.2; }
+.ms-pick { display: flex; justify-content: space-between; gap: 6px; margin: 26px 0 12px; }
+.ms-pick button { width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--chip); font-size: 1.65rem; line-height: 1; cursor: pointer; }
+.ms-pick button[aria-pressed="true"] { background: var(--blue-soft); box-shadow: inset 0 0 0 2.5px var(--blue); }
+.ms-act { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 4px; border: 0; background: none; color: inherit; font: 670 1.05rem/1.25 var(--font); letter-spacing: -0.012em; text-align: left; cursor: pointer; }
+.ms-act + .ms-act { border-top: 1px solid var(--line-soft); }
+.ms-more { margin: 8px 40px 10px 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
+.ms-sheet .sf-btns { margin-top: 12px; } .ms-sheet .note { margin: 0 0 12px; }
 
 /* Forward and report. */
 #forward, #report { max-width: 560px; margin: 0 auto; }
 .ms-to { margin: 0; border: 0; min-width: 0; }
-.ms-to legend { float: left; width: 100%; padding: 0; }
+.ms-to legend { float: left; width: 100%; padding: 0 0 6px; } .ms-to :is(legend, h2) { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
 .ms-to legend + * { clear: both; }
-.ms-pickto { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--line-soft); font-weight: 700; cursor: pointer; }
+.ms-pickto { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 7px 0; border-top: 1px solid var(--line-soft); font-weight: 670; cursor: pointer; }
 .ms-to legend + .ms-pickto { border-top: 0; }
 #report > .ms-pickto { border-top: 0; }
 .ms-pickto .sf-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ms-pickto .pd-head, .ms-pickto .pd-head > .sf-av, .ms-pickto .pd-head canvas { width: 38px; height: 38px; }
 .ms-pickto input { flex: none; width: 24px; height: 24px; accent-color: var(--solid); }
 .ms-reported { padding: 8px 0; }
-.ms-line { width: 100%; padding: 13px 15px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; }
-
-@media (prefers-reduced-motion: reduce) { .ms-w { transition: none; } .is-held .ms-w { transform: none; } }
-.ms-closed { padding: 0 4px; color: var(--mute); }
-.ms-closed summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
-.ms-sheet { overflow-y: auto; }
+.ms-line-in { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .ms-w, .ms-plus .ic { transition: none; } .is-held .ms-w { transform: none; } .ms-tools { animation: none; } }

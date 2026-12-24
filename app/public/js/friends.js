@@ -1,16 +1,20 @@
-/* The Friends page (the owner's choices and drawing, 2026-11-30, design/friends.html): add by username (a request the
-   other skater accepts) or by showing your code in person (the other phone's own Camera scans it; 10 minutes, once,
-   friends at once). Everything is decided by the database (0013_friends.sql); names go on the page as text only. */
+/* The Friends page (design/new-look-rest-talk.jpg and -desk.jpg, the owner's yes 2026-12-23): whoever is on is out on the ice,
+   everyone is a tile below, and a tap opens a friend's own page (friends/mate.js). Add by username (a request the other
+   skater accepts) or by showing your code in person (the other phone's own Camera scans it; 10 minutes, once, friends at
+   once). Everything is decided by the database (0013_friends.sql); names go on the page as text only. */
 
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { codeFromHash } from "./friends/code.js";
+import { lookUp, drawMate, forget } from "./friends/mate.js";
 import { needWhy, explainNeed } from "./account/need.js";
-import { onWords, onRank, tellOnce } from "./account/online.js";
+import { onShort, onRank, tellOnce } from "./account/online.js";
 import { headOf } from "./pond/heads.js";
 import { dressedAs, DEFAULT } from "./skill/outfit.js";
+import { picturesIn, yourPictures, OUTS } from "./skill/pictures.js";
+import { icon } from "./frame/icons.js";
+import { isWide, WIDE } from "./frame/side.js";
 import { onlyFor } from "./friends/same.js";
-import { inTime } from "./push.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.friendcode.v1";
@@ -35,12 +39,10 @@ const avatar = (p) => {
   }
   return a;
 };
-const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-
 /* A scanned code arrives after # (never sent to a server). Only an exact code is taken, kept in this tab only, and the
    address is cleaned at once. */
 const fromLink = codeFromHash(location.hash);
-let cardFor = /^#u=([a-z0-9_]{3,20})$/.exec(location.hash)?.[1] || null; // a friend's card, opened from Home or a pond
+let mateFor = /^#u=([a-z0-9_]{3,20})$/.exec(location.hash)?.[1] || null; // a friend's page, opened from Home, a pond or Club
 if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
 try {
   if (fromLink) sessionStorage.setItem(PENDING, fromLink);
@@ -68,9 +70,10 @@ async function start() {
   const code = pending();
   if (code) return useCode(code);
   draw();
-  /* A card asked for by a link, or the one that was open before a reload or a visit to a pond. */
-  cardFor ||= history.state?.card || null;
-  if (cardFor) openCard(cardFor, false);
+  shares();
+  /* A friend asked for by a link, or the one that was open before a reload or a visit to a pond. */
+  mateFor ||= history.state?.mate || null;
+  if (mateFor) openMate(mateFor, false);
   tellOnce($("tell")).catch(() => {});
 }
 
@@ -112,218 +115,225 @@ $("result-ok").addEventListener("click", async () => {
   /* The signal dropped after the code was used: say so, not an empty page and an error (bug hunt, 2026-12-04). */
   if (!data || data.error) return explainNeed({ failed: Boolean(data?.error) });
   draw();
+  shares();
 });
 
+/* ---------- the page: what waits for you, who's out on the ice, and everyone ---------- */
+
+let drawn = "";
 function draw() {
-  $("page").hidden = !$("card").hidden; // a refresh never puts the list under an open card
-  list("asked-me", data.asked_me, (p) => [
-    button("Accept", "btn btn--small", async (e) => {
+  $("page").hidden = !$("mate").hidden; // a refresh never puts the list under an open friend
+  const now = JSON.stringify([data.friends, isWide()]);
+  drawAsks();
+  if (now !== drawn) drawFriends();
+  drawn = now;
+  $("i-asked").hidden = !data.i_asked.length;
+  $("i-asked-list").replaceChildren(...data.i_asked.map((p) => line(p, "Waiting", button("Cancel", "lk-pill lk-pill--soft", async () => {
+    const r = await gameCall("cancel_request", { p_username: p.username });
+    say(r?.ok ? `Your request to ${p.username} is cancelled.` : "That didn't go through. Try again in a minute.");
+    refresh();
+  }, `Cancel your request to ${p.username}`))));
+}
+function line(p, sub, ...ends) {
+  const row = el("div", "lk-ln"), words = el("span", "lk-words");
+  words.append(el("b", null, p.username), el("small", null, sub));
+  row.append(headOf(p), words, ...ends);
+  return row;
+}
+
+/* Someone asking to be friends, and a friend asking to share rinks (only while the rink map is switched on). */
+let sharing = null;
+function drawAsks() {
+  const rows = data.asked_me.map((p) => line(p, "Asked you", dots(p, [{ label: "Decline", sub: "They aren't told.", icon: "×", run: async () => ((await gameCall("answer_request", { p_username: p.username, p_yes: false }))?.ok ? `You declined ${p.username}.` : null) }]),
+    button("Accept", "lk-pill", async (e) => {
       e.currentTarget.disabled = true;
       const r = await gameCall("answer_request", { p_username: p.username, p_yes: true });
       say(r?.ok ? `You're friends with ${p.username}.` : "That didn't go through. Try again in a minute.");
       refresh();
-    }, `Accept ${p.username}`),
-    dots(p, [{ label: "Decline", sub: "They aren't told.", icon: "×", run: async () => ((await gameCall("answer_request", { p_username: p.username, p_yes: false }))?.ok ? (refresh(), `You declined ${p.username}.`) : null) }]),
-  ], (p) => p.title || "");
-  drawFriends();
-  list("i-asked", data.i_asked, (p) => [button("Cancel", "btn btn--plain btn--small", async () => {
-    const r = await gameCall("cancel_request", { p_username: p.username });
-    say(r?.ok ? `Your request to ${p.username} is cancelled.` : "That didn't go through. Try again in a minute.");
-    refresh();
-  }, `Cancel your request to ${p.username}`)], () => "Waiting");
-
-  /* Under 18, "Anyone" is never what the database does (may_ask), so it is never shown chosen; and clubs are here
-     (bug hunt, 2026-12-04). */
-  drawWho();
-  drawSharing();
-}
-function drawWho() {
-  const who = !data.adult && data.who_may_ask === "anyone" ? "fof" : data.who_may_ask;
-  for (const r of document.querySelectorAll('input[name="who"]')) {
-    r.checked = r.value === who;
-    r.disabled = !data.adult && r.value === "anyone";
+    }, `Accept ${p.username}`)));
+  const sh = sharing?.on === true ? sharing.asked_me || [] : [];
+  for (const a of sh) {
+    const p = data.friends.find((f) => f.username === a.username);
+    if (!p) continue;
+    const answer = (yes, said) => async (e) => {
+      e.currentTarget.disabled = true;
+      const r = await gameCall("answer_rink_share", { p_username: p.username, p_yes: yes });
+      say(r?.ok ? said : "That didn't go through. Try again in a minute.");
+      shares();
+    };
+    const no = button(null, "fr-no", answer(false, `You said no to ${p.username}. They aren't told.`), `Don't share rinks with ${p.username}`);
+    no.append(icon("close"));
+    rows.push(line(p, "Asks to share rinks", no, button("Share", "lk-pill", answer(true, `You and ${p.username} share rinks now.`), `Share rinks with ${p.username}`)));
+    /* What a yes means, beside the yes: it's about where someone is. */
+    rows.push(el("p", "fr-why", `You and ${p.username} would see each other on the rink map while you're both sharing at a rink. Either of you can end it, and the other isn't told.`));
   }
-  $("who-note").textContent = data.adult
-    ? "Your QR code works whatever you choose here: showing it is your yes."
-    : "Under 18, requests come only from friends of friends and clubmates. Your QR code still works: showing it is your yes.";
+  $("asked-me").hidden = !rows.length;
+  $("asked-me").replaceChildren(...rows);
+}
+async function shares() {
+  const sh = data.friends.length ? await gameCall("my_rink_sharing").catch(() => null) : null;
+  if (sh?.error || !data || data.error) return;
+  sharing = sh;
+  drawAsks();
+  drawShares();
+}
+/* Everyone you share rinks with, in one place, each with a way to end it. Nothing while the rink map is off, or with nobody. */
+function drawShares() {
+  const both = sharing?.on === true ? (sharing.sharing || []).map((s) => data.friends.find((f) => f.username === s.username)).filter(Boolean) : [];
+  $("shares").hidden = !both.length;
+  $("shares-n").textContent = String(both.length || "");
+  $("shares-list").replaceChildren(...both.map((p) => line(p, "On the rink map, when you both share", button("End", "lk-pill lk-pill--soft", async (e) => {
+    e.currentTarget.disabled = true;
+    const r = await gameCall("end_rink_share", { p_username: p.username }).catch(() => null);
+    say(r?.ok ? `You no longer share rinks with ${p.username}. They aren't told.` : "That didn't go through. Try again in a minute.");
+    shares();
+  }, `End sharing rinks with ${p.username}`))));
 }
 
-/* ---------- who's on, newest first (0052): a tap opens their card ---------- */
-
+/* Out on the ice: up to four who are on now, each doing something else (0052: rough steps, never where they are). The rest of
+   the friends are tiles, newest first; in a wide window everyone is. The same friend always does the same thing. */
+const poseOf = (name) => [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % OUTS;
+const SPOTS = { 1: [2], 2: [0, 3], 3: [0, 2, 3], 4: [0, 1, 2, 3] };
 function drawFriends() {
   const all = [...data.friends].sort((a, b) => onRank(a.on) - onRank(b.on) || a.username.localeCompare(b.username));
-  const now = all.filter((p) => p.on?.step === "now"), recent = all.filter((p) => p.on?.step !== "now" && onWords(p.on)), rest = all.filter((p) => !onWords(p.on));
-  const fill = (id, people) => {
-    $(id).hidden = !people.length;
-    $(`${id}-list`).replaceChildren(...people.map((p) => {
-      const on = p.on?.step === "now", row = button(null, "fr-row", () => openCard(p.username));
-      row.dataset.name = p.username;
-      const who = el("span", "sf-who", p.username), go = el("span", "fr-go", "›");
-      who.append(el("span", on ? "is-on" : null, onWords(p.on) || p.title || `Friends since ${day(p.since)}`));
-      go.setAttribute("aria-hidden", "true");
-      row.append(headOf(p, on), who, go);
-      return row;
-    }));
+  const on = all.filter((p) => p.on?.step === "now"), out = on.slice(0, 4), list = [];
+  const outfit = (p) => dressedAs(p.outfit, p.wearing) || { ...DEFAULT };
+  const pic = (id, p) => {
+    const img = el("img");
+    img.alt = "";
+    img.decoding = "async";
+    list.push({ img, id, outfit: outfit(p) });
+    return img;
   };
-  fill("on-now", now);
-  $("on-now-n").textContent = `· ${now.length}`;
-  fill("recent", recent);
-  fill("friends", rest);
-  $("friends-n").textContent = rest.length ? `· ${rest.length}` : "";
-  if (!all.length) {
-    $("friends").hidden = false;
-    $("friends-list").replaceChildren(el("p", "note", "No friends yet. Show your code to a skater you know, or ask by username."));
-  }
-  drawShown();
-}
+  $("fr-ice").dataset.n = String(out.length);
+  $("fr-ice").replaceChildren(...out.map((p, i) => {
+    const b = button(null, "fr-on", () => openMate(p.username), `${p.username}, on now`);
+    b.dataset.at = String(SPOTS[out.length][i]);
+    b.append(pic(`out-${b.dataset.at}`, p), el("span", "fr-tag is-on", p.username));
+    return b;
+  }));
+  const many = on.length || all.length;
+  $("fr-count").hidden = !many;
+  $("fr-n").textContent = String(many);
+  $("fr-n-words").textContent = on.length ? "on now" : many === 1 ? "friend" : "friends";
+  document.body.classList.toggle("is-quiet", !on.length);
 
-/* "Change this" turns it the other way at once, and says so. Not there while it's switched off for everyone. */
-function drawShown() {
-  const has = typeof data.show_online === "boolean";
-  $("shown").hidden = !has;
-  if (!has) return;
-  $("shown-words").textContent = data.show_online ? "Friends see when you're on, never where you are." : "Friends don't see when you're on.";
-  $("shown-change").textContent = data.show_online ? "Hide me" : "Show me";
+  const wide = isWide(), tiles = wide ? all : all.filter((p) => !out.includes(p));
+  $("friends").hidden = Boolean(all.length) && !tiles.length;
+  $("friends-n").textContent = all.length ? String(all.length) : "";
+  $("friends-list").replaceChildren(...tiles.map((p) => {
+    const b = button(null, "fr-tile", () => openMate(p.username)), box = el("span", "fr-pic"), now = p.on?.step === "now", said = onShort(p.on);
+    b.dataset.name = p.username;
+    box.append(pic(`tile-${poseOf(p.username)}`, p));
+    b.append(box, el("b", null, p.username));
+    if (said) b.append(el("small", now ? "is-on" : null, said));
+    return b;
+  }));
+  if (!all.length) $("friends-list").replaceChildren(el("p", "note", "No friends yet. Add a skater you know."));
+  picturesIn("friends", list).catch(() => {});
+  you();
 }
-$("shown-change").addEventListener("click", async () => {
-  const r = await gameCall("set_show_online", { p_show: !data.show_online });
-  if (!r?.ok) return ($("shown-words").textContent = "That didn't go through. Try again in a minute.");
-  data.show_online = r.shown;
-  $("tell").hidden = true;
-  drawShown();
-});
+/* With no one on, your own skater is out there. */
+function you() {
+  if (!$("mate").hidden) return;
+  const alone = !$("fr-ice").firstChild, img = $("fr-you-pic");
+  $("fr-you").hidden = !alone;
+  if (alone) yourPictures([{ img, id: "night-stroke" }]);
+}
 $("tell").addEventListener("changed", () => refresh());
 
-/* ---------- a friend's card ---------- */
+/* The village's pond behind them in a wide window (home/scene.js). */
+const spread = () => isWide() && !$("fr-vil").firstChild && import("./home/scene.js").then((m) => $("fr-vil").firstChild || $("fr-vil").append(m.scene(1214, 430))).catch(() => {});
+spread();
+if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => {
+  spread();
+  if (data && !data.error) drawFriends();
+});
 
-let fig = null, wearing = null, asked = 0, opening = false;
-async function openCard(name, push = true) {
+/* ---------- a friend's page ---------- */
+
+let asked = 0, opening = false;
+const fromClub = (() => {
+  try {
+    const r = new URL(document.referrer);
+    return Boolean(mateFor) && r.origin === location.origin && r.pathname.replace(/\.html$/, "") === "/club";
+  } catch {
+    return false;
+  }
+})();
+async function openMate(name, push = true) {
   if (push && opening) return; // a second tap while the first is on its way
   const mine = ++asked;
   opening = true;
-  const c = await gameCall("friend_card", { p_username: name });
-  if (mine !== asked) return; // another card, or Back, came after
+  const m = await lookUp(name);
+  if (mine !== asked) return; // another friend, or Back, came after
   opening = false;
-  if (!c || c.error || !c.ok) {
-    /* No longer a friend: the list, with a line. No answer: their profile, which also has Remove, Block and Report. */
-    if (push && c?.ok !== false) return location.assign(`/profile#u=${encodeURIComponent(name)}`);
-    if (history.state?.card) history.replaceState(null, "");
-    closeCard(true);
-    return say(c?.ok === false ? `${name} isn't in your friends any more.` : "That didn't open. Try again in a minute.");
+  if (!m.ok) {
+    if (history.state?.mate) history.replaceState(null, "");
+    closeMate(true);
+    return say(m.gone ? `${name} isn't a friend or a clubmate any more.` : m.limit ? "That's the most profiles for today. Try again tomorrow." : "That didn't open. Try again in a minute.");
   }
-  cardFor = c.username;
-  if (push) history.pushState({ card: c.username }, "");
+  mateFor = m.c.username;
+  if (push) history.pushState({ mate: mateFor }, "");
   $("page").hidden = true;
-  $("card").hidden = false;
-  $("fr-over").textContent = "Friends";
-  $("fr-h").textContent = c.username;
-  const back = button("← Friends", "btn btn--plain btn--small", () => closeCard());
-  const menu = () => openPersonMenu(c.username, more, [{ label: "Remove friend", sub: "They aren't told.", icon: "−",
-    run: async () => ((await gameCall("remove_friend", { p_username: c.username }))?.ok ? `${c.username} is no longer your friend.` : null) }], {
-    skaterName: c.skater_name,
-    onDone: (what) => {
-      if (what === "report") return;
-      closeCard();
-      refresh();
-    } });
-  const more = button("⋯", "btn btn--plain btn--small", menu, `More for ${c.username}`);
-  $("card-top").replaceChildren(back, more);
-  $("card-name").textContent = c.username;
-  $("card-skater").textContent = c.skater_name ? `Skater: ${c.skater_name}` : "";
-  $("card-skater").hidden = !c.skater_name;
-  const on = onWords(c.on), facts = $("card-facts");
-  facts.replaceChildren(...[on && el("span", c.on.step === "now" ? "is-on" : null, c.on.step === "now" ? `● ${on}` : on), c.level && el("span", null, `Level ${c.level}`), c.since && el("span", null, `Friends since ${day(c.since)}`)]
-    .filter(Boolean).flatMap((n, i) => (i ? [" · ", n] : [n])));
-  $("card-pond").href = `/pond#u=${encodeURIComponent(c.username)}`;
-  $("card-message").href = `/messages#u=${encodeURIComponent(c.username)}`;
-  $("card-profile").href = `/profile#u=${encodeURIComponent(c.username)}`;
-  $("card-msg").textContent = "";
-  $("card-fig").setAttribute("aria-label", c.skater_name ? `${c.skater_name}, ${c.username}'s skater` : `${c.username}'s skater`);
+  $("mate").hidden = false;
+  document.body.dataset.mate = "1";
+  $("fr-count").hidden = $("fr-back").hidden = $("fr-more").hidden = false;
+  $("fr-you").hidden = false;
+  document.title = `Skate Lodge: ${mateFor}`;
+  drawMate(m, { still: () => mine === asked && !$("mate").hidden, gone: (what) => {
+    if (fromClub && what === "block") return location.replace("/club");
+    closeMate();
+    refresh();
+  } });
   scrollTo(0, 0);
-  $("card-name").focus({ preventScroll: true });
-  wearing = dressedAs(c.outfit, c.wearing) || { ...DEFAULT };
-  if (fig) {
-    fig.fit();
-    fig.dress(wearing);
-  } else import("./skill/view.js").then((m) => { if (fig) fig.dress(wearing); else fig = m.skaterView($("card-fig"), wearing, { cam: [0, 1.05, 4.0], look: [0, 0.98, 0], ry: 0.45, drag: true, ice: false }); }).catch(() => ($("card-fig").hidden = true));
+  $("fr-h").focus({ preventScroll: true });
 }
-function closeCard(fromBack = false) {
-  if ($("card").hidden) return;
-  if (!fromBack && history.state?.card) return history.back(); // popstate closes it
-  const name = cardFor;
-  cardFor = null;
-  $("card").hidden = true;
+$("fr-back").append(icon("back"));
+$("fr-back").addEventListener("click", () => closeMate());
+function closeMate(fromBack = false) {
+  if ($("mate").hidden) return;
+  if (!fromBack && history.state?.mate) return history.back(); // popstate closes it
+  if (!fromBack && fromClub) return location.assign("/club"); // back to where this page was opened from
+  const name = mateFor;
+  mateFor = null;
+  asked++;
+  delete document.body.dataset.mate;
+  delete $("fr-h").dataset.long;
+  for (const id of ["mate", "fr-back", "fr-more", "fr-sub", "fr-tag"]) $(id).hidden = true;
+  $("fr-you-pic").classList.remove("is-in");
   $("page").hidden = false;
-  $("fr-over").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
   $("fr-h").textContent = "Friends";
-  document.querySelector(`.fr-row[data-name="${name}"]`)?.focus();
+  document.title = "Skate Lodge: friends";
+  if (data && !data.error) {
+    drawn = "";
+    draw();
+  }
+  (document.querySelector(`.fr-tile[data-name="${name}"]`) || $("fr-h")).focus({ preventScroll: true });
 }
 addEventListener("popstate", (e) => {
-  if (e.state?.card) return openCard(e.state.card, false);
+  if (e.state?.mate) return openMate(e.state.mate, false);
   asked++;
   opening = false;
-  closeCard(true);
+  closeMate(true);
 });
 /* Back to a page the phone kept whole: asked again, so someone who signed out leaves nothing behind. */
 addEventListener("pageshow", (e) => e.persisted && location.reload());
 
 /* Who's on changes while the page is open: asked again each minute, and when you come back to it, never under a finger
-   (not while a row has the focus). */
-const again = () => document.visibilityState === "visible" && data && !data.error && !$("page").hidden && !document.activeElement?.closest?.(".fr-row, input, #share") && refresh();
+   (not while a tile has the focus). */
+const again = () => document.visibilityState === "visible" && data && !data.error && !$("page").hidden && !document.activeElement?.closest?.(".fr-tile, .fr-on, input, #asked-me") && refresh();
 setInterval(again, 60000);
 document.addEventListener("visibilitychange", again);
 
-/* ---------- sharing rinks (0036): a second yes, both ways, ended by either without the other being told ---------- */
-
-async function drawSharing() {
-  const sh = await gameCall("my_rink_sharing");
-  /* Only while the rink map is switched on, and only for friends: everything else is decided by the database. */
-  if (!sh || sh.error || sh.on !== true || !data?.friends?.length) return ($("share").hidden = true);
-  $("share").hidden = false;
-  const names = (k) => new Set((sh[k] || []).map((p) => p.username));
-  const sharing = names("sharing"), askedMe = names("asked_me"), iAsked = names("i_asked");
-  $("share-n").textContent = sharing.size ? `· ${sharing.size}` : "";
-  const act = (fn, args, said) => async (e) => {
-    e.currentTarget.disabled = true;
-    const r = await gameCall(fn, args);
-    $("share-msg").textContent = r?.ok ? said : r?.why === "limit" ? "That's the most asks for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
-    drawSharing();
-  };
-  $("share-list").replaceChildren(...data.friends.map((p) => {
-    const row = el("div", "sf-person");
-    const n = p.username;
-    const state = sharing.has(n) ? "Sharing rinks" : askedMe.has(n) ? "Asks to share rinks" : iAsked.has(n) ? "Waiting for their yes" : "Not sharing";
-    const who = el("span", "sf-who", n);
-    who.append(el("span", null, state));
-    row.append(avatar(p), who);
-    if (sharing.has(n)) row.append(button("End", "btn btn--plain btn--small", act("end_rink_share", { p_username: n }, `You no longer share rinks with ${n}. They aren't told.`), `End sharing rinks with ${n}`));
-    else if (askedMe.has(n)) {
-      row.append(button("Share", "btn btn--small", act("answer_rink_share", { p_username: n, p_yes: true }, `You and ${n} share rinks now.`), `Share rinks with ${n}`),
-        button("No", "btn btn--plain btn--small", act("answer_rink_share", { p_username: n, p_yes: false }, `You said no to ${n}. They aren't told.`), `Don't share rinks with ${n}`));
-    } else if (iAsked.has(n)) row.append(button("Cancel", "btn btn--plain btn--small", act("end_rink_share", { p_username: n }, `Your ask to ${n} is cancelled.`), `Cancel asking ${n} to share rinks`));
-    else row.append(button("Ask", "btn btn--plain btn--small", act("ask_rink_share", { p_username: n }, `${n} will see your ask. Sharing starts when they say yes.`), `Ask ${n} to share rinks`));
-    return row;
-  }));
-}
-
-function list(id, people, actions, sub) {
-  $(id).hidden = !people.length;
-  $(`${id}-n`).textContent = people.length ? `· ${people.length}` : "";
-  $(`${id}-list`).replaceChildren(...people.map((p) => {
-    const row = el("div", "sf-person");
-    const who = el("span", "sf-who", p.username);
-    who.append(el("span", null, sub(p)));
-    row.append(avatar(p), who, ...actions(p));
-    return row;
-  }));
-}
-
+/* The × on a request: decline it, or block or report whoever sent it. */
 function dots(p, extras) {
-  const b = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(p.username, b, extras, { onDone: refresh }), `More for ${p.username}`);
+  const b = button(null, "fr-no", () => openPersonMenu(p.username, b, extras, { onDone: refresh }), `Decline ${p.username}, or block or report`);
+  b.append(icon("close"));
   return b;
 }
 
-/* One line under the page's top, read out by screen readers too. */
+/* One line above the friends, read out by screen readers too. */
 function say(text) {
   $("list-msg").textContent = text;
 }
@@ -334,11 +344,19 @@ async function refresh() {
   if (!d) {
     /* Signed out since: nothing of theirs stays on the screen. */
     data = null;
-    for (const id of ["page", "card", "tell"]) $(id).hidden = true;
+    drawn = "";
+    forget();
+    asked++;
+    for (const id of ["page", "mate", "tell", "fr-count", "fr-sub", "fr-tag", "fr-back", "fr-more"]) $(id).hidden = true;
+    delete document.body.dataset.mate;
+    $("fr-h").textContent = "Friends";
+    $("fr-ice").replaceChildren();
+    $("fr-you").hidden = true;
     return explainNeed();
   }
   data = d;
   draw();
+  shares();
 }
 
 /* ---------- asking by username: the same words whatever happened ---------- */
@@ -355,29 +373,26 @@ $("ask").addEventListener("submit", async (e) => {
   refresh();
 });
 
-/* ---------- who may ask ---------- */
-
-/* One at a time, in the order tapped. One that wasn't saved goes back to what the account has, and says so (sweep,
-   2026-12-23). */
-let saving = Promise.resolve(), picks = 0;
-for (const r of document.querySelectorAll('input[name="who"]')) {
-  r.addEventListener("change", () => {
-    const mine = ++picks;
-    saving = saving.then(async () => {
-      const a = await inTime(gameCall("set_who_may_ask", { p_choice: r.value }), 15000).catch(() => null), ok = Boolean(a?.ok);
-      if (ok && data) data.who_may_ask = r.value;
-      if (mine !== picks) return;
-      if (ok || !data) return refresh();
-      drawWho();
-      say("That didn't go through. Try again in a minute.");
-      $("who-note").textContent = "That wasn't saved. Try again in a minute.";
-    });
-  });
-}
+/* On a phone the field opens under the button; a wide window always shows it. */
+for (const [id, kind] of [["add", "plus"], ["show-code", "qr"]]) $(id).prepend(icon(kind));
+$("add").addEventListener("click", () => {
+  const open = isWide() || !$("ask").classList.contains("is-open");
+  $("ask").classList.toggle("is-open", open);
+  $("add").setAttribute("aria-expanded", String(open));
+  if (open) $("ask-name").focus();
+});
 
 /* ---------- my code ---------- */
 
 $("show-code").addEventListener("click", () => showCode($("show-code")));
+{
+  const j = el("span", "jelly"), w = el("span", "lk-words");
+  j.dataset.c = "ice";
+  j.append(icon("qr"));
+  w.append(el("b", null, "My code"), el("small", null, "A friend scans it"));
+  $("code-card").replaceChildren(j, w);
+  $("code-card").addEventListener("click", () => showCode($("code-card")));
+}
 
 async function showCode(opener) {
   const { drawCode } = await import("./friends/qr.js");
@@ -428,6 +443,7 @@ async function showCode(opener) {
 }
 
 onlyFor("Friends", () => {
+  forget();
   try {
     sessionStorage.removeItem(PENDING);
   } catch {}

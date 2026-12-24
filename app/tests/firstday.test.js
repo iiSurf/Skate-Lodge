@@ -143,7 +143,7 @@ test("Home has Start here and tonight's skills as drawn, You has the setup, and 
   assert.match(home2, /!signedIn\(\) && setupIfNew\(isWide\(\) \? .*: undefined\)/, "signed out: right away, and in a wide window by the welcome page");
   assert.match(home2, /if \(r && !r\.ask && signedIn\(\) && !toSetup\) setupIfNew\(\)/, "signed in: only after the account's records came down");
   const acc = read("account.html");
-  assert.match(acc, /<h2>First-day setup<\/h2>/);
+  assert.match(acc, /<b>First-day setup<\/b>/);
   assert.match(acc, /href="\/first-day"/);
   assert.match(read("js/account.js"), /show\("first-day-card"\)/);
   const prac = read("js/practice.js");

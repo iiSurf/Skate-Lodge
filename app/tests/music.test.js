@@ -251,3 +251,33 @@ test("the database checks the same choices the page offers (0032)", () => {
   assert.ok(sql.includes(`jsonb_array_length(r) > ${C.LIMITS.runDays}`));
   assert.ok(sql.includes(`::integer > ${C.LIMITS.perDay}`));
 });
+
+/* ---------- the new look (design/new-look-rest-play.jpg and -desk.jpg, 2026-12-23) ---------- */
+
+test("the program on one line: bars from the music's shape, pins that never cover each other, and an off end that does nothing", async () => {
+  const D = await import("../public/js/music/parts.js");
+  assert.equal(D.shape([], 62).length, 62);
+  const peaks = Array.from({ length: 200 }, (_, i) => (i === 150 ? 1 : 0.2));
+  const s = D.shape(peaks, 62);
+  assert.equal(s.length, 62);
+  assert.equal(Math.max(...s), 1, "the loudest moment is never lost between two bars");
+  const pins = D.spread([10, 10.5, 11, 99, 99.5], 7.6);
+  for (let i = 1; i < pins.length; i++) assert.ok(pins[i] - pins[i - 1] >= 7.59, `${pins[i - 1]} and ${pins[i]} cover each other`);
+  assert.ok(pins.every((v) => v >= 0 && v <= 100));
+  const many = D.spread(Array(30).fill(50), 7.6);
+  assert.ok(many.every((v) => v >= 0 && v <= 100), "thirty at once stay on the line");
+  assert.match(String(D.stepper("speed", "Speed", 100, "%", { low: false, high: true })), /data-key="1" aria-label="More" aria-disabled="true"/);
+});
+
+test("the week over every program adds up, day by day", async () => {
+  const M = await import("../public/js/music/model.js");
+  const t = M.tallyAll([{ runs: [["2026-12-21", 1, 1, 0]] }, { runs: [["2026-12-21", 2, 0, 1], ["2026-12-23", 0, 1, 0]] }], "2026-12-24");
+  assert.deepEqual([t.clean, t.all, t.week[0].clean, t.week[0].all, t.week[2].all], [3, 6, 3, 5, 1]);
+});
+
+test("a hostile program name stays text on its cover, its line and its pins", async () => {
+  const D = await import("../public/js/music/parts.js");
+  const p = { id: "x", name: "<img src=x onerror=alert(1)>", kind: "free", lengthSec: 90, peaks: [], music: { file: { name: "<b>" } } };
+  assert.doesNotMatch(String(D.line(p, 90, { marks: [{ n: 1, type: '"><img src=x>', at: 5 }] })), /<img/);
+  assert.doesNotMatch(String(D.fileInput(p.id, "Add music", "btn", `Add music to ${p.name}`)), /<img/);
+});

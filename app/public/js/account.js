@@ -17,6 +17,8 @@ import { ageFirst, isYoung } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone, renewAlerts } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
+import { drawChoices } from "./friends/choices.js";
+import { topOf, titled, toHome, drawYou, forgetYou } from "./account/home.js";
 import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
 import { afterSignIn } from "./home/hsguide.js";
@@ -27,7 +29,11 @@ import { waitingStart, forgetStart } from "./start/name.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "phone-data", "my-coaches"];
+const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "go-who", "phone-data", "my-coaches"];
+/* What a signed-in skater's page is made of. It stays on the screen while the same skater's sign-in is looked at again, as
+   it is each time the app comes back, so the page doesn't blink or jump to its top. */
+const KEEP = ["home", "ac-card", "in", "owner", "install", "leave", "blocked", "sharing", "alerts", "seen", "go-who", "my-coaches"];
+const bare = () => KEEP.forEach((id) => show(id, false));
 
 /* Set only by the library's own event when a new-password code or link is used here, never by the address. */
 let recovering = false;
@@ -88,7 +94,7 @@ const sb = await getClient();
 show("loading", false);
 if (!sb) {
   if (needWhy() === "away") away();
-  else show("off"), show("phone-data");
+  else show("off"), noAccount();
   show("look");
   show("season-card");
   show("first-day-card");
@@ -116,6 +122,19 @@ if (!sb) {
   });
 }
 
+/* No one signed in: the lines that need no account. */
+function noAccount() {
+  document.body.classList.add("ac-none");
+  for (const id of ["home", "phone-data", "install"]) show(id);
+  atHome();
+}
+/* Not offered in the copy that's already on the Home Screen or in the Dock. */
+function atHome() {
+  const there = Boolean(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+  show("install", !there);
+  show("go-install", !there);
+}
+
 /* Starting a club: the same two cards, as steps 2 and 3 of 3 (design/start-a-club.jpg). step 0: the page as always. */
 let stepShown = 0;
 function clubStep(step) {
@@ -124,10 +143,8 @@ function clubStep(step) {
   document.body.classList.toggle("ac-starting", step > 0);
   show("ac-steps", step > 0);
   show("ac-over", step > 0);
-  show("ac-today", !step);
-  show("ac-sub", !step);
   show("pf-club", step > 0);
-  say("ac-h", step === 2 ? "Keep it safe" : step === 3 ? "Your name here" : "Profile");
+  titled(step === 2 ? "Keep it safe" : step === 3 ? "Your name here" : "Profile");
   say("ac-over", step ? `Start a club · ${step} of 3` : "");
   $("ac-steps").setAttribute("aria-label", `Step ${step} of 3`);
   $("ac-steps").lastElementChild.classList.toggle("is-on", step === 3);
@@ -147,7 +164,10 @@ function render() {
 async function draw() {
   const { data, error: sessionError } = await sb.auth.getSession();
   const user = data.session?.user;
-  for (const id of SCREENS) show(id, false);
+  const same = Boolean(user) && me?.user?.id === user.id && !me.profile.closed_at && !mailing && !fresh && !recovering;
+  for (const id of SCREENS) if (!same || !KEEP.includes(id)) show(id, false);
+  if (!same) forgetYou(), topOf("band");
+  document.body.classList.remove("ac-none");
   clubStep(0);
   /* Someone signed in or out in another tab since the code was asked for: that wait is over, or its code would swap the account. */
   if (mailing && !sessionError && (user?.id || null) !== mailing.user) mailing = null;
@@ -157,6 +177,7 @@ async function draw() {
   }
   if (user) forgot = false;
   if (forgot) return show("newpw");
+  if (!user && !sessionError) import("./skill/pictures.js").then((m) => m.dropOthers()).catch(() => {});
   if (!user) {
     me = null;
     /* The sign-in's access ran out and couldn't be renewed for want of signal: the library keeps the sign-in and
@@ -171,13 +192,15 @@ async function draw() {
       say("in-msg", "That link only works in the browser where you asked for it. If you were confirming your email, it's confirmed: sign in. To set a new password, ask for a new link here.");
     }
     await prepareSignUp();
-    show("phone-data");
+    noAccount();
+    topOf($("tab-up").getAttribute("aria-selected") === "true" ? "up" : "in");
     show("out");
     return bringCode();
   }
   /* aal1: the password only. aal2: the password and the code. Nothing in the account opens before aal2. */
   const { data: level, error: levelError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (levelError && needWhy({ failed: true }) === "away") return away();
+  if (levelError && needWhy({ failed: true }) === "away") return bare(), away();
+  if (level?.currentLevel !== "aal2" || recovering || recoveringFor(user.id)) bare(), toHome(), topOf("band");
   if (fresh && level?.currentLevel === "aal2") return askCode();
   if (level?.currentLevel !== "aal2") {
     if (level?.nextLevel === "aal2") return askCode();
@@ -192,7 +215,8 @@ async function draw() {
   /* A profile that couldn't be fetched isn't a missing one: the page came back on screen with no signal and showed
      "Choose your username" to a skater who has one (bug hunt, 2026-12-04). */
   const { data: profile, error: profileError } = await sb.from("profiles").select("username, age_band, closed_at").eq("id", user.id).maybeSingle();
-  if (profileError) return away();
+  if (profileError) return bare(), topOf("band"), away();
+  if (!profile || profile.closed_at) bare(), toHome(), topOf("band");
   if (!profile) {
     if (waitingStart(user.id)) clubStep(3);
     show("profile");
@@ -203,8 +227,11 @@ async function draw() {
     me = { user, profile };
     show("paused");
     $("download").hidden = true;
+    show("home");
+    document.body.classList.add("ac-shut");
     return show("leave");
   }
+  document.body.classList.remove("ac-shut");
   $("download").hidden = false;
   await signedIn(user, profile);
 }
@@ -215,6 +242,7 @@ for (const [tab, form, other, otherForm] of [["tab-in", "form-in", "tab-up", "fo
   $(tab).addEventListener("click", () => {
     $(tab).setAttribute("aria-selected", "true");
     $(other).setAttribute("aria-selected", "false");
+    topOf(form === "form-up" ? "up" : "in");
     show(form === "form-up" && isYoung() ? "up-young" : form);
     show(otherForm, false);
     if (form === "form-in") show("up-young", false);
@@ -585,13 +613,14 @@ async function signedIn(user, profile) {
   } catch {}
   say("hello", `Hello, ${profile.username}`);
   say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two-step sign-in on`);
+  topOf("you");
+  drawYou(profile.username, { still: () => isStill(user.id), stamps: () => countOf("rink_stamps") });
+  drawChoices(() => isStill(user.id));
   showLastSync(user.id);
   drawCoaches();
   $("movein-ask").checked = asksEachSignIn(user.id);
-  show("in");
-  show("leave");
-  /* The Home Screen note, unless it's already open from the Home Screen. */
-  show("install", !(navigator.standalone || matchMedia("(display-mode: standalone)").matches));
+  for (const id of ["home", "ac-card", "in", "leave"]) show(id);
+  atHome();
   /* The invite form shows only for the owner; the database refuses anyone else anyway. */
   const { data: owner } = await sb.rpc("am_i_owner");
   show("owner", owner === true);
@@ -622,6 +651,7 @@ async function askMoveIn({ force = false } = {}) {
   if (next.step === "quiet") {
     show("movein", false);
     say("sync-msg", QUIET_WORDS);
+    $("in").open = true; // Sync now, in sight
     return;
   }
   const { what, them } = moveInWhat(n);
@@ -630,7 +660,8 @@ async function askMoveIn({ force = false } = {}) {
     : `This device has ${what} from before you signed in. Move ${them} into your account, ${profile.username}?`);
   say("movein-msg", "");
   show("movein");
-  say("sync-msg", "Sync is waiting for your answer below.");
+  say("sync-msg", "Waiting for your answer, at the top.");
+  if (force) $("movein").scrollIntoView({ block: "center" });
 }
 
 /* What a sync did, in words. A record the account refused (out.skipped: a day it won't take, say) stays on this phone
@@ -678,9 +709,11 @@ $("movein-ask").addEventListener("change", () => {
 
 function showLastSync(userId) {
   const last = lastSync();
-  say("sync-msg", last && last.user === userId
-    ? `Last synced ${new Date(last.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.`
-    : "Not synced on this device yet.");
+  if (!last || last.user !== userId) return say("sync-msg", "Not synced on this device yet.");
+  const min = Math.round((Date.now() - new Date(last.at)) / 60000), at = min < 1 ? "just now" : min < 60 ? `${min} min ago`
+    : new Date(last.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  /* "Everything" only when it is: something may still be on its way, or be what the account wouldn't take. */
+  say("sync-msg", somethingWaiting() ? `Saved ${at}. Newer things are on their way.` : Number(last.only) ? `Saved ${at}, but ${last.only === 1 ? "1 record is" : `${last.only} records are`} only on this device.` : `Everything saved, ${at}`);
 }
 
 $("sync").addEventListener("click", async () => {
@@ -925,7 +958,7 @@ async function drawAlerts() {
   if (support === "no") return show("alerts", false);
   if (support === "home-screen") {
     $("push-on").disabled = true;
-    say("alerts-msg", `On an iPhone, add Skate Lodge to the Home Screen and open it from there to turn these on: the steps are just below, under "Put Skate Lodge on your Home Screen". It gets the icon chosen in Look (now ${iconWords(iconOf())}): choose first, since changing it later means deleting it from the Home Screen and adding it again.`);
+    say("alerts-msg", `On an iPhone, add Skate Lodge to the Home Screen and open it from there to turn these on: the steps are under "Add to Home Screen" below. It gets the icon chosen in Colors (now ${iconWords(iconOf())}): choose first, since changing it later means deleting it from the Home Screen and adding it again.`);
     return show("alerts");
   }
   /* A push address the phone renewed is saved again first, so the switch shows the truth (second look, 2026-12-05). */
@@ -958,20 +991,24 @@ async function drawBlocked() {
   const who = me?.user?.id;
   const { data, error } = await sb.rpc("my_blocks");
   if (!isStill(who)) return;
-  if (error || !Array.isArray(data) || !data.length) return show("blocked", false);
+  if (error || !Array.isArray(data)) return say("v-blocked", ""), show("blocked", false);
+  say("v-blocked", data.length ? String(data.length) : "None");
+  say("blocked-why", data.length ? "They can't see you, find you or ask to be friends. They aren't told." : "No one. To block someone, tap ⋯ beside their name.");
+  $("blocked-list").hidden = !data.length;
   $("blocked-list").replaceChildren(...data.map((b) => {
     const row = document.createElement("div");
-    row.className = "sf-person";
+    row.className = "lk-ln";
     const av = document.createElement("span");
     av.className = "sf-av";
     av.textContent = String(b.username || "?").slice(0, 1).toUpperCase();
     if (/^#[0-9a-f]{6}$/.test(b.avatar_colour || "")) av.style.setProperty("--c", b.avatar_colour);
-    const who = document.createElement("span");
-    who.className = "sf-who";
-    who.textContent = b.username;
+    const who = document.createElement("span"), name = document.createElement("b");
+    who.className = "lk-words";
+    name.textContent = b.username;
+    who.append(name);
     const un = document.createElement("button");
     un.type = "button";
-    un.className = "btn btn--plain btn--small";
+    un.className = "lk-pill lk-pill--soft";
     un.textContent = "Unblock";
     un.setAttribute("aria-label", `Unblock ${b.username}`);
     un.addEventListener("click", async () => {

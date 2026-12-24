@@ -139,7 +139,7 @@ export function atNames(words) {
   return [...new Set([...String(words || "").matchAll(/(?<![A-Za-z0-9_.@/-])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_@])/g)].map((m) => m[1].toLowerCase()))].slice(0, 10);
 }
 
-/* One ask from the page: read, send, photo, logo, sign (the president: the club's short name and logo), order-picture and order-photo (clothes in a team order), mine (for "Download
+/* One ask from the page: read, lines (the newest of every chat), send, photo, logo, sign (the president: the club's short name and logo), order-picture and order-photo (clothes in a team order), mine (for "Download
    everything"), or reported and reported-photo (the owner only; the database checks, and writes down that it was opened
    before it answers). */
 export async function act(env, token, body) {
@@ -150,6 +150,15 @@ export async function act(env, token, body) {
       const r = await db("read_chat", { p_chat: chatId(body.chat), p_thread: maybe(body.thread, uuid), p_before: maybe(body.before, chatId) });
       if (!r?.ok) return { ok: false, ...(r?.why === "off" ? { why: "off" } : {}) };
       return { ...r, root: opened(keys, r.root, body.chat), messages: r.messages.map((m) => opened(keys, m, body.chat)) };
+    }
+    /* Every chat's newest message, for the list: the first line's worth of its words and no more. */
+    case "lines": {
+      const r = await db("newest_lines", {});
+      if (!r?.ok) return { ok: false, ...(r?.why === "off" ? { why: "off" } : {}) };
+      return { ok: true, lines: r.lines.map((l) => {
+        const { broken, words, ...rest } = { ...opened(keys, l), chat: l.chat };
+        return { ...rest, ...(broken ? { broken } : {}), ...(words == null ? {} : { words: [...words.replace(/\s+/g, " ").trim()].slice(0, 90).join("") }) };
+      }) };
     }
     case "send": {
       const chat = chatId(body.chat), id = uuid(body.id), forward = maybe(body.forward, uuid), words = tidy(body.words);

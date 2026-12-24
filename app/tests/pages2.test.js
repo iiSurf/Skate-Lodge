@@ -15,17 +15,17 @@ test("block or report from ⋯ tells the page, which redraws", () => {
   assert.match(menu, /changed = box\.checked \? "block" : "report";/);
   /* A video reported after its coach was blocked: the page still takes everything of that coach's away. */
   assert.match(menu, /if \(said && changed !== "block"\) changed = "extra";/);
-  assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}\)/);
+  assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}/);
   assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
   assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*row\.remove\(\);/);
-  assert.match(js("profile.js"), /onDone: \(what\) => \{\s*if \(what === "block"\) location\.replace\(back\.href\);/);
+  assert.match(js("friends/mate.js"), /onDone: \(what\) => \{\s*if \(what === "report"\) return;\s*seen\.delete\(name\);\s*gone\(what\);/);
 });
 
 test("Friends: a waiting code with no signal says 'away'; a dropped signal after a code says so; teens never see Anyone chosen", () => {
   const f = js("friends.js");
   assert.match(f, /if \(pending\(\) && why !== "away"\) return \(\$\("signin"\)\.hidden = false\);/);
   assert.match(f, /\$\("result-ok"\)\.addEventListener\("click", async \(\) => \{[\s\S]{0,300}if \(!data \|\| data\.error\) return explainNeed/);
-  assert.match(f, /const who = !data\.adult && data\.who_may_ask === "anyone" \? "fof" : data\.who_may_ask;\s*for \(const r of document\.querySelectorAll\('input\[name="who"\]'\)\) \{\s*r\.checked = r\.value === who;/);
+  assert.match(js("friends/choices.js"), /const who = !data\.adult && data\.who_may_ask === "anyone" \? "fof" : data\.who_may_ask;\s*for \(const r of document\.querySelectorAll\('input\[name="who"\]'\)\) \{\s*r\.checked = r\.value === who;\s*r\.disabled = !data\.adult && r\.value === "anyone";/);
   assert.doesNotMatch(f, /once clubs are here/);
 });
 
@@ -60,15 +60,16 @@ test("Coach: targets the log can record, the Pacific week, one send per tap, tru
 });
 
 test("Profile: Remove friend only for a friend, back to where you came from, an outfit waits with no signal, true words", () => {
-  const p = js("profile.js");
-  assert.match(p, /const extras = p\.since \? \[\{\s*label: "Remove friend"/);
-  assert.match(p, /const fromClub = cameFrom\(\) === "\/club";/);
-  assert.match(p, /dressUp\(signedIn, why === "away"\);/);
+  const p = js("friends/mate.js");
+  assert.match(p, /friend = Boolean\(c\.since\);/);
+  assert.match(p, /const extras = friend \? \[\{ label: "Remove friend"/);
+  assert.match(js("friends.js"), /\/club/, "a clubmate opened from Club goes back there");
+  assert.match(js("profile.js"), /if \(friendName\) location\.replace\(`\/friends#u=\$\{friendName\}`\);/, "an old link to a friend's profile opens their page");
+  assert.match(js("profile.js"), /nameIt\(signedIn, why === "away"\);/);
   assert.match(js("wardrobe.js"), /\$\("os-save"\)\.disabled = away \|\| /);
   assert.match(js("wardrobe.js"), /if \(!o \|\| away\) return;/);
   assert.match(js("wardrobe.js"), /Your friends and clubmates see it on your profile\./);
   assert.match(read("profile.html"), /Only your friends and clubmates see your profile/);
-  assert.match(read("profile.html"), /This profile is for friends and clubmates/);
   assert.doesNotMatch(read("friends.html"), /shows your username, colour and title, nothing/);
 });
 
@@ -116,8 +117,7 @@ test("a cue card report at the day's limit says so", () => {
 
 test("Trophies: You are here scrolls once the road shows; past level 20 nothing is promised", () => {
   const t = js("trophies.js");
-  assert.match(t, /if \(which === "road"\) document\.querySelector\("#lr li\.here"\)\?\.scrollIntoView/);
-  assert.doesNotMatch(t.slice(t.indexOf("function drawRoad"), t.indexOf("/* ---------- your look")), /scrollIntoView/);
+  assert.match(t, /else if \(whole\) you\.scrollIntoView\(\{ block: "center" \}\);/, "only once the whole road is open");
   assert.doesNotMatch(t, /Every level from here unlocks something too/);
 });
 

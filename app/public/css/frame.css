@@ -128,15 +128,14 @@
 /* In the dark themes (Night ice, Pixel, Neon) the ink is light, so the places that put white words on the ink colour get the
    theme's dark instead (--on-solid, the dark the theme puts on its solid colour). */
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.chip[aria-pressed="true"], .chip[aria-checked="true"],
-  .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
-  .cl-chip[aria-pressed="true"], .lr li.here .lr-lv, .status-in, .fr-show, .os-tab[aria-pressed="true"],
+  .of-kind[aria-pressed="true"],
+  .cl-chip[aria-pressed="true"], .status-in, .os-tab[aria-pressed="true"],
   .sk-tabs button[aria-selected="true"], .sk-play) { color: var(--on-solid); }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .fr-show span span { color: var(--on-solid); }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .status-slow .btn--plain { color: var(--on-solid); border-color: var(--on-solid); }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.tr-av, .av, .lr-pick, .sf-av, .pr-face) { --c: var(--av-dark); }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.av, .lr-pick, .sf-av, .pr-face) { --c: var(--av-dark); }
 /* Things that keep their own light surface in every theme (the passport's paper, the trophy room's wood, the outfit and
    skill stages) keep the dark ink they were drawn with. */
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.paper, .tr-room, .os-stage, .sk-stage) {
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.paper, .os-stage, .sk-stage) {
   --navy: #13284a; --navy-2: #34507a; --mute: #5c7090; --card: #ffffff; --chip: #e5eef8; --line: #c6d6e8; --line-soft: #e3ebf4;
   --blue: #2f7fe0; --blue-deep: #1b4f94; --blue-soft: #dceafc; --gold-text: #8a5a00; --coral: #c8402f; color: var(--navy);
 }
@@ -493,26 +492,10 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .look-sw { width: 64px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
   background: linear-gradient(var(--a), var(--a)) 8px 9px / 26px 8px no-repeat, linear-gradient(var(--b), var(--b)) 8px 25px / 48px 8px no-repeat, var(--f); }
 /* The app icon picker (the owner, 2026-12-11): each icon drawn with an iPhone's rounded corners, as on a Home Screen. */
-.look-h { margin-top: 8px; font-size: 1.05rem; }
 .icon-opt img, .install-icon img { width: 56px; height: 56px; border-radius: 23%; box-shadow: 0 3px 8px rgba(20, 36, 61, 0.25); }
 .icon-opt small { font-weight: 600; color: var(--mute); }
 .install-icon { display: flex; gap: 12px; align-items: center; }
 .install-icon img { flex: none; }
-.look-opt:has(input[value="aurora"]) .look-sw { --a: #13807a; --b: #6544b8; --f: linear-gradient(180deg, #e6f5f2, #efeafb); }
-.look-opt:has(input[value="cabin"]) .look-sw { --a: #c2473a; --b: #2e5d48; --f: #f8f1e6; }
-.look-opt:has(input[value="sunrise"]) .look-sw { --a: #c43f2a; --b: #f2a23a; --f: #fff3ec; }
-.look-opt:has(input[value="snowglobe"]) .look-sw { --a: #5050c8; --b: #c94478; --f: #eeecfa; }
-.look-opt:has(input[value="evergreen"]) .look-sw { --a: #b9520c; --b: #1f6b4d; --f: #eef4ee; }
-.look-opt:has(input[value="bold"]) .look-sw { --a: #2456e6; --b: #ffd84d; --f: #f7f8fb; }
-.look-opt:has(input[value="iceberry"]) .look-sw { --a: #c42f62; --b: #0f3b57; --f: #f2f6f8; }
-.look-opt:has(input[value="purplegold"]) .look-sw { --a: #e8c46a; --b: #4b2e83; --f: linear-gradient(180deg, #e9dcf9, #f6e8c4); }
-.look-opt:has(input[value="seattle"]) .look-sw { --a: #1f9a8a; --b: #0f3836; --f: #eef6f3; }
-.look-opt:has(input[value="nightice"]) .look-sw { --a: #5ee0c1; --b: #b49cff; --f: #0d1530; }
-.look-opt:has(input[value="pixel"]) .look-sw { --a: #ffe66b; --b: #c9583a; --f: conic-gradient(from 270deg at 2px 2px, #f4f4e8 90deg, transparent 0) 5px 6px / 13px 11px, #1c1f3f; border-radius: 0; }
-.look-opt:has(input[value="rinklines"]) .look-sw { --a: #2a63c0; --b: #d4372c; --f: linear-gradient(90deg, transparent 0 30px, #d4372c 30px 33px, transparent 33px), #fdfefe; }
-.look-opt:has(input[value="candy"]) .look-sw { --a: #ff6fae; --b: #c9f1e4; --f: radial-gradient(circle at 15% 20%, #fff0b8 0 9px, transparent 10px), #fff5fb; border-radius: 22px; }
-.look-opt:has(input[value="neon"]) .look-sw { --a: #4ff0ff; --b: #ff4fd8; --f: linear-gradient(180deg, #170a2e, #3b0f52); }
-.look-opt:has(input[value="journal"]) .look-sw { --a: #b93e27; --b: #33291f; --f: repeating-linear-gradient(180deg, #fbf6ea 0 7px, #e8dcc2 7px 8px); }
 
 /* What only a wide window has (css/desktop.css draws it), put away when the window is made narrow or a tablet is turned
    upright. 1000 is WIDE in js/frame/side.js. */
@@ -541,6 +524,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .lk-n { flex: none; min-width: 25px; padding: 3px 8px; border-radius: 99px; background: #d3303f; color: #fff; font-size: 0.86rem; font-weight: 720; line-height: 1.35; text-align: center; }
 .lk-meter { position: relative; display: block; height: 9px; border-radius: 9px; background: var(--line-soft); overflow: hidden; }
 .lk-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); border-radius: 9px; background: var(--c, var(--solid)); }
+.btn--card { background: var(--card); color: var(--blue-deep); box-shadow: var(--shadow); }
 .lk-card.lk-ln { background: var(--card); } .lk-ln:focus-visible { outline-offset: -4px; border-radius: 24px; }
 .lk-meter[data-c="done"] { --c: #18a47f; }
 .lk-words .lk-meter { margin-top: 7px; } .lk-words .lk-meter + small { margin-top: 5px; }
@@ -567,7 +551,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .jelly[data-c="ice"] { --c1: #4c9bff; --c2: #1d5fd6; }
 .jelly[data-c="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; }
 .jelly[data-c="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; }
-.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; }
+.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; } .jelly[data-c="quiet"] { --c1: #9fb0cf; --c2: #66789b; }
 .jelly[data-c="coach"] { --c1: #ffa55e; --c2: #e0622a; }
 .jelly[data-c="sessions"] { --c1: #4fd3e6; --c2: #1689a8; }
 .jelly[data-c="journal"] { --c1: #ff8cc4; --c2: #d4478f; }

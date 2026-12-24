@@ -165,7 +165,7 @@ test("the Home Screen copy keeps its own icon and data, so it hides the picker a
     assert.match(words, /Sign in again/, `${id}: says to sign in again`);
   }
   const alerts = read("js/account.js");
-  assert.match(alerts, /It gets the icon chosen in Look \(now \$\{iconWords\(iconOf\(\)\)\}\)/, "the alerts note names the icon too");
+  assert.match(alerts, /It gets the icon chosen in Colors \(now \$\{iconWords\(iconOf\(\)\)\}\)/, "the alerts note names the icon too");
 });
 
 test("the Home Screen steps fit both kinds of Safari, and the alerts note points to them (the owner, 2026-12-11)", () => {
@@ -178,8 +178,9 @@ test("the Home Screen steps fit both kinds of Safari, and the alerts note points
   assert.match(steps, /View More/, "newer Safari keeps Add to Home Screen under View More");
   assert.doesNotMatch(you, /Share button/, "no older one-line steps left");
   const alerts = read("js/account.js");
-  assert.match(alerts, /the steps are just below, under "Put Skate Lodge on your Home Screen"/);
-  assert.match(you, /<h2>Put Skate Lodge on your Home Screen<\/h2>/, "the card it points to has that name");
+  assert.match(alerts, /the steps are under "Add to Home Screen" below/);
+  assert.match(you, /href="#v=install" id="go-install"[^\n]*Add to Home Screen/, "the line it points to has that name");
+  assert.match(you, /<h2>Put Skate Lodge on your Home Screen<\/h2>/);
   assert.doesNotMatch(alerts, /Share, then Add to Home Screen/, "only one copy of the steps");
 });
 
@@ -203,7 +204,7 @@ test("on a computer the words are about the Dock, and the page opens again after
   assert.equal(onComputer({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", maxTouchPoints: 10 }, mouse), true, "a Windows laptop with a touch screen");
   assert.equal(onComputer({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X)", maxTouchPoints: 5 }, touch), false);
   const you = read("account.html"), js = read("js/account/icon.js");
-  assert.equal((you.match(/data-on="computer" hidden/g) || []).length, 3, "hidden until it's known to be a computer");
+  assert.equal((you.match(/data-on="computer" hidden/g) || []).length, 4, "hidden until it's known to be a computer");
   assert.match(you, /<strong>File<\/strong>, then <strong>Add to Dock<\/strong>/);
   assert.match(you, /data-chosen-icon-save download=/);
   assert.match(js, /a\.setAttribute\("href", `\/icons\/\$\{id\}-512\.png`\)/);

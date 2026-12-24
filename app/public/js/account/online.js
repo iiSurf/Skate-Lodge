@@ -34,13 +34,18 @@ export function keepOn() {
 export function onWords(on) {
   const n = Math.floor(+on?.n);
   switch (on?.step) {
-    case "now": return "Online now";
+    case "now": return "On now";
     case "hour": return "In the last hour";
     case "hours": return n > 0 && n < 24 ? (n === 1 ? "About an hour ago" : `${n} hours ago`) : null;
     case "days": return n > 0 && n < 7 ? (n === 1 ? "Yesterday" : `${n} days ago`) : null;
     case "week": return "Over a week ago";
     default: return null;
   }
+}
+/* The same, short enough for a tile. */
+export function onShort(on) {
+  const n = Math.floor(+on?.n);
+  return { now: "On now", hour: "In the last hour", hours: n > 0 && n < 24 ? `${n} h ago` : null, days: n > 0 && n < 7 ? (n === 1 ? "Yesterday" : `${n} days ago`) : null, week: "Over a week ago" }[on?.step] ?? null;
 }
 /* Newest first; people who aren't shown come last. */
 export const onRank = (on) => ({ now: 0, hour: 1, hours: 2 + (+on?.n || 0), days: 100 + (+on?.n || 0), week: 200 })[on?.step] ?? 1000;
@@ -53,7 +58,7 @@ export async function tellOnce(box) {
   const p = document.createElement("p"), row = document.createElement("div"), said = document.createElement("p");
   const h = document.createElement("h2");
   h.textContent = "Friends can see when you're on";
-  p.textContent = "Your friends see \"Online now\", or about how long ago you were last on. Never where you are. You can change this any time on Friends.";
+  p.textContent = "Your friends see \"On now\", or about how long ago you were last on. Never where you are. You can change this any time on Profile.";
   said.className = "note";
   said.tabIndex = -1;
   said.setAttribute("role", "status");

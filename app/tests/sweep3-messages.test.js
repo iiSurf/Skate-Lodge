@@ -9,11 +9,9 @@ const PUBLIC = new URL("../public/", import.meta.url);
 /* "/vendor/…" is from the site's own root. */
 registerHooks({ resolve: (what, ctx, next) => next(what.startsWith("/vendor/") ? new URL(what.slice(1), PUBLIC).href : what, ctx) });
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+/* Up to 9 seconds by the clock: the page looks for news every 4, and that look may only just have gone by. */
 async function until(cond, what) {
-  for (let i = 0; i < 600; i++) {
-    if (await cond()) return;
-    await tick(5);
-  }
+  for (const from = performance.now(); performance.now() - from < 9000; await tick(5)) if (await cond()) return;
   throw new Error(`timed out waiting for ${what}`);
 }
 
@@ -228,8 +226,9 @@ async function openPage(file, module, { hash = "", wide = false, account }) {
     const r = await answer(what, { args: { ...args, who: JSON.parse(atob(o.headers.authorization.split(".")[1])).aal }, f: A.api[what] });
     return { ok: true, json: async () => r };
   });
-  await import(`${new URL(module, PUBLIC).href}?sweep3=${++live}`);
+  const mod = await import(`${new URL(module, PUBLIC).href}?sweep3=${++live}`);
   return {
+    mod,
     $: doc.getElementById, one: doc.querySelector, all: find, go,
     button: (text, from = doc) => from.querySelectorAll("button").find((b) => b.textContent.includes(text) || (b.attrs["aria-label"] || "").includes(text)),
     signIn: (user) => { user ? localStorage.setItem(KEY, session(user)) : localStorage.removeItem(KEY); win.dispatchEvent(new Ev("storage", { key: KEY })); },
@@ -274,7 +273,7 @@ const openChat = async (S, o = {}) => {
   await until(() => p.$("ms-log").children.length > 1, "the chat");
   return p;
 };
-const paneOf = (p) => ({ words: () => p.one(".ms-side-form textarea"), send: () => p.one(".ms-side-form button"), form: () => p.one(".ms-side-form"), text: () => p.one(".ms-side-log").textContent });
+const paneOf = (p) => ({ words: () => p.one(".ms-side-form textarea"), send: () => p.one(".ms-side-form .ms-send"), form: () => p.one(".ms-side-form"), text: () => p.one(".ms-side-log").textContent });
 const openThread = async (p, S) => {
   location.hash = `#c=11&t=${S.root.id}`;
   await until(() => paneOf(p).text().includes("first reply"), "the pane");
@@ -328,6 +327,43 @@ test("A8: someone else signed in starts from their own list, never the last pers
   assert.deepEqual(S.sent(), []);
 });
 
+/* The newest line of each chat (0069), beside its name. */
+const withLines = (S, words) => {
+  S.account.api.lines = () => ({ ok: true, lines: [{ chat: 11, id: id(1), at: new Date().toISOString(), mine: false, official: false, from: "rowan", photo: false, forwarded: false, words: words() }] });
+  return S;
+};
+test("the list shows each chat's newest line, and nothing of it stays once you're signed out", async () => {
+  const S = withLines(chatAccount(), () => "8:15 tonight!"), p = await openPage("messages.html", "js/messages.js", { account: S.account });
+  await until(() => p.$("list").textContent.includes("rowan: 8:15 tonight!"), "the line");
+  assert.ok(!names().includes("read") && !names().includes("mark_chat_read"), "the list opens no chat and marks nothing");
+  const free = held("lines");
+  location.hash = "#n=1";
+  location.hash = "";
+  await until(() => names().filter((n) => n === "lines").length > 1, "a second look");
+  p.signIn(null);
+  assert.doesNotMatch(document.body.textContent, /8:15|rowan/);
+  free();
+  await tick(80);
+  assert.doesNotMatch(document.body.textContent, /8:15|rowan/, "a late answer doesn't bring it back");
+});
+test("the last person's lines never land in the next one's list, and without them the list still works", async () => {
+  let who = "for me only";
+  const S = withLines(chatAccount(), () => who), p = await openPage("messages.html", "js/messages.js", { account: S.account }), free = held("lines");
+  await until(() => names().includes("lines"), "the ask");
+  A.api.lines = () => ({ ok: false });
+  p.signIn("other");
+  free();
+  await until(() => !p.$("list").hidden && p.$("list").textContent.includes("general"), "their list");
+  await tick(80);
+  assert.doesNotMatch(p.$("list").textContent, /for me only/);
+});
+test("in a wide window the open chat's own line follows what's written in it", async () => {
+  const S = withLines(chatAccount(), () => "the thread's start"), p = await openChat(S, { wide: true });
+  p.type(p.$("ms-words"), "on my way");
+  p.$("ms-write").requestSubmit();
+  await until(() => p.$("list").textContent.includes("You: on my way"), "my own line");
+});
+
 test("B7: a reply on its way when the pane is closed and opened again is sent once", async () => {
   const S = chatAccount(), p = await openChat(S, { wide: true }), pane = await openThread(p, S), free = held("send");
   p.type(pane.words(), "see you at 6");
@@ -377,8 +413,7 @@ test("B8: a reply the pane couldn't read comes with the next look", async () => 
   A.api.read = (a) => (a.thread && !failed++ ? { ok: false, why: "server" } : read(a));
   S.say("missed reply", { parent: S.root.id });
   await until(() => failed === 1, "the failed read");
-  await tick(4500);
-  assert.match(pane.text(), /missed reply/);
+  await until(() => pane.text().includes("missed reply"), "the next look");
 });
 
 test("B9: a look that never answers doesn't stop the next one", { timeout: 30000 }, async () => {
@@ -752,11 +787,17 @@ test("B10: an invite that worked as the signal went isn't called dead", async ()
   assert.match(p.$("joined-note").textContent, /It may have worked/);
 });
 
-/* ---------- friends ---------- */
+/* ---------- friends: who may ask, on Profile since the new look ---------- */
+
+const openWho = async (account) => {
+  const p = await openPage("account.html", "js/friends/choices.js", { account });
+  await p.mod.drawChoices(() => true);
+  return p;
+};
 
 test("B11: a choice of who may ask that wasn't saved goes back, and says so", async () => {
   let kept = "anyone";
-  const p = await openPage("friends.html", "js/friends.js", { account: { api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } } });
+  const p = await openWho({ api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } });
   const pick = (v) => p.all('input[name="who"]').find((r) => r.value === v), tap = (v) => (p.all('input[name="who"]').forEach((r) => (r.checked = r.value === v)), pick(v).dispatchEvent(new Ev("change")));
   await until(() => pick("anyone").checked, "the page");
   A.fail = { set_who_may_ask: true, my_friends: true };
@@ -774,7 +815,7 @@ test("B11: a choice of who may ask that wasn't saved goes back, and says so", as
 
 test("a save of who may ask that never answers lets the next one through", async () => {
   let kept = "anyone";
-  const p = await openPage("friends.html", "js/friends.js", { account: { api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } } });
+  const p = await openWho({ api: {}, rpc: { my_friends: () => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: kept }), set_who_may_ask: ({ p_choice }) => ((kept = p_choice), { ok: true }) } });
   const all = p.all('input[name="who"]'), tap = (v) => (all.forEach((r) => (r.checked = r.value === v)), all.find((r) => r.value === v).dispatchEvent(new Ev("change")));
   await until(() => all.some((r) => r.checked), "the page");
   held("set_who_may_ask");
@@ -866,4 +907,154 @@ test("0064: under 18, the page says what the club will see before it's sent", as
   await until(() => /under|Until/.test(p.$("my-name-note").textContent), "the note");
   p.type(p.$("my-name-in"), "Yan-Li Kowalski");
   assert.equal(p.$("my-name-sees").textContent, "The club will see: Yan");
+});
+
+/* ---------- the separate review of the five pages in the new look (2026-12-24) ---------- */
+
+const mates = (over = {}) => ({ api: {}, profile: { username: "me_skater" }, rpc: {
+  my_friends: () => ({ friends: [{ username: "rowan", since: "2026-12-01T00:00:00Z", on: { step: "now" } }, { username: "mossy", since: "2026-12-02T00:00:00Z" }], asked_me: [], i_asked: [], adult: true, who_may_ask: "anyone" }),
+  friend_card: ({ p_username: u }) => ({ ok: true, username: u, colour: "#9fd3f5", skater_name: "Biscuit", outfit: null, wearing: null, on: { step: "now" }, level: 4, since: "2026-12-01T00:00:00Z" }),
+  friend_profile: ({ p_username: u }) => ({ ok: true, username: u, skater_name: "Biscuit", title: "Spinner", level: 4, badge_count: 2, badges: [], stamps: 3, since: "2026-12-01T00:00:00Z" }), my_rink_sharing: () => null, ...over } });
+const seenNow = (n = document.body) => (n.hidden ? "" : n.text ?? n.kids.map(seenNow).join(" "));
+const backOut = () => dispatchEvent(Object.assign(new Ev("popstate"), { state: null }));
+
+test("review 1: in the list, only the club's own post is marked Official, whatever a member is called", async () => {
+  const S = chatAccount(), line = { chat: 11, id: id(1), at: new Date().toISOString(), mine: false, photo: false, forwarded: false, words: "Ice is cancelled tonight" };
+  S.account.rpc.club_names = () => ({ ok: true, mine: null, names: { rowan: "Alpha Ramirez" }, asks: {} });
+  for (const official of [false, true]) {
+    S.account.api.lines = () => ({ ok: true, lines: [{ ...line, official, from: official ? "Alpha" : "rowan" }] });
+    const p = await openPage("messages.html", "js/messages.js", { account: S.account });
+    await until(() => p.$("list").textContent.includes("cancelled"), "the line");
+    const row = p.$("list").querySelector("small");
+    assert.equal(Boolean(row.querySelector(".ms-official")), official);
+    assert.match(row.textContent.trim(), official ? /^Official Ice is cancelled tonight$/ : /^(Alpha|rowan): Ice is cancelled tonight$/);
+  }
+});
+test("review 2: a friend who has removed or blocked you doesn't open again from what the page kept", async () => {
+  let friends = true;
+  const yes = mates().rpc, p = await openPage("friends.html", "js/friends.js", { account: mates({ friend_card: (a) => (friends ? yes.friend_card(a) : { ok: false }), friend_profile: (a) => (friends ? yes.friend_profile(a) : { ok: false }) }) });
+  await until(() => p.one(".fr-on"), "friends");
+  p.one(".fr-on").click();
+  await until(() => !p.$("mate").hidden, "their page");
+  backOut();
+  await tick(20);
+  friends = false;
+  p.one(".fr-on").click();
+  await until(() => p.$("list-msg").textContent, "the words");
+  assert.ok(p.$("mate").hidden);
+  assert.match(p.$("list-msg").textContent, /rowan isn't a friend or a clubmate any more/);
+});
+test("review 3: who's in a channel still lands when a thread was opened before it came", async () => {
+  const S = chatAccount();
+  S.account.rpc.channel_people = () => ({ ok: true, people: [{ username: "me_skater", me: true, role: "skater" }, { username: "rowan", role: "admin" }] });
+  let free;
+  S.account.hold = { channel_people: new Promise((r) => (free = r)) };
+  const p = await openChat(S, { wide: true });
+  await openThread(p, S);
+  A.hold.channel_people = null;
+  free();
+  await until(() => p.$("ms-log").textContent.includes("President"), "the president's mark");
+  assert.match(p.$("ms-over").textContent, /2 people/);
+  assert.equal(names().filter((n) => n === "channel_people").length, 1);
+});
+test("review 4: a message that is only a link or a photo can be held, and the tap at its end opens nothing", async () => {
+  const S = chatAccount({ many: 1 });
+  S.say("https://example.com/some/long/address", {});
+  const p = await openPage("messages.html", "js/messages.js", { hash: "#c=11", account: S.account });
+  await until(() => p.$("ms-log").querySelector(".ms-url"), "the link");
+  const url = p.$("ms-log").querySelector(".ms-url");
+  url.dispatchEvent(new Ev("pointerdown", { button: 0, clientX: 5, clientY: 5 }));
+  await until(() => p.one("dialog.ms-sheet"), "the sheet");
+  const js = readFileSync(new URL("js/messages.js", PUBLIC), "utf8");
+  assert.match(js, /if \(e\.button \|\| \(on && !on\.matches\("\.ms-photo, \.ms-url"\)\)\) return;/);
+  assert.match(js, /w\.addEventListener\("click", \(e\) => \{\s*if \(!held\) return;[\s\S]{0,120}e\.stopPropagation\(\);\s*\}, true\);/);
+  p.one("dialog.ms-sheet").close();
+});
+test("review 5: sharing rinks says what a yes means beside the yes, and lists everyone you share with, each with End", async () => {
+  let ended = false;
+  const p = await openPage("friends.html", "js/friends.js", { account: mates({ my_rink_sharing: () => ({ on: true, sharing: ended ? [] : [{ username: "mossy" }], asked_me: [{ username: "rowan" }], i_asked: [] }), end_rink_share: () => ((ended = true), { ok: true }) }) });
+  await until(() => !p.$("asked-me").hidden && !p.$("shares").hidden, "both");
+  assert.match(p.$("asked-me").textContent, /You and rowan would see each other on the rink map while you're both sharing at a rink\. Either of you can end it, and the other isn't told\./);
+  assert.match(p.$("shares-list").textContent, /mossy/);
+  p.button("End sharing rinks with mossy", p.$("shares")).click();
+  await until(() => p.$("shares").hidden, "ended");
+  assert.deepEqual(A.log.filter((x) => x.name === "end_rink_share").map((x) => x.p_username), ["mossy"]);
+});
+test("review 6: a chat and a thread say who can read them, and that Skate Lodge could", async () => {
+  const S = chatAccount({ many: 3 }), p = await openChat(S, { wide: true });
+  assert.match(p.$("ms-lock").textContent, /Everyone in Alpha Club\s*Skate Lodge opens a message only if it's reported/);
+  await openThread(p, S);
+  await until(() => p.one(".ms-side-who"), "the thread's line");
+  assert.equal(p.one(".ms-side-who").textContent, "Everyone in # general can read this");
+});
+test("review 7: words that were deleted or blocked leave the list beside the chat at once", async () => {
+  const S = chatAccount({ many: 1 });
+  S.msgs.length = 0;
+  const m = S.say("a secret word", { mine: true, from: "me_skater" });
+  S.account.api.lines = () => ({ ok: true, lines: m.gone ? [] : [{ chat: 11, id: m.id, at: m.at, mine: true, official: false, from: "me_skater", photo: false, forwarded: false, words: m.words }] });
+  const p = await openPage("messages.html", "js/messages.js", { hash: "#c=11", account: S.account, wide: true });
+  await until(() => p.$("list").textContent.includes("a secret word"), "the line");
+  m.gone = true;
+  S.stamp++;
+  await until(() => !p.$("ms-log").textContent.includes("a secret word"), "the chat");
+  assert.doesNotMatch(p.$("list").textContent, /a secret word/);
+});
+test("review 7: blocking someone in one channel takes their words out of every other row", async () => {
+  const S = chatAccount();
+  S.account.api.lines = () => ({ ok: true, lines: S.hidden.has("rowan") ? [] : [{ chat: 12, id: id(2), at: new Date().toISOString(), mine: false, official: false, from: "rowan", photo: false, forwarded: false, words: "something nasty" }] });
+  const p = await openChat(S, { wide: true });
+  await until(() => p.$("list").textContent.includes("nasty"), "the line");
+  p.$("ms-log").querySelectorAll(".ms-opt")[0].click();
+  await tick(5);
+  p.one("dialog").querySelectorAll("button").find((b) => /More/.test(b.attrs["aria-label"] || b.textContent)).click();
+  p.button("Block", p.one("dialog")).click();
+  const slow = held("lines");
+  p.one("dialog").querySelectorAll("button").find((b) => b.textContent === "Block").click();
+  await until(() => S.hidden.has("rowan"), "the block");
+  await until(() => !p.$("list").textContent.includes("nasty"), "gone, before the next answer comes");
+  slow();
+});
+test("review 8: signed out in another tab, no friend's name stays on the page, at the top either", async () => {
+  for (const one of [false, true]) {
+    const p = await openPage("friends.html", "js/friends.js", { account: mates() });
+    await until(() => p.one(".fr-on"), "friends");
+    if (one) {
+      p.one(".fr-on").click();
+      await until(() => !p.$("mate").hidden, "their page");
+      await tick(30);
+    }
+    p.signIn(one ? null : "other");
+    assert.doesNotMatch(seenNow(), /rowan|mossy|Biscuit|Spinner|On now|on now/);
+  }
+});
+test("review 9: a late answer for the last person never sets the next one's choices", async () => {
+  const d = (who, on) => ({ friends: [], asked_me: [], i_asked: [], adult: true, who_may_ask: who, show_online: on });
+  const p = await openPage("account.html", "js/friends/choices.js", { account: { api: {}, rpc: { my_friends: () => d("anyone", true) } } });
+  let n = 0, free, person = 1;
+  const gate = new Promise((r) => (free = r));
+  A.rpc.my_friends = async () => (++n === 1 ? (await gate, d("nobody", false)) : d("anyone", true));
+  const a = p.mod.drawChoices(() => person === 1);
+  await tick(10);
+  person = 2;
+  await p.mod.drawChoices(() => person === 2);
+  free();
+  await a;
+  assert.deepEqual([p.$("v-who").textContent, p.$("show-on").checked], ["Anyone", true]);
+});
+test("review 10: at the day's limit, the page says tomorrow", async () => {
+  const p = await openPage("friends.html", "js/friends.js", { hash: "#u=clubby", account: mates({ friend_card: () => ({ ok: false }), friend_profile: () => ({ ok: false, why: "limit" }) }) });
+  await until(() => p.$("list-msg").textContent, "the words");
+  assert.match(p.$("list-msg").textContent, /Try again tomorrow/);
+});
+test("review 11: signed out, friends' skaters leave this device and yours stay", async () => {
+  const at = (x) => `https://x.test${x}`, kept = new Set(["/skater-pictures/me/sit-1", "/skater-pictures-friends/a/out-1-1", "/skater-pictures-mate/b/out-1-1", "/skater-pictures-road/c/2-1"].map(at));
+  globalThis.caches = { open: async () => ({ keys: async () => [...kept].map((url) => ({ url })), delete: async (r) => kept.delete(r.url) }) };
+  const { dropOthers } = await import("../public/js/skill/pictures.js");
+  await dropOthers();
+  delete globalThis.caches;
+  assert.deepEqual([...kept], ["/skater-pictures/me/sit-1", "/skater-pictures-road/c/2-1"].map(at));
+  assert.match(readFileSync(new URL("js/account.js", PUBLIC), "utf8"), /if \(!user && !sessionError\) import\("\.\/skill\/pictures\.js"\)\.then\(\(m\) => m\.dropOthers\(\)\)/);
+});
+test("review 12: Profile draws your skater again when the account's clothes aren't this device's", () => {
+  assert.match(readFileSync(new URL("js/account/home.js", PUBLIC), "utf8"), /if \(worn && JSON\.stringify\(localWorn\(\)\) !== before\) yourPictures\(/);
 });

@@ -74,17 +74,20 @@
   <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/messages.js"></script>
 </head>
-<body>
+<body class="ms-page">
   <header class="top">
     <div class="top-in">
-      <a class="top-btn ms-back" id="ms-back" href="/messages" aria-label="Back" hidden><span aria-hidden="true">‹</span></a>
+      <a class="top-btn ms-back" id="ms-back" href="/messages" aria-label="Back" hidden><span data-ic="back" aria-hidden="true"></span></a>
+      <span class="ms-jewel" id="ms-jewel" aria-hidden="true"></span>
       <div class="top-words">
-        <p class="top-eyebrow" id="ms-over"></p>
         <h1 id="ms-h" tabindex="-1">Messages</h1>
+        <p class="top-eyebrow" id="ms-over"></p>
         <button type="button" class="ms-who-btn" id="ms-people" aria-label="Who's in this channel" hidden></button>
       </div>
+      <span class="lk-faces ms-faces" id="ms-faces" aria-hidden="true"></span>
       <div class="top-acts"></div>
     </div>
+    <div class="ms-ons" id="ms-ons" role="group" aria-label="Write to a friend" hidden></div>
   </header>
 
   <main id="main">
@@ -100,7 +103,7 @@
     <div class="stack" id="list" hidden></div>
 
     <section id="chat" aria-labelledby="ms-h" hidden>
-      <p class="ms-lock" id="ms-lock" hidden></p>
+      <button type="button" class="ms-lock" id="ms-lock" hidden>Who can read this</button>
       <div class="cluster" id="ms-older-row" hidden><button type="button" class="btn btn--plain btn--small" id="ms-older">Show earlier messages</button></div>
       <div id="ms-log" role="log" aria-labelledby="ms-h"></div>
       <div id="ms-unseen"></div>
@@ -111,17 +114,18 @@
       <form id="ms-write" hidden>
         <span class="sr" id="ms-names-said" role="status"></span>
         <div class="ms-names" id="ms-names" role="group" aria-label="People to @" hidden></div>
+        <div class="ms-as" id="ms-as" role="group" aria-label="Send as" hidden></div>
+        <div class="ms-tools" id="ms-tools" role="group" aria-label="Add to your message" hidden>
+          <button type="button" id="ms-photo" hidden><span class="jelly" data-c="journal" aria-hidden="true"><span data-ic="photo"></span></span>Photo</button>
+          <button type="button" id="ms-bullets" aria-pressed="false"><span class="jelly" data-c="programs" aria-hidden="true"><span data-ic="list"></span></span>List</button>
+          <button type="button" id="ms-link"><span class="jelly" data-c="map" aria-hidden="true"><span data-ic="link"></span></span>Link</button>
+          <button type="button" id="ms-at" aria-label="@ someone" hidden><span class="jelly" data-c="music" aria-hidden="true"><span data-ic="at"></span></span><span aria-hidden="true">Someone</span></button>
+        </div>
         <div class="ms-box">
-          <div class="ms-as" id="ms-as" role="group" aria-label="Send as" hidden></div>
           <div class="ms-pic" id="ms-pic" hidden></div>
+          <button type="button" class="ms-plus" id="ms-plus" aria-label="Add a photo, a list, a link or an @" aria-expanded="false" aria-controls="ms-tools"><span data-ic="plus" aria-hidden="true"></span></button>
           <textarea id="ms-words" rows="1" maxlength="2000" enterkeyhint="enter" aria-label="Your message"></textarea>
-          <div class="ms-tools">
-            <button type="button" id="ms-photo" aria-label="Add a photo" hidden><span aria-hidden="true">📷</span></button>
-            <button type="button" id="ms-bullets" aria-label="A list" aria-pressed="false"><span aria-hidden="true">☰</span></button>
-            <button type="button" id="ms-at" aria-label="@ someone" hidden><span aria-hidden="true">@</span></button>
-            <button type="button" id="ms-link" aria-label="Add a link"><span aria-hidden="true">🔗</span></button>
-            <button type="submit" id="ms-send" aria-label="Send"><span aria-hidden="true">↑</span></button>
-          </div>
+          <button type="submit" class="ms-send" id="ms-send" aria-label="Send"><span data-ic="up" aria-hidden="true"></span></button>
           <input type="file" id="ms-file" accept="image/*" aria-label="Choose a photo" hidden>
         </div>
       </form>
@@ -134,7 +138,7 @@
   </main>
 
   <footer id="ms-foot">
-    <p><a href="/privacy">Privacy</a> · Only the people in a chat see it. Skate Lodge keeps the words locked and could open them, but does so only when someone in the chat reports a message.</p>
+    <details><summary>Who can read a message</summary><p>Only the people in a chat. Skate Lodge keeps the words locked and could open them, but does so only when someone in the chat reports a message. <a href="/privacy">Privacy</a></p></details>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

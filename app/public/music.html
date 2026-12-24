@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/programs.css">
   <link rel="stylesheet" href="/css/music.css">
   <link rel="stylesheet" href="/css/journal.css">
@@ -30,6 +31,8 @@
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/music/parts.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/music/model.js">
@@ -38,9 +41,14 @@
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/journal/model.js">
   <link rel="modulepreload" href="/js/journal/look.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
@@ -58,24 +66,25 @@
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script type="module" src="/js/music.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="mr-page" data-view="list">
+  <header class="top rk-top" id="mr-head">
+    <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
+    <span class="rk-you" aria-hidden="true"><img id="mr-you" alt="" decoding="async"></span>
     <div class="top-in">
-      <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1 id="mr-title">Music room</h1>
-        <p class="top-sub" id="mr-sub">Your program music, on this device</p>
-      </div>
+      <button type="button" class="top-btn mr-back" id="mr-back" data-act="back" aria-label="Back" hidden><span data-ic="back" aria-hidden="true"></span></button>
+      <div class="top-words"><h1 id="mr-title" tabindex="-1">Music</h1></div>
       <div class="top-acts"></div>
     </div>
+    <div class="mr-hero" id="mr-hero" hidden></div>
   </header>
-  <main id="main" aria-live="polite">
+  <main id="main" class="mr">
     <p class="note">Loading your programs…</p>
   </main>
-  <!-- The countdown and the music playing, over the whole screen: plain and dark like the rink screens, read from the ice. -->
+  <!-- The countdown and the music playing, over the whole screen, read from the ice. -->
   <div class="mr-stage" id="mr-stage" hidden></div>
   <footer>
-    <p>Your music file stays on this device: it is never uploaded, never sent to anyone and never kept by Skate Lodge. Signed in, the times you mark, your sections, your choices here, the file's name and length, and how many run-throughs you counted each day (the day, never the time) are kept in your account with the program. Only your own music plays here, not Apple Music or Spotify, and you're responsible for your music being cleared where you skate it.</p>
+    <details><summary>Your music stays on this device</summary>
+      <p>Your music file stays on this device: it is never uploaded, never sent to anyone and never kept by Skate Lodge. Signed in, the times you mark, your sections, your choices here, the file's name and length, and how many run-throughs you counted each day (the day, never the time) are kept in your account with the program. Only your own music plays here, not Apple Music or Spotify, and you're responsible for your music being cleared where you skate it.</p></details>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

@@ -18,7 +18,11 @@ export async function draw() {
   const who = signedInAs(), v = await gameCall("my_coaching");
   /* Signed out while the answer was on its way: never drawn for whoever has the device next (sweep 3, 2026-12-23). */
   if (signedInAs() !== who) return;
-  if (!v || v.error || !v.coaches?.length) return ($("my-coaches").hidden = true);
+  /* With a coach, the line opens what they see; with none, the Coach page, where one is added. */
+  const any = Boolean(v) && !v.error && v.coaches?.length > 0;
+  $("go-coach").setAttribute("href", any ? "#v=coach" : "/coach");
+  $("v-coach").textContent = any ? v.coaches.map((c) => c.username).join(", ") : v && !v.error ? "None" : "";
+  if (!any) return ($("my-coaches").hidden = true);
   $("my-coaches").hidden = false;
   $("my-coaches-list").replaceChildren(...v.coaches.map((c) => {
     const box = el("div", "stack");

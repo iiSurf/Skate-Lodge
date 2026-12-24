@@ -4,12 +4,16 @@ import { gameCall } from "../account/auto.js";
 import { clubNames, called, beside, inFull } from "../club/names.js";
 import { headOf } from "../pond/heads.js";
 import { say } from "./model.js";
-import { el, button, hidden, sheetOf } from "./el.js";
+import { el, button, jewel, act, sheetOf } from "./el.js";
 
 const AGAIN = "That didn't go through. Try again in a minute.";
 const ROLE = { admin: "President", coach: "Coach", skater: "Skater" };
 export const roleWords = (p) => (p.role === "admin" ? ROLE.admin : p.title || ROLE[p.role] || "Skater");
-const pill = (p) => el("span", `cl-role cl-role--${p.role !== "admin" && p.title ? "title" : p.role}`, roleWords(p));
+export const pill = (p) => el("span", `cl-role cl-role--${p.role !== "admin" && p.title ? "title" : p.role}`, roleWords(p));
+
+/* Someone's place in the club when they have one, and the parts of a small line with a dot between. */
+const place = (p) => (p.role !== "skater" || p.title ? pill(p) : null);
+const said = (parts) => parts.filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x]));
 
 /* People to tick, from the club's roster, leaving out `not`. picked() gives the names. */
 async function choose(club, not, changed) {
@@ -18,7 +22,7 @@ async function choose(club, not, changed) {
   const rows = r.members.filter((m) => !m.me && !not.includes(m.username)).map((m) => {
     const l = el("label", "ms-pickto"), who = el("span", "sf-who", called(held, m.username)), i = el("input");
     const under = el("span");
-    under.append(beside(held, m.username) ? `${m.username} · ` : "", pill(m));
+    under.append(...said([beside(held, m.username) && m.username, place(m)]));
     who.append(under);
     i.type = "checkbox";
     i.value = m.username;
@@ -57,11 +61,11 @@ export async function drawMake(f, club, { made, here }) {
     i.value = value;
     i.checked = value === "open";
     i.addEventListener("change", words);
-    l.append(i, hidden(`${icon} `), title, el("small", null, under));
+    l.append(i, jewel(...icon), el("b", null, title), el("small", null, under));
     return l;
   };
-  kinds.append(el("legend", "sr", "Who can see it"), kind("open", "#", "Open", "Everyone in the club sees it and can write in it"));
-  if (club.can_lock) kinds.append(kind("locked", "🔒", "Locked", "Only people you invite see it, or know it's there"));
+  kinds.append(el("legend", "sr", "Who can see it"), kind("open", ["hash", "ice"], "Open", "Everyone in the club"));
+  if (club.can_lock) kinds.append(kind("locked", ["lock", "music"], "Locked", "Only people you invite know it's there"));
   f.onsubmit = async (e) => {
     e.preventDefault();
     if (go.disabled) return;
@@ -80,15 +84,10 @@ export async function drawMake(f, club, { made, here }) {
   invite.append(...(list?.rows.length ? list.rows : [el("p", "note", list ? "Nobody else is in the club yet." : "The members couldn't be shown. You can invite them once it's made.")]));
 }
 
-/* The sheet behind the top of a channel. changed() reads the channel again; left(words) goes back to the list. */
-export async function peopleSheet(chat, opener, { changed, left }) {
+/* The sheet behind the top of a channel; note says who can read it. changed() reads the channel again; left(words) goes back to the list. */
+export async function peopleSheet(chat, opener, { changed, left, note }) {
   const s = sheetOf(opener, "In this channel"), msg = el("p", "note");
   msg.setAttribute("role", "status");
-  const act = (icon, text, run) => {
-    const b = button(null, "ms-act", run);
-    b.append(hidden(icon), el("span", null, text));
-    return b;
-  };
   const sure = (title, note, yes, run, then) => {
     msg.textContent = "";
     const b = button(yes, "btn", async () => {
@@ -108,7 +107,7 @@ export async function peopleSheet(chat, opener, { changed, left }) {
     if (!r?.ok) return s.fill(el("h2", "ms-more", "In this channel"), el("p", "note", "Can't reach your account. Try again in a minute."), button("Close", "btn btn--plain ms-wide", s.close));
     const rows = r.people.map((p) => {
       const l = el("div", "ms-who-row"), who = el("span", "sf-who", called(held, p.username)), under = el("span");
-      under.append(beside(held, p.username) ? `${p.username} · ` : "", p.me ? "You · " : "", pill(p), p.made ? " · made it" : "");
+      under.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p), p.made && "Made it"]));
       who.append(under);
       l.append(headOf(p), who);
       if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${inFull(held, p.username)}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
@@ -117,11 +116,11 @@ export async function peopleSheet(chat, opener, { changed, left }) {
     const h = el("h2", "ms-more", `In this channel · ${r.people.length}`);
     h.tabIndex = -1;
     h.dataset.first = "1"; // not on Remove
-    s.fill(h, chat.locked ? null : el("p", "note", `Everyone in ${chat.club} is in it.`), ...rows,
-      r.runs ? act("＋", "Invite someone", () => add(r.people.map((p) => p.username))) : null,
-      chat.locked ? act("↩︎", "Leave this channel", () => sure("Leave this channel?", r.people.length === 1 ? "You're the last one in it, so it closes." : "You can't read it any more unless someone in it invites you again.", "Leave", () => gameCall("leave_channel", { p_chat: chat.id }), () => (s.close(), left("You left the channel.")))) : null,
-      chat.can_delete ? act("🗑️", "Delete this channel", () => sure(`Delete ${chat.name}?`, "Its messages go for everyone. What was written can still be reported for 14 days.", "Delete", () => gameCall("delete_channel", { p_chat: chat.id }), () => (s.close(), left("The channel is deleted.")))) : null,
-      act("‹", "Close", s.close));
+    s.fill(h, el("p", "note", note), ...rows,
+      r.runs ? act("plus", "ice", "Invite someone", () => add(r.people.map((p) => p.username))) : null,
+      chat.locked ? act("out", "coach", "Leave this channel", () => sure("Leave this channel?", r.people.length === 1 ? "You're the last one in it, so it closes." : "You can't read it any more unless someone in it invites you again.", "Leave", () => gameCall("leave_channel", { p_chat: chat.id }), () => (s.close(), left("You left the channel.")))) : null,
+      chat.can_delete ? act("bin", "jumplab", "Delete this channel", () => sure(`Delete ${chat.name}?`, "Its messages go for everyone. What was written can still be reported for 14 days.", "Delete", () => gameCall("delete_channel", { p_chat: chat.id }), () => (s.close(), left("The channel is deleted.")))) : null,
+      act("close", "quiet", "Close", s.close));
   }
   async function add(not) {
     const go = button("Invite", "btn", async () => {

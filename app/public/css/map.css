@@ -23,7 +23,7 @@ body.rm-page {
   background: var(--rm-ice-b) radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.6px) 0 0 / 93px 97px;
   color: var(--rm-ink);
 }
-body.rm-page :is(.sf-av, .tr-av, .av) { --c: var(--av-dark); }
+body.rm-page :is(.sf-av, .av) { --c: var(--av-dark); }
 body.rm-page dialog.bell-sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 
 .rm-page-in { gap: 12px; }

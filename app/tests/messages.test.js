@@ -124,6 +124,7 @@ test("the address: refuses other methods, no sign-in and big bodies, and logs no
 
 /* ---------- the page ---------- */
 const { readPlace, placeOf, rowsOf, dayWords, time, REACTIONS } = await import("../public/js/messages/model.js");
+const { listWhen, lineWords, lineFrom, lookOf } = await import("../public/js/messages/model.js");
 const { readFileSync } = await import("node:fs");
 const file = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -139,7 +140,7 @@ test("a day above each day's first message, midnight starts a new one, and quick
     { id: 1, from: "a", at: at(20, 19, 41) }, { id: 2, from: "a", at: at(21, 23, 59) }, { id: 3, from: "a", at: at(22, 0, 1) },
     { id: 4, from: "a", at: at(22, 0, 3) }, { id: 5, from: "b", at: at(22, 0, 4) }, { id: 6, from: "b", at: at(22, 0, 40) },
   ], now);
-  assert.deepEqual(rows.map((r) => (r.m ? `${r.m.id}${r.next ? "+" : ""}` : r.day)), ["Sunday, December 20", "1", "Yesterday · Monday, December 21", "2", "Today · Tuesday, December 22", "3", "4+", "5", "6"]);
+  assert.deepEqual(rows.map((r) => (r.m ? `${r.m.id}${r.next ? "+" : ""}` : r.day)), ["Sunday, December 20", "1", "Yesterday", "2", "Today", "3", "4+", "5", "6"]);
   assert.match(dayWords(new Date(2025, 0, 2), now), /2025/);
   assert.equal(time(at(22, 17, 2), "en-US"), "5:02 pm");
 });
@@ -160,4 +161,52 @@ test("alerts say only that there's a message, and open Messages", async () => {
   const sw = file("public/sw.js");
   assert.match(sw, /said\.kind === "message"\) \{\s+e\.waitUntil\(self\.registration\.showNotification\("Skate Lodge", \{ body: "New message in Skate Lodge"/);
   assert.match(sw, /tag === "message" \? "\/messages"/);
+});
+
+/* ---------- the new look: each chat's newest line (0069; design/new-look-rest-talk.jpg, 2026-12-24) ---------- */
+
+test("the newest lines: opened with the chat each belongs to, cut to one line, and nothing else of the message goes out", async () => {
+  const keys = messageKeys(env), at = "2026-12-24T18:01:00Z", long = `Hello\nthere ${"⛸️ ".repeat(200)}`;
+  const row = (chat, id, words, more = {}) => ({ chat, id, at, mine: false, official: false, photo: false, forwarded: false, from: "mossy", body: words == null ? null : lock(keys, chat, id, words), ...more });
+  const { out, calls } = await withDb({ newest_lines: { ok: true, lines: [row(7, A, long), row(8, B, null, { photo: true }), { ...row(9, A, "moved here"), chat: 10 }] } }, () => act(env, TOKEN, { do: "lines", chat: 99, who: "someone" }));
+  assert.deepEqual(calls.map((c) => [c.name, c.args, c.headers.authorization]), [["newest_lines", {}, `Bearer ${TOKEN}`]], "asked once, as the caller, with nothing from the page");
+  assert.ok(out.lines[0].words.startsWith("Hello there") && [...out.lines[0].words].length <= 90 && !JSON.stringify(out).includes('"body"'));
+  assert.equal(out.lines[1].words, undefined);
+  assert.ok(out.lines[2].broken && !("words" in out.lines[2]), "locked for another chat: it doesn't open");
+  const off = await withDb({ newest_lines: { ok: false, why: "off" } }, () => act(env, TOKEN, { do: "lines" }));
+  assert.deepEqual(off.out, { ok: false, why: "off" });
+});
+
+test("a chat's line in words: who, unless it's your friend's own chat, and what when there are no words", () => {
+  const l = { from: "mossy", words: "8:15 tonight!" };
+  assert.equal(lineWords(l), "mossy: 8:15 tonight!");
+  assert.equal(lineWords(l, { dm: true }), "8:15 tonight!");
+  assert.equal(lineWords({ ...l, mine: true }, { dm: true }), "You: 8:15 tonight!");
+  assert.equal(lineWords(l, { name: () => "Mossy" }), "Mossy: 8:15 tonight!");
+  assert.equal(lineWords({ from: "UWFS", official: true, words: "x" }, { name: () => "Mossy" }), "x", "never who pressed Send: the list marks it Official");
+  assert.equal(lineWords({ from: "mossy", photo: true, words: "" }), "mossy: A photo");
+  assert.equal(lineWords({ from: "mossy", broken: true }), "mossy: A message that can't be opened");
+  const shown = [{ id: 1, at: "a", from: "mossy", words: "one\ntwo" }, { id: 2, at: "b", gone: "deleted" }];
+  assert.deepEqual([lineFrom({ id: 5 }, shown).words, lineFrom({ id: 5 }, shown).chat, lineFrom({ id: 5 }, [])], ["one two", 5, null]);
+});
+
+test("the list's times: today's clock, this week's day, then the date", () => {
+  const now = new Date(2026, 11, 24, 0, 30), on = (...a) => listWhen(new Date(2026, ...a), now, "en-US");
+  assert.deepEqual([on(11, 24, 0, 5), on(11, 23, 23, 50), on(11, 18, 9), on(11, 17, 9), listWhen(new Date(2025, 11, 30), now, "en-US")], ["12:05 am", "Wed", "Fri", "Dec 17", "Dec 30, 2025"]);
+});
+
+test("a channel's picture comes from its name, and a locked one always shows a lock", () => {
+  assert.deepEqual([lookOf({ name: "general" }), lookOf({ name: "competitions" }), lookOf({ name: "gear" }), lookOf({ name: "gear", locked: true }), lookOf()].map((x) => x[0]), ["hash", "trophy", "skate", "lock", "hash"]);
+});
+
+/* The box in a chat stopped staying at the bottom when a color was given the name its height used (found 2026-12-24). */
+test("what the keyboard sets has a name no color uses", () => {
+  const js = file("public/js/messages.js"), set = [...js.matchAll(/put\("(--[a-z-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(set.sort(), ["--keys", "--keys-lift"]);
+  assert.match(file("public/css/messages.css"), /\.ms-write \{ position: sticky; bottom: var\(--keys-lift, 0px\)/);
+  for (const f of ["app", "frame", "desktop", "club", "team", "pond"]) for (const v of set) assert.ok(!file(`public/css/${f}.css`).includes(`${v}:`), `${f}.css sets ${v}`);
+});
+
+test("posting as the club always shows, with the plus open or not", () => {
+  assert.match(file("public/js/messages.js"), /as\.hidden = !\(channel && chat\.as_club && \(toolsOn \|\| draft\.club\)\)/);
 });

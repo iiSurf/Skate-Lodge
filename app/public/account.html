@@ -19,7 +19,10 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/rink.css">
   <link rel="stylesheet" href="/css/club.css">
+  <link rel="stylesheet" href="/css/you.css">
+  <link rel="stylesheet" href="/css/profile.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -38,6 +41,8 @@
   <link rel="modulepreload" href="/js/account/age.js">
   <link rel="modulepreload" href="/js/account/clear.js">
   <link rel="modulepreload" href="/js/push.js">
+  <link rel="modulepreload" href="/js/friends/choices.js">
+  <link rel="modulepreload" href="/js/account/home.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/home/hsguide.js">
   <link rel="modulepreload" href="/js/coachclip/api.js">
@@ -50,6 +55,10 @@
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/frame/visits.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
+  <link rel="modulepreload" href="/js/profile/art.js">
   <link rel="modulepreload" href="/js/skates/store.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/place.js">
@@ -63,8 +72,11 @@
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/skates/clock.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -74,44 +86,54 @@
   <script type="module" src="/js/account/season.js"></script>
   <script type="module" src="/js/account/icon.js"></script>
 </head>
-<body>
-  <header class="top">
+<body class="ac-page" data-top="band">
+  <header class="top rk-top ac-top">
+    <div class="hm-rink" aria-hidden="true">
+      <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
+      <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
+    </div>
+    <div class="ac-pic" id="ac-pic" aria-hidden="true"></div>
+    <span class="rk-you" aria-hidden="true"><img id="ac-you" alt="" decoding="async"></span>
     <div class="top-in">
+      <button type="button" class="top-btn ac-back" id="ac-back" aria-label="Back" hidden></button>
       <div class="top-words">
         <p class="top-eyebrow" id="ac-over" hidden></p>
-        <p class="top-eyebrow" id="ac-today" data-today></p>
-        <h1 id="ac-h">Profile</h1>
-        <p class="top-sub" id="ac-sub">Keep your practice log and Jump Lab results on every device, so a new device or a cleared browser loses nothing.</p>
+        <h1 id="ac-h" tabindex="-1">Profile</h1>
       </div>
       <div class="top-acts"></div>
     </div>
+    <div class="ac-acts" id="ac-acts" hidden><a class="btn" href="/profile"><span data-ic="pen" aria-hidden="true"></span>Edit</a><a class="btn ac-only-wide" href="/wardrobe"><span data-ic="shirt" aria-hidden="true"></span>Wardrobe</a></div>
   </header>
 
-  <main id="main" data-cols>
-    <p class="note" id="loading" data-col="full">Loading…</p>
+  <main id="main">
+    <p class="note" id="loading">Loading…</p>
     <!-- Starting a club (design/start-a-club.jpg): steps 2 and 3 of 3, after /start. -->
-    <div class="cl-steps" id="ac-steps" role="img" hidden data-col="full"><i class="is-on"></i><i class="is-on"></i><i></i></div>
-    <section class="card stack" id="off" hidden data-col="full">
+    <div class="cl-steps" id="ac-steps" role="img" hidden><i class="is-on"></i><i class="is-on"></i><i></i></div>
+    <section class="lk-card ac-card" id="ac-card" aria-label="Your card" hidden>
+      <span class="ac-charm" id="ac-charm" aria-hidden="true"></span>
+      <h2 id="ac-name"></h2>
+      <p id="ac-title"></p>
+      <div class="lk-nums" id="ac-nums"></div>
+    </section>
+    <section class="card stack" id="off" hidden>
       <h2>Accounts aren't switched on here yet</h2>
       <p class="note">Your practice log and Jump Lab still work, kept on this device.</p>
     </section>
 
     <!-- Signed out -->
-    <section class="card stack" id="out" hidden>
+    <section class="lk-card stack ac-step" id="out" hidden>
       <div class="seg" role="tablist" aria-label="Sign in or sign up">
         <button type="button" role="tab" aria-selected="true" aria-controls="form-in" id="tab-in">Sign in</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="form-up" id="tab-up">Make an account</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="form-up" id="tab-up">New here</button>
       </div>
 
       <form id="form-in" class="stack" role="tabpanel" aria-labelledby="tab-in">
         <label class="field"><span>Email</span><input type="email" id="in-email" autocomplete="email" required maxlength="254"></label>
         <label class="field"><span>Password</span><input type="password" id="in-password" autocomplete="current-password" required maxlength="72"></label>
         <p class="note" id="in-msg" aria-live="polite"></p>
-        <div class="cluster">
-          <button type="submit" class="btn">Sign in</button>
-          <button type="button" class="btn btn--plain btn--small" id="forgot">Forgot your password?</button>
-          <button type="button" class="btn btn--plain btn--small" id="have-code" hidden>I have a code from an email</button>
-        </div>
+        <button type="submit" class="btn">Sign in</button>
+        <button type="button" class="ac-link" id="forgot">Forgot your password?</button>
+        <button type="button" class="ac-link" id="have-code" hidden>I have a code from an email</button>
       </form>
 
       <form id="form-up" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
@@ -145,7 +167,7 @@
     </section>
 
     <!-- A forgotten password, with a code from the club's president and no email -->
-    <section class="card stack" id="newpw" hidden>
+    <section class="lk-card stack ac-step" id="newpw" hidden>
       <h2 id="np-h" tabindex="-1">Set a new password</h2>
       <p id="np-why">Ask your club's president for a new-password code. They make it from your name on the Club page. No club? Ask Skate Lodge. You'll need your own authenticator app too.</p>
       <form id="form-newpw" class="stack">
@@ -153,25 +175,25 @@
         <label class="field"><span>Code from your president</span><input type="text" id="np-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required></label>
         <label class="field"><span>New password</span><input type="password" id="np-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
         <p class="note" id="np-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Save the new password</button><button type="button" class="btn btn--plain btn--small" id="np-out">Not now</button></div>
+        <div class="cluster"><button type="submit" class="btn">Save the new password</button><button type="button" class="ac-link" id="np-out">Not now</button></div>
       </form>
     </section>
 
     <!-- The code we email, to prove an email is yours or to set a new password -->
-    <section class="card stack" id="mail" hidden>
+    <section class="lk-card stack ac-step" id="mail" hidden>
       <h2 id="mail-h" tabindex="-1">Check your email</h2>
       <p id="mail-why">Type the 6-digit code we emailed you.</p>
       <form id="form-mail" class="stack">
         <label class="field"><span>Email</span><input type="email" id="mail-email" autocomplete="email" required maxlength="254"></label>
         <label class="field"><span>6-digit code from the email</span><input type="text" id="mail-code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="mail-why mail-msg" maxlength="7" required></label>
         <p class="note" id="mail-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="btn btn--plain btn--small" id="mail-again">Send it again</button><button type="button" class="btn btn--plain btn--small" id="mail-out">Not now</button></div>
+        <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="ac-link" id="mail-again">Send it again</button><button type="button" class="ac-link" id="mail-out">Not now</button></div>
       </form>
       <p class="note">Nothing after a few minutes? Look in junk mail. If you already have an account, sign in or ask for a new password instead. Nobody from Skate Lodge will ever ask you to send them a code or read it out. If the email has a link and no code, open the link in this browser.</p>
     </section>
 
     <!-- Two-step sign-in: setting it up -->
-    <section class="card stack" id="setup" hidden>
+    <section class="lk-card stack ac-step" id="setup" hidden>
       <h2>Set up two-step sign-in</h2>
       <p id="setup-p">Every Skate Lodge account uses it: a 6-digit code from an authenticator app on your phone, on top of your password. It keeps your account yours even if someone learns your password.</p>
       <ol class="plain-steps">
@@ -185,56 +207,41 @@
       <form id="form-setup" class="stack">
         <label class="field"><span>6-digit code</span><input type="text" id="setup-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
         <p class="note" id="setup-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn" id="setup-go">Turn it on</button><button type="button" class="btn btn--plain btn--small" id="setup-out">Sign out</button></div>
+        <div class="cluster"><button type="submit" class="btn" id="setup-go">Turn it on</button><button type="button" class="ac-link" id="setup-out">Sign out</button></div>
       </form>
     </section>
 
     <!-- Two-step sign-in: the code -->
-    <section class="card stack" id="code" hidden>
+    <section class="lk-card stack ac-step" id="code" hidden>
       <h2>Your code</h2>
       <p id="code-why">Type the 6-digit code from your authenticator app.</p>
       <form id="form-code" class="stack">
         <label class="field"><span>6-digit code</span><input type="text" id="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
         <p class="note" id="code-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="btn btn--plain btn--small" id="code-out">Sign out</button></div>
+        <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="ac-link" id="code-out">Sign out</button></div>
       </form>
       <p class="note">Lost your authenticator? Ask Skate Lodge for help: the owner can reset it for you after checking it's you.</p>
     </section>
 
     <!-- After two-step sign-in, once: a username (the age was asked at sign-up) -->
-    <section class="card stack" id="profile" hidden>
+    <section class="lk-card stack ac-step" id="profile" hidden>
       <h2>Choose your username</h2>
       <form id="form-profile" class="stack">
         <label class="field"><span>Username (what other skaters will see)</span><input type="text" id="pf-name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" pattern="[a-z0-9_]{3,20}"></label>
         <p class="note">3 to 20 lower-case letters, numbers or _. Not your real name. It can't be changed later. <span id="pf-club" hidden>Members see this, never your email or age. Your club asks for your name next.</span></p>
         <p class="note" id="pf-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn" id="pf-go">Save</button><button type="button" class="btn btn--plain btn--small" id="pf-out">Sign out</button></div>
+        <div class="cluster"><button type="submit" class="btn" id="pf-go">Save</button><button type="button" class="ac-link" id="pf-out">Sign out</button></div>
       </form>
     </section>
 
     <!-- A new password, after a reset link -->
-    <section class="card stack" id="reset" hidden>
+    <section class="lk-card stack ac-step" id="reset" hidden>
       <h2>Set a new password</h2>
       <form id="form-reset" class="stack">
         <label class="field"><span>New password</span><input type="password" id="reset-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
         <p class="note" id="reset-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Save the new password</button><button type="button" class="btn btn--plain btn--small" id="reset-out">Not now</button></div>
+        <div class="cluster"><button type="submit" class="btn">Save the new password</button><button type="button" class="ac-link" id="reset-out">Not now</button></div>
       </form>
-    </section>
-
-    <!-- Signed in -->
-    <section class="card stack" id="in" hidden>
-      <h2 id="hello" tabindex="-1"></h2>
-      <p class="dim" id="who"></p>
-      <div class="cluster">
-        <button type="button" class="btn" id="sync">Sync now</button>
-        <span class="note" id="sync-msg" aria-live="polite"></span>
-      </div>
-      <p class="note">Your practice log and Jump Lab results (what, when, where, the numbers and the skeleton points) are kept in your account and sync by themselves, so a new device or a cleared browser loses nothing. Pictures stay on this device, and so do clips, unless you send one to your coach from Jump Lab: that copy is kept privately for 30 days, for only the two of you.</p>
-      <label class="acc-switch">
-        <span><b>Ask at every sign-in</b><span class="note">After you say "Not now" to moving this device's log into your account, Skate Lodge stops asking. Turn this on to be asked again each time you sign in on this device with your 6-digit code.</span></span>
-        <input type="checkbox" role="switch" id="movein-ask">
-      </label>
     </section>
 
     <!-- The first time on a phone (or after another account used it): ask before sending anything -->
@@ -254,49 +261,99 @@
       <p class="note">You can still sign out, or delete it yourself now, below.</p>
     </section>
 
-    <section class="card stack" id="sharing" hidden>
-      <h2>Sharing</h2>
-      <label class="acc-switch">
-        <span><b>Count me on sessions I pick</b><span class="note">Adds you to "skaters picked this" counts on Rink schedules. Never your name, and a count shows only from 3.</span></span>
-        <input type="checkbox" role="switch" id="count-me">
-      </label>
-      <p class="note" id="sharing-msg" aria-live="polite"></p>
-    </section>
+    <!-- Everything about you: one short line each (design/new-look-rest-you.jpg and -desk.jpg, the owner's yes 2026-12-23). A line
+         with an arrow opens its own part of this page (#v=..., js/account/home.js). -->
+    <div class="ac-home" id="home" hidden>
+      <div class="ac-col">
+        <section class="lk-card ac-colors" id="home-colors" aria-label="Colors"></section>
+        <section class="lk-card ac-first" aria-label="How it looks">
+          <a class="lk-ln" href="/wardrobe"><span class="jelly jelly--s" data-c="music" data-ic="shirt" aria-hidden="true"></span><span class="lk-words"><b>Wardrobe</b></span><span class="ac-val" id="v-wardrobe"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <a class="lk-ln" href="#v=colors"><span class="jelly jelly--s" data-c="journal" data-ic="palette" aria-hidden="true"></span><span class="lk-words"><b>Colors</b></span><i class="ac-swatch" aria-hidden="true"></i><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <a class="lk-ln" href="#app-icon"><span class="jelly jelly--s" data-c="sessions" data-ic="grid" aria-hidden="true"></span><span class="lk-words"><b>App icon</b></span><img class="ac-icon" data-chosen-icon src="/icons/smoke-night.svg" alt="" width="34" height="34"><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+        </section>
+      </div>
+      <div class="ac-col">
+        <section class="lk-card" aria-label="Who sees what" data-acc>
+          <label class="lk-ln" id="alerts" hidden><span class="jelly jelly--s" data-c="jumplab" data-ic="bell" aria-hidden="true"></span><span class="lk-words"><b>Lock-screen alerts</b><small id="alerts-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="push-on"></label>
+          <label class="lk-ln" id="seen" hidden><span class="jelly jelly--s" data-c="map" data-ic="eye" aria-hidden="true"></span><span class="lk-words"><b>Friends see when I'm on</b><small id="seen-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="show-on"></label>
+          <label class="lk-ln" id="sharing" hidden><span class="jelly jelly--s" data-c="ice" data-ic="sessions" aria-hidden="true"></span><span class="lk-words"><b>Count me at sessions</b><small id="sharing-msg" aria-live="polite"></small></span><input type="checkbox" role="switch" class="lk-switch" id="count-me"></label>
+          <a class="lk-ln" href="#v=who" id="go-who" hidden><span class="jelly jelly--s" data-c="music" data-ic="people" aria-hidden="true"></span><span class="lk-words"><b>Who can add me</b></span><span class="ac-val" id="v-who"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <a class="lk-ln" href="#v=blocked"><span class="jelly jelly--s" data-c="quiet" data-ic="shield" aria-hidden="true"></span><span class="lk-words"><b>Blocked</b></span><span class="ac-val" id="v-blocked"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+        </section>
+        <section class="lk-card ac-icons" id="home-icons" aria-label="App icon"></section>
+      </div>
+      <div class="ac-col">
+        <section class="lk-card" aria-label="You and the ice">
+          <a class="lk-ln" href="/coach" id="go-coach" data-acc><span class="jelly jelly--s" data-c="coach" data-ic="whistle" aria-hidden="true"></span><span class="lk-words"><b>My coach</b></span><span class="ac-val" id="v-coach"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <a class="lk-ln" href="#v=season"><span class="jelly jelly--s" data-c="club" data-ic="cal" aria-hidden="true"></span><span class="lk-words"><b>Season starts</b></span><span class="ac-val" id="v-season"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <a class="lk-ln" href="/first-day" id="first-day-card" hidden><span class="jelly jelly--s" data-c="sessions" data-ic="star" aria-hidden="true"></span><span class="lk-words"><b>First-day setup</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <a class="lk-ln" href="#v=install" id="go-install" hidden><span class="jelly jelly--s" data-c="ice" data-ic="phone" aria-hidden="true"></span><span class="lk-words"><b><span data-on="phone">Add to Home Screen</span><span data-on="computer" hidden>Add to Dock</span></b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+        </section>
+        <section class="lk-card" id="leave" aria-label="Your data" hidden>
+          <button class="lk-ln" type="button" id="change-password"><span class="jelly jelly--s" data-c="quiet" data-ic="key" aria-hidden="true"></span><span class="lk-words"><b>Password</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></button>
+          <button class="lk-ln" type="button" id="download"><span class="jelly jelly--s" data-c="quiet" data-ic="down" aria-hidden="true"></span><span class="lk-words"><b>Download everything</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></button>
+          <details class="ac-out">
+            <summary class="lk-ln"><span class="jelly jelly--s" data-c="quiet" data-ic="out" aria-hidden="true"></span><span class="lk-words"><b>Sign out</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></summary>
+            <button type="button" class="lk-ln" id="signout"><span class="lk-words"><b>On this device</b></span></button>
+            <button type="button" class="lk-ln" id="signout-all"><span class="lk-words"><b>On every device</b></span></button>
+            <button type="button" class="lk-ln" id="signout-clear"><span class="lk-words"><b>Here, and clear this device</b></span></button>
+          </details>
+          <button type="button" class="lk-ln ac-red" data-wipe-open><span class="jelly jelly--s" data-c="jumplab" data-ic="bin" aria-hidden="true"></span><span class="lk-words"><b>Delete my data</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></button>
+          <p class="note ac-said" id="leave-msg" aria-live="polite"></p>
+        </section>
+        <!-- With no one signed in, everything this phone keeps, in one place (the owner, 2026-12-22). -->
+        <section class="lk-card" id="phone-data" aria-label="Your data" hidden>
+          <button type="button" class="lk-ln ac-red" data-wipe-open><span class="jelly jelly--s" data-c="jumplab" data-ic="bin" aria-hidden="true"></span><span class="lk-words"><b>Delete my data</b><small>Without an account, everything you log stays on this device.</small></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></button>
+        </section>
+        <section class="lk-card" id="owner" aria-label="For the owner" hidden>
+          <a class="lk-ln" href="/review"><span class="jelly jelly--s" data-c="quiet" data-ic="flag" aria-hidden="true"></span><span class="lk-words"><b>Reports to review</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
+          <details class="ac-out">
+            <summary class="lk-ln"><span class="jelly jelly--s" data-c="quiet" data-ic="plus" aria-hidden="true"></span><span class="lk-words"><b>Invite someone</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></summary>
+            <form id="form-invite" class="stack">
+              <label class="field"><span>Their email</span><input type="email" id="invite-email" required maxlength="254"></label>
+              <button type="submit" class="btn">Make an invite</button>
+              <p class="note" id="invite-msg" aria-live="polite"></p>
+            </form>
+          </details>
+        </section>
+      </div>
+      <!-- Saving to the account, and what is kept there. -->
+      <details class="ac-saved" id="in" hidden>
+        <summary><span data-ic="snowcloud" aria-hidden="true"></span><span id="sync-msg" aria-live="polite"></span></summary>
+        <div class="lk-card stack">
+          <h2 id="hello" tabindex="-1"></h2>
+          <p class="dim" id="who"></p>
+          <button type="button" class="btn" id="sync">Sync now</button>
+          <p class="note">Your practice log and Jump Lab results (what, when, where, the numbers and the skeleton points) are kept in your account and sync by themselves, so a new device or a cleared browser loses nothing. Pictures stay on this device, and so do clips, unless you send one to your coach from Jump Lab: that copy is kept privately for 30 days, for only the two of you.</p>
+          <label class="acc-switch">
+            <span><b>Ask at every sign-in</b><span class="note">After you say "Not now" to moving this device's log into your account, Skate Lodge stops asking. Turn this on to be asked again each time you sign in on this device with your 6-digit code.</span></span>
+            <input type="checkbox" role="switch" id="movein-ask">
+          </label>
+        </div>
+      </details>
+    </div>
 
-    <section class="card stack" id="alerts" hidden>
-      <h2>Alerts on this device</h2>
-      <label class="acc-switch">
-        <span><b>Lock-screen alerts</b><span class="note">When a session you picked moves or is cancelled. The lock screen only says "A session you picked changed", never where or when.</span></span>
-        <input type="checkbox" role="switch" id="push-on">
-      </label>
-      <p class="note" id="alerts-msg" aria-live="polite"></p>
+    <!-- The parts a line opens. -->
+    <p class="note ac-nothing">Nothing to show right now.</p>
+    <section class="ac-view" id="who-card" data-view="who">
+      <div class="lk-card ac-pick" role="radiogroup" aria-label="Who may ask to be your friend">
+        <label class="lk-ln"><span class="lk-words"><b>Anyone</b></span><input type="radio" name="who" value="anyone"></label>
+        <label class="lk-ln"><span class="lk-words"><b>Friends of friends</b></span><input type="radio" name="who" value="fof"></label>
+        <label class="lk-ln"><span class="lk-words"><b>Nobody</b></span><input type="radio" name="who" value="nobody"></label>
+      </div>
+      <p class="note" id="who-note" role="status">Your QR code works whatever you choose here: showing it is your yes.</p>
     </section>
-
-    <section class="card stack" id="my-coaches" hidden>
-      <h2>Your coaches</h2>
-      <div class="stack" id="my-coaches-list"></div>
-      <p class="note" id="my-coaches-msg" aria-live="polite"></p>
-    </section>
-
-    <section class="card stack" id="blocked" hidden>
-      <h2>Blocked accounts</h2>
-      <p class="note">They can't see you, find you or ask to be friends. They aren't told.</p>
-      <div id="blocked-list"></div>
+    <section class="ac-view" id="blocked" data-view="blocked" hidden>
+      <div class="lk-card" id="blocked-list"></div>
+      <p class="note" id="blocked-why">They can't see you, find you or ask to be friends. They aren't told.</p>
       <p class="note" id="blocked-msg" aria-live="polite"></p>
     </section>
-
-    <section class="card stack" id="owner" hidden>
-      <p><a class="btn btn--plain btn--small" href="/review">Reports to review</a></p>
-      <h2>Invite someone</h2>
-      <form id="form-invite" class="stack">
-        <label class="field"><span>Their email</span><input type="email" id="invite-email" required maxlength="254"></label>
-        <div class="cluster"><button type="submit" class="btn btn--small">Make an invite</button></div>
-        <p class="note" id="invite-msg" aria-live="polite"></p>
-      </form>
+    <section class="ac-view" id="my-coaches" data-view="coach" hidden>
+      <div class="lk-card stack ac-pad" id="my-coaches-list"></div>
+      <p class="note" id="my-coaches-msg" aria-live="polite"></p>
     </section>
-
-    <section class="card stack" id="install" hidden data-col="right">
-      <div class="stack" data-on="phone">
+    <section class="ac-view" id="install" data-view="install" hidden>
+      <div class="lk-card ac-pad stack" data-on="phone">
         <h2>Put Skate Lodge on your Home Screen</h2>
         <p>It opens like an app, full screen, and it's the only way your iPhone can alert you when a session you picked changes, or when your blades are due for sharpening. In Safari:</p>
         <!-- Written for both kinds of Safari (the owner, 2026-12-11): newer ones keep Share in the menu at the left of the address bar, and Add to Home Screen under View More (seen on iOS 27.2). -->
@@ -307,12 +364,12 @@
         </ol>
         <div class="install-icon">
           <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
-          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Look</a> first.</p>
+          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Colors</a> first.</p>
         </div>
-        <p class="note">To change it later: choose another icon in Look, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from here. The Home Screen copy keeps its own data, apart from Safari, so deleting it also deletes what only it keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
+        <p class="note">To change it later: choose another icon in Colors, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from here. The Home Screen copy keeps its own data, apart from Safari, so deleting it also deletes what only it keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
       </div>
       <!-- On a computer (the owner, 2026-12-23). Changing it later is Apple's own way: a web app's Settings, General. -->
-      <div class="stack" data-on="computer" hidden>
+      <div class="lk-card ac-pad stack" data-on="computer" hidden>
         <h2>Put Skate Lodge in your Dock or taskbar</h2>
         <p>It opens in its own window, like an app.</p>
         <ul class="plain-steps">
@@ -321,54 +378,34 @@
         </ul>
         <div class="install-icon">
           <img data-chosen-icon src="/icons/smoke-night.svg" alt="" width="56" height="56">
-          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Look</a> first.</p>
+          <p>It gets this icon: <strong data-chosen-icon-name>Smoke into the S, in Night ice</strong>. For another, choose it in <a href="#app-icon">Colors</a> first.</p>
         </div>
       </div>
     </section>
 
-    <section class="card stack" id="leave" hidden>
-      <h2>Your data</h2>
-      <div class="cluster">
-        <button type="button" class="btn btn--plain btn--small" id="download">Download everything</button>
-        <button type="button" class="btn btn--plain btn--small" id="change-password">Change my password</button>
-        <button type="button" class="btn btn--plain btn--small" id="signout">Sign out</button>
-        <button type="button" class="btn btn--plain btn--small" id="signout-all">Sign out on every device</button>
-        <button type="button" class="btn btn--plain btn--small" id="signout-clear">Sign out and clear this device</button>
-      </div>
-      <p class="note" id="leave-msg" aria-live="polite"></p>
-      <div class="cluster"><button type="button" class="btn btn--plain btn--small btn--danger" data-wipe-open>Delete my data</button></div>
-      <p class="note">Yours to delete, any time. You choose how much.</p>
-    </section>
-    <!-- With no one signed in, everything this phone keeps, in one place (the owner, 2026-12-22). -->
-    <section class="card stack" id="phone-data" hidden data-col="right">
-      <h2>Your data</h2>
-      <p class="note">Without an account, everything you log stays on this device.</p>
-      <div class="cluster"><button type="button" class="btn btn--plain btn--small btn--danger" data-wipe-open>Delete my data</button></div>
-    </section>
     <!-- The look: a colour theme for this phone, no account needed (the owner, 2026-12-05). Shown with the account card,
          so it doesn't move under a finger when that card arrives (simulator test, 2026-12-05). -->
-    <section class="card stack" id="look" hidden data-col="right">
-      <h2>Look</h2>
+    <section class="ac-view" id="look" data-view="colors" hidden>
       <fieldset class="look-grid">
-        <legend class="note">The colours of the whole app, on this device. Aurora is the default.</legend>
-        <label class="look-opt"><input type="radio" name="look" value="aurora"><span class="look-sw" aria-hidden="true"></span><span>Aurora</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="cabin"><span class="look-sw" aria-hidden="true"></span><span>Cabin</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="sunrise"><span class="look-sw" aria-hidden="true"></span><span>Sunrise</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="snowglobe"><span class="look-sw" aria-hidden="true"></span><span>Snow globe</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="evergreen"><span class="look-sw" aria-hidden="true"></span><span>Evergreen</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="bold"><span class="look-sw" aria-hidden="true"></span><span>Bold blocks</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="iceberry"><span class="look-sw" aria-hidden="true"></span><span>Ice &amp; berry</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="purplegold"><span class="look-sw" aria-hidden="true"></span><span>Purple &amp; Gold</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="seattle"><span class="look-sw" aria-hidden="true"></span><span>Seattle</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="nightice"><span class="look-sw" aria-hidden="true"></span><span>Night ice</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="journal"><span class="look-sw" aria-hidden="true"></span><span>Journal</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="pixel"><span class="look-sw" aria-hidden="true"></span><span>Pixel</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="rinklines"><span class="look-sw" aria-hidden="true"></span><span>Rink lines</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="candy"><span class="look-sw" aria-hidden="true"></span><span>Candy</span></label>
-        <label class="look-opt"><input type="radio" name="look" value="neon"><span class="look-sw" aria-hidden="true"></span><span>Neon</span></label>
+        <legend class="sr-only">The colors of the whole app, on this device</legend>
+        <label class="look-opt"><input type="radio" name="look" value="aurora"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Aurora</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="cabin"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Cabin</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="sunrise"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Sunrise</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="snowglobe"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Snow globe</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="evergreen"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Evergreen</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="bold"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Bold blocks</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="iceberry"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Ice &amp; berry</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="purplegold"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Purple &amp; Gold</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="seattle"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Seattle</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="nightice"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Night ice</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="journal"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Journal</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="pixel"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Pixel</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="rinklines"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Rink lines</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="candy"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Candy</span></label>
+        <label class="look-opt"><input type="radio" name="look" value="neon"><span class="look-sw" aria-hidden="true"><b>8:15</b><i></i><i></i><i></i></span><span>Neon</span></label>
       </fieldset>
       <!-- The app icon (the owner, 2026-12-11), kept on this phone only: js/account/icon.js. -->
-      <h3 class="look-h" id="app-icon">App icon</h3>
+      <div class="lk-h"><h2 id="app-icon">App icon</h2></div>
       <fieldset class="look-grid icon-grid" id="icon-pick">
         <legend class="note"><span data-on="phone">The icon Skate Lodge gets on your phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</span><span id="icon-before" data-on="computer" hidden>The icon Skate Lodge gets in your Dock or taskbar. Choose it before you add Skate Lodge there.</span></legend>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="smoke-night"><img src="/icons/smoke-night.svg" alt="" width="56" height="56"><span>Smoke into the S</span><small>Night ice</small></label>
@@ -388,12 +425,12 @@
         <div class="cluster"><a class="btn btn--plain btn--small" data-chosen-icon-save download="Skate Lodge icon.png">Save this icon's picture</a></div>
       </div>
       <p class="note" id="icon-change" data-on="phone">Already on your Home Screen? It keeps the icon it was added with. To change it, choose a new one here, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only the Home Screen copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
-      <p class="note" id="icon-here" hidden>This Home Screen copy of Skate Lodge keeps the icon it was added with, and choosing one here can't change it. To change it, open Skate Lodge in Safari and choose the icon in Look there. Then press and hold this one on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only this copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
+      <p class="note" id="icon-here" hidden>This Home Screen copy of Skate Lodge keeps the icon it was added with, and choosing one here can't change it. To change it, open Skate Lodge in Safari and choose the icon in Colors there. Then press and hold this one on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only this copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
     </section>
     <!-- The month your season starts (the owner, 2026-12-13: "Each skater picks"), for the season sheet: on this phone,
          and in the account when signed in (phone_settings, 0041). Shown with the Look card. -->
-    <section class="card stack" id="season-card" hidden data-col="right">
-      <h2>Your season</h2>
+    <section class="ac-view" id="season-card" data-view="season" hidden>
+      <div class="lk-card ac-pad stack">
       <label class="field"><span>Your season starts in</span>
         <select id="season-month">
           <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option>
@@ -402,12 +439,7 @@
         </select>
       </label>
       <p class="note" id="season-note">When a season ends, Home or Practice shows its sheet once: your sessions, hours on the ice, rinks, first landings and best moment. Sessions has it any time. July is the default.</p>
-    </section>
-    <!-- The first-day setup, any time (design/first-day.html, the owner's yes 2026-12-13). Needs no account. -->
-    <section class="card stack" id="first-day-card" hidden data-col="right">
-      <h2>First-day setup</h2>
-      <p class="note">Your rinks, your skates and tonight's skills, in three short steps. Each one can be skipped, and what you've already set up stays as it is.</p>
-      <div class="cluster"><a class="btn btn--plain btn--small" href="/first-day">Open First-day setup</a></div>
+      </div>
     </section>
   </main>
 
