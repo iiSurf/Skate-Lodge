@@ -458,6 +458,11 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 /* The same red in every theme: the dark themes' coral is too pale for white words. */
 .btn--red { background: #c8402f; border-color: #c8402f; color: #fff; }
 .btn--red:disabled { opacity: 0.45; cursor: not-allowed; }
+.age-opts { display: grid; gap: 8px; }
+.age-opt { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); font-weight: 700; cursor: pointer; }
+.age-opt:has(:checked) { border-color: var(--blue); background: var(--blue-soft); }
+.age-opt input { width: 22px; height: 22px; margin: 0; accent-color: var(--navy); }
+.age-more { border: 0; padding: 0; margin: 0; min-width: 0; }
 .wipe-opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; cursor: pointer; }
 .wipe-opt:has(:checked) { border-color: var(--coral); background: var(--coral-soft); }
 .wipe-opt input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--coral); }

@@ -50,7 +50,8 @@ test("hours, money, sizes and places", () => {
 
 test("the purchaser's file can't run a formula in a spreadsheet", () => {
   const csv = m.sheetOfOrders([{ username: "axel_ina", side: "women", name: '=HYPERLINK("x")', size: "M, long", cents: 4200 }], [{ username: "axel_ina", total: 4200, paid: 4200 }]);
-  assert.equal(csv.split("\r\n")[1], `axel_ina,Women's,"'=HYPERLINK(""x"")","M, long",42.00,Yes`);
+  assert.equal(csv.split("\r\n")[1], `,axel_ina,Women's,"'=HYPERLINK(""x"")","M, long",42.00,Yes`);
+  assert.equal(m.sheetOfOrders([{ username: "axel_ina", side: "women", name: "Crewneck", size: "M", cents: 4200 }], [], new Map([["axel_ina", "Ina Kowalski"]])).split("\r\n").at(-1), "Ina Kowalski,axel_ina,Women's,Crewneck,M,42.00,No", "with the club's names (0064)");
 });
 
 test("who has paid: nothing, part, all, or more than the order comes to now", () => {

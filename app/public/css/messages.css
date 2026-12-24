@@ -42,6 +42,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .is-next { margin-top: -3px; }
 .ms-who, .ms-words, .ms-fwd p, .ms-gone p { margin: 0; }
 .ms-who b { font-size: 0.94rem; }
+.ms-user { color: var(--mute); font-size: 0.82rem; overflow-wrap: anywhere; }
 .ms-words { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ms-m time, .ms-last { color: var(--mute); font-size: 0.82rem; font-weight: 500; }
 .is-next:not(.ms-dm) .ms-w > time { float: right; margin: 3px 0 0 10px; }

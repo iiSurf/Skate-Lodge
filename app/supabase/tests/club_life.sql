@@ -19,7 +19,7 @@ reset role;
 -- Pia runs the club, Bea and Bo are the board, Pam buys, Ada and Ari are adults, Teo is under 18, Zed is in another club.
 update public.kill_switches set enabled = true where name in ('push', 'messages', 'signups');
 insert into auth.users (id, email) select pg_temp.id(x), 'cl.' || x || '@example.com' from unnest(array['a1','a2','a3','a4','a5','a6','b1','c1']) x;
-insert into public.profiles (id, username, age_band, adult_from) select pg_temp.id(x), n, b, '2008-01-01' from (values ('a1','pia_cl','18+'),('a2','bea_cl','18+'),('a3','bo_cl','18+'),('a4','pam_cl','18+'),('a5','ada_cl','18+'),('a6','ari_cl','18+'),('b1','teo_cl','13-17'),('c1','zed_cl','18+')) v(x, n, b);
+insert into public.profiles (id, username, age_band) select pg_temp.id(x), n, b from (values ('a1','pia_cl','18+'),('a2','bea_cl','18+'),('a3','bo_cl','18+'),('a4','pam_cl','18+'),('a5','ada_cl','18+'),('a6','ari_cl','18+'),('b1','teo_cl','13-17'),('c1','zed_cl','18+')) v(x, n, b);
 create temp table t (club bigint, other bigint, d bigint, f bigint, past bigint, o bigint, i1 bigint, i2 bigint, chat bigint, sent bigint, zchat bigint);
 grant all on t to public;
 insert into public.clubs (name, status, asked_by) values ('Life Club', 'approved', pg_temp.id('a1')), ('Zed Club', 'approved', pg_temp.id('c1'));

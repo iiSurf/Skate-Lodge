@@ -35,7 +35,7 @@ const myChoices = () => {
   const v = readJSON(MY_ICE, []);
   return Array.isArray(v) ? v.filter((k) => typeof k === "string") : [];
 };
-const doneNow = (log = readLog()) => stepsDone({ choices: myChoices(), skates: readSkates(), log });
+export const doneNow = (log = readLog()) => stepsDone({ choices: myChoices(), skates: readSkates(), log });
 
 /* Whether this browser keeps anything at all. One that doesn't would never remember that the setup was shown, and every
    visit to Home would lead back into it (sweep 2, 2026-12-22). */

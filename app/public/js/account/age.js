@@ -1,26 +1,49 @@
-/* The age at sign-up, asked as a month and year (accounts from 13, the owner, 2026-11-30). The database's sign-up check
-   (0011_ages.sql) uses the same rule and is the one that counts; this only answers on the phone first. */
+/* The age question at sign-up (the owner, 2026-12-23: nobody's birth month or year is asked or kept). One question, three
+   answers, none chosen to start with, and nothing before it saying who Skate Lodge is for. "13-17" or "18+" is sent and
+   kept; the database's sign-up check (0063) takes nothing else, and it is the one that counts. "under-13" is never sent. */
 
-/* This month, as year * 12 + month, in Pacific time, as the database's check takes it, whatever the phone's own time
-   zone: around midnight at the turn of a month the two disagreed, so the page could refuse someone the database would
-   take, or the other way round (bug hunt, 2026-12-04). */
-function thisMonth(now) {
+/* Remembered on this device, so the answer can't simply be changed (the FTC's COPPA FAQ). A yes or nothing, never who. */
+const YOUNG = "skatelodge.young.v1";
+let young = false; // for a browser that refuses to store anything: at least until the page closes
+export function isYoung() {
   try {
-    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric" }).formatToParts(now);
-    const y = Number(parts.find((p) => p.type === "year")?.value), m = Number(parts.find((p) => p.type === "month")?.value);
-    if (Number.isInteger(y) && Number.isInteger(m) && m >= 1 && m <= 12) return y * 12 + m;
+    return young || localStorage.getItem(YOUNG) === "1";
   } catch {
-    /* no time zones here: the phone's own month */
+    return young;
   }
-  return now.getFullYear() * 12 + now.getMonth() + 1;
 }
 
-/* A month (1 to 12) and a four-digit year not in the future, or null. */
-export function bornFrom(month, year, now = new Date()) {
-  const m = Number(month), y = Number(year);
-  if (!/^\d{4}$/.test(String(year).trim()) || !Number.isInteger(m) || m < 1 || m > 12 || y < 1900) return null;
-  if (y * 12 + m > thisMonth(now)) return null;
-  return { y, m };
+const answer = (form) => form.querySelector('input[name="age"]:checked')?.value || null;
+
+/* The question is alone until it's answered: `more`, the rest of the form, is a fieldset kept hidden and switched off, so
+   nobody under 13 types an email first. The answer counts on Next, not on the tap: a slip, or the arrow keys moving through
+   the three, must not shut a device out for good.
+   Gives a function for the form's submit: the age group once the whole form was sent, or null when that tap only answered
+   the question. */
+export function ageFirst({ form, more, button, words, opened = () => {}, refuse }) {
+  const open = (yes) => {
+    more.disabled = more.hidden = !yes;
+    button.textContent = yes ? words : "Next";
+  };
+  open(false);
+  form.addEventListener("change", () => answer(form) === "under-13" && open(false));
+  return () => {
+    const age = answer(form);
+    if (age === "under-13") {
+      young = true;
+      try {
+        localStorage.setItem(YOUNG, "1");
+      } catch {}
+    }
+    /* Also when the answer was given on another page or in another tab since this one opened. */
+    if (isYoung()) {
+      refuse();
+      return null;
+    }
+    if (!age) return null;
+    if (!more.disabled) return age;
+    open(true);
+    opened();
+    return null;
+  };
 }
-/* 13 from the month after the 13th birthday month (the day isn't asked), the same rule as the database. */
-export const thirteen = ({ y, m }, now = new Date()) => thisMonth(now) > (y + 13) * 12 + m;

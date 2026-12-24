@@ -217,8 +217,8 @@ async function openPage(file, module, { hash = "", wide = false, account }) {
   put("confirm", () => true);
   put("setInterval", (f, ms) => { const t = real.setInterval(f, ms === 1000 ? 20 : ms); t.unref?.(); timers.push(t); return t; });
   put("supabase", { createClient: () => ({
-    auth: { mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: localStorage.getItem(KEY) ? "aal2" : null } }) }, getSession: async () => ({ data: { session: JSON.parse(localStorage.getItem(KEY)) } }), getUser: async () => ({ data: { user: null } }) },
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { closed_at: null } }) }) }) }),
+    auth: { mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: localStorage.getItem(KEY) ? "aal2" : null } }) }, getSession: async () => ({ data: { session: JSON.parse(localStorage.getItem(KEY)) } }), getUser: async () => ({ data: { user: A.profile ? { id: "me" } : null } }) },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { closed_at: null, ...(A.profile || {}) } }) }) }) }),
     rpc: (name, args) => answer(name, { args, f: A.rpc[name] || (() => null) }).then((data) => ({ data, error: null }), (error) => ({ data: null, error })),
   }) });
   put("fetch", async (path, o) => {
@@ -789,4 +789,81 @@ test("a save of who may ask that never answers lets the next one through", async
   } finally {
     globalThis.setTimeout = wait;
   }
+});
+
+/* ---------- names in a club (0064; design/club-names.jpg) ---------- */
+
+test("0064: asking to join needs a name, sends it with the code, and leads on to the setup", async () => {
+  const account = clubAccount(), code = "ABCDEFGH23";
+  Object.assign(account.rpc, { see_club_link: () => ({ ok: true, id: 2, club: "Beta Club", sign: "Beta", logo: null, ask: true, in: false, checked: true }), use_club_link: ({ p_name }) => (/\d/.test(p_name) ? { ok: false, why: "name" } : { ok: true, id: 2, club: "Beta Club", joined: false }) });
+  const p = await openClub({ account, hash: `#join=${code}` });
+  await until(() => !p.$("meet").hidden, "the club");
+  assert.equal(p.$("meet-as").hidden, false);
+  p.$("meet-yes").click();
+  await tick(20);
+  assert.match(p.$("meet-msg").textContent, /Type the name/);
+  assert.ok(!names().includes("use_club_link"), "nothing is asked without one");
+  p.$("meet-name").value = "Eddy 2";
+  p.$("meet-yes").click();
+  await until(() => /Use letters/.test(p.$("meet-msg").textContent), "a no");
+  p.$("meet-name").value = "  Eddy Flores ";
+  p.$("meet-yes").click();
+  await until(() => !p.$("joined").hidden, "asked");
+  assert.deepEqual(A.log.filter((x) => x.name === "use_club_link").map((x) => [x.p_code, x.p_name]), [[code, "Eddy 2"], [code, "Eddy Flores"]]);
+  await until(() => !p.$("joined-setup").hidden, "the setup");
+  assert.match(p.$("joined-setup").href, /\/first-day#rinks$/);
+  /* Not now is kept, so Home doesn't open it a moment later. */
+  assert.equal(p.$("joined-ok").textContent, "Not now");
+  p.$("joined-ok").click();
+  await until(() => JSON.parse(localStorage.getItem("skatelodge.firstday.v1") || "{}").notNow === true, "the no");
+});
+
+test("0064: the members page shows names with usernames, asks a member without one, and still works when names can't be had", async () => {
+  const account = clubAccount();
+  let mine = null;
+  Object.assign(account.rpc, { club_names: () => ({ ok: true, mine, names: { rowan: "Rowan Ito", ...(mine ? { me_skater: mine } : {}) }, asks: {} }), set_club_name: ({ p_name }) => ({ ok: true, name: (mine = p_name) }) });
+  const p = await openClub({ account });
+  assert.match(p.$("roster-list").textContent, /Rowan Ito.*rowan/);
+  p.button("More for Rowan Ito (rowan)");
+  assert.equal(p.$("my-name").hidden, false);
+  assert.equal(p.$("rename").hidden, true);
+  p.$("my-name-in").value = "Mika Sol";
+  p.$("my-name").requestSubmit();
+  await until(() => p.$("my-name").hidden, "saved");
+  assert.equal(A.log.find((x) => x.name === "set_club_name").p_name, "Mika Sol");
+  await until(() => /Mika Sol/.test(p.$("roster-list").textContent), "my name");
+  const q = await openClub();
+  assert.match(q.$("roster-list").textContent, /rowan/);
+  assert.equal(q.$("my-name").hidden, true, "a database from before isn't asked again and again");
+});
+
+test("0064: what one account was told never reaches the next one on the same device, and a stuck answer holds nothing up", async () => {
+  const { clubNames, called } = await import("../public/js/club/names.js");
+  const account = clubAccount();
+  let whole = true;
+  account.rpc.club_names = () => ({ ok: true, mine: null, names: { rowan: whole ? "Rowan Ito" : "Rowan" }, asks: null });
+  const p = await openClub({ account });
+  assert.equal(called(await clubNames(1), "rowan"), "Rowan Ito", "the president");
+  whole = false;
+  p.signIn("someone_else");
+  assert.equal(called(await clubNames(1), "rowan"), "Rowan", "asked again for the next person");
+  /* One on its way when the account changes. */
+  const free = held("club_names"), asked = clubNames(2, { fresh: true });
+  p.signIn("a_third");
+  free();
+  assert.equal((await asked).names.size, 0);
+  const stuck = held("club_names"), from = Date.now(), r = await clubNames(2, { fresh: true });
+  assert.equal(r.names.size, 0);
+  assert.ok(Date.now() - from < 7000, "usernames after a few seconds");
+  stuck();
+});
+
+test("0064: under 18, the page says what the club will see before it's sent", async () => {
+  const account = clubAccount();
+  Object.assign(account.rpc, { club_names: () => ({ ok: true, mine: null, names: {}, asks: null }) });
+  account.profile = { username: "me_skater", age_band: "13-17" };
+  const p = await openClub({ account });
+  await until(() => /under|Until/.test(p.$("my-name-note").textContent), "the note");
+  p.type(p.$("my-name-in"), "Yan-Li Kowalski");
+  assert.equal(p.$("my-name-sees").textContent, "The club will see: Yan");
 });

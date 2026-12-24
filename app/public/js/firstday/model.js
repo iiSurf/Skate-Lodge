@@ -67,6 +67,11 @@ export const stepsLeft = (done) => STEPS.filter((s) => !done[s]);
    sees it appear. Any time from You. */
 export const shouldStart = (state, done) => !state.seen && stepsLeft(done).length === STEPS.length;
 
+/* Right after asking to join a club, or joining one: "I have a code" led straight past the setup, and it had already counted
+   as shown (the owner, 2026-12-23). The first step still empty, while two or more are; someone who said Not now, or who has
+   most of it, isn't asked again. */
+export const afterJoining = (state, done) => (state.notNow || stepsLeft(done).length < 2 ? null : stepsLeft(done)[0]);
+
 const LEFT_TITLE = ["", "One step left", "Two steps left", "Three steps left"];
 const LEFT_LINE = {
   rinks: "Pick your rinks for your next ice",

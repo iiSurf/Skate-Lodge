@@ -23,7 +23,7 @@ grant execute on all functions in schema pg_temp to public;
 reset role;
 update public.kill_switches set enabled = true where name in ('signups', 'messages', 'push', 'club_starts', 'shared_updates', 'shop_suggestions');
 insert into auth.users (id, email) select pg_temp.id(x), 's3.' || x || '@example.com' from unnest(array['a1','a2','a3','a4','a5','a6','a7','d1']) x;
-insert into public.profiles (id, username, age_band, adult_from, created_at) select pg_temp.id(x), n, '18+', '2008-01-01', now() - interval '300 days'
+insert into public.profiles (id, username, age_band, created_at) select pg_temp.id(x), n, '18+', now() - interval '300 days'
   from (values ('a1','pat_s3'),('a2','al_s3'),('a3','bo_s3'),('a4','cy_s3'),('a5','di_s3'),('a6','ed_s3'),('a7','flo_s3'),('d1','olly_s3')) v(x, n);
 insert into public.staff (user_id, role) values (pg_temp.id('d1'), 'owner');
 insert into auth.mfa_factors (user_id) select pg_temp.id('d1');

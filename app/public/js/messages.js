@@ -16,6 +16,7 @@ import { wordsOf as drawWords, photoOf, forgetPhotos } from "./messages/words.js
 import { shrink, logoOf } from "./messages/pictures.js";
 import { drawMake, peopleSheet, roleWords } from "./messages/channel.js";
 import { besideThread } from "./messages/thread.js";
+import { clubNames, forgetNames, called, beside, inFull, NO_NAMES } from "./club/names.js";
 import { isWide, WIDE, sayUnread, resetSide } from "./frame/side.js";
 import { storedSession } from "./frame/cloud.js";
 
@@ -27,6 +28,7 @@ const OFF = "Messages are switched off for now. Nothing is lost.";
 const TROUBLE = "Can't reach your account. This is how it looked a moment ago.";
 
 let chats = null; // my_chats, the newest answer
+let held = NO_NAMES; // the names in the open channel's club (0064); a chat between friends has none
 let now = {}; // where the page is: readPlace's answer
 let chat = null; // the open chat: { id, name, with, can_write, … }
 let shown = [], root = null, people = {}, more = false, stamp = null, last = 0, read = 0, newIn = []; // what's on the page
@@ -149,6 +151,8 @@ function stillMe() {
   if (is === owner) return true;
   const had = owner;
   owner = is;
+  forgetNames();
+  held = NO_NAMES;
   if (!had) return true; // signed in since: nothing was here
   turn++;
   line = Promise.resolve();
@@ -371,6 +375,7 @@ async function openChat() {
   shown = [];
   root = null;
   people = {};
+  held = NO_NAMES;
   stamp = null;
   last = read = 0;
   $("ms-log").replaceChildren();
@@ -425,7 +430,10 @@ const refresh = (opts) => {
 
 async function load({ first = !chat } = {}) {
   /* Everything on the page is read again, back to its oldest message, so nothing deleted stays and nothing is skipped. */
+  const club = chat?.club_id ?? known(now.chat)?.club_id;
+  if (club) clubNames(club); // asked for beside the messages, not after them
   const mine = turn, r = await readBack({ chat: now.chat, thread: now.thread || null }, shown);
+  const names = r.ok && r.chat.club_id ? await clubNames(r.chat.club_id, { wanted: Object.keys(r.people || {}) }) : NO_NAMES;
   if (!stillMe() || mine !== turn) return false;
   if (!r.ok) {
     /* No signal while a chat is open: it stays as it was, and the next look tries again. */
@@ -442,6 +450,7 @@ async function load({ first = !chat } = {}) {
   }
   const end = first || nearEnd();
   chat = r.chat;
+  held = names;
   stamp = r.stamp;
   root = r.root;
   shown = r.messages;
@@ -527,7 +536,7 @@ function draw() {
     d.append(el("span", null, text));
     return d;
   };
-  const one = (m, next) => put(m.id, JSON.stringify([m, next, chat.with, m.official && chat.sign, people[m.from], m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
+  const one = (m, next) => put(m.id, JSON.stringify([m, next, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
   if (root) {
     for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
     if (shown.length) put("replies", String(replies), () => {
@@ -595,10 +604,10 @@ function threadLink(m, inThread = false) {
 function row(m, next, inThread = false) {
   const mine = m.mine, dm = Boolean(chat.with);
   const r = el("div", `ms-m${dm ? " ms-dm" : ""}${dm && mine ? " is-mine" : ""}${next ? " is-next" : ""}`);
-  const name = m.official ? clubName() : mine ? "You" : m.from;
+  const name = m.official ? clubName() : mine ? "You" : m.from && called(held, m.from), small = !m.official && !mine && m.from && beside(held, m.from);
   if (m.gone) {
     const w = el("div", "ms-w ms-gone");
-    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from || clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
+    w.append(el("p", "note", m.gone === "hidden" ? "A message you don't see" : m.can_report ? `${m.from ? called(held, m.from) : clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
     if (!dm) r.append(el("span", "ms-nohead"));
     r.append(w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
@@ -623,7 +632,7 @@ function row(m, next, inThread = false) {
     if (next) w.append(el("span", "sr", `${name}, `), when(m));
     else {
       const top = el("p", "ms-who");
-      top.append(el("b", null, name), " ", ...(m.official ? [el("span", "ms-official", "Official"), " "] : []), when(m));
+      top.append(el("b", null, name), " ", ...(small ? [el("span", "ms-user", small), " "] : []), ...(m.official ? [el("span", "ms-official", "Official"), " "] : []), when(m));
       w.append(top);
     }
     w.append(...[...body, reactions(m), threadLink(m, inThread)].filter(Boolean), options);
@@ -734,7 +743,7 @@ function sheet(m, opener, inThread = false) {
       return box.querySelector(".ms-act").focus();
     }
     box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act("‹", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("⚐", "Report this message", () => go({ ...here, report: m.id })),
-      ...(m.official || !m.from ? [] : [act("⊘", `Block ${m.from}`, () => sure(`Block ${m.from}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }).then((r) => (r?.ok && ringSweep(), r)), () => {
+      ...(m.official || !m.from ? [] : [act("⊘", `Block ${inFull(held, m.from)}`, () => sure(`Block ${inFull(held, m.from)}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }).then((r) => (r?.ok && ringSweep(), r)), () => {
         /* A thread its blocked writer started can't be read any more: back to its chat. */
         if (now.thread && chat && !chat.admin && root?.from === m.from) {
           sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
@@ -890,7 +899,7 @@ async function pickName() {
   }
   const all = await names, still = atPart(box.value, box.selectionStart);
   if (still === null || !all) return (list.hidden = true);
-  const hits = all.filter((p) => !p.me && p.username.toLowerCase().startsWith(still.toLowerCase())).slice(0, 5);
+  const hits = all.filter((p) => !p.me && [p.username, held.names.get(p.username) || ""].some((n) => n.toLowerCase().startsWith(still.toLowerCase()))).slice(0, 5);
   $("ms-names-said").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "person" : "people"} to choose from` : "";
   list.hidden = !hits.length;
   list.replaceChildren(...hits.map((p) => {
@@ -899,8 +908,8 @@ async function pickName() {
       list.hidden = true;
       putWords(putIn(box.value, at - n.length - 1, at, `@${p.username} `));
       list.hidden = true;
-    }, `@${p.username}, ${roleWords(p)}`);
-    b.append(headOf(p), el("span", null, p.username), el("small", null, roleWords(p)));
+    }, `@${p.username}, ${beside(held, p.username) ? `${called(held, p.username)}, ` : ""}${roleWords(p)}`);
+    b.append(headOf(p), el("span", null, called(held, p.username)), el("small", null, [beside(held, p.username), roleWords(p)].filter(Boolean).join(" · ")));
     return b;
   }));
 }

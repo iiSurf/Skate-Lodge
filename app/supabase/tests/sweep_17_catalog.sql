@@ -10,6 +10,7 @@
 -- row 48), and 0047 only replaces report_change. 0048: fresh_starts (own row, read only) and start_fresh() (the caller's
 -- 0057: password_notices (read only, own rows). own rows only, behind account_ready() and a code from the last 5 minutes). 0050: week_picks (own row, account_ready()),
 -- crowd_live and crowd_history (public numbers with no skater in them), and five gated by ready_or_stop.
+-- 0063: forget_sign_up_details, a trigger that only takes the age answer and invite out of what Supabase writes.
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
 do $$ declare off text; begin
@@ -53,7 +54,7 @@ do $$ declare x text; begin
    where schemaname = 'public' and (coalesce(qual, '') || coalesce(with_check, '')) ~* '(user_metadata|raw_user_meta|app_metadata|jwt\()';
   if x is not null then raise exception 'TEST FAILED: policies read user-editable claims: %', x; end if;
   select string_agg(p.proname, ', ') into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'public' and p.prosrc ~* '(user_metadata|raw_user_meta_data|raw_app_meta)' and p.proname not in ('on_new_account', 'on_new_account_age');
+   where n.nspname = 'public' and p.prosrc ~* '(user_metadata|raw_user_meta_data|raw_app_meta)' and p.proname not in ('on_new_account', 'on_new_account_age', 'forget_sign_up_details');
   if x is not null then raise exception 'TEST FAILED: functions read user-editable metadata (only the sign-up triggers may): %', x; end if;
   select string_agg(p.proname, ', ') into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosrc ~* 'jwt\(\)' and p.proname not in ('passed_two_step', 'code_given_recently');
@@ -170,7 +171,7 @@ do $$ declare x text; begin
       'server_now','set_look','set_map_status','set_outfit','start_fresh','set_profile','set_weekly_goal','set_who_may_ask','shared_week','shops_live','shops_waiting','signups_open','start_presence','suggest_change',
       'channel_people','read_photo','add_to_channel','leave_channel','set_title','set_club_sign','make_club_link','end_club_link','see_club_link','use_club_link','decide_asks','club_logo','owner_photo','owner_keep_photo','my_chats','chat_with','read_chat','chat_stamp','mark_chat_read','send_message','react','delete_message','make_channel','delete_channel','report_message','report_closed_chat','hand_over_club','owner_clubs','owner_name_president','owner_small_club','open_reported_messages','reported_message_counts','my_messages','wear_set','friend_card','i_am_on','leave_sticker','my_online_kept','my_pond','online_told','set_show_online','sweep_pond','visit_pond',
       'my_skater_names','set_skater_name','take_down_skater_name',
-      'event_came','save_came','set_paid','owner_club_sets','calendar_link','stop_calendar_link','set_jobs','set_team','club_life','club_calendar','club_date','save_club_date','remove_club_date','set_reminder','club_fundraisers_list','fundraiser','save_fundraiser','end_fundraiser','take_time','free_time','post_fundraiser','my_hours','add_hours','take_back_hours','hours_waiting','decide_hours','set_quarter','team_hours','club_orders_list','club_order','order_list','save_order','move_order','remove_order','save_order_item','remove_order_item','set_order_picture','order_picture','send_order','report_order','my_club_life',
+      'club_names','set_club_name','event_came','save_came','set_paid','owner_club_sets','calendar_link','stop_calendar_link','set_jobs','set_team','club_life','club_calendar','club_date','save_club_date','remove_club_date','set_reminder','club_fundraisers_list','fundraiser','save_fundraiser','end_fundraiser','take_time','free_time','post_fundraiser','my_hours','add_hours','take_back_hours','hours_waiting','decide_hours','set_quarter','team_hours','club_orders_list','club_order','order_list','save_order','move_order','remove_order','save_order_item','remove_order_item','set_order_picture','order_picture','send_order','report_order','my_club_life',
       'suggest_shop','unblock_user','undo_change','unlink_coach','use_club_invite','use_fresh_ice','use_friend_code','who_is_here','passed_two_step')
      and p.proname !~ '(_ok|_key|^json_)' and p.proname <> 'name_key';
   if x is not null then raise exception 'TEST FAILED: authenticated can call functions outside the reviewed list: %', x; end if;

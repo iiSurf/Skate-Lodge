@@ -339,7 +339,7 @@ main:has(#step-replay:not([hidden])) #step-pick > :not(#clip-facts, #video) { di
 #roster-list .sf-person[hidden] { display: none; }
 #roster-list .sf-who { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 #roster a[href="/messages"], #go-asks { display: none; }
-.cw-ask { display: flex; align-items: center; gap: 10px; } .cw-ask b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cw-ask { display: flex; align-items: center; gap: 10px; } .cw-ask b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .cw-ask b small { display: block; color: var(--mute); font-size: 0.85rem; font-weight: 400; }
 .cw-ask .pd-head, .cw-ask .pd-head > .sf-av, .cw-ask .pd-head canvas { width: 38px; height: 38px; } .cw-ask .pd-head canvas { border-width: 2px; }
 .cw-link { display: flex; gap: 16px; align-items: center; } .cw-link canvas { width: 116px; height: 116px; flex: none; margin: 0; }
 #page > .cols-right > [hidden] { display: none; } #page > .cols-right > .note:empty { display: none; }
@@ -349,7 +349,7 @@ main:has(#step-replay:not([hidden])) #step-pick > :not(#clip-facts, #video) { di
 #plan-list .planrow-head .cluster { flex-wrap: nowrap; flex: none; }
 .is-cols .card > h2, .is-cols .hw-head h2 { font-size: 1.2rem; }
 .cw-link .btn { width: auto; justify-self: start; }
-.cw-heads { padding-left: 50px; padding-right: 50px; } .cw-heads > :first-child { margin-left: -50px; }
+.cw-heads { margin-top: 12px; padding-left: 50px; padding-right: 50px; } .cw-heads > :first-child { margin-left: -50px; }
 
 /* ---------- The other pages ---------- */
 /* One thing to do on the page: in the middle, at a width that's easy to read. */

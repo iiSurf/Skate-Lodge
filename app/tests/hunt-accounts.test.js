@@ -228,7 +228,6 @@ const W = await import("../public/js/account/waiting.js");
 const { getClient, clientTrouble } = await import("../public/js/account/client.js");
 const { AWAY } = await import("../public/js/account/need.js");
 const { signOutAndClear } = await import("../public/js/account/clear.js");
-const { bornFrom, thirteen } = await import("../public/js/account/age.js");
 const { sessionRow } = sync;
 
 /* ---------- the You page (account.js) on a pretend page ---------- */
@@ -862,29 +861,6 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
     URL.createObjectURL = realUrl.create;
     URL.revokeObjectURL = realUrl.revoke;
     globalThis.setTimeout = realTimeout;
-  }
-});
-
-/* ---------- AC-11: the age, in Pacific time like the database ---------- */
-
-test("AC-11: the age check takes the month in Pacific time, as the database does, whatever the phone's time zone", () => {
-  const tz = process.env.TZ;
-  try {
-    const born = { y: 2013, m: 11 }; // 13 from December 2026
-    /* 23:30 on 30 November in Hawaii is already 1 December in Pacific time: the database takes them. */
-    process.env.TZ = "Pacific/Honolulu";
-    const hawaii = new Date("2026-12-01T09:30:00Z");
-    assert.equal(hawaii.getDate(), 30, "the phone's own day");
-    assert.equal(thirteen(born, hawaii), true);
-    /* 01:30 on 1 December in New York is still 30 November in Pacific time: the database refuses them. */
-    process.env.TZ = "America/New_York";
-    const newYork = new Date("2026-12-01T06:30:00Z");
-    assert.equal(newYork.getDate(), 1, "the phone's own day");
-    assert.equal(thirteen(born, newYork), false);
-    assert.equal(bornFrom("12", "2026", newYork), null, "December is still to come in Pacific time");
-  } finally {
-    if (tz === undefined) delete process.env.TZ;
-    else process.env.TZ = tz;
   }
 });
 

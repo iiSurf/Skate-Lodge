@@ -126,3 +126,4 @@
   .tm-day { min-height: 62px; }
   .tm-pic { width: 110px; height: 110px; } .tm-item { grid-template-columns: 110px minmax(0, 1fr); gap: 16px; }
 }
+.tm-user { color: var(--mute); font-size: 0.85rem; font-weight: 500; }

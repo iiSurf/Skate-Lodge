@@ -6786,3 +6786,114 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** GitHub's checks pass on the branch and on `main`, the live files match the repository, and the live site refuses a made-up ticket.
 
 **Not verified:** a real reminder arriving on a phone with the app closed. If one doesn't come, look at `cron.job_run_details` (did the timer run) and `net._http_response` (what the site answered) in Supabase.
+
+## 2026-12-23: the "Before real people use it" list, checked
+
+**Asked for:** go through sections 1, 2, 3 and 8 of `SECURITY.md` and the list at its end, and find out what is really true before the UW Figure Skating team joins on 2026-12-25. Only `SECURITY.md` and this log changed.
+
+**Result:** 30 of the 54 boxes are ticked. "Where it stands" in `SECURITY.md` says why each of the others is open. The list isn't complete, so by the project's own rule the site isn't ready for real people yet.
+
+**Found, most serious first:**
+- **The month and year of birth are kept.** Supabase copies what the sign-up page sends into a second table, `auth.identities`; `0011` cleans only `auth.users`. The privacy page says they are never kept. Every new account adds one. It needs a small database change for new sign-ups and a one-time clean-up. Not built.
+- **No restore has been tried, and there may be no backup.** Supabase makes automatic ones only on its paid plans.
+- **An adult and someone under 18 can be the only two in a locked channel** of a club whose "Channels work from the first member" is on. The owner decided that; it is listed so it can be looked at again now that 16 and 17 year olds may join.
+- **Block and Report is missing from some lists:** "In this channel", "Asked to join", and who came, hours and orders.
+- **`BAD-DAY.md` leaves out** the switches `messages`, `photos`, `online`, `checkin_shares`, `crowd_counts` and `page_reader`, and the settings `MESSAGES_KEY` and the Turnstile keys.
+
+**Verified:** 1336 app tests pass, 0 fail, 14 skipped, 1 waiting. GitHub's checks pass on `9f38f18`, the access tests and the database tests on real Postgres included. In a throwaway copy of the database with made-up people, a visitor, another skater, a clubmate and a coach from another club each made 484 tries to read or change all 121 tables, and none got through; with one table's rules switched off on purpose, the same tries found it. A skater and a coach from another club called every function that runs with extra powers and is open to signed-in skaters, and got nothing about the club or its members. A paused account was refused by the four functions tried. On the live site, without signing in: the security headers, the content security policy, and what a visitor can read.
+
+**Not verified:** anything signed in on the live site, the owner's settings in Supabase, Doppler, GitHub, Vercel and Google Cloud, and the month and year of birth in the real project (found by reading Supabase's source). In the throwaway copy, four database tests can't run fully or are a known gap (`xp`, `sweep_12_edges`, `sweep2_22_clips`, `sweep_18_anon_invite`); the first three pass on GitHub. Sections 4 to 7 and 9 to 14 weren't gone through. The privacy page and any terms need someone qualified.
+
+## 2026-12-23: nobody's month and year of birth is kept (branch `claude/vigorous-mcclintock-1de80a`, not pushed; `0063` not run yet)
+
+**Asked for:** fix the first finding of the safety check above before the team joins on 2026-12-25. **Decided by the owner the same day,** passed on by the session that started this one: "we do not need to have this information at all so we can remove that part."
+
+**It was wider than the check said.** The month and year were kept in three places:
+- Supabase's sign-up code copies what the page sent into `auth.identities`.
+- It then writes that copy back over `auth.users`, which undoes `0011`'s clean-up. The invite code stayed in both too, and both were in the sign-in token each signed-in device carries. Our tests missed it because their stand-in for Supabase stopped after its first step.
+- `adult_from`, the month each skater turns 18, which gives away the month and year they were born. Every account had one, adults included.
+
+**What could a stranger do with this?** Nothing new can be called. The database now takes the age group the page sends instead of working it out, which is trusted no more and no less than a typed birth date was. The rest only takes things away.
+
+**Changed (`0063_sign_up_details.sql`):**
+- Sign-up takes an age group, "13-17" or "18+", and refuses anything else. A page from before this change, still open on a phone, sends a month and year: they are made into an age group by the same rule as before, and go no further.
+- `birth_year`, `birth_month`, `age_band` and `invite` are taken out of both of Supabase's tables each time it writes them, and once from the accounts already there. Nothing else in those rows changes. The invite code is only read at the moment the account is made.
+- `adult_from` is gone from both tables, and so is the nightly job that used it. **That can't be undone.** So nobody of 13 to 17 becomes 18 and over by themselves any more.
+- It stops by itself, changing nothing, if a project doesn't allow it. It is safe to run twice. To undo only the part on Supabase's tables: `drop function public.forget_sign_up_details() cascade;`
+- `ready.sql`: row 11 now checks that no month is kept, and row 80 is new.
+- The tests' stand-in for Supabase has `auth.identities` and signs people up in Supabase's own order. New `sign_up_details.sql`, and an app test that fails if a sign-up page starts sending something the database doesn't take out.
+
+**Why a trigger on Supabase's own table is all right:** its notice of April 2025 (discussion 34270) names `auth.identities` among the tables that may still have them, and its published database settings give the SQL Editor's role the rights this needs.
+
+**A separate review** rebuilt Supabase's real sign-in tables from its own 78 migrations, ran the first version of `0063` on them with a hosted project's rights, and replayed its sign-ups, sign-ins, password and email changes. It found nothing that breaks and nothing left behind but `adult_from`, which is what the wider version removes. Its smaller points were put right: `0063` also stops if row rules would hide accounts from the clean-up, and the app test sees every field a page sends.
+
+**Verified:** without `0063` the new test fails; with only one of the two triggers it still fails, so both are needed. With it, all 49 main and 23 fresh-copy database tests pass, and a club's code, one person's invite, the owner's invite and a start-a-club ticket each still open an account. `0063` was also run by a role with only the rights Supabase gives, not an all-powerful one.
+
+**Not verified:** either real project, and signing up through the real Supabase. The sign-up steps were read in Supabase's source on GitHub today; a hosted project may run a slightly different version. Deleted values can stay in the database's own files until it tidies them, and in any copy Supabase made before; neither can be read with ordinary SQL.
+
+## 2026-12-23: sign-up asks "How old are you?" (same branch, not pushed)
+
+**Asked for:** no birth month or year at sign-up (the owner, above). The three answers are the agent's suggestion, waiting for the owner's yes (`ROADMAP.md`, Suggested), so they are a commit of their own.
+
+**Changed:**
+- `/account` and `/start` ask one question first, with nothing before it saying who it's for: Under 13, 13 to 17, or 18 or older. None is chosen to start with. The rest of the form opens after Next. The robot check on `/start` loads only then too.
+- "Under 13" is remembered on the device when Next is pressed, not on the tap, so a slip can be put right. It is never sent. The page then says what works without an account, as before.
+- The page sends the age group and nothing else about age. A page of ours still open from before keeps working (`0063`).
+- The privacy page, `ACCOUNTS.md`, `CLUBS.md` and `SECURITY.md` say the same.
+- `CLAUDE.md` still says the age is asked as a month and year. The agent doesn't edit it unasked; the new wording is with the owner.
+
+**The order matters:** `0063` goes into a project before these pages do. A database without it refuses the new answer, so every sign-up would fail (tried).
+
+**The FTC's COPPA FAQ, read 2026-12-23:** it doesn't speak against age ranges, or for them. It asks that the question is neutral, that a true answer is possible, that nothing defaults to 13 or over, that the page doesn't say children can't join, and it recommends remembering the answer. The three answers meet those. Its own example is typing a month and year, so this is on less certain ground than that. Nobody qualified has checked it.
+
+**What could a stranger do with this?** Say they are older than they are, as with a typed birth date. Someone under 13 could try again on another device or after clearing the browser.
+
+**A separate review** tried 39 odd answers against the database, and both pages in a browser with the keyboard. No way in under 13 with an honest answer, and no account without an age group. Fixed from it: a page already open when "Under 13" was answered in another tab, and a browser that refuses to store anything, now refuse too. Left as they are: "Under 13" never wears off on a shared family device (`ROADMAP.md`, Suggested). And Supabase's first answer to a sign-up still holds the age group and the invite code (from an old page, the month and year too), so that one device has them until its next sign-in token, minutes later.
+
+**Tests:** the ones about working an age out from a typed month and year on the page are gone with that code; `ages.sql` tests the same rule in the database, for old pages. New ones check the question and what is sent.
+
+**Seen in a browser at phone size,** with a stand-in for Supabase: each answer, Next with nothing chosen, going back to Under 13, the start-a-club page, the Aurora and Night ice looks. **Not verified:** a real iPhone, a screen reader, a password manager filling the form in, the real robot check, and the real sign-up service.
+
+## 2026-12-23: names inside a club, the setup after joining, and counting visitors (plan)
+
+**Asked by the owner:** "we have to use our names in the club to be able to identify who is who", for the whole club and not only the president; that joining with a code stops skipping the first-day setup; and how many people look without an account. All three before Christmas Day ("Yes, those first"), with only first names shown for members under 18. Also asked for, and drawn but not built yet: hours on Home with a finish line, a page with the team, and a statistics page (`design/home-hours.jpg`, `design/our-team.jpg`, `design/owner-numbers.jpg`).
+
+**Planned:** one migration, `0064` (`0063` belongs to the work on the birth date). A name lives on the membership row and nowhere else, so it goes when the membership does. One database function answers "the names in this club", to its members only, and it alone decides who sees a whole name; the pages lay those names over the usernames they already show. So no other function gives names out, and a page that forgets to ask shows a username, never a name.
+
+**What could a stranger do with this?**
+- Pose as a member by typing their name: the president's page says that anyone who was passed the code can type any name, the username is always beside it, and changing a name is written in the club's history.
+- Collect real names: only members get them, one club at a time, and only for a club they are in now. Under 18, only the president and the executive board get more than the first name. Someone either side of a block gets nothing.
+- Use a name to look official or to send a link: letters, spaces and a few marks only, never "Skate Lodge", no digits, links or symbols.
+- Send false visits: they can, since nobody is signed in. Only the server may add to the count, from this site's own pages, for a fixed list of things, with a limit a minute and a day. It is used for the owner's numbers and nothing else, and there is nothing in it about anyone.
+
+## 2026-12-23: names inside a club, the setup after joining, and counting visitors (built, not live)
+
+On the branch `club-names`, with `0064`. Not pushed.
+
+**Changed:**
+- **Names:** asking to join has a box, "Your name for this club". The name comes first and the username small beside it in Members, Asked to join, channels, fundraiser times, hours, orders and who came. The purchaser's file has a Name column. A member from before is asked once, on the club's page. Anyone can change their own there.
+- **Setup after joining:** the card after joining, or asking to, leads to the first setup step still empty, with "Not now". Starting a club has the same as a row in its list. Someone with most of it done, or who said Not now, isn't asked.
+- **Counting:** each device works out if it's new, back this week or back today, and sends only that with the page's name (`api/visit.js`, `js/frame/visits.js`). `supabase/checks/people.sql` shows today's numbers until there is a page for them. The privacy page says all this.
+
+**The separate review** (by running it) found nine things, all fixed and each tried again:
+- When someone else signed in on the same device, they could still see the names the president had been shown, a 16-year-old's surname among them. They are now kept apart by account and forgotten at once.
+- "Yan-Kowalski" showed whole under 18. Now only the first word shows, and the page says "The club will see: Yan" before it's saved. A surname typed first can't be detected, so the note asks for the first name first.
+- "Not now" wasn't kept, so Home opened the setup anyway.
+- Real names were refused (佐々木, Shiting, Slutter), and tricks were let through (invisible letters, look-alike letters, piled-up marks, web addresses, the club's own name).
+- A name lookup that never answered held a channel on "Loading". It now gives up after 5 seconds and shows usernames.
+- Signing out made a device count again as a new visitor.
+- The privacy page left out the sign-up form and Supabase; the link that asks nobody now says it shows members' names; a request the server can't read no longer causes an error.
+
+**Verified:** 1354 app tests and every database test pass (all but the known `sweep_18_anon_invite` gap). The changed screens were opened in a made-up copy, phone and wide, light and dark. `0064` was also tried after `0063`, from its own branch, in one scratch database: the names test passes with both.
+
+**Not verified:** real Supabase and Vercel, a real iPhone, a screen reader, and the counts under real traffic. Anyone can send false visits, and enough of them could crowd out real ones for a minute.
+
+## 2026-12-23: the birth date fix joins the names work
+
+**Decided by the owner** ("Yes, merge here"): both go live together, the age is asked with three answers (Under 13, 13 to 17, 18 or older), "I'm 18 now" is left out for Christmas Day, and `CLAUDE.md` says how the age is asked now.
+
+**Changed:** `claude/vigorous-mcclintock-1de80a` was merged into `club-names` on this computer, up to `f0ee332`. Its last commit, `e6c5cc9`, holds only the "I'm 18 now" button and stays on that branch. Not pushed.
+
+**Verified:** 1356 app tests and every database test pass together (all but the known `sweep_18_anon_invite` gap). `0063` and `0064` were run as one paste on a database that stopped at `0062`, then `ready.sql`. In a browser, with a made-up sign-in service: the form opens only after an answer, sends only the age group and the club's code, and an answer of under 13 is remembered.
+
+**Not verified:** a real sign-up through Supabase, and a real iPhone. Until there is a way to say "I'm 18 now", the owner changes the age group in Supabase for someone who asks.

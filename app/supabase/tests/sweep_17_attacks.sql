@@ -210,7 +210,7 @@ end $$;
 --    (SECURITY.md: no way to list who uses the app). A new account can test names one after another.
 reset role;
 delete from public.profiles where id = pg_temp.u('06');
-insert into public.signup_ages (user_id, age_band, adult_from) values (pg_temp.u('06'), '18+', current_date - 100) on conflict do nothing;
+insert into public.signup_ages (user_id, age_band) values (pg_temp.u('06'), '18+') on conflict do nothing;
 do $$ declare i int; r text; refused boolean := false; begin
   perform pg_temp.act_as(pg_temp.u('06'));
   for i in 1..60 loop
