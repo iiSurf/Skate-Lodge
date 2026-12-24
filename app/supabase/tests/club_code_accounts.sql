@@ -23,7 +23,7 @@ reset role;
 -- Pia the president, Mo a member, Kim a coach, Olly the owner, Nia with no authenticator yet.
 update public.kill_switches set enabled = true where name = 'signups';
 insert into auth.users (id, email) select ('00000000-0000-0000-0000-0000000057' || x)::uuid, 'cc.' || x || '@example.com' from unnest(array['a1','b1','c1','d1','e1']) x;
-insert into public.profiles (id, username, age_band, adult_from) select ('00000000-0000-0000-0000-0000000057' || x)::uuid, n, '18+', '2008-01-01' from (values ('a1','pia_cc'),('b1','mo_cc'),('c1','kim_cc'),('d1','olly_cc'),('e1','nia_cc')) v(x, n);
+insert into public.profiles (id, username, age_band) select ('00000000-0000-0000-0000-0000000057' || x)::uuid, n, '18+' from (values ('a1','pia_cc'),('b1','mo_cc'),('c1','kim_cc'),('d1','olly_cc'),('e1','nia_cc')) v(x, n);
 insert into auth.mfa_factors (user_id) select ('00000000-0000-0000-0000-0000000057' || x)::uuid from unnest(array['a1','b1','c1','d1']) x;
 insert into auth.mfa_factors (user_id, status) values ('00000000-0000-0000-0000-0000000057e1', 'unverified');
 insert into auth.sessions (user_id) values ('00000000-0000-0000-0000-0000000057b1'), ('00000000-0000-0000-0000-0000000057a1');
@@ -50,7 +50,7 @@ select pg_temp.want((select used = 1 from public.club_links where club_id = (sel
 select pg_temp.want(not exists (select 1 from public.club_members where user_id = '00000000-0000-0000-0000-0000000057f1') and not exists (select 1 from public.club_asks where user_id = '00000000-0000-0000-0000-0000000057f1'), 'an account is not a membership');
 update public.club_links set used = most;
 -- The account it opened kept its place, and isn't counted twice.
-insert into public.profiles (id, username, age_band, adult_from) values ('00000000-0000-0000-0000-0000000057f1', 'fay_cc', '18+', '2008-01-01');
+insert into public.profiles (id, username, age_band) values ('00000000-0000-0000-0000-0000000057f1', 'fay_cc', '18+');
 select pg_temp.act_as('f1');
 select pg_temp.want(pg_temp.ok(public.use_club_link((select code from t))), 'their place was kept');
 reset role;

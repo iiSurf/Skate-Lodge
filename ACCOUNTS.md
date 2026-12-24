@@ -5,7 +5,7 @@
 ## Making an account
 
 1. The president posts the club's link, QR code or 10-character code where the club already talks.
-2. The skater opens it (or types the code), gives their month and year of birth, their email twice, and a password. No email is sent.
+2. The skater opens it (or types the code), says which age group they're in (under 13, 13 to 17, 18 or older), then gives their email twice and a password. No email is sent.
 3. They set up an authenticator app and choose a username.
 4. They ask to join. The president approves or rejects each person, or lets everyone in at once.
 

@@ -13,7 +13,7 @@ import { resetSide } from "./frame/side.js";
 import { somethingWaiting } from "./account/waiting.js";
 import { CHANGED } from "./frame/cloud.js";
 import { rememberNotNow, forgetAllNotNow, asksEachSignIn, setAskEachSignIn, signedInAgain, moveInStep, moveInWhat, QUIET_WORDS } from "./account/movein.js";
-import { bornFrom, thirteen } from "./account/age.js";
+import { ageFirst, isYoung } from "./account/age.js";
 import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone, renewAlerts } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
@@ -215,40 +215,25 @@ for (const [tab, form, other, otherForm] of [["tab-in", "form-in", "tab-up", "fo
   $(tab).addEventListener("click", () => {
     $(tab).setAttribute("aria-selected", "true");
     $(other).setAttribute("aria-selected", "false");
-    show(form === "form-up" && young() ? "up-young" : form);
+    show(form === "form-up" && isYoung() ? "up-young" : form);
     show(otherForm, false);
     if (form === "form-in") show("up-young", false);
     else import("./frame/visits.js").then((m) => m.countStep("signup")).catch(() => {});
   });
 }
 
-/* ---------- the age, asked first (accounts from 13, the owner, 2026-11-30) ---------- */
+/* ---------- the age, asked first (account/age.js) ---------- */
 
-/* Answered as soon as the month and year are in, before an email is typed. */
-function checkAge() {
-  const born = bornFrom($("up-month").value, $("up-year").value);
-  if (!born || thirteen(born)) return;
-  try {
-    localStorage.setItem(YOUNG, "1");
-  } catch {}
-  showYoung();
-}
-$("up-month").addEventListener("change", checkAge);
-$("up-year").addEventListener("input", () => $("up-year").value.trim().length === 4 && checkAge());
-
-const YOUNG = "skatelodge.young.v1";
-function young() {
-  try {
-    return localStorage.getItem(YOUNG) === "1";
-  } catch {
-    return false;
-  }
-}
+const ageAsked = ageFirst({
+  form: $("form-up"), more: $("up-more"), button: $("up-go"), words: "Make my account", refuse: showYoung,
+  opened: () => (signupsOpen || $("up-code").value ? $("up-email") : $("up-code")).focus(),
+});
 function showYoung() {
   say("up-msg", "");
-  $("up-password").value = "";
+  $("form-up").reset();
   show("form-up", false);
   show("up-young");
+  $("up-young-h").focus();
 }
 
 
@@ -478,7 +463,7 @@ function bringCode() {
   if (location.hash === "#code") {
     history.replaceState(history.state, "", location.pathname + location.search);
     $("tab-up").click();
-    if ($("up-month").offsetParent) $("up-month").focus();
+    if ($("up-age").offsetParent) $("up-age").querySelector("input").focus();
   }
   const { code } = waitingClubCode() || {};
   if (brought || !code) return;
@@ -497,17 +482,10 @@ async function prepareSignUp() {
 
 $("form-up").addEventListener("submit", async (e) => {
   e.preventDefault();
+  /* The age first. Under 13, nothing is sent, and this device remembers the answer. */
+  const age = ageAsked();
+  if (!age) return;
   const code = signupsOpen ? "" : $("up-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  /* The age first, asked neutrally (the FTC's COPPA FAQ): month and year typed freely. Under 13, nothing is sent, and
-     this phone remembers the answer so it can't simply be changed. The database checks it again. */
-  const born = bornFrom($("up-month").value, $("up-year").value);
-  if (!born) return say("up-msg", "Type the month and year you were born.");
-  if (!thirteen(born)) {
-    try {
-      localStorage.setItem(YOUNG, "1");
-    } catch {}
-    return showYoung();
-  }
   const email = $("up-email").value.trim().toLowerCase(), password = $("up-password").value;
   if ($("up-email2").value.trim().toLowerCase() !== email) return say("up-msg", "The two emails aren't the same. Check them.");
   const weak = passwordProblem(password, { email });
@@ -526,7 +504,7 @@ $("form-up").addEventListener("submit", async (e) => {
   /* Kept before asking, in case the answer is lost: the club's own page finishes joining, once two-step sign-in and a username
      are done. */
   if (CODE.test(code)) keepClubCode(code);
-  const data = { birth_year: String(born.y), birth_month: String(born.m), ...(code ? { invite: code } : {}) };
+  const data = { age_band: age, ...(code ? { invite: code } : {}) };
   const { data: made, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
   /* The same words for every refusal. */

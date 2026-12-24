@@ -10,6 +10,7 @@
 -- row 48), and 0047 only replaces report_change. 0048: fresh_starts (own row, read only) and start_fresh() (the caller's
 -- 0057: password_notices (read only, own rows). own rows only, behind account_ready() and a code from the last 5 minutes). 0050: week_picks (own row, account_ready()),
 -- crowd_live and crowd_history (public numbers with no skater in them), and five gated by ready_or_stop.
+-- 0063: forget_sign_up_details, a trigger that only takes the age answer and invite out of what Supabase writes.
 
 -- 1a. Every table in public has row security on. (FORCE is not wanted: the definer functions are owned by the table owner.)
 do $$ declare off text; begin
@@ -53,7 +54,7 @@ do $$ declare x text; begin
    where schemaname = 'public' and (coalesce(qual, '') || coalesce(with_check, '')) ~* '(user_metadata|raw_user_meta|app_metadata|jwt\()';
   if x is not null then raise exception 'TEST FAILED: policies read user-editable claims: %', x; end if;
   select string_agg(p.proname, ', ') into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'public' and p.prosrc ~* '(user_metadata|raw_user_meta_data|raw_app_meta)' and p.proname not in ('on_new_account', 'on_new_account_age');
+   where n.nspname = 'public' and p.prosrc ~* '(user_metadata|raw_user_meta_data|raw_app_meta)' and p.proname not in ('on_new_account', 'on_new_account_age', 'forget_sign_up_details');
   if x is not null then raise exception 'TEST FAILED: functions read user-editable metadata (only the sign-up triggers may): %', x; end if;
   select string_agg(p.proname, ', ') into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosrc ~* 'jwt\(\)' and p.proname not in ('passed_two_step', 'code_given_recently');

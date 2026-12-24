@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "e8f6a4613506";
+const VERSION = "5e5a5903e503";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -317,12 +317,12 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "4e40bc6a2495c3a3",
+  "/account": "4f80fbc06ef8bdee",
   "/apple-touch-icon.png": "565d76c465f4fec4",
   "/club": "441e24631d8d6192",
   "/coach": "d1ee3a2f57addc1e",
-  "/css/app.css": "66871bcf2c650ad0",
-  "/css/club.css": "8ec278899e27e617",
+  "/css/app.css": "da57730dcd23fe9d",
+  "/css/club.css": "7d823fef0ef0aa42",
   "/css/desktop.css": "4d314264908c59d9",
   "/css/firstday.css": "5d563e90b68dfd2b",
   "/css/fonts.css": "f4d1e39c0c3befb0",
@@ -388,8 +388,8 @@ const SUMS = {
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
   "/": "6fbdd67bc64ed628",
   "/journal": "c64ee243d810b800",
-  "/js/account.js": "607d008f80f83ba2",
-  "/js/account/age.js": "c0e961a3fe9ecff1",
+  "/js/account.js": "7978341509cf8676",
+  "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "be7f06fdc46e4a0e",
   "/js/account/clear.js": "13a2c7a13addadc4",
@@ -557,7 +557,7 @@ const SUMS = {
   "/js/skill/skater.js": "da220799c6c04e1b",
   "/js/skill/soft.js": "02967806b784c954",
   "/js/skill/view.js": "802c5032205e65c0",
-  "/js/start.js": "b66bb4bee3200dd6",
+  "/js/start.js": "32dc82f92cc04031",
   "/js/start/name.js": "a7f6c895ff081cbf",
   "/js/team.js": "7ea33fcec2339990",
   "/js/team/approve.js": "2c977e29eb10fe95",
@@ -588,7 +588,7 @@ const SUMS = {
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
   "/practice": "340aa392e77ac357",
-  "/privacy": "84272a3711629f04",
+  "/privacy": "ad14dee213180dc2",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",
@@ -597,7 +597,7 @@ const SUMS = {
   "/shops": "2fe3dd3938610b17",
   "/skates": "eca6be8af3e7f0f2",
   "/skill": "96fb9790cf22ed6f",
-  "/start": "11c4eed39a262916",
+  "/start": "011622108294db1e",
   "/team": "ff15a1d5737c9935",
   "/trophies": "b753e0a287d9d9de",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",

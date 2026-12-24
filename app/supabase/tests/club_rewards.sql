@@ -19,7 +19,7 @@ reset role;
 -- Pia runs the club, Bea is on the board, Pam buys, Ada and Ari skate, Neo joined today, Zed runs a club of one, Olga owns the site.
 update public.kill_switches set enabled = true where name in ('club_life', 'signups');
 insert into auth.users (id, email) select pg_temp.id(x), 'cr.' || x || '@example.com' from unnest(array['a1','a2','a3','a4','a5','a6','c1','e1']) x;
-insert into public.profiles (id, username, age_band, adult_from, created_at) select pg_temp.id(x), n, '18+', '2008-01-01', now() - interval '60 days'
+insert into public.profiles (id, username, age_band, created_at) select pg_temp.id(x), n, '18+', now() - interval '60 days'
   from (values ('a1','pia_cr'),('a2','bea_cr'),('a3','pam_cr'),('a4','ada_cr'),('a5','ari_cr'),('a6','neo_cr'),('c1','zed_cr'),('e1','olga_cr')) v(x, n);
 insert into public.staff (user_id, role) values (pg_temp.id('e1'), 'owner') on conflict do nothing;
 create temp table t (club bigint, other bigint, d1 bigint, d2 bigint, d3 bigint, late bigint, soon bigint, reg bigint, zd bigint, f bigint, o bigint, i1 bigint, i2 bigint);

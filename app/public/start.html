@@ -99,20 +99,23 @@
     <form class="stack" id="form-new" hidden>
       <section class="card stack">
         <fieldset class="field">
-          <legend>When were you born?</legend>
-          <div class="cl-born">
-            <select id="nu-month" aria-label="Month" required><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
-            <input type="text" id="nu-year" aria-label="Year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="bday-year" placeholder="Year">
+          <legend>How old are you?</legend>
+          <div class="age-opts">
+            <label class="age-opt"><input type="radio" name="age" value="under-13" required><span>Under 13</span></label>
+            <label class="age-opt"><input type="radio" name="age" value="13-17"><span>13 to 17</span></label>
+            <label class="age-opt"><input type="radio" name="age" value="18+"><span>18 or older</span></label>
           </div>
         </fieldset>
-        <label class="field"><span>Club's name</span><input type="text" id="nu-club" maxlength="60" autocomplete="organization" required></label>
-        <label class="field"><span>Email</span><input type="email" id="nu-email" autocomplete="email" required maxlength="254"></label>
-        <label class="field"><span>Email again</span><input type="email" id="nu-email2" autocomplete="off" required maxlength="254"></label>
-        <label class="field"><span>Password</span><input type="password" id="nu-password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="nu-pw-note"></label>
-        <p class="note" id="nu-pw-note">At least 10 characters. A few words together works well.</p>
-        <div id="robot"></div>
-        <p class="note" id="robot-msg" role="status">Loading the robot check…</p>
-        <label class="check"><input type="checkbox" id="nu-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
+        <fieldset class="stack age-more" id="nu-more" hidden disabled>
+          <label class="field"><span>Club's name</span><input type="text" id="nu-club" maxlength="60" autocomplete="organization" required></label>
+          <label class="field"><span>Email</span><input type="email" id="nu-email" autocomplete="email" required maxlength="254"></label>
+          <label class="field"><span>Email again</span><input type="email" id="nu-email2" autocomplete="off" required maxlength="254"></label>
+          <label class="field"><span>Password</span><input type="password" id="nu-password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="nu-pw-note"></label>
+          <p class="note" id="nu-pw-note">At least 10 characters. A few words together works well.</p>
+          <div id="robot"></div>
+          <p class="note" id="robot-msg" role="status">Loading the robot check…</p>
+          <label class="check"><input type="checkbox" id="nu-agree" required> I've read the <a href="/privacy">privacy page</a>.</label>
+        </fieldset>
       </section>
       <p class="note" id="nu-msg" role="status"></p>
       <button type="submit" class="btn sf-wide" id="nu-go">Next</button>
@@ -120,7 +123,7 @@
     </form>
 
     <section class="card stack" id="young" hidden>
-      <h2>Skate Lodge accounts aren't available to you yet</h2>
+      <h2 id="young-h" tabindex="-1">Skate Lodge accounts aren't available to you yet</h2>
       <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this device. They need no account and keep everything on the device.</p>
     </section>
     <section class="card stack" id="closed" hidden>
