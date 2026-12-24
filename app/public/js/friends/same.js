@@ -17,6 +17,9 @@ export function onlyFor(title, forget) {
     owner = is;
     if (!had) return; // signed in since: nothing was here
     document.querySelector("main").hidden = true;
+    /* Names and faces stand at the top too, beside the heading (the separate review, 2026-12-24). */
+    for (const n of document.querySelectorAll("header.top > :not(.top-in, .hm-rink), header.top .top-in > button")) n.hidden = true;
+    delete document.body.dataset.mate;
     document.querySelector("h1").textContent = title;
     document.title = `Skate Lodge: ${title.toLowerCase()}`;
     for (const d of document.querySelectorAll("dialog[open]")) d.close();

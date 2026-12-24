@@ -8,6 +8,7 @@
 - **Channels** in a club: open ones anyone in it can make, and locked ones only the people invited know about. Everyone posts in **# general**, and the president can post there as the club.
 - **Messages between two friends** who both accepted. Never between an adult and someone under 18.
 - **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
+- **The list shows each chat's newest line** (`0069`, drawn and approved 2026-12-23): who wrote it, the start of it, and when. Looking at the list marks nothing as read.
 - **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
 - **Forward** (the owner) a channel's message to any chat you can already write in, with a line of your own if you like. Messages between two friends can't be forwarded at all, by either of them.
 - **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥. Tap your own again to take it back.
@@ -31,6 +32,7 @@ Nothing directly: every chat needs an accepted friend or a club membership, chec
 |---|---|
 | Reading a chat they aren't in, by changing a number in a request | The database gives out a chat only to its members, and refuses the same way whether or not it exists |
 | An adult writing to a young skater alone | The server refuses, from both accounts' ages. If one friend turns 18 before the other, the chat closes to new messages |
+| Reading a chat through the list's newest line | The database gives a line only for a chat that person could open right now, by the same check. A deleted message, or one from someone they blocked, is never the line. The server sends at most the first 90 characters, and the page keeps them only while it's open |
 | Using a thread, a reaction or a forward to get around that | All go through the same check as a message |
 | Forwarding private words | The server refuses to forward from a chat between friends. Nothing can stop a screenshot |
 | Making up a forward ("look what they said") | The server copies the original itself. The page only says which message |

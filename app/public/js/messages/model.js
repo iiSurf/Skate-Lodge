@@ -38,10 +38,11 @@ export function listWhen(t, now = new Date(), lang) {
   return days <= 0 ? time(t, lang) : days < 7 ? d.toLocaleDateString(lang, { weekday: "short" }) : d.toLocaleDateString(lang, { month: "short", day: "numeric", ...(d.getFullYear() === n.getFullYear() ? {} : { year: "numeric" }) });
 }
 /* A chat's newest message in one line, from the server's answer: "mossy: 8:15 tonight!", "You: On my way". Between two
-   friends only your own is marked. */
+   friends only your own is marked. The club's own post has no name here: the list marks it "Official", so a member named like
+   the club never passes for it (the separate review, 2026-12-24). */
 export function lineWords(l, { name = (n) => n, dm = false } = {}) {
   const what = l.broken ? "A message that can't be opened" : l.words || (l.photo ? "A photo" : l.forwarded ? "A forwarded message" : "A fundraiser");
-  const who = l.mine ? "You" : dm || !l.from ? "" : l.official ? l.from : name(l.from);
+  const who = l.mine ? "You" : dm || !l.from || l.official ? "" : name(l.from);
   return who ? `${who}: ${what}` : what;
 }
 /* The same for a chat that is open, from the messages already on the page, so the list beside it never waits. */

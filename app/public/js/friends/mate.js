@@ -1,7 +1,8 @@
 /* A friend's own page, drawn into Friends: their skater out on the ice, their numbers and badges, and the two of you (sharing
    rinks, since when). Their card and their profile in one (design/new-look-rest-talk.jpg, the owner's yes 2026-12-23). A clubmate
    who isn't a friend has one too, with less on it. The database decides who may look and what they see (friend_card,
-   friend_profile); names go on the page as text only, and nothing here is kept once the page is closed. */
+   friend_profile); names go on the page as text only. Nothing here is kept once the page is closed but the drawing of a skater in those
+   clothes, with no name, which goes at sign-out (skill/pictures.js). */
 import { gameCall } from "../account/auto.js";
 import { openPersonMenu } from "../safety/menu.js";
 import { onWords } from "../account/online.js";
@@ -39,15 +40,22 @@ const row = (kind, colour, words, sub, tag = "div") => {
 const seen = new Map();
 export async function lookUp(name) {
   const card = gameCall("friend_card", { p_username: name }).catch(() => ({ error: "x" }));
-  const whole = seen.get(name) || gameCall("friend_profile", { p_username: name }).catch(() => ({ error: "x" }));
-  seen.set(name, whole);
-  whole.then((p) => p?.ok || seen.delete(name));
+  const kept = seen.get(name), look = () => {
+    const asked = gameCall("friend_profile", { p_username: name }).catch(() => ({ error: "x" }));
+    seen.set(name, asked);
+    asked.then((p) => p?.ok || seen.get(name) !== asked || seen.delete(name));
+    return asked;
+  };
+  const whole = kept || look();
   const c = await card;
   if (c?.ok) return { ok: true, c, whole };
-  const p = await whole;
+  let p = await whole;
+  /* Kept from when they were a friend, and the card says they aren't now: what the database says today counts (the separate
+     review, 2026-12-24). */
+  if (kept && p?.since && c?.ok === false) p = await look();
   /* A clubmate, or a friend whose card didn't come: what their profile gives. */
-  if (p?.ok) return { ok: true, c: { username: p.username, outfit: p.outfit, wearing: p.wearing, level: p.level, since: p.since, skater_name: p.skater_name }, whole };
-  return { ok: false, gone: c?.ok === false && p?.ok === false && p.why !== "limit" };
+  if (p?.ok) return { ok: true, c: { username: p.username, outfit: p.outfit, wearing: p.wearing, level: p.level, since: p.since, skater_name: p.skater_name }, whole: Promise.resolve(p) };
+  return { ok: false, gone: c?.ok === false && p?.ok === false && p.why !== "limit", limit: p?.why === "limit" };
 }
 export const forget = () => seen.clear();
 
@@ -134,7 +142,7 @@ async function drawShare(name, { still, say }) {
   if (!sh || sh.error || sh.on !== true || !still()) return;
   const has = (k) => (sh[k] || []).some((p) => p.username === name);
   const at = has("sharing") ? "yes" : has("asked_me") ? "asked" : has("i_asked") ? "waiting" : "no";
-  const r = row("rinkmap", "map", "Share rinks", { yes: "You both said yes", asked: "They'd like to", waiting: "Waiting for their yes", no: "Only when you both say yes" }[at], "label");
+  const r = row("rinkmap", "map", "Share rinks", { yes: "You both said yes", asked: "They'd like to. You'd see each other on the rink map", waiting: "Waiting for their yes", no: "On the rink map, only if you both say yes" }[at], "label");
   const s = el("input", "lk-switch");
   s.type = "checkbox";
   s.setAttribute("role", "switch");

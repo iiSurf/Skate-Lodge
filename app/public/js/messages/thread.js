@@ -59,6 +59,8 @@ export function besideThread(page) {
     writes = canWrite;
     const n = Math.max(root?.replies?.n || 0, shown.length);
     h.textContent = n ? repliesWords(n) : "Replies";
+    /* A thread is never a private side room, and says so. */
+    if (!rest && root) put("who", page.who(), () => el("p", "ms-day ms-side-who", page.who()));
     if (root) one(root, false);
     if (shown.length) put("replies", "", () => el("hr", "ms-rule"));
     if (rest) put("more", "", () => more);

@@ -66,7 +66,8 @@ body.ms-in .top-eyebrow { display: flex; align-items: center; gap: 6px; font-siz
 body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 74px - env(safe-area-inset-top) - var(--keys, 0px)); }
 #chat { flex: 1; display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 680px; margin: 0 auto; }
 #ms-log, .ms-side-log { display: flex; flex-direction: column; gap: 14px; }
-.ms-lock { display: inline-flex; align-items: center; gap: 6px; align-self: center; min-height: 40px; margin: -4px 0 -8px; padding: 0 12px; border: 0; background: none; color: var(--mute); font: 600 0.86rem/1.2 var(--font); cursor: pointer; }
+.ms-lock { display: inline-flex; align-items: center; gap: 6px; align-self: center; min-height: 40px; margin: -4px 0 -8px; padding: 0 12px; border: 0; background: none; color: var(--mute); font: 600 0.86rem/1.3 var(--font); cursor: pointer; flex-wrap: wrap; justify-content: center; text-align: center; gap: 2px 6px; }
+.ms-lock small { flex-basis: 100%; font-size: 0.8rem; font-weight: 480; } .ms-side-who { margin-top: 0; font-weight: 560; font-size: 0.8rem; }
 .ms-lock .ic { width: 16px; height: 16px; }
 .ms-day { margin: 8px 0 -4px; text-align: center; font-size: 0.85rem; font-weight: 660; color: var(--mute); }
 #ms-older-row { justify-content: center; }
@@ -87,7 +88,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-who :is(.cl-role, .ms-official) { font-size: 0.8rem; font-weight: 690; padding: 1px 8px; border-radius: 99px; }
 .ms-who .cl-role { background: color-mix(in srgb, #7a4fd6 13%, var(--card)); color: #5b34b5; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .ms-who .cl-role { background: color-mix(in srgb, #7a4fd6 34%, var(--card)); color: #e6dbff; }
-.ms-official { background: var(--gold-soft); color: var(--gold-text); }
+.ms-official { background: var(--gold-soft); color: var(--gold-text); } .ms-row .ms-official { margin-right: 3px; padding: 1px 7px; border-radius: 99px; font-size: 0.74rem; font-weight: 690; }
 .ms-line { display: flex; align-items: flex-end; gap: 7px; max-width: 100%; min-width: 0; } .is-mine .ms-line { flex-direction: row-reverse; }
 .ms-line > time { flex: none; margin-bottom: 5px; font-size: 0.78rem; }
 .ms-bub { min-width: 0; max-width: 285px; padding: 11px 15px 12px; border-radius: 22px 22px 22px 7px; background: var(--card); box-shadow: 0 5px 16px rgba(27, 37, 80, 0.07); font-size: 1.06rem; line-height: 1.34; }
@@ -115,7 +116,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .is-mine .ms-bub > .ms-words .ms-url { color: inherit; }
 .ms-photo { display: grid; place-items: center; width: 253px; max-width: calc(100% + 8px); height: 158px; margin: 0 -4px 9px; padding: 0; overflow: hidden; border: 0; border-radius: 17px; background: var(--floor); color: var(--mute); cursor: pointer; }
 .ms-photo:last-child { margin-bottom: -2px; } .ms-fwd .ms-photo { max-width: 100%; margin: 7px 0 2px; }
-.ms-photo img { width: 100%; height: 100%; object-fit: cover; }
+.ms-photo, .ms-url { -webkit-touch-callout: none; } .ms-photo img { -webkit-user-drag: none; width: 100%; height: 100%; object-fit: cover; }
 dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: #0b1424; color: #fff; }
 .ms-big[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; }
 .ms-big button { justify-self: end; margin: calc(8px + env(safe-area-inset-top)) 12px 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 99px; background: #fff; color: #13284a; font-weight: 800; cursor: pointer; }

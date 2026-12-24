@@ -164,6 +164,8 @@ function drawAsks() {
     const no = button(null, "fr-no", answer(false, `You said no to ${p.username}. They aren't told.`), `Don't share rinks with ${p.username}`);
     no.append(icon("close"));
     rows.push(line(p, "Asks to share rinks", no, button("Share", "lk-pill", answer(true, `You and ${p.username} share rinks now.`), `Share rinks with ${p.username}`)));
+    /* What a yes means, beside the yes: it's about where someone is. */
+    rows.push(el("p", "fr-why", `You and ${p.username} would see each other on the rink map while you're both sharing at a rink. Either of you can end it, and the other isn't told.`));
   }
   $("asked-me").hidden = !rows.length;
   $("asked-me").replaceChildren(...rows);
@@ -173,6 +175,19 @@ async function shares() {
   if (sh?.error || !data || data.error) return;
   sharing = sh;
   drawAsks();
+  drawShares();
+}
+/* Everyone you share rinks with, in one place, each with a way to end it. Nothing while the rink map is off, or with nobody. */
+function drawShares() {
+  const both = sharing?.on === true ? (sharing.sharing || []).map((s) => data.friends.find((f) => f.username === s.username)).filter(Boolean) : [];
+  $("shares").hidden = !both.length;
+  $("shares-n").textContent = String(both.length || "");
+  $("shares-list").replaceChildren(...both.map((p) => line(p, "On the rink map, when you both share", button("End", "lk-pill lk-pill--soft", async (e) => {
+    e.currentTarget.disabled = true;
+    const r = await gameCall("end_rink_share", { p_username: p.username }).catch(() => null);
+    say(r?.ok ? `You no longer share rinks with ${p.username}. They aren't told.` : "That didn't go through. Try again in a minute.");
+    shares();
+  }, `End sharing rinks with ${p.username}`))));
 }
 
 /* Out on the ice: up to four who are on now, each doing something else (0052: rough steps, never where they are). The rest of
@@ -256,7 +271,7 @@ async function openMate(name, push = true) {
   if (!m.ok) {
     if (history.state?.mate) history.replaceState(null, "");
     closeMate(true);
-    return say(m.gone ? `${name} isn't a friend or a clubmate any more.` : "That didn't open. Try again in a minute.");
+    return say(m.gone ? `${name} isn't a friend or a clubmate any more.` : m.limit ? "That's the most profiles for today. Try again tomorrow." : "That didn't open. Try again in a minute.");
   }
   mateFor = m.c.username;
   if (push) history.pushState({ mate: mateFor }, "");

@@ -177,6 +177,7 @@ async function draw() {
   }
   if (user) forgot = false;
   if (forgot) return show("newpw");
+  if (!user && !sessionError) import("./skill/pictures.js").then((m) => m.dropOthers()).catch(() => {});
   if (!user) {
     me = null;
     /* The sign-in's access ran out and couldn't be renewed for want of signal: the library keeps the sign-in and

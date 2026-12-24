@@ -2,7 +2,7 @@
    skater on the picture you chose, your card, one short line for each setting, and the parts a line opens (#v=...). What
    each setting does stays in account.js, coaches.js, season.js, look.js and icon.js. */
 import { gameCall } from "./auto.js";
-import { myOutfit } from "../skill/outfit.js";
+import { myOutfit, localWorn } from "../skill/outfit.js";
 import { setOf } from "../skill/setlist.js";
 import { yourPictures } from "../skill/pictures.js";
 import { PICTURES, CHARMS, artNode } from "../profile/art.js";
@@ -107,9 +107,12 @@ export async function drawYou(name, { still, stamps }) {
     return d;
   }));
   if (!$("ac-nums").firstChild) nums([[null, "level"], [null, "badges"], [null, "rinks"]]);
+  const before = JSON.stringify(localWorn());
   yourPictures([{ img: $("ac-you"), id: "night-stand" }]).catch(() => {});
   const [look, worn, badges, rinks] = await Promise.all([gameCall("my_look"), myOutfit(gameCall), gameCall("my_badges"), stamps()].map((x) => Promise.resolve(x).catch(() => null)));
   if (!still()) return;
+  /* Changed on another device: drawn again in what the account says. */
+  if (worn && JSON.stringify(localWorn()) !== before) yourPictures([{ img: $("ac-you"), id: "night-stand" }]).catch(() => {});
   if (worn) $("v-wardrobe").textContent = setOf(worn.wearing)?.name || "";
   if (!look || look.error) return;
   $("ac-title").textContent = look.title || "";

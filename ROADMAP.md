@@ -41,7 +41,7 @@ On 2026-12-23 every open box in this file and in `SECURITY.md` was compared with
 
 **Live since 2026-12-23, 11:40 pm, and not yet tried on a real phone:** a coach's filmed video for their own students; the new look with the glass menu and Jump Lab beside your skater; hours with a finish line.
 
-Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`, `design/new-look-built-hours.jpg`, `design/new-look-built-computer.jpg`. **Being built since the owner's "Yes, build it" (2026-12-23):** Messages, Friends, Trophies, Music and Profile (`design/new-look-rest-talk.jpg`, `-play.jpg`, `-you.jpg`, `-desk.jpg`). They have the new colours, menu and top already.
+Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`, `design/new-look-built-hours.jpg`, `design/new-look-built-computer.jpg`. **Built, not live yet (the owner's "Yes, build it", 2026-12-23):** Messages, Friends, Trophies, Music and Profile, as drawn (`design/new-look-rest-talk.jpg`, `-play.jpg`, `-you.jpg`, `-desk.jpg`). Pictures from the app: `design/new-look-built-rest.jpg` and `design/new-look-built-rest-desk.jpg`. They're on the branch `look-rest`, and `0069_newest_lines.sql` has to be run in both projects.
 
 **Drawn, waiting for the owner's yes:** the team page (`design/our-team.jpg`); the owner's statistics page (`design/owner-numbers.jpg`).
 

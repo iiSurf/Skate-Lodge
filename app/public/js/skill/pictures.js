@@ -201,5 +201,11 @@ function show(img, url) {
   img.classList.add("is-in");
 }
 
+/* Friends' skaters and clubmates', off this device: nobody is signed in (account.js). Your own stay, as your clothes do. */
+export async function dropOthers() {
+  const store = globalThis.caches && (await open());
+  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-pictures-(friends|mate)\//.test(new URL(r.url).pathname)) await store.delete(r);
+}
+
 /* Every picture off this device: signing out and clearing it (account/clear.js). */
 export const dropPictures = async () => globalThis.caches?.delete?.(STORE);

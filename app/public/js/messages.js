@@ -47,6 +47,7 @@ const side = besideThread({
   row: (m, next) => row(m, next, true),
   known: (m) => [people[m.from], held.names.get(m.from), chat ? roleOf(m) : ""],
   learn: (p) => Object.assign(people, p),
+  who: () => (chat?.with ? `Only you and ${chat.with}` : chat ? `Everyone in ${chatTitle(chat)} can read this` : ""),
   close: () => (chat ? (location.hash = placeOf({ chat: chat.id })) : closeSide()),
   wide: async () => {
     alone = now.side;
@@ -209,14 +210,15 @@ async function loadChats() {
 }
 /* The newest line of every chat (0069), read after the list is up, so it never waits for them. Until a database has it, or
    with no signal, the rows show what they always did. */
-let reading = false;
+let reading = false, again = false;
 async function loadLines() {
-  if (reading) return;
+  if (reading) return void (again = true);
   reading = true;
   const who = owner, r = await ask("lines").catch(() => null);
   const clubs = r?.ok ? (chats?.clubs || []).filter((c) => c.channels.some((x) => r.lines.some((l) => l.chat === x.id && !l.mine))) : [];
   const got = await Promise.all(clubs.map(async (c) => [c.id, await clubNames(c.id)]));
   reading = false;
+  if (again) return (again = false), loadLines(); // something was blocked or deleted meanwhile
   if (!stillMe() || who !== owner || !r?.ok || !chats) return;
   lines = new Map(r.lines.map((l) => [l.chat, l]));
   if (chat) freshLine(false);
@@ -227,9 +229,19 @@ async function loadLines() {
 function freshLine(justRead = true) {
   if (now.thread || !chat) return;
   const l = lineFrom(chat, shown), was = lines.get(chat.id);
+  if (!l && justRead && was && !more) {
+    lines.delete(chat.id);
+    if (left && chats) fillList();
+  }
   if (!l || (!justRead && was && new Date(was.at) >= new Date(l.at)) || JSON.stringify(was) === JSON.stringify(l)) return;
   lines.set(chat.id, l);
   if (justRead && left && chats) fillList();
+}
+/* Blocked or deleted: those words leave the list at once, everywhere they were the newest, and what's newest now is read. */
+function dropLines(gone) {
+  for (const [k, l] of lines) if (gone(l)) lines.delete(k);
+  if (left && chats) fillList();
+  loadLines();
 }
 
 /* ---------- the list ---------- */
@@ -279,7 +291,11 @@ function fillList() {
     a.href = href;
     const who = el("span", "lk-words sf-who"), end = el("span", "ms-end"), line = l ? lineWords(l, { name: (u) => (names.names.has(u) && firstWord(called(names, u))) || u, dm: !club }) : said;
     who.append(el("b", null, name));
-    if (line) who.append(el("small", !l && on ? "is-on" : null, line));
+    if (line) {
+      const words = el("small", !l && on ? "is-on" : null, line);
+      if (l?.official) words.prepend(el("span", "ms-official", "Official"), " ");
+      who.append(words);
+    }
     if (l) end.append(clockOf(l.at, listWhen(l.at), shortWhen(l.at)));
     if (n) end.append(badge(n));
     a.append(picture, who, end);
@@ -482,12 +498,12 @@ let roster = null; // { chat, people }, once it has come
 function everyone(fresh = false) {
   if (!chat || chat.with) return Promise.resolve([]);
   if (names && !fresh) return names;
-  const mine = turn, id = chat.id;
+  const id = chat.id;
   const asked = gameCall("channel_people", { p_chat: id }).then((r) => (r?.ok && Array.isArray(r.people) ? r.people : []), () => []);
   names = asked;
   asked.then((all) => {
     if (!all.length && names === asked) names = null; // didn't come: the next look tries again
-    if (!all.length || mine !== turn || chat?.id !== id || !stillMe()) return;
+    if (!all.length || chat?.id !== id || !stillMe()) return; // a thread opened meanwhile is still this channel
     roster = { chat: id, people: all };
     if (!$("chat").hidden) draw();
     side.redraw();
@@ -615,8 +631,8 @@ const whoReads = () => (chat.with ? `Only you and ${chat.with} see this chat. Sk
 function draw() {
   dress();
   const where = chat.with ? chat.with : chatTitle(chat);
-  $("ms-lock").hidden = Boolean(now.thread) || more;
-  $("ms-lock").replaceChildren(icon(chat.with || chat.locked ? "lock" : "people"), el("span", null, chat.with ? `Only you and ${chat.with}` : chat.locked ? (chat.people === 1 ? "Only you" : `Only the ${chat.people} in here`) : `Everyone in ${chat.club}`));
+  $("ms-lock").hidden = more;
+  $("ms-lock").replaceChildren(icon(chat.with || chat.locked ? "lock" : "people"), el("span", null, chat.with ? `Only you and ${chat.with}` : chat.locked ? (chat.people === 1 ? "Only you" : `Only the ${chat.people} in here`) : `Everyone in ${chat.club}`), el("small", null, "Skate Lodge opens a message only if it's reported"));
   $("ms-older-row").hidden = !more;
   $("ms-unseen").replaceChildren(...(now.thread ? [] : newIn).map((t) => {
     const a = el("a", "ms-unseen", `${t.n} new ${t.n === 1 ? "reply" : "replies"} in a thread`);
@@ -757,23 +773,34 @@ function row(m, next, inThread = false) {
   return r;
 }
 
-/* Held for half a second, or a right click. A finger that moves is scrolling. */
+/* Held for half a second, or a right click. A finger that moves is scrolling. A hold may start on a photo or a link too, which
+   can be all there is of a message, or it couldn't be reported (the separate review, 2026-12-24); the tap at its end opens neither. */
 function holdable(r, w, open) {
-  let timer = 0, at = null;
+  let timer = 0, at = null, held = false;
   const stop = () => {
     clearTimeout(timer);
     r.classList.remove("is-held");
   };
   w.addEventListener("pointerdown", (e) => {
-    if (e.button || e.target.closest("button, a")) return;
+    held = false;
+    const on = e.target.closest("button, a");
+    if (e.button || (on && !on.matches(".ms-photo, .ms-url"))) return;
     at = [e.clientX, e.clientY];
     r.classList.add("is-held");
     clearTimeout(timer);
     timer = setTimeout(() => {
       stop();
+      held = true;
+      window.addEventListener("pointerup", () => setTimeout(() => (held = false), 400), { once: true });
       open();
     }, 450);
   });
+  w.addEventListener("click", (e) => {
+    if (!held) return;
+    held = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   w.addEventListener("pointermove", (e) => at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10 && stop());
   for (const t of ["pointerup", "pointercancel", "pointerleave"]) w.addEventListener(t, stop);
   w.addEventListener("contextmenu", (e) => {
@@ -858,7 +885,7 @@ function sheet(m, opener, inThread = false) {
           sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
           return location.replace(placeOf({ chat: chat.id }));
         }
-        if (!chat?.with) return refresh();
+        if (!chat?.with) return dropLines((l) => !l.official && !l.mine && l.from === m.from), refresh();
         history.replaceState(null, "", "/messages");
         turn++;
         now = {};
@@ -868,7 +895,7 @@ function sheet(m, opener, inThread = false) {
     box.classList.add("ms-quiet");
     box.querySelector(".ms-act").focus();
   };
-  const remove = (words) => sure(words, "It goes at once, here and anywhere it was forwarded. Its words are wiped 14 days later, in case someone reports it.", "Delete", () => gameCall("delete_message", { p_id: m.id }), () => refresh());
+  const remove = (words) => sure(words, "It goes at once, here and anywhere it was forwarded. Its words are wiped 14 days later, in case someone reports it.", "Delete", () => gameCall("delete_message", { p_id: m.id }), () => (dropLines((l) => l.id === m.id), refresh()));
   const sure = (words, note, label, run, then) => {
     const msg = el("p", "note", note);
     msg.setAttribute("role", "status");

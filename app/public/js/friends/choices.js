@@ -6,10 +6,10 @@ import { inTime } from "../push.js";
 const $ = (id) => document.getElementById(id);
 const WORDS = { anyone: "Anyone", fof: "Friends of friends", nobody: "Nobody" };
 const LATER = "That didn't go through. Try again in a minute.";
-let data = null, still = () => true;
+let data = null;
 
-export async function drawChoices(isStill) {
-  still = isStill;
+/* still(): the same skater is still signed in. Each look asks its own, so a late answer for the last one never lands. */
+export async function drawChoices(still) {
   const d = await gameCall("my_friends").catch(() => null);
   if (!still()) return;
   const has = Boolean(d) && !d.error;

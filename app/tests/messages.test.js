@@ -183,7 +183,7 @@ test("a chat's line in words: who, unless it's your friend's own chat, and what 
   assert.equal(lineWords(l, { dm: true }), "8:15 tonight!");
   assert.equal(lineWords({ ...l, mine: true }, { dm: true }), "You: 8:15 tonight!");
   assert.equal(lineWords(l, { name: () => "Mossy" }), "Mossy: 8:15 tonight!");
-  assert.equal(lineWords({ from: "UWFS", official: true, words: "x" }, { name: () => "Mossy" }), "UWFS: x", "the club, never who pressed Send");
+  assert.equal(lineWords({ from: "UWFS", official: true, words: "x" }, { name: () => "Mossy" }), "x", "never who pressed Send: the list marks it Official");
   assert.equal(lineWords({ from: "mossy", photo: true, words: "" }), "mossy: A photo");
   assert.equal(lineWords({ from: "mossy", broken: true }), "mossy: A message that can't be opened");
   const shown = [{ id: 1, at: "a", from: "mossy", words: "one\ntwo" }, { id: 2, at: "b", gone: "deleted" }];
