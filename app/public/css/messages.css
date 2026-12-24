@@ -18,9 +18,15 @@ h2 + .ms-row { border-top: 0; }
 .ms-wide { width: 100%; }
 
 /* A chat fills the screen: no bottom bar, the words box at the bottom. */
-body.ms-in { padding-bottom: 0; }
+/* No full-height floor here: Safari sometimes counts 100vh with its own bars in it, and the box you type in sat 120 px up. */
+body.ms-in { padding-bottom: 0; min-height: 0; }
 body.ms-in .tabbar { display: none; }
 body.ms-in .top { position: sticky; top: 0; z-index: 6; background-color: var(--floor); }
+/* Safari paints its edges from these two: the night above the band, the page's floor below the box you type in. */
+@media (max-width: 759px) {
+  body.ms-in { background-color: var(--floor); }
+  body.ms-in .top { background-color: var(--night-a); }
+}
 body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 110px - env(safe-area-inset-top) - var(--keys, 0px)); }
 #chat { flex: 1; display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 680px; margin: 0 auto; }
 #chat[hidden] { display: none; }

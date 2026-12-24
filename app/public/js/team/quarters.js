@@ -13,6 +13,7 @@ const dayLine = (text, i) => {
   const l = el("label", "lk-ln tm-dayline"), end = ends("");
   const say = () => (end.textContent = i.value ? dayShort(i.value) : "Pick a day");
   i.addEventListener("input", say);
+  i.setAttribute("aria-label", text);
   /* A computer opens its picker only from a small icon, which isn't drawn here. */
   i.addEventListener("click", () => {
     try {
@@ -72,6 +73,7 @@ export async function quarters(t) {
     f.append(top, dayLine("Starts", from), dayLine("Done by", by), save);
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
+      save.focus({ preventScroll: true }); // an iPhone leaves it in the date
       if (await t.save(save, msg, "set_quarter", { p_club: t.club, p_term: r.term, p_starts: from.value, p_ends: by.value, p_needed: needed })) await t.redraw("Saved.");
     });
     draw();

@@ -180,7 +180,7 @@ body[data-scene="finish"] main { position: relative; z-index: 1; padding-top: 0;
 .tm-eachn b { font-size: 3.7rem; font-weight: 740; letter-spacing: -0.06em; line-height: 0.95; } .tm-eachn b small { font-size: 1.45rem; letter-spacing: -0.02em; } .tm-eachn > small { color: var(--mute); font-size: 0.95rem; }
 .tm-dayline.lk-ln { border-top: 1px solid var(--line-soft); min-height: 56px; cursor: pointer; } .tm-dayline.lk-ln::before { display: none; } .tm-dayline:focus-within { outline: 3px solid var(--blue); outline-offset: -4px; border-radius: 20px; }
 .tm-dayline .lk-end { color: var(--blue-deep); }
-.tm-dayline input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tm-dayline input { position: absolute; inset: 0; box-sizing: border-box; min-width: 0; max-width: 100%; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; -webkit-appearance: none; appearance: none; opacity: 0; cursor: pointer; }
 .tm-set > .btn { width: calc(100% - 32px); margin: 6px 16px 16px; }
 .tm-set > .btn[hidden] { display: none; }
 

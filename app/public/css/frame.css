@@ -244,6 +244,9 @@
    test, 2026-12-05). The picture on top still fills the page. */
 /* --page-bg's last layer covers everything: the band's colour below it only shows when the page is pulled past its end. */
 body { background: var(--page-bg, linear-gradient(var(--floor), var(--floor))); background-color: var(--night-a); }
+:root.is-down body:not([data-scene="finish"]) { background-color: var(--floor); }
+/* A short page still reaches under Safari's bar, so the night doesn't show below it. */
+@media (max-width: 759px) and (display-mode: browser) { body:not([data-scene="finish"], .ms-in) { min-height: calc(100lvh + 62px); } }
 
 /* ---------- The top bar: the date, the page name, the bell and You ---------- */
 .top { position: relative; padding: calc(18px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 22px max(22px, env(safe-area-inset-left)); background: var(--night); color: #fff; border-radius: 0 0 34px 34px; margin-bottom: 4px; }

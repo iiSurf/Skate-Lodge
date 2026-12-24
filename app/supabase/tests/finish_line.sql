@@ -98,6 +98,43 @@ select pg_temp.act_as('a2');
 select pg_temp.want(pg_temp.ok(pg_temp.set_hours(t.club, 60)) and pg_temp.ok(pg_temp.say(h3, 90)) and pg_temp.done('a4') = 0, 'nor does an hour or two asked for') from t;
 select pg_temp.want(pg_temp.ok(pg_temp.set_hours(t.club, 300)) and pg_temp.ok(pg_temp.say(h3, 300)) and pg_temp.done('a4') = 1, 'the same skater, with the hours done') from t;
 
+-- ---------- what the review found (2026-12-23) ----------
+-- Moved days: the same hours finish one quarter, never one after another; and a skater's own new entry takes nothing away.
+-- away: a day of this school year far from today, whenever this runs.
+reset role;
+create function pg_temp.away(d integer) returns date language sql as $$ select case when extract(month from pg_temp.today()) >= 7 then make_date(pg_temp.year() + 1, 6, 20 + d) else make_date(pg_temp.year(), 7, d) end $$;
+grant execute on all functions in schema pg_temp to public;
+select pg_temp.act_as('a1');
+select pg_temp.want(pg_temp.ok(public.set_quarter(t.club, 'winter', pg_temp.away(1), pg_temp.away(2), 300)), 'the quarter moves off its hours') from t;
+select pg_temp.want(pg_temp.done('a4') = 0 and pg_temp.done('a5') = 0, 'and the finishes go with it');
+select pg_temp.want(pg_temp.ok(public.set_quarter(t.club, 'spring', greatest(pg_temp.today() - 10, make_date(pg_temp.year(), 7, 1)), least(pg_temp.today() + 20, make_date(pg_temp.year() + 1, 6, 30)), 300)) and pg_temp.done('a4') = 1, 'the right quarter pays once') from t;
+select pg_temp.want(pg_temp.ok(public.set_quarter(t.club, 'spring', pg_temp.away(5), pg_temp.away(6), 300)) and pg_temp.done('a4') = 0, 'and is taken back the same way') from t;
+select pg_temp.want(pg_temp.ok(pg_temp.set_hours(t.club, 300)) and pg_temp.done('a4') = 1, 'back where it was') from t;
+-- Whoever sets the hours doesn't cross by setting them.
+reset role;
+update public.club_hours set state = 'yes', minutes = 300, decided_by = pg_temp.id('a1'), decided_at = now() from t where club_hours.id = t.h5;
+delete from public.hour_finishes where user_id = pg_temp.id('a2');
+select pg_temp.act_as('a2');
+select pg_temp.want(pg_temp.ok(pg_temp.set_hours(t.club, 120)) and pg_temp.ok(pg_temp.set_hours(t.club, 300)) and pg_temp.done('a2') = 0, 'never by their own setting') from t;
+select pg_temp.act_as('a1');
+select pg_temp.want(pg_temp.ok(pg_temp.set_hours(t.club, 300)) and pg_temp.done('a2') = 1, 'by someone else''s') from t;
+-- A finish from before more was asked for says what it was for, and an entry still waiting doesn't touch it.
+select pg_temp.want(pg_temp.ok(pg_temp.set_hours(t.club, 900)), 'more is asked for') from t;
+select pg_temp.act_as('a4');
+select pg_temp.want((select (q #>> '{finish,needed}')::integer = 300 and (q ->> 'needed')::integer = 900 from jsonb_array_elements(public.my_hours(t.club) -> 'quarters') q where q ->> 'term' = 'winter'), 'the finish keeps its own number') from t;
+select pg_temp.want(pg_temp.ok(public.add_hours(t.club, 'Snack table', pg_temp.today(), 30)) and pg_temp.done('a4') = 1, 'waiting hours take nothing away') from t;
+-- Two clubs: turned down in one, held by the other.
+reset role;
+insert into public.club_members (club_id, user_id, role, board, on_team, since) select t.small, pg_temp.id(x), 'skater', false, true, now() - interval '50 days' from t, unnest(array['a2','a3','a4']) x on conflict (club_id, user_id) do update set on_team = true;
+insert into public.club_hours (club_id, user_id, what, day, asked, minutes, state, decided_by, decided_at) select t.small, pg_temp.id('a4'), 'Other club', pg_temp.today() - 1, 300, 300, 'yes', pg_temp.id('c1'), now() from t;
+select pg_temp.want(pg_temp.done('a4') = 1, 'still one a quarter');
+update public.club_hours set minutes = 0, state = 'no' from t where club_hours.club_id = t.club and user_id = pg_temp.id('a4') and state = 'yes';
+select pg_temp.want((select f.club_id = t.small from public.hour_finishes f, t where f.user_id = pg_temp.id('a4')), 'the other club''s hours hold it');
+-- A fundraiser that has ended is never the next one.
+insert into public.club_fundraisers (club_id, name, place, day, starts, ends, each, people) select t.club, 'Long gone', 'Rink', pg_temp.today() - 1, '09:00', '10:00', 60, 2 from t;
+select pg_temp.act_as('a4');
+select pg_temp.want(coalesce(public.club_life(t.club) #>> '{next,name}', '') <> 'Long gone', 'over is over') from t;
+
 -- ---------- the day's limit, leaving, and starting fresh ----------
 reset role;
 select pg_temp.want((r ->> 'total')::integer = 450 and (r ->> 'today')::integer = 300, 'the 150 come whole on a full day, and aren''t doubled or limited') from (select public.progress_state(pg_temp.id('a4'), array[(pg_temp.today(), 'session', 'x', 900, '{}'::jsonb, true)::public.xp_item, (pg_temp.today(), 'finish', 'y', 150, '{}'::jsonb, true)::public.xp_item]) r) x;

@@ -37,7 +37,7 @@ export async function hours(t) {
   if (!r) return;
   const q = r.quarters.find((x) => x.term === term) || r.quarters.find((x) => x.term === r.now), within = (x, k) => x.day >= k.starts && x.day <= k.ends, mine = q ? r.list.filter((x) => within(x, q)) : r.list, rest = q ? r.list.filter((x) => !r.quarters.some((k) => within(x, k))) : [];
   /* Just finished: the finish line first, once. */
-  if (q?.finish && q.term === r.now && !seenFinish(quarterKey(t, q))) return t.go("finish");
+  if (q?.finish && q.term === r.now && q.served >= q.needed && !seenFinish(quarterKey(t, q))) return t.go("finish");
   const msg = said(), team = r.on_team && q && q.needed > 0, left = team ? Math.max(0, q.needed - q.served) : 0, given = q ? q.served : r.list.reduce((n, x) => n + x.minutes, 0), waiting = q ? q.waiting : r.list.reduce((n, x) => n + (x.state === "waiting" ? x.asked : 0), 0);
   const see = team && !left && q.finish && t.link("See the finish line", "finish", null, "hr-pill");
   see && see.prepend(icon("trophy"));
@@ -69,7 +69,7 @@ export async function finish(t) {
   const all = r.quarters.filter((x) => x.finish), q = all.find((x) => x.term === term) || all.find((x) => x.term === r.now) || all.at(-1);
   if (!q) return t.go("hours");
   sawFinish(quarterKey(t, q));
-  const [n, w] = hoursBig(q.needed), number = el("p", "hr-big hr-big--mid"), first = Array.isArray(badges) && badges.some((b) => b.id === "finish-1" && b.earned === q.finish.day), xp = el("span", "hr-xp", `+${q.finish.xp}`), won = list(row(jelly("trophy", "club", "jelly hr-cup"), words("You crossed the line", first ? "New trophy" : dayMonth(q.finish.day)), xp)), go = el("a", "hr-pill hr-pill--wide", "See my trophies");
+  const [n, w] = hoursBig(q.finish.needed || q.needed), number = el("p", "hr-big hr-big--mid"), first = Array.isArray(badges) && badges.some((b) => b.id === "finish-1" && b.earned === q.finish.day), xp = el("span", "hr-xp", `+${q.finish.xp}`), won = list(row(jelly("trophy", "club", "jelly hr-cup"), words("You crossed the line", first ? "New trophy" : dayMonth(q.finish.day)), xp)), go = el("a", "hr-pill hr-pill--wide", "See my trophies");
   number.append(el("b", null, n), " ", el("span", null, w));
   xp.append(el("small", null, " XP"));
   go.href = "/trophies#room";

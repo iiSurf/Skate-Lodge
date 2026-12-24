@@ -20,7 +20,7 @@ alter table public.hour_finishes enable row level security;
 revoke all on public.hour_finishes from anon, authenticated;
 
 -- Looks at one skater's quarter. It counts for someone on the team of a club with enough people, and from two hours up. fix: an
--- approval was just corrected, so a finish it no longer reaches is taken back.
+-- approval was just corrected or the quarter's days moved, so a finish it no longer reaches is taken back.
 create function public.settle_finish(p_club bigint, p_uid uuid, p_year integer, p_term text, p_fix boolean)
 returns void language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -34,13 +34,17 @@ begin
   done := coalesce((select h.served from public.minutes_of(p_club, p_uid, q.starts, q.ends) h), 0);
   if p_fix then
     delete from public.hour_finishes f where f.user_id = p_uid and f.year = p_year and f.term = p_term and f.club_id = p_club and done < f.needed;
+    -- Another club of theirs where the same quarter is done holds it instead.
+    if found then
+      perform public.settle_finish(o.club_id, p_uid, p_year, p_term, false) from public.club_quarters o where o.year = p_year and o.term = p_term and o.club_id <> p_club;
+    end if;
   end if;
   if q.needed >= 120 and done >= q.needed and public.club_counts(p_club) and exists (select 1 from public.club_members m where m.club_id = p_club and m.user_id = p_uid and m.on_team) then
     insert into public.hour_finishes (user_id, year, term, club_id, needed) values (p_uid, p_year, p_term, p_club, q.needed) on conflict do nothing;
   end if;
 end;
 $$;
--- Hours approved, or corrected. Hours tidied away later change nothing.
+-- Hours approved, or corrected. A skater's own entry, still waiting, changes nothing, and nor do hours tidied away later.
 create function public.on_hours_finish()
 returns trigger language plpgsql volatile security definer set search_path = '' as $$
 begin
@@ -48,7 +52,7 @@ begin
   return null;
 end;
 $$;
-create trigger on_hours_finish after insert or update of state, minutes on public.club_hours for each row execute function public.on_hours_finish();
+create trigger on_hours_finish after insert or update of state, minutes on public.club_hours for each row when (new.state <> 'waiting') execute function public.on_hours_finish();
 -- Put on the team with the hours already done.
 create function public.on_team_finish()
 returns trigger language plpgsql volatile security definer set search_path = '' as $$
@@ -61,9 +65,9 @@ create trigger on_team_finish after update of on_team on public.club_members for
 
 -- The ones that pay: since any fresh start.
 create function public.paid_finishes(p_uid uuid)
-returns table (year integer, term text, club_id bigint, day date)
+returns table (year integer, term text, club_id bigint, day date, needed integer)
 language sql stable security definer set search_path = '' as $$
-  select f.year, f.term, f.club_id, (f.at at time zone 'America/Los_Angeles')::date from public.hour_finishes f
+  select f.year, f.term, f.club_id, (f.at at time zone 'America/Los_Angeles')::date, f.needed from public.hour_finishes f
   where f.user_id = p_uid and f.at > coalesce((select x.at from public.fresh_starts x where x.user_id = p_uid), '-infinity');
 $$;
 
@@ -553,11 +557,12 @@ end;
 $$;
 -- ---------- who sets the hours ----------
 
--- As in 0060, and the executive board may too (the owner, 2026-12-23). Whoever has done enough already crosses the line at once.
+-- As in 0060, and the executive board may too (the owner, 2026-12-23). Everyone else who has done enough already crosses the line at once.
 create or replace function public.set_quarter(p_club bigint, p_term text, p_starts date, p_ends date, p_needed integer)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
   yr integer := public.school_year(public.la_today());
+  moved boolean;
 begin
   perform public.ready_or_stop();
   perform 1 from public.clubs c where c.id = p_club for no key update;
@@ -577,9 +582,14 @@ begin
   if not public.safety_try('life', 400) then
     return jsonb_build_object('ok', false, 'why', 'limit');
   end if;
+  moved := exists (select 1 from public.club_quarters q where q.club_id = p_club and q.year = yr and q.term = p_term and (q.starts, q.ends) <> (p_starts, p_ends));
   insert into public.club_quarters (club_id, year, term, starts, ends, needed) values (p_club, yr, p_term, p_starts, p_ends, p_needed)
     on conflict (club_id, year, term) do update set starts = excluded.starts, ends = excluded.ends, needed = excluded.needed;
-  perform public.settle_finish(p_club, m.user_id, yr, p_term, false) from public.club_members m where m.club_id = p_club and m.on_team;
+  -- Whoever sets the hours doesn't cross by setting them: theirs is looked at when someone else approves hours or saves the quarter.
+  -- Moved days: the same hours can't finish one quarter and then the next, so a finish these days no longer reach goes.
+  perform public.settle_finish(p_club, x.user_id, yr, p_term, moved) from (
+    select m.user_id from public.club_members m where m.club_id = p_club and m.on_team and m.user_id <> auth.uid()
+    union select f.user_id from public.hour_finishes f where moved and f.club_id = p_club and f.year = yr and f.term = p_term) x;
   perform public.club_log(p_club, 'set ' || p_term || ' quarter: ' || public.minute_words(p_needed) || ' each');
   return jsonb_build_object('ok', true);
 end;
@@ -625,7 +635,7 @@ begin
   return jsonb_build_object('ok', true, 'president', j.role = 'admin', 'board', j.board, 'on_team', j.on_team, 'today', public.la_today(), 'now', (public.quarter_now(p_club)).term,
     'to_approve', case when j.board then public.hours_to_look_at(p_club) end,
     'quarters', coalesce((select jsonb_agg(jsonb_build_object('term', q.term, 'starts', q.starts, 'ends', q.ends, 'needed', q.needed, 'served', h.served, 'waiting', h.waiting,
-        'finish', (select jsonb_build_object('day', f.day, 'xp', 150) from public.paid_finishes(me) f where f.year = yr and f.term = q.term and f.club_id = p_club)) order by q.starts)
+        'finish', (select jsonb_build_object('day', f.day, 'xp', 150, 'needed', f.needed) from public.paid_finishes(me) f where f.year = yr and f.term = q.term and f.club_id = p_club)) order by q.starts)
       from public.club_quarters q cross join lateral public.minutes_of(p_club, me, q.starts, q.ends) h where q.club_id = p_club and q.year = yr), '[]'::jsonb),
     -- The whole school year; the page shows one quarter of it at a time.
     'list', coalesce((select jsonb_agg(to_jsonb(x) order by x.day desc, x."from" desc nulls last, x.what) from (
@@ -664,7 +674,7 @@ begin
     'fundraisers', (select count(*) from public.club_fundraisers f where f.club_id = p_club and f.day >= today),
     'next', (select jsonb_build_object('name', x.name, 'day', x.day, 'at', coalesce(x.mine, x.starts), 'mine', x.mine is not null) from (
         select f.*, (select min(f.starts + make_interval(mins => f.each * p.slot)) from public.fundraiser_places p where p.fundraiser_id = f.id and p.user_id = me and public.slot_from(f, p.slot + 1) > now()) as mine
-        from public.club_fundraisers f where f.club_id = p_club and f.day >= today) x order by x.mine is null, x.day, x.starts, x.id limit 1),
+        from public.club_fundraisers f where f.club_id = p_club and public.slot_from(f, public.slots_in(f)) > now()) x order by x.mine is null, x.day, x.starts, x.id limit 1),
     'on_board', (select count(*) from public.club_members m join public.profiles u on u.id = m.user_id and u.closed_at is null where m.club_id = p_club and (m.board or m.role = 'admin')),
     'hours', case when q.club_id is not null then (select jsonb_build_object('term', q.term, 'needed', q.needed, 'ends', q.ends, 'served', h.served, 'waiting', h.waiting) from public.minutes_of(p_club, me, q.starts, q.ends) h) end,
     'to_approve', case when j.board then public.hours_to_look_at(p_club) end,
@@ -731,3 +741,6 @@ revoke execute on function public.settle_finish(bigint, uuid, integer, text, boo
 
 -- Everyone who had finished before this.
 select public.settle_finish(q.club_id, m.user_id, q.year, q.term, false) from public.club_quarters q join public.club_members m on m.club_id = q.club_id and m.on_team;
+-- On the day the last of those hours was approved, so that a fresh start since then stays fresh.
+update public.hour_finishes f set at = coalesce((select max(h.decided_at) from public.club_hours h join public.club_quarters q on q.club_id = h.club_id and q.year = f.year and q.term = f.term
+  where h.club_id = f.club_id and h.user_id = f.user_id and h.state = 'yes' and h.day between q.starts and q.ends), f.at);

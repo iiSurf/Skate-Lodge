@@ -208,6 +208,9 @@ function shrinkOnScroll(nav) {
     show(false);
   };
   full();
+  /* Safari paints its own edges in the page's base colour: the night at the top, the page's floor once you've left it. */
+  const down = () => document.documentElement.classList.toggle("is-down", window.scrollY > 60);
+  down();
   let queued = false;
   window.addEventListener(
     "scroll",
@@ -218,6 +221,7 @@ function shrinkOnScroll(nav) {
         queued = false;
         state = barStep(state, window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
         show(state.small);
+        down();
       });
     },
     { passive: true },

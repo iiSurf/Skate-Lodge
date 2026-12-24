@@ -23,8 +23,11 @@ function keep(k) {
     /* full, or nothing is kept here: the glide starts from the beginning, and the finish line is shown again */
   }
 }
-export const seenFinish = (key) => Boolean(kept().done[key]);
+/* In this page too, for a browser that keeps nothing: Back from the finish line must not lead to it again. */
+const seen = new Set();
+export const seenFinish = (key) => seen.has(who() + key) || Boolean(kept().done[key]);
 export function sawFinish(key) {
+  seen.add(who() + key);
   const k = kept();
   k.done[key] = 1;
   keep(k);
@@ -51,6 +54,9 @@ const skater = (id) => {
   return s;
 };
 
+/* Where the skater can stand and still be whole on the screen: from the left edge to the flag. */
+const onLine = (n) => Math.max(0.2, Math.min(0.88, n));
+
 /* The gold line: approved, then waiting in a lighter gold, and the skater at the end of what's approved. key: whose line it is,
    for gliding on from where they stood last time. */
 export function goldLine({ served, waiting, needed, key, goal, say }) {
@@ -59,12 +65,12 @@ export function goldLine({ served, waiting, needed, key, goal, say }) {
   bar.setAttribute("role", "img");
   bar.setAttribute("aria-label", say);
   bar.append(wait, done);
-  for (const [n, to, was] of [[wait, part(served + waiting), from], [done, now, from], [slide, Math.max(0.2, now), Math.max(0.2, from)]]) {
+  for (const [n, to, was] of [[wait, part(served + waiting), from], [done, now, from], [slide, onLine(now), onLine(from)]]) {
     n.style.setProperty("--to", to);
     n.style.setProperty("--was", was);
   }
   slide.append(skater("night-land"));
-  line.append(bar, slide, flag(goal));
+  line.append(bar, flag(goal), slide);
   if (now !== k.at[key]) {
     k.at[key] = now;
     keep(k);

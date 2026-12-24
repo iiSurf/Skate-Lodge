@@ -150,7 +150,7 @@ async function show(same = false, words = null) {
   if (same || shownAt === now) {
     window.scrollTo(0, y);
     if (inside && !$("view").contains(document.activeElement) && !document.querySelector("dialog[open]"))
-      ([...$("view").querySelectorAll("button, a, input, select")].find((e) => !e.disabled && quiet(e) === inside) || $("team-h")).focus({ preventScroll: true });
+      ([...$("view").querySelectorAll("button, a, input, select")].find((e) => !e.disabled && !e.hidden && quiet(e) === inside) || $("team-h")).focus({ preventScroll: true });
   }
   else {
     window.scrollTo(0, 0);
