@@ -7178,3 +7178,11 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **Not checked:** a real iPhone; VoiceOver; forwarding, reporting and making a channel by touch; anything in the testing or the real project, where `0069` hasn't been run; anything signed in on the live site. In the simulator, 14 letters typed by the tool in the first quarter second after the keyboard opens lose some. A record of each key showed the page changing nothing, and a bare text box loses one too.
 
 **Later the same day:** the owner ran `0069` and the check in both projects ("Yes, all true"), then the branch was pushed ("Yes, push it"). Asked without signing in, the real project has the new function and refuses to answer. GitHub's database tests passed, and one of its other tests failed: B8 in `sweep3-messages.test.js`. The app was right and the test was not. The page looks for news every 4 seconds, and the test stopped waiting after about 3.4, so it passed only when the first look came late enough. The live version's page does the same at the same moments. The tests wait up to 9 seconds by the clock now. All 1,443 were run again: none fail.
+
+## 2026-12-24: the five pages are live
+
+**The owner:** "Yes, merge it", once GitHub's tests passed. `main` is `a35f206`.
+
+**Checked:** GitHub's three jobs passed on the branch before the merge. Every one of the 368 files on the live site is the same as `main`. The five pages opened with nobody signed in, on phone and computer sizes (Friends on a phone only): no errors, nothing too wide. Asked for chats' newest lines without signing in, the live server and the real project both refuse.
+
+**Not checked:** a real iPhone; VoiceOver; anything signed in on the live site, the newest lines included; forwarding, reporting and making a channel by touch.
