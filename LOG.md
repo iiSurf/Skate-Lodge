@@ -7085,3 +7085,29 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **Drawn:** `design/new-look-mix-hours.jpg`: your hours with your skater gliding to a flag, taking a time at a fundraiser, crossing the line, and the president's and board's page. Only approved hours fill the line in gold; waiting ones are lighter. The cheering skater is the app's own model in a new pose.
 
 **Not built.** Letting the board set the hours, and the trophy with XP, each need a change in the database.
+
+## 2026-12-23: the new look is built, with the hours tracker in it
+
+**The owner:** "Yes, build it", to the mixed drawings with the hours in them. On the branch `new-look`, which also has the coach's video update under it.
+
+**What could a stranger do with this?** Three parts were thought through before the code.
+- *Who sets the hours.* The board can now set them, not only the president. The database asks for the job each time, and a title alone ("Captain") gives none.
+- *XP for crossing the line.* Someone could start a club, need one minute, and collect. So it pays 150 XP once each quarter, only for 2 hours or more, only in a club that already counts for XP, and nobody approves their own hours.
+- *New things read on Home and Club.* A channel's newest message comes through the messages server, which checks who may read it. It is never kept in the browser. Your own jump on a skill page is read on this device and goes nowhere.
+
+**Built:** Home, Ice, Practice (Tonight, Log, All skills), a skill with you beside your skater, Club, Your hours, Take a time, the finish line, and Team hours, on a phone and a computer; the glass menu with the skate button; all 15 themes. The database part is `0068_finish_line.sql`.
+
+**What the separate review found:** no way in. Seven smaller things, all fixed with a test each. The two that mattered: moving a quarter's dates let the same hours pay again, and a board member could cross the line by lowering the hours themself. Now whoever sets the hours crosses only when someone else approves or saves.
+
+**What running it in Safari found (iPhone simulator), all fixed:**
+- In a chat, the box you type in sat 120 px up the screen on four of five openings. Safari sometimes counts its own bars in the page's full height. **The live site has the same flaw today;** it goes away with this branch.
+- The skater slid partly off the screen at the flag. The date fields were wider than their card. After Save, the outline jumped to "Starts". A black strip showed under Safari's bar on short pages and after scrolling.
+- On a new phone opened on Practice, Ice or Your hours before Home, your skater wore the lodge's colours instead of yours. It asks the account once now.
+
+**Update day, replayed** from the live version to this one, in Chrome and in the simulator's Safari: the first page after it is wholly the old one, and the next is wholly new, never a mix.
+
+**Not in the drawings, added:** a Starts row and the three quarters on Team hours, Other times under Remind me, a back arrow on the finish line. The calendar's dots took the new lists' colours. The computer's Club, hours and skill pages, and Practice's Log and All skills, follow the drawings' style but weren't drawn themselves.
+
+**Checked:** 1418 tests (1408 pass, none fail, 9 skipped, 1 marked to do). Every database test on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since an earlier sweep. `0068` pastes in one go; pasted twice, it stops and changes nothing. The contrast of the words in all 15 themes. By touch in the simulator: approving, changing the hours and the date, saving, taking a time and giving it back, the reminder switch, the menu closing to circles, a chat.
+
+**Not checked:** a real iPhone; a real clip in "You"; the chat with the on-screen keyboard up since its height changed (the simulator wouldn't show the keyboard); the trophy on the Trophies page and the bell after a real finish; anything in the real projects, where `0068` hasn't been run.

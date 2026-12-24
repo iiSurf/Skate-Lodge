@@ -4,7 +4,6 @@
    glide on from there, and which finish lines have been shown. The hours themselves are the account's. */
 import { el, hidden } from "../messages/el.js";
 import { storedSession } from "../frame/cloud.js";
-import { localWorn } from "../skill/outfit.js";
 
 const KEY = "skatelodge.hoursline.v1";
 const who = () => storedSession()?.user || "";
@@ -33,7 +32,7 @@ export function sawFinish(key) {
   keep(k);
 }
 
-const picture = (img, id) => import("../skill/pictures.js").then((m) => m.picturesFor([{ img, id }], localWorn())).catch(() => {});
+const picture = (img, id) => import("../skill/pictures.js").then((m) => m.yourPictures([{ img, id }])).catch(() => {});
 export function rink() {
   const r = hidden("", "hm-rink");
   r.append(el("i", "hm-beam"), el("i", "hm-beam"), el("i", "hm-beam"), el("i", "hm-floor"));

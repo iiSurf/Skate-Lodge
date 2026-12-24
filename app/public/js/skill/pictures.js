@@ -4,6 +4,7 @@
    again and drops the old ones. Nothing is sent anywhere. */
 
 import { CARDS } from "./cards.js";
+import { localWorn, knowsWorn, myOutfit } from "./outfit.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
 const DRAWN = 1; // one more whenever a picture is drawn differently, so the kept ones are drawn again
@@ -111,6 +112,16 @@ export async function picturesFor(list, outfit) {
   });
   line = work.catch(() => {});
   return line;
+}
+/* The same, in what you wear by this device. A new phone opened on Practice before Home hasn't heard yet: it asks the
+   account once, and draws them again if that's something else. */
+let asked = null;
+export async function yourPictures(list) {
+  const worn = localWorn(), drawn = picturesFor(list, worn).catch(() => {});
+  if (knowsWorn()) return drawn;
+  asked ??= import("../account/auto.js").then((m) => myOutfit(m.gameCall)).catch(() => null);
+  const now = (await asked)?.worn;
+  return now && wornName(now) !== wornName(worn) ? picturesFor(list, now).catch(() => {}) : drawn;
 }
 function show(img, url) {
   img.src = url;

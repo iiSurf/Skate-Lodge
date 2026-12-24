@@ -18,7 +18,6 @@ import { mountPunch, offerPunch } from "./practice/punchcard.js";
 import { cardHref, cardName } from "./skill/link.js";
 import { tonight } from "./practice/tonight.js";
 import { planLine, noPlan, skillLine, lastLine } from "./practice/list.js";
-import { localWorn } from "./skill/outfit.js";
 import { fmtTime } from "./ice.js";
 import { shownToMe } from "./coachclip/shown.js";
 import { isWide, WIDE } from "./frame/side.js";
@@ -285,7 +284,7 @@ $("plan-add").addEventListener("click", () => showView("skills", true));
 
 /* Your skater in the pictures: the clothes this browser remembers (home.js does the same). */
 const pictures = (list) => {
-  if (globalThis.caches) import("./skill/pictures.js").then((m) => m.picturesFor(list, localWorn())).catch(() => {});
+  if (globalThis.caches) import("./skill/pictures.js").then((m) => m.yourPictures(list)).catch(() => {});
 };
 function renderLast() {
   const box = $("last-one"), parts = lastLine(log.sessions, today());

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "aafaf7ed7172";
+const VERSION = "cf1a972f83bd";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -421,7 +421,7 @@ const SUMS = {
   "/img/journal-doodles.svg": "22061d880848188e",
   "/img/welcome-spiral.webp": "fa37aa73a58d0c66",
   "/img/welcome-stroke.webp": "3aef1ab365f4cf5e",
-  "/": "726f575edd8074dc",
+  "/": "a3251229b2e1fe27",
   "/journal": "2bfda12259901f84",
   "/js/account.js": "038b0f72dedbe913",
   "/js/account/age.js": "ca3297c3bb82760c",
@@ -448,7 +448,7 @@ const SUMS = {
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
   "/js/club.js": "2fc674b66ad2fbe4",
   "/js/club/names.js": "9480bf86f42b7bbc",
-  "/js/club/rink.js": "1ff3162a9f6a3d33",
+  "/js/club/rink.js": "fd465e56ec59c751",
   "/js/club/rooms.js": "d0e31893ba8ca898",
   "/js/coach.js": "7c02020afd4d7a46",
   "/js/coachclip/api.js": "1bae768f3bcaa274",
@@ -559,7 +559,7 @@ const SUMS = {
   "/js/pond/figures.js": "ff515942b6532fdb",
   "/js/pond/heads.js": "c71464a2415b7608",
   "/js/pond/stickers.js": "e1fbdb8f3c859d51",
-  "/js/practice.js": "d14410787780ad97",
+  "/js/practice.js": "43119e60e905893d",
   "/js/practice/aches.js": "00c4a52b89bf4ca2",
   "/js/practice/cheer.js": "4a47fa6c9e85285b",
   "/js/practice/list.js": "e1b0b3c2ca364a2b",
@@ -611,8 +611,8 @@ const SUMS = {
   "/js/skill/facts.js": "3889dec2c7b1305f",
   "/js/skill/follow.js": "199faaaf4378c632",
   "/js/skill/link.js": "c628e096a9189457",
-  "/js/skill/outfit.js": "cc63a5f5f2361940",
-  "/js/skill/pictures.js": "13270f6fb4406eb2",
+  "/js/skill/outfit.js": "ce26f3dda99bc5a2",
+  "/js/skill/pictures.js": "bcec68b3aa8c8c65",
   "/js/skill/poses.js": "3922f7b6485b8a0d",
   "/js/skill/prints.js": "4b7bdf89b7b54411",
   "/js/skill/setlist.js": "93a3f84d0d5b5a11",
@@ -641,7 +641,7 @@ const SUMS = {
   "/js/wardrobe.js": "2f9c611678533e74",
   "/js/warmup.js": "f92712bb50dc7861",
   "/js/warmup/model.js": "c8438d4f13937d01",
-  "/js/week.js": "192c534e88fcbc6c",
+  "/js/week.js": "6346ab4f4b3610ab",
   "/js/words.js": "7ea7594eeeeb970a",
   "/jumplab": "06a3bb67c0430e20",
   "/manifest.webmanifest": "78c015da52b9519c",
@@ -651,7 +651,7 @@ const SUMS = {
   "/music": "c16684e061888ec6",
   "/passport": "b2ff01f93741808f",
   "/pond": "4aef84057bf35bcd",
-  "/practice": "0a504e0034da8506",
+  "/practice": "cd3dfe55c6b62da9",
   "/privacy": "1547e194b4645074",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "16a7ad663df2e695",

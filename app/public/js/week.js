@@ -22,8 +22,7 @@ import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeL
 import { ringPush } from "./push.js";
 import { daysHead, dayTitle, nextCard, line, rinkLine } from "./ice/phone.js";
 import { nextPicked } from "./home/logic.js";
-import { picturesFor } from "./skill/pictures.js";
-import { localWorn } from "./skill/outfit.js";
+import { yourPictures } from "./skill/pictures.js";
 import { readChoices, saveChoices, choiceKey, rinksByCalendar, kindsAt, iceOn, dayStrip, soonWords, titleTimes } from "./myice.js";
 
 /* What skaters said about this slot: the headline, and tapped, the history of counts (no dates, no names). */
@@ -733,7 +732,7 @@ function renderPhone(d, today, nowMin) {
   main.querySelectorAll("[data-rk]").forEach((x) => COLOUR.test(x.dataset.rk) && x.style.setProperty("--rk", x.dataset.rk));
   state.lastShown = { all, rinkOf, addRinks, rinks: cal, mineAll: all };
   const you = main.querySelector(".ic-pic img");
-  if (you) picturesFor([{ img: you, id: "sit" }], localWorn()).catch(() => {});
+  if (you) yourPictures([{ img: you, id: "sit" }]).catch(() => {});
   drawOpen([...all, ...pendingAdds], ctx);
 }
 if (!isWide()) {

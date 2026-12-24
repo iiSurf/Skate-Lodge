@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SETS, setOf, inSet } from "../public/js/skill/setlist.js";
-import { dressedAs, myOutfit, localWorn, saveWorn, DEFAULT, clean } from "../public/js/skill/outfit.js";
+import { dressedAs, myOutfit, localWorn, knowsWorn, saveWorn, DEFAULT, clean } from "../public/js/skill/outfit.js";
 import { ROAD, LAST_REWARD, REWARDS } from "../public/js/game/rewards.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -56,8 +56,11 @@ test("a set kept on the phone shows only for the account that wears it (separate
     assert.equal(localWorn().set, undefined);
     saveWorn("sakura"); // nobody signed in: nothing is kept
     assert.equal(kept.has("skatelodge.wearing.v1"), false);
+    assert.equal(knowsWorn(), true, "nobody signed in: there's no account to ask");
     kept.set("sb-test-auth-token", JSON.stringify({ user: { id: "moss" } }));
+    assert.equal(knowsWorn(), false, "a new phone hasn't heard what the account wears, so the pictures ask once");
     saveWorn("sakura");
+    assert.equal(knowsWorn(), true);
     assert.equal(kept.get("skatelodge.wearing.v1"), "sakura|moss");
     assert.equal(localWorn().set, "sakura", "their own account sees it, with no signal too");
     kept.delete("sb-test-auth-token"); // a plain sign-out
