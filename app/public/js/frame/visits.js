@@ -31,9 +31,9 @@ export function cleanVisits(raw) {
   return { day: raw.day, pages: Array.isArray(raw.pages) ? raw.pages.filter((p) => PAGE_NAMES.includes(p)) : [], signup: raw.signup === true };
 }
 /* What this opening adds to the counts, and what to remember. step: something done, such as opening the sign-up form. */
-export function newVisit(had, { page = null, step = null, day = dayHere() } = {}) {
+export function newVisit(had, { page = null, step = null, day = dayHere(), account = false } = {}) {
   const what = [], today = had?.day === day, next = { day, pages: today ? [...had.pages] : [], signup: Boolean(had?.signup) };
-  if (!had) what.push("first");
+  if (!had && !account) what.push("first"); // signed in and never counted: here since before the counting began
   if (!had || weekOf(had.day) !== weekOf(day)) what.push("week");
   if (!today) what.push("day");
   if (page && PAGE_NAMES.includes(page) && !next.pages.includes(page)) {
@@ -54,11 +54,17 @@ const read = (storage) => {
     return null;
   }
 };
+/* "Sign out and clear this device": which pages were opened goes. The day stays, which is about the device and not the skater,
+   or the same phone would count again as someone new without an account (the separate review, 2026-12-23). */
+export function forgetPages(storage) {
+  const had = read(storage);
+  if (had) storage.setItem(VISITS_KEY, JSON.stringify({ ...had, pages: [] }));
+}
 let line = Promise.resolve();
 /* Remembered before it's sent, so a slow answer never counts one opening twice. Missing one matters less. */
 export function countVisit(did = {}, { storage = globalThis.localStorage, send = globalThis.fetch, account = Boolean(storedSession()) } = {}) {
   return (line = line.then(async () => {
-    const { what, next } = newVisit(read(storage), did);
+    const { what, next } = newVisit(read(storage), { ...did, account });
     if (!what.length) return null;
     storage.setItem(VISITS_KEY, JSON.stringify(next));
     if (!read(storage)) return null;

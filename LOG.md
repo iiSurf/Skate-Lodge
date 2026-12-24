@@ -6798,3 +6798,25 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 - Collect real names: only members get them, one club at a time, and only for a club they are in now. Under 18, only the president and the executive board get more than the first name. Someone either side of a block gets nothing.
 - Use a name to look official or to send a link: letters, spaces and a few marks only, never "Skate Lodge", no digits, links or symbols.
 - Send false visits: they can, since nobody is signed in. Only the server may add to the count, from this site's own pages, for a fixed list of things, with a limit a minute and a day. It is used for the owner's numbers and nothing else, and there is nothing in it about anyone.
+
+## 2026-12-23: names inside a club, the setup after joining, and counting visitors (built, not live)
+
+On the branch `club-names`, with `0064`. Not pushed.
+
+**Changed:**
+- **Names:** asking to join has a box, "Your name for this club". The name comes first and the username small beside it in Members, Asked to join, channels, fundraiser times, hours, orders and who came. The purchaser's file has a Name column. A member from before is asked once, on the club's page. Anyone can change their own there.
+- **Setup after joining:** the card after joining, or asking to, leads to the first setup step still empty, with "Not now". Starting a club has the same as a row in its list. Someone with most of it done, or who said Not now, isn't asked.
+- **Counting:** each device works out if it's new, back this week or back today, and sends only that with the page's name (`api/visit.js`, `js/frame/visits.js`). `supabase/checks/people.sql` shows today's numbers until there is a page for them. The privacy page says all this.
+
+**The separate review** (by running it) found nine things, all fixed and each tried again:
+- When someone else signed in on the same device, they could still see the names the president had been shown, a 16-year-old's surname among them. They are now kept apart by account and forgotten at once.
+- "Yan-Kowalski" showed whole under 18. Now only the first word shows, and the page says "The club will see: Yan" before it's saved. A surname typed first can't be detected, so the note asks for the first name first.
+- "Not now" wasn't kept, so Home opened the setup anyway.
+- Real names were refused (佐々木, Shiting, Slutter), and tricks were let through (invisible letters, look-alike letters, piled-up marks, web addresses, the club's own name).
+- A name lookup that never answered held a channel on "Loading". It now gives up after 5 seconds and shows usernames.
+- Signing out made a device count again as a new visitor.
+- The privacy page left out the sign-up form and Supabase; the link that asks nobody now says it shows members' names; a request the server can't read no longer causes an error.
+
+**Verified:** 1354 app tests and every database test pass (all but the known `sweep_18_anon_invite` gap). The changed screens were opened in a made-up copy, phone and wide, light and dark. `0064` was also tried after `0063`, from its own branch, in one scratch database: the names test passes with both.
+
+**Not verified:** real Supabase and Vercel, a real iPhone, a screen reader, and the counts under real traffic. Anyone can send false visits, and enough of them could crowd out real ones for a minute.

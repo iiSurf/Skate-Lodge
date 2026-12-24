@@ -1,6 +1,7 @@
 -- How many people use Skate Lodge (the owner, 2026-12-22). Paste into the REAL project's SQL Editor and press Run.
 -- It only reads, and it only counts: no names, emails or ages. The last rows are openings counted by the site itself (0064),
--- one for each phone or computer, with an account or without. They start the day 0064 went live.
+-- one for each phone or computer, with an account or without. They start the day 0064 went live, and in that first week a
+-- phone that had only looked around before then counts as opening it for the first time.
 --
 -- "Used" means signed in and opened: Supabase renews a signed-in phone's sign-in about once an hour while the app is
 -- open, and keeps when. So "now" means within the last hour. Not counted there: visitors with no account, and

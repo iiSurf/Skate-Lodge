@@ -17,7 +17,7 @@ import { pwCodeForm, spaced } from "./account/pwcode.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
-import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO } from "./club/names.js";
+import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
@@ -416,9 +416,23 @@ function titleForm(m, { close, did }, { id, name }) {
 /* ---------- my own name in the club (0064) ---------- */
 
 /* What typing it means, with a line more for someone under 18. */
-function nameNote(at) {
+let young = false;
+/* Under 18, what the club will see is shown as it's typed: nothing can tell a surname that was typed first. */
+function nameNote(which) {
+  const at = $(`${which}-note`), sees = $(`${which}-sees`), box = $(which === "my-name" ? "my-name-in" : which);
   at.textContent = NAME_NOTE;
-  myProfile().then((p) => p && p.age_band !== "18+" && (at.textContent = `${NAME_NOTE} ${YOUNG_NOTE}`)).catch(() => {});
+  sees.hidden = true;
+  myProfile().then((p) => {
+    young = Boolean(p) && p.age_band !== "18+";
+    if (!young) return;
+    at.textContent = `${NAME_NOTE} ${YOUNG_NOTE}`;
+    box.oninput = () => {
+      const w = firstWord(box.value);
+      sees.hidden = !w;
+      sees.textContent = w ? `The club will see: ${w}` : "";
+    };
+    box.oninput();
+  }).catch(() => {});
 }
 function badName(box, msg, why) {
   msg.textContent = NAME_NO[why] || "That didn't go through. Try again in a minute.";
@@ -438,7 +452,7 @@ function drawMyName() {
   if (was !== String(id)) {
     $("my-name-in").value = held.mine || "";
     $("my-name-msg").textContent = "";
-    nameNote($("my-name-note"));
+    nameNote("my-name");
   }
 }
 function closeMyName() {
@@ -469,7 +483,7 @@ $("my-name").addEventListener("submit", async (e) => {
   renaming = null;
   await open(id);
   if (club?.id !== id) return;
-  $("roster-msg").textContent = `${name} calls you ${r.name} now.`;
+  $("roster-msg").textContent = `${name} calls you ${young ? firstWord(r.name) : r.name} now.`;
   $("rename").focus({ preventScroll: true });
 });
 
@@ -509,7 +523,7 @@ async function drawLink() {
     c.append(h, d, m, a);
     const make = button(l ? "Make a new link" : "Make the link", "btn sf-wide", () => act(make, "make_club_link", { p_days: +days.value, p_most: +most.value, p_ask: yes.checked }));
     const warn = el("p", "note", "One link for the whole club: paste it in your group chat, or one email.");
-    yes.addEventListener("change", () => (warn.textContent = yes.checked ? "One link for the whole club: paste it in your group chat, or one email." : "Anyone who gets this link joins at once, even someone it was passed on to."));
+    yes.addEventListener("change", () => (warn.textContent = yes.checked ? "One link for the whole club: paste it in your group chat, or one email." : "Anyone who gets this link joins at once and sees the members' names, even someone it was passed on to."));
     box.replaceChildren(c, warn, msg, make, ...(l ? [el("p", "note", "The link you have now stops working."), button("Keep the one I have", "btn btn--plain sf-wide", () => ((remake = false), drawLink()))] : []));
     return;
   }
@@ -747,8 +761,15 @@ async function setupStep() {
   }
 }
 let setup = null; // asked for while the join card is read, so it's here once it's needed
+let offered = false;
+/* "Not now" to the setup is kept, so Home doesn't open it a moment later (the separate review, 2026-12-23). */
+function notNow() {
+  if (offered) import("./firstday/model.js").then((m) => m.writeFirstDay({ notNow: true })).catch(() => {});
+  offered = false;
+}
 async function offerSetup() {
   const step = await (setup ||= setupStep());
+  offered = Boolean(step);
   $("joined-setup").hidden = $("joined-next").hidden = !step;
   $("joined-ok").classList.toggle("btn--plain", Boolean(step));
   if (step) $("joined-setup").href = `/first-day#${step}`;
@@ -780,7 +801,7 @@ async function meet(code, here = true) {
   $("meet-h").textContent = r?.ok ? r.club : "You have a club invite";
   $("meet-p").textContent = r?.ok ? "You'll join as a skater." : "Members see your username, never your email or age.";
   $("meet-as").hidden = !r?.ok || Boolean(r.wait);
-  if (!$("meet-as").hidden) nameNote($("meet-name-note"));
+  if (!$("meet-as").hidden) nameNote("meet-name");
   if (r?.wait) return notYet(r, code);
   $("meet-yes").textContent = r?.ok && r.ask ? "Ask to join" : "Join";
   $("meet-yes").onclick = async () => {
@@ -823,6 +844,7 @@ function notYet(r, code) {
     $("meet-msg").textContent = "We'll tell you here when it's ready. Look for the bell.";
     const step = await (setup ||= setupStep());
     if (!step || $("meet").hidden) return;
+    offered = true;
     $("meet-yes").hidden = false;
     $("meet-yes").textContent = "Next: set up your skating";
     $("meet-yes").onclick = () => (location.href = `/first-day#${step}`);
@@ -841,6 +863,7 @@ function notYet(r, code) {
   $("meet-h").focus();
 }
 $("meet-no").addEventListener("click", async () => {
+  notNow();
   $("meet").hidden = $("meet-wait").hidden = true;
   const mine = await gameCall("my_clubs");
   if (!mine || mine.error) return explainNeed({ failed: Boolean(mine?.error) });
@@ -878,6 +901,7 @@ async function join(code, again = false) {
 /* "See your club" opens the club just joined, not the one open before (bug hunt, 2026-12-04). With no signal now, it
    says so: a null answer hid the whole page. */
 $("joined-ok").addEventListener("click", async () => {
+  if ($("joined-ok").textContent === "Not now") notNow();
   $("joined").hidden = true;
   const mine = await gameCall("my_clubs");
   if (!mine || mine.error) return explainNeed({ failed: Boolean(mine?.error) });

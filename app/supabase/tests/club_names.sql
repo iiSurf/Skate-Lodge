@@ -31,20 +31,28 @@ insert into public.club_members (club_id, user_id, role) select t.other, pg_temp
 do $$
 declare s text;
 begin
-  foreach s in array array['Maya Ramos', '  Maya   Ramos ', 'Zoë', 'O''Neil-Smith', 'O’Neil', 'Dr. J', 'Akshita Rao', 'Nazir', 'Nazia Khan', 'Siriporn', 'Irina Slutskaya', 'Babitch', 'Dick Button', '李 明', 'Амина', 'محمد', 'María José', 'Ann (Annie) Lee', repeat('a', 40)] loop
+  foreach s in array array['Maya Ramos', '  Maya   Ramos ', 'Zoë', 'O''Neil-Smith', 'O’Neil', 'Dr. J', 'Akshita Rao', 'Nazir', 'Nazia Khan', 'Siriporn', 'Irina Slutskaya', 'Babitch', 'Dick Button', '李 明', 'Амина', 'محمد', 'María José', 'Ann (Annie) Lee', repeat('a', 40),
+    '佐々木 明子', '野々村 花', '葛' || chr(917760) || '城 花', 'Shiting Zhang', 'Slutter', 'Nazier', 'Ann-Marie O''Neil', 'J.R. Smith', 'St.John', 'กนกพร ศิริ', 'น้ำผึ้ง', 'नेहा शर्मा', 'علي' || chr(8204) || 'رضا', 'Nguyễn Thị Ánh', 'שָׁלוֹם', 'Kōichi', 'Юлия Ким', 'Ελένη'] loop
     if public.clean_name(s) is null then raise exception 'TEST FAILED: a real name is refused: %', s; end if;
   end loop;
-  foreach s in array array['', '   ', null, repeat('a', 41), 'visit example.com/x', 'a@b.co', 'Sam 2', '<b>Sam</b>', 'Sam ✓', 'Sam 😀', 'Sam' || chr(8238) || 'x', 'Skate Lodge', 'SkateLodge Team', 'S.k.a.t.e Lodge', 'Fuck Off', 'Shitty Sam', 'Nazi', 'a Bitch', 'motherfucker', '...', '-', chr(8203), 'Z' || repeat(chr(769), 5)] loop
+  foreach s in array array['', '   ', null, repeat('a', 41), 'visit example.com/x', 'a@b.co', 'Sam 2', '<b>Sam</b>', 'Sam ✓', 'Sam 😀', 'Sam' || chr(8238) || 'x', 'Skate Lodge', 'SkateLodge Team', 'S.k.a.t.e Lodge', 'Fuck Off', 'Shitty Sam', 'Nazi', 'a Bitch', 'motherfucker', '...', '-', chr(8203), 'Z' || repeat(chr(769), 5),
+    chr(917760) || chr(917761), 'Skate' || chr(917760) || 'Lodge', 'Sk' || chr(1072) || 'te Lodge', 'Skäte Lodge', 'Fu' || chr(8205) || 'ck Off', 'Skate' || chr(8204) || 'Lodge', 'ก' || repeat(chr(3657), 30), 'Z' || repeat(chr(7620), 30), 'क' || repeat(chr(2375), 9),
+    'example.com', 'Sam Example.Co', 'Kowalski, Yan', 'Yan，Kowalski', 'Sam Official', chr(917505) || 'Sam', 'Shits', 'Nazis'] loop
     if public.clean_name(s) is not null then raise exception 'TEST FAILED: kept as a name: %', s; end if;
   end loop;
 end $$;
 select pg_temp.want(public.clean_name('  Maya   Ramos ') = 'Maya Ramos' and public.clean_name('Maya' || chr(160) || 'Ramos') = 'Maya Ramos' and public.clean_name(E'Maya\nRamos') = 'Maya Ramos', 'spaces are one space');
+-- Under 18, only this much of it (js/club/names.js has the same rule, and tests/club-names.test.js the same names).
+select pg_temp.want(public.first_word(n) = f, 'the first word of ' || n) from (values ('Yan Li Park', 'Yan'), ('Yan-Kowalski', 'Yan'), ('Ina.Kowalski', 'Ina'), ('Yan–Li', 'Yan'), ('(Annie) Lee', 'Annie'), ('Ann(Annie)', 'Ann'), ('D''Arcy Lee', 'D''Arcy'), ('李 明', '李'), ('李明', '李明'), ('Yan', 'Yan')) v(n, f);
+-- Nobody goes by the club's own name.
+select pg_temp.want(public.clean_name(n, t.club) is null and public.clean_name(n) is not null, 'the club''s own name: ' || n) from t, (values ('Name Club'), ('Name Club Board'), ('The Náme-Club')) v(n);
+select pg_temp.want(public.clean_name('Clubby Name', t.club) is not null, 'not only its words') from t;
 
 -- ---------- my own name ----------
 select pg_temp.act_as('a5');
 select pg_temp.want((select c ->> 'my_name' is null and c ? 'my_name' from jsonb_array_elements(public.my_clubs() -> 'clubs') c), 'a member from before is asked for one');
 select pg_temp.want(public.club_names(t.club) = '{"ok": true, "mine": null, "names": {}, "asks": null}', 'no names yet: usernames') from t;
-select pg_temp.want(pg_temp.no(public.set_club_name(t.club, 'x1'), 'name') and pg_temp.no(public.set_club_name(t.club, null), 'name') and not pg_temp.ok(public.set_club_name(t.other, 'Ada Obi')) and not pg_temp.ok(public.set_club_name(null, 'Ada Obi')), 'only a real name, only in my club') from t;
+select pg_temp.want(pg_temp.no(public.set_club_name(t.club, 'x1'), 'name') and pg_temp.no(public.set_club_name(t.club, null), 'name') and pg_temp.no(public.set_club_name(t.club, 'Name Club'), 'name') and not pg_temp.ok(public.set_club_name(t.other, 'Ada Obi')) and not pg_temp.ok(public.set_club_name(null, 'Ada Obi')), 'only a real name, only in my club') from t;
 select pg_temp.want(public.set_club_name(t.club, ' Ada  Obi ') = '{"ok": true, "name": "Ada Obi"}' and pg_temp.ok(public.set_club_name(t.club, 'Ada Obi')), 'set') from t;
 select pg_temp.act_as('a6');
 select pg_temp.want(pg_temp.ok(public.set_club_name(t.club, 'Yan Li Park')), 'set') from t;
@@ -121,7 +129,7 @@ select pg_temp.act_as('a1');
 select pg_temp.want(pg_temp.ok(public.make_club_link(t.club, 7, 20, true)), 'a link') from t;
 update t set code = public.club_roster(t.club) #>> '{link,code}';
 select pg_temp.act_as('b1');
-select pg_temp.want(pg_temp.no(public.use_club_link(t.code, 'Tess 99'), 'name') and pg_temp.no(public.use_club_link(t.code, '  '), 'name') and public.my_clubs() -> 'waiting' = '[]'::jsonb, 'a name that can''t be kept asks nothing') from t;
+select pg_temp.want(pg_temp.no(public.use_club_link(t.code, 'Tess 99'), 'name') and pg_temp.no(public.use_club_link(t.code, '  '), 'name') and pg_temp.no(public.use_club_link(t.code, 'Name Club'), 'name') and public.my_clubs() -> 'waiting' = '[]'::jsonb, 'a name that can''t be kept asks nothing') from t;
 select pg_temp.want(pg_temp.ok(public.use_club_link(t.code)) and pg_temp.ok(public.use_club_link(t.code, 'Tess Wu')) and pg_temp.ok(public.use_club_link(t.code, 'Tess Moreau')) and pg_temp.ok(public.use_club_link(t.code)), 'a page from before asks without one, and it can still be given') from t;
 select pg_temp.act_as('b2');
 select pg_temp.want(pg_temp.ok(public.use_club_link(t.code, 'Uma Bell')) and not pg_temp.ok(public.club_names(t.club)) and not pg_temp.ok(public.set_club_name(t.club, 'Uma X')), 'asking opens no names') from t;

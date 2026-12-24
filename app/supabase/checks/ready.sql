@@ -517,8 +517,8 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from cron.job where jobname = 'ring-reminders' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1),
   -- Names inside a club, and counting visits (0064). 80 to 82 are kept for 0063.
   (83, 'Club names: read through one function, by signed-in members only, and an answer of no keeps none (0064)',
-    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('club_names', 'set_club_name', 'use_club_link', 'clean_name')
-      and not has_function_privilege('anon', p.oid, 'execute') and has_function_privilege('authenticated', p.oid, 'execute') = (p.proname <> 'clean_name')$q$) = 4
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('club_names', 'set_club_name', 'use_club_link', 'clean_name', 'first_word')
+      and not has_function_privilege('anon', p.oid, 'execute') and has_function_privilege('authenticated', p.oid, 'execute') = (p.proname not in ('clean_name', 'first_word'))$q$) = 5
     and pg_temp.n($q$select count(*) from information_schema.columns c where c.table_schema = 'public' and c.table_name in ('club_members', 'club_asks') and c.column_name = 'name'$q$) = 2
     and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint k where k.conrelid = to_regclass('public.club_asks') and k.contype = 'c' and pg_catalog.pg_get_constraintdef(k.oid) like '%no_at IS NULL%name IS NULL%'$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'decide_asks' and p.prosrc like '%name = null%') or (p.proname = 'my_clubs' and p.prosrc like '%my_name%'))$q$) = 2),

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { called, beside, inFull, NO_NAMES } from "../public/js/club/names.js";
+import { called, beside, inFull, firstWord, NO_NAMES } from "../public/js/club/names.js";
 import { afterJoining, stepsDone } from "../public/js/firstday/model.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -19,6 +19,14 @@ test("the name first and the username beside it, or the username alone", () => {
   assert.equal(called(held, "glide_owl", "Gigi"), "Gigi", "a name typed for a fundraiser before");
   /* Usernames that are also words of the language. */
   for (const n of ["constructor", "tostring", "__proto__"]) assert.equal(called(NO_NAMES, n), n);
+});
+
+test("the first word shown to someone under 18 is the one the database gives out", () => {
+  /* The same names as in supabase/tests/club_names.sql. */
+  const sql = read("supabase/tests/club_names.sql"), pairs = [...sql.slice(sql.indexOf("'the first word of '")).split("v(n, f)")[0].matchAll(/\('((?:[^']|'')*)', '((?:[^']|'')*)'\)/g)].map((m) => [m[1], m[2]].map((x) => x.replaceAll("''", "'")));
+  assert.ok(pairs.length >= 10);
+  for (const [name, first] of pairs) assert.equal(firstWord(name), first, name);
+  for (const none of ["", "  ", null, "-"]) assert.equal(firstWord(none), "");
 });
 
 test("names stay inside the club's own pages, and are never kept on the device or put in an alert", () => {

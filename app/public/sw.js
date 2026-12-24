@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "4782841c3224";
+const VERSION = "e8f6a4613506";
 const LIBS_VERSION = "4229c223184e";
 const FILES = [
   "/account",
@@ -317,9 +317,9 @@ const FILES = [
 ];
 const LIB_DIRS = ["/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "3b8d26f616dff868",
+  "/account": "4e40bc6a2495c3a3",
   "/apple-touch-icon.png": "565d76c465f4fec4",
-  "/club": "0f1335b2cd1f7397",
+  "/club": "441e24631d8d6192",
   "/coach": "d1ee3a2f57addc1e",
   "/css/app.css": "66871bcf2c650ad0",
   "/css/club.css": "8ec278899e27e617",
@@ -392,7 +392,7 @@ const SUMS = {
   "/js/account/age.js": "c0e961a3fe9ecff1",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "be7f06fdc46e4a0e",
-  "/js/account/clear.js": "97cedf12a5d61ca9",
+  "/js/account/clear.js": "13a2c7a13addadc4",
   "/js/account/client.js": "81e64938dcc2a2e7",
   "/js/account/coaches.js": "e08282a1137d36bb",
   "/js/account/icon.js": "e88f20561b653aef",
@@ -411,8 +411,8 @@ const SUMS = {
   "/js/celebrate/celebrate.js": "1ee02a2fc2a93dc1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "5150d9b21d0a1ece",
-  "/js/club.js": "0a88f9927f5b56a0",
-  "/js/club/names.js": "b9d7c21d1271c2aa",
+  "/js/club.js": "cc85235b84cc529f",
+  "/js/club/names.js": "9480bf86f42b7bbc",
   "/js/coach.js": "9750c2b737bb44fb",
   "/js/coachclip/api.js": "1a0cd1ffc5c2c5e1",
   "/js/coachclip/coach.js": "939353b64b4edd57",
@@ -431,7 +431,7 @@ const SUMS = {
   "/js/frame/icons.js": "db8c1fb7c427c793",
   "/js/frame/pages.js": "934ef3027ca40aa3",
   "/js/frame/side.js": "a2661267956479b8",
-  "/js/frame/visits.js": "838a8f9725d7b2d5",
+  "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
   "/js/friends.js": "421ff973010b48f5",
   "/js/friends/code.js": "da2c571e7f88847c",
@@ -480,7 +480,7 @@ const SUMS = {
   "/js/map/layout.js": "69543f34e33e816f",
   "/js/map/night.js": "7c011d7fcb58bedc",
   "/js/map/view.js": "ede6ac451f113dca",
-  "/js/messages.js": "f80a5e7a02ee003d",
+  "/js/messages.js": "18a00e90ffc1a74b",
   "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "d437d2a94d7359a7",
   "/js/messages/el.js": "763d196ba462a233",
@@ -588,7 +588,7 @@ const SUMS = {
   "/passport": "c5b9401c262a9428",
   "/pond": "91d9895afbc8e189",
   "/practice": "340aa392e77ac357",
-  "/privacy": "8dd12ed1ffeb0dab",
+  "/privacy": "84272a3711629f04",
   "/probe": "daebc836d9b9d3e4",
   "/profile": "23a689878c485f9d",
   "/programs": "f7b587ffe716dbc8",

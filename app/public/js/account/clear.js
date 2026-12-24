@@ -3,6 +3,8 @@
    (found by the separate review, 2026-12-03). Now it signs out first, so nothing syncs back down, then removes each part
    and says plainly what was left and how to remove it. Pure apart from what it's given, so it can be tested. */
 
+import { forgetPages } from "../frame/visits.js";
+
 /* What this phone keeps of a skater outside Jump Lab: the practice log, its draft and damaged copy, the last rink, where
    the last sync got to and which sessions the account had then (sync.js), what was still waiting to be sent (waiting.js), a "No" to moving the log in (frame/cloud.js), and
    the switch to be asked again (movein.js). Also the sessions starred on the Ice page, the avatar's outfit and name, the bell's
@@ -14,9 +16,9 @@
    it's the skater's own file, and their programs leave with them. So is each program's journal (journal/store.js), the
    skater's own words. Sore spots and planned rest days (practice/aches.js, aches.v1; a signed-in skater's are in the account too, 0038) go too, and so do
    punch cards and passes (practice/punch.js, punch.v1) and warm-up routines and the ones finished (warmup/model.js,
-   warmup.v1; both in the account too, 0040), with a routine left running (warmup.run.v1). And which pages were opened
-   here today (frame/visits.js, visits.v1). */
-export const PHONE_KEYS = ["skatelodge.startclub.v1", "skatelodge.visits.v1", "skatelodge.practice.v1", "skatelodge.on.v1", "skatelodge.wearing.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.known.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.skatername.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.programs.refreshed.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1", "skatelodge.aches.v1", "skatelodge.punch.v1", "skatelodge.warmup.v1", "skatelodge.warmup.run.v1", "skatelodge.season.seen.v1", "skatelodge.week.seen.v1", "skatelodge.after.v1", "skatelodge.firstday.v1", "skatelodge.weekpicks.v1", "skatelodge.clubcode.v1"];
+   warmup.v1; both in the account too, 0040), with a routine left running (warmup.run.v1). Which pages were opened here
+   today goes too, but not the day this device was last counted (frame/visits.js, visits.v1). */
+export const PHONE_KEYS = ["skatelodge.startclub.v1", "skatelodge.practice.v1", "skatelodge.on.v1", "skatelodge.wearing.v1", "skatelodge.practice.v1.draft", "skatelodge.practice.v1.damaged", "skatelodge.lastRink.v1", "skatelodge.sync.v1", "skatelodge.known.v1", "skatelodge.waiting.v1", "skatelodge.movein.no", "skatelodge.movein.ask", "skatelodge.picks.v1", "skatelodge.myice.v1", "skatelodge.outfit.v1", "skatelodge.skatername.v1", "skatelodge.bell.v1", "skatelodge.programs.v1", "skatelodge.programs.refreshed.v1", "skatelodge.stamps.v1", "skatelodge.skates.v1", "skatelodge.clock.v1", "skatelodge.aches.v1", "skatelodge.punch.v1", "skatelodge.warmup.v1", "skatelodge.warmup.run.v1", "skatelodge.season.seen.v1", "skatelodge.week.seen.v1", "skatelodge.after.v1", "skatelodge.firstday.v1", "skatelodge.weekpicks.v1", "skatelodge.clubcode.v1"];
 /* One key per skill (skill.js): every key that starts with one of these. */
 export const PHONE_PREFIXES = ["skatelodge.drills.v1."];
 /* In this tab only (sessionStorage): the bell's inbox, and a friend's or club's code waiting for a sign-in, which the next
@@ -72,6 +74,7 @@ export async function clearPhone({ storage, tab = null, deleteJumps, deleteMusic
   try {
     const keys = [...PHONE_KEYS, ...prefixed(storage)];
     for (const k of keys) storage.removeItem(k);
+    forgetPages(storage);
     if (keys.some((k) => storage.getItem(k) !== null) || prefixed(storage).length) left.push("log");
   } catch {
     left.push("log");

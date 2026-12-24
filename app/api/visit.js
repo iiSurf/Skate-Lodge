@@ -9,10 +9,11 @@ import { COUNTED } from "../public/js/frame/visits.js";
 const MAX_BODY = 1024;
 
 async function readBody(req) {
-  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
-  let text = "";
-  for await (const c of req) if ((text += c).length > MAX_BODY) return null;
+  /* Vercel reads a JSON body itself, and may throw at one it can't read. */
   try {
+    if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
+    let text = "";
+    for await (const c of req) if ((text += c).length > MAX_BODY) return null;
     return JSON.parse(text || "null");
   } catch {
     return null;

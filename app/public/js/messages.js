@@ -16,7 +16,7 @@ import { wordsOf as drawWords, photoOf, forgetPhotos } from "./messages/words.js
 import { shrink, logoOf } from "./messages/pictures.js";
 import { drawMake, peopleSheet, roleWords } from "./messages/channel.js";
 import { besideThread } from "./messages/thread.js";
-import { clubNames, called, beside, inFull, NO_NAMES } from "./club/names.js";
+import { clubNames, forgetNames, called, beside, inFull, NO_NAMES } from "./club/names.js";
 import { isWide, WIDE, sayUnread, resetSide } from "./frame/side.js";
 import { storedSession } from "./frame/cloud.js";
 
@@ -151,6 +151,8 @@ function stillMe() {
   if (is === owner) return true;
   const had = owner;
   owner = is;
+  forgetNames();
+  held = NO_NAMES;
   if (!had) return true; // signed in since: nothing was here
   turn++;
   line = Promise.resolve();

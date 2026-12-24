@@ -10,9 +10,10 @@ alter table public.club_members add column name text check (char_length(name) be
 -- Told no, or removed: their name isn't kept.
 alter table public.club_asks add column name text check (char_length(name) between 1 and 40), add check (no_at is null or name is null);
 
--- A name as it may be kept, or null when it can't be. Letters, spaces and a few marks: no digits, links, symbols or emoji.
--- Bad words are looked for as whole words, because real names hold them (Akshita, Nazir, Siriporn).
-create function public.clean_name(p_name text)
+-- A name as it may be kept, or null when it can't be. Letters, spaces and a few marks: no digits, links, symbols, commas or
+-- emoji, and nothing that can't be seen. Bad words are looked for as whole words, because real names hold them (Akshita,
+-- Nazir, Shiting). p_club: the club it's for, so nobody goes by the club's own name.
+create function public.clean_name(p_name text, p_club bigint default null)
 returns text
 language plpgsql
 stable
@@ -21,26 +22,52 @@ set search_path = ''
 as $$
 declare
   t text := left(coalesce(p_name, ''), 200);
+  bare text;
+  club text;
 begin
   if t ~ '[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]' then
     return null;
   end if;
-  t := regexp_replace(t, '[\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u2060-\u2064\u2800\u3164\ufeff\uffa0]', '', 'g');
+  -- What can't be seen is taken out: fillers, and the marks that pick a way to draw a letter (a few Japanese names have one).
+  t := regexp_replace(t, '[\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u2060-\u2064\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\U000e0100-\U000e01ef]', '', 'g');
   t := trim(regexp_replace(t, '[[:cntrl:][:space:]\u00a0\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+', ' ', 'g'));
-  if char_length(t) not between 1 and 40 or regexp_replace(t, '[[:space:][:punct:]\u200c\u200d\u2010-\u2027]', '', 'g') = ''
-     or t ~ '[0-9@#$%^&*_=+<>{}|\\/:;"!?~`\[\]]' or t ~ '[\u2030-\u2bff\u3001-\u303f\ufe00-\ufe0f\ufff0-\uffff\U0001f000-\U0001faff\U000e0000-\U000e007f]' or t ~ '[\u0300-\u036f]{3}' then
+  -- Joiners stay in the name, which some alphabets need, and out of every look at it.
+  bare := regexp_replace(t, '[\u200c\u200d]', '', 'g');
+  if char_length(t) not between 1 and 40 or regexp_replace(bare, '[[:space:][:punct:]\u2010-\u2027]', '', 'g') = ''
+     or t ~ '[0-9@#$%^&*_=+<>{}|\\/:;"!?~`\[\],\uff0c\u060c]' or t ~ '[\u2030-\u2bff\u3001-\u3004\u3008-\u303f\ufff0-\uffff\U0001f000-\U0001faff\U000e0000-\U000e0fff]'
+     -- Marks piled on one letter, or the same sign over and over.
+     or bare ~ '[\u0300-\u036f\u0483-\u0489\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u06d6-\u06ed\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\u0eb1\u0eb4-\u0ebc\u0ec8-\u0ecd\u1ab0-\u1aff\u1cd0-\u1cff\u1dc0-\u1dff\ua66f-\ua67d\ufe20-\ufe2f]{3}'
+     or bare ~ '([\u0590-\u109f\u1700-\u1cff])\1{3}'
+     -- Two alphabets in one word: letters that only look like the ones they stand in for.
+     or bare ~ '[A-Za-z\u00c0-\u024f][\u0370-\u052f]|[\u0370-\u052f][A-Za-z\u00c0-\u024f]'
+     or lower(bare) ~ '[[:alpha:]]\.(com|org|net|edu|gov|app|io|co|gg|tv|ly|link|site|xyz|shop|info|dev|us|uk|ca)\M' then
     return null;
   end if;
-  if position('skatelodge' in public.plain_key(regexp_replace(normalize(t, NFKC), '[[:space:][:punct:]]', '', 'g'))) > 0 then
+  -- Nobody goes by Skate Lodge's name, or the club's own.
+  bare := lower(regexp_replace(normalize(bare, NFKD), '[\u0300-\u036f]', '', 'g'));
+  select regexp_replace(lower(regexp_replace(normalize(c.name, NFKD), '[\u0300-\u036f]', '', 'g')), '[[:space:][:punct:]]', '', 'g') into club from public.clubs c where c.id = p_club;
+  if position('skatelodge' in public.plain_key(regexp_replace(bare, '[[:space:][:punct:]]', '', 'g'))) > 0
+     or (char_length(club) >= 6 and position(public.plain_key(club) in public.plain_key(regexp_replace(bare, '[[:space:][:punct:]]', '', 'g'))) > 0) then
     return null;
   end if;
-  if exists (select 1 from regexp_split_to_table(lower(normalize(t, NFKC)), '[[:space:][:punct:]]+') w cross join public.blocked_words b
-      where public.plain_key(w) ~ ('^' || public.plain_key(b.word) || case when b.word = 'nigg' then '(a|ah|as|az|er|ers)' else '(t?y|t?er|t?ers|e?s|t?lng|t?ed|head|face|hole)?' end || '$')
+  if exists (select 1 from regexp_split_to_table(bare, '[[:space:][:punct:]]+') w cross join public.blocked_words b
+      where w = 'official' or public.plain_key(w) ~ ('^' || public.plain_key(b.word) || case when b.word = 'nigg' then '(a|ah|as|az|er|ers)' else '(t?y|e?s|t?ed|head|face|hole)?' end || '$')
         or (b.word in ('fuck', 'cunt', 'hitler') and position(public.plain_key(b.word) in public.plain_key(w)) > 0)) then
     return null;
   end if;
   return t;
 end;
+$$;
+
+-- The first word of a name: up to a space, a hyphen, a full stop or a bracket, so "Yan-Kowalski" is "Yan". An apostrophe
+-- stays. js/club/names.js has the same rule, and shows someone under 18 what the club will see before they save it.
+create function public.first_word(p_name text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(substring(p_name from '[^[:space:].()\u002d\u2010-\u2015]+'), '');
 $$;
 
 -- The names in a club, by username, for its members. Whole names go to their owner, the president and the board; everyone
@@ -65,7 +92,7 @@ begin
   whole := mine = 'admin' or public.is_board(p_club);
   return jsonb_build_object('ok', true,
     'mine', (select m.name from public.club_members m where m.club_id = p_club and m.user_id = me),
-    'names', coalesce((select jsonb_object_agg(p.username, case when whole or m.user_id = me or p.age_band = '18+' then m.name else split_part(m.name, ' ', 1) end)
+    'names', coalesce((select jsonb_object_agg(p.username, case when whole or m.user_id = me or p.age_band = '18+' then m.name else public.first_word(m.name) end)
       from public.club_members m join public.profiles p on p.id = m.user_id
       where m.club_id = p_club and m.name is not null and (m.user_id = me or (p.closed_at is null and ((mine = 'admin' and (m.board or m.purchaser)) or not public.is_blocked_between(me, m.user_id))))), '{}'::jsonb),
     'asks', case when mine = 'admin' then coalesce((select jsonb_object_agg(p.username, a.name)
@@ -84,7 +111,7 @@ set search_path = ''
 as $$
 declare
   me uuid := auth.uid();
-  v text := public.clean_name(p_name);
+  v text := public.clean_name(p_name, p_club);
   old text;
 begin
   perform public.ready_or_stop();
@@ -126,7 +153,7 @@ declare
   me uuid := auth.uid();
   l record;
   boss uuid;
-  v text := public.clean_name(p_name);
+  v text;
   held boolean := exists (select 1 from public.club_code_accounts h where h.user_id = auth.uid() and h.code = upper(trim(coalesce(p_code, ''))));
 begin
   perform public.ready_or_stop();
@@ -152,6 +179,7 @@ begin
   if not public.is_adult(me) and not public.club_open_young(l.club_id) then
     return jsonb_build_object('ok', false, 'why', 'young');
   end if;
+  v := public.clean_name(p_name, l.club_id);
   if p_name is not null and v is null then
     return jsonb_build_object('ok', false, 'why', 'name');
   end if;
@@ -275,7 +303,7 @@ $$;
 do $$
 declare f regprocedure;
 begin
-  for f in select p.oid::regprocedure from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('clean_name', 'count_visit') loop
+  for f in select p.oid::regprocedure from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('clean_name', 'first_word', 'count_visit') loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
   end loop;
   for f in select p.oid::regprocedure from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('club_names', 'set_club_name', 'use_club_link') loop

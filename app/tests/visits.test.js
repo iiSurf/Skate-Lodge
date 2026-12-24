@@ -26,6 +26,20 @@ test("a device works out by itself what to add: new, back this week, back today,
   assert.equal(v.dayHere(Date.parse("2026-12-26T05:00:00Z")), "2026-12-25", "the rinks' own day");
 });
 
+test("clearing a device never makes it someone new, and someone signed in before the counting began isn't new", async () => {
+  const s = store({ [v.VISITS_KEY]: JSON.stringify({ day: v.dayHere(), pages: ["club", "practice"], signup: true }) }), sent = [];
+  const { clearPhone } = await import("../public/js/account/clear.js");
+  const storage = { ...s, get length() { return Object.keys(s.o).length; }, key: (i) => Object.keys(s.o)[i], removeItem: (k) => void delete s.o[k] };
+  assert.deepEqual(await clearPhone({ storage, deleteJumps: async () => {} }), []);
+  assert.deepEqual(JSON.parse(s.o[v.VISITS_KEY]), { day: v.dayHere(), pages: [], signup: true }, "the pages someone opened are gone");
+  await v.countVisit({ page: "home" }, { storage: s, account: false, send: async (u, o) => sent.push(JSON.parse(o.body)) });
+  assert.deepEqual(sent, [{ what: ["page:home"], account: false }]);
+  const empty = store();
+  v.forgetPages(empty);
+  assert.deepEqual(empty.o, {}, "nothing is started by clearing");
+  assert.deepEqual(v.newVisit(null, { page: "home", day: "2026-12-25", account: true }).what, ["week", "day", "page:home"]);
+});
+
 test("every page has a word the server and the database take", () => {
   for (const f of readdirSync(new URL("../public/", import.meta.url)).filter((x) => x.endsWith(".html"))) {
     const name = v.pageName(`/${f}`);
@@ -49,7 +63,7 @@ test("what is sent says nothing about who, and it's remembered first", async () 
   assert.deepEqual(Object.keys(JSON.parse(s.o[v.VISITS_KEY])).sort(), ["day", "pages", "signup"]);
   /* Two at once are one after the other. */
   const t = store(), both = [];
-  await Promise.all(["home", "ice"].map((page) => v.countVisit({ page }, { storage: t, account: true, send: async (u, o) => both.push(...JSON.parse(o.body).what) })));
+  await Promise.all(["home", "ice"].map((page) => v.countVisit({ page }, { storage: t, account: false, send: async (u, o) => both.push(...JSON.parse(o.body).what) })));
   assert.deepEqual(both, ["first", "week", "day", "page:home", "page:ice"]);
   /* A browser that keeps nothing would count every page as someone new, so it isn't counted. */
   let n = 0;
@@ -78,7 +92,9 @@ test("the server takes only its own words, from its own pages", async () => {
   assert.equal((await ask({ method: "GET", headers: here })).statusCode, 405);
   assert.equal((await ask({ method: "POST", headers: { host: "a.app" }, body: { what: ["day"], account: false } })).statusCode, 403);
   assert.equal((await ask({ method: "POST", headers: here, body: { what: ["x"], account: false } })).statusCode, 400);
+  /* Vercel's own reading of a body may throw. */
+  assert.equal((await ask({ method: "POST", headers: here, get body() { throw new Error("Invalid JSON"); } })).statusCode, 400);
   const src = read("api/visit.js");
   assert.doesNotMatch(src, /x-forwarded-for|x-real-ip|remoteAddress|user-agent|cookie/i, "nothing about the visitor is read");
-  assert.match(read("public/privacy.html"), /Counting visits:/);
+  assert.match(read("public/privacy.html"), /Counting visits:.*sign-up form.*Supabase/);
 });
