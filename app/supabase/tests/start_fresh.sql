@@ -21,8 +21,12 @@ declare
     -- Messages (0054): half of each chat is someone else's, and the privacy page says Start fresh keeps them.
     -- A club's records (0060): hours the board approved, times taken and orders sent belong with the club.
     'club_feeds', 'club_fundraisers', 'club_hours', 'club_orders', 'order_pictures', 'club_reminders', 'fundraiser_places', 'orders_sent', 'order_payments',
+    -- A coach's own videos of a skill (0066) are for their students, and go when the coach deletes them on the Coach page.
+    'coach_shows', 'coach_show_people', 'coach_show_reports', 'coach_show_links',
     -- What it earned stops counting at a fresh start (paid_visits, 0061); the club's record of who came stays.
     'club_visits',
+    -- Hours finished (0068): the same. paid_finishes stops counting them, and the club's record stays.
+    'hour_finishes',
     'chats', 'messages', 'message_reactions', 'chat_reads', 'thread_reads', 'message_alerts', 'message_reports',
     -- Channels (0056).
     'club_asks', 'chat_people', 'message_mentions', 'message_photos', 'password_codes', 'password_notices', 'club_code_accounts', 'club_waits', 'start_tickets'];

@@ -18,9 +18,6 @@
   --solid: #c2473a;
   --on-solid: #fff;
   --shadow: 0 6px 16px rgba(90, 60, 30, 0.1);
-  --bar-glass: rgba(255, 250, 243, 0.66);
-  --bar-glass-2: rgba(255, 246, 235, 0.44);
-  --bar-mute: #806a58;
   --scrim: rgba(58, 42, 32, 0.45);
 }
 
@@ -32,20 +29,19 @@
    Frost was "too plain or empty", so each of these has more colour: a tinted page, and for Aurora and Ice & berry a
    coloured band behind the top bar. Every text colour here was checked for contrast (4.5 to 1 or more) on the
    backgrounds it sits on. --page-bg is the page behind everything; --top-band, when set, colours the top bar. */
+/* The default, in the colours of the new look (the owner, 2026-12-23: "looks great!", design/new-look-mix-*.jpg): a night
+   rink above clean ice, one strong blue. */
 :root[data-theme="aurora"] {
-  --navy: #1d2342; --navy-2: #3a4266; --mute: #4f5878; --floor: #eaf1f6; --card: #ffffff; --chip: #e4ecf3;
-  --line: #cdd8e4; --line-soft: #e5ebf2; --blue: #13807a; --blue-deep: #0e6560; --blue-soft: #d6f0ec;
-  --solid: #13807a; --on-solid: #fff; --shadow: 0 6px 18px rgba(40, 50, 110, 0.1);
-  --page-bg: linear-gradient(180deg, #e6f5f2 0%, #efeafb 100%);
-  --top-band: linear-gradient(120deg, #12736e 0%, #2f63a8 55%, #6544b8 100%);
-  --bar-glass: rgba(29, 35, 66, 0.94); --bar-glass-2: rgba(29, 35, 66, 0.9); --bar-mute: #b4bbd8; --bar-dark: 1;
-  --glass-shadow: rgba(29, 35, 66, 0.3); --scrim: rgba(29, 35, 66, 0.45);
+  --navy: #12162b; --navy-2: #3a4260; --mute: #56607e; --floor: #eef4fd; --card: #ffffff; --chip: #e2e9f7;
+  --line: #ccd6ea; --line-soft: #e8ecf5; --blue: #1f45ff; --blue-deep: #1a3ae0; --blue-soft: #dfe6ff;
+  --solid: #1f45ff; --on-solid: #fff; --shadow: 0 8px 26px rgba(27, 37, 80, 0.07);
+  --page-bg: linear-gradient(180deg, #eaf2fe 0%, #f4f8fe 60%, #eef3fc 100%);
+  --glass-shadow: rgba(27, 37, 80, 0.16); --scrim: rgba(12, 16, 48, 0.5);
 }
 :root[data-theme="sunrise"] {
   --navy: #3b1f3f; --navy-2: #5a3a5c; --mute: #74546a; --floor: #fff3ec; --card: #ffffff; --chip: #fbe3d8;
   --line: #efcfc2; --line-soft: #f6e4dc; --blue: #c43f2a; --blue-deep: #a3321f; --blue-soft: #fde0d6;
   --solid: #c43f2a; --on-solid: #fff; --shadow: 0 6px 16px rgba(120, 50, 40, 0.1);
-  --bar-glass: rgba(255, 250, 246, 0.72); --bar-glass-2: rgba(255, 244, 236, 0.5); --bar-mute: #7f5f74;
   --glass-shadow: rgba(120, 50, 40, 0.2); --scrim: rgba(59, 31, 63, 0.45);
 }
 :root[data-theme="snowglobe"] {
@@ -54,29 +50,24 @@
   --solid: #5050c8; --on-solid: #fff; --shadow: 0 6px 16px rgba(60, 50, 140, 0.12);
   --page-bg: radial-gradient(circle at 20% 30%, #fff 0 1.6px, transparent 2.2px) 0 0 / 34px 34px,
     radial-gradient(circle at 70% 75%, #fff 0 1.2px, transparent 1.8px) 0 0 / 26px 26px, linear-gradient(180deg, #ecebfb, #f6effa);
-  --bar-glass: rgba(255, 255, 255, 0.74); --bar-glass-2: rgba(255, 255, 255, 0.52); --bar-mute: #5a5884;
   --glass-shadow: rgba(60, 50, 140, 0.22); --scrim: rgba(34, 32, 74, 0.45);
 }
 :root[data-theme="evergreen"] {
   --navy: #173a2c; --navy-2: #2f5444; --mute: #4a665a; --floor: #eef4ee; --card: #ffffff; --chip: #dfeae1;
   --line: #c9dacd; --line-soft: #e3ece4; --blue: #b9520c; --blue-deep: #8f3f0a; --blue-soft: #fde3cf;
   --solid: #b9520c; --on-solid: #fff; --shadow: 0 6px 16px rgba(30, 70, 50, 0.1);
-  --bar-glass: rgba(16, 43, 31, 0.95); --bar-glass-2: rgba(16, 43, 31, 0.92); --bar-mute: #a8c6b6; --bar-dark: 1;
   --glass-shadow: rgba(16, 43, 31, 0.3); --scrim: rgba(23, 58, 44, 0.45);
 }
 :root[data-theme="bold"] {
   --navy: #111c33; --navy-2: #2c3854; --mute: #535d72; --floor: #f7f8fb; --card: #ffffff; --chip: #eceff5;
   --line: #d5dae4; --line-soft: #eceff5; --blue: #2456e6; --blue-deep: #1a3fb0; --blue-soft: #dbe5ff;
   --solid: #2456e6; --on-solid: #fff; --shadow: 0 4px 12px rgba(17, 28, 51, 0.08);
-  --bar-glass: rgba(17, 28, 51, 0.95); --bar-glass-2: rgba(17, 28, 51, 0.92); --bar-mute: #9aa6c0; --bar-dark: 1;
   --glass-shadow: rgba(17, 28, 51, 0.3); --scrim: rgba(17, 28, 51, 0.45);
 }
 :root[data-theme="iceberry"] {
   --navy: #15303f; --navy-2: #2f4c5c; --mute: #4d6577; --floor: #f2f6f8; --card: #ffffff; --chip: #e3edf1;
   --line: #cddbe2; --line-soft: #e6eef2; --blue: #c42f62; --blue-deep: #9c234c; --blue-soft: #f8dbe5;
   --solid: #c42f62; --on-solid: #fff; --shadow: 0 8px 18px rgba(15, 59, 87, 0.12);
-  --top-band: linear-gradient(180deg, #0f3b57, #155a73);
-  --bar-glass: rgba(255, 255, 255, 0.8); --bar-glass-2: rgba(255, 255, 255, 0.6); --bar-mute: #4d6577;
   --glass-shadow: rgba(15, 59, 87, 0.22); --scrim: rgba(15, 59, 87, 0.45);
 }
 /* ---------- Three more, drawn 2026-12-03 and decided then, built 2026-12-06 (design/themes.html, design/looks.html) ----------
@@ -90,17 +81,12 @@
   /* "Even more purple and gold" (the owner, 2026-12-06): a purple band with gold specks, a page from lavender to soft gold,
      and gold edges on the cards. */
   --page-bg: linear-gradient(180deg, #efe6fb 0%, #f4ecf6 45%, #f8efd9 100%);
-  --top-band: radial-gradient(circle at 18% 30%, #f2cf6b 0 1.4px, transparent 2px) 0 0 / 46px 38px,
-    radial-gradient(circle at 70% 70%, rgba(242, 207, 107, 0.8) 0 1px, transparent 1.6px) 0 0 / 31px 29px,
-    linear-gradient(120deg, #3b1f6e 0%, #4b2e83 55%, #6a43a8 100%);
-  --bar-glass: rgba(59, 31, 110, 0.95); --bar-glass-2: rgba(59, 31, 110, 0.92); --bar-mute: #d2c4ee; --bar-dark: 1;
   --glass-shadow: rgba(75, 46, 131, 0.32); --scrim: rgba(42, 24, 80, 0.45);
 }
 :root[data-theme="seattle"] {
   --navy: #0f3836; --navy-2: #2a5450; --mute: #4a6a66; --floor: #eef6f3; --card: #ffffff; --chip: #dcefe9;
   --line: #b9d8cf; --line-soft: #dcebe6; --blue: #17786b; --blue-deep: #12665b; --blue-soft: #d3f0e8;
   --solid: #17786b; --on-solid: #fff; --shadow: 0 6px 18px rgba(15, 56, 54, 0.09);
-  --bar-glass: rgba(15, 56, 54, 0.95); --bar-glass-2: rgba(15, 56, 54, 0.92); --bar-mute: #a6cbc3; --bar-dark: 1;
   --glass-shadow: rgba(15, 56, 54, 0.3); --scrim: rgba(15, 56, 54, 0.45);
 }
 :root[data-theme="nightice"] {
@@ -110,7 +96,6 @@
   --solid: #5ee0c1; --on-solid: #0d1530; --shadow: 0 8px 22px rgba(0, 0, 0, 0.28); --av-dark: #3a4486;
   --gold-text: #f4c04e; --gold-soft: #3a3218; --coral: #ff8a78; --coral-soft: #4a2230; --red: #ff7a6e;
   --wait-bg: #3a3218; --wait-ink: #f4d58a;
-  --bar-glass: rgba(24, 35, 74, 0.94); --bar-glass-2: rgba(24, 35, 74, 0.9); --bar-mute: #8f9cc8; --bar-dark: 1;
   --glass-shadow: rgba(0, 0, 0, 0.4); --scrim: rgba(0, 0, 0, 0.55);
   /* A quiet starry sky behind everything (the owner, 2026-12-06), still, so there is nothing to turn off for Reduce Motion. */
   --page-bg: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.6px) 0 0 / 93px 97px,
@@ -129,7 +114,6 @@
   --hand: "Marker Felt", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
   --page-bg: linear-gradient(90deg, transparent 26px, rgba(214, 90, 80, 0.38) 26px 28px, transparent 28px),
     repeating-linear-gradient(180deg, transparent 0 27px, #e8dcc2 27px 28px);
-  --bar-glass: rgba(51, 41, 31, 0.96); --bar-glass-2: rgba(51, 41, 31, 0.93); --bar-mute: #d8c9a8; --bar-dark: 1;
   --glass-shadow: rgba(51, 41, 31, 0.3); --scrim: rgba(51, 41, 31, 0.45);
 }
 :root[data-theme="journal"] body { background: var(--page-bg); background-color: var(--floor); }
@@ -143,8 +127,8 @@
 
 /* In the dark themes (Night ice, Pixel, Neon) the ink is light, so the places that put white words on the ink colour get the
    theme's dark instead (--on-solid, the dark the theme puts on its solid colour). */
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.chip[aria-pressed="true"], .chip[aria-checked="true"], .seg button[aria-pressed="true"],
-  .seg [role="tab"][aria-selected="true"], .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) :is(.chip[aria-pressed="true"], .chip[aria-checked="true"],
+  .tr-tab[aria-selected="true"], .of-kind[aria-pressed="true"], .fr-seg input:checked + span,
   .cl-chip[aria-pressed="true"], .lr li.here .lr-lv, .status-in, .fr-show, .os-tab[aria-pressed="true"],
   .sk-tabs button[aria-selected="true"], .sk-play) { color: var(--on-solid); }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .fr-show span span { color: var(--on-solid); }
@@ -177,7 +161,6 @@
   --gold-text: #ffe66b; --gold-soft: #3a3218; --coral: #ff9a7e; --coral-soft: #4a2420; --red: #ff8a7e;
   --wait-bg: #3a3218; --wait-ink: #f4d58a; --r: 0px;
   --pixel: Menlo, Monaco, "Courier New", monospace;
-  --bar-glass: rgba(0, 0, 0, 0.94); --bar-glass-2: rgba(0, 0, 0, 0.9); --bar-mute: #b9bbd8; --bar-dark: 1;
   --glass-shadow: rgba(0, 0, 0, 0.5); --scrim: rgba(0, 0, 0, 0.6);
   /* Square stars, a pixel each: a corner of a cone, so the dots have hard edges. */
   --page-bg: conic-gradient(from 270deg at 3px 3px, rgba(244, 244, 232, 0.55) 90deg, transparent 0) 11px 17px / 97px 89px,
@@ -188,19 +171,18 @@
 :root[data-theme="pixel"] .top h1 { font-family: var(--pixel); text-transform: uppercase; letter-spacing: 0.02em; font-size: clamp(1.4rem, 6vw, 1.9rem); }
 :root[data-theme="pixel"] .card { border: 3px solid var(--line); box-shadow: 4px 4px 0 #000; }
 :root[data-theme="pixel"] :is(.btn, .chip) { box-shadow: 3px 3px 0 #000; }
-:root[data-theme="pixel"] :is(.btn, .chip, .seg, .seg button, input, select, textarea, .hm-count, .hm-door, .village, .village-tag, .sk-go, .tabbar) { border-radius: 0; }
+:root[data-theme="pixel"] :is(.btn, .chip, .seg, .seg button, input, select, textarea, .village, .village-tag, .sk-go, .tabbar) { border-radius: 0; }
 :root[data-theme="rinklines"] {
   --navy: #1a2b4a; --navy-2: #3a4d6e; --mute: #4c5d77; --floor: #f4f8fb; --card: #ffffff; --chip: #e6eef6;
   --line: #cfdbe6; --line-soft: #e1e9f1; --blue: #2457ad; --blue-deep: #1d4a96; --blue-soft: #dde9fb;
   --solid: #2457ad; --on-solid: #fff; --shadow: 0 4px 12px rgba(26, 43, 74, 0.07);
   --coral: #c3302a; --red: #c8322a;
-  --bar-glass: rgba(255, 255, 255, 0.86); --bar-glass-2: rgba(255, 255, 255, 0.7); --bar-mute: #4c5d77;
   --glass-shadow: rgba(26, 43, 74, 0.18); --scrim: rgba(26, 43, 74, 0.45);
   /* The ice from above, down the page: a blue line, the red centre line with its circle, a blue line, faint. */
   --page-bg: radial-gradient(circle at 50% 600px, transparent 0 54px, rgba(42, 99, 192, 0.14) 55px 58px, transparent 59px) 0 0 / 100% 1200px,
     linear-gradient(180deg, transparent 0 299px, rgba(42, 99, 192, 0.14) 299px 305px, transparent 305px 597px, rgba(212, 55, 44, 0.14) 597px 603px,
       transparent 603px 895px, rgba(42, 99, 192, 0.14) 895px 901px, transparent 901px) 0 0 / 100% 1200px,
-    #f4f8fb;
+    linear-gradient(#f4f8fb, #f4f8fb);
 }
 :root[data-theme="rinklines"] .card { border: 2px solid var(--line-soft); }
 :root[data-theme="candy"] {
@@ -209,14 +191,13 @@
   --solid: #c32f77; --on-solid: #fff; --shadow: 0 6px 16px rgba(255, 111, 174, 0.15); --r: 26px;
   --round: ui-rounded, "SF Pro Rounded", "Avenir Next", var(--font);
   --gold-text: #7f5a00; --coral: #b83a2e; --red: #c22f24;
-  --bar-glass: rgba(255, 255, 255, 0.86); --bar-glass-2: rgba(255, 255, 255, 0.7); --bar-mute: #71517a;
   --glass-shadow: rgba(90, 58, 99, 0.18); --scrim: rgba(90, 58, 99, 0.45);
   /* Soft bubbles of mint, butter and lilac behind everything. */
   --page-bg: radial-gradient(circle at -20px 140px, #c9f1e4 0 110px, transparent 111px),
     radial-gradient(circle at calc(100% + 30px) 520px, #fff0b8 0 90px, transparent 91px),
     radial-gradient(circle at 10% 1040px, #ebe2ff 0 100px, transparent 101px),
     radial-gradient(circle at 95% 1500px, #c9f1e4 0 80px, transparent 81px),
-    #fff5fb;
+    linear-gradient(#fff5fb, #fff5fb);
 }
 :root[data-theme="candy"] .top h1 { font-family: var(--round); font-weight: 800; }
 :root[data-theme="neon"] {
@@ -226,7 +207,6 @@
   --solid: #ff4fd8; --on-solid: #170a2e; --shadow: 0 0 14px rgba(79, 240, 255, 0.22); --av-dark: #3c2270;
   --gold-text: #ffd23f; --gold-soft: #3a2a18; --coral: #ff8fb0; --coral-soft: #4a1a3a; --red: #ff7a9a;
   --wait-bg: #3a2a18; --wait-ink: #ffe08a;
-  --bar-glass: rgba(23, 10, 46, 0.95); --bar-glass-2: rgba(23, 10, 46, 0.9); --bar-mute: #b9a3d6; --bar-dark: 1;
   --glass-shadow: rgba(255, 79, 216, 0.3); --scrim: rgba(10, 4, 22, 0.6);
   /* Night purple down the page, with a glowing grid near the top that fades out. */
   --page-bg: linear-gradient(180deg, rgba(23, 10, 46, 0) 0, #170a2e 420px),
@@ -238,41 +218,58 @@
 :root[data-theme="neon"] .card { border: 1px solid rgba(79, 240, 255, 0.45); }
 :root[data-theme="neon"] .btn:not(.btn--plain) { box-shadow: 0 0 12px rgba(255, 79, 216, 0.45); }
 
-:root:is([data-theme="aurora"], [data-theme="snowglobe"], [data-theme="purplegold"], [data-theme="nightice"], [data-theme="pixel"], [data-theme="rinklines"], [data-theme="candy"], [data-theme="neon"]) body { background: var(--page-bg); background-color: var(--floor); }
-/* Safari colours the strip behind the clock with the page's background colour, so with a coloured band that colour is
-   the band's own: the strip was pale above the band (simulator test, 2026-12-05). The picture on top still fills the page. */
-:root[data-theme="aurora"] body { background-color: #2f63a8; }
-:root[data-theme="purplegold"] body { background-color: #4b2e83; }
-:root[data-theme="iceberry"] body { background: linear-gradient(var(--floor), var(--floor)); background-color: #0f3b57; }
+/* ---------- The night rink above every page, in each theme's own colours (the new look, 2026-12-23) ----------
+   --night-a is the dark at the top, --night-b under it, --night-c the light rising from the ice, --night-d a glow in the
+   corner. White words go on it in every theme (4.5 to 1 or more, measured 2026-12-24). */
+:root { --night-a: #070920; --night-b: #161b56; --night-c: #3c49c2; --night-d: rgba(122, 63, 212, 0.6); --track: var(--chip); }
+:root[data-theme="cabin"] { --night-a: #1b0d08; --night-b: #45201a; --night-c: #94402f; --night-d: rgba(217, 138, 58, 0.42); }
+:root[data-theme="sunrise"] { --night-a: #1c0d28; --night-b: #4a1c47; --night-c: #a8432f; --night-d: rgba(226, 122, 58, 0.42); }
+:root[data-theme="snowglobe"] { --night-a: #110f38; --night-b: #29276f; --night-c: #5353c4; --night-d: rgba(201, 96, 154, 0.5); }
+:root[data-theme="evergreen"] { --night-a: #05160e; --night-b: #113828; --night-c: #23684a; --night-d: rgba(185, 82, 12, 0.4); }
+:root[data-theme="bold"] { --night-a: #050917; --night-b: #0f1b48; --night-c: #2250dc; --night-d: rgba(255, 90, 70, 0.4); }
+:root[data-theme="iceberry"] { --night-a: #051724; --night-b: #0e3851; --night-c: #1a6a86; --night-d: rgba(196, 47, 98, 0.55); }
+:root[data-theme="purplegold"] { --night-a: #150a2e; --night-b: #351f6b; --night-c: #64409f; --night-d: rgba(217, 180, 88, 0.34); }
+:root[data-theme="seattle"] { --night-a: #041d1c; --night-b: #0e3936; --night-c: #19716a; --night-d: rgba(79, 176, 200, 0.4); }
+:root[data-theme="nightice"] { --night-a: #04081a; --night-b: #101944; --night-c: #26498f; --night-d: rgba(94, 224, 193, 0.28); }
+:root[data-theme="journal"] { --night-a: #1d1610; --night-b: #3f2d1e; --night-c: #7c4f2d; --night-d: rgba(185, 62, 39, 0.5); }
+:root[data-theme="pixel"] { --night-a: #0b0d22; --night-b: #1a1d47; --night-c: #35429a; --night-d: rgba(201, 88, 58, 0.4); }
+:root[data-theme="rinklines"] { --night-a: #09142d; --night-b: #142d61; --night-c: #2a63bb; --night-d: rgba(212, 55, 44, 0.45); }
+:root[data-theme="candy"] { --night-a: #361b3e; --night-b: #6b3268; --night-c: #ab3f7c; --night-d: rgba(143, 111, 224, 0.55); }
+:root[data-theme="neon"] { --night-a: #090316; --night-b: #1d0b3c; --night-c: #55198a; --night-d: rgba(255, 79, 216, 0.4); }
 
-/* The coloured band behind the top bar: white words on it, and the week switch keeps its own colours. */
-:root[data-theme="aurora"] .top, :root[data-theme="iceberry"] .top, :root[data-theme="purplegold"] .top { background: var(--top-band); color: #fff; border-radius: 0 0 28px 28px; padding-bottom: 18px; margin-bottom: 4px; }
-:root:is([data-theme="aurora"], [data-theme="iceberry"], [data-theme="purplegold"]) .top :is(.top-eyebrow, .top-sub) { color: #fff; }
-:root[data-theme="aurora"] .top a:not(.top-btn):not(.you-btn), :root[data-theme="iceberry"] .top a:not(.top-btn):not(.you-btn), :root[data-theme="purplegold"] .top a:not(.top-btn):not(.you-btn) { color: #fff; }
-:root[data-theme="aurora"] .top .top-btn, :root[data-theme="iceberry"] .top .top-btn, :root[data-theme="purplegold"] .top .top-btn { background: rgba(255, 255, 255, 0.2); color: #fff; }
-:root[data-theme="aurora"] .top .seg, :root[data-theme="iceberry"] .top .seg, :root[data-theme="purplegold"] .top .seg { color: var(--navy); }
-:root[data-theme="aurora"] .top .range, :root[data-theme="iceberry"] .top .range, :root[data-theme="purplegold"] .top .range { color: #fff; }
-:root[data-theme="aurora"] .top-acts .bell-dot, :root[data-theme="iceberry"] .top-acts .bell-dot, :root[data-theme="purplegold"] .top-acts .bell-dot { box-shadow: 0 0 0 2px #fff; }
+:root { --night: radial-gradient(85% 88% at 50% 122%, var(--night-c), transparent 74%), radial-gradient(60% 92% at 98% -4%, var(--night-d), transparent), linear-gradient(180deg, var(--night-a), var(--night-b) 72%, var(--night-c) 150%); }
+:root[data-theme="purplegold"] { --night: radial-gradient(circle at 18% 30%, rgba(242, 207, 107, 0.75) 0 1.2px, transparent 1.8px) 0 0 / 46px 38px, radial-gradient(85% 88% at 50% 122%, var(--night-c), transparent 74%), radial-gradient(60% 92% at 98% -4%, var(--night-d), transparent), linear-gradient(180deg, var(--night-a), var(--night-b) 72%, var(--night-c) 150%); }
 
-/* A dark bottom bar: the page you're on in its bright colour, so it reads on the dark glass. */
-:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="journal"], [data-theme="pixel"], [data-theme="neon"]) .tab[aria-current="page"] { color: var(--c1); }
-:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="journal"], [data-theme="pixel"], [data-theme="neon"]) .tab-all.is-on { color: #fff; }
-:root:is([data-theme="aurora"], [data-theme="evergreen"], [data-theme="bold"], [data-theme="purplegold"], [data-theme="seattle"], [data-theme="nightice"], [data-theme="journal"], [data-theme="pixel"], [data-theme="neon"]) .tab-all.is-on .ic { fill: rgba(255, 255, 255, 0.25); }
+/* Safari colours the strip behind the clock with the page's background colour, so that is the night's own dark (simulator
+   test, 2026-12-05). The picture on top still fills the page. */
+/* --page-bg's last layer covers everything: the band's colour below it only shows when the page is pulled past its end. */
+body { background: var(--page-bg, linear-gradient(var(--floor), var(--floor))); background-color: var(--night-a); }
+:root.is-down body:not([data-scene="finish"]) { background-color: var(--floor); }
+/* A short page still reaches under Safari's bar, so the night doesn't show below it. */
+@media (max-width: 759px) and (display-mode: browser) { body:not([data-scene="finish"], .ms-in) { min-height: calc(100lvh + 62px); } }
 
 /* ---------- The top bar: the date, the page name, the bell and You ---------- */
-.top { padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left)); }
+.top { position: relative; padding: calc(18px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 22px max(22px, env(safe-area-inset-left)); background: var(--night); color: #fff; border-radius: 0 0 34px 34px; margin-bottom: 4px; }
 .top-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.top-words { display: grid; gap: 2px; min-width: 0; }
-.top-eyebrow { font-size: 0.9rem; font-weight: 700; color: var(--mute); }
+.top-words { display: grid; gap: 3px; min-width: 0; }
+.top-eyebrow { font-size: 0.95rem; font-weight: 600; color: rgba(255, 255, 255, 0.84); }
 .top-eyebrow:empty { display: none; }
 /* Today's date is written by frame.js: its line is there from the start. */
 .top-eyebrow[data-today]:empty { display: block; }
 .top-eyebrow[data-today]:empty::before { content: "\a0"; }
-.top h1 { font-size: clamp(1.8rem, 7vw, 2.3rem); overflow-wrap: anywhere; }
-.top-sub { color: var(--mute); font-size: 0.94rem; margin-top: 4px; max-width: 62ch; }
-.top-extra { max-width: 1120px; margin: 14px auto 0; }
-.top-acts { display: flex; gap: 8px; align-items: center; flex: none; padding-top: 4px; }
+.top h1 { font-size: clamp(2rem, 8.4vw, 2.5rem); overflow-wrap: anywhere; }
+.top-sub { color: rgba(255, 255, 255, 0.86); font-size: 0.98rem; margin-top: 3px; max-width: 62ch; }
+.top a:not(.top-btn):not(.you-btn):not(.btn) { color: #fff; }
+.top .range { color: #fff; }
+.top .seg { color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.17); }
+.top .seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
+.top :is(.btn, .chip):not(.btn--plain) { background: #fff; color: #12162b; border-color: #fff; }
+.top .btn--plain { background: rgba(255, 255, 255, 0.17); color: #fff; } :root[data-theme="candy"] .top .btn--plain { background: rgba(255, 255, 255, 0.1); }
+.top-extra { max-width: 1120px; margin: 16px auto 0; }
+.top-acts { display: flex; gap: 8px; align-items: center; flex: none; }
 .top-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--chip); color: var(--navy); display: grid; place-items: center; cursor: pointer; text-decoration: none; flex: none; }
+.top .top-btn { background: rgba(255, 255, 255, 0.17); color: #fff; }
+.top :focus-visible { outline-color: #fff; }
 .top-btn .ic, .you-btn .ic { width: 22px; height: 22px; }
 .top-btn[hidden] { display: none; }
 .top-btn.wait-btn { background: var(--wait-bg); color: var(--wait-ink); }
@@ -290,37 +287,52 @@
 .cloud-mark { cursor: default; }
 .cloud-sheet p { margin: 0; }
 .cloud-text { font-size: 1.02rem; }
-.you-btn { background: var(--blue-soft); color: var(--blue-deep); box-shadow: inset 0 0 0 2px var(--blue); }
-.you-btn[aria-current="page"] { background: var(--blue); color: var(--on-solid); }
+.top .you-btn { overflow: hidden; }
+.top .you-btn[aria-current="page"] { background: #fff; color: #12162b; }
+/* Your own skater's face, once it's drawn (frame.js). */
+.you-btn img { width: 100%; height: 100%; object-fit: cover; }
 /* The bell moves out of the old navy band into the top bar. */
-.top-acts .bell-btn { position: relative; top: auto; right: auto; width: 44px; height: 44px; border-radius: 50%; background: var(--chip); color: var(--navy); }
-.top-acts .bell-dot { box-shadow: 0 0 0 2px var(--floor); }
+.top-acts .bell-btn { position: relative; top: auto; right: auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.17); color: #fff; }
+.top-acts .bell-dot { box-shadow: 0 0 0 2px var(--night-b); }
 
 /* ---------- Line icons ---------- */
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
-/* ---------- The bottom bar: glass, your four plus "All" (the owner, 2026-12-03, design/bar-quiet.html) ----------
-   Full size is the size it was before the redesign, since it shrinks while you scroll. Only the page you're on changes: its icon and name turn that page's own colour. While you scroll down a page the bar
-   shrinks to its icons; it's full size at the top, when you scroll back up, when you tap it, and on the page you go to. */
-.tabbar { position: fixed; z-index: 30; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(520px, calc(100% - 24px));
-  display: flex; padding: 7px 4px; border-radius: 28px;
-  background: var(--card);
-  background: linear-gradient(180deg, var(--bar-glass), var(--bar-glass-2));
-  -webkit-backdrop-filter: blur(20px) saturate(1.9); backdrop-filter: blur(20px) saturate(1.9);
-  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 22px var(--glass-shadow);
-  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* ---------- The bottom bar: clear glass, three pages and All, and the skate button in the middle ----------
+   The new look (the owner, 2026-12-23, design/new-look-mix-home.jpg). While you scroll down it closes to two circles, the page
+   you're on and the skate; a tap on the left one opens it again, and it's whole at the top and when you scroll back up.
+   The bar itself closes to the left circle; the skate keeps its place by the bar's whole width (--w). */
+:root { --bar-a: rgba(255, 255, 255, 0.7); --bar-b: rgba(255, 255, 255, 0.55); --bar-ink: var(--navy); --bar-on: var(--blue-deep); --bar-lens: rgba(255, 255, 255, 0.62); --bar-rim: rgba(255, 255, 255, 0.95); }
+:root[data-theme="nightice"] { --bar-a: rgba(30, 43, 88, 0.72); --bar-b: rgba(20, 30, 66, 0.66); }
+:root[data-theme="pixel"] { --bar-a: rgba(43, 47, 107, 0.86); --bar-b: rgba(28, 31, 63, 0.84); }
+:root[data-theme="neon"] { --bar-a: rgba(47, 25, 89, 0.76); --bar-b: rgba(30, 14, 60, 0.7); }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { --bar-lens: rgba(255, 255, 255, 0.1); --bar-rim: rgba(255, 255, 255, 0.4); --lift: var(--line-soft); }
+.tabbar { --w: min(430px, calc(100vw - 36px)); --go: 76px; position: fixed; z-index: 30; left: calc(50% - var(--w) / 2); bottom: calc(14px + env(safe-area-inset-bottom) * 0.55); width: var(--w); height: 66px; border-radius: 33px; color: var(--bar-ink);
+  background: linear-gradient(180deg, var(--bar-a), var(--bar-b));
+  -webkit-backdrop-filter: blur(16px) saturate(1.9); backdrop-filter: blur(16px) saturate(1.9);
+  box-shadow: inset 0 1.5px 0.5px var(--bar-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.42), inset 0 -1px 1px rgba(255, 255, 255, 0.4), 0 12px 30px var(--glass-shadow);
+  transition: width 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabbar { background: var(--card); } }
 @media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.tab { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 2px 0; border: 0; background: none; color: var(--bar-mute); font: 800 0.72rem/1.2 var(--font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tab-pill { width: 52px; height: 32px; display: grid; place-items: center; transition: width 0.3s, height 0.3s; }
-.tab-pill .ic { width: 23px; height: 23px; transition: width 0.3s, height 0.3s; }
-.tab-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; max-height: 1.2em; transition: max-height 0.25s, opacity 0.2s; }
-/* The page you're on, in its own colour (a darker shade, so the name is easy to read). */
-.tab[aria-current="page"] { color: var(--c-ink); }
-.tab[aria-current="page"] .ic { fill: var(--c1); fill-opacity: 0.4; stroke-width: 2.2; }
-.tab-all.is-on { color: var(--navy); }
-.tab-all.is-on .ic { fill: var(--blue-soft); stroke-width: 2.2; }
-.tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 14px; }
+/* Each place is measured from the bar's left, whole or closed, so the page you're on can slide there. */
+.tab { --one: calc((var(--w) - var(--go)) / 4); position: absolute; top: 5px; left: calc(var(--n) * var(--one)); width: var(--one); height: 56px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: 650 0.72rem/1.15 var(--font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: left 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+.tab.is-right { left: calc(var(--n) * var(--one) + var(--go)); }
+.tab .ic { width: 25px; height: 25px; stroke-width: 1.9; }
+.tab-pill { width: 100%; height: 28px; display: grid; place-items: center; }
+.tab-name { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transition: opacity 0.2s; }
+/* The page you're on: blue, on a brighter spot in the glass. */
+.tab:is([aria-current="page"], .is-on) { color: var(--bar-on); }
+.tab:is([aria-current="page"], .is-on)::before { content: ""; position: absolute; z-index: -1; inset: 0 5px; border-radius: 28px; background: var(--bar-lens); }
+.tab:focus-visible { outline: 3px solid var(--blue); outline-offset: -2px; border-radius: 28px; }
+.go-btn { position: absolute; left: calc(var(--w) / 2 - 31px); top: 2px; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--solid); color: var(--on-solid);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--solid) 42%, transparent), inset 0 1.5px 1px rgba(255, 255, 255, 0.5); transition: left 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.18s var(--spring); -webkit-tap-highlight-color: transparent; }
+.go-btn .ic { width: 30px; height: 30px; }
+.go-btn:active { transform: scale(0.94); }
+.go-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 50%; }
+/* On the ice: a gold ring round the skate, breathing slowly; still for Reduce Motion. */
+.go-btn.is-on::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 3px solid #f7b731; animation: go-on 2.4s ease-in-out infinite; }
+@keyframes go-on { 50% { opacity: 0.35; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .go-btn.is-on::after { animation: none; } .tabbar, .tab, .go-btn { transition: none; } }
 /* Before frame.js fills it, the empty bar in the page's HTML is already full size, so nothing jumps. */
 .tabbar:empty { height: 66px; }
 /* Pages change with a short cross-fade, and the bar is the same element on both pages, so it stays in place (and grows
@@ -333,24 +345,27 @@
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
-/* Shrunk while you scroll: icons only, a smaller pill. The names are still there for screen readers. */
-.tabbar.is-small { width: min(232px, calc(100% - 32px)); padding: 6px; }
-.tabbar.is-small .tab-name { max-height: 0; opacity: 0; }
-.tabbar.is-small .tab-pill { width: 34px; height: 24px; }
-.tabbar.is-small .tab-pill .ic { width: 21px; height: 21px; }
+/* Closed while you scroll down: two circles. The other pages are out of sight but still there for a screen reader, and the
+   bar opens as soon as one of them has the focus (frame.js). */
+.tabbar.is-small { width: 66px; }
+.tabbar.is-small .tab { opacity: 0; pointer-events: none; }
+.tabbar.is-small .tab:is([aria-current="page"], .is-on) { left: 0; width: 66px; opacity: 1; pointer-events: auto; }
+.tabbar.is-small .tab:is([aria-current="page"], .is-on) .tab-name { position: absolute; opacity: 0; }
+.tabbar.is-small .tab::before { display: none; }
+.tabbar.is-small .go-btn { left: calc(var(--w) - 62px); }
 /* The keyboard is up (frame.js, hideForKeyboard). */
 .tabbar.is-away { visibility: hidden; }
-body.has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+body.has-tabbar { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 /* Jump Lab's working strip sits just above the bar. */
-body.has-tabbar .status { bottom: calc(76px + env(safe-area-inset-bottom)); }
+body.has-tabbar .status { bottom: calc(84px + env(safe-area-inset-bottom) * 0.55); }
 body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
 
 /* ---------- The "All" sheet: liquid glass, a glass card for each group, jelly candy icons ----------
    The owner's mix, 2026-12-03 (design/all-sheet-mix.html). A group of one or two pages is a half-width card that pairs
    with the next small group; a bigger group gets the whole row (frame/pages.js, sheetRows). */
 :root {
-  --glass: rgba(255, 255, 255, 0.5);
-  --glass-2: rgba(255, 255, 255, 0.28);
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-2: rgba(255, 255, 255, 0.54);
   --glass-edge: rgba(255, 255, 255, 0.85);
   --glass-shadow: rgba(30, 70, 120, 0.18);
   --sheet-scrim: rgba(20, 45, 90, 0.16);
@@ -358,13 +373,19 @@ body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(sa
   --card-rim: 0.5;
 }
 :root[data-theme="cabin"] {
-  --glass: rgba(255, 250, 243, 0.55);
-  --glass-2: rgba(255, 246, 235, 0.32);
+  --glass: rgba(255, 250, 243, 0.64);
+  --glass-2: rgba(255, 246, 235, 0.54);
   --glass-edge: rgba(255, 255, 255, 0.8);
   --glass-shadow: rgba(90, 60, 30, 0.22);
   --sheet-scrim: rgba(58, 42, 32, 0.18);
   --card-spec: 0.45;
 }
+/* The dark looks have light words, so their glass is dark too, thick enough to read on whatever page is behind it: on the
+   light glass the names and headings couldn't be read (the owner's picture, 2026-12-15). */
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { --glass-edge: rgba(255, 255, 255, 0.28); --card-spec: 0.08; --card-rim: 0.12; --sheet-scrim: rgba(0, 0, 0, 0.4); }
+:root[data-theme="nightice"] { --glass: rgba(24, 35, 74, 0.86); --glass-2: rgba(16, 24, 54, 0.82); }
+:root[data-theme="pixel"] { --glass: rgba(43, 47, 107, 0.92); --glass-2: rgba(28, 31, 63, 0.92); }
+:root[data-theme="neon"] { --glass: rgba(36, 18, 74, 0.86); --glass-2: rgba(23, 10, 46, 0.82); }
 dialog.all-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; background: transparent; color: var(--navy); overflow: visible; }
 dialog.all-sheet::backdrop { background: var(--sheet-scrim); }
 /* The sheet slides up. No fade, and nothing is held once it lands: a held fade turns the blur off in Chrome. */
@@ -391,11 +412,16 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
   background: rgba(255, 255, 255, 0.45);
   background: radial-gradient(130% 100% at 0% 0%, rgba(255, 255, 255, var(--card-spec)), transparent 55%), linear-gradient(140deg, var(--g-a), var(--g-b));
   box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, var(--card-rim)), 0 8px 22px var(--g-sh); }
-.all-group h3 { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--g-ink); margin: 0 0 8px 4px; }
-.all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.3); --g-b: rgba(29, 95, 214, 0.17); --g-sh: rgba(29, 95, 214, 0.16); --g-ink: #1d659f; }
-.all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-sh: rgba(224, 68, 58, 0.16); --g-ink: #b0392a; }
-.all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-sh: rgba(232, 150, 26, 0.16); --g-ink: #8a5a00; }
-.all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.3); --g-b: rgba(28, 158, 114, 0.17); --g-sh: rgba(28, 158, 114, 0.16); --g-ink: #1f6e47; }
+.all-group h3 { font-size: 0.95rem; font-weight: 650; color: var(--g-ink); margin: 0 0 8px 4px; }
+.all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.3); --g-b: rgba(29, 95, 214, 0.17); --g-sh: rgba(29, 95, 214, 0.16); --g-ink: #144e7e; }
+.all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-sh: rgba(224, 68, 58, 0.16); --g-ink: #8f2a1d; }
+.all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-sh: rgba(232, 150, 26, 0.16); --g-ink: #6b4500; }
+.all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.3); --g-b: rgba(28, 158, 114, 0.17); --g-sh: rgba(28, 158, 114, 0.16); --g-ink: #155235; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="rink"] { --g-ink: #d3e9ff; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="training"] { --g-ink: #ffe3dc; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="lodge"] { --g-ink: #ffedc8; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="you"] { --g-ink: #cdf6e4; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-close { background: rgba(255, 255, 255, 0.14); }
 /* Warm glass needs a little more tint for the cool groups to read as their colour. */
 :root[data-theme="cabin"] .all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.38); --g-b: rgba(29, 95, 214, 0.24); }
 :root[data-theme="cabin"] .all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.38); --g-b: rgba(28, 158, 114, 0.24); }
@@ -491,5 +517,98 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 /* What only a wide window has (css/desktop.css draws it), put away when the window is made narrow or a tablet is turned
    upright. 1000 is WIDE in js/frame/side.js. */
 @media (max-width: 999.98px) {
-  :is(.side, .find-btn, .top-go, .iw-choose, .is-wide, .v-wide, .hw-week, .hw-club, .hm-line, .cl-find, .cw-heads) { display: none !important; }
+  :is(.side, .find-btn, .top-go, .iw-choose, .is-wide, .v-wide, .cl-find, .cw-heads) { display: none !important; }
 }
+
+/* ---------- The parts the new look is built from, on every page (2026-12-23, design/new-look-mix-*.jpg) ---------- */
+/* A part's heading, with one link beside it. */
+.lk-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 6px 11px; }
+.lk-h h2, h2.lk-h { font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
+.lk-h :is(a, button) { flex: none; display: inline-flex; align-items: center; min-height: 32px; margin: -5px 0; padding: 0; border: 0; background: none; color: var(--blue-deep); font: 650 0.97rem/1.2 var(--font); text-decoration: none; cursor: pointer; }
+.lk-card { background: var(--card); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }
+/* One line in a card: a picture or a date, two lines of words, and what's at the end. */
+.lk-ln { display: flex; align-items: center; gap: 13px; min-height: 62px; padding: 11px 16px; position: relative; color: inherit; text-decoration: none; text-align: left; width: 100%; border: 0; background: none; font: inherit; }
+.lk-ln + .lk-ln::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--line-soft); }
+.lk-words { flex: 1; min-width: 0; display: block; }
+.lk-words b { display: block; font-size: 1.05rem; font-weight: 670; letter-spacing: -0.015em; line-height: 1.22; overflow-wrap: anywhere; }
+.lk-words small { display: block; margin-top: 1px; font-size: 0.91rem; line-height: 1.32; color: var(--mute); overflow-wrap: anywhere; }
+.lk-end { flex: none; font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.lk-date { flex: 0 0 38px; text-align: center; font-weight: 730; font-size: 1.42rem; letter-spacing: -0.04em; line-height: 1; }
+.lk-date small { display: block; margin-bottom: 3px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0; color: var(--mute); }
+.lk-bar { flex: 0 0 5px; height: 38px; border-radius: 9px; background: var(--c, var(--line)); }
+.lk-pill { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; border: 0; border-radius: 99px; padding: 5px 14px; background: var(--solid); color: var(--on-solid); font: 690 0.9rem/1.2 var(--font); text-decoration: none; cursor: pointer; }
+.lk-pill--soft { background: var(--blue-soft); color: var(--blue-deep); }
+.lk-n { flex: none; min-width: 25px; padding: 3px 8px; border-radius: 99px; background: #d3303f; color: #fff; font-size: 0.86rem; font-weight: 720; line-height: 1.35; text-align: center; }
+.lk-meter { position: relative; display: block; height: 9px; border-radius: 9px; background: var(--line-soft); overflow: hidden; }
+.lk-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); border-radius: 9px; background: var(--c, var(--solid)); }
+.lk-card.lk-ln { background: var(--card); } .lk-ln:focus-visible { outline-offset: -4px; border-radius: 24px; }
+.lk-meter[data-c="done"] { --c: #18a47f; }
+.lk-words .lk-meter { margin-top: 7px; } .lk-words .lk-meter + small { margin-top: 5px; }
+.lk-end.is-mute { color: var(--mute); font-weight: 500; } .lk-end.is-done { color: var(--ring-a); }
+/* Round faces over one another (pond/heads.js draws them). */
+.lk-faces { flex: none; display: flex; } .lk-faces .pd-head + .pd-head { margin-left: -9px; }
+.lk-faces .pd-head, .lk-faces .pd-head > .sf-av, .lk-faces .pd-head canvas { width: 38px; height: 38px; } .lk-faces .pd-head { border-radius: 50%; box-shadow: 0 0 0 2.5px var(--card); } :is(.lk-faces, .lk-ln) .pd-head canvas { border-width: 0; } .lk-faces .sf-av { font-size: 1rem; }
+/* Numbers side by side, each with a word under it. */
+.lk-nums { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 15px 6px; }
+.lk-nums > div { display: grid; justify-items: center; gap: 3px; text-align: center; } .lk-nums > div + div { border-left: 1px solid var(--line-soft); }
+.lk-nums b { font-size: clamp(1.3rem, 6vw, 1.6rem); font-weight: 730; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; } .lk-nums b.is-gold { color: var(--ring-b); } .lk-nums small { font-size: 0.88rem; color: var(--mute); }
+/* A switch: green when it's on. */
+.lk-switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 99px; background: var(--line); cursor: pointer; transition: background 0.2s; }
+.lk-switch::after { content: ""; position: absolute; left: 2.5px; top: 2.5px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(14, 22, 60, 0.32); transition: transform 0.2s; }
+.lk-switch:checked { background: #14896a; } .lk-switch:checked::after { transform: translateX(20px); } .lk-switch:disabled { opacity: 0.5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .lk-switch, .lk-switch::after { transition: none; } }
+/* A jelly icon in one of the page's colours. */
+.jelly { flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff; --c1: #6f8fff; --c2: #1f45ff;
+  background: radial-gradient(85% 55% at 50% 108%, rgba(255, 255, 255, 0.45), transparent 72%), linear-gradient(165deg, var(--c1), var(--c2));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 8px 16px color-mix(in srgb, var(--c2) 34%, transparent); }
+.jelly .ic { width: 26px; height: 26px; stroke-width: 2.2; }
+.jelly--s { width: 42px; height: 42px; border-radius: 14px; }
+.jelly--s .ic { width: 21px; height: 21px; }
+.jelly[data-c="ice"] { --c1: #4c9bff; --c2: #1d5fd6; }
+.jelly[data-c="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; }
+.jelly[data-c="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; }
+.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; }
+.jelly[data-c="coach"] { --c1: #ffa55e; --c2: #e0622a; }
+.jelly[data-c="sessions"] { --c1: #4fd3e6; --c2: #1689a8; }
+.jelly[data-c="journal"] { --c1: #ff8cc4; --c2: #d4478f; }
+.jelly[data-c="passport"] { --c1: #45c6ff; --c2: #1a86cf; }
+.jelly[data-c="map"] { --c1: #5ee0c1; --c2: #1c9a86; }
+.jelly[data-c="club"] { --c1: #f6c56d; --c2: #d68f2b; }
+.jelly[data-c="programs"] { --c1: #5cb8ff; --c2: #2378d4; }
+/* Tools: four across, a jelly icon and a name. */
+.lk-tools { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; padding: 18px 8px 15px; }
+.lk-tools :is(a, button) { display: grid; justify-self: stretch; width: 100%; padding: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; justify-items: center; gap: 6px; color: inherit; font-size: 0.85rem; font-weight: 650; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.lk-tools .ic { stroke-width: 2.2; }
+.lk-tools :is(a, button):active .jelly { transform: scale(0.95); }
+
+/* Rings (frame/ring.js). The numbers' colours are darker than the rings', so they read on a card. */
+:root { --ring-a: #0a7a5e; --ring-b: #8a5a00; --ring-c: #c22a62; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { --ring-a: #5ee0c1; --ring-b: #ffd166; --ring-c: #ff9dbd; }
+.rg { display: block; overflow: visible; }
+.rg circle { fill: none; stroke-linecap: round; stroke: var(--rg, var(--solid)); }
+.rg-t { opacity: 0.19; }
+.rg-v { stroke-dasharray: 0.01 101; transition: stroke-dasharray 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); animation: rg-sweep 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); }
+@keyframes rg-sweep { from { stroke-dasharray: 0.01 101; } }
+@media (prefers-reduced-motion: reduce) { .rg-v { transition: none; animation: none; } }
+.rg [data-c="a"] { --rg: #18c79a; } .rg [data-c="b"] { --rg: #f7b731; } .rg [data-c="c"] { --rg: #ff6f9f; } .rg [data-c="blue"] { --rg: #1f45ff; } .rg [data-c="done"] { --rg: #12967a; }
+.rg-t[data-c="done"] { opacity: 0; }
+
+/* A skill as a picture: your own skater on a soft colour, the same light one in every theme, so they always stand out. */
+.sk-pic { position: relative; display: block; overflow: hidden; border-radius: 24px; background: #dfe8ff; }
+.sk-pic[data-t="1"] { background: #e0f3ec; } .sk-pic[data-t="2"] { background: #efe6ff; } .sk-pic[data-t="3"] { background: #fdf0d8; } .sk-pic[data-t="4"] { background: #ffe5ec; }
+.sk-pic img { position: absolute; left: 6%; top: 10%; width: 86%; height: 85%; object-fit: contain; object-position: 42% 100%; opacity: 0; }
+.sk-pic img.is-in { opacity: 1; }
+.sk-pic .rg { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; }
+
+/* What kind of thing a line is about: your ice, or the club's calendar. */
+.lk-bar[data-k="ice"] { --c: #19b38f; } .lk-bar[data-k="fundraiser"] { --c: #f0a92e; } .lk-bar[data-k="practice"] { --c: #8b5cf0; } .lk-bar[data-k="bonding"] { --c: #ff6f9f; } .lk-bar[data-k="registration"] { --c: #ff7d6b; }
+.lk-bar[data-k="collegiate"] { --c: #2f6bff; } .lk-bar[data-k="competition"] { --c: #c0307a; } .lk-bar[data-k="order"] { --c: #e0622a; } .lk-bar[data-k="other"] { --c: #7c89a8; } .lk-bar[data-k="yes"] { --c: #f7b731; } .lk-bar[data-k="wait"] { --c: #c9d2e6; }
+.lk-meter[data-c="gold"] { --c: #f7b731; } .lk-meter[data-c="blade"] { --c: #5674c0; } .lk-meter[data-c="due"] { --c: #e4572e; }
+
+/* What the skate button opens (frame/go.js). */
+.go-dlg .sg { gap: 14px; }
+.go-list { display: grid; gap: 4px; margin: 0 -6px; }
+.go-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 70px; padding: 8px 6px; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.go-words b { display: block; font-size: 1.15rem; font-weight: 690; letter-spacing: -0.02em; }
+.go-words small { color: var(--mute); font-size: 0.93rem; }
+.go-big { margin: 0; font-size: 3.6rem; font-weight: 720; letter-spacing: -0.06em; line-height: 0.95; font-variant-numeric: tabular-nums; }

@@ -25,10 +25,9 @@ test("who's on comes first, then the latest, then those who aren't shown", () =>
 });
 
 test("the line under Friends online", () => {
-  assert.equal(onLine([]), "No one's on right now.");
-  assert.equal(onLine(["a"]), "a is on now");
-  assert.equal(onLine(["a", "b"]), "a and b are on now");
-  assert.equal(onLine(["a", "b", "c", "d", "e"]), "a, b and 3 more are on now");
+  assert.equal(onLine(1), "1 friend on now");
+  assert.equal(onLine(4), "4 friends on now");
+  assert.equal(onLine(0), "No friends on now");
 });
 
 test("the page and the database have the same six stickers", () => {

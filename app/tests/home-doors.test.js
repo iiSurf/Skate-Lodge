@@ -9,11 +9,11 @@ import { keyboardUp, takesTyping } from "../public/js/frame/bar.js";
 const src = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const on = (date, minutes = 45, id = date) => ({ id, date, minutes, savedAt: `${date}T20:00:00.000Z`, entries: [] });
 
-test("Home: Past sessions sits beside New ice session, and each count is a link to its own page", () => {
-  assert.match(src("js/home/skates.js"), /link\("", "sk-warm sk-past", "\/sessions"\)[\s\S]{0,140}row\.append\(warm, go, past\);/);
-  const home = src("js/home.js"), sessions = src("js/sessions.js");
-  for (const to of ["days", "month", "week"]) assert.ok(home.includes(`"/sessions#${to}"`), to);
-  assert.match(home, /el\("a", "hm-count"\)/);
+test("Home: Sessions sits beside Start in a wide window, and each ring's line is a link to its own page", () => {
+  assert.match(src("js/home/skates.js"), /\["sessions", "Sessions", "\/sessions"\]\][\s\S]{0,300}row\.append\(go, \.\.\.more\);/);
+  const rings = src("js/home/rings.js"), sessions = src("js/sessions.js");
+  for (const to of ["days", "week"]) assert.ok(rings.includes(`"/sessions#${to}"`), to);
+  assert.match(rings, /view: "hours"/, "club hours open Your hours");
   assert.match(sessions, /h === "#days"\) return drawDays\(\)/);
   assert.match(sessions, /M\.PERIODS\.some\(\(\[v\]\) => h === `#\$\{v\}`\)\) state\.period = h\.slice\(1\)/);
 });

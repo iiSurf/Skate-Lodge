@@ -34,8 +34,10 @@ const button = (text, cls, onClick) => {
    resolves to the words to show when it's done (or null if it didn't go through). onDone(what): called when the sheet
    closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
    the list with live buttons (bug hunt, 2026-12-04). open: "block" or "report" goes straight to that, for a page that
-   shows its own Block and Report buttons (the rink map's tap-a-rink sheet, drawn that way, 2026-12-12). */
-export function openPersonMenu(username, opener, extras = [], { onDone = null, open = null, skaterName = null, note: about = null } = {}) {
+   shows its own Block and Report buttons (the rink map's tap-a-rink sheet, drawn that way, 2026-12-12). also ({ label, run }):
+   one more thing offered after a block or a report, and an extra's after, the same after that one: a coach's video can still
+   be reported once it's off the card (0066). */
+export function openPersonMenu(username, opener, extras = [], { onDone = null, open = null, skaterName = null, note: about = null, also = null } = {}) {
   const name = String(username || "").slice(0, 20);
   const dialog = el("dialog", "bell-sheet sf-sheet");
   dialog.setAttribute("aria-labelledby", "sf-title");
@@ -69,7 +71,8 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     return b;
   };
   const done = (text) =>
-    page(el("div", "sf-done-tick", "✓"), title("Thanks for telling us"), el("p", "note sf-center", text), button("Done", "btn sf-wide", close));
+    page(el("div", "sf-done-tick", "✓"), title("Thanks for telling us"), el("p", "note sf-center", text), ...more(also), button("Done", "btn sf-wide", close));
+  const more = (x) => (x ? [button(x.label, "btn btn--plain sf-wide", () => act(x))] : []);
   /* A page's own form in the same sheet, e.g. a club title: form({ close, did }) gives what goes in it. */
   const formOf = (x) => page(title(name), ...x.form({ close, did: () => ((changed = "extra"), close()) }));
   const failed = (r) =>
@@ -88,8 +91,8 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
 
   async function act(x) {
     const said = await x.run();
-    if (said) changed = "extra";
-    page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), button("Done", "btn sf-wide", close));
+    if (said && changed !== "block") changed = "extra";
+    page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), ...(said ? more(x.after) : []), button("Done", "btn sf-wide", close));
   }
   /* An action that can't be taken back asks once more. */
   const sure = (x) => {

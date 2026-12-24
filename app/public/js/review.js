@@ -7,6 +7,7 @@ import { gameCall } from "./account/auto.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { ask } from "./messages/api.js";
 import { pictureUrl } from "./messages/pictures.js";
+import { loadSkills } from "./practice/skills.js";
 
 const $ = (id) => document.getElementById(id);
 const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", name: "A bad skater name", other: "Something else" };
@@ -132,7 +133,7 @@ function reported(username, n) {
    sexually abused or exploited, it must be reported to NCMEC, and kept for a year. */
 function photo(id) {
   const box = el("div", "stack"), note = el("p", "note", "Opening it is written down."), open = el("button", "btn btn--plain btn--small", "Open the photo"), steps = el("details"), keep = el("button", "btn btn--plain btn--small", "Keep a locked copy for a year");
-  open.type = keep.type = "button";
+  open.type = "button";
   note.setAttribute("role", "status");
   open.addEventListener("click", async () => {
     open.disabled = true;
@@ -147,7 +148,14 @@ function photo(id) {
     open.replaceWith(i);
     note.textContent = "Opened, and written down.";
   });
-  const go = el("a", null, "report.cybertip.org");
+  box.append(open, lawSteps("photo", () => gameCall("owner_keep_photo", { p_id: id }), note), note);
+  return box;
+}
+
+/* What the law asks for, and the locked copy kept for it: the same for a photo and for a coach's video. */
+function lawSteps(what, keepIt, note) {
+  const steps = el("details"), keep = el("button", "btn btn--plain btn--small", "Keep a locked copy"), go = el("a", null, "report.cybertip.org");
+  keep.type = "button";
   go.href = "https://report.cybertip.org";
   go.target = "_blank";
   go.rel = "noopener noreferrer";
@@ -155,14 +163,72 @@ function photo(id) {
   p.append(go, " (or 1-800-843-5678). The law asks for the report as soon as possible, and for the copy to be kept for a year. After that, pause the account.");
   steps.append(el("summary", null, "If it shows a child being abused or exploited"), p, keep);
   keep.addEventListener("click", async () => {
-    if (!confirm("Keep a locked copy of this photo for a year? Do this only for a report to NCMEC.")) return;
+    if (!confirm(`Keep a locked copy of this ${what} for a year? Do this only for a report to NCMEC.`)) return;
     keep.disabled = true;
-    const r = await gameCall("owner_keep_photo", { p_id: id });
+    const r = await keepIt();
     keep.disabled = Boolean(r?.ok);
     note.textContent = r?.ok ? "Kept, locked, for a year. Now report it." : "It couldn't be kept. Try again in a minute.";
   });
-  box.append(open, steps, note);
-  return box;
+  return steps;
+}
+
+/* Coaches' own videos that a student reported (0066). Each stays closed until it's asked for, which is written down. */
+let openStages = [];
+async function loadShows() {
+  const list = await gameCall("owner_shows");
+  if (!Array.isArray(list)) return;
+  for (const x of openStages) x.close();
+  openStages = [];
+  $("shows").hidden = !list.length;
+  const skills = list.length ? await loadSkills().catch(() => null) : null;
+  $("shows-list").replaceChildren(...list.map((s) => {
+    const box = el("div", "stack rv-show"), note = el("p", "note", "Opening it is written down."), open = el("button", "btn btn--plain btn--small", "Open the video"), acts = el("div", "cluster");
+    open.type = "button";
+    note.setAttribute("role", "status");
+    const n = Number(s.reports) || 1, who = el("p", null);
+    who.append(el("b", null, `${s.coach} · ${skills?.skills.get(s.skill)?.name || s.skill}`), el("br"), el("span", "note", [
+      `reported ${n === 1 ? "once" : `${n} times`}, ${day(s.reported)}`, s.gone && !s.kept && "the coach deleted it, or their account", s.kept ? "off every card, and a locked copy is kept for a year" : s.gone && s.until && `gone for good ${day(s.until)}`].filter(Boolean).join(" · ")));
+    open.addEventListener("click", async () => {
+      open.disabled = true;
+      note.textContent = "Opening…";
+      try {
+        const [{ clipCall }, { makeStage, controls }] = await Promise.all([import("./coachclip/api.js"), import("./coachclip/view.js")]);
+        let still = null;
+        const stage = await makeStage({ kind: "video", points: { w: 9, h: 16, fps: 30, from: 0, frames: [] } }, { getUrl: async () => { const r = await clipCall("show-reported", { id: s.id }); still = r?.still; return r?.url; } });
+        openStages.push(stage);
+        stage.setBones(false);
+        const c = controls(stage);
+        c.querySelector(".chip")?.remove();
+        open.replaceWith(stage.el, c);
+        /* The small picture a student sees before the video plays comes from the coach's phone on its own: look at both. */
+        if (typeof still === "string" && /^[A-Za-z0-9+/=]+$/.test(still)) {
+          const pic = Object.assign(new Image(), { alt: "The small picture shown before it plays", className: "rv-still", src: `data:image/jpeg;base64,${still}` });
+          c.after(el("p", "note", "The small picture students see before it plays:"), pic);
+        }
+        stage.fit();
+        await stage.seek(0);
+        note.textContent = "Opened, and written down.";
+      } catch {
+        open.disabled = false;
+        note.textContent = "It couldn't be opened. It may be deleted already.";
+      }
+    });
+    const act = (label, sure, del) => {
+      const b = el("button", "btn btn--plain btn--small", label);
+      b.type = "button";
+      b.addEventListener("click", async () => {
+        if (!confirm(sure)) return;
+        const r = await gameCall("owner_show_done", { p_id: s.id, p_delete: del });
+        if (r?.ok) return loadShows();
+        note.textContent = "That didn't go through. Try again in a minute.";
+      });
+      return b;
+    };
+    if (!s.gone) acts.append(act("Nothing wrong with it", `Close the reports on this video? ${s.coach}'s other students keep it.`, false));
+    if (!s.kept) acts.append(act("Delete it", s.gone ? "Delete this video for good now?" : `Take this video from every student's card? ${s.coach} isn't told why.`, true));
+    box.append(who, open, acts, lawSteps("video", () => gameCall("owner_keep_show", { p_id: s.id }).then((r) => (r?.ok && acts.remove(), r)), note), note);
+    return box;
+  }));
 }
 
 /* New clubs wait here for a yes (SECURITY.md: a new club and its first president are approved by the owner). */
@@ -299,3 +365,4 @@ $("pw-form").addEventListener("submit", (e) => {
 load();
 loadClubs();
 loadPresidents();
+loadShows();

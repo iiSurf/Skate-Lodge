@@ -4,8 +4,7 @@
    home.js or practice/room.js takes each name off again once that part is drawn, or turns out not to be shown.
 
    A plain script, not a module, so it runs first. It only reads; a wrong guess moves the page, as before, and no more. The
-   rules it follows are frame/cloud.js's (signed in), firstday/model.js's (what's left of the setup) and skates/model.js's
-   (a pair of skates); tests/sweep3-ice.test.js checks them against each other. */
+   rules it follows are frame/cloud.js's (signed in) and firstday/model.js's (what's left of the setup); tests/sweep3-ice.test.js checks them against each other. */
 (function () {
   var read = function (key) {
     try {
@@ -35,17 +34,7 @@
     if (signedIn) room.push("in", "bell", "club", "friends");
     else if (first.seen === true || done) room.push("join");
     if (first.seen === true && first.notNow !== true && done < 3) room.push("left");
-    var pair = pairs.filter(function (p) { return p && p.id === skates.current; })[0] || pairs[0];
-    if (pair) {
-      var cut = list(skates.sharpenings).filter(function (x) { return x && x.pairId === pair.id && x.at >= pair.since.at; }).sort(function (a, b) { return a.at < b.at ? -1 : 1; }).pop();
-      var from = cut || pair.since, min = cut ? 0 : pair.startMin || 0;
-      list(log.sessions).forEach(function (s) {
-        if (s && s.skates === pair.id && s.minutes > 0 && (s.date > from.day || (s.date === from.day && String(s.savedAt) > from.at))) min += s.minutes;
-      });
-      room.push(min >= (pair.limitMin || 1500) ? "due" : "pair");
-    }
-    if (read("clock")) room.push("clock");
-    if (plan) room.push("plan", "plan" + Math.min(plan, 4));
+    if (plan || !(first.seen === true && first.notNow !== true && done < 3)) room.push("plan");
     if (!signedIn && done) room.push("phone");
     if (localStorage.getItem("skatelodge.iceview.v1") === "all") room.push("all");
     /* No friends to show in this tab a moment ago: no room is held for them (home/pond.js). */

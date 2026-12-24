@@ -119,6 +119,18 @@ function people(video) {
   });
 }
 
+/* Everyone in a picture already drawn (a canvas), each with where they are in it (p, box) and their body in three dimensions:
+   `body` is the tracker's own estimate, in metres from the hips, across, down and away from the camera. For a coach's
+   video (coachclip/moves.js), whose pictures come one after another. */
+export function bodiesIn(canvas) {
+  clock += 17;
+  const r = landmarker.detectForVideo(canvas, clock);
+  return (r.landmarks || []).map((lm, k) => {
+    const p = lm.map((q) => [r4(q.x), r4(q.y), r4(q.visibility ?? 0)]), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+    return { p, body: (r.worldLandmarks?.[k] || []).map((q) => [q.x, q.y, q.z]), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+  });
+}
+
 /* Everyone the tracker finds in the frame at time t, each with a box around them (0 to 1 across the picture). */
 export async function findPeople(video, t) {
   await loadTracker();

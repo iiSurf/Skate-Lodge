@@ -1,0 +1,68 @@
+/* What the skate button opens (the new look, the owner, 2026-12-23, design/new-look-mix-home.jpg): New ice session, Warm up
+   and Past sessions, the three that used to be a row on Home; or, while the clock runs, how long it has been and End
+   session. Starting keeps the clock on this phone only and goes to Home, where the session is ended (home/skates.js).
+   DOM calls only. */
+
+import * as C from "../skates/clock.js";
+import { readClock, readSkates, writeClock, clearClock } from "../skates/store.js";
+import { hm } from "../skates/model.js";
+import { el, btn, sheet } from "../skates/ui.js";
+import { icon } from "./icons.js";
+
+const onHome = () => /^\/home(\.html)?\/?$/.test(location.pathname);
+const tell = (name) => window.dispatchEvent(new Event(name));
+
+function tile(name, words, small, c, act) {
+  const x = typeof act === "string" ? el("a", "go-row") : btn("", "go-row", act);
+  if (typeof act === "string") x.href = act;
+  const pic = el("span", "jelly");
+  pic.dataset.c = c;
+  pic.append(icon(name));
+  const w = el("span", "go-words");
+  w.append(el("b", null, words));
+  if (small) w.append(el("small", null, small));
+  x.append(pic, w);
+  return x;
+}
+
+/* The clock starts; Home shows it. Says so when this browser keeps nothing. */
+export function startIce(say = () => {}) {
+  if (!writeClock(C.startClock(readSkates().current))) {
+    say("This browser isn't letting anything be kept (a private window does this).");
+    return false;
+  }
+  tell("skatelodge:clock");
+  if (!onHome()) location.href = "/home";
+  return true;
+}
+
+export function openGo(opener) {
+  const clock = readClock();
+  const { d, in_ } = sheet(clock ? "On the ice" : "Skate");
+  d.classList.add("go-dlg");
+  d.addEventListener("close", () => opener?.isConnected && opener.focus({ preventScroll: true }));
+  if (clock) {
+    const big = el("p", "go-big", hm(C.elapsedMin(clock)));
+    const row = el("div", "sk-row2");
+    row.append(btn("End session", "btn", () => {
+      d.close();
+      if (onHome()) tell("skatelodge:end");
+      else location.href = "/home#end";
+    }), btn("Cancel it", "btn btn--plain", () => {
+      clearClock();
+      d.close();
+      tell("skatelodge:clock");
+    }));
+    in_.append(big, el("p", "sg-sub", `Since ${C.sinceWords(clock)}. Phone in your bag.`), row);
+  } else {
+    const list = el("div", "go-list"), note = el("p", "sg-sub");
+    note.setAttribute("role", "status");
+    list.append(
+      tile("skate", "New ice session", "The clock runs while you skate", "ice", () => startIce((t) => (note.textContent = t)) && d.close()),
+      tile("warm", "Warm up", "Before you step on", "warmup", "/warmup"),
+      tile("sessions", "Past sessions", null, "sessions", "/sessions"),
+    );
+    in_.append(list, note);
+  }
+  d.showModal();
+}

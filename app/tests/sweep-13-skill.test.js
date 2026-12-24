@@ -68,8 +68,9 @@ function sketch() {
   };
   return new Proxy(ctx, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
 }
-const IDS = ["loading", "none", "waiting", "page", "unchecked", "sk-title", "sk-sub", "t-skill", "t-ice", "t-video", "t-drills", "p-skill", "p-ice", "p-video", "p-drills",
-  "stage", "edge", "turns", "callout", "steps", "play", "scrub", "speed", "cue-h", "cue", "mistakes", "rink", "drills", "videos-list", "videos-note", "video-box"];
+const IDS = ["loading", "none", "page", "unchecked", "sk-title", "sk-sub", "sk-show", "p-ice", "p-video", "p-drills",
+  "stage", "edge", "turns", "steps", "play", "slide", "scrub", "speed", "cue-h", "cue", "mistakes", "rink", "drills", "videos-list", "videos-note", "video-box",
+  "sk-you", "you-none", "you-canvas", "facts", "coach-face", "coach-watch", "videos-count", "p-coach", "coach-dots", "coach-sub", "coach-duo", "coach-more"];
 
 let opened = 0;
 const settle = () => new Promise((r) => setTimeout(r, 20));
@@ -77,12 +78,10 @@ const settle = () => new Promise((r) => setTimeout(r, 20));
 async function open(id, { mem = {}, reduce = false, raf = [] } = {}) {
   const byId = Object.fromEntries(IDS.map((i) => [i, new El(i === "stage" || i === "rink" ? "canvas" : "div", i)]));
   Object.assign(byId.rink, { width: 640, height: 760 });
-  for (const i of ["none", "waiting", "page", "unchecked", "p-ice", "p-video", "p-drills"]) byId[i].hidden = true;
-  const tabs = new El("div");
-  for (const t of ["t-skill", "t-ice", "t-video", "t-drills"]) byId[t].parentElement = tabs;
+  for (const i of ["none", "page", "unchecked", "p-ice", "p-video", "p-drills"]) byId[i].hidden = true;
   Object.assign(globalThis, {
     document: { getElementById: (i) => byId[i] || null, createElement: (t) => new El(t), title: "" },
-    location: { hash: `#id=${id}`, reload() {} },
+    location: { pathname: "/skill", hash: `#id=${id}`, reload() {} },
     matchMedia: () => ({ matches: reduce }),
     devicePixelRatio: 2,
     addEventListener: () => {},
@@ -125,9 +124,9 @@ test("every skill in the lists has a card", () => {
 test("slider ends: both ends draw, first step lit at 0, last step at 1", async () => {
   const p = await open("pre-free-skate.waltz-jump");
   p.at(0);
-  assert.equal(p.byId.cue_h?.textContent ?? p.byId["cue-h"].textContent, p.card.steps[0][1]);
+  assert.equal(p.byId.cue_h?.textContent ?? p.byId["cue-h"].textContent, p.card.steps[0][6] || p.card.steps[0][1]);
   p.at(1);
-  assert.equal(p.byId["cue-h"].textContent, p.card.steps.at(-1)[1]);
+  assert.equal(p.byId["cue-h"].textContent, p.card.steps.at(-1)[6] || p.card.steps.at(-1)[1]);
 });
 
 test("play runs to the end, stops with the play label, and play again starts over", async () => {

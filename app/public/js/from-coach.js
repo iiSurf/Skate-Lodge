@@ -1,10 +1,12 @@
 /* "From your coach" on the practice page (the owner's choices and approved drawing, 2026-11-30): the newest cue
-   cards, with a way to report one, and the coach's homework, ticked when a session that week met it (+15 XP, worked out
+   cards, with a way to report one, the newest videos a coach filmed for them (0066), and the coach's homework, ticked when a session that week met it (+15 XP, worked out
    by the database). Signed out, or with no coach, it stays hidden. Cues go on the page as text only. */
 
 import { gameCall } from "./account/auto.js";
 import { loadSkills } from "./practice/skills.js";
 import { CARDS } from "./skill/cards.js";
+import { shownToMe, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
+import { cardHref } from "./skill/link.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -22,10 +24,21 @@ const drawnOnly = (text, cls = null) => {
 const wday = (d) => new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { weekday: "long" });
 
 async function start() {
-  const [v, sk] = await Promise.all([gameCall("my_coaching"), loadSkills().catch(() => null)]);
-  if (!v || v.error || (!v.homework?.length && !v.cues?.length)) return;
-  const name = (id) => sk?.skills.get(id)?.name || id;
+  const [had, sk, shown] = await Promise.all([gameCall("my_coaching"), loadSkills().catch(() => null), shownToMe()]);
+  const v = had && !had.error ? had : {}, name = (id) => sk?.skills.get(id)?.name || id;
+  /* The two newest from the last three weeks. The rest are on their skill cards. */
+  const videos = shown.filter((s) => Date.now() - new Date(s.at) < 21 * 864e5).slice(0, 2);
+  if (!v.homework?.length && !v.cues?.length && !videos.length) return;
   $("from-coach").hidden = false;
+  $("fc-shows").replaceChildren(...videos.flatMap((s) => {
+    const row = el("div", "cs-row"), words = el("span"), go = el("a", "btn cc-wide", "▶ See it on the skill card");
+    const days = (Date.now() - new Date(s.at)) / 864e5, day = new Date(s.at);
+    words.append(el("b", null, shownWords(s.coach, name(s.skill))), el("small", null, `${secondsOf(s.seconds)} · ${day.toDateString() === new Date().toDateString() ? "today" : day.toLocaleDateString(undefined, days < 6 ? { weekday: "long" } : { month: "short", day: "numeric" })}`));
+    row.append(thumb(s), words);
+    go.href = `${cardHref(s.skill)}&at=videos`;
+    go.setAttribute("aria-label", `See ${s.coach}'s video of ${name(s.skill)} on the skill card`);
+    return [row, go];
+  }));
   $("fc-cues").replaceChildren(...(v.cues || []).slice(0, 2).flatMap((c) => [
     ...c.cues.map((t) => {
       const p = el("p", "cl-cue", t);

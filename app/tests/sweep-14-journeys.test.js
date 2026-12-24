@@ -258,8 +258,8 @@ test("a link's words name the page it goes to", () => {
 
 test("the Practice tiles are the pages they say: name, address and data-page agree with the menu list", async () => {
   const { PAGES: MENU, pageForPath } = await import(join(PUB, "js/frame/pages.js"));
-  const tiles = [...HTML["practice.html"].matchAll(/<a class="all-tile" href="([^"]+)" data-page="([^"]+)">[\s\S]*?<span class="all-name">([^<]+)<\/span>/g)];
-  assert.deepEqual(tiles.map((t) => t[3]), ["Sessions", "Warm-up", "Programs", "Music", "Journal"]);
+  const tiles = [...HTML["practice.html"].matchAll(/<li><a href="([^"]+)"><span class="jelly" data-c="([^"]+)">[\s\S]*?<\/span>([^<]+)<\/a>/g)];
+  assert.deepEqual(tiles.map((t) => t[3]), ["Sessions", "Journal", "Music", "Jump Lab", "Warm-up", "Programs", "Coach", "My skates"]);
   for (const [, href, id, name] of tiles) {
     assert.equal(href, `/${id}`, `${name}: data-page ${id} but href ${href}`);
     assert.ok(served(href), href);
@@ -294,17 +294,18 @@ function backLink(html, cls, href, words) {
   assert.ok(a.inner.includes(HIDDEN_MARK("‹")), `${href} draws a ‹ hidden from screen readers`);
 }
 
-test("Home's buttons: Log today, Jump Lab, your pond, Warm up, New ice session / End session and the blade card open what they say", () => {
+test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session and the blade card open what they say", () => {
   const h = HTML["home.html"];
-  assert.match(h, /class="hm-door hm-door--log" href="\/practice#log"[\s\S]*?<b>Log today<\/b>/);
-  assert.match(h, /class="hm-door hm-door--jump" href="\/jumplab"[\s\S]*?<b>Jump Lab<\/b>/);
+  for (const [to, name] of [["jumplab", "Jump Lab"], ["warmup", "Warm-up"], ["music", "Music"], ["coach", "Coach"], ["sessions", "Sessions"], ["journal", "Journal"], ["passport", "Passport"], ["map", "Rink map"]]) {
+    assert.match(h, new RegExp(`<li><a href="/${to}"><span class="jelly"[^>]*>(?:(?!</li>).)*</span>${name}</a></li>`), name);
+  }
   assert.match(h, /class="village pond" href="\/pond"[^>]*aria-label="Your pond"/);
   const skates = SRC["js/home/skates.js"];
-  assert.match(skates, /link\("", "sk-warm", "\/warmup"\);[\s\S]*?el\("span", null, "Warm up"\)/);
-  assert.match(skates, /btn\("", "sk-go", startSession\);[\s\S]*?"New ice session"/);
-  assert.match(skates, /btn\("End session", "btn", \(\) => openEnd\(clock, endBtn\)\)/);
+  assert.match(skates, /\["warm", "Warm up", "\/warmup"\], \["sessions", "Sessions", "\/sessions"\]/);
+  assert.match(skates, /btn\("", "btn hm-go", \(\) => startIce\([\s\S]*?"Start"\)/);
+  assert.match(skates, /btn\("End session", "btn hm-end", \(\) => openEnd\(clock, endBtn\)\)/);
   assert.match(skates, /openAfter\(clock,/, "End session opens the After skating sheet");
-  assert.match(skates, /link\("Set up your skates", [^)]*"\/skates#setup"\)/);
+  assert.match(skates, /pair \? "\/skates" : "\/skates#setup"/);
   assert.match(skates, /link\("I got them sharpened", [^)]*"\/skates#sharpened"\)/);
   /* "Log today" lands on the log: practice.js reads #log. */
   assert.match(SRC["js/practice.js"], /location\.hash !== "#log"/);

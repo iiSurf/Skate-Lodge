@@ -923,19 +923,24 @@ test("re-check 1: a jump that can't go up doesn't stop the rest, and has longer 
 function planPage() {
   const taps = new Map(), drawn = [];
   const el = (tag, cls, text) => ({ tag, text, append() {}, setAttribute() {}, addEventListener() {} });
-  const list = { replaceChildren: (...rows) => drawn.push(rows.length) }, booked = {};
+  const list = { replaceChildren: (...rows) => drawn.push(rows.length) }, booked = { setAttribute() {} };
   const page = new Function("env", `const { cleanLog, KEY, DRAFT, wideWeek, keepFocus, $, el, tag, button, cardButton, starRow, say, stamp, forgetPlan, renderAdder } = env;
     let focusNext = null;
+    const coachShows = [];
     ${code("practice.js", "let known = null;", "let log = load(), skills")}
     let log = load(), draft = { id: "d" };
     const skill = (id) => ({ name: id, level: "", federation: "" }), isJump = () => false;
-    ${code("practice.js", "function renderPlan() {", '$("booked").addEventListener')}
+    /* Editing: the rows with their buttons. */
+    let editing = true;
+    const showView = () => {}, renderLast = () => {}, pickBeside = () => {}, pictures = () => {}, noPlan = () => ({ box: {} });
+    ${code("practice.js", "function renderPlan() {", '$("plan-edit").addEventListener')}
+    ${code("practice.js", "function targetEditor(it) {", '$("booked").addEventListener')}
     const changed = (full = true) => { save(); if (full) renderPlan(); };
     const planChanged = (full = true) => { stamp("plan"); changed(full); };
     renderPlan();
     return { save, log: () => log, set: (f) => (f(log), save()) };`)({
     cleanLog, KEY: PRACTICE, DRAFT: `${PRACTICE}.draft`, wideWeek() {}, keepFocus: (draw) => draw(), $: (id) => (id === "plan-list" ? list : booked), el, tag: (b) => b,
-    button: (text, cls, fn, label) => (taps.set(label, fn), el("button")), cardButton: () => null, starRow: (n, set) => (taps.set("stars", set), el("div")), say() {}, stamp() {}, forgetPlan() {},
+    button: (text, cls, fn, label) => (taps.set(label, fn), el("button")), cardButton: () => el("a"), starRow: (n, set) => (taps.set("stars", set), el("div")), say() {}, stamp() {}, forgetPlan() {},
     renderAdder: () => drawn.push("adder"),
   });
   return { ...page, taps, drawn };

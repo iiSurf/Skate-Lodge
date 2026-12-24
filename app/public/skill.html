@@ -20,10 +20,12 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/skill.css">
+  <link rel="stylesheet" href="/css/shows.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
@@ -34,9 +36,14 @@
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/poses.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/coachclip/shown.js">
   <link rel="modulepreload" href="/js/videos.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/skill/link.js">
+  <link rel="modulepreload" href="/js/skill/facts.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
@@ -46,10 +53,10 @@
   <link rel="modulepreload" href="/js/skill/cards-more.js">
   <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="modulepreload" href="/js/skates/ui.js">
-  <link rel="modulepreload" href="/js/practice/log.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
+  <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skates/model.js">
-  <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/schedule.js">
@@ -71,68 +78,59 @@
   <header class="top">
     <div class="top-in">
       <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
-        <h1 id="sk-title">Skill</h1>
-        <p class="top-sub" id="sk-sub">Step by step, from every side.</p>
+        <h1><a class="sk-back" id="sk-back" href="/practice" aria-label="Back to Practice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><span id="sk-title">Skill</span></h1>
+        <p class="top-sub" id="sk-sub"></p>
       </div>
       <div class="top-acts"></div>
     </div>
+    <div class="sk-show" id="sk-show">
+      <div class="sk-pair">
+        <div class="sk-tile sk-mine" id="sk-you" hidden><canvas id="you-canvas" role="img" aria-label="Your best saved jump, with its skeleton" hidden></canvas><a class="sk-film" id="you-none" href="/jumplab" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 11 6-3.5v9L15 13"/></svg><b>Film yours</b></a><span class="sk-label">You</span></div>
+        <div class="sk-tile sk-stage"><canvas id="stage" role="img" aria-label="Your skater doing the skill. Drag to turn the camera."></canvas><span class="sk-label">Your skater</span></div>
+      </div>
+      <div class="sk-ctrl sk-ticks">
+        <button type="button" class="sk-play" id="play" aria-label="Play">▶</button>
+        <span class="sk-slide" id="slide"><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Move through the skill"></span>
+        <button type="button" class="sk-speed" id="speed" aria-label="Speed: half">½×</button>
+      </div>
+    </div>
   </header>
 
-  <main id="main" data-cols="still">
-    <p class="note" id="loading" data-col="full">Loading…</p>
-    <section class="card stack" id="none" hidden data-col="full">
-      <h2 id="none-h">Every skill card</h2>
-      <p class="note" id="none-p">Pick a skill to see it done and work through its drills. Most have coach videos too.</p>
-      <div class="stack" id="levels"></div>
+  <main id="main" class="sk-main">
+    <p class="note" id="loading">Loading…</p>
+    <section class="stack" id="none" hidden>
+      <h2 id="none-h" hidden></h2>
+      <p class="note" id="none-p" hidden></p>
+      <div class="lk-card" id="levels"></div>
     </section>
 
-    <div class="stack" id="page" hidden>
-      <p class="note" id="unchecked" hidden>Our own drawing: a coach hasn't checked it yet. Your own coach comes first.</p>
-      <div class="sk-tabs" role="tablist" aria-label="Parts of the card">
-        <button type="button" role="tab" id="t-skill" aria-controls="p-skill" aria-selected="true">The skill</button>
-        <button type="button" role="tab" id="t-ice" aria-controls="p-ice" aria-selected="false" tabindex="-1">On the ice</button>
-        <button type="button" role="tab" id="t-video" aria-controls="p-video" aria-selected="false" tabindex="-1">Videos</button>
-        <button type="button" role="tab" id="t-drills" aria-controls="p-drills" aria-selected="false" tabindex="-1">Drills</button>
-      </div>
-
-      <section class="stack" id="p-skill" role="tabpanel" aria-labelledby="t-skill">
-        <div class="sk-stage">
-          <canvas id="stage" width="720" height="660" role="img" aria-label="The skater doing the skill. Drag to turn the camera."></canvas>
-          <span class="sk-edge" id="edge"></span>
-          <span class="sk-turns" id="turns"></span>
-          <span class="sk-callout" id="callout"></span>
-        </div>
-        <div class="sk-steps" id="steps"></div>
-        <div class="sk-ctrl">
-          <button type="button" class="sk-play" id="play" aria-label="Play">▶</button>
-          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Move through the skill">
-          <button type="button" class="sk-speed" id="speed" aria-label="Speed: half">½×</button>
-        </div>
-        <div class="card stack"><h2 id="cue-h"></h2><p class="note" id="cue" aria-live="polite"></p></div>
-        <div class="stack" id="mistakes"></div>
+    <div class="sk-page" id="page" hidden>
+      <div class="sk-steps" id="steps" role="group" aria-label="Steps"></div>
+      <section class="lk-card sk-cue" aria-live="polite"><p class="sk-tags"><span class="sk-edge" id="edge"></span><span class="sk-turns" id="turns"></span></p><h2 id="cue-h"></h2><p id="cue"></p></section>
+      <div class="lk-card sk-facts" id="facts" hidden></div>
+      <section class="lk-card sk-coach" id="p-coach" aria-labelledby="p-coach-h" hidden>
+        <div class="lk-ln"><span id="coach-face"></span><span class="lk-words"><b id="p-coach-h">From your coach</b><small id="coach-sub"></small></span><button type="button" class="lk-pill" id="coach-watch">Watch</button><button type="button" class="cc-dots" id="coach-dots" aria-label="More about this video: hide or report it">⋯</button></div>
+        <div id="coach-duo"></div>
+        <div id="coach-more"></div>
       </section>
-
-      <section class="stack" id="p-ice" role="tabpanel" aria-labelledby="t-ice" hidden>
+      <section class="sk-part" id="p-video" aria-labelledby="p-video-h" hidden>
+        <div class="lk-h"><h2 id="p-video-h">Coaches on YouTube</h2><span class="sk-count" id="videos-count"></span></div>
+        <div class="cv-box" id="video-box" hidden></div>
+        <div id="videos-list"></div>
+        <p class="note" id="videos-note"></p>
+      </section>
+      <section class="sk-part" id="p-drills" aria-labelledby="p-drills-h">
+        <div class="lk-h"><h2 id="p-drills-h">Drills</h2></div>
+        <div class="lk-card" id="drills"></div>
+      </section>
+      <section class="sk-part" id="p-ice" aria-labelledby="p-ice-h">
+        <div class="lk-h"><h2 id="p-ice-h">On the ice</h2></div>
         <canvas class="sk-rink" id="rink" width="640" height="760" role="img" aria-label="The path of the skill on the ice, from above"></canvas>
         <div class="sk-legend"><span><i class="sk-l-out"></i>Outside edge</span><span><i class="sk-l-in"></i>Inside edge</span><span><i class="sk-l-air"></i>In the air</span></div>
-        <p class="note">The dot moves with the slider on The skill.</p>
       </section>
-
-      <section class="card stack" id="p-drills" role="tabpanel" aria-labelledby="t-drills" hidden>
-        <h2>Build it step by step</h2>
-        <div id="drills"></div>
-        <p class="note">Ticks stay on this device. This is a picture to learn from, not coaching: follow your own coach.</p>
-      </section>
+      <div class="sk-part" id="mistakes"></div>
+      <p class="note sk-un" id="unchecked" hidden>Our own drawing: a coach hasn't checked it yet. Your own coach comes first.</p>
     </div>
-
-    <!-- Under its own tab on a phone; beside the skater, always open, in a wide window. -->
-    <section class="card stack" id="p-video" role="tabpanel" aria-labelledby="p-video-h" hidden data-col="right">
-      <h2 id="p-video-h">Watch a coach</h2>
-      <div class="cv-box" id="video-box" hidden></div>
-      <div id="videos-list"></div>
-      <p class="note" id="videos-note">Pick the coach you like, then press play. The video plays here, from YouTube. Made by these coaches, not by Skate Lodge: your own coach comes first.</p>
-    </section>
   </main>
 
   <footer>

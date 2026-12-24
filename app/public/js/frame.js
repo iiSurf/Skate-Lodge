@@ -1,13 +1,14 @@
 /* The frame on every page (the redesign, approved by the owner 2026-12-03, design/looks.html and design/screens.html):
-   the slim top bar gets today's date and the You button, and the page gets the floating bottom bar of four favourites
-   plus "All", which opens a sheet with every page in groups: glass cards with candy icons (the owner's mix,
+   the slim top bar gets today's date and the You button, and the page gets the floating bottom bar: three pages, the skate button
+   and "All", which opens a sheet with every page in groups: glass cards with candy icons (the owner's mix,
    design/all-sheet-mix.html). Built from the fixed list in frame/pages.js as plain text,
-   never as HTML; the four favourites are kept on this phone only. */
+   never as HTML; the three pages are kept on this phone only. */
 
 import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, isYouPage, FAVS_KEY } from "./frame/pages.js";
 import { barStep, keyboardUp, takesTyping } from "./frame/bar.js";
 import { icon } from "./frame/icons.js";
 import { sideMenu } from "./frame/side.js";
+import { keptFace } from "./frame/face.js";
 import { columnsWhenWide } from "./frame/columns.js";
 import { storedSession, decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
 
@@ -45,7 +46,15 @@ function topbar(onId) {
     you.href = "/account";
     you.setAttribute("aria-label", "Profile: your account and settings");
     if (onId === "account") you.setAttribute("aria-current", "page");
-    you.append(icon("user"));
+    const look = () => {
+      const face = keptFace(), i = el("img");
+      if (!face) return you.replaceChildren(icon("user"));
+      i.src = face;
+      i.alt = "";
+      you.replaceChildren(i);
+    };
+    look();
+    addEventListener("skatelodge:face", look); // Home has just drawn it (home/hero.js)
     acts.append(you);
   }
 }
@@ -100,7 +109,8 @@ function buildSheet(onId) {
   return d;
 }
 
-/* The bottom bar: your four, then All. onId is the page you're on, lit in the "All" sheet. */
+/* The bottom bar: two pages, the skate button, one more page, then All. onId is the page you're on, lit in the "All"
+   sheet. */
 function tabbar(favs, onId) {
   const on = activeTab(location.pathname + location.hash, favs);
   /* Each page's HTML already has an empty bar, so it's on screen from the first moment and stays in place while pages
@@ -112,7 +122,13 @@ function tabbar(favs, onId) {
   }
   nav.replaceChildren();
   nav.setAttribute("aria-label", "Pages");
-  for (const id of favs) {
+  /* Where each one sits along the bar (frame.css): the first two left of the skate, the rest right of it. */
+  const put = (x, i) => {
+    x.style.setProperty("--n", String(i));
+    if (i > 1) x.classList.add("is-right");
+    nav.append(x);
+  };
+  favs.forEach((id, i) => {
     const p = page(id);
     const a = el("a", "tab");
     a.href = p.path;
@@ -121,8 +137,9 @@ function tabbar(favs, onId) {
     const pill = el("span", "tab-pill");
     pill.append(icon(p.icon));
     a.append(pill, el("span", "tab-name", p.name));
-    nav.append(a);
-  }
+    if (i === 2) nav.append(goButton());
+    put(a, i);
+  });
   const all = el("button", "tab tab-all");
   all.type = "button";
   all.setAttribute("aria-haspopup", "dialog");
@@ -131,15 +148,41 @@ function tabbar(favs, onId) {
   const pill = el("span", "tab-pill");
   pill.append(icon("grid"));
   all.append(pill, el("span", "tab-name", "All"));
-  all.addEventListener("click", () => {
-    if (!sheet) sheet = buildSheet(onId);
-    sheet.showModal();
-  });
-  nav.append(all);
+  all.addEventListener("click", openAll);
+  addEventListener("skatelodge:all", openAll); // Home's "All" beside its tools
+  put(all, favs.length);
   sideMenu(nav, onId);
   document.body.classList.add("has-tabbar");
   shrinkOnScroll(nav);
   hideForKeyboard(nav);
+}
+function openAll() {
+  if (!sheet) sheet = buildSheet(pageForPath(location.pathname + location.hash));
+  sheet.showModal();
+}
+
+/* The skate button: start on the ice, warm up, or look back; while you're on the ice, end it (frame/go.js, fetched on the
+   first tap). A gold ring says the clock is running. */
+const CLOCK_KEY = "skatelodge.clock.v1"; // the same name as in skates/clock.js
+function goButton() {
+  const b = el("button", "go-btn");
+  b.type = "button";
+  b.setAttribute("aria-haspopup", "dialog");
+  b.append(icon("skate"));
+  const look = () => {
+    let on = false;
+    try {
+      on = Boolean(localStorage.getItem(CLOCK_KEY));
+    } catch {
+      /* nothing kept here */
+    }
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-label", on ? "On the ice: end your session" : "Skate: start a session, warm up, past sessions");
+  };
+  look();
+  b.addEventListener("click", () => import("./frame/go.js").then((m) => m.openGo(b)).catch(() => (location.href = "/home")));
+  for (const ev of ["skatelodge:clock", "storage", "pageshow"]) window.addEventListener(ev, look);
+  return b;
 }
 
 /* Hidden while the phone's keyboard is up (frame/bar.js says when). It comes back as soon as the keyboard goes, or the
@@ -154,9 +197,9 @@ function hideForKeyboard(nav) {
   window.addEventListener("pageshow", look);
 }
 
-/* The bar shrinks to its icons while you scroll down, and is full size again at the top or when you scroll back up
-   (frame/bar.js). A tap on the small bar goes where you tapped, and the bar grows as you go; the page you arrive at
-   starts with the full bar and its names, so if it was the wrong page the right one is easy to find. */
+/* The bar closes to two circles while you scroll down, the page you're on and the skate, and is whole again at the top or
+   when you scroll back up (frame/bar.js; the owner's screen recording, 2026-12-23). A tap on the left circle opens the
+   bar, and so does reaching a hidden page with a keyboard or a screen reader. */
 function shrinkOnScroll(nav) {
   let state;
   const show = (small) => nav.classList.toggle("is-small", small);
@@ -165,6 +208,9 @@ function shrinkOnScroll(nav) {
     show(false);
   };
   full();
+  /* Safari paints its own edges in the page's base colour: the night at the top, the page's floor once you've left it. */
+  const down = () => document.documentElement.classList.toggle("is-down", window.scrollY > 60);
+  down();
   let queued = false;
   window.addEventListener(
     "scroll",
@@ -175,12 +221,18 @@ function shrinkOnScroll(nav) {
         queued = false;
         state = barStep(state, window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
         show(state.small);
+        down();
       });
     },
     { passive: true },
   );
-  nav.addEventListener("click", full);
-  nav.addEventListener("focusin", full);
+  nav.addEventListener("click", (e) => {
+    if (!nav.classList.contains("is-small") || !e.target.closest(".tab")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    full();
+  }, true);
+  nav.addEventListener("focusin", (e) => e.target.matches(":focus-visible") && !e.target.matches(".go-btn") && full());
   /* A reload can put you back partway down the page, and Back can show a page as you left it: both arrive full size. */
   window.addEventListener("load", full);
   window.addEventListener("pageshow", (e) => {

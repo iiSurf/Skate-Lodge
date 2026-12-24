@@ -108,6 +108,14 @@ export function localWorn() {
   } catch {}
   return dressedAs(localOutfit(), set) || { ...DEFAULT };
 }
+/* Has this device heard what the account that's signed in wears? A new phone hasn't, until something asks (myOutfit). */
+export function knowsWorn() {
+  try {
+    return !whose() || Boolean(localOutfit()) || (localStorage.getItem(WORN_KEY) || "").split("|")[1] === whose();
+  } catch {
+    return true;
+  }
+}
 export function saveWorn(id) {
   try {
     const owner = whose();

@@ -494,8 +494,8 @@ import { FREE, SAME } from "./cards-free.js";
 Object.assign(CARDS, MORE, FREE);
 for (const [id, same] of Object.entries(SAME)) CARDS[id] = CARDS[same];
 
-/* Only an exact known card id, from after # in the address. */
+/* Only an exact known card id, from after # in the address. "&at=videos" opens the card on its videos (skill.js). */
 export function cardFromHash(hash) {
-  const m = /^#id=([a-z0-9.-]{3,80})$/.exec(String(hash || ""));
+  const m = /^#id=([a-z0-9.-]{3,80})(?:&at=videos)?$/.exec(String(hash || ""));
   return m && Object.hasOwn(CARDS, m[1]) ? m[1] : null;
 }

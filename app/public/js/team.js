@@ -9,18 +9,20 @@ import { el } from "./messages/el.js";
 import { readPlace, placeOf, placeInTime, no } from "./team/model.js";
 import { calendar, date, addDate } from "./team/calendar.js";
 import { fundraisers, fundraiser, makeFundraiser, came } from "./team/fundraisers.js";
-import { hours, addHours, approve, quarters } from "./team/hours.js";
+import { hours, addHours, approve, finish } from "./team/hours.js";
+import { quarters } from "./team/quarters.js";
 import { orders, order, yours, run, build, bought } from "./team/orders.js";
 import { attended } from "./team/came.js";
 import { clubNames, called, beside, inFull, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended };
+const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended, finish };
 const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
 const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
 let clubs = null, turn = 0, back = "/club", shownAt = null, held = null;
 onlyFor("Club", () => {
   $("team-over").textContent = "";
+  $("team-hero").replaceChildren();
   $("view").replaceChildren();
 });
 
@@ -80,13 +82,16 @@ function screen(at, mine, name) {
       shownAt = placeOf(at);
     },
     say: (words) => here() && ($("team-said").textContent = words || ""),
-    draw({ over = name, title, left = [], right = [], back: to = null }) {
+    /* scene: how the band is drawn (css/team.css): "hours" and "finish" are the night rink, "take" a big day; hero: what's in it. */
+    draw({ over = name, title, left = [], right = [], back: to = null, scene = "", hero = [] }) {
       if (!here()) return;
       back = to ? t.href(...[].concat(to)) : "/club";
       $("team-back").href = back;
       $("team-back").setAttribute("aria-label", to ? "Back" : "Back to the club");
       $("team-over").textContent = over;
       $("team-h").textContent = title;
+      document.body.dataset.scene = scene;
+      $("team-hero").replaceChildren(...hero.filter(Boolean));
       document.title = `Skate Lodge: ${title}`;
       const sides = [left, right].map((kids) => {
         const d = el("div", "stack tm-side");
@@ -145,7 +150,7 @@ async function show(same = false, words = null) {
   if (same || shownAt === now) {
     window.scrollTo(0, y);
     if (inside && !$("view").contains(document.activeElement) && !document.querySelector("dialog[open]"))
-      ([...$("view").querySelectorAll("button, a, input, select")].find((e) => !e.disabled && quiet(e) === inside) || $("team-h")).focus({ preventScroll: true });
+      ([...$("view").querySelectorAll("button, a, input, select")].find((e) => !e.disabled && !e.hidden && quiet(e) === inside) || $("team-h")).focus({ preventScroll: true });
   }
   else {
     window.scrollTo(0, 0);

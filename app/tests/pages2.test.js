@@ -9,11 +9,12 @@ const js = (f) => read(`js/${f}`);
 
 test("block or report from ⋯ tells the page, which redraws", () => {
   const menu = js("safety/menu.js");
-  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null, note: about = null \} = \{\}\)/);
+  assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null, note: about = null, also = null \} = \{\}\)/);
   assert.match(menu, /if \(changed && onDone\) onDone\(changed\);/);
   assert.match(menu, /changed = "block";\s*done\(`\$\{name\} is blocked\./);
   assert.match(menu, /changed = box\.checked \? "block" : "report";/);
-  assert.match(menu, /if \(said\) changed = "extra";/);
+  /* A video reported after its coach was blocked: the page still takes everything of that coach's away. */
+  assert.match(menu, /if \(said && changed !== "block"\) changed = "extra";/);
   assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}\)/);
   assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
   assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*row\.remove\(\);/);
@@ -86,12 +87,12 @@ test("the frame closes open sheets when the page is left, and lights a friend's 
   assert.match(f, /const current = pageForPath\(location\.pathname \+ location\.hash\);/);
 });
 
-test("Home's Log today opens Practice on the log, and Home is fresh after Back", () => {
-  assert.match(read("home.html"), /class="hm-door hm-door--log" href="\/practice#log"/);
+test("The After skating sheet's Practice link opens on the log, and Home is fresh after Back", () => {
+  assert.match(js("home/after.js"), /"\/practice#log"/);
   const p = js("practice.js");
   assert.match(p, /changed\(\);\s*openOnLog\(\);/);
   assert.match(p, /if \(location\.hash !== "#log"\) return;/);
-  assert.match(p, /behavior: "auto"/);
+  assert.match(p, /if \(location\.hash !== "#log"\) return;\s*showView\("log"\);/);
   assert.match(js("home.js"), /addEventListener\("pageshow", \(e\) => e\.persisted && start\(\)\);/);
 });
 

@@ -3,7 +3,7 @@ import { el, button, hidden } from "../messages/el.js";
 import { KINDS, kindWord, monthDays, monthWord, plusMonths, plusDays, onDay, dayLong, whenWords, clock, placeOf, no } from "./model.js";
 import { phoneSheet, oneDate } from "./phone.js";
 import { wasThere, whoCame } from "./came.js";
-import { card, small, note, line, field, input, pair, said, remindCard, REMIND_NOTE } from "./parts.js";
+import { card, small, note, line, field, input, pair, said, remindCard } from "./parts.js";
 
 /* What a line on the calendar says, and where it goes. */
 export const dateLine = (club, d, long = false) => line({
@@ -58,7 +58,7 @@ export async function date(t) {
   if (!r) return;
   const part = await wasThere(r.mine), list = whoCame(t, d, r);
   t.draw({ over: kindWord(d.kind), title: d.title, back: "calendar", left: [c, d.can_edit && t.link("Change or remove it", "add-date", d.id, "btn btn--plain sf-wide")],
-    right: over ? (part.length || list.length ? [...list, ...part] : [note("This has been.")]) : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), note(REMIND_NOTE), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
+    right: over ? (part.length || list.length ? [...list, ...part] : [note("This has been.")]) : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
 }
 
 export async function addDate(t) {

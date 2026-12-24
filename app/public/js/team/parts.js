@@ -1,7 +1,8 @@
 /* Small pieces Club life's screens share (design/club-life.jpg). Words only ever go on the page as text. */
 import { gameCall } from "../account/auto.js";
 import { el, button, hidden } from "../messages/el.js";
-import { LEADS, no, plusDays, dayLong, momentOf, placeInTime, clock } from "./model.js";
+import { icon } from "../frame/icons.js";
+import { LEADS, no, plusDays, dayLong, dayBrief, momentOf, placeInTime, clock, many } from "./model.js";
 
 export const card = (...kids) => {
   const c = el("section", "card stack tm-card");
@@ -32,6 +33,64 @@ export function line({ kind, title, sub, href, end }) {
   a.append(w, ...(end ? [end] : []), ...(href ? [hidden("›", "tm-go")] : []));
   return a;
 }
+
+/* ---------- the new look's pieces (design/new-look-mix-hours.jpg; frame.css's lk-) ---------- */
+
+export const list = (...rows) => {
+  const c = el("div", "lk-card");
+  c.append(...rows.filter(Boolean));
+  return c;
+};
+/* A part with its heading, and one link or word beside it. */
+export function part(title, beside, ...kids) {
+  const s = el("section"), h = el("div", "lk-h");
+  h.append(el("h2", null, title), ...(beside ? [beside] : []));
+  s.append(h, ...kids.filter(Boolean));
+  return s;
+}
+export const words = (first, then) => {
+  const w = el("span", "lk-words");
+  w.append(el("b", null, first), ...(then ? [el("small", null, then)] : []));
+  return w;
+};
+export const jelly = (name, c, cls = "jelly jelly--s") => {
+  const j = hidden("", cls);
+  j.dataset.c = c;
+  j.append(icon(name));
+  return j;
+};
+export const ends = (text, cls = "") => el("span", `lk-end ${cls}`.trim(), text);
+export const soft = (text) => el("span", "lk-pill lk-pill--soft", text);
+export const solid = (text) => el("span", "lk-pill", text);
+/* One line: a picture, words, and what's at the end; href makes it a link, run a button. */
+export function row(first, w, end, { href = null, run = null, say = null } = {}) {
+  const r = run ? button(null, "lk-ln", run, say) : el(href ? "a" : "div", "lk-ln");
+  if (href) r.href = href;
+  r.append(...[first, w, end].flat().filter(Boolean));
+  return r;
+}
+/* A line with its day in front: the weekday or the month over the number, and a bar in its kind's colour. */
+export function dayRow({ day, by = "weekday", kind, title, sub, href, end }) {
+  const d = el("span", "lk-date"), bar = hidden("", "lk-bar");
+  d.append(el("small", null, new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...(by === "month" ? { month: "short" } : { weekday: "short" }) })), String(+day.slice(8)));
+  bar.dataset.k = kind;
+  return row([d, bar], words(title, sub), end, { href });
+}
+/* Things to do, as jelly icons in a row: [icon, colour, name, where to go or what to do]. */
+export function tools(label, items) {
+  const nav = el("nav"), ul = el("ul", "lk-card lk-tools");
+  nav.setAttribute("aria-label", label);
+  ul.append(...items.map(([name, c, text, go]) => {
+    const li = el("li"), a = typeof go === "string" ? el("a") : button(null, null, (e) => go(e.currentTarget));
+    if (typeof go === "string") a.href = go;
+    a.append(jelly(name, c, "jelly"), text);
+    li.append(a);
+    return li;
+  }));
+  nav.append(ul);
+  return nav;
+}
+
 let n = 0;
 export function field(label, input, { hint = null } = {}) {
   const l = el("label", "field"), id = `tm-f${++n}`;
@@ -70,7 +129,7 @@ export const pair = (...kids) => {
   return d;
 };
 export const seg = (options, value, pick, label) => {
-  const s = el("div", "tm-seg");
+  const s = el("div", "seg tm-seg");
   s.setAttribute("role", "group");
   s.setAttribute("aria-label", label);
   s.append(...options.map(([v, t]) => {
@@ -94,20 +153,60 @@ export function lengthBoxes(min) {
   return [pair(field("Hours", h), field("Minutes", m)), h, m];
 }
 
-/* Remind me: a week before, the day before, that morning, or a day and time of your own. today: the club's day. */
+/* Remind me: a switch for the usual one (6 in the evening, the day before), and every other time under it: a week before, the day
+   before, that morning, or a day and time of your own. today: the club's day. */
 export function remindCard({ what, id, day, today, remind, title = "Remind me" }) {
-  const c = el("section", "card tm-card"), list = el("div"), msg = said();
-  let mine = remind || {}, picking = false;
-  const set = async (lead, on, at = null) => {
-    for (const b of list.querySelectorAll("button")) b.disabled = true;
-    const r = await gameCall("set_reminder", { p_what: what, p_ref: id, p_lead: lead, p_on: on, p_at: at }).catch(() => null);
+  const c = el("section", "lk-card tm-remindcard"), list = el("div", "tm-times"), msg = said(), top = el("label", "lk-ln"), on = el("input", "lk-switch"), said1 = el("small"), w = el("span", "lk-words"), more = button("Other times", "linkish tm-more", () => {
+    open = !open;
+    draw();
+  });
+  let mine = remind || {}, picking = false, open = false;
+  const EVENING = "18:00", before = plusDays(day, -1);
+  /* What the switch turns on: null when it's too close. */
+  const usual = () => {
+    const at = momentOf(before, EVENING);
+    if (Date.parse(at) > Date.now()) return { lead: "own", at, words: "The day before, 6 pm" };
+    return Date.parse(momentOf(day, "07:00")) > Date.now() ? { lead: "morning", at: null, words: "That morning, 7 am" } : null;
+  };
+  const mineWords = () => {
+    const names = Object.keys(mine).map((k) => {
+      if (k !== "own") return LEADS.find(([l]) => l === k)?.[1];
+      const p = placeInTime(mine.own);
+      return p.day === before ? `The day before, ${clock(p.time)}` : p.day === day ? `That day, ${clock(p.time)}` : `${dayBrief(p.day)}, ${clock(p.time)}`;
+    }).filter(Boolean);
+    return names.length > 2 ? many(names.length, "reminder") : names.join(", ");
+  };
+  const send = async (lead, want, at = null) => {
+    const r = await gameCall("set_reminder", { p_what: what, p_ref: id, p_lead: lead, p_on: want, p_at: at }).catch(() => null);
+    if (r?.ok) mine = r.remind;
+    return r;
+  };
+  const rest = (is) => {
+    on.disabled = is;
+    for (const b of list.querySelectorAll("button")) b.disabled = is;
+  };
+  const set = async (lead, want, at = null) => {
+    rest(true);
+    const r = await send(lead, want, at);
     if (r?.ok) {
-      mine = r.remind;
       picking = false;
-      msg.textContent = on ? "Set." : "Taken off.";
+      msg.textContent = want ? "Set." : "Taken off.";
     } else msg.textContent = no(r?.why);
     draw(lead);
   };
+  on.type = "checkbox";
+  on.setAttribute("role", "switch");
+  on.addEventListener("change", async () => {
+    const u = usual();
+    if (on.checked) return void (u ? await set(u.lead, true, u.at) : draw());
+    rest(true);
+    let r = null;
+    for (const lead of Object.keys(mine)) if (!(r = await send(lead, false))?.ok) break;
+    msg.textContent = r?.ok ? "Taken off." : no(r?.why);
+    draw();
+  });
+  w.append(el("b", null, title), said1);
+  top.append(jelly("cal", "ice"), w, on);
   const row = (lead, text, sub, on, run, off = false) => {
     const b = button(null, "tm-line tm-remind", run), w = el("span", "tm-words", text);
     b.dataset.lead = lead;
@@ -118,7 +217,12 @@ export function remindCard({ what, id, day, today, remind, title = "Remind me" }
     return b;
   };
   const draw = (focus) => {
-    const now = Date.now();
+    const now = Date.now(), any = Object.keys(mine).length > 0;
+    on.checked = any;
+    on.disabled = !any && !usual();
+    said1.textContent = any ? mineWords() : usual()?.words || "Too close for the usual one";
+    more.setAttribute("aria-expanded", String(open));
+    list.hidden = !open;
     const rows = LEADS.map(([lead, text, n]) => {
       const on = lead in mine, d = plusDays(day, -n), late = Date.parse(momentOf(d, "07:00")) <= now;
       return row(lead, text, late && !on ? "That has gone by" : dayLong(d), on, () => set(lead, !on), late && !on);
@@ -145,11 +249,11 @@ export function remindCard({ what, id, day, today, remind, title = "Remind me" }
       });
       rows.push(f);
     }
-    list.replaceChildren(...rows);
+    list.replaceChildren(...rows, note(REMIND_NOTE));
     if (focus) list.querySelector(`[data-lead="${focus}"]`)?.focus({ preventScroll: true });
   };
   draw();
-  c.append(small(title), list, msg);
+  c.append(top, more, list, msg);
   return c;
 }
-export const REMIND_NOTE = "Only you see your reminders. If the date moves, they move too. They come to your inbox, and to your lock screen if alerts are on, sometimes a little after the time.";
+const REMIND_NOTE = "Only you see your reminders. If the date moves, they move too. They come to your inbox, and to your lock screen if alerts are on, sometimes a little after the time.";

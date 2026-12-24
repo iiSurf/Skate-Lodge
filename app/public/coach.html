@@ -19,14 +19,18 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
+  <link rel="stylesheet" href="/css/shows.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/coachclip/cues.js">
+  <link rel="modulepreload" href="/js/coachclip/show.js">
   <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/account/need.js">
@@ -38,6 +42,7 @@
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/coachclip/shown.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="modulepreload" href="/js/jump/draw.js">
   <link rel="modulepreload" href="/js/practice/log.js">
@@ -90,6 +95,18 @@
       <div id="cc-inbox-list"></div>
     </section>
     <section class="card stack" id="cc-watch" hidden aria-label="A jump sent to you"></section>
+
+    <section class="card stack" id="cs-new" hidden aria-labelledby="h-cs-new">
+      <h2 id="h-cs-new">Show your students a skill</h2>
+      <p>Film yourself doing it, up to 20 seconds. It plays on that skill's card, beside your student's own skater.</p>
+      <div class="cluster"><button type="button" class="btn" id="cs-choose">Choose a video</button><input type="file" id="cs-file" accept="video/*" aria-label="Choose a video" hidden></div>
+      <p class="note" id="cs-msg" role="status"></p>
+    </section>
+    <section class="card stack" id="cs-made" hidden aria-labelledby="h-cs-made">
+      <h2 id="h-cs-made">Skills you've shown</h2>
+      <div id="cs-list"></div>
+      <p class="note">Open one to watch it, change who sees it, or delete it. Deleted, it's gone from every student's card at once.</p>
+    </section>
 
     <section class="card stack" id="students" hidden data-col="right">
       <h2>Your students</h2>

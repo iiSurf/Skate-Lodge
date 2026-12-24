@@ -192,7 +192,7 @@ test("Sessions is the cyan clock with a list, apart from Practice's red page (th
   const css = read("css/frame.css");
   assert.match(css, /\[data-page="sessions"\] \{ --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba\(22, 137, 168, 0\.34\); --c-ink: #146f88; \}/);
   assert.match(css, /\[data-page="practice"\] \{ --c1: #ff8a6e; --c2: #e0443a;/, "Practice's red unchanged");
-  assert.match(read("practice.html"), /data-page="sessions"><span class="all-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"\/><path d="M9 8\.5V12l2\.3 1\.6"\/><path d="M18 8h3\.5M18 12h3\.5M18 16h3\.5"\/><\/svg>/);
+  assert.match(read("practice.html"), /<a href="\/sessions"><span class="jelly" data-c="sessions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"\/><path d="M9 8\.5V12l2\.3 1\.6"\/><path d="M18 8h3\.5M18 12h3\.5M18 16h3\.5"\/><\/svg>/);
 });
 
 test("on a computer the words are about the Dock, and the page opens again after a choice so Safari sees it (the owner, 2026-12-23)", () => {

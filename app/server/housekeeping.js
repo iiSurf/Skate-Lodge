@@ -58,7 +58,8 @@ export async function runHousekeeping({ store, env = process.env, send = sendPus
   }
   if (clips) {
     try {
-      if (clips.tidy) await within(clips.tidy(), deadline - clock());
+      /* Its own trouble never stops the files from being deleted. */
+      if (clips.tidy) await within(clips.tidy(), deadline - clock()).catch((err) => console.log(`housekeeping: clip rows stopped (${String((err && err.message) || "error").slice(0, 80)})`));
       await within(drainTrash(clips), deadline - clock());
     } catch (err) {
       console.log(`housekeeping: clip files stopped (${String((err && err.message) || "error").slice(0, 80)})`);

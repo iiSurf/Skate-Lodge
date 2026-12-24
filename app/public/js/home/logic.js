@@ -52,6 +52,38 @@ export function dayWord(dayISO, today) {
   return d.toLocaleDateString("en-US", soon ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" }).replace(",", "");
 }
 
+/* Home's one word over the big time (the new look, 2026-12-23): when your ice is close, how close; else which day, and
+   "Tonight" from five on. */
+export function whenWord(next, today, nowMin) {
+  if (next.date !== today) {
+    const day = dayWord(next.date, today);
+    return next.date > addDays(today, 1) && next.date <= addDays(today, 6) ? parseISODate(next.date).toLocaleDateString("en-US", { weekday: "long" }) : day;
+  }
+  const mins = toMin(next.start) - nowMin;
+  if (mins <= 0) return "On now";
+  if (mins <= 90) return `In ${mins} ${mins === 1 ? "minute" : "minutes"}`;
+  return toMin(next.start) >= 17 * 60 ? "Tonight" : "Today";
+}
+/* "45 min", "1 h", "1 h 15 min"; nothing when the times make no sense. */
+export function lasts(s) {
+  const m = toMin(s.end) - toMin(s.start), h = Math.floor(m / 60);
+  return !(m > 0) ? "" : !h ? `${m} min` : m % 60 ? `${h} h ${m % 60} min` : `${h} h`;
+}
+/* What comes after your next ice: the sessions you starred, and one a day of the kinds you follow in My ice. */
+export function laterIce(sessions, isPick, next, chosen = null, most = 3) {
+  if (!next) return [];
+  const after = (sessions || []).filter((s) => s && !s.cancelled && isTime(s.start) && isTime(s.end) && typeof s.date === "string" && (s.date > next.date || (s.date === next.date && s.start > next.start)))
+    .sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date < b.date ? -1 : 1));
+  const starred = after.filter((s) => isPick(keyOf(s))), days = new Set([next.date, ...starred.map((s) => s.date)]), out = [...starred];
+  for (const s of after) if (!days.has(s.date) && chosen?.has(`${s.rinkId}|${s.kind}`)) days.add(s.date), out.push(s);
+  return out.sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date < b.date ? -1 : 1)).slice(0, most);
+}
+/* Minutes as hours with a fraction: 450 is "7½", 60 "1", 440 "7:20", as the club's hours say them. */
+export function hoursNice(min) {
+  const h = Math.floor(Math.max(0, min) / 60), q = Math.max(0, min) % 60, frac = { 0: "", 15: "¼", 30: "½", 45: "¾" }[q];
+  return frac === undefined ? `${h}:${String(q).padStart(2, "0")}` : `${h || !frac ? h : ""}${frac}`;
+}
+
 const daysWithPractice = (sessions) => new Set((sessions || []).map((s) => s.date));
 
 /* Days in a row with a logged session, counting back from today, or from yesterday when today has none yet (so a streak

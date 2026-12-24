@@ -17,6 +17,7 @@ import { pwCodeForm, spaced } from "./account/pwcode.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
+import { drawRooms, clearRooms } from "./club/rooms.js";
 import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
@@ -50,6 +51,8 @@ const about = ({ id, name }, words) => (club?.id === id ? words : `${name}: ${wo
 const reopen = (id) => (current === id ? open(id) : null);
 onlyFor("Club", () => {
   $("club-over").textContent = "";
+  $("club-logo").replaceChildren();
+  $("club-faces").replaceChildren();
   forgetClubCode();
 });
 
@@ -114,14 +117,17 @@ function noClub() {
   club = null;
   $("roster").hidden = $("run").hidden = $("history").hidden = $("my-name").hidden = true;
   clearLife();
+  clearRooms();
+  drawTop();
+  $("go-asks").hidden = true;
   /* Nothing of a club you've left stays beside the list. */
-  for (const s of shelf ? [shelf.asks, shelf.link, shelf.rooms] : []) (s.hidden = true), s.replaceChildren();
+  for (const s of shelf ? [shelf.asks, shelf.link] : []) (s.hidden = true), s.replaceChildren();
   drawnLink = null;
   view();
 }
 
-/* A wide window (design/desktop/7-club.jpg, 2026-12-22): find a member, and who asked to join, the link and the channels
-   beside the list, each doing what its own screen does on a phone. */
+/* A wide window (design/desktop/7-club.jpg, 2026-12-22): find a member, and who asked to join and the link beside the list,
+   each doing what its own screen does on a phone. */
 let shelf = null, onNow = new Set(), drawnLink = null;
 function shelves() {
   const right = isWide() && document.querySelector("#page > .cols-right");
@@ -140,14 +146,14 @@ function shelves() {
     heads.append(el("span", null, "Skater"), el("span", null, "Username and title"));
     $("roster-list").before(heads);
     said.setAttribute("role", "status");
-    shelf = { find, said, asks: card(), link: card(), rooms: card() };
+    shelf = { find, said, asks: card(), link: card() };
     gameCall("my_friends").then((r) => {
       onNow = new Set((r?.friends || []).filter((f) => f.on?.step === "now").map((f) => f.username));
       if (onNow.size && club) drawRoster();
       siftMembers();
     }).catch(() => {});
   }
-  if (!shelf.asks.isConnected) right.prepend(shelf.said, shelf.asks, shelf.link, shelf.rooms);
+  if (!shelf.asks.isConnected) right.prepend(shelf.said, shelf.asks, shelf.link);
   return shelf;
 }
 function siftMembers() {
@@ -159,7 +165,7 @@ const cardHead = (title, act) => {
   d.append(el("h2", null, title), ...[act].filter(Boolean));
   return d;
 };
-async function drawShelves() {
+function drawShelves() {
   const s = shelves();
   if (!s || !club) return;
   siftMembers();
@@ -197,25 +203,6 @@ async function drawShelves() {
       import("./friends/qr.js").then(({ drawCode }) => drawCode(canvas, l.code, "club")).catch(() => {});
     }
   }
-  const chats = await gameCall("my_chats").catch(() => null), c = chats?.clubs?.find((x) => x.id === id);
-  if (club?.id !== id) return;
-  s.rooms.hidden = !c?.channels?.length || chats.on === false;
-  if (s.rooms.hidden) return;
-  const ul = el("ul", "hw-list"), all = el("a", null, "Open");
-  all.href = "/messages";
-  ul.append(...c.channels.map((x) => {
-    const li = el("li"), a = el("a");
-    a.href = `/messages#c=${x.id}`;
-    a.append(el("b", null, x.locked ? `🔒 ${x.name}` : `# ${x.name}`));
-    if (x.new) {
-      const n = el("span", "side-n", String(x.new));
-      n.append(el("span", "sr", " new"));
-      a.append(n);
-    }
-    li.append(a);
-    return li;
-  }));
-  s.rooms.replaceChildren(cardHead("Channels", all), ul);
 }
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => setTimeout(drawShelves));
 
@@ -253,15 +240,38 @@ async function open(id) {
   $("run").hidden = !can.length;
   $("go-check").hidden = r.role !== "admin" || (r.checked !== false && r.grown !== false);
   $("go-asks").hidden = !r.asks?.length;
-  $("asks-n").textContent = r.asks?.length || "";
+  $("asks-n").textContent = r.asks?.length ? `${r.asks.length} ${r.asks.length === 1 ? "person" : "people"}` : "";
   $("go-sign").hidden = r.role !== "admin";
   $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(id, role, r.role, e.currentTarget))));
   $("history").hidden = !r.history;
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
   drawShelves();
-  drawLife(id, () => current === id);
+  drawTop();
+  drawLife(id, () => current === id, r.members.length);
+  drawRooms(id, () => current === id);
   view();
 }
+
+/* The band: the club's logo beside its name, and three faces from its list. Only what this member's list already shows. */
+let marked = null;
+function drawTop() {
+  const mark = $("club-logo"), faces = $("club-faces");
+  $("club-top").classList.toggle("is-club", Boolean(club) && !at);
+  mark.hidden = faces.hidden = !club || Boolean(at);
+  if (!club) return void ((marked = null), mark.replaceChildren(), faces.replaceChildren());
+  const { id, name, short, logo: set, members } = club, few = members.filter((m) => !m.me).slice(0, 3), is = JSON.stringify([id, short, set, few]);
+  if (marked === is) return;
+  marked = is;
+  mark.replaceChildren(logoOf({ name: short || name, logo: set }, id, () => askServer("logo", { club: id }), "cl-logo--big"));
+  faces.replaceChildren(...few.map((m) => headOf(m)));
+}
+/* The Team tile: down to the list on this page. */
+$("doors").addEventListener("click", (e) => {
+  if (!e.target.closest('a[href="#roster"]')) return;
+  e.preventDefault();
+  $("roster").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("roster-h").focus({ preventScroll: true });
+});
 
 /* ---------- the club's other screens: #ready, #check, #invite, #asks, #sign ---------- */
 
@@ -276,7 +286,8 @@ function view() {
   $("page").hidden = Boolean(at);
   $("club-back").hidden = !at;
   $("club-over").hidden = !at;
-  $("club-today").hidden = Boolean(at);
+  $("club-today").hidden = Boolean(at) || Boolean(club);
+  drawTop();
   $("club-over").textContent = club?.name || "";
   $("club-h").textContent = at === "asks" ? `Asked to join · ${club.asks?.length || 0}` : at ? PLACES[at] : club?.name || "Club";
   if (at === "ready") drawReady();

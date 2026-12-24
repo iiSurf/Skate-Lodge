@@ -17,7 +17,7 @@ export const termWord = (t) => (TERMS.find(([id]) => id === t) || ["", ""])[1];
 
 /* ---------- where the page is: #c=club&v=view&id=thing ---------- */
 
-export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought"];
+export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought", "finish"];
 export function readPlace(hash) {
   const q = new URLSearchParams(String(hash || "").replace(/^#/, "")), num = (k) => (/^[1-9][0-9]{0,14}$/.test(q.get(k) || "") ? Number(q.get(k)) : null);
   const m = q.get("m");
@@ -108,6 +108,20 @@ export const onDay = (list, day) => list.filter((d) => d.day <= day && (d.last_d
 /* ---------- hours and minutes, and money ---------- */
 
 export const hm = (min) => `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}m`;
+/* The big number and its word: ["2½", "hours"], ["45", "minutes"], ["1:20", "hours"]. */
+const PARTS = { 0: "", 15: "¼", 30: "½", 45: "¾" };
+export function hoursBig(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  if (min > 0 && min < 60) return [String(min), min === 1 ? "minute" : "minutes"];
+  return [m in PARTS ? `${h}${PARTS[m]}` : `${h}:${String(m).padStart(2, "0")}`, min === 60 ? "hour" : "hours"];
+}
+/* The same, short: "2½ h", "45 min", "1:20 h". */
+export const hoursShort = (min) => (min > 0 && min < 60 ? `${min} min` : `${hoursBig(min)[0]} h`);
+/* "Today", "Tomorrow", "Sat", "Jan 9": a day as short as it can be. */
+export function dayNear(day, today) {
+  const n = daysTo(today, day);
+  return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : n < 7 ? said(day, { weekday: "short" }) : dayShort(day);
+}
 /* What's typed in the hours and minutes boxes, as minutes, or null. */
 export function typedMinutes(h, m) {
   const a = String(h ?? "").trim() || "0", b = String(m ?? "").trim() || "0";

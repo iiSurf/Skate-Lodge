@@ -7,7 +7,7 @@
 .jn-back { justify-self: start; }
 .jn-h { margin: 0; font-size: 1.05rem; }
 .jn-card { display: grid; gap: 8px; }
-.jn-sh { margin: 6px 2px -4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.jn-sh { margin: 6px 2px -4px; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
 .jn-go { width: 100%; min-height: 54px; font-size: 1.12rem; border-radius: 18px; }
 .jn-saved-note { margin: -4px 2px 0; font-size: 0.86rem; }
 

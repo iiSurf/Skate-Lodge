@@ -27,14 +27,14 @@
 .cl-back { font-size: 1.9rem; line-height: 1; padding-bottom: 4px; }
 .top-in:has(> .cl-back:not([hidden])) { justify-content: flex-start; }
 .top-in:has(> .cl-back) .top-acts { margin-left: auto; }
-.rv-photo { display: block; max-width: 100%; max-height: 60vh; border-radius: 12px; }
+.rv-photo, .rv-still { display: block; max-width: 100%; max-height: 60vh; border-radius: 12px; }
 
 /* Starting a club, and what waits for Skate Lodge's check (design/start-a-club.jpg, approved by the owner 2026-12-22). */
 .cl-steps { display: flex; gap: 8px; }
 .cl-steps[hidden] { display: none; }
 .cl-steps i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
 .cl-steps .is-on { background: var(--solid); }
-.cl-small { margin: 0 0 4px; color: var(--mute); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.cl-small { margin: 0 0 4px; color: var(--mute); font-size: 0.9rem; font-weight: 650; }
 .cl-works + .cl-small { margin-top: 16px; }
 .cl-works { margin: 0; padding: 0; list-style: none; }
 .cl-works li { display: flex; align-items: center; gap: 12px; min-height: 46px; }
@@ -60,3 +60,21 @@
 .rv-page { display: block; margin: 0 0 10px; overflow-wrap: anywhere; }
 /* The box for one's name in the club (0064; design/club-names.jpg, screen 1). */
 .cl-name { width: 100%; text-align: left; }
+
+/* The Club page's band and its first cards (design/new-look-mix-pages.jpg, the owner's yes 2026-12-23): the logo beside the name,
+   three faces under the bell, your hours in gold, and the channels with their newest lines. */
+.cl-mark[hidden], .cl-faces[hidden] { display: none; }
+.cl-top .cl-logo--big { border: 0; font-size: 1.1rem; }
+.cl-top.is-club .top-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 14px; align-items: end; }
+.cl-top.is-club .cl-mark { grid-row: 1 / 3; align-self: end; display: grid; }
+.cl-top.is-club .top-words { grid-row: 1 / 3; grid-column: 2; align-self: end; min-height: 78px; align-content: center; }
+.cl-top.is-club .top-acts { grid-column: 3; grid-row: 1; margin: 0; } .cl-top.is-club .cl-faces { grid-column: 3; grid-row: 2; justify-self: end; }
+.cl-top.is-club h1 { font-size: clamp(1.3rem, 6vw, 1.55rem); line-height: 1.14; letter-spacing: -0.035em; }
+.cl-top .lk-faces .pd-head { box-shadow: 0 0 0 2.5px #fff; }
+.cl-life { display: grid; gap: 14px; } .cl-life:not(:has(> :not([hidden]))) { display: none; }
+.cl-hours-box { display: grid; gap: 10px; } .cl-hours-box[hidden], #rooms[hidden], #coming[hidden], #run[hidden], #go-asks[hidden], #go-check[hidden], #go-sign[hidden] { display: none; }
+.cl-hours { display: block; padding: 17px 18px 18px; color: inherit; text-decoration: none; }
+.cl-hours-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 11px; color: var(--mute); font-size: 0.93rem; }
+.cl-hours-top b { color: var(--ring-b); font-size: 1.95rem; font-weight: 740; letter-spacing: -0.05em; line-height: 1; } .cl-hours-top b small { font-size: 1.05rem; font-weight: 680; letter-spacing: -0.02em; }
+.cl-hours .lk-meter { height: 11px; }
+#roster-h:focus { outline: none; }

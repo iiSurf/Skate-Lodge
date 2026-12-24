@@ -43,8 +43,8 @@ function paintIce(g, W, H) {
 }
 
 /* A stage for one clip. clip: { kind, points: { w, h, fps, from, frames } }; getUrl() resolves to a watch link (video
-   only). Resolves once the first frame is drawn. */
-export async function makeStage(clip, { getUrl = null, label = null } = {}) {
+   only); draw({ video, points, at }), if given, paints each frame instead. Resolves once the first frame is drawn. */
+export async function makeStage(clip, { getUrl = null, label = null, draw = null } = {}) {
   const pts = clip.points && Array.isArray(clip.points.frames) ? clip.points : { w: 9, h: 16, fps: 60, from: 0, frames: [] };
   const fps = Number(pts.fps) > 0 ? Number(pts.fps) : Number(clip.fps) || 60;
   const from = Math.max(0, Math.round(Number(pts.from) || 0));
@@ -124,6 +124,8 @@ export async function makeStage(clip, { getUrl = null, label = null } = {}) {
   }
 
   function paint() {
+    /* Drawn by the page itself (skill/you.js). */
+    if (draw) return draw({ video, points: Array.isArray(pts.frames[state.at - from]) ? pts.frames[state.at - from] : null, at: state.at });
     const g = canvas.getContext("2d"), W = canvas.width, H = canvas.height, i = state.at;
     if (video) g.drawImage(video, 0, 0, W, H);
     else paintIce(g, W, H);

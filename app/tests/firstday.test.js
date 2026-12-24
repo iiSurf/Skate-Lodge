@@ -128,17 +128,17 @@ test("the setup page: three steps with Skip, no age question, built without HTML
   assert.match(js, /rel = "noopener noreferrer"/);
 });
 
-test("Home has the two cards as drawn, You has the setup, and Practice remembers the level", () => {
+test("Home has Start here and tonight's skills as drawn, You has the setup, and Practice remembers the level", () => {
   const home = read("home.html");
-  assert.match(home, /<section class="hm-left" id="hm-left" aria-label="First-day setup" hidden><\/section>/);
-  assert.match(home, /<a class="hm-plan" id="hm-plan" href="\/practice" hidden><\/a>/);
-  assert.ok(home.indexOf('id="hm-left"') < home.indexOf('id="hm-blade"'), "One step left above Blade time");
-  assert.ok(home.indexOf('id="hm-next"') < home.indexOf('id="hm-plan"'), "Tonight's plan under Your next ice");
+  assert.match(home, /<section class="hm-start" id="hm-start" aria-label="Start here" hidden><\/section>/);
+  assert.match(home, /<section class="hm-skills" id="hm-skills" aria-label="Tonight's skills" hidden><\/section>/);
+  assert.ok(home.indexOf('id="hm-start"') < home.indexOf('id="hm-blade"'), "Start here above the blades");
+  assert.ok(home.indexOf('id="hm-next"') < home.indexOf('id="hm-skills"'), "Tonight's skills under your next ice");
   assert.match(home, /Kept on this device only/);
   const hjs = read("js/home/firstday.js");
   assert.doesNotMatch(hjs, /innerHTML|insertAdjacentHTML/);
   assert.match(hjs, /Not now/);
-  assert.match(hjs, /items\.slice\(0, 3\)/, "three lines");
+  assert.match(hjs, /startTiles\(stepsLeft\(done\)/, "a picture for each step still empty");
   const home2 = read("js/home.js");
   assert.match(home2, /!signedIn\(\) && setupIfNew\(isWide\(\) \? .*: undefined\)/, "signed out: right away, and in a wide window by the welcome page");
   assert.match(home2, /if \(r && !r\.ask && signedIn\(\) && !toSetup\) setupIfNew\(\)/, "signed in: only after the account's records came down");
@@ -149,9 +149,9 @@ test("Home has the two cards as drawn, You has the setup, and Practice remembers
   const prac = read("js/practice.js");
   assert.match(prac, /readFirstDay\(\)\.level/);
   assert.match(prac, /writeFirstDay\(\{ level: \$\("add-level"\)\.value \}\)/);
-  assert.match(read("css/home.css"), /\.hm-ring \{[^}]*conic-gradient/);
-  /* A long skill name is cut short on one line, never widening Home past the screen (seen at 390 px, 2026-12-13). */
-  assert.match(read("css/home.css"), /\.hm-plan \{ display: block; min-width: 0;/);
+  /* A long skill name takes two lines at most, never widening Home past the screen (seen at 390 px, 2026-12-13). */
+  assert.match(read("css/home.css"), /\.hm-tile b \{[^}]*-webkit-line-clamp: 2;/);
+  assert.match(read("css/home.css"), /main\.home > \* \{ min-width: 0; \}/);
 });
 
 test("0045 keeps the record to its own skater and to choices", () => {

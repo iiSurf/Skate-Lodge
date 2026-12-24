@@ -1,0 +1,171 @@
+/* The top of Home (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): your next ice as one big time over a night
+   rink with your own skater; while the clock runs, how long you've been on; and with nothing picked, "Find your ice". A tap
+   on the time opens what you can do about it: say you're going, get directions, see it in Ice, and how many usually come.
+   The words are read from this phone's picks and the public week; nothing new is sent. DOM calls only, never HTML. */
+
+import { fmtTime, fmtRange, kindName } from "../ice.js";
+import { pastFor, BANDS } from "../crowd.js";
+import { whenWord, dayWord, lasts, greeting, keyOf } from "./logic.js";
+import { readClock } from "../skates/store.js";
+import { elapsedMin, sinceWords } from "../skates/clock.js";
+import { sheet } from "../skates/ui.js";
+import { icon } from "../frame/icons.js";
+import { gameCall, syncSoon } from "../account/auto.js";
+import { stamp } from "../account/stamps.js";
+import { signedIn } from "./firstday.js";
+import { picturesFor } from "../skill/pictures.js";
+import { keptFace, keepFace } from "../frame/face.js";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+
+/* now: { next, rink, today, nowMin, picked, crowd } once the schedules are in; { none } with nothing coming; { failed }. */
+let now = null, onPick = () => {}, said = "", fresh = false;
+export function heroIs(state, { picked = onPick, first = fresh } = {}) {
+  now = state;
+  onPick = picked;
+  fresh = first;
+  drawHero();
+}
+
+const big = (text, small) => {
+  const p = el("span", "hm-big", text);
+  p.dataset.long = String(text.length);
+  if (small) p.append(el("small", null, small));
+  return p;
+};
+/* "8:15" and "pm". */
+export const bigTime = (t) => {
+  const [n, half] = fmtTime(t).split(" ");
+  return [n, half.toLowerCase()];
+};
+/* Minutes on the ice: "42" and "min", then "1:05" and "h". */
+export const bigSpan = (min) => (min < 60 ? [String(min), "min"] : [`${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`, "h"]);
+
+/* Said again as the minutes pass; drawn again only when it would say something else, since the card is read out and may hold
+   the focus. */
+export function drawHero() {
+  const clock = readClock(), box = $("hm-next"), hello = $("hm-hello");
+  const d = clock || !now ? null : now, word = clock ? "On the ice" : !now ? null : d.next ? whenWord(d.next, d.today, d.nowMin) : fresh ? "Welcome" : greeting(new Date().getHours());
+  const mins = clock ? elapsedMin(clock) : 0;
+  document.body.dataset.hero = clock ? "ice" : !now ? "wait" : d.next ? "next" : "find";
+  if (word && hello.textContent !== word) hello.textContent = word;
+  const says = JSON.stringify(clock ? ["clock", clock.startedAt, mins] : !now ? null : [d.next && keyOf(d.next), d.rink?.name, d.today, d.failed, fresh]);
+  if (says === said) return;
+  said = says;
+  if (clock) return void box.replaceChildren(big(...bigSpan(mins)), sub(`Since ${sinceWords(clock)}`, "Phone in your bag"));
+  if (!now) return void box.replaceChildren();
+  if (!d.next) {
+    const a = el("a", "btn hm-pill"), words = el("span", "hm-big hm-big--words");
+    words.append(el("span", null, "Find "), el("span", null, "your ice"));
+    a.href = "/";
+    a.append(icon("cal"), d.failed ? "Open Ice" : new Date().getHours() < 15 ? "See today" : "See tonight");
+    return void box.replaceChildren(words, a, ...(d.failed ? [el("span", "hm-sub", "Schedules couldn't load. Your picks are safe.")] : []));
+  }
+  const b = el("button", "hm-tap"), [t, half] = bigTime(d.next.start), kind = kindName(d.next.kind);
+  b.type = "button";
+  b.setAttribute("aria-haspopup", "dialog");
+  b.setAttribute("aria-label", `Your next ice: ${kind} at ${d.rink.name}, ${dayWord(d.next.date, d.today)}, ${fmtTime(d.next.start)}`);
+  b.append(big(t, half), sub([kind, lasts(d.next)].filter(Boolean).join(", "), d.rink.name));
+  b.addEventListener("click", () => openNext(d, b));
+  box.replaceChildren(b);
+}
+function sub(first, then) {
+  const s = el("span", "hm-sub");
+  s.append(el("b", null, first), el("span", null, then));
+  return s;
+}
+
+/* ---------- what you can do about your next ice ---------- */
+
+/* Stars it, as Ice does: this browser's own picks, or the account's for a session skaters keep. */
+async function star(k, on) {
+  if (k.startsWith("shared:") && signedIn()) {
+    const r = await gameCall("pick_shared", { p_session: k.slice(7), p_on: on }).catch(() => null);
+    return Boolean(r) && !r.error && r.ok !== false;
+  }
+  try {
+    const kept = JSON.parse(localStorage.getItem("skatelodge.picks.v1") || "[]"), set = new Set(Array.isArray(kept) ? kept : []);
+    on ? set.add(k) : set.delete(k);
+    localStorage.setItem("skatelodge.picks.v1", JSON.stringify([...set]));
+    stamp("picks");
+    syncSoon();
+    return true;
+  } catch {
+    return false;
+  }
+}
+function row(name, c, words, small, act) {
+  const x = el(typeof act === "string" ? "a" : "button", "go-row"), pic = el("span", "jelly"), w = el("span", "go-words");
+  if (typeof act === "string") x.href = act;
+  else (x.type = "button"), x.addEventListener("click", act);
+  pic.dataset.c = c;
+  pic.append(icon(name));
+  w.append(el("b", null, words), ...(small ? [el("small", null, small)] : []));
+  x.append(pic, w);
+  return x;
+}
+function openNext(d, opener) {
+  const { next, rink, today, crowd } = d, k = keyOf(next), usual = BANDS[pastFor(crowd, next.rinkId, next.date, next.start)?.rows?.[0]?.band];
+  const day = dayWord(next.date, today), s = sheet(kindName(next.kind), `${rink.name}. ${day}, ${fmtRange(next.start, next.end)}`), list = el("div", "go-list"), note = el("p", "sg-sub");
+  s.d.classList.add("go-dlg");
+  note.setAttribute("role", "status");
+  let on = d.picked, changed = false;
+  const going = row("star", "club", "", "", async () => {
+    going.disabled = true;
+    const ok = await star(k, !on);
+    if (ok) (on = !on), (changed = true);
+    note.textContent = ok ? "" : "That didn't save. Check your connection and try again.";
+    going.disabled = false;
+    say();
+    going.focus({ preventScroll: true });
+  });
+  const say = () => {
+    going.querySelector("b").textContent = on ? "You're going" : "I'm going";
+    going.setAttribute("aria-pressed", String(on));
+  };
+  say();
+  list.append(going);
+  if (rink.address) {
+    const a = row("rinkmap", "map", "Directions", "In Maps", "https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address));
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    list.append(a);
+  }
+  list.append(row("cal", "ice", "See it in Ice", usual ? `Last time: ${usual.say}` : null, "/"));
+  s.in_.append(list, note);
+  s.d.addEventListener("close", () => {
+    if (changed) onPick(k, on);
+    (opener.isConnected ? opener : $("hm-next").querySelector("button, a"))?.focus({ preventScroll: true });
+  });
+  s.d.showModal();
+}
+
+/* ---------- your skater on the night rink ---------- */
+
+/* Gliding in a spiral towards your ice; landing, with nothing picked yet or while the clock runs (the buttons need the
+   room); arms up on a day you've saved a session. */
+export const sceneFor = ({ hero, skated }) => (hero === "ice" ? "night-land" : skated ? "night-cheer" : hero === "find" ? "night-land" : "night-spiral");
+let shown = "";
+export async function showSkater(outfit, skated) {
+  const box = $("hm-you"), id = sceneFor({ hero: document.body.dataset.hero, skated }), key = `${id}|${JSON.stringify(outfit)}`;
+  if (!box || shown === key || document.body.dataset.hero === "wait") return;
+  shown = key;
+  box.dataset.pic = id;
+  const pair = box.querySelectorAll("img");
+  for (const i of pair) i.classList.remove("is-in");
+  await picturesFor([...pair].map((img) => ({ img, id })), outfit);
+}
+/* The round button's face, once for these clothes. */
+export async function drawFace(outfit) {
+  if (keptFace()) return;
+  const { drawer } = await import("../skill/booth.js"), booth = await drawer();
+  keepFace(booth.face(outfit));
+  booth.rest();
+  window.dispatchEvent(new Event("skatelodge:face"));
+}

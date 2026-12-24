@@ -1,5 +1,5 @@
-/* What Practice adds in a wide window (design/desktop/5-practice.jpg, 2026-12-22): New ice session in the header, This
-   week, your last eight weeks, and Coach with the other rooms. From the log this browser keeps and your own progress. */
+/* What Practice adds in a wide window (design/desktop/5-practice.jpg, 2026-12-22; design/new-look-mix-computer.jpg): Start in
+   the header, This week and your last eight weeks. From the log this browser keeps and your own progress. */
 
 import { icon } from "../frame/icons.js";
 import { WIDE } from "../frame/side.js";
@@ -15,28 +15,22 @@ const el = (tag, cls, text) => {
 };
 let week = null, eight = null, progress = null;
 function build() {
-  const right = document.querySelector(".cols-right");
-  if (!right) return false;
+  const more = document.getElementById("pr-more");
+  if (!more) return false;
   if (!week) {
     week = el("section", "card stack");
     eight = el("section", "card stack");
-    const go = el("button", "btn btn--small top-go", readClock() ? "On the ice now" : "New ice session"), li = el("li"), a = el("a", "all-tile"), ic = el("span", "all-ic");
+    const go = el("button", "btn btn--small top-go");
     go.type = "button";
+    go.append(icon("skate"), readClock() ? "On the ice" : "Start");
     /* The clock runs on Home, where it's ended too (home/skates.js). */
     go.addEventListener("click", () => {
       if (!readClock()) writeClock(startClock(readSkates().current));
       location.href = "/home";
     });
     document.querySelector(".top-acts").prepend(go);
-    a.href = "/coach";
-    a.dataset.page = "coach";
-    ic.append(icon("whistle"));
-    a.append(ic, el("span", "all-name", "Coach"));
-    li.className = "is-wide";
-    li.append(a);
-    document.querySelector(".pr-tiles ul").append(li);
   }
-  if (!week.isConnected) right.prepend(week, eight);
+  if (!week.isConnected) more.prepend(week, eight);
   return true;
 }
 /* sessions: the log's; p: myProgress's answer once it's here. */

@@ -24,6 +24,7 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
@@ -39,12 +40,20 @@
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/push.js">
+  <link rel="modulepreload" href="/js/ice/phone.js">
+  <link rel="modulepreload" href="/js/home/logic.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/myice.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/coachclip/api.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/skates/model.js">
@@ -64,30 +73,32 @@
   <header class="top">
     <div class="top-in">
       <div class="top-words">
-        <p class="top-eyebrow" data-today></p>
         <h1>Ice</h1>
       </div>
       <div class="top-acts"></div>
     </div>
-    <div class="top-extra">
-      <div class="seg ice-view" role="group" aria-label="Show">
-        <button type="button" data-view="mine" aria-pressed="true">My ice</button>
-        <button type="button" data-view="all" aria-pressed="false">All ice</button>
-      </div>
-      <nav class="weeknav" aria-label="Which week">
-        <div class="seg" role="group" aria-label="Week">
-          <button type="button" data-week="0" aria-pressed="true">This week</button>
-          <button type="button" data-week="1" aria-pressed="false">Next week</button>
-        </div>
-        <span class="range" id="range"></span>
-      </nav>
-    </div>
+    <!-- The days, on a phone (design/new-look-mix-pages.jpg); a wide window has the week as a calendar. -->
+    <div class="ice-days" id="ice-days" role="group" aria-label="Day"></div>
   </header>
+  <div class="page-seg ice-seg">
+    <div class="seg ice-view" role="group" aria-label="Show">
+      <button type="button" data-view="mine" aria-pressed="true">My ice</button>
+      <button type="button" data-view="all" aria-pressed="false">All ice</button>
+      <a class="seg-a" href="/map">Map</a>
+    </div>
+    <nav class="weeknav" aria-label="Which week">
+      <div class="seg" role="group" aria-label="Week">
+        <button type="button" data-week="0" aria-pressed="true">This week</button>
+        <button type="button" data-week="1" aria-pressed="false">Next week</button>
+      </div>
+      <span class="range" id="range"></span>
+    </nav>
+  </div>
   <main id="main" class="is-waiting" aria-live="polite">
     <p class="note">Loading the ice…</p>
   </main>
   <footer>
-    <p>Times come from each rink's own public schedule, linked on every session, or from skaters who keep a session right (marked From skaters). Schedules change, so check the rink's page before you go. Skate Lodge is not run by any rink. Your picks of rink calendar sessions, and the ice you choose for My ice, stay on this device. Picks of sessions from skaters are kept with your account when you're signed in, so we can tell you if one moves.</p>
+    <p>From each rink's own public schedule, or from skaters who keep a session right. Schedules change, so check the rink's page before you go. Skate Lodge is not run by any rink.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

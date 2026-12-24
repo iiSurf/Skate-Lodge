@@ -498,11 +498,9 @@ test("D14: Edit with the minutes cleared asks for them, and 0 typed is still 0",
 
 /* ---------- D22: the 3-D card, turned while hidden ---------- */
 
-test("D22: a phone turned while the skill's tab is hidden leaves the picture sharp, and sized again when its tab shows", async () => {
+test("D22: a phone turned while the skater is hidden leaves the picture sharp, and sized again when it shows", async () => {
   El.prototype.clientWidth = 600;
   try {
-    const tabs = new El("div");
-    Object.defineProperty(El.prototype, "parentElement", { get: () => tabs, configurable: true });
     const p = await open("skill", { hash: "#id=pre-free-skate.waltz-jump" });
     const c = p.$("stage");
     assert.deepEqual(c.sizes, [600]);
@@ -510,10 +508,9 @@ test("D22: a phone turned while the skill's tab is hidden leaves the picture sha
     p.fireWindow("resize");
     assert.deepEqual(c.sizes, [600], "hidden, it keeps its size");
     c.clientWidth = 340;
-    await p.$("t-skill").click();
+    p.fireWindow("resize");
     assert.equal(c.sizes.at(-1), 340);
   } finally {
     delete El.prototype.clientWidth;
-    delete El.prototype.parentElement;
   }
 });

@@ -539,6 +539,28 @@ select what, coalesce(ok, false) as ok from (values
   (85, 'The record book''s adult skills can be homework (0065)',
     pg_temp.n($q$select count(*) from unnest(array['adult-1.sit-stand', 'adult-1.rocking-horse', 'adult-1.dip', 'adult-2.two-foot-turns', 'adult-3.moving-two-foot-turns', 'adult-4.bkwd-half-swizzle-pumps', 'adult-5.fwd-swing-rolls', 'adult-6.power-pull']) as s(id) where public.is_skill(s.id)$q$) = 8
     and pg_temp.n($q$select count(*) where public.is_skill('pre-free-skate.fi-open-mohawk') and not public.is_skill('adult-1.double-axel')
-      and not has_function_privilege('authenticated', 'public.is_skill(text)', 'execute') and not has_function_privilege('anon', 'public.is_skill(text)', 'execute')$q$) = 1)
+      and not has_function_privilege('authenticated', 'public.is_skill(text)', 'execute') and not has_function_privilege('anon', 'public.is_skill(text)', 'execute')$q$) = 1),
+  -- A coach's own video of a skill (0066).
+  (86, 'Coaches'' videos: their tables are closed to everyone, and only the server can say one is ready (0066)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('coach_shows', 'coach_show_people', 'coach_show_reports', 'coach_shows_held', 'coach_show_links') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 5
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('show_ready', 'show_refuse', 'show_room', 'tidy_shows', 'show_start', 'show_access', 'shows_for_me', 'owner_show')
+      and not has_function_privilege('anon', p.oid, 'execute') and has_function_privilege('authenticated', p.oid, 'execute') = (p.proname not in ('show_ready', 'show_refuse', 'show_room', 'tidy_shows'))$q$) = 8
+    and pg_temp.n('select count(*) from storage.buckets where id = ''coach-clips'' and not public') = 1),
+  (87, 'Coaches'' videos: one goes from a student''s card when the link ends, and a reported one is held (0066)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgenabled = 'O' and ((t.tgname = 'on_show_gone' and t.tgrelid = to_regclass('public.coach_shows')) or (t.tgname = 'on_link_gone_shows' and t.tgrelid = to_regclass('public.coach_links')))$q$) = 2
+    and pg_temp.n($q$select count(*) from public.kill_switches where name = 'coach_shows'$q$) = 1),
+  -- Numbers that are short to send and very long to write out (0067).
+  (88, 'A saved record can''t fill the memory with very long numbers (0067)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname = 'a_json_calm' and t.tgenabled = 'O' and t.tgrelid in (to_regclass('public.aches'), to_regclass('public.journal_pages'), to_regclass('public.jump_results'), to_regclass('public.practice_plans'),
+      to_regclass('public.programs'), to_regclass('public.punch_cards'), to_regclass('public.skates'), to_regclass('public.warmups'), to_regclass('public.week_picks'), to_regclass('public.coach_clips'), to_regclass('public.coach_clip_notes'), to_regclass('public.profiles'))$q$) = 12
+    and pg_temp.n($q$select count(*) where not public.calm_json('[0e-9000]') and public.calm_json('[0.25]')$q$) = 1),
+  -- The finish line, and who sets the hours (0068).
+  (89, 'Volunteer hours: the board can set them, and finishing a quarter pays once and is closed to everyone (0068)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.hour_finishes') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgenabled = 'O' and ((t.tgname = 'on_hours_finish' and t.tgrelid = to_regclass('public.club_hours')) or (t.tgname = 'on_team_finish' and t.tgrelid = to_regclass('public.club_members')))$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('settle_finish', 'paid_finishes', 'on_hours_finish', 'on_team_finish') and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'set_quarter' and p.prosrc like '%is_board(p_club)%') or (p.proname = 'badges_for' and p.prosrc like '%finish-1%'))$q$) = 2)
 ) as t(n, what, ok)
 order by n;

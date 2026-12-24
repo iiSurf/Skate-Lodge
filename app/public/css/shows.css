@@ -1,0 +1,41 @@
+/* A coach's own video of a skill (design/coach-shows.jpg, approved 2026-12-23), on Coach, Practice and the skill card; and the
+   play button, slider and speed the skill card shares with it. */
+.sk-ctrl { display: flex; align-items: center; gap: 10px; }
+.sk-play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--navy); color: #fff; font-size: 1rem; flex: none; cursor: pointer; }
+.sk-ctrl input { flex: 1; min-width: 0; accent-color: var(--navy); }
+.sk-speed { font: inherit; font-size: 0.8rem; font-weight: 800; border: 2px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--card); color: var(--navy); min-width: 44px; min-height: 44px; cursor: pointer; }
+
+.cs-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.cs-row:first-child { border-top: 0; }
+.cs-row > span:not(.cs-thumb) { flex: 1; min-width: 0; overflow-wrap: anywhere; display: grid; gap: 2px; }
+.cs-row small { font-size: 0.85rem; color: var(--mute); }
+.cs-thumb { flex: none; width: 60px; height: 60px; border-radius: 12px; overflow: hidden; background: linear-gradient(#5a6f97 50%, #dfe8f1 50%); }
+.cs-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cs-pair.is-wide { grid-template-columns: 1fr; }
+.cs-pic { position: relative; min-width: 0; aspect-ratio: var(--shape, 0.5625); max-height: 50dvh; border-radius: 14px; overflow: hidden; background: #dfe9f2; display: grid; place-items: center; }
+.cs-ice { background: linear-gradient(#f4f8fc 46%, #d3dae3 46%); }
+.cs-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cs-pic > canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.cs-pic .cc-stage { width: 100%; height: 100%; border-radius: 0; background: none; align-content: center; }
+.cs-pic .cc-tag { top: auto; bottom: 8px; background: rgba(14, 35, 71, 0.82); max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-cues { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.cs-cues li { background: var(--gold-soft); color: var(--gold-text); font-weight: 800; font-size: 0.85rem; border-radius: 999px; padding: 5px 12px; }
+
+#from-coach > div:empty { display: none; }
+
+/* The sheet: the video, and the strip that trims it. */
+.cs-look { position: relative; border-radius: 14px; overflow: hidden; background: #2a3a5a; display: grid; place-items: center; border: 0; padding: 0; width: 100%; cursor: pointer; }
+.cs-look video { display: block; max-width: 100%; height: min(38dvh, 340px); object-fit: contain; }
+.cs-look .cc-tag { top: auto; bottom: 8px; background: rgba(14, 35, 71, 0.82); }
+.cs-trim { position: relative; height: 48px; border-radius: 10px; background: #8fa2b8; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cs-trim canvas { display: block; width: 100%; height: 100%; border-radius: 10px; }
+.cs-dim { position: absolute; top: 0; bottom: 0; background: rgba(14, 35, 71, 0.55); pointer-events: none; }
+.cs-dim:first-of-type { border-radius: 10px 0 0 10px; }
+.cs-win { position: absolute; top: -2px; bottom: -2px; border: 4px solid var(--gold-fill); border-radius: 10px; cursor: grab; }
+.cs-end { position: absolute; top: -4px; bottom: -4px; width: 44px; margin-left: -22px; cursor: ew-resize; background: none; border: 0; padding: 0; display: grid; place-items: center; }
+.cs-end::after { content: ""; width: 10px; height: 34px; border-radius: 5px; background: var(--gold-fill); border: 2px solid #5d3f00; }
+.cs-end:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: -2px; border-radius: 10px; }
+.cs-bar { height: 12px; border-radius: 6px; background: var(--line-soft); overflow: hidden; }
+.cs-bar i { display: block; height: 100%; width: 0; background: var(--solid); border-radius: 6px; }

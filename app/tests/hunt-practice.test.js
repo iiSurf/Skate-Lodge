@@ -305,7 +305,7 @@ test("PR-7: when the skill lists can't load, the log still works: sessions count
   ]);
   const p = page({ store, lists: false });
   await openPractice(p);
-  assert.match(p.$("adder").textContent, /couldn't be loaded/);
+  assert.match(p.$("add-list").textContent, /couldn't be loaded/);
   /* The list of sessions is on the Sessions page now (2026-12-13); Your skills still counts the stored one. */
   assert.match(p.$("skills").textContent, /1 session/, "the stored session is counted");
   assert.deepEqual(JSON.parse(store.get(DRAFT)).entries[0].tries, tries({ landed: 2, fell: 1 }), "tonight's tries on a jump are not wiped");

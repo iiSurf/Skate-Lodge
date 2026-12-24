@@ -114,7 +114,7 @@ do $$
 declare b jsonb := public.my_badges();
 declare i jsonb;
 begin
-  if jsonb_array_length(b) <> 33 then raise exception 'TEST FAILED: % badges, not 33', jsonb_array_length(b); end if;
+  if jsonb_array_length(b) <> 34 then raise exception 'TEST FAILED: % badges, not 34', jsonb_array_length(b); end if;
   if (select x ->> 'earned' from jsonb_array_elements(b) x where x ->> 'id' = 'first-session') is null then raise exception 'TEST FAILED: first session not earned'; end if;
   if (select (x ->> 'progress')::int from jsonb_array_elements(b) x where x ->> 'id' = 'sessions-5') <> 1 then raise exception 'TEST FAILED: sessions-5 progress'; end if;
   if (select x ->> 'earned' from jsonb_array_elements(b) x where x ->> 'id' = 'office-1') is null then raise exception 'TEST FAILED: off-ice badge not earned'; end if;

@@ -11,10 +11,14 @@ import { myOutfit, localWorn } from "./skill/outfit.js";
 import { poseOf, poseOn } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
+import { shownToMe, whenShown, secondsOf, thumb } from "./coachclip/shown.js";
 import { loadVideos, videosFor, videoButtons, videoFrame, videoLink } from "./videos.js";
 import { loadSkills } from "./practice/skills.js";
-import { cardName } from "./skill/link.js";
-import { WIDE } from "./frame/side.js";
+import { cardName, cardHref } from "./skill/link.js";
+import { skillFacts, halves } from "./skill/facts.js";
+import { stillOf } from "./skill/pictures.js";
+import { jumpForSkill } from "./celebrate/stamps.js";
+import { cleanLog } from "./practice/log.js";
 import { stamp } from "./account/stamps.js";
 
 const $ = (id) => document.getElementById(id);
@@ -25,8 +29,6 @@ const el = (tag, cls, text) => {
   return n;
 };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const wide = matchMedia(WIDE);
 
 let card = null, id = null;
 // The skater's own colours (My skater on the profile): this phone's copy at once, the account's once it answers.
@@ -40,21 +42,98 @@ const put = (p, q) => (p.soft ? poseSoft(p, q) : pose(p, q));
 
 /* ---------- the coaches' videos ---------- */
 
-/* Nothing from YouTube is on the page until one is picked, and it goes again when its tab is left. */
+/* Nothing from YouTube is on the page until one is picked. Beside Practice's list the player isn't allowed, so a tap opens
+   this skill's own page there. */
 async function videos() {
-  const all = await loadVideos(), list = videosFor(all, id);
-  if (!all) return ($("videos-note").textContent = "The coach videos couldn't be loaded. Check your connection and open this card again.");
-  if (!list.length) return ($("videos-note").textContent = "No coach video for this skill yet. The skater, the path and the drills are all here.");
-  $("videos-list").replaceChildren(videoButtons(list, (v) => {
+  const mine = id, all = await loadVideos(), list = videosFor(all, mine);
+  if (mine !== id) return;
+  $("p-video").hidden = false;
+  $("videos-count").textContent = list.length ? String(list.length) : "";
+  $("videos-list").replaceChildren();
+  $("videos-note").textContent = !all ? "The coach videos couldn't be loaded. Check your connection and open this card again."
+    : !list.length ? "No coach video for this skill yet." : "Made by these coaches, not by Skate Lodge. Your own coach comes first.";
+  if (list.length) $("videos-list").replaceChildren(videoButtons(list, (v) => {
+    if (beside) return void (location.href = `${cardHref(id)}&at=videos`);
     $("video-box").replaceChildren(videoFrame(v), videoLink(v));
     $("video-box").hidden = false;
     $("video-box").scrollIntoView({ block: "nearest" });
   }));
 }
-function stopVideo() {
-  $("video-box").replaceChildren();
-  $("video-box").hidden = true;
-  for (const b of $("videos-list").children[0]?.children || []) b.setAttribute("aria-pressed", "false");
+
+/* ---------- their own coach's video, above the others (0066; design/coach-shows.jpg) ---------- */
+
+let duo = null, coachShows = [], opened = 0;
+const coachHere = () => ($("p-coach").hidden = !coachShows.length);
+const shutCoach = () => {
+  opened++;
+  duo?.close();
+  duo = null;
+  $("coach-duo").replaceChildren();
+};
+/* One line until Watch is tapped: who, when, and how long. */
+async function fromCoach() {
+  const mine = id;
+  coachShows = (await shownToMe()).filter((s) => s.skill === mine);
+  if (mine !== id) return;
+  coachHere();
+  if (!coachShows.length) return;
+  coachLine(coachShows[0]);
+  if (location.hash.endsWith("&at=videos") && !beside) await openShown(coachShows[0]);
+}
+function coachLine(show) {
+  $("coach-sub").textContent = `${show.coach}, ${whenShown(show.at).replace(/^on /, "")}, ${secondsOf(show.seconds)}`;
+  $("coach-face").replaceChildren(thumb(show));
+  const dots = $("coach-dots"), watch = $("coach-watch");
+  dots.setAttribute("aria-label", `More about ${show.coach}'s video: hide or report it`);
+  dots.onclick = () => coachMenu(show, dots);
+  watch.textContent = duo ? "Close" : "Watch";
+  watch.setAttribute("aria-label", duo ? `Close ${show.coach}'s video` : `Watch ${show.coach}'s video`);
+  watch.setAttribute("aria-expanded", String(Boolean(duo)));
+  watch.onclick = () => (duo ? (shutCoach(), $("coach-more").replaceChildren(), coachLine(show)) : openShown(show));
+}
+async function openShown(show) {
+  shutCoach();
+  const mine = ++opened;
+  coachLine(show);
+  $("coach-duo").replaceChildren(el("p", "note", "Opening…"));
+  $("coach-more").replaceChildren(...coachShows.filter((s) => s !== show).map((s) => {
+    const row = el("div", "cs-row"), what = el("span"), b = el("button", "btn btn--plain btn--small", "Watch");
+    what.append(el("b", null, s.coach), el("small", null, `${secondsOf(s.seconds)} · ${whenShown(s.at).replace(/^on /, "")}`));
+    b.type = "button";
+    b.setAttribute("aria-label", `Watch ${s.coach}'s video, shown ${whenShown(s.at)}`);
+    b.addEventListener("click", () => openShown(s));
+    row.append(thumb(s), what, b);
+    return row;
+  }));
+  const [{ makeDuo, cueChips }, r, { worn }] = await Promise.all([import("./coachclip/duo.js"), gameCall("show_detail", { p_id: show.id }), myOutfit(gameCall)]);
+  if (mine !== opened) return; // another was opened, or it was closed, meanwhile
+  if (!r?.ok) return $("coach-duo").replaceChildren(el("p", "note", r?.error || !r ? "It couldn't be opened. Check your signal and open this card again." : "This video isn't there any more."));
+  duo = makeDuo(show, { moves: r.moves, outfit: worn, whose: `${show.coach}'s video` });
+  $("coach-duo").replaceChildren(duo.el, ...(show.cues?.length ? [el("p", "cc-lab", "Watch for"), cueChips(show.cues)] : []),
+    el("p", "note", `Only the students ${show.coach} chose can see this video.`));
+  coachLine(show);
+}
+async function coachMenu(show, dots) {
+  const { openPersonMenu } = await import("./safety/menu.js");
+  const gone = () => {
+    coachShows = coachShows.filter((s) => s !== show);
+    shutCoach();
+    $("coach-more").replaceChildren();
+    coachHere();
+    if (coachShows.length) coachLine(coachShows[0]);
+  };
+  let ended = false;
+  const end = (words) => ((ended = true), words);
+  const report = { label: "Report this video", sub: "Skate Lodge looks at it, and it's off your card.", icon: "!", run: async () => ((await gameCall("report_show", { p_id: show.id }))?.ok ? end("Thanks for telling us. Skate Lodge will look at it, and it's off your card. Your coach isn't told.") : null) };
+  /* Off the card first, or the coach blocked first: it can still be reported right there. */
+  const also = { label: "Report the video too", run: report.run };
+  openPersonMenu(show.coach, dots, [
+    { label: "Hide this video", sub: "It's taken off your card.", icon: "✕", run: async () => ((await gameCall("show_hide", { p_id: show.id }))?.ok ? end("It's off your card.") : null), after: also },
+    report,
+  ], { also, onDone: (what) => {
+    if (what === "block") coachShows = coachShows.filter((s) => s.coach !== show.coach);
+    if (ended || what === "block") gone();
+  } });
 }
 
 /* Under the name: the coach's homework on this skill, or its level. */
@@ -75,12 +154,17 @@ async function about() {
 async function every(wanted) {
   $("loading").hidden = true;
   $("none").hidden = false;
+  $("sk-show").hidden = true;
   $("sk-title").textContent = "Skill cards";
-  $("sk-sub").textContent = "The skater and drills for every skill, and coach videos for most.";
+  $("sk-sub").textContent = "";
   document.title = "Skate Lodge: skill cards";
+  $("none-h").hidden = !wanted;
   if (wanted) $("none-h").textContent = "There's no card for that skill";
-  const lists = await loadSkills().catch(() => null);
-  if (!lists) return ($("none-p").textContent = "The skill lists couldn't be loaded. Check your connection and reload.");
+  const [lists, mine] = await Promise.all([loadSkills().catch(() => null), shownToMe()]);
+  if (!lists) {
+    $("none-p").hidden = false;
+    return ($("none-p").textContent = "The skill lists couldn't be loaded. Check your connection and reload.");
+  }
   $("levels").replaceChildren(...lists.levels.map((l) => {
     const d = el("details", "sk-level");
     const ul = el("ul");
@@ -94,114 +178,192 @@ async function every(wanted) {
     d.append(sum, ul);
     return d;
   }));
+  /* What their coaches have shown them comes first. */
+  const shown = [...new Set(mine.map((s) => s.skill))].filter((s) => lists.skills.has(s));
+  if (!shown.length) return;
+  const d = el("details", "sk-level"), sum = el("summary", null, "From your coach"), ul = el("ul");
+  d.open = true;
+  sum.append(el("span", "note", `${shown.length} ${shown.length === 1 ? "video" : "skills"}`));
+  ul.append(...shown.map((s) => {
+    const li = el("li"), a = cardName(s, lists.skills.get(s).name);
+    a.href += "&at=videos";
+    li.append(a);
+    return li;
+  }));
+  d.append(sum, ul);
+  $("levels").prepend(d);
 }
+
+/* ---------- the numbers, and you beside your skater ---------- */
+
+let you = null, youTurn = 0, heads = [];
+/* Your sessions, with the one being written. */
+function mySessions() {
+  try {
+    const kept = JSON.parse(localStorage.getItem("skatelodge.practice.v1") || "null"), now = JSON.parse(localStorage.getItem("skatelodge.practice.v1.draft") || "null");
+    const all = cleanLog(kept).sessions, draft = now && cleanLog({ schema: 1, sessions: [now] }).sessions[0];
+    return draft ? [...all.filter((s) => s.id !== draft.id), draft] : all;
+  } catch {
+    return [];
+  }
+}
+function numbers() {
+  const facts = skillFacts(id, mySessions(), heads);
+  $("facts").hidden = !facts.length;
+  $("facts").replaceChildren(...facts.map((f) => {
+    const box = el("div");
+    box.append(el("b", null, f.big), el("small", null, f.small));
+    return box;
+  }));
+}
+/* A jump always has its place beside your skater: yours, or a way to film it. Jump Lab measures jumps only. */
+async function yours() {
+  const mine = id, turn = ++youTurn, jump = jumpForSkill(id);
+  you?.close();
+  you = null;
+  $("sk-you").hidden = !jump;
+  $("you-none").hidden = true;
+  $("you-canvas").hidden = true;
+  fitStage();
+  if (globalThis.indexedDB) {
+    const all = await import("./jump/history.js").then((m) => m.listJumpHeads()).catch(() => []);
+    if (mine !== id || turn !== youTurn) return;
+    heads = all;
+  }
+  numbers();
+  if (!jump) return;
+  const c = $("you-canvas");
+  c.hidden = false;
+  const got = globalThis.indexedDB ? await import("./skill/you.js").then((m) => m.openYou(c, mine, CARDS[mine])).catch(() => null) : null;
+  if (mine !== id || turn !== youTurn) return got?.close();
+  you = got;
+  c.hidden = !you;
+  $("you-none").hidden = Boolean(you);
+  you?.show(now);
+}
+
+/* ---------- opening a skill ---------- */
+
+/* beside: next to Practice's list on a computer, where the numbers, the coach and the videos are all it has. */
+let beside = false, ready = null;
+const dressed = () => (ready ||= Promise.all([myOutfit(gameCall), loadModel()]).then(([o, m]) => ((outfit = o.worn), (model = m))));
 
 async function start() {
   id = cardFromHash(location.hash);
   if (!id) return every(location.hash.length > 1);
+  await open();
+  if (location.hash.endsWith("&at=videos")) {
+    await Promise.resolve();
+    ($("p-coach").hidden ? $("p-video") : $("p-coach")).scrollIntoView?.({ block: "start" });
+  }
+}
+async function open() {
+  const mine = id;
   card = CARDS[id];
   $("sk-title").textContent = card.name;
-  document.title = `Skate Lodge: ${card.name}`;
+  $("sk-sub").textContent = "";
   $("unchecked").hidden = !!card.checked;
-  if (wide.matches) $("p-video").hidden = false;
+  if (!beside) document.title = `Skate Lodge: ${card.name}`;
+  shutCoach();
+  $("coach-more").replaceChildren();
+  $("p-coach").hidden = true;
   videos();
+  fromCoach();
   about();
-  [{ worn: outfit }, model] = await Promise.all([myOutfit(gameCall), loadModel()]);
+  await dressed();
+  if (mine !== id) return;
   $("loading").hidden = true;
   $("page").hidden = false;
-  tabs();
+  /* It opens on the moment its picture shows; the first Play starts from the beginning. */
+  now = stillOf(id)[0];
+  fresh = true;
   stage();
+  yours();
+  if (beside) return;
   rink();
   mistakes();
   drills();
 }
-
-/* ---------- tabs ---------- */
-
-function tabs() {
-  let at = "skill";
-  /* In a wide window the videos stay open beside the skater, and have no tab. */
-  const all = () => (wide.matches ? ["skill", "ice", "drills"] : ["skill", "ice", "video", "drills"]);
-  const show = (w) => {
-    if (at === "video" && w !== "video" && !wide.matches) stopVideo();
-    at = all().includes(w) ? w : "skill";
-    $("t-video").hidden = wide.matches;
-    for (const t of ["skill", "ice", "video", "drills"]) {
-      const on = t === at;
-      $(`t-${t}`).setAttribute("aria-selected", String(on));
-      $(`t-${t}`).tabIndex = on ? 0 : -1;
-      $(`p-${t}`).hidden = !on && !(t === "video" && wide.matches);
-    }
-    if (at === "ice") rink();
-    if (at === "skill") fitStage();
-  };
-  for (const t of ["skill", "ice", "video", "drills"]) $(`t-${t}`).addEventListener("click", () => show(t));
-  $("t-skill").parentElement.addEventListener("keydown", (e) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-    const list = all(), i = list.indexOf(at);
-    show(list[(i + (e.key === "ArrowRight" ? 1 : list.length - 1)) % list.length]);
-    $(`t-${at}`).focus();
-  });
-  wide.addEventListener?.("change", () => {
-    /* A video playing beside the skater goes on under its own tab when the window is made narrow. */
-    show(!wide.matches && !$("video-box").hidden ? "video" : at);
-  });
-  show(at);
+/* Practice, on a computer: the skill picked in the list. */
+export async function openBeside(next) {
+  beside = true;
+  if (!Object.hasOwn(CARDS, next)) return;
+  /* Shown again after the log: it may have been sized while hidden, and more was landed. */
+  if (next === id) return void (fitStage(), numbers());
+  id = next;
+  await open();
 }
 
 /* ---------- the skater ---------- */
 
 const poseAt = (t) => poseOn(card, t);
 const stepAt = (t) => [...card.steps].reverse().find((s) => t >= s[0]);
-let now = 0;
-let drawFrame = () => {}, fitStage = () => {};
+let now = 0, fresh = false;
+let drawFrame = () => {}, fitStage = () => {}, newPath = null, yaw = 0.95, pitch = 0.12;
 
+/* Made once; another skill only changes the path on the ice and the steps. */
 function stage() {
+  if (!newPath) build();
+  newPath();
+  /* Seen from the side its picture is (skill/pictures.js), until it's turned by hand. */
+  yaw = poseAt(now).q.root.ry - stillOf(id)[1];
+  pitch = 0.12;
+  fitStage();
+  controls();
+  drawFrame();
+}
+function build() {
   const canvas = $("stage");
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   r.toneMapping = THREE.ACESFilmicToneMapping;
   /* Hidden, the canvas has no width of its own: it keeps the size it had, and is sized again when its tab shows. It went
      to 360, and stayed blurry (sweep 3, 2026-12-23). */
-  let wide = 0;
+  let wide = 0, high = 0;
   const fit = () => {
-    const w = canvas.clientWidth || wide || 360;
-    if (w === wide) return;
+    const w = canvas.clientWidth || wide || 360, h = canvas.clientHeight || high || Math.round(w * 1.27);
+    if (w === wide && h === high) return;
     wide = w;
-    r.setSize(w, w * 0.92, false);
-    camera.aspect = 1 / 0.92;
+    high = h;
+    r.setSize(w, h, false);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
+  /* The colour behind is the box's own (skill.css). */
   const s = new THREE.Scene();
-  s.background = new THREE.Color(0xf4f8fc);
   s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.4));
   const key = new THREE.DirectionalLight(0xfff3e6, 2.0);
   key.position.set(2.5, 4.5, 3.5);
   s.add(key);
-  const ice = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.25 }));
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshStandardMaterial({ color: 0xf4f9ff, roughness: 0.25, transparent: true, opacity: 0.55 }));
   ice.rotation.x = -Math.PI / 2;
   s.add(ice);
   // The path on the ice beside the skater, in the edges' colours. The 3-D path runs along z; the overhead x becomes x.
   // The tracing on the ice, in its own colours: outside blue, inside coral, flat navy, the air dashed, toe picks as dots.
   const COL = { out: 0x2a7fc1, in: 0xc8402f, flat: 0x0e2347, air: 0x51677f, pick: 0x0e2347 };
-  for (const [kind, pts] of card.path) {
-    const m = new THREE.MeshBasicMaterial({ color: COL[kind] });
-    if (kind === "pick") {
-      for (const [x, z] of pts) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), m); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.004, z); s.add(d); }
-      continue;
+  const path = new THREE.Object3D();
+  s.add(path);
+  newPath = () => {
+    for (const o of [...path.children]) (o.geometry.dispose(), o.material.dispose(), path.remove(o));
+    for (const [kind, pts] of card.path) {
+      const m = new THREE.MeshBasicMaterial({ color: COL[kind] });
+      if (kind === "pick") {
+        for (const [x, z] of pts) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), m); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.004, z); path.add(d); }
+        continue;
+      }
+      const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0.003, z)));
+      if (kind === "air") {
+        for (let i = 0; i < 10; i += 2) path.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(curve.getPoint(i / 10), curve.getPoint((i + 1) / 10)), 2, 0.01, 6), m));
+      } else path.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(20, pts.length * 3), 0.012, 6), m));
     }
-    const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0.003, z)));
-    if (kind === "air") {
-      for (let i = 0; i < 10; i += 2) s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(curve.getPoint(i / 10), curve.getPoint((i + 1) / 10)), 2, 0.01, 6), m));
-    } else s.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(20, pts.length * 3), 0.012, 6), m));
-  }
+  };
   const p = makeSkater({ edges: true });
   s.add(p.root);
   const edges = { l: [], r: [] };
   for (const side of ["l", "r"]) p[side + "ft"].traverse((o) => o.userData.edge && edges[side].push(o));
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
   // Drag to turn the camera around the skater (left and right, up and down).
-  let yaw = 0.95, pitch = 0.18, drag = null;
+  let drag = null;
   canvas.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY, yaw, pitch]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
     if (!drag) return;
@@ -218,18 +380,17 @@ function stage() {
     p.root.position.z = z;
     const st = stepAt(now);
     for (const side of ["l", "r"]) for (const m of edges[side]) m.visible = !!st[3] && st[3].includes(side) && m.userData.edge === st[2];
-    // The new skater has a bigger head and hat: a step back keeps the hat clear of the words at the top.
-    const d = p.soft ? 5 : 4.4, cy = (p.soft ? 0.98 : 0.92) + (q.root.y || 0);
+    // The new skater has a bigger head and hat, and wide arms need room in a narrow picture: a step back for each.
+    const d = (p.soft ? 5 : 4.4) * Math.max(0.94, Math.min(1.35, 0.8 / camera.aspect)), cy = (p.soft ? 0.98 : 0.92) + (q.root.y || 0);
     camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * d, cy + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d);
     camera.lookAt(x, cy, z);
     r.render(s, camera);
     words(st);
+    you?.show(now);
   };
   fit();
   fitStage = () => { fit(); drawFrame(); };
   addEventListener("resize", fitStage);
-  controls();
-  drawFrame();
 }
 
 let lastStep = null;
@@ -238,16 +399,17 @@ function words(st) {
   $("edge").classList.toggle("is-in", st[2] === "in");
   $("edge").classList.toggle("is-flat", !st[2]);
   // Turns since the take-off (a jump) or since the spin began, in halves.
-  $("turns").hidden = !card.turns;
+  $("turns").hidden = true;
   if (card.turns) {
     const from = poseAt(card.turnFrom || 0).q.root.ry;
     const turned = Math.max(0, Math.round(((poseAt(now).q.root.ry - from) / (2 * Math.PI)) * 2) / 2);
-    $("turns").textContent = `${turned === 0.5 ? "½" : turned} turn${turned === 1 || turned === 0.5 ? "" : "s"}`;
+    $("turns").hidden = !turned;
+    $("turns").textContent = `${halves(turned)} turn${turned === 1 || turned === 0.5 ? "" : "s"}`;
   }
-  $("callout").textContent = st[6];
+  for (const n of ["slide", "scrub"]) document.getElementById(n)?.style?.setProperty?.("--at", now.toFixed(4));
   if (st !== lastStep) {
     lastStep = st;
-    $("cue-h").textContent = st[1];
+    $("cue-h").textContent = st[6] || st[1];
     $("cue").textContent = st[5];
     // A step that only changes the foot or edge has no button of its own: the button of the step it belongs to stays lit
     // (bug hunt, 2026-12-04).
@@ -263,14 +425,21 @@ function words(st) {
   dot();
 }
 
+/* The buttons are heard once, whichever skill is open. */
+let heard = false, halt = () => {};
 function controls() {
   $("steps").replaceChildren(...card.steps.filter((st) => st[7] == null).map((st) => {
     const b = el("button", null, st[1]);
     b.type = "button";
     b.dataset.t = String(st[0]);
-    b.addEventListener("click", () => go(st[0] + 0.001));
+    b.addEventListener("click", () => goTo(st[0] + 0.001));
     return b;
   }));
+  $("scrub").value = String(Math.round(now * 1000));
+  lastStep = null;
+  halt();
+  if (heard) return;
+  heard = true;
   const scrub = $("scrub"), play = $("play"), speed = $("speed");
   const SPEEDS = [["1×", 1, "full"], ["½×", 0.5, "half"], ["¼×", 0.25, "quarter"]];
   let sp = 1, playing = false, last = 0;
@@ -281,19 +450,21 @@ function controls() {
   };
   showSpeed();
   speed.addEventListener("click", () => { sp = (sp + 1) % SPEEDS.length; showSpeed(); });
-  scrub.addEventListener("input", () => go(scrub.value / 1000, true));
+  scrub.addEventListener("input", () => (halt(), go(scrub.value / 1000, true)));
   const stop = () => { playing = false; play.textContent = "▶"; play.setAttribute("aria-label", "Play"); };
+  halt = () => playing && stop();
   play.addEventListener("click", () => {
     if (reduce) {
       // With Reduce Motion, Play steps to the next step instead of moving.
-      const next = card.steps.find((st) => st[0] > now + 0.002);
+      const next = fresh ? [0] : card.steps.find((st) => st[0] > now + 0.002);
       return go(next ? next[0] + 0.001 : 0);
     }
     if (playing) return stop();
     playing = true;
     play.textContent = "❚❚";
     play.setAttribute("aria-label", "Pause");
-    if (now >= 0.999) now = 0;
+    if (now >= 0.999 || fresh) now = 0;
+    fresh = false;
     last = performance.now();
     const tick = (t) => {
       if (!playing) return;
@@ -307,12 +478,14 @@ function controls() {
     };
     requestAnimationFrame(tick);
   });
-  function go(t, fromSlider) {
-    now = Math.max(0, Math.min(1, t));
-    if (!fromSlider) scrub.value = String(Math.round(now * 1000));
-    drawFrame();
-  }
 }
+function go(t, fromSlider) {
+  fresh = false;
+  now = Math.max(0, Math.min(1, t));
+  if (!fromSlider) $("scrub").value = String(Math.round(now * 1000));
+  drawFrame();
+}
+const goTo = (t) => (halt(), go(t));
 
 /* ---------- right and wrong ---------- */
 
@@ -423,7 +596,7 @@ function rink() {
   rinkReady();
 }
 function dot() {
-  if (rinkReady && !$("p-ice").hidden) rinkReady();
+  rinkReady?.();
 }
 
 /* ---------- drills, ticked on this phone ---------- */
@@ -457,7 +630,10 @@ function drills() {
   }));
 }
 
-addEventListener("hashchange", () => location.reload());
-start();
-/* Drills ticked on another phone come down (account/records.js), and the list is drawn again. */
-autoSync({ onChanged: () => card?.drills && document.getElementById("drills") && drills() });
+/* On the skill's own page. Practice opens a skill itself (openBeside). */
+if (location.pathname !== "/practice") {
+  addEventListener("hashchange", () => location.reload());
+  start();
+  /* Drills ticked on another phone come down (account/records.js), and the list is drawn again. */
+  autoSync({ onChanged: () => card?.drills && document.getElementById("drills") && drills() });
+}

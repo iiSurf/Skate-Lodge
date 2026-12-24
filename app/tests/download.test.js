@@ -28,10 +28,14 @@ const THROUGH = {
   coach_clips: "my_coach_clips",
   coach_clip_notes: "my_coach_clips",
   coach_clip_replies: "my_coach_clips",
+  coach_shows: "my_coach_videos",
+  coach_show_people: "my_coach_videos",
   /* Club life (0060): times taken, hours, orders sent and reminders. */
   fundraiser_places: "my_club_life", club_hours: "my_club_life", orders_sent: "my_club_life", order_choices: "my_club_life", club_reminders: "my_club_life", club_feeds: "my_club_life",
   /* Club rewards (0061). */
   club_visits: "my_club_life", order_payments: "my_club_life",
+  /* The finish line (0068). */
+  hour_finishes: "my_club_life",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {
@@ -43,6 +47,7 @@ const LEFT_OUT = {
   club_asks: "a club you asked to join, on your Club page until it's answered", chat_people: "the channels you're in show in the messages you wrote", message_mentions: "who was @'d, by name, in the words",
   message_photos: "files to look at, not data: the file says which of your messages had one", kept_photos: "kept because the law asks, and only then",
   order_pictures: "the club's: it holds who put the picture in", message_cards: "the words beside it come through /api/messages", club_fundraisers: "the club's, not the skater's: it holds who made it", club_orders: "the club's: it holds who made it and wrote how to pay",
+  coach_show_reports: "your reports are in the file (account_reports)", coach_shows_held: "a reported video held for the owner to look at, then deleted", coach_show_links: "kept 3 hours, to count uploads that may still come",
   message_reports: "a copy held with a report; your reports are in the file",
 };
 

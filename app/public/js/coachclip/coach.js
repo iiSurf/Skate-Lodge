@@ -6,11 +6,11 @@
 
 import { clipCall, say, ringSweep } from "./api.js";
 import { makeStage, controls, PENS } from "./view.js";
+import { PICKS } from "./cues.js";
 import { turnsText } from "../jump/turns.js";
 import { openPersonMenu } from "../safety/menu.js";
 
 const AS = { as: "rowan_edges" };
-const PICKS = ["Knees bent on landing", "Arms in fast", "Look up", "Check the free leg", "Stay on the edge", "Hold the landing", "Push from the knee", "Breathe and relax"];
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
 const OUTCOMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };

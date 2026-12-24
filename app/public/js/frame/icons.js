@@ -36,6 +36,17 @@ export const ICONS = {
   bubble: ["M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"],
   find: [{ c: [11, 11, 6.5] }, "m16 16 5 5"],
   phone: [{ r: [7, 2.5, 10, 19, 2.6] }, "M10.6 18h2.8"],
+  /* The new look (the owner, 2026-12-23): adding, a club's news, clothing, helping out, a star, going back, playing. */
+  plus: ["M12 5v14M5 12h14"],
+  check: ["m5 12.500 4.500 4.500L19 7.500"],
+  minus: ["M5 12h14"],
+  horn: ["M4 10v4h3l8 4.5v-13L7 10z", "M18.5 9.5a4 4 0 0 1 0 5"],
+  shirt: ["M8 4 3.5 7l2 4L8 10v10h8V10l2.5 1 2-4L16 4a4 4 0 0 1-8 0z"],
+  heart: ["M12 20C5 15 3.500 11.500 4.500 8.500 6 5 10.500 5.500 12 9c1.500-3.500 6-4 7.500-.500 1 3-.500 6.500-7.500 11.500z"],
+  star: ["m12 4 2.500 5.200 5.700.8-4.100 4 1 5.700L12 17l-5.100 2.700 1-5.700-4.100-4 5.700-.8z"],
+  back: ["m15 5-7 7 7 7"],
+  play: ["M8 5v14l11-7z"],
+  stop: [{ r: [6, 6, 12, 12, 2.5] }],
   /* The cloud with one snowflake inside it (the owner, 2026-12-03, design/save-cloud.html). */
   snowcloud: [
     "M6.95 18.95h10.12a4.4 4.4 0 0 0 .44-8.78 6.16 6.16 0 0 0-11.88 1.54A3.74 3.74 0 0 0 6.95 18.95z",

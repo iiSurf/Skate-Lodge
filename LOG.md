@@ -6988,3 +6988,126 @@ The owner ran `0065_record_book.sql` and `ready.sql` in both projects, then said
 **The Kraken calendar:** the last six runs, all the old way (a browser), were four that worked, one the rink's page stopped, and one that ran out of time. The direct read has not run from the live site yet: GitHub starts it three times a day, some hours late.
 
 **Not verified:** the direct read from Vercel's servers; a coach video on a real iPhone; a real Add to Dock.
+
+## 2026-12-23: a coach films a skill for their own students (the plan)
+
+**Decided by the owner:** "Yes, build it", to the drawing `design/coach-shows.jpg`. The idea is from 2026-12-01 and 2026-12-23: the 3-D skater, a YouTube coach, and what the skater's own coach sends, all on one card.
+
+**Plan:**
+- **The coach** (18 or over, with linked students) picks a video on the Coach page, slides two handles to choose up to 20 seconds, says which skill it is, taps up to 3 cues from our own list, and ticks which students see it. "Skills you've shown" lists them, to watch, change who sees it, or delete.
+- **On the coach's phone, before anything is sent:** only the chosen seconds are drawn again into a new, smaller file with no sound. The seconds cut off never leave the phone, nor does where or when it was filmed. A phone that can't do that cuts the file without redrawing it, starting at the nearest place a video can be cut, and the page shows that as the chosen part.
+- **The 3-D skater moves like the coach:** Jump Lab's body tracker finds the coach in each picture and keeps 19 points of the body in three dimensions. Only those numbers are sent. The student's page turns them into the skater's joints. If the tracker can't find enough, the skater does the card's own version of the skill.
+- **The student** sees "From your coach" on Practice and on the skill card, above the YouTube coaches: the video and their own skater side by side, one slider for both, frame by frame, at quarter, half or full speed.
+- **Space:** Supabase's free plan holds 1 GB and sends 5 GB a month. A small file (about half a megabyte a second), 20 kept by a coach, 10 a day, 600 MB for everyone together, and nothing is loaded until the student presses play.
+
+**What could a stranger do with this?**
+- *Watch a video.* Only a student the coach ticked, who is still linked to that coach, gets a link, and it works for 2 minutes. A clubmate, a friend, another student, a coach from another club and a signed-out stranger each get "no", and the database tests try each one. The file is in the private store that has no rule letting anyone in.
+- *Send one to a skater who never asked for a coach.* A link only comes from a club invite the skater accepted. A coach under 18 can't send. Blocking or unlinking takes every video off that student's card at once.
+- *Use it to message a teenager.* There is no typed text: the cues are taps from our own list, and the server refuses any other words.
+- *Send something harmful.* The student can take a video off their card, or report it, and the coach isn't told. A reported video is kept for the owner to look at even if the coach deletes it or their account, for 30 days at most. The owner's opening it is written down. The steps for a picture of a child being abused are the same as for channel photos.
+- *Send something that isn't a video.* The server reads the stored file's own headers: one picture track, no sound, 20 seconds, 30 MB, no place, no time, nothing it doesn't know. Anything else is deleted. The small still picture is rebuilt by the server from only the parts a JPEG needs.
+- *Fill the store or run up the traffic.* The limits above, and 60 watch links a day for one person.
+- *Keep a copy.* There is no download, and the video is drawn into the page, not shown as a file. That is a hurdle, not a lock: a screen can always be filmed, and the coach is told so before sending.
+- *Other people in the background.* The coach is told to look first. We can't check.
+
+**Before it goes live:** its own switch (`coach_shows`), a separate review, and `0066` run by the owner in both projects.
+
+## 2026-12-23: a coach films a skill for their own students (built and reviewed, not live)
+
+**Built, the way `design/coach-shows.jpg` draws it:** the Coach page's "Show your students a skill" and "Skills you've shown"; the sheet with the video, the strip that trims it, the skill, the cues and who sees it; "From your coach" on Practice, on the skill card above the YouTube coaches, and in the list of skills; the reported videos on the owner's Reports page; the words on the privacy page. The database part is `0066_coach_shows.sql`.
+
+**What changed from the plan above:**
+- Space: 200 MB for one coach and 600 MB for everyone, reported videos counted too. Six sends that never finished, in 3 hours, and the next one waits.
+- Watching is counted in megabytes instead of links: 240 MB a day for one person.
+- One small still picture from the video is kept beside it, for the lists and to show before it plays. The privacy page says so.
+- A clip saved in pieces by another app (a "fragmented" file) and one put together from several parts are refused, with words that say so.
+
+**The separate review.** Two reviewers who hadn't built it, one for the database and server and one for the pages, tried to break it. Everything they found is fixed, and their own scripts were run again:
+- *Database (8):* a coach could claim a tiny size and fill the store; numbers written very long could use up the memory; a student who hid a video, unlinked or blocked could no longer report it; a coach deleting a reported video took the report's own record along; keeping a locked copy left the video on other students' cards; a deleted file could be cleared before its upload link had run out; the owner's list carried more about a person than it shows; the day's limits could be passed by asking for the video's details instead.
+- *Pages (11):* a phone that can only cut could send up to a second before the chosen part; an ending trimmed off in another app was still offered, and could be sent; Stop did nothing during a long download, and during the last check the video went anyway; with no signal at the very end the page said the wrong thing; the skater drifted away from a video whose frame rate changed; two taps on Play, or leaving the tab, while the video opened; cues nobody could read in three dark themes; the Reports page wiped the words "Now report it"; the right arrow didn't move the start where a video can only be cut; mirrored clips came out the wrong way round. Also a Close button when something can't load, and "Report the video too" after hiding a video or blocking its coach.
+
+**A hole that's open on the live site today, found on the way:** the long numbers above worked on older tables too. A signed-in account could send a small record, such as a practice plan, full of numbers that are eight letters to send and 16,000 to write out, and the database used hundreds of megabytes measuring it before saying no. That could stop the site for everyone for a while; it shows nobody anything. The repository is public, so this branch stays off GitHub until `0067` is in the real project. `0067_calm_numbers.sql` looks at a record's numbers first, on every table a page can write one into.
+
+**What could a stranger do with `0067`?** Nothing new: it only refuses. A number a phone can really work out always passes, and nothing already saved changes.
+
+**Checked:** 1402 tests (1392 pass, none fail, 9 skipped, 1 marked to do). Every database test passes on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since the earlier sweep. In Chrome: choosing, trimming, sending, Stop at each step, an answer lost on the way, no signal, hiding, reporting, the owner's page, changing who sees it, deleting, wide and narrow, dark themes, and Reduce Motion. The part that remakes the video, in Safari's own engine on the Mac after the fixes. By touch in the iPhone simulator: a video from Photos, trimmed with a finger, sent, and played on the student's card beside the skater. After the review's fixes it was tried there again, with Stop in the middle (it answered within about half a second and nothing was sent) and then a real send.
+
+**Not checked:** a real iPhone; a 4K clip on a phone with little memory; the phone going to sleep in the middle of a send; anything in the real Supabase projects, where `0066` and `0067` haven't been run.
+
+## 2026-12-23: the owner's nine notes before launch, and every checklist box looked at
+
+**The coach video's database steps are done.** The owner ran `0066`, `0067` and `ready.sql` in both projects. Checked from outside, as a stranger, on the real project: the new functions are there and closed. So the hole with long numbers, described in the entry above, is closed on the live site.
+
+**The owner's notes, and what was found by looking:**
+- *A simpler design, with what a skater needs at first glance.* Measured on a phone-sized screen with a made-up new account: Practice is 4.4 screens long with 59 things to tap, Account 3.2, Club 2.3, Home 2.1. Home opens with blade time, before when you skate next. Drawn in `design/new-home.jpg`, waiting for a yes.
+- *A tutorial that can be skipped, on the phone and the computer.* There is none. The first-day setup (rinks, skates, tonight's skills) is not a tour. It needs a drawing.
+- *Another sweep for bugs.* It will be the fourth.
+- *Two simulators, every tool and feature, as a user.* Not started.
+- *The rink map.* Built and live, but its switch is off in the real project, and has been since 2026-12-12. Friends only. Its boxes in `SECURITY.md` are ticked and its separate review is done. Still never tried: a real phone at a real rink.
+- *The checklists.* Not all done. See below.
+- *Jump Lab on the cards.* It isn't there. A skill card never reads Jump Lab: the skater's own video or result is only in Jump Lab, Practice's firsts, the ghost, and Send to your coach. Drawn in the same picture.
+- *The menu bar.* It looks solid because it nearly is: 94 to 96 percent opaque in nine of the themes. It already shrinks to icons while scrolling (the owner, 2026-12-03). The new drawing shows clear glass, lower on the screen, and one circle at the bottom left while scrolling down. The recording of another app doing this isn't in the folder; the drawing is made from the owner's words.
+- *The National Dynamic Warm-Up.* Not used. The app's warm-ups were written on 2026-12-13 from our own list, before the record book was read. About half of its 15 moves are close to ones we have.
+
+**Fixed on the way:**
+- The All pages menu couldn't be read in Neon, Night ice and Pixel (the owner's picture, 2026-12-15): light words on light glass. The glass is dark there now and the headings are light. Measured under the words in all 15 themes, over the real page and over white: 4.5 to 1 or better everywhere. That took slightly thicker glass and deeper headings in the light themes too; the default theme's "Your account" had measured 2.9.
+- Three lines told a signed-in skater that something stays on the device when it is kept in their account: the foot of Ice, Choose my ice, and the ticked drills on a skill card.
+- Jump Lab's filming tip now says to keep the phone still.
+
+**The checklists.** Two helpers compared every open box in `ROADMAP.md` and `SECURITY.md` with the code. A sample of what they called done was looked at again before ticking. They read the code; they didn't try each feature. A box still open now says what is missing. Two things came out of it: "your ice moved" never fires for sessions read from a rink's own calendar, and our own list wrongly said two of the club's team goals were built.
+
+**Not checked:** any of it on a real phone. None of this branch is on the live site yet.
+
+## 2026-12-23: a new look, drawn again from nothing
+
+**The owner, on `design/new-home.jpg`:** "the new layout looks similar to what we have now and there is a lot of text and it seems like a lot of text and buttons rather than a professional looking application".
+
+**What was wrong with it:** it kept the old parts and moved them. Looking at five of today's screens side by side: a sentence of explanation in nearly every box, about four kinds of button, and every card the same size, so nothing comes first.
+
+**Drawn instead** (`design/new-look/`, pictures `design/new-look-home.jpg` and `design/new-look-app.jpg`): the time of your next ice as the biggest thing on the screen, our own 3-D skater in a real pose, skills shown as pictures with a ring for progress, one or two words for a label, and one round button. Three directions for Home (A Night rink, B Clean ice, C Rings), and B carried through Ice, Practice, a jump and the computer. The skater pictures are made from the app's own model and poses by `design/new-look/art.js`.
+
+**Not decided, and not built:** nothing in the app changed. Which direction, and whether the menu becomes one circle while scrolling, are the owner's to pick. What a screen shows with nothing picked yet (a new skater, no ice, no plan) isn't drawn.
+
+## 2026-12-23: the new look, mixed the way the owner asked
+
+**The owner, on A, B and C:** likes all three. Home can be A, with what B and C show further down the page. On a computer they prefer today's layout and asked for the two combined. B all the way through "is looking great", but "it feels like we are too near the screen" for an app with this many tools; before, there was too much on each page.
+
+**Drawn** (`design/new-look/mix.html`, `mix.css`, `mix.js`): Home as one page (night rink, three rings, tonight's skills, what's coming up, the club, every tool, blades, level, the pond); Ice, Practice, a skill with Jump Lab, and Club, each with more on it than B had; the computer's Home and Practice with today's side menu, village and columns; and a brand new skater's first Home, which hadn't been drawn before. Pictures: `design/new-look-mix-home.jpg`, `design/new-look-mix-pages.jpg`, `design/new-look-mix-computer.jpg`.
+
+**Not decided, and not built:** nothing in the app changed. The pictures wait for the owner's yes. Messages, Friends, Trophies, Music, Profile and the rest aren't drawn, and neither is the look by day or how the 15 themes would color it. The contrast of the words hasn't been measured on the drawings; it gets measured when it is built.
+
+## 2026-12-23: the fundraiser hours tracker, in the new look
+
+**The owner, on the mixed drawings:** "looks great! Do we have fundraiser hours tracker part of it?"
+
+**Looked up in the code:** the live app has My hours, taking a time at a fundraiser, approval by the board or the president, and the hours a quarter needs, which only the president can set. The finish line, the trophy and XP for reaching it, and the board setting it aren't built. In the new drawings the hours were only the gold ring on Home and the bar on Club.
+
+**Drawn:** `design/new-look-mix-hours.jpg`: your hours with your skater gliding to a flag, taking a time at a fundraiser, crossing the line, and the president's and board's page. Only approved hours fill the line in gold; waiting ones are lighter. The cheering skater is the app's own model in a new pose.
+
+**Not built.** Letting the board set the hours, and the trophy with XP, each need a change in the database.
+
+## 2026-12-23: the new look is built, with the hours tracker in it
+
+**The owner:** "Yes, build it", to the mixed drawings with the hours in them. On the branch `new-look`, which also has the coach's video update under it.
+
+**What could a stranger do with this?** Three parts were thought through before the code.
+- *Who sets the hours.* The board can now set them, not only the president. The database asks for the job each time, and a title alone ("Captain") gives none.
+- *XP for crossing the line.* Someone could start a club, need one minute, and collect. So it pays 150 XP once each quarter, only for 2 hours or more, only in a club that already counts for XP, and nobody approves their own hours.
+- *New things read on Home and Club.* A channel's newest message comes through the messages server, which checks who may read it. It is never kept in the browser. Your own jump on a skill page is read on this device and goes nowhere.
+
+**Built:** Home, Ice, Practice (Tonight, Log, All skills), a skill with you beside your skater, Club, Your hours, Take a time, the finish line, and Team hours, on a phone and a computer; the glass menu with the skate button; all 15 themes. The database part is `0068_finish_line.sql`.
+
+**What the separate review found:** no way in. Seven smaller things, all fixed with a test each. The two that mattered: moving a quarter's dates let the same hours pay again, and a board member could cross the line by lowering the hours themself. Now whoever sets the hours crosses only when someone else approves or saves.
+
+**What running it in Safari found (iPhone simulator), all fixed:**
+- In a chat, the box you type in sat 120 px up the screen on four of five openings. Safari sometimes counts its own bars in the page's full height. **The live site has the same flaw today;** it goes away with this branch.
+- The skater slid partly off the screen at the flag. The date fields were wider than their card. After Save, the outline jumped to "Starts". A black strip showed under Safari's bar on short pages and after scrolling.
+- On a new phone opened on Practice, Ice or Your hours before Home, your skater wore the lodge's colours instead of yours. It asks the account once now.
+
+**Update day, replayed** from the live version to this one, in Chrome and in the simulator's Safari: the first page after it is wholly the old one, and the next is wholly new, never a mix.
+
+**Not in the drawings, added:** a Starts row and the three quarters on Team hours, Other times under Remind me, a back arrow on the finish line. The calendar's dots took the new lists' colours. The computer's Club, hours and skill pages, and Practice's Log and All skills, follow the drawings' style but weren't drawn themselves.
+
+**Checked:** 1418 tests (1408 pass, none fail, 9 skipped, 1 marked to do). Every database test on a copy built from nothing, except `sweep_18_anon_invite`, which has failed since an earlier sweep. `0068` pastes in one go; pasted twice, it stops and changes nothing. The contrast of the words in all 15 themes. By touch in the simulator: approving, changing the hours and the date, saving, taking a time and giving it back, the reminder switch, the menu closing to circles, a chat.
+
+**Not checked:** a real iPhone; a real clip in "You"; the chat with the on-screen keyboard up since its height changed (the simulator wouldn't show the keyboard); the trophy on the Trophies page and the bell after a real finish; anything in the real projects, where `0068` hasn't been run.

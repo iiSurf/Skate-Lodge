@@ -1,88 +1,98 @@
-/* Fundraisers: the list, one with its times to take, making one, and Who came? (design/club-life.jpg, screens 5, 6 and 9). */
+/* Fundraisers: the list, one with its times to take, making one, and Who came? (design/new-look-mix-hours.jpg, screen 2; design/club-life.jpg, screens 6 and 9). */
 import { wasThere } from "./came.js";
 import { gameCall } from "../account/auto.js";
 import { ask } from "../messages/api.js";
 import { openPersonMenu } from "../safety/menu.js";
 import { ringPush } from "../push.js";
 import { uid } from "../util.js";
+import { headOf } from "../pond/heads.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
-import { dayLong, dayBrief, clock, span, slotsOf, many, no, SMALL_CLUB } from "./model.js";
-import { card, small, note, pill, line, field, input, select, pair, said, check, remindCard, REMIND_NOTE } from "./parts.js";
+import { dayBrief, clock, span, slotsOf, many, no, hoursBig, hoursShort, SMALL_CLUB } from "./model.js";
+import { card, small, note, field, input, select, pair, said, check, remindCard, part, list, row, words, ends, soft, solid, tools } from "./parts.js";
+import { saleRow } from "./hours.js";
 import { approveList } from "./approve.js";
 import { oneDate } from "./phone.js";
 
 export async function fundraisers(t) {
   const r = await t.call("club_fundraisers_list");
   if (!r) return;
-  const row = (f) => line({ kind: "fundraiser", title: f.name, sub: `${dayLong(f.day)} · ${clock(f.from)} to ${clock(f.until)}`, href: t.href("fundraiser", f.id), end: f.over ? null : f.mine ? pill("You're in", "is-dark") : pill(f.open ? `${f.open} open` : "None open", f.open ? "is-good" : "") });
   const on = r.list.filter((f) => !f.over), past = r.list.filter((f) => f.over).reverse();
-  t.draw({ title: "Fundraisers", left: [card(small("Coming up"), ...(on.length ? on.map(row) : [note(r.can_run ? "Nothing yet. Make the first one." : "Nothing coming up. The executive board makes these.")]))],
-    right: [r.can_run && t.link("New fundraiser", "make-fundraiser"), past.length > 0 && card(small("Over"), ...past.map(row))] });
+  t.draw({ title: "Fundraisers", left: [part("Coming up", null, on.length ? list(...on.map((f) => saleRow(t, f))) : note(r.can_run ? "Nothing yet. Make the first one." : "Nothing coming up. The executive board makes these."))],
+    right: [r.can_run && t.link("New fundraiser", "make-fundraiser"), past.length > 0 && part("Over", null, list(...past.map((f) => saleRow(t, f, ends(f.mine ? "You came" : "", "is-mute")))))] });
 }
 
-let open = null; // the time being taken: "fundraiser slot"
+let open = null; // the time that's open: "fundraiser slot"
 export async function fundraiser(t) {
-  const f = await t.call("fundraiser", { p_id: t.at.id }, false);
+  const [f, mine] = await Promise.all([t.call("fundraiser", { p_id: t.at.id }, false), gameCall("my_hours", { p_club: t.club }).catch(() => null)]);
   if (!f) return;
   /* The club's own name for you is filled in (0064); without one, an adult types a name here, as before. */
   const called = t.held.mine, typing = f.can_type && !called, HERE = called ? `You show here as ${f.can_type ? called : called.split(" ")[0]}.` : "Your club sees your username here.";
-  const msg = said(), again = (words) => t.redraw(words), part = f.over ? await wasThere((await gameCall("event_came", { p_what: "fundraiser", p_ref: f.id }).catch(() => null))?.mine) : [];
+  const msg = said(), again = (words) => t.redraw(words), was = f.over ? await wasThere((await gameCall("event_came", { p_what: "fundraiser", p_ref: f.id }).catch(() => null))?.mine) : [];
+  /* Tapping a time opens it: who is on it, and taking it or giving it back. */
   const times = f.slots.map((s) => {
-    const left = f.people - s.taken, key = `${f.id} ${s.n}`, wide = open === key && !s.mine && left > 0 && !s.started, box = el("div", `tm-time${s.mine || wide ? " is-mine" : ""}`), top = el("div", "tm-timetop"), names = el("p", "tm-names");
-    top.append(el("b", null, span(s.from, s.until)));
-    if (s.mine) top.append(pill("You're on", "is-dark"));
-    else if (s.started) top.append(pill("Started"));
-    else if (!left) top.append(pill("Full"));
-    else {
-      const b = button(`${left} open`, "tm-pill is-good tm-open", () => {
-        open = wide ? null : key;
-        t.redraw().then(() => document.querySelector(`[data-slot="${s.n}"] input, [data-slot="${s.n}"] .btn, [data-slot="${s.n}"] .tm-open`)?.focus({ preventScroll: true }));
-      }, `${left} open, ${span(s.from, s.until)}: take a place`);
-      b.setAttribute("aria-expanded", String(wide));
-      top.append(b);
-    }
-    s.who.forEach((w, i) => {
-      if (i) names.append(" · ");
+    const left = f.people - s.taken, key = `${f.id} ${s.n}`, wide = open === key, can = !s.mine && left > 0 && !s.started && !f.over, box = el("div", `tm-time${s.mine ? " is-mine" : ""}`), names = el("div", "tm-names"), more = s.taken - s.who.length;
+    const [n, half] = clock(s.from).split(" "), at = el("b", "tm-at", n), faces = hidden("", "lk-faces"), told = [s.who.map((w) => t.who(w.username, w.name)).join(", "), more > 0 && (f.over ? many(more, "person", "people") : `${more} more`)].filter(Boolean).join(", ") || (s.taken ? many(s.taken, "person", "people") : "Nobody yet");
+    at.append(el("small", null, ` ${half}`));
+    faces.append(...s.who.slice(0, 5).map((w) => headOf(w)));
+    const end = s.mine ? solid("You're on") : s.started || f.over ? ends(f.over ? "" : "Started", "is-mute") : left ? soft(`${left} open`) : ends("Full", "is-mute");
+    const top = row(at, s.taken ? (s.who.length ? faces : el("span", "tm-nobody", told)) : el("span", "tm-nobody", "Nobody yet"), end, { say: `${span(s.from, s.until)}: ${told}. ${end.textContent}`, run: () => {
+      open = wide ? null : key;
+      t.redraw().then(() => document.querySelector(`[data-slot="${s.n}"] .lk-ln`)?.focus({ preventScroll: true }));
+    } });
+    top.setAttribute("aria-expanded", String(wide));
+    box.dataset.slot = s.n;
+    box.append(top);
+    if (!wide) return box;
+    s.who.forEach((w) => {
       const name = t.who(w.username, w.name);
-      if (w.me) return names.append(!f.can_type && called ? called.split(" ")[0] : name);
-      const b = button(name, "linkish", () => openPersonMenu(w.username, b, f.can_run && !s.started ? [{
+      if (w.me) return names.append(el("span", "tm-name", `${!f.can_type && called ? called.split(" ")[0] : name} (you)`));
+      const b = button(name, "tm-name", () => openPersonMenu(w.username, b, f.can_run && !s.started ? [{
         label: "Take them off this time", sub: `${f.name}, ${span(s.from, s.until)}`, icon: "−", sure: { title: `Take ${t.full(w.username)} off this time?`, words: "The place opens again. The club's history keeps that you did it.", yes: "Take them off" },
         run: async () => ((await gameCall("free_time", { p_id: f.id, p_slot: s.n, p_username: w.username }))?.ok ? `${t.full(w.username)} is off that time.` : null),
       }] : [], { onDone: () => t.redraw() }), `${name}, username ${w.username}: more`);
       names.append(b);
     });
-    const more = s.taken - s.who.length;
-    if (more > 0) names.append(`${s.who.length ? " · " : ""}${f.over ? many(more, "person", "people") : `${more} more`}`);
-    if (!s.taken) names.append("Nobody yet");
-    box.dataset.slot = s.n;
-    box.append(top, names);
-    if (wide) {
-      const g = el("form", "stack"), name = input("text", "", { max: 30, need: true, place: "A first name is enough" }), go = el("button", "btn sf-wide", "Take this time");
+    if (more > 0) names.append(el("span", "tm-name", f.over ? many(more, "person", "people") : `${more} more`));
+    const inner = el("div", "tm-open-time stack");
+    inner.append(names.childNodes.length ? names : note(f.over ? "Nobody took this one." : "Nobody yet. Be the first."));
+    if (can) {
+      const g = el("form", "stack"), name = input("text", "", { max: 30, need: true, place: "A first name is enough" }), go = el("button", "btn sf-wide", `Take ${span(s.from, s.until)}`);
       go.type = "submit";
-      g.append(...(typing ? [field("Name to show", name)] : [note(HERE)]), go);
+      g.append(...(typing ? [field("Name to show", name), note("Your club sees this name, and your username when they tap it.")] : [note(HERE)]), go);
       g.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!(await t.save(go, msg, "take_time", { p_id: f.id, p_slot: s.n, p_name: typing ? name.value : null }))) return;
         open = null;
         await again(`You're on ${span(s.from, s.until)}.`);
       });
-      box.append(g);
+      inner.append(g);
     }
-    if (s.mine && !s.started) box.append(button("Give it back", "btn btn--plain btn--small", async (e) => {
+    if (s.mine && !s.started) inner.append(button("Give it back", "btn btn--plain sf-wide", async (e) => {
       if (await t.save(e.currentTarget, msg, "free_time", { p_id: f.id, p_slot: s.n })) await again("Given back. The place is open again.");
     }));
+    box.append(inner);
     return box;
   });
-  const run = f.can_run ? [f.came.length > 0 && t.link("Who came?", "came", f.id), !f.over && button("Post it in a channel", "btn btn--plain sf-wide", (e) => postSheet(t, f, e.currentTarget)), !f.over && t.link("Change it", "make-fundraiser", f.id, "btn btn--plain sf-wide"),
-    !f.over && button("Call it off", "btn btn--plain sf-wide", async (e) => {
+  const run = f.can_run && tools("Running it", [f.came.length > 0 && ["check", "map", "Who came?", t.href("came", f.id)], !f.over && ["horn", "music", "Post it", (b) => postSheet(t, f, b)], !f.over && ["page", "ice", "Change it", t.href("make-fundraiser", f.id)],
+    !f.over && ["close", "jumplab", "Call it off", async (b) => {
       if (!confirm(`Call off ${f.name}? Everyone's times go. Tell them in a channel too.`)) return;
-      if (await t.save(e.currentTarget, msg, "end_fundraiser", { p_id: f.id })) t.go("fundraisers");
-    })] : [];
-  t.draw({ over: `Fundraiser · ${dayBrief(f.day)}`, title: f.name, back: "fundraisers",
-    left: [card(el("p", null, `${clock(f.from)} to ${clock(f.until)} · ${f.place}`), f.details && el("p", "note tm-lines", f.details)),
-      card(small(f.over ? "Times" : `Times · ${many(f.open, "place")} open`), ...times), msg, !f.over && note(typing ? "Your club sees this name, and your username when they tap it. A first name is enough." : HERE)],
-    right: [...run, ...part, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && note(REMIND_NOTE), !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
+      if (await t.save(b, msg, "end_fundraiser", { p_id: f.id })) t.go("fundraisers");
+    }]].filter(Boolean));
+  /* What one time gives: the quarter it falls in, when there is one. */
+  const q = (mine?.quarters || []).find((x) => f.day >= x.starts && f.day <= x.ends), plus = hidden(`+${hoursBig(f.each)[0]}`, "tm-plus"), h = timeWords(f.each);
+  const day = el("p", "tm-when");
+  day.append(el("b", null, dayBrief(f.day)), el("span", null, `${f.place}, ${clock(f.from)} to ${clock(f.until)}`));
+  t.draw({ over: "", title: f.name, back: "fundraisers", scene: "take", hero: [day],
+    left: [part(f.over ? "Times" : "Pick a time", el("span", null, `${hoursShort(f.each)} each`), list(...times), msg), f.details && el("p", "lk-card tm-lines tm-pad", f.details)],
+    right: [run, ...was, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && list(row(plus, words(q ? `${h} for ${q.term}` : h, "Once the board approves it"))),
+      !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
 }
+/* "One hour", "Two hours", "30 minutes", "1½ hours". */
+const NUMBERS = ["", "One", "Two", "Three", "Four"];
+export const timeWords = (min) => {
+  const [n, w] = hoursBig(min);
+  return `${min % 60 ? n : NUMBERS[min / 60] || n} ${w}`;
+};
 
 const LENGTHS = [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 hour 30"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]];
 /* Null when they could not be read. A club too small for messages has channels, but none it can write in. */
