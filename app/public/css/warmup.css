@@ -11,6 +11,9 @@
 .wu-how { margin: 0; font-size: 1.15rem; line-height: 1.4; min-height: calc(3 * 1.4em); }
 .wu-run #run-next { min-height: calc(2 * 1.5em); }
 .wu-secs { margin: 4px 0 0; font-size: clamp(4rem, 22vw, 6rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.wu-of { margin: 0; font-weight: 700; color: var(--mute); }
+.wu-run[data-count] .wu-bar { visibility: hidden; }
+.wu-run[data-count] .wu-acts { grid-template-columns: 1fr 2.3fr; }
 .wu-bar { height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; }
 .wu-bar i { display: block; height: 100%; width: 0; background: var(--solid); border-radius: inherit; }
 @media (prefers-reduced-motion: no-preference) { .wu-bar i { transition: width 0.25s linear; } }

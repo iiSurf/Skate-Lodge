@@ -565,6 +565,17 @@ select what, coalesce(ok, false) as ok from (values
   -- The newest line of each chat, for the list on Messages (0069).
   (90, 'Messages: each chat''s newest line comes only through the check that opens the chat (0069)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'newest_lines' and p.prosrc like '%public.can_read_chat(me, c.id)%' and p.prosrc like '%public.ready_or_stop()%'
-      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
+  -- 10 XP for each page opened for the first time (0070).
+  (91, 'Pages opened: 10 XP each, once, from the database''s own list, and closed to everyone else (0070)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.pages_opened') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('page_opened', 'my_pages_opened') and p.prosrc like '%public.ready_or_stop()%'
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'xp_items' and p.prosrc like '%public.pages_opened%') or (p.proname = 'progress_state' and p.prosrc like '%in (''finish'', ''page'')%')
+      or (p.proname = 'my_progress' and p.prosrc like '%not in (''finish'', ''page'')%') or (p.proname = 'start_fresh' and p.prosrc like '%public.pages_opened%'))$q$) = 4),
+  -- The National Dynamic Warm-Up's moves (0071).
+  (92, 'Warm-ups: the nine new moves can be saved, and nothing outside the list (0071)',
+    pg_temp.n($q$select count(*) where public.warmup_move_ok('"grapevine"') and public.warmup_move_ok('"march"') and not public.warmup_move_ok('"backflip"')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

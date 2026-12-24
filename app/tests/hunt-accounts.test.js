@@ -840,6 +840,7 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
       my_coach_videos: { shown_to_you: [{ coach: "coach_c", skill: "pre-free-skate.waltz-jump" }], yours: [] },
       my_here_now: { count: null, counts_today: null, shown_to: { rink: "kent", clubmates: false } },
       my_online_kept: { last_on: "2026-12-22T00:00:00Z", stickers_on_your_pond: [{ sticker: "star", from: "pal" }], stickers_you_left: [] },
+      my_pages_opened: { ok: true, pages: { home: "2026-12-24" } },
       my_skater_names: [{ name: "Biscuit", until: "2026-12-22T00:00:00Z", taken_down: false }],
       my_club_life: { fundraiser_times: [{ fundraiser: "Bake sale", shown: "Ina" }] },
     };

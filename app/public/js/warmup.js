@@ -68,8 +68,9 @@ function drawPick() {
       const box = el("div", "wu-routine");
       const own = !r.id.startsWith("b-");
       box.append(el("strong", null, W.routineName(r)));
-      box.append(el("span", "note", `${W.length(W.totalSec(r))} · ${r.steps.length} ${r.steps.length === 1 ? "move" : "moves"}`));
+      box.append(el("span", "note", `${W.howLong(r)} · ${r.steps.length} ${r.steps.length === 1 ? "move" : "moves"}`));
       box.append(el("span", "note", r.steps.map((s) => W.move(s.move).name).join(" · ")));
+      if (r.from) box.append(el("span", "note", r.from));
       const acts = el("div", "cluster");
       acts.append(button("Start", "btn btn--small", () => start(r), `Start ${W.routineName(r)}`));
       if (own) {
@@ -252,18 +253,22 @@ function drawRun() {
   put("run-count", `${routineNow.kind === "warm" ? "Warm-up" : "Cool-down"} · move ${run.i + 1} of ${run.steps.length}`);
   put("run-move", m.name);
   put("run-how", m.how);
-  const left = W.secLeft(run, now);
-  $("run-secs").textContent = String(left);
+  /* A counted move shows its number and waits for Done; a timed one counts down. */
+  const count = W.counted(s);
+  $("run").toggleAttribute("data-count", count);
+  $("run-skip").hidden = count;
+  put("run-secs", String(count ? s.n : W.secLeft(run, now)));
+  put("run-of", count ? s.of : "seconds");
   $("run-secs").classList.toggle("wu-paused", run.paused);
   $("run-bar").style.width = `${Math.round(W.fraction(run, now) * 1000) / 10}%`;
-  put("run-switch", run.paused ? "Paused" : W.switchNow(run, now) ? "Switch sides" : "");
+  put("run-switch", count ? "" : run.paused ? "Paused" : W.switchNow(run, now) ? "Switch sides" : "");
   const after = run.steps[run.i + 1];
-  put("run-next", after ? `Next: ${W.move(after.move).name}, ${W.length(after.sec)}` : "Last move");
-  put("run-pause", run.paused ? "Go on" : "Pause");
+  put("run-next", after ? `Next: ${W.move(after.move).name}, ${W.amount(after)}` : "Last move");
+  put("run-pause", count ? "Done" : run.paused ? "Go on" : "Pause");
   $("run-back").disabled = run.i === 0 && W.secLeft(run, now) >= s.sec - 2;
   if (run.i !== lastI) {
     lastI = run.i;
-    $("run-say").textContent = `${m.name}, ${W.length(s.sec)}. ${m.how}`;
+    $("run-say").textContent = `${m.name}, ${W.amount(s)}. ${m.how}`;
     try {
       navigator.vibrate?.(150);
     } catch {}
@@ -294,7 +299,8 @@ $("finish-ok").addEventListener("click", () => {
 });
 $("run-pause").addEventListener("click", () => {
   const now = Date.now();
-  run = run.paused ? W.resume(run, now) : W.pause(run, now);
+  const counted = W.counted(run.steps[W.tick(run, now).i]);
+  run = counted ? W.next(run, now) : run.paused ? W.resume(run, now) : W.pause(run, now);
   if (run.paused) sleep();
   else wake();
   keepRun();

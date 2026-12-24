@@ -7194,3 +7194,15 @@ The first 12 are fixed, each with a test (number 12's reads the code, and doesn'
 **What was found by looking at the code and the live site:** done: the glass menu bar that closes to circles. Partly done: the new design (eleven pages have it, nineteen don't), Jump Lab through the app (on the skill cards, not elsewhere), the checklists (gone through, not finished). Not started: the tutorial, the fourth sweep, the two simulators through every feature, the National Dynamic Warm-Up. Waiting for the owner: the rink map's switch, which can't be read from outside.
 
 **Does the menu load first?** Timed on the live site, six pages, on a fast connection and on a slowed one with a slowed processor: the menu appears within about 20 milliseconds of the page's first drawing on the slow one, and at most about 120 later on the fast one. **Not checked:** a real phone at a rink.
+
+## 2026-12-24: 10 XP for each new page, and the National Dynamic Warm-Up (branch `finish-list`)
+
+**The owner:** "Yes, finish it first": this list before the next bug sweep.
+
+**Plan, 10 XP:** the first time a signed-in skater opens each of 23 pages, 10 XP, once per account: 230 in all. A small "+10 XP" shows at the top of the page and goes by itself. It counts beside the day's limit of 300, like the finish line's 150, so looking around never uses up what a first practice would earn, and a Fresh Ice day doesn't double it.
+
+**What could a stranger do with this?** Without an account, nothing. The database has its own list of the 23 pages and its own number, 10; a device sends only a page's name. Someone signed in could say they opened all 23 without looking, and get the same 230 they'd get by looking, once. Nobody else can see which pages you've opened: not friends, not a club. What's new to keep is each page's name and the day it was first opened. It's told on the Privacy page, it's in "Download everything", and it goes with Start fresh and with the account.
+
+**Plan, the warm-up:** the warm-up in the record book the owner sent, as a ready routine on the Warm-up page: the same fifteen moves in the same order with the same amounts, in our own words. Some are counted (8 each way) or measured (10 yards) and not timed, so a routine's step can be a count now: the screen shows the number and waits for a tap.
+
+**What could a stranger do with this?** Nothing new. A routine stays the skater's own record. The database takes only moves and amounts from its own list, as before.

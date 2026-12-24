@@ -294,6 +294,15 @@ function countThis() {
   else window.addEventListener("load", go, { once: true });
 }
 
+/* 10 XP the first time a signed-in skater opens this page (frame/opened.js). */
+function thankThem() {
+  const go = () => {
+    if (storedSession()?.ready) import("./frame/opened.js").then((m) => m.thankForOpening()).catch(() => {});
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
 function sendWhenYouCan() {
   const go = (force) => {
     if (waiting()) import("./account/auto.js").then((m) => m.sendWaiting({ force })).catch(() => {});
@@ -490,6 +499,7 @@ function start() {
   sayImOn();
   renewAlertsWhenNoted();
   countThis();
+  thankThem();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);
   topbar(current);

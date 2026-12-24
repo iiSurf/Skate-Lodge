@@ -28,7 +28,7 @@ create function pg_temp.cards() returns jsonb language sql as $$
            {"id":"card-2","rink":"sprinker","kind":"pass","punches":0,"used":0,"until":"2026-12-31","bought":"2026-12-01","price":null}]'::jsonb;
 $$;
 create function pg_temp.routines() returns jsonb language sql as $$
-  select '[{"id":"r-1","name":"Before freestyle","kind":"warm","steps":[{"move":"jog","sec":60},{"move":"leg-swing-front","sec":30}]}]'::jsonb;
+  select '[{"id":"r-1","name":"Before freestyle","kind":"warm","steps":[{"move":"jog","sec":60},{"move":"leg-swing-front","sec":30},{"move":"grapevine","sec":30}]}]'::jsonb;
 $$;
 create function pg_temp.done() returns jsonb language sql as $$
   select '[{"date":"2026-12-12","kind":"warm","routine":"b-warm-quick","sec":300},{"date":"2026-12-12","kind":"cool","routine":"r-1","sec":90}]'::jsonb;
