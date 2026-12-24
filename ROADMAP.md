@@ -41,11 +41,13 @@ On 2026-12-23 every open box in this file and in `SECURITY.md` was compared with
 
 **Live since 2026-12-23, 11:40 pm, and not yet tried on a real phone:** a coach's filmed video for their own students; the new look with the glass menu and Jump Lab beside your skater; hours with a finish line.
 
-Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`, `design/new-look-built-hours.jpg`, `design/new-look-built-computer.jpg`. **Built and live 2026-12-24 (the owner's "Yes, build it" and "Yes, merge it"):** Messages, Friends, Trophies, Music and Profile, as drawn (`design/new-look-rest-talk.jpg`, `-play.jpg`, `-you.jpg`, `-desk.jpg`). Pictures from the app: `design/new-look-built-rest.jpg` and `design/new-look-built-rest-desk.jpg`. They're on the branch `look-rest`, and `0069_newest_lines.sql` has to be run in both projects.
+Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`, `design/new-look-built-hours.jpg`, `design/new-look-built-computer.jpg`. **Built and live 2026-12-24 (the owner's "Yes, build it" and "Yes, merge it"):** Messages, Friends, Trophies, Music and Profile, as drawn (`design/new-look-rest-talk.jpg`, `-play.jpg`, `-you.jpg`, `-desk.jpg`). Pictures from the app: `design/new-look-built-rest.jpg` and `design/new-look-built-rest-desk.jpg`. `0069_newest_lines.sql` is in both projects.
 
 **Drawn, waiting for the owner's yes:** the team page (`design/our-team.jpg`); the owner's statistics page (`design/owner-numbers.jpg`).
 
-**Asked for on 2026-12-23, not started:** the tutorial (needs a drawing), the National Dynamic Warm-Up, the fourth sweep, two simulators through every feature.
+**Asked for on 2026-12-23, not started:** the tutorial (needs a drawing), the National Dynamic Warm-Up, the fourth sweep, two simulators through every feature. **Added 2026-12-24, not started:** 10 XP for each page opened for the first time; profile pictures (needs a drawing).
+
+**Still in the old look (looked at 2026-12-24):** Jump Lab, Rink map, Passport, Sessions, Warm-up, Coach, My skates, Wardrobe, the pond, the program planner, Journal, first-day setup, Start a club, Shops, Reports to review, Privacy, and the club's calendar, clothes and fundraiser pages.
 
 **Works only in part, and matters most:**
 
@@ -613,6 +615,11 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] Two simulators through every tool and feature, as a user would, to catch what a sweep of the code can't.
 - [ ] The rink map turned on in the real project (friends only, as decided 2026-12-12).
 - [x] The checklists gone through and ticked, with a plain answer on what is left ("Each time I have asked this, I never have gotten an answer"). See "What's still open".
+
+### Asked for on 2026-12-24 (the owner)
+
+- [ ] "When users visit each webpage for the first time they should earn 10 experience points as a thank you for checking out the new unvisited page." Once per page for each account, given by the database from its own list of pages, never a number the device sends.
+- [ ] Profile pictures (the owner): "either the users skater in a pose the user decides from a set list of options", as headshots, "or the user uploading an image instead". "Instead of the profile picture windows being circular, maybe should be squares and large enough to see who the person is, but small enough to not take up too much space". A drawing comes first. Uploading would need the owner to change a rule: photos of people are only in a club's channels (2026-12-22), and some skaters are 13 to 17.
 
 ### From the sweep, 2026-12-13 (the owner)
 
