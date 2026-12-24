@@ -88,7 +88,7 @@ test("the page is given the project's address and publishable key only, and noth
   assert.throws(() => accountsConfig({ ...env, SUPABASE_PUBLISHABLE_KEY: "sb_secret_made-up" }), /not a publishable key/);
 });
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { sessionRow, entryRows, jumpRow, sessionFromRows, jumpFromRow } from "../public/js/account/sync.js";
 
 const SESSION_COLS = ["id", "date", "minutes", "note", "saved_at", "rink_id", "rink_name", "before_account", "skates_id", "timed"].sort();
@@ -220,4 +220,29 @@ test("no text box sits inside a label's small caption, so Safari on an iPhone do
     const page = readFileSync(new URL(`../public/${f}.html`, import.meta.url), "utf8");
     assert.ok(!/<label class="field"><span>[^<]*<\/span>\s*<span[^>]*>\s*<input/.test(page), `${f}: an input inside a caption span`);
   }
+});
+
+test("0063: everything a page sends at sign-up is taken out of both of Supabase's sign-in tables", () => {
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+  const sql = read("supabase/migrations/0063_sign_up_details.sql");
+  const lists = [...sql.slice(sql.indexOf("-- ---------- Supabase's own sign-in tables")).matchAll(/array\[([^\]]+)\]/g)].map((m) => m[1]);
+  assert.equal(lists.length, 8);
+  assert.equal(new Set(lists).size, 1, "the same list everywhere");
+  const forgotten = [...lists[0].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  /* A page that starts sending something new has to decide here whether it may be kept. */
+  let pages = 0;
+  for (const f of readdirSync(new URL("../public/js/", import.meta.url), { recursive: true })) {
+    if (!f.endsWith(".js")) continue;
+    const js = read(`public/js/${f}`);
+    if (!js.includes("auth.signUp(")) continue;
+    pages++;
+    const said = /\bdata(?: =|:) \{ (.*?) \}(?:;| \})/.exec(js.slice(js.indexOf("auth.signUp(") - 300))[1].replace(/\.\.\.\(\w+ \? \{ (.*?) \} : \{\}\)/, "$1");
+    const sent = said.split(",").map((part) => /^\s*(\w+)/.exec(part)[1]);
+    assert.ok(sent.length > 1 && sent.includes("invite"), f);
+    for (const k of sent) assert.ok(forgotten.includes(k), `${f} sends ${k}`);
+  }
+  assert.equal(pages, 2, "Profile and Start a club");
+  assert.match(sql, /before insert or update on auth\.identities/);
+  assert.match(sql, /before update on auth\.users/);
+  assert.match(read("supabase/checks/ready.sql"), /\(80, 'Sign-up: the age answer, any month and year of birth/);
 });

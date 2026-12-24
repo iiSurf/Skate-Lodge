@@ -53,8 +53,11 @@ select what, coalesce(ok, false) as ok from (values
   (10, 'Accounts from 13: the age asked at sign-up, under 13 refused',
     pg_temp.n($q$select count(*) from pg_catalog.pg_trigger where tgname = 'on_new_account_age' and tgenabled <> 'D'$q$) = 1
     and pg_temp.n('select count(*) from public.profiles where age_band not in (''13-17'', ''18+'')') = 0),
-  (11, 'Scheduled: turning 18, once a day',
-    pg_temp.n('select count(*) from cron.job where jobname = ''grow-up'' and active') = 1),
+  -- Until 0063 a nightly job did this, from the month each skater turns 18.
+  (11, 'Turning 18: each skater says so, and the month is kept nowhere (0063)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_attribute a where a.attrelid in (to_regclass('public.profiles'), to_regclass('public.signup_ages')) and a.attname = 'adult_from' and not a.attisdropped$q$) = 0
+    and pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.i_am_18()', 'execute') and not has_function_privilege('anon', 'public.i_am_18()', 'execute')$q$) = 1
+    and to_regprocedure('public.grow_up()') is null and coalesce(pg_temp.n('select count(*) from cron.job where jobname = ''grow-up'''), 0) = 0),
   (12, 'Block and report: blocks, reports and the owner''s review, out of skaters'' direct reach',
     to_regprocedure('public.report_account(text,text,text,boolean)') is not null
     and pg_temp.n($q$select count(*) where not has_table_privilege('authenticated', 'public.account_reports', 'select')
@@ -514,6 +517,13 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')
       and has_function_privilege('service_role', p.oid, 'execute') = (p.proname = 'take_push_ticket')$q$) = 2),
   (79, 'Scheduled: reminders checked every 5 minutes, and the tool that rings the site is on (0062)',
-    pg_temp.n($q$select count(*) from cron.job where jobname = 'ring-reminders' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1)
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'ring-reminders' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1),
+  -- What the sign-up page sends (0063). True only if no account holds any of it now, so run this again after new people join.
+  (80, 'Sign-up: the age answer, any month and year of birth, and the invite code are in neither sign-in table, and can''t be written there (0063)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname = 'forget_sign_up_details' and t.tgenabled = 'O' and t.tgfoid = to_regproc('public.forget_sign_up_details')
+      and ((t.tgrelid = to_regclass('auth.identities') and t.tgtype = 23) or (t.tgrelid = to_regclass('auth.users') and t.tgtype = 19))$q$) = 2
+    and pg_temp.n($q$select (select count(*) from auth.identities where identity_data ?| array['birth_year', 'birth_month', 'age_band', 'invite'])
+      + (select count(*) from auth.users where raw_user_meta_data ?| array['birth_year', 'birth_month', 'age_band', 'invite'])$q$) = 0
+    and pg_temp.n($q$select count(*) where not row_security_active('auth.identities') and not row_security_active('auth.users')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

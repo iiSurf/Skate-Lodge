@@ -23,7 +23,7 @@ reset role;
 -- Pat starts clubs. Al, Bo and Cy are adults, Tia and Tom are under 18, Olly is the owner.
 update public.kill_switches set enabled = true where name in ('signups', 'push', 'messages');
 insert into auth.users (id, email) select pg_temp.id(x), 'sc.' || x || '@example.com' from unnest(array['a1','a2','a3','a4','b1','b2','d1']) x;
-insert into public.profiles (id, username, age_band, adult_from) select pg_temp.id(x), n, b, '2008-01-01' from (values ('a1','pat_sc','18+'),('a2','al_sc','18+'),('a3','bo_sc','18+'),('a4','cy_sc','18+'),('b1','tia_sc','13-17'),('b2','tom_sc','13-17'),('d1','olly_sc','18+')) v(x, n, b);
+insert into public.profiles (id, username, age_band) select pg_temp.id(x), n, b from (values ('a1','pat_sc','18+'),('a2','al_sc','18+'),('a3','bo_sc','18+'),('a4','cy_sc','18+'),('b1','tia_sc','13-17'),('b2','tom_sc','13-17'),('d1','olly_sc','18+')) v(x, n, b);
 insert into public.staff (user_id, role) values (pg_temp.id('d1'), 'owner');
 insert into auth.mfa_factors (user_id) select pg_temp.id(x) from unnest(array['a1','a2']) x;
 create temp table t as select null::bigint as club, null::text as code, null::text as ticket;

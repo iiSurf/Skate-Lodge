@@ -22,7 +22,7 @@ The threats, worst first:
 
 ## 1. People first
 
-- [ ] Accounts for skaters of 13 and over (changed from 14 by the owner, 2026-11-30). Signing up first asks the month and year of birth, neutrally (the FTC's COPPA FAQ: typed freely, nothing beforehand saying who it's for, and an under-13 answer remembered on the phone so it can't simply be changed). Under 13 is refused in the database and nothing is kept; only the band and the month the skater turns 18 are stored, never the birth date. A web page cannot check an age, so any skater can report an account that seems to belong to someone under 13, and such an account is deleted at once.
+- [ ] Accounts for skaters of 13 and over (changed from 14 by the owner, 2026-11-30). Signing up first asks the month and year of birth, neutrally (the FTC's COPPA FAQ: typed freely, nothing beforehand saying who it's for, and an under-13 answer remembered on the phone so it can't simply be changed). Under 13 is refused in the database and nothing is kept; only the band is stored, never a birth month or year, nor the month the skater turns 18 (the owner, 2026-12-23; 0063). Supabase's sign-in service copies what the sign-up page sends into its own two tables, so the database takes it out of both as they are written. Turning 18 is something the skater says, once, with a fresh authenticator code, and it can't be changed back. A web page cannot check an age, so any skater can report an account that seems to belong to someone under 13, and such an account is deleted at once.
 - [x] Sharing with everyone is for accounts of 18 and over only. A skater under 18 does not have that choice, and does not see those who use it. They can get friend requests only from clubmates and friends of friends. The one exception (the owner, 2026-11-30): showing their own QR code in person, which is their own yes, makes a friend of whoever scans it, at any age.
 - [x] Sharing with chosen people works person by person and always both ways, like Find My, and is only ever about rinks: the one a skater is at, or ones nearby. Never where someone is through the rest of the day. Being friends shares nothing by itself: sharing is a second yes. The approval stays on between visits, each check-in shows who will see it with one tap for "just me this time", and either skater can end it at any moment without the other being told. Friends who are not approved show as online or away only.
 - [x] Only skaters who are sharing where they are can see the others who share with everyone, and they see them at every rink. Because that reaches further than one rink, the other rules here matter more: 18 and over only, the rink and nothing finer, ending by itself, no list of past visits, and block and report on every avatar.
@@ -193,7 +193,7 @@ The short list that must all be true first: sections 1, 2, 3, and 8 complete; bl
 
 | Rule | Why it's still open |
 |---|---|
-| 1. Accounts for 13 and over; collect as little as possible | **Wrong today.** Supabase keeps a second copy of what the sign-up page sent (`auth.identities`), and our clean-up (0011) covers only the first (`auth.users`). So the month and year of birth, and the invite code, are kept. Read in Supabase's source, not seen in the real project. No other skater can read them; whoever runs the project can. |
+| 1. Accounts for 13 and over; collect as little as possible | **Fixed in `0063`, which isn't in the real project yet.** Until it is, the month and year of birth are kept three times over: in both of Supabase's sign-in tables (it copies what the page sent into `auth.identities`, then writes that copy back over `auth.users`, which undoes our clean-up in 0011), and as the month each skater turns 18. No other skater can read them; whoever runs the project can. Tick the first box when rows 11 and 80 of `ready.sql` are true in the real project, before and after a new person signs up. |
 | 1. Block and report on every list | On profiles, friends, the club roster, coaches, the map, fundraisers and every message. Missing from "In this channel" (`js/messages/channel.js`), "Asked to join" (`js/club.js`), and the lists of who came, hours and orders (`js/team/`). |
 | 1. "There now" ends by itself | It ends when the booked time runs out, after 3 hours at most. Saving a session doesn't end it, and "Recently" isn't built. |
 | 1. A skater's private calendar address | Not built. |
@@ -213,7 +213,7 @@ The other items on the list:
 - **The content security policy:** on, checked on the live site.
 - **The access tests:** passing on GitHub (`9f38f18`, 2026-12-23).
 - **A restore:** not tried, and there may be nothing to restore from: Supabase makes automatic backups only on its paid plans.
-- **The privacy page:** written, not checked by anyone qualified, and wrong about the month and year of birth. It gives no way to write to Skate Lodge, and there are no terms.
+- **The privacy page:** written, not checked by anyone qualified, and wrong about the month and year of birth until `0063` is in the real project. It gives no way to write to Skate Lodge, and there are no terms.
 - **The bad-day plan:** a draft the owner hasn't approved. It leaves out some off switches (messages, photos, being online, showing a check-in) and the messages key.
 
 ## Not verified

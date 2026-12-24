@@ -7,7 +7,7 @@ create function pg_temp.id(who text) returns uuid language sql as $$ select ('00
 update public.kill_switches set enabled = true where name in ('push', 'club_life', 'signups');
 update public.club_reminders set sent_at = now() where sent_at is null; -- other test files' own
 insert into auth.users (id, email) select pg_temp.id(x), 'rt.' || x || '@example.com' from unnest(array['a1', 'a2']) x;
-insert into public.profiles (id, username, age_band, adult_from) values (pg_temp.id('a1'), 'ria_rt', '18+', '2008-01-01'), (pg_temp.id('a2'), 'rob_rt', '18+', '2008-01-01');
+insert into public.profiles (id, username, age_band) values (pg_temp.id('a1'), 'ria_rt', '18+'), (pg_temp.id('a2'), 'rob_rt', '18+');
 insert into public.clubs (name, status, asked_by, checked_at) values ('Timer Club', 'approved', pg_temp.id('a1'), now());
 create temp table t as select id club, null::bigint d from public.clubs where name = 'Timer Club';
 insert into public.club_members (club_id, user_id, role) select club, pg_temp.id('a1'), 'admin' from t;

@@ -6803,3 +6803,30 @@ The owner ran `0061` and the readiness check in both Supabase projects, then `cl
 **Verified:** 1336 app tests pass, 0 fail, 14 skipped, 1 waiting. GitHub's checks pass on `9f38f18`, the access tests and the database tests on real Postgres included. In a throwaway copy of the database with made-up people, a visitor, another skater, a clubmate and a coach from another club each made 484 tries to read or change all 121 tables, and none got through; with one table's rules switched off on purpose, the same tries found it. A skater and a coach from another club called every function that runs with extra powers and is open to signed-in skaters, and got nothing about the club or its members. A paused account was refused by the four functions tried. On the live site, without signing in: the security headers, the content security policy, and what a visitor can read.
 
 **Not verified:** anything signed in on the live site, the owner's settings in Supabase, Doppler, GitHub, Vercel and Google Cloud, and the month and year of birth in the real project (found by reading Supabase's source). In the throwaway copy, four database tests can't run fully or are a known gap (`xp`, `sweep_12_edges`, `sweep2_22_clips`, `sweep_18_anon_invite`); the first three pass on GitHub. Sections 4 to 7 and 9 to 14 weren't gone through. The privacy page and any terms need someone qualified.
+
+## 2026-12-23: nobody's month and year of birth is kept (branch `claude/vigorous-mcclintock-1de80a`, not pushed; `0063` not run yet)
+
+**Asked for:** fix the first finding of the safety check above before the team joins on 2026-12-25. **Decided by the owner the same day,** passed on by the session that started this one: "we do not need to have this information at all so we can remove that part."
+
+**It was wider than the check said.** The month and year were kept in three places:
+- Supabase's sign-up code copies what the page sent into `auth.identities`.
+- It then writes that copy back over `auth.users`, which undoes `0011`'s clean-up. The invite code stayed in both too, and both were in the sign-in token each signed-in device carries. Our tests missed it because their stand-in for Supabase stopped after its first step.
+- `adult_from`, the month each skater turns 18, which gives away the month and year they were born. Every account had one, adults included.
+
+**What could a stranger do with this?** One new thing can be called: "I'm 18 now" (`i_am_18`). It changes only the caller's own age group, only from 13 to 17 up, and needs a code from their authenticator in the last 5 minutes. Someone of 13 to 17 could use it early, or an adult could talk them into it, and they would then be treated as an adult. That was already possible by saying 18 when signing up, or by making a second account; nothing on a web page can check an age. The database now takes the age group the page sends instead of working it out, which is trusted no more and no less than a typed birth date was. The rest only takes things away.
+
+**Changed (`0063_sign_up_details.sql`):**
+- Sign-up takes an age group, "13-17" or "18+", and refuses anything else. A page from before this change, still open on a phone, sends a month and year: they are made into an age group by the same rule as before, and go no further.
+- `birth_year`, `birth_month`, `age_band` and `invite` are taken out of both of Supabase's tables each time it writes them, and once from the accounts already there. Nothing else in those rows changes. The invite code is only read at the moment the account is made.
+- `adult_from` is gone from both tables, and so is the nightly job that used it. **That can't be undone.**
+- It stops by itself, changing nothing, if a project doesn't allow it. It is safe to run twice. To undo only the part on Supabase's tables: `drop function public.forget_sign_up_details() cascade;`
+- `ready.sql`: row 11 is now about turning 18 without a month kept, and row 80 is new.
+- The tests' stand-in for Supabase has `auth.identities` and signs people up in Supabase's own order. New `sign_up_details.sql`, and an app test that fails if a sign-up page starts sending something the database doesn't take out.
+
+**Why a trigger on Supabase's own table is all right:** its notice of April 2025 (discussion 34270) names `auth.identities` among the tables that may still have them, and its published database settings give the SQL Editor's role the rights this needs.
+
+**A separate review** rebuilt Supabase's real sign-in tables from its own 78 migrations, ran the first version of `0063` on them with a hosted project's rights, and replayed its sign-ups, sign-ins, password and email changes. It found nothing that breaks and nothing left behind but `adult_from`, which is what the wider version removes. Its smaller points were put right: `0063` also stops if row rules would hide accounts from the clean-up, and the app test sees every field a page sends.
+
+**Verified:** without `0063` the new test fails; with only one of the two triggers it still fails, so both are needed. With it, all 49 main and 23 fresh-copy database tests pass, and a club's code, one person's invite, the owner's invite and a start-a-club ticket each still open an account. `0063` was also run by a role with only the rights Supabase gives, not an all-powerful one.
+
+**Not verified:** either real project, and signing up through the real Supabase. The sign-up steps were read in Supabase's source on GitHub today; a hosted project may run a slightly different version. Deleted values can stay in the database's own files until it tidies them, and in any copy Supabase made before; neither can be read with ordinary SQL.
