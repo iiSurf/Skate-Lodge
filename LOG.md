@@ -7808,3 +7808,18 @@ Nothing in the app changed. These are drawings, made on the real pages.
 - A real iPhone or Android phone: the look, the speed and the battery.
 
 **A correction to the entry before this one:** it says Trophies wasn't looked at in "the other eleven themes" or by keyboard. It is ten themes, and since then all ten were looked at and read well, and the keyboard works. A screen reader is still not tried.
+
+## 2026-12-25: the level road, the themes, club members and the new skater are live (`level-road` merged into `main`)
+
+**The owner's words:** "Yes, push it", then "Done, both are in" after running `0079`, `0080` and `ready.sql` in the testing project and then the real one, then "Yes, merge it".
+
+**Live at skate-lodge.vercel.app** since the merge `a1bf0ac`, which carries `club-members` too: the skater sculpted again, the level road to 50, Double XP, 42 trophies, 24 buddies that hatch, trails, moves and sticker packs, your skater gliding on Home, fifteen themes as places, the 3-D icons, five app icons and the Home Screen steps, Club members on Messages, messages between adult clubmates, and My Ice and All Ice.
+
+**Checked**
+
+- GitHub's tests passed on the branch before the merge.
+- All 568 files the live site lists were compared with this computer's and are the same. Twenty pages answer.
+- `0079` and `0080` are in the real project: a visitor who asks for one function from each is refused, and a made-up one isn't found.
+- In real Chrome at a phone's size, not signed in: `sw.js` keeps the new version (385 files), and Trophies, Skill cards and Warm up draw the new skater.
+
+**Not checked:** the live site signed in, on a real phone, or in Safari. I didn't see the results of `ready.sql`; the owner ran it.

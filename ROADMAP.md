@@ -147,7 +147,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 ### The game
 
 - [x] Rink time is the game. Nobody uses a phone while skating, so everything happens before and after.
-- [ ] Sessions earn hatches: cute collectibles in the spirit of the animal and fruit soft guards skaters buy for their blades (working name: blade buddies). *(2026-12-25: 24 blade buddies hatch from eggs, earned by levels and trophies, on `level-road`, not live yet.)*
+- [x] Sessions earn hatches: cute collectibles in the spirit of the animal and fruit soft guards skaters buy for their blades (working name: blade buddies). *(2026-12-25: 24 blade buddies hatch from eggs, earned by levels and trophies, on `level-road`, live since 2026-12-25.)*
 - [x] Buddies and stamps are enough kinds of collectible for now.
 - [x] A more sophisticated badge and XP system than MySkate has.
 - [x] Many more ways to earn XP.
@@ -304,8 +304,8 @@ All of this is the owner's (2026-11-16).
 - [x] The skater's own 3-D skater is on their pond on Home, in place of the drawn figure, and friends can visit (the owner, 2026-12-22).
 - [x] The look of friends online, the pond, the wardrobe and chat in `design/friends-pond-chat.jpg`, and the ten sets with their levels (2 to 25) in `design/wardrobe-sets.jpg` (the owner, 2026-12-22: "Approve both"). Built in this order: the pond, friends online, the card and visiting; then the wardrobe; then club channels and messages.
 - [x] Friends can message each other (the owner, 2026-12-22, chosen from options: "Friends only"). Both must have accepted. Adults and under-18s can't direct message each other. Block and Report on every message. This replaces "No messages between friends for now". *(Changed 2026-12-24: adult clubmates too, below.)*
-- [ ] Adult clubmates can message each other (the owner, 2026-12-24, chosen from options: "Adults in my club"): two people in the same club, both 18 or over, without being friends first. Under 18 stays friends only, and never with an adult. Anyone can turn it off for themselves, and a block stops it. Built on `club-members` (`0079`), not live yet.
-- [ ] Messages higher on Home, right under your level and blade time, and it opens Messages, not a channel (the owner, 2026-12-24). On Messages, a Club members button: a list, and a card for each person with their picture, name and Direct message; the picture opens their profile. Built on `club-members`, not live yet.
+- [x] Adult clubmates can message each other (the owner, 2026-12-24, chosen from options: "Adults in my club"): two people in the same club, both 18 or over, without being friends first. Under 18 stays friends only, and never with an adult. Anyone can turn it off for themselves, and a block stops it. Built on `club-members` (`0079`), live since 2026-12-25.
+- [x] Messages higher on Home, right under your level and blade time, and it opens Messages, not a channel (the owner, 2026-12-24). On Messages, a Club members button: a list, and a card for each person with their picture, name and Direct message; the picture opens their profile. Built on `club-members`, live since 2026-12-25.
 - [x] Visitors to a pond leave stickers, and that is all. Keep it simple.
 - [ ] Sticker packs with different themes and colors, unlocked by reaching certain levels. *(Checked 2026-12-23: not built.)*
 - [ ] Tracings as stickers: a figure eight, a three-turn, a heart, a star, a spiral, laid on the ice like marks a blade left. They give the look of etching into the pond with nothing to check, because every tracing is one we drew. (The agent's idea; the owner left adding it to the agent, 2026-11-16.) *(Checked 2026-12-23: not built.)*
@@ -665,18 +665,18 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 
 ### Notes from someone the owner let try it, 2026-12-24
 
-- [ ] My Ice and All Ice, both words with a capital. Built on `club-members`, not live yet.
-- [ ] A phone in dark mode no longer darkens the app by itself. Built on `club-members`, not live yet. Tried with Chrome's own forced dark mode. Samsung's browser may still do it: its makers and its users disagree on whether it listens.
-- [ ] The All menu's icons look like the same app as Practice: the owner chose D, small 3-D things on soft squares ("Yes, build both", 2026-12-24). One set of pictures (`js/frame/icons.js`, `thing()`) on Home, Practice, All, Explore, Club, Learn and wherever else a page or a thing is pictured. Built on `club-members`, not live yet. The first three ways (`design/calmer-icons.jpg`) were turned down.
-- [ ] Nothing of Learn to Skate USA's that could be protected (the owner's worry about copyright). Built on `club-members`, not live yet: the longer skill names are in our own words, Snowplow Sam is called Little Skaters, and the note on Practice and the skill cards says exactly what is whose. LOG.md, 2026-12-24, has what the Copyright Office says.
+- [x] My Ice and All Ice, both words with a capital. Built on `club-members`, live since 2026-12-25.
+- [x] A phone in dark mode no longer darkens the app by itself. Built on `club-members`, live since 2026-12-25. Tried with Chrome's own forced dark mode. Samsung's browser may still do it: its makers and its users disagree on whether it listens.
+- [x] The All menu's icons look like the same app as Practice: the owner chose D, small 3-D things on soft squares ("Yes, build both", 2026-12-24). One set of pictures (`js/frame/icons.js`, `thing()`) on Home, Practice, All, Explore, Club, Learn and wherever else a page or a thing is pictured. Built on `club-members`, live since 2026-12-25. The first three ways (`design/calmer-icons.jpg`) were turned down.
+- [x] Nothing of Learn to Skate USA's that could be protected (the owner's worry about copyright). Built on `club-members`, live since 2026-12-25: the longer skill names are in our own words, Snowplow Sam is called Little Skaters, and the note on Practice and the skill cards says exactly what is whose. LOG.md, 2026-12-24, has what the Copyright Office says.
 
 ### The owner's notes on the skater and the themes, 2026-12-24
 
-- [ ] The skater's awkward movements fixed: the wave, the shoulder of a raised arm, mittens that turn, and the words printed on the sleeves and legs. Built on `club-members`, not live yet.
-- [ ] The skill levels' awkward pictures fixed: each of the 14 programs has its own composed picture, and partners and teams never hide each other. Built on `club-members`, not live yet (`design/program-covers.jpg`).
-- [ ] The setting is called Themes, not Colors ("colors sounds confusing"). Built on `club-members`, not live yet.
-- [ ] The themes fit the new look: all fifteen names stay, everyone keeps the theme they picked, and each is its own place ("Yes, build both", 2026-12-24). The same pond at another time of day or in other weather, at the top of Home, on the pond's page and behind each page's name, in place of the old wallpaper patterns (`design/themes-places.jpg`, `design/themes-computer.jpg`; as built, `design/themes-built.jpg`). Built on `club-members`, not live yet.
-- [ ] Icons the owner likes, after "im still not loving the options yet" about A, B and C: D from `design/icons-new.jpg` (as built, `design/icons-built.jpg`). Built on `club-members`, not live yet. The menu bar and the settings rows keep line icons, the rows on the same soft squares, so a list is all one kind.
+- [x] The skater's awkward movements fixed: the wave, the shoulder of a raised arm, mittens that turn, and the words printed on the sleeves and legs. Built on `club-members`, live since 2026-12-25.
+- [x] The skill levels' awkward pictures fixed: each of the 14 programs has its own composed picture, and partners and teams never hide each other. Built on `club-members`, live since 2026-12-25 (`design/program-covers.jpg`).
+- [x] The setting is called Themes, not Colors ("colors sounds confusing"). Built on `club-members`, live since 2026-12-25.
+- [x] The themes fit the new look: all fifteen names stay, everyone keeps the theme they picked, and each is its own place ("Yes, build both", 2026-12-24). The same pond at another time of day or in other weather, at the top of Home, on the pond's page and behind each page's name, in place of the old wallpaper patterns (`design/themes-places.jpg`, `design/themes-computer.jpg`; as built, `design/themes-built.jpg`). Built on `club-members`, live since 2026-12-25.
+- [x] Icons the owner likes, after "im still not loving the options yet" about A, B and C: D from `design/icons-new.jpg` (as built, `design/icons-built.jpg`). Built on `club-members`, live since 2026-12-25. The menu bar and the settings rows keep line icons, the rows on the same soft squares, so a list is all one kind.
 
 ### The owner's notes on levels, trophies and the Home Screen, 2026-12-24
 
@@ -685,25 +685,25 @@ Drawn on 2026-12-24. The owner's answer the same day: "all looks great except th
 - The skater on Home: "more relaxing and flowing motion thats more peaceful. The kind of movement a skater may have while talking to someone on ice, and that someone is the user, who the 3-D model is looking towards." No jump, no quick turns. The buddy too: "more relaxed and cute."
 - The level road keeps all it says now and gets back the winding path the old one had ("made it fun, just needed to be updated"), with your friends standing on it at their levels ("The idea of seeing where your friends levels are by viewing the level road is brilliant").
 
-- [ ] The words about double XP make sense. "You earn one when a change you suggested in Ice is confirmed by someone else" was awkward. Drawn: `design/level-road.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [ ] More ways to earn double XP. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [ ] More things to unlock on the level road. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [ ] The level road redesigned so it is clearer. Each level shows how much XP it takes to reach it and how much the skater has now. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [ ] Trophies for time spent in the app, about 5, 10 and 25 minutes, with a small count such as ×23 beside a trophy earned more than once. Drawn: `design/trophies-buddies.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [ ] Many more unlockables like blade buddies, in 3-D, that can be on the ice with your skater on Home. Drawn: `design/buddies.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`, drawn again the same day as a slow glide while talking to you. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [x] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`. Built 2026-12-24 (`js/addhome.js`, pictures in `design/add-to-home-built.jpg`), on the branch `level-road`, not live yet.
+- [x] The words about double XP make sense. "You earn one when a change you suggested in Ice is confirmed by someone else" was awkward. Drawn: `design/level-road.jpg`. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] More ways to earn double XP. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] More things to unlock on the level road. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] The level road redesigned so it is clearer. Each level shows how much XP it takes to reach it and how much the skater has now. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] Trophies for time spent in the app, about 5, 10 and 25 minutes, with a small count such as ×23 beside a trophy earned more than once. Drawn: `design/trophies-buddies.jpg`. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] Many more unlockables like blade buddies, in 3-D, that can be on the ice with your skater on Home. Drawn: `design/buddies.jpg`. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`, drawn again the same day as a slow glide while talking to you. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`. Built 2026-12-24 (`js/addhome.js`, pictures in `design/add-to-home-built.jpg`), on the branch `level-road`, live since 2026-12-25.
 
 The redrawn skater and road: "Okay and two final things," (the owner, 2026-12-24, on seeing both). Taken as a yes to build them as drawn.
 
-- [ ] The first time a skating buddy is unlocked, it comes out of an egg that cracks open, with light in the cracks as the shell opens. White eggs, each buddy with its own color of light (the owner, 2026-12-24: "White eggs"). Drawn both ways: `design/hatching-eggs.mp4` (kept on the owner's computer) and all 24 in `design/hatching-eggs.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
-- [ ] New app icons: "the app icons are all from the previous UI design, I believe we should redesign these app icons, but the only one we keep is the UWFS app icon, or if we need to update that to look cleaner in some way, but for it to have that logo." Drawn: `design/app-icons.jpg`. Five of them (the owner, 2026-12-24: "I like the white skate, black skate, lodge, and UWFS app icons", then "I like the figure 8 icon now too, so 5 app icons"). White skate is the one everybody starts with. Built 2026-12-24 on the branch `level-road`, not live yet.
+- [x] The first time a skating buddy is unlocked, it comes out of an egg that cracks open, with light in the cracks as the shell opens. White eggs, each buddy with its own color of light (the owner, 2026-12-24: "White eggs"). Drawn both ways: `design/hatching-eggs.mp4` (kept on the owner's computer) and all 24 in `design/hatching-eggs.jpg`. Built 2026-12-25 on the branch `level-road`, live since 2026-12-25 (`design/level-road-built.jpg`).
+- [x] New app icons: "the app icons are all from the previous UI design, I believe we should redesign these app icons, but the only one we keep is the UWFS app icon, or if we need to update that to look cleaner in some way, but for it to have that logo." Drawn: `design/app-icons.jpg`. Five of them (the owner, 2026-12-24: "I like the white skate, black skate, lodge, and UWFS app icons", then "I like the figure 8 icon now too, so 5 app icons"). White skate is the one everybody starts with. Built 2026-12-24 on the branch `level-road`, live since 2026-12-25.
 
 ### The owner's notes on the 3-D skater, 2026-12-25
 
-- [ ] The shoulders and arms look natural in every pose ("the shoulder and arm are unnatural", "missing a left shoulder and an arm is coming out"). Built on the branch `level-road`, not live yet (`design/skater-before-after.jpg`).
-- [ ] The hips are round and line up with the coat, not "squared off ... like a lego piece". Built on `level-road`, not live yet.
-- [ ] A cute face again, not "scary" or "almost alien like": in the spirit of the owner's reference faces, and simpler than they are. Built on `level-road`, not live yet (`design/skater-new-face.jpg`). Waits for the owner's yes on the look.
+- [x] The shoulders and arms look natural in every pose ("the shoulder and arm are unnatural", "missing a left shoulder and an arm is coming out"). Built on the branch `level-road`, live since 2026-12-25 (`design/skater-before-after.jpg`).
+- [x] The hips are round and line up with the coat, not "squared off ... like a lego piece". Built on `level-road`, live since 2026-12-25.
+- [x] A cute face again, not "scary" or "almost alien like": in the spirit of the owner's reference faces, and simpler than they are. Built on `level-road`, live since 2026-12-25 (`design/skater-new-face.jpg`). The owner saw the pictures and said "Yes, push it".
 
 ### From the sweep, 2026-12-13 (the owner)
 
