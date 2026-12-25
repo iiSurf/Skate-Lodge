@@ -20,12 +20,13 @@ begin
      and (not p.prosecdef or p.proconfig is null or has_function_privilege('anon', p.oid, 'execute'));
   if n <> 0 then raise exception 'TEST FAILED: % functions lost their rights or their search path', n; end if;
   select count(*) into n from public.level_rewards where name like 'Ring color: %';
-  if n <> 8 then raise exception 'TEST FAILED: % ring colors', n; end if;
+  if n <> 12 then raise exception 'TEST FAILED: % ring colors', n; end if;
   -- The owner's list of actions is a fixed set, and its words stay as the table's own check has them.
   select count(*) into n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'make_password_code' and p.prosrc like '%''made a new-password code for''%';
   if n <> 1 then raise exception 'TEST FAILED: the owner''s list would refuse a password code'; end if;
 end $$;
--- Run again, it changes nothing and still says yes.
+-- Run again, it changes nothing and still says yes. (0080 counts the sessions in the trophy's own name instead, so its old words are put back for a moment.)
+create function public.old_words() returns text language sql as $$ select 'Finding your rhythm' $$;
 \ir ../migrations/0075_plain_words.sql
 rollback;
 \o

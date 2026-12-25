@@ -43,8 +43,8 @@ select what, coalesce(ok, false) as ok from (values
     and to_regprocedure('public.my_badges()') is not null
     and to_regprocedure('public.my_inbox()') is not null
     and to_regprocedure('public.set_look(text,text)') is not null),
-  (7, 'The level road: 19 rewards',
-    pg_temp.n('select count(*) from public.level_rewards') = 19),
+  (7, 'The level road: something at every level to 50 (0080)',
+    pg_temp.n('select count(*) from public.level_rewards') = 71),
   (8, 'Visitors may read report counts, never anyone''s progress',
     pg_temp.n($q$select count(*) where has_function_privilege('anon', 'public.rink_reports()', 'execute')
       and not has_function_privilege('anon', 'public.my_progress(text)', 'execute')$q$) = 1),
@@ -596,7 +596,7 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.prosrc like '%Off-ice%' or p.prosrc like '%lower-case letters%' or p.prosrc like '%Lock-screen%'
       or p.prosrc like '%''Cancelled: ''%' or p.prosrc like '%Sign-ups aren%' or p.prosrc like '%''Getting regular''%')$q$) = 0
     and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Avatar colour%'$q$) = 0
-    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Ring color: %'$q$) = 8),
+    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Ring color: %'$q$) = 12),
   -- The pond's poses, which top Home shows, and what's been tried in Learn the app (0076).
   (97, 'Your pond, Home and Learn the app: a pose, a top and what you''ve tried can be saved, only from the lists (0076)',
     pg_temp.n($q$select count(*) where public.look_ok('{"stand":"spiral"}') and public.look_ok('{"hair":"curls","stand":"hips"}') and not public.look_ok('{"stand":"backflip"}')$q$) = 1
@@ -616,6 +616,17 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'club_pair' and p.prosrc like '%is_adult(x) and public.is_adult(y)%' and not has_function_privilege('authenticated', p.oid, 'execute'))
       or (p.proname = 'can_write_chat' and p.prosrc like '%can_dm(c.a, c.b)%') or (p.proname = 'club_people' and p.prosrc like '%my_role(p_club)%' and p.prosrc like '%if mine is null%' and p.prosrc like '%else coalesce(may, false) end%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 4
     and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname in ('on_block_dm', 'on_member_chats', 'on_friends_chat') and t.tgenabled = 'O'$q$) = 3
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('chat_with', 'on_friends_chat', 'on_block_dm', 'remove_friend') and p.prosrc like '%closed_to%'$q$) = 4)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('chat_with', 'on_friends_chat', 'on_block_dm', 'remove_friend') and p.prosrc like '%closed_to%'$q$) = 4),
+  -- The level road to 50, Double XP, trophies with counts, buddies and sticker packs (0080).
+  (101, 'Level road: 24 buddies, Double XP six ways, trophies that count, and friends'' levels; only yours can be picked or hatched (0080)',
+    pg_temp.n($q$select count(*) from public.level_rewards where kind = 'buddy'$q$) = 20
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('minute_in_app', 'my_extras', 'pick_extra', 'hatch_buddy', 'my_extras_kept')
+      and p.prosrc like '%public.ready_or_stop()%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 5
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'my_progress' and p.provolatile = 'v' and p.prosrc like '%public.claim_double(uid, items, st)%')
+      or (p.proname = 'claim_double' and p.prosrc like '%public.double_held(p_uid) >= 3 or public.double_this_week(p_uid) >= 3%' and not has_function_privilege('authenticated', p.oid, 'execute'))
+      or (p.proname = 'progress_state' and p.prosrc like '%least(100 + 50 * (lvl - 1), 1300)%') or (p.proname = 'leave_sticker' and p.prosrc like '%public.sticker_pack(p_sticker)%')
+      or (p.proname = 'start_fresh' and p.prosrc like '%delete from public.app_time%') or (p.proname = 'my_friends' and p.prosrc like '%p.level_now%')
+      or (p.proname in ('friend_card', 'friend_profile') and p.prosrc like '%''level'', p.level_now%') or (p.proname = 'look_state' and p.prosrc like '%<> ''Time in the lodge''%') or (p.proname = 'revert_change' and p.prosrc like '%public.double_held(e.user_id)%'))$q$) = 10
+    and pg_temp.n($q$select count(*) where has_table_privilege('authenticated', 'public.app_time', 'select') or has_table_privilege('authenticated', 'public.double_earned', 'select')$q$) = 0)
 ) as t(n, what, ok)
 order by n;

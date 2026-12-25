@@ -114,7 +114,7 @@ do $$
 declare b jsonb := public.my_badges();
 declare i jsonb;
 begin
-  if jsonb_array_length(b) <> 34 then raise exception 'TEST FAILED: % badges, not 34', jsonb_array_length(b); end if;
+  if jsonb_array_length(b) <> 42 then raise exception 'TEST FAILED: % badges, not 42', jsonb_array_length(b); end if;
   if (select x ->> 'earned' from jsonb_array_elements(b) x where x ->> 'id' = 'first-session') is null then raise exception 'TEST FAILED: first session not earned'; end if;
   if (select (x ->> 'progress')::int from jsonb_array_elements(b) x where x ->> 'id' = 'sessions-5') <> 1 then raise exception 'TEST FAILED: sessions-5 progress'; end if;
   if (select x ->> 'earned' from jsonb_array_elements(b) x where x ->> 'id' = 'office-1') is null then raise exception 'TEST FAILED: off-ice badge not earned'; end if;
@@ -237,7 +237,7 @@ do $$
 begin
   begin perform public.my_inbox(); raise exception 'TEST FAILED: a visitor read an inbox'; exception when insufficient_privilege then null; end;
   begin perform public.badges_for('00000000-0000-0000-0000-0000000002a1', '{}', '{}'); raise exception 'TEST FAILED: a visitor called badges_for'; exception when insufficient_privilege then null; end;
-  if (select count(*) from public.level_rewards) <> 19 then raise exception 'TEST FAILED: level rewards aren''t public, or not 2 to 20'; end if;
+  if (select count(*) from public.level_rewards) <> 71 then raise exception 'TEST FAILED: level rewards aren''t public, or not 2 to 50'; end if;
 end;
 $$;
 

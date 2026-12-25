@@ -139,8 +139,9 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000052a1'::uuid);
 select public.sweep_pond();
 select pg_temp.want(public.my_pond() -> 'stickers' = '[]', 'swept');
 select pg_temp.want((public.friend_card('tia_teen') ->> 'level')::integer >= 1, 'the card has a level');
-do $$ begin for i in 1 .. 60 loop perform public.friend_card('tia_teen'); end loop; end $$;
-select pg_temp.want((public.friend_card('tia_teen') ->> 'ok')::boolean and public.friend_card('tia_teen') -> 'level' = 'null', 'over the limit the card still opens, without the level');
+-- The level is the one kept when they last opened the app, the same as on the road (0080), so opening the card works nothing out.
+do $$ begin for i in 1 .. 61 loop perform public.friend_card('tia_teen'); end loop; end $$;
+select pg_temp.want(public.friend_card('tia_teen') -> 'level' = (select x -> 'level' from jsonb_array_elements(public.my_friends() -> 'friends') x where x ->> 'username' = 'tia_teen'), 'the card and the road say the same level');
 
 -- ---------- nobody without two-step sign-in, and no visitors ----------
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000052a1', 'role', 'authenticated', 'aal', 'aal1')::text, false);
