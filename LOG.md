@@ -7647,3 +7647,31 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. All fifteen themes on Home and Practice next to the approved drawing. Contrast of the words over the pictures measured in all fifteen themes, on Home, Practice, Messages, Club, Explore, the pond, Trophies and My skates on a phone, and on Home, Practice, Messages and Explore on a computer: at least 4.5 to 1, or 3 to 1 for large words. Other pages looked at in a few themes each, at 320, 375 and 1280 wide. With a theme's pond picture blocked, as if there were no signal, Home and Practice show the theme's plain color and every word stays readable. No database script changed.
 
 **Not checked:** a real iPhone or Safari.
+
+## 2026-12-24: Drawn: the level road, trophies with counts, blade buddies, a skating skater, and the Home Screen steps (branch `level-road`)
+
+**Asked for by the owner**, before the database steps for `0079`: clearer words about double XP and more ways to get it; more to unlock; a clearer level road that shows each level's XP and yours; trophies for time in the app with a count; many more unlockables like blade buddies on Home in 3-D; the skater on Home moving, if it doesn't slow the page; and the Home Screen steps made obvious, because a friend was never told about them.
+
+Nothing in the app changed. These are drawings, made on the real pages.
+
+**What could a stranger do with this?** To be settled before it is built:
+
+- Claim time, tokens or buddies they didn't earn. The page would say only "still here". The database counts the minutes from its own clock, once each a day, and works out every trophy, token and buddy itself, as it does levels now.
+- Learn when someone uses the app. Only a day's total would be kept, not the times, and only its owner could read it.
+- Trade tokens with a friend, for example by agreeing to each other's made up ice changes, or a coach giving easy homework. The weekly limit and the limit on how many can be held cover every way of getting one.
+
+**Drawn**
+
+- `design/level-road.jpg`: the road on a phone and a computer, and the double XP sheet.
+- `design/trophies-buddies.jpg` and `design/buddies.jpg`: trophies with counts, and 24 buddies, all our own shapes, made in code (`design/play/buddies.js`).
+- `design/skating-home.mp4`: a lap of the pond with a small jump, a stop at the camera, a pose, and back. It runs on the real Home page (`design/play/lap.js`).
+- `design/add-to-home.jpg`: pick an icon first, then an arrow to Safari's own button, then a card on Home that stays until it's done. One tap on Android.
+
+**Measured, on this computer with its processor slowed 6 times:** Home already loads the 3-D files for its still picture, so nothing more is downloaded. Drawing took 1 to 2 thousandths of a second for each of 30 pictures a second. Scrolling stayed at 60 pictures a second with no long stall. Getting ready took about 0.09 seconds, once. A plain calculation in the same page took 6 times as long, so the slowing was real, but it does not slow the graphics chip.
+
+**Found: why the friend was never told.** The app was run as an iPhone in Safari that had never been there.
+
+- The steps do open by themselves once, on Home. They are a page of text called "Get alerts on your lock screen", and never say you can choose an icon. After one tap they are gone, until a later sign in.
+- While that sheet is open the tour can't offer itself, and it didn't on the next visit either. On a phone that isn't an iPhone the same newcomer was offered the tour. So iPhone newcomers miss the tour. Not fixed yet: it goes away with the new steps.
+
+**Not checked:** a real iPhone, for the skating skater's speed and battery. Safari's buttons were not looked at again: the steps follow what was seen on iOS 27.2 (2026-12-11 entry) and the friend's own screenshot. Android's one tap is from memory. How the pictures look in the other fourteen themes.

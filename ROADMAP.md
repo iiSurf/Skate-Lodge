@@ -678,6 +678,19 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 - [ ] The themes fit the new look: all fifteen names stay, everyone keeps the theme they picked, and each is its own place ("Yes, build both", 2026-12-24). The same pond at another time of day or in other weather, at the top of Home, on the pond's page and behind each page's name, in place of the old wallpaper patterns (`design/themes-places.jpg`, `design/themes-computer.jpg`; as built, `design/themes-built.jpg`). Built on `club-members`, not live yet.
 - [ ] Icons the owner likes, after "im still not loving the options yet" about A, B and C: D from `design/icons-new.jpg` (as built, `design/icons-built.jpg`). Built on `club-members`, not live yet. The menu bar and the settings rows keep line icons, the rows on the same soft squares, so a list is all one kind.
 
+### The owner's notes on levels, trophies and the Home Screen, 2026-12-24
+
+All drawn on 2026-12-24 and waiting for the owner's yes on the drawings. The numbers and extra ideas in them are the agent's and stand under Suggested.
+
+- [ ] The words about double XP make sense. "You earn one when a change you suggested in Ice is confirmed by someone else" was awkward. Drawn: `design/level-road.jpg`.
+- [ ] More ways to earn double XP.
+- [ ] More things to unlock on the level road.
+- [ ] The level road redesigned so it is clearer. Each level shows how much XP it takes to reach it and how much the skater has now.
+- [ ] Trophies for time spent in the app, about 5, 10 and 25 minutes, with a small count such as ×23 beside a trophy earned more than once. Drawn: `design/trophies-buddies.jpg`.
+- [ ] Many more unlockables like blade buddies, in 3-D, that can be on the ice with your skater on Home. Drawn: `design/buddies.jpg`.
+- [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`.
+- [ ] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`.
+
 ### From the sweep, 2026-12-13 (the owner)
 
 The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left questions only the owner could answer.
@@ -768,6 +781,15 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 
 
+- (the agent, 2026-12-24, all in the drawings `design/level-road.jpg`, `design/trophies-buddies.jpg` and `design/buddies.jpg`; the list itself is `design/play/levels.js`)
+  - Double XP tokens come from: finishing your week, every 5th level, a first check in at a new rink, finishing a coach's homework, and a wrong ice time you fixed, as now. On the first Saturday of each month everyone gets one. At most 3 a week, and you can hold 3, as now.
+  - The road goes to level 50 and no level is empty. Levels 2 to 25 cost what they cost now and keep what they give now. After 25 each level costs the same 1,300 XP, so level 50 is 48,700 XP in place of 63,700.
+  - 24 blade buddies: 20 from levels, 4 from trophies (Reindeer for skating in December, Axolotl for 10 warm ups, Mushroom for 5 rinks, Snowman for the 25 minute trophy 10 times). One at a time skates with you on Home.
+  - 8 trails your skater's blade leaves on the ice, and 7 moves they do on their lap.
+  - The six sticker packs become real stickers for a friend's pond.
+  - Time trophies count once each a day, on the server, while the app is open and being used, and never while an ice session is running, because the game is for before and after the ice.
+  - Counts on more trophies: a finished week, a warm up first, a 90 minute session, a personal best, helping the club.
+  - The trophies themselves in 3-D.
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
 - A buddy arrives frozen in an ice cube that thaws with minutes on the ice, so it is not a copy of an egg.
 - An album with empty outlines for the buddies not yet found.

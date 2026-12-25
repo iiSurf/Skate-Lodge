@@ -1,0 +1,5 @@
+/* node design/play/pic.mjs page.html out.jpg [w] [scale] : one picture of a drawing. */
+import { createRequire } from "node:module"; import { serve } from "./serve.mjs"; const { chromium } = createRequire(new URL("../../demo/package.json", import.meta.url))("playwright");
+const [page, out, w = 1300, sc = 1.5] = process.argv.slice(2), s = await serve(), b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal"] }), p = await b.newPage({ viewport: { width: +w, height: 900 }, deviceScaleFactor: +sc }); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => m.type() === "error" && console.log(m.text()));
+await p.goto(`${s.at}/design/play/${page}`); await p.waitForFunction(() => document.title === "ready", null, { timeout: 45000 }).catch(() => console.log("not ready")); await p.waitForTimeout(400); await p.screenshot({ path: out, fullPage: true, type: out.endsWith("png") ? "png" : "jpeg", ...(out.endsWith("png") ? {} : { quality: 88 }) });
+await Promise.race([b.close(), new Promise((d) => setTimeout(d, 1500))]); process.exit(0);
