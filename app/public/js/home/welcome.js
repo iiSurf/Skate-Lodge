@@ -36,7 +36,7 @@ export function showWelcome() {
   try {
     sessionStorage.setItem(SEEN, "1");
   } catch {}
-  const box = el("div", "wel"), nav = el("nav", "wel-nav"), brand = el("span", "wel-brand"), mark = picture("../icon.svg", 40, 40);
+  const box = el("div", "wel"), nav = el("nav", "wel-nav"), brand = el("span", "wel-brand"), mark = picture("../icons/skate.webp", 40, 40);
   nav.setAttribute("aria-label", "Skate Lodge");
   brand.append(mark, "Skate Lodge");
   nav.append(brand, link("Ice times", "/"), link("Jump Lab", "/jumplab"), link("Clubs", "/club"), link("Sign in", "/account", "wel-btn"));

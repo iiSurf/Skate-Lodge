@@ -22,7 +22,7 @@ export const LIST = [
   { id: "black", name: "Black skate", bg: (g) => { g.fillStyle = grad(g, ["#ff3f7f", "#ff6a86", "#ff9f7a"]); g.fillRect(0, 0, N, N); glow(g, .5, .44, .6, "#ffd6d0", .85); glow(g, .5, .92, .6, "#fff0e0", .75, .3); }, ice: .3 },
   { id: "lodge", name: "Lodge", bg: (g) => { g.fillStyle = grad(g, ["#080c33", "#1a2170", "#4657cf"]); g.fillRect(0, 0, N, N); stars(g, 26, .4); aurora(g, .36, .34, ["#46f0c8", "#4fb8ff", "#a77bff"]); }, top: (g) => { glow(g, .4, .7, .3, "#ffb347", .26); } },
   { id: "initial", name: "The S", bg: (g) => { g.fillStyle = grad(g, ["#ffffff", "#f1f6ff", "#cfe0ff"]); g.fillRect(0, 0, N, N); glow(g, .5, .95, .6, "#ffffff", .9, .3); }, ice: .3 },
-  { id: "eight", name: "Figure eight", bg: (g) => { g.fillStyle = grad(g, ["#050822", "#101a66", "#1c2f9c"]); g.fillRect(0, 0, N, N); glow(g, .5, .62, .62, "#3f6bff", .5); g.save(); g.strokeStyle = "rgba(190,215,255,.13)"; g.lineWidth = 3; for (let i = 0; i < 16; i++) { const y = N * (.16 + .84 * rnd(i + 3)), x = N * rnd(i + 21); g.beginPath(); g.moveTo(x - 190, y); g.quadraticCurveTo(x, y - 60 * (rnd(i) - .3), x + 210, y + 50 * (rnd(i + 7) - .5)); g.stroke(); } g.restore(); eight(g); }, flat: true },
+  { id: "eight", name: "Figure eight", bg: (g) => { g.fillStyle = grad(g, ["#050822", "#101a66", "#1c2f9c"]); g.fillRect(0, 0, N, N); glow(g, .5, .62, .62, "#3f6bff", .5); g.save(); g.strokeStyle = "rgba(190,215,255,.13)"; g.lineWidth = 3; for (let i = 0; i < 16; i++) { const y = N * (.16 + .84 * rnd(i + 3)), x = N * rnd(i + 21); g.beginPath(); g.moveTo(x - 190, y); g.quadraticCurveTo(x, y - 60 * (rnd(i) - .3), x + 210, y + 50 * (rnd(i + 7) - .5)); g.stroke(); } g.restore(); }, flat: eight },
   { id: "spiral", name: "Spiral", bg: (g) => { g.fillStyle = grad(g, ["#1b0f55", "#5a35d8", "#9d6bff"]); g.fillRect(0, 0, N, N); aurora(g, .5, .46, ["#ff7fd0", "#8f6bff", "#46d8ff"], .8); glow(g, .5, .95, .6, "#f2dcff", .8, .3); }, ice: .34 },
   { id: "penguin", name: "Penguin", bg: (g) => { g.fillStyle = grad(g, ["#7fdcff", "#3fbcff", "#1f8ff2"]); g.fillRect(0, 0, N, N); glow(g, .5, .5, .66, "#e9fbff", .8); } },
   { id: "fox", name: "Fox", bg: (g) => { g.fillStyle = grad(g, ["#0f7f78", "#149a86", "#0a5f66"]); g.fillRect(0, 0, N, N); glow(g, .5, .46, .64, "#9ff5d0", .72); } },
@@ -30,18 +30,27 @@ export const LIST = [
   { id: "uwfs", name: "UW Figure Skating", svg: true },
 ];
 const D = new URLSearchParams(location.search).get("d") || "/pics";
-export async function icon(k) {
-  const [c, g] = cv(); g.imageSmoothingQuality = "high"; if (k.svg) { g.drawImage(await img("/design/appicons/uwfs.svg"), 0, 0, N, N); return c; } k.bg(g); if (k.flat) return c;
+/* round: for a phone that cuts icons into a circle (Android): the thing a little smaller, so nothing of it is cut off. The lodge
+   stands on ice that runs to the edges and fits as it is. */
+export async function icon(k, round = false) {
+  const [c, g] = cv(); g.imageSmoothingQuality = "high";
+  if (k.svg) { let t = await (await fetch("/design/appicons/uwfs.svg")).text(); if (round) t = t.replace('<g fill="url(#gold)">', '<g transform="translate(122 100.5) scale(.8) translate(-122 -100.5)"><g fill="url(#gold)">').replace("</svg>", "</g></svg>"); g.drawImage(await img(URL.createObjectURL(new Blob([t], { type: "image/svg+xml" }))), 0, 0, N, N); return c; }
+  k.bg(g); if (round && k.id !== "lodge") { g.translate(N * .1, N * .1); g.scale(.8, .8); } if (k.flat) { k.flat(g); return c; }
   const o = await img(`${D}/${k.id}.png`);
   if (k.ice) { const [m, q] = cv(); q.drawImage(await img(`${D}/${k.id}-ice.png`), 0, 0, N, N); q.globalCompositeOperation = "destination-in"; q.fillStyle = grad(q, [[0, "#000"], [.8, "#000"], [1, "#0000"]]); q.fillRect(0, 0, N, N); g.save(); g.globalAlpha = k.ice; g.filter = "blur(5px)"; g.drawImage(m, 0, 0); g.restore(); }
   else { g.save(); g.shadowColor = "rgba(20,24,70,.28)"; g.shadowBlur = 44; g.shadowOffsetY = 24; g.drawImage(o, 0, 0, N, N); g.restore(); }
   g.drawImage(o, 0, 0, N, N); k.top?.(g); return c;
 }
 const el = (t, c, w) => { const n = document.createElement(t); if (c) n.className = c; if (w) n.textContent = w; return n; };
+/* The five the owner picked (2026-12-24): the only ones in the app. */
+export const PICKED = ["skate", "black", "lodge", "eight", "uwfs"];
+/* Every size the app needs, each made smaller by halves so small ones stay crisp: "skate-180.png", "skate.webp", "skate-round.png". */
+const sized = (c, n) => { let a = c; while (a.width / 2 >= n) { const [b, g] = cv(a.width / 2, a.width / 2); g.imageSmoothingQuality = "high"; g.drawImage(a, 0, 0, b.width, b.width); a = b; } const [b, g] = cv(n, n); g.imageSmoothingQuality = "high"; g.drawImage(a, 0, 0, n, n); return b; };
+window.SIZES = async (id) => { const k = LIST.find((x) => x.id === id), c = await icon(k), r = await icon(k, true); return { ...Object.fromEntries([180, 192, 512].map((n) => [`${id}-${n}.png`, sized(c, n).toDataURL("image/png")])), [`${id}-round.png`]: sized(r, 512).toDataURL("image/png"), [`${id}.webp`]: sized(c, 320).toDataURL("image/webp", .92) }; }; window.PICKED = PICKED;
 window.ICONS = {}; const pics = {};
 for (const k of LIST) { const c = await icon(k); ICONS[k.id] = () => c.toDataURL("image/png"); pics[k.id] = URL.createObjectURL(await new Promise((ok) => c.toBlob(ok))); }
 const pic = (id, cls = "") => Object.assign(el("img", cls), { src: pics[id], alt: "" });
 /* The picture for the owner: all ten large; the pick screen; and a Home Screen at its real size. */
 const big = el("section", "big"); for (const k of LIST) { const d = el("div"); d.append(pic(k.id), el("b", "", k.name)); big.append(d); } document.body.append(el("h1", "", "App icons"), big);
-const row = el("section", "row"), old = el("div", "old"); old.append(el("h2", "", "UWFS, before and after")); const two = el("div", "two"); two.append(Object.assign(new Image(), { src: "/icons/uwfs.svg" }), pic("uwfs")); old.append(two); const sm = el("div", "small"); sm.append(el("h2", "", "On a phone")); const ph = el("div", "phone"); LIST.forEach((k) => { const d = el("div"); d.append(pic(k.id), el("span", "", "Skate Lodge")); ph.append(d); }); sm.append(ph); row.append(old, sm); document.body.append(row);
+const row = el("section", "row"), old = el("div", "old"); old.append(el("h2", "", "UWFS, before and after")); const two = el("div", "two"); two.append(Object.assign(new Image(), { src: "/design/appicons/uwfs-before.svg" }), pic("uwfs")); old.append(two); const sm = el("div", "small"); sm.append(el("h2", "", "On a phone")); const ph = el("div", "phone"); LIST.forEach((k) => { const d = el("div"); d.append(pic(k.id), el("span", "", "Skate Lodge")); ph.append(d); }); sm.append(ph); row.append(old, sm); document.body.append(row);
 await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); document.title = "ready";

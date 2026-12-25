@@ -3,7 +3,7 @@
    guide was a page of small text about alerts, shown once, that never said an icon could be chosen. Where each phone's
    button is, and when this shows, are in addhome/model.js. Nothing is sent anywhere. Built with DOM calls, never HTML. */
 
-import { ICONS, iconOf, iconWords, pickIcon } from "./account/icon.js";
+import { ICONS, iconOf, iconPic, iconWords, pickIcon } from "./account/icon.js";
 import { storedSession } from "./frame/cloud.js";
 import { GUIDE_KEY, STEPS, guideState, keepState, placeOf, opensHere, isDue, cardShows } from "./addhome/model.js";
 
@@ -36,7 +36,7 @@ const SIGNS = {
   more: ["M5 9l7 7 7-7"],
   add: ["M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z", "M12 8v8M8 12h8"], out: ["M13 4h7v7M20 4l-9 9", "M10 6H5v13h13v-5"],
 };
-const app = (cls, id = iconOf()) => Object.assign(el("img", cls), { src: `/icons/${id}.svg`, alt: "" });
+const app = (cls, id = iconOf()) => Object.assign(el("img", cls), { src: iconPic(id), alt: "" });
 
 /* Chrome on Android offers a one tap install, but only once someone has tapped the page and stayed half a minute
    (web.dev, read 2026-12-24). js/early.js keeps the offer until it's wanted here. */
@@ -101,7 +101,7 @@ export async function showAdd({ from = "pick", place = placeOf() } = {}) {
       r.setAttribute("aria-label", iconWords(id));
       r.addEventListener("change", () => {
         if (!pickIcon(id)) return;
-        big.src = `/icons/${id}.svg`;
+        big.src = iconPic(id);
         drawCard();
       });
       l.append(r, app("", id));

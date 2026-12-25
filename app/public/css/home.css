@@ -108,9 +108,6 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hm-lw { min-width: 0; } .hm-lw b { display: block; font-size: 1.3rem; font-weight: 740; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; } .hm-lw small { display: block; margin-top: 3px; font-size: 0.9rem; line-height: 1.25; color: var(--mute); letter-spacing: -0.01em; text-wrap: balance; }
 @media (max-width: 359.98px) { #hm-level { gap: 7px; padding: 12px 6px 12px 8px; } .hm-lv { width: 46px; height: 46px; } .hm-lv b { font-size: 1.35rem; } .hm-lv b[data-long="2"] { font-size: 1.15rem; } .hm-lw b { font-size: 1.02rem; } .hm-lw small { font-size: 0.82rem; } .hm-card-words :is(b, small) { font-size: 0.8rem; } .hm-half { grid-template-columns: minmax(0, 1fr); } .hm-card { padding-inline: 11px; } }
 
-/* Your pond. */
-/* Chimney smoke drifts and the snow twinkles, gently; both stop for Reduce Motion. */
-
 
 /* The note of the day, and where it's all kept: two quiet lines at the end. */
 .hm-note { margin: 0 14px; text-align: center; }

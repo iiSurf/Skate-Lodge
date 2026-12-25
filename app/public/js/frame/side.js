@@ -125,7 +125,7 @@ function build(nav, onId) {
   const home = el("a", "side-brand");
   home.href = "/home";
   const mark = el("img");
-  mark.src = "/icon.svg";
+  mark.src = "/icons/skate.webp";
   mark.alt = "";
   mark.width = mark.height = 38;
   home.append(mark, el("span", null, "Skate Lodge"));

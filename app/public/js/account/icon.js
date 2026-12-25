@@ -1,22 +1,18 @@
-/* The app icon picker in Look (the owner, 2026-12-11: build the icons approved 2026-12-03, design/icons-2.html; the
-   default is icon 7, the chimney smoke curling into the S, in Night ice). The choice is kept on this phone only: each
+/* The app icon picker in Look: five 3-D ones (the owner's picks, 2026-12-24, design/app-icons.jpg; made by design/appicons).
+   Somebody who had picked one of the eight before them gets the white skate. The choice is kept on this phone only: each
    phone's Home Screen has its own icon, taken at the moment Skate Lodge is added there. js/look.js reads the same name
    before every page is drawn and points the page's icon links at the chosen icon. Only an icon from ICONS is stored.
    On a computer (the owner, 2026-12-23) the words are about the Dock or taskbar, and the page has to open again after
    a choice: Safari there reads which icon to use only once for each opening. */
 
 export const ICON_KEY = "skatelodge.icon.v1";
-export const DEFAULT_ICON = "smoke-night";
+export const DEFAULT_ICON = "skate";
 export const ICONS = [
-  { id: "smoke-night", name: "Smoke into the S", way: "Night ice" },
-  { id: "smoke-seattle", name: "Smoke into the S", way: "Seattle" },
-  { id: "roof-night", name: "Roof on the S", way: "Night ice" },
-  { id: "roof-seattle", name: "Roof on the S", way: "Seattle" },
-  { id: "rink-night", name: "S on a rink", way: "Night ice" },
-  { id: "rink-seattle", name: "S on a rink", way: "Seattle" },
-  { id: "snow-night", name: "Snowy S", way: "Night ice" },
-  { id: "snow-seattle", name: "Snowy S", way: "Seattle" },
-  { id: "uwfs", name: "UW Figure Skating", way: "" },
+  { id: "skate", name: "White skate" },
+  { id: "black", name: "Black skate" },
+  { id: "lodge", name: "Lodge" },
+  { id: "eight", name: "Figure eight" },
+  { id: "uwfs", name: "UW Figure Skating" },
 ];
 const byId = new Map(ICONS.map((i) => [i.id, i]));
 
@@ -30,11 +26,9 @@ export function iconOf(store = localStorage) {
   }
 }
 
-/* "Smoke into the S, in Night ice" */
-export const iconWords = (id) => {
-  const i = byId.get(id) || byId.get(DEFAULT_ICON);
-  return i.way ? `${i.name}, in ${i.way}` : i.name;
-};
+export const iconWords = (id) => (byId.get(id) || byId.get(DEFAULT_ICON)).name;
+/* Its picture on the app's own pages. */
+export const iconPic = (id) => `/icons/${byId.has(id) ? id : DEFAULT_ICON}.webp`;
 
 /* The page's own icon links, pointed at an icon: the same three js/look.js sets before the page is drawn. */
 export function pointLinks(id, doc = document) {
@@ -42,7 +36,7 @@ export function pointLinks(id, doc = document) {
   const set = (rel, href) => doc.querySelector(`link[rel="${rel}"]`)?.setAttribute("href", href);
   set("apple-touch-icon", own ? "/apple-touch-icon.png" : `/icons/${id}-180.png`);
   set("manifest", own ? "/manifest.webmanifest" : `/icons/${id}.webmanifest`);
-  set("icon", own ? "/icon.svg" : `/icons/${id}.svg`);
+  set("icon", own ? "/icon-192.png" : `/icons/${id}-192.png`);
 }
 
 export function pickIcon(id, doc = document, store = localStorage) {
@@ -57,7 +51,7 @@ export function pickIcon(id, doc = document, store = localStorage) {
 
 /* Every place on the page that shows the chosen icon: its picture and its name. */
 function drawChosen(id, doc = document) {
-  for (const img of doc.querySelectorAll("img[data-chosen-icon]")) img.setAttribute("src", `/icons/${id}.svg`);
+  for (const img of doc.querySelectorAll("img[data-chosen-icon]")) img.setAttribute("src", iconPic(id));
   for (const el of doc.querySelectorAll("[data-chosen-icon-name]")) el.textContent = iconWords(id);
   for (const a of doc.querySelectorAll("a[data-chosen-icon-save]")) a.setAttribute("href", `/icons/${id}-512.png`);
 }

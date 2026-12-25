@@ -20,11 +20,11 @@
 
   /* The app icon chosen on this phone (the owner, 2026-12-11; the picker is in Look, js/account/icon.js). A phone takes
      the icon these links name at the moment Skate Lodge is added to its Home Screen, so every page names the chosen one.
-     Only a name from this list is used, and the default (icon 7 in Night ice) is already what the page names.
+     Only a name from this list is used, and the default (the white skate) is already what the page names.
      The manifest link is written here and not in the page: a Mac's Safari reads the manifest the moment it meets the link,
      before any script can change it, so a computer's Dock always got the default icon (the owner found it, 2026-12-23;
      tried in Safari's own engine). */
-  var ICONS = ["smoke-night", "smoke-seattle", "roof-night", "roof-seattle", "rink-night", "rink-seattle", "snow-night", "snow-seattle", "uwfs"];
+  var ICONS = ["skate", "black", "lodge", "eight", "uwfs"];
   var icon = null;
   try {
     var picked = localStorage.getItem("skatelodge.icon.v1");
@@ -40,6 +40,6 @@
       if (link) link.setAttribute("href", href);
     };
     point("apple-touch-icon", "/icons/" + icon + "-180.png");
-    point("icon", "/icons/" + icon + ".svg");
+    point("icon", "/icons/" + icon + "-192.png");
   }
 })();

@@ -7,7 +7,7 @@ import { setOf } from "../skill/setlist.js";
 import { yourPictures } from "../skill/pictures.js";
 import { PICTURES, CHARMS, artNode } from "../profile/art.js";
 import { icon } from "../frame/icons.js";
-import { ICONS, iconOf, onComputer } from "./icon.js";
+import { ICONS, iconOf, iconPic, onComputer } from "./icon.js";
 import { LESSONS, readLearned } from "../tour/plan.js";
 import { rings } from "../frame/ring.js";
 
@@ -160,8 +160,8 @@ function wideCards() {
     const b = el("button", "ac-ib"), img = el("img");
     b.type = "button";
     b.dataset.id = i.id;
-    img.src = `/icons/${i.id}.svg`;
-    img.alt = [i.name, i.way].filter(Boolean).join(", ");
+    img.src = iconPic(i.id);
+    img.alt = i.name;
     b.append(img);
     b.addEventListener("click", () => {
       location.hash = "app-icon";
