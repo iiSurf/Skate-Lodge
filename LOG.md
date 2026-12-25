@@ -7664,7 +7664,7 @@ Nothing in the app changed. These are drawings, made on the real pages.
 
 - `design/level-road.jpg`: the road on a phone and a computer, and the double XP sheet.
 - `design/trophies-buddies.jpg` and `design/buddies.jpg`: trophies with counts, and 24 buddies, all our own shapes, made in code (`design/play/buddies.js`).
-- `design/skating-home.mp4`: a lap of the pond with a small jump, a stop at the camera, a pose, and back. It runs on the real Home page (`design/play/lap.js`).
+- `design/skating-home.mp4`: a lap of the pond with a small jump, a stop at the camera, a pose, and back. It runs on the real Home page (`design/play/lap.js`). The clip stays on the owner's computer, since Git leaves videos out.
 - `design/add-to-home.jpg`: pick an icon first, then an arrow to Safari's own button, then a card on Home that stays until it's done. One tap on Android.
 
 **Measured, on this computer with its processor slowed 6 times:** Home already loads the 3-D files for its still picture, so nothing more is downloaded. Drawing took 1 to 2 thousandths of a second for each of 30 pictures a second. Scrolling stayed at 60 pictures a second with no long stall. Getting ready took about 0.09 seconds, once. A plain calculation in the same page took 6 times as long, so the slowing was real, but it does not slow the graphics chip.
