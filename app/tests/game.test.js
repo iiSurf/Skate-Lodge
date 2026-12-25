@@ -3,7 +3,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { levelFrom, levelCost, sessionNumbers, breakdown } from "../public/js/game/xp.js";
 import { cachedInbox, rememberInbox, FRESH_MS } from "../public/js/game/inboxcache.js";
 
@@ -57,23 +57,17 @@ test("the database's jump list matches the page's, so a first landed jump pays o
 });
 
 import { REWARDS, xpTo, inkFor } from "../public/js/game/rewards.js";
-import { LOOKS, progressText, badgeArt } from "../public/js/game/badges.js";
+import { TROPHIES, trophyPic, progressText } from "../public/js/game/badges.js";
 
-const SQL10 = readFileSync(new URL("../supabase/migrations/0010_game.sql", import.meta.url), "utf8");
-/* 0017 (when the ice moves) replaces the badge list with the same 24 and three Rink Keeper badges. */
-const SQL17 = readFileSync(new URL("../supabase/migrations/0017_ice_moves.sql", import.meta.url), "utf8");
-const SQL68 = readFileSync(new URL("../supabase/migrations/0068_finish_line.sql", import.meta.url), "utf8");
-const SQL75 = readFileSync(new URL("../supabase/migrations/0075_plain_words.sql", import.meta.url), "utf8");
+const SQL80 = readFileSync(new URL("../supabase/migrations/0080_level_road.sql", import.meta.url), "utf8");
 
-test("the level road's rewards are the database's, level 2 to 20, one each (every level unlocks something)", () => {
-  const rows = [...SQL10.matchAll(/\((\d+), '(colour|foil|title|stickers)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ level: +m[1], kind: m[2], name: m[3].replace("Avatar colour: ", "Ring color: "), value: m[4] })); // renamed in 0075
-  assert.match(SQL75, /set name = 'Ring color: ' \|\| substr\(name, length\('Avatar colour: '\) \+ 1\) where name like 'Avatar colour: %'/);
+test("the level road's rewards are the database's, in its order", () => {
+  const rows = [...SQL80.matchAll(/^  \((\d+), '([a-z]+)', '([^']+)', '([^']+)'\)[,;]$/gm)].map((m) => ({ level: +m[1], kind: m[2], name: m[3], value: m[4] }));
   assert.deepEqual(REWARDS, rows);
-  assert.deepEqual(REWARDS.map((r) => r.level), Array.from({ length: 19 }, (_, i) => i + 2));
   for (const r of REWARDS.filter((x) => x.kind === "colour")) assert.match(r.value, /^#[0-9a-f]{6}$/);
 });
 
-test("XP to go on the level road follows the approved level costs", () => {
+test("XP to go on the level road follows the level costs", () => {
   const here = { level: 6, into: 150 };
   assert.equal(xpTo(7, here), 200);
   assert.equal(xpTo(8, here), 600);
@@ -83,13 +77,14 @@ test("XP to go on the level road follows the approved level costs", () => {
   assert.equal(inkFor("#a33b72"), "#fff");
 });
 
-test("every badge the database has has a look on the shelf, and nothing else does", () => {
-  const ids = [...SQL68.matchAll(/\(-?\d+, '([a-z0-9-]+)', '(On the ice|Jumps and skills|Rinks and habits|With your club)'/g)].map((m) => m[1]);
-  assert.equal(ids.length, 34);
-  assert.deepEqual([...ids].sort(), Object.keys(LOOKS).sort());
+test("every trophy the database has has its picture, and nothing else does", () => {
+  const ids = [...SQL80.matchAll(/^    \(\d+, '([a-z0-9-]+)', '[^']+', '/gm)].map((m) => m[1]);
+  assert.equal(ids.length, 42);
+  assert.deepEqual([...ids].sort(), [...TROPHIES].sort());
+  for (const id of ids) assert.ok(existsSync(new URL(`../public/img/trophies/${id}.webp`, import.meta.url)), id);
+  assert.equal(trophyPic("../../evil"), "/img/trophies/challenge-5.webp", "an address is only ever one of ours");
   assert.equal(progressText("hours-10", 372, 600), "6h 12m of 10h");
   assert.equal(progressText("rinks-5", 3, 5), "3 of 5");
-  assert.ok(!String(badgeArt("first-session", '<img src=x onerror="x">')).includes("<img"), "the name is escaped");
 });
 
 test("the bell builds its inbox from elements and text, never markup", () => {

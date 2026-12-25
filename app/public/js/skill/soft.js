@@ -90,7 +90,7 @@ function materials(o) {
     blush: m(mix(o.skin, "#f0604e", 0.7), 0.8, 0, { transparent: true, vertexColors: true, depthWrite: false }),
     toque: m(o.toque, 0.95), pompom: m("#fff4e6", 1), top: m(o.jacket), zip: m(light(o.jacket) > 0.75 ? "#8a939c" : "#fbf6ec", 0.5, 0.2),
     legs: m(o.pants, 0.82), gloves: m(o.gloves, 0.95), boot: m(o.skates, 0.38), lace: m(paleBoot ? "#cfd5db" : "#c9ced6", 0.9),
-    sole: m("#3a2a22", 0.5), steel: m("#b9c2cc", 0.4, 0.5), blade: m("#b4bfcb", 0.38, 0.55),
+    sole: m("#3a2a22", 0.5), steel: o.blades === "gold" ? m("#f3c04a", 0.34, 0.45) : m("#b9c2cc", 0.4, 0.5), blade: o.blades === "gold" ? m("#f0b52f", 0.3, 0.5) : m("#b4bfcb", 0.38, 0.55), // gold from level 50
   };
 }
 

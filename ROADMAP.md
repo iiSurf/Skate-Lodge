@@ -55,7 +55,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 - Skill cards: 113 of 132 have no common mistakes; none has a picture on its front; a card can't add its skill to tonight's plan; no coach has checked one yet; a coach can't draw on the rink from above.
 - Block and report are missing from "In this channel", "Asked to join", and the lists of who came, hours and orders.
 - The bell is missing on Sessions, Programs, the Music room, Journal and Warm-up.
-- The level road names six sticker packs that can't be used, and some levels give nothing.
+- ~~The level road names six sticker packs that can't be used, and some levels give nothing.~~ Built 2026-12-25 on `level-road`: the packs are stickers for a friend's pond, and every level to 50 gives something.
 - The last day of "This week" sticks out of its card on Home at 1280 wide.
 
 **Decided, and not built:**
@@ -147,7 +147,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 ### The game
 
 - [x] Rink time is the game. Nobody uses a phone while skating, so everything happens before and after.
-- [ ] Sessions earn hatches: cute collectibles in the spirit of the animal and fruit soft guards skaters buy for their blades (working name: blade buddies). *(Checked 2026-12-23: not built.)*
+- [ ] Sessions earn hatches: cute collectibles in the spirit of the animal and fruit soft guards skaters buy for their blades (working name: blade buddies). *(2026-12-25: 24 blade buddies hatch from eggs, earned by levels and trophies, on `level-road`, not live yet.)*
 - [x] Buddies and stamps are enough kinds of collectible for now.
 - [x] A more sophisticated badge and XP system than MySkate has.
 - [x] Many more ways to earn XP.
@@ -685,19 +685,19 @@ Drawn on 2026-12-24. The owner's answer the same day: "all looks great except th
 - The skater on Home: "more relaxing and flowing motion thats more peaceful. The kind of movement a skater may have while talking to someone on ice, and that someone is the user, who the 3-D model is looking towards." No jump, no quick turns. The buddy too: "more relaxed and cute."
 - The level road keeps all it says now and gets back the winding path the old one had ("made it fun, just needed to be updated"), with your friends standing on it at their levels ("The idea of seeing where your friends levels are by viewing the level road is brilliant").
 
-- [ ] The words about double XP make sense. "You earn one when a change you suggested in Ice is confirmed by someone else" was awkward. Drawn: `design/level-road.jpg`.
-- [ ] More ways to earn double XP.
-- [ ] More things to unlock on the level road.
-- [ ] The level road redesigned so it is clearer. Each level shows how much XP it takes to reach it and how much the skater has now.
-- [ ] Trophies for time spent in the app, about 5, 10 and 25 minutes, with a small count such as ×23 beside a trophy earned more than once. Drawn: `design/trophies-buddies.jpg`.
-- [ ] Many more unlockables like blade buddies, in 3-D, that can be on the ice with your skater on Home. Drawn: `design/buddies.jpg`.
-- [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`, drawn again the same day as a slow glide while talking to you.
+- [ ] The words about double XP make sense. "You earn one when a change you suggested in Ice is confirmed by someone else" was awkward. Drawn: `design/level-road.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] More ways to earn double XP. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] More things to unlock on the level road. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] The level road redesigned so it is clearer. Each level shows how much XP it takes to reach it and how much the skater has now. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] Trophies for time spent in the app, about 5, 10 and 25 minutes, with a small count such as ×23 beside a trophy earned more than once. Drawn: `design/trophies-buddies.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] Many more unlockables like blade buddies, in 3-D, that can be on the ice with your skater on Home. Drawn: `design/buddies.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`, drawn again the same day as a slow glide while talking to you. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
 - [x] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`. Built 2026-12-24 (`js/addhome.js`, pictures in `design/add-to-home-built.jpg`), on the branch `level-road`, not live yet.
 
 The redrawn skater and road: "Okay and two final things," (the owner, 2026-12-24, on seeing both). Taken as a yes to build them as drawn.
 
-- [ ] The first time a skating buddy is unlocked, it comes out of an egg that cracks open, with light in the cracks as the shell opens. The owner is choosing between white eggs with a different color of light for each buddy and colored eggs. Drawn both ways: `design/hatching-eggs.mp4` (kept on the owner's computer) and all 24 in `design/hatching-eggs.jpg`.
-- [ ] New app icons: "the app icons are all from the previous UI design, I believe we should redesign these app icons, but the only one we keep is the UWFS app icon, or if we need to update that to look cleaner in some way, but for it to have that logo." Drawn: `design/app-icons.jpg`.
+- [ ] The first time a skating buddy is unlocked, it comes out of an egg that cracks open, with light in the cracks as the shell opens. White eggs, each buddy with its own color of light (the owner, 2026-12-24: "White eggs"). Drawn both ways: `design/hatching-eggs.mp4` (kept on the owner's computer) and all 24 in `design/hatching-eggs.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] New app icons: "the app icons are all from the previous UI design, I believe we should redesign these app icons, but the only one we keep is the UWFS app icon, or if we need to update that to look cleaner in some way, but for it to have that logo." Drawn: `design/app-icons.jpg`. Five of them (the owner, 2026-12-24: "I like the white skate, black skate, lodge, and UWFS app icons", then "I like the figure 8 icon now too, so 5 app icons"). White skate is the one everybody starts with. Built 2026-12-24 on the branch `level-road`, not live yet.
 
 ### From the sweep, 2026-12-13 (the owner)
 
@@ -799,8 +799,13 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
   - Counts on more trophies: a finished week, a warm up first, a 90 minute session, a personal best, helping the club.
   - The trophies themselves in 3-D.
 - (the agent, 2026-12-24, in the drawings `design/hatching-eggs.jpg` and `design/app-icons.jpg`)
-  - Colored eggs, each in its buddy's own colors and marks, with golden light in the cracks. Three taps open it, and it plays once for each buddy. With Reduce Motion on: a still picture of the buddy in its open shell.
-  - Nine new icons beside the UWFS one: Skate (the one everybody starts with), Black skate, Lodge, The S, Figure eight, Spiral, Penguin, Fox and Skater. Somebody who had picked an old one gets Skate until they pick again.
+  - Three taps open an egg, and it plays once for each buddy. With Reduce Motion on: a still picture of the buddy in its open shell. (The colored eggs weren't chosen, nor five of the icons: The S, Spiral, Penguin, Fox and Skater.)
+  - Somebody who had picked an old app icon gets White skate until they pick again.
+- (the agent, 2026-12-25, small choices made while building the level road; none was in a drawing)
+  - Gold blades come with level 50.
+  - The skater glides once each time Home opens, then rests on the still picture. It doesn't start while an ice session is running.
+  - The Axolotl asks for warm ups on 10 different days, so ten in one evening isn't enough.
+  - Friends and clubmates don't see the time trophies, or a count that includes them: how long someone spends in the app is for them alone.
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
 - A buddy arrives frozen in an ice cube that thaws with minutes on the ice, so it is not a copy of an egg.
 - An album with empty outlines for the buddies not yet found.

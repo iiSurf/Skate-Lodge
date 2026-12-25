@@ -171,8 +171,8 @@ test("the Club page's channels: the most new first, then the main one, four at m
 });
 
 test("the finish line: its trophy has its own picture, its confetti rests for Reduce Motion, and the hours stay the account's", async () => {
-  const { LOOKS } = await import("../public/js/game/badges.js"), css = read("css/team.css"), js = read("js/club/rink.js");
-  assert.deepEqual(LOOKS["finish-1"], ["cup", "gold", "flag"]);
+  const { TROPHIES } = await import("../public/js/game/badges.js"), css = read("css/team.css"), js = read("js/club/rink.js");
+  assert.ok(TROPHIES.includes("finish-1"));
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.hr-bar i, \.hr-slide, \.hr-confetti i \{ animation: none; \} \}/);
   for (const [, name] of css.matchAll(/@keyframes (hr-[a-z]+)/g)) assert.match(css, new RegExp(`animation: ${name} `), name);
   assert.doesNotMatch(js, /gameCall|fetch\(|innerHTML/, "it only draws");

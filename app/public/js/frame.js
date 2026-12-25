@@ -223,10 +223,13 @@ function renewAlertsWhenNoted() {
   navigator.serviceWorker.startMessages?.();
 }
 
-/* Friends see when you're on (account/online.js): only signed in, after the page has loaded. */
+/* Friends see when you're on (account/online.js), and the time trophies count (game/minutes.js): only signed in, after the page
+   has loaded. */
 function sayImOn() {
   const go = () => {
-    if (storedSession()?.ready) import("./account/online.js").then((m) => m.keepOn()).catch(() => {});
+    if (!storedSession()?.ready) return;
+    import("./account/online.js").then((m) => m.keepOn()).catch(() => {});
+    import("./game/minutes.js").then((m) => m.countMinutes()).catch(() => {});
   };
   if (document.readyState === "complete") go();
   else window.addEventListener("load", go, { once: true });

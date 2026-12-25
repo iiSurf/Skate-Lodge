@@ -20,7 +20,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
-const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//, /^models\//, /^img\/ponds\//];
+const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//, /^models\//, /^img\/ponds\//, /^img\/buddies\//, /^img\/trophies\//];
 const SKIP = [/^sw\.js$/, /(^|\/)\./, /\.(txt|md|map)$/i];
 const NOT_KEPT = [/^icons\/[^/]+\.png$/, /^icon-512\.png$/];
 

@@ -134,7 +134,7 @@ function drawEdit() {
     const open = (look.charms || []).includes(id), pic = el("span", "pr-chm");
     const b = pick("pr-ch", "charm", id, open ? ch.name : `${ch.name}, earned at ${ch.unlock}`, open);
     pic.append(artNode(ch.svg, ""));
-    b.append(pic, el("span", null, open ? SHORT[id] || ch.name : ch.unlock.replace(/ badge$/, "").replace("10 sessions", "10 skates")));
+    b.append(pic, el("span", null, open ? SHORT[id] || ch.name : ch.unlock.replace(/ trophy$/, "").replace("10 sessions", "10 skates")));
     return b;
   }));
   const titles = offered("title"), open = titles.filter((r) => r.level <= look.level);

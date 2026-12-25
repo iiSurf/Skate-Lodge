@@ -16,7 +16,7 @@ import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs, endNow } from "./home/skates.js";
 import { firstTime, drawCard } from "./addhome.js";
 import { showFirstDay, setupIfNew, signedIn, placed, tonightNow, doneNow, clubIs } from "./home/firstday.js";
-import { heroIs, drawHero, showSkater, drawFace, flips } from "./home/hero.js";
+import { heroIs, drawHero, showSkater, drawFace, flips, glide } from "./home/hero.js";
 import { showRings } from "./home/rings.js";
 import { MY_ICE } from "./myice.js";
 import { isWide } from "./frame/side.js";
@@ -244,7 +244,7 @@ import("./home/pond.js").then((m) => {
   skater();
   if (!toSetup) lastJump();
   return drawFace(worn);
-}).catch(() => {});
+}).catch(() => {}).then(() => new Promise((r) => setTimeout(r, 900))).then(() => !toSetup && glide()).catch(() => {}); // last of all, they skate a little
 
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
    account's records have come down below. */

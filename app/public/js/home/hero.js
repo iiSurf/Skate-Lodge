@@ -15,6 +15,8 @@ import { stamp } from "../account/stamps.js";
 import { signedIn } from "./firstday.js";
 import { picturesFor, picturesIn } from "../skill/pictures.js";
 import { standOf, standFor } from "../skill/lookbook.js";
+import { askOnce } from "../frame/side.js";
+import { isBuddy, frameOf, picOf } from "../buddy/list.js";
 export { drawFace } from "../skill/pictures.js";
 
 const $ = (id) => document.getElementById(id);
@@ -152,12 +154,49 @@ function openNext(d, opener) {
 export const TOP_KEY = "skatelodge.hometop.v1";
 export const topNow = () => (document.documentElement.dataset.top === "rink" ? "rink" : "pond");
 export const standNow = (outfit, where, skated) => (skated && !outfit?.look?.stand ? "cheer" : standOf(outfit, where));
-let shown = "";
+let shown = "", standing = Promise.resolve(), asked = null;
 export async function showSkater(outfit, skated) {
   const box = $("hm-you"), top = topNow(), stand = standNow(outfit, top, skated), id = `${top}-${stand}`, key = `${id}|${JSON.stringify(outfit)}`;
   if (!box || shown === key) return;
   shown = key;
-  await stood(box, stand, (pair) => picturesFor(pair.map((img) => ({ img, id })), outfit));
+  stopGlide();
+  asked = { outfit, stand };
+  await (standing = stood(box, stand, (pair) => picturesFor(pair.map((img) => ({ img, id })), outfit)));
+}
+
+/* ---------- their blade buddy, and the two of them skating ---------- */
+
+/* What they picked on Trophies, from the account. Signed out, or with none picked, nobody's there. */
+let extras = null;
+async function showBuddy() {
+  const x = await askOnce("extras", () => gameCall("my_extras")).catch(() => null), box = $("hm-bud"), id = x?.ok && isBuddy(x.buddy) ? x.buddy : null;
+  extras = x?.ok ? { pal: id, trail: x.trail, move: x.move } : {};
+  box.hidden = !id;
+  if (!id) return;
+  const [k, g] = frameOf(id);
+  box.style.setProperty("--k", k);
+  box.style.setProperty("--g", g);
+  for (const i of box.querySelectorAll("img")) i.src = picOf(id);
+}
+/* Once Home has nothing else to do, they glide about with you for half a minute, once, and rest where the still picture
+   stands (home/lap.js, the owner, 2026-12-24). Never with Reduce Motion, on a device saving data or short of memory, or
+   while you're on the ice: then the still picture is all there is. */
+let stop = null, turn = 0;
+function stopGlide() {
+  turn += 1;
+  stop?.();
+  stop = null;
+  document.querySelector(".hm-pond")?.classList.remove("is-gliding");
+}
+const mayGlide = () => !matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData && !(navigator.deviceMemory < 3) && !readClock();
+export async function glide() {
+  await Promise.all([standing.catch(() => {}), extras || showBuddy().catch(() => {})]);
+  if (!asked || !mayGlide() || stop) return;
+  const mine = (turn += 1), box = document.querySelector(".hm-pond"), { skate } = await import("./lap.js");
+  if (mine !== turn) return;
+  const end = await skate(box, { rink: topNow() === "rink", aside: document.body.dataset.hero === "find", wide: matchMedia("(min-width: 600px)").matches, ...asked, ...extras, on: (is) => mine === turn && box.classList.toggle("is-gliding", is) });
+  if (mine === turn) stop = end;
+  else end();
 }
 /* A friend who is online, beside you on the pond: a wide window has the room. null takes them off. */
 let beside = "";
@@ -184,6 +223,7 @@ export function flips(then) {
     putTop(to);
     say();
     then();
+    glide().catch(() => {});
   });
   return () => (putTop(readTop()), say(), then());
 }

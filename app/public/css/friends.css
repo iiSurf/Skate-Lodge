@@ -67,7 +67,7 @@
 .fr-page .fr-sub { max-width: 560px; margin: 3px auto 0; padding-left: 5px; color: rgba(255, 255, 255, 0.88); font-size: 1.05rem; font-weight: 600; }
 .fr-page .rk-top > .fr-tag { margin-top: 12px; } .fr-page .rk-top > .fr-sub + .fr-tag { margin-left: 4px; }
 .fr-page[data-mate] .rk-you { right: max(26px, calc(50% - 240px)); height: 256px; bottom: 14px; }
-.fr-cups { display: flex; justify-content: space-around; padding: 20px 14px 18px; } .fr-cups svg { width: 62px; height: 68px; }
+.fr-cups { display: flex; justify-content: space-around; padding: 20px 14px 18px; } .fr-cups img { width: 68px; height: 68px; }
 
 /* The jumps a friend shows: their skater doing each. */
 .fr-page .fr-jumps[hidden] { display: none; } .fr-jumps ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 11px; margin: 0; padding: 0; list-style: none; }

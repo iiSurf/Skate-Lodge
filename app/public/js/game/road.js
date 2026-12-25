@@ -1,127 +1,161 @@
-/* The level road on the Trophies page (design/new-look-rest-play.jpg and -desk.jpg, the owner's yes 2026-12-23): a path of ice
-   with you on it and what each level gives, one round picture a level. It winds down a phone and runs across a computer. The
-   sets are worn by your own skater, drawn on this device. DOM calls only. */
+/* The level road (design/level-road.jpg, the owner's yes 2026-12-24): a frozen stream, lit gold as far as you've come. Every
+   level's gift stands at a bend with its card beside it, saying what it is and how much XP you have of what it takes. You and
+   your friends stand on the ice at your levels. It winds down a phone, and back and forth across a computer like a board
+   game. DOM calls only. */
+import { ROAD, LAST_REWARD, levelXp } from "./rewards.js";
+import { wordsOf, artOf, drawMine, inOrder, S } from "./gifts.js";
+import { el } from "../messages/el.js";
 
-import { ROAD, LAST_REWARD, xpTo } from "./rewards.js";
-import { setOf } from "../skill/setlist.js";
-import { el, hidden } from "../messages/el.js";
+const num = (n) => Math.round(n).toLocaleString("en-US");
+export const END = LAST_REWARD;
 
-const NS = "http://www.w3.org/2000/svg";
-const S = (tag, a = {}, ...kids) => {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
-  n.append(...kids);
-  return n;
-};
-const many = (d, a) => d.map((x) => S("path", { ...a, d: x }));
-
-/* Our own small drawings, on an 80 by 80 square. */
-const PACKS = {
-  snowflakes: () => [...many(["M32 16v36M16.400 25l31.200 18M16.400 43l31.200-18M26 20l6 5 6-5M26 48l6-5 6 5"], { stroke: "#3f8ff0", "stroke-width": 4.5 }), ...many(["M58 46v20M49.500 51l17 10M49.500 61l17-10"], { stroke: "#9b7bf0", "stroke-width": 3.6 })],
-  tracings: () => [...many(["M16 52C26 22 52 60 64 28"], { stroke: "#5b9dff", "stroke-width": 5 }), ...many(["M18 64c14-6 30 4 46-10"], { stroke: "#b693ff", "stroke-width": 5 }), S("path", { d: "m58 12 3 7 7 3-7 3-3 7-3-7-7-3 7-3z", fill: "#f7b731" })],
-  "lodge-lights": () => [...many(["M10 26c14 18 46 18 60 0"], { stroke: "#26365e", "stroke-width": 3 }), ...[[19, 37, "#ff7aa0"], [33, 43, "#f7b731"], [48, 43, "#19b38f"], [61, 37, "#5b9dff"]].map(([x, y, c]) => S("path", { d: `M${x} ${y - 3}c6 7 6 15 0 17c-6-2-6-10 0-17z`, fill: c }))],
-  "winter-lodge": () => [S("path", { d: "M20 40h40v24H20z", fill: "#c98a55" }), S("path", { d: "M12 42 40 16l28 26z", fill: "#8a4f2e" }), S("path", { d: "M12 42 40 16l28 26-9-2-8-7-7 4-8-5-9 4z", fill: "#dcebff" }), S("path", { d: "M35 64V52a5 5 0 0 1 10 0v12z", fill: "#f7b731" })],
-  "pond-friends": () => [S("path", { d: "M40 14c13 0 18 11 18 27S52 68 40 68 22 57 22 41s5-27 18-27z", fill: "#26365e" }), S("path", { d: "M40 30c8 0 11 8 11 18s-4 17-11 17-11-7-11-17 3-18 11-18z", fill: "#eef4ff" }), S("circle", { cx: 34, cy: 28, r: 2.6, fill: "#fff" }), S("circle", { cx: 46, cy: 28, r: 2.6, fill: "#fff" }), S("path", { d: "m35 34 5 6 5-6z", fill: "#f7b731" })],
-  aurora: () => [S("circle", { cx: 40, cy: 40, r: 30, fill: "#12183f" }), ...many(["M16 46c10-18 18 4 26-10s14-10 20-8"], { stroke: "#5ff2c9", "stroke-width": 6 }), ...many(["M20 56c10-14 20 2 28-8s8-8 12-8"], { stroke: "#b58cff", "stroke-width": 5 })],
-};
-const art80 = (...kids) => S("svg", { viewBox: "0 0 80 80", class: "tr-art80", "aria-hidden": "true", fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, ...kids);
-const ART = {
-  stickers: (r) => art80(...(PACKS[r.value] || PACKS.snowflakes)()),
-  foil: () => art80(S("circle", { cx: 40, cy: 40, r: 27, fill: "#2a7fc1" }), S("circle", { cx: 40, cy: 40, r: 21, stroke: "#fff", "stroke-width": 2.4, "stroke-dasharray": "3 5" }), S("path", { d: "M22 52 48 22l9 8-26 30z", fill: "#fff", opacity: 0.62 })),
-  title: () => art80(S("path", { d: "m28 44-7 24 11-5 6 9 5-24zM52 44l7 24-11-5-6 9-5-24z", fill: "#7a4fd6" }), S("circle", { cx: 40, cy: 33, r: 22, fill: "#f7b731" }), S("path", { d: "m40 19 4 9 10 1-7.500 6.500 2.200 9.800L40 40l-8.700 5.300 2.200-9.800L26 29l10-1z", fill: "#fff" })),
-  colour(r) {
-    const d = hidden("", "tr-dot");
-    if (/^#[0-9a-f]{6}$/.test(r.value)) d.style.setProperty("--c", r.value);
-    return d;
-  },
-};
-
-/* A reward in words: its name, what it is, and the few words that follow another one of the same level. */
-const bare = (r) => r.name.replace(/^[^:]+: /, "");
-export function wordsOf(r) {
-  if (r.kind === "set") return { name: setOf(r.value)?.name || bare(r), what: "An outfit for your skater", and: bare(r) };
-  if (r.kind === "colour") return { name: bare(r), what: "A color for your ring", short: "Ring color", and: `${/^[aeiou]/i.test(bare(r)) ? "an" : "a"} ${bare(r).toLowerCase()} ring` };
-  if (r.kind === "title") return { name: `“${r.value}”`, what: "A title under your name", short: "Title", and: `“${r.value}”` };
-  if (r.kind === "foil") return { name: "Shiny stamps", what: "Your passport stamps shine", short: "Passport", and: "shiny stamps" };
-  return { name: bare(r), what: "Stickers for your pond. They come later.", short: "Stickers, coming later", and: `${bare(r)} stickers` };
-}
-/* One stop for each level that gives something, the outfit first where there is one. */
+/* One stop a level, from 1, its biggest gift first. */
 export function stops(road = ROAD) {
+  const by = new Map([[1, [{ level: 1, kind: "start", name: "Your skater", value: "" }]]]);
+  for (const r of road) by.set(r.level, [...(by.get(r.level) || []), r]);
+  return [...by].sort((a, b) => a[0] - b[0]).map(([level, gives]) => ({ level, gives: inOrder(gives) }));
+}
+/* The levels on the page: the one you've just passed and what's next, or all of them. Across a computer, whole rows of five. */
+export function windowOf(level, { whole, cols = 0 } = {}) {
+  if (whole) return [1, END];
+  const at = Math.min(level, END - 1);
+  if (cols) {
+    const from = Math.floor((at - 1) / cols) * cols + 1;
+    return [Math.max(1, Math.min(from, END - 2 * cols + 1)), Math.min(END, Math.max(from, 1) + 2 * cols - 1)];
+  }
+  const from = Math.max(1, at - 1);
+  return [from, Math.min(END, from + 8)];
+}
+/* Who stands where: everyone at a level together, on the ice just after its stop. */
+export function whoStands(friends, level, [from, to]) {
   const by = new Map();
-  for (const r of road) by.set(r.level, [...(by.get(r.level) || []), r].sort((a, b) => (b.kind === "set") - (a.kind === "set")));
-  return [...by].map(([level, gives]) => ({ level, gives }));
-}
-/* What a stop says beside its picture. */
-export function sayOf({ level, gives }, prog) {
-  const [first, ...rest] = gives.map(wordsOf), yours = level <= prog.level;
-  return { name: first.name, small: yours ? "Yours" : rest.length ? `and ${rest.map((w) => w.and).join(", ")}` : first.short || "Outfit" };
-}
-
-/* The path through the middles of the pictures: straight down a phone, or straight across a computer, at each one. */
-export function pathOf(points, across) {
-  let d = `M${points[0][0]} ${points[0][1]}`;
-  for (let i = 1; i < points.length; i++) {
-    const [x, y] = points[i - 1], [u, v] = points[i], h = across ? (u - x) * 0.45 : (v - y) * 0.56;
-    d += across ? `C${x + h} ${y} ${u - h} ${v} ${u} ${v}` : `C${x} ${y + h} ${u} ${v - h} ${u} ${v}`;
+  for (const f of friends) {
+    const at = Math.min(Math.max(1, Math.floor(f.level) || 1), END);
+    if (at < from || at > to) continue;
+    by.set(at, [...(by.get(at) || []), f]);
   }
-  return d;
+  const mine = Math.min(level, END);
+  return [...by.keys(), ...(by.has(mine) || mine < from || mine > to ? [] : [mine])].sort((a, b) => a - b).map((l) => ({ level: l, friends: by.get(l) || [], you: l === mine }));
 }
 
-/* Fills box. prog: { level, into, need }; whole: every level, not only the next few; across: the computer's; pick(stop, button):
-   a tap on one. outfit: what your skater has on under the sets. Gives the stop you're at. */
-export function drawRoad(box, prog, { whole, across, pick, outfit }) {
-  const all = stops(), past = all.filter((s) => s.level <= prog.level), next = all.filter((s) => s.level > prog.level);
-  const you = { you: true, level: prog.level }, more = prog.level >= LAST_REWARD ? [{ more: true, level: prog.level + 1 }] : [];
-  const list = whole || across ? [...past, you, ...next, ...more] : [you, ...next.slice(0, 3), ...more];
-  const STEP = across ? 186 : 140, wide = across ? list.length * STEP + 24 : 393, tall = across ? 236 : list.length * STEP + 16;
-  const at = list.map((_, i) => (across ? [78 + i * STEP, [70, 84, 74, 66, 80, 62][i % 6]] : [i % 2 ? 311 : 82, 64 + i * STEP]));
-  const ends = across ? [[-60, at[0][1]], ...at, [wide + 60, at.at(-1)[1]]] : [...at, ...(next.length > 3 && !whole ? [[at.at(-1)[0], tall + 40]] : [])];
-  const line = pathOf(ends, across), svg = S("svg", { viewBox: `0 0 ${wide} ${tall}`, preserveAspectRatio: "none", class: "tr-ice", "aria-hidden": "true" }, ...["snow", "ice", "cut", "in"].map((c) => S("path", { d: line, class: `tr-ice-${c}` })));
-  const ol = el("ol", "tr-stops"), sets = [];
-  let mine = null;
-  for (const [i, s] of list.entries()) {
-    const li = el("li", `tr-stop${s.you ? " is-you" : s.level <= prog.level ? " is-yours" : ""}${!across && i % 2 ? " is-right" : ""}`), pic = hidden("", "tr-pic"), w = el("span", "tr-says");
-    li.style.setProperty("--x", `${at[i][0]}px`);
-    li.style.setProperty("--y", `${at[i][1]}px`);
-    if (s.you) {
-      const img = el("img");
-      img.alt = "";
-      pic.append(img);
-      import("../skill/pictures.js").then((m) => m.yourFace(img)).catch(() => {});
-      w.append(el("b", null, "You"), el("span", null, `Level ${s.level}`));
-      li.setAttribute("aria-current", "step");
-      li.append(pic, w);
-      mine = li;
-    } else if (s.more) {
-      pic.append(ART.stickers({ value: "snowflakes" }));
-      w.append(el("b", null, String(s.level)), el("span", null, "More to come"), el("small", null, `Rewards stop at ${LAST_REWARD} for now`));
-      li.append(pic, w);
-    } else {
-      const say = sayOf(s, prog), b = el("button", "tr-tap");
-      b.type = "button";
-      b.setAttribute("aria-label", `Level ${s.level}: ${s.gives.map((r) => wordsOf(r).name).join(", ")}. ${s.level <= prog.level ? "Yours" : `${xpTo(s.level, prog).toLocaleString()} XP to go`}`);
-      pic.append(artOf(s.gives[0], outfit, sets));
-      w.append(el("b", null, String(s.level)), el("span", null, say.name), el("small", null, say.small));
-      b.append(pic, w);
-      b.dataset.level = String(s.level);
-      b.addEventListener("click", () => pick(s, b));
-      li.append(b);
+/* ---------- the shape of the stream ---------- */
+
+const on = ([a, b, c, d], t) => [0, 1].map((k) => (1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * b[k] + 3 * (1 - t) * t * t * c[k] + t ** 3 * d[k]);
+const cut = ([a, b, c, d], t) => {
+  const m = (p, q) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], ab = m(a, b), bc = m(b, c), cd = m(c, d), x = m(ab, bc);
+  return [a, ab, x, m(x, m(bc, cd))];
+};
+const path = (cs) => cs.map((c, i) => `${i ? "" : `M${c[0].map(Math.round)}`}C${c[1].map(Math.round)} ${c[2].map(Math.round)} ${c[3].map(Math.round)}`).join("");
+const STEP = 216, ROW = 372;
+/* Where each stop is, and the bend that leads to it. width: what there is room for. */
+export function layout(n, { width, cols }) {
+  const at = [], bends = [];
+  if (cols) {
+    const L = 92, col = Math.min(210, (width - 2 * L - 34) / (cols - 1)), side = (width - (cols - 1) * col) / 2;
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / cols), c = i % cols, k = r % 2 ? cols - 1 - c : c;
+      at.push([side + k * col, 96 + r * ROW + (c % 2 ? 22 : 0)]);
     }
-    ol.append(li);
+    bends.push([[-90, 110], [-30, 110], [side - 60, at[0][1]], at[0]]);
+    for (let i = 1; i < n; i++) {
+      const a = at[i - 1], b = at[i], h = (b[0] - a[0]) * 0.5, out = Math.floor((i - 1) / cols) % 2 ? -178 : 178;
+      bends.push(i % cols ? [a, [a[0] + h, a[1]], [b[0] - h, b[1]], b] : [a, [a[0] + out, a[1] + 6], [b[0] + out, b[1] - 6], b]);
+    }
+    const z = at.at(-1), way = Math.floor((n - 1) / cols) % 2 ? -1 : 1;
+    bends.push([z, [z[0] + 70 * way, z[1]], [z[0] + 90 * way, z[1] + 10], [z[0] + 150 * way, z[1] + 10]]);
+    return { at, bends, tall: z[1] + 270 };
   }
-  const strip = el("div", "tr-strip");
-  strip.style.setProperty("--wide", `${wide}px`);
-  strip.style.setProperty("--tall", `${tall}px`);
-  strip.append(svg, ol);
-  box.replaceChildren(strip);
-  if (sets.length) import("../skill/pictures.js").then((m) => m.picturesIn("sets", sets)).catch(() => {});
-  return { you: mine, all: list.length };
+  const left = Math.max(80, Math.round(width * 0.246)), right = width - left;
+  for (let i = 0; i < n; i++) at.push([i % 2 ? right : left, 96 + i * STEP]);
+  bends.push([[width / 2, -44], [width / 2, 10], [left, 10], at[0]]);
+  for (let i = 1; i < n; i++) bends.push([at[i - 1], [at[i - 1][0], at[i - 1][1] + STEP * 0.52], [at[i][0], at[i][1] - STEP * 0.52], at[i]]);
+  const z = at.at(-1), to = z[0] < width / 2 ? 1 : -1;
+  bends.push([z, [z[0], z[1] + 90], [z[0] + 30 * to, z[1] + 120], [z[0] + 100 * to, z[1] + 170]]);
+  return { at, bends, tall: z[1] + 150 };
 }
-/* A reward's picture. A set's is your skater wearing it: put in sets, to be drawn together. */
-export function artOf(r, outfit, sets) {
-  if (r.kind !== "set") return ART[r.kind](r);
-  const img = el("img", "tr-worn");
-  img.alt = "";
-  sets.push({ img, id: "front", outfit: { ...outfit, set: r.value } });
-  return img;
+
+/* A small snowy tree, in the page's own blues so it sits back. */
+const tree = (x, y, k) => S("g", { transform: `translate(${Math.round(x)} ${Math.round(y)}) scale(${k})`, class: "wy-tree" }, S("ellipse", { cy: 3, rx: 24, ry: 6, class: "a" }), S("rect", { x: -3, y: -8, width: 6, height: 12, rx: 2, class: "b" }), S("path", { d: "M0-58L20-28H11L25-6H-25L-11-28H-20Z", class: "c" }), S("path", { d: "M0-58L20-28C12-33 8-24 0-29-8-24-12-33-20-28ZM-15-21L-25-6C-16-11-9-3 0-8 9-3 16-11 25-6L15-21C8-15 5-21 0-18-5-21-8-15-15-21Z", class: "d" }));
+
+/* ---------- one stop ---------- */
+
+function stopOf(s, { xp, level }, { outfit, mine, pick, side, at }) {
+  const done = s.level <= level, li = el("li", `wy-stop is-${side}${done ? " is-done" : ""}${s.level % 5 ? "" : " is-five"}${s.level === level + 1 ? " is-next" : ""}`), b = el("button", "wy-tap"), w = s.gives.map(wordsOf), rest = [...(s.gives.some((g) => g.kind === "token") ? ["Double XP"] : []), ...s.gives.slice(1).filter((g) => g.kind !== "token").map((g) => wordsOf(g).also || wordsOf(g).name)];
+  li.style.setProperty("--x", `${at[0]}px`);
+  li.style.setProperty("--y", `${at[1]}px`);
+  const disc = el("span", "wy-disc"), big = el("span", "wy-big"), card = el("span", "wy-card"), ride = s.gives.find((g) => g.kind === "token") || s.gives.slice(1).find((g) => wordsOf(g).big);
+  disc.setAttribute("aria-hidden", "true");
+  big.append(artOf(s.gives[0], outfit, mine));
+  disc.append(big);
+  if (ride) {
+    const small = el("span", "wy-small");
+    small.append(artOf(ride, outfit, mine));
+    disc.append(small);
+  }
+  disc.append(el("b", "wy-n", String(s.level)));
+  card.append(el("b", "wy-name", w[0].name), el("small", null, w[0].kind));
+  if (rest.length) card.append(el("small", "also", `+ ${rest.join(", ")}`));
+  if (done) card.append(el("span", "wy-yours", "Yours"));
+  else {
+    const bar = el("span", "tr-bar"), fill = el("i"), line = el("span", "wy-xp"), need = levelXp(s.level);
+    fill.style.setProperty("--w", `${Math.max(4, Math.min(100, (xp / need) * 100))}%`);
+    bar.append(fill);
+    line.append(el("b", null, num(xp)), el("span", null, `${num(need)} XP`));
+    card.append(bar, line);
+  }
+  b.type = "button";
+  b.dataset.level = String(s.level);
+  b.setAttribute("aria-label", `Level ${s.level}: ${[w[0].name, ...rest].join(", ")}. ${done ? "Yours" : `${num(xp)} of ${num(levelXp(s.level))} XP`}`);
+  b.append(disc, card);
+  b.addEventListener("click", () => pick(s, b));
+  li.append(b);
+  return li;
+}
+/* You, your friends, or both, on the ice. face(friend): their headshot. */
+function peopleOf({ friends, you, level }, [x, y], { xp, face, meet, across }) {
+  const li = el("li", `wy-who${you ? " is-me" : ""}`), who = friends.length === 1 ? friends[0].username : `${friends.length} friends`, b = el(friends.length ? "button" : "span", "wy-pill"), says = el("span", "wy-says", you ? "You" : who);
+  li.style.setProperty("--x", `${Math.round(x)}px`);
+  li.style.setProperty("--y", `${Math.round(y)}px`);
+  if (you) {
+    const img = el("img", "wy-me");
+    img.alt = "";
+    import("../skill/pictures.js").then((m) => m.yourFace(img)).catch(() => {});
+    b.append(img);
+    li.setAttribute("aria-current", "step");
+    if (friends.length || !across) says.append(el("small", null, friends.length ? (across ? `+ ${friends.length}` : `and ${who}`) : `${num(xp)} XP`));
+  }
+  b.append(...friends.slice(0, you ? 2 : 3).map(face), says);
+  if (friends.length) {
+    b.type = "button";
+    b.setAttribute("aria-label", `Level ${level}: ${you ? `you and ${who}` : who}`);
+    b.addEventListener("click", () => meet(friends, level, b));
+  }
+  li.append(b);
+  return li;
+}
+
+/* Fills box. me: { xp, level, into, need }; friends: [{ username, level, ... }]; whole: every level; cols: how many across a
+   computer, 0 on a phone. pick(stop, button), meet(friends, level, button) and face(friend) are the page's. Gives where you stand. */
+export function drawRoad(box, me, { friends = [], whole = false, cols = 0, width = 390, outfit, pick, meet, face }) {
+  const [from, to] = windowOf(me.level, { whole, cols }), list = stops().filter((s) => s.level >= from && s.level <= to), { at, bends, tall } = layout(list.length, { width, cols }), mine = [];
+  /* Your place between two levels, but never on top of a stop. On a computer's end bend everyone stands low, past the card there. */
+  const here = Math.min(me.level, END) - from + 1, bend = (i) => cols && i % cols === cols - 1 && i < at.length - 1, part = me.level >= END ? 0.62 : bend(here - 1) ? 0.68 : Math.min(cols ? 0.52 : 0.48, Math.max(0.42, me.into / me.need)), stream = path(bends), gold = path([...bends.slice(0, here), cut(bends[here], part)]);
+  const line = (d, cls) => S("path", { d, class: cls }), grad = S("linearGradient", { id: "wyg", x1: 0, y1: 0, x2: 0, y2: 1 }, S("stop", { offset: 0, "stop-color": "#ffe49a" }), S("stop", { offset: 1, "stop-color": "#f7b731" }));
+  const trees = cols ? at.flatMap(([x, y], i) => (i % 2 ? [[x + (i % 4 > 1 ? 92 : -92), y - (i % cols ? 62 : 40), 0.66]] : [])).filter(([x]) => x > 24 && x < width - 24) : at.slice(0, -1).flatMap(([, y], i) => (i % 2 ? [[width - 18, y + 116, 0.62], [width - 44, y + 128, 0.42]] : [[20, y + 112, 0.62], [46, y + 126, 0.42]]));
+  const wy = el("div", `wy${cols ? " wy-w" : ""}`), ol = el("ol", "wy-list");
+  wy.style.setProperty("--wide", `${width}px`);
+  wy.style.setProperty("--tall", `${tall}px`);
+  if (!cols) wy.style.setProperty("--cw", `${Math.min(200, width - at[0][0] - 86 - 14)}px`);
+  else wy.style.setProperty("--cw", `${Math.min(178, Math.round((at[1]?.[0] ?? 180) - at[0][0]) - 14)}px`);
+  const people = new Map(whoStands(friends, me.level, [from, to]).map((p) => [p.level, p]));
+  for (const [i, s] of list.entries()) {
+    ol.append(stopOf(s, me, { outfit, mine, pick, side: cols ? "under" : i % 2 ? "right" : "left", at: at[i] }));
+    const p = people.get(s.level);
+    const [x, y] = p ? on(bends[i + 1], p.you ? part : bend(i) ? 0.68 : 0.5) : [];
+    if (p) ol.append(peopleOf(p, [cols ? Math.min(width - 60, Math.max(60, x)) : x, y], { xp: me.xp, face, meet, across: Boolean(cols) }));
+  }
+  wy.append(S("svg", { viewBox: `0 0 ${width} ${tall}`, class: "wy-ice", "aria-hidden": "true" }, S("defs", {}, grad), ...trees.map((t) => tree(...t)), line(stream, "wy-shade"), line(stream, "wy-snow"), line(stream, "wy-edge"), line(stream, "wy-in"), line(stream, "wy-cut"), line(stream, "wy-mid"), line(gold, "wy-glow"), line(gold, "wy-gold"), line(gold, "wy-dots")), ol);
+  box.replaceChildren(wy);
+  drawMine(mine, "road");
+  return { you: ol.querySelector(".is-me"), from, to };
 }

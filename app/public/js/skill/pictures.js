@@ -56,6 +56,10 @@ const SCENES = {
 const OUT = [{ pose: "layback", ry: H * 0.7 }, { card: "pre-free-skate.waltz-jump", t: 0.5, ry: 0.5 }, { pose: "glideL", ry: 0.3 }, { pose: "glideL", ry: -0.5 }, { card: "basic-6.fwd-spiral", t: 0.55, ry: H * 0.8 }];
 for (const [i, o] of OUT.entries()) (SCENES[`out-${i}`] = { ...o, light: "night", max: 520 }), (SCENES[`tile-${i}`] = { ...o, max: 340 });
 export const OUTS = OUT.length;
+const MOVES = {
+  spiral: { card: "basic-6.fwd-spiral", t: 0.55, ry: 1.25 }, "waltz-jump": { card: "pre-free-skate.waltz-jump", t: 0.5, ry: 0.5 }, "layback-spin": { pose: "layback", ry: 1.1 }, "sit-spin": { card: "free-skate-4.sit-spin", t: 0.55, ry: 1.2 },
+  "camel-spin": { card: "free-skate-5.camel-spin", t: 0.55, ry: 1.4 }, "loop-jump": { card: "free-skate-3.loop-jump", t: 0.55, ry: 0.6 }, axel: { card: "free-skate-6.beginning-axel", t: 0.5, ry: 0.5 },
+};
 export const sceneOf = (id) => {
   if (SCENES[id]) return SCENES[id];
   /* "cover-pairs": a program's cover (covers.js). */
@@ -68,6 +72,8 @@ export const sceneOf = (id) => {
   /* "jump-36": the waltz jump 36 hundredths of the way through, from the side: the frames of the tour's takeoff. */
   const cut = /^jump-(\d\d)$/.exec(id);
   if (cut) return { card: "pre-free-skate.waltz-jump", t: Number(cut[1]) / 100, ry: H * 0.9, box: [120, 20, 860, 940], max: 520 };
+  /* "move-spiral": the moves from the level road (home/lap.js does them on Home). */
+  if (id.startsWith("move-") && Object.hasOwn(MOVES, id.slice(5))) return { max: 420, ...MOVES[id.slice(5)] };
   const m = moveScene(id);
   if (m) return m;
   const s = stillOf(id);

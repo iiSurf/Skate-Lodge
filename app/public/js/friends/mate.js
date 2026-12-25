@@ -1,4 +1,4 @@
-/* A friend's own page, drawn into Friends: their skater out on the ice, their numbers and badges, and the two of you (sharing
+/* A friend's own page, drawn into Friends: their skater out on the ice, their numbers and trophies, and the two of you (sharing
    rinks, since when). Their card and their profile in one (design/new-look-rest-talk.jpg, the owner's yes 2026-12-23). A clubmate
    who isn't a friend has one too, with less on it. The database decides who may look and what they see (friend_card,
    friend_profile); names go on the page as text only. Nothing here is kept once the page is closed but the drawing of a skater in those
@@ -8,8 +8,7 @@ import { openPersonMenu } from "../safety/menu.js";
 import { onWords } from "../account/online.js";
 import { dressedAs, DEFAULT } from "../skill/outfit.js";
 import { picturesIn } from "../skill/pictures.js";
-import { badgeArt } from "../game/badges.js";
-import { artNode } from "../profile/art.js";
+import { trophyImg } from "../game/badges.js";
 import { icon, thing } from "../frame/icons.js";
 import { SHELF, JUMPS, cardFor } from "../jump/tiles.js";
 import { moving } from "../skill/moving.js";
@@ -129,10 +128,10 @@ export function drawMate({ c, whole }, { still, gone }) {
   whole.then((p) => {
     if (!p?.ok || !still()) return;
     sub(p.title);
-    nums([[p.level ?? c.level, "level"], [p.badge_count ?? 0, p.badge_count === 1 ? "badge" : "badges"], [p.stamps ?? 0, p.stamps === 1 ? "rink" : "rinks"]]);
+    nums([[p.level ?? c.level, "level"], [p.badge_count ?? 0, p.badge_count === 1 ? "trophy" : "trophies"], [p.stamps ?? 0, p.stamps === 1 ? "rink" : "rinks"]]);
     const cups = (p.badges || []).slice(0, 4);
-    $("mate-cups").replaceChildren(...cups.map((id) => artNode(String(badgeArt(id, "")), "")));
-    $("mate-cups").setAttribute("aria-label", `${cups.length} of ${name}'s badges`);
+    $("mate-cups").replaceChildren(...cups.map((id) => trophyImg(id, "")));
+    $("mate-cups").setAttribute("aria-label", `${cups.length} of ${name}'s trophies`);
     $("mate-cups").hidden = !cups.length;
     const jumps = SHELF.filter((k) => Array.isArray(p.jumps) && p.jumps.includes(k));
     drawJumps(jumps, dressedAs(p.outfit, p.wearing) || { ...DEFAULT });

@@ -7720,3 +7720,51 @@ Nothing in the app changed. These are drawings, made on the real pages.
 **What could a stranger do with this?** Nothing: these are drawings. When it is built, the hatch may only play for a buddy the server says was earned, and which buddies have hatched is kept in the account.
 
 **Not checked:** the hatch on a real phone, for speed and battery. The still picture for Reduce Motion is not drawn yet. The icons in Android's round shape.
+
+## 2026-12-25: Built: the level road, Double XP, trophies with counts, 24 buddies that hatch, and your skater gliding on Home (branch `level-road`)
+
+**Asked:** "White eggs", and "I like the figure 8 icon now too, so 5 app icons" (the owner, 2026-12-24). With that every drawing of 2026-12-24 was chosen, so all of it was built. The app icons went in first, on their own.
+
+**Built, as drawn** (pictures of the real pages: `design/level-road-built.jpg`)
+
+- **The level road** (`js/game/road.js`): the frozen stream winds down a phone and back and forth on a computer, gold as far as you've come. Levels to 50, each with its prize, the XP it takes and the XP you have. You and your friends stand on it at your levels.
+- **Double XP** (`js/game/double.js`): "Use one, and that day's practice earns twice the XP." Six ways to get one, with a check on the ones that gave one this week.
+- **Trophies** (`js/game/cases.js`): 42 of them, in 3-D. Nine count up (×23), the 5, 10 and 25 minutes among them (`js/game/minutes.js`).
+- **24 blade buddies** (`js/buddy/`): 20 from levels, 4 from what you do. Each comes as a white egg with its own color of light. Three taps open it, once (`hatchup.js`). With Reduce Motion it's a still picture.
+- **8 ice trails, 7 moves and 6 sticker packs.** The packs are stickers you can leave on a friend's pond now.
+- **Your skater on Home** (`js/home/lap.js`): glides back, comes up to you, talks with their hands and drifts back, facing you all the way. The buddy drifts along behind. A picked trail glows behind the blades, and a picked move is done once, slowly. It works on both tops, the pond and the night rink.
+- The database: `0080_level_road.sql`, to run after `0079`.
+
+**What the glide costs:** it is the last thing Home does, plays once (37 seconds, or up to 45 with a move) and rests on the still picture. One picture takes about 4 thousandths of a second here, and it held 60 a second. It never starts with Reduce Motion, data saving, little memory or a running ice session. It waits when the page is hidden or scrolled away, and gives up if a device can't draw 18 pictures a second.
+
+**What could a stranger do with this?**
+
+- Nothing without an account. The new functions refuse visitors, paused accounts and a sign in without the code. The two new tables can't be read or written from a page.
+- Claim something they haven't earned: no. The server works out every level, trophy, Double XP and buddy from what it already has, and refuses a pick, a hatch or a sticker that isn't theirs.
+- Learn when somebody uses the app: that was the risk to get right. The page tells the server once a minute that it's open. What's kept is today's minutes (25 at most), when the last one was counted, and a count for each of the three trophies. Never which page, and no list of days. Only the skater sees any of it.
+- See a stranger's level: no. Friends see each other's level and buddy, clubmates the level they already saw. A block or an ended friendship takes both off the road.
+
+**Reviewed separately, and fixed** (the reviewer found no way in for a stranger, a blocked person or an ended friend)
+
+1. Friends and clubmates could have seen the time trophies on someone's page, though the privacy page says nobody else does. An adult could have seen that about a clubmate of 13 to 17. They are out of everyone else's view now, and out of the count.
+2. The level kept for the road could be compared with a freshly worked out one to tell whether somebody had been back. Both are the kept one now, and everyone has one from the start.
+3. A Double XP for an ice time later marked wrong could be kept in one case. It goes back now.
+4. Ten warm ups written in one go hatched the Axolotl. It takes ten different days now, today at the latest.
+5. Three things missing from the privacy page were added.
+
+**Found while looking at every page, and fixed:** friends standing at a bend were cut off on a computer. "Your pond" on a small laptop covered the skater. The black outfit vanished on a dark tile. Trophies were huge on a friend's page. The skater's face drifted behind the words "Find your ice". The minutes counted for one person were kept on a shared phone for the next.
+
+**Checked**
+
+- 1,534 of the app's tests pass and none fail (1 waits for a drawing, 9 are skipped as before). 9 of them are new (`tests/level-road.test.js`).
+- Every database test passes, on all 80 scripts, except the known gap about guessing invites (`sweep_18_anon_invite`).
+- Trophies, Home, a friend's page, a friend's pond and the hatch, run against the real scripts, on a phone and a computer: at levels 3, 10, 13 and 49, at 1024, 1280, 1440 and 1920 wide, with all 50 levels open, and in the three dark themes and Purple & Gold.
+- The glide in Safari on a simulated iPhone (iOS 27.3), signed out.
+
+**Not checked**
+
+- A real iPhone or Android phone: how smooth the glide and the hatch are, and what they take from the battery.
+- `0079` and `0080` in either real project. Two requests at the very same moment in a real database.
+- The new Trophies page in the other eleven themes, by keyboard alone, or with a screen reader.
+- The saved session's screen with the new prize words.
+

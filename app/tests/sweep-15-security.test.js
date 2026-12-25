@@ -11,7 +11,6 @@ import { safeCell } from "../public/js/practice/log.js";
 import { siteOk, cleanShop, nameOk } from "../public/js/shops/logic.js";
 import { cleanProgram, cleanElement, cleanMoment } from "../public/js/program/plan.js";
 import { stampSvg, styleFor } from "../public/js/passport/stamps.js";
-import { badgeArt } from "../public/js/game/badges.js";
 import { face, dots, noteCard } from "../public/js/journal/look.js";
 import { buildIcs } from "../public/js/ice.js";
 import { readCalendar } from "../public/js/schedule.js";
@@ -78,7 +77,7 @@ test("every raw( call in the client takes fixed markup: no raw() argument interp
   }
   const files15 = new Set(hits.map((h) => h.split(":")[0]));
   assert.deepEqual([...files15].sort(), [
-    "public/js/game/badges.js", "public/js/ice/phone.js", "public/js/journal/look.js", "public/js/passport/stamps.js", "public/js/programs.js", "public/js/trophies.js", "public/js/week.js",
+    "public/js/ice/phone.js", "public/js/journal/look.js", "public/js/passport/stamps.js", "public/js/programs.js", "public/js/week.js",
   ]);
 });
 
@@ -93,8 +92,7 @@ test("the stamp (rink name, date, id) stays inert SVG whatever the rink is calle
   }
 });
 
-test("the badge picture and the journal faces, dots and note card stay inert with hostile names", () => {
-  inert(badgeArt("first-session", H), ["svg", "g", "path", "circle", "rect", "polygon", "line", "ellipse", "text"]);
+test("the journal faces, dots and note card stay inert with hostile names", () => {
   inert(face(3), ["span"]);
   const program = cleanProgram({ id: "p1", name: H, elements: [{ id: "e1", name: H, type: "jump" }, { id: "e2", name: H, type: "spin" }] });
   assert.ok(program, "a hostile name is kept as text, not refused");
@@ -290,7 +288,7 @@ test("every innerHTML write in the client is a String(html`...`) (or a fixed str
       const m = /\.innerHTML\s*=\s*(.*)/.exec(line);
       if (!m) return;
       const rhs = m[1];
-      if (/^show\.length \? String\(html`/.test(rhs) || /^String\((html`|a \? html`|now \|\| next \? html`|show\.length \? String\(html`|badgeArt\(|stampSvg\(|markup\))/.test(rhs) || /^""/.test(rhs)) return;
+      if (/^show\.length \? String\(html`/.test(rhs) || /^String\((html`|a \? html`|now \|\| next \? html`|show\.length \? String\(html`|stampSvg\(|markup\))/.test(rhs) || /^""/.test(rhs)) return;
       if (/^`<span class="ic"><svg [^$]*`;$/.test(rhs)) return; // passport.js toast: fixed markup with no ${}
       odd.push(`${f}:${i + 1} ${rhs.slice(0, 80)}`);
     });
