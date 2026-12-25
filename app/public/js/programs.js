@@ -13,6 +13,7 @@ import * as P from "./program/plan.js";
 import { loadSkills } from "./practice/skills.js";
 import { cleanLog, totalTries } from "./practice/log.js";
 import { autoSync, syncSoon, forgetProgram } from "./account/auto.js";
+import { later } from "./account/stamps.js";
 import { getMusic, putMusic, dropMusic } from "./music/store.js";
 import { fileProblem } from "./music/model.js";
 import { readMusic } from "./music/read.js";
@@ -72,7 +73,7 @@ function change(next, { keepUndo = true } = {}) {
   const p = cur();
   if (!p || next === p) return;
   if (keepUndo) (state.undo.push(p), state.undo.length > 30 && state.undo.shift());
-  next = P.cleanProgram({ ...next, updated: new Date().toISOString() });
+  next = P.cleanProgram({ ...next, updated: later(next.updated) });
   state.list = state.list.map((x) => (x.id === p.id ? next : x));
   save();
 }
@@ -636,7 +637,7 @@ async function drawMusic(file) {
     const next = { ...now, peaks, music: { ...now.music, file: { name: fileName(file.name), sec: len } } };
     if (len >= P.LIMITS.lengthMin && len <= P.LIMITS.lengthMax && Math.abs(len - now.lengthSec) > 1) next.lengthSec = len;
     if (state.cur !== p.id) {
-      state.list = state.list.map((x) => (x.id === p.id ? P.cleanProgram({ ...next, updated: new Date().toISOString() }) : x));
+      state.list = state.list.map((x) => (x.id === p.id ? P.cleanProgram({ ...next, updated: later(next.updated) }) : x));
       return save();
     }
     change(next);
@@ -934,7 +935,7 @@ function onClick(ev) {
     case "undo": {
       const prev = state.undo.pop();
       /* Undoing is a change too: it gets this moment's time, or the account's newer copy would win it back. */
-      if (prev && prev.id === p?.id) (state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: new Date().toISOString() } : x)), save());
+      if (prev && prev.id === p?.id) (state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: later(x.updated) } : x)), save());
       state.placing = null, (state.note = "");
       return render();
     }

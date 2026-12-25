@@ -16,6 +16,7 @@ import * as M from "./music/model.js";
 import { getMusic, putMusic, dropMusic, dropAllMusic, pruneMusic, musicIds } from "./music/store.js";
 import { readMusic } from "./music/read.js";
 import { autoSync, syncSoon } from "./account/auto.js";
+import { later } from "./account/stamps.js";
 import { lastNotes } from "./journal/model.js";
 import { noteCard } from "./journal/look.js";
 
@@ -94,7 +95,7 @@ const cur = () => state.list.find((p) => p.id === state.cur) || null;
 const FULL = () => state.list.length >= P.LIMITS.programs;
 const FULL_MSG = () => `That's ${P.LIMITS.programs} programs, as many as this device keeps. Delete one in Programs to start another.`;
 function change(next) {
-  next = P.cleanProgram({ ...next, updated: new Date().toISOString() });
+  next = P.cleanProgram({ ...next, updated: later(next.updated) });
   state.list = state.list.some((x) => x.id === next.id) ? state.list.map((x) => (x.id === next.id ? next : x)) : [...state.list, next];
   return save();
 }

@@ -11,7 +11,8 @@ import { explainNeed } from "./account/need.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { rinkHere, whereAmI, howFar, rinkPlaces } from "./passport/checkin.js";
 import { rememberPlace, cleanPlace } from "./place.js";
-import { todayIn } from "./schedule.js";
+import { joinBlocks, todayIn } from "./schedule.js";
+import { storedSession } from "./frame/cloud.js";
 import { nowAt, BANDS, sinceWords } from "./crowd.js";
 import { icon } from "./frame/icons.js";
 import { headOf } from "./pond/heads.js";
@@ -39,7 +40,7 @@ async function loadRinks() {
       const d = await res.json();
       rinks = (d.rinks || []).filter((r) => r && typeof r.id === "string" && typeof r.name === "string" && Number.isFinite(r.lat) && Number.isFinite(r.lng))
         .map((r) => ({ id: r.id.slice(0, 40), name: r.name.slice(0, 80), lat: r.lat, lng: r.lng }));
-      sessions = Array.isArray(d.sessions) ? d.sessions : [];
+      sessions = joinBlocks(Array.isArray(d.sessions) ? d.sessions : []); // half hours in a row are one session, as on Ice (sweep 4, 2026-12-25)
       crowd = d.crowd || null;
       weekAt = Date.now();
       return;
@@ -69,9 +70,12 @@ async function load() {
   const look = ++turn;
   looks++;
   lastLoad = Date.now();
-  const [m, sh, seen] = await Promise.all([gameCall("rink_map"), gameCall("my_rink_sharing"), shown && mapMode(map) !== "none" ? whoCame() : null, facts()]);
+  const [got, sh, seen] = await Promise.all([gameCall("rink_map"), gameCall("my_rink_sharing"), shown && mapMode(map) !== "none" ? whoCame() : null, facts()]);
   if (look !== turn) return;
   $("loading").hidden = true;
+  /* No answer while a finished sign-in is still on this phone: it couldn't be renewed for want of signal, which is a missed
+     look, never "you need an account": Stop was gone while friends still saw you (sweep 4, 2026-12-25). */
+  const m = got ?? (storedSession()?.ready ? { error: true } : null);
   if (!m || m.error || m.why === "limit") {
     /* A look that didn't get through, or one too many: the map stays, with Stop on it, and is looked at again in a minute
        (sweep 3, 2026-12-23). After five minutes it goes, so nobody who has left still looks as if they're here. */

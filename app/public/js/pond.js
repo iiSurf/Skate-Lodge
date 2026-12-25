@@ -5,6 +5,7 @@
    it. Names go on the page as text only. */
 import { gameCall } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
+import { storedSession } from "./frame/cloud.js";
 import { dressedAs, localWorn, localName, myOutfit, saveLocal, clean, DEFAULT } from "./skill/outfit.js";
 import { standOf, standFor, withLook, STANDS } from "./skill/lookbook.js";
 import { picturesIn, picturesFor, dropOthers } from "./skill/pictures.js";
@@ -163,7 +164,8 @@ addEventListener("hashchange", () => location.reload());
 
 /* ---------- how you stand ---------- */
 
-let mine = null, view = null, saving = Promise.resolve();
+/* kept: how you stand by the account, or as this page came. picks: the newest tap's number. */
+let mine = null, kept = null, picks = 0, view = null, saving = Promise.resolve();
 async function openPose() {
   const { sheet } = await import("./skates/ui.js"), { d, in_ } = sheet("Pose"), row = el("div", "pd-stands"), msg = el("p", "sg-sub"), list = [];
   const now = () => standOf(mine?.worn || wearing), mark = () => row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === now())));
@@ -188,18 +190,20 @@ async function openPose() {
 }
 /* One tap and they stand that way: here at once, and saved behind it, one save after another. */
 function pick(id, mark, msg) {
-  const before = mine, put = (o) => {
+  if (!mine) return;
+  const turn = ++picks, put = (o) => {
     const { look, ...rest } = o;
     return { ...rest, look: withLook(look, { stand: id }) };
   };
-  mine = { ...mine, outfit: put(mine.outfit), worn: put(mine.worn) };
+  const next = (mine = { ...mine, outfit: put(mine.outfit), worn: put(mine.worn) });
   view?.stand(0, id);
   msg.textContent = "";
   mark();
   saving = saving.then(async () => {
-    const want = clean(mine.outfit), r = mine.canStand ? await gameCall("set_outfit", { p_outfit: want }).catch(() => null) : { ok: true };
-    if (r?.ok && saveLocal(want)) return void (msg.textContent = "Saved.");
-    mine = before;
+    const want = clean(next.outfit), r = next.canStand ? await gameCall("set_outfit", { p_outfit: want }).catch(() => null) : { ok: true };
+    if (r?.ok && saveLocal(want)) return (kept = next), void (turn === picks && (msg.textContent = "Saved."));
+    if (turn !== picks) return; // another was tapped since: that one is what counts (sweep 4, 2026-12-25)
+    mine = kept;
     view?.stand(0, standOf(mine.worn));
     mark();
     msg.textContent = r?.why || "That didn't save. Try again in a minute.";
@@ -223,9 +227,11 @@ async function own() {
   });
   $("pose").addEventListener("click", openPose);
   const got = myOutfit(gameCall).then((m) => {
-    mine = m;
+    mine = kept = m;
     /* Signed in to a database that doesn't know poses yet (before 0076): nothing is offered that it would refuse. */
-    $("pose").hidden = m.signedIn && !m.canStand;
+    /* Nor while the account can't be reached: "Saved." was said, and it wasn't (sweep 4, 2026-12-25). */
+    $("pose").hidden = m.signedIn ? !m.canStand : Boolean(storedSession()?.ready);
+    $("pose").disabled = false;
     if (m.canName) skating(m.name);
     dressed();
   });

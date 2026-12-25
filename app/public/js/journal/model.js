@@ -3,6 +3,8 @@
    skater's own words, and a note to next time. Pure: everything a page is made of is cleaned here, the same way whether
    it comes from the skater's taps, this phone's store, or the account (where 0033 checks the same shapes again). */
 
+import { later } from "../account/stamps.js";
+
 export const LIMITS = { words: 2000, next: 120, marks: 30, pages: 3000 };
 
 /* Five faces of our own, from 1 (Hard) to 5 (Great). 0 is "not answered". */
@@ -119,7 +121,7 @@ export function mergePage(base, ours, theirs) {
   }
   const words = joined(base.words, ours.words, theirs.words, "\n"), next = joined(base.next, ours.next, theirs.next, " ");
   if (Array.from(words).length > LIMITS.words || Array.from(next).length > LIMITS.next) return null;
-  return cleanPage({ ...theirs, feel: pick(base.feel, ours.feel, theirs.feel), marks, words, next, updated: new Date().toISOString() });
+  return cleanPage({ ...theirs, feel: pick(base.feel, ours.feel, theirs.feel), marks, words, next, updated: later(ours.updated > theirs.updated ? ours.updated : theirs.updated) });
 }
 function joined(base, ours, theirs, gap) {
   if (ours === base || ours === theirs) return theirs;

@@ -8,6 +8,7 @@
 import { getClient } from "./account/client.js";
 import { gameCall } from "./account/auto.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
+import { trouble } from "./account/trouble.js";
 import { ageFirst, isYoung } from "./account/age.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { keepStart, waitingStart, forgetStart, CLUB_NAME, tidyName } from "./start/name.js";
@@ -163,8 +164,8 @@ $("form-new").addEventListener("submit", async (e) => {
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: { age_band: age, invite: ticket } } });
     if (error) {
       const lost = error.name === "AuthRetryableFetchError" && !error.status;
-      if (!lost) ticket = null;
-      return say("nu-msg", lost ? "The answer didn't come back. Check your signal, then try signing in on the Profile page: your account may already be made." : "That didn't work. If you already have an account, sign in on the Profile page, then start your club from there.");
+      if (!trouble(error, true)) ticket = null;
+      return say("nu-msg", lost ? "The answer didn't come back. Check your signal, then try signing in on the Profile page: your account may already be made." : error.status === 429 ? trouble(error, true) : trouble(error, true) ? "Can't reach Skate Lodge right now. Wait a minute, then try signing in on the Profile page: your account may already be made." : "That didn't work. If you already have an account, sign in on the Profile page, then start your club from there.");
     }
     keepStart(name, data?.user?.id);
     $("nu-password").value = "";

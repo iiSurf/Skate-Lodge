@@ -29,7 +29,8 @@ let mine = null, level = null, signedIn = false, away = false, blocked = false;
 /* What's saved, and what's being tried on: the pieces with the look inside, and a set over them. */
 let saved = null, now = null, view = null, busy = false;
 const same = (a, b) => JSON.stringify(clean(a.outfit)) === JSON.stringify(clean(b.outfit)) && a.set === b.set;
-const worn = (d = now) => (d.set ? { ...d.outfit, set: d.set } : { ...d.outfit });
+/* Gold blades, level 50's, come from the account and are never sent back (sweep 4, 2026-12-25). */
+const worn = (d = now) => ({ ...d.outfit, ...(d.set && { set: d.set }), ...(mine?.worn?.blades === "gold" && { blades: "gold" }) });
 const lookOf = () => now.outfit.look || null;
 const locked = (id) => Boolean(id) && (!signedIn || !(level >= setOf(id).level || mine.setsFrom));
 

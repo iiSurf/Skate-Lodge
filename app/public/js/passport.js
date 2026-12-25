@@ -8,7 +8,7 @@ import { styleFor, stampSvg, stampDate, longDate } from "./passport/stamps.js";
 import { playMoment } from "./passport/moment.js";
 import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
-import { html } from "./util.js";
+import { html, todayISO } from "./util.js";
 import { showHere, rememberCheckIn } from "./passport/here.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { tileName } from "./map/layout.js";
@@ -56,7 +56,7 @@ async function start() {
     xpBefore = p && !p.error && Number.isFinite(p.total) ? p.total : null;
   });
   rinks = await places;
-  await loadStamps(kept);
+  if (!(await loadStamps(kept))) return away();
   $("checkin").hidden = false;
   showHere($("here"), rinkName).catch(() => {});
   let open = false;
@@ -88,7 +88,13 @@ async function askStamps() {
 }
 async function loadStamps(asked = askStamps()) {
   const { data, error } = await asked;
-  stamps = error || !Array.isArray(data) ? [] : data.slice().sort((a, b) => (a.first_visit < b.first_visit ? -1 : a.first_visit > b.first_visit ? 1 : 0));
+  /* Not read is not "none": the book looked empty, as if the stamps were lost (sweep 4, 2026-12-25). */
+  if (error || !Array.isArray(data)) return false;
+  keep(data);
+  return true;
+}
+function keep(list) {
+  stamps = list.slice().sort((a, b) => (a.first_visit < b.first_visit ? -1 : a.first_visit > b.first_visit ? 1 : 0));
   render();
 }
 
@@ -419,7 +425,10 @@ $("ci-yes").addEventListener("click", async () => {
   rememberPlace(rink);
   showHere($("here"), rinkName, rink).catch(() => {});
   say(`Checked in at ${rink.name}. Your practice log and Jump Lab will use this rink.`);
-  await loadStamps();
+  if (!(await loadStamps())) {
+    const had = stamps.find((s) => s.rink_id === rink.id);
+    if (!had) keep([...stamps, { rink_id: rink.id, first_visit: todayISO(new Date()), visits: 1 }]);
+  }
   try {
     sessionStorage.setItem(OPEN, "1");
   } catch {}

@@ -168,8 +168,8 @@ export async function showSkater(outfit, skated) {
 
 /* What they picked on Trophies, from the account. Signed out, or with none picked, nobody's there. */
 let extras = null;
-async function showBuddy() {
-  const x = await askOnce("extras", () => gameCall("my_extras")).catch(() => null), box = $("hm-bud"), id = x?.ok && isBuddy(x.buddy) ? x.buddy : null;
+export async function showBuddy({ fresh = false } = {}) {
+  const x = await (fresh ? gameCall("my_extras") : askOnce("extras", () => gameCall("my_extras"))).catch(() => null), box = $("hm-bud"), id = x?.ok && isBuddy(x.buddy) ? x.buddy : null;
   extras = x?.ok ? { pal: id, trail: x.trail, move: x.move } : {};
   box.hidden = !id;
   if (!id) return;

@@ -796,8 +796,10 @@ async function meet(code, here = true) {
   /* No answer, or too many tries: the code is kept, and nothing says it's dead. */
   if (!r || r.error || r.why === "limit") return waits(r, () => meet(code, here));
   if (!r.ok && here) return join(code);
-  forgetClubCode();
+  /* The code is kept until it's used, dead, or turned down: a phone that reloaded the page before Join was tapped lost
+     the club (sweep 4, 2026-12-25). */
   if (r?.ok && r.in) {
+    forgetClubCode();
     current = r.id;
     const mine = await gameCall("my_clubs");
     return mine && !mine.error ? show(mine) : explainNeed({ failed: true });
@@ -824,6 +826,7 @@ async function meet(code, here = true) {
     $("meet-yes").disabled = false;
     if (j?.why === "young") return meet(code, here);
     if (j?.why === "name") return badName($("meet-name"), $("meet-msg"), "name");
+    if (j?.ok || j?.why === "code") forgetClubCode();
     if (!j?.ok) return ($("meet-msg").textContent = j?.why === "limit" ? "That's the most tries for today." : j?.why === "code" ? "This link doesn't work any more. Ask the club for a new one." : "That didn't go through. Try again in a minute.");
     $("meet").hidden = true;
     $("joined").hidden = false;
@@ -866,15 +869,17 @@ function notYet(r, code) {
     const w = await gameCall("wait_for_club", { p_code: code });
     $("meet-yes").disabled = false;
     if (!w?.ok) return ($("meet-msg").textContent = w?.why === "limit" ? "That's the most tries for today." : "That didn't go through. Try again in a minute.");
+    forgetClubCode();
     ringPush(); // the owner hears that someone waits, never who
     told();
   };
-  if (r.waiting) told();
+  if (r.waiting) forgetClubCode(), told();
   $("meet-h").tabIndex = -1;
   $("meet-h").focus();
 }
 $("meet-no").addEventListener("click", async () => {
   notNow();
+  forgetClubCode();
   $("meet").hidden = $("meet-wait").hidden = true;
   const mine = await gameCall("my_clubs");
   if (!mine || mine.error) return explainNeed({ failed: Boolean(mine?.error) });

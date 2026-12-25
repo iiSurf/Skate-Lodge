@@ -5,6 +5,7 @@
 
 import { gameCall } from "./account/auto.js";
 import { PICKS } from "./coachclip/cues.js";
+import { onlyFor } from "./friends/same.js";
 import { startShows, lostStudent } from "./coachclip/show.js";
 import { dressStudents } from "./coachclip/dressed.js";
 import { closeWatch } from "./coachclip/coach.js";
@@ -39,6 +40,12 @@ for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.
 let skills = new Map(), levels = [], students = [], student = null, to = null, view = "home";
 const skillName = (id) => (skills.get(id)?.name || id).split(" (")[0];
 const find = (name) => students.find((s) => s.username === name) || null;
+
+/* A student's card never stays for the next person at this computer (sweep 4, 2026-12-25). */
+onlyFor("Coach", () => {
+  $("card-head").replaceChildren();
+  $("card-lines").replaceChildren();
+});
 
 async function start() {
   const [list, sk] = await Promise.all([gameCall("my_students"), loadSkills().catch(() => null)]);

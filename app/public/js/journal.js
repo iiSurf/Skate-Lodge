@@ -12,6 +12,7 @@ import { journalStore as store } from "./journal/store.js";
 import { face, dots, ic } from "./journal/look.js";
 import { WORDS } from "./words.js";
 import { autoSync, syncSoon, forgetPage } from "./account/auto.js";
+import { later } from "./account/stamps.js";
 import { cleanLog } from "./practice/log.js";
 
 const KEY = "skatelodge.programs.v1";
@@ -124,7 +125,7 @@ const bases = new Map();
 let timer = 0;
 let saving = Promise.resolve(true);
 function edit(patch, { soon = false } = {}) {
-  state.page = J.cleanPage({ ...state.page, ...patch, updated: new Date().toISOString() }) || state.page;
+  state.page = J.cleanPage({ ...state.page, ...patch, updated: later(state.page?.updated) }) || state.page;
   clearTimeout(timer);
   timer = 0;
   if (soon) timer = setTimeout(() => save().then((ok) => ok || showMsg()), 700);

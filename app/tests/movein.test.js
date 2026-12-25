@@ -173,7 +173,7 @@ test("the You page uses those decisions, and a question Sync now opened stays op
   assert.match(page, /if \(r\.ask\) await askMoveIn\(\{ force: true \}\);/, "Sync now asks whenever the skater wants");
   assert.match(page, /} else \{\s*await askMoveIn\(\);\s*\}/, "opening the page respects \"Not now\"");
   assert.match(page, /\$\("movein-no"\)[\s\S]{0,250}askedByTap = false;\s*rememberNotNow\(me\.user\.id\);\s*say\("sync-msg", QUIET_WORDS\);/);
-  assert.match(page, /if \(event === "SIGNED_OUT"\) \{\s*setupFactor = null;\s*askedByTap = false;/, "another account signing in isn't shown it");
+  assert.match(page, /if \(event === "SIGNED_OUT"\) \{\s*setupFactor = null;\s*keepSetup\(null\);\s*askedByTap = false;/, "another account signing in isn't shown it");
   assert.match(M.QUIET_WORDS, /^Sync is off for your account on this device\./, "only this account's sync is off");
 });
 
@@ -183,7 +183,7 @@ test("moving the log in forgets every \"Not now\"", () => {
 
 test("the code accepted at sign-in, or two-step sign-in set up again, is the sign-in that asks again", () => {
   assert.match(page, /\$\("form-code"\)[\s\S]{0,650}const \{ data, error \} = await sb\.auth\.mfa\.challengeAndVerify[\s\S]{0,200}if \(error\) return say\("code-msg"[\s\S]{0,450}signedInAgain\(data\?\.user\?\.id\);\s*render\(\);/, "only after the code is accepted, for the user it was accepted for");
-  assert.match(page, /\$\("form-setup"\)[\s\S]{0,500}const \{ data, error \} = await sb\.auth\.mfa\.challengeAndVerify[\s\S]{0,300}signedInAgain\(data\?\.user\?\.id\);/);
+  assert.match(page, /\$\("form-setup"\)[\s\S]{0,500}const \{ data, error \} = await sb\.auth\.mfa\.challengeAndVerify[\s\S]{0,360}signedInAgain\(data\?\.user\?\.id\);/);
   assert.ok(!/SIGNED_IN[^\n]*signedInAgain/.test(page), "not the library's \"signed in\", which comes each time the app is back on screen");
 });
 

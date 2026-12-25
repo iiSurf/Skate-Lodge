@@ -93,7 +93,7 @@ export function clockWords(hhmm, { ampm = true } = {}) {
   return `${h12}${min === "00" && !ampm ? "" : `:${min}`}${ampm ? (h < 12 ? " am" : " pm") : ""}`;
 }
 
-const KINDS = { freestyle: "Freestyle", public: "Public", stick: "Stick and puck", learn: "Learn to skate", adult: "Adult skate" };
+const KINDS = { freestyle: "Freestyle", public: "Public", stick: "Stick and puck", learn: "Learn to skate", adult: "Adult skate", collegiate: "Collegiate" };
 const kindWords = (s) => KINDS[s.kind] || "Session";
 
 /* The session on now at a rink ({ kind: "Freestyle", when: "Until 9" }), or the next one today ({ kind: "Public", when: "At

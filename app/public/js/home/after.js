@@ -7,7 +7,7 @@
 
 import * as S from "../skates/model.js";
 import * as C from "../skates/clock.js";
-import { readSkates, readLog, saveTimed, clearClock, tonightsDraft, markAfter } from "../skates/store.js";
+import { readClock, readSkates, readLog, saveTimed, clearClock, tonightsDraft, markAfter } from "../skates/store.js";
 import { el, btn, link, longDay, sheet } from "../skates/ui.js";
 import { fillPlaces, fillPlacesFor, placeIn } from "../place.js";
 import { loadSkills } from "../practice/skills.js";
@@ -206,7 +206,11 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
   const punchBox = el("div", "stack af-punchbox");
   in_.append(punchBox);
   let usePunch = () => true, asked = 0;
+  let punchFor = null; // the rinks arriving late don't draw it again for the same one: its choice was dropped (sweep 4, 2026-12-25)
   function offerPunch() {
+    const here = JSON.stringify(placeIn(place, other));
+    if (here === punchFor) return;
+    punchFor = here;
     const mine = ++asked;
     usePunch = () => true;
     punchChoice(punchBox, placeIn(place, other)).then((use) => mine === asked && (usePunch = use), () => {});
@@ -232,6 +236,11 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
     if (saved) return saved;
     if (spot && !side) {
       msg.textContent = "Pick which side is sore, or tap Nothing sore.";
+      return null;
+    }
+    /* Ended in another tab since: saving it again counted the ice twice (sweep 4, 2026-12-25). */
+    if (readClock()?.startedAt !== clock.startedAt) {
+      msg.textContent = "This one is already saved or canceled, on another page.";
       return null;
     }
     const r = saveTimed({ day: end.day, minutes: min, pairId: skates.pairs.length ? pairId : "", rink: placeIn(place, other), times: end.times, entries: lines });
