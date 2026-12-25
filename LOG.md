@@ -7467,3 +7467,30 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order with the new one last, except `sweep_18_anon_invite`, which is known. A script checked all 477 cards: each has one, no pose or time is missing, and the lean matches the edge, except on two older mohawk cards, where the script misreads the moment of the turn. Every new card was looked at in six moments. In the running app with made-up skaters: the picker on Practice, first day, skill cards, homework, a coach's video and the report; the plus pressed twice; the arrow keys and where the focus goes; and Skate shops at 320, 375 and 1280 wide. Contrast, unnamed buttons and sideways scrolling were measured on Practice, its program sheet, the skill cards and Skate shops in up to four looks: nothing found.
 
 **Not checked:** no coach has looked at any of the new cards. `0075`, `0076` and `0077` have not been run in the testing and real projects. A real iPhone; VoiceOver. Kraken's price on its own page (a person can open it). The drive times against a real map. The new cards add about 39 KB to the first visit of the 18 pages that draw your skater.
+
+## 2026-12-24: Sprinker and ICELINK, phones and emails, and the certified badge (branch `owner-notes`)
+
+**Asked for by the owner:** Sprinker's prices and Kraken's, which they read on the rinks' pages; ICELINK in Lynnwood; no "seen in a web search" line; a phone, an email and a name on each card; and a badge for shops that are Skates U.S. Shaping Certified.
+
+**What could a stranger do with this?** Not put their own phone, email or badge on a card, or anyone else's: those come only from the app's own list, and the page drops them from a suggestion. The form still refuses a phone number or an address typed as a name. A phone or email link opens the skater's own app only when tapped. The database script adds two names to the list of shops that can be reported, and no permission.
+
+**Built** (`js/shops/list.js`, `js/shops/logic.js`, `js/shops.js`, `css/skates.css`, `0078_two_more_shops.sql`): six shops. Each card has the price, time and drive as big numbers, All prices folded under them, the phone and email, and Their site, or Book for ICELINK.
+
+| Shop | Phone from | Email from |
+|---|---|---|
+| Kent Valley | its own page | its own page |
+| Kraken | its contact page, in a search result | its Learn to Play page |
+| Sprinker | the owner, and the county's page in a search result | none found |
+| ICELINK | the owner, and Skates U.S.'s dealer page | none found |
+| Breakaway | its own page | its site hides it from robots, so it's left out |
+| Play It Again | its own page, in a search result | its community page, in a search result |
+
+- **Names:** no shop names who does its sharpening, so no card has a name yet. The place for one is built.
+- **ICELINK:** $30, 30 minutes, by appointment, from its booking page. Its street address is only used by Directions and isn't printed on the card.
+- **The badge:** Skates U.S. has a filter called Shaping Certified on its dealer page. It is about shaping boots, not sharpening. Filtered on this day, ICELINK is on it and the other five aren't. The badge is our own drawing with no logo, and it opens that page. Their list itself is not copied.
+
+**Fixed on the way:** Kraken's card was wider than the smallest phones.
+
+**Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order, with a new one for the two shops. In the running app at 320, 375 and 1280 wide and in three looks: no card is wider than the screen, every link is big enough to tap, contrast is fine, and each phone, email and Directions link holds what the card says.
+
+**Not checked:** nobody has called or written to any of these. Kraken's and Play It Again's emails are from their pages about programs, not sharpening. Skates U.S. doesn't say on its site how a shop becomes certified. `0078` has not been run in the testing and real projects, like `0075` to `0077`. Tapping a phone number on a real iPhone.

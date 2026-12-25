@@ -51,14 +51,29 @@ export function cleanShop(raw, rinkIds) {
     /* What sharpening costs and how long it takes, as the shop's own site says it (the owner, 2026-12-24). Entered by hand
        for the app's own list, and never taken from a skater's suggestion. */
     sharpen: listed ? cleanSharpen(raw.sharpen) : null,
+    all: listed ? cleanAll(raw.all) : [],
+    /* How to reach it, and what it's certified for (the owner, 2026-12-24). The app's own list only: a phone number, an
+       email or a badge never comes from a suggestion. */
+    address: listed && typeof raw.address === "string" ? raw.address.slice(0, 80) : "",
+    phone: listed && /^\d{3}-\d{3}-\d{4}$/.test(raw.phone) ? raw.phone : "",
+    email: listed && typeof raw.email === "string" && raw.email.length <= 80 && /^[A-Za-z0-9._-]+@([a-z0-9-]+\.)+[a-z]{2,24}$/.test(raw.email) ? raw.email : "",
+    person: listed && typeof raw.person === "string" ? raw.person.trim().slice(0, 40) : "",
+    book: listed && raw.book === true,
+    cert: listed && Object.hasOwn(CERTS, raw.cert) ? raw.cert : null,
   };
 }
+/* What a shop can be certified for, in the words of whoever certifies it, and where they list it themselves. */
+export const CERTS = {
+  shaping: { words: "Skates U.S. Shaping Certified", means: "certified by Skates U.S. for shaping boots to fit", list: "https://skatesus.com/dealers/" },
+};
+const cleanAll = (x) => (Array.isArray(x) ? x : []).filter((r) => Array.isArray(r) && typeof r[0] === "string" && r[0].trim() && typeof r[1] === "number" && r[1] > 0 && r[1] < 1000)
+  .slice(0, 12).map(([what, d, plus]) => [what.trim().slice(0, 60), d, plus === "more" ? "more" : ""]);
 function cleanSharpen(x) {
   if (!x || typeof x !== "object") return null;
   const words = (v, n) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : "");
   const prices = (Array.isArray(x.prices) ? x.prices : []).filter((p) => Array.isArray(p) && typeof p[0] === "number" && p[0] > 0 && p[0] < 500 && words(p[1], 40)).slice(0, 2).map(([d, w]) => [d, words(w, 40)]);
   const time = Array.isArray(x.time) && words(x.time[0], 16) && words(x.time[1], 40) ? [words(x.time[0], 16), words(x.time[1], 40)] : null;
-  return { prices, time, more: words(x.more, 120), from: x.from === "search" ? "search" : "site", day: /^\d{4}-\d\d-\d\d$/.test(x.day) ? x.day : "" };
+  return { prices, time, more: words(x.more, 120) };
 }
 /* "$14.50", and a whole number of dollars without its cents. */
 export const dollars = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b3c2732919f1";
+const VERSION = "ade4f8aa40c5";
 const LIBS_VERSION = "f0e1c2842d78";
 const FILES = [
   "/account",
@@ -438,7 +438,7 @@ const SUMS = {
   "/css/rink.css": "a1e4c2bd8afc50e7",
   "/css/sessions.css": "d7782ef22c70f2e4",
   "/css/shows.css": "257b5b15875e0e61",
-  "/css/skates.css": "7865b29869061fbc",
+  "/css/skates.css": "2f7a65ed2fe6985d",
   "/css/skill.css": "98e8c2ada9133160",
   "/css/team.css": "b9818216e22cea92",
   "/css/tour.css": "ce4aa274ce9a6bef",
@@ -563,7 +563,7 @@ const SUMS = {
   "/js/frame/face.js": "03f0c528bfdf4789",
   "/js/frame/find.js": "fbd8cc2712aa75a8",
   "/js/frame/go.js": "8c91b97084701dd0",
-  "/js/frame/icons.js": "65aec437114de270",
+  "/js/frame/icons.js": "0ab1bc2045d0c68d",
   "/js/frame/meter.js": "cbaa55d226c1fee4",
   "/js/frame/opened.js": "9979fdc6cd8e790e",
   "/js/frame/pages.js": "088e9a6a6fb3b8a8",
@@ -699,9 +699,9 @@ const SUMS = {
   "/js/sessions.js": "77eb776551d58ed1",
   "/js/sessions/model.js": "d34406b3f01e98ed",
   "/js/shared.js": "f81b290a102b4084",
-  "/js/shops.js": "3b750f1bba581f14",
-  "/js/shops/list.js": "7e6d8c901ca2c9c2",
-  "/js/shops/logic.js": "e98c7db1c9b09512",
+  "/js/shops.js": "1193a4811783fc22",
+  "/js/shops/list.js": "9ebb765014c22092",
+  "/js/shops/logic.js": "4825add9d9a542d8",
   "/js/skates.js": "026841953c3c8b60",
   "/js/skates/blade.js": "adf06f6bbb2b6e76",
   "/js/skates/clock.js": "7d530159ba95f2bc",

@@ -4,7 +4,7 @@
    Built with DOM calls, never HTML strings. A shop's link opens its own site, and nothing from it comes back here. */
 
 import { SHOPS } from "./shops/list.js";
-import { SERVICES, cleanShop, sortShops, filterShops, myRinks, milesWords, driveWords, dollars, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
+import { SERVICES, CERTS, cleanShop, sortShops, filterShops, myRinks, milesWords, driveWords, dollars, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
 import { el, btn, sheet, choices } from "./skates/ui.js";
 import { readSkates, readLog } from "./skates/store.js";
 import { getClient } from "./account/client.js";
@@ -62,11 +62,11 @@ function mine() {
 /* The link says where it goes: the site's own name stands beside it, before anyone taps it. */
 const hostOf = (shop) => new URL(shop.site).hostname.replace(/^www\./, "");
 function siteLink(shop) {
-  const a = el("a", "sh-site", "Their site");
+  const a = el("a", "sh-site", shop.book ? "Book" : "Their site");
   a.href = shop.site;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.setAttribute("aria-label", `${shop.name}'s own site, ${hostOf(shop)}, for its hours and prices, in a new tab`);
+  a.setAttribute("aria-label", shop.book ? `Book with ${shop.name} on its own site, ${hostOf(shop)}, in a new tab` : `${shop.name}'s own site, ${hostOf(shop)}, for its hours and prices, in a new tab`);
   return a;
 }
 function whereWords(shop) {
@@ -82,7 +82,7 @@ const fact = (tag, big, small) => {
   return n;
 };
 function drive(shop) {
-  const rink = rinks.get(shop.rink), to = shop.atRink ? rink?.address : shop.listed ? `${shop.name}, ${shop.city || rink?.city || ""}, WA` : "", min = driveWords(shop.mi);
+  const rink = rinks.get(shop.rink), to = shop.atRink ? rink?.address : shop.address ? shop.address : shop.listed ? `${shop.name}, ${shop.city || rink?.city || ""}, WA` : "", min = driveWords(shop.mi);
   if (!to) return min ? fact("span", min, "drive") : null;
   const a = shop.mi === null ? fact("a", "Go", "Directions") : fact("a", min || "Your rink", min ? "drive there" : "Directions");
   a.href = `https://maps.apple.com/?daddr=${encodeURIComponent(to)}`;
@@ -94,10 +94,50 @@ function drive(shop) {
 function facts(shop) {
   const s = shop.sharpen, row = el("div", "sh-facts"), out = [row];
   row.append(...(s?.prices || []).map(([d, w]) => fact("span", dollars(d), w)), ...(s?.time ? [fact("span", ...s.time)] : []), ...[drive(shop)].filter(Boolean));
-  const day = s?.day && new Date(`${s.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  if (s?.prices.length) out.push(el("p", "sh-more", `${s.more ? `${s.more} ` : ""}${s.from === "search" ? `Seen in a web search on ${day}: check with them.` : `From their site, ${day}.`}`));
+  if (s?.more) out.push(el("p", "sh-more", s.more));
+  if (shop.all.length) out.push(allPrices(shop));
   else if (shop.listed && shop.services.includes("sharpening")) out.push(el("p", "sh-more", "No price yet: ask them."));
   return row.children.length ? out : out.slice(1);
+}
+/* Every price the shop gives, folded away until it's asked for. */
+function allPrices(shop) {
+  const d = el("details", "sh-all"), sum = el("summary", null, "All prices"), list = el("ul");
+  sum.append(icon("open"));
+  list.append(...shop.all.map(([what, n, plus]) => {
+    const li = el("li");
+    li.append(el("span", null, what), el("b", null, plus ? `${dollars(n)} ${plus}` : dollars(n)));
+    return li;
+  }));
+  d.append(sum, list);
+  return d;
+}
+/* Who to ask for, the phone and the email, each one tap (the owner, 2026-12-24). */
+function reach(shop) {
+  const row = el("div", "sh-reach");
+  const line = (ic, words, href, label) => {
+    const a = el(href ? "a" : "p", "sh-line");
+    const said = el("span"), [name, host] = words.split("@");
+    said.append(name, ...(host ? [document.createElement("wbr"), `@${host}`] : [])); // a long email breaks at its @
+    a.append(icon(ic), said);
+    if (href) (a.href = href), a.setAttribute("aria-label", label);
+    return a;
+  };
+  if (shop.person) row.append(line("user", `Ask for ${shop.person}`));
+  if (shop.phone) row.append(line("phone", shop.phone, `tel:+1${shop.phone.replaceAll("-", "")}`, `Call ${shop.name}, ${shop.phone}`));
+  if (shop.email) row.append(line("mail", shop.email, `mailto:${shop.email}`, `Email ${shop.name}, ${shop.email}`));
+  return row.children.length ? [row] : [];
+}
+/* A certification's badge. It opens the list kept by whoever gives it, so anyone can check. */
+function badge(shop) {
+  const c = CERTS[shop.cert];
+  if (!c) return [];
+  const a = el("a", "sh-badge");
+  a.append(icon("seal"), el("span", null, c.words));
+  a.href = c.list;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.setAttribute("aria-label", `${c.words}: ${shop.name} is ${c.means}. Opens their own list, in a new tab`);
+  return [a];
 }
 /* What they do in a few words, and under it the site the button opens. */
 function does(shop) {
@@ -127,7 +167,7 @@ function shopCard(shop, lastShop, i) {
     wrong.append(icon("dots"));
     top.append(wrong);
   }
-  card.append(top, ...facts(shop), does(shop));
+  card.append(top, ...badge(shop), ...facts(shop), ...reach(shop), does(shop));
   return card;
 }
 

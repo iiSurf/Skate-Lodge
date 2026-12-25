@@ -606,6 +606,9 @@ select what, coalesce(ok, false) as ok from (values
   -- Every level in the record book (0077).
   (98, 'Skills: every level in the record book can be homework, and the same jump in two programs counts once (0077)',
     pg_temp.n($q$select count(*) where public.is_skill('sam-1.march-in-place') and public.is_skill('dance-6.fiesta-tango') and public.is_skill('basic-1.march') and not public.is_skill('sam-9.fly')
-      and public.is_jump_skill('axel-on.standstill') and not public.is_jump_skill('dance-1.kilian') and public.jump_of('pairs-4.toe-loops') = 'toe-loop'$q$) = 1)
+      and public.is_jump_skill('axel-on.standstill') and not public.is_jump_skill('dance-1.kilian') and public.jump_of('pairs-4.toe-loops') = 'toe-loop'$q$) = 1),
+  -- Sprinker's sharpening and ICELINK (0078).
+  (99, 'Skate shops: Sprinker''s sharpening and ICELINK can be reported by skaters of their rinks (0078)',
+    pg_temp.n($q$select count(*) from public.listed_shops l where (l.id, l.rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'))$q$) = 2)
 ) as t(n, what, ok)
 order by n;

@@ -570,9 +570,9 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [x] The Safari card that asks to add Skate Lodge to the Home Screen says what it's for now: alerts when a session you picked changes. Built 2026-12-12 on the branch `small-fixes` (LOG.md, 2026-12-12): it also names the sharpening alert, which is live.
 - [x] Show each new skater how to add Skate Lodge to the Home Screen, so lock-screen alerts can work: on first use, or the first time they sign in. Built 2026-12-12 on the branch `small-fixes` from the drawing in `design/screens.html` (LOG.md, 2026-12-12).
 - [ ] Get sending a Jump Lab clip to your own linked coach, and a coach's own demonstration for their linked students (both decided 2026-12-01), working and tested with the owner's clips in `clips/`. *(Checked 2026-12-23: partly built. Sending a clip is live (0044). A coach's own demonstration (0066) went live the same night. Neither was tried with the clips in clips/ on a real account.)*
-- [ ] Find skate shops and skate techs nearby, for sharpening and fitting. Look through the many skate shops in the area, not just the nearest one (asked again 2026-12-05). *(Checked 2026-12-23: partly built. It lists four shops and no skate techs.)*
+- [ ] Find skate shops and skate techs nearby, for sharpening and fitting. Look through the many skate shops in the area, not just the nearest one (asked again 2026-12-05). *(Checked 2026-12-24: partly built. It lists six shops and no skate techs.)*
   - Where the list comes from (the owner, 2026-12-05): both. We enter shops and techs by hand, and skaters suggest more, which go live once someone else confirms them, the same way as rink guides. The owner pointed to the dealer finder on Skates US (skatesus.com/dealers), which lists ice dealers by state. Its terms (read 2026-12-05) claim copyright on the list as a whole and forbid republishing it without written permission, so we never copy that list: shops go in one at a time, from what each shop publishes about itself, with a link to the finder. Or we ask Skates US for permission. A suggestion is made of choices and short fields the server checks, not free text. Read a shop's site's terms of use before reading anything from it.
-  - Built 2026-12-09, live the same day (LOG.md, 2026-12-09): the Skate shops page, sorted by your rinks, with 4 shops read from their own sites, Suggest a shop and This is wrong. The Sno-King rinks' shops and Sprinker's aren't listed yet: their sites couldn't be read automatically.
+  - Built 2026-12-09, live the same day (LOG.md, 2026-12-09): the Skate shops page, sorted by your rinks, with 4 shops read from their own sites, Suggest a shop and This is wrong. The Sno-King rinks' shops aren't listed yet: their sites couldn't be read automatically. Sprinker's was added 2026-12-24, from its page as the owner read it.
 - [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete (asked again 2026-12-05). *(Checked 2026-12-23: not built.)*
   - Who may book (the owner, 2026-12-05): anyone with an account, skaters of 13 to 17 included, may book any certified coach. The owner: most coaches already show their picture and how to reach them on their rink's website.
   - A coach can be booked only once they have their own account and publish their own open times. We never build a coach's profile from a rink's page. A coach shows as certified once an admin of a club they belong to confirms it (the owner, 2026-12-05); until then they can't be booked.
@@ -651,8 +651,11 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 
 - [x] The rest of the programs in Practice: Snowplow Sam, hockey and power, adaptive skating, speed, the Axel, synchronized, dance, pairs, theatre on ice, and artistry in motion (built 2026-12-24, `0077`, not yet live). A program is picked by its picture, then a level by its number, everywhere a level is chosen.
 - [x] Pressing the plus again takes a skill back off tonight's plan (built 2026-12-24, not yet live).
-- [x] Sharpening prices and how long it takes on Skate shops, where the shop's own site gives them, so skaters can choose (built 2026-12-24, not yet live). Kent Valley and Kraken have a price; Play It Again says while you wait; Breakaway gives neither.
+- [x] Sharpening prices and how long it takes on Skate shops, where the shop's own site gives them, so skaters can choose (built 2026-12-24, not yet live). Kent Valley, Kraken, Sprinker and ICELINK have a price; Play It Again says while you wait; Breakaway gives neither.
 - [x] Estimated travel time beside the miles (built 2026-12-24, not yet live). Our own sum from the skater's nearest rink, by road and round the Sound, with no traffic. Directions opens the skater's own map for the real time.
+- [x] Sprinker's sharpening and ICELINK (Lynnwood) are on Skate shops, with the prices the owner read for Sprinker and Kraken (built 2026-12-24, `0078`, not yet live).
+- [x] A shop's card has its phone and email, and who to ask for when the shop names someone. No line about where a price was seen (built 2026-12-24, not yet live). Only for shops the app lists itself: a suggestion still can't carry a phone or an email.
+- [x] A badge, Skates U.S. Shaping Certified, on shops Skates U.S. lists that way on its own dealer page (built 2026-12-24, not yet live). It is about shaping boots, not sharpening. Of the six, only ICELINK has it. Our own drawing, not their logo; it opens their page, so anyone can check.
 - [x] Learn to Skate USA's name is off the app's labels and lists (the owner asked whether it can legally be used). It is named once, in a line on Practice and the skill cards that says the levels are named after its classes and that it has not approved Skate Lodge. No logos, no badge art, no Snowplow Sam bear, and every skill is in our own words.
 
 ### From the sweep, 2026-12-13 (the owner)
@@ -842,7 +845,7 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 - Ask Learn to Skate USA and U.S. Figure Skating for written permission to name the levels. The owner would send it.
 - Show shops waiting for a second skater on the owner's Reports page. Today nobody is told: a suggestion waits on the Skate shops page for skaters of that rink.
-- Sprinker sharpens figure skates (a web search showed $13.62, by appointment, ready the next morning). Its site refuses automated reading, so a person has to read the page and its terms before it is listed.
+- Ask Skates U.S. whether it minds the badge. Its terms keep its marks and its dealer list to itself; the badge says one fact in plain text and copies neither. The owner would send it.
 
 ### Clubs and safety
 
