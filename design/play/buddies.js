@@ -20,8 +20,8 @@ function kit() {
     face: (h, { gap = .15, y = -.02, size = .052, cheek = "#ff8fa3", mouth = true, my = -.115, smile = .045 } = {}) => {
       const on = (x, dy) => h.at[2] + h.s[2] * Math.sqrt(Math.max(0, 1 - (x / h.s[0]) ** 2 - (dy / h.s[1]) ** 2)), nx = (x) => Math.asin(Math.min(1, x / h.s[0])) * 180 / Math.PI;
       for (const d of [1, -1]) {
-        k.ball(INK, [gap * d, h.at[1] + y, on(gap, y) - .012], [size * .92, size * 1.18, size * .55], [0, nx(gap) * d * .8, 0], { roughness: .25 });
-        k.ball("#ffffff", [gap * d - .016 + .004 * d, h.at[1] + y + .026, on(gap, y) + size * .4], [size * .34, size * .4, size * .2], [0, 0, 0], { emissive: "#ffffff", emissiveIntensity: .5 });
+        k.ball(INK, [gap * d, h.at[1] + y, on(gap, y) - .012], [size * .92, size * 1.18, size * .55], [0, nx(gap) * d * .8, 0], { roughness: .25 }).userData.eye = true;
+        k.ball("#ffffff", [gap * d - .016 + .004 * d, h.at[1] + y + .026, on(gap, y) + size * .4], [size * .34, size * .4, size * .2], [0, 0, 0], { emissive: "#ffffff", emissiveIntensity: .5 }).userData.eye = true;
         if (cheek) k.ball(cheek, [(gap + .085) * d, h.at[1] + y - .075, on(gap + .085, y - .075) - .012], [.05, .032, .018], [0, nx(gap + .085) * d * .9, 0], { roughness: .9 });
       }
       if (mouth) k.ring(INK, [0, h.at[1] + my + .012, on(0, my) + .002], smile, .0095, [8, 0, 200], 140, { roughness: .5 });

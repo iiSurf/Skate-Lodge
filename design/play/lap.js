@@ -1,64 +1,77 @@
-/* A lap on Home, a drawing that really runs (the owner, 2026-12-24: "Should we having the skater skate around a little and then
-   come up to the camera too and stand there for a moment and pose?"). Your skater pushes off, goes round the pond, does a move,
-   comes right up to you, poses, and glides back to where the still picture stands. Then nothing runs until the next one. */
+/* Your skater on Home, a drawing that really runs. The first one skated a fast lap with a jump; the owner (2026-12-24): "It should be
+   more relaxing and flowing motion thats more peaceful. The kind of movement a skater may have while talking to someone on ice,
+   and that someone is the user". So: they face you the whole time, drift back a little, glide up to you, talk with their hands,
+   and drift back to where the still picture stands. No jump, no stop, no turn. The buddy drifts along after them. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { loadModel, softSkater, poseSoft } from "/js/skill/soft.js";
 import { looksReady } from "/js/skill/looks.js";
-import { poseOf, poseOn } from "/js/skill/poses.js";
+import { poseOf } from "/js/skill/poses.js";
 import { STAND } from "/js/skill/heads.js";
-import { CARDS } from "/js/skill/cards.js";
 import { buddy } from "./buddies.js";
 /* The eye Home's pond pictures were drawn with (../themes/draw.mjs, home and wide). */
-export const PLATE = { home: { size: [786, 1080], fov: 33, eye: [0, 1.6, 12.2], look: [0, 2.12, 0], at: [.97, 5.06], near: [.56, 8.1] }, wide: { size: [2428, 800], fov: 18.5, eye: [-3.9, 1.5, 16.5], look: [-3.9, 1.66, 0], at: [-1.35, 5.2], near: [-2.35, 10.6] } };
+export const PLATE = {
+  home: { size: [786, 1080], fov: 33, eye: [0, 1.6, 12.2], look: [0, 2.12, 0], at: [.97, 5.06], far: [.12, 2.2], near: [.72, 6.7], pal: [-.74, .34], close: 5.75, turn: [.04, .46, -.26] },
+  wide: { size: [2428, 800], fov: 18.5, eye: [-3.9, 1.5, 16.5], look: [-3.9, 1.66, 0], at: [-1.35, 5.2], far: [-2.85, 1.6], near: [-2.05, 8.1], pal: [-.86, .4], close: 6.4, turn: [.04, .5, -.3] },
+};
 const mix = (a, b, t) => a + (b - a) * t, ease = (t) => (t = Math.min(1, Math.max(0, t)), t * t * (3 - 2 * t)), H = Math.PI / 2;
 function blend(A, B, t) { const q = {}; for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) { if (k === "root") continue; const a = A[k] || [], b = B[k] || []; q[k] = [0, 1, 2].map((j) => mix(a[j] || 0, b[j] || 0, t)); } q.root = { y: mix(A.root?.y || 0, B.root?.y || 0, t) }; return q; }
 const turnTo = (a, b, t) => a + (((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * t;
-/* The strokes: push, glide, push the other way, glide. */
-const STROKE = ["pushL", "glideL", "pushL~", "glideL~"].map(poseOf), stroke = (u) => { const n = ((u % 1) + 1) % 1 * 4, i = Math.floor(n); return blend(STROKE[i], STROKE[(i + 1) % 4], ease(n - i)); };
-/* A skater's finish: one arm up, one open to the side, the back toe down. The low arm is on the clock's side, clear of it. */
-const FINISH = { from: "stand", lua: [-0.1, 0, 2.78], lfa: [-0.2, 0, 0.22], lhand: [0, 1.57, 0], rua: [-0.3, 0, -1.12], rfa: [-0.3, 0, -0.1], torso: [-0.07, -0.08], head: [-0.13, 0.14, 0.1], rth: [0.22, 0, -0.1], rshn: [0.34], rft: [0.4] };
-export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", end = FINISH, pal = "penguin", trail = "#bfe6ff", move = "pre-free-skate.waltz-jump", dpr = 2 } = {}) {
+/* How fast a glide goes along its way: it gathers slowly, holds, and dies away, as a glide does. */
+const GLIDE = (() => { const n = 400, a = [0]; for (let i = 1; i <= n; i++) { const u = (i - .5) / n; a.push(a[i - 1] + ease(u / .42) * ease((1 - u) / .46)); } return a.map((x) => x / a[n]); })();
+const along = (u) => { const x = Math.min(1, Math.max(0, u)) * 400, i = Math.min(399, Math.floor(x)); return mix(GLIDE[i], GLIDE[i + 1], x - i); };
+/* In slowly from a, held, and out slowly by b. */
+const hold = (t, a, b, soft = 1.1) => ease((t - a) / soft) * ease((b - t) / soft);
+/* Someone talking with you: arms easy and a little open; one hand telling the story; both hands; "come along". */
+const EASY = { from: "stand", torso: [.03], lua: [-.16, 0, .36], lfa: [-.42, 0, -.06], rua: [-.16, 0, -.36], rfa: [-.42, 0, .06] };
+const TELL = { rua: [-.5, 0, -.42], rfa: [-1.05, 0, -.42], rhand: [-.25, -1.2, 0] }, BOTH = { lua: [-.42, 0, .5], lfa: [-.95, 0, .34], lhand: [-.2, 1.2, 0], rua: [-.42, 0, -.5], rfa: [-.95, 0, -.34], rhand: [-.2, -1.2, 0] }, COME = { lua: [-.62, 0, .72], lfa: [-.5, 0, .42], lhand: [-.2, 1.3, 0] }, BACK = { lua: [.62, 0, .2], lfa: [-.1, 0, -1.05], lhand: [0, 0, -.2], rua: [.62, 0, -.2], rfa: [-.1, 0, 1.05], rhand: [0, 0, .2] }, GIGGLE = { lua: [-.62, 0, .16], lfa: [-1.72, 0, -.5], lhand: [0, .4, 0] };
+const LEGS = ["lth", "lshn", "lft", "rth", "rshn", "rft"], over = (q, part, w) => { if (w > 0) for (const [k, v] of Object.entries(part)) if (k !== "from") q[k] = [0, 1, 2].map((j) => mix(q[k]?.[j] || 0, v[j] || 0, w)); return q; };
+/* A blink every few seconds, never on a beat. */
+const blinkAt = (t, seed) => { let b = 0; for (let i = 0, at = 1.3 + seed; at < 40; i++, at += 2.3 + 1.9 * Math.abs(Math.sin(i * 2.4 + seed * 5))) b = Math.max(b, 1 - Math.abs(t - at) / .1); return Math.max(0, b); };
+function lids(mesh, u) { const g = mesh.geometry; g.computeBoundingBox(); const c = (g.boundingBox.min.y + g.boundingBox.max.y) / 2, m = mesh.material; m.onBeforeCompile = (sh) => { sh.uniforms.lid = u; sh.vertexShader = "uniform float lid;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed.y = mix(transformed.y, ${c.toFixed(5)} - .006, lid * .92);`); }; m.needsUpdate = true; }
+
+export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", pal = "penguin", trail = "#bfe6ff", dpr = 2 } = {}) {
   const [model] = await Promise.all([loadModel(), looksReady(outfit)]);
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), all = new THREE.Group(); r.setPixelRatio(dpr); r.autoClear = false;
   s.add(new THREE.HemisphereLight("#9fb0ff", "#3a43b0", .92), all); for (const [c, n, at] of [["#ffeedd", 1.05, [5, 7, 10]], ["#6fa8ff", 1.5, [-9, 7, -7]], ["#a26bff", 1.4, [10, 5, -8]]]) { const l = new THREE.DirectionalLight(c, n); l.position.set(...at); s.add(l); }
   const cam = new THREE.PerspectiveCamera(plate.fov, plate.size[0] / plate.size[1], .3, 60); cam.position.set(...plate.eye); cam.lookAt(...plate.look); cam.updateMatrixWorld();
   const sk = softSkater(model, outfit); all.add(sk.root); const pet = pal && buddy(pal); if (pet) { pet.scale.setScalar(.56); all.add(pet); }
   const disc = (w) => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), f = g.createRadialGradient(32, 32, 2, 32, 32, 32); f.addColorStop(0, "rgba(20,30,80,.45)"); f.addColorStop(1, "rgba(20,30,80,0)"); g.fillStyle = f; g.fillRect(0, 0, 64, 64); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -H; m.position.y = .004; s.add(m); return m; }, sh = disc(.95), sh2 = pet && disc(.55);
-  /* The way round, in metres on the ice: from the spot, away along the left, round the far end, a jump across the middle, and up to you. */
-  const [ax, az] = plate.at, [nx, nz] = plate.near, wide = plate === PLATE.wide, ox = wide ? -3 : 0;
-  const P = [[ax, az], [ax - .9, az - .25], [ox - 1.1, 2.9], [ox - 1.65, .4], [ox - 1.2, -2.6], [ox + .8, -3.4], [ox + 1.95, -1.6], [ox + 1.45, .9], [ox + .3, 2.1], [ox - .95, 2.9], [ox - .8, 4.7], [mix(ox - .6, nx, .6), 6.7], [nx, nz]].map(([x, z]) => new THREE.Vector3(x, 0, z)), way = new THREE.CatmullRomCurve3(P, false, "centripetal"); way.arcLengthDivisions = 500; const L = way.getLength();
-  /* The line the blade leaves. */
-  const N = 420, tp = new Float32Array(N * 6), ta = new Float32Array(N * 2), tg = new THREE.BufferGeometry(), idx = []; for (let i = 0; i < N - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); tg.setIndex(idx); tg.setAttribute("position", new THREE.BufferAttribute(tp, 3)); tg.setAttribute("a", new THREE.BufferAttribute(ta, 1));
-  const line = new THREE.Mesh(tg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(trail) } }, vertexShader: "attribute float a; varying float v; void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying float v; uniform vec3 c; void main(){gl_FragColor=vec4(c,v);\n#include <colorspace_fragment>\n}" })); line.frustumCulled = false; line.position.y = .008; if (trail) s.add(line);
-  for (let i = 0; i < N; i++) { const p = way.getPointAt(i / (N - 1)), d = way.getTangentAt(i / (N - 1)), w = .012 + .012 * Math.sin(i * .35) ** 2; tp.set([p.x - d.z * w, 0, p.z + d.x * w, p.x + d.z * w, 0, p.z - d.x * w], i * 6); }
-  /* Snow off the blade at the stop. */
-  const M = 90, sp = new Float32Array(M * 3), sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); const snow = new THREE.Points(sg, new THREE.PointsMaterial({ color: "#ffffff", size: .05, transparent: true, opacity: .9, depthWrite: false })); snow.frustumCulled = false; s.add(snow); const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-  /* What fades the reflection with depth (as in js/pond/figures.js). */
-  const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { top: { value: 0 }, low: { value: -1 } }, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor, vertexShader: "varying float y; void main(){y=position.y;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: "varying float y; uniform float top; uniform float low; void main(){gl_FragColor=vec4(0.,0.,0.,.42*smoothstep(low,top,y));}" })), over = new THREE.Scene(); veil.frustumCulled = false; over.add(veil);
-  const face = Math.atan2(plate.eye[0] - nx, plate.eye[2] - nz) * .7, T = { off: .7, go: 7.6, pose: 2.9, back: 1.9 }, END = T.off + T.go + T.pose + T.back, jumpAt = [.565, .705];
-  const speed = (u) => { const k = Math.min(1, Math.max(0, u)); return k < .1 ? 5 * k * k : k > .93 ? 1 - ((1 - k) ** 2) * (.535 / .0049) * .13 : .05 + (k - .1) * ((.93 - .05) / .83) ; }, along = (t) => Math.min(1, Math.max(0, speed((t - T.off) / T.go)));
-  const standing = poseOf(STAND[stand].pose), ending = poseOf(STAND[end]?.pose || end), card = CARDS[move];
+  const lid = { value: 0 }; sk.root.traverse((m) => { if (["eye", "iris", "white"].includes(m.userData.mat)) lids(m, lid); });
+  /* Three easy glides, always facing you: back and away, up to you, and back to where the still picture stands. Each is one soft
+     curve, and each starts along the line the last one ended on, so the blades never have to turn. */
+  const V = (x, z) => new THREE.Vector3(x, 0, z), [y0, y1, y2] = plate.turn, S = V(...plate.at), F = V(...plate.far), N = V(...plate.near), arc = (a, ya, b, yb, back) => { const n = a.distanceTo(b) * .4 * (back ? -1 : 1), c = new THREE.CubicBezierCurve3(a, a.clone().add(V(Math.sin(ya) * n, Math.cos(ya) * n)), b.clone().sub(V(Math.sin(yb) * n, Math.cos(yb) * n)), b); c.arcLengthDivisions = 200; return c; };
+  const WAY = [[1.3, 8.6, arc(S, y0, F, y1, true), -1], [8.9, 20, arc(F, y1, N, y2, false), 1], [27.4, 34.4, arc(N, y2, S, y0, true), -1]], END = 36.5, LONG = WAY.map(([, , c]) => c.getLength());
+  const spot = (t) => { let p = S.clone(), ry = y0, v = 0, went = 0, dir = 1; for (const [i, [a, b, c, d]] of WAY.entries()) { if (t < a) break; const u = along((t - a) / (b - a)), g = c.getTangentAt(Math.min(1, Math.max(0, u))); p = c.getPointAt(u); ry = Math.atan2(g.x * d, g.z * d); v = t > b ? 0 : (along((t + .05 - a) / (b - a)) - along((t - .05 - a) / (b - a))) * LONG[i] / .1; went = u * LONG[i]; dir = d; } return { p, ry, v, went, dir }; };
+  const standing = poseOf(STAND[stand].pose), easy = poseOf(EASY), sw = { 1: [poseOf("swizzleIn"), poseOf("swizzleOut")], "-1": [poseOf("swizzleIn"), poseOf("bSwizzleOut")] };
   const at = (t) => {
-    const u = along(t), p = way.getPointAt(u), d = way.getTangentAt(Math.min(.999, u)); let q, ry = Math.atan2(d.x, d.z), x = p.x, z = p.z, lean = 0, y = 0;
-    const d2 = way.getTangentAt(Math.min(.999, u + .02)), bend = d.x * d2.z - d.z * d2.x; lean = Math.max(-.2, Math.min(.2, bend * 1.3));
-    if (t < T.off) { const e = ease(t / T.off); q = blend(standing, STROKE[0], e); ry = turnTo(0, ry, e); lean *= e; }
-    else if (t < T.off + T.go) {
-      q = stroke((t - T.off) / 1.5);
-      if (u > jumpAt[0] && u < jumpAt[1]) { const v = (u - jumpAt[0]) / (jumpAt[1] - jumpAt[0]), c = poseOn(card, v), e = Math.min(1, v / .12, (1 - v) / .14); q = { ...blend(q, c.q, ease(e)) }; y = c.q.root.y; ry += v > .86 ? turnTo(c.q.root.ry, 2 * Math.PI, ease((v - .86) / .14)) : c.q.root.ry; lean *= 1 - e; q.root.y = mix(q.root.y, y, 1); }
-      if (u > .955) { const e = ease((u - .955) / .035); q = blend(q, poseOf("hockey"), e); ry = turnTo(ry, ry + H * .8, e); lean = mix(lean, .1, e); }
-    } else if (t < T.off + T.go + T.pose) { const v = t - T.off - T.go, e = ease(v / .55), from = Math.atan2(way.getTangentAt(.999).x, way.getTangentAt(.999).z) + H * .8; q = blend(poseOf("hockey"), ending, e); ry = turnTo(from, face, e); lean = .1 * (1 - e); const w = Math.sin(Math.min(1, Math.max(0, (v - .5) / 2)) * Math.PI); for (const k of ["lua", "rua"]) q[k][2] += Math.sin(v * 5.4) * .1 * w * (k === "lua" ? 1 : -1); q.head[1] += Math.sin(v * 1.6) * .1; }
-    else { const v = Math.min(1, (t - T.off - T.go - T.pose) / T.back), e = ease(v); x = mix(nx, ax, e); z = mix(nz, az, e); q = blend(blend(ending, poseOf("twoFoot"), ease(v * 3)), standing, ease((v - .45) / .5)); ry = mix(face, 0, e); }
-    return { q, x, z, ry, lean, u };
+    const { p, ry, v, went, dir } = spot(t), here = ease((t - .2) / 2.2) * ease((END - .2 - t) / 2.4), go = Math.min(1, v / .55), q = blend(standing, easy, here), [IN, OUT] = sw[dir];
+    /* Legs: soft lemon shapes on the ice while gliding, and the weight on one foot, then the other, while standing. */
+    const open = .5 - .5 * Math.cos(went / 1.35 * 2 * Math.PI), legs = blend(IN, OUT, open * .5), rest = Math.sin(t * .62 + .5), w = here * (1 - go);
+    for (const k of LEGS) q[k] = [0, 1, 2].map((j) => mix(q[k]?.[j] || 0, legs[k]?.[j] || 0, go * .78)); q.root.y = mix(q.root.y, legs.root.y, go * .78); q.torso = [(q.torso?.[0] || 0) + legs.torso[0] * go * .4, q.torso?.[1] || 0, q.torso?.[2] || 0];
+    q.lth[2] += .09 * w * Math.max(0, rest); q.rth[2] -= .09 * w * Math.max(0, -rest); q.lshn[0] += .16 * w * Math.max(0, rest); q.lth[0] -= .08 * w * Math.max(0, rest); q.rshn[0] += .16 * w * Math.max(0, -rest); q.rth[0] -= .08 * w * Math.max(0, -rest);
+    /* Hands: they float out for balance on a glide, and talk. */
+    q.lua[2] += .16 * go; q.rua[2] -= .16 * go; const tell = hold(t, 3.2, 7.6, 1.4), both = hold(t, 13.2, 18.2, 1.7), behind = hold(t, 7.8, 13.4, 1.8), gig = hold(t, 20, 23.6, 1.5), tell2 = hold(t, 22.8, 26.8, 1.5), come = hold(t, 26.4, 31.6, 1.8); over(q, BACK, behind); over(q, TELL, Math.max(tell, tell2)); over(q, BOTH, both); over(q, GIGGLE, gig); over(q, COME, come);
+    const beat = Math.sin(t * 2.3) * .6 + Math.sin(t * 3.7 + 1) * .4; q.rfa[0] += beat * .13 * Math.max(tell, both, tell2); q.lfa[0] += Math.sin(t * 2.1 + 1.4) * .12 * Math.max(both, come); q.rfa[2] += Math.sin(t * 1.7) * .1 * Math.max(tell, both, tell2);
+    /* The eyes stay on you: the chest turns part of the way and the head the rest. */
+    const you = Math.atan2(plate.eye[0] - p.x, plate.eye[2] - p.z), off = (you - ry) * here, chest = Math.max(-.3, Math.min(.3, off * .4)); q.torso[1] += chest; q.torso[0] += Math.sin(t * 1.5) * .012 + gig * Math.sin(t * 9) * .012; q.torso[2] = (q.torso[2] || 0) + rest * .045 * w;
+    const nod = hold(t, 9.6, 11.6, .6) + hold(t, 19.4, 21, .6) + hold(t, 25.2, 27, .6), hy = Math.max(-.8, Math.min(.8, off - chest)); q.head = [mix(q.head[0], -.05 + Math.sin(t * 1.3) * .025 + nod * Math.sin(t * 5) * .07 - gig * .1, here), mix(q.head[1], hy + Math.sin(t * .9) * .05, here), mix(q.head[2] || 0, Math.sin(t * .7 + .6) * .075 + gig * .1, here)];
+    const d = spot(t + .25).ry - spot(t - .25).ry; return { q, x: p.x, z: p.z, ry, lean: Math.max(-.07, Math.min(.07, d * dir * v * .5)) - rest * .03 * w, v };
   };
+  /* The buddy drifts after you in its own time: where you were a moment ago, smoothed, with a slow sway. */
+  const trailing = (t) => { let x = 0, z = 0, n = 0; for (let i = -6; i <= 6; i++) { const k = Math.exp(-(i * i) / 12), s = spot(t - 1.15 + i * .28); x += s.p.x * k; z += s.p.z * k; n += k; } const w = ease(t / 3) * ease((END - t) / 3); const back = plate.close, zz = z / n + plate.pal[1]; return [x / n + plate.pal[0] + Math.sin(t * .72) * .13 * w, back - Math.log(1 + Math.exp((back - zz) * 3)) / 3 + Math.sin(t * .51) * .1 * w]; };
+  /* The line the blade leaves, a few seconds long. */
+  const N2 = 150, tp = new Float32Array(N2 * 6), ta = new Float32Array(N2 * 2), tg = new THREE.BufferGeometry(), idx = []; for (let i = 0; i < N2 - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); tg.setIndex(idx); tg.setAttribute("position", new THREE.BufferAttribute(tp, 3)); tg.setAttribute("a", new THREE.BufferAttribute(ta, 1));
+  const line = new THREE.Mesh(tg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(trail) } }, vertexShader: "attribute float a; varying float v; void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying float v; uniform vec3 c; void main(){gl_FragColor=vec4(c,v);\n#include <colorspace_fragment>\n}" })); line.frustumCulled = false; line.position.y = .008; if (trail) s.add(line);
+  /* What fades the reflection with depth (as in js/pond/figures.js). */
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { top: { value: 0 }, low: { value: -1 } }, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor, vertexShader: "varying float y; void main(){y=position.y;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: "varying float y; uniform float top; uniform float low; void main(){gl_FragColor=vec4(0.,0.,0.,.42*smoothstep(low,top,y));}" })), veiled = new THREE.Scene(); veil.frustumCulled = false; veiled.add(veil);
+  const eyes = []; pet?.traverse((m) => m.isMesh && m.userData.eye && eyes.push([m, m.scale.y]));
   const place = (t) => {
-    const a = at(t); a.q.root = { ...(a.q.root || {}), ry: a.ry, lean: a.lean }; poseSoft(sk, a.q); sk.root.position.x = sh.position.x = a.x; sk.root.position.z = sh.position.z = a.z; sh.material.opacity = 1 - Math.min(.7, Math.max(0, sk.root.position.y) * 1.4);
-    if (pet) { const done = T.off + T.go, b = t < done + .35 ? at(Math.max(0, t - .62)) : null, home = wide ? [ax + .68, az + .5] : [ax - .72, az + .35], close = wide ? [-2.5, 6.3] : [-.24, 5.4]; let x, z, ry; if (t < T.off + .62) { const e = ease(t / (T.off + .62)); x = mix(home[0], P[0].x - .15, e); z = mix(home[1], P[0].z, e); ry = b.ry * e; } else if (b) { const e = ease((t - done + .5) / .85); x = mix(b.x, close[0], e); z = mix(b.z, close[1], e); ry = turnTo(b.ry, .1, e); } else { const e = ease((t - done - T.pose) / T.back); x = mix(close[0], home[0], e); z = mix(close[1], home[1], e); ry = .12; }
-      const v = t - done, hop = v > .3 && v < T.pose ? Math.abs(Math.sin((v - .3) * 5.2)) * .12 : Math.abs(Math.sin(t * 5)) * .025; pet.position.set(x, hop, z); pet.rotation.set(0, ry, Math.sin(t * 5) * .06); sh2.position.x = x; sh2.position.z = z; }
-    for (let i = 0; i < N; i++) { const f = i / (N - 1), old = a.u - f, gone = t > T.off + T.go ? Math.max(0, 1 - (t - T.off - T.go) / 3.6) : 1; ta[i * 2] = ta[i * 2 + 1] = old < 0 ? 0 : Math.max(0, .85 - old * 1.25) * Math.min(1, f * 14) * gone; } tg.attributes.a.needsUpdate = true;
-    const w = t - (T.off + T.go * .967); snow.visible = w > 0 && w < 1.1; if (snow.visible) { const dir = wide ? 1 : 1; for (let i = 0; i < M; i++) { const k = .6 + rnd(i, 1) * 1.5; sp[i * 3] = nx + (rnd(i, 2) - .35) * w * k * 1.1 * dir; sp[i * 3 + 1] = Math.max(.01, (1.1 + rnd(i, 3) * 2.4) * w - 4.9 * w * w); sp[i * 3 + 2] = nz + (rnd(i, 4) - .1) * w * k * .7; } sg.attributes.position.needsUpdate = true; snow.material.opacity = 1 - w / 1.1; }
+    const a = at(t); a.q.root = { ...(a.q.root || {}), ry: a.ry, lean: a.lean }; poseSoft(sk, a.q); sk.root.position.x = sh.position.x = a.x; sk.root.position.z = sh.position.z = a.z; lid.value = blinkAt(t, .4);
+    if (pet) { const [x, z] = trailing(t), [x1] = trailing(t + .2), [x0] = trailing(t - .2), side = (x1 - x0) / .4, w = ease(t / 3) * ease((END - t) / 3), look = w * Math.max(hold(t, 4.6, 8.4, 1.4), hold(t, 21.4, 25.4, 1.5)), to = Math.atan2(a.x - x, a.z + .5 - z); pet.position.set(x, 0, z); pet.rotation.set(-.1 * look, mix(Math.max(-.4, Math.min(.4, side * .9)) + .1 * Math.sin(t * .8) * w, Math.max(-.62, Math.min(.62, to)), look), Math.sin(t * 1.25) * .06 - side * .16 + .07 * look, "YXZ"); pet.scale.set(.56, .56 * (1 + .014 * Math.sin(t * 2.1)), .56); const b = blinkAt(t, .95); for (const [m, y] of eyes) m.scale.y = y * (1 - .9 * b); sh2.position.x = x; sh2.position.z = z; }
+    for (let i = 0; i < N2; i++) { const age = i * .045, b = spot(Math.max(0, t - age)), wd = .013, c = Math.cos(b.ry), n = Math.sin(b.ry); tp.set([b.p.x - c * wd, 0, b.p.z + n * wd, b.p.x + c * wd, 0, b.p.z - n * wd], i * 6); ta[i * 2] = ta[i * 2 + 1] = t - age < 1.3 ? 0 : .7 * Math.min(1, i / 6) * (1 - i / (N2 - 1)) ** 1.4 * ease((END - .3 - t) / 2); } tg.attributes.position.needsUpdate = tg.attributes.a.needsUpdate = true;
     return a;
   };
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; r.setSize(w, h, false); }; fit();
-  const v = new THREE.Vector3(), draw = (t) => { const a = place(t), parts = [sh, sh2, line, snow].filter(Boolean), was = parts.map((m) => m.visible); r.clear(); parts.forEach((m) => (m.visible = false)); all.scale.y = -1; r.render(s, cam); veil.material.uniforms.top.value = v.set(0, .02, a.z).project(cam).y; veil.material.uniforms.low.value = v.set(0, -.72, a.z).project(cam).y; r.render(over, cam); r.clearDepth(); parts.forEach((m, i) => (m.visible = was[i])); all.scale.y = 1; r.render(s, cam); };
-  return { draw, END, renderer: r, L };
+  const v = new THREE.Vector3(), draw = (t) => { const a = place(t), parts = [sh, sh2, line].filter(Boolean), was = parts.map((m) => m.visible); r.clear(); parts.forEach((m) => (m.visible = false)); all.scale.y = -1; r.render(s, cam); veil.material.uniforms.top.value = v.set(0, .02, a.z).project(cam).y; veil.material.uniforms.low.value = v.set(0, -.72, a.z).project(cam).y; r.render(veiled, cam); r.clearDepth(); parts.forEach((m, i) => (m.visible = was[i])); all.scale.y = 1; r.render(s, cam); };
+  return { draw, END, renderer: r, L: LONG, at, trailing };
 }
