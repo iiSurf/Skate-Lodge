@@ -7874,3 +7874,7 @@ The owner ran `0081_sweep_four.sql` and `ready.sql` in the testing project and t
 **Supabase's limits in the real project** (the owner's screenshot, 2026-12-25): 30 sign-ups and 150 sign-ins every 5 minutes for each internet address, 30 code or link checks every 5 minutes for each address, 2 emails an hour for the whole project. Left as they are: the team joins from different connections, and joining needs no email ("Confirm email" is off, the owner says). None of them count chat messages; our own limit is 20 a minute for each person.
 
 **Not checked:** the live site signed in, and a real iPhone. The results of `ready.sql` are the owner's word.
+
+**The Kraken calendar's direct read works from the live site** (looked up on GitHub, 2026-12-25). All four runs since it went live read both calendars from the address the rink told the owner about, and the browser on GitHub, the spare, wasn't needed once. Of the two runs just before, read by the browser, one was stopped by the rink's page.
+
+**Found while looking at making the repository private** (GitHub's documents, 2026-12-25): on GitHub Free, a private repository's environment secrets are ignored, which would stop `refresh.yml`, `kraken-calendar.yml` and `reminders.yml`. GitHub Pro allows them, and the owner's account shows Pro, from the student bundle. When that ends the jobs would stop, so they should move to Supabase's timer before then, as the reminders did (`0062`). Waiting for the owner's yes.
