@@ -7929,3 +7929,11 @@ The owner ran `0082_ice_timer.sql` and `ready.sql` in both projects ("Done, both
 **Seen and left:** a spare that asks while the timer's read is still going sends no browser until the next spare; a database that takes over three seconds to answer a ticket misses that run; two Kraken calendars failing alerts nobody by itself. While the rink's site is failing the spare asks it once more after each timer read, as it has since `0082`.
 
 **Checked:** 1,554 of the app's tests pass and none fail; `ice_timer.sql` and `ready.sql` pass on a local copy. The new logic was broken on purpose in 15 ways, and a test noticed each one. In simulations of many days, a short trouble never removed a session, and a real change was believed as soon as before. **Not checked:** the real rink in trouble.
+
+## 2026-12-25: the sweep's fixes are live, and two new ideas from the owner (nothing built)
+
+`sweep-timer` is merged into `main` (`ca717fe`) after the owner's "Yes, merge it". GitHub's jobs passed, Vercel's deploy finished, all 601 public files match, and both reading addresses refuse a made-up ticket.
+
+**The owner asked** whether the club challenge was ever built. It wasn't: the group goal and the team goals were decided on 2026-12-05 and are still open in `ROADMAP.md`. They added what it should do (every member's XP, a multiplier for turnout, a prize only it gives), and asked for a year report that can be shared. Both are recorded under Decided, with the agent's numbers and privacy choices under Suggested.
+
+**What could a stranger do with this?** The challenge: nothing from outside, as only a club's members see its bar. A member could try to invent XP, so only XP the server worked out counts, with a weekly limit for each skater. The bar must not tell who hasn't skated, which matters most in a small club. The year card is a picture the skater chooses to send, so once sent it can't be taken back: no friends' names, no rinks unless added, nothing about age or a club's code.
