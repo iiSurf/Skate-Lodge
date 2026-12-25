@@ -7412,7 +7412,7 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 
 ## 2026-12-24: Both tops for Home, your pond, the All menu and a tour you can try (branch `owner-notes`)
 
-**Decided by the owner**, looking at the four drawings: "both home A and home B (without the extra pond below on home B)", with a small switch on the ice, and patio lights in "a soft warm white" in place of the Christmas colors. The owner asked whether the All menu should be liquid glass or white. The agent suggested frosted glass and built that; it waits for a yes.
+**Decided by the owner**, looking at the four drawings: "both home A and home B (without the extra pond below on home B)", with a small switch on the ice, and patio lights in "a soft warm white" in place of the Christmas colors. The owner asked whether the All menu should be liquid glass or white. The agent suggested frosted glass and built that. The owner looked at it and said "Keep the glass".
 
 **What could a stranger do with this?** Nothing new. A pose, the top Home shows and what you tried are choices from fixed lists that the database checks, so none of them can hold typed words. A pose is seen by the people who already see your clothes. Nobody else can read which top you picked or what you tried. The previews in the tour ask the account nothing and send nothing.
 
@@ -7430,6 +7430,6 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 
 **Found by looking at the pages, fixed before anyone saw them:** Friends on a phone had lost its night rink, so its title was white on white. The pond slid sideways on the smallest phone. "Level 2" was cut off there too. On a narrow computer window the pond's label covered "Sessions". A friend request broke a short username in two. The old village drawing's styles are gone, since no page uses them.
 
-**Checked:** all 1,512 JavaScript tests: none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests in the chain pass, with the new one. The All menu's words were measured in the pictures in all fifteen looks: the faintest was 4.4 to 1 and has been made darker. All ten previews were finished by a script, with and without Reduce Motion, and it listed what changed on the device: which were tried, and the kept picture of your skater. Home, the pond, the menu, Learn and two previews were also looked at in Safari's engine.
+**Checked:** all 1,512 JavaScript tests: none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests pass, with the new one, except `sweep_18_anon_invite`, which was failing before this work and is known: nothing slows down someone guessing invite codes, which are too long to guess, so it's a cost and not a way in. The All menu's words were measured in the pictures in all fifteen looks: the faintest was 4.4 to 1 and has been made darker. All ten previews were finished by a script, with and without Reduce Motion, and it listed what changed on the device: which were tried, and the kept picture of your skater. Home, the pond, the menu, Learn and two previews were also looked at in Safari's engine.
 
 **Not checked:** `0075` and `0076` in the testing and real projects; a real iPhone; VoiceOver; the tour with the browser's Back button; the switch on Home by touch.

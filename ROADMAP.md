@@ -643,7 +643,7 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 - [x] The pond's lights are warm white patio lights, not Christmas colors, since "in two days Christmas will be over". Built on `owner-notes`; not live yet.
 - [x] "Your pond" in the new look (`design/pond-new.jpg`), and every friend's pond with it. Built on `owner-notes`; not live yet.
 - [x] The All menu: every page and its word fits on a small iPhone without scrolling, and its candy look is on every icon in the app (`design/all-menu.jpg`). Built on `owner-notes`; not live yet.
-- [ ] The All menu's background: liquid glass, or the white one? The owner asked which reads better. The agent suggested frosted glass (`design/all-glass.jpg`) and built it that way, so the owner can see it working; waits for the owner's yes.
+- [x] The All menu's background is frosted glass, not white (the owner, 2026-12-24, after seeing it built: "Keep the glass"; `design/all-glass.jpg`). Built on `owner-notes`; not live yet.
 - [x] The tour asks whether you want to try a page, in a preview where nothing is saved: "users learn better by doing. Some are okay with just showing the page", and it "can't be too long". What was skipped can be opened later from Profile (`design/tour-try.jpg`). Built on `owner-notes`; not live yet.
 - [x] With those drawings the owner also took: a "Pose" button on your pond (how your skater stands there and on Home), five more pages in the All menu (Messages, Pond, Shops, Programs, Journal), and ten things to try under "Learn the app" on Profile.
 
