@@ -117,7 +117,7 @@ function drawMessages({ chat, unread }, last = null) {
 function drawClub(c, life) {
   const box = $("hm-club"), rows = [];
   if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, thing("wardrobe", small), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
-  if (life?.to_approve > 0) rows.push(line(`/team${placeOf({ club: c.id, view: "approve" })}`, thing("sessions", small), words("Club hours", `${life.to_approve} to approve`), el("span", "lk-pill", "Look")));
+  if (life?.to_approve > 0) rows.push(line(`/team${placeOf({ club: c.id, view: "approve" })}`, thing("sessions", small), words("Volunteer hours", `${life.to_approve} to approve`), el("span", "lk-pill", "Look")));
   if (!rows.length) rows.push(line("/club", thing("club", small), words(c.name, "Calendar, fundraisers, orders")));
   box.replaceChildren(head(c.name, "Club", "/club"), list(rows));
   box.hidden = false;

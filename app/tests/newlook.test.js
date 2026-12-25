@@ -187,3 +187,10 @@ test("themes: every page background ends in a layer of its own, and nothing pick
   assert.doesNotMatch(frame.slice(frame.indexOf(":root:is([data-theme=\"nightice\"]"), frame.indexOf("{ color: var(--on-solid); }")), /\.seg /, "a picked part of a switch sits on the lift colour, in the page's ink");
   assert.match(app, /\.bell-dot \{[^}]*color: #12162b/, "the bell's number is on gold in every theme");
 });
+
+test("the Club page's hours card says what it counts before how many (the owner, 2026-12-25)", () => {
+  const js = readFileSync(new URL("../public/js/team/doors.js", import.meta.url), "utf8");
+  assert.match(js, /"Your volunteer hours"/);
+  assert.match(js, /" left this quarter"/);
+  assert.doesNotMatch(js, /" to go"/, "\"2½ h to go\" alone didn't say hours of what");
+});

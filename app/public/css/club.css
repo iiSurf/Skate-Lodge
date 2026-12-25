@@ -76,8 +76,10 @@
 .cl-life { display: grid; gap: 14px; } .cl-life:not(:has(> :not([hidden]))) { display: none; }
 .cl-hours-box { display: grid; gap: 10px; } .cl-hours-box[hidden], #rooms[hidden], #coming[hidden], #run[hidden], #go-asks[hidden], #go-check[hidden], #go-sign[hidden] { display: none; }
 .cl-hours { display: block; padding: 17px 18px 18px; color: inherit; text-decoration: none; }
-.cl-hours-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 11px; color: var(--mute); font-size: 0.93rem; }
-.cl-hours-top b { color: var(--ring-b); font-size: 1.95rem; font-weight: 740; letter-spacing: -0.05em; line-height: 1; } .cl-hours-top b small { font-size: 1.05rem; font-weight: 680; letter-spacing: -0.02em; }
+.cl-hours-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--mute); font-size: 0.93rem; }
+.cl-hours-top b { color: var(--navy); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+.cl-hours-big { display: block; margin: 9px 0 11px; color: var(--ring-b); font-size: 1.95rem; font-weight: 740; letter-spacing: -0.05em; line-height: 1; } .cl-hours-big small { font-size: 1.05rem; font-weight: 680; letter-spacing: -0.02em; }
+.cl-hours-of { display: block; margin-top: 8px; color: var(--mute); font-size: 0.93rem; }
 .cl-hours .lk-meter { height: 11px; }
 #roster-h:focus { outline: none; }
 

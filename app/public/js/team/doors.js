@@ -4,7 +4,7 @@
 import { gameCall } from "../account/auto.js";
 import { meter } from "../frame/meter.js";
 import { el } from "../messages/el.js";
-import { placeOf, placeInTime, dayNear, dayShort, clock, hm, hoursShort, termWord, daysTo, weekday, many } from "./model.js";
+import { placeOf, placeInTime, dayNear, dayShort, clock, hm, hoursBig, hoursShort, termWord, daysTo, weekday, many } from "./model.js";
 import { thing } from "../frame/icons.js";
 import { jelly, words, ends, solid, part, list, dayRow, row } from "./parts.js";
 
@@ -41,7 +41,8 @@ export function tiles(r, club, people) {
     team,
   ];
 }
-/* Your hours in one card: what's left with its gold line, all done, or what you've given, for someone with none to do. */
+/* Your volunteer hours in one card, saying what they are before how many (the owner, 2026-12-25: "that doesnt explain at a
+   glance"): what's left this quarter and its gold line, all done, or what you've given, for someone with none to do. */
 function hoursCard(club, r) {
   const h = r.hours, a = el("a", "lk-card cl-hours"), top = el("span", "cl-hours-top");
   a.href = at(club, "hours");
@@ -50,10 +51,10 @@ function hoursCard(club, r) {
     a.append(thing("sessions", { small: true }), words("Volunteer hours", h?.served ? `${hoursShort(h.served)} this ${h.term}` : "Add yours"));
     return a;
   }
-  const left = Math.max(0, h.needed - h.served), big = el("b", null, left ? hoursShort(left) : "All done");
-  if (left) big.append(el("small", null, " to go"));
-  top.append(big, el("span", null, left ? `due ${dayShort(h.ends)}` : `${termWord(h.term)} hours`));
-  a.append(top, meter((h.served / h.needed) * 100, left ? "gold" : "done", `${hm(h.served)} of ${hm(h.needed)} approved`));
+  const left = Math.max(0, h.needed - h.served), big = el("b", "cl-hours-big", left ? hoursShort(left) : "All done");
+  big.append(el("small", null, left ? " left this quarter" : " this quarter"));
+  top.append(el("b", null, "Your volunteer hours"), el("span", null, left ? `Due ${dayShort(h.ends)}` : termWord(h.term)));
+  a.append(top, big, meter((h.served / h.needed) * 100, left ? "gold" : "done", `${hm(h.served)} of ${hm(h.needed)} approved`), el("span", "cl-hours-of", `${h.served < 60 ? hoursShort(h.served) : hoursBig(h.served)[0]} of ${hoursShort(h.needed)} done`));
   return a;
 }
 let last = null;

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d11888b56194";
+const VERSION = "df4c2998a366";
 const LIBS_VERSION = "68a45e41372e";
 const FILES = [
   "/account",
@@ -424,7 +424,7 @@ const SUMS = {
   "/coach": "9aaa6b60b5434549",
   "/css/addhome.css": "2a9ebe34f67259aa",
   "/css/app.css": "305d61e4ff83a174",
-  "/css/club.css": "7c51503b3f9de789",
+  "/css/club.css": "83e63b9115d92479",
   "/css/coach.css": "9813812222483e22",
   "/css/desktop.css": "c13be622e8b7ace5",
   "/css/firstday.css": "5acdf62609f48989",
@@ -747,14 +747,14 @@ const SUMS = {
   "/js/game/xp.js": "4247cf93da1eb8b4",
   "/js/home.js": "49f4904a3a54278e",
   "/js/home/after.js": "af5d0c05a74cd173",
-  "/js/home/club.js": "2970be1093213d91",
+  "/js/home/club.js": "4f2de66ba936039c",
   "/js/home/firstday.js": "dcc4f39d415efefa",
   "/js/home/hero.js": "23d7dd9983df3857",
   "/js/home/jump.js": "34fa3e01dfc7f369",
   "/js/home/lap.js": "7cbde9c4afd5c6a5",
   "/js/home/logic.js": "26736d9d8ab2a8e5",
   "/js/home/pond.js": "b9c41aa0f8a6f6a8",
-  "/js/home/rings.js": "479df54762857e61",
+  "/js/home/rings.js": "71e44c12e2573f3d",
   "/js/home/room.js": "8a4130cb082efdf6",
   "/js/home/skates.js": "6f91fc4a76990270",
   "/js/home/tiles.js": "7056c226e1c2450e",
@@ -897,10 +897,10 @@ const SUMS = {
   "/js/team/approve.js": "be03f6200593c2b2",
   "/js/team/calendar.js": "cd6597f0bdc5f695",
   "/js/team/came.js": "241f0271c47be334",
-  "/js/team/doors.js": "4cc8ccb331d61165",
+  "/js/team/doors.js": "5ae943cc6bc93504",
   "/js/team/fundraisers.js": "301f70d22366a845",
   "/js/team/garment.js": "1251463758cbb180",
-  "/js/team/hours.js": "61f04d88db26d4bf",
+  "/js/team/hours.js": "2dda40dc5dc64ec4",
   "/js/team/ics.js": "a29885e16a23b173",
   "/js/team/model.js": "a2a1e9d07755ed10",
   "/js/team/orders.js": "f3d37da6d072bae9",
