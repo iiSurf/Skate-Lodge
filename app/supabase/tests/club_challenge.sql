@@ -106,7 +106,7 @@ select pg_temp.want((select r -> 'missed' = 'null'::jsonb and r #>> '{mine,skate
 reset role;
 select public.make_friends(pg_temp.id('a1'), pg_temp.id('c1'));
 select pg_temp.act_as('c1');
-select pg_temp.want((select (r ->> 'toy')::date = pg_temp.monday() - 14 and not r ? 'giant' from public.visit_pond('cc_a1') r), 'a friend sees the one they hold, and isn''t told of the giant one: a missing one would say who didn''t skate');
+select pg_temp.want((select (r ->> 'toy')::date = pg_temp.monday() - 14 and (r ->> 'giant')::date = pg_temp.monday() - 14 from public.visit_pond('cc_a1') r), 'a friend sees both on the pond');
 select pg_temp.want((select (f ->> 'toy')::date = pg_temp.monday() - 14 from jsonb_array_elements(public.my_friends() -> 'friends') f where f ->> 'username' = 'cc_a1'), 'and in their list');
 select pg_temp.act_as('a2');
 select pg_temp.want((public.visit_pond('cc_a1') ->> 'ok') = 'false', 'a clubmate who isn''t a friend doesn''t');
@@ -190,7 +190,7 @@ select pg_temp.want((public.club_challenge(pg_temp.club('Nine Club')) ->> 'ok') 
 reset role;
 update public.profiles set holding = pg_temp.monday() - 14 where id = pg_temp.id('a1');
 select pg_temp.act_as('c1');
-select pg_temp.want((public.visit_pond('cc_a1') -> 'toy') = 'null'::jsonb and (select (f -> 'toy') = 'null'::jsonb from jsonb_array_elements(public.my_friends() -> 'friends') f where f ->> 'username' = 'cc_a1'), 'friends see none either');
+select pg_temp.want((select r -> 'toy' = 'null'::jsonb and r -> 'giant' = 'null'::jsonb from public.visit_pond('cc_a1') r) and (select (f -> 'toy') = 'null'::jsonb from jsonb_array_elements(public.my_friends() -> 'friends') f where f ->> 'username' = 'cc_a1'), 'friends see none either');
 reset role;
 update public.kill_switches set enabled = true where name = 'club_challenge';
 delete from auth.users where id = pg_temp.id('a2');

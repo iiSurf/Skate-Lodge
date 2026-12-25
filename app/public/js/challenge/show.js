@@ -16,15 +16,42 @@ import { TALL, HOLDS, holdAt, fitted, take, arms, toyFor } from "../toy/hold.js"
 const mix = (a, b, t) => a + (b - a) * t, cl = (t) => Math.min(1, Math.max(0, t)), ease = (t) => ((t = cl(t)), t * t * (3 - 2 * t)), rnd = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 31.7) * 43758.5453; return x - Math.floor(x); };
 const G = 9.8;
 export const MOST = 28; // on the ice at once
-/* Where each one lands: the nine nearest as drawn (two of them on their backs), the rest further out behind the skater. [x, z, turn] */
-const NEAR = [[-1.02, 6.5, 0.5], [-0.98, 5.0, 0.4], [0.98, 6.3, -0.5], [1.22, 4.9, -0.3], [-0.4, 7.1, 0.2], [0.42, 6.9, -0.2], [-1.6, 4.0, 0.6], [0.62, 3.6, 0], [-0.55, 3.3, 0.1]], BACKS = { 2: 0.5, 6: -0.4 };
-export function landings(many) {
-  const out = NEAR.slice(0, many);
-  for (let i = 0; out.length < many && i < 900; i++) {
-    const z = mix(4.6, -0.8, (out.length - 9 + rnd(i)) / Math.max(4, many - 9)), x = (rnd(i, 1) - 0.5) * (12.6 - z) * 0.4;
-    if (out.every(([a, b]) => Math.hypot(a - x, (b - z) * 0.8) > 0.44) && Math.hypot(x, z - 5.2) > 0.6) out.push([x, z, -x * 0.3 + (rnd(i, 2) - 0.5) * 0.5]);
+/* Where each one lands: in loose heaps, as thrown, never in rows (the owner, 2026-12-25: all upright they "look like minions"). They
+   flop on a side, lie back looking up, roll half over or land on their tummies; one in eight happens to land sitting, leaning. Most
+   faces can still be seen. x, z; heap: which heap it's in; lie: how it ends up, in radians. The skater's own spot stays clear. */
+const HEAPS = [[-0.82, 4.5, 0.42], [0.86, 4.2, 0.42], [-1.05, 2.9, 0.5], [1.12, 2.5, 0.5], [0.05, 2.2, 0.6], [-0.6, 0.9, 0.7], [0.85, 0.5, 0.7], [-1.7, 1.0, 0.6]], Q = Math.PI / 2;
+export function landings(many, wide = false) {
+  const out = [];
+  for (let i = 0; i < many; i++) {
+    const h = i % HEAPS.length, [hx, hz, far] = HEAPS[h], a = i * 2.39996 + rnd(i, 1) * 2, off = far * Math.sqrt(0.08 + 0.92 * rnd(i, 2)), how = (i * 0.618 + 0.2) % 1, side = rnd(i, 5) < 0.5 ? -1 : 1, some = (k) => rnd(i, k) - 0.5;
+    const lie = i % 8 === 5 ? [-0.12, some(3) * 1.4, side * 0.2] : how < 0.42 ? [some(4) * 0.5, some(3) * 1.3, side * Q * (0.72 + 0.42 * rnd(i, 6))] : how < 0.78 ? [-0.75 - 0.5 * rnd(i, 4), 0, some(3) * 4.2] : how < 0.9 ? [-0.35, some(3) * 0.9, side * (2.3 + 0.7 * rnd(i, 6))] : [Q * 0.92, 0, some(3) * 2.4];
+    let x = hx * (wide ? 1.55 : 1) + Math.sin(a) * off * (wide ? 1.4 : 1);
+    const z = hz + Math.cos(a) * off * 0.9;
+    if (Math.abs(x) < 0.5 && z > 3.6) x = 0.5 * Math.sign(hx);
+    out.push({ x, z, heap: h, lie, size: 0.9 + 0.2 * rnd(i, 7) });
   }
   return out;
+}
+/* How high each one's middle rests, so it lies on the ice, or on the ones that came down before it, for this animal's own shape. */
+export function settle(spots, points, tall = TALL) {
+  const v = new THREE.Vector3(), turn = new THREE.Euler(), down = spots.map((_, i) => i).sort((a, b) => lands(a, spots.length) - lands(b, spots.length)), near = 0.66 * tall, done = [];
+  for (const i of down) {
+    const a = spots[i];
+    turn.set(...a.lie);
+    let low = 0;
+    for (const [x, y, z] of points) low = Math.min(low, v.set(x, y - 0.45, z).applyEuler(turn).y);
+    a.rest = -low * tall * a.size - 0.012;
+    /* Leaning on one other it slides off; on two or more it stays on top. */
+    const on = () => done.filter((b) => Math.hypot(b.x - a.x, b.z - a.z) < near * 0.96);
+    for (let k = 0; k < 8 && on().length === 1; k++) {
+      const [b] = on(), dx = a.x - b.x || 0.01, dz = a.z - b.z, far = Math.hypot(dx, dz);
+      a.x = b.x + (dx / far) * near;
+      a.z = b.z + (dz / far) * near;
+    }
+    for (const b of on()) a.rest = Math.max(a.rest, b.rest + 0.8 * Math.sqrt(near * near - (b.x - a.x) ** 2 - (b.z - a.z) ** 2));
+    done.push(a);
+  }
+  return spots;
 }
 /* When each lands: a few, then many, then the last. */
 export const lands = (i, many) => 1.1 + ((i * 7) % many) / Math.max(1, many - 1) * 2.7 + 0.25 * rnd(i, 5);
@@ -49,37 +76,35 @@ export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
   cam.position.set(...plate.eye);
   cam.lookAt(...plate.look);
   cam.updateMatrixWorld();
-  const sk = softSkater(model, outfit), lid = lids(sk.root), under = shadow(), spots = landings(n), m4 = new THREE.Matrix4(), box = new THREE.Object3D(), toy3 = new THREE.Object3D();
+  const sk = softSkater(model, outfit), lid = lids(sk.root), under = shadow(), m4 = new THREE.Matrix4(), box = new THREE.Object3D(), toy3 = new THREE.Object3D();
   all.add(sk.root);
   flat.add(under);
   box.add(toy3);
   toy3.scale.setScalar(TALL);
   toy3.position.y = -0.45 * TALL;
-  let name = "", id = "", t = 0, held = null, big = null, lot = null, spotted = [], running = false, last = 0, over = false, slow = 0, plainer = 0;
+  let name = "", id = "", t = 0, held = null, big = null, lot = null, spotted = [], running = false, last = 0, over = false, slow = 0, plainer = 0, spots = [];
 
   /* One of the many at a moment: falling and tumbling, a hop as it lands, and then where it lies. */
-  const fall = (i, time, gone) => {
-    const [x, z, turn] = spots[i], T = lands(i, n), back = BACKS[i], d = T - time, lie = back == null ? [0, turn, 0] : [-1.22, 0, back], out = Math.sign(x || 1) * (0.5 + rnd(i, 3));
+  const fall = (i, time) => {
+    const { x, z, lie, size, rest } = spots[i], T = lands(i, n), d = T - time, out = Math.sign(x || 1) * (0.5 + rnd(i, 3));
     let y = 0, spin = 0, dx = 0;
     if (d > 0) (y = 1.1 * d * d + 1.2 * d), (spin = d), (dx = out * 0.34 * d); // softly, as something thrown from high up seems to
-    else if (-d < 0.42) y = 0.17 * Math.sin((Math.PI * -d) / 0.42);
-    const w = [(rnd(i, 6) - 0.4) * 2.6, (rnd(i, 7) - 0.5) * 2.4, (rnd(i, 8) - 0.5) * 3.4], flatDown = back == null ? 0 : 0.17 * TALL * (1 - cl(spin * 3));
-    box.position.set(x + dx, y + 0.45 * TALL - flatDown, z);
+    else if (-d < 0.42) (y = 0.15 * Math.sin((Math.PI * -d) / 0.42)), (spin = 0.12 * Math.sin((Math.PI * -d) / 0.42));
+    const w = [(rnd(i, 6) - 0.4) * 2.6, (rnd(i, 7) - 0.5) * 2.4, (rnd(i, 8) - 0.5) * 3.4];
+    box.position.set(x + dx, y + rest, z);
     box.rotation.set(lie[0] + w[0] * spin, lie[1] + w[1] * spin, lie[2] + w[2] * spin);
     /* It gives a little as it lands. */
     const give = d <= 0 ? 0.16 * Math.exp(d * 9) * Math.cos(d * 22) : 0;
-    box.scale.set(1 + give * 0.5, 1 - give, 1 + give * 0.5);
-    if (gone || y > 7) box.scale.setScalar(0);
+    box.scale.set(size * (1 + give * 0.5), size * (1 - give), size * (1 + give * 0.5));
+    if (y > 7) box.scale.setScalar(0);
     box.updateMatrixWorld(true);
     m4.copy(toy3.matrixWorld);
     lot.put(i, m4);
     const sh = spotted[i];
     sh.position.x = box.position.x;
     sh.position.z = z;
-    sh.scale.setScalar(gone ? 0.001 : (0.62 * TALL * 1.4) / (1 + y * 1.4));
+    sh.scale.setScalar((0.62 * TALL * 1.4) / (1 + (y + Math.max(0, rest - 0.3 * TALL)) * 1.4));
   };
-  /* The rest of the animals make room for the hug, up close. */
-  const ROOM = ([x, z]) => z > 4.4 || Math.abs(x) < 0.34;
 
   const place = (time) => {
     const q = poseOf(name === "toss" ? { from: "stand", ...STAND.cheer.pose } : { from: "stand", head: [-0.03, 0, 0] }), sway = Math.sin(time * 1.5);
@@ -119,7 +144,7 @@ export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
     if (held) (held.g.visible = name === "hug"), name === "hug" && held.place(hold, sway * 0.03);
     if (lot) {
       lot.g.visible = name === "toss" || name === "hug";
-      for (let i = 0; i < n; i++) (spotted[i].visible = lot.g.visible), lot.g.visible && fall(i, name === "toss" ? time : 99, name === "hug" && ROOM(spots[i]));
+      for (let i = 0; i < n; i++) (spotted[i].visible = lot.g.visible), lot.g.visible && fall(i, name === "toss" ? time : 99);
     }
     if (big) {
       /* It drops, squashes, and sits. */
@@ -200,6 +225,9 @@ export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
       if ((to === "toss" || to === "hug") && !lot) {
         lot = crowd(id, n);
         all.add(lot.g);
+        const points = [];
+        for (const m of lot.g.children) for (let i = 0, P = m.geometry.attributes.position; i < P.count; i += 5) points.push([P.getX(i), P.getY(i), P.getZ(i)]);
+        spots = settle(landings(n, wide), points);
         spotted = spots.map(() => shadow());
         flat.add(...spotted);
         held = toyFor(sk, id);

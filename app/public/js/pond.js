@@ -63,6 +63,7 @@ async function visit() {
     const at = plate(m), their = holding(dressedAs(r.outfit, r.wearing) || { ...DEFAULT }, toyOf(r.toy));
     const view = m.pondView($("figs"), [{ outfit: wearing, at: at.you, stand: standOf(wearing) }, { outfit: their, at: at.friend, stand: standFor(r.username, their), buddy: buddyOf(r.buddy) }], at);
     extras.then((x) => view.pet(0, buddyOf(x?.buddy)));
+    if (toyOf(r.giant)) view.giant(toyOf(r.giant)); // the one a really big week won them
     const got = await myOutfit(gameCall), mine = holding(got.worn, got.toy);
     if (JSON.stringify(mine) !== JSON.stringify(wearing)) {
       view.dress(0, mine);

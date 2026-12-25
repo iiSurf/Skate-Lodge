@@ -287,8 +287,8 @@ begin
 end;
 $$;
 
--- The latest giant one, which sits on their own pond. Friends aren't told of it: everyone who skated that week has one, whether they
--- like it or not, so a friend in the same club would learn from a missing one who didn't skate (the separate review, 2026-12-25).
+-- The latest giant one, which sits on their pond, for them and for friends who visit (the owner, 2026-12-25: "the giant animal should
+-- show on the pond for those who have earned it"). A friend in the same club can tell from it that they skated that week.
 create function public.giant_of(p_uid uuid)
 returns date language sql stable security definer set search_path = '' as $$
   select max(t.week) from public.toys_won t where t.user_id = p_uid and t.giant and public.challenge_on();
@@ -311,7 +311,7 @@ begin
   for part in select * from (values
     (1, 'public.my_outfit()', $w$'stands', true,$w$, $w$'stands', true, 'toy', public.toy_held(p.id), 'toys', public.challenge_on(),$w$),
     (2, 'public.my_friends()', $w$'buddy', p.buddy,$w$, $w$'buddy', p.buddy, 'toy', public.toy_held(p.id),$w$),
-    (3, 'public.visit_pond(text)', $w$'buddy', p.buddy,$w$, $w$'buddy', p.buddy, 'toy', public.toy_held(p.id),$w$),
+    (3, 'public.visit_pond(text)', $w$'buddy', p.buddy,$w$, $w$'buddy', p.buddy, 'toy', public.toy_held(p.id), 'giant', public.giant_of(other),$w$),
     (4, 'public.my_pond()', $w$jsonb_build_object('stickers',$w$, $w$jsonb_build_object('giant', public.giant_of(auth.uid()), 'stickers',$w$),
     (5, 'public.start_fresh()', $w$  delete from public.pages_opened where user_id = uid;$w$, $w$  delete from public.pages_opened where user_id = uid;
   delete from public.toys_won where user_id = uid;

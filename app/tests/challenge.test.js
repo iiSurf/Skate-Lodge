@@ -81,11 +81,9 @@ test("what's still to be shown: the toss, then the giant one, and a near miss on
   assert.deepEqual([ch.endsOf(null), ch.endsOf({ ok: true, small: true, missed }), ch.endsOf(week)], [[], [], []]);
 });
 
-test("a friend isn't told of a giant one, which would say who didn't skate, and the club is counted by the clock, never on demand", () => {
-  const swaps = SQL.slice(SQL.indexOf("do $do$"));
-  assert.match(swaps, /visit_pond\(text\)', [^\n]*toy_held\(p\.id\),\$w\$\)/);
-  assert.equal((swaps.match(/giant_of\(/g) || []).filter(Boolean).length, 2, "only your own pond, and the line that shuts it to everyone else");
-  assert.doesNotMatch(read("public/js/pond.js"), /r\.giant\)\) view/);
+test("the giant one sits on the pond for friends too (the owner, 2026-12-25), and the club is counted by the clock, never on demand", () => {
+  assert.match(SQL, /'giant', public\.giant_of\(other\)/);
+  assert.match(read("public/js/pond.js"), /if \(toyOf\(r\.giant\)\) view\.giant\(toyOf\(r\.giant\)\)/);
   const fn = SQL.match(/create function public\.club_challenge\([\s\S]*?\n\$\$;/)[0];
   assert.match(fn, /if k\.club_id is null or k\.worked_at < now\(\) - interval '10 minutes' then/);
   assert.match(SQL, /n := greatest\(n, coalesce\(k\.skaters, 0\)\);/);
@@ -101,4 +99,16 @@ test("the challenge's screens put words on the page only as text, and keep to co
   /* The answer to the page: nothing in it is a list of people. */
   const fn = SQL.match(/create function public\.club_challenge\([\s\S]*?\n\$\$;/)[0];
   assert.doesNotMatch(fn.replace(/--.*/g, ""), /username|jsonb_agg\([^)]*user_id|display_name|'name'/);
+});
+
+test("the toss lands in a tumble, never in upright rows (the owner, 2026-12-25), and clear of the skater", () => {
+  const src = read("public/js/challenge/show.js"), cut = src.slice(src.indexOf("const HEAPS"), src.indexOf("/* How high each one")), rnd = "const rnd = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 31.7) * 43758.5453; return x - Math.floor(x); };";
+  const landings = new Function(`${rnd}\n${cut.replace("export function", "function")}\nreturn landings;`)();
+  for (const wide of [false, true]) for (const many of [3, 9, 17, 28]) {
+    const all = landings(many, wide);
+    assert.equal(all.length, many);
+    const up = all.filter(({ lie }) => Math.abs(lie[0]) < 0.4 && Math.abs(lie[2]) < 0.4);
+    assert.ok(up.length <= Math.ceil(many / 6), `${up.length} of ${many} sit up`);
+    for (const { x, z } of all) assert.ok(Math.abs(x) >= 0.5 || z <= 3.6, "one lands on the skater");
+  }
 });

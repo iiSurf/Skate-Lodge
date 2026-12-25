@@ -31,8 +31,8 @@ function drop(sk) {
 /* The eyes the pond's two pictures were drawn with (design/new-look/pond3d.js), so a skater stands on their ice: in metres,
    the way the camera sees it. at: where you stand, and a friend beside you. */
 export const PLATES = {
-  page: { size: [786, 1300], fov: 36, eye: [0, 1.7, 12.6], look: [0, 2.12, 0], alone: [0.1, 5.6], you: [-0.62, 5.2], friend: [0.62, 5.7], giant: [0.93, 4.7] },
-  wide: { size: [2428, 800], fov: 18.5, eye: [-3.9, 1.5, 16.5], look: [-3.9, 1.66, 0], alone: [-1.35, 5.2], you: [-1.35, 5.2], friend: [0.35, 4.2], giant: [-0.12, 4.6] },
+  page: { size: [786, 1300], fov: 36, eye: [0, 1.7, 12.6], look: [0, 2.12, 0], alone: [0.1, 5.6], you: [-0.62, 5.2], friend: [0.62, 5.7], giant: [0.93, 4.7], behind: [0, 3.3] },
+  wide: { size: [2428, 800], fov: 18.5, eye: [-3.9, 1.5, 16.5], look: [-3.9, 1.66, 0], alone: [-1.35, 5.2], you: [-1.35, 5.2], friend: [0.35, 4.2], giant: [-0.12, 4.6], behind: [0.08, 2.6] },
 };
 
 /* people: [{ outfit, at: [x, z], stand, buddy }]: where each stands, the blade buddy beside them (buddy/models.js), and how (heads.js, STAND). They breathe, turn a little and wave, with a
@@ -88,16 +88,16 @@ export function pondView(canvas, people, plate = PLATES.page) {
     if (model !== undefined) draw();
   };
   let model, H = null, big = null, seen = true, running = false, last = 0, clock = 0;
-  /* As tall as they are, sitting beside you on your own pond. Friends aren't told of it (0083). */
+  /* As tall as they are, sitting beside you, or behind the two of you. */
   const giant = async (id) => {
     const m = id ? await import("../toy/plush.js").catch(() => null) : null;
     if (big) (all.remove(big.g), s.remove(big.sh), m?.dropPlush(big.g));
     big = null;
     if (m?.isPlush(id)) {
-      const g = m.plush(id, { fine: true }), sh = shadow(), [x, z] = plate.giant;
+      const g = m.plush(id, { fine: true }), sh = shadow(), [x, z] = on.length > 1 ? plate.behind : plate.giant;
       g.scale.setScalar(1.45);
       g.position.set(x, 0, z);
-      g.rotation.y = -0.22;
+      g.rotation.y = on.length > 1 ? 0 : -0.22;
       sh.scale.multiplyScalar(1.7);
       sh.position.x = x;
       sh.position.z = z;

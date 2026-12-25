@@ -8006,3 +8006,20 @@ Also fixed from it: a week with under four members was counted later and shown; 
 **Checked:** every app test (1,574 run, 1,564 pass, 9 skipped, 1 still to do from before, none failing), 9 of them new; the database file on a real Postgres after every one before it, with its own test and the review's cases (one known failure in an old test stays, about guessing invite codes while signed out); the reviewer's own tricks run again after the fixes, none of which works now. Looked at on made-up people, phone and computer: each state of the card, the challenge's page, every step of a win still and moving, Home with each hold, the Wardrobe, your pond and a friend's. The cards, the page and Home in all fourteen other themes, where Pixel and Night Ice needed a darker card for white words to be readable. The toss runs at 60 pictures a second on this Mac.
 
 **Not checked:** a real iPhone, where the fur is the thing to watch (a slow phone draws it coarser by itself); two people's requests at the very same moment; the real database's speed. Nothing is pushed, and `0083` hasn't been run in either Supabase project.
+
+## 2026-12-25: the stuffed animals made cuter, a toss that tumbles, and the giant one for friends too
+
+**The owner:** "the giant animal should show on the pond for those who have earned it. Do not worry there." And: "the octopus design" isn't cute, and "the pond full of stuffed animals are all upright and look like minions". Then, of the new octopus: "looks cute now! I hope the other stuffed animals have the same level of detail and look cute too. I love the fuzzyness".
+
+**What changed:**
+- The giant one is on the pond for friends who visit as well (`visit_pond` in `0083`), sitting between the two skaters. This undoes one point of the separate review, by the owner's choice: a friend in the same club can tell from it who skated that week, and from a missing one that somebody may not have. The privacy page says friends can see it.
+- The octopus is drawn new: pink, nearly all head, eight round arms, a purple ribbon.
+- The other eight were drawn again to match it: bigger heads, bigger and lower eyes, pink cheeks, small mouths, lighter colors, no specks where two colors meet. The orca has a knitted hat, the puppy a patch over one eye. The set is in `design/stuffed-animals.jpg`.
+- In the toss they land on their sides, on their backs, half over or on their tummies, in heaps, some on top of others. About one in eight happens to sit. A test keeps it so.
+- Your skater's hands no longer cover the octopus's or the orca's face: wide ones are held from both sides.
+
+**What could a stranger do with this?** Nothing new: only accepted friends can open a pond, and the giant one is null while the challenge is switched off.
+
+**Checked:** every app test (1,575 run, 1,565 pass, 9 skipped, 1 still to do from before, none failing); the club challenge's database test and the list of what skaters may call. Looked at: all nine from the front, side and back, in all four holds, the toss moving with 17 and 26 on the phone and 17 on the computer, a friend's pond on both. The toss still runs at 60 pictures a second on this Mac.
+
+**Not checked:** a real iPhone; the toss with each of the other eight animals; other themes with the new animals.

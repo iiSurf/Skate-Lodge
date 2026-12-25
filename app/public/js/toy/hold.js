@@ -45,8 +45,10 @@ export function holdAt(keys, t, soft = 1.7) {
 }
 /* The same hold for a toy that isn't shaped like the teddy bear. Overhead there is room, so nothing changes there. */
 export function fitted(h, id) {
-  const { low = 0, hands = [0, 0] } = FIT[id] || {}, w = 1 - ease((h.at[1] - 0.2) / 0.4), down = ([x, y, z], dy, dz) => [x, y + dy * w, z + dz * w];
-  return { ...h, at: down(h.at, -low, 0), l: h.l && down(h.l, hands[0] - low, hands[1]), r: h.r && down(h.r, hands[0] - low, hands[1]) };
+  const { low = 0, hands = [0, 0], wide = 1 } = FIT[id] || {}, w = 1 - ease((h.at[1] - 0.2) / 0.4), down = ([x, y, z], dy, dz, k = 1) => [x * mix(1, k, w), y + dy * w, z + dz * w];
+  /* A wide one, with its face low down, is hugged from its two sides: arms crossed in front would cover it. */
+  const n = wide > 1 ? w * Math.min(h.lw, h.rw) : 0, side = (p, s) => p && [mix(p[0], s * Math.max(s * p[0], s * h.at[0] + 0.135), n), mix(p[1], Math.min(p[1], h.at[1] + 0.055), n), p[2]];
+  return { ...h, at: down(h.at, -low, 0), l: side(h.l && down(h.l, hands[0] - low, hands[1], wide), 1), r: side(h.r && down(h.r, hands[0] - low, hands[1], wide), -1) };
 }
 /* Puts the arms, head and chest of a hold into a pose. */
 export function take(q, h, build) {
