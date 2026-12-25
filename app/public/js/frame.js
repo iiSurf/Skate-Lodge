@@ -239,6 +239,17 @@ function countThis() {
   else window.addEventListener("load", go, { once: true });
 }
 
+/* "Make it your app", once, on a phone's way in (js/addhome.js). Home opens it itself, before its setup. Read first here, so
+   nobody else downloads it. */
+function makeItYours() {
+  try {
+    if (document.getElementById("hm-join") || localStorage.getItem("skatelodge.hsguide.v1") !== null || !/iPhone|iPad|iPod|Android|Macintosh/.test(navigator.userAgent)) return;
+  } catch {
+    return;
+  }
+  import("./addhome.js").then((m) => m.firstTime()).catch(() => {});
+}
+
 /* 10 XP the first time a signed-in skater opens this page (frame/opened.js). */
 function thankThem() {
   const go = () => {
@@ -458,6 +469,7 @@ function start() {
   renewAlertsWhenNoted();
   countThis();
   thankThem();
+  makeItYours();
   keepTouring();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);

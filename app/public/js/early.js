@@ -32,3 +32,13 @@
     }, 0);
   });
 })();
+
+/* Android's Chrome offers a one tap install whenever it likes, often before anything is listening. The offer is kept for
+   "Put it on my phone" (js/addhome.js), and Chrome's own strip along the bottom stays away. */
+(function () {
+  if (typeof window === "undefined" || !/Android/.test(navigator.userAgent || "")) return;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.skateLodgeInstall = e;
+  });
+})();

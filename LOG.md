@@ -7675,3 +7675,34 @@ Nothing in the app changed. These are drawings, made on the real pages.
 - While that sheet is open the tour can't offer itself, and it didn't on the next visit either. On a phone that isn't an iPhone the same newcomer was offered the tour. So iPhone newcomers miss the tour. Not fixed yet: it goes away with the new steps.
 
 **Not checked:** a real iPhone, for the skating skater's speed and battery. Safari's buttons were not looked at again: the steps follow what was seen on iOS 27.2 (2026-12-11 entry) and the friend's own screenshot. Android's one tap is from memory. How the pictures look in the other fourteen themes.
+
+## 2026-12-24: The skater glides and talks to you, the level road winds again, and the Home Screen steps are built (branch `level-road`)
+
+**The owner's answer to the drawings:** "all looks great except the hero image on home page the skater moves not natural and quick turns and a really fast jump. It should be more relaxing and flowing motion thats more peaceful. The kind of movement a skater may have while talking to someone on ice, and that someone is the user, who the 3-D model is looking towards." The same for the buddy: "more relaxed and cute." And the level road's old path "made it fun, just needed to be updated"; friends on it at their levels is "brilliant". Recorded in ROADMAP.md.
+
+**Drawn again, not built**
+
+- `design/skating-home.mp4` (`design/play/lap.js`): the first lap was 24 meters in under 8 seconds with a stop, a jump and a spin. The new one has none of those. The skater drifts back, glides up close, chats with their hands, nods, blinks, and drifts back to the wave the page starts with, facing you all the way. The buddy follows a little late, swaying and blinking.
+- `design/level-road.jpg` (`design/play/way.js`): a frozen stream winding down the phone, and back and forth across a computer, gold as far as you've come. Every level keeps its prize, its XP and yours. You and your friends stand on it. In the first drawing the prize rings were shown around your own skater's face, which looked like other skaters, so ring prizes are now plain rings and a face on the road is always a person. The friends drawn are made up.
+
+**Built: Make it your app** (`js/addhome.js`, `js/addhome/model.js`, `css/addhome.css`), as drawn
+
+- On a phone's browser, the first thing a new skater sees: pick an icon, then "Follow the arrow" with that browser's own button, then "Open it from its icon". It comes before the setup and the sign up, because the Home Screen copy keeps its own things and would ask for them again. It opens on Home, Ice and Profile, once, and never over a link that carries something, such as a club's invitation.
+- After that a card stays at the top of Home until "It's on my phone" is tapped. People who saw the old guide get the card too.
+- The steps differ for Safari on iOS 27, on 26, and on 18 and older; an iPad; other browsers on an iPhone; Chrome and Samsung's browser on Android; and an app's own browser, such as Instagram's, which has to be left first.
+- On Android, "Put it on my phone" uses Chrome's own install question if Chrome has offered it. Chrome only offers it after the page has been tapped and open for 30 seconds (web.dev, read today), so a brand new visitor will often see the steps instead.
+- The tour now waits for this screen and opens after it, so new skaters on an iPhone get the tour.
+- The old guide (`js/home/hsguide.js`) is gone. Profile's page about adding it has a "Show me where to tap" button.
+
+**What could a stranger do with this?** Nothing new. It sends nothing and asks the server for nothing. It keeps one word on the phone: shown, or added.
+
+**Found and fixed by walking through it in Safari on a simulated iPhone (iOS 27.3)**
+
+- Safari's three lines are not at the edge of the screen but after its Back button. The arrow now points at them.
+- Its Share sheet hides Add to Home Screen until View More is tapped. The drawing had that as a small hint, which the sheet covers. It is now a step of its own.
+- On a very small phone the arrow covered the fourth step. Short screens now have a tighter layout.
+- An icon choice was lost when my two taps were 23 thousandths of a second apart. My first explanation (Safari waiting for a double tap) was wrong and that change was taken out again. No person taps that fast, so nothing was changed for it.
+
+**Checked:** in that simulator, from the first screen to the icon on the Home Screen: the UW Figure Skating icon arrived as picked, and the copy opened from it did not ask again. In Chrome made to look like each phone: iOS 27, 26 and 18, Android, and Instagram's browser, plus screens from 320 wide. A new account got the steps, then the tour.
+
+**Not checked:** a real iPhone or Android phone. Safari 26 and 18, an iPad, Samsung's browser and apps' own browsers: their steps are from guides and memory. The install question on Android with a real Chrome: a pretend one was asked and answered both ways, and worked. The skater's new motion on a real phone, for speed and battery.

@@ -16,7 +16,11 @@ const px = (n, v) => Object.entries(v).forEach(([k, x]) => n.style.setProperty(k
 /* A new account's first look at Home. Not over anything that's open, nor when the first-day setup is about to open. */
 export async function hello() {
   const [{ shouldStart, readFirstDay }, { doneNow }] = await Promise.all([import("./firstday/model.js"), import("./home/firstday.js")]);
-  if (shouldStart(readFirstDay(), doneNow()) || document.querySelector("dialog[open]")) return;
+  const over = document.querySelector("dialog[open]");
+  /* "Make it your app" is first (js/addhome.js), and the tour comes right after it. The old guide sat in the way, so nobody
+     new on an iPhone was ever offered the tour (2026-12-24). */
+  if (over?.id === "add-home") return over.addEventListener("close", () => hello(), { once: true });
+  if (over || shouldStart(readFirstDay(), doneNow())) return;
   await styled();
   keepTour();
   const d = el("dialog", "tour tr-hi");

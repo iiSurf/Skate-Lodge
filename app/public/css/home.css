@@ -136,20 +136,13 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hm-goal-left { font-family: var(--hand); font-size: 1.2rem; color: #24357a; }
 
 
-/* The Home Screen guide (js/home/hsguide.js, design/screens.html): three numbered steps in a sheet. */
-.hsg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.hsg-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; background: var(--chip); border-radius: 14px; padding: 10px 12px; }
-.hsg-n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--on-solid); font-weight: 800; }
-.hsg-words { display: grid; gap: 2px; min-width: 0; }
-.hsg-sub { color: var(--mute); font-size: 0.88rem; }
+/* "Put it on your phone", until it is (js/addhome.js, design/add-to-home.jpg). */
+.hm-add { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 14px 15px 14px 14px; border-radius: 30px; background: linear-gradient(100deg, #1f45ff, #6a3df0); color: #fff; box-shadow: 0 12px 28px rgba(50, 50, 220, 0.3); }
+.hm-add img { display: block; width: 62px; height: 62px; border-radius: 23%; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9); } .hm-add h2 { margin: 0; color: inherit; font-size: 1.24rem; font-weight: 740; letter-spacing: -0.035em; line-height: 1.1; } .hm-add p { margin: 2px 0 0; color: inherit; font-size: 1rem; font-weight: 570; }
+.hm-add button { min-height: 46px; padding: 0 17px; border: 0; border-radius: 99px; background: #fff; color: #1f3fe0; font: 720 1.02rem/1.2 var(--font); cursor: pointer; white-space: nowrap; } .hm-add button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* The newest message, right under them. */
 .hm-msgs { min-height: 76px; margin-bottom: -10px; border-radius: 28px; box-shadow: var(--shadow); } .hm-msgs[hidden] { display: none; }
 .hm-msgs .lk-words b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-msgs .lk-words { min-width: 0; } .hm-msgs > .ic { flex: none; width: 18px; height: 18px; color: var(--mute); }
-
-.hsg-ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--card); color: var(--blue); }
-.hsg-app { width: 40px; height: 40px; border-radius: 23%; box-shadow: 0 2px 6px rgba(20, 36, 61, 0.25); }
-.hsg-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
 
 /* Room held for each part from the first drawing, so nothing jumps as it's filled in. js/home/room.js says which parts are
    coming (data-room), and home.js takes each name off once its part is drawn or turns out not to be shown. */

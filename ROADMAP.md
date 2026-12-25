@@ -680,7 +680,10 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 
 ### The owner's notes on levels, trophies and the Home Screen, 2026-12-24
 
-All drawn on 2026-12-24 and waiting for the owner's yes on the drawings. The numbers and extra ideas in them are the agent's and stand under Suggested.
+Drawn on 2026-12-24. The owner's answer the same day: "all looks great except the hero image on home page". So the double XP words and ways, the trophies with counts, the 24 buddies and the Home Screen steps are to be built as drawn. Two things are drawn again first:
+
+- The skater on Home: "more relaxing and flowing motion thats more peaceful. The kind of movement a skater may have while talking to someone on ice, and that someone is the user, who the 3-D model is looking towards." No jump, no quick turns. The buddy too: "more relaxed and cute."
+- The level road keeps all it says now and gets back the winding path the old one had ("made it fun, just needed to be updated"), with your friends standing on it at their levels ("The idea of seeing where your friends levels are by viewing the level road is brilliant").
 
 - [ ] The words about double XP make sense. "You earn one when a change you suggested in Ice is confirmed by someone else" was awkward. Drawn: `design/level-road.jpg`.
 - [ ] More ways to earn double XP.
@@ -688,8 +691,8 @@ All drawn on 2026-12-24 and waiting for the owner's yes on the drawings. The num
 - [ ] The level road redesigned so it is clearer. Each level shows how much XP it takes to reach it and how much the skater has now.
 - [ ] Trophies for time spent in the app, about 5, 10 and 25 minutes, with a small count such as ×23 beside a trophy earned more than once. Drawn: `design/trophies-buddies.jpg`.
 - [ ] Many more unlockables like blade buddies, in 3-D, that can be on the ice with your skater on Home. Drawn: `design/buddies.jpg`.
-- [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`.
-- [ ] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`.
+- [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`, drawn again the same day as a slow glide while talking to you.
+- [x] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`. Built 2026-12-24 (`js/addhome.js`, pictures in `design/add-to-home-built.jpg`), on the branch `level-road`, not live yet.
 
 ### From the sweep, 2026-12-13 (the owner)
 

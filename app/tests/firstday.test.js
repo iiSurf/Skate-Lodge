@@ -132,7 +132,7 @@ test("Home has Start here and tonight's skills as drawn, You has the setup, and 
   assert.match(hjs, /Not now/);
   assert.match(hjs, /startTiles\(stepsLeft\(done\)/, "a picture for each step still empty");
   const home2 = read("js/home.js");
-  assert.match(home2, /!signedIn\(\) && setupIfNew\(isWide\(\) \? .*: undefined\)/, "signed out: right away, and in a wide window by the welcome page");
+  assert.match(home2, /!signedIn\(\) && setupIfNew\(then\(isWide\(\) \? .*showWelcome.*: toFirstDay\)\)/, "signed out: right after \"Make it your app\" on a phone, and in a wide window by the welcome page");
   assert.match(home2, /if \(r && !r\.ask && signedIn\(\) && !toSetup\) setupIfNew\(\)/, "signed in: only after the account's records came down");
   const acc = read("account.html");
   assert.match(acc, /<b>First day setup<\/b>/);

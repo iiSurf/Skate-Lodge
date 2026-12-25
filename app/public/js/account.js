@@ -21,7 +21,6 @@ import { drawChoices } from "./friends/choices.js";
 import { topOf, titled, toHome, drawYou, forgetYou, showLearned } from "./account/home.js";
 import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
-import { afterSignIn } from "./home/hsguide.js";
 import { ringSweep } from "./coachclip/api.js";
 import { waitingClubCode, keepClubCode, CODE } from "./friends/code.js";
 import { waitingStart, forgetStart } from "./start/name.js";
@@ -133,6 +132,7 @@ function atHome() {
   const there = Boolean(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
   show("install", !there);
   show("go-install", !there);
+  $("install-show").onclick = () => import("./addhome.js").then((m) => m.showAdd({ from: "steps" })).catch(() => {});
 }
 
 /* Starting a club: the same two cards, as steps 2 and 3 of 3 (design/start-a-club.jpg). step 0: the page as always. */
@@ -435,7 +435,6 @@ $("form-setup").addEventListener("submit", async (e) => {
   setupFactor = null;
   /* Two-step sign-in set up again on an account that had it: this is its sign-in too. */
   signedInAgain(data?.user?.id);
-  afterSignIn(); /* the Home Screen guide, once more on the next Home */
   say("setup-msg", "");
   render();
 });
@@ -463,7 +462,6 @@ $("form-code").addEventListener("submit", async (e) => {
   fresh = false;
   /* Signed in: with "Ask at every sign-in" on, a "Not now" from before is forgotten, so the log is asked about again.
      The user is the one this code was accepted for, from the answer itself. */
-  afterSignIn(); /* the Home Screen guide, once more on the next Home */
   signedInAgain(data?.user?.id);
   render();
 });

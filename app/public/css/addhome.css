@@ -1,0 +1,43 @@
+/* Make it your app (js/addhome.js, design/add-to-home.jpg). A whole screen, over anything; the card on Home is in home.css. */
+.ah { position: fixed; inset: 0; box-sizing: border-box; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; overflow: hidden auto; overscroll-behavior: contain; font-family: var(--font); color: #13284a; }
+.ah[open] { display: flex; flex-direction: column; } .ah * { box-sizing: border-box; }
+.ah::backdrop { background: #0a0d32; }
+.ah h1, .ah h2, .ah p { margin: 0; } .ah h1:focus { outline: none; } .ah h1 { font-size: clamp(2.3rem, 12vw, 2.95rem); font-weight: 770; line-height: 0.98; letter-spacing: -0.055em; text-align: center; }
+.ah button { font: 700 1.1rem/1.2 var(--font); cursor: pointer; } .ah button:focus-visible { outline: 3px solid #7ea6ff; outline-offset: 3px; }
+.ah-line { display: block; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.ah-first, .ah-done { align-items: center; padding: max(26px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom)); color: #fff; background: linear-gradient(rgba(10, 13, 50, 0.58), rgba(10, 13, 50, 0.24) 45%, rgba(10, 13, 50, 0.8)), #0a0d32 url("/img/pond/page.webp") 50% 100% / cover; }
+.ah-first::before { content: ""; flex: 1 1 0; max-height: 46px; }
+.ah-sub { margin-top: 10px !important; font-size: 1.14rem; font-weight: 570; text-align: center; }
+.ah-big { display: block; flex: none; width: clamp(96px, 19vh, 148px); height: auto; aspect-ratio: 1; margin: clamp(14px, 3vh, 26px) auto; border-radius: 23%; box-shadow: 0 0 0 5px #fff, 0 18px 44px rgba(0, 0, 0, 0.45), 0 0 70px rgba(150, 180, 255, 0.55); }
+.ah-low { display: grid; gap: 10px; width: 100%; max-width: 420px; margin-top: auto; }
+.ah-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; min-width: 0; margin: 0 0 2px; padding: 14px; border: 0; border-radius: 32px; background: rgba(120, 128, 190, 0.34); }
+.ah-pick label { display: block; border-radius: 23%; cursor: pointer; } .ah-pick img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 23%; }
+.ah-pick label:has(:checked) { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #6f9bff; } .ah-pick label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 8px; }
+.ah-go { min-height: 62px; border: 0; border-radius: 99px; background: #1f45ff; color: #fff; font-size: 1.24rem !important; letter-spacing: -0.02em; }
+.ah-not { min-height: 48px; padding: 0 24px; border: 0; background: none; color: #fff; font-weight: 640 !important; }
+.ah-how { gap: 12px; padding: max(26px, env(safe-area-inset-top)) 18px 210px; background: #eef3ff; } .ah-how.ah > * { flex: none; }
+.ah-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 4px 2px 8px 4px; } .ah-top h1 { font-size: 2.15rem; text-align: left; }
+.ah-app { display: block; width: 66px; height: 66px; border-radius: 23%; } .ah-x { display: grid; place-items: center; align-self: start; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #dde6fb; color: #13284a; } .ah-x svg { width: 22px; height: 22px; }
+.ah-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; } .ah-steps li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 14px 14px 14px 20px; border-radius: 30px; background: #fff; box-shadow: 0 8px 26px rgba(27, 37, 80, 0.08); }
+.ah-steps h2 { font-size: 1.4rem; font-weight: 740; line-height: 1.06; letter-spacing: -0.04em; } .ah-steps p { margin-top: 4px; color: #4a5d7c; font-size: 1.02rem; font-weight: 570; line-height: 1.25; }
+.ah-sign { display: grid; place-items: center; width: 104px; height: 78px; border-radius: 22px; background: #e8eefc; } .ah-sign svg { width: 56px; height: 56px; padding: 11px; border-radius: 18px; background: #fff; color: #1f45ff; box-shadow: 0 5px 14px rgba(20, 30, 80, 0.16); overflow: visible; }
+.ah-sign .is-dots { stroke-width: 4.4; }
+.ah-did { align-self: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 99px; background: #dde6fb; color: #1c3bd0; }
+.ah-arrow { position: fixed; display: flex; align-items: center; gap: 12px; color: #1f45ff; pointer-events: none; } .ah-arrow svg { width: 50px; height: 92px; stroke-width: 9; animation: ah-nod 1.8s ease-in-out infinite; } .ah-arrow b { font-size: 1.65rem; font-weight: 770; letter-spacing: -0.045em; }
+/* Safari's three lines sit after its Back button, a little over a quarter of the way across (seen on iOS 27.3, 2026-12-24). */
+.is-bl { left: calc(28.6% - 25px); bottom: max(16px, env(safe-area-inset-bottom)); } .is-br { right: 18px; bottom: max(16px, env(safe-area-inset-bottom)); flex-direction: row-reverse; } .is-bc { left: calc(50% - 25px); bottom: max(16px, env(safe-area-inset-bottom)); }
+.ah-how:has(.is-tr) { padding: 128px 18px 30px; } .is-tr { right: 12px; top: 14px; flex-direction: row-reverse; } .is-tr svg { rotate: 180deg; }
+/* Four steps: shorter cards, so the arrow stays in view with them. */
+.ah-steps:has(li:nth-child(4)) { gap: 9px; } .ah-steps:has(li:nth-child(4)) li { padding: 10px 10px 10px 20px; border-radius: 26px; } .ah-steps:has(li:nth-child(4)) .ah-sign { width: 88px; height: 62px; border-radius: 18px; } .ah-steps:has(li:nth-child(4)) .ah-sign svg { width: 46px; height: 46px; padding: 9px; border-radius: 15px; }
+@keyframes ah-nod { 50% { translate: 0 8px; } }
+.ah-done { justify-content: center; background-image: linear-gradient(rgba(10, 13, 50, 0.7), rgba(10, 13, 50, 0.72)), url("/img/pond/page.webp"); }
+@media (prefers-reduced-motion: reduce) { .ah-arrow svg { animation: none; } }
+@media (max-height: 620px) { .ah-first { padding-top: 12px; } .ah-pick { padding: 10px; gap: 9px; } .ah-go { min-height: 54px; } .ah-not { min-height: 44px; } }
+/* A short screen (a small iPhone with Safari's bars): everything closer, so the arrow never covers a step. */
+@media (max-height: 640px) {
+  .ah-how { gap: 8px; padding-top: 12px; padding-bottom: 104px; } .ah-how:has(.is-tr) { padding-top: 92px; } .ah-top { padding: 0 2px; } .ah-top h1 { font-size: 1.6rem; } .ah-app { width: 50px; height: 50px; }
+  .ah-steps, .ah-steps:has(li:nth-child(4)) { gap: 6px; } .ah-steps li, .ah-steps:has(li:nth-child(4)) li { padding: 7px 8px 7px 16px; border-radius: 20px; } .ah-steps h2 { font-size: 1.15rem; } .ah-steps p { margin-top: 1px; font-size: 0.92rem; }
+  .ah-sign, .ah-steps:has(li:nth-child(4)) .ah-sign { width: 64px; height: 46px; border-radius: 14px; } .ah-sign svg, .ah-steps:has(li:nth-child(4)) .ah-sign svg { width: 36px; height: 36px; padding: 7px; border-radius: 12px; }
+  .ah-did { min-height: 44px; } .ah-arrow svg { width: 40px; height: 68px; } .ah-arrow b { font-size: 1.3rem; } .is-bl { left: calc(28.6% - 20px); } .is-bl, .is-br, .is-bc { bottom: 14px; } .is-bc { left: calc(50% - 20px); }
+}
+@media (min-width: 700px) { .ah-how > * { width: 100%; max-width: 520px; align-self: center; } .ah-how .ah-did, .ah-how .ah-arrow { width: auto; } }

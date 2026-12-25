@@ -14,7 +14,7 @@ import { gameCall, autoSync } from "./account/auto.js";
 import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs, endNow } from "./home/skates.js";
-import { maybeGuide } from "./home/hsguide.js";
+import { firstTime, drawCard } from "./addhome.js";
 import { showFirstDay, setupIfNew, signedIn, placed, tonightNow, doneNow, clubIs } from "./home/firstday.js";
 import { heroIs, drawHero, showSkater, drawFace, flips } from "./home/hero.js";
 import { showRings } from "./home/rings.js";
@@ -249,17 +249,15 @@ import("./home/pond.js").then((m) => {
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
    account's records have come down below. */
 /* A wide window shows the welcome page first; its "Look around" goes to the same setup. */
-const toSetup = !signedIn() && setupIfNew(isWide() ? () => import("./home/welcome.js").then((m) => m.showWelcome()).catch(() => location.replace("/first-day")) : undefined);
+/* On a phone, "Make it your app" comes before anything is set up or signed up for: the copy on the Home Screen keeps its own
+   things, so what's set up here would have to be set up again there (js/addhome.js). */
+const toFirstDay = () => location.replace("/first-day"), yours = firstTime(), then = (go) => () => (yours ? yours.finally(go) : go());
+const toSetup = !signedIn() && setupIfNew(then(isWide() ? () => import("./home/welcome.js").then((m) => m.showWelcome()).catch(toFirstDay) : toFirstDay));
 $("hm-join").hidden = toSetup || signedIn();
 placed("join");
 if (!toSetup) {
   start();
-  /* On an iPhone in Safari: how to add Skate Lodge to the Home Screen, on first use and once after the first sign-in. */
-  try {
-    maybeGuide();
-  } catch {
-    /* The page works without it; the You page has the same steps. */
-  }
+  drawCard();
 }
 /* What this browser keeps has changed: everything that shows it follows (sweep 3, 2026-12-23). */
 function follow(fresh) {
