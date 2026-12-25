@@ -7945,3 +7945,11 @@ The owner ran `0082_ice_timer.sql` and `ready.sql` in both projects ("Done, both
 **Looked up for the 2027 report:** sessions, skills, jumps, stamps' first visits, when a friendship began and the skates are kept with their dates, and none of them is cleared by a timed job. The club's weekly wins aren't kept anywhere, because the challenge doesn't exist; it has to save them from its first week.
 
 **The timer's first Kraken read worked** (looked up on the live site, 2026-12-25): both calendars were read at 12:43 pm, on time, 447 freestyle and 90 public sessions, the same counts as the read before. So both of the timer's jobs (`0082`) have now run in the real project.
+
+## 2026-12-25: drawn: the weekly club challenge (nothing built)
+
+**The owner:** "Yes, draw it", and while it was being drawn: "will the ice sculptor give the club a prize? Or is the ice sculpture to just reveal what is inside". The sculpture is the prize: everyone who skated that week keeps it for their own pond, so the challenge's page now says so.
+
+Drawn on the app's own pages with made-up people, on a phone (Home, the Club page, the challenge, the win, the prize on your pond, a gold week, a miss) and a computer (the Club page, the challenge): `design/club-challenge.jpg` and `design/club-challenge-computer.jpg`. The sculptures are our own shapes, made in Blender by `design/club-challenge/sculptures.py`, then `trim.mjs`; `draw.mjs` and `challenge.css` there put them on the pages. The numbers in the pictures follow the suggested rule: 17 usually skate, 14 have so far, 2,316 of 3,740.
+
+**Not done:** the carving moving, how it looks in the other fourteen themes, and what a very small club's count could give away.
