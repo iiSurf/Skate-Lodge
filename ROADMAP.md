@@ -670,6 +670,14 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 - [ ] The All menu's icons should look like the same app as Practice. Three ways are drawn (`design/calmer-icons.jpg`), **waiting for the owner's choice**. The drawings also show the other page names with capitals (Rink Map, My Skates, Warm Up).
 - [ ] Nothing of Learn to Skate USA's that could be protected (the owner's worry about copyright). Built on `club-members`, not live yet: the longer skill names are in our own words, Snowplow Sam is called Little Skaters, and the note on Practice and the skill cards says exactly what is whose. LOG.md, 2026-12-24, has what the Copyright Office says.
 
+### The owner's notes on the skater and the themes, 2026-12-24
+
+- [ ] The skater's awkward movements fixed: the wave, the shoulder of a raised arm, mittens that turn, and the words printed on the sleeves and legs. Built on `club-members`, not live yet.
+- [ ] The skill levels' awkward pictures fixed: each of the 14 programs has its own composed picture, and partners and teams never hide each other. Built on `club-members`, not live yet (`design/program-covers.jpg`).
+- [ ] The setting is called Themes, not Colors ("colors sounds confusing"). Built on `club-members`, not live yet.
+- [ ] The themes fit the new look. The owner asked whether to keep the names with new designs or choose different themes. Drawn with all fifteen names kept, each its own place (`design/themes-places.jpg`, `design/themes-computer.jpg`), **waiting for the owner's yes**.
+- [ ] Icons the owner likes ("im still not loving the options yet", about A, B and C). Three new ones drawn with small 3-D things (`design/icons-new.jpg`: D, E and F), **waiting for the owner's choice**.
+
 ### From the sweep, 2026-12-13 (the owner)
 
 The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left questions only the owner could answer.
@@ -682,6 +690,9 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - [x] A limit on anonymous invite checks stays a known gap for now (moved from Suggested). It belongs outside the database (Supabase's or Vercel's own rate limits, or the check moved into a server function that sees the visitor's address): inside it every visitor looks the same, so one limit for everyone would let one stranger stop sign-ups. Its sweep check is in `sweep_18_anon_invite.sql`, run in CI as a warning only.
 
 ## Suggested (waiting for a yes or no)
+
+- Each theme a place (the agent, 2026-12-24, `design/themes-places.jpg`): the same pond at another time of day or in other weather, at the top of Home, on the pond's page and behind each page's name, in place of the wallpaper patterns the themes had before the new look. The names, and the theme each skater already picked, stay.
+- The new icons on soft squares (D in `design/icons-new.jpg`), the same squares as the skill pictures, in the All menu, on Practice and on Home alike (the agent, 2026-12-24).
 
 - In the drawings of the last pages (the agent, 2026-12-24, `design/new-look-more-*.jpg`): the skater acts out each warm-up move (18 are drawn; the rest of the 38 moves would be made with the page); a "Your last jump" card on Home; a Jump Lab shelf in the trophy room; and on a friend's page the names of the jumps they landed in Jump Lab, never video, off until that skater turns it on.
 - A photo of yourself as the profile picture (the owner asked, 2026-12-24) is left out of `design/first-faces.jpg` for now (the agent): it needs a change to the rule that photos of people are only in a club's channels, and a way to check pictures. The skater's headshot in a chosen pose is drawn.

@@ -63,7 +63,10 @@ const tex = (w, h, f) => {
   c.height = h;
   f?.(c.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
+  /* Kept with its color already thinned by how solid it is, and turned into light in the shader (lay): a letter's edge then
+     has its own color at every size, with no dark or bright line round it. */
+  t.colorSpace = THREE.NoColorSpace;
+  t.premultiplyAlpha = true;
   t.anisotropy = 8;
   return t;
 };
@@ -88,24 +91,39 @@ function sheets(id) {
   return made;
 }
 
-/* The cloth is let out along its own normal, before the pose bends it (objectNormal is already bent by then). */
-/* Lays the prints on a cloth's own shading: where each point of the cloth was before the pose says which print is on it. */
+/* Lays the prints on a cloth's own shading: where each point of the cloth was before the pose says which print is on it. The
+   cloth is let out along its own normal, before the pose bends it (objectNormal is already bent by then). Every print is
+   looked up at every point and then hidden where it doesn't belong: looked up only inside its own box, a print gets a
+   dotted line all round it (the owner saw it on the sleeves, 2026-12-24). */
 function patch(m, uniforms, code, puff) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vB; varying vec3 vBN;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>\nvB = position; vBN = normal; transformed += normal * float(${puff});`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vB; varying vec3 vBN; uniform sampler2D uF, uK, uS, uL;\nvoid lay(inout vec4 d, vec4 t){ d.rgb = mix(d.rgb, t.rgb / max(t.a, .001), t.a); }")
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vB; varying vec3 vBN; uniform sampler2D uF, uK, uS, uL;
+void lay(inout vec4 d, vec4 t, float on){ d.rgb = mix(d.rgb, pow(clamp(t.rgb / max(t.a, .001), 0., 1.), vec3(2.2)), t.a * clamp(on, 0., 1.)); }
+float within(vec2 u){ vec2 e = smoothstep(vec2(0.), vec2(.02, .06), u) * smoothstep(vec2(0.), vec2(.02, .06), 1. - u); return e.x * e.y; }`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${code}`);
   };
   m.customProgramCacheKey = () => code + puff;
 }
-const TOP = `float ax = abs(vB.x);
+/* side: 1 on the skater's left. The arm is a line from the shoulder down to the wrist; round it, 0 is the front and a quarter
+   turn is the outside. The words sit between the two, so they read from the front and from the side, left to right on both
+   arms when the arms are out. */
+const TOP = `float side = vB.x < 0. ? -1. : 1., ax = abs(vB.x);
   vec2 tv = vec2(vB.x / .345 + .5, (vB.y - 1.0) / .5);
-  if (ax < .149) { if (vBN.z > .12) lay(diffuseColor, texture2D(uF, tv)); else if (vBN.z < -.12) lay(diffuseColor, texture2D(uK, vec2(1. - tv.x, tv.y))); }
-  vec2 d = normalize(vec2(.42, -.25)), r = vec2(ax - .13, vB.y - 1.44); float a = dot(r, d) / .43; float off = length(vec2(dot(r, vec2(-d.y, d.x)), vB.z + .006)); float up = dot(vBN.xy * vec2(sign(vB.x), 1.), vec2(.51, .86));
-  if (a > .1 && a < .93 && up > .1 && off < .07) lay(diffuseColor, texture2D(uS, vec2((a - .06) / .87, vB.x > 0. ? .5 - (vB.z + .006) / .058 : .5 + (vB.z + .006) / .058)));`;
-const LEGS = `float ty = (vB.y - .33) / .62; if (vBN.x * sign(vB.x) > .1 && ty > 0. && ty < 1.) { float z = .5 + (vB.z + .002) / .062 * (vB.x > 0. ? -1. : 1.); if (z > 0. && z < 1.) lay(diffuseColor, texture2D(uL, vec2(z, ty))); }`;
+  vec4 pF = texture2D(uF, tv), pK = texture2D(uK, vec2(1. - tv.x, tv.y));
+  float body = 1. - smoothstep(.140, .149, ax);
+  lay(diffuseColor, pF, body * smoothstep(.04, .16, vBN.z));
+  lay(diffuseColor, pK, body * smoothstep(.04, .16, -vBN.z));
+  vec2 r = vec2(ax - .1229, vB.y - 1.426), z = vec2(dot(r, vec2(.5, .866)), vB.z + .006);
+  float along = (dot(r, vec2(.866, -.5)) / .484 - .07) / .87;
+  vec2 sv = vec2(side > 0. ? along : 1. - along, .5 + (atan(z.x, z.y) - .8) * length(z) / .0526);
+  lay(diffuseColor, texture2D(uS, sv), within(sv) * (1. - smoothstep(.07, .09, length(z))));`;
+const LEGS = `float side = vB.x < 0. ? -1. : 1.; vec2 z = vec2(abs(vB.x) - .075 - (.96 - vB.y) * .07, vB.z);
+  vec2 lv = vec2(.5 + side * (atan(z.x, z.y) - 1.) * length(z) / .0775, (vB.y - .33) / .62);
+  lay(diffuseColor, texture2D(uL, lv), within(lv.yx));`;
 
 /* The set's prints on a skater's two cloths. The sweatshirt has no zip, and both fit looser than the plain clothes. */
 export function printOn(id, top, legs) {

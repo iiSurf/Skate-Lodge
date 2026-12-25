@@ -92,7 +92,11 @@ export function pondView(canvas, people, plate = PLATES.page) {
       bend("torso", 0, Math.sin(t * 1.5) * 0.012);
       bend("head", 1, Math.sin(t * 0.55) * 0.09);
       /* The wave: a few beats, then a rest. */
-      if ((p.stand || "wave") === "wave" && t % 7 < 2.6) bend("rfa", 2, Math.sin((t % 7) * 7.2) * 0.3 * Math.sin(((t % 7) / 2.6) * Math.PI));
+      if ((p.stand || "wave") === "wave" && t % 7 < 2.8) {
+        const u = t % 7, much = Math.sin((u / 2.8) * Math.PI);
+        bend("lfa", 2, Math.sin(u * 6.6) * 0.26 * much);
+        bend("lhand", 2, Math.sin(u * 6.6 - 0.7) * 0.22 * much); // the hand a little behind the arm
+      }
       if (p.stand === "cheer") for (const k of ["lua", "rua"]) bend(k, 2, Math.sin(t * 2.2) * 0.07 * (k === "lua" ? 1 : -1));
     }
     put(model, p.sk, q);

@@ -635,7 +635,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .lp-nums .chip[aria-checked="true"] { background: var(--solid); color: var(--on-solid); }
 dialog.lp-sheet { max-width: 620px; } .lp-sheet .bell-in { max-height: 85dvh; overflow-y: auto; gap: 12px; padding-top: 20px; } .lp-sheet h2 { margin: 0; font-size: 1.5rem; outline: none; } .lp-sheet h3 { margin: 6px 0 0; }
 .lp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
-.lp-tile { display: grid; align-content: start; gap: 7px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .lp-tile .sk-pic { height: 112px; } .lp-tile:active .sk-pic { transform: scale(0.97); }
+.lp-tile { display: grid; align-content: start; gap: 7px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .lp-tile .sk-pic { height: 112px; } :is(.lp-tile, .lp-prog) .sk-pic img { left: 7%; top: 8%; height: 85%; object-position: 50% 60%; } .lp-tile:active .sk-pic { transform: scale(0.97); }
 .lp-tile b { margin: 0 3px; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.02em; line-height: 1.14; } .lp-tile[aria-pressed="true"] .sk-pic { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--solid); }
 :is(.bell-in, .sg) .lp-prog, :is(.bell-in, .sg) .lp-nums .chip:not([aria-checked="true"]) { background: var(--chip); box-shadow: none; }
 @media (min-width: 640px) { .lp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lp-tile .sk-pic { height: 128px; } }

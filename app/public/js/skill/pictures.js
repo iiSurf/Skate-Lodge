@@ -8,9 +8,10 @@ import { localWorn, knowsWorn, myOutfit } from "./outfit.js";
 import { moveScene } from "./moves.js";
 import { keptFace, keepFace } from "../frame/face.js";
 import { STAND } from "./heads.js";
+import { COVERS } from "./covers.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
-const DRAWN = 3; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+const DRAWN = 4; // one more whenever a picture is drawn differently, so the kept ones are drawn again
 
 /* The moment that shows a skill best, where it isn't the usual one, and the side it's seen from. */
 const H = Math.PI / 2;
@@ -57,6 +58,8 @@ for (const [i, o] of OUT.entries()) (SCENES[`out-${i}`] = { ...o, light: "night"
 export const OUTS = OUT.length;
 export const sceneOf = (id) => {
   if (SCENES[id]) return SCENES[id];
+  /* "cover-pairs": a program's cover (covers.js). */
+  if (id.startsWith("cover-") && Object.hasOwn(COVERS, id.slice(6))) return { max: 520, ...COVERS[id.slice(6)] };
   /* "head-wave": your headshot in a pose from the profile pictures (heads.js), on a clear background: the tour's guide. */
   if (/^head-[a-z]+$/.test(id)) return { head: id.slice(5) };
   /* "pond-wave", "rink-hips": the whole skater on the pond or the night rink, in one of the stands (heads.js). */

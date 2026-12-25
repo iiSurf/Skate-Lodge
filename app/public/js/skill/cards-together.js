@@ -391,7 +391,7 @@ export const togetherCards = (CARDS) => ({
   "pairs-3.edges-together": withMates(CARDS["free-skate-1.consecutive-edges"], "Edges in shadow or mirror", [{ by: "ice", at: [[0, 0, -1.2, 0]] }], { title: "Shadow", cue: "Shadow: one behind the other, on the same foot and the same curve. Mirror: side by side on opposite feet, curving apart and back.", callout: "Same curve", drills: [["Edges alone", "The same size", "on"], ["Shadow", "One behind the other", "on"], ["Mirror", "Opposite feet", "on"]] }),
   "pairs-3.spirals": (() => {
     const c = CARDS["basic-6.fwd-spiral"], arms = { lua: [-1.3, 0, 0.55], rua: [-1.3, 0, -0.55] };
-    return withMates(c, "Spirals together, hand in hand", [{ by: "ice", at: [[0, 0, 1.35, π]], keys: c.keys.map(([t, p, ...r]) => [t, wear(p === "glideL" ? "backR~" : "spiral~", arms), ...r]) }], { arms, title: "Take hands", cue: "One of you forward, one backward, holding hands. Agree who counts.", callout: "Who counts?", drills: [["Your spiral alone", "Forward and backward", "on"], ["Hand in hand", "Legs up together", "on"]] });
+    return withMates(c, "Spirals together, hand in hand", [{ by: "ice", at: [[0, 0, 1.95, π]], keys: c.keys.map(([t, p, ...r]) => [t, wear(p === "glideL" ? "backR~" : "spiral~", arms), ...r]) }], { arms, title: "Take hands", cue: "One of you forward, one backward, holding hands. Agree who counts.", callout: "Who counts?", drills: [["Your spiral alone", "Forward and backward", "on"], ["Hand in hand", "Legs up together", "on"]] });
   })(),
   "pairs-3.circling-spin": (() => {
     const c = chain("Circling pair spin", [

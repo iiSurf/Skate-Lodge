@@ -7595,3 +7595,30 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. Practice and Home in Chrome's forced dark mode before and after, and the Night ice look in it. The Ice page 320, 375 and 1280 wide. The skill list at 320. No database script changed.
 
 **Not checked:** the phone of the person who said it (which phone and browser isn't known), Samsung's browser, a real iPhone in dark mode. No lawyer has looked at any of this.
+
+## 2026-12-24: The skater's moves, the level pictures, Themes, and new icons drawn (branch `club-members`)
+
+**Asked for by the owner,** with three screenshots: did the skater model change, because the movements look awkward; the skill levels' pictures are awkward; are the dark icons on a friend's phone fixed; the setting should be called Themes, not Colors; the themes were designed before the new look and some don't suit it; and none of the icon options A, B or C is right yet.
+
+**What could a stranger do with this?** Nothing new. It changes how the skater is posed and printed, words, and pictures. No permission, address or stored thing changes.
+
+**Did the model change?** No. The body's file is the same, byte for byte, from 2026-12-22 to now, and the same poses drawn by each version match. What had changed was on top of it: the club clothes' prints, the faces and hair, and the pose on Home's pond.
+
+**Built**
+
+- The wave: elbow at shoulder height and the hand by the head, in place of a straight arm up. The shoulder lifts with a raised arm instead of folding. Mittens now follow the wrist; before, a pose that turned a hand did nothing.
+- The prints: a dotted outline ran round the sleeves and legs because the picture was read only inside its own box. It is read everywhere and masked after. The sleeve words sit where they can be read from the front, on both arms.
+- The 14 program pictures: composed for each, in `js/skill/covers.js`. Partners and teams stand apart, dressed as you are.
+- In Pairs' spirals the two heads met, in the moving card too. They now skate further apart.
+- Themes is the name everywhere it is read. The Wardrobe's Colors, for clothes, stays.
+
+**Dark mode, on an iPhone at last.** Safari in iOS 27.3 has Adaptive Dark Mode, off until someone turns it on. In the iPhone simulator with it on, the pages as they are live today went dark and muddy just as in the friend's screenshot, and the pages on this branch stayed as drawn, Night ice too. WebKit's post says a page that declares "only light" is left alone. It isn't live yet.
+
+**Drawn, not built**
+
+- Themes. All fifteen were looked at on Home and Practice. On Home every one had the same top half, and the old wallpapers showed through behind the new cards. In the drawings each theme lights the same 3-D pond its own way (`design/themes/ponds.js`): dusk at the cabin, rain in Seattle, a striped sun over Neon, ink and watercolor for Journal.
+- Icons. Twenty small 3-D things made here in Blender (`design/icons3d/icons.py`), shown on the real pages three ways: on soft squares, on their own, and as picture cards.
+
+**Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. All 477 skill pictures were drawn and looked at. Home, the pond and the program chooser were looked at with the new pose and pictures. No database script changed.
+
+**Not checked:** a real iPhone, for the skater or for dark mode. The skill card page with the new shoulder and hands in motion, Jump Lab's lines over the skater, and the tour's and warm-up's pictures. In the drawings, how well white words read on the daytime skies was judged by eye and not measured; it will be measured if they are built.

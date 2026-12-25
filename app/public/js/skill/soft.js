@@ -30,6 +30,8 @@ export function readModel(buf) {
     g.setAttribute("skinIndex", new THREE.BufferAttribute(take(Uint8Array, p.n * 4), 4));
     g.setAttribute("skinWeight", new THREE.BufferAttribute(take(Uint8Array, p.n * 4), 4, true));
     g.setIndex(new THREE.BufferAttribute(take(Uint16Array, p.t * 3), 1));
+    /* A mitten follows its own wrist, so a wave shows the palm; the file ties it to the forearm. */
+    if (p.name.startsWith("mitten.")) g.attributes.skinIndex.array.fill(head.bones.indexOf(`${p.name.at(-1)}hand`));
     if (p.fade) { // the blush fades out at its edge
       const f = take(Uint8Array, p.n), c = new Uint8Array(p.n * 4).fill(255);
       for (let i = 0; i < p.n; i++) c[i * 4 + 3] = f[i];
@@ -212,7 +214,14 @@ export function plant(q, k, under) {
 export function poseSoft(p, pose) {
   const k = p.soft.legs, q = pose.root?.free ? pose : plant(pose, k, p.soft.under); // "free": off its feet, on the floor
   for (const n of Object.keys(q)) if (n !== "root" && p[n]) p[n].rotation.set(q[n][0] || 0, q[n][1] || 0, q[n][2] || 0);
+  for (const n of ["lhand", "rhand"]) if (!q[n]) p[n].rotation.set(0, 0, 0); // few poses say, and the last one's wrist isn't this one's
   p.root.position.y = q.root.y * k;
   p.root.rotation.set(0, q.root.ry || 0, -(q.root.lean || 0));
+  /* An arm that goes up takes its shoulder with it, up and in, as yours does; without that the side of the chest stretches. */
+  const { shx, shy } = p.soft.build, d = new THREE.Vector3();
+  for (const [n, s] of [["l", 1], ["r", -1]]) {
+    const up = THREE.MathUtils.smoothstep(d.set(0, -1, 0).applyQuaternion(p[`${n}ua`].quaternion).y, -0.1, 0.95);
+    for (const j of [p[`${n}ua`], p[`${n}uaH`]]) j.position.set((shx - 0.028 * up) * s, shy + 0.042 * up, -0.006);
+  }
   for (const [j, of, bound] of p.soft.helpers) j.quaternion.slerpQuaternions(bound, p[of].quaternion, 0.5);
 }

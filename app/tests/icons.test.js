@@ -165,7 +165,7 @@ test("the Home Screen copy keeps its own icon and data, so it hides the picker a
     assert.match(words, /Sign in again/, `${id}: says to sign in again`);
   }
   const alerts = read("js/account.js");
-  assert.match(alerts, /It gets the icon chosen in Colors \(now \$\{iconWords\(iconOf\(\)\)\}\)/, "the alerts note names the icon too");
+  assert.match(alerts, /It gets the icon chosen in Themes \(now \$\{iconWords\(iconOf\(\)\)\}\)/, "the alerts note names the icon too");
 });
 
 test("the Home Screen steps fit both kinds of Safari, and the alerts note points to them (the owner, 2026-12-11)", () => {

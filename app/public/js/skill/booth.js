@@ -7,7 +7,7 @@ import { looksReady } from "./looks.js";
 import { behindOf } from "./lookbook.js";
 import { skater, pose as poseHard } from "./skater.js";
 import { poseOn, poseOf } from "./poses.js";
-import { headShot } from "./heads.js";
+import { headShot, PALMS } from "./heads.js";
 import { CARDS } from "./cards.js";
 import { matesOn, mateOutfit } from "./mates.js";
 
@@ -18,7 +18,7 @@ const LIGHTS = {
   night: [["#9fb0ff", "#2a2360", 0.9], ["#fff3e4", 2.2, [2.4, 3.6, 3.4]], ["#58d5ff", 4, [-3, 2.6, -3]], ["#a26bff", 4, [3.4, 1.2, -2.6]]],
 };
 /* Both arms up, over the finish line (design/new-look-mix-hours.jpg). */
-const CHEER = { from: "stand", lua: [0, 0, 2.45], lfa: [-0.35], rua: [0, 0, -2.45], rfa: [-0.35], head: [-0.22, 0], torso: [-0.08, 0], root: { y: 0 } };
+const CHEER = { from: "stand", lua: [0, 0, 2.45], lfa: [-0.35], rua: [0, 0, -2.45], rfa: [-0.35], ...PALMS, head: [-0.22, 0], torso: [-0.08, 0], root: { y: 0 } };
 const BIG = 1100, WHOLE = { fov: 27, cam: [0, 0.9, 6.4], look: [0, 1, 0] };
 
 /* The skeleton's lines over a moving skater, joint to joint, as Jump Lab draws them over you. */
@@ -65,8 +65,28 @@ export async function drawer() {
         all.push(mate);
         turned.add(mate.root);
       }
+      if (!o.box) turned.rotation.y = apart([[0, 0], ...all.map((k) => [k.root.position.x, k.root.position.z])], turned.rotation.y);
       const far = Math.max(...near.map((m) => m.far));
-      eye = { ...eye, cam: [0, eye.cam[1] + far * 0.35, eye.cam[2] + far * 2.4] };
+      /* Everyone in the middle, and the camera far enough back for the widest of them, arms and all. */
+      const xs = [0, ...all.map((k) => k.root.position.x * Math.cos(turned.rotation.y) + k.root.position.z * Math.sin(turned.rotation.y))], low = Math.min(...xs), high = Math.max(...xs);
+      if (!o.box) turned.position.x = -(low + high) / 2;
+      eye = { ...eye, cam: [0, eye.cam[1] + far * 0.35, Math.max(eye.cam[2] + far * 2.4, ((high - low) / 2 + 1) / 0.22)] };
+    }
+    /* A program's cover (covers.js): the others stand where the picture says. */
+    for (const [i, m] of (o.with || []).entries()) {
+      const wears = mateOutfit(i, outfit), mate = model ? softSkater(model, wears) : skater(wears);
+      (model ? poseSoft : poseHard)(mate, { root: { y: 0 }, ...poseOf(m.pose) });
+      mate.root.position.x = m.at[0];
+      mate.root.position.z = m.at[1];
+      mate.root.rotation.y = m.ry || 0;
+      all.push(mate);
+      turned.add(mate.root);
+    }
+    if (o.with) {
+      sk.root.position.x = o.at[0];
+      sk.root.position.z = o.at[1];
+      sk.root.rotation.y = o.own || 0;
+      eye = { ...eye, cam: [0, eye.cam[1] + 0.1, o.far || 9] };
     }
     if (o.boots || card?.floor) sk.root.traverse((m) => { if (m.userData.mat === "steel" || m.userData.mat === "blade") m.visible = false; }); // off the ice
     s.add(turned.add(sk.root));
@@ -160,6 +180,21 @@ export async function drawer() {
     },
   };
   return one;
+}
+/* How far to turn a picture of a few skaters so nobody stands in front of anybody: the way it was, if there's room between
+   them all, or else the nearest turn that gives the most. at: [[right, toward you], ...] in metres. */
+export function apart(at, ry) {
+  const gap = (r) => {
+    const x = at.map(([a, b]) => a * Math.cos(r) + b * Math.sin(r)).sort((a, b) => a - b);
+    return Math.min(...x.slice(1).map((v, i) => v - x[i]));
+  };
+  if (gap(ry) >= 0.5) return ry;
+  let best = ry, most = -9;
+  for (let r = -1.3; r <= 1.31; r += 0.1) {
+    const good = Math.min(0.6, gap(r)) - 0.08 * Math.abs(r - ry);
+    if (good > most + 1e-9) [best, most] = [r, good];
+  }
+  return best;
 }
 /* The box round everything drawn. */
 export function edges(a, size) {

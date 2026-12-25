@@ -53,7 +53,7 @@ addEventListener("pageshow", showLearned);
 
 /* ---------- the parts a line opens ---------- */
 
-const VIEWS = { colors: "Colors", who: "Who can add me", blocked: "Blocked", coach: "My coach", season: "Season starts", install: onComputer() ? "Add to Dock" : "Add to Home Screen" };
+const VIEWS = { colors: "Themes", who: "Who can add me", blocked: "Blocked", coach: "My coach", season: "Season starts", install: onComputer() ? "Add to Dock" : "Add to Home Screen" };
 const viewNow = () => {
   if (location.hash === "#app-icon") return "colors";
   const v = /^#v=([a-z]+)$/.exec(location.hash)?.[1];
@@ -169,7 +169,7 @@ function wideCards() {
     });
     return b;
   }));
-  $("home-colors").append(head("Colors", "All 15"), tiles);
+  $("home-colors").append(head("Themes", "All 15"), tiles);
   $("home-icons").append(head("App icon"), icons);
   mark();
   $("look").addEventListener("change", mark);

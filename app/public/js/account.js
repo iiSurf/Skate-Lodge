@@ -963,7 +963,7 @@ async function drawAlerts() {
   if (support === "no") return show("alerts", false);
   if (support === "home-screen") {
     $("push-on").disabled = true;
-    say("alerts-msg", `On an iPhone, add Skate Lodge to the Home Screen and open it from there to turn these on: the steps are under "Add to Home Screen" below. It gets the icon chosen in Colors (now ${iconWords(iconOf())}): choose first, since changing it later means deleting it from the Home Screen and adding it again.`);
+    say("alerts-msg", `On an iPhone, add Skate Lodge to the Home Screen and open it from there to turn these on: the steps are under "Add to Home Screen" below. It gets the icon chosen in Themes (now ${iconWords(iconOf())}): choose first, since changing it later means deleting it from the Home Screen and adding it again.`);
     return show("alerts");
   }
   /* A push address the phone renewed is saved again first, so the switch shows the truth (second look, 2026-12-05). */

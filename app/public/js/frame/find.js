@@ -12,7 +12,7 @@ const el = (tag, cls, text) => {
 /* Pages with no place of their own in the menu. */
 const MORE = [
   ["Messages", "/messages"], ["Programs", "/programs"], ["Journal", "/journal"], ["Skate shops", "/shops"], ["Your pond", "/pond"], ["Learn the app", "/learn"],
-  ["Wardrobe", "/wardrobe"], ["Edit profile", "/profile"], ["Colors and app icon", "/account#v=colors"], ["Who can add me as a friend", "/account#v=who"], ["Blocked skaters", "/account#v=blocked"], ["Start a club", "/start"], ["Club calendar", "/team"], ["Fundraisers", "/team#v=fundraisers"], ["Volunteer hours", "/team#v=hours"], ["Team orders", "/team#v=orders"], ["First day setup", "/first-day"],
+  ["Wardrobe", "/wardrobe"], ["Edit profile", "/profile"], ["Themes and app icon", "/account#v=colors"], ["Who can add me as a friend", "/account#v=who"], ["Blocked skaters", "/account#v=blocked"], ["Start a club", "/start"], ["Club calendar", "/team"], ["Fundraisers", "/team#v=fundraisers"], ["Volunteer hours", "/team#v=hours"], ["Team orders", "/team#v=orders"], ["First day setup", "/first-day"],
 ];
 export const places = () => [...PAGES.map((p) => ({ name: p.id === "account" ? "Profile: account and settings" : p.name, kind: "Page", href: p.path })), ...MORE.map(([name, href]) => ({ name, kind: "Page", href }))];
 
