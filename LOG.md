@@ -7853,10 +7853,13 @@ Nothing in the app changed. These are drawings, made on the real pages.
 - 1,543 of the app's tests pass and none fail (1 waits for a drawing, 9 are skipped as before). 8 are new, and the two for the log and the authenticator key fail on the old code.
 - The database: all 62 checks and the new `sweep_four.sql` pass on a local copy with every script through `0081`.
 - Two made-up skaters on two phone-sized Chrome windows with one database: 29 pages each with no errors; asking, accepting and visiting a friend; a sticker; a pose; a skate ended in two tabs; messages both ways, the clubmates switch, a block, and someone under 18; losing the signal on Ice and Home; signing out in another tab.
+- Safari on one simulated iPhone (iOS 27.3), as the first skater, with the second in a browser window the size of a phone and a stand-in for signing in: 29 pages with no errors and nothing too wide. By touch on the iPhone: Club members, a new chat, sending, the reply arriving by itself, holding a message to react, saying yes to a friend, their star on the pond, and a skate from New ice session to Sessions.
 
 **Not checked**
 
-- A real iPhone or Android phone, and the live site signed in. The two skaters were in Chrome, not on simulated iPhones: signing in for real needs the owner's own password and code.
+- A real iPhone or Android phone, and the live site signed in, which needs the owner's own password and code. The second simulated iPhone waited for the owner's OK, so it wasn't used.
+- By touch on the simulated iPhone, everything not listed above: those pages were opened and read, not used. Jump Lab with a real clip, music, sign up, the authenticator step, coach videos, check in on the map and alerts are among them.
+- Seen and left: with the keyboard open in a chat, the top of the page slides up a little and the name sits right under the clock.
 - Supabase's sign-in limits in the real project. From the documents read on 2026-11-29, 30 sign-ups or sign-ins in 5 minutes from one address is the default. The owner can see it under Authentication, Rate Limits.
 - True races between two people in the real database.
 

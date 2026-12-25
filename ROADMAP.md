@@ -957,6 +957,10 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start building" the same day, which made it the plan, with its stack defaults: Vercel, MySkate's plain JavaScript, two Supabase projects, email and Google sign-in, rink mode for the working screens, and local first. The old order put accounts and the rink list in the week of 11-16, and none of it was built.
 
+### From the fourth sweep (the agent, 2026-12-25)
+
+- When a president's account is deleted and nobody was named after them, should the club choose its next president by itself (the vice president, or whoever has been on the board longest)? For now the owner's list says the club needs one, and the owner names them.
+
 ### From the sweep fixes (the agent, 2026-12-13)
 
 - Both items were answered by the owner the same day: see Decided, "From the sweep, 2026-12-13".
