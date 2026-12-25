@@ -53,6 +53,6 @@ export const YOUNG_NOTE = "Until you're 18, the club sees only the first word yo
 export const firstWord = (name) => /[^\s.()\-\u2010-\u2015]+/.exec(String(name || ""))?.[0] || "";
 export const NAME_NO = {
   empty: "Type the name the club knows you by.",
-  name: "That can't be used here. Use letters, spaces, hyphens and full stops, up to 40. No numbers, links or the club's own name.",
+  name: "That can't be used here. Use letters, spaces, hyphens and periods, up to 40. No numbers, links or the club's own name.",
   limit: "That's the most changes for today. Try again tomorrow.",
 };

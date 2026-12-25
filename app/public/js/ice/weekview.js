@@ -89,7 +89,7 @@ export function weekGrid(days, sessions, ctx) {
             const at = html`data-top="${x.start - from * 60}" data-long="${x.end - x.start}" data-lane="${x.lane}" data-of="${x.of}"`;
             if (x.more) return html`<button type="button" class="iw-s iw-more" data-act="open-day" data-id="${date}" ${at} aria-label="${x.more} more on ${fmtDate(date, { weekday: "long" })}: open the day">+${x.more}</button>`;
             const s = x.s, rink = ctx.rinkOf.get(s.rinkId) || { name: "A rink" }, on = going(s), over = date === ctx.today && x.end <= ctx.nowMin;
-            const state = s.cancelled ? "Cancelled" : s.pending ? "Suggested, waiting" : on ? "★ You're going" : "";
+            const state = s.cancelled ? "Canceled" : s.pending ? "Suggested, waiting" : on ? "★ You're going" : "";
             return html`<button type="button" class="iw-s ${on ? "is-pick" : ""} ${s.cancelled ? "is-off" : ""} ${s.pending ? "is-wait" : ""} ${over ? "is-over" : ""}" data-act="open" data-key="${s.pending ? `wait:${s.id}` : ctx.keyOf(s)}" data-rk="${rink.color || ""}" ${at}
               aria-label="${fmtRange(s.start, s.end)}, ${kindName(s.kind)} at ${rink.name}${state ? `. ${state.replace("★ ", "")}` : ""}${over ? ". Finished" : ""}"><b>${short(s.start)} ${kindName(s.kind)}</b><span>${state || rink.name}</span></button>`;
           })}

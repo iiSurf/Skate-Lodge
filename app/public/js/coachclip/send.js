@@ -22,7 +22,7 @@ import { icon } from "../frame/icons.js";
 
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
-const OUTCOMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };
+const OUTCOMES = { landed: "Landed", "two-footed": "Two footed", "stepped-out": "Stepped out", "under-rotated": "Under rotated", popped: "Popped", fell: "Fell" };
 const REPLY_MAX = 280;
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -80,7 +80,7 @@ export function historyBits(j, getFile) {
   const c = byRef().get(j.syncId);
   const bits = [];
   if (c) {
-    const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deleted ${shortDay(c.deletes_at)}`);
+    const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deletes ${shortDay(c.deletes_at)}`);
     bits.push(pill, button(c.note ? "See the note" : c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
   } else if (canSend() && bodiesIn(j) >= 10) {
     bits.push(button("Send to your coach", "btn btn--plain btn--small", () => openSendSheet(j, getFile)));
@@ -120,7 +120,7 @@ export function keptNotes(box, jumps = []) {
   const loose = sent.clips.filter((c) => !refs.has(c.jump_ref)).map((c) => {
     const card = el("article", "card stack cc-kept");
     card.append(el("p", "cc-lab", `${jumpName(c)} · still with ${c.coach}`));
-    card.append(el("p", "note", `Sent ${whenSent(c.sent_at)}, and not matched to a jump in Your jumps on this device. Your coach's copy is deleted ${shortDay(c.deletes_at)}, or sooner if you delete it.`));
+    card.append(el("p", "note", `Sent ${whenSent(c.sent_at)}, but it doesn't match a jump in Your jumps on this device. Your coach's copy is deleted ${shortDay(c.deletes_at)}, or sooner if you delete it.`));
     card.append(button(c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
     return card;
   });
@@ -211,7 +211,7 @@ export async function openSendSheet(record, getFile) {
     const sees = el("ul", "cc-sees");
     const secs = stripped.ok ? Math.max(1, Math.round(stripped.seconds)) : null;
     sees.append(
-      el("li", null, kind === "video" ? `This clip, ${secs} ${secs === 1 ? "second" : "seconds"}, with your skeleton` : "Your skeleton from this jump, moving. No video leaves your device"),
+      el("li", null, kind === "video" ? `This clip, ${secs} ${secs === 1 ? "second" : "seconds"}, with your skeleton` : "Your moving skeleton from this jump. No video leaves your device"),
       el("li", null, `${jumpName(record)}${record.jump === "waltz" ? "" : `, ${LEVELS[record.level]}`}, ${OUTCOMES[record.outcome] || "not said"}, and what Jump Lab measured`),
       el("li", "no", "Never your rink, the time, or your other jumps"),
     );
@@ -220,7 +220,7 @@ export async function openSendSheet(record, getFile) {
     look.append(el("b", null, "Look before you send: "), "is anyone else in the background? Only send clips of you.");
     warn.append(look, el("p", null, `Only ${coach} can watch it, for 30 days. Delete it sooner, or unlink, and it's gone. Skate Lodge doesn't let anyone download it, but a screen can always be filmed.`));
     if (!stripped.ok && file) warn.append(el("p", null, `The video can't go: ${WHY[stripped.why] || "it couldn't be read."} The skeleton can.`));
-    if (!file) warn.append(el("p", null, "This device didn't keep the clip, so only the skeleton can go."));
+    if (!file) warn.append(el("p", null, "This device didn't keep the clip, so only the skeleton can be sent."));
     const msg = el("p", "note");
     msg.setAttribute("aria-live", "polite");
     const go = button(`Send to ${coach}`, "btn", async () => {
@@ -374,7 +374,7 @@ export async function openClip(id) {
     const kept = sent.clips.find((x) => x.id === id && x.linked === false);
     const msg = el("p", "note");
     msg.setAttribute("aria-live", "polite");
-    const words = r?.why ? say(r.why) : kept ? `${kept.coach} can't watch your clips at the moment, and the replay is closed for you too. This one is deleted on ${shortDay(kept.deletes_at)}, or now if you like.` : "This clip has been deleted.";
+    const words = r?.why ? say(r.why) : kept ? `${kept.coach} can't watch your clips right now, and you can't replay this one either. It's deleted on ${shortDay(kept.deletes_at)}, or you can delete it now.` : "This clip has been deleted.";
     const acts = el("div", "cc-acts");
     acts.append(button("Close", "btn btn--plain", () => dialog.close()));
     if (kept) acts.append(button(`Delete from ${kept.coach}`, "btn btn--plain cc-del", () => removeClip(kept, msg, dialog)));
@@ -489,7 +489,7 @@ async function noteMenu(c, opener, msg, dialog) {
       },
     },
     {
-      label: `Delete from ${c.coach}`, sub: "The clip and your replies go at once. The note stays with you.", icon: "✕",
+      label: `Delete from ${c.coach}`, sub: "The clip and your replies are deleted right away. The note stays with you.", icon: "✕",
       run: async () => {
         const r = await clipCall("delete", { id: c.id });
         if (r?.ok) {
@@ -504,7 +504,7 @@ async function noteMenu(c, opener, msg, dialog) {
 }
 
 async function removeClip(c, msg, dialog) {
-  if (!confirm(`Delete this clip from ${c.coach}? It goes at once, with your replies. This can't be undone.`)) return;
+  if (!confirm(`Delete this clip from ${c.coach}? It's deleted right away, with your replies. This can't be undone.`)) return;
   const r = await clipCall("delete", { id: c.id });
   if (!r?.ok) return (msg.textContent = say(r?.why));
   await loadSent();
@@ -518,7 +518,7 @@ const PLAN_SAID = {
   added: "Added to tonight's plan on Practice, with the cues.",
   unlisted: "This jump isn't in the skill lists, so add it to your plan yourself. The cues are under From your coach on Practice.",
   full: "Tonight's plan holds 30 skills, and it's full. Take one off on Practice, then add this. The cues are under From your coach there.",
-  unkept: "This browser isn't letting the plan be kept (a private window does this). The cues are under From your coach on Practice.",
+  unkept: "This browser isn't saving the plan. Are you in a private window? The cues are under From your coach on Practice.",
 };
 const PRACTICE = "skatelodge.practice.v1";
 export function addToPlan(c, cues) {

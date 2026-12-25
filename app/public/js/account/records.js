@@ -13,7 +13,7 @@
      so neither a plan made elsewhere nor a count made at the rink with no signal takes away the other (the separate
      review, 2026-12-12).
    - Starred calendar sessions, Choose my ice, each skill page's ticked drills, the settings (colour theme, My ice or
-     All ice, the month a season starts), your skates (pairs, boots and sharpenings, 0029) and aches and rest (sore spots and planned rest days,
+     All ice, the month a season starts, the top of Home), your skates (pairs, boots and sharpenings, 0029) and aches and rest (sore spots and planned rest days,
      0038, health details only the skater reads), punch cards and passes, and warm-up routines and the ones finished
      (0040), and the first-day setup's own record (0045): one small record each, the later one wins whole, by the times
      in stamps.js.
@@ -30,6 +30,7 @@ import { PUNCH_KEY, cleanPunch } from "../practice/punch.js";
 import { WARMUP_KEY, cleanWarmup } from "../warmup/model.js";
 import { SEASON_KEY, cleanMonth } from "../season/model.js";
 import { FIRST_DAY_KEY, cleanFirstDay, firstDayRow, firstDayFromRow, firstDayHas, mergeFirstDay } from "../firstday/model.js";
+import { LEARNED_KEY, cleanLearned, readLearned } from "../tour/plan.js";
 import { WEEK_PICKS_KEY, cleanWeekPicks, weekPicksRow, weekPicksFromRow, mergeWeekPicks } from "../report/picks.js";
 
 export const PROGRAMS_KEY = "skatelodge.programs.v1";
@@ -37,6 +38,7 @@ export const PICKS_KEY = "skatelodge.picks.v1";
 export const MY_ICE_KEY = "skatelodge.myice.v1";
 export const LOOK_KEY = "skatelodge.look.v1";
 export const VIEW_KEY = "skatelodge.iceview.v1";
+export const TOP_KEY = "skatelodge.hometop.v1"; // the same name in home/hero.js and home/room.js
 export const DRILLS_PREFIX = "skatelodge.drills.v1.";
 /* Set once this phone has brought every program down again since the music room came (refresh in programPlan). */
 export const REFRESH_KEY = "skatelodge.programs.refreshed.v1";
@@ -171,6 +173,8 @@ export const cleanSettings = (o) => ({
   look: LOOKS.includes(o?.look) ? o.look : null,
   iceView: o?.iceView === "all" || o?.iceView === "mine" ? o.iceView : null,
   seasonMonth: cleanMonth(o?.seasonMonth),
+  homeTop: o?.homeTop === "pond" || o?.homeTop === "rink" ? o.homeTop : null,
+  learned: cleanLearned(o?.learned),
 });
 
 /* Two copies of your skates with neither known to be the later one (a phone used before it knew the account): every
@@ -260,19 +264,21 @@ function docs(storage, today) {
       (v) => v.length > 0,
       (mine, theirs) => cleanChoiceKeys([...theirs, ...mine])),
     one("settings", "phone_settings",
-      () => cleanSettings({ look: storage.getItem(LOOK_KEY), iceView: storage.getItem(VIEW_KEY), seasonMonth: storage.getItem(SEASON_KEY) }),
-      /* The season's start month (0041) goes only once the skater has picked one, so the settings still sync with a
-         database that doesn't know it yet. */
-      (v) => ({ look: v.look, ice_view: v.iceView, ...(v.seasonMonth ? { season_month: v.seasonMonth } : {}) }),
-      (r) => cleanSettings({ look: r.look, iceView: r.ice_view, seasonMonth: r.season_month }),
+      () => cleanSettings({ look: storage.getItem(LOOK_KEY), iceView: storage.getItem(VIEW_KEY), seasonMonth: storage.getItem(SEASON_KEY), homeTop: storage.getItem(TOP_KEY), learned: readLearned(storage) }),
+      /* The season's start month (0041), the top of Home and what's been tried in Learn the app (0076) go only once there is
+         one, so the settings still sync with a database that doesn't know them yet. */
+      (v) => ({ look: v.look, ice_view: v.iceView, ...(v.seasonMonth ? { season_month: v.seasonMonth } : {}), ...(v.homeTop ? { home_top: v.homeTop } : {}), ...(v.learned.length ? { learned: v.learned } : {}) }),
+      (r) => cleanSettings({ look: r.look, iceView: r.ice_view, seasonMonth: r.season_month, homeTop: r.home_top, learned: r.learned }),
       (v) => {
         if (v.look) put(storage, LOOK_KEY, v.look);
         if (v.iceView) put(storage, VIEW_KEY, v.iceView);
         if (v.seasonMonth) put(storage, SEASON_KEY, String(v.seasonMonth));
+        if (v.homeTop) put(storage, TOP_KEY, v.homeTop);
+        if (v.learned.length) put(storage, LEARNED_KEY, cleanLearned([...readLearned(storage), ...v.learned])); // tried on either one is tried
       },
-      (v) => Boolean(v.look || v.iceView || v.seasonMonth),
+      (v) => Boolean(v.look || v.iceView || v.seasonMonth || v.homeTop || v.learned.length),
       /* Settings can't be put together: the account's wins where it has one. */
-      (mine, theirs) => ({ look: theirs.look || mine.look, iceView: theirs.iceView || mine.iceView, seasonMonth: theirs.seasonMonth || mine.seasonMonth })),
+      (mine, theirs) => ({ look: theirs.look || mine.look, iceView: theirs.iceView || mine.iceView, seasonMonth: theirs.seasonMonth || mine.seasonMonth, homeTop: theirs.homeTop || mine.homeTop, learned: cleanLearned([...theirs.learned, ...mine.learned]) })),
     one("skates", "skates",
       () => cleanSkates(readJSON(storage, SKATES_KEY, null)),
       skatesRow,

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanLog, emptyLog, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, nextDraftDate, skillStats, landedPercent, safeCell, toCSV, totalTries, OUTCOMES } from "../public/js/practice/log.js";
 import { buildSkills } from "../public/js/practice/skills.js";
+import { programsOf, levelShort } from "../public/js/practice/picker.js";
 import { bestOfEach } from "../public/js/jump/best.js";
 
 const tries = (o = {}) => Object.fromEntries(OUTCOMES.map((k) => [k, o[k] || 0]));
@@ -91,20 +92,67 @@ test("the spreadsheet has one row per skill per session, with outcomes, target a
   assert.equal(lines[1], "2026-11-29,Kent Valley Ice Centre,60,Pre-Free Skate and Free Skate,Pre-Free Skate,Waltz jump,jumps,6,0,0,0,0,4,10,,land 6 of 10,yes,felt good,'=cmd");
 });
 
-test("the skill lists are data with a federation field, Learn to Skate USA only, with unique ids", () => {
+test("the skill lists are data in two groups, fourteen programs, with unique ids and nobody's name on a list", () => {
   const dir = new URL("../public/data/skills/", import.meta.url);
   const index = JSON.parse(readFileSync(new URL("index.json", dir), "utf8"));
   const lists = index.lists.map((l) => JSON.parse(readFileSync(new URL(l.file, dir), "utf8")));
   for (const l of lists) {
-    assert.equal(l.federation, "Learn to Skate USA", l.id);
+    assert.ok(["Fundamentals", "Specialty"].includes(l.group), l.id);
+    assert.doesNotMatch(`${l.program} ${l.levels.map((v) => `${v.name} ${v.skills.map((s) => s.name)}`)}`, /Learn to Skate|USA|U\.S\./, l.id);
     assert.ok(l.source && l.checked, `${l.id} says where it came from`);
   }
+  assert.equal(lists.length, 14);
   const { skills, levels } = buildSkills(lists);
+  assert.equal(levels.length, 82);
+  assert.equal(skills.size, 477);
   const all = lists.flatMap((l) => l.levels.flatMap((v) => v.skills.map((s) => s.id)));
   assert.equal(new Set(all).size, all.length, "every skill id is unique");
   assert.equal(skills.size, all.length);
   assert.ok(levels.some((l) => l.name === "Pre-Free Skate"), "the owner's level is there");
   for (const s of skills.values()) assert.ok(["skills", "jumps", "spins"].includes(s.cat), s.id);
+  /* The picker's buttons: a number, or a few words that no other level of the program has. */
+  const programs = programsOf(levels);
+  assert.deepEqual(programs.map((p) => p.id), index.lists.map((l) => l.id));
+  assert.equal(programs.reduce((n, p) => n + p.levels.length, 0), levels.length);
+  for (const p of programs) assert.equal(new Set(p.levels.map((l) => levelShort(l.name))).size, p.levels.length, p.name);
+  assert.deepEqual(["Basic 3", "Adaptive 12", "Power Skating", "Pre-Free Skate", "Axel, off the ice"].map(levelShort), ["3", "12", "Power", "Pre-Free Skate", "Off the ice"]);
+});
+
+test("the same jump or hop in two programs is a first once", () => {
+  const landed = (skillId) => ({ skillId, tries: tries({ landed: 1 }), stars: 0 });
+  const before = [{ date: "2026-12-01", entries: [landed("free-skate-1.toe-loop"), landed("basic-1.two-foot-hop")] }];
+  assert.deepEqual(firstsIn({ entries: [landed("pairs-4.toe-loops"), landed("speed-1.two-foot-hop"), landed("sam-4.two-foot-hop")] }, before), []);
+  assert.deepEqual(firstsIn({ entries: [landed("pairs-3.salchows")] }, before).map((f) => f.kind), ["landed"]);
+  assert.equal(firstsIn({ entries: [landed("axel-on.standstill")] }, [], [{ jump: "axel", level: 1, outcome: "landed" }]).length, 0, "Jump Lab celebrated the Axel already");
+  assert.equal(jumpForSkill("badge-12.waltz-jump"), "waltz");
+  assert.equal(jumpForSkill("sam-2.two-foot-hop"), null, "Jump Lab doesn't measure hops");
+  const built = buildUp({ skillId: "pairs-4.toe-loops", sessions: before, when: "2026-12-03" });
+  assert.deepEqual([built.sessions, built.tries, built.days], [1, 1, 2]);
+});
+
+test("plus is a switch: pressed again it takes the skill off the plan, and put back it keeps its target", () => {
+  const p = readFileSync(new URL("../public/js/practice.js", import.meta.url), "utf8"), from = p.indexOf("function renderAdder()"), src = p.slice(from, p.indexOf('$("plan-clear")', from));
+  const log = { sessions: [], plan: { items: [{ skillId: "a", target: { stars: 4 }, coach: "mossy_axel" }] } }, lines = new Map(), said = [], forgot = [];
+  const run = new Function("env", `const { skills, adding, $, skillStats, log, skill, skillLine, statWords, takeOthers, changed, planChanged, say, forgetPlan, besideClick, pictures, tookOff } = env; let focusNext = null, view = "tonight"; ${src}; return renderAdder;`)({
+    skills: {}, adding: { level: () => ({ skillIds: ["a", "b"] }) }, $: () => ({ replaceChildren() {} }), skillStats: () => [], log, skill: (id) => ({ id, name: id }), statWords: () => "",
+    skillLine: (s, i, o) => (lines.set(s.id, o), { row: { children: [{ addEventListener() {} }] } }), takeOthers() {}, changed: () => run(), planChanged: () => run(), say: (t) => said.push(t), forgetPlan: () => forgot.push(1), besideClick() {}, pictures() {}, tookOff: new Map(),
+  });
+  run();
+  assert.deepEqual([lines.get("a").planned, lines.get("b").planned], [true, false]);
+  lines.get("a").onAdd();
+  assert.deepEqual(log.plan.items, []);
+  assert.equal(forgot.length, 1, "an empty plan is cleared in the account too");
+  lines.get("a").onAdd();
+  lines.get("b").onAdd();
+  assert.deepEqual(log.plan.items, [{ skillId: "a", target: { stars: 4 }, coach: "mossy_axel" }, { skillId: "b", target: null }]);
+  lines.get("b").onAdd();
+  assert.deepEqual(log.plan.items.map((x) => x.skillId), ["a"]);
+  assert.deepEqual(said, ["Took a off tonight's plan.", "Added a to tonight's plan.", "Added b to tonight's plan.", "Took b off tonight's plan."]);
+  /* The button showed "in the plan", and another tab took it off meanwhile: the press adds nothing back. */
+  const stale = lines.get("a").onAdd;
+  log.plan.items = [];
+  stale();
+  assert.deepEqual(log.plan.items, []);
 });
 
 test("the ghost is your best of each jump: landed first, then the clearest count closest to what you tried", () => {
@@ -222,4 +270,14 @@ test("Practice is three views (the owner, 2026-12-23, the new look): tonight and
   assert.deepEqual(row.map((m) => m[3]), ["sessions", "page", "note", "clip", "warm", "path", "whistle", "skate"].map((k) => svg(ICONS[k])));
   assert.ok(!html.includes('id="sessions"') && !html.includes("pg-link"), "the long list and the big link cards are gone");
   assert.doesNotMatch(html, /\sstyle="/, "no style written into the page (style-src 'self')");
+});
+
+test("a program's elements: what you practice, then the free skate levels', and a move in two lists once", async () => {
+  const { elementsFirst } = await import("../public/js/program/plan.js");
+  const dir = new URL("../public/data/skills/", import.meta.url), index = JSON.parse(readFileSync(new URL("index.json", dir), "utf8"));
+  const { skills } = buildSkills(index.lists.map((l) => JSON.parse(readFileSync(new URL(l.file, dir), "utf8")))), jumps = [...skills.values()].filter((s) => s.cat === "jumps");
+  const first = elementsFirst(jumps, new Set(["pairs-3.salchows"])).map((s) => s.id);
+  assert.deepEqual(first.slice(0, 4), ["pairs-3.salchows", "pre-free-skate.waltz-jump", "free-skate-1.half-flip", "free-skate-1.toe-loop"]);
+  assert.ok(!first.includes("badge-12.waltz-jump") && first.indexOf("sam-2.two-foot-hop") > 12);
+  assert.deepEqual(elementsFirst(jumps, null).length, first.length);
 });

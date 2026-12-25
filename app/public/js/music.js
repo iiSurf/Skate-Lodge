@@ -84,7 +84,7 @@ function save() {
     syncSoon();
     return true;
   } catch {
-    state.msg = "This device is out of room, so the last change wasn't kept.";
+    state.msg = "This device is out of room, so the last change wasn't saved.";
     return false;
   }
 }
@@ -280,7 +280,7 @@ function renderList() {
         <img data-pose="night-layback" alt="" decoding="async"><div class="mr-cov-t"><h2>Skate to<br>your music</h2></div></section>`}
     ${rest.length ? html`<div class="lk-card">${rest.map((p) => programLine(p, state.has.has(p.id) ? playPill(p) : addMusic(p, "lk-pill lk-pill--soft")))}</div>` : ""}
     ${FULL() ? html`<p class="mr-msg">${FULL_MSG()}</p>` : html`<button type="button" class="btn mr-new" data-act="new"><span data-ic="plus" aria-hidden="true"></span>New program</button>`}
-    ${all.all ? html`<section><h2 class="lk-h">Run-throughs this week</h2><div class="lk-card">${weekCard(all)}</div></section>` : ""}
+    ${all.all ? html`<section><h2 class="lk-h">Runs this week</h2><div class="lk-card">${weekCard(all)}</div></section>` : ""}
     ${state.has.size ? dropAll() : ""}`);
 }
 const dropAll = () => html`<button type="button" class="mr-quiet" data-act="drop-all">Remove all music from this device</button>`;
@@ -300,7 +300,7 @@ function renderRoom(p) {
       ${t.clean ? html`<span class="mr-clean"><b>${t.clean}</b> clean this week</span>` : ""}</div>
     ${wide ? steps : ""}
     ${line(p, lengthNow(p), { bars: bars(), marks: timed(p), wide })}
-    ${f ? html`<div class="mr-ctl">${tool("mark-all", "Mark", "flag", !order.length)}<button type="button" class="mr-go mr-go--l" data-act="start" aria-label="Start a run-through">${PLAY}</button>${tool("section", "Section", "loop")}</div>`
+    ${f ? html`<div class="mr-ctl">${tool("mark-all", "Mark", "flag", !order.length)}<button type="button" class="mr-go mr-go--l" data-act="start" aria-label="Play the whole program">${PLAY}</button>${tool("section", "Section", "loop")}</div>`
       : html`<div class="mr-ctl is-none">${addMusic(p, "btn")}${gone ? html`<p>${state.removed === p.id ? "You removed it from this device." : `${p.music.file.name} isn't on this device anymore.`} Everything else is safe.</p>` : ""}</div>`}`);
   const plan = `/programs#p=${encodeURIComponent(p.id)}`, note = state.notes.get(p.id);
   const elements = html`<section class="mr-col"><div class="lk-h"><h2>${order.length ? `${order.length} ${order.length === 1 ? "element" : "elements"}` : "Elements"}</h2><a href="${plan}" aria-label="${order.length ? "Edit" : "Add"} the elements in Programs">${order.length ? "Edit" : "Add"}</a></div>
@@ -621,7 +621,7 @@ function askAfter(p, stoppedAt) {
   d.innerHTML = String(html`<div class="sg">
     <h2 id="h-after" tabindex="-1">How was it?</h2>
     <button type="button" class="mr-ans is-clean" data-run="clean"><b>Clean</b><small>No falls, no stops</small></button>
-    <button type="button" class="mr-ans" data-run="mostly"><b>Mostly</b><small>A fall or a pop</small></button>
+    <button type="button" class="mr-ans" data-run="mostly"><b>Mostly clean</b><small>A fall or a pop</small></button>
     <button type="button" class="mr-ans" data-run="stopped"><b>Stopped</b>${stoppedAt !== null ? html`<small>At ${P.fmtTime(stoppedAt)}</small>` : ""}</button>
     ${weekCard(t)}
     <div class="mr-after-end"><a href="${journalLink(p.id)}">Write about it</a><button type="button" data-act="after-no">Not now</button></div>
@@ -818,7 +818,7 @@ function onClick(ev) {
     case "fresh-no": state.fresh = null, state.msg = ""; return render();
     case "after-no": $("mr-after")?.close(); return;
     case "drop-music":
-      if (!p || !confirm(`Remove ${state.file?.name || "this music"} from this device? ${p.name}, its marks, sections and run-throughs stay. You can choose the file again any time.`)) return;
+      if (!p || !confirm(`Remove ${state.file?.name || "this music"} from this device? ${p.name}, its marks, sections and runs stay. You can choose the file again any time.`)) return;
       return dropMusic(p.id).then(async () => {
         state.has = await musicIds();
         state.removed = p.id;
@@ -827,7 +827,7 @@ function onClick(ev) {
         render();
       }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
     case "drop-all":
-      if (!confirm("Remove the music of every program from this device? Your programs, their marks, sections and run-throughs stay.")) return;
+      if (!confirm("Remove the music of every program from this device? Your programs, their marks, sections and runs stay.")) return;
       return dropAllMusic().then(async () => {
         state.has = await musicIds();
         state.msg = state.has.size ? "Some music couldn't be removed. Try again in a minute." : "All program music is removed from this device.";

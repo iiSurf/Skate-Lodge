@@ -1,9 +1,8 @@
 {
  "schema": 1,
  "id": "lts-basic",
- "federation": "Learn to Skate USA",
  "program": "Basic Skills",
- "name": "Learn to Skate USA Basic Skills",
+ "group": "Fundamentals",
  "source": {
   "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Riedell: Figure Skating Levels, Basic Skills 1-6 (from Learn to Skate USA)",
   "url": "https://ice-blog.riedellskates.com/figure-skating-levels-basic-skills-1-6/"
@@ -26,7 +25,7 @@
     },
     {
      "id": "basic-1.two-foot-glide",
-     "name": "Forward two-foot glide",
+     "name": "Forward two foot glide",
      "cat": "skills"
     },
     {
@@ -36,12 +35,12 @@
     },
     {
      "id": "basic-1.fwd-swizzles",
-     "name": "Forward swizzles (6-8 in a row)",
+     "name": "Forward swizzles (6 to 8 in a row)",
      "cat": "skills"
     },
     {
      "id": "basic-1.bkwd-wiggles",
-     "name": "Backward wiggles (6-8 in a row)",
+     "name": "Backward wiggles (6 to 8 in a row)",
      "cat": "skills"
     },
     {
@@ -51,7 +50,7 @@
     },
     {
      "id": "basic-1.two-foot-hop",
-     "name": "Two-foot hop in place",
+     "name": "Two foot hop in place",
      "cat": "jumps",
      "bonus": true
     }
@@ -68,12 +67,12 @@
     },
     {
      "id": "basic-2.fwd-one-foot-glides",
-     "name": "Forward one-foot glides (right and left)",
+     "name": "Forward one foot glides (right and left)",
      "cat": "skills"
     },
     {
      "id": "basic-2.bkwd-two-foot-glide",
-     "name": "Backward two-foot glide (as long as your height)",
+     "name": "Backward two foot glide (as long as your height)",
      "cat": "skills"
     },
     {
@@ -83,12 +82,12 @@
     },
     {
      "id": "basic-2.bkwd-swizzles",
-     "name": "Backward swizzles (6-8 in a row)",
+     "name": "Backward swizzles (6 to 8 in a row)",
      "cat": "skills"
     },
     {
      "id": "basic-2.two-foot-turns",
-     "name": "Two-foot turns, forward to backward, in place (clockwise and counterclockwise)",
+     "name": "Two foot turns, forward to backward, in place (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -115,17 +114,17 @@
     },
     {
      "id": "basic-3.half-swizzle-pumps",
-     "name": "Forward half swizzle pumps on a circle (6-8, clockwise and counterclockwise)",
+     "name": "Forward half swizzle pumps on a circle (6 to 8, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "basic-3.moving-two-foot-turns",
-     "name": "Moving forward-to-backward two-foot turns on a circle (clockwise and counterclockwise)",
+     "name": "Moving forward to backward two foot turns on a circle (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "basic-3.bkwd-one-foot-glides",
-     "name": "Beginning backward one-foot glides (focus on balance)",
+     "name": "Beginning backward one foot glides (focus on balance)",
      "cat": "skills"
     },
     {
@@ -162,22 +161,22 @@
     },
     {
      "id": "basic-4.fwd-crossovers",
-     "name": "Forward crossovers (4-6, clockwise and counterclockwise)",
+     "name": "Forward crossovers (4 to 6, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "basic-4.bkwd-half-swizzle-pumps",
-     "name": "Backward half swizzle pumps on a circle (6-8, clockwise and counterclockwise)",
+     "name": "Backward half swizzle pumps on a circle (6 to 8, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "basic-4.bkwd-one-foot-glides",
-     "name": "Backward one-foot glides (right and left)",
+     "name": "Backward one foot glides (right and left)",
      "cat": "skills"
     },
     {
      "id": "basic-4.two-foot-spin",
-     "name": "Beginning two-foot spin (up to two revolutions)",
+     "name": "Beginning two foot spin (up to two revolutions)",
      "cat": "spins"
     },
     {
@@ -204,17 +203,17 @@
     },
     {
      "id": "basic-5.bkwd-crossovers",
-     "name": "Backward crossovers (4-6, clockwise and counterclockwise)",
+     "name": "Backward crossovers (4 to 6, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "basic-5.fo-three-turn",
-     "name": "Forward outside three-turn (right and left)",
+     "name": "Forward outside three turn (right and left)",
      "cat": "skills"
     },
     {
      "id": "basic-5.adv-two-foot-spin",
-     "name": "Advanced two-foot spin (4+ revolutions)",
+     "name": "Advanced two foot spin (4+ revolutions)",
      "cat": "spins"
     },
     {
@@ -241,12 +240,12 @@
     },
     {
      "id": "basic-6.fi-three-turn",
-     "name": "Forward inside three-turn (right and left)",
+     "name": "Forward inside three turn (right and left)",
      "cat": "skills"
     },
     {
      "id": "basic-6.bkwd-to-fwd-two-foot-turn",
-     "name": "Moving backward-to-forward two-foot turn on a circle (clockwise and counterclockwise)",
+     "name": "Moving backward to forward two foot turn on a circle (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -256,12 +255,12 @@
     },
     {
      "id": "basic-6.one-foot-spin",
-     "name": "Beginning one-foot spin (2-4 revolutions, free leg position and entry optional)",
+     "name": "Beginning one foot spin (2 to 4 revolutions, free leg position and entry optional)",
      "cat": "spins"
     },
     {
      "id": "basic-6.t-stops",
-     "name": "T-stops (right and left)",
+     "name": "T stops (right and left)",
      "cat": "skills"
     },
     {

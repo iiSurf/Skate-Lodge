@@ -40,7 +40,7 @@ function pictureOf(item) {
 export async function orders(t) {
   const r = await t.call("club_orders_list");
   if (!r) return;
-  const line1 = (o) => row(jelly("shirt", o.open ? "club" : "ink"), words(o.name, o.cleared ? `Closed ${dayMonth(placeInTime(o.closes).day)} · ${many(o.people, "person", "people")}, ${many(o.count, "thing")}` : `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesBrief(o.closes)}`),
+  const line1 = (o) => row(jelly("shirt", o.open ? "club" : "ink"), words(o.name, o.cleared ? `Closed ${dayMonth(placeInTime(o.closes).day)} · ${many(o.people, "person", "people")}, ${many(o.count, "item")}` : `${o.draft ? "Not open yet · closes" : o.open ? "Closes" : "Closed"} ${closesBrief(o.closes)}`),
     o.sent ? soft(o.open ? "Sent" : "You ordered") : o.open ? solid("Open") : go(), { href: t.href(o.draft ? "build" : "order", o.id) });
   const open = r.list.filter((o) => o.open), draft = r.list.filter((o) => o.draft), past = r.list.filter((o) => !o.open && !o.draft), [big] = bigOn(String(open.length), `${open.length === 1 ? "order" : "orders"} open`, true);
   t.draw({ over: "", title: "Team orders", scene: "rink", hero: [...duo(t.club), big], left: [open.length ? list(...open.map(line1)) : note("Nothing to order right now."), draft.length > 0 && part("Not open yet", null, list(...draft.map(line1)))],
@@ -65,7 +65,7 @@ async function cleared(t, o) {
   const rows = left.map((p) => {
     const [row, box] = check(t.who(p.username), false, t.small(p.username, `${money(p.total)} · not paid yet`));
     box.addEventListener("change", async () => {
-      if (!confirm(`Mark ${t.full(p.username)} as paid? The name and amount go from this list for good.`)) return (box.checked = false);
+      if (!confirm(`Mark ${t.full(p.username)} as paid? Their name and amount are removed from this list for good.`)) return (box.checked = false);
       if (await t.save(box, msg, "set_paid", { p_id: o.id, p_username: p.username, p_paid: true, p_total: p.total })) t.redraw(`${t.who(p.username)} is marked as paid.`);
       else if (t.why === "gone") t.redraw(no("gone"));
       else box.checked = false;
@@ -73,9 +73,9 @@ async function cleared(t, o) {
     return row;
   });
   t.draw({ over: `Closed ${dayOf(o.closes)}`, title: o.name, back: "orders",
-    left: [card(small(`Cleared on ${dayOf(o.cleared)}`), note(`The pictures, things, prices, sizes and payment words are gone. ${many(o.all, "person", "people")} ordered ${many(o.count, "thing")}.`)),
+    left: [card(small(`Cleared on ${dayOf(o.cleared)}`), note(`The pictures, items, prices, sizes and payment instructions are gone. ${many(o.all, "person", "people")} ordered ${many(o.count, "item")}.`)),
       o.sent && card(small("Your payment"), o.due ? row2("Not marked as paid yet", money(o.due), true) : note("Nothing left to pay."))],
-    right: [o.can_run && card(small(left.length ? `Still to pay · ${many(left.length, "person", "people")}` : "Still to pay"), ...(rows.length ? rows : [note("Nobody.")])), msg, left.length > 0 && note("Each name goes once it's ticked, or 90 days after the order closed.")] });
+    right: [o.can_run && card(small(left.length ? `Still to pay · ${many(left.length, "person", "people")}` : "Still to pay"), ...(rows.length ? rows : [note("Nobody.")])), msg, left.length > 0 && note("Each name is removed once it's marked as paid, or 90 days after the order closed.")] });
 }
 
 async function load(t) {
@@ -109,11 +109,11 @@ function sendButton(t, o, msg, chosenNow) {
     }
     picks.order = null;
     if (list.length) await t.go("yours", o.id, "Sent. The purchaser has it.");
-    else await t.redraw("Taken back.");
+    else await t.redraw("Your order is canceled.");
   });
   const draw = () => {
     const list = chosenNow();
-    send.textContent = list.length ? (o.sent ? "Send the change" : "Send my order") : "Take my order back";
+    send.textContent = list.length ? (o.sent ? "Send the change" : "Send my order") : "Cancel my order";
     send.hidden = !o.open || unchanged(o, list) || (!list.length && !o.sent);
   };
   draw();
@@ -176,7 +176,7 @@ export async function yours(t) {
   const things = card(...list.map((i) => thing(i, `${Side(i.side)} ${i.size} · ${money(i.cents)}`)), list.length ? row2("Total", money(total(list)), true) : note("Nothing chosen."));
   const pay = o.pay && card(small("How to pay"), wordsOf({ words: o.pay }), note(`Written by ${t.full(o.pay_by)}${o.pay_job ? `, ${o.pay_job}` : ""} · ${dayMonth(placeInTime(o.pay_at).day)}`));
   const mine = o.items.reduce((n, i) => n + (o.mine[i.id] ? i.cents : 0), 0), y = o.paid, short = mine - (y?.cents || 0);
-  const paid = (y || (o.sent && mine > 0)) && card(small("Your payment"), y && row2(`Marked paid by ${y.by ? t.who(y.by) : "the purchaser"}`, money(y.cents), true), short > 0 && row2(y ? "Still to pay" : "Not marked as paid yet", money(short), true), short < 0 && row2("More than your order now", money(-short), true),
+  const paid = (y || (o.sent && mine > 0)) && card(small("Your payment"), y && row2(`Marked paid by ${y.by ? t.who(y.by) : "the purchaser"}`, money(y.cents), true), short > 0 && row2(y ? "Still to pay" : "Not marked as paid yet", money(short), true), short < 0 && row2("Paid over your order's total", money(-short), true),
     note(y ? `${dayOf(y.at)}. Something wrong? Ask ${y.by ? t.who(y.by) : "the purchaser"}.` : "The purchaser marks it once your payment arrives."));
   const remind = button("Remind me before it closes", "btn btn--plain sf-wide", () => {
     box.replaceChildren(remindCard({ what: "order", id: o.id, day: placeInTime(o.closes).day, today: t.today(), remind: o.remind }));
@@ -197,16 +197,16 @@ export async function run(t) {
   if (o.draft) return t.go("build", o.id);
   if (o.cleared) return cleared(t, o);
   const quiet = (await rooms)?.find((c) => c.main)?.can_write === false; // too small for messages yet
-  const msg = said(), [tell, on] = check("Tell # general it moved", true), at = placeInTime(o.closes), now = placeInTime(Date.now()), pick = el("form", "stack"), day = input("date", at.day < now.day ? now.day : at.day, { need: true, min: now.day }), time = input("time", at.time, { need: true }), set = el("button", "btn sf-wide", "Move it");
+  const msg = said(), [tell, on] = check("Tell # general the time changed", true), at = placeInTime(o.closes), now = placeInTime(Date.now()), pick = el("form", "stack"), day = input("date", at.day < now.day ? now.day : at.day, { need: true, min: now.day }), time = input("time", at.time, { need: true }), set = el("button", "btn sf-wide", "Change the time");
   const move = async (from, closes) => {
     const all = [...btns.children, set], rest = (off) => all.forEach((b) => b !== from && (b.disabled = off));
     rest(true);
     const r = await t.save(from, msg, "move_order", { p_id: o.id, p_closes: closes });
     if (!r) return rest(false);
-    let words = `It closes ${closesWords(closes)} now.`;
+    let words = `It now closes ${closesWords(closes)}.`;
     if (on.checked && !quiet) {
       const club = await gameCall("club_roster", { p_club: t.club }).catch(() => null);
-      const sent = club?.general ? await ask("send", { chat: club.general, id: uid(), words: `${o.name}${Date.parse(closes) > Math.max(Date.parse(o.closes), Date.now()) ? ": you have more time. It closes" : " closes sooner now:"} ${closesWords(closes)}.` }) : null;
+      const sent = club?.general ? await ask("send", { chat: club.general, id: uid(), words: `${o.name}${Date.parse(closes) > Math.max(Date.parse(o.closes), Date.now()) ? ": you have more time. It closes" : " now closes sooner:"} ${closesWords(closes)}.` }) : null;
       if (sent?.ok) ringPush();
       words += sent?.ok ? " #\u00a0general knows." : " The message to #\u00a0general didn't go.";
     }
@@ -247,7 +247,7 @@ export async function run(t) {
     btns.querySelector("button").focus();
   });
   closes.hidden = !o.open;
-  const clears = o.clears && card(small(`Clears on ${dayMonth(o.clears)}`), note("The pictures, prices, sizes and payment words are deleted early that day. Get the list first, or give people more time."));
+  const clears = o.clears && card(small(`Clears on ${dayMonth(o.clears)}`), note("The pictures, prices, sizes and payment instructions are deleted early that day. Get the list first, or give people more time."));
   t.draw({ over: o.open ? "Team purchaser" : `Closed ${dayMonth(at.day)}`, title: o.name, back: ["order", o.id], left: [clears, closes, msg, card(small(`${o.people} of ${o.members} ${o.people === 1 ? "has" : "have"} ordered`), ...counts)],
     right: [t.link("Who ordered, and who paid", "bought", o.id), foot, more, t.link("Change the order", "build", o.id, "btn btn--plain sf-wide"), o.open && note("Pictures, prices and sizes are deleted 14 days after it closes.")] });
 }
@@ -278,7 +278,7 @@ export async function bought(t) {
   if (o.cleared) return cleared(t, o);
   const msg = said(), sums = paidSums(r.people), item = new Map(o.items.map((i) => [i.id, i])), by = new Map(r.people.map((p) => [p.username, p]));
   const person = (p) => {
-    const own = r.list.filter((x) => x.username === p.username), short = owes(p), done = !short && Boolean(p.paid), when = p.paid ? `Ticked by ${p.by ? t.who(p.by) : "someone who has left"}, ${dayOf(p.at)}` : null;
+    const own = r.list.filter((x) => x.username === p.username), short = owes(p), done = !short && Boolean(p.paid), when = p.paid ? `Marked paid by ${p.by ? t.who(p.by) : "someone who has left"}, ${dayOf(p.at)}` : null;
     const words = done ? "Paid" : p.paid ? `Paid ${money(p.paid)}, ${money(short)} still to pay` : "Not paid yet";
     const [row, box] = check(words, done, done && p.paid > p.total ? `${when}. That was ${money(p.paid)}, ${money(p.paid - p.total)} more than the order now` : when);
     box.setAttribute("aria-label", `${t.full(p.username)}: ${words}`);
@@ -287,7 +287,7 @@ export async function bought(t) {
       if (ok || t.why === "gone") return t.redraw(ok ? `${t.who(p.username)} is ${box.checked ? "marked as paid" : "back to not paid"}.` : no("gone"));
       box.checked = !box.checked;
     });
-    return card(nameOver(t, p.username), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note("Took their order back.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."));
+    return card(nameOver(t, p.username), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note("Canceled their order.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."));
   };
   const each = (i) => {
     const rows = r.list.filter((x) => x.item === i.id), sizes = i.sizes.filter((s) => o.counts[i.id]?.[s]).map((s) => `${s} ${o.counts[i.id][s]}`).join(" · ");
@@ -300,7 +300,7 @@ export async function bought(t) {
   const top = card(small(`${o.people} of ${o.members} ${o.people === 1 ? "has" : "have"} ordered`), row2("Paid", `${many(sums.paid, "person", "people")}, ${money(sums.paidCents)}`), row2("Not paid yet", `${many(sums.unpaid, "person", "people")}, ${money(sums.unpaidCents)}`, true));
   const get = listButton(t, o, msg);
   get.classList.add("sf-wide");
-  t.draw({ over: "Team purchaser", title: o.name, back: ["run", o.id], left: [seg([["person", "By person"], ["thing", "By thing"]], shown, (s) => ((shown = s), t.redraw()), "Show"), top, msg, ...list], right: [get, note("A tick is only your note that the money arrived. Skate Lodge never takes the money.")] });
+  t.draw({ over: "Team purchaser", title: o.name, back: ["run", o.id], left: [seg([["person", "By person"], ["thing", "By item"]], shown, (s) => ((shown = s), t.redraw()), "Show"), top, msg, ...list], right: [get, note("A check mark is only your note that the money arrived. Skate Lodge never takes the money.")] });
 }
 
 let typed = null; // what's typed and not saved, while a thing is added
@@ -328,7 +328,7 @@ export async function build(t) {
     itemSheet(t, id, side, i, from, o.pictures !== false, () => (typed = { id, o: { name: name.value, pay: pay.value, at: { day: day.value, time: time.value } } }));
   };
   const pages = SIDES.map(([s, word]) => {
-    const list = o.items.filter((i) => i.side === s), c = card(small(`${word} page${list.length ? ` · ${many(list.length, "thing")}` : ""}`), ...list.map((i) => {
+    const list = o.items.filter((i) => i.side === s), c = card(small(`${word} page${list.length ? ` · ${many(list.length, "item")}` : ""}`), ...list.map((i) => {
       const b = button(null, "tm-line", () => item(b, s, i), `Change ${i.name}`), w = el("span", "tm-words", i.name);
       w.append(el("small", null, `${money(i.cents)} · ${i.sizes.length > 2 ? `${i.sizes[0]} to ${i.sizes.at(-1)}` : i.sizes.join(", ")}`));
       b.append(pictureOf(i), w, hidden("›", "tm-go"));
@@ -339,21 +339,21 @@ export async function build(t) {
     c.append(add);
     return c;
   });
-  f.append(card(field("Name", name), pair(field("Closes", day), field("At", time))), ...pages, card(field("What to say at the end", pay, { hint: "How to pay, in your own words. Your username and the day show under it." })), msg, go);
+  f.append(card(field("Name", name), pair(field("Closes", day), field("At", time))), ...pages, card(field("How to pay", pay, { hint: "In your own words. Your username and the day show under it." })), msg, go);
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (o.draft && !o.items.length) return (msg.textContent = no("empty"));
     if (await save(go, true)) t.go("order", id);
   });
   if (id) f.append(button("Delete this order", "btn btn--plain sf-wide", async (e) => {
-    if (!confirm(`Delete ${o.name}? Everyone's choices go too. This can't be undone.`)) return;
+    if (!confirm(`Delete ${o.name}? Everyone's choices are deleted too. This can't be undone.`)) return;
     if (await t.save(e.currentTarget, msg, "remove_order", { p_id: id })) t.go("orders");
   }));
   t.draw({ over: "Team orders", title: id ? o.name : "New order", back: id && !o.draft ? ["run", id] : "orders", left: [f] });
 }
 
 function itemSheet(t, orderId, side, i, opener, allowed, keep) {
-  const s = sheetOf(opener, i ? `Change ${i.name}` : "Add a thing"), f = el("form", "stack"), name = input("text", i?.name, { max: 50, need: true, place: "Crewneck, purple" }), price = input("text", i ? money(i.cents).slice(1) : "", { max: 8, mode: "decimal", need: true, place: "42" }), sizes = input("text", i ? i.sizes.join(", ") : "XS, S, M, L, XL", { max: 120, need: true }), file = input("file"), msg = said(), save = el("button", "btn sf-wide", "Save"), show = el("div", "tm-pickpic");
+  const s = sheetOf(opener, i ? `Change ${i.name}` : "Add an item"), f = el("form", "stack"), name = input("text", i?.name, { max: 50, need: true, place: "Crewneck, purple" }), price = input("text", i ? money(i.cents).slice(1) : "", { max: 8, mode: "decimal", need: true, place: "42" }), sizes = input("text", i ? i.sizes.join(", ") : "XS, S, M, L, XL", { max: 120, need: true }), file = input("file"), msg = said(), save = el("button", "btn sf-wide", "Save"), show = el("div", "tm-pickpic");
   let itemId = i?.id || null, picture = null, preview = null;
   file.accept = "image/*";
   file.hidden = true;

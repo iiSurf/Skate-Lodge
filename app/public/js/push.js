@@ -66,7 +66,7 @@ export async function pushState() {
 export async function turnOn() {
   const sb = await getClient();
   const key = await pushKey();
-  if (!sb || !key) return { ok: false, why: "Lock-screen alerts aren't set up on this site yet." };
+  if (!sb || !key) return { ok: false, why: "Lock screen alerts aren't set up on this site yet." };
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return { ok: false, why: "Alerts aren't allowed here. On a phone, you can allow them in Settings, under Notifications; on a computer, in your browser's settings for this site." };
   let sub, reg;

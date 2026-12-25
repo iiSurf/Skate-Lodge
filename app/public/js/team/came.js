@@ -12,8 +12,8 @@ export async function wasThere(mine) {
   const fresh = Array.isArray(all) ? all.filter((b) => b.group === "With your club" && b.earned === mine.day) : [];
   const go = el("a", "btn btn--plain sf-wide", "See your trophies");
   go.href = "/trophies#room";
-  return [card(small("You were there"), row2("For coming", `${mine.xp} XP`, true), row2("Club events so far", String(mine.events)), ...fresh.map((b) => row2("New trophy", b.name, true)),
-    mine.xp === 0 && note(mine.other ? "Another club event that day gave you its 40 XP. It's one event a day." : "XP counts from when you opened your account, or last started fresh."), go), note("Only you see this. The club's board sees who was ticked.")];
+  return [card(small("You were there"), row2("For being there", `${mine.xp} XP`, true), row2("Club events so far", String(mine.events)), ...fresh.map((b) => row2("New trophy", b.name, true)),
+    mine.xp === 0 && note(mine.other ? "You already got 40 XP from another club event that day. Only one a day counts." : "XP counts from when you opened your account, or last started fresh."), go), note("Only you see this. The club's board sees who was marked as there.")];
 }
 
 /* The board's card on a calendar date that is over. */
@@ -21,9 +21,9 @@ export function whoCame(t, d, r) {
   if (!r.people) return [];
   const n = r.people.filter((p) => p.came).length;
   const words = r.small ? "Club trophies and XP start once your club has four members."
-    : !r.can_tick ? `${n ? many(n, "person", "people") : "Nobody"} ticked. The list closed on ${dayMonth(r.until)}.`
-    : `${n ? `${many(n, "person", "people")} ticked so far.` : "Nobody ticked yet."} Each skater who came gets 40 XP, and it counts toward their club trophies.`;
-  return [card(small("Who came"), note(words), !r.small && r.can_tick && t.link(n ? "Change who came" : "Tick who came", "attended", d.id)), note(`You see this because you're ${d.can_edit ? "the president" : "on the board"}.`)];
+    : !r.can_tick ? `${n ? many(n, "person", "people") : "Nobody"} marked as there. The list closed on ${dayMonth(r.until)}.`
+    : `${n ? `${many(n, "person", "people")} marked so far.` : "Nobody marked yet."} Each skater who came gets 40 XP, and it counts toward their club trophies.`;
+  return [card(small("Who came"), note(words), !r.small && r.can_tick && t.link(n ? "Change who came" : "Mark who came", "attended", d.id)), note(`You see this because you're ${d.can_edit ? "the president" : "on the board"}.`)];
 }
 
 export async function attended(t) {
@@ -43,7 +43,7 @@ export async function attended(t) {
   const rows = r.people.map((p) => {
     if (p.me) {
       const row = el("div", "tm-check"), w = el("span", "tm-words", `${t.who(p.username)} (you)`);
-      w.append(el("small", null, t.small(p.username, p.came ? "Someone else on the board ticked you" : "Someone else on the board ticks you")));
+      w.append(el("small", null, t.small(p.username, p.came ? "Someone else on the board marked you as there" : "Someone else on the board marks if you came")));
       row.append(tick(p.came), w);
       return row;
     }
@@ -52,5 +52,5 @@ export async function attended(t) {
     return row;
   });
   t.draw({ over: `${d.title} · ${dayMonth(d.day)}`, title: "Who came?", back: ["date", d.id], left: [card(small(`Members · ${r.people.length}`), ...rows)],
-    right: [go, msg, note(`Change it until ${dayLong(r.until)}. The club's history keeps who ticked it.`)] });
+    right: [go, msg, note(`You can change it until ${dayLong(r.until)}. The club's history shows who marked it.`)] });
 }

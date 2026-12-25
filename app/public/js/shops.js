@@ -4,7 +4,7 @@
    Built with DOM calls, never HTML strings. A shop's link opens its own site, and nothing from it comes back here. */
 
 import { SHOPS } from "./shops/list.js";
-import { SERVICES, cleanShop, sortShops, filterShops, myRinks, milesWords, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
+import { SERVICES, CERTS, cleanShop, sortShops, filterShops, myRinks, milesWords, driveWords, dollars, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
 import { el, btn, sheet, choices } from "./skates/ui.js";
 import { readSkates, readLog } from "./skates/store.js";
 import { getClient } from "./account/client.js";
@@ -30,7 +30,7 @@ async function loadRinks() {
   if (!res.ok) throw new Error(String(res.status));
   const w = await res.json();
   for (const r of Array.isArray(w.rinks) ? w.rinks : []) {
-    if (r && typeof r.id === "string" && typeof r.name === "string") rinks.set(r.id, { id: r.id, name: r.name, city: r.city || "", lat: Number(r.lat), lng: Number(r.lng) });
+    if (r && typeof r.id === "string" && typeof r.name === "string") rinks.set(r.id, { id: r.id, name: r.name, city: r.city || "", address: typeof r.address === "string" ? r.address : "", lat: Number(r.lat), lng: Number(r.lng) });
   }
 }
 
@@ -62,17 +62,85 @@ function mine() {
 /* The link says where it goes: the site's own name stands beside it, before anyone taps it. */
 const hostOf = (shop) => new URL(shop.site).hostname.replace(/^www\./, "");
 function siteLink(shop) {
-  const a = el("a", "sh-site", "Their site");
+  const a = el("a", "sh-site", shop.book ? "Book" : "Their site");
   a.href = shop.site;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.setAttribute("aria-label", `${shop.name}'s own site, ${hostOf(shop)}, for its hours and prices, in a new tab`);
+  a.setAttribute("aria-label", shop.book ? `Book with ${shop.name} on its own site, ${hostOf(shop)}, in a new tab` : `${shop.name}'s own site, ${hostOf(shop)}, for its hours and prices, in a new tab`);
   return a;
 }
 function whereWords(shop) {
-  const rink = rinks.get(shop.rink)?.name || "", far = milesWords(shop.mi);
-  const at = shop.atRink ? `At ${rink}` : [shop.city, rink && `near ${rink}`].filter(Boolean).join(", ");
+  const rink = rinks.get(shop.rink)?.name || "", far = milesWords(shop.mi).replace(" ", "\u00a0");
+  const at = shop.atRink ? `At ${rink}` : [shop.city, rink && !shop.far && `near ${rink}`].filter(Boolean).join(", ");
   return [at, far].filter(Boolean).join(" · ");
+}
+/* What it costs, how long it takes, and the drive, as big numbers (the owner, 2026-12-24). The drive opens Directions in the
+   skater's own map, which knows where they are and the traffic; this page never does. */
+const fact = (tag, big, small) => {
+  const n = el(tag, "sh-fact");
+  n.append(el("b", null, big), el("small", null, small));
+  return n;
+};
+function drive(shop) {
+  const rink = rinks.get(shop.rink), to = shop.atRink ? rink?.address : shop.address ? shop.address : shop.listed ? `${shop.name}, ${shop.city || rink?.city || ""}, WA` : "", min = driveWords(shop.mi).replace(/(\d) (h|min)/g, "$1\u00a0$2");
+  if (!to) return min ? fact("span", min, "drive") : null;
+  const a = shop.mi === null ? fact("a", "Go", "Directions") : fact("a", min || "Your rink", min ? "drive there" : "Directions");
+  a.href = `https://maps.apple.com/?daddr=${encodeURIComponent(to)}`;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.setAttribute("aria-label", `${min ? `About ${min} by car from ${rinks.get(shop.nearRink)?.name || "your rink"}, with no traffic. ` : ""}Directions to ${shop.name} in Maps, in a new tab`);
+  return a;
+}
+function facts(shop) {
+  const s = shop.sharpen, row = el("div", "sh-facts"), out = [row];
+  row.append(...(s?.prices || []).map(([d, w]) => fact("span", dollars(d), w)), ...(s?.time ? [fact("span", ...s.time)] : []), ...[drive(shop)].filter(Boolean));
+  if (s?.more) out.push(el("p", "sh-more", s.more));
+  if (shop.all.length) out.push(allPrices(shop));
+  else if (shop.listed && shop.services.includes("sharpening")) out.push(el("p", "sh-more", "No price yet: ask them."));
+  return row.children.length ? out : out.slice(1);
+}
+/* Every price the shop gives, folded away until it's asked for. */
+function allPrices(shop) {
+  const d = el("details", "sh-all"), sum = el("summary", null, "All prices"), list = el("ul");
+  sum.append(icon("open"));
+  list.append(...shop.all.map(([what, n, plus]) => {
+    const li = el("li");
+    li.append(el("span", null, what), el("b", null, plus ? `${dollars(n)} ${plus}` : dollars(n)));
+    return li;
+  }));
+  d.append(sum, list);
+  return d;
+}
+/* Who to ask for, the phone and the email, each one tap (the owner, 2026-12-24). */
+function reach(shop) {
+  const row = el("div", "sh-reach");
+  const line = (ic, words, href, label) => {
+    const a = el(href ? "a" : "p", "sh-line");
+    const said = el("span"), [name, host] = words.split("@");
+    said.append(name, ...(host ? [document.createElement("wbr"), `@${host}`] : [])); // a long email breaks at its @
+    a.append(icon(ic), said);
+    if (href) (a.href = href), a.setAttribute("aria-label", label);
+    return a;
+  };
+  if (shop.person) row.append(line("user", `Ask for ${shop.person}`));
+  if (shop.phone) {
+    const to = `+1${shop.phone.replaceAll("-", "")}`;
+    row.append(shop.texts ? line("bubble", `Text ${shop.phone}`, `sms:${to}`, `Text ${shop.name}, ${shop.phone}`) : line("phone", shop.phone, `tel:${to}`, `Call ${shop.name}, ${shop.phone}`));
+  }
+  if (shop.email) row.append(line("mail", shop.email, `mailto:${shop.email}`, `Email ${shop.name}, ${shop.email}`));
+  return row.children.length ? [row] : [];
+}
+/* A certification's badge. It opens the list kept by whoever gives it, so anyone can check. */
+function badge(shop) {
+  const c = CERTS[shop.cert];
+  if (!c) return [];
+  const a = el("a", "sh-badge");
+  a.append(icon("seal"), el("span", null, c.words));
+  a.href = c.list;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.setAttribute("aria-label", `${c.words}: ${shop.name} is ${c.means}. Opens their own list, in a new tab`);
+  return [a];
 }
 /* What they do in a few words, and under it the site the button opens. */
 function does(shop) {
@@ -102,7 +170,7 @@ function shopCard(shop, lastShop, i) {
     wrong.append(icon("dots"));
     top.append(wrong);
   }
-  card.append(top, does(shop));
+  card.append(top, ...badge(shop), ...facts(shop), ...reach(shop), does(shop));
   return card;
 }
 
@@ -133,9 +201,9 @@ function drawWaiting() {
   $("sh-waiting").replaceChildren(...list.map((w, i) => {
     const card = el("article", "lk-card sh-card");
     const acts = el("div", "sk-row2");
-    if (w.mine) acts.append(btn("Take it back", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, "Taken back.")));
+    if (w.mine) acts.append(btn("Take it back", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, "You took it back.")));
     else acts.append(btn("No", "btn btn--plain", () => answer("report_shop", { p_id: w.id }, { declined: "Turned down.", counted: "Counted. It's turned down once another skater says so too." })), btn("Yes, it's right", "btn", () => answer("confirm_shop", { p_id: w.id }, "Thanks: it's on the list now.")));
-    card.append(head(w, i, w.mine ? ["Yours, waiting for a second skater"] : []), does(w), acts);
+    card.append(head(w, i, w.mine ? ["Yours, waiting for a second skater to agree"] : []), does(w), acts);
     return card;
   }));
 }
@@ -172,7 +240,7 @@ function reportSheet(shop) {
 
 $("sh-suggest").addEventListener("click", () => {
   if (!signedInAs()) {
-    const { d, in_ } = sheet("Suggest a shop", "Suggesting a shop needs an account, so a second skater can check it. You can make one on the Profile page.");
+    const { d, in_ } = sheet("Suggest a shop", "You need an account to suggest a shop, so a second skater can check it. You can make one on the Profile page.");
     const a = el("a", "btn", "Go to Profile");
     a.href = "/account";
     in_.append(a, btn("Back", "btn btn--plain", () => d.close()));
@@ -198,7 +266,7 @@ $("sh-suggest").addEventListener("click", () => {
   }
   const rl = el("label", "field");
   rl.append(el("span", null, "Rink"), rink);
-  const where = choices("Where is it?", [["in", "Inside the rink"], ["near", "A shop of its own near it"]], "in", (v) => (atRink = v === "in"));
+  const where = choices("Where is it?", [["in", "Inside the rink"], ["near", "Its own shop nearby"]], "in", (v) => (atRink = v === "in"));
   const does = el("div", "cluster");
   does.setAttribute("role", "group");
   does.setAttribute("aria-label", "What they do");
@@ -235,7 +303,7 @@ $("sh-suggest").addEventListener("click", () => {
     draw();
   }));
   in_.append(nl, rl, el("p", "sk-q", "Where is it?"), where.g, el("p", "sk-q", "What they do"), does, sl,
-    el("p", "note", "No home addresses or phone numbers. A skate tech without a shop is listed by the rink where they take skates."), msg, acts);
+    el("p", "note", "No home addresses or phone numbers. A skate tech without a shop is listed by the rink where skaters drop off skates."), msg, acts);
   d.showModal();
 });
 

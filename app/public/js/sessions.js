@@ -283,7 +283,7 @@ function row(s) {
 
 function drawOne(s) {
   main.classList.remove("is-cols");
-  const r = got.get(s.id), out = [], hero = [big(M.bigTime(s.minutes)), el("p", "ss-at", s.rink?.name || "No rink named")];
+  const r = got.get(s.id), out = [], hero = [big(M.bigTime(s.minutes)), el("p", "ss-at", s.rink?.name || "No rink chosen")];
   const range = M.timeRange(s);
   if (range) {
     const p = el("p", "ss-lock");
@@ -299,7 +299,7 @@ function drawOne(s) {
     f.append(el("span", null, k), v);
     facts.append(f);
   };
-  fact("Skates", el("b", null, s.skates ? pairName(s.skates) : "None named"));
+  fact("Skates", el("b", null, s.skates ? pairName(s.skates) : "None chosen"));
   const blade = M.bladeAdded(s, skates, S, log.sessions);
   if (blade) {
     const b = el("b", null, blade.removed ? `${M.hm(blade.min)}` : blade.counts ? `+${M.hm(blade.min)}` : M.hm(blade.min));
@@ -312,7 +312,7 @@ function drawOne(s) {
   out.push(facts);
 
   /* Skills, three at first. */
-  const sk = section("sk", "Skills", s.entries.length ? `${s.entries.length} worked` : "");
+  const sk = section("sk", "Skills", s.entries.length ? `${s.entries.length} practiced` : "");
   if (!s.entries.length) sk.append(el("p", "note", "No skills logged in this session."));
   else {
     const list = el("div");
@@ -346,7 +346,7 @@ function drawOne(s) {
 
   /* Run-throughs and aches, side by side. */
   const two = el("div", "ss-two");
-  const mu = section("mu", "Run-throughs");
+  const mu = section("mu", "Program runs");
   if (r.runs.all) {
     const p = el("p", "ss-big2");
     p.append(el("b", null, String(r.runs.all)), " run, ", el("b", null, String(r.runs.clean)), " clean");
@@ -425,7 +425,7 @@ function skillLine(e) {
 async function removeSession(s) {
   if (!confirm("Delete this session? Its skills, minutes and times go too. Journal pages and sore spots stay.")) return;
   const next = cleanLog({ ...readLog(), sessions: readLog().sessions.filter((x) => x.id !== s.id) });
-  if (!writeLog(next)) return ($("ss-msg").textContent = "This browser isn't letting the log be changed (a private window does this).");
+  if (!writeLog(next)) return ($("ss-msg").textContent = "This browser isn't saving the change. Are you in a private window?");
   /* Log today carries on with a timed session, so its half-written copy goes too, or saving there brought the session
      back (sweep 3, 2026-12-23). */
   try {
@@ -441,7 +441,7 @@ async function removeSession(s) {
 /* Edit: the minutes, the day (not for a timed session, whose times say when it was), the skates, the rink and the note.
    The blade time follows by itself. Saved again with a new saved time, so the account gets the change. */
 function openEdit(s) {
-  const { d, in_ } = sheet("Change this session", s.timed ? "Counted by New ice session. Its start and end stay as they were." : null);
+  const { d, in_ } = sheet("Change this session", s.timed ? "Timed with New ice session. Its start and end stay as they were." : null);
   const field = (label, input) => {
     const l = el("label", "field");
     l.append(el("span", null, label), input);
@@ -455,7 +455,7 @@ function openEdit(s) {
   Object.assign(date, { type: "date", min: "2000-01-02", max: today(), value: s.date, disabled: s.timed });
   field("Day", date);
   const pair = el("select");
-  pair.append(new Option("No skates named", ""));
+  pair.append(new Option("No skates chosen", ""));
   for (const p of skates.pairs) pair.append(new Option(pairName(p.id), p.id));
   if (s.skates && !skates.pairs.some((p) => p.id === s.skates)) pair.append(new Option("A pair you removed", s.skates));
   pair.value = s.skates;
@@ -475,14 +475,14 @@ function openEdit(s) {
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
     const m = Math.round(Number(min.value));
     /* An empty box isn't 0 minutes (sweep 3, 2026-12-23). */
-    if (!String(min.value).trim() || !Number.isFinite(m) || m < 0 || m > 600) return (msg.textContent = "Minutes from 0 to 600.");
-    if (!s.timed && (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > today() || date.value < "2000-01-02")) return (msg.textContent = "Pick a day up to today.");
+    if (!String(min.value).trim() || !Number.isFinite(m) || m < 0 || m > 600) return (msg.textContent = "Enter 0 to 600 minutes.");
+    if (!s.timed && (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > today() || date.value < "2000-01-02")) return (msg.textContent = "Pick today or an earlier day.");
     const now = readLog();
     const was = now.sessions.find((x) => x.id === s.id);
     if (!was) return (msg.textContent = "This session isn't in your log anymore.");
     const changed = { ...was, minutes: m, date: s.timed ? was.date : date.value, skates: pair.value, rink: placeIn(rink, other), note: note.value.slice(0, 1000), savedAt: later(was.savedAt) };
     const next = cleanLog({ ...now, sessions: [...now.sessions.filter((x) => x.id !== s.id), changed] });
-    if (next.sessions.length > MAX_SESSIONS || !writeLog(next)) return (msg.textContent = "This browser isn't letting the log be changed (a private window does this).");
+    if (next.sessions.length > MAX_SESSIONS || !writeLog(next)) return (msg.textContent = "This browser isn't saving the change. Are you in a private window?");
     syncSoon();
     d.close();
     draw();
@@ -509,7 +509,7 @@ function drawDays() {
   header("days", "Days in a row", big([String(run), run === 1 ? "day in a row" : "days in a row"]), nums);
   const skatedToday = log.sessions.some((s) => s.date === now);
   const says = !log.sessions.length ? "Each day with a session is marked here. Your first one starts the count."
-    : skatedToday ? "Today counts already." : run ? "Not today yet: a session today adds one." : "A session today starts a new count.";
+    : skatedToday ? "Today counts already." : run ? "Not yet today. A session today adds one." : "A session today starts a new count.";
 
   const card = el("section", "card ss-cal");
   const head = el("div", "ss-cal-h");
@@ -655,7 +655,7 @@ function drawStats() {
 /* Bars across, each with its name before it and its hours after it. */
 function hbars(title, list, colorOf) {
   const c = section(null, title, "hours");
-  if (!list.length) c.append(el("p", "note", title === "By rink" ? "No rink named on any session yet." : "No skates named on any session yet."));
+  if (!list.length) c.append(el("p", "note", title === "By rink" ? "No rink chosen on any session yet." : "No skates chosen on any session yet."));
   const most = Math.max(1, ...list.map((x) => x.minutes));
   const box = el("div");
   for (const x of list.slice(0, 8)) {

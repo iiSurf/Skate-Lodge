@@ -233,6 +233,18 @@ begin
 end;
 $$;
 
+-- The four shops added later (0078) can be reported like the first four, by someone with that rink's stamp and no one else.
+do $$
+begin
+  if (select count(*) from public.listed_shops where (id, rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'), ('l-highland', 'olympicview'))) <> 4 then
+    raise exception 'TEST FAILED: Sprinker, ICELINK, Northwest Skates or Highland is missing, or at the wrong rink';
+  end if;
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000da1');
+select pg_temp.say(public.report_shop('l-icelink'), false, 'reporting a Lynnwood shop without its stamp');
+reset role;
+
 -- The off switch: nothing suggested shows, no report hides anything, and nothing new can be suggested.
 update public.kill_switches set enabled = false where name = 'shop_suggestions';
 set role anon;

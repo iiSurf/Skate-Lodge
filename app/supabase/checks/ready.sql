@@ -590,6 +590,25 @@ select what, coalesce(ok, false) as ok from (values
   -- The open times on the fundraisers' list (0074).
   (95, 'Fundraisers: the list says how many places each time has left, never who took them (0074)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_fundraisers_list' and p.prosrc like '%generate_series(0, public.slots_in(f) - 1)%'
-      and p.prosrc not like '%shown%' and p.prosrc like '%not public.in_club_life(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1)
+      and p.prosrc not like '%shown%' and p.prosrc like '%not public.in_club_life(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
+  -- The app's own sentences, with no hyphens (0075).
+  (96, 'Words: badges, the inbox and refusals are in plain words, with no hyphens (0075)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.prosrc like '%Off-ice%' or p.prosrc like '%lower-case letters%' or p.prosrc like '%Lock-screen%'
+      or p.prosrc like '%''Cancelled: ''%' or p.prosrc like '%Sign-ups aren%' or p.prosrc like '%''Getting regular''%')$q$) = 0
+    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Avatar colour%'$q$) = 0
+    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Ring color: %'$q$) = 8),
+  -- The pond's poses, which top Home shows, and what's been tried in Learn the app (0076).
+  (97, 'Your pond, Home and Learn the app: a pose, a top and what you''ve tried can be saved, only from the lists (0076)',
+    pg_temp.n($q$select count(*) where public.look_ok('{"stand":"spiral"}') and public.look_ok('{"hair":"curls","stand":"hips"}') and not public.look_ok('{"stand":"backflip"}')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'my_outfit' and p.prosrc like '%''stands'', true%'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conrelid = 'public.phone_settings'::regclass and c.conname = 'phone_settings_home_top' and pg_get_constraintdef(c.oid) like '%pond%rink%'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conrelid = 'public.phone_settings'::regclass and c.conname = 'phone_settings_learned' and pg_get_constraintdef(c.oid) like '%takeoff%'$q$) = 1),
+  -- Every level in the record book (0077).
+  (98, 'Skills: every level in the record book can be homework, and the same jump in two programs counts once (0077)',
+    pg_temp.n($q$select count(*) where public.is_skill('sam-1.march-in-place') and public.is_skill('dance-6.fiesta-tango') and public.is_skill('basic-1.march') and not public.is_skill('sam-9.fly')
+      and public.is_jump_skill('axel-on.standstill') and not public.is_jump_skill('dance-1.kilian') and public.jump_of('pairs-4.toe-loops') = 'toe-loop'$q$) = 1),
+  -- Sprinker's sharpening, ICELINK, Northwest Skates and Highland (0078).
+  (99, 'Skate shops: Sprinker''s sharpening, ICELINK, Northwest Skates and Highland can be reported by skaters of their rinks (0078)',
+    pg_temp.n($q$select count(*) from public.listed_shops l where (l.id, l.rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'), ('l-highland', 'olympicview'))$q$) = 4)
 ) as t(n, what, ok)
 order by n;

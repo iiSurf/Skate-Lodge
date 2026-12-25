@@ -170,7 +170,7 @@
 :root[data-theme="pixel"] .top h1 { font-family: var(--pixel); text-transform: uppercase; letter-spacing: 0.02em; font-size: clamp(1.4rem, 6vw, 1.9rem); }
 :root[data-theme="pixel"] .card { border: 3px solid var(--line); box-shadow: 4px 4px 0 #000; }
 :root[data-theme="pixel"] :is(.btn, .chip) { box-shadow: 3px 3px 0 #000; }
-:root[data-theme="pixel"] :is(.btn, .chip, .seg, .seg button, input, select, textarea, .village, .village-tag, .sk-go, .tabbar) { border-radius: 0; }
+:root[data-theme="pixel"] :is(.btn, .chip, .seg, .seg button, input, select, textarea, .sk-go, .tabbar) { border-radius: 0; }
 :root[data-theme="rinklines"] {
   --navy: #1a2b4a; --navy-2: #3a4d6e; --mute: #4c5d77; --floor: #f4f8fb; --card: #ffffff; --chip: #e6eef6;
   --line: #cfdbe6; --line-soft: #e1e9f1; --blue: #2457ad; --blue-deep: #1d4a96; --blue-soft: #dde9fb;
@@ -281,7 +281,7 @@ body { background: var(--page-bg, linear-gradient(var(--floor), var(--floor))); 
 .save-line .ic { width: 22px; height: 22px; flex: none; }
 .save-line b { display: block; }
 .save-line b + span { display: block; font-size: 0.88rem; }
-.cloud-head { justify-content: flex-start; gap: 12px; }
+.cloud-sheet .all-in { gap: 14px; padding-inline: 18px; } .cloud-sheet .cloud-head { justify-content: flex-start; gap: 12px; }
 .cloud-head h2 { flex: 1; }
 .cloud-mark { cursor: default; }
 .cloud-sheet p { margin: 0; }
@@ -359,90 +359,89 @@ body.has-tabbar { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 body.has-tabbar .status { bottom: calc(84px + env(safe-area-inset-bottom) * 0.55); }
 body.has-tabbar:has(.status:not([hidden])) { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
 
-/* ---------- The "All" sheet: liquid glass, a glass card for each group, jelly candy icons ----------
-   The owner's mix, 2026-12-03 (design/all-sheet-mix.html). A group of one or two pages is a half-width card that pairs
-   with the next small group; a bigger group gets the whole row (frame/pages.js, sheetRows). */
+/* ---------- The "All" sheet: frosted glass, a card for each group, candy icons ----------
+   design/all-menu.jpg and design/all-glass.jpg (2026-12-24): the page glows through the sheet, and the words sit on lighter
+   panels. Sizes follow the height of the screen, so all twenty pages show at once on the smallest phone, too. */
 :root {
-  --glass: rgba(255, 255, 255, 0.62);
-  --glass-2: rgba(255, 255, 255, 0.54);
-  --glass-edge: rgba(255, 255, 255, 0.85);
-  --glass-shadow: rgba(30, 70, 120, 0.18);
-  --sheet-scrim: rgba(20, 45, 90, 0.16);
-  --card-spec: 0.55;
-  --card-rim: 0.5;
+  --glass: rgba(233, 240, 255, 0.62);
+  --glass-2: rgba(219, 230, 255, 0.74);
+  --glass-edge: #fff;
+  --glass-rim: rgba(255, 255, 255, 0.5);
+  --glass-shadow: rgba(11, 16, 64, 0.27);
+  --sheet-scrim: rgba(11, 16, 64, 0.22);
+  --card-spec: 0.85; --card-rim: 0.5; --card-base: rgba(255, 255, 255, 0.58);
 }
-:root[data-theme="cabin"] {
-  --glass: rgba(255, 250, 243, 0.64);
-  --glass-2: rgba(255, 246, 235, 0.54);
-  --glass-edge: rgba(255, 255, 255, 0.8);
-  --glass-shadow: rgba(90, 60, 30, 0.22);
-  --sheet-scrim: rgba(58, 42, 32, 0.18);
-  --card-spec: 0.45;
-}
+:root[data-theme="cabin"] { --glass: rgba(255, 246, 235, 0.66); --glass-2: rgba(251, 236, 218, 0.76); --glass-shadow: rgba(90, 60, 30, 0.27); --sheet-scrim: rgba(58, 42, 32, 0.24); }
 /* The dark looks have light words, so their glass is dark too, thick enough to read on whatever page is behind it: on the
    light glass the names and headings couldn't be read (the owner's picture, 2026-12-15). */
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { --glass-edge: rgba(255, 255, 255, 0.28); --card-spec: 0.08; --card-rim: 0.12; --sheet-scrim: rgba(0, 0, 0, 0.4); }
-:root[data-theme="nightice"] { --glass: rgba(24, 35, 74, 0.86); --glass-2: rgba(16, 24, 54, 0.82); }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { --glass-edge: rgba(255, 255, 255, 0.5); --glass-rim: rgba(255, 255, 255, 0.18); --card-spec: 0; --card-rim: 0.14; --card-base: rgba(11, 16, 64, 0.5); --sheet-scrim: rgba(0, 0, 0, 0.4); }
+:root[data-theme="nightice"] { --glass: rgba(26, 33, 96, 0.72); --glass-2: rgba(13, 18, 64, 0.82); }
 :root[data-theme="pixel"] { --glass: rgba(43, 47, 107, 0.92); --glass-2: rgba(28, 31, 63, 0.92); }
-:root[data-theme="neon"] { --glass: rgba(36, 18, 74, 0.86); --glass-2: rgba(23, 10, 46, 0.82); }
-dialog.all-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; background: transparent; color: var(--navy); overflow: visible; }
+:root[data-theme="neon"] { --glass: rgba(36, 18, 74, 0.8); --glass-2: rgba(23, 10, 46, 0.84); --card-base: rgba(23, 10, 46, 0.5); }
+dialog.all-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 96dvh; background: transparent; color: var(--navy); overflow: visible; }
 dialog.all-sheet::backdrop { background: var(--sheet-scrim); }
 /* The sheet slides up. No fade, and nothing is held once it lands: a held fade turns the blur off in Chrome. */
 dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.all-in { border-radius: 30px 30px 0 0; padding: 10px 16px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 10px; max-height: 88dvh; overflow-y: auto;
+.all-in { --z: clamp(34px, 7.4vh, 54px); --gap: clamp(5px, 1.1vh, 10px); --z: clamp(34px, 7.4dvh, 54px); --gap: clamp(5px, 1.1dvh, 10px);
+  border-radius: 32px 32px 0 0; padding: 0 14px calc(var(--gap) + 6px + env(safe-area-inset-bottom)); display: grid; gap: var(--gap); max-height: 96dvh; overflow-y: auto; overscroll-behavior: contain;
   background: var(--card);
   background: linear-gradient(180deg, var(--glass), var(--glass-2));
-  -webkit-backdrop-filter: blur(26px) saturate(1.9); backdrop-filter: blur(26px) saturate(1.9);
-  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 -12px 40px var(--glass-shadow); }
+  -webkit-backdrop-filter: blur(22px) saturate(2); backdrop-filter: blur(22px) saturate(2);
+  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px var(--glass-rim), 0 -14px 44px var(--glass-shadow); }
 /* No blur on this phone, or the skater asked for less see-through: a solid sheet. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .all-in { background: var(--card); } }
 @media (prefers-reduced-transparency: reduce) { .all-in { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.all-grab { width: 44px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.22; margin: 0 auto; }
-.all-head { display: flex; justify-content: space-between; align-items: center; }
-.all-head h2 { font-size: 1.35rem; }
-.all-close { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 var(--glass-edge); }
+/* The handle closes it. */
+.all-grab { justify-self: center; display: grid; place-items: center; width: 120px; height: 24px; margin-bottom: calc(0px - var(--gap)); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.all-grab::before { content: ""; width: 42px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.24; }
+.all-grab:focus-visible { outline: 0; } .all-grab:focus-visible::before { opacity: 1; background: var(--blue); }
+/* You, with Learn the app and Privacy. */
+.all-me { display: flex; align-items: center; gap: 10px; padding: clamp(5px, 1vh, 9px); border-radius: 24px; color: #fff; background: radial-gradient(90% 140% at 100% 0, #7a3fd4, transparent 70%), linear-gradient(120deg, #141a5a, #2a37a0); }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-me { background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28); }
+.all-you { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; border-radius: 17px; }
+.all-face { flex: none; width: clamp(40px, 6.9vh, 48px); aspect-ratio: 1; border-radius: 15px; overflow: hidden; display: grid; place-items: center; background: #ffd3e2; color: #3a1650; font-size: 1.3rem; font-weight: 750; } .all-face img { width: 100%; height: 100%; object-fit: cover; }
+.all-who { min-width: 0; } .all-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.18rem; font-weight: 720; letter-spacing: -0.035em; line-height: 1.15; } .all-who small { font-size: 0.88rem; font-weight: 580; opacity: 0.88; }
+.all-rd { flex: none; width: clamp(44px, 6.9vh, 48px); aspect-ratio: 1; border-radius: 16px; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, 0.15); } .all-rd .ic { width: 23px; height: 23px; }
+.all-me a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; } .all-me .all-rd[aria-current="page"] { background: rgba(255, 255, 255, 0.34); }
 
-/* The rows: one card, or two small ones side by side. */
-.all-row { display: grid; gap: 10px; }
-.all-row--pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* The asking cloud's sheet (frame.js) is this glass too, with a name and a Close button at its top. */
+.all-head { display: flex; justify-content: space-between; align-items: center; } .all-head h2 { font-size: 1.35rem; }
+.all-close { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 var(--glass-edge); } :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-close { background: rgba(255, 255, 255, 0.14); }
 
-/* Each group is a glass card, lightly tinted with its colour, with a bright top edge. */
-.all-group { border-radius: 24px; padding: 10px 10px 9px;
-  background: rgba(255, 255, 255, 0.45);
-  background: radial-gradient(130% 100% at 0% 0%, rgba(255, 255, 255, var(--card-spec)), transparent 55%), linear-gradient(140deg, var(--g-a), var(--g-b));
-  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, var(--card-rim)), 0 8px 22px var(--g-sh); }
-.all-group h3 { font-size: 0.95rem; font-weight: 650; color: var(--g-ink); margin: 0 0 8px 4px; }
-.all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.3); --g-b: rgba(29, 95, 214, 0.17); --g-sh: rgba(29, 95, 214, 0.16); --g-ink: #144e7e; }
-.all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-sh: rgba(224, 68, 58, 0.16); --g-ink: #8f2a1d; }
-.all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-sh: rgba(232, 150, 26, 0.16); --g-ink: #6b4500; }
-.all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.3); --g-b: rgba(28, 158, 114, 0.17); --g-sh: rgba(28, 158, 114, 0.16); --g-ink: #155235; }
+/* Each group is a lighter panel, lightly tinted with its color, with a bright top edge. */
+.all-group { border-radius: 24px; padding: clamp(5px, 1.1vh, 9px) 4px clamp(5px, 1.2vh, 10px);
+  background: radial-gradient(130% 100% at 0% 0%, rgba(255, 255, 255, var(--card-spec)), transparent 60%), linear-gradient(140deg, var(--g-a), var(--g-b)), var(--card-base);
+  box-shadow: inset 0 1.5px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, var(--card-rim)), 0 6px 18px rgba(27, 37, 80, 0.08); }
+.all-group h2 { font-size: 0.92rem; font-weight: 680; letter-spacing: -0.01em; line-height: 1.2; color: var(--g-ink); margin: 0 0 clamp(4px, 0.9vh, 8px) 13px; }
+.all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.3); --g-b: rgba(29, 95, 214, 0.17); --g-ink: #144e7e; }
+.all-group[data-group="training"] { --g-a: rgba(255, 138, 110, 0.3); --g-b: rgba(224, 68, 58, 0.17); --g-ink: #8f2a1d; }
+.all-group[data-group="lodge"] { --g-a: rgba(255, 201, 92, 0.3); --g-b: rgba(232, 150, 26, 0.17); --g-ink: #6b4500; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="rink"] { --g-ink: #d3e9ff; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="training"] { --g-ink: #ffe3dc; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="lodge"] { --g-ink: #ffedc8; }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-group[data-group="you"] { --g-ink: #cdf6e4; }
-:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-close { background: rgba(255, 255, 255, 0.14); }
-/* Warm glass needs a little more tint for the cool groups to read as their colour. */
+/* Warm glass needs a little more tint for the cool group to read as its color. */
 :root[data-theme="cabin"] .all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.38); --g-b: rgba(29, 95, 214, 0.24); }
-:root[data-theme="cabin"] .all-group[data-group="you"] { --g-a: rgba(85, 214, 168, 0.38); --g-b: rgba(28, 158, 114, 0.24); }
-
-.all-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 4px; }
-.all-row--pair .all-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.all-tile { display: grid; justify-items: center; gap: 5px; padding: 3px 0 2px; border-radius: 16px; color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-align: center; }
+.all-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 0.9vh, 8px) 0; }
+.all-tile { position: relative; display: grid; justify-items: center; gap: clamp(2px, 0.5vh, 5px); border-radius: 16px; color: var(--navy); text-decoration: none; font-weight: 660; font-size: clamp(0.75rem, 1.9vh, 0.86rem); letter-spacing: -0.015em; line-height: 1.25; text-align: center; }
 .all-tile:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
-.all-name { overflow-wrap: anywhere; }
+.all-name { white-space: nowrap; } :root[data-theme="candy"] .all-name { color: #3d2146; }
+.all-tile .all-ic { width: var(--z); height: var(--z); border-radius: calc(var(--z) * 0.335); } .all-tile .all-ic .ic { width: calc(var(--z) * 0.48); height: calc(var(--z) * 0.48); }
+.all-n { position: absolute; z-index: 2; left: calc(50% + var(--z) * 0.26); top: -4px; min-width: 21px; padding: 0 6px; border-radius: 99px; background: #d3213f; color: #fff; font-size: 0.8rem; font-weight: 720; line-height: 21px; } .all-n[hidden] { display: none; }
 
-/* Jelly candy: deep colour, a glossy top, light glowing up through the bottom, a soft shadow in its own colour. */
-.all-ic { position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; color: #fff;
-  background: linear-gradient(165deg, var(--c1), var(--c2));
+/* The candy icon, the same one everywhere in the app: deep color, a glossy top, light glowing up through the bottom, a soft
+   shadow in its own color (the owner, 2026-12-24: "I do love the candy look"). */
+:is(.all-ic, .jelly) { flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff; --c1: #6f8fff; --c2: #1f45ff;
   background: radial-gradient(85% 55% at 50% 108%, rgba(255, 255, 255, 0.45), transparent 72%), linear-gradient(165deg, var(--c1), var(--c2));
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 -2px 4px rgba(0, 0, 0, 0.16), 0 8px 16px var(--c-sh), 0 2px 3px var(--c-sh);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 -2px 4px rgba(0, 0, 0, 0.16), 0 8px 16px color-mix(in srgb, var(--c2) 34%, transparent), 0 2px 3px color-mix(in srgb, var(--c2) 34%, transparent);
   transition: transform 0.18s var(--spring); }
-.all-ic::before { content: ""; position: absolute; left: 5px; right: 5px; top: 3px; height: 46%; border-radius: 14px 14px 45% 45% / 14px 14px 65% 65%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.06)); }
-.all-ic::after { content: ""; position: absolute; left: 9px; top: 7px; width: 7px; height: 4px; border-radius: 50%; background: #fff; opacity: 0.9; transform: rotate(-20deg); }
-.all-ic .ic { position: relative; z-index: 1; width: 26px; height: 26px; stroke-width: 2.3; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.28)); }
+:is(.all-ic, .jelly)::before { content: ""; position: absolute; left: 9%; right: 9%; top: 5.5%; height: 46%; border-radius: 26% 26% 45% 45% / 56% 56% 65% 65%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.06)); }
+:is(.all-ic, .jelly)::after { content: ""; position: absolute; left: 17%; top: 13%; width: 13%; height: 7.5%; border-radius: 50%; background: #fff; opacity: 0.9; transform: rotate(-20deg); }
+:is(.all-ic, .jelly) > * { position: relative; z-index: 1; }
+:is(.all-ic, .jelly) .ic { width: 26px; height: 26px; stroke-width: 2.3; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.28)); }
+.all-tile .all-ic { --c1: inherit; --c2: inherit; }
 .all-tile:active .all-ic { transform: scale(0.94); }
-/* The page you're on gets a ring in its colour. */
-.all-tile[aria-current="page"] .all-ic { overflow: visible; outline: 3px solid var(--c2); outline-offset: 3px; }
+/* The page you're on gets a ring in its color. */
+.all-tile[aria-current="page"] .all-ic { outline: 2.5px solid var(--c2); outline-offset: 2px; }
 :is(.all-tile, .tab)[data-page="ice"] { --c1: #4c9bff; --c2: #1d5fd6; --c-sh: rgba(29, 95, 214, 0.34); --c-ink: #1d5fd6; }
 :is(.all-tile, .tab)[data-page="passport"] { --c1: #45c6ff; --c2: #1a86cf; --c-sh: rgba(26, 134, 207, 0.34); --c-ink: #156da8; }
 :is(.all-tile, .tab)[data-page="map"] { --c1: #5ee0c1; --c2: #1c9a86; --c-sh: rgba(28, 154, 134, 0.34); --c-ink: #0f6b5e; }
@@ -462,15 +461,12 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
    Training's warm colours; Programs and Journal for Practice's row of tiles (2026-12-13). */
 :is(.all-tile, .tab)[data-page="sessions"] { --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba(22, 137, 168, 0.34); --c-ink: #146f88; }
 :is(.all-tile, .tab)[data-page="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; --c-sh: rgba(236, 127, 31, 0.34); --c-ink: #9f5410; }
-:is(.all-tile, .tab)[data-page="programs"] { --c1: #5cb8ff; --c2: #2378d4; --c-sh: rgba(35, 120, 212, 0.34); --c-ink: #1d64b0; }
-:is(.all-tile, .tab)[data-page="journal"] { --c1: #ff8cc4; --c2: #d4478f; --c-sh: rgba(212, 71, 143, 0.34); --c-ink: #ad3473; }
+:is(.all-tile, .tab)[data-page="programs"] { --c1: #ff8cc4; --c2: #d4478f; --c-sh: rgba(212, 71, 143, 0.34); --c-ink: #ad3473; }
+:is(.all-tile, .tab)[data-page="journal"] { --c1: #c4a3ff; --c2: #8050d8; --c-sh: rgba(128, 80, 216, 0.34); --c-ink: #6a42bf; }
+:is(.all-tile, .tab)[data-page="messages"] { --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba(22, 137, 168, 0.34); --c-ink: #146f88; }
+:is(.all-tile, .tab)[data-page="pond"] { --c1: #8fdcff; --c2: #2f9be0; --c-sh: rgba(47, 155, 224, 0.34); --c-ink: #156da8; }
+:is(.all-tile, .tab)[data-page="shops"] { --c1: #ffa55e; --c2: #e0622a; --c-sh: rgba(224, 98, 42, 0.34); --c-ink: #ac4b20; }
 
-/* Practice's five rooms as one row of small tiles (the owner, 2026-12-13): the All sheet's candy tiles (frame.css). */
-.pr-tiles { padding: 12px 6px 10px; }
-.pr-tiles ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.pr-tiles .all-tile { font-size: 0.74rem; }
-.pr-tiles .all-ic { width: 48px; height: 48px; border-radius: 16px; }
-.pr-tiles .all-ic .ic { width: 24px; height: 24px; }
 
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -501,7 +497,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 /* What only a wide window has (css/desktop.css draws it), put away when the window is made narrow or a tablet is turned
    upright. 1000 is WIDE in js/frame/side.js. */
 @media (max-width: 999.98px) {
-  :is(.side, .find-btn, .top-go, .iw-choose, .is-wide, .v-wide, .cl-find, .cw-heads) { display: none !important; }
+  :is(.side, .find-btn, .top-go, .iw-choose, .is-wide, .cl-find, .cw-heads) { display: none !important; }
 }
 
 /* ---------- The parts the new look is built from, on every page (2026-12-23, design/new-look-mix-*.jpg) ---------- */
@@ -542,24 +538,35 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .lk-switch::after { content: ""; position: absolute; left: 2.5px; top: 2.5px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(14, 22, 60, 0.32); transition: transform 0.2s; }
 .lk-switch:checked { background: #14896a; } .lk-switch:checked::after { transform: translateX(20px); } .lk-switch:disabled { opacity: 0.5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .lk-switch, .lk-switch::after { transition: none; } }
-/* A jelly icon in one of the page's colours. */
-.jelly { flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff; --c1: #6f8fff; --c2: #1f45ff;
-  background: radial-gradient(85% 55% at 50% 108%, rgba(255, 255, 255, 0.45), transparent 72%), linear-gradient(165deg, var(--c1), var(--c2));
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 8px 16px color-mix(in srgb, var(--c2) 34%, transparent); }
-.jelly .ic { width: 26px; height: 26px; stroke-width: 2.2; }
+/* The candy icon beside a line or under a heading, in the color of the page it opens (the same as in the All sheet). */
 .jelly--s { width: 42px; height: 42px; border-radius: 14px; }
 .jelly--s .ic { width: 21px; height: 21px; }
 .jelly[data-c="ice"] { --c1: #4c9bff; --c2: #1d5fd6; }
-.jelly[data-c="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; }
-.jelly[data-c="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; }
-.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; } .jelly[data-c="quiet"] { --c1: #9fb0cf; --c2: #66789b; }
-.jelly[data-c="coach"] { --c1: #ffa55e; --c2: #e0622a; }
-.jelly[data-c="sessions"] { --c1: #4fd3e6; --c2: #1689a8; }
-.jelly[data-c="journal"] { --c1: #ff8cc4; --c2: #d4478f; }
 .jelly[data-c="passport"] { --c1: #45c6ff; --c2: #1a86cf; }
 .jelly[data-c="map"] { --c1: #5ee0c1; --c2: #1c9a86; }
+.jelly[data-c="practice"] { --c1: #ff8a6e; --c2: #e0443a; }
+.jelly[data-c="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; }
+.jelly[data-c="coach"] { --c1: #ffa55e; --c2: #e0622a; }
+.jelly[data-c="home"] { --c1: #ffd166; --c2: #f0a21b; }
+.jelly[data-c="explore"] { --c1: #7cc4ff; --c2: #3f7df0; }
+.jelly[data-c="trophies"] { --c1: #ffdd55; --c2: #e3a700; }
+.jelly[data-c="friends"] { --c1: #ffb766; --c2: #eb7f1c; }
 .jelly[data-c="club"] { --c1: #f6c56d; --c2: #d68f2b; }
-.jelly[data-c="programs"] { --c1: #5cb8ff; --c2: #2378d4; }
+.jelly[data-c="account"] { --c1: #55d6a8; --c2: #1c9e72; }
+.jelly[data-c="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; }
+.jelly[data-c="skates"] { --c1: #9ab7e0; --c2: #4f72ad; }
+.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; }
+.jelly[data-c="sessions"] { --c1: #4fd3e6; --c2: #1689a8; }
+.jelly[data-c="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; }
+.jelly[data-c="programs"] { --c1: #ff8cc4; --c2: #d4478f; }
+.jelly[data-c="journal"] { --c1: #c4a3ff; --c2: #8050d8; }
+.jelly[data-c="messages"] { --c1: #4fd3e6; --c2: #1689a8; }
+.jelly[data-c="pond"] { --c1: #8fdcff; --c2: #2f9be0; }
+.jelly[data-c="shops"] { --c1: #ffa55e; --c2: #e0622a; }
+.jelly[data-c="skill"], .jelly[data-c="learn"] { --c1: #8f9bff; --c2: #4a48d8; }
+.jelly[data-c="wardrobe"] { --c1: #f6c56d; --c2: #d68f2b; }
+.jelly[data-c="quiet"] { --c1: #9fb0cf; --c2: #66789b; }
+.jelly[data-c="warm"] { --c1: #ffb15e; --c2: #ec7f1f; }
 /* Tools: four across, a jelly icon and a name. */
 .lk-tools { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; padding: 18px 8px 15px; }
 .lk-tools :is(a, button) { display: grid; justify-self: stretch; width: 100%; padding: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; justify-items: center; gap: 6px; color: inherit; font-size: 0.85rem; font-weight: 650; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
@@ -617,3 +624,18 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
   .xp10-pop { animation: xp10-fade 0.2s both; }
   .xp10-pop.is-going { animation: xp10-fade 0.3s reverse both; }
 }
+
+/* ---------- choosing a level (js/practice/picker.js): the program as a picture, then the level as a number ---------- */
+.lp { display: grid; gap: 10px; min-width: 0; }
+.lp-prog { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 74px; padding: 9px 18px 9px 9px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lp-prog .sk-pic { flex: none; width: 56px; height: 56px; border-radius: 17px; } .lp-prog b { flex: 1; min-width: 0; font-size: 1.2rem; font-weight: 720; letter-spacing: -0.03em; line-height: 1.12; } .lp-prog .ic { flex: none; width: 22px; height: 22px; color: var(--mute); }
+.lp-nums { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; } .lp-nums[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lp-nums .chip { min-height: 50px; padding: 4px; justify-content: center; border: 0; border-radius: 17px; background: var(--card); box-shadow: 0 5px 14px rgba(27, 37, 80, 0.07); font-size: 1.16rem; font-weight: 720; letter-spacing: -0.02em; }
+.lp-nums .chip[data-w] { font-size: 1.02rem; } .lp-nums .chip[data-w="2"] { grid-column: span 2; } .lp-nums .chip[data-w="3"] { grid-column: span 3; } .lp-nums .chip[data-w="6"] { grid-column: 1 / -1; }
+.lp-nums .chip[aria-checked="true"] { background: var(--solid); color: var(--on-solid); }
+dialog.lp-sheet { max-width: 620px; } .lp-sheet .bell-in { max-height: 85dvh; overflow-y: auto; gap: 12px; padding-top: 20px; } .lp-sheet h2 { margin: 0; font-size: 1.5rem; outline: none; } .lp-sheet h3 { margin: 6px 0 0; }
+.lp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+.lp-tile { display: grid; align-content: start; gap: 7px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .lp-tile .sk-pic { height: 112px; } .lp-tile:active .sk-pic { transform: scale(0.97); }
+.lp-tile b { margin: 0 3px; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.02em; line-height: 1.14; } .lp-tile[aria-pressed="true"] .sk-pic { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--solid); }
+:is(.bell-in, .sg) .lp-prog, :is(.bell-in, .sg) .lp-nums .chip:not([aria-checked="true"]) { background: var(--chip); box-shadow: none; }
+@media (min-width: 640px) { .lp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lp-tile .sk-pic { height: 128px; } }

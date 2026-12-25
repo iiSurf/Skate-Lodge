@@ -31,7 +31,7 @@ export async function breachCount(password, fetchRange = (prefix) => fetch(`/api
 /* The password rules from SECURITY.md section 2: long beats clever. Returns a reason it can't be used, or null. */
 export function passwordProblem(pw, { email = "", username = "" } = {}) {
   if (typeof pw !== "string" || pw.length < 10) return "Use at least 10 characters. A few words together is easy to remember.";
-  if (new TextEncoder().encode(pw).length > 72) return "That's longer than Supabase accepts (72 characters, fewer with accents or emoji).";
+  if (new TextEncoder().encode(pw).length > 72) return "That's too long. Use up to 72 characters, fewer with accents or emoji.";
   const lower = pw.toLowerCase();
   if (username && lower.includes(username.toLowerCase())) return "Don't put your username in your password.";
   const local = email.split("@")[0].toLowerCase();

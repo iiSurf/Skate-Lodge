@@ -8,6 +8,9 @@ import { cleanLog } from "../practice/log.js";
 import { PRACTICE_KEY, readLog } from "../skates/store.js";
 import { stamp } from "../account/stamps.js";
 import { cardButton } from "../skill/link.js";
+import { nameOf } from "../home/tiles.js";
+import { levelPicker } from "../practice/picker.js";
+import { readFirstDay, DEFAULT_LEVEL } from "../firstday/model.js";
 import { reportCard, keepOptions } from "./model.js";
 import { WEEK_PICKS_KEY, MAX_PICKS, cleanWeekPicks, withPicks } from "./picks.js";
 
@@ -87,7 +90,7 @@ export function drawReport(week, ctx) {
     if (c) bar.style.setProperty("--c", c);
     const { wd, n } = M.dayParts(s.date), day = el("span", "lk-date"), what = el("span", "lk-words");
     day.append(el("small", null, wd), String(n));
-    what.append(el("b", null, s.rink?.name || "On the ice"), el("small", null, s.startedAt ? `${M.clockTime(s.startedAt)} – ${M.clockTime(s.endedAt)}` : "Logged after"));
+    what.append(el("b", null, s.rink?.name || "On the ice"), el("small", null, s.startedAt ? `${M.clockTime(s.startedAt)} to ${M.clockTime(s.endedAt)}` : "Logged after"));
     a.append(day, bar, what, el("span", "lk-end", M.brief(s.minutes)));
     ses.append(a);
   }
@@ -130,7 +133,7 @@ export function drawReport(week, ctx) {
   if (W.weekFrom(card.next.week).end >= ctx.today) out.push(nextCard(card, ctx));
 
   if (card.said.length) {
-    const sd = part(card.soFar ? "You said you'd work on" : "You'd said you'd work on");
+    const sd = part(card.soFar ? "You said you'd work on" : "You planned to work on");
     sd.dataset.col = "right";
     for (const k of card.said) {
       const row = el("div", "rc-row");
@@ -215,27 +218,17 @@ function nextCard(card, ctx) {
 
 /* A skill from the lists, by level. */
 function pickSkill(ctx, opener, onPick) {
-  const { d, in_ } = sheet("Pick a skill", "From your skill lists.");
-  const field = el("label", "field");
-  const sel = el("select");
-  for (const l of ctx.skills.levels) {
-    const o = el("option", null, `${l.name} (${l.list})`);
-    o.value = l.key;
-    sel.append(o);
-  }
-  sel.value = (ctx.skills.levels.find((l) => l.name === "Pre-Free Skate") || ctx.skills.levels[0]).key;
-  field.append(el("span", null, "Level"), sel);
+  const { d, in_ } = sheet("Pick a skill");
   const list = el("div", "rc-list");
-  const fill = () => {
-    const l = ctx.skills.levels.find((x) => x.key === sel.value);
-    list.replaceChildren(...l.skillIds.map((id) => btn(ctx.skills.skills.get(id).name, "rc-pick", () => {
+  const fill = (l) => {
+    list.replaceChildren(...l.skillIds.map((id) => btn(nameOf(ctx.skills.skills.get(id), id), "rc-pick", () => {
       d.close();
       onPick(id);
       opener.focus();
     })));
   };
-  sel.addEventListener("change", fill);
-  fill();
-  in_.append(field, list, btn("Not now", "btn btn--plain", () => d.close()));
+  const at = levelPicker(ctx.skills.levels, readFirstDay().level || DEFAULT_LEVEL, fill);
+  fill(at.level());
+  in_.append(at.box, list, btn("Not now", "btn btn--plain", () => d.close()));
   d.showModal();
 }

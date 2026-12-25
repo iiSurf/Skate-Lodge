@@ -45,17 +45,17 @@ export async function draw() {
           /* Not saved: the switches are drawn again from the database, so none shows less sharing than the coach
              really has (sweep, 2026-12-13). */
           if (!r?.ok) return ($("my-coaches-msg").textContent = "That didn't save. Try again in a minute.", draw());
-          $("my-coaches-msg").textContent = "Saved. It applies at once.";
+          $("my-coaches-msg").textContent = "Saved. It starts right away.";
         });
       });
       row.append(el("span", null, label), input);
       box.append(row);
     }
-    box.append(el("p", "note", "All off until you turn them on. Never a rink, a start time or a session. Your coach sees each day from the next day."));
+    box.append(el("p", "note", "All off until you turn them on. Never a rink, a start time or a session. Your coach can see each day starting the day after."));
     const un = el("button", "btn btn--plain btn--small", `Unlink ${c.username}`);
     un.type = "button";
     un.addEventListener("click", async () => {
-      if (!confirm(`Unlink ${c.username}? They stop seeing anything at once, and every clip you sent them is deleted. You keep their homework, cue cards and notes.`)) return;
+      if (!confirm(`Unlink ${c.username}? From then on they can't see anything, and every clip you sent them is deleted. You keep their homework, cue cards and notes.`)) return;
       const r = await gameCall("unlink_coach", { p_coach: c.username });
       /* Unlinking deletes every clip sent to that coach (0044): their files go now. */
       if (r?.ok) ringSweep();

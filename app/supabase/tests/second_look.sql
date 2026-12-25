@@ -209,7 +209,7 @@ do $$
 declare m text;
 begin
   m := public.username_problem('adr_nin');
-  if m is null or m !~ 'kept for Skate Lodge' then raise exception 'TEST FAILED: adr_nin got past the reserved "admin" (%)', m; end if;
+  if m is null or m !~ 'reserved for Skate Lodge' then raise exception 'TEST FAILED: adr_nin got past the reserved "admin" (%)', m; end if;
   m := public.username_problem('sl_bar_n');
   if m is null or m !~ 'looks just like' then raise exception 'TEST FAILED: sl_bar_n got past the look-alike of sl_bam (%)', m; end if;
   if public.username_problem('sl_barbara') is not null then raise exception 'TEST FAILED: an innocent name was refused'; end if;

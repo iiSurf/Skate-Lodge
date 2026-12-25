@@ -3,8 +3,8 @@
    minutes count once. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { cleanShop, sortShops, filterShops, myRinks, milesWords, sharpenedHere, siteOk, nameOk, NEAR_MI } from "../public/js/shops/logic.js";
+import { readFileSync, readdirSync } from "node:fs";
+import { CERTS, cleanShop, sortShops, filterShops, myRinks, milesWords, roadMiles, driveWords, dollars, sharpenedHere, siteOk, nameOk, NEAR_MI } from "../public/js/shops/logic.js";
 import { SHOPS } from "../public/js/shops/list.js";
 import { clipAt } from "../public/js/skates/blade.js";
 
@@ -17,8 +17,8 @@ const IDS = new Set(RINKS.keys());
 
 test("a shop from the database keeps only its own facts, and a suggestion never has a place of its own", () => {
   const s = cleanShop({ id: "s-12", name: " Edge Test ", rink: "kent", atRink: false, services: ["sharpening", "tattoos", "fitting"], site: "https://edge.example.com/sharp",
-    city: "My street", lat: 47.4, lng: -122.2, by: "someone" }, IDS);
-  assert.deepEqual(s, { id: "s-12", name: "Edge Test", rink: "kent", atRink: false, services: ["sharpening", "fitting"], site: "https://edge.example.com/sharp", listed: false, city: "", lat: null, lng: null });
+    city: "My street", lat: 47.4, lng: -122.2, by: "someone", sharpen: { prices: [[1, "cheap!"]] }, all: [["Free", 1]], phone: "206-555-0100", email: "me@example.com", person: "Me", address: "12 Elm St", book: true, texts: true, far: true, cert: "shaping" }, IDS);
+  assert.deepEqual(s, { id: "s-12", name: "Edge Test", rink: "kent", atRink: false, services: ["sharpening", "fitting"], site: "https://edge.example.com/sharp", listed: false, city: "", lat: null, lng: null, sharpen: null, all: [], address: "", phone: "", email: "", person: "", book: false, texts: false, far: false, cert: null }, "a skater can't set a price either");
   for (const bad of [
     { id: "s-1", name: "x", rink: "kent", services: ["sharpening"] },
     { id: "s-1", name: "Fine", rink: "nowhere", services: ["sharpening"] },
@@ -54,6 +54,43 @@ test("shops are sorted by the rinks you skate at, nearest first; with none of yo
   assert.equal(milesWords(23.6), "24 mi");
 });
 
+test("the drive is about right by road, goes round the Sound, and says so only to the nearest 5 minutes", () => {
+  const all = JSON.parse(readFileSync(new URL("../data/rinks.json", import.meta.url), "utf8")).rinks, at = (id) => all.find((r) => r.id === id);
+  const mi = (a, b) => roadMiles(at(a), at(b));
+  assert.ok(mi("lynnwood", "olympicview") < 3, "two miles up the road");
+  assert.ok(mi("kent", "kraken") > 22 && mi("kent", "kraken") < 32, String(mi("kent", "kraken")));
+  assert.ok(mi("bremerton", "kraken") > 55, "not 16 miles across the water");
+  assert.ok(mi("bremerton", "tacoma-twin") > 28 && mi("bremerton", "tacoma-twin") < 42);
+  assert.equal(mi("kent", "bremerton"), mi("bremerton", "kent"));
+  assert.deepEqual([0, 0.2, 1.9, 14, 26, 52.4].map(driveWords), ["", "", "5 min", "20 min", "30 min", "1 h"]);
+  assert.equal(driveWords(70), "1 h 20 min");
+  const spokane = roadMiles(at("kent"), SHOPS.find((s) => s.id === "l-northwest-skates"));
+  assert.ok(spokane > 260 && spokane < 300, String(spokane));
+  assert.match(driveWords(spokane), /^4 h /, "across the state, mostly on the highway");
+  assert.equal(driveWords(null), "");
+  assert.deepEqual([14.5, 14.93, 16].map(dollars), ["$14.50", "$14.93", "$16"]);
+});
+
+test("a price is whole, a phone and an email work, and nothing on a card is cut short", () => {
+  const all = SHOPS.map((s) => [s, cleanShop(s, new Set([s.rink]))]);
+  assert.equal(all.length, 8);
+  for (const [raw, s] of all) {
+    assert.deepEqual(s.sharpen, raw.sharpen ? { prices: raw.sharpen.prices, time: raw.sharpen.time || null, more: raw.sharpen.more || "" } : null, s.name);
+    assert.deepEqual(s.all, (raw.all || []).map(([w, d, plus]) => [w, d, plus || ""]), s.name);
+    for (const k of ["phone", "email", "person", "address"]) assert.equal(s[k], raw[k] || "", `${s.name}: ${k}`);
+    assert.ok(s.phone, `${s.name}: a phone number`);
+    /* The big price is on the whole list too. */
+    for (const [d] of s.sharpen?.prices || []) assert.ok(s.all.some(([, n]) => n === d) || s.all.some(([, n, plus]) => plus && s.all[0][1] + n === d), `${s.name}: ${d}`);
+  }
+  const by = new Map(all.map(([, s]) => [s.id, s]));
+  assert.deepEqual([...by.values()].filter((s) => s.cert).map((s) => s.id), ["l-icelink", "l-northwest-skates"], "only shops Skates U.S. lists as certified have the badge");
+  assert.equal(CERTS.shaping.words, "Skates U.S. Shaping Certified");
+  const bad = cleanShop({ ...SHOPS[0], sharpen: { prices: [["14", "x"], [-1, "x"], [9, ""]], time: ["soon"], more: 5 }, all: [["x", "1"], ["", 2], 3], phone: "253-850-2400;ext=1", email: "a@b.com?bcc=x@y.com", cert: "toString" }, new Set(["kent"]));
+  assert.deepEqual([bad.sharpen, bad.all, bad.phone, bad.email, bad.cert], [{ prices: [], time: null, more: "" }, [], "", "", null]);
+  const src = readFileSync(new URL("../public/js/shops.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /web search|From their site/i, "the owner, 2026-12-24: no line about where it was seen");
+});
+
 test("your rinks come from Ice, your sessions and the last rink picked; nothing asks where the phone is", () => {
   assert.deepEqual(myRinks({ myIce: ["kraken|freestyle", "nowhere|public"], sessions: [{ rink: { id: "kent" } }, { rink: null }], last: { id: "kent" } }, RINKS), ["kraken", "kent"]);
   assert.deepEqual(myRinks({}, RINKS), []);
@@ -72,7 +109,7 @@ test("you sharpened here last, read loosely from what you typed", () => {
   assert.ok(!sharpenedHere(shop, "North Rink Pro Shop"));
 });
 
-test("the app's own list: each shop cleans to itself, is a business with its own site, and has no address of a person", () => {
+test("the app's own list: each shop cleans to itself, is a business with its own site, and is where it says it is", () => {
   const ids = new Set();
   for (const s of SHOPS) {
     const rinks = new Set([s.rink]);
@@ -83,16 +120,17 @@ test("the app's own list: each shop cleans to itself, is a business with its own
     assert.ok(siteOk(s.site), `${s.name}: its own site`);
     assert.match(s.checked, /^2026-\d\d-\d\d$/, `${s.name}: when its site and terms were read`);
     assert.ok(siteOk(s.terms) || s.terms === "none", `${s.name}: its terms, or "none" when it has none`);
-    assert.ok(!("address" in s) && !("phone" in s) && !("email" in s), `${s.name}: no address, phone or email kept`);
+    /* A business's own phone and email (the owner, 2026-12-24). An address only for one with a place of its own, for Directions. */
+    if (s.atRink) assert.ok(!("address" in s), `${s.name}: Directions uses the rink's address`);
     if (s.atRink) assert.equal(s.lat ?? null, null, `${s.name}: a shop inside a rink is where the rink is`);
   }
 });
 
 test("the database keeps the same list of the app's own shops, each at the same rink, so a report is checked against it", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/0031_shop_suggestions.sql", import.meta.url), "utf8");
-  const seed = sql.match(/insert into public\.listed_shops \(id, rink_id\) values([\s\S]*?);/);
-  assert.ok(seed, "0031 seeds listed_shops");
-  const rows = [...seed[1].matchAll(/\('(l-[a-z0-9-]+)', '([a-z0-9-]+)'\)/g)].map((m) => `${m[1]} ${m[2]}`).sort();
+  const dir = new URL("../supabase/migrations/", import.meta.url);
+  const seeds = readdirSync(dir).filter((f) => f.endsWith(".sql")).flatMap((f) => [...readFileSync(new URL(f, dir), "utf8").matchAll(/insert into public\.listed_shops \(id, rink_id\) values([\s\S]*?);/g)].map((m) => m[1]));
+  assert.equal(seeds.length, 2, "0031 and 0078 fill listed_shops");
+  const rows = seeds.flatMap((x) => [...x.matchAll(/\('(l-[a-z0-9-]+)', '([a-z0-9-]+)'\)/g)]).map((m) => `${m[1]} ${m[2]}`).sort();
   assert.deepEqual(rows, SHOPS.map((s) => `${s.id} ${s.rink}`).sort());
 });
 

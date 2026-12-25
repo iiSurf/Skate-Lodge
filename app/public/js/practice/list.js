@@ -76,7 +76,8 @@ export function noPlan(onPick) {
   return { box, img: p.img, id: "glide" };
 }
 
-/* A skill of the level: its picture and name open it, and + puts it in tonight's plan. said: how it's going, or nothing. */
+/* A skill of the level: its picture and name open it, and + puts it in tonight's plan. Pressed again, the same button
+   takes it back off (the owner, 2026-12-24). said: how it's going, or nothing. */
 export function skillLine(s, i, { said = "", planned = false, onAdd, focus }) {
   const row = el("div", "pl-add"), a = el("a", "lk-ln"), p = skillPic(s.id, i), words = el("span", "lk-words"), b = el("button", "pl-plus");
   a.href = cardHref(s.id);
@@ -87,9 +88,9 @@ export function skillLine(s, i, { said = "", planned = false, onAdd, focus }) {
   a.setAttribute("aria-label", `${s.name}${more ? `. ${more}` : ""}: open its skill card`);
   a.append(p.pic, words);
   b.type = "button";
-  b.disabled = planned;
   b.dataset.focus = focus;
-  b.setAttribute("aria-label", planned ? `${s.name}: added` : `Add ${s.name}`);
+  b.setAttribute("aria-pressed", String(planned));
+  b.setAttribute("aria-label", `${s.name}, in tonight's plan`);
   b.append(icon(planned ? "check" : "plus"));
   b.addEventListener("click", onAdd);
   row.append(a, b);

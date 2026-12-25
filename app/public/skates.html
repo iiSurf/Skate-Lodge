@@ -25,11 +25,13 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/sheet.js">
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/skates/store.js">
   <link rel="modulepreload" href="/js/skates/blade.js">
@@ -53,6 +55,7 @@
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
@@ -114,14 +117,14 @@
       <div class="sk-opts skt-kinds" role="radiogroup" aria-labelledby="kind-l" id="kinds"></div>
       <h2 class="lk-h" id="limit-l">Sharpen every</h2>
       <div class="cluster" role="radiogroup" aria-labelledby="limit-l" id="su-limits"></div>
-      <p class="note">Use what your sharpener or coach says. Most skaters pick 20 to 35.</p>
+      <p class="note">Go by what your sharpener or coach says. Most skaters pick 20 to 35 hours.</p>
       <fieldset class="sk-hm">
-        <legend>Time on them since they were sharpened</legend>
+        <legend>Ice time since the last sharpening</legend>
         <label><input id="su-bh" type="number" inputmode="numeric" min="0" max="100" value="0" aria-label="Hours on the blades"><span>h</span></label>
         <label><input id="su-bm" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Minutes on the blades"><span>m</span></label>
       </fieldset>
       <details class="skt-more">
-        <summary>Names and boots</summary>
+        <summary>Blade and boot details</summary>
         <div class="stack">
           <label class="field"><span>Blades <span class="sk-opt-word">(optional)</span></span><input id="su-blades" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>
           <label class="field"><span>Boots <span class="sk-opt-word">(optional)</span></span><input id="su-boots" type="text" maxlength="40" autocomplete="off" placeholder="The name on them"></label>

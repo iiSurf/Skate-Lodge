@@ -36,7 +36,7 @@ async function load() {
   $("summary").replaceChildren(el("b", null, String(open)), `${open === 1 ? "account" : "accounts"} with open reports`);
   $("accounts").replaceChildren(...v.accounts.map(card));
   $("done").hidden = !v.done?.length;
-  $("done-list").replaceChildren(...(v.done || []).map((d) => el("li", null, `${day(d.at)} · ${d.action} ${d.username}`)));
+  $("done-list").replaceChildren(...(v.done || []).map((d) => el("li", null, `${day(d.at)} · ${d.action.replace("new-password", "password")} ${d.username}`)));
 }
 
 function card(a) {
@@ -245,6 +245,7 @@ async function loadClubs() {
         if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its president?` : `Decline ${c.name}?`)) return;
         const r = await gameCall("decide_club", { p_id: c.id, p_yes: yes });
         if (r?.why === "taken") alert(TAKEN);
+        if (yes && r?.ok) await askSets(c);
         loadClubs();
         loadPresidents();
       });
@@ -282,7 +283,7 @@ async function loadPresidents() {
       return line;
     };
     const line = toggle("Channels work from the first member (others need four)", c.open_small, "owner_small_club", `Open ${c.name}'s channels from the first member? An adult and someone under 18 could then be the only two in them.`);
-    const sets = toggle("Members can wear every set in the wardrobe", c.all_sets, "owner_club_sets");
+    const sets = toggle("Every outfit is unlocked for its members", c.all_sets, "owner_club_sets");
     name.type = "text";
     name.maxLength = 20;
     name.required = true;
@@ -310,6 +311,14 @@ async function loadPresidents() {
   }));
 }
 
+/* Asked the moment a club is checked or approved, so its outfits aren't forgotten: the app never goes by a club's name,
+   since anyone could type one (0061). */
+async function askSets(c) {
+  if (!confirm(`Unlock every outfit for everyone in ${c.name}, now and later? You can change this any time under Clubs.`)) return;
+  const r = await gameCall("owner_club_sets", { p_club: c.id, p_on: true }).catch(() => null);
+  if (!r?.ok) alert("The outfits didn't unlock. Tick the box under Clubs to try again.");
+}
+
 const TAKEN = "A checked club already has that name. Only one of them can be checked.";
 /* Pause and Checked (0058). The list is drawn again after each. */
 function clubButton(c, call, on, text, cls, msg) {
@@ -321,7 +330,10 @@ function clubButton(c, call, on, text, cls, msg) {
     b.disabled = true;
     const r = await gameCall(call, { p_club: c.id, p_on: on }).catch(() => null);
     b.disabled = false;
-    if (r?.ok) return loadPresidents();
+    if (r?.ok) {
+      if (call === "owner_check_club" && on && !c.all_sets) await askSets(c);
+      return loadPresidents();
+    }
     msg.textContent = r?.why === "taken" ? TAKEN : r?.why === "young" ? "Someone under 18 is in this club, so check it first." : "That didn't go through. Try again in a minute.";
   });
   return b;

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "artistry",
+  "program": "Artistry in Motion",
+  "group": "Specialty",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "artistry-1", "name": "Artistry 1", "skills": [
+      { "id": "artistry-1.dance-basics", "name": "Basic dance moves and their names", "cat": "skills" },
+      { "id": "artistry-1.rhythm", "name": "Tempo, rhythm, and music", "cat": "skills" },
+      { "id": "artistry-1.expression", "name": "Showing a feeling with your face", "cat": "skills" },
+      { "id": "artistry-1.levels", "name": "Body awareness: high, middle, and low", "cat": "skills" },
+      { "id": "artistry-1.program", "name": "How a program is put together", "cat": "skills" }
+    ] },
+    { "id": "artistry-2", "name": "Artistry 2", "skills": [
+      { "id": "artistry-2.classical-music", "name": "Skating to classical music", "cat": "skills" },
+      { "id": "artistry-2.torso", "name": "Where your chest and back go", "cat": "skills" },
+      { "id": "artistry-2.arms", "name": "Carrying the arms (port de bras)", "cat": "skills" },
+      { "id": "artistry-2.classical-moves", "name": "Classical dance moves", "cat": "skills" },
+      { "id": "artistry-2.choreography", "name": "Make up your own steps", "cat": "skills" }
+    ] },
+    { "id": "artistry-3", "name": "Artistry 3", "skills": [
+      { "id": "artistry-3.jazz", "name": "Jazz", "cat": "skills" },
+      { "id": "artistry-3.contemporary", "name": "Contemporary music", "cat": "skills" },
+      { "id": "artistry-3.connecting", "name": "Connecting moves (Ina Bauer, spread eagle, spiral, knee slide, body slide)", "cat": "skills" },
+      { "id": "artistry-3.footwork", "name": "Footwork at high, middle, and low levels", "cat": "skills" },
+      { "id": "artistry-3.spiral-sequence", "name": "Spiral sequence", "cat": "skills" },
+      { "id": "artistry-3.interpreting", "name": "Showing what the music says", "cat": "skills" }
+    ] },
+    { "id": "artistry-4", "name": "Artistry 4", "skills": [
+      { "id": "artistry-4.presentation", "name": "Presentation and style", "cat": "skills" },
+      { "id": "artistry-4.spins", "name": "Spins with style", "cat": "spins" },
+      { "id": "artistry-4.level-sequence", "name": "High, middle, and low in one planned sequence", "cat": "skills" },
+      { "id": "artistry-4.program", "name": "Your own 1:30 program with a costume, props, and music", "cat": "skills" }
+    ] }
+  ]
+}

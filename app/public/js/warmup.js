@@ -131,7 +131,7 @@ function drawPick() {
   $("done-list").replaceChildren(...days.map((d) => {
     const x = W.routine(data, d.routine), at = new Date(d.date + "T12:00:00"), row = el("div", "lk-ln"), date = el("span", "lk-date"), words = el("span", "lk-words");
     date.append(el("small", null, at.toLocaleDateString(undefined, { weekday: "short" })), String(at.getDate()));
-    words.append(el("b", null, x ? W.routineName(x) : d.kind === "warm" ? "Warm-up" : "Cool-down"));
+    words.append(el("b", null, x ? W.routineName(x) : d.kind === "warm" ? "Warm up" : "Cool down"));
     if (d.date === day) words.append(el("small", null, "Today"));
     row.append(date, words, el("span", "lk-end", W.length(d.sec)));
     return row;
@@ -190,7 +190,7 @@ function drawDraft() {
   if (!draft) draft = newDraft();
   for (const b of $("mk-kinds").children) b.setAttribute("aria-pressed", String(b.dataset.k === draft.kind));
   $("mk-name").value = draft.name;
-  $("mk-name").placeholder = draft.kind === "warm" ? "My warm-up" : "My cool-down";
+  $("mk-name").placeholder = draft.kind === "warm" ? "My warm up" : "My cool down";
   const pics = [];
   $("mk-steps").replaceChildren(...draft.steps.map((s, i) => {
     const li = el("li"), m = W.move(s.move), name = `${m.name}, ${W.length(s.sec)}`, [box, p] = pic(s.move, i), words = el("span", "lk-words");
@@ -239,7 +239,7 @@ $("mk-save").addEventListener("click", () => {
   const isNew = !data.routines.some((r) => r.id === draft.id);
   if (isNew && data.routines.length >= W.MAX_ROUTINES) return ($("mk-msg").textContent = `You can keep ${W.MAX_ROUTINES} routines of your own. Delete one first.`);
   const r = { ...draft, name: W.cleanName(draft.name) };
-  if (!save(W.saveRoutine(data, r))) return ($("mk-msg").textContent = "This browser isn't letting this be kept (a private window does this).");
+  if (!save(W.saveRoutine(data, r))) return ($("mk-msg").textContent = "This browser isn't saving this. Are you in a private window?");
   draft = newDraft(r.kind);
   closeMake();
   drawDraft();
@@ -362,7 +362,7 @@ function drawRun() {
   put("run-switch", count ? "" : run.paused ? "Paused" : W.switchNow(run, now) ? "Switch sides" : "");
   const after = run.steps[run.i + 1];
   put("run-next", after ? `Next: ${W.move(after.move).name}, ${short(after)}` : "Last move");
-  put("run-pause", count ? "Done" : run.paused ? "Go on" : "Pause");
+  put("run-pause", count ? "Done" : run.paused ? "Resume" : "Pause");
   $("run-back").disabled = run.i === 0 && W.secLeft(run, now) >= s.sec - 2;
   if (run.i !== lastI) {
     lastI = run.i;
@@ -384,8 +384,8 @@ function finish() {
   drawPick();
   put("finish-n", big);
   put("finish-u", unit);
-  put("finish-h", r.kind === "warm" ? "You're warm" : "All done");
-  put("finish-line", `${r.kind === "warm" ? "Enjoy the ice." : "Well skated."}${saved ? "" : " This browser isn't letting this be kept (a private window does this)."}`);
+  put("finish-h", r.kind === "warm" ? "You're warmed up" : "All done");
+  put("finish-line", `${r.kind === "warm" ? "Enjoy the ice." : "Well skated."}${saved ? "" : " This browser isn't saving this. Are you in a private window?"}`);
   yourPictures(["finish-pic", "finish-pic2"].map((id) => ({ img: $(id), id: "night-cheer" })));
   show("finish");
   $("finish-h").focus();

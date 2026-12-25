@@ -31,7 +31,7 @@ test("every page with the menu has the desktop styles last, and only for a wide 
 
 test("made narrow again, what only a wide window has is put away", () => {
   const narrow = read("css/frame.css").split("@media (max-width: 999.98px)")[1];
-  for (const c of ["side", "find-btn", "top-go", "is-wide", "v-wide", "cl-find", "cw-heads"]) assert.ok(narrow.includes(`.${c}`), c);
+  for (const c of ["side", "find-btn", "top-go", "is-wide", "cl-find", "cw-heads"]) assert.ok(narrow.includes(`.${c}`), c);
 });
 
 test("the side menu reaches every page of the All sheet, and Messages", () => {
@@ -87,7 +87,7 @@ test("the week calendar puts sessions at the same time side by side, and never l
 });
 
 test("a wide window adds no HTML from text", () => {
-  for (const f of ["frame/side", "frame/find", "frame/columns", "home/wide", "home/hero", "home/rings", "home/tiles", "home/club", "home/welcome", "practice/wide", "practice/weekcard", "ice/weekview", "messages/thread"]) assert.doesNotMatch(read(`js/${f}.js`), /innerHTML|insertAdjacentHTML|outerHTML/, f);
+  for (const f of ["frame/side", "frame/find", "frame/columns", "home/pond", "home/hero", "home/rings", "home/tiles", "home/club", "home/welcome", "practice/wide", "practice/weekcard", "ice/weekview", "messages/thread"]) assert.doesNotMatch(read(`js/${f}.js`), /innerHTML|insertAdjacentHTML|outerHTML/, f);
 });
 
 test("the review's privacy fixes stay (2026-12-23)", () => {

@@ -1,4 +1,4 @@
-/* Every page a skater can reach, for the bottom bar and the "All" sheet (the redesign, approved by the owner 2026-12-03:
+/* Every page a skater can reach, for the bottom bar, the "All" sheet and the side menu (the redesign, approved by the owner 2026-12-03:
    design/looks.html and design/screens.html). Pure, with no page code, so it can be tested.
 
    Which three pages sit in the bar is kept on this phone only. Whatever is read back is checked against this list: an
@@ -12,19 +12,19 @@ export const GROUPS = [
 ];
 
 export const PAGES = [
-  /* In the order the All sheet shows them, group by group (the owner, 2026-12-13, design/layout-before-after.html). */
+  /* Group by group, in the order the side menu shows them. */
   { id: "ice", name: "Ice", path: "/", icon: "cal", group: "rink" },
   /* Beside Ice: it's about rinks, and you look for it when you're going to one. */
   { id: "map", name: "Rink map", path: "/map", icon: "rinkmap", group: "rink" },
   { id: "passport", name: "Passport", path: "/passport", icon: "pass", group: "rink" },
+  { id: "skates", name: "My skates", path: "/skates", icon: "skate", group: "rink" },
   { id: "practice", name: "Practice", path: "/practice", icon: "book", group: "training" },
   /* The two daily pages that had no place of their own in the sheet, right after Practice. */
   { id: "sessions", name: "Sessions", path: "/sessions", icon: "sessions", group: "training" },
-  { id: "warmup", name: "Warm-up", path: "/warmup", icon: "warm", group: "training" },
+  { id: "warmup", name: "Warm up", path: "/warmup", icon: "warm", group: "training" },
   { id: "jumplab", name: "Jump Lab", path: "/jumplab", icon: "clip", group: "training" },
   { id: "music", name: "Music room", path: "/music", icon: "note", group: "training" },
   { id: "coach", name: "Coach", path: "/coach", icon: "whistle", group: "training" },
-  { id: "skates", name: "My skates", path: "/skates", icon: "skate", group: "training" },
   { id: "home", name: "Home", path: "/home", icon: "home", group: "lodge" },
   { id: "friends", name: "Friends", path: "/friends", icon: "people", group: "lodge" },
   { id: "club", name: "Club", path: "/club", icon: "flag", group: "lodge" },
@@ -60,7 +60,7 @@ export function readFavs(raw) {
 }
 
 /* Pages without a place of their own in the menu count as the page they belong to. */
-const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/profile": "account", "/review": "account", "/shops": "skates", "/pond": "friends", "/messages": "friends", "/wardrobe": "account", "/start": "club", "/team": "club" };
+const BELONGS = { "/skill": "practice", "/programs": "practice", "/journal": "practice", "/profile": "account", "/review": "account", "/shops": "skates", "/pond": "friends", "/messages": "friends", "/wardrobe": "account", "/learn": "account", "/start": "club", "/team": "club" };
 
 /* Which page a path is: "/practice", "/practice.html" and "/practice/" are all Practice. Unknown paths give null. A
    friend's or clubmate's profile ("/profile#u=name") belongs to Friends, your own to You: a friend's lit You, as if
@@ -87,30 +87,36 @@ export function activeTab(path, favs) {
   return id && favs.includes(id) ? id : "all";
 }
 
-/* The "All" sheet: every page in its group, in the order above. */
+/* The side menu: every page in its group, in the order above. */
 export function grouped() {
   return GROUPS.map(([id, name]) => ({ id, name, pages: PAGES.filter((p) => p.group === id) })).filter((g) => g.pages.length);
 }
 
-/* The sheet's rows follow how many pages each group has (the owner, 2026-12-03: "should be fluid"). A group of one or
-   two pages is a half-width card that pairs with the next small group after it, wherever that is; a bigger group, or a
-   small one with no partner left, gets the whole row. Groups with no pages are left out. */
-export const SMALL_GROUP = 2;
-export function sheetRows(groups) {
-  const list = groups.filter((g) => g.pages.length);
-  const small = (g) => g.pages.length <= SMALL_GROUP;
-  const used = new Set();
-  const rows = [];
-  list.forEach((g, i) => {
-    if (used.has(i)) return;
-    used.add(i);
-    const j = small(g) ? list.findIndex((h, k) => k > i && !used.has(k) && small(h)) : -1;
-    if (j === -1) {
-      rows.push([g]);
-    } else {
-      used.add(j);
-      rows.push([g, list[j]]);
-    }
-  });
-  return rows;
+/* The "All" sheet (design/all-menu.jpg and design/all-glass.jpg, the owner's yes 2026-12-24): twenty pages, four across, all
+   on the screen at once. Your profile, Learn and Privacy are in the card at its top. These five have a place in the sheet
+   but light the page they belong to in the bar. */
+export const ROOMS = [
+  { id: "programs", name: "Programs", path: "/programs", icon: "path" },
+  { id: "journal", name: "Journal", path: "/journal", icon: "page" },
+  { id: "messages", name: "Messages", path: "/messages", icon: "bubble" },
+  { id: "pond", name: "Pond", path: "/pond", icon: "flake" },
+  { id: "shops", name: "Shops", path: "/shops", icon: "shop" },
+];
+const SHEET = [
+  ["rink", ["ice", "map", "passport", "skates"]],
+  ["training", ["practice", "sessions", "warmup", "jumplab", "coach", "music", "programs", "journal"]],
+  ["lodge", ["home", "messages", "friends", "club", "trophies", "pond", "shops", "explore"]],
+];
+const SHORT = { music: "Music" }; // so every name fits on one line
+export function sheetGroups() {
+  return SHEET.map(([id, ids]) => ({
+    id,
+    name: GROUPS.find((g) => g[0] === id)[1],
+    pages: ids.map((x) => page(x) || ROOMS.find((r) => r.id === x)).map((p) => (SHORT[p.id] ? { ...p, name: SHORT[p.id] } : p)),
+  }));
+}
+/* Which of the sheet's pages is open now: one of the five above is itself here. A friend's pond is still the pond. */
+export function sheetPage(path) {
+  const p = String(path || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "");
+  return ROOMS.find((r) => r.path === p)?.id || pageForPath(path);
 }

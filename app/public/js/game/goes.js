@@ -1,0 +1,15 @@
+/* Where a tap on something in the inbox goes (the owner, 2026-12-24: "Level 2" went nowhere, and should open the level road
+   on what it unlocked). Only pages from this list: what the item says is never an address. */
+const AT = { stamp: "/passport", ring: "/home", challenge: "/practice", ice: "/", kept: "/", password: "/account", club: "/club", came: "/club", remind: "/team" };
+export function goesTo({ kind, key } = {}) {
+  const k = String(key || ""), level = /^level:(\d{1,3})$/.exec(k)?.[1], badge = /^badge:([a-z0-9_-]{1,40})$/i.exec(k)?.[1];
+  if (kind === "level") return level ? `/trophies#level-${level}` : "/trophies";
+  if (kind === "badge") return badge ? `/trophies#badge-${badge}` : "/trophies#room";
+  if (k.startsWith("finish:")) return "/team#v=hours";
+  return Object.hasOwn(AT, kind) ? AT[kind] : null;
+}
+/* What Trophies was asked to open: { level }, { badge }, or null. */
+export function askedFor(hash) {
+  const h = String(hash || ""), level = /^#level-(\d{1,3})$/.exec(h)?.[1], badge = /^#badge-([a-z0-9_-]{1,40})$/i.exec(h)?.[1];
+  return level ? { level: Number(level) } : badge ? { badge } : null;
+}

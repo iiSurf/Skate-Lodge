@@ -6,6 +6,7 @@
 import { myInbox, markInboxRead, signedInAs } from "../account/auto.js";
 import { cachedInbox, rememberInbox } from "./inboxcache.js";
 import { storedSession } from "../frame/cloud.js";
+import { goesTo } from "./goes.js";
 
 const SEEN = "skatelodge.bell.v1";
 /* The count is kept for 2 minutes in this tab, for the account signed in now only (inboxcache.js). Opening the inbox
@@ -145,7 +146,7 @@ function open(show, opener) {
   const draw = () => {
     list.replaceChildren(...(box.items.length ? box.items.map((it) => {
       const li = el("li", it.new ? "is-new" : "");
-      const ic = it.kind === "ice" && /^Cancelled/.test(it.title) ? ICONS.cancel : ICONS[it.kind] || ICONS.badge;
+      const ic = it.kind === "ice" && /^Cancell?ed/.test(it.title) ? ICONS.cancel : ICONS[it.kind] || ICONS.badge;
       const art = el("span", "bell-ic");
       art.style.setProperty("--bg", ic.bg);
       art.append(svg(ic.paths, { fill: ic.stroke ? "none" : ic.fill, stroke: ic.stroke || null, width: ic.width }));
@@ -153,7 +154,14 @@ function open(show, opener) {
       const t = el("b", null, it.title);
       if (it.new) t.append(el("span", "sr-only", " (new)"));
       words.append(t, el("span", null, `${it.detail} · ${when(it.day)}`));
-      li.append(art, words);
+      const to = goesTo(it), row = el(to ? "a" : "div", "bell-row");
+      row.append(art, words);
+      if (to) {
+        row.href = to;
+        row.append(svg(["M9 5l7 7-7 7"], { size: 18, stroke: "currentColor" }));
+        row.addEventListener("click", leave);
+      }
+      li.append(row);
       return li;
     }) : [el("li", "bell-empty", "Nothing yet. Stamps, levels and badges you earn show up here.")]));
   };
@@ -188,14 +196,18 @@ function open(show, opener) {
     }
     mark.disabled = false;
   });
-  /* Leaving through "Your trophies" has seen the items too, but leaving never closes the sheet: they stayed new (bug hunt,
+  /* Leaving through a row or "Your trophies" has seen the items too, but leaving never closes the sheet: they stayed new (bug hunt,
      2026-12-04). Marked first, for at most a second and a half, then on to Trophies. */
-  link.addEventListener("click", async (e) => {
+  async function leave(e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
+    const to = new URL(e.currentTarget.href);
     await Promise.race([markShown(), new Promise((r) => setTimeout(r, 1500))]);
-    location.href = link.href;
-  });
+    /* Already on that page: only the part after # changes, so nothing loads and the sheet would stay up. */
+    if (to.pathname === location.pathname.replace(/\.html$/, "")) dialog.close();
+    location.href = to.href;
+  }
+  link.addEventListener("click", leave);
   done.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {

@@ -26,7 +26,7 @@ if (menu) {
       note.textContent = `Saved. ${now()} ${base}`;
       import("./auto.js").then((m) => m.syncSoon()).catch(() => {});
     } catch {
-      note.textContent = `This device couldn't keep it. ${base}`;
+      note.textContent = `This device couldn't save it. ${base}`;
     }
   });
   /* Like the Look card: if the account card never draws, the menu still appears. It needs no account. */

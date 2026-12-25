@@ -17,7 +17,7 @@ import { openPersonMenu } from "../safety/menu.js";
 const AS = { as: "rowan_edges" };
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
-const OUTCOMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };
+const OUTCOMES = { landed: "Landed", "two-footed": "Two footed", "stepped-out": "Stepped out", "under-rotated": "Under rotated", popped: "Popped", fell: "Fell" };
 const MOST_STROKES = 20, MOST_POINTS = 2000, STROKE_POINTS = 400;
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -51,7 +51,7 @@ async function list() {
     if (!c.note) p.pic.append(el("span", "ch-new", "New"));
     open.append(p.pic, el("b", null, c.student), el("small", null, [jump, turnWord(c)].filter(Boolean).join(" · ")));
     if (more.length) open.append(el("small", null, more.join(" · ")));
-    open.append(el("span", "sr", `, sent ${whenSent(c.sent_at)}, deleted ${shortDay(c.deletes_at)}`));
+    open.append(el("span", "sr", `, sent ${whenSent(c.sent_at)}, deletes ${shortDay(c.deletes_at)}`));
     li.append(open);
     pics.push({ ...p, who: c.student });
     return li;
@@ -78,17 +78,17 @@ async function watch(id) {
   const words = el("div");
   const title = el("h2", null, JUMPS[c.jump] || "Jump");
   title.tabIndex = -1;
-  words.append(el("p", "cc-lab", c.student), title, el("p", "note", `Sent ${whenSent(c.sent_at)} · gone ${shortDay(c.deletes_at)}`));
+  words.append(el("p", "cc-lab", c.student), title, el("p", "note", `Sent ${whenSent(c.sent_at)} · deletes ${shortDay(c.deletes_at)}`));
   const hide = {
-    label: "Hide this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "✕",
+    label: "Delete this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "✕",
     run: async () => {
       const d = await clipCall("delete", { id: c.id }, AS);
       if (d?.ok) close();
-      return d?.ok ? "Hidden and deleted." : null;
+      return d?.ok ? "Deleted." : null;
     },
   };
   const dots = button("⋯", "btn btn--plain btn--small cc-dots", () => openPersonMenu(c.student, dots, [hide], { onDone: (what) => what === "block" && (ringSweep(), close()) }));
-  dots.setAttribute("aria-label", `More for ${c.student}: hide, block or report`);
+  dots.setAttribute("aria-label", `More for ${c.student}: delete, block or report`);
   head.append(words, dots);
   box.replaceChildren(head, el("p", "note", "Opening the clip…"));
   let made;
@@ -150,8 +150,8 @@ function facts(c) {
   add("They said", OUTCOMES[c.outcome] || "Not said");
   add("Turns", c.turns_low != null ? `between ${turnsText(+c.turns_low)} and ${turnsText(+c.turns_high)}` : "no jump found", c.turns_low != null ? (c.clear && !c.rough ? "Likely, still being tested." : "Rough.") : null);
   add("Frame rate", c.fps ? `${Math.round(c.fps)} frames a second` : "not measured");
-  if (c.body_pct != null) add("Body found", `in ${c.body_pct}% of frames`);
-  add("Air, height", "not measured yet");
+  if (c.body_pct != null) add("Body tracked", `in ${c.body_pct}% of frames`);
+  add("Time in the air, height", "not measured yet");
   box.append(dl);
   return box;
 }

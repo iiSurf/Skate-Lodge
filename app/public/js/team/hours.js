@@ -28,7 +28,7 @@ const quarterKey = (t, q) => `${t.club}:${q.term}:${q.starts}`;
 /* A fundraiser in the list: your own time, or where it is and how long each time is. */
 export function saleRow(t, f, end) {
   const each = f.each ? `, ${hoursShort(f.each)} each` : "";
-  return dayRow({ day: f.day, kind: "fundraiser", title: f.name, sub: f.my_from ? `You're on, ${clock(f.my_from, { full: true })}` : f.mine ? "You're on" : `${f.place}${each}`, href: t.href("fundraiser", f.id), end: end || (f.open ? (f.mine ? soft : solid)(`${f.open} open`) : ends("Full", "is-mute")) });
+  return dayRow({ day: f.day, kind: "fundraiser", title: f.name, sub: f.my_from ? `Signed up, ${clock(f.my_from, { full: true })}` : f.mine ? "Signed up" : `${f.place}${each}`, href: t.href("fundraiser", f.id), end: end || (f.open ? (f.mine ? soft : solid)(`${f.open} open`) : ends("Full", "is-mute")) });
 }
 
 let term = null;
@@ -52,14 +52,14 @@ export async function hours(t) {
     return d;
   };
   const coming = (sales?.ok ? sales.list : []).filter((f) => !f.over).slice(0, 3), link = (text, view) => t.link(text, view, null, "");
-  const board = r.board && list(row(jelly("people", "music"), words("Team hours", r.to_approve ? many(r.to_approve, "to approve", "to approve") : "Who has how many left"), r.to_approve ? solid("Look") : soft("Open"), { href: t.href("quarters") }));
+  const board = r.board && list(row(jelly("people", "music"), words("Team hours", r.to_approve ? many(r.to_approve, "to approve", "to approve") : "Hours each person has left"), r.to_approve ? solid("Look") : soft("Open"), { href: t.href("quarters") }));
   t.draw({ over: "", scene: "hours", hero, title: q ? `${termWord(q.term)} hours` : "My hours",
     left: [three([hoursShort(given), "approved", true], [hoursShort(waiting), "waiting"], q && [dayShort(q.ends), team ? "due" : "quarter ends"]),
       r.quarters.length > 1 && seg(r.quarters.map((x) => [x.term, termWord(x.term)]), q?.term, (v) => ((term = v), t.redraw()), "Quarter"),
       r.on_team && !q && note("This quarter's hours haven't been set yet. The board or the president sets them."), board,
       part("Earn more", link("Fundraisers", "fundraisers"), coming.length ? list(...coming.map((f) => saleRow(t, f))) : note(sales?.can_run ? "No fundraisers yet. Make the first one." : "No fundraisers coming up."))],
     right: [part("So far", link("Add", "add-hours"), mine.length ? list(...mine.map(entry)) : note("Nothing yet. A time you take at a fundraiser shows here once it's over."), msg),
-      rest.length > 0 && part("Outside every quarter", null, list(...rest.map(entry)), note("No quarter has these days in it, so they don't count toward one yet."))] });
+      rest.length > 0 && part("Not in a quarter", null, list(...rest.map(entry)), note("These days aren't in any quarter, so they don't count toward one yet."))] });
 }
 
 /* The finish line: opened by itself once, the first time your hours page finds the quarter done, and from there whenever you like. */
@@ -69,7 +69,7 @@ export async function finish(t) {
   const all = r.quarters.filter((x) => x.finish), q = all.find((x) => x.term === term) || all.find((x) => x.term === r.now) || all.at(-1);
   if (!q) return t.go("hours");
   sawFinish(quarterKey(t, q));
-  const [n, w] = hoursBig(q.finish.needed || q.needed), number = el("p", "hr-big hr-big--mid"), first = Array.isArray(badges) && badges.some((b) => b.id === "finish-1" && b.earned === q.finish.day), xp = el("span", "hr-xp", `+${q.finish.xp}`), won = list(row(jelly("trophy", "club", "jelly hr-cup"), words("You crossed the line", first ? "New trophy" : dayMonth(q.finish.day)), xp)), go = el("a", "hr-pill hr-pill--wide", "See my trophies");
+  const [n, w] = hoursBig(q.finish.needed || q.needed), number = el("p", "hr-big hr-big--mid"), first = Array.isArray(badges) && badges.some((b) => b.id === "finish-1" && b.earned === q.finish.day), xp = el("span", "hr-xp", `+${q.finish.xp}`), won = list(row(jelly("trophy", "club", "jelly hr-cup"), words("You crossed the finish line", first ? "New trophy" : dayMonth(q.finish.day)), xp)), go = el("a", "hr-pill hr-pill--wide", "See my trophies");
   number.append(el("b", null, n), " ", el("span", null, w));
   xp.append(el("small", null, " XP"));
   go.href = "/trophies#room";

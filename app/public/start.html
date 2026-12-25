@@ -25,11 +25,13 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/sheet.js">
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/breach.js">
   <link rel="modulepreload" href="/js/account/age.js">
@@ -52,6 +54,7 @@
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
@@ -85,8 +88,8 @@
 
     <form class="stack" id="form-start" hidden>
       <section class="card stack st-card">
-        <label class="field"><span>Its name</span><input type="text" id="st-name" maxlength="60" autocomplete="organization" aria-describedby="st-note" required></label>
-        <button type="submit" class="btn sf-wide" id="st-go">Start it</button>
+        <label class="field"><span>Club name</span><input type="text" id="st-name" maxlength="60" autocomplete="organization" aria-describedby="st-note" required></label>
+        <button type="submit" class="btn sf-wide" id="st-go">Start the club</button>
         <p class="note" id="st-msg" role="status"></p>
         <p class="note" id="st-note">You'll be its president.</p>
       </section>
@@ -110,7 +113,7 @@
           </div>
         </fieldset>
         <fieldset class="stack age-more" id="nu-more" hidden disabled>
-          <label class="field"><span>Club's name</span><input type="text" id="nu-club" maxlength="60" autocomplete="organization" required></label>
+          <label class="field"><span>Club name</span><input type="text" id="nu-club" maxlength="60" autocomplete="organization" required></label>
           <label class="field"><span>Email</span><input type="email" id="nu-email" autocomplete="email" required maxlength="254"></label>
           <label class="field"><span>Email again</span><input type="email" id="nu-email2" autocomplete="off" required maxlength="254"></label>
           <label class="field"><span>Password</span><input type="password" id="nu-password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="nu-pw-note"></label>

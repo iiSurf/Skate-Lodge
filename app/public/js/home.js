@@ -1,7 +1,6 @@
-/* Home (the new look, the owner's yes 2026-12-23, design/new-look-mix-home.jpg and -computer.jpg): your next ice, big, over a
-   night rink with your own skater (home/hero.js); three rings; tonight's skills as pictures (home/firstday.js); what's
-   coming up, your club and your level (home/club.js); every tool; your blades (home/skates.js); your pond; and the note of
-   the day. Everything shown is read from this phone (picks, the practice log), from the same public week the Ice page
+/* Home (the new look, the owner's yes 2026-12-23, design/new-look-mix-home.jpg and -computer.jpg): your next ice, big, over
+   your pond or a night rink, with your own skater (home/hero.js, design/home-pond.jpg); three rings; tonight's skills as pictures (home/firstday.js); what's
+   coming up, your club and your level (home/club.js); every tool; your blades (home/skates.js); and the note of the day. Everything shown is read from this phone (picks, the practice log), from the same public week the Ice page
    shows, or, signed in, from what the Club page, Messages and Trophies ask for too. Nothing new is sent anywhere. Built
    with text, never HTML. */
 
@@ -17,10 +16,10 @@ import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs, endNow } from "./home/skates.js";
 import { maybeGuide } from "./home/hsguide.js";
 import { showFirstDay, setupIfNew, signedIn, placed, tonightNow, doneNow, clubIs } from "./home/firstday.js";
-import { heroIs, drawHero, showSkater, drawFace } from "./home/hero.js";
+import { heroIs, drawHero, showSkater, drawFace, flips } from "./home/hero.js";
 import { showRings } from "./home/rings.js";
 import { MY_ICE } from "./myice.js";
-import { isWide, WIDE } from "./frame/side.js";
+import { isWide } from "./frame/side.js";
 import { localWorn } from "./skill/outfit.js";
 import { weekTarget, noteOfDay, notesForToday, nextPicked, laterIce, keyOf } from "./home/logic.js";
 
@@ -31,11 +30,7 @@ const el = (tag, cls, text) => {
   return n;
 };
 const $ = (id) => document.getElementById(id);
-/* What a wide window adds (home/wide.js), fetched only for one; made wide later, it's fetched then. */
-let wide = null, lastNext = null, loads = 0;
-const onWide = (f) => {
-  if (isWide()) (wide ||= import("./home/wide.js")).then(f).catch(() => {});
-};
+let lastNext = null, loads = 0;
 
 function readJSON(key, fallback) {
   try {
@@ -162,11 +157,11 @@ function rings() {
   showRings({ sessions: readLog().sessions, today: todayISO(new Date()), skills: tonightNow(), ...facts });
 }
 
-/* Your skater on the night rink (a phone only: a wide window has the pond there), in what you wear. The account's clothes
+/* Your skater on the pond or the night rink, in what you wear. The account's clothes
    come a moment after the page, and only when they differ is anything drawn again. */
 let worn = null;
 function skater() {
-  if (isWide() || !worn) return;
+  if (!worn) return;
   const day = todayISO(new Date());
   showSkater(worn, readLog().sessions.some((s) => s.date === day)).catch(() => {});
 }
@@ -202,7 +197,6 @@ async function start() {
   showTarget(day);
   rings();
   skater();
-  onWide((m) => m.start());
   askClub();
   lastJump();
   const mine = ++loads, starts = [monday(iceDay, 0), monday(iceDay, 1)];
@@ -248,7 +242,7 @@ import("./home/pond.js").then((m) => {
   showFirstDay();
   skater();
   if (!toSetup) lastJump();
-  if (!isWide()) return drawFace(worn);
+  return drawFace(worn);
 }).catch(() => {});
 
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
@@ -269,6 +263,7 @@ if (!toSetup) {
 /* What this browser keeps has changed: everything that shows it follows (sweep 3, 2026-12-23). */
 function follow(fresh) {
   worn = localWorn();
+  asPicked();
   showSkates();
   showFirstDay();
   rings();
@@ -286,15 +281,13 @@ autoSync({ onChanged: () => follow(true) }).then((r) => {
 addEventListener("pageshow", (e) => e.persisted && start());
 /* Skates, the clock, the log or a pick changed in another tab (or brought down from the account): the card follows. */
 addEventListener("storage", (e) => {
+  if (e.key === null || e.key === "skatelodge.hometop.v1") asPicked();
   if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday|picks|outfit|wearing)\.v1(\.draft)?$/.test(e.key)) follow(false);
 });
 document.addEventListener("visibilitychange", tick);
 setInterval(tick, 60000).unref?.();
-if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => {
-  if (toSetup) return;
-  onWide((m) => m.start());
-  skater();
-});
+/* Your pond or the night rink, from the little switch, or as the account has it. */
+const asPicked = flips(skater);
 $("hm-all").addEventListener("click", () => dispatchEvent(new Event("skatelodge:all")));
 /* The skate button on another page, "End session": it's ended here. */
 if (location.hash === "#end" && !toSetup) {

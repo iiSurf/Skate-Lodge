@@ -15,31 +15,31 @@ export const DEFAULT_GOAL = 3;
 
 const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const utc = (day) => new Date(`${day}T00:00:00Z`);
-const part = (day, o) => utc(day).toLocaleDateString("en-GB", { ...o, timeZone: "UTC" });
+const part = (day, o) => utc(day).toLocaleDateString("en-US", { ...o, timeZone: "UTC" });
 
-/* A week from any day in it: its Monday and Sunday, and its name as drawn, "Monday 9 to Sunday 15 November". A week
-   across two months names both; across two years, or in a year that isn't this one, the year too. */
+/* A week from any day in it: its Monday and Sunday, and its name, "November 9 to 15" (the month first, as everywhere in
+   the app, 2026-12-24). A week across two months names both; across two years, or in a year that isn't this one, the year too. */
 export function weekFrom(day, today = day) {
   const start = weekOf(day), end = addDays(start, 6);
   const month = (d) => part(d, { month: "long" });
   const year = (d) => d.slice(0, 4);
   const showYear = year(start) !== year(end) || year(end) !== today.slice(0, 4);
-  const first = `Monday ${Number(start.slice(8))}${month(start) !== month(end) || year(start) !== year(end) ? ` ${month(start)}` : ""}${year(start) !== year(end) ? ` ${year(start)}` : ""}`;
-  const last = `Sunday ${Number(end.slice(8))} ${month(end)}${showYear ? ` ${year(end)}` : ""}`;
+  const first = `${month(start)} ${Number(start.slice(8))}${year(start) !== year(end) ? `, ${year(start)}` : ""}`;
+  const last = `${month(start) !== month(end) ? `${month(end)} ` : ""}${Number(end.slice(8))}${showYear ? `, ${year(end)}` : ""}`;
   return { start, end, span: `${first} to ${last}` };
 }
 /* The week before the one a day is in. */
 export const weekBefore = (day) => weekFrom(addDays(weekOf(day), -7));
 
-/* A short name for a button on Sessions: "This week", "Last week", "9–15 Nov", "29 Dec – 4 Jan 2026". */
+/* A short name for a button on Sessions: "This week", "Last week", "Nov 9 to 15", "Dec 29 to Jan 4, 2026". */
 export function weekLabel(week, today) {
   const now = weekOf(today);
   if (week.start === now) return "This week";
   if (week.start === addDays(now, -7)) return "Last week";
   const mon = (d) => part(d, { month: "short" });
   const d = (x) => Number(x.slice(8));
-  const yr = week.end.slice(0, 4) === today.slice(0, 4) && week.start.slice(0, 4) === week.end.slice(0, 4) ? "" : ` ${week.end.slice(0, 4)}`;
-  return mon(week.start) === mon(week.end) ? `${d(week.start)}–${d(week.end)} ${mon(week.end)}${yr}` : `${d(week.start)} ${mon(week.start)} – ${d(week.end)} ${mon(week.end)}${yr}`;
+  const yr = week.end.slice(0, 4) === today.slice(0, 4) && week.start.slice(0, 4) === week.end.slice(0, 4) ? "" : `, ${week.end.slice(0, 4)}`;
+  return mon(week.start) === mon(week.end) ? `${mon(week.start)} ${d(week.start)} to ${d(week.end)}${yr}` : `${mon(week.start)} ${d(week.start)} to ${mon(week.end)} ${d(week.end)}${yr}`;
 }
 
 /* Every week with a session in it, newest first, up to today's. */

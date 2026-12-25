@@ -5,7 +5,7 @@
    only by its own skater. Cleaned every time it is read. Pure, so it can be tested. */
 
 export const WARMUP_KEY = "skatelodge.warmup.v1";
-export const KINDS = [["warm", "Warm-up"], ["cool", "Cool-down"]];
+export const KINDS = [["warm", "Warm up"], ["cool", "Cool down"]];
 export const SECONDS = [15, 20, 30, 45, 60, 90, 120];
 export const MAX_ROUTINES = 20;
 export const MAX_STEPS = 20;
@@ -28,7 +28,7 @@ export const MOVES = [
   ["squats", "Squats", "Feet apart, sit back and down, then stand tall.", false],
   ["lunges", "Lunges", "Step forward and bend both knees, then step back. Change legs each time.", false],
   ["skater-hops", "Side hops", "Hop from one foot to the other, side to side, and land softly.", false],
-  ["two-foot-hops", "Two-foot hops", "Small hops on the spot, landing on the balls of your feet with soft knees.", false],
+  ["two-foot-hops", "Two foot hops", "Small hops on the spot, landing on the balls of your feet with soft knees.", false],
   ["heel-raises", "Heel raises", "Rise up onto your toes, then lower slowly.", false],
   ["twists", "Standing twists", "Arms in front, turn your shoulders gently side to side.", false],
   ["balance", "Balance on one foot", "Stand tall on one foot, free knee lifted, arms out.", true],
@@ -65,12 +65,12 @@ export const counted = (s) => Boolean(s?.n);
 export const BUILT_IN = [
   /* The National Dynamic Warm-Up that Learn to Skate USA's record book sets out: its fifteen moves in its order, with its
      amounts, in our own words (the owner, 2026-12-23). Its moves are counted, so its seconds are only about how long. */
-  { id: "b-warm-national", name: "National Dynamic Warm-Up", kind: "warm", from: "The moves and amounts in the Learn to Skate USA record book", steps: [step("jog", 60), count("neck-rolls", 8, "each way", 45), count("twists", 8, "each side", 30),
+  { id: "b-warm-national", name: "National Dynamic Warm Up", kind: "warm", from: "The National Dynamic Warm Up's moves and amounts, in our own words", steps: [step("jog", 60), count("neck-rolls", 8, "each way", 45), count("twists", 8, "each side", 30),
     count("ankle-circles", 8, "each way, each foot", 45), count("toe-heel", 10, "times", 30), count("knee-hugs", 4, "each leg", 30), count("quad-pulls", 4, "each leg", 30), count("glute-pulls", 4, "each leg", 30),
     count("walking-lunges", 4, "each leg", 45), count("leg-kicks", 8, "kicks", 30), count("high-knees", 10, YARDS, 15), count("butt-kicks", 10, YARDS, 15), count("grapevine", 10, "yards each way", 30), count("skips", 10, YARDS, 15), count("jacks", 10, "times", 15)] },
-  { id: "b-warm-quick", name: "Quick warm-up", kind: "warm", steps: [step("march", 60), step("arm-circles", 30), step("leg-swing-front", 30), step("leg-swing-side", 30), step("hip-circles", 30), step("ankle-circles", 30), step("squats", 30), step("high-knees", 30), step("twists", 30)] },
-  { id: "b-warm-jumps", name: "Jump day warm-up", kind: "warm", steps: [step("jog", 60), step("jacks", 30), step("arm-circles", 30), step("leg-swing-front", 30), step("leg-swing-side", 30), step("lunges", 45), step("squats", 30), step("skater-hops", 30), step("two-foot-hops", 30), step("balance", 45), step("twists", 30)] },
-  { id: "b-cool-quick", name: "Quick cool-down", kind: "cool", steps: [step("walk", 45), step("calf", 45), step("quad", 45), step("hamstring", 45), step("hip-flexor", 45), step("shoulder", 30), step("breathe", 45)] },
+  { id: "b-warm-quick", name: "Quick warm up", kind: "warm", steps: [step("march", 60), step("arm-circles", 30), step("leg-swing-front", 30), step("leg-swing-side", 30), step("hip-circles", 30), step("ankle-circles", 30), step("squats", 30), step("high-knees", 30), step("twists", 30)] },
+  { id: "b-warm-jumps", name: "Jump day warm up", kind: "warm", steps: [step("jog", 60), step("jacks", 30), step("arm-circles", 30), step("leg-swing-front", 30), step("leg-swing-side", 30), step("lunges", 45), step("squats", 30), step("skater-hops", 30), step("two-foot-hops", 30), step("balance", 45), step("twists", 30)] },
+  { id: "b-cool-quick", name: "Quick cool down", kind: "cool", steps: [step("walk", 45), step("calf", 45), step("quad", 45), step("hamstring", 45), step("hip-flexor", 45), step("shoulder", 30), step("breathe", 45)] },
   { id: "b-cool-long", name: "Long stretch", kind: "cool", steps: [step("walk", 60), step("calf", 60), step("quad", 60), step("hamstring", 60), step("hip-flexor", 60), step("figure-four", 60), step("butterfly", 45), step("child-pose", 45), step("cat-cow", 30)] },
 ];
 
@@ -148,7 +148,7 @@ export function showing(r) {
 }
 export function routineName(r) {
   if (r.name) return r.name;
-  return r.kind === "warm" ? "My warm-up" : "My cool-down";
+  return r.kind === "warm" ? "My warm up" : "My cool down";
 }
 
 /* The days finished, newest first, for the last 7 days (today included): "Today: warm-up, 5 min 30 s". */

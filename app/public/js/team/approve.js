@@ -41,7 +41,7 @@ export function approveList(t, people, none) {
     go.textContent = yes ? `Approve ${yes}` : "Save";
   };
   const fix = (r, opener) => {
-    const s = sheetOf(opener, `${r.title}'s time`), f = el("form", "stack"), [boxes, h, m] = lengthBoxes(r.min || r.asked), why = input("text", r.why, { max: 120 }), reason = field("Why it's more", why), no = said(), ok = el("button", "btn sf-wide", "Use this time");
+    const s = sheetOf(opener, `${r.title}'s time`), f = el("form", "stack"), [boxes, h, m] = lengthBoxes(r.min || r.asked), why = input("text", r.why, { max: 120 }), reason = field("Why you added time", why), no = said(), ok = el("button", "btn sf-wide", "Use this time");
     ok.type = "submit";
     const look = () => (reason.hidden = !(typedMinutes(h.value, m.value) > r.asked));
     h.addEventListener("input", look);
@@ -58,12 +58,12 @@ export function approveList(t, people, none) {
       e.preventDefault();
       const min = typedMinutes(h.value, m.value);
       if (!min || min > 1440) return (no.textContent = "Check the hours and minutes.");
-      if (min > r.asked && why.value.trim().length < 3) return (no.textContent = "More than the time itself needs a reason.");
+      if (min > r.asked && why.value.trim().length < 3) return (no.textContent = "Give a reason for adding extra time.");
       use(min);
     });
     s.fill(el("h2", "ms-more", r.title), note(`${r.sub} · ${hm(r.asked)}`), f);
   };
   draw();
-  const mine = rows.some((r) => r.me && r.was === null), own = el("p", "tm-warn", "Your own time needs someone else on the board, or the president.");
-  return [list, mine && own, msg, go, note("Tap a time to correct the minutes. The club's history keeps who approved it.")];
+  const mine = rows.some((r) => r.me && r.was === null), own = el("p", "tm-warn", "Someone else on the board, or the president, has to approve your own time.");
+  return [list, mine && own, msg, go, note("Tap a time to correct the minutes. The club's history shows who approved it.")];
 }

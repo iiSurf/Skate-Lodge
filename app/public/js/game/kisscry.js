@@ -91,7 +91,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     const big = el("div", "big");
     const num = el("span", null, "…");
     big.append(num, " XP");
-    const why = el("div", "why", "Working out your XP…");
+    const why = el("div", "why", "Adding up your XP…");
     const parts = el("div", "kc-breakdown");
     xp.append(big, why, parts);
 
@@ -196,13 +196,13 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       for (const [label, n] of afterBonus(s.parts)) parts.append(el("span", null, label), el("b", null, String(n)));
       /* Homework from a coach this session met: 15 each, in "added" (bug hunt PR-3). */
       const hw = Math.max(0, Number(s.homework) || 0);
-      if (hw) parts.append(el("span", null, hw === 1 ? "Homework from your coach done" : `${hw} homework lines done`), el("b", null, String(15 * hw)));
+      if (hw) parts.append(el("span", null, hw === 1 ? "Coach homework done" : `${hw} homework skills done`), el("b", null, String(15 * hw)));
       /* The limit of the session's own day, which a Fresh Ice token doubles (bug hunt GAME-2). */
       const limit = `${s.today === false ? "That day's" : "Today's"} limit is ${s.cap || p.cap} XP${s.fresh ? " (Fresh Ice)" : ""}`;
       why.textContent = !s.eligible
-        ? "This session is from before your account, or reached it more than 2 days later, so it earns no XP."
+        ? "This session is older than your account, or reached your account more than 2 days later, so it earns no XP."
         : s.capped ? `${limit}, so this session added ${xpTarget}.`
-        : s.ring_closed ? "That closed your weekly goal ring: 30 of these are for it." : "";
+        : s.ring_closed ? "30 of these XP are for closing your weekly goal ring." : "";
       after = levelFrom(p.total);
       before = levelFrom(Math.max(0, p.total - xpTarget));
       setBar(before);
@@ -231,7 +231,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       next.id = "kc-next";
       /* What the new level (or levels) unlocked, from the same list as the level road. */
       const got = ROAD.filter((r) => r.level > before.level && r.level <= after.level);
-      const gift = got.length ? el("p", "kc-gift", `Unlocked: ${got.map((r) => r.name).join(", ")}.${got.some((r) => r.kind === "colour" || r.kind === "title") ? " Choose it on the Trophies page." : ""}${got.some((r) => r.kind === "set") ? " Wear it from your Wardrobe." : ""}`) : null;
+      const gift = got.length ? el("p", "kc-gift", `Unlocked: ${got.map((r) => r.name).join(", ")}.${got.some((r) => r.kind === "colour" || r.kind === "title") ? " Choose it in Edit profile." : ""}${got.some((r) => r.kind === "set") ? " Wear it from your Wardrobe." : ""}`) : null;
       const keep = el("button", "btn kc-done", "Keep going");
       keep.type = "button";
       keep.addEventListener("click", () => dialog.close());

@@ -19,7 +19,7 @@ test("each email holds the code once, and no link, picture or address of a perso
 
 test("a refused email never says so: only no signal is told apart", () => {
   assert.match(js, /const unsent = \(error\) => error\?\.name === "AuthRetryableFetchError" && !error\.status;/);
-  assert.match(js, /"If that email has an account, a 6-digit code/);
+  assert.match(js, /"If that email has an account, a 6 digit code/);
   assert.doesNotMatch(js, /open the link in the email|Open it in this browser/);
 });
 
@@ -33,5 +33,5 @@ test("a new password still needs the authenticator's code first, and signing out
 
 test("the card says which code it wants, and helps a phone fill it in", () => {
   assert.match(html, /id="mail-code" inputmode="numeric" autocomplete="one-time-code"/);
-  assert.match(html, /6-digit code from the email/);
+  assert.match(html, /6 digit code from the email/);
 });

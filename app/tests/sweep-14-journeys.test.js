@@ -55,7 +55,8 @@ function scriptsOfPage(page) {
 const USERS = new Map();
 for (const page of PAGES) for (const f of scriptsOfPage(page)) USERS.set(f, [...(USERS.get(f) || []), page]);
 /* What a page's own code says: its scripts, without the ones every page runs (the frame, sync, the bell...). */
-const ownCode = (page) => [...scriptsOfPage(page)].filter((f) => (USERS.get(f) || []).length < 10).map((f) => SRC[f]).join("\n");
+/* game/goes.js is on every page with the bell; only Trophies reads an address with it (askedFor). */
+const ownCode = (page) => [...scriptsOfPage(page)].filter((f) => (USERS.get(f) || []).length < 10 || (page === "trophies.html" && f === "js/game/goes.js")).map((f) => SRC[f]).join("\n");
 
 /* ---------- 1. a hash one page writes is read by the page it opens ---------- */
 
@@ -259,7 +260,7 @@ test("a link's words name the page it goes to", () => {
 test("the Practice tiles are the pages they say: name, address and data-page agree with the menu list", async () => {
   const { PAGES: MENU, pageForPath } = await import(join(PUB, "js/frame/pages.js"));
   const tiles = [...HTML["practice.html"].matchAll(/<li><a href="([^"]+)"><span class="jelly" data-c="([^"]+)">[\s\S]*?<\/span>([^<]+)<\/a>/g)];
-  assert.deepEqual(tiles.map((t) => t[3]), ["Sessions", "Journal", "Music", "Jump Lab", "Warm-up", "Programs", "Coach", "My skates"]);
+  assert.deepEqual(tiles.map((t) => t[3]), ["Sessions", "Journal", "Music", "Jump Lab", "Warm up", "Programs", "Coach", "My skates"]);
   for (const [, href, id, name] of tiles) {
     assert.equal(href, `/${id}`, `${name}: data-page ${id} but href ${href}`);
     assert.ok(served(href), href);
@@ -296,10 +297,10 @@ function backLink(html, cls, href, words) {
 
 test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session and the blade card open what they say", () => {
   const h = HTML["home.html"];
-  for (const [to, name] of [["jumplab", "Jump Lab"], ["warmup", "Warm-up"], ["music", "Music"], ["coach", "Coach"], ["sessions", "Sessions"], ["journal", "Journal"], ["passport", "Passport"], ["map", "Rink map"]]) {
+  for (const [to, name] of [["jumplab", "Jump Lab"], ["warmup", "Warm up"], ["music", "Music"], ["coach", "Coach"], ["sessions", "Sessions"], ["journal", "Journal"], ["passport", "Passport"], ["map", "Rink map"]]) {
     assert.match(h, new RegExp(`<li><a href="/${to}"><span class="jelly"[^>]*>(?:(?!</li>).)*</span>${name}</a></li>`), name);
   }
-  assert.match(h, /class="village pond" href="\/pond"[^>]*aria-label="Your pond"/);
+  assert.match(h, /class="hm-pond pn" href="\/pond"[^>]*aria-label="Your pond"/);
   const skates = SRC["js/home/skates.js"];
   assert.match(skates, /\["warm", "Warm up", "\/warmup"\], \["sessions", "Sessions", "\/sessions"\]/);
   assert.match(skates, /btn\("", "btn hm-go", \(\) => startIce\([\s\S]*?"Start"\)/);

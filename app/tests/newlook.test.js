@@ -100,7 +100,7 @@ test("Ice on a phone: a rink's words are escaped, a cancelled session is said an
   assert.doesNotMatch(got, /<img src=x/);
   assert.match(got, /6:15<small>pm<\/small>/);
   assert.match(got, /aria-label="Remove from My picks: Freestyle at &lt;img/);
-  assert.match(String(html`${line({ ...s, cancelled: true }, { key: "k", rink: "R" })}`), /is-off[\s\S]*aria-label="Cancelled: Freestyle at R/);
+  assert.match(String(html`${line({ ...s, cancelled: true }, { key: "k", rink: "R" })}`), /is-off[\s\S]*aria-label="Canceled: Freestyle at R/);
   assert.doesNotMatch(String(html`${line({ ...s, pending: true }, { key: "wait:1", rink: "R" })}`), /data-act="pick"/, "a suggestion can't be starred yet");
   assert.equal(dayTitle(DAY, DAY, [s], 9 * 60), "Tonight");
   assert.equal(dayTitle(DAY, DAY, [s, { ...s, start: "12:00" }], 9 * 60), "Today");
@@ -152,7 +152,7 @@ test("the four tiles say what's next; before script 0068, and with club life swi
   const r = { today: DAY, coming: [{ what: "order", title: "Jackets close", day: "2026-12-26", at: "23:00:00" }, { what: "date", title: "Team practice", day: "2026-12-27", at: "07:30:00" }], fundraisers: 1, open: 4, order: { name: "Team jackets", closes: "2026-12-27T07:00:00Z" }, next: { name: "Bake sale", day: "2026-12-26", at: "13:00:00", mine: false }, on_board: 2 };
   assert.deepEqual(tiles(r, 1, 7).map((x) => x.slice(2, 5)), [["Calendar", "Team practice", "Sun 7:30 am"], ["Fundraisers", "Bake sale", "Sat 1 pm"], ["Orders", "Team jackets", "Closes Saturday"], ["Team", "7 members", "2 on the board"]]);
   const before = tiles({ ...r, next: undefined, on_board: undefined }, 1, 1);
-  assert.deepEqual(before[1].slice(3, 5), ["1 coming up", "4 open places"]);
+  assert.deepEqual(before[1].slice(3, 5), ["1 coming up", "4 open spots"]);
   assert.deepEqual(before[3].slice(3, 5), ["1 member", null]);
   assert.deepEqual(tiles({ today: DAY, coming: [], fundraisers: 0, open: 0, order: null }, 1, 3).map((x) => x[3]), ["Nothing yet", "None coming up", "None open", "3 members"]);
   assert.deepEqual(tiles(null, 1, 3).map((x) => x[2]), ["Team"]);

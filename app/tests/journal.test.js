@@ -76,7 +76,7 @@ test("the line after saving: tough after a low face, a win for an element's firs
 test("a day's run-throughs from the music room, in words", () => {
   const runs = [["2026-12-12", 1, 2, 1], ["2026-12-11", 0, 0, 0]];
   assert.deepEqual(J.runsOn(runs, "2026-12-12"), { clean: 1, mostly: 2, stopped: 1, all: 4 });
-  assert.equal(J.runsWords(J.runsOn(runs, "2026-12-12")), "4 run-throughs · 1 clean, 2 mostly, 1 stopped partway");
+  assert.equal(J.runsWords(J.runsOn(runs, "2026-12-12")), "4 runs · 1 clean, 2 mostly clean, 1 stopped partway");
   assert.equal(J.runsOn(runs, "2026-12-10"), null);
   assert.equal(J.runsWords(J.runsOn(runs, "2026-12-11")), "");
 });

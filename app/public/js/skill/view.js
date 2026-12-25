@@ -11,9 +11,10 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const s = new THREE.Scene();
-  /* By day, or like the arena at night in booth.js, a little brighter so a color looks like itself. */
+  /* By day, or like the arena at night in booth.js, a little brighter so a color looks like itself. The
+     second light is soft and warm, straight at the face, so skin never looks gray. */
   s.add(night ? new THREE.HemisphereLight("#cdd6ff", "#4a4488", 1.25) : new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
-  for (const [c, n, at] of night ? [["#fff3e4", 2.1, [1.6, 3, 3.6]], ["#58d5ff", 2.6, [-3, 2.6, -3]], ["#a26bff", 2.8, [3.4, 1.2, -2.6]]] : [[0xffffff, 1.7, [2, 4, 3]]]) {
+  for (const [c, n, at] of night ? [["#fff3e4", 1.9, [1.6, 3, 3.6]], ["#ffe4d2", 0.75, [-0.7, 1.9, 4]], ["#58d5ff", 2.6, [-3, 2.6, -3]], ["#a26bff", 2.8, [3.4, 1.2, -2.6]]] : [[0xffffff, 1.55, [2, 4, 3]], ["#ffe4d2", 0.45, [-0.7, 1.9, 4]]]) {
     const l = new THREE.DirectionalLight(c, n);
     l.position.set(...at);
     s.add(l);

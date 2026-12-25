@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "snowplow-sam",
+  "program": "Snowplow Sam",
+  "group": "Fundamentals",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "sam-1", "name": "Snowplow Sam 1", "skills": [
+      { "id": "sam-1.off-ice-sit-stand", "name": "Sit and stand up in skates, off the ice", "cat": "skills" },
+      { "id": "sam-1.sit-stand", "name": "Sit on the ice and stand up", "cat": "skills" },
+      { "id": "sam-1.march-in-place", "name": "March in place", "cat": "skills" },
+      { "id": "sam-1.march", "name": "March forward (8 to 10 steps)", "cat": "skills" },
+      { "id": "sam-1.march-glide", "name": "March, then glide on two feet", "cat": "skills" },
+      { "id": "sam-1.dip-in-place", "name": "Dip in place", "cat": "skills" }
+    ] },
+    { "id": "sam-2", "name": "Snowplow Sam 2", "skills": [
+      { "id": "sam-2.march-long-glide", "name": "March, then a long glide", "cat": "skills" },
+      { "id": "sam-2.moving-dip", "name": "Dip while moving", "cat": "skills" },
+      { "id": "sam-2.bkwd-walk", "name": "Walk backward, toes in (4 to 6 steps)", "cat": "skills" },
+      { "id": "sam-2.bkwd-wiggles", "name": "Backward wiggles (6 in a row)", "cat": "skills" },
+      { "id": "sam-2.fwd-swizzles", "name": "Forward swizzles (2 to 3 in a row)", "cat": "skills" },
+      { "id": "sam-2.snowplow-in-place", "name": "First snowplow stop, in place or at the boards", "cat": "skills" },
+      { "id": "sam-2.two-foot-hop", "name": "Two foot hop in place", "cat": "jumps", "bonus": true }
+    ] },
+    { "id": "sam-3", "name": "Snowplow Sam 3", "skills": [
+      { "id": "sam-3.fwd-skating", "name": "Skate forward (8 to 10 steps)", "cat": "skills" },
+      { "id": "sam-3.one-foot-glide", "name": "First one foot glide, as long as your height (right and left)", "cat": "skills" },
+      { "id": "sam-3.fwd-swizzles", "name": "Forward swizzles (4 to 6 in a row)", "cat": "skills" },
+      { "id": "sam-3.bkwd-two-foot-glide", "name": "Backward two foot glide", "cat": "skills" },
+      { "id": "sam-3.bkwd-swizzles", "name": "Backward swizzles (2 to 3 in a row)", "cat": "skills" },
+      { "id": "sam-3.moving-snowplow-stop", "name": "Moving snowplow stop (one or both feet)", "cat": "skills" },
+      { "id": "sam-3.curves", "name": "Curves", "cat": "skills" }
+    ] },
+    { "id": "sam-4", "name": "Snowplow Sam 4", "skills": [
+      { "id": "sam-4.fwd-skating", "name": "Skate forward", "cat": "skills" },
+      { "id": "sam-4.one-foot-glide", "name": "One foot glide, twice your height (right and left)", "cat": "skills" },
+      { "id": "sam-4.bkwd-swizzles", "name": "Backward swizzles (4 to 6 in a row)", "cat": "skills" },
+      { "id": "sam-4.rocking-horse", "name": "Rocking horse (twice)", "cat": "skills" },
+      { "id": "sam-4.two-foot-turns", "name": "Two foot turns in place (both ways)", "cat": "skills" },
+      { "id": "sam-4.two-foot-hop", "name": "Two foot hop in place", "cat": "jumps" }
+    ] }
+  ]
+}

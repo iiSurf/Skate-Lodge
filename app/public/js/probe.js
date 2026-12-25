@@ -143,7 +143,7 @@ $("geo").addEventListener("click", () => {
   if (!navigator.geolocation) return say("geo-r", "No location on this device.", false);
   say("geo-r", "Asking…");
   navigator.geolocation.getCurrentPosition(
-    (pos) => say("geo-r", `Location works, exact to about ${Math.round(pos.coords.accuracy)} metres.`, true),
+    (pos) => say("geo-r", `Location works, exact to about ${Math.round(pos.coords.accuracy)} meters.`, true),
     (err) => say("geo-r", err.code === 1 ? "Location was refused." : "Location did not work.", false),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
   );

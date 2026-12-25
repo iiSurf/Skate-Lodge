@@ -40,7 +40,7 @@ export const typeOf = (id) => TYPES.find((t) => t.id === id) || TYPES[3];
 /* ISU Communication 2786, Singles and Pairs Scale of Values 2026-27 (posted by U.S. Figure Skating 2026-06-03, read
    2026-12-06): the BASE column only, for the elements a skater at our levels is likely to plan. Everything else on the
    table is left out rather than copied by hand. Names are ours, in plain words. */
-export const SOV_SOURCE = { label: "ISU Communication 2786, Scale of Values 2026-27", season: "2026-27", read: "2026-12-06" };
+export const SOV_SOURCE = { label: "ISU Communication 2786, Scale of Values, 2026 to 2027", season: "2026-27", read: "2026-12-06" };
 export const SOV = {
   "1T": { name: "Toe loop", type: "jump", base: 0.4 },
   "1S": { name: "Salchow", type: "jump", base: 0.4 },
@@ -466,4 +466,14 @@ export const removeMoment = (p, id) => ({ ...p, moments: p.moments.filter((m) =>
 export function status(p) {
   const timed = p.elements.filter((e) => e.at !== null).length;
   return { path: p.path.length >= 2, elements: p.elements.length, placed: p.elements.filter((e) => e.x !== null).length, timed };
+}
+
+/* A skater's skills as things to put in a program: the ones they practice first, then the free skate levels' (most programs
+   are made of them), then the rest. A move that's in more than one of the lists shows once. practiced: a Map or Set by id. */
+export function elementsFirst(skills, practiced) {
+  const seen = new Set(), place = (s) => (practiced?.has(s.id) ? 0 : s.levelKey.startsWith("lts-freeskate/") ? 1 : 2);
+  return [...skills].sort((a, b) => place(a) - place(b) || a.order - b.order).filter((s) => {
+    const name = s.name.toLowerCase().split(" (")[0];
+    return !seen.has(name) && seen.add(name);
+  });
 }

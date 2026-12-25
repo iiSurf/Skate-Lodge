@@ -74,7 +74,7 @@ export function drawMate({ c, whole }, { still, gone }) {
     $("fr-sub").hidden = !words;
   };
   sub(null);
-  const now = c.on?.step === "now", on = now ? "On now" : onWords(c.on);
+  const now = c.on?.step === "now", on = now ? "Online now" : onWords(c.on);
   $("fr-tag").textContent = on || "";
   $("fr-tag").hidden = !on;
   $("fr-tag").classList.toggle("is-on", now);
@@ -165,23 +165,23 @@ function drawJumps(jumps, outfit) {
 
 /* ---------- sharing rinks (0036): a second yes, both ways, ended by either without the other being told ---------- */
 
-const SAID = { limit: "That's the most asks for today. Try again tomorrow." };
+const SAID = { limit: "That's the most requests for today. Try again tomorrow." };
 async function drawShare(name, { still, say }) {
   const sh = await gameCall("my_rink_sharing").catch(() => null);
   /* Only while the rink map is switched on, and only for friends: everything else is decided by the database. */
   if (!sh || sh.error || sh.on !== true || !still()) return;
   const has = (k) => (sh[k] || []).some((p) => p.username === name);
   const at = has("sharing") ? "yes" : has("asked_me") ? "asked" : has("i_asked") ? "waiting" : "no";
-  const r = row("rinkmap", "map", "Share rinks", { yes: "You both said yes", asked: "They'd like to. You'd see each other on the rink map", waiting: "Waiting for their yes", no: "On the rink map, only if you both say yes" }[at], "label");
+  const r = row("rinkmap", "map", "Share rinks", { yes: "You both said yes", asked: "They asked you. You'd see each other on the rink map", waiting: "Waiting for them to say yes", no: "On the rink map, only if you both say yes" }[at], "label");
   const s = el("input", "lk-switch");
   s.type = "checkbox";
   s.setAttribute("role", "switch");
   s.checked = at === "yes" || at === "waiting";
   s.addEventListener("change", async () => {
     s.disabled = true;
-    const [fn, args, said] = !s.checked ? ["end_rink_share", {}, at === "yes" ? `You no longer share rinks with ${name}. They aren't told.` : `Your ask to ${name} is cancelled.`]
+    const [fn, args, said] = !s.checked ? ["end_rink_share", {}, at === "yes" ? `You no longer share rinks with ${name}. They aren't told.` : `Your request to ${name} is canceled.`]
       : at === "asked" ? ["answer_rink_share", { p_yes: true }, `You and ${name} see each other on the rink map while you both share.`]
-      : ["ask_rink_share", {}, `${name} will see your ask. Sharing starts when they say yes.`];
+      : ["ask_rink_share", {}, `${name} will see your request. Sharing starts when they say yes.`];
     const a = await gameCall(fn, { p_username: name, ...args }).catch(() => null);
     if (!still()) return;
     say(a?.ok ? said : SAID[a?.why] || "That didn't go through. Try again in a minute.");

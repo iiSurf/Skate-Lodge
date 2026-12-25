@@ -29,12 +29,12 @@ export const hours = (min) => (min >= 600 ? `${Math.round(min / 60)}h` : hm(min)
 
 /* "7:15 pm" in the phone's own time. */
 export const clockTime = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase().replace(/\s+/g, " ");
-/* "7:15 – 8:40 pm", or "11:30 am – 1:00 pm" across noon. Empty without times. */
+/* "7:15 to 8:40 pm", or "11:30 am to 1:00 pm" across noon. Empty without times. */
 export function timeRange(s) {
   if (!s?.startedAt || !s?.endedAt) return "";
   const a = clockTime(s.startedAt), b = clockTime(s.endedAt);
   const half = (t) => t.slice(-2);
-  return half(a) === half(b) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`;
+  return half(a) === half(b) ? `${a.slice(0, -3)} to ${b}` : `${a} to ${b}`;
 }
 /* A row's first line: its times, or why there are none. A session counted by New ice session keeps no times when the
    clock ran under a minute or was left on, so it never says "Logged, no times" beside "timed" (simulator run, 2026-12-13). */
@@ -42,7 +42,7 @@ export function whenLine(s) {
   const range = timeRange(s);
   if (range) return range;
   if (!s?.timed) return "Logged, no times";
-  return s.minutes < 1 ? "Under a minute on the clock" : "Counted by New ice session";
+  return s.minutes < 1 ? "Under a minute on the clock" : "Timed with New ice session";
 }
 
 export const dayParts = (day) => {
@@ -267,7 +267,7 @@ export function iceStats(sessions, today, { weeks = 12, pairName = (id) => id } 
     total, count: on.length, since: on.map((s) => s.date).sort()[0] || null, usual, week,
     byRink: tally((s) => s.rink?.name || ""),
     bySkates: tally((s) => (s.skates ? pairName(s.skates) : "")),
-    lengths, usualWords: lo < 0 ? "" : lo === hi ? `usually ${LENGTHS[lo].words}` : `usually ${LENGTHS[lo].words}–${LENGTHS[hi].words}`,
+    lengths, usualWords: lo < 0 ? "" : lo === hi ? `usually ${LENGTHS[lo].words}` : `usually ${LENGTHS[lo].words} to ${LENGTHS[hi].words}`,
   };
 }
 

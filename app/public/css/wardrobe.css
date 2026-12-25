@@ -29,7 +29,7 @@
 .wd-set:nth-child(6n + 2) { --b: #ffe5e1; } .wd-set:nth-child(6n + 3) { --b: #e0f3ec; } .wd-set:nth-child(6n + 4) { --b: #efe6ff; } .wd-set:nth-child(6n + 5) { --b: #fdf0d8; } .wd-set:nth-child(6n) { --b: #ffe5f0; }
 .wd-set b { margin: 7px 3px 0; text-align: left; font-size: 0.97rem; font-weight: 690; letter-spacing: -0.02em; } .wd-set small { margin: 0 3px; text-align: left; font-size: 0.88rem; color: var(--mute); }
 .wd-pic b { margin: 5px -4px 0; text-align: center; font-size: 0.86rem; font-weight: 650; letter-spacing: -0.015em; }
-.wd-set.is-locked canvas { filter: grayscale(0.85) opacity(0.62); }
+.wd-set { position: relative; } .wd-lock { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #1b2a55; box-shadow: 0 2px 8px rgba(27, 42, 85, 0.18); } .wd-lock svg { width: 17px; height: 17px; }
 :is(.wd-set, .wd-pic)[aria-pressed="true"] canvas { outline: 3px solid var(--blue); outline-offset: 2.5px; } :is(.wd-set, .wd-pic)[aria-pressed="true"] b { color: var(--blue-deep); }
 :is(.wd-set, .wd-pic):focus-visible { outline: none; } :is(.wd-set, .wd-pic):focus-visible canvas { outline: 3px solid var(--navy); outline-offset: 2.5px; }
 

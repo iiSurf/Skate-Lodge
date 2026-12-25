@@ -12,6 +12,8 @@ import { headOf } from "./pond/heads.js";
 import { icon } from "./frame/icons.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { loadSkills } from "./practice/skills.js";
+import { levelPicker } from "./practice/picker.js";
+import { readFirstDay, DEFAULT_LEVEL } from "./firstday/model.js";
 import { explainNeed } from "./account/need.js";
 import { todayIn } from "./schedule.js";
 import { addDays, weekKey } from "./util.js";
@@ -122,7 +124,7 @@ async function openStudent(name, { again = false } = {}) {
   if (!v?.ok) return ($("card-shares").textContent = v?.error || !v ? "Can't reach your account. Check your signal and try again." : `${name} isn't your student any more.`);
   drawHead(s, v);
   const on = Object.entries(v.shares).filter(([, x]) => x).map(([k]) => SHARES[k]);
-  $("card-shares").textContent = on.length ? `${name} shares ${on.join(", ")}, from the day before. Never a rink or a time.` : `${name} hasn't turned anything on for you yet.`;
+  $("card-shares").textContent = on.length ? `${name} shares ${on.join(", ")}. You see each day from the next day on. Never a rink or a time.` : `${name} isn't sharing anything with you yet.`;
   const homework = (v.homework || []).map((h) => {
     const row = el("div", "lk-ln"), words = el("span", "lk-words"), end = el("span", `lk-end${h.done ? " is-done" : " is-mute"}`);
     const aim = h.target_landed ? `Land ${h.target_landed} of ${h.target_of}` : h.target_stars ? `${h.target_stars} stars` : "";
@@ -217,11 +219,11 @@ for (const id of ["hw-sheet", "cue-sheet"]) $(id).addEventListener("click", (e) 
 /* ---------- homework: a skill from the list, a target, a week ---------- */
 
 let target = "none", week = 0;
-/* Level first (grouped by program), then the kind (jumps, spins, other skills), then the skill: a short list each time. */
+/* The program and level first (practice/picker.js), then the kind (jumps, spins, other skills), then the skill: a short list each time. */
 const KINDS = [["jumps", "Jumps"], ["spins", "Spins"], ["skills", "Other skills"]];
-let kind = "jumps";
+let kind = "jumps", hwLevel = null;
 function fillSkills() {
-  const lv = levels.find((l) => l.key === $("hw-level").value);
+  const lv = hwLevel?.level();
   const here = (lv?.skillIds || []).map((id) => skills.get(id)).filter(Boolean);
   const has = new Set(here.map((s) => s.cat));
   if (!has.has(kind)) kind = KINDS.map(([k]) => k).find((k) => has.has(k)) || "jumps";
@@ -229,14 +231,14 @@ function fillSkills() {
     kind = k;
     fillSkills();
   })));
-  $("hw-skill").replaceChildren(new Option(lv ? "Choose a skill" : "Choose a level first", ""), ...here.filter((s) => s.cat === kind).map((s) => new Option(s.name, s.id)));
+  $("hw-skill").replaceChildren(new Option("Choose a skill", ""), ...here.filter((s) => s.cat === kind).map((s) => new Option(s.name, s.id)));
   drawTarget();
 }
 /* Only a target the skater's log can record: "land some of some" for a jump (its log line counts tries), "4 stars" for
    anything else (rated with stars). Either kind was offered for any skill, and the other could never be met (bug hunt,
    2026-12-04). */
 function drawTarget() {
-  const offered = [["none", "No target"], kind === "jumps" ? ["landed", "Land some of some"] : ["stars", "4 stars"]];
+  const offered = [["none", "No target"], kind === "jumps" ? ["landed", "Number landed"] : ["stars", "4 stars"]];
   if (!offered.some(([k]) => k === target)) target = "none";
   $("hw-target").replaceChildren(...offered.map(([k, t]) => chip(t, target === k, () => {
     target = k;
@@ -245,18 +247,10 @@ function drawTarget() {
   $("hw-numbers").hidden = target !== "landed";
 }
 function fillHomework() {
-  const groups = new Map();
-  for (const l of levels) {
-    if (!groups.has(l.list)) groups.set(l.list, []);
-    groups.get(l.list).push(l);
+  if (levels.length) {
+    hwLevel = levelPicker(levels, readFirstDay().level || DEFAULT_LEVEL, fillSkills);
+    $("hw-level").replaceChildren(hwLevel.box);
   }
-  $("hw-level").replaceChildren(new Option("Choose a level", ""), ...[...groups].map(([list, ls]) => {
-    const g = document.createElement("optgroup");
-    g.label = list;
-    g.append(...ls.map((l) => new Option(l.name, l.key)));
-    return g;
-  }));
-  $("hw-level").addEventListener("change", fillSkills);
   fillSkills();
   const drawWeek = () => $("hw-week").replaceChildren(...[[0, "This week"], [7, "Next week"]].map(([k, t]) => chip(t, week === k, () => {
     week = k;

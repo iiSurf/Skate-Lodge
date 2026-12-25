@@ -66,8 +66,8 @@ export function saveTimed({ day, minutes, pairId = "", rink = null, times = null
     ...(times ? cleanTimes(times.startedAt, times.endedAt) : {}),
   };
   const next = cleanLog({ ...log, sessions: [...log.sessions, keepFilled(session)] });
-  if (!next.sessions.some((s) => s.id === session.id)) return { error: "This session couldn't be kept." };
-  if (!write(PRACTICE_KEY, next)) return { error: "This browser isn't letting the log be kept (a private window does this)." };
+  if (!next.sessions.some((s) => s.id === session.id)) return { error: "This session couldn't be saved." };
+  if (!write(PRACTICE_KEY, next)) return { error: "This browser isn't saving the log. Are you in a private window?" };
   /* Log today carries on with this session, with every line of tonight's plan still there to fill in. */
   write(DRAFT_KEY, session);
   if (session.rink) rememberPlace(session.rink);
@@ -95,13 +95,13 @@ export function addIceTime({ day, minutes, pairId }, now = new Date()) {
   const min = Math.round(Number(minutes));
   if (!Number.isFinite(min) || min < 1 || min > MAX_MIN) return { error: `Add between 1 minute and ${MAX_MIN / 60} hours.` };
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today || day < "2000-01-02") return { error: "Pick a day up to today." };
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today || day < "2000-01-02") return { error: "Pick today or an earlier day." };
   const log = readLog();
   if (log.sessions.length >= MAX_SESSIONS) return { error: `Your log is full: it keeps ${MAX_SESSIONS.toLocaleString("en-US")} sessions. Delete an old session in Practice to make room.` };
   const session = { id: uid(), date: day, minutes: min, savedAt: now.toISOString(), entries: [], note: "", rink: null, skates: pairId || "", timed: false };
   const next = cleanLog({ ...log, sessions: [...log.sessions, session] });
-  if (!next.sessions.some((s) => s.id === session.id)) return { error: "This couldn't be kept." };
-  if (!write(PRACTICE_KEY, next)) return { error: "This browser isn't letting the log be kept (a private window does this)." };
+  if (!next.sessions.some((s) => s.id === session.id)) return { error: "This couldn't be saved." };
+  if (!write(PRACTICE_KEY, next)) return { error: "This browser isn't saving the log. Are you in a private window?" };
   syncSoon();
   return { session: next.sessions.find((s) => s.id === session.id) };
 }

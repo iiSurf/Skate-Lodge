@@ -21,7 +21,7 @@ export async function calendar(t) {
   const rowOf = (d) => {
     const from = now && d.day < today ? today : d.day, n = d.last_day ? daysTo(d.day, d.last_day) + 1 : 0;
     return dayRow({ day: from, by: inMonth(from) ? "weekday" : "month", kind: d.what === "order" ? "order" : d.kind, title: d.title, sub: [n && many(n, "day"), d.place, d.at && clock(d.at)].filter(Boolean).join(", "),
-      href: t.href(d.what, d.ref), end: d.what === "fundraiser" && mine.has(d.ref) ? soft("You're on") : go() });
+      href: t.href(d.what, d.ref), end: d.what === "fundraiser" && mine.has(d.ref) ? soft("Signed up") : go() });
   };
   const grid = el("div", "lk-card tm-month"), coming = el("section");
   const soon = now ? r.days.filter((d) => (d.last_day || d.day) >= today).slice(0, SOON) : r.days.filter((d) => days.some((x) => inMonth(x) && onDay([d], x).length));
@@ -68,7 +68,7 @@ export async function calendar(t) {
   pick(kept && inMonth(kept) ? kept : null);
   const phone = button(null, "btn btn--card sf-wide", (e) => phoneSheet(t, e.currentTarget));
   phone.append(icon("phone"), "Add to my calendar");
-  t.draw({ over: "", title: "Calendar", scene: "month", hero: [rink(), bar], left: [grid, here.size > 0 && key], right: [coming, r.can_edit && t.link("Add a date", "add-date"), phone] });
+  t.draw({ over: "", title: "Calendar", scene: "month", hero: [rink(), bar], left: [grid, here.size > 0 && key], right: [coming, r.can_edit && t.link("Add an event", "add-date"), phone] });
 }
 
 export async function date(t) {
@@ -79,7 +79,7 @@ export async function date(t) {
   const was = await wasThere(r.mine), came = whoCame(t, d, r), when = el("p", "tm-when");
   when.append(el("b", null, dayBrief(d.day)), el("span", null, [d.last_day && `to ${dayBrief(d.last_day)}`, d.at && clock(d.at), d.place].filter(Boolean).join(", ") || kindWord(d.kind)));
   t.draw({ over: kindWord(d.kind), title: d.title, back: "calendar", scene: "take", hero: [when], left: [d.details && el("p", "lk-card tm-lines tm-pad", d.details), d.can_edit && t.link("Change or remove it", "add-date", d.id, "btn btn--card sf-wide")],
-    right: over ? (was.length || came.length ? [...came, ...was] : [note("This has been.")]) : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
+    right: over ? (was.length || came.length ? [...came, ...was] : [note("This is over.")]) : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
 }
 
 export async function addDate(t) {
@@ -100,7 +100,7 @@ export async function addDate(t) {
   const k = el("div", "field");
   k.append(el("span", null, "Kind"), kinds);
   if (id) row.append(button("Remove", "btn btn--plain", async (e) => {
-    if (!confirm(`Remove ${d.title} from the calendar?${(d.last_day || d.day) < t.today() ? " Anyone ticked for coming in the last 14 days loses its XP." : ""}`)) return;
+    if (!confirm(`Remove ${d.title} from the calendar?${(d.last_day || d.day) < t.today() ? " Anyone marked as there in the last 14 days loses its XP." : ""}`)) return;
     if (await t.save(e.currentTarget, msg, "remove_club_date", { p_id: id })) t.go("calendar");
   }));
   row.append(save);
@@ -113,5 +113,5 @@ export async function addDate(t) {
     kept = day.value;
     t.go("date", r.id);
   });
-  t.draw({ over: "Calendar", title: id ? "Change a date" : "Add a date", back: id ? ["date", id] : "calendar", left: [f] });
+  t.draw({ over: "Calendar", title: id ? "Change an event" : "Add an event", back: id ? ["date", id] : "calendar", left: [f] });
 }

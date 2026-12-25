@@ -137,10 +137,10 @@ export async function myOutfit(gameCall) {
   const r = gameCall ? await gameCall("my_outfit").catch(() => null) : null;
   const mine = clean(r?.outfit), here = Boolean(r) && typeof r === "object" && !r.error;
   if (mine) saveLocal(mine);
-  /* canName, canWear and canLook: false until the database knows about names (0051), sets (0053) and looks (0072), so the
-     page never offers what can't be saved. */
-  const canName = here && "name" in r, canWear = here && "wearing" in r, canLook = here && r.looks === true;
+  /* canName, canWear, canLook and canStand: false until the database knows about names (0051), sets (0053), looks (0072)
+     and how they stand on the pond (0076), so the page never offers what can't be saved. */
+  const canName = here && "name" in r, canWear = here && "wearing" in r, canLook = here && r.looks === true, canStand = here && r.stands === true;
   if (canWear) saveWorn(r.wearing);
   const outfit = mine || localOutfit() || { ...DEFAULT }, wearing = canWear ? setOf(r.wearing)?.id || null : null;
-  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, canLook, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
+  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, canLook, canStand, signedIn: here, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
 }

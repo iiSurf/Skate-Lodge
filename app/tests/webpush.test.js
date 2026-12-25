@@ -174,7 +174,7 @@ test("a new message rings with only its kind", async () => {
 
 test("the phone only ever shows the fixed words", () => {
   const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(sw, /A session you picked changed\. Open Skate Lodge to see it\./);
+  assert.match(sw, /A session you picked has changed\. Open Skate Lodge to see it\./);
   /* Of what a push carries, only a kind and a whole number of minutes are read (full blades, the owner's page D,
      2026-12-09); the words are the worker's own. */
   assert.equal([...sw.matchAll(/\.data\b/g)].length, 2, "read in one place only");

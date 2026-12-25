@@ -127,7 +127,7 @@ export const recheckDelay = (recheckAt, now = Date.now()) => Math.min(Math.max(0
 
 const WAITING_LINE = {
   signal: "It goes to your account when you have signal.",
-  account: "Your account couldn't take it just now. Skate Lodge tries again by itself.",
+  account: "It couldn't be saved to your account just now. Skate Lodge tries again by itself.",
 };
 
 /* The line's words, and its look: amber with the cloud while something is on its way, plain with a phone when it stays
@@ -141,9 +141,9 @@ export function lineWords(line, why = "signal", phoneNote = "") {
     case "phone":
       return { look: "phone", title: "Kept on this device only", text: phoneNote };
     case "off":
-      return { look: "phone", title: "Kept on this device only", text: "Sync is off for your account on this device. Tap Sync now on the Profile page to move it in." };
+      return { look: "phone", title: "Kept on this device only", text: "Sync is off for your account on this device. Tap Sync now on the Profile page to move it into your account." };
     case "other":
-      return { look: "phone", title: "Kept on this device only", text: "This device was used with another account. Its log goes into yours only if you say it's yours, on the Profile page." };
+      return { look: "phone", title: "Kept on this device only", text: "This device was used with another account. Its log goes into your account only if you say it's yours, on the Profile page." };
     default:
       return null;
   }
@@ -167,7 +167,7 @@ export function sheetWords(cloud, why = "signal", sessions = 0, jumps = 0) {
     const one = sessions + jumps === 1;
     const [it, goes, itself] = one ? ["it", "It goes", "itself"] : ["them", "They go", "themselves"];
     const how = why === "account"
-      ? `Your account couldn't take ${it} just now, and Skate Lodge tries again by itself.`
+      ? `Your account couldn't save ${it} just now, and Skate Lodge tries again by itself.`
       : `${goes} by ${itself} when you have signal.`;
     return { mark: true, title: "On this device for now", text: `${waitingSentence(sessions, jumps)} ${how} Closing the app doesn't lose ${it}.`, tryNow: true, goYou: false };
   }
@@ -178,5 +178,5 @@ export function sheetWords(cloud, why = "signal", sessions = 0, jumps = 0) {
 /* What "Try now" says when it's done: nothing more to say if everything went, otherwise why it's still waiting. */
 export function triedWords(cloud, why) {
   if (!cloud) return "Everything is in your account now.";
-  return why === "account" ? "Your account still couldn't take it. Skate Lodge tries again by itself." : "Still no signal. It goes by itself when there is.";
+  return why === "account" ? "It still couldn't be saved to your account. Skate Lodge tries again by itself." : "Still no signal. It goes by itself when there is.";
 }

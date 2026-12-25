@@ -26,22 +26,34 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/sheet.js">
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/pond/stickers.js">
+  <link rel="modulepreload" href="/js/account/online.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
-  <link rel="modulepreload" href="/js/skill/lookbook.js">
+  <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/moves.js">
+  <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
+  <link rel="modulepreload" href="/js/skill/cards-more.js">
+  <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/cards-programs.js">
+  <link rel="modulepreload" href="/js/skill/cards-together.js">
+  <link rel="modulepreload" href="/js/skill/cards-same.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -53,6 +65,7 @@
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
@@ -63,34 +76,32 @@
 </head>
 <body class="pd-body">
   <header class="top rk-top pd-top">
-    <div class="village pond pd-full" id="pond">
-      <svg class="pd-tall" viewBox="0 60 393 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <defs><linearGradient id="pd-g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cfe9ff"/><stop offset="1" stop-color="#8fc3f0"/></linearGradient></defs>
-        <g class="v-aurora"><path d="M-20 170C70 90 150 230 250 130S400 160 420 110" stroke="#5ee0c1" stroke-width="20" opacity=".4"/><path d="M-20 215C90 130 160 270 270 175S400 210 420 160" stroke="#b18cff" stroke-width="16" opacity=".38"/></g>
-        <g class="v-top v-flakes"><circle cx="0" cy="70" r="1.1"/><circle cx="97" cy="123" r="1.5"/><circle cx="194" cy="176" r="1.9"/><circle cx="291" cy="229" r="1.1"/><circle cx="388" cy="282" r="1.5"/><circle cx="92" cy="75" r="1.9"/><circle cx="189" cy="128" r="1.1"/><circle cx="286" cy="181" r="1.5"/><circle cx="383" cy="234" r="1.9"/><circle cx="87" cy="287" r="1.1"/><circle cx="184" cy="80" r="1.5"/><circle cx="281" cy="133" r="1.9"/><circle cx="378" cy="186" r="1.1"/><circle cx="82" cy="239" r="1.5"/><circle cx="179" cy="292" r="1.9"/><circle cx="276" cy="85" r="1.1"/><circle cx="373" cy="138" r="1.5"/><circle cx="77" cy="191" r="1.9"/><circle cx="174" cy="244" r="1.1"/><circle cx="271" cy="297" r="1.5"/><circle cx="368" cy="90" r="1.9"/><circle cx="72" cy="143" r="1.1"/><circle cx="169" cy="196" r="1.5"/><circle cx="266" cy="249" r="1.9"/><circle cx="363" cy="302" r="1.1"/><circle cx="67" cy="95" r="1.5"/></g>
-        <path class="v-peak" d="M-10 420 70 300l60 70 70-110 90 130 50-60 70 90v60H-10z"/><path class="v-top" d="m200 260 26 38-26 12-26-6zM70 300l20 24-22 8-18-6z" opacity=".9"/>
-        <path class="v-snow" d="M-10 470c110-50 290-50 420 0v400H-10z"/>
-        <path class="v-pine" d="M46 374l-22 60h44z"/><path class="v-top" d="M46 374l-9 24h18z"/><path class="v-pine" d="M90 364l-22 60h44z"/><path class="v-top" d="M90 364l-9 24h18z"/><path class="v-pine" d="M330 370l-22 60h44z"/><path class="v-top" d="M330 370l-9 24h18z"/><path class="v-pine" d="M368 382l-22 60h44z"/><path class="v-top" d="M368 382l-9 24h18z"/>
-        <path class="v-wall" d="M150 452v-46h84v46z"/><path class="v-top" d="M138 408l54-42 54 42z"/><rect class="v-glow" x="164" y="418" width="18" height="18" rx="3"/><rect class="v-glow" x="202" y="418" width="18" height="18" rx="3"/>
-        <ellipse class="v-rim" cx="196" cy="628" rx="190" ry="122"/><ellipse class="pd-lake" cx="196" cy="624" rx="178" ry="112"/>
-        <path class="v-glint" d="M60 640c60-50 150 30 270-30M110 690c50-24 110 10 170-18"/>
-      </svg>
-      <span class="pd-ice" id="ice" aria-hidden="true"></span>
-      <canvas class="pd-figs" id="figs" role="img" aria-label="Your skater on your pond"></canvas>
+    <!-- A small lake at night, drawn once (design/pond-new.jpg, the owner's yes 2026-12-24); the skaters on it are js/pond/figures.js. -->
+    <div class="pn" id="pond">
+      <span class="pn-in">
+        <i class="pn-snow" aria-hidden="true"></i>
+        <span class="pd-ice" id="ice" aria-hidden="true"></span>
+        <canvas class="pd-figs" id="figs" role="img" aria-label="Your skater on your pond"></canvas>
+      </span>
     </div>
     <div class="top-in">
-      <a class="rk-back" id="pd-back" href="/friends" hidden><span aria-hidden="true">‹</span><span class="sr">Friends</span></a>
+      <a class="rk-back" id="pd-back" href="/home"><span aria-hidden="true">‹</span><span class="sr">Home</span></a>
       <div class="top-words"><h1 id="pd-h">Your pond</h1><p class="pd-sub" id="pd-sub" hidden></p></div>
       <div class="top-acts"></div>
     </div>
-    <div class="pd-go" id="go"></div>
-    <section class="pd-tray" id="leave" aria-labelledby="leave-h" hidden>
-      <h2 id="leave-h">Leave a sticker</h2>
-      <div class="pd-leave" id="leave-row" role="group" aria-labelledby="leave-h"></div>
-    </section>
   </header>
 
   <main id="main" class="pd-page">
+    <div class="pd-go" id="go" hidden>
+      <a class="pd-btn" href="/wardrobe"><span data-ic="shirt"></span>Dress up</a>
+      <button type="button" class="pd-btn pd-btn--card" id="pose" aria-haspopup="dialog"><span data-ic="star"></span>Pose</button>
+    </div>
+    <section class="pd-tray" id="leave" aria-labelledby="leave-h" hidden>
+      <h2 id="leave-h">Leave a sticker</h2>
+      <div class="pd-leave" id="leave-row" role="group" aria-labelledby="leave-h"></div>
+      <p class="pd-say" id="leave-msg" role="status"></p>
+    </section>
+
     <section class="card stack" id="need" hidden>
       <h2>Visiting needs an account</h2>
       <p>Ponds are for friends, and friends are kept with your account.</p>
@@ -101,11 +112,14 @@
       <p>You can visit the ponds of your friends.</p>
       <div class="cluster"><a class="btn" href="/friends">Your friends</a></div>
     </section>
-    <p class="note pd-say" id="leave-msg" role="status" hidden>You see the pond as they left it. They get your sticker.</p>
-    <div class="pd-go" id="go-more" hidden></div>
+    <div class="pd-go pd-go--more" id="go-more" hidden></div>
 
-    <section id="mine" aria-labelledby="h-mine" hidden>
-      <div class="lk-h"><h2 id="h-mine">Stickers from friends</h2><button type="button" id="sweep" hidden>Clear the ice</button></div>
+    <section class="pd-sec" id="visit" aria-labelledby="h-visit" hidden>
+      <div class="lk-h"><h2 id="h-visit">Visit a friend</h2><a href="/friends">Friends</a></div>
+      <ul class="pd-ponds" id="visit-list"></ul>
+    </section>
+    <section class="pd-sec" id="mine" aria-labelledby="h-mine" hidden>
+      <div class="lk-h"><h2 id="h-mine">Stickers they left</h2><button type="button" id="sweep" hidden>Clear</button></div>
       <ul class="lk-card pd-left" id="mine-list" hidden></ul>
       <p class="note" id="mine-msg" role="status" tabindex="-1"></p>
     </section>

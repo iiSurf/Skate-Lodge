@@ -104,7 +104,7 @@ export function maybeGuide({ doc = document, store = localStorage, inBrowser = i
     step(2, "Tap Add to Home Screen, then Add", "If it isn't in the list, tap View More to find it.", ADD),
     step(3, "Open Skate Lodge from its icon", "Sign in there, then turn alerts on in Profile.", icon),
   );
-  const why = el("p", "sg-sub", "An iPhone sends alerts only to apps on the Home Screen: when a session you picked changes, or your blades are due. It takes three taps.");
+  const why = el("p", "sg-sub", "An iPhone shows alerts only from apps on the Home Screen: when a session you picked changes, or your blades are due for sharpening. It takes three taps.");
   const acts = el("div", "hsg-acts");
   const later = el("button", "btn btn--plain", "Later");
   const ok = el("button", "btn", "Got it");

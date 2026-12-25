@@ -14,8 +14,8 @@ let up = false;
 export async function showXp(n = 10) {
   if (up) return;
   up = true;
-  /* Never under or over something the skater has open: it waits for that to close, a minute at most. The tour is the one
-     thing it shows on top of, since the tour is what opens the pages. */
+  /* Never under or over something the skater has open: it waits for that to close, a minute at most. The tour's hello
+     on Home is the one thing it shows on top of: opening Home is what brought it. */
   const busy = () => document.querySelector("dialog[open]:not(.tour)") || document.visibilityState !== "visible";
   for (let i = 0; i < 120 && busy(); i++) await wait(500);
   if (busy()) return void (up = false);

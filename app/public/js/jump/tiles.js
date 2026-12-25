@@ -6,7 +6,7 @@ import { JUMP_SKILL } from "../celebrate/stamps.js";
 
 export const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 export const LEVELS = { 1: "Single", 2: "Double", 3: "Triple", 4: "Quad" };
-export const OUTCOMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };
+export const OUTCOMES = { landed: "Landed", "two-footed": "Two footed", "stepped-out": "Stepped out", "under-rotated": "Under rotated", popped: "Popped", fell: "Fell" };
 
 /* "Salchow", "Double salchow". "Another jump" is named as "Other double jump", not "Double another jump" (bug hunt,
    2026-12-04). */

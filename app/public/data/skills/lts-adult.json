@@ -1,9 +1,8 @@
 {
  "schema": 1,
  "id": "lts-adult",
- "federation": "Learn to Skate USA",
  "program": "Adult",
- "name": "Learn to Skate USA Adult 1-6",
+ "group": "Fundamentals",
  "source": {
   "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Learn to Skate USA, Adult 1-6 Free Skate competition manual (2026)",
   "url": "https://learntoskateusa.com/sites/default/files/2026-08/Free%20Skate%20-%20Adult%201-6.pdf"
@@ -26,12 +25,12 @@
     },
     {
      "id": "adult-1.two-foot-glide",
-     "name": "Forward two-foot glide",
+     "name": "Forward two foot glide",
      "cat": "skills"
     },
     {
      "id": "adult-1.fwd-swizzles",
-     "name": "Forward swizzles (4-6 in a row)",
+     "name": "Forward swizzles (4 to 6 in a row)",
      "cat": "skills"
     },
     {
@@ -62,7 +61,7 @@
     },
     {
      "id": "adult-2.fwd-one-foot-glides",
-     "name": "Forward one-foot glides (right and left)",
+     "name": "Forward one foot glides (right and left)",
      "cat": "skills"
     },
     {
@@ -77,12 +76,12 @@
     },
     {
      "id": "adult-2.bkwd-swizzles",
-     "name": "Backward swizzles (4-6 in a row)",
+     "name": "Backward swizzles (4 to 6 in a row)",
      "cat": "skills"
     },
     {
      "id": "adult-2.two-foot-turns",
-     "name": "Two-foot turns in place",
+     "name": "Two foot turns in place",
      "cat": "skills"
     }
    ]
@@ -98,17 +97,17 @@
     },
     {
      "id": "adult-3.half-swizzle-pumps",
-     "name": "Forward half-swizzle pumps on the circle (6-8 in a row, clockwise and counterclockwise)",
+     "name": "Forward half swizzle pumps on the circle (6 to 8 in a row, clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "adult-3.moving-two-foot-turns",
-     "name": "Moving two-foot turns on a circle, forward to backward and backward to forward (clockwise and counterclockwise)",
+     "name": "Moving two foot turns on a circle, forward to backward and backward to forward (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
      "id": "adult-3.bkwd-to-two-foot-glide",
-     "name": "Backward skating to a long two-foot glide",
+     "name": "Backward skating to a long two foot glide",
      "cat": "skills"
     },
     {
@@ -144,12 +143,12 @@
     },
     {
      "id": "adult-4.bkwd-one-foot-glides",
-     "name": "Backward one-foot glides (right and left)",
+     "name": "Backward one foot glides (right and left)",
      "cat": "skills"
     },
     {
      "id": "adult-4.bkwd-half-swizzle-pumps",
-     "name": "Backward half-swizzle pumps on a circle (clockwise and counterclockwise)",
+     "name": "Backward half swizzle pumps on a circle (clockwise and counterclockwise)",
      "cat": "skills"
     },
     {
@@ -180,7 +179,7 @@
     },
     {
      "id": "adult-5.fo-three-turn",
-     "name": "Forward outside three-turn (right and left)",
+     "name": "Forward outside three turn (right and left)",
      "cat": "skills"
     },
     {
@@ -190,7 +189,7 @@
     },
     {
      "id": "adult-5.two-foot-spin",
-     "name": "Beginning two-foot spin",
+     "name": "Beginning two foot spin",
      "cat": "spins"
     }
    ]
@@ -211,7 +210,7 @@
     },
     {
      "id": "adult-6.fi-three-turn",
-     "name": "Forward inside three-turn (right and left)",
+     "name": "Forward inside three turn (right and left)",
      "cat": "skills"
     },
     {
@@ -221,7 +220,7 @@
     },
     {
      "id": "adult-6.t-stop",
-     "name": "T-stop (right and left)",
+     "name": "T stop (right and left)",
      "cat": "skills"
     },
     {
@@ -231,7 +230,7 @@
     },
     {
      "id": "adult-6.two-foot-to-one-foot-spin",
-     "name": "Two-foot spin into one-foot upright spin",
+     "name": "Two foot spin into one foot upright spin",
      "cat": "spins"
     }
    ]

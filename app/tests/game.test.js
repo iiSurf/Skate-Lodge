@@ -48,12 +48,12 @@ test("the kiss and cry puts no markup and no style attributes on the page", () =
   assert.ok(!/style="/.test(page), "the security policy refuses style attributes");
 });
 
-import { JUMP_SKILL } from "../public/js/celebrate/stamps.js";
+import { JUMP_SKILL, SAME_JUMP, SAME_HOP } from "../public/js/celebrate/stamps.js";
 
 test("the database's jump list matches the page's, so a first landed jump pays once across Jump Lab and the log", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/0008_first_landed_once.sql", import.meta.url), "utf8");
-  const pairs = [...sql.matchAll(/when '([a-z0-9.-]+)' then '([a-z-]+)'/g)].map((m) => [m[2], m[1]]);
-  assert.deepEqual(Object.fromEntries(pairs), JUMP_SKILL);
+  const sql = readFileSync(new URL("../supabase/migrations/0077_every_level.sql", import.meta.url), "utf8");
+  const pairs = [...sql.matchAll(/when '([a-z0-9.-]+)' then '([a-z-]+)'/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(Object.fromEntries(pairs), { ...Object.fromEntries(Object.entries(JUMP_SKILL).map(([j, id]) => [id, j])), ...SAME_JUMP, ...SAME_HOP });
 });
 
 import { REWARDS, xpTo, inkFor } from "../public/js/game/rewards.js";
@@ -63,9 +63,11 @@ const SQL10 = readFileSync(new URL("../supabase/migrations/0010_game.sql", impor
 /* 0017 (when the ice moves) replaces the badge list with the same 24 and three Rink Keeper badges. */
 const SQL17 = readFileSync(new URL("../supabase/migrations/0017_ice_moves.sql", import.meta.url), "utf8");
 const SQL68 = readFileSync(new URL("../supabase/migrations/0068_finish_line.sql", import.meta.url), "utf8");
+const SQL75 = readFileSync(new URL("../supabase/migrations/0075_plain_words.sql", import.meta.url), "utf8");
 
 test("the level road's rewards are the database's, level 2 to 20, one each (every level unlocks something)", () => {
-  const rows = [...SQL10.matchAll(/\((\d+), '(colour|foil|title|stickers)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ level: +m[1], kind: m[2], name: m[3], value: m[4] }));
+  const rows = [...SQL10.matchAll(/\((\d+), '(colour|foil|title|stickers)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ level: +m[1], kind: m[2], name: m[3].replace("Avatar colour: ", "Ring color: "), value: m[4] })); // renamed in 0075
+  assert.match(SQL75, /set name = 'Ring color: ' \|\| substr\(name, length\('Avatar colour: '\) \+ 1\) where name like 'Avatar colour: %'/);
   assert.deepEqual(REWARDS, rows);
   assert.deepEqual(REWARDS.map((r) => r.level), Array.from({ length: 19 }, (_, i) => i + 2));
   for (const r of REWARDS.filter((x) => x.kind === "colour")) assert.match(r.value, /^#[0-9a-f]{6}$/);
@@ -143,8 +145,8 @@ import { CARDS, cardFromHash } from "../public/js/skill/cards.js";
 
 test("skill cards: each is a real skill, only an exact id is taken from the address, and text goes on the page as text", () => {
   const ids = new Set();
-  for (const f of ["lts-basic", "lts-freeskate", "lts-adult"]) {
-    for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${f}.json`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.add(s.id);
+  for (const { file } of JSON.parse(readFileSync(new URL("../public/data/skills/index.json", import.meta.url), "utf8")).lists) {
+    for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${file}`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.add(s.id);
   }
   // Pose names, read from the files (they load three.js, which needs a browser): `name: {` at the start of a line.
   const names = new Set(["skater", "poses"].flatMap((f) => [...readFileSync(new URL(`../public/js/skill/${f}.js`, import.meta.url), "utf8").matchAll(/^\s+([a-zA-Z]+): \{/gm)].map((m) => m[1])));

@@ -20,6 +20,15 @@ export const MAKEUPS = [
   ["ice", "Ice", { shadow: "#6fb8ff", lips: "#d8607a", liner: "on", lashes: "on", gems: "on" }],
 ];
 
+/* How your skater stands on your pond and at the top of Home (design/pond-new.jpg, the owner's yes 2026-12-24). None
+   picked is no choice at all: they wave on the pond, and stand with their hands on their hips on the night rink. */
+export const STANDS = [["wave", "Wave"], ["hips", "Hands on hips"], ["cheer", "Arms up"], ["star", "Star"], ["glide", "Glide"], ["spiral", "Spiral"], ["layback", "Layback"], ["land", "Landing"]];
+export const standOf = (outfit, where = "pond") => (STANDS.some(([id]) => id === outfit?.look?.stand) ? outfit.look.stand : where === "rink" ? "hips" : "wave");
+
+/* Someone else's: the one they picked, or one of these that stays theirs, so a row of ponds isn't all one wave. */
+const MIXED = ["wave", "star", "glide", "hips", "layback", "cheer"];
+export const standFor = (name, outfit) => (outfit?.look?.stand ? standOf(outfit) : MIXED[[...String(name)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % MIXED.length]);
+
 /* Your picture (design/first-faces.jpg): the pose your skater's headshot is in, and the color behind them. Hello is no
    choice at all, and until a color is chosen it follows from the clothes, so a list of skaters isn't all one color. */
 export const FACES = [["hello", "Hello"], ["wave", "Wave"], ["cheer", "Cheer"], ["spin", "Spin"], ["back", "Look back"], ["land", "Landing"], ["lay", "Layback"], ["snow", "Snow"]];
@@ -34,7 +43,7 @@ export function behindOf(outfit) {
 const ids = (l) => l.map(([id]) => id), ON = ["on"];
 /* Every key, in the order it's kept, with what it can be. lids is "no lashes": the skater has short ones of their own. */
 export const LOOK = { hair: ids(HAIRS), hat: ["off"], eyes: ids(EYES).slice(1), lids: ["soft"], lashes: ON, liner: ON, brows: ON, shadow: ids(SHADOWS), lips: ids(LIPS), cheeks: ids(CHEEKS), gems: ON,
-  beard: ids(BEARDS), freckles: ON, glasses: ON, hoops: ON, pose: ids(FACES).slice(1), behind: ids(BEHINDS) };
+  beard: ids(BEARDS), freckles: ON, glasses: ON, hoops: ON, pose: ids(FACES).slice(1), behind: ids(BEHINDS), stand: ids(STANDS) };
 
 /* A copy with only these, in order; null for no look, or for anything that isn't one. */
 export function cleanLook(l) {

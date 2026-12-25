@@ -10,6 +10,6 @@ export async function sha256Hex(buffer) {
 
 /* Resolves to the bytes as a Uint8Array if they match, and throws if they don't. */
 export async function checkedModel(buffer, expected = MODEL_SHA256) {
-  if ((await sha256Hex(buffer)) !== expected) throw new Error("The body-tracking model isn't the one Skate Lodge ships, so it wasn't used.");
+  if ((await sha256Hex(buffer)) !== expected) throw new Error("The body tracking file isn't the one Skate Lodge uses, so it wasn't opened.");
   return new Uint8Array(buffer);
 }

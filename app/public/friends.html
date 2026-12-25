@@ -27,11 +27,13 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/sheet.js">
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/friends/code.js">
   <link rel="modulepreload" href="/js/friends/mate.js">
@@ -55,6 +57,7 @@
   <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/skill/moves.js">
+  <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
@@ -64,6 +67,9 @@
   <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
   <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/cards-programs.js">
+  <link rel="modulepreload" href="/js/skill/cards-together.js">
+  <link rel="modulepreload" href="/js/skill/cards-same.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -75,6 +81,7 @@
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="modulepreload" href="/js/ice.js">
@@ -89,7 +96,7 @@
       <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
       <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
     </div>
-    <div class="fr-vil village" id="fr-vil" aria-hidden="true"></div>
+    <div class="fr-vil" aria-hidden="true"><span class="pn"><span class="pn-in"><i class="pn-snow"></i></span></span></div>
     <span class="rk-you" id="fr-you" aria-hidden="true"><img id="fr-you-pic" alt="" decoding="async"></span>
     <div class="top-in">
       <button type="button" class="top-btn fr-back" id="fr-back" aria-label="Back" hidden></button>
@@ -100,7 +107,7 @@
     <p class="fr-sub" id="fr-sub" hidden></p>
     <p class="fr-tag" id="fr-tag" hidden></p>
     <p class="fr-count" id="fr-count" hidden><b class="rk-n" id="fr-n"></b> <span id="fr-n-words"></span></p>
-    <div class="fr-ice" id="fr-ice" role="group" aria-label="On now"></div>
+    <div class="fr-ice" id="fr-ice" role="group" aria-label="Online now"></div>
   </header>
 
   <main id="main">
@@ -145,13 +152,13 @@
       <p class="note" id="list-msg" aria-live="polite"></p>
       <form class="lk-card fr-ask" id="ask">
         <label for="ask-name">Add by username</label>
-        <div class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn">Ask</button></div>
+        <div class="fr-inrow"><input type="text" id="ask-name" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" class="btn">Send request</button></div>
         <p class="note" id="ask-msg" aria-live="polite"></p>
       </form>
       <button type="button" class="lk-card lk-ln fr-code-card" id="code-card">My code</button>
       <section class="lk-card" id="asked-me" aria-label="Asked you" hidden></section>
       <section class="fr-every" id="friends">
-        <div class="lk-h"><h2>Everyone</h2><span class="fr-many" id="friends-n"></span></div>
+        <div class="lk-h"><h2>All friends</h2><span class="fr-many" id="friends-n"></span></div>
         <div class="fr-tiles" id="friends-list"></div>
       </section>
       <section class="fr-sent" id="shares" hidden>
@@ -159,14 +166,14 @@
         <div class="lk-card" id="shares-list"></div>
       </section>
       <section class="fr-sent" id="i-asked" hidden>
-        <div class="lk-h"><h2>You asked</h2></div>
+        <div class="lk-h"><h2>Requests you sent</h2></div>
         <div class="lk-card" id="i-asked-list"></div>
       </section>
     </div>
   </main>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · Being friends shows your profile: your username, look, level and badges, and how many rinks you've stamped. Never where you skate.</p>
+    <p><a href="/privacy">Privacy</a> · Friends see your profile: your username, look, level and badges, and how many rinks you've stamped. Never where you skate.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

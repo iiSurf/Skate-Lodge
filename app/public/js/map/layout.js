@@ -6,13 +6,13 @@
 /* The statuses: a fixed menu, never typed (SECURITY.md section 1). The same list as the database's. */
 export const STATUSES = [
   ["skating", "Just skating"],
-  ["together", "Open to skating together"],
+  ["together", "Happy to skate together"],
   ["coach", "With my coach"],
   ["jumps", "Working on jumps"],
   ["spins", "Working on spins"],
   ["skills", "Edges and skills"],
   ["program", "Running my program"],
-  ["quiet", "Heads down"],
+  ["quiet", "Here to focus"],
 ];
 const STATUS_WORDS = new Map(STATUSES);
 export const statusWords = (s) => STATUS_WORDS.get(s) || "";

@@ -78,7 +78,7 @@ export async function makeMoves({ file, track, part, redraws, makeShow, signal, 
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
   }
   const made = await makeShow(file, track, {
-    ...part, signal, onProgress: (f) => say(maker ? "Making it smaller, and following you…" : "Making it smaller…", f),
+    ...part, signal, onProgress: (f) => say(maker ? "Making it smaller and reading your moves…" : "Making it smaller…", f),
     onPicture: maker && ((canvas, n, t) => maker?.add(canvas, t).catch(() => (maker = null))),
   });
   return { made, moves: maker?.done() || null };

@@ -96,8 +96,8 @@ test("pictures are named or hidden: <img> has alt, an inline <svg> is aria-hidde
       assert.ok(ok, `${page}: ${tag.slice(0, 80)} is neither hidden nor named`);
     }
   }
-  /* The drawn scenes: the village on Home, and the week sheet's scene. */
-  assert.match(read("home.html"), /<a class="village pond" href="\/pond" aria-label="Your pond">\s*<svg [^>]*aria-hidden="true"/);
+  /* The drawn scenes: the pond on Home, and the week sheet's scene. */
+  assert.match(read("home.html"), /<a class="hm-pond pn" href="\/pond" aria-label="Your pond">/);
   assert.match(SRC["js/game/weeksheet.js"], /class: "wk-scene", viewBox: "0 0 390 844", "aria-hidden": "true"/);
   assert.match(SRC["js/frame/icons.js"], /s\.setAttribute\("aria-hidden", "true"\);/, "the bar's icons are hidden: the names are beside them");
 });
@@ -130,7 +130,7 @@ test("Practice: every plan and log control names its skill, keeps the focus when
   assert.match(p, /`Move \$\{what\} up`/);
   assert.match(p, /`Move \$\{what\} down`/);
   assert.match(p, /`Remove \$\{what\}`/);
-  assert.match(SRC["js/practice/list.js"], /planned \? `\$\{s\.name\}: added` : `Add \$\{s\.name\}`/);
+  assert.match(SRC["js/practice/list.js"], /"aria-pressed", String\(planned\)\);\s*b\.setAttribute\("aria-label", `\$\{s\.name\}, in tonight's plan`\)/);
   assert.match(p, /`One more \$\{OUTCOME_NAMES\[k\]\.toLowerCase\(\)\}, \$\{what\}`/);
   assert.match(p, /`How \$\{what\} went`/);
   assert.match(p, /function stepped\(said\) \{[\s\S]{0,80}keepFocus\(renderLog\);\s*if \(!editing\) renderPlan\(\);\s*if \(said\) say\(said\);/);

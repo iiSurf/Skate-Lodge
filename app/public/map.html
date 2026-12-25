@@ -25,11 +25,13 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/sheet.js">
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
   <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/passport/checkin.js">
@@ -61,6 +63,7 @@
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
+  <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
@@ -90,7 +93,7 @@
 
     <section class="card stack" id="need" hidden>
       <h2>The rink map needs an account</h2>
-      <p>Only signed-in skaters can see the map, and only while they share where they are.</p>
+      <p>Only skaters who are signed in can see the map, and only while they share where they are.</p>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
     </section>
 
@@ -127,7 +130,7 @@
   </main>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · The map knows the rink and nothing finer, only while you share, and it keeps no list of visits.</p>
+    <p><a href="/privacy">Privacy</a> · The map knows which rink you're at and nothing more exact, only while you share, and it keeps no list of visits.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

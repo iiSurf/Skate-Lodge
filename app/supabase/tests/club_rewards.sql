@@ -66,7 +66,7 @@ select pg_temp.act_as('a1');
 select pg_temp.want(pg_temp.ok(public.save_came(t.d1, '{"ari_cr": false}')), 'taken back') from t;
 select pg_temp.want(pg_temp.no(public.save_club_date(t.club, t.d1, 'bonding', 'Team dinner', pg_temp.today() - 5, null, '18:30', null, null), 'ticked') and pg_temp.no(public.save_club_date(t.club, t.d1, 'competition', 'Team dinner', pg_temp.today() - 1, null, null, null, null), 'ticked')
   and pg_temp.ok(public.save_club_date(t.club, t.d1, 'bonding', 'Team supper', pg_temp.today() - 1, null, '19:00', null, null)), 'once ticked, its day and kind stay') from t;
-select pg_temp.want(exists (select 1 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'action' like 'ticked who came to Team dinner: ada_cr, ari_cr' and h ->> 'actor' = 'bea_cr'), 'the history keeps who ticked') from t;
+select pg_temp.want(exists (select 1 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'action' like 'marked who came to Team dinner: ada_cr, ari_cr' and h ->> 'actor' = 'bea_cr'), 'the history keeps who ticked') from t;
 select pg_temp.act_as('a5');
 select pg_temp.want((public.my_progress() ->> 'total')::integer = 0, 'and the XP goes back');
 -- Someone either side of a block isn't named, and can't be ticked by them.

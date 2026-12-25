@@ -18,7 +18,7 @@ import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone, renewAlerts } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
 import { drawChoices } from "./friends/choices.js";
-import { topOf, titled, toHome, drawYou, forgetYou } from "./account/home.js";
+import { topOf, titled, toHome, drawYou, forgetYou, showLearned } from "./account/home.js";
 import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
 import { afterSignIn } from "./home/hsguide.js";
@@ -344,9 +344,9 @@ function askMail(kind, email = "", fixed = false) {
   $("mail-email").readOnly = fixed;
   $("mail-code").value = "";
   say("mail-h", kind ? "Check your email" : "Your code from the email");
-  say("mail-why", kind === "signup" ? "We sent a 6-digit code to prove this email is yours. It works for an hour. Next, you'll set up two-step sign-in and choose your username."
-    : kind === "recovery" ? "If that email has an account, a 6-digit code to set a new password is on its way. It works for an hour. After it, you'll need the code from your authenticator app too."
-    : "Type the email it was sent to, and the 6-digit code in it.");
+  say("mail-why", kind === "signup" ? "We sent a 6 digit code to prove this email is yours. It works for an hour. Next, you'll set up two step sign in and choose your username."
+    : kind === "recovery" ? "If that email has an account, a 6 digit code to set a new password is on its way. It works for an hour. After it, you'll need the code from your authenticator app too."
+    : "Type the email it was sent to, and the 6 digit code in it.");
   say("mail-msg", "");
   show("mail-again", Boolean(kind));
   $("mail-out").disabled = false;
@@ -409,7 +409,7 @@ async function startSetup() {
   const { data: list } = await sb.auth.mfa.listFactors();
   for (const f of list?.all || []) if (f.status !== "verified") await sb.auth.mfa.unenroll({ factorId: f.id });
   const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "Skate Lodge", friendlyName: `Skate Lodge ${Date.now()}` });
-  if (error) return say("setup-msg", "Two-step sign-in couldn't be set up right now. Try again in a minute.");
+  if (error) return say("setup-msg", "Two step sign in couldn't be set up right now. Try again in a minute.");
   setupFactor = data.id;
   /* On this phone, the authenticator app opens with the key already in it. */
   const uri = String(data.totp.uri || "");
@@ -441,7 +441,7 @@ $("form-setup").addEventListener("submit", async (e) => {
 });
 
 function askCode() {
-  say("code-why", recovering ? "Before you set a new password, type the 6-digit code from your authenticator app." : "Type the 6-digit code from your authenticator app.");
+  say("code-why", recovering ? "Before you set a new password, type the 6 digit code from your authenticator app." : "Type the 6 digit code from your authenticator app.");
   $("code-out").textContent = fresh ? "Not now" : "Sign out";
   show("code");
   $("code-input").focus();
@@ -536,7 +536,7 @@ $("form-up").addEventListener("submit", async (e) => {
   const { data: made, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
   /* The same words for every refusal. */
-  if (error) return say("up-msg", unsent(error) ? "The answer didn't come back. Check your signal, then try signing in with this email and password: your account may be made." : "That didn't work. If you already have an account, sign in instead. If not, check the code and the email.");
+  if (error) return say("up-msg", unsent(error) ? "The answer didn't come back. Check your signal, then try signing in with this email and password: your account may already be made." : "That didn't work. If you already have an account, sign in instead. If not, check the code and the email.");
   say("up-msg", "");
   if (made?.session) return render();
   askMail("signup", email);
@@ -612,7 +612,7 @@ async function signedIn(user, profile) {
     }
   } catch {}
   say("hello", `Hello, ${profile.username}`);
-  say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two-step sign-in on`);
+  say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two step sign in on`);
   topOf("you");
   drawYou(profile.username, { still: () => isStill(user.id), stamps: () => countOf("rink_stamps") });
   drawChoices(() => isStill(user.id));
@@ -629,7 +629,10 @@ async function signedIn(user, profile) {
   drawAlerts();
   if (pushAllowed(lastSync(), user.id)) {
     /* Everything new on this phone goes up, and anything from another device comes down, without a button. */
-    autoSync().then(() => showLastSync(user.id));
+    autoSync().then(() => {
+      showLastSync(user.id);
+      showLearned(); // tried on another device
+    });
   } else {
     await askMoveIn();
   }
@@ -668,7 +671,7 @@ async function askMoveIn({ force = false } = {}) {
    only, so the page says so instead of a plain "Synced" (sweep, 2026-12-13). */
 function syncedWords(r) {
   const old = r.before ? ` ${r.before === 1 ? "1 record is" : `${r.before} records are`} from before you started fresh, so ${r.before === 1 ? "it stays" : "they stay"} on this device only.` : "";
-  const base = (r.fresh ? "You started fresh on another device, so this one cleared its older copy." : `Synced: ${r.up} saved to your account, ${r.down} brought down.`) + old;
+  const base = (r.fresh ? "You started fresh on another device, so this one cleared its older copy." : `Synced: ${r.up} saved to your account, ${r.down} added to this device.`) + old;
   if (!r.skipped) return base;
   const n = r.skipped === 1 ? "1 record" : `${r.skipped} records`;
   return `${base} ${n} couldn't be saved to your account (the account wouldn't take ${r.skipped === 1 ? "it" : "them"}), so ${r.skipped === 1 ? "it stays" : "they stay"} on this device only.`;
@@ -713,7 +716,7 @@ function showLastSync(userId) {
   const min = Math.round((Date.now() - new Date(last.at)) / 60000), at = min < 1 ? "just now" : min < 60 ? `${min} min ago`
     : new Date(last.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   /* "Everything" only when it is: something may still be on its way, or be what the account wouldn't take. */
-  say("sync-msg", somethingWaiting() ? `Saved ${at}. Newer things are on their way.` : Number(last.only) ? `Saved ${at}, but ${last.only === 1 ? "1 record is" : `${last.only} records are`} only on this device.` : `Everything saved, ${at}`);
+  say("sync-msg", somethingWaiting() ? `Saved ${at}. Newer changes are still on their way.` : Number(last.only) ? `Saved ${at}, but ${last.only === 1 ? "1 record is" : `${last.only} records are`} only on this device.` : `Everything saved, ${at}`);
 }
 
 $("sync").addEventListener("click", async () => {
@@ -937,7 +940,7 @@ async function drawSharing() {
   /* Counting starts at 18 (the owner, 2026-12-02); the database refuses it below that too. */
   const adult = data.may_count === true;
   $("count-me").disabled = !adult;
-  say("sharing-msg", adult ? "" : "Counting starts at 18. You still see the counts, and your picks still get alerts.");
+  say("sharing-msg", adult ? "" : "You can be counted once you're 18. You still see the counts, and still get alerts for sessions you pick.");
   show("sharing");
 }
 $("count-me").addEventListener("change", async (e) => {
@@ -971,7 +974,7 @@ async function drawAlerts() {
   $("push-on").checked = st.saved;
   $("push-on").disabled = !st.on && !st.saved;
   const ask = renewed === "ask" && st.on && !st.saved;
-  say("alerts-msg", !st.on ? "Lock-screen alerts are switched off for now." : ask ? "This device renewed its alerts, so they may have stopped. Turn them on again to keep getting them." : "");
+  say("alerts-msg", !st.on ? "Lock screen alerts are switched off for now." : ask ? "This device renewed its alerts, so they may have stopped. Turn them on again to keep getting them." : "");
   show("alerts");
 }
 $("push-on").addEventListener("change", async (e) => {

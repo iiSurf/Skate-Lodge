@@ -121,3 +121,5 @@
   .ac-page:is([data-top="in"], [data-top="up"]) #out { width: min(480px, 100%); margin: -150px auto 0; } .ac-none .ac-home { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(980px, 100%); margin-inline: auto; } .ac-none .ac-col:nth-child(1) { grid-row: span 2; } .ac-none .ac-icons { order: 2; }
   .ac-shut .ac-home { display: block; width: min(680px, 100%); margin-inline: auto; }
 }
+/* Learn the app, with how many of the ten you've tried (design/tour-try.jpg). */
+.ac-learn { min-height: 82px; } .ac-learn b { font-size: 1.18rem; } .ac-ring { flex: none; width: 40px; height: 40px; } .ac-ring .rg { width: 100%; height: 100%; } .ac-ring:empty { display: none; }

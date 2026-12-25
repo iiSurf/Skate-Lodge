@@ -37,7 +37,7 @@ do $$
 declare msg text;
 begin
   msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000001', 'stranger@example.com', '{"birth_year":"1990","birth_month":"1"}');
-  if msg is null or msg !~ 'aren''t open yet' then raise exception 'TEST FAILED: with sign-ups off, a sign-up without an invite went in (%)', msg; end if;
+  if msg is null or msg !~ 'isn''t open yet' then raise exception 'TEST FAILED: with sign-ups off, a sign-up without an invite went in (%)', msg; end if;
 
   insert into public.invites (code, email) values ('AAAAAAAAAAA1', 'skater.one@example.com');
   msg := pg_temp.try_signup('00000000-0000-0000-0000-000000000002', 'someone.else@example.com', '{"birth_year":"1990","birth_month":"1","invite":"AAAAAAAAAAA1"}');
@@ -100,7 +100,7 @@ do $$
 declare msg text;
 begin
   msg := public.create_my_profile('c0ach_amy', '18+');
-  if msg is null or msg !~ 'kept for Skate Lodge' then raise exception 'TEST FAILED: a staff look-alike name was allowed (%)', msg; end if;
+  if msg is null or msg !~ 'reserved for Skate Lodge' then raise exception 'TEST FAILED: a staff look-alike name was allowed (%)', msg; end if;
   msg := public.create_my_profile('skatelodge_help', '18+');
   if msg is null then raise exception 'TEST FAILED: a "skatelodge" name was allowed'; end if;
   msg := public.create_my_profile('Bad Name!', '18+');
@@ -135,7 +135,7 @@ begin
   msg := public.create_my_profile('storrn_spin', '18+');
   if msg is null or msg !~ 'looks just like' then raise exception 'TEST FAILED: "rn" for "m" got past the look-alike check (%)', msg; end if;
   msg := public.create_my_profile('4dm1n_8ob', '18+');
-  if msg is null or msg !~ 'kept for Skate Lodge' then raise exception 'TEST FAILED: "4dm1n" was allowed (%)', msg; end if;
+  if msg is null or msg !~ 'reserved for Skate Lodge' then raise exception 'TEST FAILED: "4dm1n" was allowed (%)', msg; end if;
 end;
 $$;
 -- A blocked word doesn't refuse innocent names through the letter pairs ("porn" is not "pom"), and still catches digits.

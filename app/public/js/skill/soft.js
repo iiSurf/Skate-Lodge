@@ -34,6 +34,10 @@ export function readModel(buf) {
       const f = take(Uint8Array, p.n), c = new Uint8Array(p.n * 4).fill(255);
       for (let i = 0; i < p.n; i++) c[i * 4 + 3] = f[i];
       g.setAttribute("color", new THREE.BufferAttribute(c, 4, true));
+    } else if (p.mat === "iris") { // darker under the lid and lighter below, so any color of eyes stays soft
+      const c = new Uint8Array(p.n * 3);
+      for (let i = 0; i < p.n; i++) c.fill(Math.round(255 - 165 * ((pos[i * 3 + 1] - p.lo[1]) / p.size[1]) ** 1.3), i * 3, i * 3 + 3);
+      g.setAttribute("color", new THREE.BufferAttribute(c, 3, true));
     }
     return { name: p.name, mat: p.mat, g };
   });
@@ -80,7 +84,7 @@ function materials(o) {
   const paleBoot = light(o.skates) > 0.5;
   return {
     skin: m(o.skin, 0.62), hair: m(o.hair, 0.55), brow: m(mix(o.hair, "#1b1210", 0.35), 0.9),
-    eye: m("#1d1517", 1), iris: m("#6d4329", 1), white: m("#ffffff", 1), mouth: m(mix(o.skin, "#8c2a26", 0.72), 0.8),
+    eye: m("#1d1517", 1), iris: m("#7a4b2e", 1, 0, { vertexColors: true }), white: m("#ffffff", 1), mouth: m(mix(o.skin, "#8c2a26", 0.72), 0.8),
     blush: m(mix(o.skin, "#f0604e", 0.7), 0.8, 0, { transparent: true, vertexColors: true, depthWrite: false }),
     toque: m(o.toque, 0.95), pompom: m("#fff4e6", 1), top: m(o.jacket), zip: m(light(o.jacket) > 0.75 ? "#8a939c" : "#fbf6ec", 0.5, 0.2),
     legs: m(o.pants, 0.82), gloves: m(o.gloves, 0.95), boot: m(o.skates, 0.38), lace: m(paleBoot ? "#cfd5db" : "#c9ced6", 0.9),

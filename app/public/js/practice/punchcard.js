@@ -75,7 +75,7 @@ export async function offerPunch(box, rink, onPunched) {
       const next = punch(readPunch(), c.id, 1);
       if (!writePunch(next)) return;
       const after = next.cards.find((x) => x.id === c.id);
-      const line = el("p", "note", `Punched: your card at ${where}. ${after ? statusWords(after, today()) : ""}`.trim());
+      const line = el("p", "note", `Punched your card at ${where}. ${after ? statusWords(after, today()) : ""}`.trim());
       line.setAttribute("role", "status");
       box.replaceChildren(line);
       onPunched?.();
@@ -125,7 +125,7 @@ export function mountPunch() {
   let data = readPunch();
   let kind = "punch";
   const save = (next) => {
-    if (!writePunch(next, reload)) return ($("punch-msg").textContent = "This browser isn't letting this be kept (a private window does this).");
+    if (!writePunch(next, reload)) return ($("punch-msg").textContent = "This browser isn't saving this. Are you in a private window?");
     data = readPunch();
     draw();
   };
@@ -141,7 +141,7 @@ export function mountPunch() {
       row.append(el("span", s.warn ? "note warn" : "note", statusWords(c, now)));
       row.append(el("span", "note", `Bought ${longDay(c.bought)}${c.price != null ? ` · ${money(c.price)}` : ""}`));
       const acts = el("div", "cluster");
-      if (c.kind === "punch" && !s.done) acts.append(button("Used one", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
+      if (c.kind === "punch" && !s.done) acts.append(button("Used one punch", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
       if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(button("Undo a punch", "btn btn--plain btn--small", () => save(punch(readPunch(), c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`));
       acts.append(button("Remove", "btn btn--plain btn--small", () => {
         if (!confirm(`Remove this ${c.kind === "pass" ? "pass" : "punch card"} at ${rinkName(c.rink)}, here and in your account?`)) return;

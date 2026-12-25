@@ -62,7 +62,7 @@ footer { padding: 0 30px 20px; }
 /* Sheets that rise from the bottom of a phone open in the middle here. */
 dialog:is(.all-sheet, .bell-sheet, .sg-dlg, .tr-sheet, .sheet-dlg) { margin: auto; border-radius: 26px; }
 :is(.all-in, .bell-in, .sheet-in, .sg-in, .tr-in) { border-radius: 26px; }
-:is(.all-grab, .bell-grab) { display: none; }
+.bell-grab { display: none; }
 body.has-tabbar .status { left: var(--side); bottom: 16px; }
 body.has-tabbar:has(.status:not([hidden])) { padding-bottom: 170px; }
 
@@ -78,18 +78,17 @@ body.has-tabbar:has(.status:not([hidden])) { padding-bottom: 170px; }
 
 @media print { body:has(> .tabbar) { padding-left: 0; } .tabbar { display: none; } }
 
-/* ---------- Home: the village across the top behind the big time, cards in threes (design/new-look-mix-computer.jpg) ---------- */
-:is(.village, .wel) .v-top { fill: #fff; }
-:root[data-theme="aurora"] :is(main.home .village, .fr-vil, .wel) { --v-snow: #f1f6fc; --v-snow2: #dce8f6; --v-pine: #2f6b80; --v-pine2: #3f7f93; --v-wall: #f3e6cd; --v-roof: #2b2a5e; --v-glow: #ffd766; --v-ice: #c4dcfb; --v-ice2: #ffffff; background: linear-gradient(180deg, #141a4e, #2b3c96 52%, #7f9fe0); }
-:root[data-theme="aurora"] .v-wide .v-peak { fill: #6f8fd4; opacity: 1; }
-.v-wide .v-rim { stroke: none; fill: #fff; }
-.v-wide .v-glint { stroke-width: 4; }
+/* ---------- Home: your pond across the top behind the big time, cards in threes (design/home-pond.jpg) ---------- */
 body:has(main.home) { position: relative; --hero: clamp(336px, 25vw, 440px); }
-html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); right: 0; height: var(--hero); padding: 20px 30px 0 34px; background: none; overflow: visible; pointer-events: none; }
-.hm-top :is(a, button) { pointer-events: auto; }
-/* Over the drawn village the bell and the search sit on dark glass: some themes' skies are pale. */
+html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); right: 0; height: var(--hero); padding: 20px 30px 0 34px; background: none; overflow: hidden; }
+/* Over the pond the bell and the search sit on dark glass: some themes' skies are pale. */
 :is(.hm-top, .fr-page .rk-top) :is(.top-btn:not(.wait-btn), .bell-btn) { background: rgba(12, 16, 44, 0.42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
-.hm-top .hm-rink { display: none; }
+.hm-pond::before { background: linear-gradient(90deg, rgba(7, 9, 32, 0.88), rgba(7, 9, 32, 0.66) 30%, transparent 58%); } .hm-pond::after { content: none; }
+.hm-top .hm-floor { height: 104px; } .hm-top .hm-edge { height: 54px; } .hm-top .hm-rink::before { inset: 0 0 78px; } .hm-top .hm-beam:nth-child(1) { left: 12%; } .hm-top .hm-beam:nth-child(2) { left: 74%; } .hm-top .hm-beam:nth-child(3) { left: 44%; }
+:root[data-top="rink"] #hm-you { left: 73%; bottom: 20px; height: calc((var(--hero) - 44px) / 1.94 * var(--tall, 1.94)); }
+.hm-top > .hm-flip { left: auto; right: 30px; bottom: 18px; }
+:root:not([data-top="rink"]) .hm-tag { z-index: 2; left: 48%; bottom: 20px; width: auto; height: auto; overflow: visible; clip-path: none; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, 0.94); color: #12162b; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.015em; box-shadow: 0 8px 20px rgba(11, 16, 64, 0.22); }
+.hm-pond:hover .hm-tag { background: #fff; }
 .hm-top > :is(.top-in, .hm-now) { max-width: 1320px; }
 .hm-top h1 { font-size: 1.3rem; }
 .hm-now { padding-top: 6px; }
@@ -105,23 +104,13 @@ html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); r
 .hm-now .sk-saved { max-width: 26rem; margin-top: 12px; }
 
 main.home { max-width: 1320px; padding-top: calc(var(--hero) + 20px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: stretch; }
-main.home .village { position: absolute; top: 0; left: var(--side); right: 0; height: var(--hero); aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; transform: none; box-shadow: none; }
-main.home .village::before, :is(main.home .village, .pd-full:has(.v-wide)) > svg:not(.v-wide) { display: none; }
-/* The words' side of the village is in the theme's own night, so white reads on it in every theme. */
-main.home .village::after { content: ""; position: absolute; inset: 0 34% 0 0; background: linear-gradient(90deg, var(--night-b), color-mix(in srgb, var(--night-b) 88%, transparent) 46%, transparent); }
-main.home .village::before { content: none; }
-main.home .village:focus-visible { outline-offset: -5px; }
-main.home .village-tag { left: auto; top: auto; right: 30px; bottom: 16px; padding: 7px 15px; border-radius: 99px; background: #fff; color: #12162b; font-size: 0.95rem; z-index: 1; }
-main.home .pd-figs { z-index: 1; }
-main.home .pd-ice { left: 34%; right: 8%; top: auto; height: 100%; }
-
-/* The order in the drawing: tonight's skills and your rings, then what's coming, your club, and your blades over who's on. */
+/* The order in the drawing: your level, your blades and your rings in one row, tonight's skills and what's coming, then your
+   club and who's on. */
 main.home > .hm-join { order: -2; grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; padding: 18px 24px; text-align: left; } .hm-join-acts { display: flex; } .hm-join .btn { width: auto; }
-main.home > :is(.hm-skills, .hm-start) { order: 1; grid-column: span 2; }
-main.home > .hm-rings { order: 2; }
-main.home > .hm-skills:not([hidden]) ~ .hm-start { order: 4; grid-column: span 2; }
-main.home > .hm-coming { order: 5; grid-row: span 2; } main.home > .hm-club { order: 6; grid-row: span 2; }
-main.home > .hm-two { display: contents; } #hm-blade { order: 7; } main.home #hm-level { display: none; }
+main.home > .hm-two { display: contents; } #hm-level { order: 1; } #hm-blade { order: 2; } main.home > .hm-rings { order: 3; } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) > #hm-blade { grid-column: span 2; }
+main.home > :is(.hm-skills, .hm-start) { order: 4; grid-column: span 2; }
+main.home > .hm-skills:not([hidden]) ~ .hm-start { order: 6; grid-column: span 2; }
+main.home > .hm-coming { order: 5; } main.home > .hm-club { order: 7; grid-column: span 2; }
 main.home > .hm-on { order: 8; }
 main.home > .hm-tools { display: none; }
 main.home > .hm-tell { order: 9; grid-column: 1 / -1; } main.home > .hm-goal { order: 10; } main.home > .hm-jump { order: 11; } main.home > .hm-note { order: 11; grid-column: 1 / -1; } main.home > .hm-jump:not([hidden]) ~ .hm-note { grid-column: span 2; align-self: center; } main.home > .hm-phone { order: 12; grid-column: 1 / -1; }
@@ -135,10 +124,9 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 .hm-rings { padding: 18px 16px 18px 20px; } .hm-rings-in { gap: 16px; min-height: 150px; } .hm-rings-in > .rg { width: clamp(100px, 8.2vw, 126px); height: clamp(100px, 8.2vw, 126px); }
 .hm-rw { font-size: clamp(0.86rem, 1vw, 1rem); }
 .hm-on { padding: 18px 22px; } .hm-on-in { min-height: 48px; padding: 0; } .hm-on-row .pd-head { --hs: 50px; }
-.hm-card { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center; gap: 8px 18px; min-height: 104px; padding: 16px 22px; }
-.hm-card .hm-card-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.hm-card .blade { grid-row: 1 / span 2; max-width: none !important; margin: 0; } .hm-card .hm-card-words { grid-column: 2; } .hm-card .lk-meter { grid-column: 2; grid-row: 2; }
-.hm-card-words b { color: var(--navy); font-size: 1.08rem; font-weight: 690; } .hm-card-words small { display: block; }
+.hm-card { min-height: 0; padding: 16px 24px; gap: 9px; } #hm-level { gap: 20px; padding: 16px 24px; }
+.hm-card .blade { width: 100%; max-width: 236px !important; } .hm-card-words :is(b, small) { font-size: 1.02rem; }
+.hm-lv { width: 112px; height: 112px; } .hm-lv b { font-size: 2.9rem; } .hm-lv b[data-long="2"] { font-size: 2.5rem; } .hm-lw b { font-size: 1.9rem; } .hm-lw small { font-size: 1.05rem; }
 .hm-note blockquote { min-height: 0; }
 :root[data-room~="club"] .hm-club[hidden] { min-height: 266px; }
 :root[data-room~="friends"] .hm-on[hidden] { display: block !important; min-height: 126px; }
@@ -168,10 +156,8 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 body.is-welcome { padding: 0; }
 body.is-welcome :is(.top, .tabbar), body.is-welcome main > :not(.wel) { display: none; }
 body.is-welcome main.home { display: block; max-width: none; padding: 0; }
-.wel { position: relative; min-height: 100vh; padding: 26px max(40px, calc((100% - 1320px) / 2)) 40px; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2)); color: var(--navy); overflow: hidden; isolation: isolate; }
-:root:is([data-theme="aurora"], [data-theme="iceberry"], [data-theme="purplegold"]) .wel { color: #fff; }
-.wel > .v-wide { position: absolute; z-index: -2; left: 0; top: 0; width: 100%; height: calc(100% - 200px); min-height: 600px; }
-.wel::after { content: ""; position: absolute; z-index: -3; inset: auto 0 0; height: 202px; background: var(--v-snow); }
+.wel { position: relative; min-height: 100vh; padding: 26px max(40px, calc((100% - 1320px) / 2)) 40px; display: flex; flex-direction: column; background: var(--ice-c); color: #fff; overflow: hidden; isolation: isolate; }
+.wel > .pn { z-index: -2; inset: 0 0 118px; } .wel > .pn::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgba(7, 9, 32, 0.88), rgba(7, 9, 32, 0.6) 36%, transparent 62%); } .wel > .pn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, transparent, var(--ice-c)); }
 .wel-nav { display: flex; align-items: center; gap: 8px; }
 .wel-nav a:not(.wel-btn) { padding: 10px 14px; border-radius: 12px; color: inherit; font-weight: 700; text-decoration: none; }
 .wel-nav a:not(.wel-btn):hover { text-decoration: underline; }
@@ -179,23 +165,20 @@ body.is-welcome main.home { display: block; max-width: none; padding: 0; }
 .wel-brand img { border-radius: 11px; }
 .wel-btn { padding: 10px 18px; border-radius: 14px; background: #fff; color: #1d2342; font-weight: 800; text-decoration: none; }
 .wel-words { max-width: 600px; margin: clamp(24px, 6vh, 60px) 0; }
-.wel-words h1 { margin: 0; font-size: clamp(2.8rem, 4.6vw, 4rem); line-height: 1.04; letter-spacing: -0.02em; }
+.wel-words h1 { margin: 0; font-size: clamp(3.4rem, 5.6vw, 5rem); font-weight: 760; line-height: 0.96; letter-spacing: -0.06em; }
 .wel-words p { margin: 16px 0 22px; max-width: 540px; font-size: 1.25rem; font-weight: 600; }
-:root:is([data-theme="aurora"], [data-theme="iceberry"], [data-theme="purplegold"]) .wel :is(h1, .wel-words p) { text-shadow: 0 2px 18px rgba(19, 26, 74, 0.8); }
+.wel :is(h1, .wel-words p) { text-shadow: 0 2px 18px rgba(7, 9, 32, 0.7); }
 .wel-acts { display: flex; gap: 10px; }
 .wel-acts .wel-btn { padding: 14px 24px; font-size: 1.15rem; }
 .wel-btn--go { background: var(--solid); color: var(--on-solid); }
 .wel-words .wel-own { margin: 16px 0 0; font-size: 1.03rem; }
 .wel-own a { color: inherit; }
-.wel-skater { position: absolute; z-index: -1; width: auto; }
-.wel-skater--1 { height: 262px; right: 27%; bottom: 236px; } .wel-skater--2 { height: 212px; right: 9%; bottom: 232px; }
+.wel-skater { position: absolute; width: auto; }
+.wel-skater--1 { height: 47%; left: 66%; bottom: 13%; } .wel-skater--2 { height: 39%; left: 80%; bottom: 16%; }
 .wel-cards { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
-.wel-card { padding: 17px 19px; border: 1px solid var(--line-soft); border-radius: var(--r); background: var(--card); color: var(--ink, var(--navy)); box-shadow: var(--shadow); text-decoration: none; }
-:root:is([data-theme="aurora"], [data-theme="iceberry"], [data-theme="purplegold"]) .wel-card { color: var(--navy); }
+.wel-card { padding: 17px 19px; border: 0; border-radius: 28px; background: var(--card); color: var(--navy); box-shadow: var(--shadow); text-decoration: none; }
 .wel-card h2 { margin: 12px 0 4px; font-size: 1.2rem; } .wel-card p { margin: 0; color: var(--mute); }
 .wel-card:hover { transform: translateY(-2px); }
-.wel-ic { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 15px; background: var(--c1); color: #1d2342; }
-.wel-card[data-page="ice"] { --c1: #4c9bff; } .wel-card[data-page="practice"] { --c1: #ff8a6e; } .wel-card[data-page="jumplab"] { --c1: #ff7aa0; } .wel-card[data-page="club"] { --c1: #f6c56d; }
 .wel :focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 
 /* ---------- Ice: the week as a calendar (3-ice-week.jpg) ---------- */
@@ -356,9 +339,10 @@ body { overflow-x: clip; }
 .is-cols > * > *, main.home > * { min-width: 0; }
 @media (max-width: 1239.98px) {
   :is([data-cols], .is-cols):not([hidden]) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .pr-tiles ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bars { gap: 6px; } .bars small { white-space: normal; line-height: 1.15; }
-  main.home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main.home { grid-template-columns: repeat(2, minmax(0, 1fr)); } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) > #hm-blade { grid-column: auto; }
+  main.home > .hm-coming { order: 3; } main.home:not(:has(> .hm-coming:not([hidden]))) > .hm-rings { grid-column: 1 / -1; }
+  :root:not([data-top="rink"]) .hm-tag { left: auto; right: 134px; padding: 7px 12px; font-size: 0.85rem; }
   #plan-list .planrow-head { flex-wrap: wrap; }
   .hw-days { gap: 3px; } .hw-days span { width: 21px; } .hw-week-row { gap: 10px; }
 }

@@ -35,11 +35,10 @@
 .fd-chips .chip[aria-checked="true"] { background: var(--solid); color: var(--on-solid); }
 .fd-chips--even { flex-wrap: nowrap; gap: 7px; } .fd-chips--even .chip { flex: 1; justify-content: center; padding-inline: 2px; white-space: nowrap; }
 
-/* What you're learning: a row of levels, then your own skater doing each skill. */
-.fd-levels { flex-wrap: nowrap; overflow-x: auto; margin: -4px -18px; padding: 4px 18px 10px; scrollbar-width: none; } .fd-levels::-webkit-scrollbar { display: none; } .fd-levels .chip { flex: none; }
+/* What you're learning: the program and level (css/frame.css, .lp), then your own skater doing each skill. */
 .fd-skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 11px; }
 .fd-sk { display: grid; align-content: start; gap: 8px; padding: 0; border: 0; background: none; color: var(--navy); font: inherit; text-align: left; cursor: pointer; } .fd-sk .sk-pic { height: 136px; } .fd-sk:active .sk-pic { transform: scale(0.97); }
-.fd-sk b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
+.fd-sk b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
 .fd-sk .fd-tick { position: absolute; right: 8px; bottom: 8px; width: 31px; height: 31px; background: rgba(18, 22, 43, 0.14); color: #12162b; } .fd-sk .fd-tick .ic { width: 17px; height: 17px; } .fd-sk[aria-pressed="true"] .fd-tick { background: var(--solid); color: var(--on-solid); }
 
 /* ---------- the foot: the one button and, signed out, one quiet line ---------- */
@@ -57,7 +56,7 @@
   .fd-band { position: sticky; top: 0; height: 100vh; padding: 44px 48px; border-radius: 0 44px 44px 0; } .fd-in { height: 100%; margin: 0; } .fd-q { margin-top: 12vh; font-size: min(4.9rem, 5vw); } .fd-skip { font-size: 1.12rem; }
   .fd-blade { width: min(100%, 440px); margin: 5vh 0 0; }
   .fd-main { width: 100%; max-width: 900px; padding: 56px 48px 170px; align-content: start; gap: 22px; } .fd-rinks { grid-template-columns: repeat(3, 1fr); gap: 16px; } .fd-rink { min-height: 150px; } .fd-skills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 18px; } .fd-sk .sk-pic { height: 168px; } .fd-sk b { font-size: 1.02rem; }
-  .fd-levels { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; } .fd-kinds { max-width: 460px; } .fd-chips--even { max-width: 520px; }
+  .fd-main .lp { max-width: 520px; } .fd-kinds { max-width: 460px; } .fd-chips--even { max-width: 520px; }
   .fd-foot { left: 38vw; max-width: none; margin: 0; padding: 40px 48px 36px; justify-items: start; } .fd-next { width: min(420px, 100%); }
 }
 

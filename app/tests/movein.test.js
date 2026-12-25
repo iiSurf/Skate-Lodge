@@ -1,4 +1,4 @@
-/* "Not now" stops the asking, and "Ask at every sign-in" brings it back at the next sign-in (the owner, 2026-12-03:
+/* "Not now" stops the asking, and "Ask at every sign in" brings it back at the next sign-in (the owner, 2026-12-03:
    "Yes it should stop asking but maybe have a option in a menu to turn the ask every sign-in to on or off"). Kept per
    account, so on a shared phone one account's choices never change another's, and a log that may be someone else's is
    never offered without the warning (the separate review, 2026-12-03). */
@@ -193,7 +193,7 @@ test("deleting an account marks a log the phone wouldn't let go of as someone el
 });
 
 test("the switch sits with Sync now, in the same style as the other switches, off unless turned on", () => {
-  assert.match(html, /<details class="ac-saved" id="in" hidden>[\s\S]*?id="sync">Sync now<[\s\S]*?<label class="acc-switch">\s*<span><b>Ask at every sign-in<\/b>[\s\S]*?<input type="checkbox" role="switch" id="movein-ask">\s*<\/label>\s*<\/div>\s*<\/details>/);
+  assert.match(html, /<details class="ac-saved" id="in" hidden>[\s\S]*?id="sync">Sync now<[\s\S]*?<label class="acc-switch">\s*<span><b>Ask at every sign in<\/b>[\s\S]*?<input type="checkbox" role="switch" id="movein-ask">\s*<\/label>\s*<\/div>\s*<\/details>/);
   assert.ok(!/id="movein-ask"[^>]*checked/.test(html), "off unless turned on");
   assert.match(page, /\$\("movein-ask"\)\.checked = asksEachSignIn\(user\.id\);/);
   assert.match(page, /\$\("movein-ask"\)\.addEventListener\("change", \(\) => \{\s*if \(me\?\.user\?\.id\) setAskEachSignIn\(me\.user\.id, \$\("movein-ask"\)\.checked\);/);

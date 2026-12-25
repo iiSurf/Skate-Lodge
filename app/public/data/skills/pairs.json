@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "pairs",
+  "program": "Pairs",
+  "group": "Specialty",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "pairs-1", "name": "Pairs 1", "skills": [
+      { "id": "pairs-1.hand-hold", "name": "Hand to hand hold, side by side", "cat": "skills" },
+      { "id": "pairs-1.stroking", "name": "Forward stroking side by side, no hold (both ways)", "cat": "skills" },
+      { "id": "pairs-1.stroking-hands", "name": "Forward stroking side by side, hand in hand (both ways)", "cat": "skills" },
+      { "id": "pairs-1.fwd-xovers-eight", "name": "Forward crossovers in a figure eight, hand in hand", "cat": "skills" },
+      { "id": "pairs-1.fi-pivots", "name": "Forward inside pivots, side by side", "cat": "skills" },
+      { "id": "pairs-1.bunny-hops", "name": "Bunny hops, side by side", "cat": "jumps" }
+    ] },
+    { "id": "pairs-2", "name": "Pairs 2", "skills": [
+      { "id": "pairs-2.waltz-hold", "name": "Waltz hold", "cat": "skills" },
+      { "id": "pairs-2.bkwd-xovers-bo", "name": "Backward crossovers to a back outside edge, side by side (both ways)", "cat": "skills" },
+      { "id": "pairs-2.bkwd-xovers-bo-hands", "name": "Backward crossovers to a back outside edge, hand in hand", "cat": "skills" },
+      { "id": "pairs-2.bkwd-xovers-eight", "name": "Backward crossovers in a figure eight, hand in hand", "cat": "skills" },
+      { "id": "pairs-2.two-foot-spins", "name": "Two foot spins, side by side (2 turns or more)", "cat": "spins" },
+      { "id": "pairs-2.waltz-jumps", "name": "Waltz jumps, side by side, from 2 to 3 back crossovers", "cat": "jumps" }
+    ] },
+    { "id": "pairs-3", "name": "Pairs 3", "skills": [
+      { "id": "pairs-3.kilian-holds", "name": "Kilian and reverse Kilian holds", "cat": "skills" },
+      { "id": "pairs-3.progressive-chasses", "name": "Forward progressive and chasse sequence (both ways)", "cat": "skills" },
+      { "id": "pairs-3.edges-together", "name": "Forward outside and inside edges, in shadow or mirror", "cat": "skills" },
+      { "id": "pairs-3.spirals", "name": "Spirals, one forward and one backward, hand in hand", "cat": "skills" },
+      { "id": "pairs-3.circling-spin", "name": "Circling pair spin", "cat": "spins" },
+      { "id": "pairs-3.salchows", "name": "Salchows, side by side", "cat": "jumps" }
+    ] },
+    { "id": "pairs-4", "name": "Pairs 4", "skills": [
+      { "id": "pairs-4.dance-lift", "name": "Open dance lift position, hands under the arms", "cat": "skills" },
+      { "id": "pairs-4.bo-edges-together", "name": "Backward outside edges, in shadow or mirror", "cat": "skills" },
+      { "id": "pairs-4.kilian-spiral", "name": "Spiral in a Kilian hold", "cat": "skills" },
+      { "id": "pairs-4.waltz-spin", "name": "Waltz pair spin", "cat": "spins" },
+      { "id": "pairs-4.scratch-spins", "name": "Scratch spins, side by side (2 turns or more)", "cat": "spins" },
+      { "id": "pairs-4.toe-loops", "name": "Toe loops, side by side", "cat": "jumps" }
+    ] }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "synchro",
+  "program": "Synchronized Skating",
+  "group": "Specialty",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "synchro-1", "name": "Synchro 1", "skills": [
+      { "id": "synchro-1.block", "name": "Block: forward stroking and a snowplow stop, shoulder hold", "cat": "skills" },
+      { "id": "synchro-1.circle", "name": "Circle: two foot glide both ways, hand hold", "cat": "skills" },
+      { "id": "synchro-1.line", "name": "Line: forward stroking and a snowplow stop, shoulder hold", "cat": "skills" },
+      { "id": "synchro-1.wheel", "name": "Wheel: 3 or 4 spokes, forward half swizzle pumps, shoulder hold", "cat": "skills" },
+      { "id": "synchro-1.intersection", "name": "Intersection: two lines, two foot glide, shoulder hold", "cat": "skills" }
+    ] },
+    { "id": "synchro-2", "name": "Synchro 2", "skills": [
+      { "id": "synchro-2.block", "name": "Block: stroking, a one foot glide, and a dip", "cat": "skills" },
+      { "id": "synchro-2.circle", "name": "Circle: forward outside and inside edges, two foot turn, both ways", "cat": "skills" },
+      { "id": "synchro-2.line", "name": "Line: stroking and a forward crossover each way", "cat": "skills" },
+      { "id": "synchro-2.wheel", "name": "Wheel: 3 or 4 spokes, backward half swizzle pumps each way", "cat": "skills" },
+      { "id": "synchro-2.intersection", "name": "Intersection: two lines, two foot or one foot glide", "cat": "skills" },
+      { "id": "synchro-2.line-to-block", "name": "Transition: a line into a block", "cat": "skills" },
+      { "id": "synchro-2.holds", "name": "Different holds (basket weave, teapot, goal post, choo choo)", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "synchro-3", "name": "Synchro 3", "skills": [
+      { "id": "synchro-3.block", "name": "Block: two shapes or more, with Basic 3 to 6 skills", "cat": "skills" },
+      { "id": "synchro-3.circle", "name": "Circle: backward outside and inside edges both ways, hand hold", "cat": "skills" },
+      { "id": "synchro-3.line", "name": "Line: forward and backward, with Basic 3 to 6 skills", "cat": "skills" },
+      { "id": "synchro-3.wheel", "name": "Wheel: 2 spokes, backward half swizzle pumps each way", "cat": "skills" },
+      { "id": "synchro-3.intersection", "name": "Intersection: two lines on one foot, wrist hold", "cat": "skills" },
+      { "id": "synchro-3.line-block-intersection", "name": "Transition: a line, a block, and an intersection", "cat": "skills" },
+      { "id": "synchro-3.creative", "name": "Creative element from Basic 3 to 6 (lunge, spiral, bunny hop)", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "synchro-4", "name": "Synchro 4", "skills": [
+      { "id": "synchro-4.block", "name": "Block: two shapes or more, with one turn", "cat": "skills" },
+      { "id": "synchro-4.circle", "name": "Circle: crossovers, edges, and a two foot turn, both ways, hand hold", "cat": "skills" },
+      { "id": "synchro-4.line", "name": "Line: forward and backward, shoulder and hand hold", "cat": "skills" },
+      { "id": "synchro-4.wheel", "name": "Wheel: backward, any kind", "cat": "skills" },
+      { "id": "synchro-4.intersection", "name": "Intersection: any shape, any point, wrist hold", "cat": "skills" },
+      { "id": "synchro-4.all-four", "name": "Transition: a block, a line, an intersection, and a circle", "cat": "skills" },
+      { "id": "synchro-4.creative", "name": "Creative element from Basic 3 to Pre-Free Skate", "cat": "skills", "bonus": true }
+    ] }
+  ]
+}

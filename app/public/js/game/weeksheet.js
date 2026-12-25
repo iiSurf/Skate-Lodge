@@ -106,9 +106,9 @@ export function weekLine(f, look = "lanterns") {
 
 /* Each look's own headline, by the kind of week. "\n" is a line break as drawn. */
 const HEADS = {
-  podium: { closed: "Take a bow", first: "Take a bow", close: "Flowers for you", one: "A rose for you", freeze: "Your spot is saved", none: "Take a breath", sofar: "Warming up" },
+  podium: { closed: "Take a bow", first: "Take a bow", close: "Flowers for you", one: "You earned a rose", freeze: "Your spot is saved", none: "Take a breath", sofar: "Warming up" },
   lanterns: { closed: "The whole pond\ncame out for you", first: "Your lantern\nis lit", close: "The pond\nis glowing", one: "You still\nlit a lantern",
-    freeze: "A frost lantern\nkept your string", none: "A quiet night\non the pond", sofar: "The lanterns\nare going up" },
+    freeze: "A frost lantern\nsaved your streak", none: "A quiet night\non the pond", sofar: "The lanterns\nare going up" },
   didit: { closed: "You did\nit!", first: "You did\nit!", close: "So\nclose!", one: "You showed\nup!", freeze: "Still\ngoing!", none: "Rest\ncounts!", sofar: "Keep\ngoing!" },
   scores: { closed: "The scores are in", first: "The scores are in", close: "Every score counts", one: "Every score counts", freeze: "Your streak is safe", none: "A rest week on the board", sofar: "The scores so far" },
 };
@@ -118,19 +118,19 @@ export const headline = (look, kind) => HEADS[look][kind];
 export function wholeWeek(t, ring) {
   const rows = [
     ["Days on the ice", String(t.days)],
-    ["Rinks", String(t.rinks), t.topRink && t.rinks > 1 ? `most at ${t.topRink.name}` : t.topRink ? t.topRink.name : null],
+    ["Rinks", String(t.rinks), t.topRink && t.rinks > 1 ? `mostly at ${t.topRink.name}` : t.topRink ? t.topRink.name : null],
     ["Skills practiced", String(t.skills)],
     ["Jumps and moves landed", String(t.landed)],
   ];
-  if (t.ratedUp.length) rows.push(["Skills rated up", String(t.ratedUp.length)]);
+  if (t.ratedUp.length) rows.push(["Skills rated higher", String(t.ratedUp.length)]);
   if (t.firsts.length) rows.push(["First landings", String(t.firsts.length)]);
-  if (t.runs.all) rows.push(["Program run-throughs", String(t.runs.all), `${t.runs.clean} clean`]);
+  if (t.runs.all) rows.push(["Program runs", String(t.runs.all), `${t.runs.clean} clean`]);
   if (ring?.offIce) rows.push(["Off the ice", String(ring.offIce)]);
   if (t.longest) rows.push(["Longest session", hours(t.longest.minutes)]);
   return rows;
 }
 
-const SHORT = (day, year) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
+const SHORT = (day, year) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
 /* "30 Nov to 6 Dec"; across two years, both years. */
 export function shortSpan(week) {
   const two = week.start.slice(0, 4) !== week.end.slice(0, 4);

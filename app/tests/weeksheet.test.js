@@ -28,13 +28,13 @@ const LOG = cleanLog({ schema: 1, sessions: [
 ] }).sessions;
 
 test("a week runs Monday to Sunday, named as drawn, across months, years and leap days", () => {
-  assert.deepEqual(W.weekFrom("2026-11-12", "2026-12-13"), { start: "2026-11-09", end: "2026-11-15", span: "Monday 9 to Sunday 15 November" });
+  assert.deepEqual(W.weekFrom("2026-11-12", "2026-12-13"), { start: "2026-11-09", end: "2026-11-15", span: "November 9 to 15" });
   assert.equal(W.weekFrom("2026-11-09").start, "2026-11-09", "a Monday is its own week's first day");
   assert.equal(W.weekFrom("2026-11-15").start, "2026-11-09", "a Sunday is its week's last day");
   assert.equal(W.weekFrom("2026-11-16").start, "2026-11-16", "and the Monday after starts the next");
-  assert.equal(W.weekFrom("2026-12-02", "2026-12-13").span, "Monday 30 November to Sunday 6 December");
-  assert.equal(W.weekFrom("2026-01-01", "2026-12-13").span, "Monday 29 December 2025 to Sunday 4 January 2026");
-  assert.equal(W.weekFrom("2025-11-12", "2026-12-13").span, "Monday 10 to Sunday 16 November 2025", "another year names it");
+  assert.equal(W.weekFrom("2026-12-02", "2026-12-13").span, "November 30 to December 6");
+  assert.equal(W.weekFrom("2026-01-01", "2026-12-13").span, "December 29, 2025 to January 4, 2026");
+  assert.equal(W.weekFrom("2025-11-12", "2026-12-13").span, "November 10 to 16, 2025", "another year names it");
   assert.deepEqual([W.weekFrom("2024-02-29").start, W.weekFrom("2024-02-29").end], ["2024-02-26", "2024-03-03"], "a leap day");
   assert.equal(W.weekBefore("2026-12-13").start, "2026-11-30");
   assert.equal(W.weekBefore("2026-12-14").start, "2026-12-07", "on Monday the week before is the one just ended");
@@ -50,9 +50,9 @@ test("short names on Sessions", () => {
   const t = "2026-12-13";
   assert.equal(W.weekLabel(W.weekFrom("2026-12-10"), t), "This week");
   assert.equal(W.weekLabel(W.weekFrom("2026-12-01"), t), "Last week");
-  assert.equal(W.weekLabel(W.weekFrom("2026-11-10"), t), "9–15 Nov");
-  assert.equal(W.weekLabel(W.weekFrom("2026-10-28"), t), "26 Oct – 1 Nov");
-  assert.equal(W.weekLabel(W.weekFrom("2026-01-01"), t), "29 Dec – 4 Jan 2026");
+  assert.equal(W.weekLabel(W.weekFrom("2026-11-10"), t), "Nov 9 to 15");
+  assert.equal(W.weekLabel(W.weekFrom("2026-10-28"), t), "Oct 26 to Nov 1");
+  assert.equal(W.weekLabel(W.weekFrom("2026-01-01"), t), "Dec 29 to Jan 4, 2026");
   assert.deepEqual(W.weeksWithSessions(LOG, t).map((w) => w.start), ["2026-12-07", "2026-11-16", "2026-11-09", "2026-11-02"]);
 });
 
@@ -125,8 +125,8 @@ test("the look turns each week, A to D, by the week's Monday, across years", () 
   const count = Object.fromEntries(LOOKS.map((l) => [l, 0]));
   for (let d = "2026-01-05"; d < "2027-01-04"; d = Z.addDays(d, 7)) count[lookFor(d)]++;
   assert.deepEqual(Object.values(count), [13, 13, 13, 13], "a year's 52 weeks share them evenly");
-  assert.equal(shortSpan(W.weekFrom("2026-12-02")), "30 Nov to 6 Dec");
-  assert.equal(shortSpan(W.weekFrom("2026-01-01")), "29 Dec 2025 to 4 Jan 2026");
+  assert.equal(shortSpan(W.weekFrom("2026-12-02")), "Nov 30 to Dec 6");
+  assert.equal(shortSpan(W.weekFrom("2026-01-01")), "Dec 29, 2025 to Jan 4, 2026");
   assert.deepEqual([weekNumber("2026-11-30"), weekNumber("2025-12-29"), weekNumber("2026-12-28")], [49, 1, 53]);
 });
 
@@ -182,7 +182,7 @@ test("the kind of week and its line, the same in all four looks", () => {
 test("the whole week's counts", () => {
   const t = W.weekTotals(W.weekFrom("2026-11-09"), { sessions: LOG, today: "2026-12-13" });
   const rows = Object.fromEntries(wholeWeek(t, null).map(([k, v]) => [k, v]));
-  assert.deepEqual(rows, { "Days on the ice": "3", Rinks: "2", "Skills practiced": "3", "Jumps and moves landed": "6", "Skills rated up": "1", "First landings": "2", "Longest session": "1h 10m" });
+  assert.deepEqual(rows, { "Days on the ice": "3", Rinks: "2", "Skills practiced": "3", "Jumps and moves landed": "6", "Skills rated higher": "1", "First landings": "2", "Longest session": "1h 10m" });
 });
 
 test("Reduce Motion: the finished scene, still, with no roll, no thump and no buzz", () => {

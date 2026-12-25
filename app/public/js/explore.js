@@ -18,11 +18,10 @@ const el = (tag, cls, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
-/* Each page's icon and its jelly's color (css/frame.css), where the short name is another, that too. */
+/* Each page's icon, and a shorter name where one is needed. The icon's color is the page's own (css/frame.css). */
 const LOOK = {
-  home: ["home", "club"], ice: ["cal", "ice"], practice: ["book", "coach"], messages: ["bubble", "sessions"], club: ["flag", "music"], trophies: ["trophy", "club"], jumplab: ["clip", "jumplab"], skill: ["star", "programs"],
-  warmup: ["warm", "warmup"], sessions: ["sessions", "sessions"], friends: ["people", "map"], passport: ["pass", "passport"], map: ["rinkmap", "map"], music: ["note", "music", "Music"], programs: ["path", "journal"], journal: ["page", "journal"],
-  coach: ["whistle", "map"], skates: ["skate", "ice"], shops: ["shop", "club"], pond: ["flake", "passport", "Your pond"], wardrobe: ["shirt", "music"], account: ["user", "ice"], privacy: ["shield", "quiet"],
+  home: ["home"], ice: ["cal"], practice: ["book"], messages: ["bubble"], club: ["flag"], trophies: ["trophy"], jumplab: ["clip"], skill: ["star"], warmup: ["warm"], sessions: ["sessions"], friends: ["people"], passport: ["pass"], map: ["rinkmap"],
+  music: ["note", "Music"], programs: ["path"], journal: ["page"], coach: ["whistle"], skates: ["skate"], shops: ["shop"], pond: ["flake", "Your pond"], wardrobe: ["shirt"], account: ["user"], privacy: ["shield"],
 };
 const WIDE_GROUPS = [["At the rink", ["ice", "map", "passport", "skates", "shops"]], ["Your team", ["messages", "club", "friends", "coach", "home"]], ["Training", ["practice", "skill", "jumplab", "warmup", "sessions", "music", "programs", "journal"]], ["You", ["account", "trophies", "wardrobe", "pond", "privacy"]]];
 const BY = new Map(OPENED.map((p) => [p[0], p]));
@@ -41,9 +40,9 @@ function known() {
 }
 
 function tile(id) {
-  const [, name, path] = BY.get(id), [ic, c, short] = LOOK[id], on = !been || been.has(id), li = el("li"), a = el("a", `ex-tile${on ? "" : " is-new"}`), j = el("span", "jelly");
+  const [, name, path] = BY.get(id), [ic, short] = LOOK[id], on = !been || been.has(id), li = el("li"), a = el("a", `ex-tile${on ? "" : " is-new"}`), j = el("span", "jelly");
   a.href = path;
-  j.dataset.c = c;
+  j.dataset.c = id;
   j.append(icon(ic));
   a.append(j, el("span", null, short || name));
   if (!on) {

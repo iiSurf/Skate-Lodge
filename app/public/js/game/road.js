@@ -43,7 +43,7 @@ export function wordsOf(r) {
   if (r.kind === "colour") return { name: bare(r), what: "A color for your ring", short: "Ring color", and: `${/^[aeiou]/i.test(bare(r)) ? "an" : "a"} ${bare(r).toLowerCase()} ring` };
   if (r.kind === "title") return { name: `“${r.value}”`, what: "A title under your name", short: "Title", and: `“${r.value}”` };
   if (r.kind === "foil") return { name: "Shiny stamps", what: "Your passport stamps shine", short: "Passport", and: "shiny stamps" };
-  return { name: bare(r), what: "Stickers for your pond. They come later.", short: "Stickers, later", and: `${bare(r)} stickers` };
+  return { name: bare(r), what: "Stickers for your pond. They come later.", short: "Stickers, coming later", and: `${bare(r)} stickers` };
 }
 /* One stop for each level that gives something, the outfit first where there is one. */
 export function stops(road = ROAD) {
@@ -103,6 +103,7 @@ export function drawRoad(box, prog, { whole, across, pick, outfit }) {
       pic.append(artOf(s.gives[0], outfit, sets));
       w.append(el("b", null, String(s.level)), el("span", null, say.name), el("small", null, say.small));
       b.append(pic, w);
+      b.dataset.level = String(s.level);
       b.addEventListener("click", () => pick(s, b));
       li.append(b);
     }

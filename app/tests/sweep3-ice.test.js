@@ -228,7 +228,7 @@ test("D12: the minutes to your ice are said again as they pass", async () => {
 test("D12: the side menu's picture is drawn again after a change of outfit", () => {
   const side = read("js/frame/side.js");
   assert.match(side, /kept\.worn === wornNow\(\)/);
-  assert.match(side, /kept\?\.fresh && same \? null : ask/);
+  assert.match(side, /kept\?\.fresh && same && !kept\.part \? null : ask/);
   assert.match(side, /facts\.worn = wornNow\(\);/);
   const tab = store({ [SIDE_KEY]: { user: "u1", name: "mossy", at: 1, worn: "x|y", friends: false } });
   assert.deepEqual([keptSide("u1", { storage: tab, now: 2 }).worn, keptSide("u1", { storage: tab, now: 2 }).friends], ["x|y", false]);

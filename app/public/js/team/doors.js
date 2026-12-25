@@ -35,7 +35,7 @@ export function tiles(r, club, people) {
   return [
     ["cal", "ice", "Calendar", next ? next.title : "Nothing yet", next ? when(next.day, next.what === "order" ? null : next.at) : null, at(club, "calendar")],
     /* Before script 0068 the next one isn't said, only how many places are open. */
-    ["heart", "jumplab", "Fundraisers", f ? f.name : r.fundraisers ? many(r.fundraisers, "coming up", "coming up") : "None coming up", f ? when(f.day, f.at) : r.open ? many(r.open, "open place") : null, at(club, "fundraisers")],
+    ["heart", "jumplab", "Fundraisers", f ? f.name : r.fundraisers ? many(r.fundraisers, "coming up", "coming up") : "None coming up", f ? when(f.day, f.at) : r.open ? many(r.open, "open spot") : null, at(club, "fundraisers")],
     ["shirt", "club", "Orders", r.order ? r.order.name : "None open", r.order ? closes(r.order.closes, r.today) : null, at(club, "orders")],
     team,
   ];

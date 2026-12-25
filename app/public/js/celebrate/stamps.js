@@ -5,7 +5,7 @@
 import { totalTries } from "../practice/log.js";
 import { levelOf } from "../jump/best.js";
 
-/* Jump Lab's single jumps and the same jump in the Learn to Skate USA lists. Doubles and up have no list entry yet. */
+/* Jump Lab's single jumps and the same jump in the skill lists. Doubles and up have no list entry yet. */
 export const JUMP_SKILL = {
   waltz: "pre-free-skate.waltz-jump",
   "toe-loop": "free-skate-1.toe-loop",
@@ -16,7 +16,22 @@ export const JUMP_SKILL = {
   axel: "free-skate-6.beginning-axel",
 };
 export const skillForJump = (jump, level) => (level === 1 || jump === "waltz" ? JUMP_SKILL[jump] || null : null);
-export const jumpForSkill = (skillId) => Object.keys(JUMP_SKILL).find((j) => JUMP_SKILL[j] === skillId) || null;
+/* The same jumps in the other programs, and the hops more than one program has, which Jump Lab doesn't measure. The
+   database has the same list (jump_of, 0077), so a first counts once. */
+export const SAME_JUMP = {
+  "badge-12.waltz-jump": "waltz", "pairs-2.waltz-jumps": "waltz",
+  "pairs-4.toe-loops": "toe-loop",
+  "pairs-3.salchows": "salchow",
+  "axel-on.standstill": "axel", "axel-on.back-xovers": "axel",
+};
+export const SAME_HOP = {
+  "basic-1.two-foot-hop": "two-foot-hop", "sam-2.two-foot-hop": "two-foot-hop", "sam-4.two-foot-hop": "two-foot-hop", "badge-4.two-foot-jump": "two-foot-hop", "speed-1.two-foot-hop": "two-foot-hop",
+  "basic-6.bunny-hop": "bunny-hop", "badge-9.bunny-hop": "bunny-hop", "pairs-1.bunny-hops": "bunny-hop",
+  "basic-5.side-toe-hop": "side-toe-hop", "adaptive-10.side-toe-hop": "side-toe-hop",
+};
+export const jumpForSkill = (skillId) => Object.keys(JUMP_SKILL).find((j) => JUMP_SKILL[j] === skillId) || SAME_JUMP[skillId] || null;
+const oneOf = (id) => jumpForSkill(id) || SAME_HOP[id] || id;
+const isSame = (a, b) => oneOf(a) === oneOf(b);
 
 /* A date or "YYYY-MM-DD[THH:MM]" as the local day "YYYY-MM-DD". */
 export function localDay(v) {
@@ -45,7 +60,7 @@ export function buildUp({ skillId = null, jump = null, level = null, sessions = 
   for (const s of sessions) {
     if (!s || !s.date || s.date > last) continue;
     for (const e of s.entries || []) {
-      if (!skillId || e.skillId !== skillId) continue;
+      if (!skillId || !isSame(e.skillId, skillId)) continue;
       seen(s.date);
       tries += e.tries ? totalTries(e.tries) : 0;
     }
@@ -86,7 +101,7 @@ export function firstsIn(session, before = [], jumps = []) {
   const out = [];
   for (const e of session.entries) {
     if (e.tries && e.tries.landed > 0) {
-      const earlier = before.some((s) => s.entries.some((x) => x.skillId === e.skillId && x.tries && x.tries.landed > 0));
+      const earlier = before.some((s) => s.entries.some((x) => isSame(x.skillId, e.skillId) && x.tries && x.tries.landed > 0));
       const j = jumpForSkill(e.skillId);
       const inLab = j && jumps.some((r) => r.jump === j && levelOf(r.jump, r.level) === 1 && r.outcome === "landed");
       if (!earlier && !inLab) out.push({ kind: "landed", entry: e });

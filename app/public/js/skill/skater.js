@@ -4,7 +4,7 @@ import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { inSet } from "./setlist.js";
 
 export const OUTFITS = [
-  { name: "Lodge colours", toque: "#c8402f", jacket: "#127a73", pants: "#22355a", gloves: "#f4c04e", skates: "#f7f7f2", skin: "#d9a37e", hair: "#3b2a20" },
+  { name: "Lodge colors", toque: "#c8402f", jacket: "#127a73", pants: "#22355a", gloves: "#f4c04e", skates: "#f7f7f2", skin: "#d9a37e", hair: "#3b2a20" },
   { name: "Your example: green toque, white jacket, red pants, purple gloves, black skates", toque: "#1f7a4f", jacket: "#f4f4f0", pants: "#c8402f", gloves: "#7b4fc8", skates: "#1b1d22", skin: "#b9805b", hair: "#1e1611" },
   { name: "Night skate", toque: "#c9b8ff", jacket: "#2c4466", pants: "#111827", gloves: "#9fd3f5", skates: "#f7f7f2", skin: "#f0c7a8", hair: "#a0662c" },
 ];

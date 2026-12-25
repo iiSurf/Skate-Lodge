@@ -5,14 +5,14 @@
 export const SERVICES = {
   sharpening: "Sharpening",
   fitting: "Fitting",
-  heat_moulding: "Heat moulding",
+  heat_moulding: "Heat molding",
   blade_mounting: "Blade mounting",
-  while_you_skate: "While you skate",
+  while_you_skate: "Done while you skate",
 };
 const SERVICE_IDS = Object.keys(SERVICES);
 
-/* How far counts as near one of your rinks. */
-export const NEAR_MI = 15;
+/* How far counts as near one of your rinks, by road. */
+export const NEAR_MI = 20;
 
 /* A link to a shop's own site: https, a host that ends in a name (not an address made of numbers) and a path, nothing
    else (the same rule the database keeps, 0031). It must also be a link the browser can read: a name like "xn--a.com"
@@ -48,8 +48,37 @@ export function cleanShop(raw, rinkIds) {
     /* Only shops the app lists itself have a town, and a place of their own: never a skater's suggestion. */
     city: listed && typeof raw.city === "string" ? raw.city.slice(0, 40) : "",
     lat: listed ? num(raw.lat, 45, 50) : null, lng: listed ? num(raw.lng, -125, -116) : null,
+    /* What sharpening costs and how long it takes, as the shop's own site says it (the owner, 2026-12-24). Entered by hand
+       for the app's own list, and never taken from a skater's suggestion. */
+    sharpen: listed ? cleanSharpen(raw.sharpen) : null,
+    all: listed ? cleanAll(raw.all) : [],
+    /* How to reach it, and what it's certified for (the owner, 2026-12-24). The app's own list only: a phone number, an
+       email or a badge never comes from a suggestion. */
+    address: listed && typeof raw.address === "string" ? raw.address.slice(0, 80) : "",
+    phone: listed && /^\d{3}-\d{3}-\d{4}$/.test(raw.phone) ? raw.phone : "",
+    email: listed && typeof raw.email === "string" && raw.email.length <= 80 && /^[A-Za-z0-9._-]+@([a-z0-9-]+\.)+[a-z]{2,24}$/.test(raw.email) ? raw.email : "",
+    person: listed && typeof raw.person === "string" ? raw.person.trim().slice(0, 40) : "",
+    book: listed && raw.book === true,
+    texts: listed && raw.texts === true,
+    far: listed && raw.far === true,
+    cert: listed && Object.hasOwn(CERTS, raw.cert) ? raw.cert : null,
   };
 }
+/* What a shop can be certified for, in the words of whoever certifies it, and where they list it themselves. */
+export const CERTS = {
+  shaping: { words: "Skates U.S. Shaping Certified", means: "certified by Skates U.S. for shaping boots to fit", list: "https://skatesus.com/dealers/" },
+};
+const cleanAll = (x) => (Array.isArray(x) ? x : []).filter((r) => Array.isArray(r) && typeof r[0] === "string" && r[0].trim() && typeof r[1] === "number" && r[1] > 0 && r[1] < 1000)
+  .slice(0, 12).map(([what, d, plus]) => [what.trim().slice(0, 60), d, plus === "more" ? "more" : ""]);
+function cleanSharpen(x) {
+  if (!x || typeof x !== "object") return null;
+  const words = (v, n) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : "");
+  const prices = (Array.isArray(x.prices) ? x.prices : []).filter((p) => Array.isArray(p) && typeof p[0] === "number" && p[0] > 0 && p[0] < 500 && words(p[1], 40)).slice(0, 2).map(([d, w]) => [d, words(w, 40)]);
+  const time = Array.isArray(x.time) && words(x.time[0], 16) && words(x.time[1], 40) ? [words(x.time[0], 16), words(x.time[1], 40)] : null;
+  return { prices, time, more: words(x.more, 120) };
+}
+/* "$14.50", and a whole number of dollars without its cents. */
+export const dollars = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 /* Miles between two points on the earth. */
 export function miles(a, b) {
@@ -59,6 +88,21 @@ export function miles(a, b) {
   return 3958.8 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 const placed = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
+
+/* About how far that is by road, and how long the drive takes with no traffic. Our own sums, asked of no map service:
+   a road is about a quarter longer than the straight line, and a rink on the Kitsap side of the Sound (Bremerton) is
+   driven to round by the Narrows bridge in Tacoma, not across the water. Close enough to choose a shop by; Directions on
+   the card asks the skater's own map for the real time. */
+const NARROWS = { lat: 47.269, lng: -122.551 };
+const overWater = (p) => p.lng < -122.5 && p.lat > 47.3;
+export const roadMiles = (a, b) => 1.25 * (overWater(a) !== overWater(b) ? miles(a, NARROWS) + miles(NARROWS, b) : miles(a, b));
+/* Past 80 miles it's nearly all highway (Spokane), so each mile takes less. */
+export const driveMinutes = (mi) => (mi === null || mi < 0.3 ? 0 : 5 + Math.min(mi, 80) * 1.05 + Math.max(0, mi - 80) * 0.88);
+/* "10 min", "1 h 20 min": to the nearest 5, since it's only about right. */
+export function driveWords(mi) {
+  const m = Math.max(5, Math.round(driveMinutes(mi) / 5) * 5), h = Math.floor(m / 60);
+  return !driveMinutes(mi) ? "" : h ? [`${h} h`, m % 60 && `${m % 60} min`].filter(Boolean).join(" ") : `${m} min`;
+}
 
 /* Where a shop is: its own place if the app lists one, or its rink's. */
 const whereIs = (shop, rinks) => (placed(shop) ? shop : rinks.get(shop.rink) || null);
@@ -82,7 +126,7 @@ export function sortShops(shops, rinks, mine) {
     let best = null;
     if (mine.includes(shop.rink) && shop.atRink) best = { mi: 0, rink: shop.rink };
     else if (placed(at)) for (const r of yours) {
-      const mi = miles(at, r);
+      const mi = roadMiles(at, r);
       if (!best || mi < best.mi) best = { mi, rink: r.id };
     }
     return { ...shop, mi: best ? best.mi : null, nearRink: best?.rink || null, near: Boolean(best && (best.mi <= NEAR_MI || mine.includes(shop.rink))) };

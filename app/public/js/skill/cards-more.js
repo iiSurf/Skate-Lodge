@@ -10,7 +10,7 @@ const FOOT = { l: "Left", r: "Right" };
 const circles = (cx, cz, r, turns, n = 40) =>
   Array.from({ length: Math.max(2, Math.round(n * turns)) + 1 }, (_, i) => { const a = (i / n) * TAU; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; });
 
-/* On a circle round (cx, cz) of radius r at angle a. "l": the centre is on the skater's left going forward (on the right
+/* On a circle round (cx, cz) of radius r at angle a. "l": the center is on the skater's left going forward (on the right
    going backward); "r" the other way. Gives [x, z, facing]. */
 const C = (cx, cz, r, a, side = "l", back = false) => [
   side === "l" ? cx - r * Math.cos(a) : cx + r * Math.cos(a), cz + r * Math.sin(a), (side === "l" ? a : -a) + (back ? π : 0)];
@@ -174,12 +174,12 @@ const XO = {
 /* Crossover sets round a circle, in one direction or more (`sets`: list of "fwd-ccw" ...), then an optional glide. */
 function xoverMoves(sets, { finish, from = -0.9, cx = 4 } = {}) {
   const moves = [];
-  let a = from, centre = [cx, 0];
+  let a = from, center = [cx, 0];
   sets.forEach((kind, i) => {
     const [side, sg, g, x, p, inner, cross] = XO[kind];
     const back = kind.startsWith("back");
     const dir = back ? "back" : "forward";
-    const at = (aa) => C(centre[0], centre[1], 4, aa, side, back);
+    const at = (aa) => C(center[0], center[1], 4, aa, side, back);
     const tag = new Set(sets).size > 1 ? ` (${kind.endsWith("ccw") ? "counterclockwise" : "clockwise"})` : "";
     moves.push([g, ...at(a), { e: "out", ft: inner, l: sg * 0.18, s: [`Glide${tag}`, `${FOOT[inner]} ${dir} outside edge`, `Glide on the ${FOOT[inner].toLowerCase()} ${dir} outside edge, leaning into the circle${back ? ", looking in" : ""}.`, "Lean in"] }]);
     moves.push([x, ...at(a + 0.3), { e: "in", ft: cross, l: sg * 0.22, s: ["Cross", `${FOOT[cross]} ${dir} inside edge`, `Pass the ${FOOT[cross].toLowerCase()} foot ${back ? "in front of" : "over"} the ${FOOT[inner].toLowerCase()} and set it down on its inside edge.`, back ? "Cross in front" : "Over the toe"] }]);
@@ -191,18 +191,18 @@ function xoverMoves(sets, { finish, from = -0.9, cx = 4 } = {}) {
       const next = XO[sets[i + 1]];
       const nb = sets[i + 1].startsWith("back");
       const off = C(0, 0, 4, a, next[0], nb);
-      centre = [x0 - off[0], z0 - off[1]];
+      center = [x0 - off[0], z0 - off[1]];
     }
   });
   if (finish) {
     const kind = sets[sets.length - 1];
     const [side, sg] = XO[kind];
     const back = kind.startsWith("back");
-    moves.push([finish[0], ...C(centre[0], centre[1], 4, a, side, back), { e: finish[1], ft: finish[2], l: sg * 0.15, s: finish[3] }]);
-    moves.push([finish[0], ...C(centre[0], centre[1], 4, a + 0.5, side, back), { e: finish[1], ft: finish[2], l: sg * 0.12 }]);
+    moves.push([finish[0], ...C(center[0], center[1], 4, a, side, back), { e: finish[1], ft: finish[2], l: sg * 0.15, s: finish[3] }]);
+    moves.push([finish[0], ...C(center[0], center[1], 4, a + 0.5, side, back), { e: finish[1], ft: finish[2], l: sg * 0.12 }]);
   } else {
     const [, sg, g, , , inner] = XO[sets[sets.length - 1]];
-    moves.push([g, ...C(centre[0], centre[1], 4, a, XO[sets[sets.length - 1]][0], sets[sets.length - 1].startsWith("back")), { e: "out", ft: inner, l: sg * 0.18 }]);
+    moves.push([g, ...C(center[0], center[1], 4, a, XO[sets[sets.length - 1]][0], sets[sets.length - 1].startsWith("back")), { e: "out", ft: inner, l: sg * 0.18 }]);
   }
   return moves;
 }
@@ -220,7 +220,7 @@ export const MORE = {
     ["sitIce", 0, 0, 0],
     ["kneel", 0, 0, 0, { s: ["Onto one knee", "On the ice", "Roll onto your hands and knees, then bring one foot up flat between your hands.", "One foot up"] }],
     ["twoFoot", 0, 0, 0, { ft: "lr", s: ["Stand", "Both blades flat", "Push up with your hands on your knee, bring the other foot in, and stand with knees soft.", "Up"] }],
-  ], { drills: [["Practise falling on a mat", "Bend, lean, sit", "off"], ["Sit and stand at the boards", "Three times", "on"], ["Sit and stand in the open", "Hands off the ice to sit", "on"]] }),
+  ], { drills: [["Practice falling on a mat", "Bend, lean, sit", "off"], ["Sit and stand at the boards", "Three times", "on"], ["Sit and stand in the open", "Hands off the ice to sit", "on"]] }),
 
   "basic-1.march": chain("March forward", [
     line("twoFoot", -1.5, { ft: "lr", s: ["Stand", "Both blades flat", "Feet under your hips, knees soft, arms out in front.", "Ready"] }),
@@ -266,7 +266,7 @@ export const MORE = {
     line("twoFoot", 1.4, { ft: "lr", s: ["Together", "Both blades flat", "Bring the right foot back beside the left and glide. Then the other side.", "Together"] }),
   ], { drills: [["Scooter on the floor", "Bend and push to the side", "off"], ["Scooter pushes at the boards", "Right, then left", "on"], ["Scooter pushes", "Across the ice", "on"]] }),
 
-  "basic-2.bkwd-two-foot-glide": chain("Backward two-foot glide", [
+  "basic-2.bkwd-two-foot-glide": chain("Backward two foot glide", [
     lineB("wiggle", -1.6, { ft: "lr", s: ["Wiggle back", "Both blades", "A few backward wiggles to get moving.", "Wiggle"] }),
     lineB("wiggle~", -1.0, { ft: "lr" }),
     lineB("twoFoot", -0.4, { ft: "lr", s: ["Glide", "Both blades flat", "Feet under the hips, knees soft, look over one shoulder, and glide backward as far as your height.", "Look back"] }),
@@ -290,13 +290,13 @@ export const MORE = {
     lineB("twoFoot", 1.4, { ft: "lr" }),
   ], { drills: [["Backward lemons on the floor", "Heels out, then in", "off"], ["Backward swizzles at the boards", "Three in a row", "on"], ["Backward swizzles", "6 to 8 in a row", "on"]] }),
 
-  "basic-2.two-foot-turns": chain("Two-foot turns", [
+  "basic-2.two-foot-turns": chain("Two foot turns", [
     ["twoFoot", 0, 0, 0, { ft: "lr", s: ["Wind up", "Both blades flat", "Feet together, knees soft. Turn the shoulders and arms the other way first.", "Wind up"] }],
     ["twoFoot", 0, 0, -0.5, { ft: "lr" }],
     ["twoFoot", 0, 0, π, { ft: "lr", h: 0.02, s: ["Turn", "Both feet, on the front of the blades", "Unwind and turn on both feet together, half a turn, to face backward.", "Half a turn"] }],
     ["twoFoot", 0, 0, π, { ft: "lr", s: ["Back the other way", "Both blades flat", "Wind up and turn back to the front. Then try it turning the other way.", "Both ways"] }],
     ["twoFoot", 0, 0, TAU, { ft: "lr" }],
-  ], { drills: [["Jump turns on the floor", "Half a turn", "off"], ["Two-foot turns at the boards", "Hands on the rail", "on"], ["Two-foot turns", "Clockwise and counterclockwise", "on"]] }),
+  ], { drills: [["Jump turns on the floor", "Half a turn", "off"], ["Two foot turns at the boards", "Hands on the rail", "on"], ["Two foot turns", "Clockwise and counterclockwise", "on"]] }),
 
   // The scraping right blade is on the ice; it was 6 cm above it (bug hunt, 2026-12-04).
   "basic-2.moving-snowplow-stop": chain("Moving snowplow stop", [
@@ -307,11 +307,11 @@ export const MORE = {
   ], { drills: [["Scrape with one foot at the boards", "Right and left", "on"], ["Snowplow stop from a glide", "Both feet", "on"], ["Moving snowplow stop", "One foot", "on"]] }),
 
   "basic-2.curves": chain("Curves", [
-    ["twoFoot", 0, -2.2, 0.4, { ft: "lr", l: 0, s: ["Glide", "Both blades flat", "Glide forward on both feet.", "Glide"] }],
-    ["twoFoot", 0.5, -1.1, 0.2, { ft: "lr", l: 0.15, s: ["Curve left", "Both feet, leaning", "Turn the head and shoulders to the left and lean a little: the blades curve to the left.", "Look left"] }],
-    ["twoFoot", 0.4, 0.0, -0.3, { ft: "lr", l: 0.1 }],
-    ["twoFoot", -0.1, 1.0, -0.4, { ft: "lr", l: -0.15, s: ["Curve right", "Both feet, leaning", "Now turn to the right and lean the other way.", "Look right"] }],
-    ["twoFoot", -0.3, 2.2, 0.1, { ft: "lr", l: -0.05 }],
+    ["twoFoot", 0, -2.2, -0.4, { ft: "lr", l: 0, s: ["Glide", "Both blades flat", "Glide forward on both feet.", "Glide"] }],
+    ["twoFoot", -0.5, -1.1, -0.2, { ft: "lr", l: 0.15, s: ["Curve left", "Both feet, leaning", "Turn the head and shoulders to the left and lean a little: the blades curve to the left.", "Look left"] }],
+    ["twoFoot", -0.4, 0.0, 0.3, { ft: "lr", l: 0.1 }],
+    ["twoFoot", 0.1, 1.0, 0.4, { ft: "lr", l: -0.15, s: ["Curve right", "Both feet, leaning", "Now turn to the right and lean the other way.", "Look right"] }],
+    ["twoFoot", 0.3, 2.2, -0.1, { ft: "lr", l: -0.05 }],
   ], { drills: [["Look and lean on the floor", "Shoulders first", "off"], ["Curves", "Left and right", "on"]] }),
 
   // ---------- Basic 3 ----------
@@ -319,26 +319,26 @@ export const MORE = {
     const m = [];
     for (let i = 0; i < 4; i++) {
       const a = -0.9 + i * 0.45;
-      m.push(["glideL", ...C(3, 0, 3, a), { e: "out", ft: "l", l: 0.15, s: i === 0 ? ["Glide", "Left forward outside edge", "Counterclockwise: glide on the left foot round the circle, knees bent.", "Lean in"] : null }]);
+      m.push(["glideL", ...C(3, 0, 3, a), { e: "out", ft: "l", l: 0.15, s: i === 0 ? ["Glide", "Left forward outside edge", "Counterclockwise: glide on the left foot around the circle, knees bent.", "Lean in"] : null }]);
       m.push(["pumpR", ...C(3, 0, 3, a + 0.22), { e: "in", ft: "r", l: 0.15, s: i === 0 ? ["Pump", "Right inside edge, pumping", "Press the right foot out and back in on its inside edge, like half a swizzle. The left never leaves the ice.", "Out and in"] : null }]);
     }
     m.push(["glideL", ...C(3, 0, 3, 0.9), { e: "out", ft: "l", l: 0.1 }]);
     return chain("Forward half swizzle pumps", m, { drills: [["Half lemons with one foot", "At the boards", "on"], ["Pumps on a circle", "Counterclockwise", "on"], ["Pumps on a circle", "Clockwise", "on"]] });
   })(),
 
-  "basic-3.moving-two-foot-turns": chain("Moving two-foot turns on a circle", [
-    ["twoFoot", ...C(3, 0, 3, -0.9), { ft: "lr", l: 0.12, s: ["Glide", "Both blades", "Counterclockwise: glide forward on both feet round the circle.", "Lean in"] }],
+  "basic-3.moving-two-foot-turns": chain("Moving two foot turns on a circle", [
+    ["twoFoot", ...C(3, 0, 3, -0.9), { ft: "lr", l: 0.12, s: ["Glide", "Both blades", "Counterclockwise: glide forward on both feet around the circle.", "Lean in"] }],
     ["twoFoot", ...C(3, 0, 3, -0.3), { ft: "lr", l: 0.12 }],
-    ["twoFoot", ...C(3, 0, 3, 0.0, "l", true), { ft: "lr", l: -0.12, h: 0.02, s: ["Turn", "Both feet, on the front of the blades", "Turn the shoulders into the circle and turn on both feet to face backward, still moving round.", "Turn"] }],
-    ["twoFoot", ...C(3, 0, 3, 0.7, "l", true), { ft: "lr", l: -0.12, s: ["Glide backward", "Both blades", "Keep gliding backward round the circle. Then the other way.", "Glide"] }],
-  ], { drills: [["Two-foot turns in place", "Both ways", "on"], ["Moving two-foot turns", "On a circle, both ways", "on"]] }),
+    ["twoFoot", ...C(3, 0, 3, 0.0, "l", true), { ft: "lr", l: -0.12, h: 0.02, s: ["Turn", "Both feet, on the front of the blades", "Turn the shoulders into the circle and turn on both feet to face backward, still moving around.", "Turn"] }],
+    ["twoFoot", ...C(3, 0, 3, 0.7, "l", true), { ft: "lr", l: -0.12, s: ["Glide backward", "Both blades", "Keep gliding backward around the circle. Then the other way.", "Glide"] }],
+  ], { drills: [["Two foot turns in place", "Both ways", "on"], ["Moving two foot turns", "On a circle, both ways", "on"]] }),
 
-  "basic-3.bkwd-one-foot-glides": chain("Backward one-foot glide", [
+  "basic-3.bkwd-one-foot-glides": chain("Backward one foot glide", [
     lineB("wiggle", -1.6, { ft: "lr", s: ["Wiggle back", "Both blades", "A few backward wiggles or swizzles to get moving.", "Wiggle"] }),
     lineB("twoFoot", -0.9, { ft: "lr" }),
     lineB("backR", -0.3, { ft: "r", s: ["Lift the left foot", "Right blade", "Weight over the right foot, knee soft, and lift the left foot just in front. Look over a shoulder. Hold for a count of 3.", "Balance"] }),
     lineB("backR", 1.6, { ft: "r" }),
-  ], { drills: [["Stand on one foot", "10 seconds each", "off"], ["Backward glide, lift a foot", "For 1 second, then 3", "on"], ["Backward one-foot glides", "Right and left", "on"]] }),
+  ], { drills: [["Stand on one foot", "10 seconds each", "off"], ["Backward glide, lift a foot", "For 1 second, then 3", "on"], ["Backward one foot glides", "Right and left", "on"]] }),
 
   "basic-3.bkwd-snowplow-stop": chain("Backward snowplow stop", [
     lineB("twoFoot", -1.8, { ft: "lr", s: ["Glide back", "Both blades", "Glide backward on both feet.", "Glide"] }),
@@ -349,16 +349,16 @@ export const MORE = {
 
   "basic-3.fwd-slalom": edges("Forward slalom", {
     r: 1.0, lobes: [["lr", 1], ["lr", -1], ["lr", 1], ["lr", -1]],
-    cue: "Feet together, knees bent, and swing both feet from side to side round imaginary cones, leaning with the turn.", callout: "Knees bent",
-    drills: [["Ski swings on the floor", "Knees bent, feet together", "off"], ["Slalom round cones", "Slowly", "on"], ["Forward slalom", "Across the ice", "on"]],
+    cue: "Feet together, knees bent, and swing both feet from side to side around imaginary cones, leaning with the turn.", callout: "Knees bent",
+    drills: [["Ski swings on the floor", "Knees bent, feet together", "off"], ["Slalom around cones", "Slowly", "on"], ["Forward slalom", "Across the ice", "on"]],
   }),
 
   "basic-3.fwd-pivots": chain("Forward pivot", Array.from({ length: 7 }, (_, i) => {
     const a = (i / 6) * TAU;
     return ["pivot~", -Math.cos(a) * 0.5, Math.sin(a) * 0.5, a, i === 0
       ? { e: "in", ft: "l", pick: [0, 0], s: ["Set the pick", "Left forward inside edge, right toe pick in", "Put the right toe pick into the ice beside you, leg stretched out. Bend the left knee deep.", "Pick in"] }
-      : i === 1 ? { e: "in", ft: "l", s: ["Skate round", "Left forward inside edge", "Skate forward round the pick on the left foot. The pick stays in one spot.", "Pick still"] } : { e: "in", ft: "l" }];
-  }), { drills: [["Off-ice: lunge to the side", "Hold 5 seconds", "off"], ["Pivot at the boards", "Half a circle", "on"], ["Forward pivots", "Both ways", "on"]] }),
+      : i === 1 ? { e: "in", ft: "l", s: ["Skate around", "Left forward inside edge", "Skate forward around the pick on the left foot. The pick stays in one spot.", "Pick still"] } : { e: "in", ft: "l" }];
+  }), { drills: [["Off ice: lunge to the side", "Hold 5 seconds", "off"], ["Pivot at the boards", "Half a circle", "on"], ["Forward pivots", "Both ways", "on"]] }),
 
   // ---------- Basic 4 ----------
   "basic-4.fi-edge": chain("Forward inside edge", [
@@ -366,13 +366,13 @@ export const MORE = {
     ["glideL", ...C(3, 0, 3, -0.7, "r"), { e: "in", ft: "l", l: -0.2, s: ["Hold the edge", "Left forward inside edge", "Lean into the circle on the left forward inside edge, knee bent, right leg behind. Hold for half a circle.", "Lean in"] }],
     ["glideL", ...C(3, 0, 3, 0.2, "r"), { e: "in", ft: "l", l: -0.2 }],
     ["glideL", ...C(3, 0, 3, 1.1, "r"), { e: "in", ft: "l", l: -0.2 }],
-  ], { drills: [["Off-ice: one foot, lean in", "5 seconds", "off"], ["Inside edges on a circle", "Half a circle, both feet", "on"], ["Forward inside edges", "Right and left", "on"]] }),
+  ], { drills: [["Off ice: one foot, lean in", "5 seconds", "off"], ["Inside edges on a circle", "Half a circle, both feet", "on"], ["Forward inside edges", "Right and left", "on"]] }),
 
   "basic-4.bkwd-half-swizzle-pumps": (() => {
     const m = [];
     for (let i = 0; i < 4; i++) {
       const a = -0.9 + i * 0.45;
-      m.push(["backR", ...C(3, 0, 3, a, "l", true), { e: "out", ft: "r", l: -0.15, s: i === 0 ? ["Glide back", "Right back outside edge", "Clockwise, backward: glide on the right foot round the circle, looking in.", "Look in"] : null }]);
+      m.push(["backR", ...C(3, 0, 3, a, "l", true), { e: "out", ft: "r", l: -0.15, s: i === 0 ? ["Glide back", "Right back outside edge", "Clockwise, backward: glide on the right foot around the circle, looking in.", "Look in"] : null }]);
       // The pumping left blade is on the ice; it was 5 cm above it (bug hunt, 2026-12-04).
       m.push([{ from: "backR", lth: [-0.3, 0.45, 0.2], lshn: [0.5], lft: [0] }, ...C(3, 0, 3, a + 0.22, "l", true), { e: "in", ft: "l", l: -0.15, s: i === 0 ? ["Pump", "Left inside edge, pumping", "Press the left foot out and back in on its inside edge. The right never leaves the ice.", "Out and in"] : null }]);
     }
@@ -393,24 +393,24 @@ export const MORE = {
     ["backR", ...C(3, 0, 3, -1.0, "l", true), { e: "out", ft: "r", l: -0.2, s: ["Back outside edge", "Right back outside edge", "Clockwise: glide backward on the right foot, leaning into the circle, left leg in front, looking in.", "Lean in"] }],
     ["backR", ...C(3, 0, 3, -0.1, "l", true), { e: "out", ft: "r", l: -0.2 }],
     ["backR", ...C(3, 0, 3, 0.9, "l", true), { e: "out", ft: "r", l: -0.2 }],
-  ], { drills: [["Backward one-foot glides", "Right and left", "on"], ["Back crossovers then hold", "Count of 3", "on"], ["Back outside edges", "Half a circle, both feet", "on"]] }),
+  ], { drills: [["Backward one foot glides", "Right and left", "on"], ["Back crossovers then hold", "Count of 3", "on"], ["Back outside edges", "Half a circle, both feet", "on"]] }),
 
   "basic-5.bi-edge": chain("Backward inside edge", [
     ["backR~", ...C(3, 0, 3, -1.0, "l", true), { e: "in", ft: "l", l: -0.2, s: ["Back inside edge", "Left back inside edge", "Clockwise: glide backward on the left foot, leaning into the circle, right leg in front.", "Lean in"] }],
     ["backR~", ...C(3, 0, 3, -0.1, "l", true), { e: "in", ft: "l", l: -0.2 }],
     ["backR~", ...C(3, 0, 3, 0.9, "l", true), { e: "in", ft: "l", l: -0.2 }],
-  ], { drills: [["Backward one-foot glides", "Right and left", "on"], ["Back inside edges", "Half a circle, both feet", "on"]] }),
+  ], { drills: [["Backward one foot glides", "Right and left", "on"], ["Back inside edges", "Half a circle, both feet", "on"]] }),
 
   "basic-5.bkwd-crossovers": chain("Backward crossovers", xoverMoves(["back-cw", "back-cw"]), {
     drills: [["Backward half swizzle pumps", "Both ways", "on"], ["Back crossovers at the boards", "Step in front, slowly", "on"], ["Backward crossovers", "Both ways", "on"]] }),
 
-  "basic-5.adv-two-foot-spin": chain("Advanced two-foot spin", [
+  "basic-5.adv-two-foot-spin": chain("Advanced two foot spin", [
     ["twoFoot", 0, 0, 0, { ft: "lr", s: ["Wind up", "Both blades flat", "Feet a little apart, knees soft. Right arm forward, left arm back.", "Wind up"] }],
     ["glideL", 0, 0, -0.6, { ft: "lr" }],
-    ["twoFootSpin", 0, 0, 0.3, { ft: "lr", ring: [0.075, 3], s: ["Spin", "Both feet, on the front of the blades", "Unwind to the left and pull the arms in tight. Stay tall and centred for 4 to 6 turns.", "Tall and tight"] }],
+    ["twoFootSpin", 0, 0, 0.3, { ft: "lr", ring: [0.075, 3], s: ["Spin", "Both feet, on the front of the blades", "Unwind to the left and pull the arms in tight. Stay tall and centered for 4 to 6 turns.", "Tall and tight"] }],
     ["twoFootSpin", 0, 0, 0.3 + TAU * 5, { ft: "lr" }],
     ["twoFoot", 0, 0, 0.6 + TAU * 5, { ft: "lr", s: ["Stop", "Both blades flat", "Open the arms to slow and stop.", "Open"] }],
-  ], { times: [0, 0.12, 0.2, 0.9, 1], turns: "spin", turnFrom: 0.15, drills: [["Two-foot spin", "Two turns", "on"], ["Advanced two-foot spin", "4 to 6 turns", "on"]] }),
+  ], { times: [0, 0.12, 0.2, 0.9, 1], turns: "spin", turnFrom: 0.15, drills: [["Two foot spin", "Two turns", "on"], ["Advanced two foot spin", "4 to 6 turns", "on"]] }),
 
   "basic-5.side-toe-hop": chain("Side toe hop", [
     lineB("backR", -1.6, { e: "out", ft: "r", s: ["Glide back", "Right back outside edge", "Glide backward on the right foot.", "Glide"] }),
@@ -421,19 +421,19 @@ export const MORE = {
   ], { drills: [["Side hops on the floor", "Left foot to right foot", "off"], ["Side toe hop at the boards", "Hands on the rail", "on"], ["Side toe hop", "Right and left", "on"]] }),
 
   // ---------- Basic 6 ----------
-  "basic-6.fi-three-turn": chain("Forward inside three-turn", [
+  "basic-6.fi-three-turn": chain("Forward inside three turn", [
     ["glideL", ...C(2.5, 0, 2.5, -0.9, "r"), { e: "in", ft: "l", l: -0.15, s: ["Forward inside edge", "Left forward inside edge", "Glide on the left forward inside edge, knee bent, arms checked.", "Check"] }],
     ["glideL", ...C(2.5, 0, 2.5, -0.15, "r"), { e: "in", ft: "l", l: -0.15, h: 0.02, s: ["Turn", "Turning on the left foot", "Turn the shoulders into the circle, rise, and turn on the front part of the blade.", "Rise and turn"] }],
     ["backR~", ...C(2.5, 0, 2.5, 0.05, "r", true), { e: "out", ft: "l", l: 0.12, s: ["Back outside edge", "Left back outside edge", "Come out on the left back outside edge, knee bent, checked.", "Check"] }],
     ["backR~", ...C(2.5, 0, 2.5, 0.85, "r", true), { e: "out", ft: "l", l: 0.12 }],
-  ], { times: [0, 0.38, 0.5, 1], drills: [["Off-ice three-turns", "Shoulders first", "off"], ["Forward inside edges", "Count of 4", "on"], ["Forward inside three-turns", "Right and left", "on"]] }),
+  ], { times: [0, 0.38, 0.5, 1], drills: [["Off ice three turns", "Shoulders first", "off"], ["Forward inside edges", "Count of 4", "on"], ["Forward inside three turns", "Right and left", "on"]] }),
 
-  "basic-6.bkwd-to-fwd-two-foot-turn": chain("Moving backward-to-forward two-foot turn", [
-    ["twoFoot", ...C(3, 0, 3, -0.9, "l", true), { ft: "lr", l: -0.12, s: ["Glide backward", "Both blades", "Clockwise, backward: glide on both feet round the circle.", "Look in"] }],
+  "basic-6.bkwd-to-fwd-two-foot-turn": chain("Moving backward to forward two foot turn", [
+    ["twoFoot", ...C(3, 0, 3, -0.9, "l", true), { ft: "lr", l: -0.12, s: ["Glide backward", "Both blades", "Clockwise, backward: glide on both feet around the circle.", "Look in"] }],
     ["twoFoot", ...C(3, 0, 3, -0.3, "l", true), { ft: "lr", l: -0.12 }],
-    ["twoFoot", ...C(3, 0, 3, 0.0, "l"), { ft: "lr", l: 0.12, h: 0.02, s: ["Turn", "Both feet", "Turn the shoulders and turn on both feet to face forward, still moving round.", "Turn"] }],
-    ["twoFoot", ...C(3, 0, 3, 0.7, "l"), { ft: "lr", l: 0.12, s: ["Glide forward", "Both blades", "Keep gliding forward round the circle. Then the other way.", "Glide"] }],
-  ], { drills: [["Two-foot turns in place", "Both ways", "on"], ["Moving turns", "Both ways", "on"]] }),
+    ["twoFoot", ...C(3, 0, 3, 0.0, "l"), { ft: "lr", l: 0.12, h: 0.02, s: ["Turn", "Both feet", "Turn the shoulders and turn on both feet to face forward, still moving around.", "Turn"] }],
+    ["twoFoot", ...C(3, 0, 3, 0.7, "l"), { ft: "lr", l: 0.12, s: ["Glide forward", "Both blades", "Keep gliding forward around the circle. Then the other way.", "Glide"] }],
+  ], { drills: [["Two foot turns in place", "Both ways", "on"], ["Moving turns", "Both ways", "on"]] }),
 
   "basic-6.bkwd-stroking": chain("Backward stroking", [
     lineB("backR", -2.0, { e: "out", ft: "r", s: ["Glide", "Right back outside edge", "Glide backward on the right foot, knee bent.", "Knee bent"] }),
@@ -444,17 +444,17 @@ export const MORE = {
     lineB("backR", 2.0, { e: "out", ft: "r" }),
   ], { drills: [["Backward swizzles", "6 in a row", "on"], ["Backward half swizzles", "On a line", "on"], ["Backward stroking", "Across the ice", "on"]] }),
 
-  "basic-6.one-foot-spin": spin("Beginning one-foot spin", {
+  "basic-6.one-foot-spin": spin("Beginning one foot spin", {
     pose: "spin", rot: 3, spinS: ["Spin", "Left back inside edge, near the front of the blade", "Rise up on the left foot and bring the arms in. 2 to 4 turns; the free foot can be anywhere comfortable.", "Tall"],
-    drills: [["Two-foot spin", "4 turns", "on"], ["Two-foot to one-foot spin", "Lift the right foot", "on"], ["One-foot spin", "2 to 4 turns", "on"]],
+    drills: [["Two foot spin", "4 turns", "on"], ["Two foot to one foot spin", "Lift the right foot", "on"], ["One foot spin", "2 to 4 turns", "on"]],
   }),
 
-  "basic-6.t-stops": chain("T-stop", [
+  "basic-6.t-stops": chain("T stop", [
     line("glideL~", -2.2, { ft: "r", s: ["Glide", "Right blade flat", "Glide forward on the right foot, knee bent.", "Glide"] }),
     line("glideL~", -1.0, { ft: "r" }),
     line("tStop", -0.2, { ft: "lr", s: ["Put the left down", "Right blade, left outside edge dragging", "Put the left foot down behind the right, turned across like a T, and let its outside edge drag.", "Make a T"] }),
     line("tStop", 0.4, { ft: "lr", s: ["Stop", "Both blades", "Press down on the left until you stop.", "Press"] }),
-  ], { drills: [["T position at the boards", "Heel to instep", "on"], ["T-stop, slow", "Right and left", "on"], ["T-stops", "Right and left", "on"]] }),
+  ], { drills: [["T position at the boards", "Heel to instep", "on"], ["T stop, slow", "Right and left", "on"], ["T stops", "Right and left", "on"]] }),
 
   "basic-6.fwd-spiral": chain("Forward spiral on a straight line", [
     line("glideL", -2.0, { ft: "l", s: ["Glide", "Left blade flat", "Push off and glide on the left foot in a straight line.", "Straight"] }),
@@ -465,4 +465,4 @@ export const MORE = {
 
 };
 
-export { chain, jump, combo, spin, edges, xoverMoves, C, line, lineB, π, TAU };
+export { chain, jump, jumpMoves, combo, spin, edges, xoverMoves, C, line, lineB, π, TAU };

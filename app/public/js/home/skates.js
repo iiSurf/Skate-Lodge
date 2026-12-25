@@ -44,8 +44,8 @@ function showCard() {
   const kind = pair?.kind || "classic", bar = el("span", "lk-meter"), fill = el("i"), of = pair ? Math.round(pair.limitMin / 60) : 0;
   let a;
   if (due) a = btn("", "hm-card hm-card--due", () => openAlert(v));
-  else a = link("", "hm-card", pair ? "/skates" : "/skates#setup");
-  const words = el("span", "hm-card-words"), say = !pair ? "Add your skates" : due ? "Time to sharpen" : `${Math.floor(v.min / 60)} of ${of} hours`, then = !pair ? "Know when to sharpen" : due ? (v.over ? `${S.hm(v.over)} over` : "At your limit") : `Sharpen in ${S.hm(v.left)}`;
+  else a = link("", pair ? "hm-card" : "hm-card hm-card--new", pair ? "/skates" : "/skates#setup");
+  const words = el("span", "hm-card-words"), say = !pair ? "Add your skates" : due ? "Time to sharpen" : `${Math.floor(v.min / 60)} of ${of} h`, then = !pair ? "Know when to sharpen" : due ? (v.over ? `${S.hm(v.over)} over` : "Due now") : "Blades";
   fill.style.setProperty("--p", `${pair ? v.pct : 0}%`);
   bar.dataset.c = due ? "due" : "blade";
   bar.append(fill);
@@ -132,7 +132,7 @@ function openEnd(clock, opener) {
 
 function openAlert(v) {
   const since = v.cut.sharpened ? `since ${longDay(v.cut.day)}` : "on them";
-  const { d, in_ } = sheet("Your blades are full", `${S.hm(v.min)} ${since}. Dull blades slip on edges and landings, so it's a good time to book a sharpening.`);
+  const { d, in_ } = sheet("Your blades are due for sharpening", `${S.hm(v.min)} ${since}. Dull blades slip on edges and landings, so it's a good time to book a sharpening.`);
   const acts = el("div", "sk-stack");
   acts.append(
     link("Find a skate shop", "btn btn--warn", "/shops"),
@@ -142,7 +142,7 @@ function openAlert(v) {
       d.close();
     }),
   );
-  in_.append(acts, el("p", "sk-hint", "Remind me later asks again after 3 more hours on the ice."));
+  in_.append(acts, el("p", "sk-hint", "Tap Remind me later to be asked again after 3 more hours on the ice."));
   /* Shown once: seen as soon as it opens, whichever way it's left. */
   writeSkates(S.alertSeen(readSkates(), v.pair.id));
   d.showModal();

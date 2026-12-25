@@ -7387,3 +7387,148 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Found, not fixed:** My skates says "grey" where the rest of the site says "gray".
 
 **Not checked:** the live site signed in, a real iPhone, a new account getting the tour by itself, a real jump video.
+
+## 2026-12-24: The owner's notes after using the new look (branch `owner-notes`)
+
+**Planned:** seven notes from the owner after signing in on their phone. Three are fixed here. The other four change how pages look, so they are drawn first. **What could a stranger do with this?** Nothing new: no page, answer or permission was added. A tap in the notifications only goes to pages on a fixed list, and the level or badge in the link is checked for its shape before it is used. The database script changes sentences only.
+
+**Built, notifications** (`js/game/goes.js`, `js/game/bell.js`): each line opens what it is about. "Level 2" opens the level road at Level 2 and what it unlocked. A badge opens that badge.
+
+**Built, the tour gives no XP** (`js/frame/opened.js`): the pages it opens don't count. The first time you go to a page yourself still gives 10.
+
+**Built, the words:** every page, script, skill card, warm-up move and database sentence was read, and about 900 lines were changed. Hyphens are gone ("Off ice", "Two foot spin", "Warm up", "6 digit code"), times say "6 to 7 PM", and dates put the month first everywhere ("Nov 9 to 15"). Spelling is American throughout. The tour's team page says "Chat, events and sign ups." Skills keep their ids, so nothing in anyone's history moves. `tests/words.test.js` keeps hyphens from coming back.
+
+**Database:** `0075_plain_words.sql` (not yet run in either project) makes each function again from its own text with the old sentence swapped for the new one, so who may call it and what it does stay the same. `ready.sql` has row 96 for it. Until it is run, badges, the notifications and some refusals keep the old words.
+
+**Kept on purpose:** Pre-Free Skate and Sno-King are names. The names of YouTube videos are the coaches' own words. What people type is never changed. The owner's private list on Reports is stored with the old words for a password code, because the table accepts only its fixed list; the page shows it without the hyphen.
+
+**Found on the way, fixed:** Privacy said a lock screen alert is only ever "a session you picked changed". There are three more (a new message, the club's calendar, time to sharpen), and it says so now. Two skill ids were changed by mistake while taking out hyphens; the tests caught it and they are as they were.
+
+**Drawn, waiting for the owner:** `design/home-pond.jpg`, `design/pond-new.jpg`, `design/all-menu.jpg`, `design/tour-try.jpg`.
+
+**Checked:** 1,508 JavaScript tests: 1,498 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. All database tests pass with the new script in, except `sweep_18_anon_invite`, which is known. 27 pages photographed at the size of a small iPhone with made-up skaters.
+
+**Not checked:** the script in the testing and real projects; a real iPhone; VoiceOver. On the smallest rows a friend request still breaks a long username onto two lines.
+
+## 2026-12-24: Both tops for Home, your pond, the All menu and a tour you can try (branch `owner-notes`)
+
+**Decided by the owner**, looking at the four drawings: "both home A and home B (without the extra pond below on home B)", with a small switch on the ice, and patio lights in "a soft warm white" in place of the Christmas colors. The owner asked whether the All menu should be liquid glass or white. The agent suggested frosted glass and built that. The owner looked at it and said "Keep the glass".
+
+**What could a stranger do with this?** Nothing new. A pose, the top Home shows and what you tried are choices from fixed lists that the database checks, so none of them can hold typed words. A pose is seen by the people who already see your clothes. Nobody else can read which top you picked or what you tried. The previews in the tour ask the account nothing and send nothing.
+
+**Built, Home** (`js/home/hero.js`, `js/home/room.js`, `css/rink.css`): two tops, your pond and the night rink, and a switch in the corner of the ice. Your skater faces you on both. Level and blade time are right under it.
+
+**Built, your pond** (`pond.html`, `js/pond.js`): the new picture with warm white lights, Dress up, and Pose with eight ways to stand. Friends' ponds, the pond on Friends and the signed out welcome page use the same picture.
+
+**Built, the All menu** (`js/frame/sheet.js`): twenty pages in three groups, all on one screen down to 320 by 568. Every page has one candy icon and one color, the same one everywhere.
+
+**Built, the tour** (`js/tour/`): six stops instead of eight. Five offer "Try it" beside "Next". A preview is one small thing to do on a make-believe page: land a fifth waltz jump, star an ice time, find the takeoff, take a bake sale spot, run a session. It says "Preview, nothing is saved" and gives no XP.
+
+**Built, Learn the app** (`learn.html`): all ten previews in one list, from Profile and the top of the All menu, with the ones you've tried ticked. That list is the only thing a preview leaves behind, and it follows you to a new phone.
+
+**Database:** `0076_pond_and_home.sql` (not yet run in either project) adds the poses, which top Home shows and the ten things to try. `ready.sql` has row 97 for it, and `supabase/tests/pond_and_home.sql` tries to break it.
+
+**Found by looking at the pages, fixed before anyone saw them:** Friends on a phone had lost its night rink, so its title was white on white. The pond slid sideways on the smallest phone. "Level 2" was cut off there too. On a narrow computer window the pond's label covered "Sessions". A friend request broke a short username in two. The old village drawing's styles are gone, since no page uses them.
+
+**Checked:** all 1,512 JavaScript tests: none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests pass, with the new one, except `sweep_18_anon_invite`, which was failing before this work and is known: nothing slows down someone guessing invite codes, which are too long to guess, so it's a cost and not a way in. The All menu's words were measured in the pictures in all fifteen looks: the faintest was 4.4 to 1 and has been made darker. All ten previews were finished by a script, with and without Reduce Motion, and it listed what changed on the device: which were tried, and the kept picture of your skater. Home, the pond, the menu, Learn and two previews were also looked at in Safari's engine.
+
+**Not checked:** `0075` and `0076` in the testing and real projects; a real iPhone; VoiceOver; the tour with the browser's Back button; the switch on Home by touch.
+
+## 2026-12-24: Every level in the record book, plus as a switch, and shop prices (branch `owner-notes`)
+
+**Asked for by the owner** before the push: the levels missing from Practice, a way to undo the plus, sharpening prices and times on Skate shops, travel time beside the miles, whether an organization's name can be used, and where a suggested shop goes.
+
+**What could a stranger do with this?** Nothing new. The database script only makes three fixed lists longer: which skills exist, which are jumps, and which jumps are the same jump. All three stay closed to the public, and it adds nowhere to type. A price can't come from a skater: the page drops it from a suggestion, and the database has nowhere to keep one. The drive is worked out from the rinks, on the device. The app still never asks where a phone is. Directions is a link that opens Maps only when tapped, with the shop's address in it and nothing about the skater.
+
+**Built, the skills** (`data/skills/`, `js/skill/cards-programs.js`, `cards-together.js`, `cards-same.js`, `mates.js`): eleven more programs, 63 levels and 345 skills, so 14 programs, 82 levels and 477 skills in all. Each skill has a card. 183 are new, and the other 162 are the same move as another card and share it. Pairs, dance, synchro and theatre cards show the partner or the team, on the card, in the picture and from above. The off ice Axel cards are on a floor with no blades. The words are ours, never the book's. The Special Olympics badges are called Adaptive Badges.
+
+**Built, choosing a level** (`js/practice/picker.js`): a picture of the program, then the level's number. One part, used in Practice, the first day setup, the skill cards, a coach's homework and videos, and the report's picks.
+
+**Built, plus is a switch** (`js/practice.js`): pressed again, the skill comes off tonight's plan. Put back, it keeps its target and its coach's words.
+
+**Built, Skate shops** (`js/shops/`): price, time and drive as big numbers. Prices were read on 2026-12-24.
+- Kent Valley pro shop, from its own page: $14.50 drop off, $18.50 the same day if there's room, $5 more for new skates, $5 more for rust or nicks. Before tax.
+- Kraken Iceplex: $14.93, or $17.19 for new skates, before tax. 30 to 60 minutes, up to a day when busy. Its terms forbid automatic reading, so this came from a web search and the card says so.
+- Play It Again Lynnwood: while you wait (read 2026-12-09). No price found.
+- Breakaway: neither a price nor a time on its page.
+
+**The drive** is our own sum: a quarter longer than the straight line, 5 minutes plus about 1 minute a mile, and round by the Narrows bridge for Bremerton. The two numbers come from memory of a few local drives and were not checked against a map. A public map service would have given real road distances, but its rules sit behind a bot check and couldn't be read, so nothing was sent to it. "Near me" is now 20 miles by road; it was 15 in a straight line.
+
+**The name.** Learn to Skate USA is a registered trademark (from a search result of Justia's record; the page itself refused). Naming a program to say what you mean is generally allowed in the United States when it takes no logo and hints at no approval. This is general information and not legal advice. The app's use of the name was cut back to match, and the owner can ask for written permission.
+
+**Where a suggested shop goes:** into the database's own table, waiting. Skaters with that rink's stamp see it on Skate shops, and it shows to everyone once a second one says it's right. Nobody is emailed or told.
+
+**Database:** `0077_every_level.sql` (not yet run in either project). `ready.sql` has row 98 for it and `supabase/tests/every_level.sql` tries it. The same jump or hop in two programs now pays its first landing once.
+
+**Kept from getting worse:** "Add an element" in Programs lists 12 jumps, and the new lists would have put hops first. It shows what you practice, then the free skate levels', and a move that is in two lists once.
+
+**Fixed on the way:** two older cards curved the wrong way (`basic-2.curves` and `free-skate-1.fwd-power-stroking`). The old skill cards page listed levels as folded lines of text; it has pictures now.
+
+**Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order with the new one last, except `sweep_18_anon_invite`, which is known. A script checked all 477 cards: each has one, no pose or time is missing, and the lean matches the edge, except on two older mohawk cards, where the script misreads the moment of the turn. Every new card was looked at in six moments. In the running app with made-up skaters: the picker on Practice, first day, skill cards, homework, a coach's video and the report; the plus pressed twice; the arrow keys and where the focus goes; and Skate shops at 320, 375 and 1280 wide. Contrast, unnamed buttons and sideways scrolling were measured on Practice, its program sheet, the skill cards and Skate shops in up to four looks: nothing found.
+
+**Not checked:** no coach has looked at any of the new cards. `0075`, `0076` and `0077` have not been run in the testing and real projects. A real iPhone; VoiceOver. Kraken's price on its own page (a person can open it). The drive times against a real map. The new cards add about 39 KB to the first visit of the 18 pages that draw your skater.
+
+## 2026-12-24: Sprinker and ICELINK, phones and emails, and the certified badge (branch `owner-notes`)
+
+**Asked for by the owner:** Sprinker's prices and Kraken's, which they read on the rinks' pages; ICELINK in Lynnwood; no "seen in a web search" line; a phone, an email and a name on each card; and a badge for shops that are Skates U.S. Shaping Certified.
+
+**What could a stranger do with this?** Not put their own phone, email or badge on a card, or anyone else's: those come only from the app's own list, and the page drops them from a suggestion. The form still refuses a phone number or an address typed as a name. A phone or email link opens the skater's own app only when tapped. The database script adds two names to the list of shops that can be reported, and no permission.
+
+**Built** (`js/shops/list.js`, `js/shops/logic.js`, `js/shops.js`, `css/skates.css`, `0078_more_shops.sql`): six shops. Each card has the price, time and drive as big numbers, All prices folded under them, the phone and email, and Their site, or Book for ICELINK.
+
+| Shop | Phone from | Email from |
+|---|---|---|
+| Kent Valley | its own page | its own page |
+| Kraken | its contact page, in a search result | its Learn to Play page |
+| Sprinker | the owner, and the county's page in a search result | none found |
+| ICELINK | the owner, and Skates U.S.'s dealer page | none found |
+| Breakaway | its own page | its site hides it from robots, so it's left out |
+| Play It Again | its own page, in a search result | its community page, in a search result |
+
+- **Names:** no shop names who does its sharpening, so no card has a name yet. The place for one is built.
+- **ICELINK:** $30, 30 minutes, by appointment, from its booking page. Its street address is only used by Directions and isn't printed on the card.
+- **The badge:** Skates U.S. has a filter called Shaping Certified on its dealer page. It is about shaping boots, not sharpening. Filtered on this day, ICELINK is on it and the other five aren't. The badge is our own drawing with no logo, and it opens that page. Their list itself is not copied.
+
+**Fixed on the way:** Kraken's card was wider than the smallest phones.
+
+**Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order, with a new one for the two shops. In the running app at 320, 375 and 1280 wide and in three looks: no card is wider than the screen, every link is big enough to tap, contrast is fine, and each phone, email and Directions link holds what the card says.
+
+**Not checked:** nobody has called or written to any of these. Kraken's and Play It Again's emails are from their pages about programs, not sharpening. Skates U.S. doesn't say on its site how a shop becomes certified. `0078` has not been run in the testing and real projects, like `0075` to `0077`. Tapping a phone number on a real iPhone.
+
+## 2026-12-24: Northwest Skates in Spokane (branch `owner-notes`)
+
+**Asked for by the owner,** with the shop's address, phone and who to ask for.
+
+**What could a stranger do with this?** Nothing new. It is one more shop in the app's own list, and one more row in `0078`.
+
+**Built:** a seventh card. $15 for figure skates, evenings and weekends by appointment, right away if arranged, and $40 for shop time (its own site, read this day). It has the badge: Skates U.S. lists it as Shaping Certified. It is the first card with a name, Spencer Morley, and its phone line opens a text, because the shop asks for one before drop off.
+- **Its street address is left out,** though the owner gave it. The shop's own site doesn't publish one and asks people to text first, so it may be a home. Directions looks it up by name.
+- **No rink on our list is near Spokane.** The database needs a rink for each shop, so it sits under Sno-King Snoqualmie, the nearest by road. The card says only Spokane.
+- **The drive** was tuned for local trips and said over 5 hours. Past 80 miles each mile now takes less, so from Kent it says about 4 and a half. Nothing nearer changed.
+
+**Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, 9 were skipped. The database tests pass in GitHub's order. The card at 320, 375 and 1280 wide. After one last change to how the drive's words break across lines, every test that reads the page's files was run again.
+
+**Not checked:** whether Maps finds the shop by its name. Sending it a text. The drive against a real map.
+
+## 2026-12-24: softer faces, locked outfits in color, and Highland Skate Shop (branch `owner-notes`)
+
+**Asked for by the owner,** with two screenshots from their iPhone: the skaters "looked cute before but upon adding customizations, it revealed that the cuteness of the 3-D models went away"; whether joining the UW club unlocks the UW outfits, and how the app knows a club is UW; and Highland Skate Shop in Shoreline.
+
+**What could a stranger do with this?** Nothing new. The faces are shapes and colors. Unlocking a club's outfits is still the owner's alone, checked by the database (`owner_check`, 0061); the page only asks about it sooner. A club called anything at all, "UW Figure Skating" included, unlocks nothing by its name. Highland is one more shop in the app's own list and one more row in `0078`.
+
+**What went wrong with the faces:** each choice was drawn alone beside the plain skater. A colored iris inside a black ring turned into a stare. Lashes were spikes, the liner was thick, eye shadow covered the top of the eye, lips were a dark pointed shape wider than the skater's own mouth, and gems ran down the cheeks like tears. The wardrobe's cool light made skin gray.
+
+**Built** (`design/blender/hair.py`, `skater.py`; `js/skill/looks.js`, `soft.js`, `view.js`; `js/pond/figures.js`):
+- **Eyes:** the ring and the middle are a deep shade of the chosen color, never black, and every iris is darker above and lighter below.
+- **Makeup:** three short round lashes, a finer liner with a small wing, shadow only on the lid, lips on the skater's own small smile, three small stones by the eye, and freckles over the cheeks.
+- **Face:** a rounder, smaller nose and a softer chin, for everyone.
+- **Hair:** Curls lost the two strings that hung over the eyes and gained small curls round the face. Swept back no longer floats like a beret. Crop has a soft fringe. Space buns' loose pieces are shorter. Short hair shows a little fringe under a hat, so nobody looks bald.
+- **Beards:** the mustache is a soft curve, not a block, and the full beard is shorter.
+- **Light:** a warm light straight at the face, in the wardrobe, on a profile and in small pictures. Pictures kept on a phone are drawn again.
+- **Locked outfits** are in full color with a lock.
+- **Reports:** after Checked or Approve, a second question asks whether to unlock every outfit for that club's members. The tick under Clubs now says "Every outfit is unlocked for its members".
+- **Highland:** 15 minutes by appointment, some work overnight, from its own site, which gives no prices, phone or address. Phone, names and address are from the owner; the address is only used by Directions. No badge: it wasn't among the shops shown when Skates U.S.'s page was filtered to Shaping Certified.
+
+**Checked:** 1,521 JavaScript tests: 1,511 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order. Three new tests: one on the face shapes, which fails on yesterday's files; one on locked outfits; one on the new question. All 18 hairstyles were looked at from the front and back, bare and in a hat, with all 5 beards, 5 makeups and 5 skin colors. In the running app: the wardrobe, Your look, Your picture, Home, the pond, a skill card, Trophies and Friends; the wardrobe at 320, 375 and 1280 wide with no contrast, name or width problems. With the app's real database code and a made-up club called something else entirely: before the tick a member at a low level was refused the level 25 set; the owner pressed Checked and said yes; the same member could wear it, and so could someone who joined afterwards.
+
+**Not checked:** a real iPhone. The owner hasn't seen the new faces yet. Messages and the coach pages use the same skater but were not looked at again. `0078` has not been run in the testing and real projects, like `0075` to `0077`. Nobody has called Highland, and its place on the map was worked out from street numbers.

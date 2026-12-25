@@ -4,8 +4,9 @@
    title are picked in Edit profile. */
 
 import { myProgress, gameCall, autoSync } from "./account/auto.js";
-import { drawRoad, wordsOf, artOf } from "./game/road.js";
+import { drawRoad, stops, wordsOf, artOf } from "./game/road.js";
 import { xpTo } from "./game/rewards.js";
+import { askedFor } from "./game/goes.js";
 import { badgeArt, progressText } from "./game/badges.js";
 import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
 import { explainNeed } from "./account/need.js";
@@ -28,6 +29,8 @@ async function start() {
   road();
   drawFresh();
   lay();
+  follow();
+  addEventListener("hashchange", follow);
   /* A jump landed on another device comes down, and joins its shelf. */
   autoSync({ onChanged: () => badges && shelf() }).catch(() => {});
   matchMedia(WIDE).addEventListener?.("change", () => (road(), lay()));
@@ -100,6 +103,31 @@ $("lr-whole").addEventListener("click", () => {
   road();
   if (!whole) $("tabs").scrollIntoView({ block: "center" });
 });
+
+/* Come from the inbox (game/goes.js): the level reached, on the road with what it unlocked open, or the badge won. A level
+   with nothing to give shows where you are. Asked once: the address is plain again after. */
+async function follow() {
+  const want = askedFor(location.hash);
+  if (location.hash === "#room" && !isWide()) tab("room");
+  if (!want) return;
+  history.replaceState(history.state, "", location.pathname);
+  if ($("badge-sheet").open) $("badge-sheet").close();
+  if (want.badge) {
+    if (!isWide()) tab("room");
+    await drawRoom();
+    const from = [...document.querySelectorAll(".tr-badge")].find((b) => b.dataset.id === want.badge);
+    from?.scrollIntoView({ block: "center" });
+    return badges && openBadge(want.badge, from);
+  }
+  if (!isWide()) tab("road");
+  if (!whole) {
+    whole = true;
+    road();
+  }
+  const s = stops().find((x) => x.level === want.level), from = $("lr").querySelector(`[data-level="${want.level}"]`);
+  (from || you)?.scrollIntoView({ block: "center", inline: "center" });
+  if (s && from) openStop(s, from);
+}
 
 /* One level's rewards, closer. */
 function openStop(s, from) {

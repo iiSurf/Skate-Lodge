@@ -45,8 +45,8 @@ export function breakdown(parts) {
   if (parts.practiced > 0) rows.push([p(parts.practiced, "skill", "skills"), 5 * parts.practiced]);
   if (parts.targets > 0) rows.push([p(parts.targets, "target met", "targets met"), 10 * parts.targets]);
   if (parts.pbs > 0) rows.push([p(parts.pbs, "personal best", "personal bests"), 10 * parts.pbs]);
-  if (parts.solids > 0) rows.push([`${p(parts.solids, "skill", "skills")} newly Solid`, 25 * parts.solids]);
-  if (parts.firsts > 0) rows.push([p(parts.firsts, "first landed jump", "first landed jumps"), 50 * parts.firsts]);
+  if (parts.solids > 0) rows.push([`${p(parts.solids, "skill", "skills")} now Solid`, 25 * parts.solids]);
+  if (parts.firsts > 0) rows.push([p(parts.firsts, "first landing", "first landings"), 50 * parts.firsts]);
   return rows;
 }
 

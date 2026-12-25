@@ -397,7 +397,7 @@ function sharedCard(s, ctx) {
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""} ${s.cancelled ? "is-cancelled" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
       <span class="time">${s.cancelled ? html`<s>${fmtRange(s.start, s.end)}</s>` : fmtRange(s.start, s.end)}${soonTag(s, ctx)}</span>
-      <span class="kind">${s.cancelled ? `Cancelled: ${kindName(s.kind).toLowerCase()}` : kindName(s.kind)}</span>
+      <span class="kind">${s.cancelled ? `Canceled: ${kindName(s.kind).toLowerCase()}` : kindName(s.kind)}</span>
       <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
       <span class="tags"><span class="tag tag--people">From skaters</span>${s.waiting ? html` <span class="tag tag--maybe">${ICON_WAIT}</span>` : ""}${count ? html` <span class="count">· ${count}</span>` : ""}</span>
       ${line ? html`<span class="from">${line}</span>` : ""}
@@ -551,7 +551,7 @@ function draw() {
   const soonIds = state.ice && state.ice.on && Array.isArray(state.ice.soon) ? state.ice.soon : [];
   const soon = d.rinks.filter((r) => soonIds.includes(r.id) && !mayAt(r.id));
   main.innerHTML = String(html`
-    ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
+    ${d.demo ? html`<p class="banner">Made up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     ${wideTools({ rinks: rinksHere, kinds: kindsHere, picks: pickCount })}
     ${state.shape === "day" ? strip7(ahead.map((date) => ({ date, count: shown.filter((s) => s.date === date).length }))) : ""}
@@ -628,14 +628,14 @@ function renderMine(d, today, now) {
   const rinks = rinksByCalendar(d.rinks, d.sources);
   const anyCal = rinks.some((r) => r.calendar);
   main.innerHTML = String(html`
-    ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
+    ${d.demo ? html`<p class="banner">Made up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     ${state.chosen.size ? wideTools({ rinks: d.rinks.filter((r) => [...state.chosen].some((k) => k.startsWith(`${r.id}|`))), kinds: KINDS.filter((k) => [...state.chosen].some((c) => c.endsWith(`|${k.id}`))), plus: true }) : ""}
     ${week && state.chosen.size ? weekGrid(strip.map((x) => x.date), strip.flatMap((x) => iceOn(all, state.chosen, x.date)).filter(inFilters), { ...ctx, keyOf, isPick }) : strip7(strip)}
     ${week && state.chosen.size ? "" : state.chosen.size ? html`
       <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose my ice</button></div>
       ${list.length ? html`<div class="sessions">${list.map((s) => (s.shared ? sharedCard(s, cardCtx(s)) : sessionCard(s, cardCtx(s))))}</div>`
-        : html`<section class="card empty"><p class="dim">No ice you follow ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All ice</button></p></section>`}`
+        : html`<section class="card empty"><p class="dim">Nothing in My ice ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All ice</button></p></section>`}`
     : html`<section class="card mi-first">
       <h2>Which ice do you skate?</h2>
       <p>Choose the rinks and kinds of ice you'd go to, and each day shows just those.</p>
@@ -643,11 +643,11 @@ function renderMine(d, today, now) {
       <button class="linkish" type="button" data-view="all">Or see All ice</button>
     </section>`}
     <section class="stack" aria-labelledby="mi-rinks-h">
-      <h2 class="mi-rinks-h" id="mi-rinks-h">${anyCal ? "Rinks · calendar ones first" : "Rinks"}</h2>
+      <h2 class="mi-rinks-h" id="mi-rinks-h">${anyCal ? "Rinks · with calendars first" : "Rinks"}</h2>
       <div class="mi-rinks">${rinks.map((r) => html`<article class="mi-rink" data-rk="${r.color || ""}">
         <b>${r.name}</b><span class="note">${r.city}</span>
         ${r.calendar ? html`<span class="mi-cal">Calendar</span>` : ""}
-        ${r.calendar ? html`<button class="btn btn--plain btn--small" type="button" data-act="rink-all" data-id="${r.id}" aria-label="See its ice: ${r.name}">See its ice</button>`
+        ${r.calendar ? html`<button class="btn btn--plain btn--small" type="button" data-act="rink-all" data-id="${r.id}" aria-label="See ice times: ${r.name}">See ice times</button>`
           : r.schedule_page ? html`<a class="btn btn--plain btn--small" href="${r.schedule_page}" target="_blank" rel="noopener noreferrer" aria-label="Its schedule: ${r.name}, on the rink's own site">Its schedule</a>` : ""}
       </article>`)}</div>
     </section>
@@ -711,7 +711,7 @@ function renderPhone(d, today, nowMin) {
   const soonIds = state.ice && state.ice.on && Array.isArray(state.ice.soon) ? state.ice.soon : [], soon = d.rinks.filter((r) => soonIds.includes(r.id) && !mayAt(r.id));
   const where = state.day === today ? title.toLowerCase() : state.day === addDays(today, 1) ? "tomorrow" : `on ${fmtDate(state.day, { weekday: "long" })}`;
   main.innerHTML = String(html`
-    ${d.demo ? html`<p class="banner">Made-up sessions for testing on this computer. These are not real times.</p>` : ""}
+    ${d.demo ? html`<p class="banner">Made up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     ${showNext ? nextCard(next, keyOf(next), ctx) : ""}
     ${started ? html`<section class="lk-card ic-first"><h2>Which ice do you skate?</h2><p>Choose your rinks and kinds of ice, and each day shows just those.</p><button class="btn" type="button" data-act="choose">Choose my ice</button></section>` : html`<section class="ir-sec" aria-labelledby="ir-h">
@@ -772,9 +772,9 @@ function renderChooser() {
   const dl = chooserEl();
   dl.innerHTML = String(html`<div class="sg">
     <h2 id="mi-h">Choose my ice</h2>
-    <p class="sg-sub">Tap the kinds of ice you'd go to. Only these show in My ice. Signed in, they're kept in your account; signed out, on this device.</p>
+    <p class="sg-sub">Tap the kinds of ice you'd go to. Only these show in My ice. If you're signed in, they're kept in your account. If not, on this device.</p>
     ${cal.length ? html`<h3 class="label">Read from the rink's calendar</h3>${cal.map(row)}` : ""}
-    ${rest.length ? html`<h3 class="label">Kept by skaters</h3>${rest.map(row)}` : ""}
+    ${rest.length ? html`<h3 class="label">Updated by skaters</h3>${rest.map(row)}` : ""}
     <button class="btn" type="button" data-act="mi-done">${doneWords(n)}</button>
   </div>`);
   dl.querySelectorAll("[data-rk]").forEach((el) => {
@@ -824,7 +824,7 @@ function renderSheet() {
     ${s ? html`<p class="sg-sub">${kindName(s.kind)} · ${fmtDate(s.date, { weekday: "short", month: "short", day: "numeric" })}, ${fmtRange(s.start, s.end)} · ${rink.name}</p>` : ""}
     ${s ? html`<div class="seg sg-seg" role="group" aria-label="What changed">
       <button type="button" data-act="sg-action" data-id="move" aria-pressed="${f.action === "move"}">Moved</button>
-      <button type="button" data-act="sg-action" data-id="cancel" aria-pressed="${f.action === "cancel"}" ${s.cancelled ? "disabled" : ""}>Cancelled</button>
+      <button type="button" data-act="sg-action" data-id="cancel" aria-pressed="${f.action === "cancel"}" ${s.cancelled ? "disabled" : ""}>Canceled</button>
     </div>` : ""}
     ${f.action === "add" && addRinks.length > 1 ? html`<span class="label" id="sg-rink">Rink</span><div class="cluster" role="group" aria-labelledby="sg-rink">${addRinks.map((r) => html`<button class="chip" type="button" data-act="sg-rink" data-id="${r.id}" aria-pressed="${f.rink === r.id}">${r.name}</button>`)}</div>` : ""}
     ${f.action === "add" ? html`<span class="label" id="sg-kind">Kind</span><div class="cluster" role="group" aria-labelledby="sg-kind">${KINDS.map((k) => html`<button class="chip" type="button" data-act="sg-kind" data-id="${k.id}" aria-pressed="${f.kind === k.id}">${k.name}</button>`)}</div>` : ""}
@@ -859,14 +859,14 @@ async function sendSheet() {
         p_day: f.date, p_start: f.start, p_end: f.end, p_price: f.session ? f.session.price : null, p_note: f.note };
   const r = await gameCall("suggest_change", args).catch(() => null);
   f.busy = false;
-  f.error = !r ? "Sign in again (with your second step) to send this." : r.error ? "That didn't send. Check your connection and try again." : !r.ok ? r.why || "That didn't send." : "";
+  f.error = !r ? "Sign in again (with your 6 digit code) to send this." : r.error ? "That didn't send. Check your connection and try again." : !r.ok ? r.why || "That didn't send." : "";
   /* The sheet was closed, or another opened, while this one was sending: what happened goes on the page, and the sheet
      now open is left alone. It closed the new sheet, and a change that went through said nothing (bug hunt, 2026-12-04). */
   const here = state.form === f;
   if (f.error && here) return renderSheet();
   if (here) sheetEl().close();
   /* A new session has no one who picked it yet, so no one to hear (bug hunt, 2026-12-04). */
-  state.msg = f.error ? `Your suggestion didn't send. ${f.error}` : r.live ? (f.action === "add" ? "Done. It's live now." : "Done. It's live now, and skaters who picked it will hear.") : "Sent. It changes once someone else confirms it.";
+  state.msg = f.error ? `Your suggestion didn't send. ${f.error}` : r.live ? (f.action === "add" ? "Done. It's live now." : "Done. It's live now, and skaters who picked it will be told.") : "Sent. It changes once someone else confirms it.";
   if (!f.error && r.live) ringPush();
   if (f.error) return render();
   load();
@@ -880,7 +880,7 @@ async function decide(name, id, said) {
   if (deciding.has(id)) return;
   deciding.add(id);
   const r = await gameCall(name, { p_id: Number(id) }).catch(() => null).finally(() => deciding.delete(id));
-  state.msg = !r ? "Sign in again (with your second step) to do this." : r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : said(r);
+  state.msg = !r ? "Sign in again (with your 6 digit code) to do this." : r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : said(r);
   /* A confirm, an undo or a "this is wrong" may have made a change live: the server sends what's due, if anything. */
   if (r && !r.error && r.ok) ringPush();
   load();
@@ -997,7 +997,7 @@ document.addEventListener("click", (e) => {
   if (act === "confirm") {
     /* A new session that someone suggested has no one who picked it yet (bug hunt, 2026-12-04). */
     const w = (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []).find((x) => String(x.id) === b.dataset.id);
-    return decide("confirm_change", b.dataset.id, () => (w && w.action === "add" ? "Confirmed. It's live now." : "Confirmed. It's live, and skaters who picked it will hear."));
+    return decide("confirm_change", b.dataset.id, () => (w && w.action === "add" ? "Confirmed. It's live now." : "Confirmed. It's live, and skaters who picked it will be told."));
   }
   if (act === "wrong") {
     /* A waiting suggestion is turned down by two skaters, or one coach or club president (the owner, 2026-12-13; 0047). */
@@ -1005,7 +1005,7 @@ document.addEventListener("click", (e) => {
     return decide("report_change", b.dataset.id, (r) => (r.done === "declined" ? "Thanks. That suggestion won't go live." : r.done === "undone" ? "Thanks. It's back as it was."
       : waiting ? "Thanks. It's turned down once one more skater, or a coach, says so." : "Thanks. It goes back once 3 skaters, or a coach, say so."));
   }
-  if (act === "undo") return decide("undo_change", b.dataset.id, () => "Put back as it was. Skaters who picked it will hear.");
+  if (act === "undo") return decide("undo_change", b.dataset.id, () => "Put back as it was. Skaters who picked it will be told.");
   if (act === "past") state.past = true;
   else if (act === "unsure") state.unsure.add(Number(b.dataset.id));
   else if (act === "pick") togglePick(b.dataset.key);

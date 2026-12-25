@@ -410,7 +410,7 @@ test("B5: a punch used in another tab isn't given back by this one", async () =>
   assert.equal(cards.cards.length, 1);
   const p = await open("practice", { store: new Map([[KEY, logOf([])], [PUNCH_KEY, JSON.stringify(cards)]]) });
   p.store.set(PUNCH_KEY, JSON.stringify(punch(cards, "c1", 3)));
-  await buttons(p.$("punch-list"), "Used one")[0].click();
+  await buttons(p.$("punch-list"), "Used one punch")[0].click();
   assert.equal(p.json(PUNCH_KEY).cards[0].used, 6);
   p.store.set(PUNCH_KEY, JSON.stringify(cleanPunch({ cards: [card({ used: 9 })] })));
   await p.back();
@@ -491,7 +491,7 @@ test("D14: Edit with the minutes cleared asks for them, and 0 typed is still 0",
   min.value = "";
   await buttons(d, "Save")[0].click();
   assert.equal(p.json(KEY).sessions[0].minutes, 60);
-  assert.match(d.textContent, /Minutes from 0 to 600\./);
+  assert.match(d.textContent, /Enter 0 to 600 minutes\./);
   min.value = "0";
   await buttons(d, "Save")[0].click();
   assert.equal(p.json(KEY).sessions[0].minutes, 0);

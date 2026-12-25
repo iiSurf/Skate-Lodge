@@ -5,7 +5,7 @@
 import { cleanPlace } from "../place.js";
 
 export const OUTCOMES = ["landed", "two-footed", "stepped-out", "under-rotated", "popped", "fell"];
-export const OUTCOME_NAMES = { landed: "Landed", "two-footed": "Two-footed", "stepped-out": "Stepped out", "under-rotated": "Under-rotated", popped: "Popped", fell: "Fell" };
+export const OUTCOME_NAMES = { landed: "Landed", "two-footed": "Two footed", "stepped-out": "Stepped out", "under-rotated": "Under rotated", popped: "Popped", fell: "Fell" };
 export const STAR_NAMES = ["", "Just trying", "Rough", "Getting there", "Solid", "Consistent"];
 
 const LIMIT = { id: 80, skillId: 120, note: 500, sessionNote: 1000, planItems: 30, entries: 60, sessions: 2000, tries: 999 };

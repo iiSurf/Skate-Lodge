@@ -681,7 +681,7 @@ test("A10: words written in two tabs are both kept; two that don't fit are never
   await settle();
   assert.equal((await (await pagesStore()).get(PAGE_ID)).words, long, "the newer words stay");
   assert.equal(document.getElementById("jn-words").value.length, 1500, "and these stay on the page");
-  assert.match(document.getElementById("jn-msg").textContent, /too long to keep/);
+  assert.match(document.getElementById("jn-msg").textContent, /too long to save/);
 });
 
 test("A10: coming back to a kept page shows the newer page, and words not saved yet stay", async () => {

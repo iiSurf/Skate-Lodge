@@ -210,7 +210,7 @@ test("SK-2: On the ice is the view from above: the left foot's line is on the le
 test("SK-2: the arrows to the centre of the circle point at it, from above and on the drawing", async () => {
   for (const [id, centre] of [["basic-4.fwd-crossovers", [4, 0]], ["pre-free-skate.bkwd-xovers-bo-glide", [4, 0]], ["basic-4.fo-edge", [3, 0]]]) {
     const d = await drawing(id);
-    const [text, x, z] = d.card.labels.find(([t]) => /Centre/.test(t));
+    const [text, x, z] = d.card.labels.find(([t]) => /Center/.test(t));
     const arrow = /←/.test(text) ? -1 : /→/.test(text) ? 1 : 0;
     assert.notEqual(arrow, 0, id);
     // From above (the camera): which side of the label's point the centre is on.

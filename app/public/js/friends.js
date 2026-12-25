@@ -98,7 +98,7 @@ async function useCode(code) {
   $("result-av").classList.add("fr-big");
   if (r?.ok) {
     $("result-title").textContent = `You're friends with ${r.username}`;
-    $("result-note").textContent = "You can remove each other any time, and the other isn't told. Being friends doesn't share where you skate.";
+    $("result-note").textContent = "Either of you can end it any time, and the other isn't told. Being friends doesn't share where you skate.";
   } else {
     $("result-title").textContent = r?.why === "own" ? "That's your own code" : "That code didn't work";
     $("result-note").textContent = r?.why === "limit" ? "That's the most tries for today. Try again tomorrow."
@@ -130,7 +130,7 @@ function draw() {
   $("i-asked").hidden = !data.i_asked.length;
   $("i-asked-list").replaceChildren(...data.i_asked.map((p) => line(p, "Waiting", button("Cancel", "lk-pill lk-pill--soft", async () => {
     const r = await gameCall("cancel_request", { p_username: p.username });
-    say(r?.ok ? `Your request to ${p.username} is cancelled.` : "That didn't go through. Try again in a minute.");
+    say(r?.ok ? `Your request to ${p.username} is canceled.` : "That didn't go through. Try again in a minute.");
     refresh();
   }, `Cancel your request to ${p.username}`))));
 }
@@ -207,7 +207,7 @@ function drawFriends() {
   };
   $("fr-ice").dataset.n = String(out.length);
   $("fr-ice").replaceChildren(...out.map((p, i) => {
-    const b = button(null, "fr-on", () => openMate(p.username), `${p.username}, on now`);
+    const b = button(null, "fr-on", () => openMate(p.username), `${p.username}, online now`);
     b.dataset.at = String(SPOTS[out.length][i]);
     b.append(pic(`out-${b.dataset.at}`, p), el("span", "fr-tag is-on", p.username));
     return b;
@@ -215,7 +215,7 @@ function drawFriends() {
   const many = on.length || all.length;
   $("fr-count").hidden = !many;
   $("fr-n").textContent = String(many);
-  $("fr-n-words").textContent = on.length ? "on now" : many === 1 ? "friend" : "friends";
+  $("fr-n-words").textContent = on.length ? "online now" : many === 1 ? "friend" : "friends";
   document.body.classList.toggle("is-quiet", !on.length);
 
   const wide = isWide(), tiles = wide ? all : all.filter((p) => !out.includes(p));
@@ -242,11 +242,7 @@ function you() {
 }
 $("tell").addEventListener("changed", () => refresh());
 
-/* The village's pond behind them in a wide window (home/scene.js). */
-const spread = () => isWide() && !$("fr-vil").firstChild && import("./home/scene.js").then((m) => $("fr-vil").firstChild || $("fr-vil").append(m.scene(1214, 430))).catch(() => {});
-spread();
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => {
-  spread();
   if (data && !data.error) drawFriends();
 });
 
@@ -409,7 +405,7 @@ async function showCode(opener) {
   let timer = 0, until = 0;
   const tick = () => {
     const s = Math.max(0, Math.round((until - Date.now()) / 1000));
-    left.textContent = s ? `Works for ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} more · once` : "This code has run out. Make a new one.";
+    left.textContent = s ? `Works once · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left` : "This code has run out. Make a new one.";
     if (!s) {
       canvas.classList.add("is-old");
       clearInterval(timer);

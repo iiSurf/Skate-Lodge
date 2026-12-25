@@ -11,6 +11,8 @@ import { gameCall } from "../account/auto.js";
 import { clipCall, upload, sayShow } from "./api.js";
 import { PICKS } from "./cues.js";
 import { secondsOf, thumb } from "./shown.js";
+import { levelPicker } from "../practice/picker.js";
+import { readFirstDay, DEFAULT_LEVEL } from "../firstday/model.js";
 import { icon } from "../frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
@@ -163,12 +165,9 @@ async function openSheet(file) {
 
   const pick = el("select", "cl-select");
   pick.id = "cs-skill";
-  pick.append(new Option("Choose a skill", ""), ...levels.map((l) => {
-    const g = document.createElement("optgroup");
-    g.label = l.list === l.name ? l.name : `${l.list}: ${l.name}`;
-    g.append(...l.skillIds.map((id) => new Option(`${skills.get(id).name} · ${l.name}`, id)));
-    return g;
-  }));
+  const ofLevel = (l) => pick.replaceChildren(new Option("Choose a skill", ""), ...l.skillIds.map((id) => new Option(skills.get(id).name, id)));
+  const level = levelPicker(levels, readFirstDay().level || DEFAULT_LEVEL, ofLevel);
+  ofLevel(level.level());
   const pickLabel = el("label", "cc-lab", "Which skill");
   pickLabel.htmlFor = "cs-skill";
 
@@ -200,14 +199,14 @@ async function openSheet(file) {
   const go = button("", "btn", () => send());
   const not = button("Not now", "btn btn--plain", () => (s.busy ? (stop.abort(), progress("Stopping…")) : s.close()));
   const label = () => {
-    go.textContent = to.length ? `Show ${to.length} ${to.length === 1 ? "student" : "students"}` : "Choose who sees it";
+    go.textContent = to.length ? `Show it to ${to.length} ${to.length === 1 ? "student" : "students"}` : "Choose who sees it";
     go.disabled = !to.length;
   };
   label();
   acts.append(not, go);
   const who = whoList(to, (names) => ((to = names), label()));
   s.keep = true;
-  s.fill(look, trim.el, pickLabel, pick, el("p", "cc-lab", "Watch for, up to 3"), chips, el("p", "cc-lab", "Who sees it"), who, warn, msg, bar, acts);
+  s.fill(look, trim.el, pickLabel, level.box, pick, el("p", "cc-lab", "Watch for, up to 3"), chips, el("p", "cc-lab", "Who sees it"), who, warn, msg, bar, acts);
 
   const progress = (text, f = null) => {
     msg.textContent = f == null ? text : `${text} ${Math.round(f * 100)}%`;
@@ -218,7 +217,7 @@ async function openSheet(file) {
   };
   const lock = (on) => {
     s.busy = on;
-    for (const x of [trim.el, pick, chips, who]) x.toggleAttribute("inert", on);
+    for (const x of [trim.el, level.box, pick, chips, who]) x.toggleAttribute("inert", on);
     go.disabled = on;
     not.textContent = on ? "Stop" : "Not now";
   };

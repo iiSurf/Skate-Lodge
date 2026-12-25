@@ -175,7 +175,7 @@ test("boot work: add heat-molded or punched out with the boot, the day and who; 
   /* A day after today is refused and says why. */
   date.value = "2099-01-01";
   button(dlg, "Save").click();
-  assert.match(find(dlg, (n) => n.className === "sk-msg").textContent, /up to today/);
+  assert.match(find(dlg, (n) => n.className === "sk-msg").textContent, /today or an earlier day/);
   date.value = "2025-03-04";
   find(dlg, (n) => n.type === "text").value = "<img src=x onerror=alert(1)>";
   button(dlg, "Save").click();
@@ -192,7 +192,7 @@ test("boot work: add heat-molded or punched out with the boot, the day and who; 
   assert.ok(find(again, (n) => n.tagName === "OPTION" && n.value === "<img src=x onerror=alert(1)>"), "who did it before is offered");
   button(again, "Save").click();
   assert.deepEqual(S.workNewest(p.skates()).map((w) => w.kind), ["heat", "punch"]);
-  assert.match(p.$("work").children[0].textContent, /Heat-moldedBoth boots/);
+  assert.match(p.$("work").children[0].textContent, /Heat moldedBoth boots/);
 
   find(p.$("work").children[0], (n) => n.className === "sk-x").click();
   button(p.body.children.at(-1), "Remove it").click();
