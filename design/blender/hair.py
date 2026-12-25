@@ -155,8 +155,15 @@ def shoulder_curls(n, end, coilr, tr, turns, seed, top=.0):
     return L
 def curls(p):
     d = cap(p, .017, part=.0, groove=lambda q: .0022*np.sin(q[:, 0]*95 + 5*np.sin(q[:, 2]*38))*np.sin(q[:, 1]*80 + 4*np.sin(q[:, 2]*50)))
-    for s in (-1, 1): d = cord(p, bez((.012*s, .150, .070), (.058*s, .125, .118), (.080*s, .03, .118), (.074*s, -.185, .118), 26), [.0052, .0056, .0054, .0042], "plait", .021, d, .002)
     return d
+def springs():
+    """Little curls that frame the face: one in front of each ear, and a few short ones over the brow. None crosses an eye."""
+    L = []
+    for a, e0, y1, cr, n, out in [(s*x, e, y, .0105, q, o) for s in (-1, 1) for x, e, y, q, o in ((1.10, .42, -.088, 6.0, .006), (.98, .60, -.030, 4.2, .008))] + [(x, .74 - .10*abs(x), .072 - .012*abs(x), .0088, 1.9, .010) for x in (-.66, -.34, -.02, .32, .64)]:
+        b = on(a, e0, .014); t = np.linspace(0, 1, 60)[:, None]; r_ = np.array([np.sin(a), 0, np.cos(a)]); sd = np.array([r_[2], 0, -r_[0]]); y = b[1] + (y1 - b[1])*t
+        w = np.sqrt(np.clip(1 - ((y - C[1])/(R0[1] + .012))**2, .05, 1)); c = np.concatenate([(R0[0] + .010)*w*np.sin(a), y, C[2] + (R0[2] + .010)*w*np.cos(a)], 1) + r_*out*t
+        L.append(c + (r_*np.cos(n*2*np.pi*t) + sd*np.sin(n*2*np.pi*t))*cr*np.minimum(1, t*4 + .3))
+    return L
 def twist_paths():
     out = []; g = np.random.default_rng(4)
     for row, (e, n, r0) in enumerate([(1.02, 5, .010), (.55, 8, .012), (.12, 10, .010)]):
@@ -241,7 +248,7 @@ def grown(p, up=.0095):
 def chunk(L, a0, e0, a1, e1, r, up0=.008, up1=.020, lift=.016, j=.0):
     P0, P1 = on(a0, e0, up0), on(a1, e1, up1); m = u((a0 + a1)/2, (e0 + e1)/2)
     A = slerp(u(a0, e0), u(a1, e1), 7); t = np.linspace(0, 1, 7)[:, None]
-    return L.add(C + A*(R0 + up0 + (up1 - up0)*t + lift*np.sin(t*np.pi*.8)), np.array([.7, 1, 1.05, .85, .18])*r*(1 + j))
+    return L.add(C + A*(R0 + up0 + (up1 - up0)*t + lift*np.sin(t*np.pi*.8)), np.array([.7, 1, 1.05, .90, .34])*r*(1 + j))
 def crown(p, y0): return smax(SK.scalp(p, .0095) + .0010*np.sin(np.arctan2(p[:, 0], p[:, 2])*46), y0 - .030*step(-.02, -.10, p[:, 2]) + .022*step(.05, .10, p[:, 2]) - p[:, 1], .012)
 def crop(p): return CROP.onto(p, crown(p, .074))
 def quiff(p): return QUIFF.onto(p, crown(p, .080))
@@ -260,16 +267,16 @@ def coils(p):
 
 
 def make():
-    global LOOSE, WAVES, CURLS, TWISTS, BRAIDS, FRENCH, BUNS, MESSY, TOP, PONY, BUN, CROP, QUIFF, SHAG, SWEEP, CURLY, COILS
+    global LOOSE, WAVES, CURLS, TWISTS, BRAIDS, FRENCH, BUNS, MESSY, TOP, PONY, BUN, CROP, QUIFF, SHAG, SWEEP, CURLY, COILS, PEEK
     LOOSE = long_hair(-.300, .006, .0205, 11, .012, 1.0); WAVES = long_hair(-.150, .015, .0195, 11, .024, 1.25)
-    CURLS = shoulder_curls(9, -.215, .0135, .0098, 20, 5); TWISTS = twist_paths()
+    CURLS = shoulder_curls(9, -.215, .0135, .0098, 20, 5); TWISTS = twist_paths(); CURLS = CURLS + springs()
     BRAIDS = strands(Locks(.004), 2, -.075)
     for s in (-1, 1):
         e = hang(s)[-1]; tuft(BRAIDS, e, e + (0, -.042, .004), .016)
     FRENCH = strands(Locks(.004), 2, -.090, r=.005)
     for s in (-1, 1): tuft(FRENCH, (.094*s, -.265, .100), np.array([.092*s, -.305, .101]), .0125)
     BUNS = Locks(.004)
-    for s in (-1, 1): BUNS.add(bez((.030*s, .140, .080), (.084*s, .110, .118), (.100*s, .02, .100), (.086*s, -.165, .108), 16), [.0085, .0100, .0085, .0060, .0014])
+    for s in (-1, 1): BUNS.add(bez((.030*s, .140, .080), (.090*s, .112, .112), (.112*s, .02, .086), (.101*s, -.092, .094), 16), [.0085, .0105, .0098, .0078, .0024])
     MESSY = strands(fringe(Locks(.006), .036, 1.6), 2, -.085, r=.0065)
     for i in range(7):
         a = i*.9 + .3; B = np.array([.032, .030, -.165]); q = np.array([np.cos(a), np.sin(a), .1])
@@ -285,16 +292,16 @@ def make():
         PONY.add(bez(T0 + w*.008 + (0, .008, -.012), T0 + w*.040 + (0, .062 - .006*abs(i - 4), -.060), T0 + w*.058 + (0, -.05, -.118 + .010*abs(i - 4)), (w[0]*.046 + .010*g, -.205 + .020*abs(g) + .010*abs(i - 4), -.128 + .006*(i % 2)), 14), [.011, .0175, .0190, .0165, .003])
     BUN = strands(fringe(Locks(.006)), 1, -.058)
     CROP = Locks(.0055); g = np.random.default_rng(2)
-    for r, (e, n, w) in enumerate([(.56, 9, 1.0), (.80, 9, 1.15), (1.08, 8, 1.6), (1.36, 7, 3.0)]):
-        for i in range(n):
-            a = (i/(n - 1) - .5)*2*w; j = g.uniform(-1, 1); chunk(CROP, a*1.1 + .3*j, min(e + .42, 1.5), a*.86 + .16*j, e - .05*abs(j) + .02, .0145, .010, .014, .012 + .005*j, .1*j)
+    for i in range(8): f = i/7 - .5; j = g.uniform(-1, 1); chunk(CROP, f*1.5 + .30, 1.30, f*2.2 + .06*j, .76 + .05*j, .0175, .010, .016, .012, .1*j)
+    for i in range(8):  # a soft fringe, brushed to one side
+        f = i/7 - .5; j = g.uniform(-1, 1); chunk(CROP, f*1.5 + .34, 1.02, f*2.05 - .06 + .05*j, .25 + .10*abs(f) + .045*j, .0165, .010, .012, .012, .1*j)
     for q, (e0, e1, n) in enumerate(((1.30, .80, 9), (.95, .46, 13), (.70, .26, 14))):
         for i in range(n): a = np.pi + (i - (n-1)/2)*(4.3/n); j = g.uniform(-1, 1); chunk(CROP, a, e0, a + .1*j, e1 + .05*j, .0145, .008, .008, .006, .1*j)
     QUIFF = Locks(.006)
     for r in range(3):
         for i in range(8):
-            f = i/7 - .5; j = g.uniform(-1, 1); b = on(f*1.75, .62 + r*.26, .006); t = np.array([f*.075 + .020 + .008*j, .058 - .010*r + .008*j, .012 - .036*r - .012*abs(f)])
-            QUIFF.add(bez(b, b + (f*.03, .030, .030 - .008*r), b + t*.8 + (0, .012, .012), b + t + (.010, -.002 + .004*j, -.018), 9), np.array([.012, .0165, .0155, .010, .0022])*(1 + .08*j))
+            f = i/7 - .5; j = g.uniform(-1, 1); b = on(f*1.75, .62 + r*.26, .006); t = np.array([f*.048 + .010 + .005*j, .052 - .010*r + .005*j, .010 - .036*r - .012*abs(f)])
+            QUIFF.add(bez(b, b + (f*.03, .030, .030 - .008*r), b + t*.8 + (0, .012, .012), b + t + (.005, -.004 + .003*j, -.020), 9), np.array([.013, .0180, .0175, .0130, .0050])*(1 + .08*j))
     for i in range(11): a = np.pi + (i - 5)*.33; j = g.uniform(-1, 1); chunk(QUIFF, a, 1.42, a + .12*j, .74 + .05*j, .0155, .012, .012, .010, .1*j)
     for i in range(13): a = np.pi + (i - 6)*.33; j = g.uniform(-1, 1); chunk(QUIFF, a, .98, a + .12*j, .44 + .05*j, .0150, .009, .008, .006, .1*j)
     SHAG = Locks(.0055)
@@ -302,15 +309,16 @@ def make():
         for i in range(n): f = (i/(n - 1) - .5)*2; j = g.uniform(-1, 1); chunk(SHAG, f*w*.55 - .12, e0, f*w + .12 + .06*j, e1 + .05*j - .02*abs(f), .0150, .012, .017 + .005*r, .016, .1*j)
     for s in (-1, 1):
         for i in range(10): f = i/9; j = g.uniform(-1, 1); a = s*(1.08 + 2.0*f); L1 = over(mid(1.2 + 1.0*f), u(a, -.10 - .28*f + .06*j), .012, .020, 9); SHAG.add(fall(L1, L1[-1][1] - .020 - .022*f, .014, -.006*f, .003, 1, i, n=4), [.009, .0155, .0165, .0150, .0024])
-    SWEEP = Locks(.0030)
-    for i in range(9):  # long hair from a side part, over the brow and back past the temple
-        f = i/8; j = g.uniform(-1, 1); a0, e0 = .42 - .30*f, .66 + .75*f; A = slerp(u(a0, e0), u(-1.28 - .95*f, .20 - .16*f), 10); t = np.linspace(0, 1, 10)[:, None]
-        SWEEP.add(C + A*(R0 + .010 + .012*t + (.034 - .014*f)*np.sin(t*np.pi*.85)), np.array([.011, .0165, .0185, .0170, .0125, .0024])*(1 + .06*j))
-    for i in range(7):
-        f = i/6; j = g.uniform(-1, 1); A = slerp(u(.46 - .3*f, .68 + .70*f), u(1.12 + .95*f, .22 - .14*f), 9); t = np.linspace(0, 1, 9)[:, None]
-        SWEEP.add(C + A*(R0 + .010 + .008*t + .018*np.sin(t*np.pi*.8)), np.array([.011, .0160, .0170, .0145, .0024])*(1 + .06*j))
+    SWEEP = Locks(.0060)
+    way = lambda x, m: (lambda v: v/np.linalg.norm(v))(np.array([x, np.sin(m), np.cos(m)]))
+    for i in range(15):  # off the brow, up a little, and back to the nape
+        x = (i/14 - .5)*2; j = g.uniform(-1, 1); w = x*abs(x)**.35*2.1; m = np.linspace(.60 - .40*x*x, 2.75 - .20*abs(x) + .08*j, 17); up = .010 + (.022 - .014*x*x)*np.exp(-((m - .98)/.40)**2) + .003*np.sin(m*3 + i) - .012*(1 - step(.0, .30, m - m[0]))
+        SWEEP.add(np.array([C + way(w*(1 - .30*step(.9, 2.6, q)) + .05*np.sin(q*2.4 + j), q)*(R0 + k) for q, k in zip(m, up)]), np.array([.0050, .0150, .0180, .0170, .0150, .0120, .0040])*(1 + .06*j))
+    SWEEP.add(over(u(.20, .95), u(.46, .16), .016, .009, 10) + np.array([0, 0, .010])*np.sin(np.linspace(0, 1, 10)*np.pi)[:, None], [.0060, .0082, .0070, .0016])  # and one piece that never stays back
+    PEEK = Locks(.0045); g = np.random.default_rng(4)
+    for i in range(6): f = i/5 - .5; j = g.uniform(-1, 1); chunk(PEEK, f*1.50 + .26, .40, f*1.75 + .03*j, -.045 + .10*abs(f) + .05*j, .0130, .004, .006, .005, .08*j)
     for s in (-1, 1):
-        for i in range(8): f = i/7; SWEEP.add(over(mid(1.35 + .8*f), u(s*(1.75 + 1.3*f), -.08 - .32*f), .014, .013, 10), [.010, .0165, .0165, .0135, .0026])
+        for i in range(2): chunk(PEEK, s*(1.18 + .16*i), .36, s*(1.20 + .14*i), -.13 + .09*i, .0110, .003, .006, .003)
     CURLY = Locks(.0035); G = 250
     for i in range(G):
         y = 1 - 1.62*(i + .5)/G; a = i*2.39996; e = np.arcsin(np.clip(y, -1, 1)); a = (a + np.pi) % (2*np.pi) - np.pi
@@ -328,8 +336,10 @@ STYLES = dict(loose=(loose, LONG, 7600), waves=(waves, LONG, 7600), curls=(curls
 
 CLIPPED = dict(crop=lambda p: fade(p), quiff=lambda p: fade(p, .012, .0012, .080, .012))
 ROPES = dict(twists=lambda: (TWISTS, [.0092, .0100, .0100, .0092, .0066, .0030], .030, 7, .0075), curls=lambda: (CURLS, [.0072, .0098, .0098, .0094, .0050], None, 5, .0095))
-def under_hat(f):
-    """The same hair with a hat on: tucked inside the knit, and nothing standing above its band."""
+def under_hat(f, peek=False):
+    """The same hair with a hat on: tucked inside the knit, and nothing standing above its band. Short hair shows a little of
+    its fringe, so nobody looks bald in a hat."""
+    if peek: h = f; f = lambda p: PEEK.onto(p, h(p))
     def g(p):
         x, y, z = p.T; r = np.hypot(x, z + .008)
         ok = np.minimum(y - (.050 + .035*z) + 2.2*np.maximum(r - .135, 0), ell(p, (0, .058, -.010), (.127, .133, .130)))
@@ -387,33 +397,34 @@ def faces():
         c = np.array([ex*s, ey]); arc = lambda a, kx, ky: c + np.stack([np.cos(a)*rx*kx*s, np.sin(a)*ry*ky], 1)
         a = np.linspace(2.72, .45, 26); w = .0009 + .0012*np.linspace(0, 1, 26)
         X, F = SK.stroke(arc(a, 1.06, 1.05), w); out.append(decal(X, F, .0021, name="lid." + n, mat="eye"))
-        # Eyeliner: the lid's line, thicker, with a wing.
-        a = np.linspace(2.80, .30, 30); P = arc(a, 1.09, 1.07); tip = P[-1]; P = np.concatenate([P, [tip + (.0050*s, .0030), tip + (.0125*s, .0098)]]); w = np.concatenate([.0010 + .0026*np.linspace(0, 1, 30)**1.3, [.0032, .0003]])
+        # Eyeliner: the lid's line, a little thicker outward, with a small wing (softer since 2026-12-24: "the cuteness went away").
+        a = np.linspace(2.60, .34, 30); P = arc(a, 1.07, 1.055); tip = P[-1]; P = np.concatenate([P, [tip + (.0034*s, .0022), tip + (.0080*s, .0066)]]); w = np.concatenate([.0007 + .0017*np.linspace(0, 1, 30)**1.2, [.0019, .0003]])
         X, F = SK.stroke(P, w); out.append(decal(X, F, .0024, name="liner." + n, mat="liner"))
-        # Lashes: five soft flicks at the outer corner, two below.
-        for i, (t, l) in enumerate(((1.62, .0066), (1.28, .0086), (.96, .0104), (.66, .0112), (.38, .0100))):
-            b = arc(np.array([t]), 1.07, 1.05)[0]; d = np.array([np.cos(t*.86)*s, np.sin(t*.86)*.9 + .1]); d /= np.linalg.norm(d); k = np.linspace(0, 1, 7)[:, None]; P = b + d*l*k + np.array([.0022*s, .0018])*k**2
-            X, F = SK.stroke(P, .0011*(1 - k[:, 0]**1.5) + .00015); out.append(decal(X, F, .0026, name="lash." + n, mat="eye"))
+        # Lashes: three short, round-tipped curls that grow out of the lid at the outer corner.
+        for t, l in ((1.00, .0054), (.68, .0068), (.38, .0066)):
+            b = arc(np.array([t]), 1.04, 1.03)[0]; d = np.array([np.cos(t*.80)*s, np.sin(t*.80)*.85]); d /= np.linalg.norm(d); k = np.linspace(0, 1, 9)[:, None]; P = b + d*l*k + np.array([-.0004*s, .0030])*k**2
+            X, F = SK.stroke(P, .00165*(1 - .72*k[:, 0]**1.4)); out.append(decal(X, F, .0026, name="lash." + n, mat="eye"))
+        # Eye shadow: only on the lid, from the lash line up, gone before the brow. Never over the eye itself.
         def lidded(x, y, s=s):
-            q = np.hypot((x - ex*s)/(rx*1.42), (y - ey - .006)/(ry*1.52)); over = step(ey - .002, ey + .014, y + .10*np.abs(x - ex*s)*0); return np.clip(1 - step(.62, 1.0, q), 0, 1)*over*(.80 + .20*step(0, rx, (x - ex*s)*s))
-        x0, x1 = sorted((ex*s - .036*s, ex*s + .040*s)); X, F, al = patch(x0, x1, ey - .006, ey + .052, 34, 26, lidded); out.append(decal(X, F, .0007, al*.86, "shadow." + n, "shadow", True))
-        t = np.linspace(-1, 1, 20); by = .0320 + (ry - .0250) - low*.75; P = np.stack([(ex + .001 + t*.0168)*s, by + .0052*(1 - (t - .15)**2) - .0012*t], 1)
-        X, F = SK.stroke(P, .0040*np.sqrt(np.clip(1 - t**4, .02, 1))*(1 - .30*t)); out.append(decal(X, F, .0017, name="brow." + n, mat="brow"))
-        g = np.random.default_rng(8 if s > 0 else 9)
-        for i in range(13):
-            q = np.array([s*g.uniform(.014, .082), -.040 + g.uniform(-.014, .012)]); X, F, r = SK.disc(q, (.0015*g.uniform(.7, 1.2),)*2, 10, 2); out.append(decal(X, F, .0010, (1 - r**3)*.85, "freckles." + n, "freckles", True))
-        for i, t in enumerate(np.linspace(-.15, -1.15, 5)):  # little stones under the outer corner, as skaters wear to compete
-            q = c + np.array([np.cos(t)*rx*(1.42 + .05*i)*s, np.sin(t)*ry*1.42]); X, F, r = SK.disc(q, ((.0027, .0024, .0021, .0018, .0015)[i],)*2, 8, 2); d = decal(X, F, .0016, name="gems." + n, mat="gems"); d["X"] = d["X"] + np.stack([0*r, 0*r, (1 - r)*.0020], 1); out.append(d)
-    # Lips: a soft small mouth that keeps the smile.
-    t = np.linspace(-1, 1, 34); my = lambda t: -.0655 + .0060*t**2
-    top = my(t) + .0052*(1 - np.abs(t)**2.2)*(1 - .22*np.exp(-(t/.16)**2)); bot = my(t) - .0066*(1 - np.abs(t)**2.4); K = np.linspace(0, 1, 7)
-    X = np.concatenate([np.stack([t*.0180, bot + (top - bot)*k], 1) for k in K]); F = [[i*34 + j, i*34 + j + 1, (i+1)*34 + j + 1, (i+1)*34 + j] for i in range(6) for j in range(33)]; out.append(decal(X, F, .0013, .86 + .14*np.abs(np.repeat(K, 34) - .5)*2, "lips", "lips"))
-    X, F = SK.stroke(np.stack([t*.0178, my(t) + .0002], 1), .0004 + .0010*(1 - t**2)); out.append(decal(X, F, .0018, name="smile", mat="smile"))
+            X_, Y_ = (x - ex*s)*s, y - ey; r = np.hypot(X_/rx, Y_/ry); q = np.hypot((X_ - .0010)/(rx*1.30), (Y_ - .0030)/(ry*1.34))
+            return np.clip(1 - step(.74, 1.02, q), 0, 1)*step(1.00, 1.06, r)*step(-.004, .010, Y_)
+        x0, x1 = sorted((ex*s - .034*s, ex*s + .038*s)); X, F, al = patch(x0, x1, ey - .006, ey + .048, 44, 34, lidded); out.append(decal(X, F, .0008, al*.80, "shadow." + n, "shadow", True))
+        t = np.linspace(-1, 1, 20); by = .0320 + (ry - .0250) - low*.75; P = np.stack([(ex + .001 + t*.0150)*s, by + .0062*(1 - (t - .15)**2) - .0012*t], 1)
+        X, F = SK.stroke(P, .0033*np.sqrt(np.clip(1 - t**4, .02, 1))*(1 - .32*t)); out.append(decal(X, F, .0017, name="brow." + n, mat="brow"))
+        for x_, y_, r_ in ((.0085, -.0405, .8), (.0325, -.0530, 1.0), (.0400, -.0575, .85), (.0475, -.0530, 1.1), (.0550, -.0585, .9), (.0620, -.0530, 1.0), (.0480, -.0635, .75)):  # over the cheeks, below the eyes
+            j = .0012*np.sin(x_*900 + s); q = np.array([s*(x_ + j), y_ + j*.6]); X, F, r = SK.disc(q, (.00125*r_,)*2, 10, 2); out.append(decal(X, F, .0011, (1 - r**3)*.72, "freckles." + n, "freckles", True))
+        for i, t in enumerate((.02, -.36, -.72)):  # three little stones round the outer corner, as skaters wear to compete
+            q = c + np.array([np.cos(t)*rx*1.34*s, np.sin(t)*ry*1.27]); X, F, r = SK.disc(q, ((.0021, .0017, .0013)[i],)*2, 10, 2); d = decal(X, F, .0016, name="gems." + n, mat="gems"); d["X"] = d["X"] + np.stack([0*r, 0*r, (1 - r)*.0014], 1); out.append(d)
+    # Lips: the skater's own small smile, with color on it. The corners stay up.
+    t = np.linspace(-1, 1, 34); my = lambda t: -.0655 + .0066*t**2; W_ = .0128
+    top = my(t) + .0030*(1 - np.abs(t)**1.8)*(1 - .30*np.exp(-(t/.20)**2)); bot = my(t) - .0050*(1 - t**2)**.8; K = np.linspace(0, 1, 7)
+    X = np.concatenate([np.stack([t*W_, bot + (top - bot)*k], 1) for k in K]); F = [[i*34 + j, i*34 + j + 1, (i+1)*34 + j + 1, (i+1)*34 + j] for i in range(6) for j in range(33)]; out.append(decal(X, F, .0013, .90 + .10*np.abs(np.repeat(K, 34) - .5)*2, "lips", "lips"))
+    X, F = SK.stroke(np.stack([t*(W_ + .0012), my(t) + .0001], 1), .0003 + .0008*(1 - t**2)); out.append(decal(X, F, .0018, name="smile", mat="smile"))
     # Beards. Where hair grows on a jaw: below a line from the ear to the corner of the mouth, not on the lips.
     def grows(x, y, soft=.012, up=0.):
         ax = np.abs(x); line = -.058 + up + .040*step(.050, .098, ax) + .014*np.exp(-(ax/.020)**2)*0
-        chin = step(0, soft, line - y); must = (1 - step(.0, .006, np.abs(y + .0535 - .0030*np.cos(ax*70)) - .0052))*(1 - step(.022, .031, ax)); side = step(.0, .010, ax - .020)
-        lips = np.hypot(x/.0245, (y + .0668)/.0125); m = np.maximum(chin, must); return m*step(.86, 1.10, lips), must, chin, lips
+        chin = step(0, soft, line - y); must = 1 - step(-.0012, .0042, np.abs(y + .0518 + 5.0*ax**2 + .0010*np.exp(-(ax/.0035)**2)) - .0050*(1 - np.minimum(ax/.0290, 1)**2.6))*1.0; must = must*(1 - step(.0255, .0300, ax)); side = step(.0, .010, ax - .020)
+        lips = np.hypot(x/.0205, (y + .0672)/.0098); m = np.maximum(chin, must); return m*step(.86, 1.10, lips), must, chin, lips
     X, F, al = patch(-.104, .104, -.118, -.012, 90, 56, lambda x, y: grows(x, y)[0]*(1 - step(-.108, -.117, y)*0)); out.append(decal(X, F, .0009, al*.50, "beard-stubble", "beard", True))
     hd = lambda p: SK.headd(p*HS @ H[:3, :3].T + H[:3, 3])/HS
     def grown_beard(thick, low_, tex, jaw=True, must=True, chinonly=False):
@@ -424,7 +435,7 @@ def faces():
             grow = np.maximum(q*(1 + low_*np.exp(-(ax/.045)**2)*step(-.075, -.105, y)), (mu*.72 if must else 0*mu))*step(.84, 1.14, lips)*front
             a = np.arctan2(x, z - .02); return hd(p) - (thick*grow - .0016) - tex*np.sin(a*46 + 6*np.sin(y*90))*grow
         return f
-    for n, k in (("short", dict(thick=.0062, low_=.35, tex=.0005)), ("full", dict(thick=.0125, low_=1.25, tex=.0013)), ("goatee", dict(thick=.0072, low_=.9, tex=.0006, chinonly=True)), ("mustache", dict(thick=.0085, low_=0, tex=.0006, jaw=False))):
+    for n, k in (("short", dict(thick=.0062, low_=.35, tex=.0005)), ("full", dict(thick=.0108, low_=.85, tex=.0010)), ("goatee", dict(thick=.0072, low_=.9, tex=.0006, chinonly=True)), ("mustache", dict(thick=.0100, low_=0, tex=.0006, jaw=False))):
         f = grown_beard(**k); g = lambda p, f=f: smax(f(p), -(p[:, 2] + .020), .004); X, F, N = traced(g, ((-.12, -.17, -.03), (.12, .012, .16)), .0024)
         keep = hd(X) > .0004; F = F[keep[F].all(1)]; used = np.unique(F); re = np.full(len(X), -1); re[used] = np.arange(len(used)); Y, T = fewer(X[used], re[F], 3600); out.append(dict(name="beard-" + n, mat="beard", X=Y, T=T, shade=np.clip(.72 + .28*step(.0, thick_of(k), hd(Y)), 0, 1)))
     # Glasses: two soft round rims, a bridge, and arms to the ears. And small hoops.
@@ -452,7 +463,7 @@ if __name__ == "__main__":
         if n == "face": print("MADE face", write(os.path.join(out, "face.bin"), faces())//1024, "KB", flush=True); continue
         t0 = time.time(); f, box, tris = STYLES[n]; parts = []
         for hat in (0, 1):
-            g = under_hat(f) if hat else f; X, F, N = traced(g, box, .0034 if n in ("twists", "curls", "curly") else .0032); sh = shade(g, X, N)
+            g = under_hat(f, n in ('crop', 'quiff', 'sweep', 'shag')) if hat else f; X, F, N = traced(g, box, .0034 if n in ("twists", "curls", "curly") else .0032); sh = shade(g, X, N)
             Y, T = fewer(X, F, tris*(.8 if hat else 1))
             # each kept point's shade: worked out again where it now is
             m = np.zeros_like(Y); fn = np.cross(Y[T[:, 1]] - Y[T[:, 0]], Y[T[:, 2]] - Y[T[:, 0]])
@@ -460,7 +471,7 @@ if __name__ == "__main__":
             m /= np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-12)
             parts.append(dict(name="hat" if hat else "bare", mat="hair", X=Y, T=T, shade=shade(g, Y, m), long=box is LONG))
             if n in CLIPPED:
-                g2 = under_hat(CLIPPED[n]) if hat else CLIPPED[n]; X, F, N = traced(g2, box, .0036); Y, T = fewer(X, F, 2600); parts.append(dict(name=parts[-1]["name"], mat="hair", X=Y, T=T, shade=.30 + .66*step(-.035, .070, Y[:, 1]), fade=True))
+                g2 = under_hat(CLIPPED[n]) if hat else CLIPPED[n]; X, F, N = traced(g2, box, .0036); Y, T = fewer(X, F, 2600); parts.append(dict(name=parts[-1]["name"], mat="hair", X=Y, T=T, shade=.55 + .43*step(-.040, .050, Y[:, 1]), fade=True))
             if n in ROPES:
                 paths, R, pitch, sides, st = ROPES[n](); X2, T2, S2 = ropes(below(paths) if hat else paths, R, pitch, sides, st); q = parts[-1]
                 q.update(T=np.concatenate([q["T"], T2 + len(q["X"])]), X=np.concatenate([q["X"], X2]), shade=np.concatenate([q["shade"], S2]))

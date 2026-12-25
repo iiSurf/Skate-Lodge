@@ -86,12 +86,19 @@ const tile = (cls, name, words, on, tap) => {
   b.addEventListener("click", tap);
   return { b: ruled(b, on), c };
 };
+/* What's still locked shows in its own colors, so there's something to skate for, with a small lock in its corner. */
+const lockMark = () => {
+  const m = el("i", "wd-lock");
+  m.append(icon("lock"));
+  return m;
+};
 function drawSets() {
   const list = [], add = (t, outfit) => (list.push({ canvas: t.c, outfit }), t.b);
   const own = tile("wd-set", "Your colors", "", () => !now.set, () => change({ ...now, set: null }));
   $("sets").replaceChildren(add(own, { ...now.outfit }), ...SETS.map((s) => {
     const no = locked(s.id), t = tile(`wd-set${no ? " is-locked" : ""}`, s.name, saved.set === s.id ? "Wearing now" : no ? `Level ${s.level}` : "", () => now.set === s.id, () => change({ ...now, set: s.id }));
     t.b.dataset.set = s.id;
+    if (no) t.b.append(lockMark());
     if (no) t.b.setAttribute("aria-label", `${s.name}: unlocks at level ${s.level}`);
     return add(t, { ...now.outfit, set: s.id });
   }));

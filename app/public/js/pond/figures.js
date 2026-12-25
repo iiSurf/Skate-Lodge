@@ -13,9 +13,11 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
 function lights(s) {
   s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
-  const key = new THREE.DirectionalLight(0xffffff, 1.7);
-  key.position.set(2, 4, 3);
-  s.add(key);
+  for (const [c, n, at] of [[0xffffff, 1.55, [2, 4, 3]], ["#ffe4d2", 0.45, [-0.7, 1.9, 4]]]) { // the second is warm, for the face (skill/view.js)
+    const l = new THREE.DirectionalLight(c, n);
+    l.position.set(...at);
+    s.add(l);
+  }
 }
 const make = (model, outfit) => (model ? softSkater(model, outfit) : skater(outfit));
 const put = (model, sk, q) => (model ? poseSoft(sk, q) : pose(sk, q));

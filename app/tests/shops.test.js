@@ -73,7 +73,7 @@ test("the drive is about right by road, goes round the Sound, and says so only t
 
 test("a price is whole, a phone and an email work, and nothing on a card is cut short", () => {
   const all = SHOPS.map((s) => [s, cleanShop(s, new Set([s.rink]))]);
-  assert.equal(all.length, 7);
+  assert.equal(all.length, 8);
   for (const [raw, s] of all) {
     assert.deepEqual(s.sharpen, raw.sharpen ? { prices: raw.sharpen.prices, time: raw.sharpen.time || null, more: raw.sharpen.more || "" } : null, s.name);
     assert.deepEqual(s.all, (raw.all || []).map(([w, d, plus]) => [w, d, plus || ""]), s.name);

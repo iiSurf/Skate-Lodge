@@ -233,11 +233,11 @@ begin
 end;
 $$;
 
--- The three shops added later (0078) can be reported like the first four, by someone with that rink's stamp and no one else.
+-- The four shops added later (0078) can be reported like the first four, by someone with that rink's stamp and no one else.
 do $$
 begin
-  if (select count(*) from public.listed_shops where (id, rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'))) <> 3 then
-    raise exception 'TEST FAILED: Sprinker, ICELINK or Northwest Skates is missing, or at the wrong rink';
+  if (select count(*) from public.listed_shops where (id, rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'), ('l-highland', 'olympicview'))) <> 4 then
+    raise exception 'TEST FAILED: Sprinker, ICELINK, Northwest Skates or Highland is missing, or at the wrong rink';
   end if;
 end;
 $$;

@@ -82,6 +82,7 @@ export const hasLook = (outfit) => filesFor(outfit?.look).every((n) => parts.has
 
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const M = (color, roughness = 0.6, more = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, vertexColors: true, ...more });
+const plain = (color) => new THREE.MeshStandardMaterial({ color, roughness: 1 });
 const thin = (color, roughness = 0.7) => M(color, roughness, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
 
 /* Puts the look on a skater made by softSkater(). Only what has arrived is drawn, so nobody is ever left bald. */
@@ -103,10 +104,10 @@ export function putLook(root, skeleton, outfit) {
     if (bare) hide("toque", "pompom");
     for (const q of locks) add(q, M(hair, q.fade ? 0.8 : 0.5, q.fade ? { transparent: true } : {}));
   }
-  if (k.eyes) for (const n of ["iris.l", "iris.r"]) {
-    const m = on(n);
-    if (m) m.material = new THREE.MeshStandardMaterial({ color: k.eyes, roughness: 0.6, emissive: k.eyes, emissiveIntensity: 0.18 });
-  }
+  /* The ring round the color and the middle of the eye are a deep shade of it, never black: a black ring made a stare of a
+     soft face (the owner, 2026-12-24: "the cuteness of the 3-D models went away"). */
+  if (k.eyes) for (const [n, mat] of [["iris", () => M(k.eyes, 0.8, { emissive: k.eyes, emissiveIntensity: 0.1 })], ["eye", () => plain(mix(k.eyes, "#1d1219", 0.8))], ["pupil", () => plain(mix(k.eyes, "#1d1219", 0.88))]])
+    for (const m of [on(`${n}.l`), on(`${n}.r`)]) if (m) m.material = mat();
   if (k.cheeks) for (const n of ["blush.l", "blush.r"]) {
     const m = on(n);
     if (m) (m.material = m.material.clone()).color = mix(skin, k.cheeks, 0.85);
@@ -118,13 +119,13 @@ export function putLook(root, skeleton, outfit) {
     hide("lid.l", "lid.r");
     wear("lid", () => M("#1d1517", 1), 3);
   }
-  if (k.shadow) wear("shadow", () => thin(k.shadow, 0.5), 1);
-  if (k.liner) wear("liner", () => M("#1a1216", 0.8), 3);
-  if (k.lashes) wear("lash", () => M("#150f12", 0.9, { side: THREE.DoubleSide }), 4);
+  if (k.shadow) wear("shadow", () => thin(mix(skin, k.shadow, 0.85), 0.7), 1);
+  if (k.liner) wear("liner", () => M("#241619", 0.9), 3);
+  if (k.lashes) wear("lash", () => M("#241619", 0.9, { side: THREE.DoubleSide }), 4);
   if (k.lips) {
     hide("mouth", "lip");
-    wear("lips", () => M(k.lips, 0.35), 2);
-    wear("smile", () => M(mix(k.lips, "#2a0d10", 0.6)), 3);
+    wear("lips", () => M(mix(skin, k.lips, 0.8), 0.5), 2);
+    wear("smile", () => M(mix(k.lips, "#2a0d10", 0.45)), 3);
   }
   if (k.freckles) wear("freckles", () => thin(mix(skin, "#7a3a1c", 0.62)), 1);
   if (k.gems) wear("gems", () => M("#ffffff", 0.12, { emissive: "#cfe4ff", emissiveIntensity: 0.35 }), 4);

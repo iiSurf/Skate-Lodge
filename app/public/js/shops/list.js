@@ -66,4 +66,10 @@ export const SHOPS = [
     phone: "208-660-0440", texts: true, person: "Spencer Morley", cert: "shaping",
     sharpen: { prices: [[15, "figure skates"]], time: ["Right away", "if you arrange it"], more: "Evenings and weekends, by appointment. Text first." },
     all: [["Figure skates", 15], ["Shop time, an hour at least", 40]] },
+  /* The owner asked for it, with its address, phone and names. What it does and how long it takes is from its own site, which
+     gives no prices, phone or address. Where it is was worked out from the street numbers. */
+  { id: "l-highland", name: "Highland Skate Shop", rink: "olympicview", atRink: false, services: ["sharpening", "fitting", "heat_moulding", "blade_mounting"],
+    site: "https://highlandskateshop.com/services", city: "Shoreline", address: "20109 Aurora Ave N, Suite 301, Shoreline, WA 98133", lat: 47.775, lng: -122.346,
+    checked: "2026-12-24", terms: "none", phone: "206-546-2431", person: "Rick or Diana Stephens",
+    sharpen: { prices: [], time: ["15 min", "by appointment"], more: "Ask for a time on their site. Some work means leaving your skates overnight." } },
 ];

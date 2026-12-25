@@ -607,8 +607,8 @@ select what, coalesce(ok, false) as ok from (values
   (98, 'Skills: every level in the record book can be homework, and the same jump in two programs counts once (0077)',
     pg_temp.n($q$select count(*) where public.is_skill('sam-1.march-in-place') and public.is_skill('dance-6.fiesta-tango') and public.is_skill('basic-1.march') and not public.is_skill('sam-9.fly')
       and public.is_jump_skill('axel-on.standstill') and not public.is_jump_skill('dance-1.kilian') and public.jump_of('pairs-4.toe-loops') = 'toe-loop'$q$) = 1),
-  -- Sprinker's sharpening, ICELINK and Northwest Skates (0078).
-  (99, 'Skate shops: Sprinker''s sharpening, ICELINK and Northwest Skates can be reported by skaters of their rinks (0078)',
-    pg_temp.n($q$select count(*) from public.listed_shops l where (l.id, l.rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'))$q$) = 3)
+  -- Sprinker's sharpening, ICELINK, Northwest Skates and Highland (0078).
+  (99, 'Skate shops: Sprinker''s sharpening, ICELINK, Northwest Skates and Highland can be reported by skaters of their rinks (0078)',
+    pg_temp.n($q$select count(*) from public.listed_shops l where (l.id, l.rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'), ('l-highland', 'olympicview'))$q$) = 4)
 ) as t(n, what, ok)
 order by n;

@@ -92,3 +92,27 @@ test("a phone fetches only what's worn, and without it the skater keeps their ow
   for (const n of ["look-bare", "look-beard-short", "look-lips", "look-lid.l"]) assert.ok(now.includes(n), `${n} in ${now}`);
   assert.deepEqual(seen(softSkater(model, DEFAULT)), plain, "the next skater isn't touched");
 });
+
+/* The owner, 2026-12-24: "the 3-D models looked cute before but upon adding customizations ... the cuteness went away". */
+test("nothing a skater puts on makes the face hard", async (t) => {
+  t.mock.method(globalThis, "fetch", async (u) => new Response(readFileSync(new URL(u.split("/").pop(), DIR))));
+  const o = { ...DEFAULT, look: { eyes: "#4f95d6", hat: "off", hair: "curls", lashes: "on", shadow: "#8d5bd6", lips: "#c2202f" } };
+  await looksReady(o);
+  const part = (sk, n) => sk.root.children.find((m) => m.name === n), sk = softSkater(model, o), plain = softSkater(model, DEFAULT);
+  for (const n of ["eye.l", "eye.r", "pupil.l", "pupil.r"]) {
+    const c = part(sk, n).material.color;
+    assert.ok(c.b > c.r * 1.5, `${n}: a deep shade of the blue, not black`);
+  }
+  assert.ok(part(plain, "iris.l").geometry.attributes.color, "the color of the eyes is darker above and lighter below");
+  const box = (n) => { const g = part(sk, n).geometry; g.computeBoundingBox(); return g.boundingBox; }, eye = box("eye.l"), tall = eye.max.y - eye.min.y, wide = eye.max.x - eye.min.x;
+  assert.ok(box("look-lash.l").max.y - eye.max.y < tall * 0.25 && box("look-lash.l").max.x - eye.max.x < wide * 0.35, "short lashes");
+  assert.ok(box("look-lips").max.x - box("look-lips").min.x < wide, "a mouth narrower than an eye");
+  /* No eye shadow on the eye itself, and no hair hanging in front of it. */
+  const mid = { x: (eye.max.x + eye.min.x) / 2, y: (eye.max.y + eye.min.y) / 2 }, over = (n, kx, ky, see = () => true) => {
+    const { position: p, color: c } = part(sk, n).geometry.attributes;
+    for (let i = 0; i < p.count; i++) if (see(c, i) && p.getZ(i) > eye.min.z - 0.02 && Math.hypot((p.getX(i) - mid.x) / (wide * kx), (p.getY(i) - mid.y) / (tall * ky)) < 0.5) return true;
+    return false;
+  };
+  assert.equal(over("look-shadow.l", 0.9, 0.9, (c, i) => c.getW(i) > 0.05), false, "eye shadow stays on the lid");
+  assert.equal(over("look-bare", 1, 1), false, "curls keep clear of the eyes");
+});

@@ -10,7 +10,7 @@ import { keptFace, keepFace } from "../frame/face.js";
 import { STAND } from "./heads.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
-const DRAWN = 2; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+const DRAWN = 3; // one more whenever a picture is drawn differently, so the kept ones are drawn again
 
 /* The moment that shows a skill best, where it isn't the usual one, and the side it's seen from. */
 const H = Math.PI / 2;

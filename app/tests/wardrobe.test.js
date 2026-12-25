@@ -80,3 +80,16 @@ test("the review's fixes stay: loose cloth follows the pose, closed pictures res
   assert.match(read("public/js/wardrobe.js"), /const want = \{ outfit: clean\(now\.outfit\), set: now\.set \};/);
   assert.match(read("public/js/wardrobe.js"), /saved = \{ \.\.\.saved, set: want\.set \}/);
 });
+
+test("a locked set shows in its own colors with a lock on it, never as a gray ghost (the owner, 2026-12-24)", () => {
+  const css = readFileSync(new URL("../public/css/wardrobe.css", import.meta.url), "utf8"), js = readFileSync(new URL("../public/js/wardrobe.js", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /is-locked[^{]*\{[^}]*(grayscale|opacity)/);
+  assert.match(js, /if \(no\) t\.b\.append\(lockMark\(\)\)/);
+});
+
+test("marking a club as checked asks about its outfits on the spot, since the app never goes by a club's name", () => {
+  const js = readFileSync(new URL("../public/js/review.js", import.meta.url), "utf8");
+  assert.match(js, /call === "owner_check_club" && on && !c\.all_sets\) await askSets\(c\)/);
+  assert.match(js, /if \(yes && r\?\.ok\) await askSets\(c\)/);
+  assert.match(js, /async function askSets\(c\) \{\s*if \(!confirm\([^;]*\)\) return;\s*const r = await gameCall\("owner_club_sets", \{ p_club: c\.id, p_on: true \}\)/);
+});

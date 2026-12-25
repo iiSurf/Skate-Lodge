@@ -7509,3 +7509,26 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, 9 were skipped. The database tests pass in GitHub's order. The card at 320, 375 and 1280 wide. After one last change to how the drive's words break across lines, every test that reads the page's files was run again.
 
 **Not checked:** whether Maps finds the shop by its name. Sending it a text. The drive against a real map.
+
+## 2026-12-24: softer faces, locked outfits in color, and Highland Skate Shop (branch `owner-notes`)
+
+**Asked for by the owner,** with two screenshots from their iPhone: the skaters "looked cute before but upon adding customizations, it revealed that the cuteness of the 3-D models went away"; whether joining the UW club unlocks the UW outfits, and how the app knows a club is UW; and Highland Skate Shop in Shoreline.
+
+**What could a stranger do with this?** Nothing new. The faces are shapes and colors. Unlocking a club's outfits is still the owner's alone, checked by the database (`owner_check`, 0061); the page only asks about it sooner. A club called anything at all, "UW Figure Skating" included, unlocks nothing by its name. Highland is one more shop in the app's own list and one more row in `0078`.
+
+**What went wrong with the faces:** each choice was drawn alone beside the plain skater. A colored iris inside a black ring turned into a stare. Lashes were spikes, the liner was thick, eye shadow covered the top of the eye, lips were a dark pointed shape wider than the skater's own mouth, and gems ran down the cheeks like tears. The wardrobe's cool light made skin gray.
+
+**Built** (`design/blender/hair.py`, `skater.py`; `js/skill/looks.js`, `soft.js`, `view.js`; `js/pond/figures.js`):
+- **Eyes:** the ring and the middle are a deep shade of the chosen color, never black, and every iris is darker above and lighter below.
+- **Makeup:** three short round lashes, a finer liner with a small wing, shadow only on the lid, lips on the skater's own small smile, three small stones by the eye, and freckles over the cheeks.
+- **Face:** a rounder, smaller nose and a softer chin, for everyone.
+- **Hair:** Curls lost the two strings that hung over the eyes and gained small curls round the face. Swept back no longer floats like a beret. Crop has a soft fringe. Space buns' loose pieces are shorter. Short hair shows a little fringe under a hat, so nobody looks bald.
+- **Beards:** the mustache is a soft curve, not a block, and the full beard is shorter.
+- **Light:** a warm light straight at the face, in the wardrobe, on a profile and in small pictures. Pictures kept on a phone are drawn again.
+- **Locked outfits** are in full color with a lock.
+- **Reports:** after Checked or Approve, a second question asks whether to unlock every outfit for that club's members. The tick under Clubs now says "Every outfit is unlocked for its members".
+- **Highland:** 15 minutes by appointment, some work overnight, from its own site, which gives no prices, phone or address. Phone, names and address are from the owner; the address is only used by Directions. No badge: it wasn't among the shops shown when Skates U.S.'s page was filtered to Shaping Certified.
+
+**Checked:** 1,521 JavaScript tests: 1,511 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order. Three new tests: one on the face shapes, which fails on yesterday's files; one on locked outfits; one on the new question. All 18 hairstyles were looked at from the front and back, bare and in a hat, with all 5 beards, 5 makeups and 5 skin colors. In the running app: the wardrobe, Your look, Your picture, Home, the pond, a skill card, Trophies and Friends; the wardrobe at 320, 375 and 1280 wide with no contrast, name or width problems. With the app's real database code and a made-up club called something else entirely: before the tick a member at a low level was refused the level 25 set; the owner pressed Checked and said yes; the same member could wear it, and so could someone who joined afterwards.
+
+**Not checked:** a real iPhone. The owner hasn't seen the new faces yet. Messages and the coach pages use the same skater but were not looked at again. `0078` has not been run in the testing and real projects, like `0075` to `0077`. Nobody has called Highland, and its place on the map was worked out from street numbers.
