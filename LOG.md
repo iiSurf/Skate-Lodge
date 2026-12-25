@@ -7929,3 +7929,97 @@ The owner ran `0082_ice_timer.sql` and `ready.sql` in both projects ("Done, both
 **Seen and left:** a spare that asks while the timer's read is still going sends no browser until the next spare; a database that takes over three seconds to answer a ticket misses that run; two Kraken calendars failing alerts nobody by itself. While the rink's site is failing the spare asks it once more after each timer read, as it has since `0082`.
 
 **Checked:** 1,554 of the app's tests pass and none fail; `ice_timer.sql` and `ready.sql` pass on a local copy. The new logic was broken on purpose in 15 ways, and a test noticed each one. In simulations of many days, a short trouble never removed a session, and a real change was believed as soon as before. **Not checked:** the real rink in trouble.
+
+## 2026-12-25: the sweep's fixes are live, and two new ideas from the owner (nothing built)
+
+`sweep-timer` is merged into `main` (`ca717fe`) after the owner's "Yes, merge it". GitHub's jobs passed, Vercel's deploy finished, all 601 public files match, and both reading addresses refuse a made-up ticket.
+
+**The owner asked** whether the club challenge was ever built. It wasn't: the group goal and the team goals were decided on 2026-12-05 and are still open in `ROADMAP.md`. They added what it should do (every member's XP, a multiplier for turnout, a prize only it gives), and asked for a year report that can be shared. Both are recorded under Decided, with the agent's numbers and privacy choices under Suggested.
+
+**What could a stranger do with this?** The challenge: nothing from outside, as only a club's members see its bar. A member could try to invent XP, so only XP the server worked out counts, with a weekly limit for each skater. The bar must not tell who hasn't skated, which matters most in a small club. The year card is a picture the skater chooses to send, so once sent it can't be taken back: no friends' names, no rinks unless added, nothing about age or a club's code.
+
+**The owner's answers, the same day:** 15 to 20 of the 52 skate in a week. The challenge must stay reachable even if nobody skates more than now, but not by a few, and the owner asked the agent to find the balance. The year on ice leaves out who a skater interacted with most, and nobody gets one until the end of 2027.
+
+**The agent's first numbers were wrong for this club.** A goal of 60 XP for every member was reached in 0% to 32% of weeks when 13 to 18 skated. The new rule (ROADMAP, Suggested) follows the club's usual turnout. Tried on made-up clubs of 52, over 8,000 weeks each, with guessed session lengths and habits: 12 often and 40 monthly, 71% of weeks reached and 16% gold; 16 weekly and the rest never, 80% and 13%; 17 weekly and 35 monthly, 75% and 13%; everyone about monthly, 53% and 20%; five very keen skaters and almost nobody else, 13% and no gold; three alone, never. A club of 10 with five regulars, 68%; a club of 4, 55%. **Not checked:** real weeks. The made-up habits are guesses, so the numbers need another look after a month.
+
+**Looked up for the 2027 report:** sessions, skills, jumps, stamps' first visits, when a friendship began and the skates are kept with their dates, and none of them is cleared by a timed job. The club's weekly wins aren't kept anywhere, because the challenge doesn't exist; it has to save them from its first week.
+
+**The timer's first Kraken read worked** (looked up on the live site, 2026-12-25): both calendars were read at 12:43 pm, on time, 447 freestyle and 90 public sessions, the same counts as the read before. So both of the timer's jobs (`0082`) have now run in the real project.
+
+## 2026-12-25: drawn: the weekly club challenge (nothing built)
+
+**The owner:** "Yes, draw it", and while it was being drawn: "will the ice sculptor give the club a prize? Or is the ice sculpture to just reveal what is inside". The sculpture is the prize: everyone who skated that week keeps it for their own pond, so the challenge's page now says so.
+
+Drawn on the app's own pages with made-up people, on a phone (Home, the Club page, the challenge, the win, the prize on your pond, a gold week, a miss) and a computer (the Club page, the challenge): `design/club-challenge.jpg` and `design/club-challenge-computer.jpg`. The sculptures are our own shapes, made in Blender by `design/club-challenge/sculptures.py`, then `trim.mjs`; `draw.mjs` and `challenge.css` there put them on the pages. The numbers in the pictures follow the suggested rule: 17 usually skate, 14 have so far, 2,316 of 3,740.
+
+**Not done:** the carving moving, how it looks in the other fourteen themes, and what a very small club's count could give away.
+
+## 2026-12-25: volunteer hours that say what they are, and the club challenge drawn again with stuffed animals
+
+**The owner:** "The individual volunteer hours needs to be more clear as the screenshot ... shows 2 1/2 h to go, and that doesnt explain at a glance", and for the challenge's prize, stuffed animals like the ones thrown onto the ice, held by the skater and chosen in the wardrobe, "rather than just watching a sculpture reveal itself and nothing happens".
+
+**Changed in the app:** the Club page's card now reads "Your volunteer hours", "2½ h left this quarter", "7½ of 10 h done", "Due Mar 15". Home's ring and its row to approve say "Volunteer hours" instead of "Club hours", and the hours page says "hours left to volunteer". Words only: nothing about who can see hours changed.
+
+**Drawn, not built:** `design/club-challenge.jpg` (phone), `club-challenge-computer.jpg`, `club-challenge-toys.jpg` (the nine animals and the five holds) and `club-challenge-skating.mp4` (36 seconds on Home's pond; videos stay out of Git, so `node design/club-challenge/clip.mjs out.mp4` makes it again). The animals are our own shapes, made in code (`design/club-challenge/plush.js`), and the arms are worked out so the mittens stay on the toy (`hold.js`). The numbers in the pictures follow the suggested rule: 17 usually skate, 14 have so far, 2,316 of 3,740. The ice sculptures drawn earlier today are set aside and their sources removed (they are in Git at 4729f47).
+
+**Checked:** the Club page, Home and the hours page on a phone, and the Club page on a computer, with made-up people; every test (1,554 pass, none fail).
+**Not checked:** a real iPhone; how smooth the fur is on a phone; the toys in the other fourteen themes; the clip shows one skater and one toy.
+
+## 2026-12-25: the owner's yes to the toy toss, and arms that stay out of the head
+
+**The owner:** "love this" to the toy toss, the giant one for a really big week, and friends seeing the one you hold; "i like this" to a new animal each week, with a worry about how many that is to draw. And about the clip: "3-D model arms go in to the skaters head when the stuffed animal gets lifted above head. Easy fix would be an arm angle up and out front". Recorded in ROADMAP; 26 animals that come round again with a new ribbon is suggested there.
+
+**Changed in the drawing (still nothing built):** measured first (`design/club-challenge/gaps.mjs`, the room between arms, toy and head at every fifth of a second): the upper arms were about 7 cm inside the face for the whole lift. The arms now go up and out in front with the elbows wide, and the nearest they come to the face or hat is 2.8 cm. The same check found the moose's antlers in the chin, the lamb and dinosaur just touching it, and the bunny's tail and the octopus's back legs in the hat; those are fixed too (`FIT` in `plush.js`, and tails that curl to the side).
+
+**Checked:** all nine toys through the whole clip with the plain skater, and all 18 hairstyles with and without a hat holding the teddy bear: nothing goes into the face or hat. Long loose hair does lie against the sleeves, as hair does; looked at in pictures and left.
+**Not checked:** every toy with every hairstyle; a real iPhone.
+
+## 2026-12-25: building the weekly club challenge (branch `club-challenge`)
+
+**The owner:** "Yes, build it", to the drawing in `design/club-challenge.jpg`, `club-challenge-computer.jpg`, `club-challenge-toys.jpg` and the clip.
+
+**The plan:** the database (`0083_club_challenge.sql`) works out each club's week from XP it already works out itself, with the numbers in ROADMAP, and keeps one row a week for the club: how many skated, the goal, the points, and whether it was won. It works a week out when a member looks, at most every ten minutes. A week stays open until Wednesday, because a Sunday session can be saved until then. Once won, it stays won. Everyone who skated in a won week gets that week's stuffed animal, kept with the account. Which animal belongs to which week is a list in the page (`js/toy/list.js`), so more can be added without touching the database. The first week starts Monday, December 28. The page: a card on Club, a small one on Home, the challenge's own screen, the toy toss, the giant, a near miss, a Toys tab in the Wardrobe, and the animal in your skater's arms on Home and the Pond, and on your pond when friends visit.
+
+**What could a stranger do with this?** Nothing: every function asks for a signed in account and a place in that club.
+**What could a member do?**
+- *Invent XP.* Only XP the server worked out counts, each skater's stops at 150 a week, and a few can't win alone. Someone can still write down practice they didn't do, as they can for their own level. The prize is a picture, so there's little to gain.
+- *Find out who skated.* Only counts are sent, never names, and nothing starts before a club has 4 members. In a small club, "4 skated" out of 4 still says everyone did. The count can be up to ten minutes old, whoever asks, and it never goes down, so nobody can read one person's part from two looks (the separate review, below, found three ways to).
+- *Take an animal they didn't win.* The database checks the list of won ones before a skater holds one.
+- *See a friend's week.* The animal a friend holds says they skated at least once in the week it was given, never where or on which day. They choose which one, or none. The privacy page says so. Friends aren't told of a giant one.
+- *Slow the club down.* Working out the week happens once at a time for each club, and the rest are given what's kept.
+
+It can be switched off in the database (`kill_switches`, `club_challenge`).
+
+**What was built, and what the separate review found.** All of the drawing: the card on Club and its small one on Home, the challenge's own page, the toss, the hug, the giant one, the near miss, the Toys tab, the animal in your skater's arms on Home (standing and skating), in the Wardrobe and on the pond, and in friends' hands on theirs. Nine animals, each with two pictures. Two states the drawing didn't have: "Starts Monday" before the first week, and "4 skaters to start" in a very small club.
+
+A separate review read the database file and the pages and tried to break them, on a real Postgres. It found no way to take someone else's animal, read the tables, or get in without a place in the club. It did find three ways around "only totals, never who", each proved, and all fixed and tested the same day:
+- *The giant one told on people.* Everyone who skated in a really big week gets one, so a friend in the same club could see who had none. Friends are no longer told of it: it sits on your own pond, for you.
+- *The ten minutes could be skipped.* Saving a one minute session made the club count again, so two looks gave one other person's exact XP. Now it counts by the clock only. Your own part is still up to date.
+- *A drop said whose it was.* Removing a member, or someone joining, moved the total by exactly their part. Now the club's numbers never go down in a week, and only what a member does from the day they join counts.
+
+Also fixed from it: a week with under four members was counted later and shown; the off switch didn't hide what friends see; someone starting fresh could keep an animal if a clubmate looked at that very moment; off ice work sometimes didn't count; a skater in two winning clubs could miss their giant one; "So close" could come on Monday, when the week can still be won until Wednesday, and at any percent (now from Wednesday, from 70 percent); the toss had no way out on a weak signal; and a skater wasn't drawn at all if the animal's file didn't load.
+
+**What the review couldn't settle, and stays as it is:** in a very small club the totals can still make it easy to guess who skated, and the privacy page says so.
+
+**Changed from the drawing:** right after you skate, your skater on Home used to throw both arms up. Holding an animal, they hold it in one arm and wave, because lifted up it covered the clock.
+
+**Checked:** every app test (1,574 run, 1,564 pass, 9 skipped, 1 still to do from before, none failing), 9 of them new; the database file on a real Postgres after every one before it, with its own test and the review's cases (one known failure in an old test stays, about guessing invite codes while signed out); the reviewer's own tricks run again after the fixes, none of which works now. Looked at on made-up people, phone and computer: each state of the card, the challenge's page, every step of a win still and moving, Home with each hold, the Wardrobe, your pond and a friend's. The cards, the page and Home in all fourteen other themes, where Pixel and Night Ice needed a darker card for white words to be readable. The toss runs at 60 pictures a second on this Mac.
+
+**Not checked:** a real iPhone, where the fur is the thing to watch (a slow phone draws it coarser by itself); two people's requests at the very same moment; the real database's speed. Nothing is pushed, and `0083` hasn't been run in either Supabase project.
+
+## 2026-12-25: the stuffed animals made cuter, a toss that tumbles, and the giant one for friends too
+
+**The owner:** "the giant animal should show on the pond for those who have earned it. Do not worry there." And: "the octopus design" isn't cute, and "the pond full of stuffed animals are all upright and look like minions". Then, of the new octopus: "looks cute now! I hope the other stuffed animals have the same level of detail and look cute too. I love the fuzzyness".
+
+**What changed:**
+- The giant one is on the pond for friends who visit as well (`visit_pond` in `0083`), sitting between the two skaters. This undoes one point of the separate review, by the owner's choice: a friend in the same club can tell from it who skated that week, and from a missing one that somebody may not have. The privacy page says friends can see it.
+- The octopus is drawn new: pink, nearly all head, eight round arms, a purple ribbon.
+- The other eight were drawn again to match it: bigger heads, bigger and lower eyes, pink cheeks, small mouths, lighter colors, no specks where two colors meet. The orca has a knitted hat, the puppy a patch over one eye. The set is in `design/stuffed-animals.jpg`.
+- In the toss they land on their sides, on their backs, half over or on their tummies, in heaps, some on top of others. About one in eight happens to sit. A test keeps it so.
+- Your skater's hands no longer cover the octopus's or the orca's face: wide ones are held from both sides.
+
+**What could a stranger do with this?** Nothing new: only accepted friends can open a pond, and the giant one is null while the challenge is switched off.
+
+**Checked:** every app test (1,575 run, 1,565 pass, 9 skipped, 1 still to do from before, none failing); the club challenge's database test and the list of what skaters may call. Looked at: all nine from the front, side and back, in all four holds, the toss moving with 17 and 26 on the phone and 17 on the computer, a friend's pond on both. The toss still runs at 60 pictures a second on this Mac.
+
+**Not checked:** a real iPhone; the toss with each of the other eight animals; other themes with the new animals.

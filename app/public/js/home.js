@@ -21,7 +21,7 @@ import { heroIs, drawHero, showBuddy, showSkater, drawFace, flips, glide } from 
 import { showRings } from "./home/rings.js";
 import { MY_ICE } from "./myice.js";
 import { isWide } from "./frame/side.js";
-import { localWorn } from "./skill/outfit.js";
+import { localWorn, holding } from "./skill/outfit.js";
 import { onlyFor } from "./friends/same.js";
 import { weekTarget, noteOfDay, notesForToday, nextPicked, laterIce, keyOf } from "./home/logic.js";
 
@@ -167,7 +167,7 @@ let worn = null;
 function skater() {
   if (!worn) return;
   const day = todayISO(new Date());
-  showSkater(worn, readLog().sessions.some((s) => s.date === day)).catch(() => {});
+  showSkater(holding(worn), readLog().sessions.some((s) => s.date === day)).catch(() => {});
 }
 
 /* The journal's target card: the first jump target in tonight's plan, ticked off from the best session this week. */
@@ -241,10 +241,11 @@ let club = null;
 function askClub(fresh = false) {
   club ||= import("./home/club.js");
   club.then((m) => m.start((t) => {
+    if (t.held) return skater(), void glide().catch(() => {}); // the stuffed animal they just picked up
     if ("club" in t) clubIs(t.club);
     Object.assign(facts, "hours" in t ? { hours: t.hours } : { week: t.week, goal: t.goal });
     rings();
-  }, { fresh })).catch(() => placed("club", "msgs"));
+  }, { fresh })).catch(() => placed("club", "msgs", "chal"));
 }
 
 /* Your skater on the pond, friends who are on now, and what you wear by the account: after everything the page is for, so
@@ -303,7 +304,7 @@ onlyFor("Home", () => {});
 /* Skates, the clock, the log or a pick changed in another tab (or brought down from the account): the card follows. */
 addEventListener("storage", (e) => {
   if (e.key === null || e.key === "skatelodge.hometop.v1") asPicked();
-  if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday|picks|outfit|wearing)\.v1(\.draft)?$/.test(e.key)) follow(false);
+  if (e.key === null || /^skatelodge\.(skates|clock|practice|myice|firstday|picks|outfit|wearing|toy)\.v1(\.draft)?$/.test(e.key)) follow(false);
 });
 document.addEventListener("visibilitychange", tick);
 setInterval(tick, 60000).unref?.();

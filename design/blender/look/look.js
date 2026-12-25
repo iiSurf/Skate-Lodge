@@ -6,7 +6,8 @@ import { looksReady } from "/js/skill/looks.js";
 import { poseOf, poseOn } from "/js/skill/poses.js";
 import { CARDS } from "/js/skill/cards.js";
 import { STAND, HEADS } from "/js/skill/heads.js";
-import { story, PLATE, lids } from "/js/home/lap.js";
+import { story, PLATE } from "/js/home/lap.js";
+import { lids } from "/js/skill/lids.js";
 import { DEFAULT } from "/js/skill/outfit.js";
 
 const LIGHTS = {

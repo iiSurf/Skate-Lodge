@@ -1,0 +1,12 @@
+/* node design/club-challenge/gaps.mjs [toy] [hair,hair...|all] : the least room between arms, toy and head through the whole clip. */
+import { createRequire } from "node:module"; import { serve } from "../play/serve.mjs";
+const { chromium } = createRequire(new URL("../../demo/package.json", import.meta.url))("playwright"), s = await serve(), b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal"] }), [toy = "teddy", hair = ""] = process.argv.slice(2);
+const open = async () => { const p = await b.newPage(); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => m.type() === "error" && console.log("LOG", m.text().slice(0, 300))); await p.goto(`${s.at}/design/club-challenge/gaps.html`); await p.waitForFunction(() => document.title === "ready", null, { timeout: 30000 }); return p; };
+const first = await open(), all = await first.evaluate(async () => { const m = await import("/js/skill/lookbook.js"); return Object.fromEntries(Object.entries(m).filter(([, v]) => typeof v === "object").map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => (Array.isArray(x) ? x[0] : x?.id || x)) : Object.keys(v)])); });
+if (hair === "list") console.log(JSON.stringify(all).slice(0, 2500));
+else {
+  const looks = hair ? hair.split(",").flatMap((h) => [{ hair: h }, { hair: h, hat: "off" }]) : [null], pages = [first, ...await Promise.all([1, 2, 3].slice(0, Math.min(3, looks.length - 1)).map(open))]; let i = 0;
+  await Promise.all(pages.map(async (p) => { while (i < looks.length) { const k = looks[i++], r = await p.evaluate(([k, t, step]) => window.gaps(k, t, 0, 36, step), [k, toy, hair ? .4 : .2]), o = r.out; const low = [...o].sort((a, b) => a[1] - b[1]), tl = [...o].sort((a, b) => a[4] - b[4]);
+    console.log(`${k ? k.hair + (k.hat ? ", no hat" : ", hat") : "plain"} (${r.points}): arms least ${low[0].slice(0, 4).join(" ")}; under 0 at ${o.filter((x) => x[1] < 0).map((x) => x[0]).join(" ") || "none"}; toy least ${tl[0][4]} at ${tl[0][0]} (each part of the clip: ${[[0, 1.6], [3.4, 8.4], [10.2, 17.5], [19.5, 23.8], [25.5, 29.8], [33.7, 36]].map(([a, b]) => Math.min(...o.filter((x) => x[0] >= a && x[0] <= b).map((x) => x[4]))).join(" ")}); hair least ${Math.min(...o.map((x) => x[5]))}, in the lift ${Math.min(...o.filter((x) => x[0] > 10.2 && x[0] < 17.4).map((x) => x[5]))}`); if (!hair) console.log(o.filter((x) => x[1] < 1.5).map((x) => x.join(" ")).join("\n")); } }));
+}
+await Promise.race([b.close(), new Promise((d) => setTimeout(d, 1500))]); process.exit(0);

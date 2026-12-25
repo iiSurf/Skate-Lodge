@@ -8,6 +8,8 @@ import { skater, pose, POSES } from "../skill/skater.js";
 import { poseOn, poseOf } from "../skill/poses.js";
 import { headShot, STAND } from "../skill/heads.js";
 import { CARDS } from "../skill/cards.js";
+import { lids } from "../skill/lids.js";
+import { LIGHT, shadow, lakeVeil } from "./lake.js";
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -23,35 +25,20 @@ const make = (model, outfit) => (model ? softSkater(model, outfit) : skater(outf
 const put = (model, sk, q) => (model ? poseSoft(sk, q) : pose(sk, q));
 function drop(sk) {
   /* The model's shapes are kept for the next skater; only colours and joints were made for this one. */
-  sk.root.traverse((m) => { if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
-}
-
-/* A soft round shadow, so a skater stands on the ice and not in front of it. */
-function shadow() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const g = c.getContext("2d"), f = g.createRadialGradient(32, 32, 2, 32, 32, 32);
-  f.addColorStop(0, "rgba(27,53,90,0.42)");
-  f.addColorStop(1, "rgba(27,53,90,0)");
-  g.fillStyle = f;
-  g.fillRect(0, 0, 64, 64);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = 0.004;
-  return m;
+  sk.root.traverse((m) => { if (m.isInstancedMesh) m.dispose(); if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
 }
 
 /* The eyes the pond's two pictures were drawn with (design/new-look/pond3d.js), so a skater stands on their ice: in metres,
    the way the camera sees it. at: where you stand, and a friend beside you. */
 export const PLATES = {
-  page: { size: [786, 1300], fov: 36, eye: [0, 1.7, 12.6], look: [0, 2.12, 0], alone: [0.1, 5.6], you: [-0.62, 5.2], friend: [0.62, 5.7] },
-  wide: { size: [2428, 800], fov: 18.5, eye: [-3.9, 1.5, 16.5], look: [-3.9, 1.66, 0], alone: [-1.35, 5.2], you: [-1.35, 5.2], friend: [0.35, 4.2] },
+  page: { size: [786, 1300], fov: 36, eye: [0, 1.7, 12.6], look: [0, 2.12, 0], alone: [0.1, 5.6], you: [-0.62, 5.2], friend: [0.62, 5.7], giant: [0.93, 4.7], behind: [0, 3.3] },
+  wide: { size: [2428, 800], fov: 18.5, eye: [-3.9, 1.5, 16.5], look: [-3.9, 1.66, 0], alone: [-1.35, 5.2], you: [-1.35, 5.2], friend: [0.35, 4.2], giant: [-0.12, 4.6], behind: [0.08, 2.6] },
 };
-const LIGHT = [["#ffeedd", 1.05, [5, 7, 10]], ["#6fa8ff", 1.5, [-9, 7, -7]], ["#a26bff", 1.4, [10, 5, -8]]];
 
 /* people: [{ outfit, at: [x, z], stand, buddy }]: where each stands, the blade buddy beside them (buddy/models.js), and how (heads.js, STAND). They breathe, turn a little and wave, with a
    faint reflection in the ice; with Reduce Motion they hold still. The canvas can be any part of the picture (.pn-in, css/rink.css):
-   it shows that part. Gives { dress(i, outfit), stand(i, id), pet(i, id) }. */
+   it shows that part. outfit.toy: the stuffed animal they hold (toy/hold.js). Gives { dress(i, outfit), stand(i, id), pet(i, id),
+   giant(id) }: the last sits a giant one on the ice, from a really big week of the club challenge. */
 export function pondView(canvas, people, plate = PLATES.page) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -67,20 +54,12 @@ export function pondView(canvas, people, plate = PLATES.page) {
   camera.position.set(...plate.eye);
   camera.lookAt(...plate.look);
   camera.updateMatrixWorld();
-  /* What fades the reflection: a sheet over it that keeps less and less of it the further down it is. */
-  const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: { top: { value: 0 }, low: { value: -1 } }, depthTest: false, depthWrite: false, transparent: true,
-    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor,
-    vertexShader: "varying float y; void main() { y = position.y; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader: "varying float y; uniform float top; uniform float low; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.42 * smoothstep(low, top, y)); }",
-  })), over = new THREE.Scene();
-  veil.frustumCulled = false;
-  over.add(veil);
+  const veil = lakeVeil();
   const on = people.map((p) => {
     const sh = shadow();
     sh.visible = false;
     s.add(sh);
-    return { ...p, sk: null, sh, pet: null, psh: null };
+    return { ...p, sk: null, sh, pet: null, psh: null, toy: null, lid: null };
   });
   /* A blade buddy: beside them, a little nearer you, on the side with room. */
   const pet = async (i, id) => {
@@ -108,7 +87,26 @@ export function pondView(canvas, people, plate = PLATES.page) {
     }
     if (model !== undefined) draw();
   };
-  let model, seen = true, running = false, last = 0, clock = 0;
+  let model, H = null, big = null, seen = true, running = false, last = 0, clock = 0;
+  /* As tall as they are, sitting beside you, or behind the two of you. */
+  const giant = async (id) => {
+    const m = id ? await import("../toy/plush.js").catch(() => null) : null;
+    if (big) (all.remove(big.g), s.remove(big.sh), m?.dropPlush(big.g));
+    big = null;
+    if (m?.isPlush(id)) {
+      const g = m.plush(id, { fine: true }), sh = shadow(), [x, z] = on.length > 1 ? plate.behind : plate.giant;
+      g.scale.setScalar(1.45);
+      g.position.set(x, 0, z);
+      g.rotation.y = on.length > 1 ? 0 : -0.22;
+      sh.scale.multiplyScalar(1.7);
+      sh.position.x = x;
+      sh.position.z = z;
+      big = { g, sh };
+      all.add(g);
+      s.add(sh);
+    }
+    if (model !== undefined) draw();
+  };
 
   const place = (p, i) => {
     /* Buddies glide about softly on their one blade. */
@@ -120,18 +118,24 @@ export function pondView(canvas, people, plate = PLATES.page) {
       p.psh.position.x = p.pet.position.x + g.position.x;
     }
     if (!p.sk) return;
+    const held = p.toy;
     const st = STAND[p.stand] || STAND.wave, t = reduce.matches ? 0 : clock + i * 1.7, q = { ...(st.card ? poseOn(CARDS[st.card], st.t).q : poseOf(st.pose)) };
     if (!reduce.matches) {
       const bend = (k, axis, by) => ((q[k] = [...(q[k] || [0, 0, 0])]), (q[k][axis] = (q[k][axis] || 0) + by));
       bend("torso", 0, Math.sin(t * 1.5) * 0.012);
       bend("head", 1, Math.sin(t * 0.55) * 0.09);
       /* The wave: a few beats, then a rest. */
-      if ((p.stand || "wave") === "wave" && t % 7 < 2.8) {
+      if (!held && (p.stand || "wave") === "wave" && t % 7 < 2.8) {
         const u = t % 7, much = Math.sin((u / 2.8) * Math.PI);
         bend("lfa", 2, Math.sin(u * 6.6) * 0.26 * much);
         bend("lhand", 2, Math.sin(u * 6.6 - 0.7) * 0.22 * much); // the hand a little behind the arm
       }
-      if (p.stand === "cheer") for (const k of ["lua", "rua"]) bend(k, 2, Math.sin(t * 2.2) * 0.07 * (k === "lua" ? 1 : -1));
+      if (!held && p.stand === "cheer") for (const k of ["lua", "rua"]) bend(k, 2, Math.sin(t * 2.2) * 0.07 * (k === "lua" ? 1 : -1));
+    }
+    if (held) {
+      const id = p.outfit.toy, b = p.sk.soft.build, h = (p.stand || "wave") === "wave" ? H.around(q, t, id, b) : H.standing(q, p.stand, id, b);
+      held.place(h, h.sway || 0);
+      p.lid(h.shut);
     }
     put(model, p.sk, q);
     const [x, z] = p.at;
@@ -146,6 +150,7 @@ export function pondView(canvas, people, plate = PLATES.page) {
       p.sh.visible = !mirror && Boolean(p.sk);
       if (p.psh) p.psh.visible = !mirror;
     }
+    if (big) big.sh.visible = !mirror;
     r.render(s, camera);
   };
   const draw = () => {
@@ -153,10 +158,7 @@ export function pondView(canvas, people, plate = PLATES.page) {
     r.clear();
     if (on.some((p) => p.sk)) {
       show(true);
-      const at = new THREE.Vector3(0, 0.02, on[0].at[1]).project(camera).y, low = new THREE.Vector3(0, -0.72, on[0].at[1]).project(camera).y;
-      veil.material.uniforms.top.value = at;
-      veil.material.uniforms.low.value = low;
-      r.render(over, camera);
+      veil(r, camera, on[0].at[1]);
       r.clearDepth();
     }
     show(false);
@@ -173,13 +175,15 @@ export function pondView(canvas, people, plate = PLATES.page) {
     if (!p) return; // drawn for one, in a window made wide since: the next visit draws both
     p.outfit = outfit;
     if (model === undefined) return;
-    if (model && outfit && !tried && !hasLook(outfit)) return void looksReady(outfit).then(() => p.outfit === outfit && dress(i, outfit, true));
+    if (model && outfit && !tried && (!hasLook(outfit) || (outfit.toy && !H))) return void Promise.all([looksReady(outfit), outfit.toy ? import("../toy/hold.js").then((m) => (H = m), () => null) : null]).then(() => p.outfit === outfit && dress(i, outfit, true)).catch(() => {});
     if (p.sk) {
       all.remove(p.sk.root);
       drop(p.sk);
     }
     /* No outfit: nobody there (yet). */
     p.sk = outfit === undefined ? null : make(model, outfit);
+    p.toy = p.sk && model && H?.isPlush(outfit?.toy) ? H.toyFor(p.sk, outfit.toy) : null;
+    p.lid = p.toy && lids(p.sk.root);
     if (p.sk) all.add(p.sk.root);
     else p.sh.visible = false;
     draw();
@@ -221,7 +225,7 @@ export function pondView(canvas, people, plate = PLATES.page) {
     if (model !== undefined) draw();
   };
   on.forEach((p, i) => p.buddy && pet(i, p.buddy));
-  return { dress, stand, pet };
+  return { dress, stand, pet, giant };
 }
 
 /* Pictures of many skaters, drawn one after another by one surface (a phone allows only a few 3-D surfaces at once): head

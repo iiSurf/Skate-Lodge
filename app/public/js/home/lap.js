@@ -2,6 +2,7 @@
    kind of movement a skater may have while talking to someone on ice, and that someone is the user"). They face you, drift
    back a little, glide up to you, talk with their hands, and drift back to where the still picture stands. Their blade buddy
    drifts along after them, the picked ice trail shines behind, and the picked move is done once, slowly, out on the pond.
+   Holding a stuffed animal (toy/hold.js, the owner, 2026-12-25), they show it to you, lift it and go round with it, and hug it.
 
    It must cost the page nothing: it starts only when Home has nothing else to do, plays once, and rests on the still
    picture. It waits while the page is hidden or scrolled away, and gives up on a device that can't keep it smooth. With
@@ -12,6 +13,7 @@ import { looksReady } from "../skill/looks.js";
 import { poseOf, poseOn } from "../skill/poses.js";
 import { CARDS } from "../skill/cards.js";
 import { STAND } from "../skill/heads.js";
+import { lids } from "../skill/lids.js";
 import { buddy, BUDDIES } from "../buddy/models.js";
 import { TRAILS } from "../game/gifts.js";
 
@@ -84,29 +86,6 @@ const blinkAt = (t, seed) => {
   for (let i = 0, at = 1.3 + seed; at < 60; i++, at += 2.3 + 1.9 * Math.abs(Math.sin(i * 2.4 + seed * 5))) b = Math.max(b, 1 - Math.abs(t - at) / 0.1);
   return Math.max(0, b);
 };
-/* A blink: the eye and its lid come down to a line, and the closed eye in the shapes' file shows at the bottom of it.
-   Gives what sets how closed they are, 0 to 1. */
-export function lids(root) {
-  const box = (m) => (m.geometry.computeBoundingBox(), m.geometry.boundingBox), white = box(root.children.find((m) => m.name === "ball.l"));
-  const lid = { value: 0 }, lidAt = { value: white.min.y + 0.34 * (white.max.y - white.min.y) }, open = [], shut = root.children.filter((m) => /^shut\./.test(m.name));
-  for (const mesh of root.children) {
-    const over = /^(look-)?(lid|lash|liner)\./.test(mesh.name);
-    if (!mesh.visible || (!over && !/^(ball|eye|iris|pupil|glow|glint2?)\./.test(mesh.name))) continue;
-    const m = (mesh.material = mesh.material.clone());
-    m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { lid, lidAt, lidOut: { value: over ? 0.016 : 0 } }); // the eye is round, so its lid comes forward on the way
-      sh.vertexShader = `uniform float lid, lidAt, lidOut;\n${sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y = mix(transformed.y, lidAt, lid); transformed.z += lidOut * lid;")}`;
-    };
-    m.customProgramCacheKey = () => "blink";
-    open.push(mesh);
-  }
-  return (v) => {
-    lid.value = v;
-    for (const m of open) m.visible = v < 0.7;
-    for (const m of shut) m.visible = v >= 0.7;
-  };
-}
-
 /* Where they are, the way they face and what their body does, at any moment. */
 export function story({ plate = PLATE.home, stand = "wave", move = null } = {}) {
   const V = (x, z) => new THREE.Vector3(x, 0, z), [y0, y1, y2] = plate.turn, S = V(...plate.at), F = V(...plate.far), N = V(...plate.near);
@@ -305,10 +284,34 @@ function trailOf({ spot, END }, id) {
   return { mesh: all, lay };
 }
 
-/* Everything on the canvas. over: the whole picture the canvas is a part of, as [width, height, left, top] in the page's pixels.
+/* What they do with a stuffed animal along that way, second by second: held as in the still picture; shown to you in both hands; up in the
+   air, and round twice; a hug; swung by its ear; shown again; and as the picture. The picked move is done holding it close. */
+function toyTale(H, way, stand, move, toy) {
+  const S = H.holdFor(stand), D = way.move ? way.move[1] : 0, own = way.move && (move === "spiral" ? "one" : "hug");
+  const keys = [[0, S], [1.6, "two"], ...(own ? [[way.move[0] - 1.6, own]] : []), [8.4 + D, "up"], [17.6 + D, "hug"], [23.8 + D, "down"], [29.8 + D, "two"], [32 + D, S]];
+  const span = (t, a, b, s) => ease((t - a) / s) * ease((b - t) / s);
+  /* Gives the hold, and changes the body to suit it. */
+  return (t, a) => {
+    const q = a.q, h = H.fitted(H.holdAt(keys, t), toy), up = span(t, 8.4 + D, 18.2 + D, 1.7), hug = span(t, 17.8 + D, 24.4 + D, 1.7), down = span(t, 24.6 + D, 30.6 + D, 1.4);
+    const ends = Math.max(1 - ease(t / 1.5), ease((t - 32.4 - D) / 1.8)), wave = stand === "wave" ? ends : 0, busy = Math.max(way.move ? hold(t, way.move[0], way.move[0] + D, 1.3) : 0, stand === "wave" ? 0 : ends);
+    const was = Object.fromEntries(["lua", "lfa", "lhand", "rua", "rfa", "rhand"].map((k) => [k, q[k] || [0, 0, 0]]));
+    H.arms(q, wave, Math.sin(t * 4.2) * 0.16);
+    for (const k in was) q[k] = [0, 1, 2].map((i) => mix(q[k][i], was[k][i] || 0, busy));
+    q.head = [0, 1, 2].map((i) => mix(mix(q.head[i], [-0.03, 0, 0][i], Math.max(up, hug * 0.8)), [-0.06, 0.05, -0.08][i], wave));
+    q.torso = [q.torso[0], mix(q.torso[1], 0, Math.max(up, hug * 0.7)), q.torso[2] + Math.sin(t * 1.5) * 0.05 * hug];
+    q.laugh = [up > 0.5 || wave > 0.5 ? 1 : 0];
+    h.head = [h.head[0], h.head[1], h.head[2] + Math.sin(t * 1.5 + 0.5) * 0.04 * hug];
+    a.ry = a.ry * (1 - hug * 0.5) + 4 * Math.PI * ease((t - 10.2 - D) / 7);
+    a.lean *= 1 - up;
+    return { ...h, shut: h.shut * hug, hug, sway: Math.sin(t * 2.2) * 0.14 * down + Math.sin(t * 1.5) * 0.03 };
+  };
+}
+
+/* Everything on the canvas. outfit.toy: the stuffed animal they hold. over: the whole picture the canvas is a part of, as [width, height, left, top] in the page's pixels.
    Gives { draw(t), fit(), stop(), END }. */
-export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", pal = null, trail = null, move = null, dpr = 2, over: whole = null } = {}) {
-  const [model] = await Promise.all([loadModel(), looksReady(outfit)]);
+export async function lap(canvas, { outfit, plate: eyes_ = PLATE.home, stand = "wave", pal = null, trail = null, move = null, dpr = 2, over: whole = null } = {}) {
+  const plate = outfit.toy && eyes_ === PLATE.hall ? { ...eyes_, near: [0.66, 4.5] } : eyes_; // held up high, it needs room above
+  const [model, , H] = await Promise.all([loadModel(), looksReady(outfit), outfit.toy ? import("../toy/hold.js").catch(() => null) : null]);
   if (!model) throw new Error("no skater"); // before a 3-D context is made
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }), s = new THREE.Scene(), all = new THREE.Group(), way = story({ plate, stand, move });
   r.setPixelRatio(dpr);
@@ -332,7 +335,7 @@ export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", 
     s.add(sh2);
     pet.traverse((m) => m.isMesh && m.userData.eye && eyes.push([m, m.scale.y]));
   }
-  const blink = lids(sk.root);
+  const blink = lids(sk.root), toy = H?.isPlush(outfit.toy) ? H.toyFor(sk, outfit.toy) : null, holds = toy && toyTale(H, way, stand, move, outfit.toy);
   /* What fades the reflection with depth (as in pond/figures.js). */
   const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: { top: { value: 0 }, low: { value: -1 } }, depthTest: false, depthWrite: false, transparent: true,
@@ -343,12 +346,13 @@ export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", 
   veil.frustumCulled = false;
   veiled.add(veil);
   const place = (t) => {
-    const a = way.at(t);
+    const a = way.at(t), h = holds?.(t, a);
+    if (h) H.take(a.q, h, sk.soft.build), toy.place(h, h.sway);
     a.q.root = { ...(a.q.root || {}), ry: a.ry, lean: a.lean };
     poseSoft(sk, a.q);
     sk.root.position.x = sh.position.x = a.x;
     sk.root.position.z = sh.position.z = a.z;
-    blink(blinkAt(t, 0.4));
+    blink(h ? Math.max(blinkAt(t, 0.4) * (1 - h.hug), h.shut) : blinkAt(t, 0.4));
     if (pet) {
       const [x, z] = way.after(t), side = (way.after(t + 0.2)[0] - way.after(t - 0.2)[0]) / 0.4, w = ease(t / 3) * ease((way.END - t) / 3), look = w * Math.max(hold(t, 4.6, 8.4, 1.4), hold(t, way.END - 15.1, way.END - 11.1, 1.5), way.move ? hold(t, way.move[0] - 0.4, way.move[0] + way.move[1], 1.4) : 0), to = Math.atan2(a.x - x, a.z + 0.5 - z);
       pet.position.set(x, 0, z);
@@ -386,6 +390,7 @@ export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", 
   const stop = () => {
     s.traverse((m) => {
       m.geometry?.dispose?.();
+      if (m.isInstancedMesh) m.dispose();
       for (const x of [m.material].flat()) x?.map?.dispose?.(), x?.dispose?.();
     });
     r.dispose();

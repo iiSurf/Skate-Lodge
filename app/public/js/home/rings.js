@@ -1,4 +1,4 @@
-/* Home's three rings (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): sessions this week, club hours (or days in
+/* Home's three rings (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): sessions this week, volunteer hours (or days in
    a row, without a club that asks for hours), and tonight's skills. Each line opens the page behind its number. */
 
 import { rings } from "../frame/ring.js";
@@ -22,7 +22,7 @@ export function ringLines({ sessions, today, week = null, goal = null, hours = n
   return [
     { c: "a", n: String(n), of: String(of), words: "Sessions this week", say: `${n} of ${of} sessions this week`, href: "/sessions#week", part: n / of },
     hours && hours.needed > 0
-      ? { c: "b", n: hoursNice(hours.served), of: hoursNice(hours.needed), words: "Club hours", say: `${hoursNice(hours.served)} of ${hoursNice(hours.needed)} club hours`, href: `/team${placeOf({ club: hours.club, view: "hours" })}`, part: hours.served / hours.needed }
+      ? { c: "b", n: hoursNice(hours.served), of: hoursNice(hours.needed), words: "Volunteer hours", say: `${hoursNice(hours.served)} of ${hoursNice(hours.needed)} volunteer hours`, href: `/team${placeOf({ club: hours.club, view: "hours" })}`, part: hours.served / hours.needed }
       : { c: "b", n: String(run), of: null, words: run === 1 ? "Day in a row" : "Days in a row", say: `${run} ${run === 1 ? "day" : "days"} in a row`, href: "/sessions#days", part: run / 7 },
     { c: "c", n: String(done), of: skills.length ? String(skills.length) : null, words: "Tonight's skills", say: skills.length ? `${done} of ${skills.length} of tonight's skills done` : "No skills picked for tonight", href: "/practice", part: skills.length ? done / skills.length : 0 },
   ];

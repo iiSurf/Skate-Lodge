@@ -150,10 +150,11 @@ function openNext(d, opener) {
 /* ---------- your skater, on your pond or on the night rink ---------- */
 
 /* Facing you, so their hair and makeup show (the owner, 2026-12-24): in the stand picked on the pond; with none picked,
-   waving on the pond and hands on hips on the rink, and arms up on a day you've saved a session. */
+   waving on the pond and hands on hips on the rink, and arms up on a day you've saved a session (not with
+   a stuffed animal, which would cover the clock: that they hold in one arm, waving). */
 export const TOP_KEY = "skatelodge.hometop.v1";
 export const topNow = () => (document.documentElement.dataset.top === "rink" ? "rink" : "pond");
-export const standNow = (outfit, where, skated) => (skated && !outfit?.look?.stand ? "cheer" : standOf(outfit, where));
+export const standNow = (outfit, where, skated) => (skated && !outfit?.look?.stand && !outfit?.toy ? "cheer" : standOf(outfit, where));
 let shown = "", standing = Promise.resolve(), asked = null;
 export async function showSkater(outfit, skated) {
   const box = $("hm-you"), top = topNow(), stand = standNow(outfit, top, skated), id = `${top}-${stand}`, key = `${id}|${JSON.stringify(outfit)}`;
@@ -161,7 +162,7 @@ export async function showSkater(outfit, skated) {
   shown = key;
   stopGlide();
   asked = { outfit, stand };
-  await (standing = stood(box, stand, (pair) => picturesFor(pair.map((img) => ({ img, id })), outfit)));
+  await (standing = stood(box, stand, outfit?.toy, (pair) => picturesFor(pair.map((img) => ({ img, id })), outfit)));
 }
 
 /* ---------- their blade buddy, and the two of them skating ---------- */
@@ -204,12 +205,13 @@ export async function showPal(outfit, name = "") {
   const box = $("hm-pal"), stand = standFor(name, outfit), key = outfit ? `${stand}|${JSON.stringify(outfit)}` : "";
   if (!box || beside === key) return;
   beside = key;
-  await stood(box, stand, (pair) => outfit && picturesIn("beside", pair.map((img) => ({ img, id: `pond-${stand}`, outfit }))));
+  await stood(box, stand, outfit?.toy, (pair) => outfit && picturesIn("beside", pair.map((img) => ({ img, id: `pond-${stand}`, outfit }))));
 }
-function stood(box, stand, draw) {
+function stood(box, stand, toy, draw) {
   const pair = [...box.querySelectorAll("img")];
   for (const i of pair) i.classList.remove("is-in");
   box.dataset.stand = stand;
+  toy ? (box.dataset.toy = toy) : delete box.dataset.toy; // up over the head, the picture is taller (css/rink.css)
   return draw(pair);
 }
 

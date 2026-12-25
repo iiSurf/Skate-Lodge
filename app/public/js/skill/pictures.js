@@ -69,7 +69,7 @@ export const sceneOf = (id) => {
   if (/^head-[a-z]+$/.test(id)) return { head: id.slice(5) };
   /* "pond-wave", "rink-hips": the whole skater on the pond or the night rink, in one of the stands (heads.js). */
   const at = /^(pond|rink)-([a-z]+)$/.exec(id);
-  if (at && Object.hasOwn(STAND, at[2])) return { ...STAND[at[2]], light: at[1] === "pond" ? "pond" : "night", max: 900 };
+  if (at && Object.hasOwn(STAND, at[2])) return { ...STAND[at[2]], stand: at[2], light: at[1] === "pond" ? "pond" : "night", max: 900 };
   /* "jump-36": the waltz jump 36 hundredths of the way through, from the side: the frames of the tour's takeoff. */
   const cut = /^jump-(\d\d)$/.exec(id);
   if (cut) return { card: "pre-free-skate.waltz-jump", t: Number(cut[1]) / 100, ry: H * 0.9, box: [120, 20, 860, 940], max: 520 };
@@ -85,12 +85,14 @@ export const sceneOf = (id) => {
 export function wornName(outfit) {
   let h = 5381;
   /* How they stand picks a picture and changes none, so it isn't part of the name. */
-  const { stand, ...look } = outfit?.look || {};
-  const worn = { ...outfit, look: Object.keys(look).length ? look : undefined };
+  const { stand, ...look } = outfit?.look || {}, { toy, ...clothes } = outfit || {}; // nor is what they hold (heldIn)
+  const worn = { ...clothes, look: Object.keys(look).length ? look : undefined };
   for (const c of JSON.stringify(Object.entries(worn).filter(([, v]) => v !== undefined).sort())) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
   return h.toString(36);
 }
-const keyOf = (id, outfit) => `/skater-pictures/${wornName(outfit)}/${encodeURIComponent(id)}-${DRAWN}`;
+/* A stuffed animal is only held standing on the pond or the rink, so only those pictures are drawn again for another. */
+const heldIn = (id, outfit) => (outfit?.toy && /^(pond|rink)-/.test(id) ? `+${outfit.toy}` : "");
+const keyOf = (id, outfit) => `/skater-pictures/${wornName(outfit)}/${encodeURIComponent(id)}${heldIn(id, outfit)}-${DRAWN}`;
 
 const urls = new Map(); // key -> object URL, for this page
 const open = async () => {
@@ -136,7 +138,7 @@ async function sweep(outfit) {
 export async function picturesIn(shelf, list) {
   const at = `/skater-pictures-${shelf}/`, store = await open(), left = [], keys = new Set();
   await Promise.all(list.map(async (x) => {
-    const key = `${at}${wornName(x.outfit)}/${encodeURIComponent(x.id)}-${DRAWN}`;
+    const key = `${at}${wornName(x.outfit)}/${encodeURIComponent(x.id)}${heldIn(x.id, x.outfit)}-${DRAWN}`;
     keys.add(key);
     x.img.dataset.pic = key;
     if (!urls.has(key)) {

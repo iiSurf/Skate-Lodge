@@ -6,6 +6,7 @@
 import { setOf } from "./setlist.js";
 import { cleanLook } from "./lookbook.js";
 import { storedSession } from "../frame/cloud.js";
+import { toyOf } from "../toy/list.js";
 
 export const SET = ["#c8402f", "#e8833a", "#f4c04e", "#f2e3b3", "#1f7a4f", "#127a73", "#9fd3f5", "#2a7fc1",
   "#22355a", "#7b4fc8", "#c9b8ff", "#e98fb5", "#f4f4f0", "#8a939c", "#3a3f47", "#1b1d22"];
@@ -136,6 +137,26 @@ export function saveWorn(id, gold = wornKept().gold) {
   } catch {}
 }
 
+/* The stuffed animal their skater holds (0083_club_challenge.sql): the Monday of the week it was won for, kept with whose it is, as the
+   set is. Only the pages where a skater holds one put it on the outfit: Home, the pond and the Wardrobe. */
+const TOY_KEY = "skatelodge.toy.v1";
+export function localToy() {
+  try {
+    const [week, owner] = (localStorage.getItem(TOY_KEY) || "").split("|");
+    return owner && owner === whose() ? toyOf(week) : null;
+  } catch {
+    return null;
+  }
+}
+export function saveToy(week) {
+  try {
+    const owner = whose();
+    if (toyOf(week) && owner) localStorage.setItem(TOY_KEY, `${week}|${owner}`);
+    else localStorage.removeItem(TOY_KEY);
+  } catch {}
+}
+export const holding = (outfit, toy = localToy()) => (toy ? { ...outfit, toy } : outfit);
+
 /* This skater's outfit: the account's when signed in and saved there, else this phone's, else the lodge's colours.
    worn is the same with their set on, for drawing. gameCall is passed in (from account/auto.js), so this file never
    reaches the network itself. */
@@ -143,10 +164,11 @@ export async function myOutfit(gameCall) {
   const r = gameCall ? await gameCall("my_outfit").catch(() => null) : null;
   const mine = clean(r?.outfit), here = Boolean(r) && typeof r === "object" && !r.error;
   if (mine) saveLocal(mine);
-  /* canName, canWear, canLook and canStand: false until the database knows about names (0051), sets (0053), looks (0072)
-     and how they stand on the pond (0076), so the page never offers what can't be saved. */
-  const canName = here && "name" in r, canWear = here && "wearing" in r, canLook = here && r.looks === true, canStand = here && r.stands === true;
+  /* canName, canWear, canLook, canStand and canHold: false until the database knows about names (0051), sets (0053), looks (0072),
+     how they stand on the pond (0076) and stuffed animals (0083), so the page never offers what can't be saved. */
+  const canName = here && "name" in r, canWear = here && "wearing" in r, canLook = here && r.looks === true, canStand = here && r.stands === true, canHold = here && r.toys === true;
+  if (here && "toy" in r) saveToy(r.toy);
   if (canWear) saveWorn(r.wearing, r.gold === true);
   const outfit = mine || localOutfit() || { ...DEFAULT }, wearing = canWear ? setOf(r.wearing)?.id || null : null;
-  return { outfit, worn: canWear ? shined(dressedAs(outfit, wearing), r.gold === true) : localWorn(), wearing, canWear, canLook, canStand, signedIn: here, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
+  return { outfit, worn: canWear ? shined(dressedAs(outfit, wearing), r.gold === true) : localWorn(), wearing, canWear, canLook, canStand, canHold, toy: here && "toy" in r ? toyOf(r.toy) : localToy(), holding: canHold && toyOf(r.toy) ? r.toy : null, signedIn: here, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
 }

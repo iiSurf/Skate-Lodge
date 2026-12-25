@@ -33,6 +33,7 @@
     var done = [list(read("myice")).length > 0, pairs.length > 0, plan > 0 || list(log.sessions).length > 0].filter(Boolean).length;
     if (signedIn) room.push("in", "bell", "level", "msgs", "club", "friends");
     else if (first.seen === true || done) room.push("join");
+    if (signedIn && read("chal")) room.push("chal");
     if (first.seen === true && first.notNow !== true && done < 3) room.push("left");
     if (plan || !(first.seen === true && first.notNow !== true && done < 3)) room.push("plan");
     if (!signedIn && done) room.push("phone");

@@ -41,7 +41,7 @@ export async function hours(t) {
   const msg = said(), team = r.on_team && q && q.needed > 0, left = team ? Math.max(0, q.needed - q.served) : 0, given = q ? q.served : r.list.reduce((n, x) => n + x.minutes, 0), waiting = q ? q.waiting : r.list.reduce((n, x) => n + (x.state === "waiting" ? x.asked : 0), 0);
   const see = team && !left && q.finish && t.link("See the finish line", "finish", null, "hr-pill");
   see && see.prepend(icon("trophy"));
-  const hero = [rink(), left ? big(hoursBig(left), "to go") : team ? big(hoursBig(q.needed), "done") : big(hoursBig(given), q ? `this ${q.term}` : "this year"), see,
+  const hero = [rink(), left ? big(hoursBig(left), "left to volunteer") : team ? big(hoursBig(q.needed), "done") : big(hoursBig(given), q ? `this ${q.term}` : "this year"), see,
     team ? goldLine({ served: q.served, waiting: q.waiting, needed: q.needed, key: quarterKey(t, q), goal: hoursBig(q.needed)[0], say: `${hm(q.served)} approved of ${hm(q.needed)}, ${hm(q.waiting)} waiting` }) : justYou()];
   const entry = (x) => {
     const by = x.state !== "waiting" && x.by ? ` by ${t.who(x.by)}` : "", state = x.state === "waiting" ? "Waiting for approval" : x.state === "yes" ? `Approved${by}` : `${x.own ? "Not approved" : "Didn't come"}${by && `, says ${t.who(x.by)}`}`;
