@@ -41,11 +41,14 @@ export async function drawer() {
     }
     return s;
   };
-  const undo = (sk) => sk.root.traverse((m) => { if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
-  const draw = (o, outfit, size, eye) => {
+  const undo = (sk) => sk.root.traverse((m) => { if (m.isInstancedMesh) m.dispose(); if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
+  /* toy: toy/hold.js, when they hold a stuffed animal in this picture. */
+  const draw = (o, outfit, size, eye, toy = null) => {
     const s = room(o.light);
     const sk = model ? softSkater(model, outfit) : skater(outfit), q = { root: { y: 0 }, ...(o.cheer ? poseOf(CHEER) : o.card ? poseOn(CARDS[o.card], o.t).q : poseOf(o.pose || "stand")) };
+    const held = toy && toy.standing(q, o.stand, outfit.toy, sk.soft.build);
     (model ? poseSoft : poseHard)(sk, q);
+    if (held) toy.toyFor(sk, outfit.toy).place(held);
     const turned = new THREE.Group();
     turned.rotation.y = (o.ry || 0) + (o.box ? q.root?.ry || 0 : 0); // a frame of a moving skill turns as the skill does
     turned.position.x = o.along || 0;
@@ -105,12 +108,18 @@ export async function drawer() {
         draw({ pose, ry }, outfit, 240, { fov: 30, cam, look });
         return blobOf(r.domElement);
       }
-      draw(o, outfit, BIG, WHOLE);
       const t = document.createElement("canvas");
       t.width = t.height = BIG;
-      const g = t.getContext("2d", { willReadFrequently: true });
-      g.drawImage(r.domElement, 0, 0);
-      const [x, y, w, h] = o.box || edges(g.getImageData(0, 0, BIG, BIG).data, BIG), // a box of its own: frames that stay in line with each other
+      const g = t.getContext("2d", { willReadFrequently: true }), round = () => (g.clearRect(0, 0, BIG, BIG), g.drawImage(r.domElement, 0, 0), edges(g.getImageData(0, 0, BIG, BIG).data, BIG));
+      const toy = model && o.stand && outfit.toy ? await import("../toy/hold.js").catch(() => null) : null;
+      draw(o, outfit, BIG, WHOLE);
+      let box = o.box || round(); // a box of its own: frames that stay in line with each other
+      /* The page places these by their middle and their height, so with a toy the picture keeps the middle and the foot it has without one. */
+      if (toy?.isPlush(outfit.toy)) {
+        draw(o, outfit, BIG, WHOLE, toy);
+        box = around(box, round());
+      } else if (o.box) g.drawImage(r.domElement, 0, 0);
+      const [x, y, w, h] = box,
         k = Math.min(1, (o.max || 500) / Math.max(w, h)), u = document.createElement("canvas");
       u.width = Math.max(1, Math.round(w * k));
       u.height = Math.max(1, Math.round(h * k));
@@ -195,6 +204,13 @@ export function apart(at, ry) {
     if (good > most + 1e-9) [best, most] = [r, good];
   }
   return best;
+}
+/* The box that holds b and keeps a's middle, foot and height, both [left, top, width, height]. With a toy up over the head it's UP
+   times as tall, whichever toy it is, which the page's own sizes go by (rink.css, --tall). */
+export const UP = 1.16;
+export function around(a, b) {
+  const mid = a[0] + a[2] / 2, half = Math.max(a[2] / 2, mid - b[0], b[0] + b[2] - mid), tall = Math.round(a[3] * (a[1] - b[1] > a[3] * 0.04 ? UP : 1));
+  return [Math.floor(mid - half), a[1] + a[3] - tall, Math.ceil(half * 2), tall];
 }
 /* The box round everything drawn. */
 export function edges(a, size) {

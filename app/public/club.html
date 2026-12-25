@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/css/pond.css">
   <link rel="stylesheet" href="/css/club.css">
   <link rel="stylesheet" href="/css/team.css">
+  <link rel="stylesheet" href="/css/challenge.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -46,6 +47,7 @@
   <link rel="modulepreload" href="/js/friends/same.js">
   <link rel="modulepreload" href="/js/team/doors.js">
   <link rel="modulepreload" href="/js/club/rooms.js">
+  <link rel="modulepreload" href="/js/challenge/club.js">
   <link rel="modulepreload" href="/js/club/names.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
@@ -57,10 +59,16 @@
   <link rel="modulepreload" href="/js/team/model.js">
   <link rel="modulepreload" href="/js/team/parts.js">
   <link rel="modulepreload" href="/js/messages/newest.js">
+  <link rel="modulepreload" href="/js/challenge/card.js">
+  <link rel="modulepreload" href="/js/challenge/page.js">
+  <link rel="modulepreload" href="/js/challenge/logic.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/toy/list.js">
+  <link rel="modulepreload" href="/js/challenge/lanterns.js">
+  <link rel="modulepreload" href="/js/frame/ring.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -146,6 +154,8 @@
 
       <a class="lk-card lk-ln" id="go-asks" href="#asks" hidden data-col="full"><span class="jelly jelly--s" data-c="coach" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M18 8v6M15 11h6"/></svg></span><span class="lk-words"><b>Asked to join</b><small id="asks-n"></small></span><span class="lk-pill">See who</span></a>
       <!-- design/new-look-mix-pages.jpg, Club: your hours, what's next, and the channels (js/team/doors.js, js/club/rooms.js). -->
+      <!-- The weekly club challenge (design/club-challenge.jpg; js/challenge/club.js). -->
+      <div id="challenge-card" hidden data-col="full"></div>
       <div class="cl-life" data-col="full">
         <div class="cl-hours-box" id="life-hours" hidden></div>
         <nav class="tm-doors" id="doors" aria-label="Club life" hidden></nav>
@@ -193,6 +203,7 @@
         <p class="note" id="leave-msg" role="status" data-col="right"></p>
     </div>
 
+    <div class="ch-page" id="challenge" hidden></div>
     <div class="stack" id="invite" hidden>
       <div class="stack" id="link"></div>
       <section class="card stack">

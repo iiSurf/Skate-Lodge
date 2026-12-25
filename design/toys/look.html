@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>wait</title><style>body{margin:0;background:transparent}</style><script type="module">
+/* Draws the stuffed animals of the club challenge from the app's own code (app/public/js/toy/plush.js): used by draw.mjs beside it. */
+import * as THREE from "/vendor/three-0.160.0/three.module.min.js"; import { plush, dropPlush } from "/js/toy/plush.js"; import { ORDER } from "/js/toy/list.js";
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+/* on: sitting on a round of snow. */
+function snow(s) {
+  const p = [[.6, 0], [.655, .02], [.68, .07], [.665, .125], [.61, .152]].map(([x, y]) => new THREE.Vector2(x, y - .155)), d = new THREE.Mesh(new THREE.LatheGeometry([...new THREE.SplineCurve(p).getPoints(30), new THREE.Vector2(0.0001, 0)], 72), new THREE.MeshStandardMaterial({ color: "#f4f7ff", roughness: .85, side: THREE.DoubleSide })); s.add(d);
+  const c = document.createElement("canvas"); c.width = c.height = 128; const q = c.getContext("2d"), f = q.createRadialGradient(64, 64, 4, 64, 64, 64); f.addColorStop(0, "rgba(40,50,120,.6)"); f.addColorStop(1, "rgba(40,50,120,0)"); q.fillStyle = f; q.fillRect(0, 0, 128, 128);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.05), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, .006, .08); s.add(m);
+}
+window.shot = async (id, on, size) => {
+  r.setSize(size * 2, size * 2, false);
+  const s = new THREE.Scene(), g = plush(id, { fine: true }); g.rotation.y = on ? -.3 : -.42; s.add(g, new THREE.HemisphereLight("#eef1ff", "#8d86c4", 1.55));
+  for (const [c, n, at] of [["#fff1e0", 2.1, [2.6, 4, 4]], ["#9fc0ff", 1.5, [-4, 2.5, -2.5]], ["#ffd0e6", .9, [3.5, 1, -3]]]) { const l = new THREE.DirectionalLight(c, n); l.position.set(...at); s.add(l); }
+  const c = new THREE.PerspectiveCamera(20, 1, .1, 20); if (on) snow(s);
+  const box = new THREE.Box3().setFromObject(g), tall = Math.max(1.12, box.max.y + .1), k = (tall / 1.12) * (on ? 1.3 : 1), mid = (tall - .06) / 2 - (on ? .1 : 0); c.position.set(0, mid + (on ? .36 : .48), 3.5 * k); c.lookAt(0, mid, 0); r.render(s, c);
+  const i = new Image(); i.src = r.domElement.toDataURL("image/png"); await i.decode(); dropPlush(g);
+  const u = document.createElement("canvas"); u.width = u.height = size; const q = u.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(i, 0, 0, size, size); return u.toDataURL("image/webp", .86);
+};
+window.ORDER = ORDER; document.title = "ready";
+</script></html>

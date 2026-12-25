@@ -86,7 +86,7 @@ html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); r
 .hm-pond::before { background: linear-gradient(90deg, rgb(var(--sh) / 0.88), rgb(var(--sh) / 0.7) 32%, transparent 60%); } .hm-pond::after { content: none; }
 .hm-top .hm-floor { height: 104px; } .hm-top .hm-edge { height: 54px; } .hm-top .hm-rink::before { inset: 0 0 78px; } .hm-top .hm-beam:nth-child(1) { left: 12%; } .hm-top .hm-beam:nth-child(2) { left: 74%; } .hm-top .hm-beam:nth-child(3) { left: 44%; }
 :root[data-top="rink"] #hm-bud { --u: calc((var(--hero) - 44px) / 1.94); --bx: calc(73% - var(--u) * 0.732); --by: calc(20px - var(--u) * 0.072); }
-:root[data-top="rink"] #hm-you { left: 73%; bottom: 20px; height: calc((var(--hero) - 44px) / 1.94 * var(--tall, 1.94)); }
+:root[data-top="rink"] #hm-you { left: 73%; bottom: 20px; height: calc((var(--hero) - 44px) / 1.94 * var(--tall, 1.94)); } :root[data-top="rink"] #hm-you[data-stand="cheer"][data-toy] { --tall: 2.08; }
 .hm-top > .hm-flip { left: auto; right: 30px; bottom: 18px; }
 :root:not([data-top="rink"]) .hm-tag { z-index: 2; left: 37%; bottom: 20px; width: auto; height: auto; overflow: visible; clip-path: none; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, 0.94); color: #12162b; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.015em; box-shadow: 0 8px 20px rgba(11, 16, 64, 0.22); }
 .hm-pond:hover .hm-tag { background: #fff; }

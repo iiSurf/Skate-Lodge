@@ -2,7 +2,8 @@
    the top of Home since 2026-12-24, design/home-pond.jpg). Fetched only once Home's own work is done. Your skater on it
    is home/hero.js's. */
 import { gameCall } from "../account/auto.js";
-import { myOutfit, dressedAs } from "../skill/outfit.js";
+import { myOutfit, dressedAs, holding } from "../skill/outfit.js";
+import { toyOf } from "../toy/list.js";
 import { layStickers } from "../pond/stickers.js";
 import { headOf } from "../pond/heads.js";
 import { tellOnce } from "../account/online.js";
@@ -24,7 +25,7 @@ export const onLine = (n) => (n ? `${n} ${n === 1 ? "friend" : "friends"} online
 /* A wide window has room for a friend who is online to skate beside you. A picture only: it says they're online, never
    that they're at a rink. */
 function company(p) {
-  const outfit = p && isWide() ? dressedAs(p.outfit, p.wearing) : null;
+  const worn = p && isWide() ? dressedAs(p.outfit, p.wearing) : null, outfit = worn && holding(worn, toyOf(p.toy));
   $("hm-tag").textContent = outfit ? `Your pond, ${p.username} is online` : "Your pond";
   showPal(outfit, p?.username).catch(() => {});
 }

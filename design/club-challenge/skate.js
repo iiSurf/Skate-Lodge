@@ -1,7 +1,7 @@
 /* Your skater on Home's pond with their stuffed animal, a drawing that really runs. The easy glides are the ones Home has now
    (app/public/js/home/lap.js, story); the arms, the head and the slow spin are new. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
-import { loadModel, softSkater, poseSoft } from "/js/skill/soft.js"; import { looksReady } from "/js/skill/looks.js"; import { story, lids, PLATE } from "/js/home/lap.js"; import { buddy } from "/js/buddy/models.js";
+import { loadModel, softSkater, poseSoft } from "/js/skill/soft.js"; import { looksReady } from "/js/skill/looks.js"; import { story, PLATE } from "/js/home/lap.js"; import { lids } from "/js/skill/lids.js"; import { buddy } from "/js/buddy/models.js";
 import { holdAt, fitted, take, toyFor } from "./hold.js";
 const ease = (t) => ((t = Math.min(1, Math.max(0, t))), t * t * (3 - 2 * t)), span = (t, a, b, s = 1.6) => ease((t - a) / s) * ease((b - t) / s), mix = (a, b, t) => a + (b - a) * t;
 /* Waving with the toy in one arm; showing it to you with both; up in the air and round twice; a hug; swinging it by the ear; waving. */

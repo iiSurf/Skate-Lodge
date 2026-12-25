@@ -37,6 +37,8 @@ const THROUGH = {
   club_visits: "my_club_life", order_payments: "my_club_life",
   /* The level road (0080): minutes in the app and the Double XPs earned. */
   app_time: "my_extras_kept", double_earned: "my_extras_kept",
+  /* The club challenge (0083): the stuffed animals won, and the one held. */
+  toys_won: "my_toys",
   /* The finish line (0068). */
   hour_finishes: "my_club_life",
 };

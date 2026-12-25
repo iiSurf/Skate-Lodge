@@ -18,6 +18,7 @@ import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
+import { drawChallenge, clearChallenge } from "./challenge/club.js";
 import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
@@ -41,6 +42,7 @@ const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", d
 /* An invite scanned from a QR arrives after # (never sent to a server): only an exact code is taken (friends/code.js). */
 const fromLink = joinFromHash(location.hash);
 const justMade = +(/^#ready=([1-9][0-9]{0,14})$/.exec(location.hash)?.[1] || 0); // from Start a club
+const toChallenge = location.hash === "#challenge"; // from Home and the Wardrobe
 if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
 if (fromLink) keepClubCode(fromLink);
 
@@ -76,6 +78,7 @@ async function start() {
   }
   const kept = waitingClubCode();
   if (kept) return meet(kept.code, kept.here);
+  if (toChallenge && mine.clubs?.length) history.replaceState(null, "", `${location.pathname}#challenge`);
   show(mine);
 }
 
@@ -119,6 +122,7 @@ function noClub() {
   clearLife();
   clearRooms();
   drawTop();
+  clearChallenge();
   $("go-asks").hidden = true;
   /* Nothing of a club you've left stays beside the list. */
   for (const s of shelf ? [shelf.asks, shelf.link] : []) (s.hidden = true), s.replaceChildren();
@@ -249,6 +253,8 @@ async function open(id) {
   drawTop();
   drawLife(id, () => current === id, r.members.length);
   drawRooms(id, () => current === id);
+  /* No challenge here (it's switched off, or not in the database yet): its address shows the club. */
+  drawChallenge(id, () => current === id).then((is) => !is && current === id && at === "challenge" && (history.replaceState(null, "", location.pathname), view()));
   view();
 }
 
@@ -273,17 +279,18 @@ $("doors").addEventListener("click", (e) => {
   $("roster-h").focus({ preventScroll: true });
 });
 
-/* ---------- the club's other screens: #ready, #check, #invite, #asks, #sign ---------- */
+/* ---------- the club's other screens: #challenge for everyone in it; #ready, #check, #invite, #asks, #sign ---------- */
 
-const PLACES = { ready: "Your club is ready", check: "Club", invite: "Invite people", asks: "Asked to join", sign: "Club" };
+const PLACES = { challenge: "Club challenge", ready: "Your club is ready", check: "Club", invite: "Invite people", asks: "Asked to join", sign: "Club" };
 let at = null;
 function view() {
-  const want = location.hash.slice(1), can = club && (club.role === "admin" || (club.role === "coach" && want === "invite"));
+  const want = location.hash.slice(1), can = club && (want === "challenge" || club.role === "admin" || (club.role === "coach" && want === "invite"));
   const was = at;
   at = PLACES[want] && can ? want : null;
   if (!at && location.hash) history.replaceState(null, "", location.pathname);
   for (const v of Object.keys(PLACES)) $(v).hidden = v !== at;
   $("page").hidden = Boolean(at);
+  document.body.classList.toggle("ch-on", at === "challenge");
   $("club-back").hidden = !at;
   $("club-over").hidden = !at;
   $("club-today").hidden = Boolean(at) || Boolean(club);

@@ -34,9 +34,11 @@
   <link rel="modulepreload" href="/js/game/inboxcache.js">
   <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/account/need.js">
+  <link rel="modulepreload" href="/js/schedule.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/toy/list.js">
   <link rel="modulepreload" href="/js/skill/poses.js">
   <link rel="modulepreload" href="/js/skill/view.js">
   <link rel="modulepreload" href="/js/pond/figures.js">
@@ -44,12 +46,16 @@
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/skill/skater.js">
   <link rel="modulepreload" href="/vendor/three-0.160.0/three.module.min.js">
   <link rel="modulepreload" href="/js/skill/soft.js">
   <link rel="modulepreload" href="/js/skill/looks.js">
   <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
+  <link rel="modulepreload" href="/js/skill/lids.js">
+  <link rel="modulepreload" href="/js/pond/lake.js">
   <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/skill/covers.js">
   <link rel="modulepreload" href="/js/practice/log.js">
@@ -64,7 +70,6 @@
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
-  <link rel="modulepreload" href="/js/schedule.js">
   <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/practice/aches.js">
@@ -74,8 +79,6 @@
   <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
-  <link rel="modulepreload" href="/js/util.js">
-  <link rel="modulepreload" href="/js/ice.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -113,10 +116,13 @@
         <button type="button" data-tab="sets" aria-pressed="true">Sets</button>
         <button type="button" data-tab="colors" aria-pressed="false">Colors</button>
         <button type="button" data-tab="hats" aria-pressed="false">Hats</button>
+        <button type="button" data-tab="toys" id="tab-toys" aria-pressed="false" hidden>Toys</button>
       </div>
       <section class="wd-sec is-on" id="t-sets" aria-labelledby="h-sets"><h2 class="lk-h" id="h-sets">Sets</h2><div class="wd-grid" id="sets"></div></section>
       <section class="wd-sec" id="t-colors" aria-labelledby="h-colors"><h2 class="lk-h" id="h-colors">Colors</h2><div class="lk-card wd-colors" id="colors"></div></section>
       <section class="wd-sec" id="t-hats" aria-labelledby="h-hats"><h2 class="lk-h" id="h-hats">Hats</h2><div class="wd-pics" id="hats"></div></section>
+      <!-- What your club wins in its weekly challenge (design/club-challenge.jpg, the owner's yes 2026-12-25). -->
+      <section class="wd-sec" id="t-toys" aria-labelledby="h-toys" hidden><h2 class="lk-h" id="h-toys">Stuffed animals</h2><div class="wd-toys" id="toys"></div></section>
     </div>
     <div id="look" hidden></div>
     <div id="picture" hidden>

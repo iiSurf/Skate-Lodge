@@ -27,7 +27,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
   camera.position.set(...cam);
   camera.lookAt(...look);
-  let sk = null, turn = ry, facing = 0, held = null, running = false, model, wearing = outfit;
+  let sk = null, toy = null, H = null, turn = ry, facing = 0, held = null, running = false, model, wearing = outfit;
 
   /* Hidden, it keeps the size it had: canvas.width is already multiplied for a sharp screen, so going by it again
      doubled the picture at every turn of the phone (the separate review, 2026-12-22). */
@@ -44,19 +44,26 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     if (sk) sk.root.rotation.y = turn + facing;
     r.render(s, camera);
   };
+  /* o.toy: they hold that stuffed animal in both hands (toy/hold.js), here for the Wardrobe. */
+  const posed = () => {
+    const h = toy && H.still("two", wearing.toy);
+    if (model) poseSoft(sk, h ? H.take({ ...stance }, h, sk.soft.build) : stance);
+    else pose(sk, stance);
+    if (h) toy.place(h);
+  };
   const dress = (o, tried = false) => {
     wearing = o;
     if (model === undefined) return; // still being fetched: dressed as soon as it's here
     /* New hair is fetched first, and only the last one asked for is put on. */
-    if (model && !tried && !hasLook(o)) return void looksReady(o).then(() => wearing === o && dress(o, true));
+    if (model && !tried && (!hasLook(o) || (o?.toy && !H))) return void Promise.all([looksReady(o), o?.toy ? import("../toy/hold.js").then((m) => (H = m), () => null) : null]).then(() => wearing === o && dress(o, true)).catch(() => {});
     if (sk) {
       s.remove(sk.root);
       // The new skater's shapes are kept for the next outfit; only its colours and joints are made again.
-      sk.root.traverse((m) => { if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
+      sk.root.traverse((m) => { if (m.isInstancedMesh) m.dispose(); if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
     }
     sk = model ? softSkater(model, o) : skater(o);
-    if (model) poseSoft(sk, stance);
-    else pose(sk, stance);
+    toy = model && H?.isPlush(o?.toy) ? H.toyFor(sk, o.toy) : null;
+    posed();
     s.add(sk.root);
     draw();
   };
@@ -65,8 +72,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     stance = q;
     facing = q.root?.ry || 0;
     if (!sk) return;
-    if (model) poseSoft(sk, q);
-    else pose(sk, q);
+    posed();
     draw();
   };
   /* Moves the eye closer or back, and turns the skater to face it; at once with Reduce Motion. */

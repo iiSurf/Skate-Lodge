@@ -33,6 +33,15 @@
 :is(.wd-set, .wd-pic)[aria-pressed="true"] canvas { outline: 3px solid var(--blue); outline-offset: 2.5px; } :is(.wd-set, .wd-pic)[aria-pressed="true"] b { color: var(--blue-deep); }
 :is(.wd-set, .wd-pic):focus-visible { outline: none; } :is(.wd-set, .wd-pic):focus-visible canvas { outline: 3px solid var(--navy); outline-offset: 2.5px; }
 
+/* Stuffed animals (design/club-challenge.jpg). */
+.wd-tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.wd-toy { min-width: 0; padding: 8px 6px 12px; border: 0; border-radius: 22px; background: linear-gradient(170deg, #eef2ff, #d5defa); color: #1b2a55; font: inherit; line-height: 1.2; box-shadow: 0 6px 18px rgba(30, 45, 120, 0.1); cursor: pointer; } .wd-toy b { font-size: 0.94rem; font-weight: 690; letter-spacing: -0.02em; }
+.wd-toy img, .wd-notone { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.wd-toy[aria-pressed="true"] { outline: 3px solid var(--blue); outline-offset: 2.5px; } .wd-toy:focus-visible { outline: 3px solid var(--navy); outline-offset: 2.5px; }
+.wd-notone { background: radial-gradient(circle, transparent 23%, #9fabd0 24% 28%, transparent 29%), linear-gradient(135deg, transparent 49%, #9fabd0 49% 51.5%, transparent 51.5%); -webkit-mask: radial-gradient(circle, #000 28.5%, transparent 29%); mask: radial-gradient(circle, #000 28.5%, transparent 29%); }
+.wd-notoy { display: grid; justify-items: center; gap: 4px; padding: 14px 20px 20px; text-align: center; } .wd-notoy img { width: min(210px, 60%); height: auto; opacity: 0.55; } .wd-notoy b { font-size: 1.24rem; letter-spacing: -0.03em; } .wd-notoy .btn { margin-top: 10px; min-width: 200px; }
+#t-toys > .lk-h { display: block; margin-top: 0; } #tab-toys[hidden], #t-toys[hidden] { display: none; }
+
 /* Colors. */
 .wd-row.wd-full { display: block; padding: 14px 16px 16px; } .wd-row.wd-full b { display: block; margin-bottom: 11px; }
 .wd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 9px 16px; } .wd-row + .wd-row { border-top: 1px solid var(--line-soft); } .wd-row > b { font-size: 1.04rem; font-weight: 680; letter-spacing: -0.02em; }
@@ -82,6 +91,8 @@
   .wd-page main { max-width: 1040px; padding: 28px 34px 30px; } .wd-page footer { max-width: 1040px; }
   .wd-seg, .rk-top > .wd-tabs { display: none; }
   .wd-page .wd-sec, .wd-page .wd-sec > .lk-h { display: block; } .wd-page .wd-sec + .wd-sec { margin-top: 28px; }
+  #clothes:not([hidden]) { display: flex; flex-direction: column; } .wd-page #t-toys:not([hidden]) { order: -1; margin: 0 0 28px; } .wd-page #t-toys[hidden] { display: none; }
+  .wd-tgrid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .wd-notoy { grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; gap: 18px; padding: 8px 20px 8px 10px; } .wd-notoy img { width: 104px; } .wd-notoy .btn { margin: 0; }
   .wd-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .wd-pics { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 14px 12px; }
   .wd-colors { display: grid; grid-template-columns: 1fr 1fr; } .wd-row.wd-full { border: 0; }
   #look:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px 22px; } #look .wd-sec { margin: 0; } #l-hair, #l-beard { grid-column: 1 / -1; }

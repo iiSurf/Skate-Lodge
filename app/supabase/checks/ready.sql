@@ -644,6 +644,18 @@ select what, coalesce(ok, false) as ok from (values
       and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')
       and has_function_privilege('service_role', p.oid, 'execute') = (p.proname = 'take_job_ticket')$q$) = 2),
   (104, 'Scheduled: ice times read four times a day and the Kraken rink''s three, and the tool that asks the site is on (0082)',
-    pg_temp.n($q$select count(*) from cron.job where (jobname like 'ice-times-_' or jobname like 'kraken-times-_') and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 7)
+    pg_temp.n($q$select count(*) from cron.job where (jobname like 'ice-times-_' or jobname like 'kraken-times-_') and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 7),
+  -- The weekly club challenge (0083).
+  (105, 'Club challenge: its two tables are closed to everyone, and only the four questions the pages ask are open to skaters (0083)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid in (to_regclass('public.club_weeks'), to_regclass('public.toys_won')) and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select') and not has_table_privilege('anon', c.oid, 'select')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('challenge_from', 'challenge_on', 'challenge_people', 'usual_skaters', 'week_points', 'work_club_weeks', 'giant_of', 'toy_held')
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 8
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('club_challenge', 'my_toys', 'hold_toy', 'challenge_seen')
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 4),
+  (106, 'Club challenge: the outfit, friends and ponds say which stuffed animal is held, and a fresh start clears them (0083)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('my_outfit', 'my_friends', 'visit_pond') and p.prosrc like '%''toy'', public.toy_held(p.id)%')
+      or (p.proname = 'my_pond' and p.prosrc like '%public.giant_of(auth.uid())%') or (p.proname = 'start_fresh' and p.prosrc like '%delete from public.toys_won%'))$q$) = 5
+    and pg_temp.n($q$select count(*) from public.kill_switches where name = 'club_challenge'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

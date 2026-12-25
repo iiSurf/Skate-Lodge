@@ -1,5 +1,5 @@
 /* Further down Home (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): what's coming up (your ice and your club's
-   calendar together), the newest message (right under your level, and it opens Messages), your club's open order and hours, and your level. Asked of
+   calendar together), the newest message (right under your level, and it opens Messages), your club's weekly challenge (challenge/home.js), its open order and hours, and your level. Asked of
    the account once Home itself is drawn, at most once a minute, and only what the Club page and Messages ask too: nothing
    here is new to the server, and "on now" says who, never where. Built with text, never HTML. */
 
@@ -158,20 +158,42 @@ function kept() {
 }
 const life = (id, ms) => askOnce(`life${id}`, () => gameCall("club_life", { p_club: id }), ms).catch(() => null);
 
+/* The weekly challenge's small card. Whether there was one is kept, so its place is held next time (home/room.js). */
+const CHAL = "skatelodge.chal.v1";
+const challenge = (id, ms) => askOnce(`challenge${id}`, () => gameCall("club_challenge", { p_club: id }), ms).catch(() => null);
+async function drawChallenge(c, r, { me, told, now = true }) {
+  const m = r?.ok ? await import("../challenge/home.js").catch(() => null) : null, box = $("hm-chal");
+  if (user() !== me) return;
+  const redo = async (held) => {
+    if (held) told({ held });
+    const again = await challenge(c.id, { ms: 0 });
+    if (again?.ok && user() === me) drawChallenge(c, again, { me, told });
+  };
+  const is = m ? m.drawMini(box, r, redo) : ((box.hidden = true), false);
+  if (m && now) m.showNow(box, redo);
+  try {
+    is ? localStorage.setItem(CHAL, "1") : localStorage.removeItem(CHAL);
+  } catch {
+    /* no place held next time */
+  }
+  placed("chal");
+}
+
 /* Signed out, or someone else signed in: nothing of the last account stays on the page (review, 2026-12-24). */
 function clear() {
   club = null;
-  for (const id of ["hm-msgs", "hm-club", "hm-level"]) $(id).replaceChildren(), ($(id).hidden = true);
+  for (const id of ["hm-chal", "hm-msgs", "hm-club", "hm-level"]) $(id).replaceChildren(), ($(id).hidden = true);
   if (day) drawComing();
 }
-/* told({ club, hours, week, goal }): what the rings and "Start here" need, said once it's known. fresh: something new came
+/* told({ club, hours, week, goal }): what the rings and "Start here" need, said once it's known; { held }: their skater holds
+   something new. fresh: something new came
    down from the account, so your week is asked for again. */
 let drawnFor = null; // whose club, level and newest words are on the page
 export async function start(told, { fresh = false } = {}) {
   const me = user();
   if (drawnFor && drawnFor !== me) clear();
   drawnFor = me || null;
-  if (!me) return placed("club", "msgs"), void placed("level");
+  if (!me) return placed("club", "msgs", "chal"), void placed("level");
   const show = (c, l) => {
     club = c && { id: c.id, coming: l?.ok ? l.coming : [] };
     if (day) drawComing();
@@ -183,6 +205,7 @@ export async function start(told, { fresh = false } = {}) {
   if (old) {
     show(old.c, old.l);
     if (old.m) drawMessages(old.m), placed("msgs");
+    if (old.x) drawChallenge(old.c, old.x, { me, told, now: false });
   }
   askOnce("progress", myProgress, fresh ? { ms: 0 } : {}).then((p) => {
     if (!p || p.error || p.signedIn === false || user() !== me) return;
@@ -190,17 +213,19 @@ export async function start(told, { fresh = false } = {}) {
     told({ week: p.week, goal: p.goal });
   }).catch(() => {}).finally(() => placed("level"));
   const chats = await askOnce("chats", () => gameCall("my_chats")).catch(() => null);
-  if (!chats || chats.error || user() !== me) return void placed("club", "msgs");
+  if (!chats || chats.error || user() !== me) return void placed("club", "msgs", "chal");
   const c = chats.clubs?.[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
   drawMessages(m);
   placed("msgs");
   if (m.chat) newestIn(m.chat.id).then((last) => last && user() === me && drawMessages(m, last)).catch(() => {});
-  if (!c) return show(null);
-  const l = await life(c.id, fresh ? { ms: 0 } : {});
+  if (!c) return $("hm-chal").hidden = true, placed("chal"), show(null);
+  const [l, x] = await Promise.all([life(c.id, fresh ? { ms: 0 } : {}), challenge(c.id, fresh ? { ms: 0 } : {})]);
   if (user() !== me) return;
   show(c, l);
+  if (!x?.error) drawChallenge(c, x, { me, told });
+  else placed("chal");
   try {
-    sessionStorage.setItem(KEPT, JSON.stringify({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m }));
+    sessionStorage.setItem(KEPT, JSON.stringify({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, ...(x?.ok && { x }) }));
   } catch {
     /* asked for again next time */
   }

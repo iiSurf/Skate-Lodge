@@ -6,12 +6,13 @@
 import { gameCall } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
 import { storedSession } from "./frame/cloud.js";
-import { dressedAs, localWorn, localName, myOutfit, saveLocal, clean, DEFAULT } from "./skill/outfit.js";
+import { dressedAs, localWorn, localName, myOutfit, saveLocal, clean, holding, DEFAULT } from "./skill/outfit.js";
 import { standOf, standFor, withLook, STANDS } from "./skill/lookbook.js";
 import { picturesIn, picturesFor, dropOthers } from "./skill/pictures.js";
 import { yoursToLeave, stickerOf, layStickers } from "./pond/stickers.js";
 import { onRank } from "./account/online.js";
 import { isBuddy } from "./buddy/list.js";
+import { toyOf } from "./toy/list.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { icon } from "./frame/icons.js";
 
@@ -36,7 +37,7 @@ const skating = (...names) => {
 for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.ic));
 const friend = /^#u=([a-z0-9_]{3,20})$/.exec(location.hash)?.[1] || null;
 const figures = () => import("./pond/figures.js");
-const wearing = localWorn();
+const wearing = holding(localWorn());
 const buddyOf = (id) => (isBuddy(id) ? id : null);
 const plate = (m) => (isWide() || innerWidth >= 600 ? m.PLATES.wide : m.PLATES.page);
 /* A window made wide or narrow has the other picture of the lake behind it. */
@@ -59,13 +60,13 @@ async function visit() {
   let ids = Array.isArray(r.stickers) ? r.stickers : [];
   layStickers($("ice"), ids);
   figures().then(async (m) => {
-    const at = plate(m), their = dressedAs(r.outfit, r.wearing) || { ...DEFAULT };
+    const at = plate(m), their = holding(dressedAs(r.outfit, r.wearing) || { ...DEFAULT }, toyOf(r.toy));
     const view = m.pondView($("figs"), [{ outfit: wearing, at: at.you, stand: standOf(wearing) }, { outfit: their, at: at.friend, stand: standFor(r.username, their), buddy: buddyOf(r.buddy) }], at);
     extras.then((x) => view.pet(0, buddyOf(x?.buddy)));
-    const mine = await myOutfit(gameCall);
-    if (JSON.stringify(mine.worn) !== JSON.stringify(wearing)) {
-      view.dress(0, mine.worn);
-      view.stand(0, standOf(mine.worn));
+    const got = await myOutfit(gameCall), mine = holding(got.worn, got.toy);
+    if (JSON.stringify(mine) !== JSON.stringify(wearing)) {
+      view.dress(0, mine);
+      view.stand(0, standOf(mine));
     }
   }).catch(() => {});
 
@@ -117,6 +118,8 @@ async function stickers() {
   if (!r || r.error) return; // no account, or no signal: the pond alone
   const list = (r.stickers || []).filter((s) => stickerOf(s.sticker));
   layStickers($("ice"), list.map((s) => s.sticker));
+  giant = toyOf(r.giant);
+  if (giant) view?.giant(giant);
   $("mine-list").replaceChildren(...list.map((s) => {
     const li = el("li"), em = el("span", "pd-em", stickerOf(s.sticker)[1]);
     em.setAttribute("aria-hidden", "true");
@@ -135,10 +138,11 @@ async function ponds() {
   if (!d || d.error || !Array.isArray(d.friends)) return;
   const all = [...d.friends].sort((a, b) => onRank(a.on) - onRank(b.on) || a.username.localeCompare(b.username)).slice(0, 24), list = [];
   $("visit-list").replaceChildren(...all.map((p) => {
-    const li = el("li"), a = el("a", "pd-pond"), box = el("span", "pd-pic"), img = el("img"), outfit = dressedAs(p.outfit, p.wearing) || { ...DEFAULT }, now = p.on?.step === "now";
+    const li = el("li"), a = el("a", "pd-pond"), box = el("span", "pd-pic"), img = el("img"), outfit = holding(dressedAs(p.outfit, p.wearing) || { ...DEFAULT }, toyOf(p.toy)), now = p.on?.step === "now";
     img.alt = "";
     img.decoding = "async";
     box.dataset.stand = standFor(p.username, outfit);
+    if (outfit.toy) box.dataset.toy = outfit.toy;
     list.push({ img, id: `pond-${box.dataset.stand}`, outfit });
     box.append(img);
     if (now) box.append(el("i", "pd-on"));
@@ -165,7 +169,7 @@ addEventListener("hashchange", () => location.reload());
 /* ---------- how you stand ---------- */
 
 /* kept: how you stand by the account, or as this page came. picks: the newest tap's number. */
-let mine = null, kept = null, picks = 0, view = null, saving = Promise.resolve();
+let mine = null, kept = null, picks = 0, view = null, giant = null, saving = Promise.resolve();
 async function openPose() {
   const { sheet } = await import("./skates/ui.js"), { d, in_ } = sheet("Pose"), row = el("div", "pd-stands"), msg = el("p", "sg-sub"), list = [];
   const now = () => standOf(mine?.worn || wearing), mark = () => row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === now())));
@@ -175,6 +179,7 @@ async function openPose() {
     b.type = "button";
     b.dataset.id = id;
     box.dataset.stand = id;
+    if ((mine?.worn || wearing).toy) box.dataset.toy = "on";
     img.alt = "";
     box.append(img);
     b.append(box, el("b", null, name));
@@ -217,6 +222,7 @@ async function own() {
     const at = plate(m);
     view = m.pondView($("figs"), [{ outfit: wearing, at: at.alone, stand: standOf(wearing) }], at);
     dressed();
+    if (giant) view.giant(giant);
     gameCall("my_extras").then((x) => view.pet(0, buddyOf(x?.buddy))).catch(() => {});
   }).catch(() => {});
   $("sweep").addEventListener("click", async () => {
@@ -227,7 +233,7 @@ async function own() {
   });
   $("pose").addEventListener("click", openPose);
   const got = myOutfit(gameCall).then((m) => {
-    mine = kept = m;
+    mine = kept = { ...m, worn: holding(m.worn, m.toy) };
     /* Signed in to a database that doesn't know poses yet (before 0076): nothing is offered that it would refuse. */
     /* Nor while the account can't be reached: "Saved." was said, and it wasn't (sweep 4, 2026-12-25). */
     $("pose").hidden = m.signedIn ? !m.canStand : Boolean(storedSession()?.ready);

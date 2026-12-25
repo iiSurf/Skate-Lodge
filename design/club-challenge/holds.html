@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>wait</title><style>body{margin:0}</style><script type="module">
-import * as THREE from "/vendor/three-0.160.0/three.module.min.js"; import { loadModel, softSkater, poseSoft } from "/js/skill/soft.js"; import { looksReady } from "/js/skill/looks.js"; import { poseOf } from "/js/skill/poses.js"; import { STAND } from "/js/skill/heads.js"; import { lids } from "/js/home/lap.js";
+import * as THREE from "/vendor/three-0.160.0/three.module.min.js"; import { loadModel, softSkater, poseSoft } from "/js/skill/soft.js"; import { looksReady } from "/js/skill/looks.js"; import { poseOf } from "/js/skill/poses.js"; import { STAND } from "/js/skill/heads.js"; import { lids } from "/js/skill/lids.js";
 import { HOLDS, holdAt, fitted, take, toyFor } from "./hold.js"; import { plush } from "./plush.js";
 const model = await loadModel(); let r;
 window.shot = async ({ outfit, toy, hold, size = [900, 1200], ry = 0, cam = [0, 1.2, 6.2], look = [0, 1.02, 0], fov = 22, wave = false, legs = null }) => {

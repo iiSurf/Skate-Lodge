@@ -1137,5 +1137,5 @@ test("0079: Home forgets the newest message when the account changes, and follow
   const home = readFileSync(new URL("js/home.js", PUBLIC), "utf8"), club = readFileSync(new URL("js/home/club.js", PUBLIC), "utf8");
   assert.match(home, /onlyFor\("Home"/);
   assert.match(club, /if \(drawnFor && drawnFor !== me\) clear\(\);/);
-  assert.match(club, /for \(const id of \["hm-msgs", "hm-club", "hm-level"\]\)/);
+  assert.match(club, /for \(const id of \["hm-chal", "hm-msgs", "hm-club", "hm-level"\]\)/);
 });

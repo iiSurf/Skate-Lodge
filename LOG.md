@@ -7973,3 +7973,36 @@ Drawn on the app's own pages with made-up people, on a phone (Home, the Club pag
 
 **Checked:** all nine toys through the whole clip with the plain skater, and all 18 hairstyles with and without a hat holding the teddy bear: nothing goes into the face or hat. Long loose hair does lie against the sleeves, as hair does; looked at in pictures and left.
 **Not checked:** every toy with every hairstyle; a real iPhone.
+
+## 2026-12-25: building the weekly club challenge (branch `club-challenge`)
+
+**The owner:** "Yes, build it", to the drawing in `design/club-challenge.jpg`, `club-challenge-computer.jpg`, `club-challenge-toys.jpg` and the clip.
+
+**The plan:** the database (`0083_club_challenge.sql`) works out each club's week from XP it already works out itself, with the numbers in ROADMAP, and keeps one row a week for the club: how many skated, the goal, the points, and whether it was won. It works a week out when a member looks, at most every ten minutes. A week stays open until Wednesday, because a Sunday session can be saved until then. Once won, it stays won. Everyone who skated in a won week gets that week's stuffed animal, kept with the account. Which animal belongs to which week is a list in the page (`js/toy/list.js`), so more can be added without touching the database. The first week starts Monday, December 28. The page: a card on Club, a small one on Home, the challenge's own screen, the toy toss, the giant, a near miss, a Toys tab in the Wardrobe, and the animal in your skater's arms on Home and the Pond, and on your pond when friends visit.
+
+**What could a stranger do with this?** Nothing: every function asks for a signed in account and a place in that club.
+**What could a member do?**
+- *Invent XP.* Only XP the server worked out counts, each skater's stops at 150 a week, and a few can't win alone. Someone can still write down practice they didn't do, as they can for their own level. The prize is a picture, so there's little to gain.
+- *Find out who skated.* Only counts are sent, never names, and nothing starts before a club has 4 members. In a small club, "4 skated" out of 4 still says everyone did. The count can be up to ten minutes old, whoever asks, and it never goes down, so nobody can read one person's part from two looks (the separate review, below, found three ways to).
+- *Take an animal they didn't win.* The database checks the list of won ones before a skater holds one.
+- *See a friend's week.* The animal a friend holds says they skated at least once in the week it was given, never where or on which day. They choose which one, or none. The privacy page says so. Friends aren't told of a giant one.
+- *Slow the club down.* Working out the week happens once at a time for each club, and the rest are given what's kept.
+
+It can be switched off in the database (`kill_switches`, `club_challenge`).
+
+**What was built, and what the separate review found.** All of the drawing: the card on Club and its small one on Home, the challenge's own page, the toss, the hug, the giant one, the near miss, the Toys tab, the animal in your skater's arms on Home (standing and skating), in the Wardrobe and on the pond, and in friends' hands on theirs. Nine animals, each with two pictures. Two states the drawing didn't have: "Starts Monday" before the first week, and "4 skaters to start" in a very small club.
+
+A separate review read the database file and the pages and tried to break them, on a real Postgres. It found no way to take someone else's animal, read the tables, or get in without a place in the club. It did find three ways around "only totals, never who", each proved, and all fixed and tested the same day:
+- *The giant one told on people.* Everyone who skated in a really big week gets one, so a friend in the same club could see who had none. Friends are no longer told of it: it sits on your own pond, for you.
+- *The ten minutes could be skipped.* Saving a one minute session made the club count again, so two looks gave one other person's exact XP. Now it counts by the clock only. Your own part is still up to date.
+- *A drop said whose it was.* Removing a member, or someone joining, moved the total by exactly their part. Now the club's numbers never go down in a week, and only what a member does from the day they join counts.
+
+Also fixed from it: a week with under four members was counted later and shown; the off switch didn't hide what friends see; someone starting fresh could keep an animal if a clubmate looked at that very moment; off ice work sometimes didn't count; a skater in two winning clubs could miss their giant one; "So close" could come on Monday, when the week can still be won until Wednesday, and at any percent (now from Wednesday, from 70 percent); the toss had no way out on a weak signal; and a skater wasn't drawn at all if the animal's file didn't load.
+
+**What the review couldn't settle, and stays as it is:** in a very small club the totals can still make it easy to guess who skated, and the privacy page says so.
+
+**Changed from the drawing:** right after you skate, your skater on Home used to throw both arms up. Holding an animal, they hold it in one arm and wave, because lifted up it covered the clock.
+
+**Checked:** every app test (1,574 run, 1,564 pass, 9 skipped, 1 still to do from before, none failing), 9 of them new; the database file on a real Postgres after every one before it, with its own test and the review's cases (one known failure in an old test stays, about guessing invite codes while signed out); the reviewer's own tricks run again after the fixes, none of which works now. Looked at on made-up people, phone and computer: each state of the card, the challenge's page, every step of a win still and moving, Home with each hold, the Wardrobe, your pond and a friend's. The cards, the page and Home in all fourteen other themes, where Pixel and Night Ice needed a darker card for white words to be readable. The toss runs at 60 pictures a second on this Mac.
+
+**Not checked:** a real iPhone, where the fur is the thing to watch (a slow phone draws it coarser by itself); two people's requests at the very same moment; the real database's speed. Nothing is pushed, and `0083` hasn't been run in either Supabase project.

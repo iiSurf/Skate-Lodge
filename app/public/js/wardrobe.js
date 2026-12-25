@@ -3,13 +3,15 @@
    unlock, every piece in your own colors, hats, and hair, eyes, makeup, beards and extras. The database checks the level
    when a set is put on (0053), or that they're in a club whose members wear every set (0061), and every other choice
    (0016, 0072); this page only shows it. #picture is Your picture (design/first-faces.jpg): a pose and a color behind,
-   saved with the tap. With no account it stays on this device, and sets can be tried but not worn. */
+   saved with the tap. Toys: the stuffed animals your club won (design/club-challenge.jpg, 0083), for your skater to hold. With no account it stays on this device, and sets can be tried but not worn. */
 import { gameCall } from "./account/auto.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { icon } from "./frame/icons.js";
-import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, saveLocal, saveWorn, myOutfit } from "./skill/outfit.js";
+import { todayIn } from "./schedule.js";
+import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, saveLocal, saveWorn, saveToy, holding, myOutfit } from "./skill/outfit.js";
 import { HAIRS, BEARDS, EYES, SHADOWS, LIPS, CHEEKS, MAKEUPS, MAKEUP_KEYS, FACES, BEHINDS, behindOf, withLook, makeupOf } from "./skill/lookbook.js";
 import { SETS, setOf } from "./skill/setlist.js";
+import { toyOf, nameOfToy, theToy, picOfToy, prizeOn, oneEach } from "./toy/list.js";
 import { poseOf } from "./skill/poses.js";
 import { skaterView } from "./skill/view.js";
 import { portraits } from "./pond/figures.js";
@@ -26,11 +28,13 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 for (const s of document.querySelectorAll("[data-ic]")) s.replaceChildren(icon(s.dataset.ic));
 let mine = null, level = null, signedIn = false, away = false, blocked = false;
-/* What's saved, and what's being tried on: the pieces with the look inside, and a set over them. */
+/* What's saved, and what's being tried on: the pieces with the look inside, a set over them, and the week of the stuffed animal
+   they hold. */
 let saved = null, now = null, view = null, busy = false;
-const same = (a, b) => JSON.stringify(clean(a.outfit)) === JSON.stringify(clean(b.outfit)) && a.set === b.set;
+const same = (a, b) => JSON.stringify(clean(a.outfit)) === JSON.stringify(clean(b.outfit)) && a.set === b.set && a.toy === b.toy;
 /* Gold blades, level 50's, come from the account and are never sent back (sweep 4, 2026-12-25). */
-const worn = (d = now) => ({ ...d.outfit, ...(d.set && { set: d.set }), ...(mine?.worn?.blades === "gold" && { blades: "gold" }) });
+const worn = (d = now) => dressed(d, inLook() ? null : toyOf(d.toy)); // both hands are free while you do their face
+const dressed = (d, toy) => holding({ ...d.outfit, ...(d.set && { set: d.set }), ...(mine?.worn?.blades === "gold" && { blades: "gold" }) }, toy);
 const lookOf = () => now.outfit.look || null;
 const locked = (id) => Boolean(id) && (!signedIn || !(level >= setOf(id).level || mine.setsFrom));
 
@@ -38,13 +42,17 @@ const locked = (id) => Boolean(id) && (!signedIn || !(level >= setOf(id).level |
 
 const change = (next, drawn) => {
   now = next;
+  onToys = false;
+  shown();
+  if (drawn) later(drawn);
+};
+const shown = () => {
   $("wd-msg").textContent = "";
   view?.dress(worn());
   sayOn();
   press();
-  if (drawn) later(drawn);
 };
-const piece = (k, col) => change({ outfit: { ...now.outfit, [k]: col }, set: k === "jacket" || k === "pants" ? null : now.set }, true); // a set has its own top and pants
+const piece = (k, col) => change({ ...now, outfit: { ...now.outfit, [k]: col }, set: k === "jacket" || k === "pants" ? null : now.set }, true); // a set has its own top and pants
 const look = (changes, drawn = false) => {
   const { look: _, ...rest } = now.outfit, next = withLook(lookOf(), changes);
   change({ ...now, outfit: next ? { ...rest, look: next } : rest }, drawn);
@@ -64,17 +72,56 @@ const inLook = () => document.body.dataset.view === "look", inPic = () => docume
 const wide = matchMedia("(min-width: 1000px)");
 const aimed = () => (!inLook() ? VIEWS.whole : wide.matches ? { cam: [0, 1.63, 1.95], look: [0, 1.57, 0], ry: -0.2 } : lookTab === "hair" ? VIEWS.bust : VIEWS.face);
 
+/* The name over them, and the button: of the stuffed animal while you're choosing one, else of the clothes. */
+let onToys = false;
 function sayOn() {
   const s = setOf(now.set), changed = !same(saved, now), no = locked(now.set) && now.set !== saved.set, can = !away && (!s || mine.canWear || now.set === saved.set);
+  const toy = toyOf(now.toy), clothed = !same(saved, { ...now, toy: saved.toy });
   $("wd-on").hidden = inLook() || inPic();
-  $("wd-name").textContent = s ? s.name : "Your colors";
-  $("wd-note").textContent = !s ? "" : mine.setsFrom && level < s.level ? mine.setsFrom : `Level ${s.level}`;
-  const b = $("wd-wear");
-  b.replaceChildren(icon(no ? "lock" : "check"), ` ${no ? `Level ${s.level}` : changed ? "Wear it" : "Wearing it"}`);
+  $("wd-name").textContent = onToys ? (toy ? nameOfToy(toy) : "") : s ? s.name : "Your colors";
+  $("wd-note").textContent = onToys || !s ? "" : mine.setsFrom && level < s.level ? mine.setsFrom : `Level ${s.level}`;
+  const b = $("wd-wear"), says = onToys && !clothed ? (changed ? (toy ? "Hold it" : "Put it away") : toy ? "Holding it" : "Nothing held") : changed ? "Wear it" : "Wearing it";
+  b.replaceChildren(icon(no ? "lock" : "check"), ` ${no ? `Level ${s.level}` : says}`);
   b.disabled = busy || no || !can || !changed;
   b.dataset.state = no ? "no" : changed ? "new" : "on";
+  b.hidden = onToys && !toys.length && !changed;
   $("wd-undo").hidden = !changed;
   $("wd-hat-in").checked = lookOf()?.hat !== "off";
+}
+
+/* ---------- the stuffed animals ---------- */
+
+/* Theirs, newest first, and each animal once however often it was won: [{ week }]. */
+let toys = [];
+const hold = (week) => {
+  now = { ...now, toy: week };
+  onToys = true;
+  shown();
+};
+const isHeld = (week) => (toyOf(week) || null) === (toyOf(now.toy) || null);
+function drawToys() {
+  const pic = (id) => {
+    const i = el("img");
+    i.src = picOfToy(id);
+    i.alt = "";
+    i.width = i.height = 420;
+    return i;
+  };
+  if (!toys.length) {
+    const next = prizeOn(today()), box = el("div", "lk-card wd-notoy"), a = el("a", "btn", "Club challenge");
+    a.href = "/club#challenge";
+    box.append(pic(next), el("b", null, `Win ${theToy(next)}`), a);
+    return $("toys").replaceChildren(box);
+  }
+  const g = el("div", "wd-tgrid"), one = (name, what, week) => {
+    const b = el("button", "wd-toy");
+    b.type = "button";
+    b.append(what, el("b", null, name));
+    b.addEventListener("click", () => hold(week));
+    return ruled(b, () => isHeld(week));
+  };
+  g.append(...toys.map((t) => one(nameOfToy(toyOf(t.week)), pic(toyOf(t.week)), t.week)), one("None", el("i", "wd-notone"), null));
+  $("toys").replaceChildren(g);
 }
 
 /* ---------- the clothes ---------- */
@@ -268,6 +315,7 @@ function fresh() {
     drawSets();
     drawColors();
     drawHats();
+    if (mine.canHold) drawToys();
   }
   press();
   /* Drawn again: the focus stays on the choice just made (the screen-reader pass, 2026-12-13). */
@@ -324,7 +372,10 @@ function wearPicture(changes) {
 
 /* ---------- the page ---------- */
 
+const today = () => todayIn("America/Los_Angeles"); // the clubs' own day (0083)
 function tab(which) {
+  onToys = which === "toys";
+  if (now) sayOn();
   for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(b.dataset.tab === which));
   for (const s of $("clothes").querySelectorAll(".wd-sec")) s.classList.toggle("is-on", s.id === `t-${which}`);
 }
@@ -344,6 +395,7 @@ function show() {
   $("wd-hat").hidden = !on;
   fresh();
   sayOn();
+  if (now.toy) view?.dress(worn());
   view?.fit();
   view?.show(STANCE[on ? "look" : "clothes"]);
   view?.aim(aimed());
@@ -363,13 +415,16 @@ addEventListener("hashchange", () => mine && show());
 wide.addEventListener("change", () => mine && show());
 $("wd-hat-in").addEventListener("change", (e) => look({ hat: e.target.checked ? null : "off" }));
 $("wd-undo").addEventListener("click", () => {
-  change({ outfit: { ...saved.outfit }, set: saved.set }, true);
+  const toys = onToys;
+  change({ outfit: { ...saved.outfit }, set: saved.set, toy: saved.toy }, true);
+  onToys = toys;
+  sayOn();
   $("wd-wear").focus();
 });
 
 /* Wear it: the clothes and the look first, then the set over them. Each is the account's own answer. */
 $("wd-wear").addEventListener("click", async () => {
-  const want = { outfit: clean(now.outfit), set: now.set };
+  const want = { outfit: clean(now.outfit), set: now.set, toy: now.toy };
   if (busy || !want.outfit || away) return;
   busy = true;
   sayOn();
@@ -393,6 +448,12 @@ $("wd-wear").addEventListener("click", async () => {
     saved = { ...saved, set: want.set };
     saveWorn(want.set);
   }
+  if (want.toy !== saved.toy && signedIn) {
+    const r = await gameCall("hold_toy", { p_week: want.toy });
+    if (!r?.ok) return failed(r);
+    saved = { ...saved, toy: want.toy };
+    saveToy(want.toy);
+  }
   busy = false;
   $("wd-msg").textContent = "";
   if (!inLook()) fresh();
@@ -412,11 +473,16 @@ async function start() {
   }
   level = signedIn ? got.level : null;
   if (!signedIn) mine.canLook = true; // nothing to save to but this device
-  saved = { outfit: clean(mine.outfit), set: mine.wearing };
+  saved = { outfit: clean(mine.outfit), set: mine.wearing, toy: mine.holding || null };
   now = { ...saved };
+  $("tab-toys").hidden = $("t-toys").hidden = !mine.canHold;
+  const theirs = mine.canHold ? await gameCall("my_toys").catch(() => null) : null;
+  toys = oneEach(theirs?.toys);
+  saved.toy = now.toy = toys.find((t) => toyOf(t.week) === toyOf(saved.toy))?.week || saved.toy; // an older one of the same animal
   $("loading").hidden = true;
   view = skaterView($("wd-c"), worn(), { ...aimed(), stance: STANCE.clothes, spin: true, drag: true, ice: false, night: true });
   show();
+  if (mine.canHold && location.hash === "#toys") tab("toys");
   $("wd-msg").textContent = away ? "Your account can't be reached right now. Try again when you have signal." : blocked ? "Your account can't keep this yet, so it stays on this device." : "";
 }
 start();

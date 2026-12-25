@@ -6,7 +6,8 @@
 // The list is every file the site publishes, except:
 //   - sw.js itself, hidden files, and licence or notice text files, which the app never asks for;
 //   - the big libraries in ON_DEMAND (Jump Lab's body tracking, the 3D library, the 3D skater's shapes) and the ponds
-//     of the fourteen themes that aren't Aurora, which the phone keeps only the first time they're used;
+//     of the fourteen themes that aren't Aurora and the pictures of buddies, trophies and stuffed animals, which the phone keeps
+//     only the first time they're used;
 //   - the app icons' PNG pictures in NOT_KEPT (public/icons, see tools/icons.mjs): over two megabytes that a phone asks for
 //     only when Skate Lodge is added to its Home Screen, so they come from the site then. The small ones the pages show
 //     (.webp), and the default icon's own copies (apple-touch-icon.png, icon-192.png) are kept: the alerts use icon-192.png.
@@ -20,7 +21,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
-const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//, /^models\//, /^img\/ponds\//, /^img\/buddies\//, /^img\/trophies\//];
+const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//, /^models\//, /^img\/ponds\//, /^img\/buddies\//, /^img\/trophies\//, /^img\/toys\//];
 const SKIP = [/^sw\.js$/, /(^|\/)\./, /\.(txt|md|map)$/i];
 const NOT_KEPT = [/^icons\/[^/]+\.png$/, /^icon-512\.png$/];
 
