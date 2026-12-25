@@ -23,6 +23,7 @@ grant execute on all functions in schema pg_temp to public;
 
 reset role;
 update public.kill_switches set enabled = true;
+delete from public.toys_won; -- club_challenge.sql runs before this on the same database, and the counts below are of everyone
 alter table public.practice_sessions disable trigger user;
 insert into auth.users (id, email) select pg_temp.id(x), 'cs.' || x || '@example.com' from unnest(array['a1','a2','a3','a4','a5','a6','a7','a8','a9','e1','e2','e3','e4','e5','e6','e7','e8','e9','f1','f2','f3','f4']) x;
 insert into public.profiles (id, username, age_band, created_at) select u.id, 'cs_' || right(u.id::text, 2), '18+', now() - interval '90 days' from auth.users u where u.email like 'cs.%';
