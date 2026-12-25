@@ -7532,3 +7532,13 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,521 JavaScript tests: 1,511 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order. Three new tests: one on the face shapes, which fails on yesterday's files; one on locked outfits; one on the new question. All 18 hairstyles were looked at from the front and back, bare and in a hat, with all 5 beards, 5 makeups and 5 skin colors. In the running app: the wardrobe, Your look, Your picture, Home, the pond, a skill card, Trophies and Friends; the wardrobe at 320, 375 and 1280 wide with no contrast, name or width problems. With the app's real database code and a made-up club called something else entirely: before the tick a member at a low level was refused the level 25 set; the owner pressed Checked and said yes; the same member could wear it, and so could someone who joined afterwards.
 
 **Not checked:** a real iPhone. The owner hasn't seen the new faces yet. Messages and the coach pages use the same skater but were not looked at again. `0078` has not been run in the testing and real projects, like `0075` to `0077`. Nobody has called Highland, and its place on the map was worked out from street numbers.
+
+## 2026-12-24: the owner's notes are live (`owner-notes` merged into `main`)
+
+**The owner's words:** "Yes, push it", then "Both in, merge it", after running `0075` to `0078` and `ready.sql` in the testing project and then the real one.
+
+**Live at skate-lodge.vercel.app** since the merge `1a91bd3`: both tops of Home with the switch, your pond in the new look, the All menu in frosted glass, the tour you can try, plain words with no hyphens, all 477 skills, the plus as a switch, eight skate shops with prices, times, phones and the badge, softer faces and kinder hair, locked outfits in color, and the question that unlocks a club's outfits.
+
+**Checked:** GitHub's tests passed on the branch (database, app and access) before the merge. The site served the new version 18 seconds after the push. All 381 files a page can load were compared with this computer's and are the same. In a browser on the live site, not signed in: the wardrobe draws the new faces, and Skate shops shows eight cards. In real Chrome: the phone's file of the app (`sw.js`) keeps the new version, and Practice opens with no internet.
+
+**Not checked:** the live site signed in, on an iPhone, or in Safari today. The app's built-in browser pane can't run `sw.js`, so its console shows an error there that real Chrome doesn't. I didn't see the results of `ready.sql`; the owner ran it.
