@@ -7892,3 +7892,13 @@ The owner ran `0081_sweep_four.sql` and `ready.sql` in the testing project and t
 **Checked:** 1,548 of the app's tests pass and none fail; the new `ice_timer.sql` and the other database checks pass on a local copy; `ready.sql` now has 102 rows. **Not checked:** the timer itself, which only runs in a real Supabase project, and that Vercel lets a read finish when it takes longer than the minute the timer waits (its documents say stopping early is something a site has to ask for, and ours doesn't).
 
 **Next:** push, then `0082_ice_timer.sql` and `ready.sql` in the testing project and the real one, then merge. Either order is safe: until both are in, the timer's calls are refused.
+
+## 2026-12-25: planned: a free backup on the owner's computer (`backup`, not built yet)
+
+**The owner:** "Yes, build the free backup", after asking whether one is needed, how big it is, and how often it would be used. Supabase Pro waits until the app is to be sold. Supabase's own advice for free projects is to export the data regularly and keep a copy elsewhere (read 2026-12-25).
+
+**The plan:** one command on the owner's computer, run once a week and before every database script. It uses Postgres's own `pg_dump`, so accounts, passwords (as hashes), sessions and everything else are in it. A copy through the site's own key would miss some of those. The file has the date in its name and is locked with a passphrase, in a folder beside the project, not inside it, so Git can't pick it up. Old copies are cleared after a set number. A second command puts a copy into an empty database on the same computer and counts what's there: a backup nobody has restored isn't one.
+
+**What could a stranger do with this?** The file holds everyone's private information, so it's the most sensitive thing on the computer. The owner's Documents folder syncs to iCloud, so the file is locked before it's written there, and never exists unlocked on the disk. The database password and the passphrase stay in Doppler, in a config that isn't synced to Vercel or GitHub, and are never shown, logged or passed where other programs can see them. The connection checks it's really Supabase. Losing the passphrase means losing the backups. A deleted account stays in older copies until they're cleared, so the privacy page must say how long that is.
+
+**Not in it:** coach video clips and channel photos, which are files in Supabase's storage. They need a copy of their own.
