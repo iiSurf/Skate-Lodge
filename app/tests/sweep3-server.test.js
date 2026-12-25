@@ -244,7 +244,7 @@ test("C9: a read begun late is stopped in time for the writes and the housekeepi
   assert.equal(t, READ_WITHIN_MS);
   assert.deepEqual([r.results[0].ok, checks], [false, [["g", false]]]);
   const max = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).functions["api/refresh.js"].maxDuration * 1000;
-  assert.ok(READ_WITHIN_MS + 2 * DB_TIMEOUT_MS + BUDGET_MS <= max, "the writes and the housekeeping still fit");
+  assert.ok(3000 + READ_WITHIN_MS + 2 * DB_TIMEOUT_MS + BUDGET_MS <= max, "the ticket, the writes and the housekeeping still fit");
 });
 
 test("C9: the source tried longest ago goes first, so none is left out run after run", async () => {

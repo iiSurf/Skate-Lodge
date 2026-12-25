@@ -8,7 +8,8 @@
      times on its Freestyle & Classes page, laid out as dated sessions inside the season, and the dated special skates on
      its Public Skating page. Run by the calendar job (refresh.js) for sources with via = 'page'.
    - Part A, the rink's two calendars (sources with via = 'browser': a page that fills itself in after it loads), by a job of
-     their own three times a day (.github/workflows/kraken-calendar.yml, /api/kraken-calendar). Our server asks the rink's
+     their own three times a day (/api/kraken-calendar, started by the database's timer, 0082, with GitHub's
+     kraken-calendar.yml as the spare). Our server asks the rink's
      own site for them at the address those pages use (readCalendars), which the rink told the owner is public and may be
      used (2026-12-23). It is on the rink's site, takes no key, and is written here in the code. The spare: when the site
      doesn't answer, a real browser on GitHub opens the pages as a visitor would and sends the rows it saw. Both kinds of
@@ -550,12 +551,23 @@ export function coveredDays(cal, today) {
 
 /* Reads both calendars from the rink's site, one after the other, so it is never asked twice at once. Never throws for one
    calendar: its reason is recorded and the other is still read. Returns { read, spare, results }: spare says whether the
-   browser should go, which is when the switch is on and the site gave nothing that could be read. */
+   browser should go, which is when the switch is on and the site gave nothing that could be read.
+   `spareRun`: asked by GitHub, about an hour after the database's timer (0082). The rink's site isn't asked again for what it
+   just answered, and a read that failed minutes ago still sends the browser (the separate review, 2026-12-25). */
 export const READ_JOB = "kraken_read";
-export async function readCalendars({ store, fetch, allowlist, now = () => new Date() }) {
+export const FRESH_MS = 4 * 60 * 60 * 1000;
+export async function readCalendars({ store, fetch, allowlist, now = () => new Date(), spareRun = false }) {
   if (!(await store.switchOn(SWITCH))) return { read: false, spare: false, reason: "The page reader is switched off.", results: [] };
+  const calendars = async (test) => {
+    const list = (await store.sources()).filter((s) => s.via === "browser" && Object.hasOwn(KRAKEN_SOURCES, s.id) && s.approved && s.termsChecked);
+    return Promise.all(list.map(test));
+  };
+  if (spareRun) {
+    const fresh = await calendars((s) => readLately(store, s.id, now(), FRESH_MS));
+    if (fresh.length && fresh.every(Boolean)) return { read: false, spare: false, reason: "The rink's site answered for both a little while ago.", results: [] };
+  }
   const refused = await claim(store, now(), READ_JOB);
-  if (refused) return { read: false, spare: false, reason: refused, results: [] };
+  if (refused) return { read: false, spare: spareRun && (await calendars((s) => gaveNothing(store, s.id, now()))).some(Boolean), reason: refused, results: [] };
   const results = [];
   let spare = false;
   for (const src of await store.sources()) {
@@ -582,10 +594,16 @@ export async function readCalendars({ store, fetch, allowlist, now = () => new D
    starts within minutes of being asked for, sent by the other calendar's trouble, so it would only see the same again, and
    must not count as the next look. */
 export const LATELY_MS = 60 * 60 * 1000;
-async function readLately(store, id, now) {
+async function readLately(store, id, now, within = LATELY_MS) {
   const c = store.checkOf ? await store.checkOf(id).catch(() => null) : null;
-  const lately = (at) => now - Date.parse(at || "") < LATELY_MS;
+  const lately = (at) => now - Date.parse(at || "") < within;
   return lately(c?.lastOk) || (lately(c?.lastTried) && [FEWER, NOTHING].some((m) => c.message?.startsWith(m)));
+}
+
+/* Whether the last look, within the hour, got nothing from the rink's site that could be read. */
+async function gaveNothing(store, id, now) {
+  const c = store.checkOf ? await store.checkOf(id).catch(() => null) : null;
+  return c?.ok === false && now - Date.parse(c.lastTried || "") < LATELY_MS && ![FEWER, NOTHING, OFF_LIST].some((m) => c.message?.startsWith(m));
 }
 
 async function claim(store, now, job = JOB) {

@@ -7864,3 +7864,31 @@ Nothing in the app changed. These are drawings, made on the real pages.
 - True races between two people in the real database.
 
 **Next:** run `0081_sweep_four.sql`, then `ready.sql`, in the testing project and then the real one, before this is merged.
+
+## 2026-12-25: the fourth sweep is live (`sweep4-fixes` merged into `main`)
+
+The owner ran `0081_sweep_four.sql` and `ready.sql` in the testing project and then the real one ("Done, both are in"), and said "Yes, merge it". `sweep4-fixes` is merged into `main` (`cc4e7bf`).
+
+**Checked:** GitHub's three jobs passed on the branch, and again on `main` after the merge. Every file on the live site is the same as ours. Three pages (index, programs and account) were still old copies for a few seconds while the new version went out, and matched when asked again.
+
+**Supabase's limits in the real project** (the owner's screenshot, 2026-12-25): 30 sign-ups and 150 sign-ins every 5 minutes for each internet address, 30 code or link checks every 5 minutes for each address, 2 emails an hour for the whole project. Left as they are: the team joins from different connections, and joining needs no email ("Confirm email" is off, the owner says). None of them count chat messages; our own limit is 20 a minute for each person.
+
+**Not checked:** the live site signed in, and a real iPhone. The results of `ready.sql` are the owner's word.
+
+**The Kraken calendar's direct read works from the live site** (looked up on GitHub, 2026-12-25). All four runs since it went live read both calendars from the address the rink told the owner about, and the browser on GitHub, the spare, wasn't needed once. Of the two runs just before, read by the browser, one was stopped by the rink's page.
+
+**Found while looking at making the repository private** (GitHub's documents, 2026-12-25): on GitHub Free, a private repository's environment secrets are ignored, which would stop `refresh.yml`, `kraken-calendar.yml` and `reminders.yml`. GitHub Pro allows them, and the owner's account shows Pro, from the student bundle. When that ends the jobs would stop, so they should move to Supabase's timer before then, as the reminders did (`0062`). Waiting for the owner's yes.
+
+## 2026-12-25: planned and built on `ice-timer`: the ice times' jobs start from the database's timer (`0082_ice_timer.sql`, not live yet)
+
+**The owner:** "Yes, move them", after asking whether GitHub Pro ending could stop the ice times on some random day. They also reminded the agent that the Kraken rink's calendar comes from the address the rink shared, with the browser only as the spare, which is right (see above).
+
+**What changes:** the database's timer (pg_cron and pg_net, as for the reminders) asks the live site to read the calendars four times a day and the Kraken rink's three times, at the times GitHub was meant to. GitHub started them hours late. GitHub's jobs stay as the spare: one reads the calendars once a day, and the other looks about an hour after each Kraken read and sends the browser only if the rink's site gave nothing. If GitHub Pro ends while the repository is private, only these spares stop, and quietly.
+
+**What could a stranger do with this?** Start the reading jobs, if they had a ticket. Each ticket is 32 random bytes, works once, for 2 minutes, and only for its own job; only its hash is kept in our tables. A guess of the wrong shape never reaches the database. With a real ticket, all anyone could do is have our server read the rinks' calendars once more, and the ten minute gap between runs still holds. A ticket can't send in sessions of its own: only GitHub's secret can hand over what the browser saw. The addresses are fixed in the script. The timer is told only that the job ran.
+
+**The separate review** found no way in for a stranger and no ticket that works for another job. It found that the browser could wait a day to be sent, or be skipped when GitHub ran within ten minutes of a failed read (both fixed, with a test); a test that passed without the job running, a time budget one second too long, and notes that were no longer true (fixed). Left as it is: two Kraken calendars failing alerts nobody by itself (the alert starts at three), and the Reports page doesn't show whether the timer runs.
+
+**Checked:** 1,548 of the app's tests pass and none fail; the new `ice_timer.sql` and the other database checks pass on a local copy; `ready.sql` now has 102 rows. **Not checked:** the timer itself, which only runs in a real Supabase project, and that Vercel lets a read finish when it takes longer than the minute the timer waits (its documents say stopping early is something a site has to ask for, and ours doesn't).
+
+**Next:** push, then `0082_ice_timer.sql` and `ready.sql` in the testing project and the real one, then merge. Either order is safe: until both are in, the timer's calls are refused.

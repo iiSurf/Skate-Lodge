@@ -1,5 +1,5 @@
-/* The gate's two jobs (BUILD.md phase 6), run from /api/refresh after the calendars, which GitHub calls four times a day
-   with JOB_SECRET: no new scheduler, no new secret.
+/* The gate's two jobs (BUILD.md phase 6), run from /api/refresh after the calendars, which the database's timer calls four
+   times a day (0082), and GitHub once as the spare.
 
    1. Old logs cleared (SECURITY.md section 12): public.tidy_logs (0043) deletes each trace past its own stated period,
       and clips sent to a coach after their 30 days (0044), whose files are then deleted from Storage (server/clips.js).

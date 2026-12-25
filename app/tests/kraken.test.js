@@ -578,6 +578,29 @@ test("the browser goes only when the site gave nothing that could be read, and l
   done();
 });
 
+test("GitHub's spare run doesn't ask the rink again for what it just read, and a read that just failed still sends the browser", async () => {
+  const { store, done } = tempStore();
+  const run = (h, fetch, spareRun = true) => readCalendars({ store, now: at(h), fetch, spareRun });
+  await run(0, feedNet().fetch, false);
+  const fresh = await run(1, neverFetch);
+  assert.deepEqual([fresh.read, fresh.spare], [false, false]);
+  assert.equal((await run(6.4, feedNet().fetch, false)).read, true, "the timer always reads");
+  /* The timer's next read gets nothing. Minutes later it's too soon to ask again, but the browser goes. */
+  const down = async () => { throw new Error("That address took too long to answer."); };
+  assert.equal((await run(12, down, false)).spare, true);
+  const soon = await run(12.1, neverFetch);
+  assert.deepEqual([soon.read, soon.spare], [false, true]);
+  /* An hour later it asks again itself. */
+  const later = await run(13, down);
+  assert.deepEqual([later.read, later.spare], [true, true]);
+  /* Held back is an answer: the browser would see the same, and an hour later isn't the next look. */
+  const nothing = feedNet({ public: "[]", freestyle: "[]" }).fetch;
+  assert.equal((await run(20, nothing, false)).spare, false);
+  assert.equal((await run(20.1, neverFetch)).spare, false);
+  assert.equal((await run(21, neverFetch)).read, false);
+  done();
+});
+
 test("a calendar covers the days up to its last session, and the weekly page fills the ones not posted yet", async () => {
   const { store, done } = tempStore();
   await runRefresh({ store, fetch: neverFetch, pageFetch: pagesNet().fetch, now: NOW });
@@ -780,7 +803,7 @@ test("the workflow follows refresh.yml's rules", () => {
   assert.ok(!pkg.dependencies && !pkg.devDependencies, "no app dependency");
   /* Uneven minutes, never at midnight in Seattle (08:00 UTC). */
   const crons = [...WORKFLOW.matchAll(/cron: "(\d+) (\d+) \* \* \*"/g)];
-  assert.ok(crons.length >= 2 && crons.length <= 4);
+  assert.equal(crons.length, 3, "after each of the timer's reads (0082)");
   for (const [, min, hour] of crons) {
     assert.ok(+min % 5 !== 0, "an uneven minute");
     assert.notEqual(+hour, 8);

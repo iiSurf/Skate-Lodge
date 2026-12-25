@@ -635,6 +635,15 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'club_name_taken' and p.prosrc like '%public.club_members%') or (p.proname = 'buddy_days' and p.prosrc like '%p.created_at at time zone%')
       or (p.proname = 'leave_sticker' and p.prosrc like '%public.progress_state(me%') or (p.proname = 'delete_my_account' and p.prosrc like '%''president''%')
       or (p.proname = 'forget_closed' and p.prosrc like '%public.club_loses_president(r.id)%') or (p.proname = 'send_message' and p.prosrc like '%public.new_in_chat(l.user_id%'))$q$) = 9
-    and pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.report_words(text,text)', 'execute') or has_function_privilege('authenticated', 'public.club_loses_president(uuid)', 'execute')$q$) = 0)
+    and pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.report_words(text,text)', 'execute') or has_function_privilege('authenticated', 'public.club_loses_president(uuid)', 'execute')$q$) = 0),
+  -- The ice times' timer (0082).
+  (103, 'Ice times timer: tickets are closed to everyone, and only the server can spend one (0082)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.job_tickets') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select') and not has_table_privilege('anon', c.oid, 'select')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('start_job', 'take_job_ticket')
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')
+      and has_function_privilege('service_role', p.oid, 'execute') = (p.proname = 'take_job_ticket')$q$) = 2),
+  (104, 'Scheduled: ice times read four times a day and the Kraken rink''s three, and the tool that asks the site is on (0082)',
+    pg_temp.n($q$select count(*) from cron.job where (jobname like 'ice-times-_' or jobname like 'kraken-times-_') and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 7)
 ) as t(n, what, ok)
 order by n;

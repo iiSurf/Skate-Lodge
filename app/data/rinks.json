@@ -259,7 +259,7 @@
       "url": "https://www.krakencommunityiceplex.com/public-drop-in-calendar/",
       "approved": true,
       "termsChecked": "2026-12-13",
-      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). It covers the calendars DaySmart fills in on the rink's own pages. Read in a real browser by the GitHub workflow kraken-calendar.yml.",
+      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). It covers the calendars DaySmart fills in on the rink's own pages. Read from the rink's own site by our server; the spare is a real browser in the GitHub workflow kraken-calendar.yml.",
       "via": "browser"
     },
     {
@@ -270,7 +270,7 @@
       "url": "https://www.krakencommunityiceplex.com/freestyle-calendar/",
       "approved": true,
       "termsChecked": "2026-12-13",
-      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). It covers the calendars DaySmart fills in on the rink's own pages. Read in a real browser by the GitHub workflow kraken-calendar.yml.",
+      "termsNote": "Kraken Community Iceplex gave full read permission in writing, by email to the owner (2026-12-13; ROADMAP.md, the Kraken terms note). It covers the calendars DaySmart fills in on the rink's own pages. Read from the rink's own site by our server; the spare is a real browser in the GitHub workflow kraken-calendar.yml.",
       "via": "browser"
     }
   ],

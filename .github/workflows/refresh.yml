@@ -1,4 +1,5 @@
-# Reads the rinks' approved calendars a few times a day by calling the live site's /api/refresh (BUILD.md, Phase final).
+# The spare for the database's own timer (0082_ice_timer.sql), which asks four times a day: once a day, this asks the live site's
+# /api/refresh to read the rinks' approved calendars, in case the timer stops (BUILD.md, Phase final).
 # - The job itself decides what to read: only sources approved AND with their rink's written yes recorded (terms_checked).
 # - JOB_SECRET reaches GitHub through Doppler's sync from a config of its own (gh-refresh) holding JOB_SECRET and nothing else,
 #   never the prd config: a synced config goes over whole, and GitHub never gets production's keys (SECURITY.md section 8,
@@ -6,14 +7,11 @@
 #   another branch can't read it. Without it this does nothing.
 # - The secret goes in a header from an environment variable, never in an address or the log. No checkout, no code from the repo,
 #   and the workflow's own token can do nothing.
-# - Times are UTC, at uneven minutes, never at midnight in Seattle (08:00 UTC): about 5:40 am, 11:20 am, 4:50 pm and 9:10 pm.
+# - Times are UTC, at uneven minutes, never at midnight in Seattle (08:00 UTC): about 8:38 am. GitHub can run hours late.
 name: refresh-schedules
 on:
   schedule:
-    - cron: "40 13 * * *"
-    - cron: "20 19 * * *"
-    - cron: "50 0 * * *"
-    - cron: "10 5 * * *"
+    - cron: "38 16 * * *"
   workflow_dispatch:
 permissions: {}
 jobs:
