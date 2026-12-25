@@ -7808,3 +7808,59 @@ Nothing in the app changed. These are drawings, made on the real pages.
 - A real iPhone or Android phone: the look, the speed and the battery.
 
 **A correction to the entry before this one:** it says Trophies wasn't looked at in "the other eleven themes" or by keyboard. It is ten themes, and since then all ten were looked at and read well, and the keyboard works. A screen reader is still not tried.
+
+## 2026-12-25: the level road, the themes, club members and the new skater are live (`level-road` merged into `main`)
+
+**The owner's words:** "Yes, push it", then "Done, both are in" after running `0079`, `0080` and `ready.sql` in the testing project and then the real one, then "Yes, merge it".
+
+**Live at skate-lodge.vercel.app** since the merge `a1bf0ac`, which carries `club-members` too: the skater sculpted again, the level road to 50, Double XP, 42 trophies, 24 buddies that hatch, trails, moves and sticker packs, your skater gliding on Home, fifteen themes as places, the 3-D icons, five app icons and the Home Screen steps, Club members on Messages, messages between adult clubmates, and My Ice and All Ice.
+
+**Checked**
+
+- GitHub's tests passed on the branch before the merge.
+- All 568 files the live site lists were compared with this computer's and are the same. Twenty pages answer.
+- `0079` and `0080` are in the real project: a visitor who asks for one function from each is refused, and a made-up one isn't found.
+- In real Chrome at a phone's size, not signed in: `sw.js` keeps the new version (385 files), and Trophies, Skill cards and Warm up draw the new skater.
+
+**Not checked:** the live site signed in, on a real phone, or in Safari. I didn't see the results of `ready.sql`; the owner ran it.
+
+## 2026-12-25: the fourth sweep, 42 bugs found and fixed (branch `sweep4-fixes`, not live yet)
+
+**The owner's words:** "Start the sweep".
+
+**How.** Six readers took one area each (getting in; people and messages; the database as a stranger would use it; ice times; training; Home and the game), looking hardest at what was written since the third sweep. Three others tried to prove every finding wrong. 42 held up: 1 high, 12 medium, 29 small. The list, with the steps for each, is `SWEEP4.md`.
+
+**The ones that mattered most**
+
+- Saving Log today again could wipe the skills logged in a timed session, if tonight's plan had changed since. Its minutes could change too.
+- Joining together on one Wi-Fi: when too many sign in from one place, the page blamed the person's password, club code or authenticator code. It now says nothing they typed is wrong.
+- A phone that reloaded the page on the way back from the authenticator app made a second key, so the first one's codes never worked. It keeps the same key now, in that tab, until it's finished.
+- The club's code was forgotten if the page was reloaded before Join was tapped.
+- Ice and Home never asked for the schedule again the same day. They do now, every ten minutes, and keep what's shown if there's no signal.
+- "I am here" on the rink map ended after the current half hour instead of after the whole session.
+- Taking back an unread message stopped that chat from ringing the other person's phone again.
+- A second report about the same person wiped what the first one said, even "Seems under 13".
+- A president who deleted their account left the club with nobody in charge. They're asked to hand it over first.
+
+**What could a stranger do with this?** Nothing new is opened to anyone. An old club link still tells a stranger nothing; only a member is taken to the club. A paused president, or one whose club is paused, can always delete their account. The words for a busy Wi-Fi are the same whether an email has an account or not. The key that waits for the authenticator is kept only in that tab, and goes once it's set up or on signing out.
+
+**The separate review** found six problems in the fixes, all fixed since: a paused president couldn't delete their account; sending and taking back could ring a phone over and over; a star that moved could win over newer stars from another device; a count set back to 0 came back; the authenticator key could stay in the tab; and two deletions at once could have blocked each other.
+
+**Changed on purpose:** a new session can be suggested only for days the Ice page shows (this week and next), since nobody could confirm one further ahead.
+
+**Checked**
+
+- 1,543 of the app's tests pass and none fail (1 waits for a drawing, 9 are skipped as before). 8 are new, and the two for the log and the authenticator key fail on the old code.
+- The database: all 62 checks and the new `sweep_four.sql` pass on a local copy with every script through `0081`.
+- Two made-up skaters on two phone-sized Chrome windows with one database: 29 pages each with no errors; asking, accepting and visiting a friend; a sticker; a pose; a skate ended in two tabs; messages both ways, the clubmates switch, a block, and someone under 18; losing the signal on Ice and Home; signing out in another tab.
+- Safari on one simulated iPhone (iOS 27.3), as the first skater, with the second in a browser window the size of a phone and a stand-in for signing in: 29 pages with no errors and nothing too wide. By touch on the iPhone: Club members, a new chat, sending, the reply arriving by itself, holding a message to react, saying yes to a friend, their star on the pond, and a skate from New ice session to Sessions.
+
+**Not checked**
+
+- A real iPhone or Android phone, and the live site signed in, which needs the owner's own password and code. The second simulated iPhone waited for the owner's OK, so it wasn't used.
+- By touch on the simulated iPhone, everything not listed above: those pages were opened and read, not used. Jump Lab with a real clip, music, sign up, the authenticator step, coach videos, check in on the map and alerts are among them.
+- Seen and left: with the keyboard open in a chat, the top of the page slides up a little and the name sits right under the clock.
+- Supabase's sign-in limits in the real project. From the documents read on 2026-11-29, 30 sign-ups or sign-ins in 5 minutes from one address is the default. The owner can see it under Authentication, Rate Limits.
+- True races between two people in the real database.
+
+**Next:** run `0081_sweep_four.sql`, then `ready.sql`, in the testing project and then the real one, before this is merged.

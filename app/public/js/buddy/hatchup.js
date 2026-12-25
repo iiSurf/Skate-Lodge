@@ -83,7 +83,7 @@ export function hatchUp(id, opener) {
       picked = true;
       d.close();
     }
-    const fit = () => show?.fit(), rest = () => {
+    const fit = () => show && (show.fit(), still() ? show.draw(PEEK) : show.draw(t, since)), rest = () => {
       cancelAnimationFrame(raf);
       last = performance.now();
       if (show && !still() && document.visibilityState === "visible") raf = requestAnimationFrame(frame);
@@ -96,7 +96,7 @@ export function hatchUp(id, opener) {
       show = null;
       d.remove();
       opener?.isConnected && opener.focus({ preventScroll: true });
-      done({ picked, met });
+      done({ picked, met: met || told });
     });
     document.body.append(d);
     d.showModal();

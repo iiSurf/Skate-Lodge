@@ -129,7 +129,7 @@ export function sortShops(shops, rinks, mine) {
       const mi = roadMiles(at, r);
       if (!best || mi < best.mi) best = { mi, rink: r.id };
     }
-    return { ...shop, mi: best ? best.mi : null, nearRink: best?.rink || null, near: Boolean(best && (best.mi <= NEAR_MI || mine.includes(shop.rink))) };
+    return { ...shop, mi: best ? best.mi : null, nearRink: best?.rink || null, near: Boolean(best && (best.mi <= NEAR_MI || (!shop.far && mine.includes(shop.rink)))) };
   });
   return out.sort((a, b) => (a.mi === null) - (b.mi === null) || (a.mi ?? 0) - (b.mi ?? 0) || a.name.localeCompare(b.name));
 }

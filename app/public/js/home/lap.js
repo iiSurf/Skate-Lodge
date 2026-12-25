@@ -309,6 +309,7 @@ function trailOf({ spot, END }, id) {
    Gives { draw(t), fit(), stop(), END }. */
 export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", pal = null, trail = null, move = null, dpr = 2, over: whole = null } = {}) {
   const [model] = await Promise.all([loadModel(), looksReady(outfit)]);
+  if (!model) throw new Error("no skater"); // before a 3-D context is made
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }), s = new THREE.Scene(), all = new THREE.Group(), way = story({ plate, stand, move });
   r.setPixelRatio(dpr);
   r.autoClear = false;

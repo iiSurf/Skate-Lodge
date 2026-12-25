@@ -627,6 +627,14 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'progress_state' and p.prosrc like '%least(100 + 50 * (lvl - 1), 1300)%') or (p.proname = 'leave_sticker' and p.prosrc like '%public.sticker_pack(p_sticker)%')
       or (p.proname = 'start_fresh' and p.prosrc like '%delete from public.app_time%') or (p.proname = 'my_friends' and p.prosrc like '%p.level_now%')
       or (p.proname in ('friend_card', 'friend_profile') and p.prosrc like '%''level'', p.level_now%') or (p.proname = 'look_state' and p.prosrc like '%<> ''Time in the lodge''%') or (p.proname = 'revert_change' and p.prosrc like '%public.double_held(e.user_id)%'))$q$) = 10
-    and pg_temp.n($q$select count(*) where has_table_privilege('authenticated', 'public.app_time', 'select') or has_table_privilege('authenticated', 'public.double_earned', 'select')$q$) = 0)
+    and pg_temp.n($q$select count(*) where has_table_privilege('authenticated', 'public.app_time', 'select') or has_table_privilege('authenticated', 'public.double_earned', 'select')$q$) = 0),
+  -- The fourth sweep (0081).
+  (102, 'Fourth sweep: reports keep every word, a deleted message leaves the phone ringing, and a president hands the club over before deleting their account (0081)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'report_account' and p.prosrc like '%public.report_words(%')
+      or (p.proname = 'delete_message' and p.prosrc like '%delete from public.message_alerts%') or (p.proname = 'see_club_link' and p.prosrc like '%(public.my_role(k.club_id) is not null or (%')
+      or (p.proname = 'club_name_taken' and p.prosrc like '%public.club_members%') or (p.proname = 'buddy_days' and p.prosrc like '%p.created_at at time zone%')
+      or (p.proname = 'leave_sticker' and p.prosrc like '%public.progress_state(me%') or (p.proname = 'delete_my_account' and p.prosrc like '%''president''%')
+      or (p.proname = 'forget_closed' and p.prosrc like '%public.club_loses_president(r.id)%') or (p.proname = 'send_message' and p.prosrc like '%public.new_in_chat(l.user_id%'))$q$) = 9
+    and pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.report_words(text,text)', 'execute') or has_function_privilege('authenticated', 'public.club_loses_president(uuid)', 'execute')$q$) = 0)
 ) as t(n, what, ok)
 order by n;

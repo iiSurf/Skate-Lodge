@@ -18,8 +18,10 @@ import { isWide, WIDE } from "./frame/side.js";
 import { weekGrid, placeGrid } from "./ice/weekview.js";
 import { storedSession } from "./frame/cloud.js";
 import { stamp } from "./account/stamps.js";
+import { followIce } from "./ice/follow.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
+import { onlyFor } from "./friends/same.js";
 import { daysHead, dayTitle, nextCard, line, rinkLine } from "./ice/phone.js";
 import { nextPicked } from "./home/logic.js";
 import { yourPictures } from "./skill/pictures.js";
@@ -240,6 +242,7 @@ async function getWeek(start) {
 /* Both weeks at once: My ice shows the seven days from today, which cross into next week from Tuesday on, and the week
    buttons then switch without waiting. Next week failing on its own leaves it empty rather than breaking this week. */
 /* Back on this page after a while away: who's here may have ended, so it's asked again. */
+onlyFor("Ice", () => {}); // who's here goes with the sign-in (sweep 4, 2026-12-25)
 let seenAt = Date.now();
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || newDay() || !state.data || Date.now() - seenAt < 60000) return;
@@ -249,14 +252,19 @@ document.addEventListener("visibilitychange", () => {
     if (!document.querySelector("dialog[open]") && state.data) render();
   });
 });
-/* The rinks' day has changed since the week was asked for: asked for again, once any sheet that's open is closed. */
-let askedOn = "";
+/* The rinks' day has changed since the week was asked for, or it was asked for more than ten minutes ago (an app brought
+   back at 5:30 still showed noon's list, with a canceled session on it: sweep 4, 2026-12-25): asked for again, once any sheet
+   that's open is closed. */
+const OLD = 600000;
+let askedOn = "", gotAt = 0;
 function newDay() {
-  if (document.hidden || !state.data || !askedOn || askedOn === todayIn(ZONE) || document.querySelector("dialog[open]")) return false;
+  if (document.hidden || !state.data || !askedOn || document.querySelector("dialog[open]")) return false;
+  if (askedOn === todayIn(ZONE) && Date.now() - gotAt < OLD) return false;
   load();
   return true;
 }
-setInterval(newDay, 60000).unref?.();
+/* Each minute, "In 40 min" and what's on now move along too. */
+setInterval(() => newDay() || document.hidden || !state.data || document.querySelector("dialog[open]") || render(), 60000).unref?.();
 
 /* Draws the page, first or again: the focus, the scroll and what was opened stay where they were, since the account's part
    and a new day come without a tap. */
@@ -292,9 +300,11 @@ async function load() {
        2026-12-23). A page that already shows a week waits and changes once. */
     const early = had ? null : await Promise.race([extra, new Promise((go) => setTimeout(go, 0))]);
     if (mine !== loads) return;
+    if (followIce(joinBlocks(data.sessions))) picks.read(), syncSoon();
     if (!had && !early) {
       state.data = data;
       askedOn = day;
+      gotAt = Date.now();
       render();
       drawn = true;
     }
@@ -304,14 +314,15 @@ async function load() {
     if (drawn && !more[0].length && !more[1] && !more[2]) return;
     state.data = data;
     askedOn = day;
+    gotAt = Date.now();
     [state.shared, state.ice, state.here] = more;
     state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
     /* Signed in: ask the server to send any alerts that are due, in case the tab that made a change closed first. */
     if (state.ice) ringPush();
   } catch {
     if (mine !== loads) return;
-    /* A new day and no signal: what's here stays, and it's asked for again in a minute. */
-    if (had && askedOn !== day) return render();
+    /* No signal: what's here stays, with anything just said on it, and it's asked for again in a minute. */
+    if (had) return (gotAt = 0), render();
     state.data = null;
     state.error = "Schedules could not be loaded. Check your connection and try again.";
   }
@@ -817,7 +828,7 @@ function renderSheet() {
   const s = f.session;
   const rink = rinkOf.get(f.rink) || { name: "this rink" };
   const today = rinkToday();
-  const days = dayChoices(today).slice(0, f.more ? 36 : 7);
+  const days = dayChoices(today).filter((x) => x.date <= addDays(monday(0), 13)).slice(0, f.more ? 36 : 7) /* only days this page shows, or nobody could confirm it (sweep 4, 2026-12-25) */;
   const opts = (v) => [...new Set([...(TIMES.includes(v) ? [] : v ? [v] : []), ...TIMES])].sort().map((t) => html`<option value="${t}" ${t === v ? "selected" : ""}>${fmtTime(t)}</option>`);
   sheetEl().innerHTML = String(html`<form method="dialog" class="sg">
     <h2 id="sg-h">${f.action === "add" ? "Add a session" : "Suggest a change"}</h2>

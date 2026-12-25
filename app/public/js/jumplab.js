@@ -12,7 +12,7 @@ import { createStatus } from "./jump/status.js";
 import { drawSkeleton, bodyFrame, steadyTorso, placeGhost } from "./jump/draw.js";
 import { getClip } from "./jump/history.js";
 import { celebrate } from "./celebrate/celebrate.js";
-import { buildUp, stampsFor, sinceLine, skillForJump, localDay } from "./celebrate/stamps.js";
+import { buildUp, stampsFor, sinceLine, skillForJump, jumpForSkill, localDay } from "./celebrate/stamps.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
@@ -151,6 +151,7 @@ function chooseAnother() {
   reset();
   $("file").value = "";
   $("clip-facts").textContent = "";
+  go("list"); // turning the picker down left a blank page (sweep 4, 2026-12-25)
   $("file").click();
 }
 
@@ -719,11 +720,12 @@ function practiceSessions() {
    2026-12-04). */
 const filmedOk = (d) => d instanceof Date && d.getTime() >= Date.UTC(2000, 0, 1) && d.getTime() <= Date.UTC(2100, 0, 1);
 
-/* Whether the practice log has this jump landed (only singles and the waltz jump are in its lists), on any day or only on
+/* Whether the practice log has this jump landed (only singles and the waltz jump are in its lists), under any of
+   the skills that are the same jump (sweep 4, 2026-12-25), on any day or only on
    days before `beforeDay` ("YYYY-MM-DD"). */
 function landedInPractice(jump, level, beforeDay = null, sessions = practiceSessions()) {
-  const skill = skillForJump(jump, level);
-  return !!skill && sessions.some((s) => (!beforeDay || s.date < beforeDay) && s.entries.some((e) => e.skillId === skill && e.tries && e.tries.landed > 0));
+  if (!skillForJump(jump, level)) return false;
+  return sessions.some((s) => (!beforeDay || s.date < beforeDay) && s.entries.some((e) => jumpForSkill(e.skillId) === jump && e.tries && e.tries.landed > 0));
 }
 
 /* Whether a saved landed jump is the first of its kind and level: none landed earlier in Jump Lab, nor on an earlier

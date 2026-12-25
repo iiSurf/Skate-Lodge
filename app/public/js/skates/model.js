@@ -148,10 +148,11 @@ export function cleanSkates(raw) {
 
 /* ---------- counting ---------- */
 
-/* Whether a session counts after a cut: skated on a later day, or on that day and saved after it. */
+/* Whether a session counts after a cut: skated on a later day, or on that day and over after it. The clock's own end when it
+   has one: saving an old session again made its ice count on the fresh blades too (sweep 4, 2026-12-25). */
 export function after(session, c) {
   if (!c) return true;
-  return session.date > c.day || (session.date === c.day && String(session.savedAt) > c.at);
+  return session.date > c.day || (session.date === c.day && String(session.endedAt || session.savedAt) > c.at);
 }
 
 /* Where a pair's blade count starts: its last sharpening, or its set-up (with the time already on them then). */

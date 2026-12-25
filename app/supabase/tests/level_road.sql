@@ -174,6 +174,15 @@ select pg_temp.want(public.visit_pond('ben_lr') ->> 'buddy' = 'penguin', 'and it
 select pg_temp.want(not (public.leave_sticker('ben_lr', 'snowman') ->> 'ok')::boolean and not (public.leave_sticker('ben_lr', 'nope') ->> 'ok')::boolean and (public.leave_sticker('ben_lr', 'star') ->> 'ok')::boolean, 'a pack you don''t have is refused');
 select pg_temp.act_as('a2');
 select pg_temp.want((public.leave_sticker('eli_lr', 'snowman') ->> 'ok')::boolean and not (public.leave_sticker('eli_lr', 'aurora') ->> 'ok')::boolean, 'level 4''s pack is yours at level 5, level 18''s isn''t');
+-- The kept level is a visit behind: the pack works all the same (0081).
+reset role;
+select set_config('t.lv', (select level_now::text from public.profiles where id = pg_temp.id('a2')), false);
+update public.profiles set level_now = 1 where id = pg_temp.id('a2');
+select pg_temp.act_as('a2');
+select pg_temp.want((public.leave_sticker('eli_lr', 'snowman') ->> 'ok')::boolean and not (public.leave_sticker('eli_lr', 'aurora') ->> 'ok')::boolean, 'just unlocked, it works at once');
+reset role;
+update public.profiles set level_now = current_setting('t.lv')::integer where id = pg_temp.id('a2');
+select pg_temp.act_as('a2');
 reset role;
 select pg_temp.want(bool_and(public.sticker_pack(s) = 'all' or exists (select 1 from public.level_rewards r where r.kind = 'stickers' and r.value = public.sticker_pack(s))), 'every sticker is in a pack a level gives')
   from (select (regexp_matches(pg_get_constraintdef(c.oid), '''([a-z]+)''', 'g'))[1] as s from pg_catalog.pg_constraint c where c.conname = 'pond_stickers_sticker_check') x;

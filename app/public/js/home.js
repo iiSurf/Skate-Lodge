@@ -8,15 +8,16 @@ import { todayISO, addDays } from "./util.js";
 import { toMin } from "./ice.js";
 import { joinBlocks, todayIn, minutesIn } from "./schedule.js";
 import { fromShared } from "./shared.js";
+import { followIce } from "./ice/follow.js";
 import { cleanLog } from "./practice/log.js";
 import { getClient } from "./account/client.js";
-import { gameCall, autoSync } from "./account/auto.js";
+import { gameCall, autoSync, syncSoon } from "./account/auto.js";
 import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs, endNow } from "./home/skates.js";
 import { firstTime, drawCard } from "./addhome.js";
 import { showFirstDay, setupIfNew, signedIn, placed, tonightNow, doneNow, clubIs } from "./home/firstday.js";
-import { heroIs, drawHero, showSkater, drawFace, flips, glide } from "./home/hero.js";
+import { heroIs, drawHero, showBuddy, showSkater, drawFace, flips, glide } from "./home/hero.js";
 import { showRings } from "./home/rings.js";
 import { MY_ICE } from "./myice.js";
 import { isWide } from "./frame/side.js";
@@ -144,6 +145,8 @@ function onPick(k, on) {
    its place to the next one (sweep 3, 2026-12-23). */
 function tick() {
   if (document.visibilityState === "hidden") return;
+  /* The schedule itself is asked for again every ten minutes, and each minute while it couldn't load (sweep 4, 2026-12-25). */
+  if (loads && Date.now() - askedAt > (iceFailed ? 50000 : 600000)) return void loadIce();
   if (!lastNext) return drawHero();
   const now = new Date(), today = todayIn(ZONE, now), nowMin = minutesIn(ZONE, now), { next } = lastNext;
   if (today !== lastNext.today && got?.starts[0] !== monday(today, 0)) return void start();
@@ -187,7 +190,7 @@ function showTarget(today) {
 const lastJump = () => void import("./home/jump.js").then((m) => m.showJump(localWorn())).catch(() => {});
 
 async function start() {
-  const now = new Date(), day = todayISO(now), iceDay = todayIn(ZONE, now), skatedToday = readLog().sessions.some((s) => s.date === day);
+  const now = new Date(), day = todayISO(now), skatedToday = readLog().sessions.some((s) => s.date === day);
   $("hm-note-words").textContent = noteOfDay(day, notesForToday(WORDS.any.lines, skatedToday));
   if (!lastNext) {
     const old = lastShown();
@@ -200,6 +203,13 @@ async function start() {
   skater();
   askClub();
   lastJump();
+  await loadIce();
+}
+
+let askedAt = 0, iceFailed = false;
+async function loadIce() {
+  const iceDay = todayIn(ZONE);
+  askedAt = Date.now();
   const mine = ++loads, starts = [monday(iceDay, 0), monday(iceDay, 1)];
   const kept = loadKept(starts[0], addDays(starts[1], 6));
   try {
@@ -208,6 +218,8 @@ async function start() {
     /* The rinks' own sessions show as soon as they're here; the account's part follows. */
     const old = got?.starts[0] === starts[0] ? got : { shared: [], server: null };
     got = { starts, weeks, shared: old.shared, server: old.server };
+    iceFailed = false;
+    if (followIce(weeks.flatMap((w) => joinBlocks(Array.isArray(w.sessions) ? w.sessions : [])))) syncSoon();
     drawNext({ part: true });
     const more = await kept;
     if (mine !== loads) return;
@@ -215,6 +227,9 @@ async function start() {
     drawNext();
   } catch {
     if (mine !== loads) return;
+    iceFailed = true;
+    /* No signal: a schedule that's still for this week stays (sweep 4, 2026-12-25). */
+    if (got?.starts[0] === starts[0]) return drawNext();
     lastNext = null;
     heroIs({ failed: true }, { first: false, picked: onPick });
     skater();
@@ -277,7 +292,12 @@ autoSync({ onChanged: () => follow(true) }).then((r) => {
 }).catch(() => {});
 /* Back from a page where a session was saved brought Home back from the browser's cache with the old counts and next ice
    (bug hunt, 2026-12-04). */
-addEventListener("pageshow", (e) => e.persisted && start());
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  worn = localWorn(); // dressed again in Wardrobe, or with another buddy (sweep 4, 2026-12-25)
+  showBuddy({ fresh: true }).catch(() => {});
+  start();
+});
 /* The newest message is here now, a friend's words too: signed out or someone else, in another tab, and it's gone (review, 2026-12-24). */
 onlyFor("Home", () => {});
 /* Skates, the clock, the log or a pick changed in another tab (or brought down from the account): the card follows. */

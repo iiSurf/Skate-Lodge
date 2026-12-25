@@ -1051,3 +1051,34 @@ test("Start fresh with something the phone wouldn't let go of: the next sync cle
   sync.startedFresh("u1", FRESH, []);
   assert.equal(JSON.parse(localStorage.getItem(SYNC)).fresh, FRESH);
 });
+
+/* ---------- sweep 4 (SWEEP4.md, 2026-12-25): setting up two-step sign-in ---------- */
+
+test("Two-step setup: Try again fetches a missing key, and a page the phone reloaded shows the same key", async () => {
+  net.online = true;
+  freshPhone();
+  keepSignIn("u1", "aal1");
+  const h = account({ aal: "aal1" });
+  let made = 0, dropped = 0, up = false;
+  h.auth.mfa.getAuthenticatorAssuranceLevel = async () => ({ data: { currentLevel: "aal1", nextLevel: "aal1" }, error: null });
+  h.auth.mfa.listFactors = async () => ({ data: { all: made ? [{ id: `f${made}`, status: "unverified" }] : [], totp: [] }, error: null });
+  h.auth.mfa.unenroll = async () => (dropped++, {});
+  h.auth.mfa.enroll = async () => (up ? { data: { id: `f${++made}`, totp: { uri: "otpauth://totp/x", qr_code: "<svg></svg>", secret: `ABCD000${made}` } }, error: null } : { data: null, error: { name: "AuthApiError", status: 429 } });
+  let e = await openYouPage(h);
+  assert.match(e["setup-msg"].textContent, /Nothing you typed is wrong/);
+  assert.equal(e["setup-go"].textContent, "Try again");
+  assert.equal(e["setup-code"].disabled, true, "nothing to type yet, so the browser doesn't stop the button");
+  up = true;
+  await e["form-setup"].fire("submit");
+  await tick(40);
+  assert.equal(e["setup-secret"].textContent, "ABCD 0001");
+  assert.equal(e["setup-go"].textContent, "Turn it on");
+  assert.equal(e["setup-code"].disabled, false);
+  e = await openYouPage(h);
+  assert.equal(e["setup-secret"].textContent, "ABCD 0001", "the key already in the authenticator");
+  assert.deepEqual([made, dropped], [1, 0]);
+  sessionStorage.removeItem("skatelodge.setup");
+  e = await openYouPage(h);
+  assert.equal(e["setup-secret"].textContent, "ABCD 0002");
+  assert.match(e["setup-msg"].textContent, /This is a new key/);
+});

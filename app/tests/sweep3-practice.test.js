@@ -515,3 +515,35 @@ test("D22: a phone turned while the skater is hidden leaves the picture sharp, a
     delete El.prototype.clientWidth;
   }
 });
+
+/* ---------- sweep 4 (SWEEP4.md, 2026-12-25) ---------- */
+
+test("sweep 4: a timed session's skills and minutes stay when the plan is cleared or changed since", async () => {
+  const { saveTimed } = await import("../public/js/skates/store.js");
+  const [A, B] = ["pre-free-skate.mazurka", "free-skate-1.toe-loop"], plan = [A, B].map((skillId) => ({ skillId, target: null }));
+  const end = new Date(Date.now() - 60000), times = { startedAt: new Date(end - 75 * 60000).toISOString(), endedAt: end.toISOString() };
+  const tries = { landed: 7, "two-footed": 0, "stepped-out": 0, "under-rotated": 0, popped: 0, fell: 0 };
+  for (const change of ["clear", "remove", "minutes"]) {
+    const first = await open("practice", { store: new Map([[KEY, logOf([], plan)]]) });
+    const { session: s } = saveTimed({ day: iso(), minutes: 75, times, entries: [{ skillId: A, tries: null, stars: 4, target: null, note: "" }, { skillId: B, tries, stars: 0, target: null, note: "" }] });
+    const p = await open("practice", { store: first.store });
+    p.$("log-note").value = "Felt good";
+    await p.$("log-note").fire("input");
+    if (change === "clear") await p.$("plan-clear").click();
+    else if (change === "remove") {
+      await p.$("plan-edit").click();
+      await buttons(p.$("plan-list"), "Remove")[1].click();
+    } else {
+      p.$("booked").value = "45";
+      await p.$("booked").fire("change");
+    }
+    p.$("log-save").click(); // its cheer waits for a tap
+    await new Promise((r) => setTimeout(r, 60));
+    const [kept, ...more] = p.json(KEY).sessions;
+    assert.equal(more.length, 0, change);
+    assert.equal(kept.id, s.id, change);
+    assert.equal(kept.note, "Felt good", change);
+    assert.equal(kept.minutes, 75, change);
+    assert.deepEqual(kept.entries.map((e) => [e.skillId, e.stars, e.tries?.landed ?? null]).sort(), [[B, 0, 7], [A, 4, null]].sort(), change);
+  }
+});

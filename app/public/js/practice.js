@@ -213,6 +213,17 @@ function syncDraft() {
       const tries = skills ? (e.tries ? old?.tries || e.tries : null) : old?.tries ?? null;
       return old ? { ...old, target: e.target, tries } : e;
     });
+    /* A skill practiced in a timed session stays in it when it has left the plan since: saving the log again wiped its
+       tries and stars (sweep 4, 2026-12-25). */
+    if (stored.timed) {
+      const here = new Set(fresh.entries.map((e) => e.skillId));
+      for (const e of [...stored.entries, ...(twin?.entries || [])]) {
+        if (here.has(e.skillId)) continue;
+        here.add(e.skillId); // the draft's own line first, even emptied: a count set back to 0 stays 0
+        if (!(e.stars > 0 || totalTries(e.tries) > 0 || e.note?.trim())) continue;
+        fresh.entries.push({ ...e, tries: e.tries && { ...e.tries } });
+      }
+    }
   }
   draft = fresh;
 }
@@ -385,7 +396,7 @@ $("booked").addEventListener("change", () => {
   const min = +$("booked").value;
   takeOthers();
   log.plan.bookedMin = min;
-  if (draft) draft.minutes = log.plan.bookedMin;
+  if (draft && !draft.timed) draft.minutes = log.plan.bookedMin; // a timed session's minutes are the clock's (sweep 4, 2026-12-25)
   planChanged();
 });
 

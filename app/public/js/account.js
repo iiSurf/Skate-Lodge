@@ -22,6 +22,7 @@ import { topOf, titled, toHome, drawYou, forgetYou, showLearned } from "./accoun
 import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
 import { ringSweep } from "./coachclip/api.js";
+import { trouble } from "./account/trouble.js";
 import { waitingClubCode, keepClubCode, CODE } from "./friends/code.js";
 import { waitingStart, forgetStart } from "./start/name.js";
 
@@ -104,6 +105,7 @@ if (!sb) {
     if (event === "USER_UPDATED" && !saving) setRecovering(null); // the new password was set in another tab
     if (event === "SIGNED_OUT") {
       setupFactor = null;
+      keepSetup(null);
       askedByTap = false;
       me = null;
       forgetWaitingCodes();
@@ -191,8 +193,8 @@ async function draw() {
       history.replaceState(history.state, "", url.pathname + url.search);
       say("in-msg", "That link only works in the browser where you asked for it. If you were confirming your email, it's confirmed: sign in. To set a new password, ask for a new link here.");
     }
-    await prepareSignUp();
     noAccount();
+    prepareSignUp(); // the invite box shows until it answers: waiting for it left the page blank on slow Wi-Fi (sweep 4, 2026-12-25)
     topOf($("tab-up").getAttribute("aria-selected") === "true" ? "up" : "in");
     show("out");
     return bringCode();
@@ -202,6 +204,7 @@ async function draw() {
   if (levelError && needWhy({ failed: true }) === "away") return bare(), away();
   if (level?.currentLevel !== "aal2" || recovering || recoveringFor(user.id)) bare(), toHome(), topOf("band");
   if (fresh && level?.currentLevel === "aal2") return askCode();
+  if (level?.nextLevel === "aal2") keepSetup(null); // it's set up, so its key is kept nowhere here
   if (level?.currentLevel !== "aal2") {
     if (level?.nextLevel === "aal2") return askCode();
     if (waitingStart(user.id)) clubStep(2);
@@ -273,7 +276,7 @@ $("form-in").addEventListener("submit", async (e) => {
   const { error } = await sb.auth.signInWithPassword({ email: $("in-email").value.trim(), password: $("in-password").value });
   $("in-password").value = "";
   /* The same words whether the email has no account, the password is wrong, or the email isn't confirmed yet. */
-  say("in-msg", error ? "That email and password don't match an account, or the email isn't confirmed yet." : "");
+  say("in-msg", error ? trouble(error) || "That email and password don't match an account, or the email isn't confirmed yet." : "");
   if (!error) render();
 });
 
@@ -401,15 +404,58 @@ $("form-mail").addEventListener("submit", async (e) => {
 
 /* ---------- two-step sign-in ---------- */
 
+/* The key waiting to be finished, in this tab only and only until it is: phones often reload a page after a visit to the
+   authenticator, and a new key made then left the one just saved there useless (sweep 4, 2026-12-25). */
+const SETUP = "skatelodge.setup";
+function keepSetup(k) {
+  try {
+    k ? sessionStorage.setItem(SETUP, JSON.stringify(k)) : sessionStorage.removeItem(SETUP);
+  } catch {}
+}
+const keptSetup = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(SETUP) || "null");
+  } catch {
+    return null;
+  }
+};
+
+let settingUp = false;
 async function startSetup() {
   show("setup");
-  if (setupFactor) return;
+  if (setupFactor || settingUp) return;
+  settingUp = true;
+  const go = $("setup-go"), usual = go.textContent === "Try again" ? go.dataset.usual || "Turn it on" : go.textContent;
+  $("setup-code").disabled = go.disabled = true;
   say("setup-msg", "Getting your code ready…");
-  /* A setup that was started and never finished is cleared first, so only one is ever waiting. */
-  const { data: list } = await sb.auth.mfa.listFactors();
-  for (const f of list?.all || []) if (f.status !== "verified") await sb.auth.mfa.unenroll({ factorId: f.id });
-  const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "Skate Lodge", friendlyName: `Skate Lodge ${Date.now()}` });
-  if (error) return say("setup-msg", "Two step sign in couldn't be set up right now. Try again in a minute.");
+  try {
+    const no = (error) => {
+      /* No key, so nothing to type yet: the button asks again. */
+      go.dataset.usual = usual;
+      say("setup-go", "Try again");
+      say("setup-msg", trouble(error) || "Two step sign in couldn't be set up right now. Try again in a minute.");
+    };
+    const user = (await sb.auth.getSession()).data.session?.user?.id;
+    const { data: list, error: down } = await sb.auth.mfa.listFactors();
+    if (down) return no(down);
+    const waiting = (list?.all || []).filter((f) => f.status !== "verified"), kept = keptSetup();
+    if (kept && kept.user === user && waiting.some((f) => f.id === kept.id)) drawSetup(kept);
+    else {
+      /* A setup that was started and never finished is cleared first, so only one is ever waiting. */
+      for (const f of waiting) await sb.auth.mfa.unenroll({ factorId: f.id });
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "Skate Lodge", friendlyName: `Skate Lodge ${Date.now()}` });
+      if (error) return no(error);
+      const made = { user, id: data.id, totp: { uri: data.totp.uri, qr_code: data.totp.qr_code, secret: data.totp.secret } };
+      keepSetup(made);
+      drawSetup(made, waiting.length > 0);
+    }
+    say("setup-go", usual);
+    $("setup-code").disabled = false;
+  } finally {
+    settingUp = go.disabled = false;
+  }
+}
+function drawSetup(data, again = false) {
   setupFactor = data.id;
   /* On this phone, the authenticator app opens with the key already in it. */
   const uri = String(data.totp.uri || "");
@@ -420,19 +466,20 @@ async function startSetup() {
   const svg = qr.replace(/^data:image\/svg\+xml;[^,]*,/, "");
   $("setup-qr").src = svg.startsWith("<svg") || svg.startsWith("<?xml") ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : "";
   say("setup-secret", String(data.totp.secret || "").replace(/(.{4})(?=.)/g, "$1 "));
-  say("setup-msg", "");
+  say("setup-msg", again ? "This is a new key. If you already added Skate Lodge to your authenticator, delete that one and add this." : "");
 }
 
 $("form-setup").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!setupFactor) return startSetup();
   const code = $("setup-code").value.replace(/\s/g, "");
   if (!/^\d{6}$/.test(code)) return say("setup-msg", "Type the 6 digits your authenticator app shows.");
-  if (!setupFactor) return render();
   say("setup-msg", "Checking…");
   const { data, error } = await sb.auth.mfa.challengeAndVerify({ factorId: setupFactor, code });
   $("setup-code").value = "";
-  if (error) return say("setup-msg", "That code didn't work. The code changes every 30 seconds: type the newest one.");
+  if (error) return say("setup-msg", trouble(error) || "That code didn't work. The code changes every 30 seconds: type the newest one.");
   setupFactor = null;
+  keepSetup(null);
   /* Two-step sign-in set up again on an account that had it: this is its sign-in too. */
   signedInAgain(data?.user?.id);
   say("setup-msg", "");
@@ -452,12 +499,12 @@ $("form-code").addEventListener("submit", async (e) => {
   if (!/^\d{6}$/.test(code)) return say("code-msg", "Type the 6 digits your authenticator app shows.");
   say("code-msg", "Checking…");
   const { data: list, error: down } = await sb.auth.mfa.listFactors();
-  if (down) return say("code-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
+  if (down) return say("code-msg", trouble(down) || "Can't reach Skate Lodge right now. Check your signal and try again.");
   const factor = list?.totp?.[0];
   if (!factor) return render();
   const { data, error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
   $("code-input").value = "";
-  if (error) return say("code-msg", "That code didn't work. The code changes every 30 seconds: type the newest one.");
+  if (error) return say("code-msg", trouble(error) || "That code didn't work. The code changes every 30 seconds: type the newest one.");
   say("code-msg", "");
   fresh = false;
   /* Signed in: with "Ask at every sign-in" on, a "Not now" from before is forgotten, so the log is asked about again.
@@ -534,7 +581,7 @@ $("form-up").addEventListener("submit", async (e) => {
   const { data: made, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/account`, data } });
   $("up-password").value = "";
   /* The same words for every refusal. */
-  if (error) return say("up-msg", unsent(error) ? "The answer didn't come back. Check your signal, then try signing in with this email and password: your account may already be made." : "That didn't work. If you already have an account, sign in instead. If not, check the code and the email.");
+  if (error) return say("up-msg", unsent(error) ? "The answer didn't come back. Check your signal, then try signing in with this email and password: your account may already be made." : error.status === 429 ? trouble(error, true) : trouble(error, true) ? "Can't reach Skate Lodge right now. Wait a minute, then try signing in with this email and password: your account may already be made." : "That didn't work. If you already have an account, sign in instead. If not, check the code and the email.");
   say("up-msg", "");
   if (made?.session) return render();
   askMail("signup", email);
@@ -548,8 +595,12 @@ $("form-profile").addEventListener("submit", async (e) => {
   say("pf-msg", "Saving…");
   /* The age group comes from the sign-up, in the database; the page doesn't send one. */
   const { data: problem, error } = await sb.rpc("create_my_profile", { p_username: name, p_age_band: null });
-  if (error) return say("pf-msg", "That couldn't be saved right now. Try again in a minute.");
-  if (problem) return say("pf-msg", problem);
+  if (error || problem) {
+    /* Saved the last time, and only the answer was lost: they go on (sweep 4, 2026-12-25). */
+    const { data: got } = await sb.from("profiles").select("username").eq("id", (await sb.auth.getSession()).data.session?.user?.id ?? "").maybeSingle().then((r) => r, () => ({}));
+    if (got?.username) return say("pf-msg", ""), render();
+    return say("pf-msg", problem || "That couldn't be saved right now. Try again in a minute.");
+  }
   say("pf-msg", "");
   render();
 });
@@ -906,6 +957,7 @@ setUpWipe({
       remote: async () => {
         const { data, error } = await sb.rpc(kind === "fresh" ? "start_fresh" : "delete_my_account");
         /* The database's own refusals carry a code; without one, no answer came back. */
+        if (error?.message === "president") return { ok: false, why: "You're a club's president. On the Club page, make another member the president, or remove the other members. Then delete your account." };
         if (error) return error.code ? { ok: false } : { unsure: true };
         return kind === "fresh" ? data : { ok: true };
       },
