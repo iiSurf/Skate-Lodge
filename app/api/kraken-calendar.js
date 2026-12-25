@@ -1,8 +1,10 @@
-/* /api/kraken-calendar: the Kraken rink's two calendars, by the scheduled workflow .github/workflows/kraken-calendar.yml.
-   Only a caller with the job's secret gets in ("Authorization: Bearer <secret>", the same JOB_SECRET as /api/refresh).
-   Everyone else gets 401 and nothing runs.
+/* /api/kraken-calendar: the Kraken rink's two calendars. Two callers get in, and everyone else gets 401 and nothing runs:
+   - The database's own timer, with a ticket that works once (0082, server/tickets.js). It can only have our server read the
+     calendars from the rink's site: whatever it sends is not looked at, and it's told only that it ran.
+   - The spare, the workflow .github/workflows/kraken-calendar.yml, with the job's secret ("Authorization: Bearer <secret>",
+     the same JOB_SECRET as /api/refresh), which may do both of these:
 
-   POST { read: true }: our server reads both from the rink's own site (readCalendars) and saves them. The answer's `spare`
+   POST { read: true }: our server reads both from the rink's own site (readCalendars) and saves them, unless it just did. The answer's `spare`
          says whether the browser on GitHub should go instead. The site can take over a minute to answer, so this function has
          five minutes (vercel.json).
    POST { calendars: [{ name: "public" | "freestyle", rows: [{ date, time, title }] } or { name, problem }] }, at most
@@ -13,6 +15,7 @@
 import { createStore } from "../server/store.js";
 import { saveCalendarPost, readCalendars, checkPost, POST_LIMITS } from "../server/kraken.js";
 import { send, hasSecret } from "../server/http.js";
+import { takeTicket } from "../server/tickets.js";
 
 const NO_STORE = { "cache-control": "no-store" };
 
@@ -45,16 +48,21 @@ export function readJson(req, limit = POST_LIMITS.bytes) {
 
 export default async function handler(req, res, { store, fetch } = {}) {
   if (req.method !== "POST") return send(res, 405, { error: "Use POST." }, { allow: "POST", ...NO_STORE });
-  if (!hasSecret(req, process.env.JOB_SECRET)) return send(res, 401, { error: "Not allowed." }, NO_STORE);
+  const timer = !hasSecret(req, process.env.JOB_SECRET);
+  if (timer && !(await takeTicket(req, "kraken-calendar"))) return send(res, 401, { error: "Not allowed." }, NO_STORE);
   try {
     const s = store || createStore();
+    if (timer) {
+      await readCalendars({ store: s, ...(fetch ? { fetch } : {}) });
+      return send(res, 200, { ok: true }, NO_STORE);
+    }
     let body;
     try {
       body = await readJson(req);
     } catch (err) {
       return send(res, 400, { error: err.message }, NO_STORE);
     }
-    if (body && body.read === true && Object.keys(body).length === 1) return send(res, 200, await readCalendars({ store: s, ...(fetch ? { fetch } : {}) }), NO_STORE);
+    if (body && body.read === true && Object.keys(body).length === 1) return send(res, 200, await readCalendars({ store: s, spareRun: true, ...(fetch ? { fetch } : {}) }), NO_STORE);
     try {
       checkPost(body);
     } catch (err) {

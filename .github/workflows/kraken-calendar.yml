@@ -1,8 +1,9 @@
-# Reads the Kraken Community Iceplex's two calendars a few times a day (ROADMAP.md, Rink schedules, 2026-12-13 and
+# The spare for the Kraken Community Iceplex's two calendars. The database's own timer (0082_ice_timer.sql) has our site read them
+# three times a day. About an hour after each, this asks whether that worked, and sends a browser if the rink's site gave nothing (ROADMAP.md, Rink schedules, 2026-12-13 and
 # 2026-12-23). The rink gave full read permission in writing, and wrote again that its calendar's address is public and may
 # be used.
-# - First, "ask": our live site reads both calendars from the rink's own site (/api/kraken-calendar, server/kraken.js). It
-#   answers whether the spare is needed, which is only when the rink's site gave nothing that could be read. With the
+# - First, "ask": unless it just did, our live site reads both calendars from the rink's own site (/api/kraken-calendar,
+#   server/kraken.js). It answers whether the spare is needed, which is only when the rink's site gave nothing that could be read. With the
 #   page_reader switch off nothing is read and nothing is opened.
 # - The spare, "browse" and "send": a real browser opens the rink's two calendar pages and sends the rows they showed to the
 #   live site.
@@ -12,7 +13,8 @@
 #     shown. It never follows a link, fills a form or downloads a file.
 #   - A robot check, a refusal or a calendar that doesn't fill in stops the job; it is reported, never got around.
 #   - At most two pages a run, four weeks each, with a pause between steps.
-# - Three runs a day at uneven minutes, never at midnight in Seattle (08:00 UTC): about 6:17 am, 12:43 pm and 6:29 pm.
+# - Three runs a day at uneven minutes, never at midnight in Seattle (08:00 UTC): about 7:13 am, 1:39 pm and 7:27 pm. GitHub can
+#   run hours late.
 # - Three jobs (the review, 2026-12-13): "ask" and "send" run in the "refresh" environment, which only main may use, and
 #   hold JOB_SECRET (as in refresh.yml: from Doppler's gh-refresh config) in an environment variable, never in an address
 #   or the log; neither installs anything. "browse" has no environment and no secret at all: it alone installs Playwright
@@ -22,9 +24,9 @@
 name: kraken-calendar
 on:
   schedule:
-    - cron: "17 14 * * *"
-    - cron: "43 20 * * *"
-    - cron: "29 2 * * *"
+    - cron: "13 15 * * *"
+    - cron: "39 21 * * *"
+    - cron: "27 3 * * *"
   workflow_dispatch:
 permissions: {}
 concurrency:

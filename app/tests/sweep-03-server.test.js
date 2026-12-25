@@ -37,9 +37,10 @@ test("BUG: a 200 answer that is not a calendar (a block page sent as text/plain)
 });
 
 test("BUG: the spike window covers the longest gap between the scheduled refresh runs", () => {
-  const yml = readFileSync(join(APP, "..", ".github/workflows/refresh.yml"), "utf8");
-  const mins = [...yml.matchAll(/cron:\s*"(\d+) (\d+) \* \* \*"/g)].map((m) => +m[2] * 60 + +m[1]).sort((a, b) => a - b);
-  assert.ok(mins.length >= 2);
+  /* The database's timer (0082) runs the job now. GitHub's one run a day is only the spare. */
+  const sql = readFileSync(join(APP, "supabase/migrations/0082_ice_timer.sql"), "utf8");
+  const mins = [...sql.matchAll(/'ice-times-\d', '(\d+) (\d+) \* \* \*'/g)].map((m) => +m[2] * 60 + +m[1]).sort((a, b) => a - b);
+  assert.equal(mins.length, 4);
   let gap = 0;
   for (let i = 0; i < mins.length; i++) gap = Math.max(gap, (mins[(i + 1) % mins.length] - mins[i] + 1440) % 1440 || 1440);
   assert.ok(WINDOW_MS >= gap * 60000, `window is ${WINDOW_MS / 3600000} h but runs are up to ${(gap / 60).toFixed(1)} h apart: events in between are never counted (under-13 reports "every one")`);

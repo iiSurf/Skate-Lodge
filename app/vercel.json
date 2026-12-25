@@ -7,7 +7,7 @@
   "functions": {
     "api/kraken-calendar.js": { "maxDuration": 300 },
     "api/push.js": { "maxDuration": 30 },
-    "api/refresh.js": { "maxDuration": 120 }
+    "api/refresh.js": { "maxDuration": 125 }
   },
   "crons": [{ "path": "/api/week", "schedule": "23 17 * * *" }],
   "trailingSlash": false,

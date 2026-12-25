@@ -13,8 +13,8 @@
    - Switches: spike_alerts (0043, on) and push (0020). Either off: nothing is counted or sent. */
 
 /* The least time counted back when nothing was alerted lately. It covers the longest gap between the calendar job's runs
-   (.github/workflows/refresh.yml: 05:10 to 13:40 UTC, 8 h 30 min; sweep, 2026-12-13, it was 6 hours). Change it with the
-   schedule. */
+   (supabase/migrations/0082_ice_timer.sql: 05:11 to 13:41 UTC, 8 h 30 min; sweep, 2026-12-13, it was 6 hours). Change it with
+   the schedule. */
 export const WINDOW_MS = 9 * 60 * 60 * 1000;
 export const COOLDOWN_MS = 6 * 60 * 60 * 1000;
 /* When the last look was, kept beside the claims (job_runs). It moves on only as far as everything found was alerted. */
