@@ -7964,3 +7964,12 @@ Drawn on the app's own pages with made-up people, on a phone (Home, the Club pag
 
 **Checked:** the Club page, Home and the hours page on a phone, and the Club page on a computer, with made-up people; every test (1,554 pass, none fail).
 **Not checked:** a real iPhone; how smooth the fur is on a phone; the toys in the other fourteen themes; the clip shows one skater and one toy.
+
+## 2026-12-25: the owner's yes to the toy toss, and arms that stay out of the head
+
+**The owner:** "love this" to the toy toss, the giant one for a really big week, and friends seeing the one you hold; "i like this" to a new animal each week, with a worry about how many that is to draw. And about the clip: "3-D model arms go in to the skaters head when the stuffed animal gets lifted above head. Easy fix would be an arm angle up and out front". Recorded in ROADMAP; 26 animals that come round again with a new ribbon is suggested there.
+
+**Changed in the drawing (still nothing built):** measured first (`design/club-challenge/gaps.mjs`, the room between arms, toy and head at every fifth of a second): the upper arms were about 7 cm inside the face for the whole lift. The arms now go up and out in front with the elbows wide, and the nearest they come to the face or hat is 2.8 cm. The same check found the moose's antlers in the chin, the lamb and dinosaur just touching it, and the bunny's tail and the octopus's back legs in the hat; those are fixed too (`FIT` in `plush.js`, and tails that curl to the side).
+
+**Checked:** all nine toys through the whole clip with the plain skater, and all 18 hairstyles with and without a hat holding the teddy bear: nothing goes into the face or hat. Long loose hair does lie against the sleeves, as hair does; looked at in pictures and left.
+**Not checked:** every toy with every hairstyle; a real iPhone.

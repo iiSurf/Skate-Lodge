@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>wait</title><script type="module">
+/* How much room there is between the arms and the head (and the toy and the head) at any moment of the clip, in centimetres. Below 0
+   means one is inside the other. The head is its real shape: face, hat, and hair. */
+import * as THREE from "/vendor/three-0.160.0/three.module.min.js"; import { loadModel, softSkater } from "/js/skill/soft.js"; import { looksReady } from "/js/skill/looks.js"; import { skate, KEYS } from "./skate.js"; import { HOLDS } from "./hold.js";
+window.HOLDS = HOLDS; import * as book from "/js/skill/lookbook.js";
+window.book = Object.keys(book); window.HAIR = book.HAIR || null;
+const base = { toque: "#e0a23a", jacket: "#6a3fc0", pants: "#cdbb98", gloves: "#6a4bd6", skates: "#f7f7f4", skin: "#8a5a3c", hair: "#2a1d18" }, v = new THREE.Vector3(), n = new THREE.Vector3();
+window.gaps = async (look, toy, from = 0, to = 36, step = .15) => {
+  const c = document.createElement("canvas"); c.style.cssText = "width:40px;height:55px"; document.body.append(c);
+  const L = await skate(c, { outfit: look ? { ...base, look } : base, toy, pal: null, dpr: 1 }), sk = L.sk;
+  /* the head's own points, in the head's space (they all follow the head alone) */
+  const head = [], H = new THREE.Matrix4(); sk.root.updateMatrixWorld(true);
+  sk.root.traverse((m) => { if (!m.isSkinnedMesh || !m.visible || !/^(face|toque|hair|look-)/.test(m.name) || /lash|brow|lip|smile|liner|shadow|gem|freckle|hoop|glass|lid/.test(m.name)) return; const g = m.geometry, p = g.attributes.position, w = g.attributes.skinWeight, si = g.attributes.skinIndex, nn = g.attributes.normal, bi = m.skeleton.bones.indexOf(sk.head), inv = m.skeleton.boneInverses[bi]; for (let i = 0; i < p.count; i += p.count > 4000 ? 3 : 1) { if (si.getX(i) !== bi || w.getX(i) < .9) continue; v.fromBufferAttribute(p, i).applyMatrix4(inv); n.fromBufferAttribute(nn, i).transformDirection(inv); head.push([v.x, v.y, v.z, n.x, n.y, n.z, m.name]); } });
+  /* Hair isn't a closed shape, so it's measured by how far it sticks out from the middle of the head in each direction. */
+  const skin = head.filter((h) => !/hair|look-/.test(h[6])), far = new Map(), B8 = 9 * Math.PI / 180, bin = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return `${Math.round(Math.asin(y / l) / B8)},${Math.round(Math.atan2(x, z) / B8)}`; };
+  for (const h of head) if (/hair|look-/.test(h[6])) { const k = bin(h[0], h[1], h[2]), l = Math.hypot(h[0], h[1], h[2]); if (l > (far.get(k) || 0)) far.set(k, l); }
+  const hairGap = (p) => { const k = bin(p.x, p.y, p.z); return far.has(k) ? p.length() - far.get(k) : 9; };
+  const near = (p) => { let best = 9, at = null; for (const h of skin) { const d = (p.x - h[0]) ** 2 + (p.y - h[1]) ** 2 + (p.z - h[2]) ** 2; if (d < best) (best = d), (at = h); } const inside = (p.x - at[0]) * at[3] + (p.y - at[1]) * at[4] + (p.z - at[2]) * at[5] < 0; return [Math.sqrt(best) * (inside ? -1 : 1), at[6]]; };
+  const out = [], A = new THREE.Vector3(), B = new THREE.Vector3(), times = [], tries = from === "up" ? to : null;
+  if (!tries) for (let t = from; t <= to; t += step) times.push(t);
+  for (const t of tries || times) {
+    if (tries) Object.assign(HOLDS.up, t), L.place(14.3); else L.place(t); sk.root.updateMatrixWorld(true); H.copy(sk.head.matrixWorld).invert(); let worst = [9, "", ""], hairs = 9;
+    for (const s of ["l", "r"]) for (const [a, b, r, name] of [[s + "ua", s + "fa", .045, "upper arm"], [s + "fa", s + "hand", .036, "forearm"], [s + "hand", null, .043, "mitten"]]) {
+      sk[a].getWorldPosition(A); b ? sk[b].getWorldPosition(B) : sk[a].localToWorld(B.set(0, -.07, 0));
+      for (let i = name === "upper arm" ? 3 : 0; i <= 6; i++) { v.copy(A).lerp(B, i / 6).applyMatrix4(H); const [d, on] = near(v); hairs = Math.min(hairs, hairGap(v) - r); if (d - r < worst[0]) worst = [d - r, `${s} ${name}`, on]; }
+    }
+    let toyGap = 9; L.toy.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 23) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(H); if (v.length() > .5) continue; const [d] = near(v); if (d < toyGap) toyGap = d; } });
+    out.push([tries ? 0 : +t.toFixed(2), +(worst[0] * 100).toFixed(1), worst[1], worst[2], +(toyGap * 100).toFixed(1), +(hairs * 100).toFixed(1)]);
+  }
+  c.remove(); return { points: head.length, out };
+};
+document.title = "ready";
+</script></html>

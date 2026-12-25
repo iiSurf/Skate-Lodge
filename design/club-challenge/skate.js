@@ -2,7 +2,7 @@
    (app/public/js/home/lap.js, story); the arms, the head and the slow spin are new. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { loadModel, softSkater, poseSoft } from "/js/skill/soft.js"; import { looksReady } from "/js/skill/looks.js"; import { story, lids, PLATE } from "/js/home/lap.js"; import { buddy } from "/js/buddy/models.js";
-import { holdAt, take, toyFor } from "./hold.js";
+import { holdAt, fitted, take, toyFor } from "./hold.js";
 const ease = (t) => ((t = Math.min(1, Math.max(0, t))), t * t * (3 - 2 * t)), span = (t, a, b, s = 1.6) => ease((t - a) / s) * ease((b - t) / s), mix = (a, b, t) => a + (b - a) * t;
 /* Waving with the toy in one arm; showing it to you with both; up in the air and round twice; a hug; swinging it by the ear; waving. */
 export const KEYS = [[0, "one"], [1.6, "two"], [8.4, "up"], [17.6, "hug"], [23.8, "down"], [29.8, "two"], [32, "one"]];
@@ -19,7 +19,7 @@ export async function skate(canvas, { outfit, toy = "teddy", pal = "penguin", pl
     vertexShader: "varying float y; void main() { y = position.y; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: "varying float y; uniform float top; uniform float low; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.42 * smoothstep(low, top, y)); }" })), veiled = new THREE.Scene(), v = new THREE.Vector3(); veil.frustumCulled = false; veiled.add(veil);
   const blinkAt = (t) => { let b = 0; for (let i = 0, at = 1.7; at < 40; i++, at += 2.3 + 1.9 * Math.abs(Math.sin(i * 2.4 + 2))) b = Math.max(b, 1 - Math.abs(t - at) / .1); return Math.max(0, b); };
   const place = (t) => {
-    const a = way.at(t), h = holdAt(KEYS, t), q = a.q, up = span(t, 8.4, 18.2, 1.7), hug = span(t, 17.8, 24.4, 1.7), wave = Math.max(1 - ease(t / 1.5), ease((t - 32.4) / 1.8));
+    const a = way.at(t), h = fitted(holdAt(KEYS, t), toy), q = a.q, up = span(t, 8.4, 18.2, 1.7), hug = span(t, 17.8, 24.4, 1.7), wave = Math.max(1 - ease(t / 1.5), ease((t - 32.4) / 1.8));
     /* Before the hold: the free arm hangs easy, or waves as on the still picture. */
     const easy = { rua: [-.12, 0, -.4], rfa: [-.4, 0, .04], rhand: [0, 0, 0], lua: [-.16, 0, .36], lfa: [-.42, 0, 0], lhand: [0, 0, 0] }, hi = { rua: [-.2, 0, -1.95], rfa: [-.2, 0, -.85 + .16 * Math.sin(t * 4.2)], rhand: [0, -1.57, 0] };
     for (const [k, x] of Object.entries(easy)) q[k] = x.map((n, i) => mix(n, hi[k]?.[i] ?? n, k[0] === "r" ? wave : 0));
@@ -34,5 +34,5 @@ export async function skate(canvas, { outfit, toy = "teddy", pal = "penguin", pl
     return a;
   };
   r.setSize(canvas.clientWidth, canvas.clientHeight, false);
-  return { END: way.END, draw: (t) => { const a = place(t), flat = [sh, sh2].filter(Boolean); r.clear(); for (const m of flat) m.visible = false; all.scale.y = -1; r.render(s, cam); veil.material.uniforms.top.value = v.set(0, .02, a.z).project(cam).y; veil.material.uniforms.low.value = v.set(0, -.72, a.z).project(cam).y; r.render(veiled, cam); r.clearDepth(); for (const m of flat) m.visible = true; all.scale.y = 1; r.render(s, cam); } };
+  return { END: way.END, sk, toy: t0.g, place, draw: (t) => { const a = place(t), flat = [sh, sh2].filter(Boolean); r.clear(); for (const m of flat) m.visible = false; all.scale.y = -1; r.render(s, cam); veil.material.uniforms.top.value = v.set(0, .02, a.z).project(cam).y; veil.material.uniforms.low.value = v.set(0, -.72, a.z).project(cam).y; r.render(veiled, cam); r.clearDepth(); for (const m of flat) m.visible = true; all.scale.y = 1; r.render(s, cam); } };
 }

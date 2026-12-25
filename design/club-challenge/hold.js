@@ -1,14 +1,15 @@
 /* How a skater holds a stuffed animal. Each hold says where the toy is, seen from the skater's chest, and where on it each hand goes;
    the arms are worked out from that, so the mittens stay on the toy while one hold turns into another. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
-import { plush } from "./plush.js";
+import { plush, FIT } from "./plush.js";
 const V = (a) => new THREE.Vector3(...a), mix = (a, b, t) => a + (b - a) * t, mixes = (a, b, t) => a.map((x, i) => mix(x, b[i], t)), ease = (t) => ((t = Math.min(1, Math.max(0, t))), t * t * (3 - 2 * t));
 export const TALL = 0.47; // metres
 /* at, turn: the toy. l, r: the palms (null: that arm is free). el, er: which way the elbows go. head, chest: added to the pose. */
 export const HOLDS = {
   two: { at: [0, -0.03, 0.3], turn: [-0.05, 0, 0], l: [0.118, 0.115, 0.335], r: [-0.118, 0.115, 0.335], el: [0.7, -1, -0.5], er: [-0.7, -1, -0.5], head: [0.06, 0, 0], chest: [-0.03] },
   one: { at: [0.13, 0.09, 0.2], turn: [-0.05, -0.12, 0.16], l: [0.07, 0.15, 0.32], r: null, el: [1, -0.75, -0.1], er: [-0.7, -1, -0.5], head: [0, 0, 0.05], chest: [-0.02] },
-  up: { at: [0, 0.83, 0.23], turn: [-0.08, 0, 0], l: [0.115, 0.885, 0.2], r: [-0.115, 0.885, 0.2], el: [1, 0.1, 0.1], er: [-1, 0.1, 0.1], head: [-0.24, 0, 0], chest: [-0.09] },
+  /* Up and out in front, the elbows wide and forward: a head this big has no room for arms that go straight up (the owner saw them go into it, 2026-12-25; gaps.mjs measures it). */
+  up: { at: [0, 0.752, 0.355], turn: [-0.06, 0, 0], l: [0.138, 0.767, 0.325], r: [-0.138, 0.767, 0.325], el: [1, -0.32, 0.45], er: [-1, -0.32, 0.45], head: [-0.07, 0, 0], chest: [-0.14] },
   hug: { at: [-0.02, 0.0, 0.205], turn: [0.02, 0.1, -0.13], l: [-0.07, 0.12, 0.33], r: [0.05, 0.19, 0.33], el: [1, -0.5, 0.25], er: [-1, -0.45, 0.25], head: [0.12, 0.1, 0.24], chest: [0.03], shut: 1 },
   down: { at: [-0.25, -0.46, 0.12], turn: [0, -0.1, 0.38], l: null, r: [-0.33, -0.05, 0.1], el: [0.7, -1, -0.5], er: [-0.6, -0.4, -1], head: [0, 0, 0], chest: [0] },
 };
@@ -39,6 +40,11 @@ export function holdAt(keys, t, soft = 1.7) {
   const lift = Math.abs(A.at[1] - B.at[1]) > 0.5 ? Math.sin(Math.PI * w) * 0.17 : 0;
   for (const k of ["at", "l", "r"]) if (o[k]) o[k] = [o[k][0], o[k][1], o[k][2] + lift];
   return o;
+}
+/* The same hold for a toy that isn't shaped like the teddy bear. Overhead there is room, so nothing changes there. */
+export function fitted(h, id) {
+  const { low = 0, hands = [0, 0] } = FIT[id] || {}, w = 1 - ease((h.at[1] - 0.2) / 0.4), down = ([x, y, z], dy, dz) => [x, y + dy * w, z + dz * w];
+  return { ...h, at: down(h.at, -low, 0), l: h.l && down(h.l, hands[0] - low, hands[1]), r: h.r && down(h.r, hands[0] - low, hands[1]) };
 }
 /* Puts the arms, head and chest of a hold into a pose. */
 export function take(q, h, build) {
