@@ -130,6 +130,32 @@ const BASE = {
   // A pivot: the skating knee bent deep, the other leg out with its toe pick in. Both skates are on the ice; they went
   // 7 cm into it (bug hunt, 2026-12-04).
   pivot: { root: { y: -0.095 }, torso: [0.35, 0.2], head: [0, 0.4], ...armsOut, lth: [-0.05, 0, 0.55], lshn: [0.1], lft: [0.85], rth: [-0.45], rshn: [1.05], rft: [-0.35] },
+
+  // ---------- hockey and power, speed, dance and theatre (2026-12-24) ----------
+  // Hockey stance: feet a little wide, knees and hips bent, chest up, hands in front as if holding a stick.
+  ready: { root: { y: -0.2 }, torso: [0.55], head: [-0.45], lua: [-0.7, 0, 0.3], lfa: [-0.75], rua: [-0.7, 0, -0.3], rfa: [-0.75], lth: [-0.85, 0, 0.16], lshn: [1.35], lft: [-0.5], rth: [-0.85, 0, -0.16], rshn: [1.35], rft: [-0.5] },
+  // The basic position in speed skating: sitting low, back rounded and level, hands resting behind the back.
+  speed: { root: { y: -0.36 }, torso: [1.0], head: [-0.8], lua: [0.6, 0, 0.12], lfa: [0, 0, -1.3], rua: [0.6, 0, -0.12], rfa: [0, 0, 1.3], lth: [-1.25, 0, 0.05], lshn: [1.85], lft: [-0.6], rth: [-1.25, 0, -0.05], rshn: [1.85], rft: [-0.6] },
+  // The same on the left foot, the right brought back in behind it.
+  speedL: { root: { y: -0.36 }, torso: [1.0], head: [-0.8], lua: [0.6, 0, 0.12], lfa: [0, 0, -1.3], rua: [0.6, 0, -0.12], rfa: [0, 0, 1.3], lth: [-1.25, 0, 0.03], lshn: [1.85], lft: [-0.6], rth: [-0.55, 0, -0.03], rshn: [2.15], rft: [0.3] },
+  // Low on the left, the right leg pushed straight out to the side.
+  speedPush: { root: { y: -0.355 }, torso: [1.0, 0.08], head: [-0.8], lua: [0.6, 0, 0.12], lfa: [0, 0, -1.3], rua: [0.6, 0, -0.12], rfa: [0, 0, 1.3], lth: [-1.25, 0, 0.05], lshn: [1.85], lft: [-0.6], rth: [-0.3, 0, -0.93], rshn: [0.05], rft: [0.15, 0, 0.3] },
+  // On the start line: one foot ahead, low, the other arm forward.
+  speedStart: { root: { y: -0.25 }, torso: [0.7], head: [-0.55], lua: [0.85, 0, 0.2], lfa: [-0.7], rua: [-1.0, 0, -0.1], rfa: [-0.9], lth: [-1.1, 0, 0.05], lshn: [1.35], lft: [-0.25], rth: [0.6, -0.5, -0.12], rshn: [0.4], rft: [-0.75] },
+  // On the left, the right leg swung through and held out in front.
+  freeFront: { root: { y: -0.03 }, torso: [0.05], head: [-0.05], ...armsOut, lth: [-0.15, 0, 0.02], lshn: [0.3], lft: [-0.15], rth: [-0.62, 0, -0.03], rshn: [0.05], rft: [0.45] },
+  // On the left, the right stretched behind, both knees soft: a long dance edge.
+  freeBack: { root: { y: -0.06 }, torso: [0.08], head: [-0.05], ...armsOut, lth: [-0.35, 0, 0.02], lshn: [0.7], lft: [-0.35], rth: [0.6, 0, -0.05], rshn: [0.05], rft: [0.5] },
+  // On the left, the right foot crossing behind it.
+  crossBehind: { root: { y: -0.05 }, torso: [0.1], head: [-0.05], ...armsOut, lth: [-0.3, 0, -0.02], lshn: [0.6], lft: [-0.3], rth: [0.1, 0, 0.27], rshn: [0.75], rft: [-0.1] },
+  // A slide chasse: on the left, the right foot sliding off the ice in front, leg straight.
+  slide: { root: { y: -0.06 }, torso: [0.04], head: [0], ...armsOut, lth: [-0.35, 0, 0.02], lshn: [0.7], lft: [-0.35], rth: [-0.42, 0, -0.03], rshn: [0.02], rft: [0.35] },
+  // A spread eagle: both feet on the ice, heels toward each other and toes turned out, hips open, tall.
+  spreadEagle: { root: { y: -0.058 }, torso: [-0.06], head: [-0.05], lua: [-0.1, 0, 1.4], lfa: [-0.1], rua: [-0.1, 0, -1.4], rfa: [-0.1], lth: [0, 1.25, 0.34], lshn: [0.06], lft: [0], rth: [0, -1.25, -0.34], rshn: [0.06], rft: [0] },
+  // An Ina Bauer: the front knee deep, the back leg straight, the feet on two lines, the chest open.
+  inaBauer: { root: { y: -0.205 }, torso: [-0.3], head: [-0.3], lua: [-0.3, 0, 1.9], lfa: [-0.15], rua: [-0.2, 0, -1.2], rfa: [-0.15], lth: [-0.95, 0.35, 0.12], lshn: [1.35], lft: [-0.4], rth: [0.62, -0.9, -0.12], rshn: [0.05], rft: [-0.1] },
+  // A knee slide: one foot flat in front, down on the other knee, arms open to the sides.
+  kneeSlide: { root: { y: -0.48 }, torso: [-0.05], head: [-0.15], lua: [-0.4, 0, 1.7], lfa: [-0.1], rua: [-0.4, 0, -1.7], rfa: [-0.1], lth: [-1.6, 0, 0.1], lshn: [1.4], lft: [0.2], rth: [0.05, 0, -0.08], rshn: [1.55], rft: [0.6] },
 };
 
 /* A pose by name, with `from` resolved and mirrors made: "glideL" or mirrored "glideL~". */

@@ -7433,3 +7433,37 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** all 1,512 JavaScript tests: none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests pass, with the new one, except `sweep_18_anon_invite`, which was failing before this work and is known: nothing slows down someone guessing invite codes, which are too long to guess, so it's a cost and not a way in. The All menu's words were measured in the pictures in all fifteen looks: the faintest was 4.4 to 1 and has been made darker. All ten previews were finished by a script, with and without Reduce Motion, and it listed what changed on the device: which were tried, and the kept picture of your skater. Home, the pond, the menu, Learn and two previews were also looked at in Safari's engine.
 
 **Not checked:** `0075` and `0076` in the testing and real projects; a real iPhone; VoiceOver; the tour with the browser's Back button; the switch on Home by touch.
+
+## 2026-12-24: Every level in the record book, plus as a switch, and shop prices (branch `owner-notes`)
+
+**Asked for by the owner** before the push: the levels missing from Practice, a way to undo the plus, sharpening prices and times on Skate shops, travel time beside the miles, whether an organization's name can be used, and where a suggested shop goes.
+
+**What could a stranger do with this?** Nothing new. The database script only makes three fixed lists longer: which skills exist, which are jumps, and which jumps are the same jump. All three stay closed to the public, and it adds nowhere to type. A price can't come from a skater: the page drops it from a suggestion, and the database has nowhere to keep one. The drive is worked out from the rinks, on the device. The app still never asks where a phone is. Directions is a link that opens Maps only when tapped, with the shop's address in it and nothing about the skater.
+
+**Built, the skills** (`data/skills/`, `js/skill/cards-programs.js`, `cards-together.js`, `cards-same.js`, `mates.js`): eleven more programs, 63 levels and 345 skills, so 14 programs, 82 levels and 477 skills in all. Each skill has a card. 183 are new, and the other 162 are the same move as another card and share it. Pairs, dance, synchro and theatre cards show the partner or the team, on the card, in the picture and from above. The off ice Axel cards are on a floor with no blades. The words are ours, never the book's. The Special Olympics badges are called Adaptive Badges.
+
+**Built, choosing a level** (`js/practice/picker.js`): a picture of the program, then the level's number. One part, used in Practice, the first day setup, the skill cards, a coach's homework and videos, and the report's picks.
+
+**Built, plus is a switch** (`js/practice.js`): pressed again, the skill comes off tonight's plan. Put back, it keeps its target and its coach's words.
+
+**Built, Skate shops** (`js/shops/`): price, time and drive as big numbers. Prices were read on 2026-12-24.
+- Kent Valley pro shop, from its own page: $14.50 drop off, $18.50 the same day if there's room, $5 more for new skates, $5 more for rust or nicks. Before tax.
+- Kraken Iceplex: $14.93, or $17.19 for new skates, before tax. 30 to 60 minutes, up to a day when busy. Its terms forbid automatic reading, so this came from a web search and the card says so.
+- Play It Again Lynnwood: while you wait (read 2026-12-09). No price found.
+- Breakaway: neither a price nor a time on its page.
+
+**The drive** is our own sum: a quarter longer than the straight line, 5 minutes plus about 1 minute a mile, and round by the Narrows bridge for Bremerton. The two numbers come from memory of a few local drives and were not checked against a map. A public map service would have given real road distances, but its rules sit behind a bot check and couldn't be read, so nothing was sent to it. "Near me" is now 20 miles by road; it was 15 in a straight line.
+
+**The name.** Learn to Skate USA is a registered trademark (from a search result of Justia's record; the page itself refused). Naming a program to say what you mean is generally allowed in the United States when it takes no logo and hints at no approval. This is general information and not legal advice. The app's use of the name was cut back to match, and the owner can ask for written permission.
+
+**Where a suggested shop goes:** into the database's own table, waiting. Skaters with that rink's stamp see it on Skate shops, and it shows to everyone once a second one says it's right. Nobody is emailed or told.
+
+**Database:** `0077_every_level.sql` (not yet run in either project). `ready.sql` has row 98 for it and `supabase/tests/every_level.sql` tries it. The same jump or hop in two programs now pays its first landing once.
+
+**Kept from getting worse:** "Add an element" in Programs lists 12 jumps, and the new lists would have put hops first. It shows what you practice, then the free skate levels', and a move that is in two lists once.
+
+**Fixed on the way:** two older cards curved the wrong way (`basic-2.curves` and `free-skate-1.fwd-power-stroking`). The old skill cards page listed levels as folded lines of text; it has pictures now.
+
+**Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order with the new one last, except `sweep_18_anon_invite`, which is known. A script checked all 477 cards: each has one, no pose or time is missing, and the lean matches the edge, except on two older mohawk cards, where the script misreads the moment of the turn. Every new card was looked at in six moments. In the running app with made-up skaters: the picker on Practice, first day, skill cards, homework, a coach's video and the report; the plus pressed twice; the arrow keys and where the focus goes; and Skate shops at 320, 375 and 1280 wide. Contrast, unnamed buttons and sideways scrolling were measured on Practice, its program sheet, the skill cards and Skate shops in up to four looks: nothing found.
+
+**Not checked:** no coach has looked at any of the new cards. `0075`, `0076` and `0077` have not been run in the testing and real projects. A real iPhone; VoiceOver. Kraken's price on its own page (a person can open it). The drive times against a real map. The new cards add about 39 KB to the first visit of the 18 pages that draw your skater.

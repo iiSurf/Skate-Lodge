@@ -1,9 +1,8 @@
 {
  "schema": 1,
  "id": "lts-basic",
- "federation": "Learn to Skate USA",
  "program": "Basic Skills",
- "name": "Learn to Skate USA Basic Skills",
+ "group": "Fundamentals",
  "source": {
   "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Riedell: Figure Skating Levels, Basic Skills 1-6 (from Learn to Skate USA)",
   "url": "https://ice-blog.riedellskates.com/figure-skating-levels-basic-skills-1-6/"

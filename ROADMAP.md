@@ -363,7 +363,7 @@ From the study of 44 figure skating apps (2026-11-20). The owner left the call t
 - [x] The practice log and Jump Lab work without an account, with everything kept on the phone, the way MySkate works today. Signing up moves the log into the account through the same cleaning as a restored backup. Nothing logged before signing up earns experience points, stamps, or badges, because the server could not check it. Nothing social, no map, and no club works without an account.
 - [x] The skate bench counts hours on each pair from the log since its last sharpening, and gives one reminder at a number of hours the skater sets (five apps have this).
 - [ ] Every skill card shows "learn first" and "next" links to other skills, drafted and then approved by a coach like the tips, with the line that the order is a guide and to follow your own coach (as in SkatePath). *(Checked 2026-12-23: not built.)*
-- [x] Skill and level lists are stored as data with a federation field. Only Learn to Skate USA is filled in, so another federation can be added later without a rewrite.
+- [x] Skill and level lists are stored as data with a federation field (a group since 2026-12-24: the name came off the labels, below). Only Learn to Skate USA is filled in, so another federation can be added later without a rewrite.
 - [x] The streak is counted in weeks: a weekly goal ring the skater sets (for example 3 sessions), where off-ice training and planned rest count. A rest week, a sore week, or a week the rink cancelled uses a freeze by itself instead of breaking the streak. The server works it out.
 - [x] The coach sees only the lines and notes the skater turns on for them. Unlinking ends the coach's access at once in the database rules, and the skater keeps everything, including the coach's cue cards and homework.
 - [x] A plan can be printed or saved as a sheet made on the phone, to hand to a coach who has not joined. It holds skills and targets only, never a rink, session, or time. There is no public link.
@@ -424,10 +424,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A statistics page for the owner's account only (the owner, 2026-12-23: "a complete statistical dashboard as admin", with people using it now and people who looked without an account). Drawn in `design/owner-numbers.jpg`, **waiting for the owner's yes**. Counts only, never who. Visitors without an account are counted by the site itself, with no outside service: the phone says "new" or "back again" and nothing else. *(Checked 2026-12-23: not built.)*
 - [x] Joining with a code no longer skips the first-day setup (live 2026-12-23; the owner, 2026-12-23: "Yes, those first"). It counted as shown the moment it opened, so whoever tapped "I have a code" never saw it again. The three steps (rinks, skates, tonight's skills) come right after asking to join, each with Skip.
 - [x] Visitors without an account are counted, so launch day is in the numbers (live 2026-12-23, `0064`; the owner, 2026-12-23: "Yes, those first"). Counts only: the device says "new" or "back again" and nothing about who. The page that shows them comes later (above).
-- [ ] Every skill in the owner's Learn to Skate USA Skater record book, with mistakes in today's lists corrected (the owner, 2026-12-23). **The three lists we have were corrected the same day** (the owner: "Yes, both"; `0065`): Basic 46 skills, Adult 38, Free Skate 48. The other programs are still to come. The book is in the owner's `../resources` folder (21 photographed pages; they and the book stay out of this repository). Compared 2026-12-23, by reading every page: *(Checked 2026-12-23: partly built. The three lists are corrected (0065). The book's other programs (63 levels, 345 skills) are missing.)*
+- [x] Every skill in the owner's Learn to Skate USA Skater record book, with mistakes in today's lists corrected (the owner, 2026-12-23). **The three lists we have were corrected the same day** (the owner: "Yes, both"; `0065`): Basic 46 skills, Adult 38, Free Skate 48. The other programs are still to come. The book is in the owner's `../resources` folder (21 photographed pages; they and the book stay out of this repository). Compared 2026-12-23, by reading every page: *(Checked 2026-12-23: partly built. The three lists are corrected (0065). The book's other programs (63 levels, 345 skills) are missing.)* **All of it is built 2026-12-24** (`0077`, not yet live): 14 programs, 82 levels, 477 skills, each with its own card.
   - **Basic 1 to 6 and Pre-Free Skate to Free Skate 6 were nearly right.** The forward inside open mohawk belongs in Basic 6, not Pre-Free Skate. Free Skate 1's bonus is a waltz jump, waltz jump sequence, and its first skill is perimeter stroking. Free Skate 6 calls the half loop in its combination an Euler. Small counts differ.
   - **Adult was missing eight skills:** falling and getting up, rocking horse and dip (Adult 1), two-foot turns in place (2), moving two-foot turns on a circle (3), backward half-swizzle pumps (4), forward swing rolls (5) and a beginning power pull (6). Adult 2's "Backward skating" is backward wiggles, and its first skill is stroking across the ice.
-  - **Not in the app at all:** 63 levels, 345 skills: Axel, Synchronized, Theatre on Ice, Ice Dance, Pairs, Artistry in Motion, Hockey and Power Skating, Speed, Special Olympics badges, Adaptive, and Snowplow Sam.
+  - **Were not in the app at all until 2026-12-24:** 63 levels, 345 skills: Axel, Synchronized, Theatre on Ice, Ice Dance, Pairs, Artistry in Motion, Hockey and Power Skating, Speed, Special Olympics badges, Adaptive, and Snowplow Sam.
   - A skill that moves level keeps its id, so nobody's records change. The database keeps its own list of skills, so this needs a new script in both projects.
 - [x] "You" is called Profile (the owner, 2026-12-23: "confusing and should be changed to Profile or something like that"). The card friends see, which was already called Profile, is Edit profile on your own menu.
 - [x] A desktop layout for the whole site, beautiful on a computer and not a stretched phone page (the owner, 2026-12-22). The phone layout stays as it is. Drawn in `design/desktop/` (eight screens). The owner picked the side menu the same day ("Build, side menu"), with the new things the drawing brought: a search button, a week calendar on Ice, finding a chat or a member by name, a chart of the last eight weeks, replies beside the chat, and a welcome page.
@@ -647,6 +647,14 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 - [x] The tour asks whether you want to try a page, in a preview where nothing is saved: "users learn better by doing. Some are okay with just showing the page", and it "can't be too long". What was skipped can be opened later from Profile (`design/tour-try.jpg`). Built on `owner-notes`; not live yet.
 - [x] With those drawings the owner also took: a "Pose" button on your pond (how your skater stands there and on Home), five more pages in the All menu (Messages, Pond, Shops, Programs, Journal), and ten things to try under "Learn the app" on Profile.
 
+### The owner's findings before the push, 2026-12-24
+
+- [x] The rest of the programs in Practice: Snowplow Sam, hockey and power, adaptive skating, speed, the Axel, synchronized, dance, pairs, theatre on ice, and artistry in motion (built 2026-12-24, `0077`, not yet live). A program is picked by its picture, then a level by its number, everywhere a level is chosen.
+- [x] Pressing the plus again takes a skill back off tonight's plan (built 2026-12-24, not yet live).
+- [x] Sharpening prices and how long it takes on Skate shops, where the shop's own site gives them, so skaters can choose (built 2026-12-24, not yet live). Kent Valley and Kraken have a price; Play It Again says while you wait; Breakaway gives neither.
+- [x] Estimated travel time beside the miles (built 2026-12-24, not yet live). Our own sum from the skater's nearest rink, by road and round the Sound, with no traffic. Directions opens the skater's own map for the real time.
+- [x] Learn to Skate USA's name is off the app's labels and lists (the owner asked whether it can legally be used). It is named once, in a line on Practice and the skill cards that says the levels are named after its classes and that it has not approved Skate Lodge. No logos, no badge art, no Snowplow Sam bear, and every skill is in our own words.
+
 ### From the sweep, 2026-12-13 (the owner)
 
 The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left questions only the owner could answer.
@@ -829,6 +837,12 @@ One rule every idea below depends on: a check-in record (which session, what tim
 12. Ice wanted. A club admin sees which sessions members pick and which empty times they would skate, as evidence when buying ice.
 
 The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera sees, as a range, with "not measured yet" when it cannot tell) apart from "graded" (a coach's call). Check every clip first: 60 frames a second, the skater a quarter of the picture or more, a still phone, steady points. Bring measurements in by evidence: turns per second in mid-air first; air time and held positions after the owner's propped clips are tested; spins later.
+
+### Skate shops and names (the agent, 2026-12-24)
+
+- Ask Learn to Skate USA and U.S. Figure Skating for written permission to name the levels. The owner would send it.
+- Show shops waiting for a second skater on the owner's Reports page. Today nobody is told: a suggestion waits on the Skate shops page for skaters of that rink.
+- Sprinker sharpens figure skates (a web search showed $13.62, by appointment, ready the next morning). Its site refuses automated reading, so a person has to read the page and its terms before it is listed.
 
 ### Clubs and safety
 

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "hockey",
+  "program": "Hockey and Power",
+  "group": "Fundamentals",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "hockey-1", "name": "Hockey 1", "skills": [
+      { "id": "hockey-1.fall-recover", "name": "Fall and get back to a steady stand", "cat": "skills" },
+      { "id": "hockey-1.stance", "name": "Hockey stance (forward and backward)", "cat": "skills" },
+      { "id": "hockey-1.march", "name": "March across the ice (8 to 10 steps)", "cat": "skills" },
+      { "id": "hockey-1.glide-dips", "name": "Two foot glides and dips from a march", "cat": "skills" },
+      { "id": "hockey-1.double-c-cuts", "name": "Forward swizzles, or double C cuts (4 to 6)", "cat": "skills" },
+      { "id": "hockey-1.t-push", "name": "T push into a two foot glide on a line, changing feet", "cat": "skills" },
+      { "id": "hockey-1.snowplow-standing", "name": "Snowplow stop, standing still", "cat": "skills" },
+      { "id": "hockey-1.turns-standing", "name": "Turns standing still, front to back and back to front", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "hockey-2", "name": "Hockey 2", "skills": [
+      { "id": "hockey-2.fwd-strides", "name": "Forward strides with a V push", "cat": "skills" },
+      { "id": "hockey-2.push-glide", "name": "One foot push and glide (right and left)", "cat": "skills" },
+      { "id": "hockey-2.c-cuts", "name": "Forward C cuts on a line, one leg and then changing legs", "cat": "skills" },
+      { "id": "hockey-2.bkwd-hustle-glide", "name": "Backward hustle or march into a two foot glide", "cat": "skills" },
+      { "id": "hockey-2.bkwd-double-c-cuts", "name": "Backward swizzles, or double C cuts (4 to 6)", "cat": "skills" },
+      { "id": "hockey-2.bkwd-c-cuts", "name": "Backward C cuts on a line, one leg and then changing legs", "cat": "skills" },
+      { "id": "hockey-2.two-foot-snowplow", "name": "Two foot snowplow stop, moving", "cat": "skills" },
+      { "id": "hockey-2.scooter-circle", "name": "Scooter pushes on a circle (right and left)", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "hockey-3", "name": "Hockey 3", "skills": [
+      { "id": "hockey-3.lateral-march", "name": "Sideways crossover march (both ways)", "cat": "skills" },
+      { "id": "hockey-3.c-cuts-circle", "name": "Forward C cuts on a circle (both ways)", "cat": "skills" },
+      { "id": "hockey-3.fo-half-circles", "name": "Forward outside edges on half circles, changing feet", "cat": "skills" },
+      { "id": "hockey-3.fi-half-circles", "name": "Forward inside edges on half circles, changing feet", "cat": "skills" },
+      { "id": "hockey-3.bkwd-c-cuts-circle", "name": "Backward C cuts on a circle (both ways)", "cat": "skills" },
+      { "id": "hockey-3.bkwd-v-stop", "name": "Backward snowplow stops, one foot and a two foot V", "cat": "skills" },
+      { "id": "hockey-3.one-foot-snowplow", "name": "One foot snowplow stop, moving (right and left)", "cat": "skills" },
+      { "id": "hockey-3.stops-starts", "name": "Forward stops and starts", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "hockey-4", "name": "Hockey 4", "skills": [
+      { "id": "hockey-4.v-starts", "name": "Quick V starts", "cat": "skills" },
+      { "id": "hockey-4.bkwd-one-foot-glide", "name": "Backward one foot glide (right and left)", "cat": "skills" },
+      { "id": "hockey-4.fwd-xover-glide", "name": "Forward crossover glide, held crossed for 2 counts (both ways)", "cat": "skills" },
+      { "id": "hockey-4.bkwd-xover-glide", "name": "Backward crossover glide, held crossed for 2 counts (both ways)", "cat": "skills" },
+      { "id": "hockey-4.fwd-xovers", "name": "Forward crossovers on a circle (4 to 6 each way)", "cat": "skills" },
+      { "id": "hockey-4.bkwd-xovers", "name": "Backward crossovers on a circle (4 to 6 each way)", "cat": "skills" },
+      { "id": "hockey-4.hockey-stops", "name": "Hockey stops with speed (left and right)", "cat": "skills" },
+      { "id": "hockey-4.mohawk-pivots", "name": "Forward to backward mohawk pivots from full strides (both ways)", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "power", "name": "Power Skating", "skills": [
+      { "id": "power.bkwd-c-cuts", "name": "Strong backward C cuts", "cat": "skills" },
+      { "id": "power.alt-fwd-xovers", "name": "Forward crossovers down the ice, changing sides with wide steps (3 left, 3 right)", "cat": "skills" },
+      { "id": "power.alt-bkwd-xovers", "name": "Backward crossovers down the ice, changing sides with wide steps (3 left, 3 right)", "cat": "skills" },
+      { "id": "power.tight-turns", "name": "Tight turns (180 and 360)", "cat": "skills" },
+      { "id": "power.lateral-pivots", "name": "Sideways pivots, forward to backward and back again", "cat": "skills" },
+      { "id": "power.stops-starts", "name": "Fast stops and starts (right and left foot)", "cat": "skills" },
+      { "id": "power.bkwd-v-stops", "name": "Fast backward skating with quick V stops (two feet and one)", "cat": "skills" }
+    ] }
+  ]
+}

@@ -130,7 +130,7 @@ test("Practice: every plan and log control names its skill, keeps the focus when
   assert.match(p, /`Move \$\{what\} up`/);
   assert.match(p, /`Move \$\{what\} down`/);
   assert.match(p, /`Remove \$\{what\}`/);
-  assert.match(SRC["js/practice/list.js"], /planned \? `\$\{s\.name\}: added` : `Add \$\{s\.name\}`/);
+  assert.match(SRC["js/practice/list.js"], /"aria-pressed", String\(planned\)\);\s*b\.setAttribute\("aria-label", `\$\{s\.name\}, in tonight's plan`\)/);
   assert.match(p, /`One more \$\{OUTCOME_NAMES\[k\]\.toLowerCase\(\)\}, \$\{what\}`/);
   assert.match(p, /`How \$\{what\} went`/);
   assert.match(p, /function stepped\(said\) \{[\s\S]{0,80}keepFocus\(renderLog\);\s*if \(!editing\) renderPlan\(\);\s*if \(said\) say\(said\);/);

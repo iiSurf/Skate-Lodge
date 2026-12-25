@@ -1,9 +1,8 @@
 {
  "schema": 1,
  "id": "lts-freeskate",
- "federation": "Learn to Skate USA",
  "program": "Pre-Free Skate and Free Skate",
- "name": "Learn to Skate USA Pre-Free Skate and Free Skate",
+ "group": "Specialty",
  "source": {
   "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Riedell: Figure Skating Levels, Free Skate 1-6 (from Learn to Skate USA)",
   "url": "https://ice-blog.riedellskates.com/?p=10546"

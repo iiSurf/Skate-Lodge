@@ -111,3 +111,23 @@ test("a cut-short file is refused, and one that can't be had gives null, so the 
     globalThis.fetch = real;
   }
 });
+
+test("the others on a card (a partner, a team) stand on the ice in real places at every moment, and there's room for them", async () => {
+  const { matesOn, mateOutfit, roomFor, middle } = await import("../public/js/skill/mates.js");
+  let cards = 0;
+  for (const [id, c] of Object.entries(CARDS)) {
+    const first = matesOn(c, 0);
+    if (!first.length) continue;
+    cards += 1;
+    for (let k = 0; k <= 40; k++) {
+      const all = matesOn(c, k / 40);
+      assert.equal(all.length, first.length, `${id}: nobody comes or goes`);
+      for (const m of all) for (const v of [m.x, m.z]) assert.ok(Number.isFinite(v) && Math.abs(v) < 40, `${id} at ${k / 40}`);
+    }
+    const room = roomFor(c);
+    assert.ok(room.wide > 0 && room.wide < 12, `${id}: ${room.wide}`);
+    assert.ok(mateOutfit(0, {}));
+    assert.ok(middle({ x: 0, z: 0 }, first).every(Number.isFinite));
+  }
+  assert.ok(cards > 60, String(cards));
+});

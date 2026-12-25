@@ -624,3 +624,18 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
   .xp10-pop { animation: xp10-fade 0.2s both; }
   .xp10-pop.is-going { animation: xp10-fade 0.3s reverse both; }
 }
+
+/* ---------- choosing a level (js/practice/picker.js): the program as a picture, then the level as a number ---------- */
+.lp { display: grid; gap: 10px; min-width: 0; }
+.lp-prog { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 74px; padding: 9px 18px 9px 9px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lp-prog .sk-pic { flex: none; width: 56px; height: 56px; border-radius: 17px; } .lp-prog b { flex: 1; min-width: 0; font-size: 1.2rem; font-weight: 720; letter-spacing: -0.03em; line-height: 1.12; } .lp-prog .ic { flex: none; width: 22px; height: 22px; color: var(--mute); }
+.lp-nums { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; } .lp-nums[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lp-nums .chip { min-height: 50px; padding: 4px; justify-content: center; border: 0; border-radius: 17px; background: var(--card); box-shadow: 0 5px 14px rgba(27, 37, 80, 0.07); font-size: 1.16rem; font-weight: 720; letter-spacing: -0.02em; }
+.lp-nums .chip[data-w] { font-size: 1.02rem; } .lp-nums .chip[data-w="2"] { grid-column: span 2; } .lp-nums .chip[data-w="3"] { grid-column: span 3; } .lp-nums .chip[data-w="6"] { grid-column: 1 / -1; }
+.lp-nums .chip[aria-checked="true"] { background: var(--solid); color: var(--on-solid); }
+dialog.lp-sheet { max-width: 620px; } .lp-sheet .bell-in { max-height: 85dvh; overflow-y: auto; gap: 12px; padding-top: 20px; } .lp-sheet h2 { margin: 0; font-size: 1.5rem; outline: none; } .lp-sheet h3 { margin: 6px 0 0; }
+.lp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+.lp-tile { display: grid; align-content: start; gap: 7px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .lp-tile .sk-pic { height: 112px; } .lp-tile:active .sk-pic { transform: scale(0.97); }
+.lp-tile b { margin: 0 3px; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.02em; line-height: 1.14; } .lp-tile[aria-pressed="true"] .sk-pic { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--solid); }
+:is(.bell-in, .sg) .lp-prog, :is(.bell-in, .sg) .lp-nums .chip:not([aria-checked="true"]) { background: var(--chip); box-shadow: none; }
+@media (min-width: 640px) { .lp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lp-tile .sk-pic { height: 128px; } }

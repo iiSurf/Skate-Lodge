@@ -52,6 +52,7 @@
   <link rel="modulepreload" href="/js/skill/link.js">
   <link rel="modulepreload" href="/js/practice/tonight.js">
   <link rel="modulepreload" href="/js/practice/list.js">
+  <link rel="modulepreload" href="/js/practice/picker.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="modulepreload" href="/js/coachclip/shown.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
@@ -71,14 +72,20 @@
   <link rel="modulepreload" href="/js/formmsg.js">
   <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/home/tiles.js">
+  <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
   <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/cards-programs.js">
+  <link rel="modulepreload" href="/js/skill/cards-together.js">
+  <link rel="modulepreload" href="/js/skill/cards-same.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/jump/draw.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/frame/ring.js">
-  <link rel="modulepreload" href="/js/skill/pictures.js">
+  <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/skill/moves.js">
+  <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/schedule.js">
@@ -87,9 +94,6 @@
   <link rel="modulepreload" href="/js/season/model.js">
   <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
-  <link rel="modulepreload" href="/js/skill/outfit.js">
-  <link rel="modulepreload" href="/js/skill/moves.js">
-  <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
@@ -193,7 +197,7 @@
 
       <div class="pr-view" data-in="skills" hidden>
         <section class="sk-part" id="adder" aria-label="All skills">
-          <label class="field pr-level"><span class="sr">Level</span><select id="add-level"></select></label>
+          <div id="add-level"></div>
           <div class="lk-card" id="add-list"></div>
         </section>
       </div>
@@ -331,7 +335,7 @@
   </main>
 
   <footer>
-    <p>Skill lists: Learn to Skate USA levels, from a published summary. Follow your own coach on how and when to work on each skill.</p>
+    <p>Levels are named after Learn to Skate USA's classes, and every skill is in our own words. Skate Lodge isn't part of Learn to Skate USA or U.S. Figure Skating, and neither has approved it. Follow your own coach on how and when to work on each skill.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

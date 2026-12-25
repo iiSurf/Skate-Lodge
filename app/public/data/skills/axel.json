@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "axel",
+  "program": "Axel",
+  "group": "Specialty",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "axel-off", "name": "Axel, off the ice", "skills": [
+      { "id": "axel-off.takeoff-edge", "name": "Takeoff position 1: on the takeoff edge", "cat": "skills" },
+      { "id": "axel-off.takeoff-step", "name": "Takeoff position 2: stepping up", "cat": "skills" },
+      { "id": "axel-off.air", "name": "Air position", "cat": "skills" },
+      { "id": "axel-off.landing", "name": "Landing position", "cat": "skills" },
+      { "id": "axel-off.walk-through", "name": "Axel walk through", "cat": "skills" },
+      { "id": "axel-off.floor-axel", "name": "Axel on the floor", "cat": "skills" }
+    ] },
+    { "id": "axel-on", "name": "Axel, on the ice", "skills": [
+      { "id": "axel-on.takeoff-edge", "name": "Gliding takeoff position 1: on the takeoff edge", "cat": "skills" },
+      { "id": "axel-on.takeoff-step", "name": "Gliding takeoff position 2: stepping up and shifting your weight", "cat": "skills" },
+      { "id": "axel-on.air", "name": "Glide backward in the air position", "cat": "skills" },
+      { "id": "axel-on.landing", "name": "Glide in the landing position", "cat": "skills" },
+      { "id": "axel-on.straddle-backspin", "name": "Straddle waltz jump, backspin, jump out to a landing", "cat": "jumps" },
+      { "id": "axel-on.standstill", "name": "Axel from a standstill, a side toe hop, or a forward outside roll", "cat": "jumps" },
+      { "id": "axel-on.back-xovers", "name": "Axel from backward crossovers", "cat": "jumps" }
+    ] }
+  ]
+}

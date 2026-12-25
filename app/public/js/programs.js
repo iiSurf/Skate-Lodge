@@ -811,9 +811,8 @@ function renderAdd() {
   const { type, q } = state.pick;
   const words = q.trim().toLowerCase().replaceAll("-", " ");
   const match = (name) => !words || name.toLowerCase().replaceAll("-", " ").includes(words);
-  const mine = [...(state.skills?.skills.values() || [])]
-    .filter((s) => P.typeForCat(s.cat) === type && (s.cat === "jumps" || s.cat === "spins") && match(s.name))
-    .sort((a, b) => Number(state.practice.has(b.id)) - Number(state.practice.has(a.id)) || a.order - b.order);
+  const mine = P.elementsFirst([...(state.skills?.skills.values() || [])]
+    .filter((s) => P.typeForCat(s.cat) === type && (s.cat === "jumps" || s.cat === "spins") && match(s.name)), state.practice);
   const isu = Object.entries(P.SOV).filter(([, v]) => v.type === type && match(v.name));
   const pickSkill = (s) => {
     const codes = P.SKILL_CODES[s.id] || [];

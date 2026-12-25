@@ -140,7 +140,7 @@ test("Home has Start here and tonight's skills as drawn, You has the setup, and 
   assert.match(read("js/account.js"), /show\("first-day-card"\)/);
   const prac = read("js/practice.js");
   assert.match(prac, /readFirstDay\(\)\.level/);
-  assert.match(prac, /writeFirstDay\(\{ level: \$\("add-level"\)\.value \}\)/);
+  assert.match(prac, /writeFirstDay\(\{ level: level\.key \}\)/);
   /* A long skill name takes two lines at most, never widening Home past the screen (seen at 390 px, 2026-12-13). */
   assert.match(read("css/home.css"), /\.hm-tile b \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(read("css/home.css"), /main\.home > \* \{ min-width: 0; \}/);

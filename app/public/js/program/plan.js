@@ -467,3 +467,13 @@ export function status(p) {
   const timed = p.elements.filter((e) => e.at !== null).length;
   return { path: p.path.length >= 2, elements: p.elements.length, placed: p.elements.filter((e) => e.x !== null).length, timed };
 }
+
+/* A skater's skills as things to put in a program: the ones they practice first, then the free skate levels' (most programs
+   are made of them), then the rest. A move that's in more than one of the lists shows once. practiced: a Map or Set by id. */
+export function elementsFirst(skills, practiced) {
+  const seen = new Set(), place = (s) => (practiced?.has(s.id) ? 0 : s.levelKey.startsWith("lts-freeskate/") ? 1 : 2);
+  return [...skills].sort((a, b) => place(a) - place(b) || a.order - b.order).filter((s) => {
+    const name = s.name.toLowerCase().split(" (")[0];
+    return !seen.has(name) && seen.add(name);
+  });
+}

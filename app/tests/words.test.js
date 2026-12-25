@@ -48,7 +48,9 @@ test("no script says one either", () => {
 });
 
 test("skill names have none", () => {
-  for (const f of ["lts-adult", "lts-basic", "lts-freeskate"]) {
+  const lists = JSON.parse(read("public/data/skills/index.json")).lists.map((l) => l.id);
+  assert.equal(lists.length, 14);
+  for (const f of lists) {
     const names = [...read(`public/data/skills/${f}.json`).matchAll(/"name": "([^"]+)"/g)].map((m) => m[1]);
     assert.ok(names.length > 5);
     assert.deepEqual(problems(names, true), [], f);

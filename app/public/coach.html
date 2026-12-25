@@ -40,6 +40,8 @@
   <link rel="modulepreload" href="/js/pond/heads.js">
   <link rel="modulepreload" href="/js/safety/menu.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
+  <link rel="modulepreload" href="/js/practice/picker.js">
+  <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/schedule.js">
   <link rel="modulepreload" href="/js/util.js">
@@ -55,6 +57,8 @@
   <link rel="modulepreload" href="/js/coachclip/shown.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/lookbook.js">
+  <link rel="modulepreload" href="/js/skates/ui.js">
+  <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="modulepreload" href="/js/jump/draw.js">
   <link rel="modulepreload" href="/js/celebrate/stamps.js">
@@ -64,22 +68,23 @@
   <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/practice/log.js">
-  <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
+  <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
   <link rel="modulepreload" href="/js/skill/cards-free.js">
+  <link rel="modulepreload" href="/js/skill/cards-programs.js">
+  <link rel="modulepreload" href="/js/skill/cards-together.js">
+  <link rel="modulepreload" href="/js/skill/cards-same.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
-  <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/practice/aches.js">
   <link rel="modulepreload" href="/js/practice/punch.js">
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
-  <link rel="modulepreload" href="/js/firstday/model.js">
   <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
@@ -154,8 +159,7 @@
       <form class="bell-in ch-form" id="hw">
         <h2 id="hw-h" tabindex="-1">Homework</h2>
         <div class="ch-to" id="hw-to" role="group" aria-label="Who it's for"></div>
-        <label class="field" for="hw-level"><span>Level</span></label>
-        <select class="cl-select" id="hw-level" required></select>
+        <div id="hw-level"></div>
         <div class="cl-chips" id="hw-kind" role="group" aria-label="Kind of skill"></div>
         <label class="field" for="hw-skill"><span>Skill</span></label>
         <select class="cl-select" id="hw-skill" required></select>

@@ -65,7 +65,7 @@ export const counted = (s) => Boolean(s?.n);
 export const BUILT_IN = [
   /* The National Dynamic Warm-Up that Learn to Skate USA's record book sets out: its fifteen moves in its order, with its
      amounts, in our own words (the owner, 2026-12-23). Its moves are counted, so its seconds are only about how long. */
-  { id: "b-warm-national", name: "National Dynamic Warm Up", kind: "warm", from: "The moves and amounts in the Learn to Skate USA record book", steps: [step("jog", 60), count("neck-rolls", 8, "each way", 45), count("twists", 8, "each side", 30),
+  { id: "b-warm-national", name: "National Dynamic Warm Up", kind: "warm", from: "The National Dynamic Warm Up's moves and amounts, in our own words", steps: [step("jog", 60), count("neck-rolls", 8, "each way", 45), count("twists", 8, "each side", 30),
     count("ankle-circles", 8, "each way, each foot", 45), count("toe-heel", 10, "times", 30), count("knee-hugs", 4, "each leg", 30), count("quad-pulls", 4, "each leg", 30), count("glute-pulls", 4, "each leg", 30),
     count("walking-lunges", 4, "each leg", 45), count("leg-kicks", 8, "kicks", 30), count("high-knees", 10, YARDS, 15), count("butt-kicks", 10, YARDS, 15), count("grapevine", 10, "yards each way", 30), count("skips", 10, YARDS, 15), count("jacks", 10, "times", 15)] },
   { id: "b-warm-quick", name: "Quick warm up", kind: "warm", steps: [step("march", 60), step("arm-circles", 30), step("leg-swing-front", 30), step("leg-swing-side", 30), step("hip-circles", 30), step("ankle-circles", 30), step("squats", 30), step("high-knees", 30), step("twists", 30)] },

@@ -4,7 +4,7 @@
    Built with DOM calls, never HTML strings. A shop's link opens its own site, and nothing from it comes back here. */
 
 import { SHOPS } from "./shops/list.js";
-import { SERVICES, cleanShop, sortShops, filterShops, myRinks, milesWords, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
+import { SERVICES, cleanShop, sortShops, filterShops, myRinks, milesWords, driveWords, dollars, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
 import { el, btn, sheet, choices } from "./skates/ui.js";
 import { readSkates, readLog } from "./skates/store.js";
 import { getClient } from "./account/client.js";
@@ -30,7 +30,7 @@ async function loadRinks() {
   if (!res.ok) throw new Error(String(res.status));
   const w = await res.json();
   for (const r of Array.isArray(w.rinks) ? w.rinks : []) {
-    if (r && typeof r.id === "string" && typeof r.name === "string") rinks.set(r.id, { id: r.id, name: r.name, city: r.city || "", lat: Number(r.lat), lng: Number(r.lng) });
+    if (r && typeof r.id === "string" && typeof r.name === "string") rinks.set(r.id, { id: r.id, name: r.name, city: r.city || "", address: typeof r.address === "string" ? r.address : "", lat: Number(r.lat), lng: Number(r.lng) });
   }
 }
 
@@ -70,9 +70,34 @@ function siteLink(shop) {
   return a;
 }
 function whereWords(shop) {
-  const rink = rinks.get(shop.rink)?.name || "", far = milesWords(shop.mi);
+  const rink = rinks.get(shop.rink)?.name || "", far = milesWords(shop.mi).replace(" ", "\u00a0");
   const at = shop.atRink ? `At ${rink}` : [shop.city, rink && `near ${rink}`].filter(Boolean).join(", ");
   return [at, far].filter(Boolean).join(" · ");
+}
+/* What it costs, how long it takes, and the drive, as big numbers (the owner, 2026-12-24). The drive opens Directions in the
+   skater's own map, which knows where they are and the traffic; this page never does. */
+const fact = (tag, big, small) => {
+  const n = el(tag, "sh-fact");
+  n.append(el("b", null, big), el("small", null, small));
+  return n;
+};
+function drive(shop) {
+  const rink = rinks.get(shop.rink), to = shop.atRink ? rink?.address : shop.listed ? `${shop.name}, ${shop.city || rink?.city || ""}, WA` : "", min = driveWords(shop.mi);
+  if (!to) return min ? fact("span", min, "drive") : null;
+  const a = shop.mi === null ? fact("a", "Go", "Directions") : fact("a", min || "Your rink", min ? "drive there" : "Directions");
+  a.href = `https://maps.apple.com/?daddr=${encodeURIComponent(to)}`;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.setAttribute("aria-label", `${min ? `About ${min} by car from ${rinks.get(shop.nearRink)?.name || "your rink"}, with no traffic. ` : ""}Directions to ${shop.name} in Maps, in a new tab`);
+  return a;
+}
+function facts(shop) {
+  const s = shop.sharpen, row = el("div", "sh-facts"), out = [row];
+  row.append(...(s?.prices || []).map(([d, w]) => fact("span", dollars(d), w)), ...(s?.time ? [fact("span", ...s.time)] : []), ...[drive(shop)].filter(Boolean));
+  const day = s?.day && new Date(`${s.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  if (s?.prices.length) out.push(el("p", "sh-more", `${s.more ? `${s.more} ` : ""}${s.from === "search" ? `Seen in a web search on ${day}: check with them.` : `From their site, ${day}.`}`));
+  else if (shop.listed && shop.services.includes("sharpening")) out.push(el("p", "sh-more", "No price yet: ask them."));
+  return row.children.length ? out : out.slice(1);
 }
 /* What they do in a few words, and under it the site the button opens. */
 function does(shop) {
@@ -102,7 +127,7 @@ function shopCard(shop, lastShop, i) {
     wrong.append(icon("dots"));
     top.append(wrong);
   }
-  card.append(top, does(shop));
+  card.append(top, ...facts(shop), does(shop));
   return card;
 }
 

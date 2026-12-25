@@ -113,7 +113,7 @@ async function open(id, { mem = {}, reduce = false, raf = [] } = {}) {
 import { readFileSync } from "node:fs";
 const skillIds = () => {
   const ids = [];
-  for (const f of ["lts-basic", "lts-freeskate", "lts-adult"]) for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${f}.json`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.push(s.id);
+  for (const f of JSON.parse(readFileSync(new URL("../public/data/skills/index.json", import.meta.url), "utf8")).lists.map((l) => l.id)) for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${f}.json`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.push(s.id);
   return ids;
 };
 

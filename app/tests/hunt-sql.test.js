@@ -18,7 +18,10 @@ test("is_jump_skill lists exactly the jumps on the skill lists", () => {
     }
   };
   for (const f of readdirSync(dir)) walk(JSON.parse(readFileSync(new URL(f, dir), "utf8")));
-  const body = SQL.slice(SQL.indexOf("create function public.is_jump_skill"), SQL.indexOf("$$;", SQL.indexOf("create function public.is_jump_skill")));
+  // The newest script that sets the list (0077, every level).
+  const at = new URL("../supabase/migrations/", import.meta.url);
+  const newest = readdirSync(at).sort().map((f) => readFileSync(new URL(f, at), "utf8")).filter((s) => /function public\.is_jump_skill\(/.test(s)).at(-1);
+  const from = newest.indexOf("function public.is_jump_skill("), body = newest.slice(from, newest.indexOf("$$;", from));
   const listed = [...body.matchAll(/'([a-z0-9.-]+)'/g)].map((m) => m[1]);
   assert.ok(jumps.length > 10);
   assert.deepEqual([...listed].sort(), [...jumps].sort());

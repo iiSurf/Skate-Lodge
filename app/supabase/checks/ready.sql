@@ -602,6 +602,10 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) where public.look_ok('{"stand":"spiral"}') and public.look_ok('{"hair":"curls","stand":"hips"}') and not public.look_ok('{"stand":"backflip"}')$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'my_outfit' and p.prosrc like '%''stands'', true%'$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conrelid = 'public.phone_settings'::regclass and c.conname = 'phone_settings_home_top' and pg_get_constraintdef(c.oid) like '%pond%rink%'$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conrelid = 'public.phone_settings'::regclass and c.conname = 'phone_settings_learned' and pg_get_constraintdef(c.oid) like '%takeoff%'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conrelid = 'public.phone_settings'::regclass and c.conname = 'phone_settings_learned' and pg_get_constraintdef(c.oid) like '%takeoff%'$q$) = 1),
+  -- Every level in the record book (0077).
+  (98, 'Skills: every level in the record book can be homework, and the same jump in two programs counts once (0077)',
+    pg_temp.n($q$select count(*) where public.is_skill('sam-1.march-in-place') and public.is_skill('dance-6.fiesta-tango') and public.is_skill('basic-1.march') and not public.is_skill('sam-9.fly')
+      and public.is_jump_skill('axel-on.standstill') and not public.is_jump_skill('dance-1.kilian') and public.jump_of('pairs-4.toe-loops') = 'toe-loop'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

@@ -18,6 +18,7 @@ import { mountPunch, offerPunch } from "./practice/punchcard.js";
 import { cardHref, cardName } from "./skill/link.js";
 import { tonight } from "./practice/tonight.js";
 import { planLine, noPlan, skillLine, lastLine } from "./practice/list.js";
+import { levelPicker } from "./practice/picker.js";
 import { fmtTime } from "./ice.js";
 import { shownToMe } from "./coachclip/shown.js";
 import { isWide, WIDE } from "./frame/side.js";
@@ -303,7 +304,7 @@ function showView(v, focus = false) {
   if (document.body) document.body.dataset.view = view;
   if (view !== "log") pickBeside(besideOf);
   if (view === "skills") renderAdder();
-  if (focus && view === "skills") $("add-level").focus({ preventScroll: true });
+  if (focus && view === "skills") adding?.focus();
 }
 for (const b of document.querySelectorAll(".pr-seg [data-view]")) b.addEventListener("click", () => showView(b.dataset.view));
 
@@ -388,20 +389,18 @@ $("booked").addEventListener("change", () => {
   planChanged();
 });
 
+let adding = null; // the program and the level shown (practice/picker.js)
+const tookOff = new Map(); // taken off here by mistake and put back, a line keeps its target and its coach's words
 function fillLevels() {
-  const sel = $("add-level");
-  sel.replaceChildren();
-  const groups = new Map();
-  for (const l of skills.levels) {
-    if (!groups.has(l.list)) groups.set(l.list, Object.assign(el("optgroup"), { label: `${l.federation}: ${l.list}` }));
-    groups.get(l.list).append(new Option(l.name, l.key));
-  }
-  sel.append(...groups.values());
   /* The level last picked here or in the first-day setup, remembered for next time (firstday/model.js); Pre-Free Skate
      until one is. */
   const kept = readFirstDay().level;
   const start = skills.levels.find((l) => l.key === kept) || skills.levels.find((l) => l.name === "Pre-Free Skate");
-  if (start) sel.value = start.key;
+  adding = levelPicker(skills.levels, start?.key, (level) => {
+    renderAdder();
+    writeFirstDay({ level: level.key });
+  });
+  $("add-level").replaceChildren(adding.box);
   renderAdder();
 }
 
@@ -409,22 +408,26 @@ function renderAdder() {
   /* The skill lists didn't load: the page says so in place of the adder, and everything else still works. This ran
      anyway and stopped the page, so no sessions were listed and Save said nothing (bug hunt, 2026-12-04). */
   if (!skills) return;
-  const level = skills.levels.find((l) => l.key === $("add-level").value);
+  const level = adding?.level();
   const box = $("add-list");
   if (!level) return box.replaceChildren();
   const stats = new Map(skillStats(log.sessions).map((st) => [st.skillId, st]));
   const lines = level.skillIds.map((id, i) => {
     const s = skill(id), planned = log.plan.items.some((it) => it.skillId === id);
     const line = skillLine(s, i, { said: stats.has(id) ? statWords(stats.get(id), true) : "", planned, focus: `add|${id}`, onAdd: () => {
-      if (planned) return;
       takeOthers();
-      if (log.plan.items.length >= 30 || log.plan.items.some((it) => it.skillId === id)) return changed();
-      log.plan.items.push({ skillId: id, target: null });
-      /* This button is pressed no more: the focus goes to the next skill's Add, or back to the level. */
-      const later = level.skillIds.slice(level.skillIds.indexOf(id) + 1).find((x) => !log.plan.items.some((it) => it.skillId === x));
-      focusNext = later ? `add|${later}` : "adder";
-      say(`Added ${s.name} to tonight's plan.`);
+      /* What this button showed when it was pressed is what it changes: another tab may have changed the plan since. */
+      const at = log.plan.items.findIndex((it) => it.skillId === id);
+      focusNext = `add|${id}`;
+      if (planned ? at < 0 : at >= 0 || log.plan.items.length >= 30) {
+        if (!planned && at < 0) say("Tonight's plan holds 30 skills.");
+        return changed();
+      }
+      if (planned) tookOff.set(id, log.plan.items.splice(at, 1)[0]);
+      else log.plan.items.push(tookOff.get(id) || { skillId: id, target: null });
+      say(planned ? `Took ${s.name} off tonight's plan.` : `Added ${s.name} to tonight's plan.`);
       planChanged();
+      if (!log.plan.items.length) forgetPlan();
     } });
     line.row.children[0].addEventListener("click", (e) => besideClick(e, id));
     return line;
@@ -432,10 +435,6 @@ function renderAdder() {
   box.replaceChildren(...lines.map((l) => l.row));
   if (view === "skills") pictures(lines);
 }
-$("add-level").addEventListener("change", () => {
-  renderAdder();
-  writeFirstDay({ level: $("add-level").value });
-});
 
 $("plan-clear").addEventListener("click", () => {
   if (!log.plan.items.length || !confirm("Clear tonight's plan?")) return;

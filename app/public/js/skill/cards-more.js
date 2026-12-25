@@ -307,11 +307,11 @@ export const MORE = {
   ], { drills: [["Scrape with one foot at the boards", "Right and left", "on"], ["Snowplow stop from a glide", "Both feet", "on"], ["Moving snowplow stop", "One foot", "on"]] }),
 
   "basic-2.curves": chain("Curves", [
-    ["twoFoot", 0, -2.2, 0.4, { ft: "lr", l: 0, s: ["Glide", "Both blades flat", "Glide forward on both feet.", "Glide"] }],
-    ["twoFoot", 0.5, -1.1, 0.2, { ft: "lr", l: 0.15, s: ["Curve left", "Both feet, leaning", "Turn the head and shoulders to the left and lean a little: the blades curve to the left.", "Look left"] }],
-    ["twoFoot", 0.4, 0.0, -0.3, { ft: "lr", l: 0.1 }],
-    ["twoFoot", -0.1, 1.0, -0.4, { ft: "lr", l: -0.15, s: ["Curve right", "Both feet, leaning", "Now turn to the right and lean the other way.", "Look right"] }],
-    ["twoFoot", -0.3, 2.2, 0.1, { ft: "lr", l: -0.05 }],
+    ["twoFoot", 0, -2.2, -0.4, { ft: "lr", l: 0, s: ["Glide", "Both blades flat", "Glide forward on both feet.", "Glide"] }],
+    ["twoFoot", -0.5, -1.1, -0.2, { ft: "lr", l: 0.15, s: ["Curve left", "Both feet, leaning", "Turn the head and shoulders to the left and lean a little: the blades curve to the left.", "Look left"] }],
+    ["twoFoot", -0.4, 0.0, 0.3, { ft: "lr", l: 0.1 }],
+    ["twoFoot", 0.1, 1.0, 0.4, { ft: "lr", l: -0.15, s: ["Curve right", "Both feet, leaning", "Now turn to the right and lean the other way.", "Look right"] }],
+    ["twoFoot", 0.3, 2.2, -0.1, { ft: "lr", l: -0.05 }],
   ], { drills: [["Look and lean on the floor", "Shoulders first", "off"], ["Curves", "Left and right", "on"]] }),
 
   // ---------- Basic 3 ----------
@@ -465,4 +465,4 @@ export const MORE = {
 
 };
 
-export { chain, jump, combo, spin, edges, xoverMoves, C, line, lineB, π, TAU };
+export { chain, jump, jumpMoves, combo, spin, edges, xoverMoves, C, line, lineB, π, TAU };

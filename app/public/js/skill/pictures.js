@@ -31,7 +31,7 @@ const STILL = {
 export function stillOf(id) {
   const c = CARDS[id];
   if (!c) return null;
-  if (STILL[id]) return STILL[id];
+  if (STILL[id] || c.still) return STILL[id] || c.still;
   if (c.turns === "jump") {
     const up = c.steps.findIndex((s) => /air/i.test(s[1])), from = c.steps[up]?.[0], to = c.steps[up + 1]?.[0];
     return [up < 0 ? (c.turnFrom || 0.3) + 0.15 : (from + (to ?? 1)) / 2, 0.5];

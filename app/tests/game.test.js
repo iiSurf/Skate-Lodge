@@ -48,12 +48,12 @@ test("the kiss and cry puts no markup and no style attributes on the page", () =
   assert.ok(!/style="/.test(page), "the security policy refuses style attributes");
 });
 
-import { JUMP_SKILL } from "../public/js/celebrate/stamps.js";
+import { JUMP_SKILL, SAME_JUMP, SAME_HOP } from "../public/js/celebrate/stamps.js";
 
 test("the database's jump list matches the page's, so a first landed jump pays once across Jump Lab and the log", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/0008_first_landed_once.sql", import.meta.url), "utf8");
-  const pairs = [...sql.matchAll(/when '([a-z0-9.-]+)' then '([a-z-]+)'/g)].map((m) => [m[2], m[1]]);
-  assert.deepEqual(Object.fromEntries(pairs), JUMP_SKILL);
+  const sql = readFileSync(new URL("../supabase/migrations/0077_every_level.sql", import.meta.url), "utf8");
+  const pairs = [...sql.matchAll(/when '([a-z0-9.-]+)' then '([a-z-]+)'/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(Object.fromEntries(pairs), { ...Object.fromEntries(Object.entries(JUMP_SKILL).map(([j, id]) => [id, j])), ...SAME_JUMP, ...SAME_HOP });
 });
 
 import { REWARDS, xpTo, inkFor } from "../public/js/game/rewards.js";
@@ -145,8 +145,8 @@ import { CARDS, cardFromHash } from "../public/js/skill/cards.js";
 
 test("skill cards: each is a real skill, only an exact id is taken from the address, and text goes on the page as text", () => {
   const ids = new Set();
-  for (const f of ["lts-basic", "lts-freeskate", "lts-adult"]) {
-    for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${f}.json`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.add(s.id);
+  for (const { file } of JSON.parse(readFileSync(new URL("../public/data/skills/index.json", import.meta.url), "utf8")).lists) {
+    for (const l of JSON.parse(readFileSync(new URL(`../public/data/skills/${file}`, import.meta.url), "utf8")).levels) for (const s of l.skills) ids.add(s.id);
   }
   // Pose names, read from the files (they load three.js, which needs a browser): `name: {` at the start of a line.
   const names = new Set(["skater", "poses"].flatMap((f) => [...readFileSync(new URL(`../public/js/skill/${f}.js`, import.meta.url), "utf8").matchAll(/^\s+([a-zA-Z]+): \{/gm)].map((m) => m[1])));

@@ -11,13 +11,17 @@ import { looksReady } from "./skill/looks.js";
 import { myOutfit, localWorn } from "./skill/outfit.js";
 import { poseOf, poseOn } from "./skill/poses.js";
 import { CARDS, cardFromHash } from "./skill/cards.js";
+import { matesOn, mateOutfit, middle, roomFor } from "./skill/mates.js";
 import { gameCall, autoSync, syncSoon } from "./account/auto.js";
 import { shownToMe, whenShown, secondsOf, thumb } from "./coachclip/shown.js";
 import { loadVideos, videosFor, videoButtons, videoFrame, videoLink } from "./videos.js";
 import { loadSkills } from "./practice/skills.js";
-import { cardName, cardHref } from "./skill/link.js";
+import { levelPicker } from "./practice/picker.js";
+import { nameOf, skillPic } from "./home/tiles.js";
+import { readFirstDay, DEFAULT_LEVEL } from "./firstday/model.js";
+import { cardHref } from "./skill/link.js";
 import { skillFacts, halves } from "./skill/facts.js";
-import { stillOf } from "./skill/pictures.js";
+import { stillOf, yourPictures } from "./skill/pictures.js";
 import { jumpForSkill } from "./celebrate/stamps.js";
 import { cleanLog } from "./practice/log.js";
 import { stamp } from "./account/stamps.js";
@@ -38,7 +42,7 @@ let outfit = localWorn();
 /* The skater's shapes (skill/soft.js; on every card since 2026-12-22). null: they couldn't be had, so the plain skater in
    skill/skater.js is drawn. */
 let model = null;
-const makeSkater = (opts) => (model ? softSkater(model, outfit, opts) : skater(outfit, opts));
+const makeSkater = (opts, wears = outfit) => (model ? softSkater(model, wears, opts) : skater(wears, opts));
 const put = (p, q) => (p.soft ? poseSoft(p, q) : pose(p, q));
 
 /* ---------- the coaches' videos ---------- */
@@ -166,33 +170,28 @@ async function every(wanted) {
     $("none-p").hidden = false;
     return ($("none-p").textContent = "The skill lists couldn't be loaded. Check your connection and reload.");
   }
-  $("levels").replaceChildren(...lists.levels.map((l) => {
-    const d = el("details", "sk-level");
-    const ul = el("ul");
-    ul.append(...l.skillIds.map((s) => {
-      const li = el("li");
-      li.append(cardName(s, lists.skills.get(s).name));
-      return li;
-    }));
-    const sum = el("summary", null, l.name);
-    sum.append(el("span", "note", `${l.skillIds.length} skills`));
-    d.append(sum, ul);
-    return d;
-  }));
+  /* A level's skills as pictures, each opening its card. */
+  const grid = (box, ids, at = "") => {
+    const tiles = ids.map((id, i) => {
+      const a = el("a", "sk-one"), s = lists.skills.get(id), p = skillPic(id, i);
+      a.href = `${cardHref(id)}${at}`;
+      a.setAttribute("aria-label", s.name);
+      a.append(p.pic, el("b", null, nameOf(s, id)));
+      return { a, ...p };
+    });
+    box.replaceChildren(...tiles.map((t) => t.a));
+    yourPictures(tiles);
+  };
   /* What their coaches have shown them comes first. */
-  const shown = [...new Set(mine.map((s) => s.skill))].filter((s) => lists.skills.has(s));
-  if (!shown.length) return;
-  const d = el("details", "sk-level"), sum = el("summary", null, "From your coach"), ul = el("ul");
-  d.open = true;
-  sum.append(el("span", "note", `${shown.length} ${shown.length === 1 ? "video" : "skills"}`));
-  ul.append(...shown.map((s) => {
-    const li = el("li"), a = cardName(s, lists.skills.get(s).name);
-    a.href += "&at=videos";
-    li.append(a);
-    return li;
-  }));
-  d.append(sum, ul);
-  $("levels").prepend(d);
+  const shown = [...new Set(mine.map((s) => s.skill))].filter((s) => lists.skills.has(s)), from = [];
+  if (shown.length) {
+    const box = el("div", "sk-grid");
+    grid(box, shown, "&at=videos");
+    from.push(el("h2", "lk-h", "From your coach"), box);
+  }
+  const all = el("div", "sk-grid"), at = levelPicker(lists.levels, readFirstDay().level || DEFAULT_LEVEL, (l) => grid(all, l.skillIds));
+  grid(all, at.level().skillIds);
+  $("levels").replaceChildren(...from, at.box, all);
 }
 
 /* ---------- the numbers, and you beside your skater ---------- */
@@ -300,7 +299,7 @@ export async function openBeside(next) {
 const poseAt = (t) => poseOn(card, t);
 const stepAt = (t) => [...card.steps].reverse().find((s) => t >= s[0]);
 let now = 0, fresh = false;
-let drawFrame = () => {}, fitStage = () => {}, newPath = null, yaw = 0.95, pitch = 0.12;
+let drawFrame = () => {}, fitStage = () => {}, newPath = null, yaw = 0.95, pitch = 0.12, space = { wide: 0, spots: [] };
 
 /* Made once; another skill only changes the path on the ice and the steps. */
 function stage() {
@@ -308,7 +307,8 @@ function stage() {
   newPath();
   /* Seen from the side its picture is (skill/pictures.js), until it's turned by hand. */
   yaw = poseAt(now).q.root.ry - stillOf(id)[1];
-  pitch = 0.12;
+  /* A team is seen from higher up, so nobody hides behind anyone. */
+  pitch = space.wide > 1.4 ? 0.45 : 0.12;
   fitStage();
   controls();
   drawFrame();
@@ -344,8 +344,17 @@ function build() {
   const COL = { out: 0x2a7fc1, in: 0xc8402f, flat: 0x0e2347, air: 0x51677f, pick: 0x0e2347 };
   const path = new THREE.Object3D();
   s.add(path);
+  const p = makeSkater({ edges: true });
+  let others = [];
   newPath = () => {
     for (const o of [...path.children]) (o.geometry.dispose(), o.material.dispose(), path.remove(o));
+    for (const o of others) s.remove(o.root);
+    others = (card.mates || []).map((_, i) => makeSkater({}, mateOutfit(i, outfit)));
+    for (const o of others) s.add(o.root);
+    space = roomFor(card);
+    /* Off the ice: a wooden floor, and no blades. */
+    ice.material.color.set(card.floor ? 0xe9d6b8 : 0xf4f9ff);
+    p.root.traverse((o) => { if (o.userData.mat === "steel" || o.userData.mat === "blade") o.visible = !card.floor; });
     for (const [kind, pts] of card.path) {
       const m = new THREE.MeshBasicMaterial({ color: COL[kind] });
       if (kind === "pick") {
@@ -358,7 +367,6 @@ function build() {
       } else path.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(20, pts.length * 3), 0.012, 6), m));
     }
   };
-  const p = makeSkater({ edges: true });
   s.add(p.root);
   const edges = { l: [], r: [] };
   for (const side of ["l", "r"]) p[side + "ft"].traverse((o) => o.userData.edge && edges[side].push(o));
@@ -379,12 +387,16 @@ function build() {
     put(p, q);
     p.root.position.x = x;
     p.root.position.z = z;
+    if (card.floor) p.root.position.y -= 0.05; // no blades under the boots
     const st = stepAt(now);
     for (const side of ["l", "r"]) for (const m of edges[side]) m.visible = !!st[3] && st[3].includes(side) && m.userData.edge === st[2];
     // The new skater has a bigger head and hat, and wide arms need room in a narrow picture: a step back for each.
-    const d = (p.soft ? 5 : 4.4) * Math.max(0.94, Math.min(1.35, 0.8 / camera.aspect)), cy = (p.soft ? 0.98 : 0.92) + (q.root.y || 0);
-    camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * d, cy + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.lookAt(x, cy, z);
+    const d = ((p.soft ? 5 : 4.4) + space.wide * 2.1) * Math.max(0.94, Math.min(1.35, 0.8 / camera.aspect)), cy = (p.soft ? 0.98 : 0.92) + (q.root.y || 0);
+    /* The others on the card, and the camera on the middle of them all (skill/mates.js). */
+    const all = matesOn(card, now), [mx, mz] = middle({ x, z }, all);
+    all.forEach((m, i) => (put(others[i], m.q), others[i].root.position.setX(m.x).setZ(m.z)));
+    camera.position.set(mx + Math.sin(yaw) * Math.cos(pitch) * d, cy + Math.sin(pitch) * d, mz + Math.cos(yaw) * Math.cos(pitch) * d);
+    camera.lookAt(mx, cy, mz);
     r.render(s, camera);
     words(st);
     you?.show(now);
@@ -543,9 +555,11 @@ function still(c, change, view) {
 
 let rinkReady = null;
 function rink() {
+  $("p-ice").hidden = Boolean(card.floor);
+  if (card.floor) return;
   const c = $("rink"), x = c.getContext("2d"), w = c.width, h = c.height;
   // Fit the whole tracing (at least 5 m each way) on the page, the skater travelling up the page.
-  const pts = card.path.flatMap(([, p]) => p).concat(card.labels.map(([, a, b]) => [a, b]));
+  const pts = card.path.flatMap(([, p]) => p).concat(card.labels.map(([, a, b]) => [a, b]), space.spots);
   const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
   const span = Math.max(5, Math.max(...xs) - Math.min(...xs) + 2.4, Math.max(...zs) - Math.min(...zs) + 1.2);
@@ -583,7 +597,9 @@ function rink() {
     // Each label ends at its point, so it sits on the same side of the tracing as before the drawing was turned the
     // right way round (bug hunt, 2026-12-04).
     for (const [t, a, b] of card.labels) { const [u, v] = P(a, b), tw = x.measureText(t).width; x.fillText(t, Math.max(20, Math.min(u - tw, w - 20 - tw)), v); }
-    // The dot: where the skater is now.
+    // The others, then the dot: where the skater is now.
+    x.fillStyle = "#8fa3c4";
+    for (const m of matesOn(card, now)) { const [u, v] = P(m.x, m.z); x.beginPath(); x.arc(u, v, 11, 0, Math.PI * 2); x.fill(); }
     const at = poseAt(now);
     const [u, v] = P(at.x, at.z);
     x.fillStyle = "#f4c04e";

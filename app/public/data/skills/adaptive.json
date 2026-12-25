@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "adaptive",
+  "program": "Adaptive Skating",
+  "group": "Fundamentals",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "adaptive-1", "name": "Adaptive 1", "skills": [
+      { "id": "adaptive-1.stand", "name": "Stand in skates, off the ice", "cat": "skills" },
+      { "id": "adaptive-1.fall-get-up", "name": "Sit down and get up, off the ice", "cat": "skills" },
+      { "id": "adaptive-1.dip", "name": "Dip, off the ice", "cat": "skills" },
+      { "id": "adaptive-1.march", "name": "March, off the ice (4 to 5 steps)", "cat": "skills" },
+      { "id": "adaptive-1.balance", "name": "Stand on one foot, off the ice (2 counts each)", "cat": "skills" }
+    ] },
+    { "id": "adaptive-2", "name": "Adaptive 2", "skills": [
+      { "id": "adaptive-2.stand", "name": "Stand on the ice", "cat": "skills" },
+      { "id": "adaptive-2.fall-get-up", "name": "Fall and get back up", "cat": "skills" },
+      { "id": "adaptive-2.march", "name": "March forward (4 to 5 steps)", "cat": "skills" },
+      { "id": "adaptive-2.dip", "name": "Dip in place", "cat": "skills" },
+      { "id": "adaptive-2.march-glide", "name": "Two foot glide from 3 marches", "cat": "skills" }
+    ] },
+    { "id": "adaptive-3", "name": "Adaptive 3", "skills": [
+      { "id": "adaptive-3.march-glide", "name": "Two foot glide from 5 marches", "cat": "skills" },
+      { "id": "adaptive-3.fwd-swizzles", "name": "Forward swizzles (3 in a row)", "cat": "skills" },
+      { "id": "adaptive-3.bkwd-wiggles", "name": "Backward wiggles or walk (3 in a row)", "cat": "skills" },
+      { "id": "adaptive-3.snowplow-start", "name": "First snowplow stop", "cat": "skills" }
+    ] },
+    { "id": "adaptive-4", "name": "Adaptive 4", "skills": [
+      { "id": "adaptive-4.scooter-pushes", "name": "Scooter pushes (3 to 4 on each foot)", "cat": "skills" },
+      { "id": "adaptive-4.one-foot-glide", "name": "Forward one foot glides", "cat": "skills" },
+      { "id": "adaptive-4.wiggle-glide", "name": "Backward wiggles into a two foot glide (3 counts)", "cat": "skills" },
+      { "id": "adaptive-4.rocking-horse", "name": "Rocking horse (twice)", "cat": "skills" }
+    ] },
+    { "id": "adaptive-5", "name": "Adaptive 5", "skills": [
+      { "id": "adaptive-5.bkwd-swizzles", "name": "Backward swizzles (3 in a row)", "cat": "skills" },
+      { "id": "adaptive-5.two-foot-turn", "name": "Two foot turn in place (both ways)", "cat": "skills" },
+      { "id": "adaptive-5.curves", "name": "Curves", "cat": "skills" },
+      { "id": "adaptive-5.moving-snowplow-stop", "name": "Moving snowplow stop", "cat": "skills" }
+    ] },
+    { "id": "adaptive-6", "name": "Adaptive 6", "skills": [
+      { "id": "adaptive-6.bkwd-skate-glide", "name": "Skate backward into a two foot glide (5 counts)", "cat": "skills" },
+      { "id": "adaptive-6.fwd-stroking", "name": "Beginning forward stroking", "cat": "skills" },
+      { "id": "adaptive-6.half-swizzle-pumps", "name": "Forward half swizzle pumps on a circle (3 to 4 each way)", "cat": "skills" },
+      { "id": "adaptive-6.moving-two-foot-turn", "name": "Moving two foot turn on a circle, forward to backward (both ways)", "cat": "skills" }
+    ] },
+    { "id": "adaptive-7", "name": "Adaptive 7", "skills": [
+      { "id": "adaptive-7.fwd-slalom", "name": "Forward slalom", "cat": "skills" },
+      { "id": "adaptive-7.bkwd-one-foot-glide", "name": "Beginning backward one foot glide (2 counts each)", "cat": "skills" },
+      { "id": "adaptive-7.bkwd-half-swizzles", "name": "Backward half swizzle pumps on a circle (3 to 4 each way)", "cat": "skills" },
+      { "id": "adaptive-7.fwd-pivot", "name": "Forward pivot", "cat": "skills" },
+      { "id": "adaptive-7.bkwd-snowplow-stop", "name": "Backward snowplow stop (right or left)", "cat": "skills" }
+    ] },
+    { "id": "adaptive-8", "name": "Adaptive 8", "skills": [
+      { "id": "adaptive-8.fo-edge", "name": "Forward outside edge on a circle (3 counts each)", "cat": "skills" },
+      { "id": "adaptive-8.fi-edge", "name": "Forward inside edge on a circle (3 counts each)", "cat": "skills" },
+      { "id": "adaptive-8.fwd-xovers", "name": "Forward crossovers (both ways)", "cat": "skills" },
+      { "id": "adaptive-8.bkwd-one-foot-glide", "name": "Backward one foot glide (4 to 5 counts)", "cat": "skills" },
+      { "id": "adaptive-8.two-foot-spin", "name": "Beginning two foot spin (up to 2 turns)", "cat": "spins" }
+    ] },
+    { "id": "adaptive-9", "name": "Adaptive 9", "skills": [
+      { "id": "adaptive-9.bo-edge", "name": "Backward outside edge on a circle (3 counts)", "cat": "skills" },
+      { "id": "adaptive-9.bi-edge", "name": "Backward inside edge on a circle (3 counts)", "cat": "skills" },
+      { "id": "adaptive-9.fo-three-turn", "name": "First forward outside three turn", "cat": "skills" },
+      { "id": "adaptive-9.bkwd-xovers", "name": "Backward crossovers (both ways)", "cat": "skills" }
+    ] },
+    { "id": "adaptive-10", "name": "Adaptive 10", "skills": [
+      { "id": "adaptive-10.fo-three-turn", "name": "Forward outside three turn (right and left)", "cat": "skills" },
+      { "id": "adaptive-10.alt-bkwd-pumps", "name": "Backward half swizzle pumps, changing feet", "cat": "skills" },
+      { "id": "adaptive-10.side-toe-hop", "name": "Side toe hop or side steps (right and left)", "cat": "jumps" },
+      { "id": "adaptive-10.two-foot-spin", "name": "Two foot spin (2 to 3 turns)", "cat": "spins" },
+      { "id": "adaptive-10.hockey-stop", "name": "Hockey stop (both ways)", "cat": "skills" }
+    ] },
+    { "id": "adaptive-11", "name": "Adaptive 11", "skills": [
+      { "id": "adaptive-11.fi-three-turn", "name": "First forward inside three turn", "cat": "skills" },
+      { "id": "adaptive-11.bkwd-to-fwd-turn", "name": "Moving two foot turn on a circle, backward to forward (both ways)", "cat": "skills" },
+      { "id": "adaptive-11.power-stroking", "name": "Forward power stroking", "cat": "skills" },
+      { "id": "adaptive-11.two-to-one-foot-spin", "name": "Two foot spin into a one foot spin", "cat": "spins" }
+    ] },
+    { "id": "adaptive-12", "name": "Adaptive 12", "skills": [
+      { "id": "adaptive-12.fi-three-turn", "name": "Forward inside three turn (right and left)", "cat": "skills" },
+      { "id": "adaptive-12.hop-lunge-duck", "name": "Bunny hop, lunge, or shoot the duck (your choice)", "cat": "skills" },
+      { "id": "adaptive-12.fwd-spiral", "name": "Forward spiral or leg extension on a line", "cat": "skills" },
+      { "id": "adaptive-12.one-foot-spin", "name": "One foot spin (2 turns or more)", "cat": "spins" },
+      { "id": "adaptive-12.t-stop", "name": "T stop", "cat": "skills" }
+    ] }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "speed",
+  "program": "Speed Skating",
+  "group": "Specialty",
+  "source": {"label": "The skater's record book, the owner's copy (read 2026-12-24). The names here are our own words for its skills."},
+  "checked": "2026-12-24",
+  "levels": [
+    { "id": "speed-1", "name": "Speed 1", "skills": [
+      { "id": "speed-1.sit-stand", "name": "Sit on the ice and stand up", "cat": "skills" },
+      { "id": "speed-1.march", "name": "March forward", "cat": "skills" },
+      { "id": "speed-1.two-foot-glide", "name": "Two foot glide", "cat": "skills" },
+      { "id": "speed-1.fwd-swizzles", "name": "Forward swizzles (4 to 6 in a row)", "cat": "skills" },
+      { "id": "speed-1.dip", "name": "Dip", "cat": "skills" },
+      { "id": "speed-1.snowplow-stop", "name": "Snowplow stop", "cat": "skills" },
+      { "id": "speed-1.bkwd-march", "name": "March backward", "cat": "skills" },
+      { "id": "speed-1.basic-position", "name": "Basic position, standing still", "cat": "skills" },
+      { "id": "speed-1.two-foot-hop", "name": "Two foot hop in place", "cat": "jumps", "bonus": true }
+    ] },
+    { "id": "speed-2", "name": "Speed 2", "skills": [
+      { "id": "speed-2.scooter-pushes", "name": "Scooter pushes (right and left)", "cat": "skills" },
+      { "id": "speed-2.one-foot-glide", "name": "Forward one foot glide (right and left)", "cat": "skills" },
+      { "id": "speed-2.bkwd-two-foot-glide", "name": "Backward two foot glide", "cat": "skills" },
+      { "id": "speed-2.position-glide", "name": "Two foot glide in the basic position", "cat": "skills" },
+      { "id": "speed-2.bkwd-swizzles", "name": "Backward swizzles (2 to 4 in a row)", "cat": "skills" },
+      { "id": "speed-2.side-extension", "name": "One leg out to the side in the basic position (right and left)", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "speed-3", "name": "Speed 3", "skills": [
+      { "id": "speed-3.arm-swing", "name": "Arm swing", "cat": "skills" },
+      { "id": "speed-3.start-position", "name": "Start position", "cat": "skills" },
+      { "id": "speed-3.start", "name": "First start", "cat": "skills" },
+      { "id": "speed-3.fall-recover", "name": "Fall and get back up", "cat": "skills" },
+      { "id": "speed-3.track", "name": "Know the track: lanes, corners, and which way to go", "cat": "skills" },
+      { "id": "speed-3.slalom", "name": "Two foot slalom", "cat": "skills" },
+      { "id": "speed-3.corner-glide", "name": "Two foot glide around a corner in the basic position (both ways)", "cat": "skills" },
+      { "id": "speed-3.line-glide", "name": "One foot glide on a line in the basic position (right and left)", "cat": "skills" },
+      { "id": "speed-3.stride", "name": "Straightaway stride, bringing the leg back in (right and left)", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "speed-4", "name": "Speed 4", "skills": [
+      { "id": "speed-4.corner-extension", "name": "Corner push held out to the side", "cat": "skills" },
+      { "id": "speed-4.corner-hold", "name": "Corner glide held on the right leg", "cat": "skills" },
+      { "id": "speed-4.right-push", "name": "Right leg corner push, around a circle", "cat": "skills" },
+      { "id": "speed-4.left-push", "name": "Left leg corner push, around a circle", "cat": "skills" },
+      { "id": "speed-4.crossover", "name": "First crossover", "cat": "skills" },
+      { "id": "speed-4.bkwd-position-glide", "name": "Backward two foot glide in the basic position", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "speed-5", "name": "Speed 5", "skills": [
+      { "id": "speed-5.sculling", "name": "Sculling, both feet out and in (2 laps)", "cat": "skills" },
+      { "id": "speed-5.two-foot-180", "name": "Two foot half turn (right and left)", "cat": "skills" },
+      { "id": "speed-5.four-laps", "name": "Four laps in the basic position", "cat": "skills" },
+      { "id": "speed-5.start-lap", "name": "Start, speed up, and one lap", "cat": "skills" },
+      { "id": "speed-5.three-lap-trial", "name": "Three lap time trial", "cat": "skills" },
+      { "id": "speed-5.relay-push", "name": "First relay push", "cat": "skills" },
+      { "id": "speed-5.bkwd-one-foot-glide", "name": "Backward one foot glide in the basic position", "cat": "skills", "bonus": true }
+    ] },
+    { "id": "speed-6", "name": "Speed 6", "skills": [
+      { "id": "speed-6.one-foot-slalom", "name": "One foot slalom (right and left)", "cat": "skills" },
+      { "id": "speed-6.up-downs", "name": "One leg down and up", "cat": "skills" },
+      { "id": "speed-6.corner-up-downs", "name": "One leg down and up in the corner (right and left)", "cat": "skills" },
+      { "id": "speed-6.turn-right", "name": "Half turn on the right leg", "cat": "skills" },
+      { "id": "speed-6.turn-left", "name": "Half turn on the left leg", "cat": "skills" },
+      { "id": "speed-6.seven-laps", "name": "Seven lap time trial", "cat": "skills" },
+      { "id": "speed-6.relay-race", "name": "Relay race", "cat": "skills", "bonus": true }
+    ] }
+  ]
+}

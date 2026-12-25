@@ -491,8 +491,20 @@ export const CARDS = {
 
 import { MORE } from "./cards-more.js";
 import { FREE, SAME } from "./cards-free.js";
+import { programCards } from "./cards-programs.js";
+import { togetherCards } from "./cards-together.js";
+import { PROGRAM_SAME } from "./cards-same.js";
 Object.assign(CARDS, MORE, FREE);
 for (const [id, same] of Object.entries(SAME)) CARDS[id] = CARDS[same];
+/* The other programs in the record book (the owner, 2026-12-24): their own cards, then the ones they share. */
+Object.assign(CARDS, programCards(CARDS));
+Object.assign(CARDS, togetherCards(CARDS));
+for (const [level, list] of Object.entries(PROGRAM_SAME)) {
+  for (const [skill, to] of Object.entries(list)) {
+    const [same, name] = Array.isArray(to) ? to : [to];
+    CARDS[`${level}.${skill}`] = name ? { ...CARDS[same], name } : CARDS[same];
+  }
+}
 
 /* Only an exact known card id, from after # in the address. "&at=videos" opens the card on its videos (skill.js). */
 export function cardFromHash(hash) {

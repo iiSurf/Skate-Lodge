@@ -1,9 +1,8 @@
 {
  "schema": 1,
  "id": "lts-adult",
- "federation": "Learn to Skate USA",
  "program": "Adult",
- "name": "Learn to Skate USA Adult 1 to 6",
+ "group": "Fundamentals",
  "source": {
   "label": "Learn to Skate USA Skater record book, the owner's copy (compared 2026-12-23); first list from Learn to Skate USA, Adult 1-6 Free Skate competition manual (2026)",
   "url": "https://learntoskateusa.com/sites/default/files/2026-08/Free%20Skate%20-%20Adult%201-6.pdf"

@@ -17,6 +17,7 @@ import { readChoices, saveChoices, choiceKey, rinksByCalendar, kindsAt } from ".
 import * as S from "./skates/model.js";
 import { readSkates, writeSkates, readLog, PRACTICE_KEY } from "./skates/store.js";
 import { el, btn, link, choices } from "./skates/ui.js";
+import { levelPicker } from "./practice/picker.js";
 import { loadSkills } from "./practice/skills.js";
 import { cleanLog } from "./practice/log.js";
 import { icon } from "./frame/icons.js";
@@ -239,15 +240,13 @@ async function drawSkills(body) {
     grid.replaceChildren(...tiles.map((t) => t.b));
     yourPictures(tiles);
   };
-  const lv = choices("Your level", levels.map((l) => [l.key, l.name]), level.key, (key) => {
-    level = levels.find((l) => l.key === key) || level;
+  const lv = levelPicker(levels, level.key, (l) => {
+    level = l;
     writeFirstDay({ level: level.key });
     fill();
   });
-  lv.g.classList.add("fd-chips", "fd-levels");
-  body.replaceChildren(lv.g, grid);
+  body.replaceChildren(lv.box, grid);
   fill();
-  lv.g.querySelector('[aria-checked="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
 /* ---------- the walk ---------- */

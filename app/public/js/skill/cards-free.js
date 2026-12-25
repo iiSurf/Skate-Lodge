@@ -71,12 +71,12 @@ export const FREE = {
 
   // ---------- Free Skate 1 ----------
   "free-skate-1.fwd-power-stroking": chain("Forward perimeter stroking", [
-    ["pushL", 0.1, -2.2, 0.2, { e: "out", ft: "l", l: 0.08, s: ["Deep push", "Left forward outside edge, pushing from the right inside edge", "Bend the left knee deep and push the right out to the side with the whole inside edge, all the way to a straight leg.", "Full push"] }],
-    ["glideL", 0.4, -1.3, 0.1, { e: "out", ft: "l", l: 0.12, s: ["Glide", "Left forward outside edge", "Bring the right foot in and glide on a strong outside edge.", "Edge"] }],
-    ["pushL~", 0.0, -0.4, -0.2, { e: "out", ft: "r", l: -0.08, s: ["Deep push", "Right forward outside edge, pushing from the left inside edge", "Now the other side, just as deep.", "Full push"] }],
-    ["glideL~", -0.4, 0.5, -0.1, { e: "out", ft: "r", l: -0.12 }],
-    ["pushL", 0.0, 1.4, 0.2, { e: "out", ft: "l", l: 0.08 }],
-    ["glideL", 0.4, 2.3, 0.1, { e: "out", ft: "l", l: 0.12 }],
+    ["pushL", -0.1, -2.2, -0.2, { e: "out", ft: "l", l: 0.08, s: ["Deep push", "Left forward outside edge, pushing from the right inside edge", "Bend the left knee deep and push the right out to the side with the whole inside edge, all the way to a straight leg.", "Full push"] }],
+    ["glideL", -0.4, -1.3, -0.1, { e: "out", ft: "l", l: 0.12, s: ["Glide", "Left forward outside edge", "Bring the right foot in and glide on a strong outside edge.", "Edge"] }],
+    ["pushL~", 0.0, -0.4, 0.2, { e: "out", ft: "r", l: -0.08, s: ["Deep push", "Right forward outside edge, pushing from the left inside edge", "Now the other side, just as deep.", "Full push"] }],
+    ["glideL~", 0.4, 0.5, 0.1, { e: "out", ft: "r", l: -0.12 }],
+    ["pushL", 0.0, 1.4, -0.2, { e: "out", ft: "l", l: 0.08 }],
+    ["glideL", -0.4, 2.3, -0.1, { e: "out", ft: "l", l: 0.12 }],
   ], { drills: [["Off ice: deep lunges to the side", "Five each", "off"], ["Forward stroking", "Across the rink", "on"], ["Perimeter stroking", "Both ways around the rink", "on"]] }),
 
   "free-skate-1.consecutive-edges": edges("Forward consecutive edges", {
